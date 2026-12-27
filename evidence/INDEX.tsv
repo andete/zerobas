@@ -2977,6 +2977,46 @@ evidence/donothing_probe.py	fd1d826f0e07				n/a
 evidence/donothing_run.out	fd1d826f0e07				unknown	
 evidence/door_probe.asm	9d6fb2206523				n/a	
 evidence/door_probe.py	9d6fb2206523				n/a	
+evidence/dos2k_basic_220.out	52e8aa6a466b	probes/dos2/dos2basic.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_boot_probe.out	e72f8ca17d20	evidence/dos2k_boot_probe.py			stated	file
+evidence/dos2k_boot_probe.py	e72f8ca17d20				n/a	
+evidence/dos2k_calls_220.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_calls_230.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.30, -machine Panasonic_FS-A1ST	Panasonic_FS-A1ST	stated	file
+evidence/dos2k_calls_231.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.31, -machine Panasonic_FS-A1GT	Panasonic_FS-A1GT	stated	file
+evidence/dos2k_cells.out	c59c93bf3221	probes/dos2/dos2cells.py	; -machine Philips_NMS_8250 with our build/dos2.rom	Philips_NMS_8250	stated	file
+evidence/dos2k_console_220.out	229968561665	probes/dos2/dos2calls.py	--console --record; kernel 2.20, -machine zerobas_MSX2_EU -ext msxdos2	zerobas_MSX2_EU	stated	file
+evidence/dos2k_devices_220.out	3f4133cb3980	probes/dos2/dos2calls.py	--devices --record; kernel 2.20, -machine zerobas_MSX2_EU -ext msxdos2	zerobas_MSX2_EU	stated	file
+evidence/dos2k_drives.out	9ea61ca75301	probes/dos2/dos2drives.py	--record		stated	file
+evidence/dos2k_drv_220.out	c7b7ccf71313	probes/dos2/dos2drv.py	--record; kernel 2.20		stated	file
+evidence/dos2k_entry.out	88bcff36d107	probes/dos2/dos2entry.py			stated	file
+evidence/dos2k_f300_220.out	c59c93bf3221	probes/dos2/dos2sessions.py	show ignore --kernel220 --errors FILE; -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_f37a_220.out	c59c93bf3221	probes/dos2/dos2calls.py	--f37a --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_fcb_220.out	3fd640a111b5	probes/dos2/dos2fcb.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_fcbsys_220.out	3fd640a111b5	probes/dos2/dos2fcb.py	--record --f37a; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_files_220.out	c7b7ccf71313	probes/dos2/dos2calls.py	--sets --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_format_220.out	3fd640a111b5	probes/dos2/dos2fmt.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_format_zb.out	1a3131276db2	probes/dos2/dos2fmt.py	--record --rom build/dos2.rom --machine zerobas_MSX2_EU_DISK; our kernel on disk.rom's driver	zerobas_MSX2_EU_DISK	stated	file
+evidence/dos2k_kanji.out	11463228fee5	probes/dos2/dos2kanji.py	--record		stated	file
+evidence/dos2k_map_220.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machine Philips_NMS_8250 -ext msxdos2; table = [slot, segments, free, system, user] per mapper	Philips_NMS_8250	stated	file
+evidence/dos2k_map_220_two.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machine Philips_NMS_8250 -ext msxdos2 -ext ram1mb; table = [slot, segments, free, system, user] per mapper	Philips_NMS_8250	stated	file
+evidence/dos2k_map_220_zb.out	3f4133cb3980	probes/dos2/dos2map.py	--record; -machine zerobas_MSX2_EU -ext msxdos2; table = [slot, segments, free, system, user] per mapper	zerobas_MSX2_EU	stated	file
+evidence/dos2k_map_230.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machine Panasonic_FS-A1ST; table = [slot, segments, free, system, user] per mapper	Panasonic_FS-A1ST	stated	file
+evidence/dos2k_map_230_two.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machine Panasonic_FS-A1ST -ext ram1mb; table = [slot, segments, free, system, user] per mapper	Panasonic_FS-A1ST	stated	file
+evidence/dos2k_map_231.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machine Panasonic_FS-A1GT; table = [slot, segments, free, system, user] per mapper	Panasonic_FS-A1GT	stated	file
+evidence/dos2k_order_220.out	c59c93bf3221	probes/dos2/dos2order.py	--record; -machine Philips_NMS_8250 -ext msxdos2, kernel 2.20	Philips_NMS_8250	stated	file
+evidence/dos2k_past_end.out	c59c93bf3221	probes/dos2/dos2calls.py	--sets abssec, on -machine Sony_HB-F700P -ext msxdos2 (kernel 2.20); the two rows with sectors behind the disk's end	Sony_HB-F700P	stated	file
+evidence/dos2k_ramdisk_220.out	1a3131276db2	probes/dos2/dos2ram.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_second_hbf700p.out	e649d89df411	probes/dos2/dos2second.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
+evidence/dos2k_slave_hbf700p_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
+evidence/dos2k_slave_nms8250.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8250	Philips_NMS_8250	stated	file
+evidence/dos2k_slave_nms8250_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_slave_which.out	d6729a8964e1	probes/dos2/dos2slave.py	--which --record		stated	file
+evidence/dos2k_slave_zerobas.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine zerobas_MSX2_EU_DISK	zerobas_MSX2_EU_DISK	stated	file
+evidence/dos2k_slave_zerobas_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine zerobas_MSX2_EU_DISK -ext msxdos2	zerobas_MSX2_EU_DISK	stated	file
+evidence/dos2k_start_probe.out	29101b311528	evidence/dos2k_start_probe.py			stated	file
+evidence/dos2k_start_probe.py	29101b311528				n/a	
+evidence/dos2k_undel_fib.out	c59c93bf3221	probes/dos2/dos2undel.py	; -machine Philips_NMS_8250 with our build/dos2.rom	Philips_NMS_8250	stated	file
+evidence/dos2k_vect.out	8c64c6ea4fab	probes/dos2/dos2vect.py	; repeated with --cells		stated	file
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
 evidence/dosctlc_probe.py	227888223244				n/a	
 evidence/doskinds_probe.py	d39fd5431955				n/a	
@@ -3527,8 +3567,8 @@ evidence/getypr_run.out	ec85d2af8f14				unknown
 evidence/gicini_knives.py	445d3182b806				n/a	
 evidence/gicini_probe.py	445d3182b806				n/a	
 evidence/gicini_psg.py	445d3182b806				n/a	
-evidence/goneword_probe.out	2a9ef757f16b	evidence/goneword_probe.py			stated	file
-evidence/goneword_probe.py	2a9ef757f16b				n/a	
+evidence/goneword_probe.out		evidence/goneword_probe.py			stated	file
+evidence/goneword_probe.py					n/a	
 evidence/gosub7_fremops.out	8f8b9f39ffbb				unknown	
 evidence/gosub7_knife.out	8f8b9f39ffbb	evidence/gosub7_knife.py			inferred	name
 evidence/gosub7_knife.py	8f8b9f39ffbb				n/a	
@@ -5162,8 +5202,8 @@ evidence/tapecorpus_sliceD.out	ab27657c00c8				unknown
 evidence/tapecorpus_sliceE.out	539f1a10d8de				unknown	
 evidence/tapecorpus_tapeloop.out	2f4700f040aa				unknown	
 evidence/tapefresh_falsify.py	0ce3cb839c97				n/a	
-evidence/tapegap_probe.out	2a9ef757f16b	evidence/tapegap_probe.py			stated	file
-evidence/tapegap_probe.py	2a9ef757f16b				n/a	
+evidence/tapegap_probe.out		evidence/tapegap_probe.py			stated	file
+evidence/tapegap_probe.py					n/a	
 evidence/tapeload_probe.out	d192b010f921	evidence/tapeload_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeload_probe.py	d192b010f921				n/a	
 evidence/tapeload_space_t300.out	bd907e899297				unknown	
@@ -5175,8 +5215,8 @@ evidence/tapes_xmachine_Sony_HB-75P.out	9b4cf1f6e40d				unknown
 evidence/tapes_xmachine_Toshiba_HX-10.out	9b4cf1f6e40d				unknown	
 evidence/tapeskip_probe.out	d192b010f921	evidence/tapeskip_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeskip_probe.py	d192b010f921				n/a	
-evidence/tapestart_probe.out	2a9ef757f16b	evidence/tapestart_probe.py			stated	file
-evidence/tapestart_probe.py	2a9ef757f16b				n/a	
+evidence/tapestart_probe.out		evidence/tapestart_probe.py			stated	file
+evidence/tapestart_probe.py					n/a	
 evidence/tapestop_probe.out	1466b9afdd3c	evidence/tapestop_probe.py			stated	file
 evidence/tapestop_probe.py	1466b9afdd3c				n/a	
 evidence/tapetail_after.out	5c620c87aa86				unknown	

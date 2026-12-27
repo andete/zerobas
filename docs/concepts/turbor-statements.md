@@ -58,10 +58,11 @@ A turbo R has a Z80, as every MSX, and an R800 that is several times as fast. BA
 | At the start | BASIC runs on |
 |---|---|
 | no disk in the drive, or one that is not formatted | the R800 |
-| a disk in the drive | the Z80, so that older programs keep their speed |
+| a disk made for MSX-DOS 2 | the R800 |
+| any other disk | the Z80, so that older programs keep their speed |
 | a cartridge with a BASIC program | the Z80 |
 
-[Measured](../../evidence/trbasiccpu.out) on the FS-A1GT and the FS-A1ST; a disk with MSX-DOS 2 was not tried.
+[Measured](../../evidence/trbasiccpu.out) on the FS-A1GT and the FS-A1ST; that is the choice between [MSX-DOS 2 and MSX-DOS 1](../../disk2/docs/start.md#on-a-turbo-r).
 
 ## No tape
 

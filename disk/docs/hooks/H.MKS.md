@@ -21,7 +21,7 @@ The string is built through BASIC's own entries, as on [how a hook works](../ove
 
 ## Our implementation
 
-`ms_mks` in [disk/kernel-errtext.asm](../../kernel-errtext.asm).
+`ms_mks` in [disk/kernel-rdblk.asm](../../kernel-rdblk.asm). BASIC's FRCSNG (`$2FB2`) goes on in page 1 for an integer and for the error on a string, where the disk ROM is. So our handler does those two itself.
 
 ## Differences from the reference
 

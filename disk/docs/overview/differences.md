@@ -18,6 +18,9 @@ that a program could see are listed first.
 - **A cartridge that claims RAM before the disk ROM:** the CF-3300 moves its drive-A DPB down; ours keeps it
   at $F195 (D-DPBMOVE).
 
+- **As the second disk ROM, under an MSX-DOS 2 cartridge:** DSKCHG does not fill the parameter block again.
+- **As the second disk ROM beside a third one:** ours stays out when another disk ROM or cartridge came between it and the master.
+
 ## Per entry
 
 - **[DSKCHG](../bios/DSKCHG.md):** 
@@ -28,7 +31,7 @@ that a program could see are listed first.
 - **[DSKIO](../bios/DSKIO.md):** 
   - B = 0: the references read 256 sectors; ours transfers nothing. Tracked as D-PHYDIOB0.
   - The working registers (F, HL and the rest) differ. Tracked as D-PHYDIOREGS.
-- **[GETDPB](../bios/GETDPB.md):** Ours reads the disk and fills the block of the format **on the disk**, whatever B says; with no disk it fails with A = 2 and the carry set. Tracked as D-GETDPBMEDIA.
+- **[GETDPB](../bios/GETDPB.md):** A, C and HL come back with other values. Tracked as D-GETDPBMEDIA.
 - **[FCLOSE](../bdos/FCLOSE.md):** The flags other than the carry (zero, sign, parity) differ after FCLOSE. Nothing known reads them.
 - **[FOPEN](../bdos/FOPEN.md):** Ours opens any extent: it does not refuse an extent the file does not reach. Tracked as D-FCBEXTENT.
 - **[SETDTA](../bdos/SETDTA.md):** The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.

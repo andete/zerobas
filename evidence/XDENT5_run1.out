@@ -4,7 +4,7 @@ WARNING: Var buf is never used on line 31 of file probes/bios/spec/xdent5.asm
   ref : jiffy=2e01 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9f7811879c9
   ours: jiffy=9000 typed=0 scncnt=01 newkey=ffffffffffffff7fffffff hkeyi,htimi=c9c9c9c9c9c38d3cc9c9
   CAP ref : 02200000a413742900e5f900020f040102010002700e00ca02030700e5e50291010001f9ef9700e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5
-  CAP ours: 02810146a401eb9500e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5004401f90000a40000e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5
+  CAP ours: 0700000ea41302ca00e5f900020f040102010002700e00ca02030700e5e5028900f9a401e59400e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5
   DIFF (31 unexcused byte(s)):
   CAP A002: ref=20 ours=81
   CAP A003: ref=00 ours=01

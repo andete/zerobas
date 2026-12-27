@@ -129,6 +129,16 @@ H_NODE          equ     $FEB7   ; MS-BASIC: the device of a name without one
 MOTOR_CNT       equ     $F1BF   ; (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi);
                                 ; the CF-3300 counts in this cell (evidence/AE_motorram.out)
 TIMI_SAVE       equ     $F1C0   ; (5 B) H.TIMI as found before this ROM claimed it; ms_timi ends there
+; As a second disk ROM (guest.asm) this ROM's memory is what it takes below the kernel's HIMEM: the CF-3300's
+; layout, motor to DPBs, and above them a copy of DSK_MEDIA and the cells at $F314, which are the kernel's then.
+DEVICE          equ     $FD99   ; PUBLISHED: the disk ROMs started so far in the ROM scan
+DRVTBL_S        equ     $FB21   ; PUBLISHED: four pairs, a disk ROM's drives and its slot
+G_HIMEM         equ     $F1C9   ; NOT-A-CELL: HIMEM after a kernel's INIT
+G_DRV           equ     $F1C5   ; guest: the drive in the mechanism, 0 A:, 1 B: (1 B)
+G_CMD           equ     $F1C6   ; guest: the transfer's FDC command (1 B)
+G_CELLS         equ     9       ; NOT-A-CELL: $F314 .. $F31C
+G_SAVE          equ     $F1B5   ; guest: the copy (9 B), right above the DPBs
+G_DPB           equ     $F18B   ; guest: the DPBs (42 B), from HIMEM up, as on the references
 MOTOR_FRAMES    equ     120     ; the motor's run-on after a transfer, in interrupts: the CF-3300's constant (2.0 s at
                                 ; its 60 Hz, 2.4 s at 50 Hz; evidence/AE_motorram.out). The NMS 1200 fixes 150 the
                                 ; same way, whatever the frequency (evidence/AE_motor60.out)

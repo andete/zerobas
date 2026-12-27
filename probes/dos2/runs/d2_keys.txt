@@ -1,0 +1,34 @@
+# what the line editor sends for the keys that zerobas-dos's d2_edit leaves open
+T:MODE 80
+K:ECHO abc
+K:\x1d\x1d
+K:\x1c
+K:\x1c
+K:\x1c
+K:\x1d\x1d\x03
+P:
+K:ECHO abc
+K:\x1d\x12
+K:\x12
+K:\x12X
+K:\x1c\x7f
+K:\x08
+K:\x0b
+K:\x7f
+K:\x1b
+K:ECHO a\x09b
+K:\x1d\x1d
+K:Q
+K:\x1c
+K:\x08
+K:\x0bECHO\x01
+K:\r
+P:
+K:\x0a\x02\x06\x0d
+P:
+K:ECHO abc
+K:\x1d\x1d\x1b
+K:\x1e
+K:\x1d\x1d\x1f
+K:\r
+P:

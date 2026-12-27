@@ -172,6 +172,14 @@ wr_head:
                 call    dout_pos
                 ld      (hl),0
                 ret
+; fill -- BC + 1 bytes from HL := A. Out: BC = 0, HL and DE = the last byte and the one behind it; A and flags' Cy kept.
+fill:
+                ld      d, h
+                ld      e, l
+                inc     de
+                ld      (hl), a
+                ldir
+                ret
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,
@@ -208,24 +216,8 @@ bb_mark:
                 call    dbt_clr             ; and over the sector the tag names (RDBLK's and SEQREAD's cache)
                 ld      (BASENT_REQ), hl
                 ld      a, h                ; (kept across the copy)
-                ld      hl, basent_tramp
-                ld      de, SECTOR_BUF
-                ld      bc, basent_tramp_end - basent_tramp
-                ldir
-                ; Under another BASIC the main ROM's $4002 is not a cartridge INIT, so the restart is the host's
-                ; own reset: its BIOS reruns every cartridge INIT, ours too, which finds the mark (kept across the
-                ; reset) and comes back with the date kept and no DOS boot.
-                ld      b, a
-                ld      a, (ZB_HOST)        ; does zerobas BASIC host this ROM? Evidence: evidence/AE_msx2host_boottrace.out
-                cp      ZB_HOST_SIG
-                ld      a, b
-                jr      z, bb_zb
-                ld      hl, SECTOR_BUF + (bt_boot - basent_tramp)
-                ld      (hl), $C7           ; rst 0 over the copy's `ld hl,($4002)`
-bb_zb:
-                cp      'A'                 ; from a program or a boot loader the hooks stay, as on the
-                jp      nz, SECTOR_BUF + (bt_keep - basent_tramp) ; references (a game's loader takes the
-                jp      SECTOR_BUF          ; machine back through H.CHPU); after MSX-DOS they go
+                call    put_block
+                dw      basent_tramp_end - basent_tramp, SECTOR_BUF
 ; basent_tramp -- position-independent: no absolute jumps or calls inside it.
 ; Evidence: evidence/basent_hooks.out, evidence/basent_boothook.out.
 basent_tramp:
@@ -260,6 +252,20 @@ bt_boot:
                 ld      hl, ($4002)         ; the main ROM's cartridge INIT
                 jp      (hl)
 basent_tramp_end:
+                ; Under another BASIC the main ROM's $4002 is not a cartridge INIT, so the restart is the host's
+                ; own reset: its BIOS reruns every cartridge INIT, ours too, which finds the mark (kept across the
+                ; reset) and comes back with the date kept and no DOS boot.
+                ld      b, a
+                ld      a, (ZB_HOST)        ; does zerobas BASIC host this ROM? Evidence: evidence/AE_msx2host_boottrace.out
+                cp      ZB_HOST_SIG
+                ld      a, b
+                jr      z, bb_zb
+                ld      hl, SECTOR_BUF + (bt_boot - basent_tramp)
+                ld      (hl), $C7           ; rst 0 over the copy's `ld hl,($4002)`
+bb_zb:
+                cp      'A'                 ; from a program or a boot loader the hooks stay, as on the
+                jp      nz, SECTOR_BUF + (bt_keep - basent_tramp) ; references (a game's loader takes the
+                jp      SECTOR_BUF          ; machine back through H.CHPU); after MSX-DOS they go
 ; bld_vram -- BLOAD ,S and BSAVE ,S: HL bytes between VRAM at DE and the file. As the CF-3300 (evidence/
 ; AE_loadregs.out: BLOAD ,S is one RDBLK of the whole length into the free RAM, then the copy; evidence/
 ; AE_savespeed.out: its BSAVE ,S writes 4 KB in 5 sector commands), each pass moves as much as ram_room holds: one
@@ -388,7 +394,6 @@ hsy_boot:
                 or      a                   ; Cy = 0: the step-5 call
                 ; CALL SYSTEM calls the boot sector it just read: code from the disk, in no image;
                 ; the boot protocol hands it Cy, and DE / HL as on the CF-3300
-                ; z80flow: targets external reads=DE,HL,F
                 call    BOOT_ENTRY
                 ld      a,1
                 ld      ($F340),a           ; MSX-DOS's cold/warm seed: WARM
@@ -422,13 +427,18 @@ ig_out:
                 ld      (DISKSLOT_OK), a    ; 0: no disk ROM
                 ret
 ig_init:
+                ld      a, (DEVICE)         ; 1 .. $7F: another disk ROM, a DOS 2 kernel, came first
+                dec     a
+                cp      $7F
+                jp      c, g_init
+                scf
                 ; A cartridge scanned before us that claimed N bytes leaves HIMEM = $F380 - N. Measured on
                 ; both references as a black box: they install anyway, keep every cell of $F1C9-$F37F at its
                 ; address (written over the claim) and move every number they publish -- HIMEM at each claim
                 ; step, FRE, the $4030 value (and with it MSX-DOS's $0006), DRVTBL+1 / +3 -- down by exactly N.
                 ; So do we, for N <= NMAX (the CF-3300's 473): our first own cell below $F1C9 is HOOK_SLOT
                 ; ($F1C8), which N = 440 reaches. Above NMAX (or a HIMEM over $F380) decline as SHIFT held
-                ; does (see ig_dpb). Cy is SET here (the jr c above), so the sbc gives HIMEM - $F381 = -N-1,
+                ; does (see ig_dpb). Cy is SET here, so the sbc gives HIMEM - $F381 = -N-1,
                 ; and adding NMAX+1 carries iff 0 <= N <= NMAX.
                 ; CLEAN-ROOM: HIMEM ($FC4A, MSX2 TH work area) and the references' published cells,
                 ; read as a black box; own code. HL / DE are free: init reads A only.
@@ -446,6 +456,45 @@ ig_init:
                 xor     a
                 ld      (VERIFY_F), a       ; VERIFY starts OFF (an own cell, nothing else clears it)
                 jp      sltwrk_pub          ; publish SLTWRK, then init
+
+
+
+; ms_nofo -- H.NOFO, OPEN's mode known: C = the mode, A = the file number (kept), HL = the text after `AS n`.
+; A sequential mode returns BC = $0100. Random (4) takes `LEN = n` (FRMQNT; 1..256, 256 without it): DE = the length,
+; BC = 1, HL past it; ms_nulo keeps it for the file. Out of 1..256: Illegal function call.
+; Contract: disk/docs/hooks/H.NOFO.md.
+ms_nofo:
+                push    af                  ; [A = the file number, kept]
+                ld      a,c
+                cp      4
+                ld      bc,$0100
+                jr      nz,mnf_ret
+                ld      de,256
+                call    skip_sp
+                cp      $FF                 ; LEN's two-byte token
+                jr      nz,mnf_set
+                inc     hl
+                ld      a,(hl)
+                cp      $92
+                jr      nz,hsy_syn          ; Syntax error
+                inc     hl
+                call    skip_sp
+                cp      $EF                 ; `=`
+                jr      nz,hsy_syn
+                inc     hl
+                call    hkd_num             ; DE = the value
+                dec     de                  ; 1..256 -> 0..255
+                ld      a,d
+                inc     de
+                or      a
+                ld      a,5                 ; Illegal function call
+                jr      nz,hsy_err          ; (hsy_err: jp hk_err_exit)
+mnf_set:
+                ld      (GP_RECLEN),de
+                ld      bc,1
+mnf_ret:
+                pop     af
+                ret
 
 
 
@@ -470,46 +519,6 @@ swr_r:
                 ret     c
                 ex      de, hl              ; past it (or at it): the end
                 ret
-; ms_nofo -- H.NOFO, OPEN's mode known: C = the mode, A = the file number (kept), HL = the text after `AS n`.
-; A sequential mode returns BC = $0100. Random (4) takes `LEN = n` (FRMQNT; 1..256, 256 without it): DE = the length,
-; BC = 1, HL past it; ms_nulo keeps it for the file. Out of 1..256: Illegal function call.
-; Contract: disk/docs/hooks/H.NOFO.md.
-ms_nofo:
-                push    af                  ; [A = the file number, kept]
-                ld      a,c
-                cp      4
-                ld      bc,$0100
-                jr      nz,mnf_ret
-                ld      de,256
-                call    skip_sp
-                cp      $FF                 ; LEN's two-byte token
-                jr      nz,mnf_set
-                inc     hl
-                ld      a,(hl)
-                cp      $92
-                jr      nz,hsy_syn          ; Syntax error
-                inc     hl
-                call    skip_sp
-                cp      $EF                 ; `=`
-                jr      nz,hsy_syn
-                inc     hl
-                ld      ix,$542F            ; FRMQNT: DE = the value
-                call    CALBAS
-                dec     de                  ; 1..256 -> 0..255
-                ld      a,d
-                inc     de
-                or      a
-                ld      a,5                 ; Illegal function call
-                jr      nz,hsy_err          ; (hsy_err: jp hk_err_exit)
-mnf_set:
-                ld      (GP_RECLEN),de
-                ld      bc,1
-mnf_ret:
-                pop     af
-                ret
-
-
-
 ; fdc_seek -- seek to track D, wait. Entered only by `call`.
 fdc_seek:
                 ; No seek when the head is already on track D: with verify, each seek's ID read
@@ -525,10 +534,6 @@ fdc_seek:
                 ld      (FDC_DATA), a
                 ld      a, CMD_SEEK
                 jp      fdc_cmd         ; fdc_restore's store
-; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers BC, DE, HL, F.
-fcb_size_keep:
-                ld      de, BDOS_WRBYTES
-                jp      fcb16_de
 ; dev_seek -- RDBLK's positioning (k47b2_body): a file goes to k47b2_seek. CON reads typed lines: the
 ; transfer loop's byte source becomes dnb (k47b2_nextbyte), through BDOS_BYTESLEFT +3 = $80 + the index in the
 ; line held in FAT_MBUF (+1 its length, 0: none yet); no whole-sector run (RDBLK_BUFPOS 512, BYTESLEFT +2 0).
@@ -572,6 +577,11 @@ db_fail:
                 ld      b, a
                 ld      a, h
                 scf
+                ret
+; g_prm -- the kernel's prompt, in a routine of its own: 2.20's drops one return address and goes back to g_sel, a plain
+; RET there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
+g_prm:
+                call    $F24F
                 ret
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
@@ -733,7 +743,7 @@ ccd_out:
 p0_env_tab:
                 dw      $000C, BR_RDSLT ; RST 8  RDSLT  -- page-3 bridges to the
                 dw      $0014, BR_WRSLT ; RST 10 WRSLT     main BIOS's own entries
-                dw      $001C, BR_CALSLT ; RST 18 CALSLT    (br1_tmpl, pageenv.asm)
+                dw      $001C, BR_CALS  ; RST 18 CALSLT    (br_cals_tmpl, runtime.asm)
                 dw      $0024, BR_ENASLT ; ENASLT
                 dw      $0030, BR_CALLF ; RST 30 CALLF
                 ; (no $0005 entry: the CF-3300's page 0 has none at the boot code's entry;

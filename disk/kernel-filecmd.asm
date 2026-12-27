@@ -323,8 +323,7 @@ hfb_end:
                 ld      sp,hl
                 pop     hl
                 ld      (DOS_DTAPTR),hl     ; the DTA as it was
-                ld      a,(DISKOP_ERR)
-                or      a
+                call    derr
                 jp      nz,hkf_io
                 ; The screen form leaves the cursor where the last entry ended (CF-3300, measured); the printer form
 ; puts the head column back to 0, but only when something was emitted: on no match both machines
@@ -366,9 +365,8 @@ de_name:
                 inc     hl                  ; bytes are printable, so the OR of the three is
                 or      (hl)                ; exactly ' ' only when all three are spaces
                 cp      ' '
+                jr      z,de_dot
                 ld      a,'.'
-                jr      nz,de_dot
-                ld      a,' '
 de_dot:
                 call    df_out
                 pop     hl
@@ -445,91 +443,84 @@ hd_line:
                 ld      (BUF+3),hl          ; and a zero link: no line follows
                 ld      hl,BUF
                 jp      fb_stmt_end
-; br6_tmpl: CALSLT for a page-1 / page-2 target with page 0 left as the caller's RAM, so a DOS
-; program's buffer below $4000 is not the BIOS while the callee writes it (GETDPB's DPB; the CF-3300
-; runs the callee this way). Page 3 cannot switch itself, so the slot work goes through BR_ENASLT
-; (maps the BIOS in for the switch only, restores page 0): save the caller's slot for page p, ENASLT
-; the target, call it, ENASLT the caller's back. The save word rides the stack, so a callee that
-; CALSLTs cannot clobber it. A page-0 or page-3 target uses the BIOS's CALSLT. Interrupts:
-; BR_ENASLT leaves them off, as the CF-3300's CALSLT returns. LDIR'd to BR6_RAM by install_dos_env;
-; runs from page-3 RAM, so `jr` within and the BR_* / BC_* equates for every absolute reference to itself.
-;   in: IYH = the slot, IX = the address, AF / BC / DE / HL for the target
-; Evidence: evidence/getdpb_entry.out.
-br6_tmpl:
-br_cals_tmpl:
+; wrseq_wr_writeback -- the FCB (IX) after a WRITTEN sequential record (wrseq_body calls this
+; only on A=$00; spec-diskbasic-option-closure.md item 5). Fully register-transparent:
+; preserves AF/BC/DE/HL so wrseq_body returns bdos_seqwrite's exact registers (the kernel
+; mirrors H := B, L := A). Everything comes from this FCB and this call alone, not from a
+; counter shared by all FCBs and both directions:
+;   +32 CR / +12 EX   := R + 1, R = this FCB's own EX * 128 + CR (fcb_rec / fcb_setrec)
+;   +20..23, +24      := fcb_mark_written (BDOSX8)
+;   +16..19           := BDOS_WRBYTES, the size so far (FMAKE zeroed it; stock keeps it)
+;   +26/27            := BDOS_WRFIRST (bsw_first sets it on the first record)
+;   +28/29, +30/31    := BDOS_WRCLUS, the cluster just written, and ITS index in the chain:
+;                        WRBLK_CURSEC = n, the sector swr_pos placed the record in, through
+;                        wfk_cache (spc_div(n)), so a later RDBLK / WRBLK walks from the
+;                        right base through ci_cache.
+wrseq_wr_writeback:
                 push    af
-                ld      a, ixh
-                and     $C0
-                jr      z, bcs_old          ; page 0: the BIOS's CALSLT
-                cp      $C0
-                jr      z, bcs_old          ; page 3: likewise
-                push    hl
-                push    de
                 push    bc
-                ld      d, a                ; D = the page's address high byte ($40 / $80)
-                rlca
-                rlca
-                ld      b, a                ; B = p (1 / 2)
-                in      a, ($A8)
-                call    BC_FIELD
-                ld      c, a                ; C = the caller's primary slot for page p
-                ld      hl, EXPTBL
-                add     a, l
-                ld      l, a
-                bit     7, (hl)
-                jr      z, bcs_have         ; not expanded: the primary is the slot
-                ld      a, l
-                add     a, SLTTBL - EXPTBL  ; SLTTBL[primary]
-                ld      l, a
-                ld      a, (hl)
-                call    BC_FIELD            ; its subslot for page p
-                rlca
-                rlca
-                or      c
-                or      $80
-                ld      c, a                ; C = $80 | sub << 2 | primary
-bcs_have:
-                ld      e, c                ; E = the caller's slot, D = the page
-                ld      (BC_TMP), de
-                ld      h, d
-                ld      a, iyh
-                call    BR_ENASLT           ; the target's slot into page p
-                pop     bc
-                pop     de
+                push    de
+                push    hl
+                call    fcb_next            ; CR / EX := R + 1
+                call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared (BDOSX8)
+                call    fcb_size_keep       ; +16..19
+                ld      hl, (BDOS_WRFIRST)
+                call    set_hl_first
+                ld      hl, (BDOS_WRCLUS)
+                ld      (FAT_CURCLUS), hl   ; wfk_cache's source: the cluster just written
+                call    wfk_cache           ; +28/29 := it, +30/31 := spc_div(WRBLK_CURSEC)
+wfk_pops:                                   ; (the disk banner's exit too)
                 pop     hl
-                pop     af                  ; the caller's registers for the target
-                ld      iy, (BC_TMP)        ; (IY is CALSLT's input only: free now)
-                push    iy                  ; [the save word][the caller's return]
-                call    BC_JPIX             ; the target -- page 0 the caller's RAM
-                ex      (sp), hl            ; HL = the save word (H page, L slot);
-                push    af                  ; the target's HL waits on the stack
-                push    bc
-                push    de
-                ld      a, l
-                call    BR_ENASLT           ; the caller's slot back into page p
                 pop     de
                 pop     bc
                 pop     af
-                pop     hl                  ; the target's answer, every register
                 ret
-bcs_old:
-                pop     af
-                push    hl
-                ld      hl, $001C           ; CALSLT, through the BIOS (br_go)
-                jp      BR_GO
-bc_field_tmpl:                              ; A := (A >> 2B) AND 3 (B = p, kept)
-                push    bc
-bcf_lp:
-                rrca
-                rrca
-                djnz    bcf_lp
-                pop     bc
-                and     3
+; clk_get -- H, L, D := the clock chip's three numbers at register C and below: year - 1980, month, day from
+; CLK_YEAR; hour, minute, second from CLK_HOUR. 0, 0, 0 without a chip. The clock stands still meanwhile, as on the
+; references, so no digit moves between two reads. Out: A = 0; trashes BC.
+clk_get:
+                ld      hl, 0
+                ld      d, l
+                ld      a, (CLK_FOUND)
+                or      a
+                ret     z
+                xor     a
+                call    clk_mode
+                call    clk_rd2
+                ld      h, a
+                call    clk_rd2
+                ld      l, a
+                call    clk_rd2
+                ld      d, a
+clk_run:                                    ; the clock runs again, its time in view; A = 0
+                ld      a, 8
+                call    clk_mode
+                xor     a
                 ret
-bc_jpix_tmpl:
-                jp      (ix)
-bc_tmp_tmpl:    dw      0
-br6_end:
+; clk_find -- CLK_FOUND := $FF when the clock chip answers, 0 when not: a register of its free RAM (block 2) keeps
+; what is written to it. The register gets its own value back.
+; CLEAN-ROOM: the chip's published register map (MSX2 Technical Handbook, clock-IC) and the flag cell's value on five
+; disk ROMs, read as RAM.
+clk_find:
+                ld      a, $0A
+                call    clk_mode            ; block 2
+                xor     a
+                out     (CLK_REG), a
+                in      a, (CLK_DATA)
+                ld      b, a
+                cpl
+                out     (CLK_DATA), a
+                in      a, (CLK_DATA)
+                xor     b
+                and     $0F                 ; $0F: all four bits turned over
+                ld      c, a
+                ld      a, b
+                out     (CLK_DATA), a
+                ld      a, c
+                add     a, $F1
+                sbc     a, a
+                ld      (CLK_FOUND), a
+                jr      clk_run
 ; Evidence: probes/disk/dskchg.asm, probes/disk/rndfcb.asm, evidence/bisect_A_inpquote.out,
 ;   evidence/diskngram.py, evidence/dskchg_stock2.out, evidence/rndfcb_stock.out.
 

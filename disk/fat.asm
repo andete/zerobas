@@ -69,7 +69,7 @@ drb_lp:
                 jr      nz, drb_lp
                 ret
 ; dc_unk -- dskchg_body's reading answer (disk/docs/bios/DSKCHG.md): the DPB at HL
-; brought up to date (getdpb reads the boot sector; DE = the entry HL + 19, dpb_copy's ldir),
+; brought up to date (getdpb reads the boot sector; DE = the entry HL + 19, getdpb's ldir),
 ; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
 ; differs from C, else B 0 (both references, the VG-8020 + NMS 1200 and the CF-3300, answer
 ; B $FF for C $F8 on the $F9 disk). An unreadable disk: getdpb's Cy / A, B 0. (HL: the DPB's
@@ -89,6 +89,11 @@ dc_unk:
                 dec     b                   ; B $FF, changed
                 or      a                   ; Cy = 0 (a media byte is never 0)
                 ret
+; off_sec -- HL := (A with the carry added : HL) >> 9, a byte offset's sector.
+off_sec:
+                adc     a, 0
+                ld      l, h
+                ld      h, a
 ; hl_shr1 -- HL >>= 1 (Cy = the bit shifted out; A and the rest kept).
 hl_shr1:
                 srl     h
@@ -181,7 +186,7 @@ imf_clean:
 ff_endslot:
                 call    ff_slot
                 call    dl_here             ; the search stopped at the end mark
-                jp      ff_endmark
+                jr      ff_endmark
 ; db_more -- dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
 db_more:
                 jp      c, db_fail
@@ -208,8 +213,7 @@ rnp_flt:
                 or      e
                 jr      nz, rnp_ovf
                 bit     7, h
-                jr      nz, rnp_ovf         ; -32768 and below
-                xor     a
+                jr      nz, rnp_ovf         ; -32768 and below (A = 0: DE is)
                 sub     l
                 ld      l, a
                 sbc     a, a
@@ -261,13 +265,6 @@ drc_set:
                 pop     hl
                 pop     de
                 ret
-; pg0_mainrom_out - restore page 0 from PG_SV_A8 (the RAM slot's own secondary is never
-; touched, so its page-0 subslot is intact). Clobbers A.
-; Evidence: evidence/hole477_probe.py.
-pg0_mainrom_out:
-                ld      a, (PG_SV_A8)
-                out     ($A8), a
-                ret
 ; ff_endmark -- fat_find's end-of-directory exit (basic/fat-prim-body.inc): the entry's
 ; frame dropped, Cy = 1 not found.
 ff_endmark:
@@ -276,6 +273,13 @@ ff_endmark:
 ff_notfound:
                 scf
                 ret
+; dskio_next_hl -- HL := P1_DEST + 512, the next sector's buffer; on to dskio_bump.
+dskio_next_hl:
+                ld      hl, (P1_DEST)
+dskio_bump2:                                ; HL + 512
+                inc     h
+                inc     h
+                jp      dskio_bump
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured)
 ; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
@@ -301,10 +305,7 @@ k_4788:         jp      rdrnd_body          ; $4788: BDOS $21 RDRND canonical en
 ; finds the block through FILTAB). Clobbers nothing else.
 rnd_rec:
                 call    dout_pos            ; HL = block+6
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL = block+9
-                ret
+                jp      hl_3                ; block+9
                 ds      $4793 - $, $00      ; pad up to the $4793 entry
 k_4793:         jp      wrrnd_body          ; $4793: BDOS $22 WRRND canonical entry
 ; skip_sp -- HL past the blanks at it; A = the first other character (NAME's `AS`, COPY's
@@ -352,6 +353,10 @@ bb_term:
                 jp      z, cc_basic
                 xor     a
                 ret                         ; MSX-DOS: nothing
+; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
+hkd_chr:
+                ld      ix, $4666
+                jp      hkd_calbas
                 ds      $47D1 - $, $00      ; pad up to the $47D1 entry
 k_47D1:                                      ; $47D1: BDOS $28 WRZER canonical entry (a veneer: MSX-DOS calls it)
 ; wrz_ent: WRZER writes 128-byte records whatever the FCB's record size, and keeps +15
@@ -374,17 +379,14 @@ wrz_ent:
 fat_dir_start:
                 ld      hl, (FAT_FIRSTROOT)
                 ld      (FAT_DIRSEC), hl
-                call    fat_rootsecs
-                ld      (FAT_DIRREM), hl
-                ret
 
 ; fat_rootsecs -- HL := root-directory sectors = FAT_FIRSTDATA - FAT_FIRSTROOT.
 ; Clobbers DE, F.
-fat_rootsecs:
                 ld      hl, (FAT_FIRSTDATA)
                 ld      de, (FAT_FIRSTROOT)
                 or      a
                 sbc     hl, de
+                ld      (FAT_DIRREM), hl
                 ret
 
 ; --- FDC: Type II transfers wait for their first DRQ with interrupt windows ---
@@ -503,7 +505,25 @@ fx_out:
 ; FCB #0): the block's read-ahead cleared and +6 at the last index, then one byte read ahead. Clobbers A, BC,
 ; DE, HL.
 din_open_fcb:
-                call    din_take            ; nothing held (HL = its cell)
+                ; nothing held (HL = its cell)
+
+
+
+
+; The CF-3300's one-byte read-ahead lives in the channel block's header: +3 = a
+; byte fetched and not yet consumed ($00 = none, so a NUL read ahead is lost, as
+; on the CF: "A" 00 "B" read with INPUT$(1) / EOF() / INPUT$(1) gives 65 0 66),
+; +6 = the index of the last byte fetched from the record. OPEN fills and reads
+; one ahead; a fetch at the record's last index loads the next one
+; (evidence/AE_bfiles_in2.out, AE_bfiles_in7.out).
+
+                ; (falls into din_take)
+; din_take -- consume the byte din_peek saw: +3 := 0. A and the flags are kept;
+; HL clobbered. IX = the row.
+                push    af
+                call    din_held
+                ld      (hl), 0
+                pop     af
                 inc     hl
                 inc     hl
                 inc     hl
@@ -531,29 +551,10 @@ dpk_have:
                 or      a
                 ret
 
-
-
-
-; The CF-3300's one-byte read-ahead lives in the channel block's header: +3 = a
-; byte fetched and not yet consumed ($00 = none, so a NUL read ahead is lost, as
-; on the CF: "A" 00 "B" read with INPUT$(1) / EOF() / INPUT$(1) gives 65 0 66),
-; +6 = the index of the last byte fetched from the record. OPEN fills and reads
-; one ahead; a fetch at the record's last index loads the next one
-; (evidence/AE_bfiles_in2.out, AE_bfiles_in7.out).
-
-                ; (falls into din_take)
-; din_take -- consume the byte din_peek saw: +3 := 0. A and the flags are kept;
-; HL clobbered. IX = the row.
-din_take:
-                push    af
-                call    din_held
-                ld      (hl), 0
-                pop     af
-                ret
-
 ; din_held -- HL = &block+3, the read-ahead byte. Clobbers A.
 din_held:
                 call    dout_blk
+hl_3:                                       ; HL += 3
                 inc     hl
                 inc     hl
                 inc     hl
@@ -782,39 +783,32 @@ bf_lp:
 bd_invalid:     db      "Invalid date"          ; runs on into bd_prompt
 bd_prompt:      db      13, 10, "Enter date (M-D-Y):", 0
 
-; page-3 slot bridge: br_callf
-; Third piece of the page-3 slot bridges (see br1_tmpl, pageenv.asm). br_callf: RST 30h's
-; inline operand is copied to BR_CFOP and the BIOS's own CALLF reads it there; it
-; returns to BR_CFOP + 3, a `jp BR_BACK`, with the caller's return (past the operand)
-; underneath. br_go / br_frame: br5 (kernel.asm).
-br2_tmpl:
-br_callf_tmpl:
-                ex      (sp), hl            ; HL -> slot, lo, hi
-                push    af
-                ld      a, (hl)
-                ld      (BR_CFOP), a
-                inc     hl
-                ld      a, (hl)
-                ld      (BR_CFOP + 1), a
-                inc     hl
-                ld      a, (hl)
-                ld      (BR_CFOP + 2), a
-                inc     hl                  ; the caller's return: past the operand
-                ; BR_CALS, the page-0-RAM CALSLT, makes the call, not the
-                ; BIOS's CALLF: that one maps the BIOS into page 0 for the call, and a
-                ; boot code reading MSXDOS.SYS into its DTA at $0100 through the $F37D
-                ; door (RST 30h, the CF-3300's) would then write it into the BIOS.
-                ; A page-0 / page-3 target still takes the BIOS's CALSLT (BR_CALS's bcs_old). $80 is slot 0 with
-                ; the BIOS paged in, whether slot 0 is expanded or not, as on the MSX2 machines and the VG-8020 with
-                ; an external drive; the CF-3300 alone calls the RAM there (evidence/bootcallf_gen.out).
-                pop     af
-                ex      (sp), hl            ; [past the operand], HL = the caller's
-                ld      ix, (BR_CFOP + 1)   ; IX = the address
-                ld      iy, (BR_CFOP - 1)   ; IYH = the slot id (IYL: don't care)
-                jp      BR_CALS
-br2_end:
-
-                ; Evidence: tools/check_disk_walls.py.
+; ms_blk -- HL = the block of file A (FILTAB's list): past MAXFIL is Bad file number (52), a closed one File
+; not open (59). Clobbers DE.
+ms_blk:
+                ld      d,a
+                ld      a,(MAXFIL)
+                cp      d
+                ld      a,52
+                jr      c,msb_err
+                ld      a,d
+                call    ft_blk              ; HL = the block (disk/kernel-chanout.asm)
+                ld      a,(hl)
+                or      a
+                ret     nz
+                ld      a,59                ; File not open
+msb_err:
+                jr      err_exit_x
+; gtime_body -- BDOS $2C GTIME: BC = HL = hour and minute, D = second, E = 0, A = 0. Without a clock chip
+; 00:00:00 (R-BS-TIME).
+; Evidence: evidence/AE_xclkdos_msx2.out.
+gtime_body:
+                ld      c, CLK_HOUR
+                call    clk_get
+                ld      b, h
+                ld      c, l
+                ld      e, a
+                ret
 dir_nextsec:
                 ld      hl, (FAT_DIRSEC)
                 inc     hl
@@ -883,6 +877,7 @@ fbf_dev:
 fbf_bad:
                 ld      a, 56               ; Bad file name
 fbf_raise:
+err_exit_x:
                 jp      hk_err_exit
 ; msn_nowild -- 56, Bad file name, when the name in DISK_FCB_NAME has a `?` or `*`, a character that is not allowed,
 ; a blank before another character of its field, or a blank as its first character, as the VG-8020 + NMS 1200 answers OPEN
@@ -919,11 +914,7 @@ fb_fstr:
                                             ; FILES, as on the CF-3300
                 ld      c, (hl)
                 ld      b, 0
-                inc     hl
-                ld      a, (hl)
-                inc     hl
-                ld      h, (hl)
-                ld      l, a                ; HL = the bytes, BC = the length
+                call    str_at                ; HL = the bytes, BC = the length
                 ld      de, SECTOR_BUF
                 ld      a, '"'
                 ld      (de), a
@@ -1047,15 +1038,15 @@ f83_sskip:
 f83_rej:
                 pop     de                  ; CF is f83_char's
                 ret
-; ms_dget -- H.DGET, GET / PUT. Contract: disk/docs/hooks/H.DGET.md. The verb in C is kept in GP_FLAGS until
-; the transfer. `,n` is read with FRMEVL, then rnd_parse's domain; none is the next record, LOC + 1; record 0
+; ms_dget -- H.DGET, GET / PUT. Contract: disk/docs/hooks/H.DGET.md. The verb, bit 7 of slot 2 (set for PUT), is
+; kept in GP_FLAGS until the transfer. `,n` is read with FRMEVL, then rnd_parse's domain; none is the next record, LOC + 1; record 0
 ; is Illegal function call. DE = slot 4 on the way out.
 ms_dget:
                 ei
-                ld      a,c
-                ld      (GP_FLAGS),a        ; the verb, for mdg_xfer
                 ld      iy,6
                 call    chd_top             ; IX = past slot 2
+                ld      a,(ix-1)
+                ld      (GP_FLAGS),a        ; the verb, for mdg_xfer
                 ld      e,(ix+2)
                 ld      d,(ix+3)
                 push    de                  ; [slot 4]
@@ -1087,13 +1078,12 @@ mdg_nonum:
                 add     hl,de
                 ld      de,GP_RECNO
                 call    copy4
-                ld      hl,GP_RECNO
-                ld      b,4
+                ld      hl,GP_RECNO         ; at most $FFFFFFFE, for a failed transfer leaves n - 1: no carry past the 4th byte
 mdg_inc:
                 inc     (hl)
                 jr      nz,mdg_have
                 inc     hl
-                djnz    mdg_inc
+                jr      mdg_inc
 mdg_have:
                 ld      hl,GP_RECNO
                 ld      a,(hl)
@@ -1159,142 +1149,98 @@ lc_one:
 ; access, B = 0 "unknown" after a few seconds with the DPB at HL refreshed; Cy = 0.
 ; (dskchg itself was a `jp dskchg_body` veneer; its callers jump there.)
 
-; --- getdpb: build the Drive Parameter Block from the BPB ($4016 disk-ROM entry) ---
-;
-; This is the provider-direction surface (docs/archive/disk/expansion-protocol.md §4a): a real
-; MSX-BASIC / MSX-DOS host calls $4016 to obtain the mounted volume's geometry as a DPB
-; (a black-box trace of BLOAD/SAVE on the CF-3300 showed Disk BASIC does call GETDPB).
-; zerobas's own loader path never calls
-; $4016 -- it derives geometry straight from the BPB (fat_mount) -- but a foreign host does.
-;
-; Contract: disk/docs/bios/GETDPB.md (the MSX disk-ROM interface; Nextor 2.1 Driver Development
-; Guide §4.5.3). Where ours differs (it reads the disk): that page's Differences.
-;
-; DPB field layout and encodings: MSX2 Technical Handbook §3, Figure 3.11 (DPB
-; structure), and the Nextor 2.1 Driver Development Guide §4.5.3 field formulas.
-; The layout was checked field for field against a black-box GETDPB trace of the
-; National CF-3300 on a 720 KB image (carry=0, DPB bytes read out of RAM; the
-; reference ROM's code was never read). See disk/PROVENANCE.md §DPB.
-;
-; fat_mount already parses the BPB into scratch (FAT_FATSTART / FAT_FIRSTROOT /
-; FAT_FIRSTDATA / FAT_NUMFATS / FAT_SECPERFAT) and leaves the
-; boot sector in FAT_MBUF, so dpb_fill reuses those and reads the remaining raw BPB
-; fields (media, sector size, root-entry count) from FAT_MBUF.
-; GETDPB is the disk driver's $4016 entry (disk/init.asm), reached by MSX-DOS and by
-; our own init, never by BASIC (whose loader drives DSKIO $4010).
-; Evidence: probes/disk/dskchg.asm, evidence/dskchg_stock.out.
+; --- getdpb: the Drive Parameter Block of the disk in the drive ---
+; For this ROM itself: INIT, and DSKCHG's reading answer. The mount (fat_mount) reads the FAT's media byte and fills the
+; mounted drive's DPB for it (dpb_mnt); the caller gets a copy. The published entry is gdp_ext, below.
+; Fields: MSX2 Technical Handbook, 3, figure 3.11, checked against a black-box GETDPB of the CF-3300 for a 720 KB disk
+; (disk/PROVENANCE.md, DPB).
+;   in:  HL = the DPB (its drive byte stays)
+;   out: Cy = 0, DE = HL + 19; Cy = 1: the FAT could not be read, or holds no media byte
 getdpb:
-                ; HL = DPB base - 1 (Nextor §4.5.3). GETDPB fills from base+1 (media)
-                ; onward; base+0 (drive number) is the caller's, not ours. So the
-                ; first byte we write (media) lands at HL+1 (the CF-3300 trace: with
-                ; HL = $C0FF the reference wrote the media byte at $C100).
                 inc     hl                  ; HL -> DPB +1 (media ID), = caller HL + 1
                 push    hl                  ; keep DPB+1 pointer across fat_mount
-                call    fat_mount           ; parse BPB; fills the mounted drive's DPB (dpb_mnt)
+                call    fat_mount           ; fills the mounted drive's DPB (dpb_mnt)
+                call    nc, dpb_ptr         ; HL = the mounted drive's DPB, Cy = 0
                 pop     de                  ; DE = the caller's DPB +1
-                ret     c                   ; boot-sector read failed -> Cy = 1
-                ; The drive's own DPB ($F195 A / $F1AA B, the CF-3300's places) is the one
-                ; the encoder below filled; the caller gets a copy.
-; dpb_copy -- getdpb's tail: the mounted drive's DPB +1 .. +18 into the caller's DE = its DPB +1;
-; Cy = 0.
-dpb_copy:
-                push    de                  ; dpb_ptr trashes DE on drive B
-                call    dpb_ptr             ; HL = the mounted drive's DPB
-                pop     de
+                ret     c                   ; the FAT could not be read
                 inc     hl                  ; +1 .. +18: media through the first root sector
                 ld      bc, 18
                 ldir
-                or      a                   ; Cy = 0 success
-                ret
-; dpb_fill -- the CF-3300's DPB encoding from fat_mount's cells and the boot sector in FAT_MBUF,
-; into HL = DPB +1 .. +18. Out: Cy = 0. Trashes AF, BC, DE, HL.
-dpb_fill:
-                ; +1 media ID = BPB media descriptor (boot sector +21). TH Fig 3.11
-                ; "media ID"; ECMA-107 / MS FAT spec media byte. (= $F9 on 720 KB.)
-                ld      a, (FAT_MBUF + 21)
-                ld      (hl), a
-                inc     hl                  ; HL -> DPB +2
-
-                ; +2..3 sector size (LE) = BPB bytes-per-sector. TH Fig 3.11; $0200 (512) was
-                ; validated at mount, so copy the BPB word verbatim.
-                ld      de, (FAT_MBUF + BPB_BYTSPERSEC)
-                call    st_de_inc           ; HL -> DPB +4 (st_de_inc: basic/fat-prim-body.inc)
-
-                ; +4 directory mask = (sector size / 32) - 1  (Nextor §4.5.3).
-                ; +5 directory shift = number of one-bits in the directory mask
-                ;    (Nextor §4.5.3) = log2(entries per sector). The sector size is
-                ;    512, so these are the fixed values $0F / $04 (CF-3300: 0f 04).
-                ld      (hl), $0F           ; +4 directory mask
+                ret                         ; Cy = 0
+; gdp_ext -- the $4016 GETDPB entry: the DPB of the standard format of media byte B, as the references. The disk is not
+; read. Nothing is this ROM's own memory, so it serves the second disk ROM (guest.asm) as well.
+;   in:  B = the media byte, HL = the DPB (its drive byte stays)
+;   out: Cy = 0, DE = HL + 19; Cy = 1, A = 12 and nothing written when B is no media byte
+; Contract: disk/docs/bios/GETDPB.md.
+gdp_ext:
                 inc     hl
-                ld      (hl), 4             ; +5 directory shift
-                inc     hl                  ; HL -> DPB +6
-
-                ; +6 cluster mask = (sectors per cluster) - 1   (Nextor §4.5.3).
-                ; +7 cluster shift = (one-bits in cluster mask) + 1 (Nextor §4.5.3);
-                ;    for a power-of-two secPerClus this equals log2(secPerClus)+1.
-                ;    720 KB: secPerClus = 2 -> mask = 1, shift = 2 (CF-3300: 01 02).
-                ld      a, (FAT_MBUF + BPB_SECPERCLUS) ; the BPB's (fat_mount left it in FAT_MBUF)
+; dpb_fill -- the same at HL = the DPB + 1. IX and IY kept.
+dpb_fill:
+                ld      a, b
+                sub     $F8
+                jp      c, dxe_12
+                call    fmd_ent             ; DE = the format's entry
+                ld      (hl), b             ; +1 the media byte
+                inc     hl
+                ld      (hl), 0
+                inc     hl
+                ld      (hl), 2             ; +2 512 bytes per sector
+                inc     hl
+                ld      (hl), $0F           ; +4 the directory mask: entries per sector - 1
+                inc     hl
+                ld      (hl), 4             ; +5 and its bits
+                inc     hl
+                ld      a, (de)
+                ld      b, a                ; B = sectors per cluster, 1 or 2
                 dec     a
-                ld      (hl), a             ; +6 cluster mask = secPerClus - 1
-                ld      c, a                ; C = cluster mask (count its one-bits)
-                inc     hl                  ; HL -> DPB +7
-                ld      b, 1                ; shift starts at 1 (Nextor: +1)
-gdpb_pc_loop:                               ; the mask is spc - 1 = 2^k - 1 (spc a power of two), so its
-                srl     c                   ; one-bits are the low ones: count them until the first 0.
-                jr      nc, gdpb_popdone    ; (A is reloaded before its next use.)
-                inc     b
-                jr      gdpb_pc_loop
-gdpb_popdone:
-                ld      (hl), b             ; +7 cluster shift
-                inc     hl                  ; HL -> DPB +8
-
-                ; +8..9 top sector of FAT (LE) = first FAT sector = reserved sectors.
-                ; TH Fig 3.11 "top sector of FAT"; our FAT_FATSTART (fat_mount).
-                ld      de, (FAT_FATSTART)
-                call    st_de_inc           ; HL -> DPB +10
-
-                ; +10 number of FATs. TH Fig 3.11; our FAT_NUMFATS (BPB +16).
-                ld      a, (FAT_NUMFATS)
-                ld      (hl), a
-                inc     hl                  ; HL -> DPB +11
-
-                ; +11 number of directory entries (max 254). TH Fig 3.11; BPB +17
-                ; root-entry count low byte (112 on 720 KB -> $70; high byte is 0).
-                ld      a, (FAT_MBUF + BPB_ROOTENTCNT)
-                ld      (hl), a
-                inc     hl                  ; HL -> DPB +12
-
-                ; +12..13 top sector of data area (LE) = first data sector.
-                ; TH Fig 3.11 "top sector of data area"; our FAT_FIRSTDATA.
-                ld      de, (FAT_FIRSTDATA)
-                call    st_de_inc           ; HL -> DPB +14
-
-                ; +14..15 amount of cluster + 1 (LE). TH Fig 3.11 "amount of cluster
-                ; + 1" = data-cluster count + 1. fat_total_clusters returns
-                ; dataClusters + 2 (its highest-cluster-plus-one chain bound), so
-                ; the DPB field is that value - 1. (CF-3300: $02CA = 714 =
-                ; dataClusters(713) + 1 on a 720 KB image; fat_total_clusters
-                ; returns 715, minus 1 = 714.) Microsoft FAT spec §3.3 cluster count.
+                ld      (hl), a             ; +6 the cluster mask
+                inc     hl
+                call    fmd_copy            ; +7 the mask's bits + 1: for 1 and 2 the sectors per cluster
+                ld      (hl), 1             ; +8 the first FAT sector
+                inc     hl
+                call    fmd_02c             ; +10 the FATs, 2; +11 the root's entries
+                rrca
+                rrca
+                rrca
+                rrca
+                ld      c, a                ; C = the root's sectors
                 push    hl
-                call    fat_total_clusters  ; DE = dataClusters + 2
-                dec     de                  ; DE = dataClusters + 1 (the DPB encoding)
+                ex      de, hl
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)             ; DE = the disk's sectors
+                inc     hl
+                ld      a, (hl)             ; A = the sectors per FAT
                 pop     hl
-                call    st_de_inc           ; HL -> DPB +16
-
-                ; +16 number of sectors per FAT. TH Fig 3.11; our FAT_SECPERFAT
-                ; (BPB +22). 720 KB = 3. Single byte (FAT fits < 256 sectors).
-                ld      a, (FAT_SECPERFAT)
-                ld      (hl), a
-                inc     hl                  ; HL -> DPB +17
-
-                ; +17..18 top sector of directory area (LE) = first root-dir sector.
-                ; TH Fig 3.11 "top sector of directory area"; our FAT_FIRSTROOT.
-                ld      de, (FAT_FIRSTROOT)
-                call    st_de               ; (disk/kernel.asm)
-                ; +19..20 (FAT address in memory) is filled by the OS, not GETDPB
-                ; (TH Fig 3.11) -- left untouched, as the CF-3300 leaves them.
-                or      a                   ; Cy = 0 success
-                ret
+                push    af
+                add     a, a
+                inc     a
+                add     a, c
+                ld      (hl), a             ; +12 the first data sector
+                inc     hl
+                ld      (hl), 0
+                inc     hl
+                ex      de, hl
+                ld      c, a
+                ld      a, b
+                ld      b, 0
+                sbc     hl, bc              ; the sectors of the data (Cy = 0: the add)
+                dec     a
+                call    nz, hl_shr1         ; the clusters
+                inc     hl
+                ex      de, hl
+                call    st_de_inc           ; +14 the clusters + 1
+                pop     af
+                ld      (hl), a             ; +16 the sectors per FAT
+                inc     hl
+                add     a, a
+                inc     a
+                ld      (hl), a             ; +17 the root's first sector
+                inc     hl
+                ld      (hl), 0
+                inc     hl
+                ex      de, hl              ; DE = the end; the FAT's address there is the kernel's
+                ret                         ; Cy = 0
 
 ; --- fopen_fill_body: the page-1 FOPEN directory fill (disk/docs/bdos/FOPEN.md, Kernel entry) ---
 ; Reached as a page-1 tail-call from the kernel's FOPEN handler via the $4462 veneer

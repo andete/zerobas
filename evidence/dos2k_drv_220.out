@@ -1,0 +1,223 @@
+# command: python3 probes/dos2/dos2drv.py --record; kernel 2.20
+nms8250 50 Hz
+     4 ms after the last transfer =  0.2 interrupts: not asked
+    23 ms after the last transfer =  1.1 interrupts: not asked
+    41 ms after the last transfer =  2.0 interrupts: not asked
+    58 ms after the last transfer =  2.9 interrupts: not asked
+    77 ms after the last transfer =  3.8 interrupts: not asked
+    92 ms after the last transfer =  4.6 interrupts: not asked
+   110 ms after the last transfer =  5.5 interrupts: not asked
+   129 ms after the last transfer =  6.4 interrupts: not asked
+   147 ms after the last transfer =  7.4 interrupts: not asked
+   166 ms after the last transfer =  8.3 interrupts: not asked
+   184 ms after the last transfer =  9.2 interrupts: not asked
+   202 ms after the last transfer = 10.1 interrupts: not asked
+   221 ms after the last transfer = 11.0 interrupts: not asked
+   239 ms after the last transfer = 11.9 interrupts: not asked
+   257 ms after the last transfer = 12.8 interrupts: not asked
+   275 ms after the last transfer = 13.8 interrupts: not asked
+   290 ms after the last transfer = 14.5 interrupts: not asked
+   309 ms after the last transfer = 15.4 interrupts: not asked
+   327 ms after the last transfer = 16.3 interrupts: not asked
+   346 ms after the last transfer = 17.3 interrupts: not asked
+   365 ms after the last transfer = 18.2 interrupts: not asked
+   383 ms after the last transfer = 19.1 interrupts: not asked
+   400 ms after the last transfer = 20.0 interrupts: not asked
+   419 ms after the last transfer = 20.9 interrupts: not asked
+   434 ms after the last transfer = 21.7 interrupts: asked, answer B=01
+   452 ms after the last transfer = 22.6 interrupts: not asked
+   470 ms after the last transfer = 23.5 interrupts: asked, answer B=01
+   492 ms after the last transfer = 24.6 interrupts: asked, answer B=01
+   510 ms after the last transfer = 25.5 interrupts: asked, answer B=01
+   528 ms after the last transfer = 26.4 interrupts: asked, answer B=01
+   547 ms after the last transfer = 27.3 interrupts: asked, answer B=01
+   587 ms after the last transfer = 29.4 interrupts: asked, answer B=01
+   636 ms after the last transfer = 31.8 interrupts: asked, answer B=01
+   680 ms after the last transfer = 34.0 interrupts: asked, answer B=01
+   724 ms after the last transfer = 36.2 interrupts: asked, answer B=01
+   771 ms after the last transfer = 38.5 interrupts: asked, answer B=01
+   815 ms after the last transfer = 40.7 interrupts: asked, answer B=01
+   860 ms after the last transfer = 43.0 interrupts: asked, answer B=01
+   905 ms after the last transfer = 45.2 interrupts: asked, answer B=01
+   951 ms after the last transfer = 47.6 interrupts: asked, answer B=01
+   995 ms after the last transfer = 49.8 interrupts: asked, answer B=01
+  1040 ms after the last transfer = 52.0 interrupts: asked, answer B=01
+  1084 ms after the last transfer = 54.2 interrupts: asked, answer B=01
+  1131 ms after the last transfer = 56.6 interrupts: asked, answer B=01
+  1176 ms after the last transfer = 58.8 interrupts: asked, answer B=00
+  1219 ms after the last transfer = 61.0 interrupts: asked, answer B=00
+  1264 ms after the last transfer = 63.2 interrupts: asked, answer B=00
+  1310 ms after the last transfer = 65.5 interrupts: asked, answer B=00
+  1352 ms after the last transfer = 67.6 interrupts: asked, answer B=00
+  1399 ms after the last transfer = 70.0 interrupts: asked, answer B=00
+  1446 ms after the last transfer = 72.3 interrupts: asked, answer B=00
+  1488 ms after the last transfer = 74.4 interrupts: asked, answer B=00
+  1536 ms after the last transfer = 76.8 interrupts: asked, answer B=00
+  1579 ms after the last transfer = 79.0 interrupts: asked, answer B=00
+nms8250 60 Hz
+     4 ms after the last transfer =  0.2 interrupts: not asked
+    23 ms after the last transfer =  1.4 interrupts: not asked
+    41 ms after the last transfer =  2.5 interrupts: not asked
+    59 ms after the last transfer =  3.5 interrupts: not asked
+    78 ms after the last transfer =  4.7 interrupts: not asked
+   100 ms after the last transfer =  6.0 interrupts: not asked
+   118 ms after the last transfer =  7.1 interrupts: not asked
+   136 ms after the last transfer =  8.2 interrupts: not asked
+   156 ms after the last transfer =  9.3 interrupts: not asked
+   175 ms after the last transfer = 10.5 interrupts: not asked
+   193 ms after the last transfer = 11.6 interrupts: not asked
+   211 ms after the last transfer = 12.7 interrupts: not asked
+   231 ms after the last transfer = 13.8 interrupts: not asked
+   249 ms after the last transfer = 14.9 interrupts: not asked
+   267 ms after the last transfer = 16.0 interrupts: not asked
+   286 ms after the last transfer = 17.1 interrupts: not asked
+   304 ms after the last transfer = 18.2 interrupts: not asked
+   321 ms after the last transfer = 19.2 interrupts: not asked
+   340 ms after the last transfer = 20.4 interrupts: not asked
+   358 ms after the last transfer = 21.5 interrupts: asked, answer B=01
+   376 ms after the last transfer = 22.6 interrupts: asked, answer B=01
+   396 ms after the last transfer = 23.8 interrupts: asked, answer B=01
+   416 ms after the last transfer = 25.0 interrupts: asked, answer B=01
+   435 ms after the last transfer = 26.1 interrupts: asked, answer B=01
+   454 ms after the last transfer = 27.2 interrupts: asked, answer B=01
+   473 ms after the last transfer = 28.4 interrupts: asked, answer B=01
+   494 ms after the last transfer = 29.6 interrupts: asked, answer B=01
+   511 ms after the last transfer = 30.7 interrupts: asked, answer B=01
+   529 ms after the last transfer = 31.8 interrupts: asked, answer B=01
+   549 ms after the last transfer = 32.9 interrupts: asked, answer B=01
+   566 ms after the last transfer = 34.0 interrupts: asked, answer B=01
+   610 ms after the last transfer = 36.6 interrupts: asked, answer B=01
+   658 ms after the last transfer = 39.5 interrupts: asked, answer B=01
+   706 ms after the last transfer = 42.4 interrupts: asked, answer B=01
+   751 ms after the last transfer = 45.1 interrupts: asked, answer B=01
+   797 ms after the last transfer = 47.8 interrupts: asked, answer B=01
+   847 ms after the last transfer = 50.8 interrupts: asked, answer B=01
+   895 ms after the last transfer = 53.7 interrupts: asked, answer B=01
+   939 ms after the last transfer = 56.3 interrupts: asked, answer B=01
+   987 ms after the last transfer = 59.2 interrupts: asked, answer B=00
+  1034 ms after the last transfer = 62.0 interrupts: asked, answer B=00
+  1077 ms after the last transfer = 64.6 interrupts: asked, answer B=00
+  1123 ms after the last transfer = 67.4 interrupts: asked, answer B=00
+  1176 ms after the last transfer = 70.6 interrupts: asked, answer B=00
+  1221 ms after the last transfer = 73.3 interrupts: asked, answer B=00
+  1267 ms after the last transfer = 76.0 interrupts: asked, answer B=00
+  1312 ms after the last transfer = 78.7 interrupts: asked, answer B=00
+  1359 ms after the last transfer = 81.6 interrupts: asked, answer B=00
+  1409 ms after the last transfer = 84.5 interrupts: asked, answer B=00
+  1454 ms after the last transfer = 87.3 interrupts: asked, answer B=00
+  1502 ms after the last transfer = 90.1 interrupts: asked, answer B=00
+  1543 ms after the last transfer = 92.6 interrupts: asked, answer B=00
+  1592 ms after the last transfer = 95.5 interrupts: asked, answer B=00
+  1643 ms after the last transfer = 98.6 interrupts: asked, answer B=00
+hbf700p 50 Hz
+     4 ms after the last transfer =  0.2 interrupts: not asked
+    24 ms after the last transfer =  1.2 interrupts: not asked
+    48 ms after the last transfer =  2.4 interrupts: not asked
+    69 ms after the last transfer =  3.4 interrupts: not asked
+    89 ms after the last transfer =  4.5 interrupts: not asked
+   106 ms after the last transfer =  5.3 interrupts: not asked
+   127 ms after the last transfer =  6.3 interrupts: not asked
+   147 ms after the last transfer =  7.4 interrupts: not asked
+   167 ms after the last transfer =  8.4 interrupts: not asked
+   189 ms after the last transfer =  9.4 interrupts: not asked
+   209 ms after the last transfer = 10.4 interrupts: not asked
+   233 ms after the last transfer = 11.6 interrupts: not asked
+   252 ms after the last transfer = 12.6 interrupts: not asked
+   274 ms after the last transfer = 13.7 interrupts: not asked
+   294 ms after the last transfer = 14.7 interrupts: not asked
+   315 ms after the last transfer = 15.7 interrupts: not asked
+   331 ms after the last transfer = 16.6 interrupts: not asked
+   352 ms after the last transfer = 17.6 interrupts: not asked
+   377 ms after the last transfer = 18.8 interrupts: not asked
+   396 ms after the last transfer = 19.8 interrupts: not asked
+   416 ms after the last transfer = 20.8 interrupts: asked, answer B=00
+   437 ms after the last transfer = 21.8 interrupts: not asked
+   455 ms after the last transfer = 22.7 interrupts: not asked
+   477 ms after the last transfer = 23.9 interrupts: not asked
+   498 ms after the last transfer = 24.9 interrupts: asked, answer B=00
+   519 ms after the last transfer = 25.9 interrupts: asked, answer B=00
+   539 ms after the last transfer = 27.0 interrupts: asked, answer B=00
+   559 ms after the last transfer = 27.9 interrupts: asked, answer B=00
+   581 ms after the last transfer = 29.0 interrupts: asked, answer B=00
+   600 ms after the last transfer = 30.0 interrupts: asked, answer B=00
+   620 ms after the last transfer = 31.0 interrupts: asked, answer B=00
+   672 ms after the last transfer = 33.6 interrupts: asked, answer B=00
+   723 ms after the last transfer = 36.1 interrupts: asked, answer B=00
+   775 ms after the last transfer = 38.8 interrupts: asked, answer B=00
+   827 ms after the last transfer = 41.4 interrupts: asked, answer B=00
+   877 ms after the last transfer = 43.9 interrupts: asked, answer B=00
+   933 ms after the last transfer = 46.6 interrupts: asked, answer B=00
+   980 ms after the last transfer = 49.0 interrupts: asked, answer B=00
+  1030 ms after the last transfer = 51.5 interrupts: asked, answer B=00
+  1083 ms after the last transfer = 54.1 interrupts: asked, answer B=00
+  1135 ms after the last transfer = 56.8 interrupts: asked, answer B=00
+  1185 ms after the last transfer = 59.2 interrupts: asked, answer B=00
+  1237 ms after the last transfer = 61.9 interrupts: asked, answer B=00
+  1292 ms after the last transfer = 64.6 interrupts: asked, answer B=00
+  1341 ms after the last transfer = 67.0 interrupts: asked, answer B=00
+  1393 ms after the last transfer = 69.7 interrupts: asked, answer B=00
+  1444 ms after the last transfer = 72.2 interrupts: asked, answer B=00
+  1494 ms after the last transfer = 74.7 interrupts: asked, answer B=00
+  1549 ms after the last transfer = 77.4 interrupts: asked, answer B=00
+  1596 ms after the last transfer = 79.8 interrupts: asked, answer B=00
+  1649 ms after the last transfer = 82.5 interrupts: asked, answer B=00
+  1702 ms after the last transfer = 85.1 interrupts: asked, answer B=00
+  1752 ms after the last transfer = 87.6 interrupts: asked, answer B=00
+  1806 ms after the last transfer = 90.3 interrupts: asked, answer B=00
+hbf700p 60 Hz
+     4 ms after the last transfer =  0.2 interrupts: not asked
+    28 ms after the last transfer =  1.7 interrupts: not asked
+    49 ms after the last transfer =  2.9 interrupts: not asked
+    69 ms after the last transfer =  4.1 interrupts: not asked
+    90 ms after the last transfer =  5.4 interrupts: not asked
+   113 ms after the last transfer =  6.8 interrupts: not asked
+   133 ms after the last transfer =  8.0 interrupts: not asked
+   154 ms after the last transfer =  9.3 interrupts: not asked
+   175 ms after the last transfer = 10.5 interrupts: not asked
+   195 ms after the last transfer = 11.7 interrupts: not asked
+   218 ms after the last transfer = 13.1 interrupts: not asked
+   240 ms after the last transfer = 14.4 interrupts: not asked
+   260 ms after the last transfer = 15.6 interrupts: not asked
+   283 ms after the last transfer = 17.0 interrupts: not asked
+   303 ms after the last transfer = 18.2 interrupts: not asked
+   327 ms after the last transfer = 19.6 interrupts: asked, answer B=00
+   348 ms after the last transfer = 20.9 interrupts: not asked
+   369 ms after the last transfer = 22.1 interrupts: not asked
+   389 ms after the last transfer = 23.3 interrupts: asked, answer B=00
+   413 ms after the last transfer = 24.8 interrupts: asked, answer B=00
+   433 ms after the last transfer = 26.0 interrupts: asked, answer B=00
+   453 ms after the last transfer = 27.2 interrupts: asked, answer B=00
+   474 ms after the last transfer = 28.5 interrupts: asked, answer B=00
+   494 ms after the last transfer = 29.7 interrupts: asked, answer B=00
+   518 ms after the last transfer = 31.1 interrupts: asked, answer B=00
+   542 ms after the last transfer = 32.5 interrupts: asked, answer B=00
+   562 ms after the last transfer = 33.7 interrupts: asked, answer B=00
+   582 ms after the last transfer = 34.9 interrupts: asked, answer B=00
+   604 ms after the last transfer = 36.2 interrupts: asked, answer B=00
+   624 ms after the last transfer = 37.4 interrupts: asked, answer B=00
+   644 ms after the last transfer = 38.7 interrupts: asked, answer B=00
+   700 ms after the last transfer = 42.0 interrupts: asked, answer B=00
+   753 ms after the last transfer = 45.2 interrupts: asked, answer B=00
+   806 ms after the last transfer = 48.3 interrupts: asked, answer B=00
+   859 ms after the last transfer = 51.5 interrupts: asked, answer B=00
+   912 ms after the last transfer = 54.7 interrupts: asked, answer B=00
+   969 ms after the last transfer = 58.1 interrupts: asked, answer B=00
+  1024 ms after the last transfer = 61.4 interrupts: asked, answer B=00
+  1076 ms after the last transfer = 64.6 interrupts: asked, answer B=00
+  1129 ms after the last transfer = 67.7 interrupts: asked, answer B=00
+  1182 ms after the last transfer = 70.9 interrupts: asked, answer B=00
+  1235 ms after the last transfer = 74.1 interrupts: asked, answer B=00
+  1288 ms after the last transfer = 77.3 interrupts: asked, answer B=00
+  1343 ms after the last transfer = 80.6 interrupts: asked, answer B=00
+  1396 ms after the last transfer = 83.8 interrupts: asked, answer B=00
+  1449 ms after the last transfer = 87.0 interrupts: asked, answer B=00
+  1502 ms after the last transfer = 90.1 interrupts: asked, answer B=00
+  1555 ms after the last transfer = 93.3 interrupts: asked, answer B=00
+  1610 ms after the last transfer = 96.6 interrupts: asked, answer B=00
+  1664 ms after the last transfer = 99.8 interrupts: asked, answer B=00
+  1716 ms after the last transfer = 103.0 interrupts: asked, answer B=00
+  1770 ms after the last transfer = 106.2 interrupts: asked, answer B=00
+  1823 ms after the last transfer = 109.4 interrupts: asked, answer B=00
+  1878 ms after the last transfer = 112.7 interrupts: asked, answer B=00
+nms8250 50 Hz, set names: DSKCHG 59 times, DSKIO 39, 10.5 s
+hbf700p 50 Hz, set names: DSKCHG 3 times, DSKIO 47, 11.6 s

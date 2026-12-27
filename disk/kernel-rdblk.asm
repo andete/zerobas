@@ -17,7 +17,14 @@ k47b2_body:
                 call    fcb_ix              ; selects the FCB's drive (mnt_if may mount)
                 push    de                  ; save the FCB ptr (RR write-back, IY return)
                 ; RDBLK_REQ and the record size (FCB+14..15, 0 -> 128)
-                call    rdblk_rs
+
+; rdblk_rs -- RDBLK_REQ := HL (the requested record count); RDBLK_RECSIZE := the record size of the FCB
+; at IX (fcb_rs). k47b2_body's; DE kept.
+                ld      (RDBLK_REQ), hl
+                push    de
+                call    fcb_rs
+                ld      (RDBLK_RECSIZE), de
+                pop     de
                 ; DTA <- (DOS_DTAPTR) -> RDBLK_DST
                 ; the kernel's SETDTA touches only DOS_DTAPTR, never BDOS_DTA
                 call    dta_from_dos
@@ -169,10 +176,7 @@ kr_rec:
                 jr      nc, kr_cnt          ; within the record: CNT -= n
                 ld      hl, (RDBLK_DONE)    ; RS = 1, n > 1: DONE += n - 1,
                 add     hl, bc
-                dec     hl
-                ld      (RDBLK_DONE), hl
-                ld      h, b                ; CNT := 0 (B = 0): xfer_recdone counts the n-th
-                ld      l, b
+                call    kw_done             ; CNT := 0: xfer_recdone counts the n-th
 kr_cnt:
                 ld      (RDBLK_CNT), hl
                 ld      hl, (RDBLK_BUFPOS)
@@ -273,6 +277,8 @@ kw_adv:
                 ld      (RDBLK_DONE), hl    ; DONE += 512
                 pop     bc
                 djnz    kw_adv
+; kw_done: DONE := HL - 1, CNT := HL := 0 (B = 0). Out Cy = 0.
+kw_done:
                 dec     hl
                 ld      (RDBLK_DONE), hl    ; DONE -= 1: xfer_recdone counts the last
                 ld      h, b
@@ -311,8 +317,7 @@ wrrnd_extend:
 ; --- the disk ROM's banner line (docs/disk-rom-layout.md) -------------------
 ; Own text, own code: nothing here is derived from any reference ROM. The only external facts are documented
 ; BIOS/cartridge interface points: CHPUT ($00A2) and the disk-ROM entry table, MSX2 Technical Handbook (see
-; disk/PROVENANCE.md). The CF-3300 prints `Disk BASIC version 1.0` from its disk ROM under the main banner. No version
-; number: the main banner already carries one, and a second would have to be kept in step with it.
+; disk/PROVENANCE.md). The CF-3300 prints `Disk BASIC version 1.0` from its disk ROM under the main banner; so does ours.
 ; CHPUT direct: during the boot scan page 0 is still the main ROM, so conout_emit_e's page-0 swap is not needed.
 ; Every register is preserved because `init` falls through into boot_disk.
 ; Evidence: probes/disk/dosl/d6rand.asm, evidence/dosl_d6_3.out.
@@ -325,7 +330,7 @@ disk_show_banner:
                 call    hke_pr              ; CHPUT, 0-terminated
                 jp      wfk_pops            ; pop hl / de / bc / af, ret
 disk_banner:
-                db      "ZB Disk BASIC 1.0"  ; both hosts print it; disk_crlf below ends it
+                db      "Disk BASIC version 1.0"  ; as the references; both hosts print it; disk_crlf below ends it
 disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail): keep it right after the banner
 ; u32_dbl -- DAC := DE:HL, unsigned, as a double (DE x 65536 + HL), through the NMS 1200's entries: $46FF (an unsigned
 ; word to a single, through CALBAS), $325C (DAC x the single BC:DE, a double), $3042 (to a double), $269A (DAC += ARG).
@@ -346,12 +351,27 @@ u32_dbl:
                 call    $3042
                 jp      $269A               ; DAC += ARG
 
+; mk_sng -- DAC as a single. For an integer FRCSNG goes on in page 1, where this ROM is, so that one goes there itself.
+mk_sng:
+                ld      a,(FACTYP)
+                call    num_chk
+                jp      nc,$2FB2            ; FRCSNG
+                ld      hl,(FAC+2)
+                or      h                   ; (A = 2)
+                jp      p,udb_sng           ; (an unsigned word)
+                ex      de,hl
+                ld      hl,0
+                sbc     hl,de               ; CF = 0 from the or
+                call    udb_sng
+                ld      hl,FAC
+                set     7,(hl)              ; the sign
+                ret
 ; ms_mks / ms_mkd -- H.MKS / H.MKD: the argument as a single through the Math-Pack's FRCSNG ($2FB2), then the
 ; string of its packed bytes. A double is the single with four zero mantissa bytes appended, exact in this BCD
 ; form, so MKD$ widens here instead of calling FRCDBL, whose published address does not hold on every MSX1.
 ; Evidence: evidence/AE_fbmkd_acc.out (row mks).
 ms_mks:
-                call    $2FB2               ; FRCSNG
+                call    mk_sng
                 ld      c,4
                 jr      ms_mkstr
 ms_mkd:
@@ -359,7 +379,7 @@ ms_mkd:
                 cp      8
                 ld      c,a                 ; 8: already a double
                 jr      z,ms_mkstr
-                call    $2FB2               ; FRCSNG
+                call    mk_sng
                 ld      hl,0
                 ld      (FAC+4),hl
                 ld      (FAC+6),hl
@@ -412,7 +432,7 @@ mfl_rec:
                 cp      9                   ; a drive is 0 to 8
                 ccf
                 jr      c,fc_if_cy          ; a device's file has no record: Illegal function call
-                ld      de,9 - 4
+                inc     de                  ; 9 - 4
                 add     hl,de
                 ret
 
@@ -431,11 +451,7 @@ fc_if_cy:                                   ; (also bsv_chk's, with CF = 1)
                 jp      c,hk_err_exit
                 ld      a,c
                 ld      (FACTYP),a          ; VALTYP = the width: $2F08 moves that many bytes
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a                 ; HL = the bytes
+                call    str_at                 ; HL = the bytes
                 call    $2F08               ; into DAC by VALTYP
                 ld      a,c
                 jp      dskf_fac
@@ -478,7 +494,22 @@ bdd_hand:
                 dec     a
                 jp      z, bdd_retry        ; 1 Retry
                 jp      p, $0000            ; 2 Abort: the warm boot
-                call    bdd_nr              ; Ignore on a NOT-READY read into the directory buffer is a
+                ; Ignore on a NOT-READY read into the directory buffer is a
+; bdd_nr -- Z when an Ignore must go round again -- the code in C is not ready on a READ
+; (2: the write bit clear) and the read's destination (bdos_dskio's saved HL, SP + 8 here) is
+; FAT_MBUF ($EB95): the directory and mount sectors, the CF-3300's own directory buffer. On an
+; emptied drive the CF-3300 re-asks SFIRST / FOPEN for ever, while RDABS (into the DTA; also past
+; the last cylinder, code 2 too) and RDSEQ (into $ED95) take the Ignore. A = $FF ("ignored") either way.
+; Evidence: evidence/AE_edr_scen2.out.
+                ld      a, c
+                cp      2
+                jr      nz, bnr_out
+                ld      hl, 7
+                add     hl, sp
+                ld      a, (hl)             ; the saved HL's high byte
+                cp      high FAT_MBUF
+bnr_out:
+                ld      a, $FF
                 jp      z, bdd_retry        ; Retry, as the CF-3300 (it asks again, for ever); A = $FF either way
                 pop     hl                  ; 0 Ignore: A = $FF already
                 pop     hl
@@ -529,7 +560,15 @@ dsb_named:
                 and     3                   ; page 0's primary slot: 0 = the BIOS (BASIC)
                 call    z, dsl_bcheck
                 ld      a, e
-                call    cur_set             ; the old diskette's writes first; keeps A
+                ; the old diskette's writes first; keeps A
+; cur_set -- a swap's first act: the held sector and a dirty FAT image written while the old diskette is still
+; the drive's (img_inval), the image dropped (the other disk's FAT is not the image's), then DSK_CURDRV := A.
+; The CF-3300 writes the cell after its writes: a two-disk COPY whose pass ends mid-sector keeps that sector
+; on the destination's diskette (evidence/AE_copyab2_twodisks.out). In: HL = DSK_CURDRV. Keeps A, HL.
+                push    af
+                call    img_inval           ; (A, F only)
+                pop     af
+                ld      (hl),a
                 call    dsl_say
                 call    key_fresh
 ; dsb_nl -- CR LF. Out: Cy = 1.

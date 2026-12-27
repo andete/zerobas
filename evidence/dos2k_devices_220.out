@@ -1,0 +1,317 @@
+# command: python3 probes/dos2/dos2calls.py --devices --record; kernel 2.20, -machine zerobas_MSX2_EU -ext msxdos2
+CELLS HIMEM=1ae6 F323=6365 F325=6865 F341=8b8b8b8b F348=01 F37D=c3 FB20=01 FB21=0000000000000000 FFCA=f7
+6F DOSVER: A=00 BC=0220 DE=0000  | AF=0044 HL=0000 IX=1111 IY=BB80 alternates lost
+0C CPMVER: A=22 L=22 H=00 B=00  | AF=2224 BC=000C DE=0000 HL=0022 IX=1111 IY=BB80 alternates lost
+3F a function that does not exist: A=DC  | AF=DC88 BC=003F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+65 ERROR after it: A=00 B=DC  | AF=0044 BC=DC65 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+65 ERROR again: A=00 B=00  | AF=0044 BC=0065 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+71 function 71: A=DC  | AF=DC88 BC=0071 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+FE function FE: A=DC  | AF=DC88 BC=00FE DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+63 DEFAB, for $0005 only: A=DC  | AF=DC88 BC=0063 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+64 DEFER, for $0005 only: A=DC  | AF=DC88 BC=0064 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+4B IOCTL status of handle 0: A=00 DE=00A3  | AF=0044 BC=004B HL=0932 IX=A3FF IY=BB80 alternates lost
+4B IOCTL status of handle 1: A=00 DE=00A3  | AF=0044 BC=014B HL=0932 IX=A3C7 IY=BB80 alternates lost
+4B IOCTL status of handle 2: A=00 DE=00A3  | AF=0044 BC=024B HL=0932 IX=A38F IY=BB80 alternates lost
+4B IOCTL status of handle 3: A=00 DE=00A0  | AF=0044 BC=034B HL=09BF IX=A357 IY=BB80 alternates lost
+4B IOCTL status of handle 4: A=00 DE=00A0  | AF=0044 BC=044B HL=09E2 IX=A31F IY=BB80 alternates lost
+4B IOCTL status of handle 5: A=C2  | AF=C280 BC=054B DE=0000 HL=A440 IX=0000 IY=BB80 alternates lost
+4B IOCTL screen size: A=00 DE=1725  | AF=0044 BC=000C HL=F3DE IX=A3C7 IY=BB80 alternates lost
+4B IOCTL screen size of PRN: A=00 DE=0000  | AF=0044 BC=000C HL=09EE IX=A31F IY=BB80 alternates lost
+4B IOCTL output ready, CON: A=00 DE=00FF  | AF=0044 BC=00A3 HL=093B IX=A3C7 IY=BB80 alternates lost
+4B IOCTL output ready, PRN: A=00 DE=00FF  | AF=0044 BC=00A0 HL=09EB IX=A31F IY=BB80 alternates lost
+4B IOCTL input ready, CON: A=00 DE=0000  | AF=0044 BC=00A3 HL=F2BD IX=A3FF IY=BB80 alternates lost
+4B IOCTL input ready, PRN: A=00 DE=00FF  | AF=0044 BC=044B HL=09E2 IX=A31F IY=BB80 alternates lost
+4B IOCTL 5: A=B8  | AF=B8AC BC=014B DE=0000 HL=0932 IX=A3C7 IY=BB80 alternates lost
+4B IOCTL binary mode, CON: A=00 DE=0083  | AF=0044 BC=014B HL=0932 IX=A3C7 IY=BB80 alternates lost
+4B IOCTL status after it: A=00 DE=0083  | AF=0044 BC=014B HL=0932 IX=A3C7 IY=BB80 alternates lost
+4B IOCTL status of handle 0: A=00 DE=00A3  | AF=0044 BC=004B HL=0932 IX=A3FF IY=BB80 alternates lost
+49 WRITE CON, binary: A=00 HL=0005  | AF=0044 BC=0005 DE=D195 IX=A3C7 IY=BB80 alternates lost
+4B IOCTL ASCII mode, CON: A=00 DE=00A3  | AF=0044 BC=014B HL=0932 IX=A3C7 IY=BB80 alternates lost
+4B IOCTL status after it: A=00 DE=00A3  | AF=0044 BC=014B HL=0932 IX=A3C7 IY=BB80 alternates lost
+49 WRITE CON: A=00 HL=0014  | AF=0044 BC=0014 DE=D1A9 IX=A3C7 IY=BB80 alternates lost
+49 WRITE CON, 0 bytes: A=00 HL=0000  | AF=0044 BC=0000 DE=D195 IX=A3C7 IY=BB80 alternates lost
+49 WRITE CON, a tab and a Ctrl-Z: A=00 HL=0004  | AF=0044 BC=0004 DE=D1AD IX=A3C7 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN CON: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AFB6 IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A3  | AF=0044 BC=054B HL=0932 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN PRN: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF5A IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=09E2 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN AUX: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AEFE IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=09BF IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN LST: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF88 IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=09E2 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN nul: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN NUL.TXT: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN A:NUL: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN NUL:: A=D9  | AF=D988 BC=093A DE=B906 HL=AF2C IX=B9DA IY=BB80 alternates lost
+4B IOCTL status of it: A=C2  | AF=C280 BC=3E4B DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN NUL without reading: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+48 READ it: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A2E7 IY=BB80 alternates lost
+      buffer = 1a
+4B IOCTL status of it: A=00 DE=00E0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN NUL without writing: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+49 WRITE it: A=00 HL=0004  | AF=0044 BC=0004 DE=D199 IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+44 CREATE NUL: A=00 B=05  | AF=0044 BC=0510 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+49 WRITE NUL: A=00 HL=0009  | AF=0044 BC=0009 DE=D19E IX=A2E7 IY=BB80 alternates lost
+48 READ NUL: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A2E7 IY=BB80 alternates lost
+      buffer = 1a
+4B IOCTL status at its end: A=00 DE=00E0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+4A SEEK NUL: A=00 DE=0001 HL=0002  | AF=0044 BC=0000 IX=A2E7 IY=BB80 alternates lost
+4A SEEK NUL, where am I: A=00 DE=0001 HL=0002  | AF=0044 BC=0001 IX=A2E7 IY=BB80 alternates lost
+4A SEEK NUL, method 3: A=00 DE=0000 HL=0000  | AF=0044 BC=0000 IX=A2E7 IY=BB80 alternates lost
+46 ENSURE NUL: A=00  | AF=0044 BC=0546 DE=A2E7 HL=A440 IX=A2E7 IY=BB80 alternates lost
+4C HTEST NUL: A=00 B=00  | AF=0044 BC=004C DE=AF35 HL=AF2C IX=B9DA IY=BB80 alternates lost
+47 DUP NUL: A=00 B=06  | AF=0044 BC=0647 DE=A2E7 HL=A443 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE the first: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it again: A=C2  | AF=C280 BC=0545 DE=0000 HL=A440 IX=0000 IY=BB80 alternates lost
+49 WRITE the copy: A=00 HL=0003  | AF=0044 BC=0003 DE=D198 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE the copy: A=00  | AF=0044 BC=0645 DE=A2E7 HL=A443 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE handle 3F: A=C3  | AF=C384 BC=3F45 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+45 CLOSE handle 40: A=C3  | AF=C384 BC=4045 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+45 CLOSE handle FF: A=C3  | AF=C384 BC=FF45 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+46 ENSURE handle 3F: A=C3  | AF=C384 BC=3F46 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+46 ENSURE handle 40: A=C3  | AF=C384 BC=4046 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+46 ENSURE handle FF: A=C3  | AF=C384 BC=FF46 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+47 DUP handle 3F: A=C3  | AF=C384 BC=3F47 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+47 DUP handle 40: A=C3  | AF=C384 BC=4047 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+47 DUP handle FF: A=C3  | AF=C384 BC=FF47 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+48 READ handle 3F: A=C3  | AF=C384 BC=0001 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+48 READ handle 40: A=C3  | AF=C384 BC=0001 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+48 READ handle FF: A=C3  | AF=C384 BC=0001 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+49 WRITE handle 3F: A=C3  | AF=C384 BC=0001 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+49 WRITE handle 40: A=C3  | AF=C384 BC=0001 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+49 WRITE handle FF: A=C3  | AF=C384 BC=0001 DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+4A SEEK handle 3F: A=C3  | AF=C384 BC=3F4A DE=0001 HL=C1D3 IX=1111 IY=BB80 alternates lost
+4A SEEK handle 40: A=C3  | AF=C384 BC=404A DE=0001 HL=C1D3 IX=1111 IY=BB80 alternates lost
+4A SEEK handle FF: A=C3  | AF=C384 BC=FF4A DE=0001 HL=C1D3 IX=1111 IY=BB80 alternates lost
+4B IOCTL handle 3F: A=C3  | AF=C384 BC=3F4B DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+4B IOCTL handle 40: A=C3  | AF=C384 BC=404B DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+4B IOCTL handle FF: A=C3  | AF=C384 BC=FF4B DE=C1D3 HL=0001 IX=1111 IY=BB80 alternates lost
+49 WRITE PRN: A=00 HL=0010  | AF=0044 BC=0010 DE=D1E9 IX=A31F IY=BB80 alternates lost
+49 WRITE PRN, 0 bytes: A=00 HL=0000  | AF=0044 BC=0000 DE=D195 IX=A31F IY=BB80 alternates lost
+47 DUP CON: A=00 B=05  | AF=0044 BC=0547 DE=A3C7 HL=A441 IX=A3C7 IY=BB80 alternates lost
+49 WRITE the copy: A=00 HL=0004  | AF=0044 BC=0004 DE=D1ED IX=A3C7 IY=BB80 alternates lost
+4B IOCTL binary mode, the copy: A=00 DE=0083  | AF=0044 BC=054B HL=0932 IX=A3C7 IY=BB80 alternates lost
+4B IOCTL status of handle 1: A=00 DE=0083  | AF=0044 BC=014B HL=0932 IX=A3C7 IY=BB80 alternates lost
+45 CLOSE the copy: A=00  | AF=0044 BC=0545 DE=A3C7 HL=A441 IX=A3C7 IY=BB80 alternates lost
+4B IOCTL status of handle 1: A=00 DE=0083  | AF=0044 BC=014B HL=0932 IX=A3C7 IY=BB80 alternates lost
+0C CPMVER: A=22 L=22 H=00 B=00  | AF=2224 BC=000C DE=0000 HL=0022 IX=1111 IY=BB80 alternates lost
+65 ERROR after it: A=00 B=00  | AF=0044 BC=0065 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+45 CLOSE handle 3F: A=C3  | AF=C384 BC=3F45 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+0C CPMVER: A=22 L=22 H=00 B=00  | AF=2224 BC=000C DE=0000 HL=0022 IX=1111 IY=BB80 alternates lost
+65 ERROR after both: A=00 B=00  | AF=0044 BC=0065 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+57 GETDTA: DE=EFB4  | AF=0044 BC=0057 HL=0000 IX=1111 IY=BB80 alternates lost
+1A SETDTA:  | AF=0044 BC=001A DE=C1D3 HL=0000 IX=1111 IY=BB80 alternates lost
+57 GETDTA: DE=C1D3  | AF=0044 BC=0057 HL=0000 IX=1111 IY=BB80 alternates lost
+58 GETVFY: B=00  | AF=0044 BC=0058 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+2E VERIFY on:  | AF=0044 BC=002E DE=0001 HL=0000 IX=1111 IY=BB80 alternates lost
+58 GETVFY: B=FF  | AF=0044 BC=FF58 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+2E VERIFY off:  | AF=0044 BC=002E DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+18 LOGIN: HL=0000  | AF=0044 BC=00DB DE=0000 IX=1111 IY=BB80 alternates lost
+19 CURDRV: A=00 L=00  | AF=0044 BC=0019 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+43 OPEN 'NOFILE': A=DB  | AF=DB8C BC=0900 DE=B926 HL=BA26 IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN 'A:NOFILE': A=DB  | AF=DB8C BC=0D00 DE=B926 HL=BA26 IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN '\\NUL': A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN 'CON.X': A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AFB6 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN 'CONX': A=DB  | AF=DB8C BC=0900 DE=B926 HL=BA26 IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN 'NU': A=DB  | AF=DB8C BC=0900 DE=B926 HL=BA26 IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN '': A=DB  | AF=DB8C BC=0000 DE=B926 HL=BA26 IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN 'NUL ': A=D9  | AF=D988 BC=0920 DE=B906 HL=AF2C IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN 'NUL,': A=D9  | AF=D988 BC=092C DE=B906 HL=AF2C IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN 'B:NUL': A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN 'Z:NUL': A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN 'NUL\\X': A=DB  | AF=DB8C BC=0B58 DE=B926 HL=BA26 IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN 'X\\NUL': A=DB  | AF=DB8C BC=0B4E DE=B926 HL=BA26 IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN '.NUL': A=DB  | AF=DB8C BC=1100 DE=B926 HL=BA26 IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN 'NUL*': A=DB  | AF=DB8C BC=2900 DE=B926 HL=BA26 IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+43 OPEN 'N?L': A=DB  | AF=DB8C BC=2900 DE=B926 HL=BA26 IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+44 CREATE directory NUL: A=C1  | AF=C180 BC=AF58 DE=B926 HL=AF2C IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+44 CREATE new NUL: A=00 B=05  | AF=0044 BC=0510 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+48 READ PRN: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A31F IY=BB80 alternates lost
+      buffer = 1a
+48 READ AUX: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A357 IY=BB80 alternates lost
+      buffer = 1a
+48 READ PRN, 0 bytes: A=00 HL=0000  | AF=0044 BC=0000 DE=C1D3 IX=A31F IY=BB80 alternates lost
+      buffer = untouched
+43 OPEN NUL: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+4B IOCTL binary mode: A=00 DE=0080  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+48 READ NUL, binary: A=00 HL=0004  | AF=0044 BC=0004 DE=C1D7 IX=A2E7 IY=BB80 alternates lost
+      buffer = 1a 1a 1a 1a
+4B IOCTL input ready, NUL: A=00 DE=00FF  | AF=0044 BC=0080 HL=0A09 IX=A2E7 IY=BB80 alternates lost
+49 WRITE NUL with a Ctrl-Z, binary: A=00 HL=0003  | AF=0044 BC=0003 DE=D244 IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status: A=00 DE=0080  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+4B IOCTL, all bits: A=00 DE=00A0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+4A SEEK from the end: A=00 DE=0000 HL=0005  | AF=0044 BC=0000 IX=A2E7 IY=BB80 alternates lost
+52 HDELETE NUL: A=00  | AF=0044 BC=00FF DE=AF35 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=C2  | AF=C280 BC=054B DE=0000 HL=A440 IX=0000 IY=BB80 alternates lost
+45 CLOSE it: A=C2  | AF=C280 BC=0545 DE=0000 HL=A440 IX=0000 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+53 HRENAME NUL: A=00  | AF=0044 BC=E8CB DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+54 HMOVE NUL: A=00  | AF=0044 BC=E8CB DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+55 HATTR NUL: A=00 L=80  | AF=0044 BC=0544 DE=A2E7 HL=A480 IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+56 HFTIME NUL: A=00 DE=the clock HL=the clock  | AF=0044 BC=D244 IX=A2E7 IY=BB80 alternates lost
+4B IOCTL status of it: A=00 DE=00A0  | AF=0044 BC=054B HL=0A03 IX=A2E7 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+55 HATTR NUL, set: A=00  | AF=0044 BC=0501 DE=AF35 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+55 HATTR NUL: A=00 L=80  | AF=0044 BC=0500 DE=A2E7 HL=A480 IX=A2E7 IY=BB80 alternates lost
+56 HFTIME NUL, set: A=00  | AF=0044 BC=0000 DE=5678 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+52 HDELETE handle 3E: A=C2  | AF=C280 BC=3E52 DE=0000 HL=A4B2 IX=0000 IY=BB80 alternates lost
+53 HRENAME handle 3F: A=C3  | AF=C384 BC=E8CB DE=E827 HL=E8CB IX=E88B IY=BB80 alternates lost
+49 WRITE PRN, a tab and a Ctrl-Z: A=00 HL=0004  | AF=0044 BC=0004 DE=D24A IX=A31F IY=BB80 alternates lost
+49 WRITE NUL, a Ctrl-Z: A=00 HL=0002  | AF=0044 BC=0002 DE=D243 IX=A2E7 IY=BB80 alternates lost
+4C HTEST NUL with CON: A=00 B=00  | AF=0044 BC=004C DE=AFBF HL=AFB6 IX=B9DA IY=BB80 alternates lost
+4C HTEST NUL with a bad name: A=D9  | AF=D988 BC=054C DE=B906 HL=AF2C IX=B9DA IY=BB80 alternates lost
+4C HTEST handle 3E, not open: A=00 B=00  | AF=0044 BC=004C DE=AF35 HL=AF2C IX=B9DA IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0545 DE=A2E7 HL=A441 IX=A2E7 IY=BB80 alternates lost
+48 READ CON, a line: A=00 HL=0004  | AF=0044 BC=0004 DE=C1D7 IX=A3FF IY=BB80 alternates lost
+      buffer = 61 62 0d 0a
+4B IOCTL status: A=00 DE=00A3  | AF=0044 BC=004B HL=0932 IX=A3FF IY=BB80 alternates lost
+48 READ CON, a letter taken back: A=00 HL=0005  | AF=0044 BC=0005 DE=C1D8 IX=A3FF IY=BB80 alternates lost
+      buffer = 61 62 63 0d 0a
+48 READ CON, an empty line: A=00 HL=0002  | AF=0044 BC=0002 DE=C1D5 IX=A3FF IY=BB80 alternates lost
+      buffer = 0d 0a
+48 READ CON, 2 of a longer line: A=00 HL=0002  | AF=0044 BC=0002 DE=C1D5 IX=A3FF IY=BB80 alternates lost
+      buffer = 'wx'
+4B IOCTL input ready: A=00 DE=0000  | AF=0044 BC=00A3 HL=F2BD IX=A3FF IY=BB80 alternates lost
+48 READ CON, 1 more: A=00 HL=0001  | AF=0044 BC=0001 DE=C1D4 IX=A3FF IY=BB80 alternates lost
+      buffer = 'y'
+48 READ CON, the rest: A=00 HL=0003  | AF=0044 BC=0003 DE=C1D6 IX=A3FF IY=BB80 alternates lost
+      buffer = 7a 0d 0a
+48 READ CON, 0 bytes: A=00 HL=0000  | AF=0044 BC=0000 DE=C1D3 IX=A3FF IY=BB80 alternates lost
+      buffer = untouched
+48 READ CON, a Ctrl-Z in the line: A=00 HL=0007  | AF=0044 BC=0007 DE=C1DA IX=A3FF IY=BB80 alternates lost
+      buffer = 61 62 1a 63 64 0d 0a
+4B IOCTL status: A=00 DE=00A3  | AF=0044 BC=004B HL=0932 IX=A3FF IY=BB80 alternates lost
+48 READ CON after it: A=00 HL=0004  | AF=0044 BC=0004 DE=C1D7 IX=A3FF IY=BB80 alternates lost
+      buffer = 65 66 0d 0a
+48 READ CON, Ctrl-Z first: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A3FF IY=BB80 alternates lost
+      buffer = 1a
+4B IOCTL status: A=00 DE=00E3  | AF=0044 BC=004B HL=0932 IX=A3FF IY=BB80 alternates lost
+48 READ CON after it: A=00 HL=0004  | AF=0044 BC=0004 DE=C1D7 IX=A3FF IY=BB80 alternates lost
+      buffer = 67 68 0d 0a
+4B IOCTL binary mode, handle 0: A=00 DE=0083  | AF=0044 BC=004B HL=0932 IX=A3FF IY=BB80 alternates lost
+48 READ CON, binary, 3 keys: A=00 HL=0003  | AF=0044 BC=0003 DE=C1D6 IX=A3FF IY=BB80 alternates lost
+      buffer = 6b 0d 6d
+4B IOCTL input ready, no key: A=00 DE=0000  | AF=0044 BC=0083 HL=F2BD IX=A3FF IY=BB80 alternates lost
+49 WRITE CON, longer than a tick, Ctrl-Z typed: A=00 HL=0320  | AF=0044 BC=0320 DE=D56D IX=A3C7 IY=BB80 alternates lost
+4B IOCTL input ready: A=00 DE=00FF  | AF=0044 BC=0083 HL=F2BD IX=A3FF IY=BB80 alternates lost
+48 READ CON, binary, Ctrl-Z: A=00 HL=0001  | AF=0044 BC=0001 DE=C1D4 IX=A3FF IY=BB80 alternates lost
+      buffer = 1a
+49 WRITE CON, longer than a tick, a key typed: A=00 HL=0320  | AF=0044 BC=0320 DE=D56D IX=A3C7 IY=BB80 alternates lost
+4B IOCTL input ready: A=00 DE=00FF  | AF=0044 BC=0083 HL=F2BD IX=A3FF IY=BB80 alternates lost
+4B IOCTL input ready again: A=00 DE=00FF  | AF=0044 BC=0083 HL=F2BD IX=A3FF IY=BB80 alternates lost
+48 READ CON, binary, that letter: A=00 HL=0001  | AF=0044 BC=0001 DE=C1D4 IX=A3FF IY=BB80 alternates lost
+      buffer = 'r'
+4B IOCTL input ready, no key: A=00 DE=0000  | AF=0044 BC=0083 HL=F2BD IX=A3FF IY=BB80 alternates lost
+4B IOCTL ASCII mode, handle 0: A=00 DE=00A3  | AF=0044 BC=004B HL=0932 IX=A3FF IY=BB80 alternates lost
+43 OPEN NUL until none is left: A=00 B=05  | AF=0044 BC=0500 DE=A300 HL=AF2C IX=A2E7 IY=BB80 alternates lost
+43 OPEN NUL, number 2: A=00 B=06  | AF=0044 BC=0600 DE=A2C8 HL=AF2C IX=A2AF IY=BB80 alternates lost
+43 OPEN NUL, number 3: A=00 B=07  | AF=0044 BC=0700 DE=A290 HL=AF2C IX=A277 IY=BB80 alternates lost
+43 OPEN NUL, number 4: A=00 B=08  | AF=0044 BC=0800 DE=A258 HL=AF2C IX=A23F IY=BB80 alternates lost
+43 OPEN NUL, number 5: A=00 B=09  | AF=0044 BC=0900 DE=A220 HL=AF2C IX=A207 IY=BB80 alternates lost
+43 OPEN NUL, number 6: A=00 B=0A  | AF=0044 BC=0A00 DE=A1E8 HL=AF2C IX=A1CF IY=BB80 alternates lost
+43 OPEN NUL, number 7: A=00 B=0B  | AF=0044 BC=0B00 DE=A1B0 HL=AF2C IX=A197 IY=BB80 alternates lost
+43 OPEN NUL, number 8: A=00 B=0C  | AF=0044 BC=0C00 DE=A178 HL=AF2C IX=A15F IY=BB80 alternates lost
+43 OPEN NUL, number 9: A=00 B=0D  | AF=0044 BC=0D00 DE=A140 HL=AF2C IX=A127 IY=BB80 alternates lost
+43 OPEN NUL, number 10: A=00 B=0E  | AF=0044 BC=0E00 DE=A108 HL=AF2C IX=A0EF IY=BB80 alternates lost
+43 OPEN NUL, number 11: A=00 B=0F  | AF=0044 BC=0F00 DE=A0D0 HL=AF2C IX=A0B7 IY=BB80 alternates lost
+43 OPEN NUL, number 12: A=00 B=10  | AF=0044 BC=1000 DE=A098 HL=AF2C IX=A07F IY=BB80 alternates lost
+43 OPEN NUL, number 13: A=00 B=11  | AF=0044 BC=1100 DE=A060 HL=AF2C IX=A047 IY=BB80 alternates lost
+43 OPEN NUL, number 14: A=00 B=12  | AF=0044 BC=1200 DE=A028 HL=AF2C IX=A00F IY=BB80 alternates lost
+43 OPEN NUL, number 15: A=00 B=13  | AF=0044 BC=1300 DE=9FF0 HL=AF2C IX=9FD7 IY=BB80 alternates lost
+43 OPEN NUL, number 16: A=00 B=14  | AF=0044 BC=1400 DE=9FB8 HL=AF2C IX=9F9F IY=BB80 alternates lost
+43 OPEN NUL, number 17: A=00 B=15  | AF=0044 BC=1500 DE=9F80 HL=AF2C IX=9F67 IY=BB80 alternates lost
+43 OPEN NUL, number 18: A=00 B=16  | AF=0044 BC=1600 DE=9F48 HL=AF2C IX=9F2F IY=BB80 alternates lost
+43 OPEN NUL, number 19: A=00 B=17  | AF=0044 BC=1700 DE=9F10 HL=AF2C IX=9EF7 IY=BB80 alternates lost
+43 OPEN NUL, number 20: A=00 B=18  | AF=0044 BC=1800 DE=9ED8 HL=AF2C IX=9EBF IY=BB80 alternates lost
+43 OPEN NUL, number 21: A=00 B=19  | AF=0044 BC=1900 DE=9EA0 HL=AF2C IX=9E87 IY=BB80 alternates lost
+43 OPEN NUL, number 22: A=00 B=1A  | AF=0044 BC=1A00 DE=9E68 HL=AF2C IX=9E4F IY=BB80 alternates lost
+43 OPEN NUL, number 23: A=00 B=1B  | AF=0044 BC=1B00 DE=9E30 HL=AF2C IX=9E17 IY=BB80 alternates lost
+43 OPEN NUL, number 24: A=00 B=1C  | AF=0044 BC=1C00 DE=9DF8 HL=AF2C IX=9DDF IY=BB80 alternates lost
+43 OPEN NUL, number 25: A=00 B=1D  | AF=0044 BC=1D00 DE=9DC0 HL=AF2C IX=9DA7 IY=BB80 alternates lost
+43 OPEN NUL, number 26: A=00 B=1E  | AF=0044 BC=1E00 DE=9D88 HL=AF2C IX=9D6F IY=BB80 alternates lost
+43 OPEN NUL, number 27: A=00 B=1F  | AF=0044 BC=1F00 DE=9D50 HL=AF2C IX=9D37 IY=BB80 alternates lost
+43 OPEN NUL, number 28: A=00 B=20  | AF=0044 BC=2000 DE=9D18 HL=AF2C IX=9CFF IY=BB80 alternates lost
+43 OPEN NUL, number 29: A=00 B=21  | AF=0044 BC=2100 DE=9CE0 HL=AF2C IX=9CC7 IY=BB80 alternates lost
+43 OPEN NUL, number 30: A=00 B=22  | AF=0044 BC=2200 DE=9CA8 HL=AF2C IX=9C8F IY=BB80 alternates lost
+43 OPEN NUL, number 31: A=00 B=23  | AF=0044 BC=2300 DE=9C70 HL=AF2C IX=9C57 IY=BB80 alternates lost
+43 OPEN NUL, number 32: A=00 B=24  | AF=0044 BC=2400 DE=9C38 HL=AF2C IX=9C1F IY=BB80 alternates lost
+43 OPEN NUL, number 33: A=00 B=25  | AF=0044 BC=2500 DE=9C00 HL=AF2C IX=9BE7 IY=BB80 alternates lost
+43 OPEN NUL, number 34: A=00 B=26  | AF=0044 BC=2600 DE=9BC8 HL=AF2C IX=9BAF IY=BB80 alternates lost
+43 OPEN NUL, number 35: A=00 B=27  | AF=0044 BC=2700 DE=9B90 HL=AF2C IX=9B77 IY=BB80 alternates lost
+43 OPEN NUL, number 36: A=00 B=28  | AF=0044 BC=2800 DE=9B58 HL=AF2C IX=9B3F IY=BB80 alternates lost
+43 OPEN NUL, number 37: A=00 B=29  | AF=0044 BC=2900 DE=9B20 HL=AF2C IX=9B07 IY=BB80 alternates lost
+43 OPEN NUL, number 38: A=00 B=2A  | AF=0044 BC=2A00 DE=9AE8 HL=AF2C IX=9ACF IY=BB80 alternates lost
+43 OPEN NUL, number 39: A=00 B=2B  | AF=0044 BC=2B00 DE=9AB0 HL=AF2C IX=9A97 IY=BB80 alternates lost
+43 OPEN NUL, number 40: A=00 B=2C  | AF=0044 BC=2C00 DE=9A78 HL=AF2C IX=9A5F IY=BB80 alternates lost
+43 OPEN NUL, number 41: A=00 B=2D  | AF=0044 BC=2D00 DE=9A40 HL=AF2C IX=9A27 IY=BB80 alternates lost
+43 OPEN NUL, number 42: A=00 B=2E  | AF=0044 BC=2E00 DE=9A08 HL=AF2C IX=99EF IY=BB80 alternates lost
+43 OPEN NUL, number 43: A=00 B=2F  | AF=0044 BC=2F00 DE=99D0 HL=AF2C IX=99B7 IY=BB80 alternates lost
+43 OPEN NUL, number 44: A=00 B=30  | AF=0044 BC=3000 DE=9998 HL=AF2C IX=997F IY=BB80 alternates lost
+43 OPEN NUL, number 45: A=00 B=31  | AF=0044 BC=3100 DE=9960 HL=AF2C IX=9947 IY=BB80 alternates lost
+43 OPEN NUL, number 46: A=00 B=32  | AF=0044 BC=3200 DE=9928 HL=AF2C IX=990F IY=BB80 alternates lost
+43 OPEN NUL, number 47: A=00 B=33  | AF=0044 BC=3300 DE=98F0 HL=AF2C IX=98D7 IY=BB80 alternates lost
+43 OPEN NUL, number 48: A=00 B=34  | AF=0044 BC=3400 DE=98B8 HL=AF2C IX=989F IY=BB80 alternates lost
+43 OPEN NUL, number 49: A=00 B=35  | AF=0044 BC=3500 DE=9880 HL=AF2C IX=9867 IY=BB80 alternates lost
+43 OPEN NUL, number 50: A=00 B=36  | AF=0044 BC=3600 DE=9848 HL=AF2C IX=982F IY=BB80 alternates lost
+43 OPEN NUL, number 51: A=00 B=37  | AF=0044 BC=3700 DE=9810 HL=AF2C IX=97F7 IY=BB80 alternates lost
+43 OPEN NUL, number 52: A=00 B=38  | AF=0044 BC=3800 DE=97D8 HL=AF2C IX=97BF IY=BB80 alternates lost
+43 OPEN NUL, number 53: A=00 B=39  | AF=0044 BC=3900 DE=97A0 HL=AF2C IX=9787 IY=BB80 alternates lost
+43 OPEN NUL, number 54: A=00 B=3A  | AF=0044 BC=3A00 DE=9768 HL=AF2C IX=974F IY=BB80 alternates lost
+43 OPEN NUL, number 55: A=00 B=3B  | AF=0044 BC=3B00 DE=9730 HL=AF2C IX=9717 IY=BB80 alternates lost
+43 OPEN NUL, number 56: A=00 B=3C  | AF=0044 BC=3C00 DE=96F8 HL=AF2C IX=96DF IY=BB80 alternates lost
+43 OPEN NUL, number 57: A=00 B=3D  | AF=0044 BC=3D00 DE=96C0 HL=AF2C IX=96A7 IY=BB80 alternates lost
+43 OPEN NUL, number 58: A=00 B=3E  | AF=0044 BC=3E00 DE=9688 HL=AF2C IX=966F IY=BB80 alternates lost
+43 OPEN NUL, number 59: A=C4  | AF=C480 BC=3F00 DE=AF35 HL=AF2C IX=B9DA IY=BB80 alternates lost
+43 OPEN NUL, one too many: A=C4  | AF=C480 BC=3F00 DE=AF35 HL=AF2C IX=B9DA IY=BB80 alternates lost
+47 DUP, one too many: A=C4  | AF=C480 BC=3F47 DE=A3C7 HL=A4B2 IX=A3C7 IY=BB80 alternates lost
+45 CLOSE handle 1: A=00  | AF=0044 BC=0145 DE=A3C7 HL=A439 IX=A3C7 IY=BB80 alternates lost
+49 WRITE handle 1: A=C2  | AF=C280 BC=0001 DE=D195 HL=A438 IX=0000 IY=BB80 alternates lost
+43 OPEN CON in its place: A=00 B=01  | AF=0044 BC=0100 DE=A3E0 HL=AFB6 IX=A3C7 IY=BB80 alternates lost
+49 WRITE handle 1: A=00 HL=0004  | AF=0044 BC=0004 DE=D571 IX=A3C7 IY=BB80 alternates lost
+SCREEN   bin                                   /  The quick brown fox!a   bcopyab       /  abc                                   /                                        /  wxyz                                  /  ab^Zcd                                /  ef                                    /  ^Z                                    /  gh                                    /  back                                  /  Ok                                    /                                        /                                        /                                        /                                        /                                        /                                        /                                        /                                        /                                        /                                        /                                        /                                        /  color  auto   goto   list   run       /
+PRINTER b'to the printer\r\na\tb'

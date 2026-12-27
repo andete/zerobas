@@ -24,8 +24,7 @@ disk it fails: the carry set, A 2 (not ready), and the next call tries again. A 
 interrupts off do not move the count, and it does not wrap (304 interrupts read).
 
 zerobas's disk ROM fills the same block, but never answers B $FF (D-DSKCHGFF), keeps a longer count
-(B 1 at two seconds, D-DSKCHGTIME), returns other registers when it reads (D-DSKCHGREGS), and its
-GETDPB reads the disk, which restarts the count (D-GETDPBMEDIA).
+(B 1 at two seconds, D-DSKCHGTIME), and returns other registers when it reads (D-DSKCHGREGS).
 
 **A third interface.** The NMS 8250's built-in drive (MSX2; rows N, evidence/XDENT1_run3.out to XDENT7_run3.out) answers every
 case's B the same -- the 48 / 96-interrupt windows, "changed" against C, the empty drive -- so the model is not
@@ -75,7 +74,6 @@ five GETDPB calls.
 |---|---|
 | **D-DSKCHGREGS** (when it reads: F and HL -- A, C and DE are the reference's since 2026-12-03, D-DSKCHGFF's fix;) | R-DC-F |
 | **D-DSKCHGTIME** (a FAILED read restarts its count; the reference's does not -- a GETDPB no longer does, 2026-12-03. Its window -- 97-144 on the runs below -- is 60 since 2026-12-03, the CF-3300's 57 .. 64: XE3 3 / XE3 4 match on a re-run, see Not covered) | R-DC-NOTREADY, R-DC-NRREGS |
-| **D-GETDPBMEDIA** (its GETDPB reads the disk -- with no disk, fails -- and either restarts the count: XE1 6, XE3 7, XE5 1 answer B 1) | R-DC-NOTREADY, R-DC-NRREGS |
 
 ## On later generations (MSX2, MSX2+)
 

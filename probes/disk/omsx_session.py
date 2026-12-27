@@ -99,8 +99,8 @@ STALL_TIMEOUT = 20.0
 # 🔁 D-COPYSLOW step 2.5 (2026-12-01): RE-READ from build/disk.sym -- the P1_BLIT / WA_SEG entries were stale
 # (their blocks had moved), the $F331 door was missing, RES_PRINT's template is 13 B, DRV_TRAMP is gone.
 OWN_RAM_RANGES = [
-    (0xDDAE, 0xDF6E),  # INT_H_HIRAM .. BR6_RAM + br6 (DOS-only bridges, install_dos_env)
-    (0xF1D9, 0xF209),  # P1_BLIT and the $F368 / $F36B bodies (p1_blit_tmpl, 48 B)
+    (0xDDAE, 0xDF26),  # INT_H_HIRAM .. BR6_RAM + br6 (DOS-only bridges, install_dos_env)
+    (0xF1D9, 0xF208),  # P1_BLIT and the $F368 / $F36B bodies (p1_blit_tmpl, 47 B)
     (0xF331, 0xF336),  # the $F37D door (F37D_DOOR: RST 30h / slot / addr / RET)
     (0xF1C9, 0xF1D6),  # RES_PRINT (res_print_tmpl, 13 B)
     (0xF24E, 0xF2B8),  # RES_STUBS

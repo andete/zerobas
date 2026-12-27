@@ -195,6 +195,11 @@ byte is captured from **register A on INIT entry** (the first thing INIT does:
 
 ## DPB / GETDPB — real (provider direction)
 
+GETDPB builds the block from the media byte in B alone and does not read the disk, as the
+references do ([GETDPB](../docs/disk/GETDPB.md), measured for all eight media bytes). The
+standard formats behind those bytes are ECMA-107's and the MSX2 Technical Handbook's; the
+sources below give each field's encoding.
+
 **`getdpb` ($4016) is now a real DPB builder** (previously a deliberate carry-set
 stub). It is the PROVIDER-direction surface: a real MSX-BASIC / MSX-DOS host calls
 $4016 to obtain a DPB describing the mounted volume's geometry, and a black-box
@@ -214,14 +219,14 @@ field-for-field against the CF-3300's own GETDPB output** (see the oracle box).
 in:  A  = drive (unit) number (0 = A:)        ; ignored — single-drive machine
      B  = C = media descriptor byte
      HL = DPB base address MINUS ONE          ; GETDPB fills from HL+1 (media)
-out: Cy = 0 ok (DPB filled) / Cy = 1 error (boot-sector read failed)
+out: Cy = 0 ok (DPB filled)
 ```
 
 The first byte GETDPB writes (media) lands at **HL+1** — black-box confirmed: with
 HL = $C0FF the CF-3300 reference wrote the media byte at $C100. The DPB's BASE+0
 (drive number) is the caller's, not filled by GETDPB.
 
-### DPB field encoding (per-field source) — 720 KB shown, all BPB-derived
+### DPB field encoding (per-field source) — 720 KB shown; "BPB" names the field of the standard format
 
 | DPB offset | Field | 720 KB value | Encoding / source |
 |------------|-------|--------------|-------------------|
@@ -255,7 +260,7 @@ HL = $C0FF the CF-3300 reference wrote the media byte at $C100. The DPB's BASE+0
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| GETDPB ($4016) builds a real DPB from the BPB | — | MSX2 TH Fig 3.11 + Nextor §4.5.3 field formulas; field-for-field CF-3300 black-box confirmed | sourced |
+| GETDPB ($4016) builds the DPB from the media byte | — | MSX2 TH Fig 3.11 + Nextor §4.5.3 field formulas; field-for-field CF-3300 black-box confirmed | sourced |
 | GETDPB convention: A=drive, B=C=media, HL=DPB base−1, Cy out | — | Nextor 2.1 Driver Development Guide §4.5.3; media-at-HL+1 black-box confirmed | sourced |
 | Disk geometry: tracks / sectors-per-track / sides | 80 / 9 / 2 | ECMA-107, 3.5" DSDD (used by the CHS map, §FDC driver) | sourced |
 | Sectors per cluster (720 KB) | 2 | ECMA-107 / MS FAT spec (read from the BPB at mount, not hard-coded) | sourced |

@@ -1,0 +1,9 @@
+# command: DOS2DISK=(a 2.20 system disk) [DOS2SYS=(the pair)] python3 probes/dos2/dos2cells.py; -machine Philips_NMS_8250 with our build/dos2.rom
+MSXDOS2.SYS 3da0efc5 4870 bytes
+COMMAND2.COM 1d780393 15708 bytes
+as our kernel sets them   place E416  stack EB1F  drive A
+$F34B = $D800             place D416  stack EB1F  drive A
+$F2FE = $CAE0             place E416  stack CACE  drive A
+$F2FD = 2                 place E416  stack EB1F  (no more)
+$F349 = $D700             place E416  stack EB1F  drive A
+HIMEM = $DA00             place E416  stack EB1F  drive A

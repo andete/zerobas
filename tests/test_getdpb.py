@@ -2,12 +2,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: disk-ROM GETDPB ($4016) field-assembly, no emulator.
 
-GETDPB builds an 18-byte Drive Parameter Block from the mounted volume's BPB.
-Its two I/O dependencies — fat_mount (reads + parses the boot sector) and
-fat_total_clusters (counts data clusters) — touch the FDC hardware, so we MOCK
-them: each is trapped and replaced by a Python callback that leaves exactly the
-scratch a real 720 KB mount would, then returns Cy=0. GETDPB's own field
-assembly then runs for real, and we assert the resulting DPB byte-for-byte
+GETDPB builds an 18-byte Drive Parameter Block from the disk's media byte.
+fat_mount touches the FDC hardware, so we MOCK it: it is trapped and replaced by
+a Python callback that leaves the scratch a real 720 KB mount would, then
+returns Cy=0. GETDPB's own field assembly then runs for real, and we assert the
+resulting DPB byte-for-byte
 against the National CF-3300 black-box oracle (disk/PROVENANCE.md §DPB; the
 values are cited inline in disk/fat.asm `getdpb`, `gdpb_popdone`).
 
@@ -41,7 +40,6 @@ SYM = tp("zerobas_disk_ut.sym")
 MEDIA, SECSIZE, ROOTENT = 0xF9, 512, 112
 SECPERCLUS, FATSTART, FIRSTROOT, FIRSTDATA = 2, 1, 7, 14
 NUMFATS, SECPERFAT = 2, 3
-TOTAL_CLUSTERS_RET = 715           # fat_total_clusters returns dataClusters+2
 
 # GETDPB is called with HL = (fields base - 1): it does `inc hl` and writes the
 # media byte there, so the 18 DPB fields land at FIELDS..FIELDS+17. The byte
@@ -71,9 +69,6 @@ def mock_fat_mount(m):
     m.cpu.f &= ~0x01                        # Cy = 0 (mount ok)
 
 
-def mock_total_clusters(m):
-    m.cpu.de = TOTAL_CLUSTERS_RET          # DE = dataClusters + 2
-    m.cpu.f &= ~0x01                        # Cy = 0
 
 
 # expected DPB fields at FIELDS+0 .. FIELDS+17 (CF-3300 oracle). MSX2 TH Fig 3.11.
@@ -111,7 +106,6 @@ def check_fields(m, base, label):
 def machine():
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     m.trap("fat_mount", mock_fat_mount)
-    m.trap("fat_total_clusters", mock_total_clusters)
     m.poke_w(DPBLIST, DPB_A)
     return m
 
@@ -122,7 +116,7 @@ def run():
     # 1. the encoding: dpb_fill into a caller's buffer (the CF-3300 oracle, MSX2 TH Fig 3.11)
     m = machine()
     mock_fat_mount(m)                       # the scratch a real 720 KB mount leaves (BPB fields + cells)
-    m.call("dpb_fill", hl=FIELDS)
+    m.call("dpb_fill", hl=FIELDS, b=MEDIA)
     fails += check_fields(m, FIELDS, "fill")
     # the bytes the encoding must NOT touch: before +1, and the FAT-in-memory pair (+19 / +20)
     for off in (-1, 18, 19):

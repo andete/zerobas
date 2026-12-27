@@ -1,10 +1,11 @@
 # command: python3 evidence/dgetverb_probe.py
 Philips_VG_8020      C=06 word=80; C=06 word=80; C=91 word=00; C=91 word=00 | 1=FIRST / 2=SECOND / 32
-Canon_V-25           C=AC word=80 | Input past end in 20
+Canon_V-25           C=AC word=80; C=AC word=80; C=AC word=00; C=AC word=00 | 1=FIRST / 2=SECOND / 32
 Philips_NMS_8250     C=AC word=80; C=AC word=80; C=AC word=00; C=AC word=00 | 1=FIRST / 2=SECOND / 32
 Sony_HB-F700P        C=AC word=80; C=AC word=80; C=AC word=00; C=AC word=00 | 1=FIRST / 2=SECOND / 32
 Panasonic_FS-A1WSX   C=94 word=80; C=94 word=80; C=94 word=00; C=94 word=00 | 1=FIRST / 2=SECOND / 32
 zerobas_MSX1_EU      C=06 word=80; C=06 word=80; C=91 word=00; C=91 word=00 | 1=FIRST / 2=SECOND / 32; the same words and screen as Philips_VG_8020
 zerobas_MSX2_EU      C=06 word=80; C=06 word=80; C=91 word=00; C=91 word=00 | 1=FIRST / 2=SECOND / 32; the same words and screen as Philips_VG_8020
 zerobas_MSXTR_JP     C=06 word=80; C=06 word=80; C=91 word=00; C=91 word=00 | 1=FIRST / 2=SECOND / 32; the same words and screen as Philips_VG_8020
+Canon_V-25           C=AC word=80; C=AC word=80; C=AC word=00; C=AC word=00 | 1=FIRST / 2=SECOND / 32; the same words and screen as Philips_VG_8020
 PASS

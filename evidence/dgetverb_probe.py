@@ -8,6 +8,7 @@
 
 Two PUTs and two GETs on a random file. At the hook: register C, and the high byte of the third word on the stack, above the return
 address and the text. C differs per generation and is the same for both verbs from the MSX2 on; the word is $80 for PUT and 0 for GET on all.
+On the VG-8020 and the Canon V-25 the disk ROM is ours, so their screens show whether it understands another maker's BASIC.
 CLEAN-ROOM: registers and the stack (RAM) at a published hook; typed lines go in, the screen is read back.
 """
 import concurrent.futures
@@ -69,7 +70,7 @@ def main():
         for m in names:
             print(f"{m:20} {got[m]}")
     want, bad = got[names[0]], 0
-    for m, _, _ in OURS:
+    for m in [r[0] for r in OURS] + ([] if check else ["Canon_V-25"]):         # its BASIC with our disk ROM
         same = words(got[m]) == words(want) and got[m].split(" | ")[1] == want.split(" | ")[1]
         bad += not same
         print(f"{m:20} {got[m]}; {'the same words and screen as' if same else 'UNLIKE'} {names[0]}")

@@ -21,8 +21,7 @@ the media byte in B ALONE -- C plays no part, and it does not read the disk -- w
 format's block for each measured media byte ($F8, $F9, $FA, $FC, $FD, $FE, $FF; $FA's block equals
 $FF's but for the media byte, as $FD's equals $F8's). It returns the carry clear and A = 2 x (B - $F8).
 
-zerobas's disk ROM reads the disk instead, and fills the block of the format on the disk whatever B
-says; with no disk it fails (A 2, carry set) (D-GETDPBMEDIA).
+zerobas's disk ROM does the same for all eight media bytes; A, C and HL come back with other values (D-GETDPBMEDIA).
 
 **A third interface.** Which media bytes GETDPB takes is the interface's: the NMS 8250's built-in drive (rows
 N, evidence/XDENT1_run3.out to XDENT7_run3.out) writes the same 18 bytes for $F8, $F9 and $FA, and REFUSES $FC .. $FF with the
@@ -52,7 +51,7 @@ $A400, interrupts off; B and C as the probe lists.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-GD-DPB** GETDPB writes the 18 bytes after the DPB's drive byte (HL + 1 .. HL + 18) from the MEDIA BYTE in B alone -- the disk is not read: the media byte, sector size 512, directory mask / shift $0F / 4, the cluster mask / shift, first FAT sector 1, 2 FATs, the root entries, the first data sector, the clusters + 1, the FAT sectors and the first root sector of that standard format. Measured (cluster mask / shift, root entries, first data, clusters + 1, FAT sectors, first root): $F8 and $FD 1/2, 112, 12, 355, 2, 5; $F9 1/2, 112, 14, 714, 3, 7; $FA and $FF 1/2, 112, 10, 316, 1, 3; $FC 0/1, 64, 9, 352, 2, 5; $FE 0/1, 64, 7, 314, 1, 3. HL + 0 (the drive byte) and HL + 19 on are not written. C plays no part (XE1 5: C $00, and XE3 1: C $F8 -- a valid media byte -- both give B's $F9 block). It does not touch the drive: with drive A EMPTY (XE5 0) the block and the registers are the same. The NMS 8250 (row N) writes the same 18 bytes for $F8, $F9 and $FA, and refuses the rest (R-GD-REFUSE). | 18 | ✓ | ✗ 7: XE1 2, XE1 3, XE1 4, XE2 5, XE2 6, XE2 7 … (+1) |
+| **R-GD-DPB** GETDPB writes the 18 bytes after the DPB's drive byte (HL + 1 .. HL + 18) from the MEDIA BYTE in B alone -- the disk is not read: the media byte, sector size 512, directory mask / shift $0F / 4, the cluster mask / shift, first FAT sector 1, 2 FATs, the root entries, the first data sector, the clusters + 1, the FAT sectors and the first root sector of that standard format. Measured (cluster mask / shift, root entries, first data, clusters + 1, FAT sectors, first root): $F8 and $FD 1/2, 112, 12, 355, 2, 5; $F9 1/2, 112, 14, 714, 3, 7; $FA and $FF 1/2, 112, 10, 316, 1, 3; $FC 0/1, 64, 9, 352, 2, 5; $FE 0/1, 64, 7, 314, 1, 3. HL + 0 (the drive byte) and HL + 19 on are not written. C plays no part (XE1 5: C $00, and XE3 1: C $F8 -- a valid media byte -- both give B's $F9 block). It does not touch the drive: with drive A EMPTY (XE5 0) the block and the registers are the same. The NMS 8250 (row N) writes the same 18 bytes for $F8, $F9 and $FA, and refuses the rest (R-GD-REFUSE). | 18 | ✓ | ✓ |
 | **R-GD-REGS** It returns the carry clear, BC 0, DE = the entry HL + 19 (the end of the 18-byte copy), interrupts off, and A = the format's index: 2 x (B - $F8) on the VG-8020's NMS 1200 ($F8 0 .. $FF 14), B - $F8 on the NMS 8250; the rest of F and HL are working values that follow the media byte alone on each interface (HL = the end of an 18-byte block per format in that interface's table: $7405 + 18 x (B - $F7) on the NMS 1200, $74D6 + 18 x (B - $F7) on the NMS 8250). | 18 | ✓ | ✗ 11: XE1 1, XE1 2, XE1 3, XE1 4, XE1 5, XE2 5 … (+5) |
 | **R-GD-REFUSE** The NMS 8250 refuses the media bytes its drive has no format for ($FC, $FD, $FE, $FF): the carry set, NOTHING written at HL (the 21 bytes keep their $E5), A = B - $F8, B and C both = the media byte, DE = the entry HL + 1, HL 0, interrupts off. (The NMS 1200 takes every one of $F8 .. $FF: which media bytes GETDPB takes is the interface's.) | 4 | ✓ | ✓ |
 
@@ -62,7 +61,7 @@ $A400, interrupts off; B and C as the probe lists.
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-GETDPBMEDIA** (the block is the disk's format, $F9, whatever the media byte in B; the disk is read) | R-GD-DPB, R-GD-REGS |
+| **D-GETDPBMEDIA** (A, F, C and HL after the call) | R-GD-REGS |
 
 ## On later generations (MSX2, MSX2+)
 

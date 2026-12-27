@@ -109,8 +109,8 @@ $60 (1.9 s) → $00 at 13.2 s (FS-A1GT) / 11.4 s (FS-A1ST); at 25 s the machine 
 LED bit set and bit 1 clear (whether the LED is lit was not read).
 A disk without MSX-DOS 2 starts on the Z80 [M]: the boot sector's second call ($C01E) comes with R#6 $60 and $FCB1 $02 on the
 FS-A1GT, with zerobas-dos and three games' disks ([evidence/AE_trdiskboot_tr.out](../../../evidence/AE_trdiskboot_tr.out)).
-BASIC follows the drive [M]: the switch to DRAM mode comes just before its title, and only when there is no boot disk in the drive (none, or one
-that is not formatted). With a boot disk the prompt and the program on the disk are on the Z80, and so is a cartridge's BASIC program, disk or no
+BASIC follows the drive [M]: the switch to DRAM mode comes just before its title, and only when no MSX-DOS 1 disk is in the drive (none, one
+that is not formatted, or one with an MSX-DOS 2 boot sector, which has `VOL_ID` at 20h: [evidence/dos2k_boot_probe.out](../../../evidence/dos2k_boot_probe.out)). With an MSX-DOS 1 disk the prompt and the program on the disk are on the Z80, and so is a cartridge's BASIC program, disk or no
 disk ([evidence/trbasiccpu.out](../../../evidence/trbasiccpu.out)).
 
 **The memory side of R800 DRAM mode** [M] (`[XD]` = xtrdram: in each mode, DRAM first, then R800 ROM, then the Z80,

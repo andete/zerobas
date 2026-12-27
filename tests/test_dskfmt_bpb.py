@@ -30,6 +30,7 @@ DISK_BASE = 0x4000
 DRVCNT = 0xF347             # the machine's number of drives
 ROM = tp("zb_dskfmt_bpb_ut.rom")
 SYM = tp("zb_dskfmt_bpb_ut.sym")
+DOSVER = 0xF313             # 0: this ROM is the first disk ROM, as its INIT leaves it
 BUF = 0x8000                # the work area handed to DSKFMT (HL), BC bytes long
 IMAGE = BUF + 8             # where the system area is built (fmt_buf)
 
@@ -55,6 +56,7 @@ def w(b, off):
 def run_choice(choice, drive=0):
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     m.mem[DRVCNT] = 1       # one drive, A: selected
+    m.mem[DOSVER] = 0
     seen = {}
 
     def track(mm):

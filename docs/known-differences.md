@@ -17,7 +17,6 @@ A difference that is not here and not on the page of its statement is a fault. P
 
 | What | On a real machine | Why |
 |---|---|---|
-| **MSX-DOS 2 and Disk BASIC 2**: directories, `CALL RAMDISK`, `CALL CHDRV` | built into the turbo R | being written now, for BASIC's first release. zerobas has [MSX-DOS 1 and Disk BASIC 1](concepts/disk.md) on every generation |
 | **Typing kanji** by their sound, with a dictionary | MSX2+ and turbo R | not planned. [Showing and editing kanji](concepts/kanji.md) works |
 | **A second disk drive** | can be connected | not planned. The one drive answers as `A:` and as `B:`, with a prompt to change disks, as on a real machine with one drive |
 
@@ -25,7 +24,8 @@ A difference that is not here and not on the page of its statement is a fault. P
 
 | What | A real machine | zerobas | Why |
 |---|---|---|---|
-| The start-up text | the maker's version line and copyright | `C-BIOS BASIC version` and the licence, in the same layout; Disk BASIC's line is `ZB Disk BASIC 1.0` for now | so that it is clear which one is running |
+| The start-up text | the maker's version line and copyright | `C-BIOS BASIC version` and the licence, in the same layout | so that it is clear which one is running |
+| Kanji in file names under MSX-DOS 2, on a Japanese MSX2 or MSX2+ | taken as two separate letters | [one character](../disk2/docs/files.md#characters-of-two-bytes), as on the FS-A1GT | the later kernel is the one that has it right |
 | The letters on the screen | the maker's font | C-BIOS's font | a font can be copyrighted |
 | The last digit of some results: `PRINT 2/1.4142135623731#` | `1.4142135623729` | `1.4142135623731` | zerobas's is the more exact one; so too for [`SQR`, `EXP`, `LOG`, `TAN`](concepts/numbers.md) |
 | [`VAL`](keywords/VAL.md) of 192 digits or more | 0 or a very small number | `Overflow` | the real machine counts the digits in one byte |

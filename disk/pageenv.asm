@@ -180,6 +180,55 @@ clk_rd2:
                 call    clk_rd1
                 add     a, b
                 ret
+; bdos_open ($0F) -- open the file named in the FCB (bdos_tab's row).
+;   in:  DE = FCB pointer
+;   out: A = $00 opened / $FF not found or I/O error (MSX2 TH, BDOS conventions)
+; The FCB is filled as the kernel's FOPEN fills it -- +14..31, size, first cluster, the
+; cluster cache, +24 / +25 -- so the kernel's random and block bodies work on a file opened
+; from BASIC, as on the CF-3300. IX is clobbered. The body is fopen_fill_body (fat.asm).
+
+; bdos_seqread ($14) — read the next 128-byte record into the DTA (BDOS_DTA).
+; The stream is bounded by the true file size: the final partial record is delivered whole,
+; n real bytes followed by zeros, with code $00; EOF ($01) comes on the NEXT read.
+;   out: A = $00 record delivered / $01 end-of-file (MSX2 TH, BDOS conventions)
+; Partial-record zero-fill: observed on real MSX-DOS 1.03 as a black box, on a 1500-byte
+; file: the last record is 92 real bytes + 36 bytes of $00 (with the DTA pre-filled with $FF
+; the tail still returns $00, so MSX-DOS zero-fills), code $00; the following read returns
+; $01. The CP/M FCB sequential-I/O record model (MSX2 TH) supplies the record framing.
+; fmt_sec -- one sector of the track: sync, the ID mark ($F5 writes A1), C H R (set per
+; track by fmt_track) N = 2, the CRC ($F7), gap 2, sync, the data mark, 512 fill bytes, the
+; CRC, gap 3. 14 runs; read by address (dskfmt_body).
+fmt_sec:
+                db      12, $00, 3, $F5, 1, $FE, 3, $00, 1, $02, 1, $F7, 22, $4E
+                db      12, $00, 3, $F5, 1, $FB, 0, $40, 0, $40, 1, $F7, 80, $4E  ; data fill $40: the CF-3300's
+set_rr:
+                ld      (ix+33), l
+                ld      (ix+34), h
+                ret
+
+; fwr_sec -- DE = the absolute sector of the write cursor (FWR_CLUS / FWR_SECIDX); falls into
+; clus_sec. Also entered by ffds_haveclus (basic/fat-prim-body.inc, disk.rom).
+fwr_sec:
+                ld      hl, (FWR_CLUS)
+                ld      a, (FWR_SECIDX)
+; clus_sec -- DE = the absolute sector of sector A of cluster HL:
+; FIRSTDATA + (cluster - 2) * secPerClus + A. Clobbers A, B, HL.
+clus_sec:
+                dec     hl
+                dec     hl
+                ex      de, hl              ; DE = cluster - 2 (1 gives -1: the two sectors before the first)
+                ld      l, a
+                ld      h, 0                ; HL = the sector in the cluster
+                call    spc_a
+                ld      b, a
+cs_mul:
+                add     hl, de
+                djnz    cs_mul              ; + (cluster - 2) * secPerClus
+                ld      de, (FAT_FIRSTDATA)
+                add     hl, de
+                ex      de, hl
+                or      a                   ; Cy = 0 (cluster 1 passes through -1)
+                ret
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.
@@ -207,11 +256,11 @@ hkn_up:
 ; entries cannot live in this ROM. Each is a stub in page-3 RAM that pages the main
 ; BIOS into page 0 and enters the BIOS's own RDSLT / WRSLT / CALSLT / ENASLT / CALLF
 ; with the caller's registers; br_back puts page 0 back. ENASLT of PAGE 0 is done
-; here (br_p0in): the BIOS cannot switch the page it runs in. Three pieces -- the
-; int_h_hiram block (runtime.asm), this one, br2 (fat.asm) -- are LDIR'd end to end
-; at INT_H_HIRAM by install_dos_env; `jp` across pieces, `jr` within one. Measured
+; here (br_p0in): the BIOS cannot switch the page it runs in. Their templates and the
+; interrupt handler's are one block (int_h_hiram_tmpl, runtime.asm), copied to
+; INT_H_HIRAM by install_dos_env. Measured
 ; on the CF-3300 as a black box: it runs all five from the TPA.
-; Where each piece of the page-3 slot bridges lands in RAM. All here, above every
+; Where each part of the block lands in RAM. All here, above every
 ; use: pasmo 0.5.3 assembles a use of a label-derived equ above its own line as 0
 ; (tools/check_alias_order.py).
 ; Evidence: probes/disk/p1vec.asm.
@@ -220,77 +269,70 @@ BR_P0IN         equ     INT_H_HIRAM + (br_p0in_tmpl - int_h_hiram_tmpl)
 BR_PNIN         equ     INT_H_HIRAM + (br_pnin_tmpl - int_h_hiram_tmpl)
 BR_BACK         equ     INT_H_HIRAM + (br_back_tmpl - int_h_hiram_tmpl)
 BR_BACK_DI      equ     INT_H_HIRAM + (br_back_di_tmpl - int_h_hiram_tmpl)
-BR1_RAM         equ     INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl)
-BR_RDSLT        equ     BR1_RAM + (br_rdslt_tmpl - br1_tmpl)
-BR_WRSLT        equ     BR1_RAM + (br_wrslt_tmpl - br1_tmpl)
-BR_CALSLT       equ     BR1_RAM + (br_calslt_tmpl - br1_tmpl)
-BR_ENASLT       equ     BR1_RAM + (br_enaslt_tmpl - br1_tmpl)
-BR2_RAM         equ     BR1_RAM + (br1_end - br1_tmpl)
-BR_CALLF        equ     BR2_RAM + (br_callf_tmpl - br2_tmpl)
+BR_RDSLT        equ     INT_H_HIRAM + (br_rdslt_tmpl - int_h_hiram_tmpl)
+BR_WRSLT        equ     INT_H_HIRAM + (br_wrslt_tmpl - int_h_hiram_tmpl)
+BR_ENASLT       equ     INT_H_HIRAM + (br_enaslt_tmpl - int_h_hiram_tmpl)
+BR_CALLF        equ     INT_H_HIRAM + (br_callf_tmpl - int_h_hiram_tmpl)
 WA_SEG_ROM      equ     P1_BLIT + (wa_seg_rom_tmpl - p1_blit_tmpl)     ; NOT-A-CELL: the $F368 body, inside P1_BLIT's block
 WA_SEG_RAM      equ     P1_BLIT + (wa_seg_ram_tmpl - p1_blit_tmpl)     ; NOT-A-CELL: the $F36B body, there too
-BR5_RAM         equ     BR2_RAM + (br2_end - br2_tmpl)
-BR_GO           equ     BR5_RAM + (br_go_tmpl - br5_tmpl)
-BR_FRAME        equ     BR5_RAM + (br_frame_tmpl - br5_tmpl)
-BR_TGT          equ     BR5_RAM + (br_tgt_tmpl - br5_tmpl)
-BR_FRM          equ     BR5_RAM + (br_frm_tmpl - br5_tmpl)
-BR_HL           equ     BR5_RAM + (br_hl_tmpl - br5_tmpl)
-BR_CFOP         equ     BR5_RAM + (br_cfop_tmpl - br5_tmpl)
-; br6, the page-1 / page-2 CALSLT, right after br5, inside our own DOS reservation
-; (DOS_RESV_TOP $DF93).
-BR6_RAM         equ     BR5_RAM + (br5_end - br5_tmpl)
-BR_CALS         equ     BR6_RAM + (br_cals_tmpl - br6_tmpl)
-BC_FIELD        equ     BR6_RAM + (bc_field_tmpl - br6_tmpl)
-BC_JPIX         equ     BR6_RAM + (bc_jpix_tmpl - br6_tmpl)
-BC_TMP          equ     BR6_RAM + (bc_tmp_tmpl - br6_tmpl)
-br1_tmpl:
-br_rdslt_tmpl:
-                push    hl
-                ld      hl, $000C           ; RDSLT
-                jp      BR_GO
-br_wrslt_tmpl:
-                push    hl
-                ld      hl, $0014           ; WRSLT
-                jp      BR_GO
-br_calslt_tmpl:
-                jp      BR_CALS             ; CALSLT: br6 -- a page-1 / page-2
-                                            ; target with page 0 the caller's RAM
-br_enaslt_tmpl:
-                push    bc
-                push    de
-                push    hl
+BR_TGT          equ     INT_H_HIRAM + (br_tgt_tmpl - int_h_hiram_tmpl)
+BR_HL           equ     INT_H_HIRAM + (br_hl_tmpl - int_h_hiram_tmpl)
+; BR_CALS: the page-1 / page-2 CALSLT. The block ends inside our own DOS reservation (DOS_RESV_TOP $DF93).
+BR_CALS         equ     INT_H_HIRAM + (br_cals_tmpl - int_h_hiram_tmpl)
+BC_FIELD        equ     INT_H_HIRAM + (bc_field_tmpl - int_h_hiram_tmpl)
+BC_JPIX         equ     INT_H_HIRAM + (bc_jpix_tmpl - int_h_hiram_tmpl)
+BC_TMP          equ     INT_H_HIRAM + (bc_tmp_tmpl - int_h_hiram_tmpl)
+; --- dos_go — the DOS-only cells + the step-7 "load the system" call ---
+; Defaults the date-format cells $F30D=01 / $F30E=00 (as stock's disk ROM, observed
+; black-box): COMMAND.COM reads $F30E at PC $CDA7 to format the boot date, and left $FF the
+; date prints malformed and the prompt loops. (tier2-gdate-spec.md)
+; Also zeroes the printer-echo cell $F23B: the main-BIOS RAM scan leaves it $FF, and
+; COMMAND.COM's DIR line-end code then treats it as "a list device is attached" and echoes
+; each line's CR/LF through BDOS $05 LSTOUT (2 extra calls per file). Stock zeroes it once in
+; this boot phase (black-box write at $57BE, docs/archive/disk/tier2-m27-lstout-spec.md);
+; COMMAND.COM's own save/restore keeps it 0 afterwards.
+; dos_go is step 7 for INIT and CALL SYSTEM (hk_system, kernel-basent.asm): RAM into page 0, the page-0
+; vectors and the $F368 table, IX = the drive-A DPB, then the boot call; a data disk returns and page 0 is
+; the BIOS again. INIT clears the screen first (dos_clear_screen); the CF-3300 returns to MSX-DOS from
+; CALL SYSTEM without clearing it. boot_callc marks BASENT_REQ for the call; a disk that returns puts the
+; old value back. The mark is DOS_TRY, not DOS_SIG: a boot code that
+; cannot open MSXDOS.SYS jumps to $4022 from INSIDE this call, and $4022 must tell that apart
+; from MSX-DOS's own `BASIC`. DOS_SIG is set when MSX-DOS really starts: MSXDOS.SYS calls
+; $50A9 (w50a9_stub, kernel.asm), which no failing boot code does.
+; Evidence: evidence/bootdate_run.out, evidence/callsystem_warm.out.
+dos_go:
                 di
+
+; page0_ram_in -- the RAM (page 3's slot, RAMAD0) into page 0 with the bridges' own switch (br_p0in_tmpl, disk/runtime.asm),
+; so the boot code/MSXDOS see RAM where the BIOS ROM was. Caller must DI (while page 0 is RAM the $0038 int vector
+; is not the BIOS). Saves the originals for page0_ram_out. Clobbers A..L. (provider-oracle-scope.md §8.2)
+                ld      a, ($FFFF)          ; slot secondary reg (reads inverted)
+                cpl                         ; -> live value
+                ld      (BOOT_SV_SEC), a
+                ld      a, (RAMAD0)
                 ld      c, a
-                ld      a, h
-                cp      $40
-                jr      c, bre_p0           ; page 0: the BIOS cannot switch the page it runs in
-                cp      $C0
-                jr      nc, bre_bios        ; page 3: this code's own page
-                ld      d, $0C
-                rlca
-                jr      nc, bre_p12
-                ld      d, $30
-bre_p12:        call    BR_PNIN             ; pages 1-2 from here
-                jr      nc, bre_out
-bre_bios:       ld      a, c
-                pop     hl
-                pop     de
-                pop     bc
+                call    br_p0in_tmpl
+                ld      a, (PG_SV_A8)       ; the primary slot config as it was
+                ld      (BOOT_SV_A8), a
+                call    lay_page0_env
+                ld      ix,(DPBLIST)
+dos_handoff_keep:
+                ld      hl, ($F30D)         ; save host $F30D/$F30E (date-format config)
                 push    hl
-                ld      hl, $0024           ; the BIOS's ENASLT: a subslot this code cannot reach
-                jp      BR_GO
-bre_p0:         call    BR_P0IN
-bre_out:        pop     hl
-                pop     de
-                pop     bc
-                ret
-br1_end:
-; srch_entry -- fr_entry (disk/fat.asm) for the search cursor's entry (SNEXT).
-srch_entry:
-                ld      hl,(BDOS_SRCHIDX)
-                jp      fr_entry
-; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
-hl_plus_dbuf:
-                ld      de,FAT_DBUF
-                add     hl,de
-                ret
+                ld      a, ($F23B)          ; save host $F23B (printer-echo state)
+                push    af
+                xor     a
+                ld      ($F23B), a          ; DOS default: $F23B = 0 (no printer echo)
+                ld      ($F237), a          ; DOS default: $F237 = 0 (logical console column;
+                                            ;   seeded before any output so TAB expansion starts
+                                            ;   clean; DOS-console scratch, no host save/restore)
+                ld      hl, $0001
+                ld      ($F30D), hl         ; DOS default: $F30D=01, $F30E=00 (date format)
+                scf                         ; Cy = 1 -> step-7 "load the system" entry
+                ; the boot sector's step-7 call, as at hsy_boot
+                call    boot_callc          ; DOS disk JPs into MSXDOS.SYS (no return)
+                pop     af                  ; data disk returned: recover host $F23B
+                ld      ($F23B), a
+                pop     hl                  ; recover host values
+                ld      ($F30D), hl
+                jp      page0_ram_out

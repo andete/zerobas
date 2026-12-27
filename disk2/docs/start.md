@@ -1,0 +1,131 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# The start
+
+The ROM needs a memory mapper of 128 KB or more in the slot that holds page 3, and to be the first disk ROM. Otherwise it changes nothing. Mappers in other slots are used as well, for programs and the RAM disk.
+
+One difference: 2.20 makes the largest mapper the primary one and moves page 3 there. Ours stays with the one in page 3.
+
+```mermaid
+flowchart TD
+    A["ROM scan: INIT ($4002)"] --> B{"DEVICE = 0 and<br>8 segments or more?"}
+    B -- no --> C["return: no DOS 2"]
+    B -- yes --> D["HIMEM down to $F1C9, DEVICE = 1<br>EXTBIO valid (HOKVLD bit 0)<br>H.RUNC = ours"]
+    D --> E["the other ROMs' INIT:<br>a disk ROM adds its drives to DRVTBL"]
+    E --> F["BASIC's first H.RUNC"]
+    F --> G["H.RUNC given back, DEVICE = 0, HIMEM down again<br>page-3 part, jump table and variable table written<br>kernel copied to its segment"]
+    G --> H["F37D, EXTBIO, DISKVECT, BREAKVECT, RAMAD0-3, MASTER set"]
+    H --> I["the former H.RUNC, then BASIC"]
+```
+
+## On a turbo R
+
+As kernels 2.30 and 2.31, ours has a DOS 1 mode there: it steps aside, and the disk ROM behind it starts as the only one, with Disk BASIC 1 or MSX-DOS 1.
+
+```mermaid
+flowchart TD
+    A["INIT"] --> K{"the key 1 held?"}
+    K -- yes --> D1["DOS 1 mode, on the Z80"]
+    K -- no --> S["the first H.RUNC"]
+    S --> P{"a BASIC program<br>in a cartridge?"}
+    P -- yes --> D1
+    P -- no --> B{"a disk whose boot sector begins with<br>EBh or E9h, without VOL_ID at 20h?"}
+    B -- yes --> D1
+    B -- no --> D2["the R800 in DRAM mode, then DOS 2"]
+```
+
+- No disk, a disk that is not formatted, or a boot sector that begins with something else: DOS 2.
+- To step aside after INIT, our ROM gives back `HIMEM`, the stack, `H.TIMI` and `DRVTBL`, and calls the other ROM's INIT again.
+- Under DOS 2 every call of the floppy driver runs on the Z80. The processor from before the call comes back after it; the turbo light does not change.
+
+- A boot sector may go back to BASIC through `$4022`. That runs the ROM scan again, with `H.TIMI` and the stack as they were. INIT then drops a timer hook of a ROM that
+  comes later in the scan, and puts `STKTOP` just above the stack.
+
+2.20 has no DOS 1 mode, and ours has none on an MSX2 or MSX2+.
+
+Evidence: [dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out), [trbasiccpu.out](../../evidence/trbasiccpu.out); `make dos2-check-turbor` compares ours with them.
+
+## Keys held at the start
+
+| Key | |
+|---|---|
+| SHIFT | no disk ROM takes part: INIT stores FFh in DEVICE, and the ones after it stay out |
+| CTRL | one mechanism is one drive |
+| 1 | DOS 1 mode, on a turbo R |
+
+## Beside other disk ROMs
+
+The first disk ROM is the master. The others only lend their drivers. The cell DEVICE (`$FD99`) tells them apart, measured with a cartridge of our own that leaves
+values behind ([dos2k_slave_which.out](../../evidence/dos2k_slave_which.out)):
+
+| DEVICE when a disk ROM starts | The disk ROMs of the NMS 8250 and the HB-F700P |
+|---|---|
+| 0 | the ROM is the master and claims `H.RUNC` |
+| 1-7Fh | it adds its drives and its slot to DRVTBL (`$FB21`), takes some memory below `HIMEM`, and adds 1 to DEVICE |
+| 80h-FFh | it does nothing |
+
+What such a ROM expects from its master:
+
+- `EXTBIO` and the two calls behind it, DISINT (`$FFCF`) and ENAINT (`$FFD4`), can be called: a RET each.
+- `$F365` holds `IN A,($A8)` and `RET`.
+- The stack lies just below `STKTOP`. The ROM moves the stack, with BASIC's file buffers and string space, when it lowers `HIMEM`; so does ours.
+- The disk hooks `$F24F`-`$F2B7` hold RET. A driver calls `$F24F` for the prompt "Insert disk for drive B:". See [the prompt](drives.md#one-mechanism-two-letters).
+- `$F34D` holds the address of a buffer of 512 bytes in page 3, `$F36E` a block copy with RAM in page 1, `$F36B` a routine that puts RAM there.
+- `$F313` holds the kernel's version, `22h`. `disk.rom` recognises a DOS 2 kernel by it: as the first disk ROM it puts 0 there itself.
+- Every driver entry is called with interrupts off, DSKCHG with carry set. The NMS 8250's driver counts its motor down in the interrupt: with interrupts on, that can happen in the middle of a transfer.
+- `SLTTBL` (`$FCC5`-`$FCC8`) always equals the secondary slot registers. That driver finds its memory by it.
+- `$F33F` is not 0 when one mechanism may act as two drives. Ours stores 0 only while CTRL is held.
+
+At `H.RUNC` our own page-3 part goes below what those ROMs took. Every address in it, except those from `$F1C9` up, is lower by the same amount; kernel 2.20 does the same
+([dos2k_slave_hbf700p_220.out](../../evidence/dos2k_slave_hbf700p_220.out)). [build.py](../build.py) finds the words to adjust by assembling twice.
+
+`disk.rom`, zerobas's own disk ROM, follows the same table: see [As the second disk ROM](../../disk/docs/overview/boot-and-init.md#as-the-second-disk-rom).
+
+The kernel waits for `H.RUNC` because a ROM or the BIOS may still use the highest segments before it: a turbo R copies its ROMs there.
+
+## The ROM
+
+| Bank | Content | Source |
+|---|---|---|
+| 0 | header, INIT, start; the image of the page-3 part | [rom.asm](../rom.asm), [resident.asm](../resident.asm) |
+| 1 | the kernel | [kernel.asm](../kernel.asm) and what it includes |
+| 2 | Disk BASIC | [basic.asm](../basic.asm) and what it includes |
+| 3 | empty | |
+
+A write to `$7FF0` selects the bank in page 1. Bank 0 is there except while bank 1 is copied and while Disk BASIC works. Banks 0 and 2 begin with the same bytes ([common.asm](../common.asm)), so the entries of the disk ROM are there in both.
+
+## Segments of the mapper
+
+| Segment | Use |
+|---|---|
+| 0-3 | the basic 64 KB: pages 3, 2, 1, 0 |
+| the highest | the kernel's code, in page 0 during a call |
+| the one below | the kernel's data, in page 2 during a call |
+
+On a turbo R the last four segments are left alone, and these two come below them.
+
+## Page 3
+
+When no other ROM took memory:
+
+| Address | Content |
+|---|---|
+| `$E827` | the slot routines for MSX-DOS's page 0 |
+| `$E980`-`$E9FF` | the buffer between the caller's memory and the kernel's |
+| `$EA00`-`$EB62` | the kernel's stack |
+| `$EB63` | the page-3 part: calls, interrupt, BIOS calls, mapper routines |
+| `$EFAA` | the mapper variable table; it ends at `$EFB2` |
+| `$EFB4` | the disk transfer area at the start |
+| `$F200` | the mapper jump table |
+
+`HIMEM`, the two tables and the transfer area and the stack are where kernel 2.20 has them
+([dos2k_devices_220.out](../../evidence/dos2k_devices_220.out), [dos2k_map_220_zb.out](../../evidence/dos2k_map_220_zb.out)). What lies between is seen by no program. On an NMS 8250 all of
+it lies 32h lower, below the memory of that machine's disk ROM.
+
+## During a call
+
+`$F37D` keeps the caller's slots, puts the two kernel segments in pages 0 and 2 and runs the kernel on its own stack. Every BIOS call, every interrupt and every copy from or to
+the caller's memory first puts the caller's slots and segments back, so a program's interrupt hook sees its own memory. IX and IY are kept, the alternate registers too.

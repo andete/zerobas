@@ -18,6 +18,7 @@
 FMT_BUF         equ     8                   ; work area: +0 the choice (0..3), +1..7 its row
 FMT_SYS         equ     14 * 512            ; the largest system area (1 + 2 x 3 + 7)
 FMT_NEED        equ     FMT_BUF + FMT_SYS   ; exceeds the track image's 6782 B
+; As the second disk ROM the driver's cells are swapped in while the tracks are written (guest.asm).
 dskfmt_body:
                 dec     a
                 cp      4
@@ -32,12 +33,16 @@ dskfmt_body:
                 ld      a, 14
                 ccf
                 ret     c                   ; not enough memory
+                ld      (ix+0), e
                 ld      a, d
+                call    gate
+                call    nz, g_sel
+                jr      nz, df_img
                 push    af
                 call    drv_sel             ; the drive: refused, or the swap prompt
                 pop     af
-                ld      (ix+0), e
                 call    img_inval           ; a new disk's FAT from here on (A, F only)
+df_img:
                 call    fmt_buf
                 ex      de, hl              ; DE = the image
                 ld      hl, fmt_head
@@ -74,15 +79,13 @@ ft_side:
 ft_40:
                 cp      d
                 jr      nz, ft_trk
+                call    fmt_out
                 ; the system area: zeroed, the boot sector, both FATs' first bytes
                 call    fmt_buf
                 push    hl
-                ld      d, h
-                ld      e, l
-                inc     de
-                ld      (hl), b             ; B = 0
+                ld      a, b                ; B = 0
                 ld      bc, FMT_SYS - 1
-                ldir
+                call    fill
                 pop     de
                 push    de                  ; DE = the sector (fmt_buf's HL = IX + FMT_BUF)
                 ld      hl, fmt_boot
@@ -90,13 +93,14 @@ ft_40:
                 ldir                        ; sector 0: the template
                 pop     hl
                 ld      a, (ix+0)
+                ld      c, a
                 add     a, '1'
                 ld      (ix+FMT_BUF+8), a   ; "MSX_0N", N = the choice (fmt_boot + 8)
-                ld      a, (ix+0)
+                ld      a, c
                 and     1
                 inc     a
                 ld      (ix+FMT_BUF+26), a  ; heads: 1, 2, 1, 2
-                ld      a, (ix+0)
+                ld      a, c
                 sub     2
                 jr      nc, fs_med
                 add     a, 6                ; the media's index: 4 $FC, 5 $FD, 0 $F8, 1 $F9
@@ -232,9 +236,7 @@ fmt_dlg:
                 push    bc
 fd_drive:
                 ld      hl,fmt_t_drive
-                call    fmt_pr
-                call    key_fresh
-                cp      3
+                call    fmt_ask
                 jr      z,fd_ab0            ; Ctrl-C
                 push    af
                 call    fmt_echo
@@ -255,8 +257,7 @@ fd_drv:
 ; the menu still waits for the key; then dskfmt_body answers bad parameter (12) and nothing is formatted.
 ; Evidence: evidence/AE_fmtbad.out (MSX-DOS), evidence/AE_fmtbadbas.out (CALL FORMAT).
 fd_choice:
-                call    key_fresh
-                cp      3
+                call    fmt_key
                 jr      z,fd_ab1
                 cp      '1'
                 jr      c,fd_choice
@@ -265,9 +266,7 @@ fd_choice:
                 push    af                  ; [the choice]
                 call    fmt_echo
                 ld      hl,dsl_text_2 + 1   ; CR LF, "and strike a key when ready"
-                call    fmt_pr
-                call    key_fresh             ; not echoed
-                cp      3
+                call    fmt_ask             ; not echoed
                 jr      z,fd_ab2
                 pop     bc                  ; B = the choice
                 pop     af                  ; A = the drive
@@ -290,6 +289,13 @@ fd_ab0:         pop     bc
                 pop     de
                 ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
                 jr      fmt_pr
+; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
+fmt_ask:
+                call    fmt_pr
+fmt_key:
+                call    key_fresh
+                cp      3
+                ret
 ; key_fresh -- the key of FORMAT's questions and of the swap prompt -> A, no echo: a key the console already holds
 ; (MSX-DOS: any output takes a waiting key into the hold), else the keyboard buffer is emptied (KILBUF) and the next
 ; key typed is it, as on both references: an earlier key does not say "the diskette is in".
@@ -362,11 +368,12 @@ cc_dos:
 ; (evidence/AE_buftmpl.out, rows ctlj*).
 cc_lf:          call    ed_msg
                 db      13, 10, 0
+ed_key_x:
                 jp      ed_key
 cc_prn:         sub     $0E                 ; ^N 0, ^P 2 (no borrow: CF = 0)
                 rra                         ; ^N 0, ^P 1 -- the CF-3300's values
                 ld      (PRN_ECHO), a
-                jp      ed_key
+                jr      ed_key_x
 ; --- the subslots are the host's, not "RAM 0, disk ROM 1" ---------------------
 ; On C-BIOS MSX2 the RAM is subslot 2 (3-0 is the sub ROM); on MSX2+ the disk ROM sits in 3-3
 ; (3-1 is the music ROM). These patch the installed RAM copies of the page-1 switches with the
@@ -387,26 +394,13 @@ conout_dirio_out:
                 pop     af
                 ld      a, e
                 ret
-; swr_have -- BDOS_WRBUFLEN := HL := the file's bytes in sector n (WRBLK_CURSEC, swr_pos's):
-; 512 before the size's sector, size AND 511 in it, 0 past it. bdos_seqwrite_body reads the
-; sector first when it is not 0 (the record may land among file bytes: SEQWRITE writes at the
-; FCB's record). Clobbers A, DE.
-swr_have:
-                ld      hl, (FAT_FILESIZE + 1)
-                call    hl_shr1             ; HL = size >> 9
-                ld      de, (WRBLK_CURSEC)  ; DE = n
-                or      a
-                sbc     hl, de
-                ld      hl, 0
-                jr      c, sh_set           ; n past the size's sector: 0
-                ld      h, 2
-                jr      nz, sh_set          ; before it: 512
-                ld      hl, (FAT_FILESIZE)
-                ld      a, h
-                and     1
-                ld      h, a                ; in it: size AND 511
-sh_set:
-                ld      (BDOS_WRBUFLEN), hl
+; dsel_img -- the drive this operation named, selected (the swap prompt when it is the other one, MSX-DOS too);
+; Cy = the FAT image is loaded and valid (IMG_ST bit 0).
+dsel_img:
+                ld      a, (DK_FCB_DRV)
+                call    dsel_bdos
+                ld      a, (IMG_ST)
+                rrca
                 ret
 ; mnt_keep -- fat_mount's first act, the CF-3300's "unchanged" mount. The drive select comes
 ; first (DK_FCB_DRV -> dsel_bdos: the swap prompt, which invalidates the image). Then, when
@@ -424,10 +418,7 @@ sh_set:
 ; kept; a reload over the dirty image would lose the allocations.
 ;   out  Cy = 0 kept (cells refilled; A trashed), Cy = 1 mount in full. Trashes AF, BC, DE, HL.
 mnt_keep:
-                ld      a, (DK_FCB_DRV)     ; the drive this operation named
-                call    dsel_bdos           ; -> the swap prompt when it is the other one (MSX-DOS too)
-                ld      a, (IMG_ST)
-                rrca                        ; Cy = bit 0: the image loaded and valid
+                call    dsel_img
                 jr      nc, mk_full
                 call    dsk_aged
                 jr      nc, dpb_geo         ; within the window (dsk_aged: 60 interrupts): kept
@@ -495,7 +486,7 @@ img_flush:
                 ret     nc                  ; clean: nothing to write (Cy = 0)
                 ld      a, (FAT_SECPERFAT)
                 ld      b, a                ; B = sectors per copy (1..3: img_load's refusal)
-                ld      hl, FAT_IMG         ; the whole image
+                inc     hl                  ; FAT_IMG, the whole image
                 ld      de, 0               ; from the FAT's first sector
                 ; falls into img_wr: Cy = 0 written (its `or a`), Cy = 1 failed
 ; img_wr -- B image sectors from HL to FAT sector DE (0-based within a copy) of every FAT
@@ -607,36 +598,6 @@ dbf_out:
                 pop     de
 dck_go:
                 pop     hl
-                ret
-; bdd_nr -- Z when an Ignore must go round again -- the code in C is not ready on a READ
-; (2: the write bit clear) and the read's destination (bdos_dskio's saved HL, SP + 8 here) is
-; FAT_MBUF ($EB95): the directory and mount sectors, the CF-3300's own directory buffer. On an
-; emptied drive the CF-3300 re-asks SFIRST / FOPEN for ever, while RDABS (into the DTA; also past
-; the last cylinder, code 2 too) and RDSEQ (into $ED95) take the Ignore. A = $FF ("ignored") either way.
-; Evidence: evidence/AE_edr_scen2.out.
-bdd_nr:
-                ld      a, c
-                cp      2
-                jr      nz, bnr_out
-                ld      hl, 9
-                add     hl, sp
-                ld      a, (hl)             ; the saved HL's high byte
-                cp      high FAT_MBUF
-bnr_out:
-                ld      a, $FF
-                ret
-; fcb_fatst: FAT_FIRSTCLUS := FCB +26..27, FAT_FILESIZE := FCB +16..19 (IX = the FCB).
-; Out: HL = the size's high word; A, BC, DE untouched.
-fcb_fatst:
-                ld      l, (ix+26)
-                ld      h, (ix+27)
-                ld      (FAT_FIRSTCLUS), hl
-                ld      l, (ix+16)
-                ld      h, (ix+17)
-                ld      (FAT_FILESIZE), hl
-                ld      l, (ix+18)
-                ld      h, (ix+19)
-                ld      (FAT_FILESIZE+2), hl
                 ret
 ; wrblk_size_max -- BDOS_WRBYTES(32) := max(FAT_FILESIZE, WRBLK_MULACC): a 32-bit unsigned
 ; compare (MSB byte first); copies the winner into BDOS_WRBYTES.

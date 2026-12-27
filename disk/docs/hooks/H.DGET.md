@@ -15,14 +15,15 @@ Moves one record of a random file between the disk and the file's buffer.
 |---|---|---|
 | A | the mode (4) | 0 |
 | HL | the block; the text is at the record number's `,` or the statement's end | the text past the record number |
-| C | $91 for GET, $06 for PUT | — |
+| the stack | the return address, the text, then a word: high byte $00 for GET, $80 for PUT | — |
+| C | on MSX1 $91 for GET, $06 for PUT; from the MSX2 on the same for both | — |
 | PTRFIL | the block | 0 |
 
 **Returns:** 4 bytes of BASIC's stack dropped.
 
 ## Behaviour
 
-The handler reads `,n` from the text itself.
+The handler reads `,n` from the text itself. The word on the stack tells GET from PUT on every generation.
 
 ## Errors
 
@@ -37,7 +38,7 @@ The handler reads `,n` from the text itself.
 
 ## Evidence
 
-[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [GET against PUT in C](https://github.com/andete/zerobas/blob/fbb08b669621/scratchpad/AE_dget_verb.out)
+[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the word on the stack](https://github.com/andete/zerobas/blob/613598e9cf0a/evidence/dgetverb_probe.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [GET against PUT in C](https://github.com/andete/zerobas/blob/fbb08b669621/scratchpad/AE_dget_verb.out)
 
 ## Not yet measured
 

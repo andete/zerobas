@@ -98,7 +98,7 @@ DISK_PARTS := disk/equates.inc disk/init.asm disk/pageenv.asm disk/driver.asm \
               disk/kernel.asm disk/kernel-console.asm disk/kernel-date.asm disk/kernel-chanout.asm \
               disk/kernel-chanrand.asm disk/kernel-basent.asm disk/kernel-wrblk.asm disk/kernel-rdblk.asm \
               disk/kernel-hooks.asm disk/kernel-filecmd.asm disk/kernel-dskfmt.asm disk/kernel-errtext.asm disk/kernel-binio.asm \
-              disk/kernel-dirsearch.asm disk/kernel-sysstmt.asm \
+              disk/kernel-dirsearch.asm disk/kernel-sysstmt.asm disk/guest.asm \
               disk/runtime.asm \
               basic/fat-prim-body.inc basic/fat-delete-body.inc
 # A bare `make` builds `all`, wherever that rule sits: it moved below the (since
@@ -129,6 +129,72 @@ $(DISK_ROM): $(DISK_SRC) $(DISK_PARTS) disk/basic-resident-abi.inc | $(BUILD)
 	python3 tools/pad_rom.py $(DISK_ROM) 16384
 
 disk: $(DISK_ROM)
+
+# --- the DOS 2 kernel, a ROM of its own (docs/dos2-kernel-plan.md); not part of `all` ---
+DOS2_ROM := $(BUILD)/dos2.rom
+$(DOS2_ROM): $(wildcard disk2/*.asm disk2/*.inc) disk2/build.py | $(BUILD)
+	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 disk2/build.py $(DOS2_ROM)
+
+.PHONY: dos2 dos2-check dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original
+dos2: $(DOS2_ROM)
+
+# Our kernel against the recorded answers of kernel 2.20: the calls on devices on three machines, files and
+# directories on two machines with a disk drive, when the driver is asked for a change, the mapper routines on one.
+# The file parts run three emulators at a time themselves, so no -j here.
+dos2-check: dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original
+	@echo "dos2-check: every part agrees with kernel 2.20"
+dos2-check-fcb: $(DOS2_ROM)
+	python3 probes/dos2/dos2fcb.py --rom $(DOS2_ROM)
+dos2-check-fcb-f37a: $(DOS2_ROM)
+	python3 probes/dos2/dos2fcb.py --f37a --rom $(DOS2_ROM)
+dos2-check-format: $(DOS2_ROM)
+	python3 probes/dos2/dos2fmt.py --rom $(DOS2_ROM)
+dos2-check-ramdisk: $(DOS2_ROM)
+	python3 probes/dos2/dos2ram.py --rom $(DOS2_ROM)
+dos2-check-devices: $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM)
+dos2-check-console: $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --console --rom $(DOS2_ROM)
+# MSX-DOS 2 itself; skipped without zerobas-dos and a system disk of one's own ($DOS2DISK)
+dos2-check-sessions: $(DOS2_ROM)
+	python3 probes/dos2/dos2sessions.py verify ready --rom $(DOS2_ROM)
+dos2-check-f37a: $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --f37a --rom $(DOS2_ROM)
+dos2-check-files: $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM)
+dos2-check-files-sony: $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM) --machine Sony_HB-F700P
+dos2-check-kanji: $(DOS2_ROM) machines
+	python3 probes/dos2/dos2kanji.py --rom $(DOS2_ROM)
+dos2-check-drv: $(DOS2_ROM)
+	python3 probes/dos2/dos2drv.py --rom $(DOS2_ROM)
+dos2-check-order: $(DOS2_ROM)
+	python3 probes/dos2/dos2order.py --rom $(DOS2_ROM)
+dos2-check-2p: $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM) --machine zerobas_MSX2P_JP
+dos2-check-tr: $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM) --machine zerobas_MSXTR_JP
+dos2-check-turbor: machines
+	python3 evidence/dos2k_boot_probe.py --turbor
+	python3 evidence/trbasiccpu.py --check zerobas_MSXTR_JP_DISK
+dos2-check-map: $(DOS2_ROM)
+	python3 probes/dos2/dos2map.py --rom $(DOS2_ROM)
+
+# the same sessions with ASCII's own system files
+dos2-check-original: $(DOS2_ROM)
+	python3 probes/dos2/dos2sessions.py verify ready --original --rom $(DOS2_ROM)
+# Disk BASIC 2, on MS-BASIC 2.1
+dos2-check-basic: $(DOS2_ROM)
+	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM)
+# and on zerobas's own BASIC: the sessions that do not show free memory, FORMAT's menu or the drive's own errors
+dos2-check-basic-zb: $(DOS2_ROM)
+	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK files dirs calls program seqfile random killname copy errors full rootfull devices autoexec autoexec2 fields pathlen killname2 copy2 bufuse columns graphic twodisks twodisks2 twodisks3 linenums contabs devnames convert
+# disk.rom as the second disk ROM: our kernel on it, and beside kernel 2.20 against the HB-F700P's own disk ROM
+dos2-check-zb: $(DOS2_ROM) machines
+	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
+	python3 probes/dos2/dos2fmt.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
+dos2-check-second: machines
+	python3 probes/dos2/dos2second.py
 
 # --- disk-standalone-check: disk.rom builds from disk/ + the COMMITTED ABI include alone (C-BIOS step 2) ---
 # tools/disk_standalone_check.py copies only these sources into an empty directory, assembles with pasmo (no make,
@@ -511,7 +577,7 @@ disk-ext: $(DISK_ROM) tools/make_disk_extension.py
 
 # --- openMSX machines (docs/variants.md) ----------------------------------------
 # Every variant, one installer: zerobas_<GEN>[_<REGION>][_DISK] for the four generations and four regions, the CF-3300 rig
-# and the two extensions. A stamp: it reinstalls when a ROM or the installer changes.
+# and the three extensions. A stamp: it reinstalls when a ROM or the installer changes.
 MACHINE_DISK   := zerobas_MSX1_EU_DISK
 MACHINE_NODISK := zerobas_MSX1_EU
 CBIOS_ROMS := $(addprefix cbios/derived/bin/,$(shell python3 -c "import sys; sys.path.insert(0, 'tools'); \
@@ -523,7 +589,7 @@ $(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD) $(MAIN_ROM)
 	$(MAKE) -C cbios PASMO="$(PASMO)" $(CBIOS_ROMS:cbios/%=%)
 	@touch $@
 machines: $(BUILD)/machines.stamp
-$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp tools/install_machines.py \
+$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(DOS2_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp tools/install_machines.py \
                          tools/openmsx_paths.py $(wildcard cbios/configs/openMSX/*.xml cbios/configs/openMSX/extensions/*.xml)
 	python3 tools/install_machines.py
 	@touch $@
@@ -533,7 +599,7 @@ $(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(BUILD)/msx2/main.rom $(BUILD)
 # (tools/install_machines.py), ROMs by relative path. `dist` writes build/dist/ and build/zerobas-openmsx.zip (GitHub puts
 # the zip on the rolling `nightly` release); `install-openmsx` also copies it into openMSX's user folder.
 DISK_TEST_DSK := disk/test720.dsk
-DIST_ROMS = $(MAIN_ROM) $(DISK_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp $(DISK_TEST_DSK)
+DIST_ROMS = $(MAIN_ROM) $(DISK_ROM) $(DOS2_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp $(DISK_TEST_DSK)
 dist: all $(DIST_ROMS)
 	python3 tools/make_dist.py
 

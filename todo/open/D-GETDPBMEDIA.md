@@ -1,8 +1,5 @@
-- [ ] **D-GETDPBMEDIA — GETDPB reads the disk for its DPB; the reference builds it from the media byte in B**
-      🎚️ TIER 6 — every edge (filed 2026-11-22).
-      🤖 **AUTONOMOUS** — docs/disk/GETDPB.md R-GD-DPB / R-GD-REGS (evidence/XDENT1_run1.out, XDENT2_run1.out): the
-      VG-8020 + NMS 1200's GETDPB ($4016) fills HL + 1 .. HL + 18 with the standard format of the media byte in B
-      ($F8 $F9 $FA $FC $FD $FE $FF, each its own block; C ignored) without touching the disk, carry clear, BC 0, DE =
-      HL + 19. zerobas's (disk/) fills the $F9 block -- the disk's -- for every B, with A $03, F $04, B 2, DE $0007,
-      HL $A412; reading the disk also restarts DSKCHG's idle clock (DSKCHG.md R-DC-UNKNOWN, XE1 6). A media-byte
-      table of 7 x 18 B in disk.rom: read `make basic-reloc` (disk free) first.
+- [ ] **D-GETDPBMEDIA — GETDPB gives other values back in A, C and HL than the reference**
+      🎚️ TIER 6 — every edge (filed 2026-11-22; the block itself is the reference's since 2026-12-27).
+      🤖 **AUTONOMOUS** — docs/disk/GETDPB.md R-GD-REGS (evidence/XDENT1_run1.out, XDENT2_run1.out): the
+      VG-8020 + NMS 1200's GETDPB ($4016) returns A = 2 x (B - $F8), BC 0, DE = HL + 19. A and HL are working values
+      that differ between the reference interfaces. disk.rom has no bytes left in that region.

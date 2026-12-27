@@ -29,14 +29,8 @@ DOUT_FIRST      equ     26              ; the file's first cluster (0 = none yet
 
 ; dout_pos -- HL = &block+6, the record position. IX = the row. Clobbers A.
 dout_pos:
-                call    dout_blk
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl
-                ret
+                call    din_held
+                jp      hl_3
 ; dout_blk -- HL = &block+0, the channel block's MODE byte (2 OUTPUT, 4 RANDOM). IX = the row.
 ; The block is the word at FILTAB + 2*n, n the row's own channel (not PTRFIL's: FIELD / GET / PUT
 ; / the open check address other channels' rows). Clobbers A only: DE is saved because callers
@@ -74,29 +68,7 @@ ft_blk:
                 ld      d, 0
                 ld      hl, (FILTAB)
                 add     hl, de
-                ld      a, (hl)
-                inc     hl
-                ld      h, (hl)
-                ld      l, a
-                ret
-
-; dop_link -- link the FCB's block (dout_blk): +1..+2 := the FCB, as the CF-3300 does, and +5..+8 := 0
-; (the position is +6). IX = the FCB. Clobbers A, B, DE, HL.
-dop_link:
-                call    dout_blk            ; HL = the 265 B block
-                push    ix
-                pop     de
-                inc     hl
-                call    st_de               ; block +1..+2 := the FCB; HL = block +2
-                inc     hl
-                inc     hl
-                inc     hl                  ; +5 .. +8 := 0, the position (+6) among them: BASIC reads +8 for
-                ld      b, 4                ; the file's column (PRINT #'s commas and TAB), and the reference's
-dlk_z:                                      ; open clears all four in every mode
-                ld      (hl), 0
-                inc     hl
-                djnz    dlk_z
-                ret
+                jp      hl_at
 
 
 
@@ -276,30 +248,6 @@ dwr_lof:
                 xor     a                   ; A = 0, CF = 0
                 ret
 
-; fwr_sec -- DE = the absolute sector of the write cursor (FWR_CLUS / FWR_SECIDX); falls into
-; clus_sec. Also entered by ffds_haveclus (basic/fat-prim-body.inc, disk.rom).
-fwr_sec:
-                ld      hl, (FWR_CLUS)
-                ld      a, (FWR_SECIDX)
-; clus_sec -- DE = the absolute sector of sector A of cluster HL:
-; FIRSTDATA + (cluster - 2) * secPerClus + A. Clobbers A, B, HL.
-clus_sec:
-                dec     hl
-                dec     hl
-                ex      de, hl              ; DE = cluster - 2 (1 gives -1: the two sectors before the first)
-                ld      l, a
-                ld      h, 0                ; HL = the sector in the cluster
-                call    spc_a
-                ld      b, a
-cs_mul:
-                add     hl, de
-                djnz    cs_mul              ; + (cluster - 2) * secPerClus
-                ld      de, (FAT_FIRSTDATA)
-                add     hl, de
-                ex      de, hl
-                or      a                   ; Cy = 0 (cluster 1 passes through -1)
-                ret
-
 
 ; wrblk_fcbstate -- WRBLK's per-call state from the FCB instead of a mount and a find. The geometry
 ; is mounted only when mnt_if says so (never read, or drive A's image invalidated since: img_inval);
@@ -311,7 +259,18 @@ cs_mul:
 wrblk_fcbstate:
                 call    mnt_if
                 ret     c
-                call    fcb_fatst           ; the chain and the size, from the FCB
+                ; the chain and the size, from the FCB
+; fcb_fatst: FAT_FIRSTCLUS := FCB +26..27, FAT_FILESIZE := FCB +16..19 (IX = the FCB).
+; Out: HL = the size's high word; A, BC, DE untouched.
+                ld      l, (ix+26)
+                ld      h, (ix+27)
+                ld      (FAT_FIRSTCLUS), hl
+                ld      l, (ix+16)
+                ld      h, (ix+17)
+                ld      (FAT_FILESIZE), hl
+                ld      l, (ix+18)
+                ld      h, (ix+19)
+                ld      (FAT_FILESIZE+2), hl
                 call    root_pos_ix         ; the entry's root index (ix+25)
                 ld      (BDOS_DIRSEC), de
                 ld      (BDOS_DIROFF), hl
@@ -333,8 +292,7 @@ root_pos:
                 ex      de, hl              ; DE = the entry's sector
                 pop     af
                 and     $0F
-                ld      l, a
-                ld      h, 0
+                ld      l, a                ; (H = 0 from D)
                 jp      hl_x32            ; HL = (index mod 16) x 32 (tail call)
 ; dta_rec / dta_chunk -- SECTOR_BUF + HL := RECSIZE (dta_rec) or BC (dta_chunk) bytes from the DTA
 ; (BDOS_DTA). Out: HL / DE past the source / the destination, BC = 0.
@@ -407,8 +365,41 @@ msn_open:
                 push    de                  ; [E = the mode asked]
                 call    dc_ok               ; only this open's failure is pending
                 call    ms_rowp              ; IX = the block's FCB row
-                call    dop_fill            ; drive, name, +12.. zero, RS = 1
-                call    dop_link            ; +1/+2 := the FCB, +5..+8 := 0
+                ; drive, name, +12.. zero, RS = 1
+; dop_fill: the FCB at IX as both OPENs build it: +0 the drive as named (0 the default, 1 A:, 2 B:), +1..11 the name
+; (DISK_FCB_NAME), +12..+36 zero, RS (+14) = 1 -- a record is a byte, so the random record +33 is a
+; byte offset. f0_fill builds FCB #0 the same way. Clobbers A, B, DE, HL.
+                push    ix
+                pop     de
+                ld      hl, DK_FCB_DRV      ; +0: the file's drive from here on (fcb_drv), as both references,
+                ld      bc, 12              ; and the name behind it
+                ldir
+                ex      de, hl
+                ld      b, 37-12            ; +12..+36: zero
+                xor     a
+dop_z:
+                ld      (hl), a
+                inc     hl
+                djnz    dop_z
+                inc     a
+                ld      (ix+14), a          ; RS = 1
+                ; +1/+2 := the FCB, +5..+8 := 0
+
+; dop_link -- link the FCB's block (dout_blk): +1..+2 := the FCB, as the CF-3300 does, and +5..+8 := 0
+; (the position is +6). IX = the FCB. Clobbers A, B, DE, HL.
+                call    dout_blk            ; HL = the 265 B block
+                push    ix
+                pop     de
+                inc     hl
+                call    st_de               ; block +1..+2 := the FCB; HL = block +2
+                inc     hl
+                inc     hl
+                inc     hl                  ; +5 .. +8 := 0, the position (+6) among them: BASIC reads +8 for
+                ld      b, 4                ; the file's column (PRINT #'s commas and TAB), and the reference's
+dlk_z:                                      ; open clears all four in every mode
+                ld      (hl), 0
+                inc     hl
+                djnz    dlk_z
                 call    fat_mount
                 pop     de
                 jr      c,msn_io
@@ -583,8 +574,7 @@ msc_ent:
                 ; clear its error. If that fails it stays held, for the next CLOSE, as on the CF-3300.
                 ; Evidence: probes/disk/disk_probe_closefail.py (wp).
                 call    dbuf_flush
-                ld      a,(DISKOP_ERR)
-                or      a
+                call    derr
                 ld      hl,DBUF_HELD
                 jr      nz,msc_held
                 push    ix
@@ -595,13 +585,13 @@ msc_ent:
                 ; renamed while open): the CF-3300's CLOSE says nothing then. A disk error has left its code.
                 ; Evidence: probes/disk/disk_probe_namecase.py (kill_open, name_open).
 err_pend:                                   ; raise the disk's pending error, or come back with A = 0
-                ld      a,(DISKOP_ERR)
-                or      a
+                call    derr
                 ret     z
+err_pend_x:
                 jp      hk_err_exit
 msc_held:
                 inc     (hl)                ; DBUF_HELD := 1
-                jp      hk_err_exit
+                jr      err_pend_x
 
 ; chd_top -- IX = the address of the first word BASIC keeps: its entry SP + the frame + IY. AF, DE kept.
 chd_top:

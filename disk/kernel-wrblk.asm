@@ -27,9 +27,7 @@ fsz_none:
                 inc     de
 fsize_noc:
                 ; DE:HL >>= 7, as (DE:HL << 1) >> 8; B = 0 from `ld bc, 127`.
-                add     hl, hl
-                rl      e
-                rl      d
+                call    dhl_2
                 ld      l, h
                 ld      h, e
                 ld      e, d
@@ -200,10 +198,7 @@ wrblk_fits:
                 dec     de
                 add     hl, de
                 ld      a, (WRBLK_REC + 2)
-                adc     a, 0                ; A:HL = the last byte's offset
-                ld      l, h
-                ld      h, a
-                call    hl_shr1             ; HL = its sector in the file
+                call    off_sec             ; HL = the last byte's sector in the file
 wf_sec:                                     ; in: HL = the last sector in the file -- wzp_grow's entry
                 call    spc_a
                 ld      e, a
@@ -291,7 +286,24 @@ wpe_walk:
 ;   out: Cy = 0, BC = the bytes written (512 n), BDOS_DTA past them; Cy = 1 the write failed
 ; Evidence: evidence/copyruns/AE_copy_runwrites.out.
 wr_run:
-                call    wh_pre
+; wh_pre: WRBLK's whole-sector chunk, before its copy: a held sector that is the target is dropped
+; (the write covers it -- WRSEQ's record 0 held in sector 0, then a WRBLK of sector 0 whole; the
+; CF-3300 writes it once), any other held sector is written first (nothing read the buffer in, so it
+; would be overwritten). Keeps HL, BC. Cy = 0 for the sbc: rrnd_sector's clus_sec ends in an `add`
+; that does not carry for a data sector, and `ld` keeps it. A failed flush is dropped, as dbuf_chk's.
+                push    hl
+                push    bc
+                call    rrnd_sector         ; DE = the target
+                ld      a, (DBUF_HELD)
+                dec     a                   ; (Cy kept)
+                ld      hl, (DBUF_TAG)
+                jr      nz, whp_fl
+                sbc     hl, de
+                call    z, dbuf_drop        ; the target itself: dropped (then dbuf_flush finds nothing)
+whp_fl:
+                call    dbuf_flush          ; another one: written (keeps BC, DE, HL)
+                pop     bc
+                pop     hl
                 ld      a, (WRBLK_CNT + 1)
                 srl     a
                 ld      c, a                ; C = the whole sectors owed (1..127)
@@ -406,7 +418,6 @@ wroe_part:
                 jp      c, fat_read_file_sector ; it holds the file's bytes: read it
                 call    dbuf_flush          ; past the end: not read, as both references (evidence/AE_verifydefault.out);
                 call    dbt_clr             ; the held sector goes out as the read would send it, and SECTOR_BUF names none
-                jr      frs_inc
 ; frs_inc: FAT_CLUSSEC += 1, Cy kept. Also the tail of fat_read_file_sector in disk.rom (basic/fat-prim-body.inc):
 ; every disk.rom caller of it tests Cy alone.
 frs_inc:
@@ -630,10 +641,7 @@ wrblk_shrink:
                 ld      de, 511
                 add     hl, de
                 ld      a, (WRBLK_MULACC + 2)
-                adc     a, 0                ; A:HL = target_size + 511 (24-bit-safe)
-                ld      l, h
-                ld      h, a                ; HL = (target_size+511) >> 8
-                call    hl_shr1             ; HL = (target_size+511) >> 9 = keep_sectors
+                call    off_sec             ; HL = (target_size+511) >> 9 = keep_sectors
                 ; keep_clusters = ceil(keep_sectors / SECPERCLUS), repeated subtraction
                 call    spc_a
                 ld      c, a
@@ -661,10 +669,11 @@ wshrink_atlast:
                 call    fat_write_fat_entry ; keep-cluster := EOC in every FAT copy
                 pop     hl                  ; the old tail (flags kept)
                 ret     c                   ; I/O error, CF = 1
+free_chain_x:
                 jp      fat_free_chain      ; free it; CF = 1 on an I/O error
 wshrink_empty:
                 ld      hl, (FAT_FIRSTCLUS) ; HL = old first cluster (the whole chain to free)
                 ld      de, 0               ; the file becomes clusterless
                 ld      (FAT_FIRSTCLUS), de
-                jp      fat_free_chain      ; (0: nothing to free, CF = 0)
+                jr      free_chain_x      ; (0: nothing to free, CF = 0)
 

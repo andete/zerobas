@@ -21,7 +21,7 @@ The string is built through BASIC's own entries, as on [how a hook works](../ove
 
 ## Our implementation
 
-`ms_mkd` in [disk/kernel-errtext.asm](../../kernel-errtext.asm).
+`ms_mkd` in [disk/kernel-rdblk.asm](../../kernel-rdblk.asm); an integer and a string as in [H.MKS](H.MKS.md).
 
 ## Differences from the reference
 

@@ -1,0 +1,156 @@
+# command: python3 evidence/dos2k_boot_probe.py
+== 2.20, no disk
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: empty
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: vol20
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: vol40
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: sys
+   screen: OWN SYS
+== 2.20, disk: sys + vol20
+   screen: OWN SYS
+== 2.20, disk: byte0
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: byte0 + sys
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: ours
+   boot sector entered: AF=0000 BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=F4 mapper=FB FA F9 F8
+   boot sector entered: AF=0001 BC=0000 DE=F368 HL=F323 SP=C1FE carry=1 A8=F7 mapper=FB FA F9 F8
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: ours + sys
+   boot sector entered: AF=0000 BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=F4 mapper=FB FA F9 F8
+   screen: OWN SYS
+== 2.20, disk: ours + vol20
+   boot sector entered: AF=0000 BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=F4 mapper=FB FA F9 F8
+   boot sector entered: AF=0001 BC=0000 DE=F368 HL=F323 SP=C1FE carry=1 A8=F7 mapper=FB FA F9 F8
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: blank
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: volX
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: e9
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, disk: e9 + vol20
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, no disk, 1 held
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / 1111111111111111111111111111111111111 / 1111111111111111111111111111 / Syntax error / Ok / color  auto   goto   list   run
+== 2.20, no disk, SHIFT held
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Ok / color  auto   goto   list   run
+== 2.20, no disk, CTRL held
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+== 2.20, no disk, 2 held
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / 2222222222222222222222222222222222222 / 2222222222222222222222222222 / Syntax error / Ok / color  auto   goto   list   run
+== 2.20, disk: sys, 1 held
+   screen: OWN SYS
+== 2.30, no disk
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.30, disk: empty
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.30, disk: vol20
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.30, disk: vol40
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.30, disk: sys
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.30, disk: sys + vol20
+   screen: OWN SYS
+== 2.30, disk: byte0
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.30, disk: byte0 + sys
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.30, disk: ours
+   boot sector entered: AF=006A BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=F3 F2 F1 F0
+   boot sector entered: AF=0001 BC=00A0 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=F3 F2 F1 F0
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.30, disk: ours + sys
+   boot sector entered: AF=006A BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=F3 F2 F1 F0
+   boot sector entered: AF=0001 BC=00A0 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=F3 F2 F1 F0
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.30, disk: ours + vol20
+   boot sector entered: AF=0042 BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=F3 F2 F1 F0
+   boot sector entered: AF=0041 BC=0000 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=F3 F2 F1 F0
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.30, disk: blank
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.30, disk: volX
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.30, disk: e9
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.30, disk: e9 + vol20
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.30, no disk, 1 held
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / 11111111111111 / Syntax error / Ok / color auto  goto  list  run
+== 2.30, no disk, SHIFT held
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 28815 Bytes free / Ok / color auto  goto  list  run
+== 2.30, no disk, CTRL held
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25297 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.30, no disk, 2 held
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / 22222222222222222222222222222 / 22222222222222222222222222222 / 2222222222222222222 / Syntax error / Ok / color auto  goto  list  run
+== 2.30, disk: sys, 1 held
+   screen: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / 11111111111111111111111111111 / 111111111111111 / Syntax error / Ok / color auto  goto  list  run
+== 2.31, no disk
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.31, disk: empty
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.31, disk: vol20
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.31, disk: vol40
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.31, disk: sys
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.31, disk: sys + vol20
+   screen: OWN SYS
+== 2.31, disk: byte0
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.31, disk: byte0 + sys
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.31, disk: ours
+   boot sector entered: AF=006A BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=E3 E2 E1 E0
+   boot sector entered: AF=0001 BC=00A0 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=E3 E2 E1 E0
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.31, disk: ours + sys
+   boot sector entered: AF=006A BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=E3 E2 E1 E0
+   boot sector entered: AF=0001 BC=00A0 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=E3 E2 E1 E0
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.31, disk: ours + vol20
+   boot sector entered: AF=0042 BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=E3 E2 E1 E0
+   boot sector entered: AF=0041 BC=0000 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=E3 E2 E1 E0
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.31, disk: blank
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.31, disk: volX
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.31, disk: e9
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+== 2.31, disk: e9 + vol20
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.31, no disk, 1 held
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / 1 / Undefined line number / Ok / color auto  goto  list  run
+== 2.31, no disk, SHIFT held
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 28815 Bytes free / Ok / color auto  goto  list  run
+== 2.31, no disk, CTRL held
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25292 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+== 2.31, no disk, 2 held
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / 2 / Undefined line number / Ok / color auto  goto  list  run
+== 2.31, disk: sys, 1 held
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / 11111111111111111111111 / Syntax error / Ok / color auto  goto  list  run
+== 2.20, two drives, sys on B: only
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / FILES"B:" / B:\ / MSXDOS2 .SYS / Ok / color  auto   goto   list   run
+== 2.20, two drives, A: without a disk, sys on B:
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / FILES"B:" / B:\ / MSXDOS2 .SYS / Ok / color  auto   goto   list   run
+== 2.20, disk: sys + vol20, CTRL held
+   screen: OWN SYS
+== 2.20, disk: sys + vol20, SHIFT held
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Ok / color  auto   goto   list   run
+== 2.20, disk: sys + vol20, 1 held
+   screen: OWN SYS
+== 2.31, disk: sys + vol20, CTRL held
+   screen: OWN SYS
+== 2.31, disk: sys + vol20, SHIFT held
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 28815 Bytes free / Ok / color auto  goto  list  run
+== 2.31, disk: sys + vol20, 1 held
+   screen: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / 11111111111111111111111 / Syntax error / Ok / color auto  goto  list  run
+== 2.20 in a machine with 64 KB (NMS 8220)
+   screen: (no text screen: Screen mode 8 not supported)

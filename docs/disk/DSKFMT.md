@@ -58,7 +58,7 @@ first 4 bytes -- never the boot code, which comes from the disk ROM.
 | **R-DF-OKREGS** A format returns A 0, the carry clear, B 0, interrupts off, and HL = the entry HL + $1020 ($9020, $9030, $9420 for $8000, $8010, $8400 -- not the work area's size: XF3 0 has BC $2000); F $42, C $3C, D 0 and E a working value that follows the entry H ($49 for $80xx, $41 for $84xx, whatever BC). | 8 | ✓ | ✗ 8: XF 2, XF 3, XF 4, XF 5, XF2 0, XF2 8 … (+2) |
 | **R-DF-BAD** Every choice the interface does not offer (0, 5, 6, 7, 8, $80, $81, $FF measured: no high bit is masked away) is refused and nothing is written: A 12, the carry set, BC and HL as entered ($2000 / $8000, $1234 / $8800), D 0, E = the choice - 1 (8 bits: $FF for 0), interrupts off; the disk keeps the format it had -- the empty disk's $F9, or the $FC an earlier format wrote (XF2 1-7). | 10 | ✓ | ✓ |
 | **R-DF-BADF** The rest of F on a refusal (working flags of the choice's range test): $3B for choices 0 and $FF, $93 for 5-8, $BB for $80, $87 for $81. | 10 | ✓ | ✗ 10: XF 0, XF 1, XF2 1, XF2 2, XF2 3, XF2 4 … (+4) |
-| **R-DF-READBACK** The probe's PHYDIO read of sectors 0-1 after each call succeeds: A 0, F $42 (PHYDIO.md's good read). | 18 | ✓ | ✗ 18: XF 0, XF 1, XF 2, XF 3, XF 4, XF 5 … (+12) |
+| **R-DF-READBACK** The probe's PHYDIO read of sectors 0-1 after each call succeeds: A 0, F $42 (PHYDIO.md's good read). | 18 | ✓ | ✓ |
 
 <!-- RULES END -->
 

@@ -8,6 +8,7 @@ disk basic/fat-prim-body.inc unused attr_hl
 disk basic/fat-prim-body.inc unused dc_result
 disk basic/fat-prim-body.inc unused fat_dir_create
 disk driver.asm unused close_read
+disk driver.asm unused fdc_di_save
 disk driver.asm unused fdc_restore
 disk driver.asm unused fdc_wait_ready
 disk driver.asm unused k_436C
@@ -17,7 +18,6 @@ disk driver.asm unused k_461D
 disk equates.inc 3pass -
 disk fat.asm unused BD_LINL40
 disk fat.asm unused BIOS_INITXT
-disk fat.asm unused dpb_copy
 disk fat.asm unused fdc_div_done
 disk fat.asm unused ff_notfound
 disk fat.asm unused fren_refuse
@@ -94,9 +94,9 @@ disk kernel.asm unused setdta_cache
 disk kernel.asm unused setrnd
 disk kernel.asm unused sfirst
 disk kernel.asm unused snext
-disk pageenv.asm unused BR_FRAME
 disk pageenv.asm unused bdd_call
 disk pageenv.asm unused cpmver_body
+disk pageenv.asm unused dos_handoff_keep
 disk pageenv.asm unused k_41EF
 disk runtime.asm unused conout_not_dispatch
 main basic/biosfnk.asm unused BIOS_DOWNC

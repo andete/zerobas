@@ -22,10 +22,10 @@ You need no other ROMs. [QUICKSTART.md](QUICKSTART.md) has the details and a fir
 |---|---|
 | **BASIC** | the whole language of each generation: numbers, strings, graphics, sprites, sound, `ON ... GOSUB` traps, error handling |
 | **MSX2 and up** | their screen modes and statements; FM music and kanji on MSX2+ and turbo R |
-| **Storage** | cassette, Disk BASIC and MSX-DOS 1 |
+| **Storage** | cassette, Disk BASIC and MSX-DOS, version 1 and version 2 |
 | **Machines** | four generations; European, Japanese, Brazilian and international; with and without a disk drive |
 
-Not there yet: MSX-DOS 2 with Disk BASIC 2, which a real turbo R has built in. Every other difference is on one page:
+Every difference with the real machines is on one page:
 [known differences](docs/known-differences.md).
 
 ## Read more

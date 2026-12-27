@@ -12,12 +12,15 @@ One table, one tool (`make machines` runs it):
       the same BASIC on C-BIOS's other machines: MSX1, MSX2, MSX2P (the MSX2+) and MSXTR (the turbo R), each international (no
       region in the name), EU, JP and BR. C-BIOS's own machine files, cbios/configs/openMSX/, give the hardware; the turbo R is
       the MSX2+ machine of that country with the turbo R's own chips added. The _DISK one has zerobas's disk ROM in the first
-      free subslot of slot 3 (MSX1 / MSX2: 3-1; MSX2+: 3-3; turbo R: 3-2). The one without a disk keeps that subslot empty (an
+      free subslot of slot 3 (MSX1 / MSX2: 3-1; MSX2+: 3-3). The turbo R has its MSX-DOS 2 ROM in 3-2, where the real ones have
+      their disk ROM, and the disk ROM behind it in 3-3. The one without a disk keeps that subslot empty (an
       MSX1 has no subslots then); the disk ROM can come in as `-ext zerobas-disk`.
   National_CF-3300_ZEROBASDISK
       a differential rig, not a variant: the CF-3300 reference with its disk ROM swapped for zerobas's.
   extensions/zerobas-disk
       zerobas's disk ROM as a cartridge, for any machine (`-ext zerobas-disk`).
+  extensions/zerobas-dos2
+      zerobas's MSX-DOS 2 ROM as a cartridge, for an MSX2 or MSX2+ with a disk drive (`-ext zerobas-dos2`).
   extensions/zerobas-music
       the FM BIOS, its chip and 8 KB of SRAM as a cartridge, for any machine (`-ext zerobas-music`).
 
@@ -45,6 +48,7 @@ BUILD = os.path.join(ROOT, "build")
 MAIN_ROM = os.path.join(BUILD, "zerobas-main-eu.rom")
 LOGO_ROM = os.path.join(BUILD, "cbios_logo_msx1.rom")
 DISK_ROM = os.path.join(BUILD, "disk.rom")
+DOS2_ROM = os.path.join(BUILD, "dos2.rom")
 # the country whose main ROM is main.rom in build/<generation>/; the others are main_<country>.rom (tools/build_main.py --msx2)
 BUILT = {"MSX1": "EU", "MSX2": "EU", "MSX2+": "JP", "MSXTR": "JP"}
 CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
@@ -82,6 +86,8 @@ def shipped_name(path: str) -> str:
         return "cbios_logo_msx1.rom"
     if path == DISK_ROM:
         return "cbios_disk.rom"
+    if path == DOS2_ROM:
+        return "cbios_dos2.rom"
     if os.path.dirname(path) != CBIOS_BIN:
         raise SystemExit(f"install_machines: no name for {path} in the package")
     return os.path.basename(path)
@@ -102,6 +108,19 @@ def disk_block(sub: int, disk_rom: str) -> str:
             '          <mem base="0x4000" size="0x8000"/>\n'
             '        </WD2793>\n'
             '      </secondary>') % (sub, disk_rom)
+
+
+def dos2_block(slot: str) -> str:
+    """the MSX-DOS 2 ROM (disk2/), which has no drives of its own"""
+    return (f'      <secondary slot="{slot}">\n'
+            '        <ROM id="zerobas MSX-DOS 2">\n'
+            '          <mem base="0x4000" size="0x4000"/>\n'
+            '          <rom>\n'
+            f'            <filename>{DOS2_ROM}</filename>\n'
+            '          </rom>\n'
+            '          <mappertype>MSXDOS2</mappertype>\n'
+            '        </ROM>\n'
+            '      </secondary>\n')
 
 
 def product(disk: bool, main_rom: str = MAIN_ROM, logo_rom: str = LOGO_ROM,
@@ -307,7 +326,7 @@ def turbor(xml: str, region: str) -> str:
             raise SystemExit(f"install_machines: {xml.count(a)} x {a!r} in the MSX2+ {region} machine, want 1")
         xml = xml.replace(a, b)
     # the slots of both turbo R models, which programs name by number: the main ROM in 0-0, MSX-MUSIC in 0-2, RAM in
-    # 3-0, the sub-ROM in 3-1, the disk ROM in 3-2
+    # 3-0, the sub-ROM in 3-1, their one disk ROM in 3-2: here the MSX-DOS 2 ROM, which has to come before the disk ROM, in 3-3
     slot = {n: re.search(rf'    <primary slot="{n}">\n(.*?)    </primary>\n', xml, re.S) for n in "03"}
     sub = dict(re.findall(r'      <secondary slot="(\d)">\n(.*?)      </secondary>\n', slot["3"].group(1), re.S))
     main_rom = re.sub(r"^(?=.)", "  ", slot["0"].group(1), flags=re.M)
@@ -316,7 +335,8 @@ def turbor(xml: str, region: str) -> str:
         return f'    <primary slot="{n}">\n\n' + "\n".join(
             f'      <secondary slot="{i}">\n{b}      </secondary>\n' if b else f'      <secondary slot="{i}"/>\n'
             for i, b in enumerate(parts)) + "    </primary>\n"
-    xml = xml.replace(slot["3"].group(0), primary("3", [sub["2"], sub["0"], sub.get("3", ""), ""]))
+    dos2 = dos2_block("2").split("\n", 1)[1].rsplit("      </secondary>\n", 1)[0] if sub.get("3") else ""
+    xml = xml.replace(slot["3"].group(0), primary("3", [sub["2"], sub["0"], dos2, sub.get("3", "")]))
     return xml.replace(slot["0"].group(0), primary("0", [main_rom, "", sub["1"], ""]))
 
 
@@ -333,26 +353,33 @@ def cf3300_rig(share_machines: str) -> str:
     return xml
 
 
-def disk_extension() -> str:
+def extension(name: str, description: str, kind: str, devices: str) -> str:
     return ('<?xml version="1.0" ?>\n'
             "<!DOCTYPE msxconfig SYSTEM 'msxconfig2.dtd'>\n"
             "<msxconfig>\n"
             "  <info>\n"
-            "    <name>zerobas-disk</name>\n"
+            f"    <name>{name}</name>\n"
             "    <manufacturer>zerobas</manufacturer>\n"
-            "    <code>zerobas-disk</code>\n"
+            f"    <code>{name}</code>\n"
             "    <release_year>2026</release_year>\n"
-            "    <description>zerobas's disk interface (National-style WD2793) as a cartridge.</description>\n"
-            "    <type>external disk interface</type>\n"
+            f"    <description>{description}</description>\n"
+            f"    <type>{kind}</type>\n"
             "  </info>\n"
             "  <devices>\n"
             '    <primary slot="any">\n'
-            '      <secondary slot="any">\n'
-            + disk_block(0, DISK_ROM).split("\n", 1)[1].rsplit("\n", 1)[0] + "\n"
-            "      </secondary>\n"
+            + devices.rstrip("\n") + "\n"
             "    </primary>\n"
             "  </devices>\n"
             "</msxconfig>\n")
+
+
+def disk_extension() -> str:
+    return extension("zerobas-disk", "zerobas's disk interface (National-style WD2793) as a cartridge.", "external disk interface",
+                     disk_block(0, DISK_ROM).replace('slot="0"', 'slot="any"'))
+
+
+def dos2_extension() -> str:
+    return extension("zerobas-dos2", "zerobas's MSX-DOS 2 as a cartridge, for a machine with a disk drive and 128 KB of RAM or more.", "OS ROM", dos2_block("any"))
 
 
 def music_extension() -> str:
@@ -406,7 +433,7 @@ def main() -> int:
             ap.error(f"unknown machine(s): {', '.join(sorted(unknown))}")
         out = {k: v for k, v in out.items() if k in only}
 
-    need = [p for p in (LOGO_ROM, DISK_ROM, KANJI_ROM) if not os.path.isfile(p)]
+    need = [p for p in (LOGO_ROM, DISK_ROM, DOS2_ROM, KANJI_ROM) if not os.path.isfile(p)]
     need += [p for g in BUILT for r in ("", "EU", "JP", "BR") if not os.path.isfile(p := main_rom_of(g, r))]
     need += [p for g in ("msx2", "msx2+") for f in ("logo.rom", "cbios-sub.rom") if not os.path.isfile(p := os.path.join(BUILD, g, f))]
     need += [os.path.join(CBIOS_BIN, f) for f in CBIOS_ROMS if not os.path.isfile(os.path.join(CBIOS_BIN, f))]
@@ -425,8 +452,9 @@ def main() -> int:
         ext = os.path.join(user_share, "extensions")
         os.makedirs(ext, exist_ok=True)
         openmsx_paths.publish(os.path.join(ext, "zerobas-disk.xml"), disk_extension())
+        openmsx_paths.publish(os.path.join(ext, "zerobas-dos2.xml"), dos2_extension())
         openmsx_paths.publish(os.path.join(ext, "zerobas-music.xml"), music_extension())
-        print("installed: extensions zerobas-disk, zerobas-music")
+        print("installed: extensions zerobas-disk, zerobas-dos2, zerobas-music")
     stale = sorted({os.path.basename(p)[:-4] for pat in STALE for p in glob.glob(os.path.join(machines, pat))})
     if stale:
         print(f"\nnot written by this tree any more (remove them from {machines} when convenient):")

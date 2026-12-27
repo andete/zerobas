@@ -125,10 +125,9 @@ snext_body:
                 ld      a, h                ; window the CF-3300 reads the media sector and the FAT again
                 or      l
                 jr      z, snx_full
-                ld      a, (DK_FCB_DRV)     ; SNEXT: the drive select first (the swap prompt, as fat_mount's)
-                call    dsel_bdos
-                ld      a, (IMG_ST)         ; then a mount SFIRST left loaded is kept, however old: the CF-3300
-                rrca                        ; and the VG-8020 read no media sector between a DIR's root sectors,
+                call    dsel_img            ; SNEXT: the drive select first (the swap prompt, as fat_mount's);
+                                            ; then a mount SFIRST left loaded is kept, however old: the CF-3300
+                                            ; and the VG-8020 read no media sector between a DIR's root sectors,
                 jr      nc, snx_full        ; 2.7 s apart (evidence/AE_dirsnext.out)
                 call    dpb_geo             ; the geometry cells from the DPB, Cy = 0
                 jr      snx_go
@@ -166,11 +165,6 @@ dsm_end:
 dsm_hit:
                 call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
                 jr      dsm_found           ; sf_dev's made-up device entry does not pass here
-; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
-dsm_last:
-                ld      a, (BDOS_SRCHIDX)
-                ld      (DIR_LAST), a
-                ret
 ; sf_dev -- SFIRST's first act: the scan cursor := entry 0. A device name (dev_name: CON, AUX, NUL, LST, PRN,
 ; whatever the extension) is found here, as the CF-3300 finds it: A 0 and the DTA from a made-up entry -- the
 ; name, a blank extension, the device code where the attribute goes (the DTA's +13), today's date, zeros --
@@ -189,10 +183,9 @@ sf_dev:
                 push    hl
                 call    dtag_clr            ; the entry is built over FAT_MBUF
                 ld      hl, FAT_MBUF
-                ld      de, FAT_MBUF + 1
                 ld      bc, 31
-                ld      (hl), b
-                ldir                        ; the entry := 32 zeros
+                xor     a
+                call    fill                ; the entry := 32 zeros
                 ld      hl, FAT_MBUF + 3
                 ld      b, 8
 sfd_sp:
@@ -207,7 +200,7 @@ sfd_sp:
                 dec     hl
                 dec     hl
                 ld      de, FAT_MBUF
-                ld      bc, 3
+                ld      c, 3                ; (B = 0)
                 ldir                        ; +0..2 the name
                 call    date_fat_word
                 ld      (FAT_MBUF + 24), de ; +24..25 the date
@@ -233,10 +226,9 @@ dsm_found:
                 ; zero DTA[0..32] (33 bytes) so all gap/unset fields are $00.
                 ld      h, d
                 ld      l, e                ; HL = DTA base = DE
-                ld      (hl), 0
-                inc     de                  ; DE = DTA+1
                 ld      bc, 32
-                ldir                        ; propagate the $00 across DTA[1..32]
+                xor     a
+                call    fill
                 pop     de                  ; DE = DTA base
                 pop     hl                  ; HL = matched dir entry
                 ; DTA[0] = the searched drive + 1: the FCB's, or the current one for drive code 0. The mount
@@ -271,6 +263,10 @@ dsm_found:
 
 ; --- relocated bodies (tier2-m24-fclose-multicluster-spec.md §6) --
 
+; xb_inst -- copy the transfer block to XFER. Clobbers BC, DE, HL.
+xb_inst:
+                call    put_block
+                dw      xb_end - xb_blk, XFER
 ; xb_blk .. xb_end, the transfer block, is position-independent: inside it only `jr` / `djnz`, and the absolute `call`s of xb_ram are
 ; made at XFER, where nothing else runs them. The same bytes move a sector from this ROM (xb_go, IY = FDC_STATUS)
 ; and, copied to XFER ($EF95, xb_inst) for a buffer in pages 0-1, through the page-2 window (IY = FDC_STATUS +
@@ -367,13 +363,6 @@ xbw_byte:
                 ret
 xb_end:
 
-; xb_inst -- copy the transfer block to XFER. Clobbers BC, DE, HL.
-xb_inst:
-                ld      hl, xb_blk
-                ld      de, XFER
-                ld      bc, xb_end - xb_blk
-                ldir
-                ret
 ; dskio_route -- where this sector's 512 bytes at HL go. Keeps BC, DE, HL; P1_DEST := HL.
 ;   pages 2-3: IY = FDC_STATUS (from this ROM), Cy = 0;
 ;   wholly in pages 0-1: IY = FDC_STATUS + $4000 (through XFER), Cy = 0;
@@ -424,7 +413,26 @@ bdos_seqwrite_body:
                 ld      (BDOS_WRCLUS), hl
                 ld      a, (FAT_CLUSSEC)
                 ld      (BDOS_WRSECIDX), a  ; SPC when n starts a cluster not yet chained
-                call    swr_have            ; HL = BDOS_WRBUFLEN := the file's bytes in sector n
+                ; HL = BDOS_WRBUFLEN := the file's bytes in sector n
+; swr_have -- BDOS_WRBUFLEN := HL := the file's bytes in sector n (WRBLK_CURSEC, swr_pos's):
+; 512 before the size's sector, size AND 511 in it, 0 past it. bdos_seqwrite_body reads the
+; sector first when it is not 0 (the record may land among file bytes: SEQWRITE writes at the
+; FCB's record). Clobbers A, DE.
+                ld      hl, (FAT_FILESIZE + 1)
+                call    hl_shr1             ; HL = size >> 9
+                ld      de, (WRBLK_CURSEC)  ; DE = n
+                or      a
+                sbc     hl, de
+                ld      hl, 0
+                jr      c, sh_set           ; n past the size's sector: 0
+                ld      h, 2
+                jr      nz, sh_set          ; before it: 512
+                ld      hl, (FAT_FILESIZE)
+                ld      a, h
+                and     1
+                ld      h, a                ; in it: size AND 511
+sh_set:
+                ld      (BDOS_WRBUFLEN), hl
                 ; Eager disk-full onset (tier2-m34-wrseq-diskfull-spec.md §3.1): at a sector start that would
                 ; need a NEW cluster, confirm one is available before buffering/counting this record, as
                 ; ffds_nopad_body's own needs-a-new-cluster test does, so the real allocation (at flush time)
@@ -495,48 +503,6 @@ bsw_m34_buffer:
 bsw_ok:
                 xor     a                   ; A = $00 success
                 ret
-
-
-; fdel_body: MSX-DOS-1 kernel FDEL ($13), the body of canonical entry $436C.
-; Contract: disk/docs/bdos/FDEL.md.
-; CLEAN-ROOM. One walk of the root (fat_find, then ff_resume after each match), as both references (evidence/AE_dirkeepdos.out, DKD): each entry that matches
-; the name gets $E5, its sector is written at once, and only then is its
-; chain freed in the FAT image, so a refused write (Abort) leaves the FAT untouched (evidence/AE_wpdel.out); the
-; walk goes on to the end for more matches, and the FAT goes out once after it. Entry: DE = the kernel's FCB copy
-; (IX from fcb_ix, the name at IX+1). A miss -- nothing matched, no disk, or a read error before any match --
-; answers $FF as SFIRST's (ds_none); a read error after a match ends the walk there. A failed write: A = 2.
-; fat_find keeps its own rules: the name with `?`, and attr_hl's (the label, hidden and system entries).
-; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_2.out.
-fdel_body:
-                call    fcb_mount           ; IX = kernel FCB-copy pointer (DE kept)
-                jp      c, ds_none
-                call    ff_ix               ; the first match: HL = it, B = the entries left in its sector
-                jp      c, ds_none          ; none: A $FF, carry set, HL $00FF, as the CF-3300
-fdx_lp:
-                call    fdx_del             ; $E5, the sector written, the chain freed (disk/driver.asm)
-                jp      c, fren_ioerr       ; clr_f306, CF, A = 2
-                call    ff_resume           ; the walk goes on past it (disk/kernel.asm)
-                jr      nc, fdx_lp
-                jp      fdx_end             ; the FAT once (disk/pageenv.asm)
-
-
-
-; rrnd_position / rdrnd_body / wrrnd_body: MSX-DOS 1 RDRND ($21) and WRRND ($22), the bodies of the
-; canonical entries $4788 / $4793. Entry: DE = the kernel's copy of the FCB (IX once fcb_ix / dev_wr128 ran);
-; the random record is +33..34 (r0, r1).
-;
-; rrnd_position is SEQREAD's positioner (srd_pos) entered with the random record instead of EX * 128 + CR:
-; from the FCB's own size, chain start and running cluster, no directory or FAT re-read. Cy = 1: the record
-; starts at or past the end of the file (or the disk is unreadable). Cy = 0: SECTOR_BUF holds the record's
-; sector, BDOS_RECIDX its place in it, BDOS_BYTESLEFT what the file has from it on. RDRND then delivers it as
-; SEQREAD does (bsr_have); WRRND writes over it and holds the sector, or, past the end, grows the file
-; through WRBLK (wrrnd_ext).
-;
-; Exit: A = 0, HL = 0 on success. Both set CR := r0 MOD 128 and EX := RR >> 7, as the references do.
-rrnd_position:
-                call    dta_from_dos
-                call    get_rr              ; HL = the record (r0 / r1)
-                jp      srd_hl
 
 
 rdrnd_body:
