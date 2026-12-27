@@ -69,7 +69,7 @@ SRC   := basic/main.asm
 # the committed sources reproduces the committed patch bytes exactly, so nothing
 # shipped stale; `make deps-check` now proves the list instead of trusting it.
 DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
-         basic/grpdev.asm basic/basicrom.asm \
+         basic/basicrom.asm \
          basic/vars.asm basic/strvar.asm basic/str-engine.asm basic/strmake.asm basic/strjoin.asm basic/strstore.asm basic/strspace.asm basic/expr.asm basic/poke.asm basic/catalias.asm basic/vdpio.asm \
          basic/clear.asm basic/usr.asm basic/time.asm basic/print.asm basic/screen.asm basic/screenmsx1.asm basic/key.asm basic/list.asm \
          basic/fat.asm basic/tape.asm basic/tapefile.asm basic/tapehead.asm basic/tapename.asm basic/tapewbyte.asm basic/csave.asm basic/cload.asm basic/files.asm \

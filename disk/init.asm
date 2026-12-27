@@ -46,18 +46,10 @@
                 ; it (observed trace).
                 ; Evidence: disk/docs/fixed/4025.md.
 k_4025:         jp      fmt_dos         ; $4025: FORMAT (kernel.asm)
-; bd_step7 / bd_nosig: a disk in the drive that did not start MSX-DOS: its boot code returned from
-; step 7 (a data disk's `RET NC` / `RET` stub), or it carries no boot signature. Both references then
-; ask the date before BASIC (the CF-3300 `Enter date ( - - ):`, the VG-8020 + NMS 1200
-; `Enter date (M-D-Y):`; evidence/stepret_plain_cf.out, evidence/stepret_plain_nms.out), and the
-; CF-3300 for an all-zero image too. boot_date skips a disk with an AUTOEXEC.BAS, as both references
-; do, and returns with interrupts masked.
-; references do) and returns with interrupts masked.
-bd_step7:
-                call    boot_date
-                ei
-                ret                     ; -> the BIOS boot scan -> BASIC
-                ds      $402D - $, $00  ; pad $4028-$402C (unmeasured)
+; $4029: the motors of every interface off (disk/runtime.asm). Evidence: disk/docs/fixed/4029.md.
+                ds      $4029 - $, $00
+                jp      mtoff_all
+                ds      $402D - $, $00  ; pad $402C (unmeasured)
                 jp      k402d_body      ; $402D: the disk ROM's slot, as MSXDOS.SYS asks (kernel-date.asm)
                 ld      hl, (CLAIM_D)   ; $4030: return our work-area base -- GETWRK_AREA - N, N the
                 ret                     ; ($4033) foreign claim (init_gate);

@@ -603,14 +603,12 @@ din_fill:
 ; year is this year; validity (month lengths, leap years) is sdate_body's.
 ; Rejected as measured: a field 0 or past its range, an empty field (`1--90`),
 ; junk (`XYZ`), a leading blank. Trailing junk after the year is rejected (own choice).
-; Own code over the published BIOS calls (MSX2 TH: CHGET, CHPUT, INITXT): it runs
-; in disk INIT, inside main's slot scan, before BASIC has started, so the
-; zerobas line editor is not available.
+; It runs in disk INIT, inside main's slot scan, before BASIC has started. The line comes from the disk ROM's own
+; editor, MSX-DOS's function $0A (dnb_line).
 BIOS_INITXT     equ     $006C   ; MSX2 TH BIOS: SCREEN 0 (TEXT1), cleared, cursor home
 BD_LINL40       equ     $F3AE   ; MSX2 TH work area: LINL40, SCREEN 0's width (1 B)
 BD_SCNCNT       equ     $F3F6   ; MSX work area: SCNCNT, the key-scan countdown (1 B)
-BD_INLIN        equ     $00B1   ; MSX2 TH BIOS: INLIN, a line from the screen editor into BUF
-BD_LINE         equ     $F55E   ; MSX2 TH work area: BUF, INLIN's line, 0-terminated
+BD_LINE         equ     FAT_MBUF + 2        ; dnb_line's line, CR LF after it (127 bytes)
 BD_DAY          equ     SECTOR_BUF          ; the day, while the rest is parsed (1 B; own choice: scratch --
                                             ; the BASENT path skips the boot read)
 BD_MON          equ     BD_DAY + 1          ; the month (1 B) -- MUST follow BD_DAY:
@@ -664,44 +662,43 @@ bd_ask_date:                                ; an empty drive enters here (no AUT
                 ld      hl, bd_prompt
 bd_ask:
                 call    hke_pr
-                ei                          ; the keyboard interrupt feeds INLIN
-                ; The line is read with the BIOS's screen editor, from the cursor on: on the VG-8020 cursor-left
-                ; then a key overwrites, CTRL-U erases the line and CTRL-E its end, as INLIN does.
-                ; Evidence: evidence/AE_bootdate_edit.out.
-                call    BD_INLIN            ; CTRL-STOP: an empty line
-                ld      a, (BD_LINE)
-                or      a
-                jr      z, bd_done          ; RETURN alone: the date stays
+                ei                          ; the keyboard interrupt feeds the line
+                ; The line is read with MSX-DOS's line editor, as on the references: cursor left erases, ESC starts
+                ; afresh. Evidence: evidence/datedit_probe.out.
+                call    dnb_line
                 call    bd_parse
                 or      a
-                jr      z, bd_done          ; a date: stored
                 ld      hl, bd_invalid      ; runs on into the prompt
-                jr      bd_ask
-bd_done:
+                jr      nz, bd_ask
+; stored, or RETURN alone: the date stays
                 di                          ; INIT runs masked (the slot scan's DI)
                 ret
 
-; bd_parse -- BD_LINE (0-terminated) as MONTH-DAY[-YEAR]; a date is stored by
-; sdate_body. Out: A = 0 stored, else not a date (DATE_DAYS untouched).
+; bd_parse -- BD_LINE (CR-terminated) as MONTH-DAY[-YEAR]; a date is stored by
+; sdate_body. Out: A = 0 stored or an empty line, else not a date (DATE_DAYS untouched).
+; In: E = 0 (dnb_line).
 bd_parse:
-                ld      de, BD_LINE
+                ld      hl, BD_LINE - 1     ; the count: dnb_line's is 2 more (CR, LF), and the next question recalls this line
+                ld      a, e                ; 0
+                dec     (hl)
+                dec     (hl)
+                ret     z                   ; an empty line
+                inc     hl
+                ex      de, hl
                 call    bd_small            ; the month
                 jr      c, bp_bad
                 ld      (BD_MON), a
-                call    bd_sep
-                jr      c, bp_bad
-                call    bd_small            ; the day
+                call    bd_sep              ; the day
+                call    bd_byte
                 jr      c, bp_bad
                 ld      (BD_DAY), a
                 ld      a, (de)
-                or      a
+                cp      13
                 jr      z, bp_noyear        ; M-D: this year
-                call    bd_sep
-                jr      c, bp_bad
-                call    bd_field            ; the year
+                call    bd_sep              ; the year
                 jr      c, bp_bad
                 ld      a, (de)
-                or      a
+                cp      13
                 jr      nz, bp_bad          ; anything after the year
                 ld      a, h
                 or      a
@@ -726,63 +723,69 @@ bp_bad:
                 ld      a, $FF
                 ret
 
-; bd_sep -- step past a `-`, `/` or `.` at DE (CF clear); anything else: CF.
-bd_sep:
-                ld      a, (de)
-                inc     de
-                cp      '-'
-                ret     z
-                cp      '/'
-                ret     z
-                cp      '.'
-                ret     z
-                scf
-                ret
-
 ; bd_small -- bd_field, and the value must fit a byte. Out: CF = no; else A = it.
 bd_small:
                 call    bd_field
+bd_byte:
                 ret     c
                 ld      a, h
-                or      a                   ; CF clear
+                add     a, $FF              ; CF: H is not 0
                 ld      a, l
-                ret     z
-                scf
                 ret
 
+; bd_sep -- step past a `-`, `/` or `.` at DE, then bd_field; anything else: CF.
+bd_sep:
+                ld      a, (de)
+                inc     de
+                sub     '-'                 ; the three are consecutive codes
+                cp      3
+                ccf
+                ret     c
+                ; --- intentional fall-through to bd_field ---
 ; bd_field -- a decimal field at DE. Out: CF = no digit there; else HL = its value
-; (held once it reaches 2560 -- past every range), DE past the digits. Trashes A, BC.
+; (from 2560 on, past every range, only `2560 or more`), DE past the digits. Trashes A, BC.
 bd_field:
                 ld      hl, 0
-                ld      b, h                ; B = digits seen
+                ld      a, (de)
+                sub     '0'
+                cp      10
+                ccf
+                ret     c                   ; no digit
 bf_lp:
                 ld      a, (de)
                 sub     '0'
                 cp      10
-                jp      nc, bf_end          ; not a digit
+                ret     nc                  ; the end: CF = 0
                 inc     de
-                inc     b
+                ld      b, h
+                ld      c, l
+                add     hl, hl
+                add     hl, hl
+                add     hl, bc
+                add     hl, hl              ; x 10
                 ld      c, a
+                ld      b, 0
+                add     hl, bc              ; + the digit
                 ld      a, h
                 cp      10
-                jr      nc, bf_lp           ; 2560 or more: held
-                push    de
-                ld      d, h
-                ld      e, l
-                add     hl, hl
-                add     hl, hl
-                add     hl, de
-                add     hl, hl              ; x 10
-                ld      e, c
-                ld      d, 0
-                add     hl, de              ; + the digit
-                pop     de
+                jr      c, bf_lp
+                ld      h, 10               ; 2560 or more: held there
                 jr      bf_lp
-; INLIN leaves the cursor on the row after the line, so "Invalid date" stands right under it; the prompt opens
+; The line ends with its CR, so "Invalid date" opens with the LF and stands right under it; the prompt opens
 ; with CR LF, below the cleared screen's top row as below "Invalid date" (the VG-8020's rows).
 ; Evidence: evidence/AE_bootdate_edit.out.
-bd_invalid:     db      "Invalid date"          ; runs on into bd_prompt
+bd_invalid:     db      10, "Invalid date"      ; runs on into bd_prompt
 bd_prompt:      db      13, 10, "Enter date (M-D-Y):", 0
+
+; gate -- NZ: this ROM is a second disk ROM (guest.asm). $F313 is the version of the DOS 2 kernel then, and 0 as INIT
+; leaves it otherwise. Every register and Cy kept.
+gate:
+                push    hl
+                ld      hl, (DOSVER)        ; only read: programs look at it too
+                inc     l
+                dec     l
+                pop     hl
+                ret
 
 ; ms_blk -- HL = the block of file A (FILTAB's list): past MAXFIL is Bad file number (52), a closed one File
 ; not open (59). Clobbers DE.

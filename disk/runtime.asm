@@ -720,14 +720,25 @@ dskio_ext:
                 pop     hl
                 pop     de
                 jp      db_more
-; gate -- NZ: this ROM is a second disk ROM (guest.asm). $F313 is the version of the DOS 2 kernel then, and 0 as INIT
-; leaves it otherwise. Every register and Cy kept.
-gate:
+; mtoff_all -- $4029: MTOFF ($401F) in the slot of each of the four interfaces in DRVTBL ($FB21: two bytes each, the
+; number of drives and the slot), as on every reference. Out: A = 0, HL = $FB29. Evidence: disk/docs/fixed/4029.md.
+mtoff_all:
+                ld      hl, $FB21
+mta_lp:
+                ld      a, (hl)
+                inc     hl
+                ld      d, (hl)
+                inc     hl
                 push    hl
-                ld      hl, (DOSVER)        ; only read: programs look at it too
-                inc     l
-                dec     l
+                push    de
+                pop     iy                  ; IYh = the slot
+                ld      ix, $401F
+                or      a
+                call    nz, CALSLT
                 pop     hl
+                ld      a, l
+                sub     $29
+                jr      nz, mta_lp
                 ret
                 IF ($ > FDC_WIN_LO)
 CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO

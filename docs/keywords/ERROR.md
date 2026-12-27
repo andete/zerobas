@@ -180,12 +180,12 @@ included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON,
   error` for every code from 60 to 71; with one, all twelve print
   ([readings](../../evidence/AE_errtexts_vg.out)) -- so the texts are the
   disk interface's, not BASIC's. zerobas's disk ROM printed only 66 and 68
-  to 70, its overflow ROM held 60 to 65, and 67 / 71 printed `Unprintable error`.
+  to 70, a ROM of its own that is gone now held 60 to 65, and 67 / 71 printed `Unprintable error`.
   All twelve are the disk ROM's now, so they also print under a foreign BASIC
   ([readings](../../evidence/AE_errtexts_zb.out)).
 - **The diskless build printed disk texts** (fixed 2026-11-04, D-NODISKERRTXT).
   `ERROR 60` to `65` printed `Bad FAT` .. `File already exists` on the diskless
-  build, because the overflow ROM keeps those six texts for both builds. The VG-8020
+  build, because a ROM of our own, gone now, kept those six texts for both builds. The VG-8020
   prints `Unprintable error` for every code from 60 up. zerobas now uses those
   texts only when a disk ROM is present (it has claimed the error-print hook);
   66 and up already came from the disk ROM itself. The disk build is unchanged:

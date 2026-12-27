@@ -271,9 +271,8 @@ where the references leave most of that band unwritten too -- room to arrange it
 
 ## Open (not measured or not met)
 
-- The date format of the start-up prompt: D-M-Y on zerobas, M-D-Y on the VG-8020 -- the disk ROM reads it from the
-  main ROM's published machine-ID information. A locale setting (C-BIOS EU's `LOCALE_DATE`); kept as C-BIOS has it
-  (Joost, 2026-11-24).
+- The date format of the start-up question: zerobas asks for month, day and year (`M-D-Y`) on every machine, as the VG-8020 with an
+  NMS 1200 does. A Japanese machine asks for the year first.
 - The screen before the NMS 1200's prompt: met by item 4.
 - After the date: the reference enters Disk BASIC through MS-BASIC's own entries -- item 5; on zerobas's own BASIC
   main ROM does it instead.

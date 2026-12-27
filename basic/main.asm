@@ -281,7 +281,6 @@ mem_set:
 
 ; The statements of Disk BASIC, and the open files.
                 include "basic/files.asm"
-                include "basic/grpdev.asm"   ; OPEN "GRP:" + its pchar sink
                 include "basic/basicrom.asm" ; a BASIC-program cartridge at boot
 
 ; Random-access record verbs: FIELD / LSET / RSET. Builds on the file-channel manager

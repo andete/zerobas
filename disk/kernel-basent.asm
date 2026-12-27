@@ -16,7 +16,7 @@
 ; basent_pending -- Z when a BASENT restart is pending (BASENT_REQ = 'B','A' from
 ; MSX-DOS, or 'B','D' from a boot loader's fallback). Both keep the date and skip the
 ; DOS boot; skipping stops a boot loader that falls back to $4022 from looping.
-; Out: HL = the mark (H tells the two apart). Trashes A.
+; Out: HL = the mark (H tells the two apart); A = H when L is 'B', else L.
 ; Evidence: evidence/d06e_trace.out, evidence/initstate.out.
 basent_pending:
                 ld      hl, (BASENT_REQ)
@@ -40,13 +40,10 @@ wrblk_huge:
                 ld      a, (ix+35)
                 or      a
                 ret     z
-                ld      a, d
-                or      a
-                jr      nz, wh_full
-                ld      a, e
-                cp      16
-                ret     c
-wh_full:
+                ld      hl, -16             ; (the caller loads HL afterwards)
+                add     hl, de
+                ret     nc                  ; RS below 16
+wh_full:                                    ; (disk/fat.asm jumps here too)
                 pop     hl
 wrblk_full:                                 ; A 1, HL 0: the CF-3300's answer to a WRBLK / WRRND that
                 ld      a, 1                ; does not fit (nothing written: wrblk_fits checks first);
@@ -119,11 +116,16 @@ wf_count:
                 sbc     hl, bc              ; fails at the first sector read instead. CF iff free < needed
                 ret
 
-; bf_end -- bd_field's end of a date field (disk/fat.asm): CF when it held no digit.
-bf_end:
-                ld      a, b
-                cp      1                   ; CF: no digit
-                ret
+; bd_step7 -- (disk/init.asm) a disk in the drive that did not start MSX-DOS: its boot code returned from
+; step 7 (a data disk's `RET NC` / `RET` stub), or it carries no boot signature. Both references then
+; ask the date before BASIC (the CF-3300 `Enter date ( - - ):`, the VG-8020 + NMS 1200
+; `Enter date (M-D-Y):`; evidence/stepret_plain_cf.out, evidence/stepret_plain_nms.out), and the
+; CF-3300 for an all-zero image too. boot_date skips a disk with an AUTOEXEC.BAS, as both references
+; do, and returns with interrupts masked.
+bd_step7:
+                call    boot_date
+                ei
+                ret                     ; -> the BIOS boot scan -> BASIC
 
 ; toupper_cmp -- flags of upper(A) against upper((HL)). Names keep the typed case, and
 ; `COPY "a.txt" TO "A.TXT"` is a self-copy: compared byte-wise it would delete the source and copy

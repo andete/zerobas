@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # C-BIOS BASIC: release notes (draft)
 
 > **Draft.** The first release is not out yet; [the plan](basic-release-plan.md) says what is still open. This page describes the release
-> as it will be, and the points marked *(coming)* are not in the current build.
+> as it will be.
 
 C-BIOS is the free BIOS for MSX. Until now there was no BASIC in it: it ran cartridges, and stopped with a message when there was none.
 With this release every C-BIOS machine has BASIC, so that you can type a program, load one from tape or disk, and run games that need the BASIC ROM.

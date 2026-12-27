@@ -133,7 +133,7 @@ HIMEM $DE77, is claimed only now.
 
 ## Not yet measured
 
-- Whether the date question's format (D-M-Y here, M-D-Y on the VG-8020) should follow the machine's locale.
+- Whether the order in the date question (`M-D-Y` on all our machines, as on the VG-8020; the year first on a Japanese one) should follow the machine's country.
 - H.RUNC on LOAD.
 - The references move their stack below each new STKTOP; ours does so only as the second disk ROM.
 

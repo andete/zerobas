@@ -179,6 +179,7 @@ two verbs instead of four.
 - **Pin pads are free space.** The holes in front of pinned addresses need not be filled every time, but they
   count as free space to use again (*"we do need to consider them free space"*). `make basic-reloc` lists them;
   `make pin-check` fails only on a wrong pin.
+
 ### C-BIOS rebases keep our patches (Joost 2026-11-11)
 
 A rebase onto a newer C-BIOS keeps zerobas's own patches. Upstream's optimisations are ideas to learn from

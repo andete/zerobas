@@ -1,0 +1,38 @@
+# command: python3 evidence/mtoff4029_probe.py National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300+Philips_NMS_1200 Philips_NMS_8250+Philips_NMS_1200 zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+# in: A=12 BC=3456 DE=789A HL=BCDE
+National_CF-3300                       none   light on, out after 1.9 s
+National_CF-3300                       $401F  light on, out after 0.0 s;  AF=0044 BC=3456 DE=789A HL=BCDE in 3-1; table 0287000000000000
+National_CF-3300                       $4029  light on, out after 0.0 s;  AF=0054 BC=0056 DE=FCC3 HL=FB29 in 3-1; table 0287000000000000
+REF_VG_8020_NMS_1200                   none   light on, out after 2.9 s
+REF_VG_8020_NMS_1200                   $401F  light on, out after 0.0 s;  AF=0328 BC=0022 DE=789A HL=F1C1 in 1; table 0201000000000000
+REF_VG_8020_NMS_1200                   $4029  light on, out after 0.0 s;  AF=0054 BC=0056 DE=F4C3 HL=FB29 in 1; table 0201000000000000
+Philips_NMS_8250                       none   light on, out after 2.3 s
+Philips_NMS_8250                       $401F  light on, out after 0.7 s;  AF=0344 BC=3456 DE=789A HL=BCDE in 3-3; table 028F000000000000
+Philips_NMS_8250                       $4029  light on, out after 0.6 s;  AF=0054 BC=0056 DE=FCC3 HL=FB29 in 3-3; table 028F000000000000
+Sony_HB-F700P                          none   light on, out after 3.9 s
+Sony_HB-F700P                          $401F  light on, out after 3.9 s;  AF=0344 BC=3456 DE=789A HL=BCDE in 3-0; table 0283000000000000
+Sony_HB-F700P                          $4029  light on, out after 3.9 s;  AF=0054 BC=0056 DE=FCC3 HL=FB29 in 3-0; table 0283000000000000
+Sony_HB-F1XD                           none   light off, out after 0.0 s
+Sony_HB-F1XD                           $401F  light off, out after 0.0 s;  AF=3F44 BC=3456 DE=789A HL=BCDE in 3-0; table 0283000000000000
+Sony_HB-F1XD                           $4029  light off, out after 0.0 s;  AF=0054 BC=0056 DE=FCC3 HL=FB29 in 3-0; table 0283000000000000
+Panasonic_FS-A1WSX                     none   light on, out after 0.2 s
+Panasonic_FS-A1WSX                     $401F  light on, out after 0.2 s;  AF=0444 BC=3456 DE=789A HL=BCDE in 3-2; table 028B000000000000
+Panasonic_FS-A1WSX                     $4029  light on, out after 0.3 s;  AF=0054 BC=0056 DE=FCC3 HL=FB29 in 3-2; table 028B000000000000
+Panasonic_FS-A1GT                      none   light on, out after 0.5 s
+Panasonic_FS-A1GT                      $401F  light on, out after 0.4 s;  AF=0444 BC=3456 DE=789A HL=BCDE in 3-2; table 028B000000000000
+Panasonic_FS-A1GT                      $4029  light on, out after 0.5 s;  AF=0054 BC=0056 DE=FCC3 HL=FB29 in 3-2; table 028B000000000000
+National_CF-3300+Philips_NMS_1200      none   light on, out after 2.4 s
+National_CF-3300+Philips_NMS_1200      $401F  light on, out after 0.0 s;  AF=0328 BC=0022 DE=789A HL=F1C1 in 1; table 0201028700000000
+National_CF-3300+Philips_NMS_1200      $4029  light on, out after 0.0 s;  AF=0054 BC=0056 DE=F4C3 HL=FB29 in 1,3-1; table 0201028700000000
+Philips_NMS_8250+Philips_NMS_1200      none   light on, out after 2.9 s
+Philips_NMS_8250+Philips_NMS_1200      $401F  light on, out after 0.0 s;  AF=0328 BC=0022 DE=789A HL=F1C1 in 1; table 0201028F00000000
+Philips_NMS_8250+Philips_NMS_1200      $4029  light on, out after 0.0 s;  AF=0054 BC=0056 DE=F4C3 HL=FB29 in 1,3-3; table 0201028F00000000
+zerobas_MSX1_EU_DISK                   none   light on, out after 2.3 s
+zerobas_MSX1_EU_DISK                   $401F  light on, out after 1.0 s;  AF=0044 BC=3456 DE=789A HL=BCDE in 3-1; table 0287000000000000
+zerobas_MSX1_EU_DISK                   $4029  light on, out after 1.0 s;  AF=0042 BC=3456 DE=009A HL=FB29 in 3-1; table 0287000000000000
+zerobas_MSX2_EU_DISK                   none   light on, out after 2.3 s
+zerobas_MSX2_EU_DISK                   $401F  light on, out after 1.2 s;  AF=0044 BC=3456 DE=789A HL=BCDE in 3-1; table 0287000000000000
+zerobas_MSX2_EU_DISK                   $4029  light on, out after 1.2 s;  AF=0042 BC=3456 DE=009A HL=FB29 in 3-1; table 0287000000000000
+zerobas_MSXTR_JP_DISK                  none   light on, out after 1.9 s
+zerobas_MSXTR_JP_DISK                  $401F  light on, out after 1.5 s;  AF=0044 BC=3456 DE=789A HL=BCDE in 3-3; table 028F000000000000
+zerobas_MSXTR_JP_DISK                  $4029  light on, out after 1.5 s;  AF=0042 BC=3456 DE=009A HL=FB29 in 3-3; table 028F000000000000

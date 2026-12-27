@@ -10,7 +10,7 @@ form is followed). The PARSE rows are the measured answers (TODO.md D-BOOTDATE,
 evidence/bootdate_run.out): what each typed line set, or `Invalid date`.
 Rows marked OWN are own choices the references were not asked about.
 
-The question itself runs with INLIN / CHPUT / INITXT trapped (INITXT must NOT be called since 2026-12-04: the
+The question itself runs with dnb_line (MSX-DOS's line editor) / CHPUT / INITXT trapped (INITXT must NOT be called since 2026-12-04: the
 prompt asks in the host's start-up screen, cleared with CHR$(12)): keys in, the
 printed bytes and DATE_DAYS out. The marks: $4022 asks only when MSX-DOS never
 started (the mark is not DOS_SIG), MSX-DOS's $50A9 call sets DOS_SIG, and disk
@@ -89,12 +89,16 @@ def run():
     def mark():
         return m.mem[req_at] | m.mem[req_at + 1] << 8
 
+    def put_line(mach, text):
+        """dnb_line's answer: the count (CR and LF included) before the line, CR LF after it"""
+        mach.poke(line_at - 1, bytes([len(text) + 2]) + text.encode("latin1") + b"\r\n")
+
     # --- the parser: every measured answer, then the own-choice rows ---------
     for tag, rows in (("", PARSE_ROWS), ("OWN ", OWN_ROWS)):
         for text, want in rows:
             m.poke_w(days_at, BOOT_DAYS)
-            m.poke(line_at, text.encode("ascii") + b"\0")
-            cpu = m.call("bd_parse")
+            put_line(m, text)
+            cpu = m.call("bd_parse", de=0)
             got = days()
             if want is INVALID:
                 ok = cpu.a != 0 and got == BOOT_DAYS
@@ -116,19 +120,15 @@ def run():
         out = m.capture_chput()
         initxt = m.record("BIOS_INITXT")
 
-        # INLIN ($00B1): one line per call, up to its RETURN, into BUF 0-terminated, HL = BUF - 1; a line "\x03"
-        # is CTRL-STOP (BUF empty, Cy). The screen editor itself is the BIOS's, not under test here.
+        # dnb_line: one line per call, up to its RETURN; E = 0. The editor itself is not under test here.
         lines = "".join(queue).split("\r")[:-1] if queue else []
         queue[:] = []
-        def inlin(mach):
+        def line(mach):
             if not lines:
                 raise RuntimeError("the question asked for a line past the script")
-            ln = lines.pop(0)
-            stop = ln == "\x03"
-            mach.poke(mach.addr("BD_LINE"), (b"" if stop else ln.encode("latin1")) + b"\0")
-            mach.cpu.hl = mach.addr("BD_LINE") - 1
-            mach.cpu.f = (mach.cpu.f & ~1) | (1 if stop else 0)
-        m.trap("BD_INLIN", inlin)
+            put_line(mach, lines.pop(0))
+            mach.cpu.de = 0
+        m.trap("dnb_line", line)
         m.call("basent_resume", hl=start_mark)
         return bytes(out).decode("latin1"), len(initxt), lines
 
@@ -140,20 +140,17 @@ def run():
     check(scr == cls + prompt and nini == 0 and days() == days_of((1990, 1, 2))
           and mark() == 0 and not left,
           f"BD + '1-2-90': screen {scr!r}, INITXT x{nini}, mark {mark():04X} "
-          "(want the prompt (INLIN echoes), 1990-01-02, the mark cleared)")
+          "(want the prompt (the editor echoes), 1990-01-02, the mark cleared)")
     scr, nini, left = ask("\r")
     check(scr == cls + prompt and nini == 0 and days() == BOOT_DAYS and mark() == 0,
           f"BD + RETURN: screen {scr!r}, date kept {days() == BOOT_DAYS}")
-    scr, nini, left = ask("\x03\r")
-    check(scr == cls + prompt and days() == BOOT_DAYS and mark() == 0,
-          f"BD + CTRL-STOP: screen {scr!r}, date kept {days() == BOOT_DAYS} (own: as RETURN alone)")
     scr, nini, left = ask("13-2-90\r\r")
-    check(scr == cls + prompt + "Invalid date" + prompt
+    check(scr == cls + prompt + "\nInvalid date" + prompt
           and days() == BOOT_DAYS and nini == 0,
-          f"BD + '13-2-90', RETURN: screen {scr!r} (want Invalid date right under the line -- INLIN "
-          "moved there -- and the prompt again, the screen cleared once, no INITXT)")
+          f"BD + '13-2-90', RETURN: screen {scr!r} (want Invalid date right under the line -- the "
+          "editor ends it with a CR -- and the prompt again, the screen cleared once, no INITXT)")
     scr, nini, left = ask("1" * 30 + "\r\r")
-    check(scr == cls + prompt + "Invalid date" + prompt and days() == BOOT_DAYS,
+    check(scr == cls + prompt + "\nInvalid date" + prompt and days() == BOOT_DAYS,
           f"BD + 30 digits: screen {scr!r} (want Invalid date)")
     m.poke(m.addr("DISK_FCB_NAME"), b"\0" * 11)
     m.poke_w(req_at, MARK_BD)
@@ -181,8 +178,9 @@ def run():
                         (DOS_TRY, False), (0, False)):
         m.poke_w(req_at, val)
         cpu = m.call("basent_pending")
-        check(bool(cpu.f & 0x40) == want_z and cpu.hl == val,
-              f"basent_pending, mark {val:04X}: Z={bool(cpu.f & 0x40)} HL={cpu.hl:04X}")
+        # set_ramad tells a program's restart by A = 'B'
+        check(bool(cpu.f & 0x40) == want_z and cpu.hl == val and (cpu.a == ord('B')) == (val == MARK_BB),
+              f"basent_pending, mark {val:04X}: Z={bool(cpu.f & 0x40)} HL={cpu.hl:04X} A={cpu.a:02X}")
     # stop at the trampoline's copy: its first byte wipes the hooks, bt_keep's
     # copy keeps them: only after MSX-DOS do they go (evidence/basent_hooks.out, basent_boothook.out)
     sb = m.addr("SECTOR_BUF")

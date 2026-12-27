@@ -24,10 +24,12 @@ import omsx_preflight  # noqa: E402
 os.environ["ZEROBAS_DATE_PROMPT"] = "keep"          # or the harness answers the question on our machine
 
 REF, OURS = "REF_VG_8020_NMS_1200", "zerobas_MSX1_EU_DISK"
-KEYS = {"LEFT": (8, 16), "RIGHT": (8, 128), "DEL": (8, 8), "BS": (7, 32), "HOME": (8, 2), "INS": (8, 4), "ESC": (7, 4)}
+KEYS = {"LEFT": (8, 16), "RIGHT": (8, 128), "DEL": (8, 8), "BS": (7, 32), "HOME": (8, 2), "INS": (8, 4), "ESC": (7, 4), "DOWN": (8, 64), "STOP": (7, 16), "^C": (3, 1)}
 CASES = (("1-2-90",), ("1-2-990",), ("1-2-990", "LEFT", "LEFT", "LEFT"), ("1-2-990", "LEFT", "LEFT", "LEFT", "85"),
          ("1-2-990", "LEFT", "LEFT", "LEFT", "DEL"), ("1-2-990", "LEFT", "LEFT", "BS"), ("1-2-990", "LEFT", "LEFT", "LEFT", "RIGHT", "RIGHT"),
-         ("1-2-90", "DEL"), ("1-2-90", "LEFT", "INS", "8"), ("1-2-90", "HOME"), ("1-2-990", "ESC", "1-2-90"), ("1-2-9", "BS", "85"))
+         ("1-2-90", "DEL"), ("1-2-90", "LEFT", "INS", "8"), ("1-2-90", "HOME"), ("1-2-990", "ESC", "1-2-90"), ("1-2-9", "BS", "85"),
+         ("1-2-990", "^C", "1-2-90"), ("1-2-990", "STOP", "1-2-90"), ("1-2-990", "\\r", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT"),
+         ("RIGHT", "RIGHT", "1-2-90"), ("DOWN", "1-2-90"), ("DOWN",), ("1-2-990", "\\r", "DOWN", "BS"))
 
 
 def one(tmp, machine, i):
@@ -36,7 +38,9 @@ def one(tmp, machine, i):
     for x in CASES[i] + ("\\r",):
         if x in KEYS:
             row, bit = KEYS[x]
-            s += [f"after time {t} {{ keymatrixdown {row} {bit} }}", f"after time {t + 0.1} {{ keymatrixup {row} {bit} }}"]
+            ctrl = x in ("STOP", "^C")
+            s += [f"after time {t} {{ {'keymatrixdown 6 2; ' if ctrl else ''}keymatrixdown {row} {bit} }}",
+                  f"after time {t + 0.1} {{ keymatrixup {row} {bit}{'; keymatrixup 6 2' if ctrl else ''} }}"]
             t += 0.35
         else:
             s.append(f'after time {t} {{ type "{x}" }}')

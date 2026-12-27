@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 27 declared addresses in this project's own workspace `$E000..$F37F` (26 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
-* **disk** — 115 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **85** in the MSX standard work area at or above `$F380`.
+* **disk** — 116 declared addresses in this project's own workspace `$E000..$F37F` (110 with a machine-readable width), plus **85** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -44,6 +44,7 @@ second one is the question a per-component map cannot answer.
 | `$E595` | 1536 B | `disk` | `FAT_IMG` | drive A's FAT image ($E595..$EB94, 1536 B) |  |
 | `$EB95` | 512 B | `basic` | `FAT_MBUF/FWBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's) |  |
 | `$EB95` | 512 B | `disk` | `FAT_MBUF/FWBUF/WBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's) |  |
+| `$EB97` | 127 B | `disk` | `BD_LINE` | dnb_line's line, CR LF after it (127 bytes) | `basic` FAT_MBUF/FWBUF |
 | `$ED89` | 4 B | `disk` | `WRBLK_MULACC` | 32-bit product accumulator (LE) | `basic` FAT_MBUF/FWBUF |
 | `$ED95` | 512 B | `basic` | `FAT_DBUF/FSECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
 | `$ED95` | 512 B | `disk` | `BD_DAY/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
@@ -250,7 +251,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F41F` | 318 B | `basic` | `TOKBUF` | crunch buffer = the reference's KBUF (318 B) |  |
 | `$F459` | 255 B | `disk` | `ED_LINE` | BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E | `basic` TOKBUF |
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
-| `$F55E` | 1 B | `disk` | `BD_LINE/BUF/LINEBUF` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
+| `$F55E` | 1 B | `disk` | `BUF/LINEBUF` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F567` | 40 B | `basic` | `GFX_DEXP` | $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
 | `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | published value type: 2 int / 4 single / 8 double (1) |  |

@@ -19,6 +19,7 @@ entry).
 | $401F | [MTOFF](bios/MTOFF.md) | a published BIOS entry |
 | $4022 | [BASENT: leave MSX-DOS for BASIC](fixed/4022.md) | fixed entry |
 | $4025 | [FORMAT from MSX-DOS](fixed/4025.md) | fixed entry |
+| $4029 | [the motors of every interface off](fixed/4029.md) | fixed entry |
 | $402D | [the disk ROM's slot](fixed/402D.md) | fixed entry |
 | $4030 | [get the work area](fixed/4030.md) | fixed entry |
 | $41EF | [VERSION](bdos/VERSION.md) | the MSX-DOS kernel calls it for this BDOS function |

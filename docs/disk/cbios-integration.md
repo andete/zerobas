@@ -330,7 +330,7 @@ them; CALL SYSTEM hides the function-key row through ERAFNK ($00CC) after settin
 is one text for BASIC and MSX-DOS.
 
 Known differences: as under cbios-disk-rom-2, plus the boot date line's DEL, which C-BIOS's INLIN handles
-differently from the VG-8020's ([D-DATEDEL](../../todo/open/D-DATEDEL.md)).
+differently from the VG-8020's ([D-DATEDEL](../../todo/done/D-DATEDEL.md)).
 
 ## Since cbios-disk-rom-2
 
