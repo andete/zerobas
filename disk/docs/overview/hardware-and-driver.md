@@ -59,8 +59,8 @@ the one before, and the command for it has to be out after about 3 ms. An interr
 every time, so one in between can cost a whole turn of the disk: 0.2 seconds. zerobas therefore keeps interrupts off over all sectors
 of one transfer. Only a wait of more than 4.4 ms for a sector's first byte lets one in: on an MSX1 every 4.4 ms, on later machines once.
 That way a line typed while the disk works mostly arrives: of 22 characters 21 or 22 on our MSX1 (9 to 12 on the CF-3300) and 14 to 18 on
-our MSX2 (14 to 21 on the NMS 8250). Measured: [the waits and the keys](../../../evidence/diskwait_probe.out),
-[the time of each disk statement](../../../evidence/diskstmtspeed_probe.out).
+our MSX2 (14 to 21 on the NMS 8250). Measured: [the waits and the keys](https://github.com/andete/zerobas/blob/78ba40830142/evidence/diskwait_probe.out),
+[the time of each disk statement](https://github.com/andete/zerobas/blob/78ba40830142/evidence/diskstmtspeed_probe.out).
 
 The motor stays on after a transfer: DSKIO's end starts a 2-second count that [H.TIMI](../hooks/H.TIMI.md) runs down,
 so a file read sector by sector spins the drive up once, as on the CF-3300.

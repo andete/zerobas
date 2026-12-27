@@ -17,6 +17,9 @@ SPDX-License-Identifier: BSD-2-Clause
 but without FILVRM's MSX2 test of the screen mode: FILVRM treats VRAM as 16 KB in SCREEN 0-3, BIGFIL
 takes its parameters as given in every mode. Where A16 comes from is not published.
 
+An MSX1 has no such call. zerobas's MSX1 has a `ret` at $016B, because one MSX1 cartridge calls it there
+([the list](../../game-internal-addresses.md)).
+
 ## The specification
 
 **Interface.**

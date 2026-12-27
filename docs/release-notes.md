@@ -34,7 +34,7 @@ With this release every C-BIOS machine has BASIC, so that you can type a program
 ## How it was tested
 
 In the openMSX emulator, side by side with real machines' own ROMs: about a thousand small checks and a set of test programs on each
-generation. On top of that came 1,076 tapes (MSX1), 130 disks (MSX1 and MSX2) and 843 cartridge images (each generation). About fifty of the
+generation. On top of that came 1,076 tapes (MSX1), 145 disks (MSX1 and MSX2) and 843 cartridge images (each generation). About fifty of the
 cartridges run with BASIC and not without it.
 
 Of the tapes, 1,053 were in the same place as on a Philips VG-8020 after the same time: the same line of the same program, the same

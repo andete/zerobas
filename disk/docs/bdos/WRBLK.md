@@ -47,9 +47,6 @@ WRBLK does not use or change the extent (+12) or the current record (+32). It cl
 
 ## Differences from the reference
 
-- In the new cluster a write past the end goes into, the references build the sector from their sector buffer
-  (the last sector they transferred), so its bytes before the write are that sector's; ours keeps the disk's.
-  Tracked as D-WRBLKGAP.
 - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never
   writes the FAT chain); ours closes it. A deliberate difference.
 

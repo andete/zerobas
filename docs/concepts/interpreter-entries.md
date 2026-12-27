@@ -96,9 +96,8 @@ ROM, or the caller itself running in page 1); that case would separate them.
 ## Differences from the reference
 
 Each call's differences are on its own page, never repeated here; the
-[BIOS index](../bios/index.md) lists them per call. Two items cover CHRGTR (and SYNCHR where it
-goes on as CHRGTR): **D-CHRGTRSKIP**, the characters it skips, and **D-CHRGTRTOK**, the
-numeric-constant tokens.
+[BIOS index](../bios/index.md) lists them per call. One item covers CHRGTR (and SYNCHR where it
+goes on as CHRGTR): **D-CHRGTRTOK**, the numeric-constant tokens.
 
 ## What we found, and how
 

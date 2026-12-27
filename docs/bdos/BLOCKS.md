@@ -247,8 +247,7 @@ With a clock chip: every FCB's date and time words are the clock's (that day, $5
   other sectors; RDABS with H 0 (the VG-8020 + NMS 1200 did not come back); WRABS ($30); a write-protected
   disk. (A FULL disk is measured since 2026-12-02 -- BDOSXG, D-FULLWRITE: a WRBLK / WRRND that cannot fit
   writes NOTHING on the CF-3300, not even into the file's existing clusters, and answers A 1, HL 0 / L 1;
-  zerobas checks the same way since D-FULLWRITE (wrblk_fits). The rows are in todo/open/D-FULLWRITE.md;
-  still open there: FCB +24 and WRRND's L / CR after the refusal.)
+  zerobas checks the same way (wrblk_fits). The rows are in [D-FULLWRITE](../../todo/done/D-FULLWRITE.md).)
 - **[A]** WRZER: which of HL 2 and +15 nonzero makes zerobas zero the DTA (D-WRZERHL; growing past 64 KB,
   XK9 10, zeroed it too until D-RRND256 fixed the seek); the FAT after it (+28 3 for the FCB never opened, XK r10).
 - **[A]** FCLOSE after WRZER on an FCB that was never opened (the directory entry, the FAT, cluster 2).

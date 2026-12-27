@@ -28,15 +28,11 @@ that a program could see are listed first.
     disk ROM follows the CF-3300.
   - The working registers when it reads differ (D-DSKCHGREGS).
 - **[DSKFMT](../bios/DSKFMT.md):** The registers after a format (F, C, E, HL) differ. Tracked as D-DSKFMTREGS.
-- **[DSKIO](../bios/DSKIO.md):** 
-  - B = 0: the references read 256 sectors; ours transfers nothing. Tracked as D-PHYDIOB0.
-  - The working registers (F, HL and the rest) differ. Tracked as D-PHYDIOREGS.
 - **[GETDPB](../bios/GETDPB.md):** A, C and HL come back with other values. Tracked as D-GETDPBMEDIA.
 - **[FCLOSE](../bdos/FCLOSE.md):** The flags other than the carry (zero, sign, parity) differ after FCLOSE. Nothing known reads them.
 - **[FOPEN](../bdos/FOPEN.md):** Ours opens any extent: it does not refuse an extent the file does not reach. Tracked as D-FCBEXTENT.
 - **[SETDTA](../bdos/SETDTA.md):** The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.
 - **[WRBLK](../bdos/WRBLK.md):** 
-  - In the new cluster a write past the end goes into, the references build the sector from their sector buffer (the last sector they transferred), so its bytes before the write are that sector's; ours keeps the disk's. Tracked as D-WRBLKGAP.
   - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never writes the FAT chain); ours closes it. A deliberate difference.
 - **[WRSEQ](../bdos/WRSEQ.md):** Past the file's end, ours writes the record at the end of the file instead of at +32 within extent +12, and does not refuse extent 255. Tracked as D-FCBEXTENT.
 - **[WRZER](../bdos/WRZER.md):** 
@@ -45,6 +41,5 @@ that a program could see are listed first.
 - **[H.BINL](../hooks/H.BINL.md):** For LOAD ,R ours goes through RUN, which closes the other open files; the NMS 1200 goes on at MS-BASIC's $739A and keeps them open.
 - **[H.DSKI](../hooks/H.DSKI.md):** A sector far past the end of the disk: the CF-3300 raises no error, ours raises 69 (Disk I/O error).
 - **[H.FIELD](../hooks/H.FIELD.md):** FIELD on a file opened to `LPT:`: the reference raises 5 (Illegal function call), ours 61 (Bad file mode). Tracked as D-LPTFIELD.
-- **[H.NAME](../hooks/H.NAME.md):** On a write-protected disk the references raise 68 (Disk write protected); ours raises error 0. Tracked as D-NAMEWP.
 
 **See also:** [Index by address](../index-by-address.md) · the README's reference pages
