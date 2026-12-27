@@ -75,6 +75,7 @@ FILTAB    equ 0F860h            ; the table of the file buffers' addresses,
 NULBUF    equ 0F862h            ; and the buffer of file 0
 HOKVLD    equ 0FB20h            ; bit 0: EXTBIO is there
 DRVTBL    equ 0FB21h            ; 4 times: the number of drives, the slot of their disk ROM
+DRVINT    equ 0FB29h            ; 4 times: slot and address of the timer routine that this disk ROM's own goes on with
 HIMEM     equ 0FC4Ah
 SLTATR    equ 0FCC9h            ; per page of every slot: bit 7, a BASIC program is there
 H_STKE    equ 0FEDAh            ; BASIC calls it when it sets up its stack: a cartridge takes it to start after Disk BASIC

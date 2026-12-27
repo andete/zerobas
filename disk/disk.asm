@@ -132,6 +132,7 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     ;   formatting (DSKFMT, CALL FORMAT)            kernel-dskfmt, kernel-basent
     ;   shared FAT engine bodies (basic/*.inc)      kernel-hooks
                 include "kernel.asm"
+                include "kernel-append.asm"
                 include "kernel-console.asm"
                 include "kernel-date.asm"
                 include "kernel-chanout.asm"
@@ -154,8 +155,8 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF (DOS_F340 - (DSK_CURDRV + 1)) or (FAT_IMG - (IMG_ST + 1))
 CELLS_CLEARED_TOGETHER: equ set_ramad_and_img_flush_count_on_these_neighbours
     ENDIF
-    IF (G_DRV - (TIMI_SAVE + 5))
-G_DRV_FOLLOWS_TIMI_SAVE: equ g_init_stores_G_DRV_through_timi_keeps_DE
+    IF (G_DRV - (DRV_SEL + 3)) or (DRV_TRACK - (DRV_SEL + 1))
+G_DRV_FOLLOWS_DRV_SEL: equ drv_find_clears_the_four_cells_from_DRV_SEL
     ENDIF
     IF XFER + (xb_end - xb_blk) > $F155                 ; the transfer block within its declared $F0C5..$F154
                 db      DISK_XFER_BLOCK_PAST_F154

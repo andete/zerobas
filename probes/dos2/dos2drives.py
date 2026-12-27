@@ -20,17 +20,24 @@ import omsx_preflight  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 
 DOS2 = ["-cart", os.path.join(ROOT, "build", "dos2.rom"), "-romtype", "MSXDOS2"]
-OURS, SONY, REF2 = ["-ext", "zerobas-disk"], ["-ext", "Sony_HBD-F1"], ["-ext", "msxdos2"]
+OURS, OURS_2, SONY, REF2 = ["-ext", "zerobas-disk"], ["-ext", "zerobas-disk-2drives"], ["-ext", "Sony_HBD-F1"], ["-ext", "msxdos2"]
+EXP = ["-ext", "slotexpander"]
 ROWS = [("real: NMS 8255", "Philips_NMS_8255", []),
         ("real: NMS 8250 + HBD-F1", "Philips_NMS_8250", SONY),
         ("real: NMS 8255 + HBD-F1", "Philips_NMS_8255", SONY),
         ("real: NMS 8255 + DOS 2.20 + HBD-F1", "Philips_NMS_8255", REF2 + SONY),
+        ("real: NMS 8250 + HBD-F1 + DOS 2.20", "Philips_NMS_8250", SONY + REF2),
+        ("NMS 8250 + HBD-F1 + our DOS 2", "Philips_NMS_8250", SONY + DOS2),
         ("NMS 8255 + our DOS 2", "Philips_NMS_8255", DOS2),
         ("NMS 8255 + our DOS 2 + HBD-F1", "Philips_NMS_8255", DOS2 + SONY),
         ("NMS 8250 + our disk ROM", "Philips_NMS_8250", OURS),
         ("our MSX2 + our disk ROM twice", "zerobas_MSX2_EU", OURS + OURS),
-        ("our MSX2 with a drive + our disk ROM", "zerobas_MSX2_EU_DISK", OURS),
-        ("our MSX2 with a drive + our DOS 2 + HBD-F1", "zerobas_MSX2_EU_DISK", DOS2 + SONY)]
+        ("our MSX2 with two drives + our disk ROM", "zerobas_MSX2_EU_DISK", OURS),
+        ("our MSX2 with two drives + our DOS 2 + HBD-F1", "zerobas_MSX2_EU_DISK", DOS2 + SONY),
+        ("our MSX2 + our disk ROM with two drives + DOS 2.20", "zerobas_MSX2_EU", OURS_2 + REF2),
+        ("our MSX2 + our disk ROM with two drives + our DOS 2", "zerobas_MSX2_EU", OURS_2 + DOS2),
+        ("our MSX2 + slot expander: DOS 2.20 + our disk ROM with two drives + HBD-F1", "zerobas_MSX2_EU", EXP + REF2 + OURS_2 + SONY),
+        ("our MSX2 + slot expander: our DOS 2 + our disk ROM with two drives + HBD-F1", "zerobas_MSX2_EU", EXP + DOS2 + OURS_2 + SONY)]
 TCL = """set throttle off
 after time 25 { set o [open {%s} w]; set d {}
  for {set i 0} {$i < 8} {incr i 2} { lappend d [format %%d:%%02X [debug read memory [expr {0xFB21 + $i}]] [debug read memory [expr {0xFB22 + $i}]]] }

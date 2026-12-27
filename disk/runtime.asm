@@ -45,14 +45,6 @@
 ; Evidence: evidence/DIRIO54_run.out.
 c54_in:
                 pop     af
-                jr      dirio_in_body
-dirio54:
-                push    af
-                ld      a, e
-                inc     a
-                jr      z, c54_in
-                push    hl
-                jp      conout_dirio_out    ; (disk/kernel-dskfmt.asm) pops HL, then AF
 ; --- dirio_in_body - the $5454/$06 DIRIO input direction (M22a) ------------------
 ; Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
 ; published DIRIO contract) and return A=char; else A=$00. B/C/D/E survive (§5.3); HL is
@@ -62,38 +54,15 @@ dirio54:
 dirio_in_body:
                 call    const_body          ; a waiting key into an empty hold; A = 0, Z: none held
                 ret     z
-                jp      hold_get            ; the held key, the hold emptied
-; innoe_hold (below) jumps in here.
-dirio_chget:
-                call    $009F               ; CHGET: A := char (no echo, DIRIO contract)
-; the shared exit of the console bodies: page the BIOS back out, keep A.
-dirioin_done:
-                push    af                  ; stash result across mainrom_out (clobbers A)
-; pg0_mainrom_out - restore page 0 from PG_SV_A8 (the RAM slot's own secondary is never
-; touched, so its page-0 subslot is intact). Clobbers A.
-; Evidence: evidence/hole477_probe.py.
-                ld      a, (PG_SV_A8)
-                out     ($A8), a
-                ei
-                pop     af
-                jp      dbf_out             ; bios_in's order
-; TAB expansion and the $F237 logical-column bookkeeping. The per-char emit
-; (conout_emit_e) sits above the FDC window and is reached by absolute call.
-; Contract: char in E, A := E.
-conout_body:
-                push    af                  ; preserve caller AF/flags before any check
-conout_not_dispatch:
-                call    co_ctl              ; a pending ^C / ^S under MSX-DOS (disk/kernel.asm)
-cnd_echo:
-                ld      a, (PRN_ECHO)       ; Ctrl-P's printer echo: the char to the
-                dec     a                   ; printer too. Only when exactly 1: under BASIC the cell keeps
-                call    z, lstout_body      ; the RAM fill $FF. lstout_body keeps BC/DE/HL.
-                ld      a, e                ; char arrives in E ($5454 CONOUT contract)
-                cp      $09                 ; TAB? -> expand to the next 8-column stop
-                jr      z, conout_tab
-                call    conout_emit_e       ; CHPUT the char + $F237 column bookkeeping
-                pop     af                  ; restore caller AF/flags (pushed at entry)
-                ld      a, e                ; return A := E (the emitted char, §5.1)
+                                            ; the held key, the hold emptied
+; hold_get -- the console's held key (const_body, disk/runtime.asm): Z: A = the key, the hold emptied; NZ: none
+; held (A clobbered). Other registers kept.
+hold_get:
+                ld      a, (HOLD_F)
+                inc     a                   ; $FF -> 0
+                ret     nz
+                ld      (HOLD_F), a
+                ld      a, (HOLD_K)
                 ret
 ; conout_tab ($09): emit spaces to the next 8-column stop (at least one). conout_emit_e does
 ; col++ per space and returns A = the new column, so the loop re-tests A & 7. The stop is the
@@ -127,7 +96,7 @@ const_body:
                 call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
                 or      a
                 call    nz, const_take      ; take it: A = $FF (below)
-                jr      dirioin_done
+                jp      dirioin_done
 
 
 ; --- cpmver_body - the $41EF CPMVER canonical entry (M22a) -----------------------
@@ -646,6 +615,119 @@ bdd_drop:                                   ; drop the saved inputs; DE is dskio
                 pop     de
                 pop     de
                 pop     de
+                ret
+bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
+                ld      a, $FF
+                ret
+; wrblk_mul_rr_rs: its contract is at wmr_core.
+; Evidence: evidence/seqmix_run3.out.
+wrblk_mul_rr_rs:
+                call    wmr_core
+                call    dtag_clr            ; the product goes over FAT_MBUF's tail
+                ld      (WRBLK_MULACC), hl
+                ld      (WRBLK_MULACC + 2), de
+                ret
+; spc_a -- A := the mounted drive's sectors per cluster: its DPB's cluster mask (+6) + 1, where the CF-3300 keeps
+; it (no cell of its own). Keeps BC, DE, HL; trashes F.
+spc_a:
+                push    hl
+                push    de
+                call    dpb_ptr
+                ld      de, 6
+                add     hl, de
+                ld      a, (hl)
+                inc     a
+                pop     de
+                pop     hl
+                ret
+; dp_err -- dskio_phy's F for a failure code A: 2 (past the disk) $41, 8 (a write past it) $11, 12 (a media byte
+; not taken) $89, as both references. A write past the disk also leaves B = the count as entered (H), as the
+; CF-3300 does after writing the sectors before the end (the VG-8020's NMS 1200 leaves the sectors not written).
+; The other codes were not measured: the carry alone. Out: E = F.
+dp_err:
+                ld      e, $41
+                cp      2
+                ret     z
+                ld      e, $11
+                cp      8
+                jp      z, dpe_8
+                ld      e, $89
+                cp      12
+                ret     z
+                ld      e, $01
+                ret
+; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
+; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
+;   out: DE = absolute logical sector number; trashes AF, BC, HL
+rrnd_sector:
+                ld      a, (FAT_CLUSSEC)
+                dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
+                ld      hl, (FAT_CURCLUS)
+                jp      clus_sec            ; DE = the absolute sector
+; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
+; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
+; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
+; Evidence: evidence/dskiarg/ref.out.
+hkd_num:
+                ld      ix, $542F
+                jp      hkd_calbas
+; dio_drv -- the DSKIO entry (dskio_phy): the drive, then dskio_ext with its registers.
+dio_drv:
+                call    gate
+                jp      nz, g_io
+                push    af                  ; Cy = the direction
+                call    drv_sel
+                pop     af
+; dskio_ext: the $4010 DSKIO entry (disk/init.asm). A WRITE through it (Cy = 1) comes from outside the engine
+; (a disk tool's PHYDIO) and may hit the FAT span, so it invalidates the image first, without looking at which
+; sectors the caller writes. A read leaves it. Registers as dskio takes them.
+; Evidence: evidence/AE_dc_padwatch.out.
+dskio_ext:
+                push    af                  ; Cy = the direction
+                ld      a, c                ; a media byte below $F8 is refused: A 12, Cy 1, B as asked
+                cp      $F8                 ; as the CF-3300, with a disk or without
+                                            ; (evidence/AE_media_sweep.out)
+                jp      c, dxe_bad          ; zerobas's own C 0 calls go to dskio
+                pop     af
+                push    af
+                call    c, img_inval        ; a write: the image first
+                                            ; the last sector must fit 16 bits, then dskio
+; A transfer whose last sector DE + B - 1 (B 0: 256) does not fit 16 bits is
+; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (disk/docs/bios/DSKIO.md, Errors).
+; Evidence: evidence/XDSK6_run1.out.
+                push    hl
+                ld      a, b
+                dec     a
+                ld      l, a
+                ld      h, 0                ; HL = B - 1
+                add     hl, de              ; Cy: the last sector is past $FFFF
+                pop     hl
+                jp      c, dxw_bad
+                pop     af
+; The last step. B 0 counts as 256, as on both references (the count runs down from 0 in 8 bits:
+; one sector read from 1439, then error 2 with B $FF): two runs of 128, the second from DE + 128 with the same HL
+; (128 x 512 is 64 KB). Our own engine calls dskio directly, where B 0 transfers nothing.
+; Evidence: evidence/XDSK1_cf3300.out (case 04), docs/bios/PHYDIO.md R-PD-PAST.
+                inc     b
+                dec     b                   ; (the carry, the direction, kept)
+                jp      nz, dskio
+                push    af
+                push    bc
+                push    de
+                push    hl
+                ld      b, 128
+                call    dskio
+                pop     hl
+                pop     de
+                jp      db_more
+; gate -- NZ: this ROM is a second disk ROM (guest.asm). $F313 is the version of the DOS 2 kernel then, and 0 as INIT
+; leaves it otherwise. Every register and Cy kept.
+gate:
+                push    hl
+                ld      hl, DOSVER
+                inc     (hl)
+                dec     (hl)
+                pop     hl
                 ret
                 IF ($ > FDC_WIN_LO)
 CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO

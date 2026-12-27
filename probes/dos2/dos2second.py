@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """dos2second -- a disk ROM as the second one, under kernel 2.20: what the user and a program see of it.
 
-    python3 probes/dos2/dos2second.py [--record]        the HB-F700P (recorded) and zerobas_MSX2_EU_DISK against it
+    python3 probes/dos2/dos2second.py [--record]        the HB-F700P (recorded) and our disk ROM with one drive against it
 
 A write and a read of three sectors by the driver's DSKIO with a buffer across pages 1 and 2 (dos2second.asm, which stands in for the kernel's block copy); drive B: on the one mechanism, with its
 prompt; the driver entries the kernel called; how long the drive's light stays on after the last command. CLEAN-ROOM: our own program and its cells, the
@@ -26,7 +26,7 @@ set ::o [open {%(out)s} w]; array set ::c {}; set ::hz 0
 diska {%(dsk)s}
 proc p1 {} { if {[catch {get_selected_slot 1} s]} { return ? }; return $s }
 after time 0.5 { foreach {a n} {0x4010 DSKIO 0x4013 DSKCHG 0x4016 GETDPB 0x4019 CHOICE 0x401C DSKFMT 0x401F MTOFF 0x402D GETSLT 0x4030 GETWRK} {
-  debug set_bp $a {[string index [p1] 0] eq "3"} "set ::c($n) 1" } }
+  debug set_bp $a {[string index [p1] 0] eq "%(slot)d"} "set ::c($n) 1" } }
 proc scr {} { if {[catch {get_screen} s]} { set s $s }; return [regsub -all { +} [string map {\n / \0 {}} $s] { }] }
 set t %(t)s
 after time $t { __key "CLS:CLEAR 200,&HBFFF:BLOAD\"P.BIN\",R\r" }
@@ -43,6 +43,9 @@ after time [expr {$t+25}] { puts $::o "light off after the last command: [expr {
 """
 
 
+OURS_EXT = {"zerobas_MSX2_EU": ["-ext", "zerobas-disk"]}      # one drive, as the HB-F700P
+
+
 def run(machine):
     td = tempfile.mkdtemp(prefix="dos2second_")
     out, tcl, dsk, binf, sym = (os.path.join(td, x) for x in ("o", "t.tcl", "d.dsk", "p.bin", "p.sym"))
@@ -51,8 +54,8 @@ def run(machine):
     img = bytearray(open(os.path.join(d.ROOT, "disk", "empty720.dsk"), "rb").read())
     d.fat12_add(img, "P", "BIN", open(binf, "rb").read())
     open(dsk, "wb").write(img)
-    open(tcl, "w").write(d.omsx_repl.key_proc() + TCL % dict(out=out, dsk=dsk, res=res, t=16 if machine.startswith("Sony") else 10))
-    p = subprocess.run(d.omsx_preflight.guarded([d.omsx_preflight.find_omsx(), "-machine", machine, "-ext", "msxdos2", "-command",
+    open(tcl, "w").write(d.omsx_repl.key_proc() + TCL % dict(out=out, dsk=dsk, res=res, slot=2 if machine in OURS_EXT else 3, t=16 if machine.startswith("Sony") else 10))
+    p = subprocess.run(d.omsx_preflight.guarded([d.omsx_preflight.find_omsx(), "-machine", machine, "-ext", "msxdos2", *OURS_EXT.get(machine, []), "-command",
                                                  "set renderer none; set sound_driver null", "-script", tcl]), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=100)
     lines = open(out).read().replace(" / ZB / ", " / Ok / ").splitlines() if os.path.exists(out) else []      # zerobas's prompt is ZB
     got, want, n = open(dsk, "rb").read()[1000 * 512:1003 * 512], bytearray(), 1536
@@ -64,12 +67,12 @@ def run(machine):
 
 def main():
     with concurrent.futures.ThreadPoolExecutor(2) as ex:
-        ref, ours = ex.map(run, ["Sony_HB-F700P", "zerobas_MSX2_EU_DISK"])
+        ref, ours = ex.map(run, ["Sony_HB-F700P", "zerobas_MSX2_EU"])
     if "--record" in sys.argv:
         open(OUT, "w").write("# command: python3 probes/dos2/dos2second.py --record; -machine Sony_HB-F700P -ext msxdos2\n" + "\n".join(ref) + "\n")
     want = open(OUT).read().splitlines()[1:]
     bad = 0
-    for name, lines in (("HB-F700P", ref), ("zerobas_MSX2_EU_DISK", ours)):
+    for name, lines in (("HB-F700P", ref), ("our disk ROM with one drive", ours)):
         diff = [f"  {a}\n  {b}" for a, b in zip(want, lines) if a != b] + ([] if len(want) == len(lines) else [f"  {len(lines)} lines, not {len(want)}"])
         bad += bool(diff)
         print(f"{name}: " + ("the same as recorded" if not diff else "recorded, now:\n" + "\n".join(diff)))

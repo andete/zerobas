@@ -6,7 +6,7 @@
 ; CLEAN-ROOM: MSX2 TH and MSX-DOS 2 published cells; what a disk ROM claims beside another one, black box
 ; (evidence/dos2k_slave_hbf700p_220.out, evidence/dos2k_slave_nms8250_220.out).
 
-; g_init -- INIT after a kernel's: the first drives of DRVTBL are ours (two on the one mechanism unless $F33F is 0), the
+; g_init -- INIT after a kernel's: the first drives of DRVTBL are ours (one drive counts as two unless $F33F is 0), the
 ; driver's memory is taken below HIMEM, at the addresses this ROM uses anyway, and H.TIMI switches the motor off.
 ; Another disk ROM's drives in DRVTBL already, or memory another cartridge took: this ROM stays out.
 ;   in: the INIT's AF on the stack (A = our slot byte)
@@ -36,9 +36,14 @@ g_init:
                 ld      sp, hl
                 ex      de, hl
                 ldir
-                ld      b, a
-                ld      a, (DSK_CURDRV)
-                cp      1                   ; Cy: 0, one drive
+                push    af
+                call    drv_find
+                pop     bc                  ; B = our slot
+                ld      hl, DSK_CURDRV
+                ld      a, (DRV_NUM)
+                dec     a
+                or      (hl)
+                cp      1                   ; Cy: one drive, and it doesn't count as two
                 sbc     a, a
                 add     a, 2
                 ld      e, a
@@ -52,16 +57,10 @@ g_init:
                 inc     (hl)
                 ld      hl, G_DPB
                 call    lr_abs              ; HIMEM, and MS-BASIC's layout below it
-                call    put_block           ; both drives' DPBs, a 720 KB disk's as on the references: the kernel sizes
-                dw      19, G_DPB           ; its sector buffer by them
-                db      0, $F9
-                dw      512
-                db      15, 4, 1, 2
-                dw      1
-                db      2, 112
-                dw      14, 714
-                db      3
-                dw      7
+                ld      hl, G_DPB           ; both drives' DPBs, a 720 KB disk's as on the references: the kernel sizes
+                ld      (hl), 0             ; its sector buffer by them
+                ld      b, $F9
+                call    gdp_ext             ; DE = the byte behind the DPB, B = 0
                 inc     de
                 inc     de
                 ld      (DPBLIST + 2), de
@@ -70,13 +69,11 @@ g_init:
                 ld      c, 19
                 ldir
                 ld      (G_SAVE + DSK_STAMP - FDC_IFF), hl ; long ago: the first DSKCHG says unknown
-                call    timi_keep           ; DE = the cell behind it, G_DRV
-                xor     a
-                ld      (de), a
+                ld      de, DRVINT + 3      ; the kernel moves the entries one down when the ROM scan is over: ms_timi
+                call    timi_to             ; finds it in the first
                 ld      hl, H_TIMI
                 ld      de, ms_timi
                 pop     af                  ; our slot
-                di
                 call    hook_a
                 ei
                 ret
@@ -92,6 +89,8 @@ g_sel:
                 cp      (hl)
                 ld      (hl), a
                 jr      z, gsw_go
+                call    drv_sw
+                jr      nz, gsw_go          ; two drives: no prompt
                 add     a, 'A'
                 call    g_prm
                 jr      gsw_go

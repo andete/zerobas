@@ -1,0 +1,110 @@
+# command: python3 probes/dos2/dos2startdrive.py --record
+== a plain disk in every drive
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES"A:"
+A:\
+DISK-A  .TXT
+Ok
+FILES"C:"
+C:\
+DISK-C  .TXT
+Ok
+FILES"D:"
+D:\
+DISK-D  .TXT
+Ok
+started from 0
+== B:, the Sony's drive as the other letter
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES"B:"
+Insert disk for drive B:
+and strike a key when ready
+started from 0
+== a plain disk in C:
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES
+C:\
+DISK-C  .TXT
+Ok
+started from 0
+== a plain disk in D:
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES
+Disk offline
+Ok
+started from 0
+== MSX-DOS 2 in A:, a plain disk in C:
+MSX-DOS version 2.20
+Copyright (1988) ASCII Corporation
+A>VER
+MSX-DOS kernel version 2.20
+MSXDOS2.SYS version 2.20
+COMMAND2.COM version 2.20
+Copyright 1988 ASCII Corporation
+A>
+started from 1
+== MSX-DOS 2 in C:
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES
+C:\
+MSXDOS2 .SYS COMMAND2.COM
+AUTOEXEC.BAT REBOOT  .BAT
+UTILS        HELP
+Ok
+CALL SYSTEM
+C>
+started from 3
+== MSX-DOS 2 in D:
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES
+Disk offline
+Ok
+started from 0
+== a plain disk in A:, MSX-DOS 2 in C:
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES
+A:\
+DISK-A  .TXT
+Ok
+started from 0
+== a disk without a program in its boot sector in A:, MSX-DOS 2 in C:
+MSX-DOS version 2.20
+Copyright (1988) ASCII Corporation
+C>VER
+MSX-DOS kernel version 2.20
+MSXDOS2.SYS version 2.20
+COMMAND2.COM version 2.20
+Copyright 1988 ASCII Corporation
+C>
+started from 3
+== CALL SYSTEM with C: current and nothing to start
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES
+A:\
+DISK-A  .TXT
+Ok
+started from 0

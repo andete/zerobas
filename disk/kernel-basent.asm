@@ -136,35 +136,6 @@ toupper_cmp:
                 cp      c
                 ret
 ; (The record writes' failure, disk/kernel-chanout.asm.)
-; dwr_fail -- a record write failed. A file of FCB #0 (SAVE, BSAVE) on a full disk keeps what is already on
-; it, and what its record still holds is written first: the CF-3300 stamps SAVE ,A's file with the records that
-; fit, SAVE's with its marker alone, BSAVE's with its header and a Ctrl-Z. Any other failure raises with the
-; chain kept: the file is still open.
-; Evidence: evidence/savefull_run.out, evidence/AE_diskfullstamp.out.
-dwr_fail:
-                ld      a,(DISKOP_ERR)
-                cp      66
-                scf                         ; (hkd_chk raises when CF = 1)
-                jp      nz,hkd_chk
-                call    dout_slot0
-                push    ix
-                pop     de
-                or      a
-                sbc     hl,de
-                jr      nz,dwf_66           ; FCB #0 only, not a numbered file
-                call    dout_pos
-                ld      a,(hl)
-                ld      (hl),0              ; emptied first: a write that fails again lands here with nothing
-                or      a
-                ld      l,a
-                ld      h,0
-                call    nz,dout_write       ; what the record holds: BSAVE's Ctrl-Z (wr_head)
-                push    ix
-                pop     de
-                call    bdos_close          ; (its DSKIO clears the code)
-dwf_66:
-                ld      a,66
-                jp      hk_err_exit
 ; wr_head -- SAVE's marker, BSAVE's marker and header: the record's bytes out in one WRBLK, the record emptied
 ; for the block write that follows. IX = the row. Clobbers A, DE, HL.
 wr_head:
@@ -179,6 +150,47 @@ fill:
                 inc     de
                 ld      (hl), a
                 ldir
+                ret
+ed_cr:
+                ld      e, a
+                call    conout_echo         ; CR: the CF-3300 leaves the cursor at column 0 of the line (BC kept)
+                call    ed_save
+                ld      (hl), $0D           ; CR after the last character, as both references
+                ld      a, (hl)             ; A = $0D, as both references answer BUFIN from $F37D
+                pop     hl
+                pop     bc
+                ret
+; dnb -- k47b2_nextbyte's fetch (HL = BDOS_BYTESLEFT + 3): a file's next byte from its sector, or CON's next
+; typed byte (dev_seek), a new line read when the held one is used up. Out: A = the byte, Cy = 0.
+dnb:
+                ld      a, (hl)
+                sub     $80
+                jp      c, rdblk_getbyte    ; a file
+                ld      e, a                ; E = the index in the line
+                ld      a, (FAT_MBUF + 1)
+                cp      e
+                call    z, dnb_line         ; used up: the next line (E = 0, HL = BYTESLEFT + 3 = $80)
+                inc     (hl)
+                ld      d, 0
+                ld      hl, FAT_MBUF + 2
+                add     hl, de
+                ld      a, (hl)
+                cp      $1A
+                jp      z, dnb_z            ; ^Z (disk/kernel-chanrand.asm)
+                cp      $0A
+                ld      e, a
+                call    z, conout_echo      ; the line's LF is echoed as it is delivered: a read that
+                                            ; stops at the CR leaves the cursor on the line, as the CF-3300
+dnb_ok:
+                or      a                   ; Cy = 0
+                ret
+; dsel_img -- the drive this operation named, selected (the swap prompt when it is the other one, MSX-DOS too);
+; Cy = the FAT image is loaded and valid (IMG_ST bit 0).
+dsel_img:
+                ld      a, (DK_FCB_DRV)
+                call    dsel_bdos
+                ld      a, (IMG_ST)
+                rrca
                 ret
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
@@ -276,7 +288,7 @@ bld_vram:
 bv_lp:
                 ld      a,h
                 or      l
-                jr      z,bld_end
+                jp      z,bld_end
                 push    hl                  ; [the bytes left]
                 call    ram_room            ; HL = the room, DE = the buffer
                 inc     h
@@ -306,7 +318,7 @@ bv_n:
                 pop     hl                  ; HL = the buffer
                 ld      a,b
                 or      c
-                jr      z,bv_done           ; the file ended
+                jp      z,bv_done           ; the file ended
                 ld      de,(SAVEND)
                 push    bc
                 call    $005C               ; LDIRVM: BC bytes HL -> VRAM DE
@@ -331,10 +343,6 @@ bv_wr:
                 call    wr_blk              ; raises on a failed write
                 pop     bc
                 jr      bv_adv
-bv_done:
-                pop     hl
-bld_end:
-                jp      bin_end
 
 ; --- CALL SYSTEM / _SYSTEM (sys_stmt) -- back to MSX-DOS (oracle: CF-3300) ---
 ; Measured on the CF-3300 as a black box:
@@ -387,7 +395,9 @@ hsy_ok:
                 ld      a,24
                 ld      ($F3B1),a           ; CRTCNT: the console gets all 24 rows
                 call    $00CC               ; ERAFNK: CNSDFG 0, the row blanked
-                call    boot_rd             ; drive A's sector 0 to $C000, as INIT does
+                ld      a, 1
+                call    dsel_keep           ; drive A
+                call    boot_rd             ; its sector 0 to $C000, as INIT does
                 jr      c,hsy_syn
                 jr      nz,hsy_syn
 hsy_boot:
@@ -428,15 +438,15 @@ ig_out:
                 ret
 ig_init:
                 ld      a, (DEVICE)         ; 1 .. $7F: another disk ROM, a DOS 2 kernel, came first
-                dec     a
-                cp      $7F
-                jp      c, g_init
+                or      a
+                jp      m, fdc_iod_x        ; $80 up: it wants no others
+                jp      nz, g_init
                 scf
                 ; A cartridge scanned before us that claimed N bytes leaves HIMEM = $F380 - N. Measured on
                 ; both references as a black box: they install anyway, keep every cell of $F1C9-$F37F at its
                 ; address (written over the claim) and move every number they publish -- HIMEM at each claim
                 ; step, FRE, the $4030 value (and with it MSX-DOS's $0006), DRVTBL+1 / +3 -- down by exactly N.
-                ; So do we, for N <= NMAX (the CF-3300's 473): our first own cell below $F1C9 is HOOK_SLOT
+                ; So do we, for N <= NMAX (the CF-3300's 473): our first own cell below $F1C9 is DRV_NUM
                 ; ($F1C8), which N = 440 reaches. Above NMAX (or a HIMEM over $F380) decline as SHIFT held
                 ; does (see ig_dpb). Cy is SET here, so the sbc gives HIMEM - $F381 = -N-1,
                 ; and adding NMAX+1 carries iff 0 <= N <= NMAX.
@@ -577,11 +587,6 @@ db_fail:
                 ld      b, a
                 ld      a, h
                 scf
-                ret
-; g_prm -- the kernel's prompt, in a routine of its own: 2.20's drops one return address and goes back to g_sel, a plain
-; RET there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
-g_prm:
-                call    $F24F
                 ret
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once

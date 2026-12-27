@@ -108,6 +108,8 @@ dm_1:   or a                    ; HIMEM less what it was, below 0
         ld hl,DRVTBL
         ld b,20
         call clear
+        xor a
+        ld (DOSVER),a
         pop af
         push af
         ld hl,4002h

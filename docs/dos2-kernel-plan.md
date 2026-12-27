@@ -120,8 +120,8 @@ Where a measurement differs from System 2.00:
 
 - **The boot sector is called twice**, on all three kernels: with carry clear, and, when no MSXDOS2.SYS was started, again with carry set. System 2.00 says
   never with carry set. That second call is how an MSX-DOS 1 disk gets started. At both calls DE = `$F368`, HL = `$F323`; SP = `$C1FC`, then `$C1FE`.
-- **MSXDOS2.SYS is looked for on A: only.** With the file on B: alone, a two-drive machine with 2.20 starts Disk BASIC, with an empty disk in A: and with
-  none; `FILES"B:"` shows the file. System 2.00 says every drive is tried.
+- **MSXDOS2.SYS is looked for on the first drive of each disk ROM only** ([dos2k_startdrive_220.out](../evidence/dos2k_startdrive_220.out)). With the file on B: alone, a
+  two-drive machine with 2.20 starts Disk BASIC, with an empty disk in A: and with none; `FILES"B:"` shows the file. System 2.00 says every drive is tried.
 - **`VOL_ID` counts at offset 20h**, not at 40h as in System 3.7 (section (e)).
 - A disk whose first byte is not `$EB` does not start MSXDOS2.SYS either; it starts Disk BASIC 2.01. (`$E9` was not tried.)
 - Keys: SHIFT leaves out all disk ROMs. CTRL starts normally, with 21 bytes more free on the turbo R.
@@ -195,7 +195,8 @@ so that needs no original ROM. Before the bar in a row stands what the specifica
 The first 229 rows are recorded: version, errors, state, names, environment, handles, directories, fork / join, program end and one disk error. Two runs were
 the same on each kernel. Against our DOS 1 `disk.rom` the suite fails, as it must.
 
-7. A change to `disk.rom` runs the disk and MSX-DOS 1 suites too, with it as the first disk ROM. `make dos2-check` has it as the second one only. `make unit-test` tests its routines without an emulator.
+7. Push, and GitHub runs the disk suites and the unit tests with `disk.rom` as the first disk ROM. Run here only what needs the real machines' ROMs: `make dos2-check`, which has it as the second one, and the MSX-DOS 1 suites of
+   [morning-local.txt](../tests/morning-local.txt).
 
 What the kernels answer differently, in the promised part:
 
@@ -360,4 +361,4 @@ Evidence: [dos2k_boot_probe.out](../evidence/dos2k_boot_probe.out), [trbasiccpu.
 - With another maker's BASIC, `disk.rom` took PUT for GET from the MSX2 on, and gave a wrong number for `MKS$` and `MKD$` of an integer. Both are repaired; the DOS 2 ROM
   lost the sign of a negative integer there.
 - A boot sector that goes back to BASIC restarts the ROM scan with the old timer hook and the stack far down. INIT and DOS 1 mode allow for both.
-- **Later:** 71 bytes of BASIC's memory (D-DOS2KTXTMAX), the stack at a boot sector in `disk.rom` (D-DOS2KBOOTSP).
+- **Later:** 71 bytes of BASIC's memory (D-DOS2KTXTMAX), the stack at a boot sector in `disk.rom` (D-DOS2KBOOTSP), MSX-DOS 1 started on this kernel (D-DOS2KDOS1SYS).

@@ -88,7 +88,7 @@ hk_name:
                 xor     (hl)
                 and     2
                 ld      a,71                ; Rename across disk
-                jr      nz,hnd_raise
+                jp      nz,hnd_raise
 hkn_same:
                 ex      de,hl               ; DE = the FCB
                 call    fren_wild           ; A 0 renamed; $FF Cy none, $FF NC the new name exists; 2 I/O
@@ -129,30 +129,6 @@ hkn_noas:
                 call    hk_srcfind
                 jr      c,hkn_done          ; A = 2 (I/O) or 0 (missing -> 53)
                 jp      hkd_syn             ; no `AS` -> Syntax error
-hkn_done:
-                ; The end of KILL, NAME and COPY. A = 1 done: the next statement (fb_stmt_end);
-                ; 0 -> 53 File not found; 2 -> the code pending in DISKOP_ERR; 3 -> 5 Illegal
-                ; function call, raised through ERROR. The text cursor is the slot on the stack.
-                pop     hl
-                dec     a
-                jp      z, fb_stmt_end      ; 1
-                ld      b, a                ; 0 / 2 / 3 -> -1 / 1 / 2
-                ld      a, 53
-                inc     b
-                jr      z, hnd_raise        ; 0: File not found
-                ld      a, (DISKOP_ERR)
-                dec     b
-                dec     b
-                jr      z, hnd_raise        ; 2: the pending disk code
-                ld      a, 5                ; 3: Illegal function call
-hnd_raise:
-; hk_err_exit: an error from a hook handler under any BASIC, A = the code: E := it, then CALBAS into
-; ERROR ($406F, MS-BASIC's published entry), measured. ERROR resets the stack, so the frames above are let go.
-; evidence/AE_fbkill_err.out, AE_fbkill_err_zb.out.
-hk_err_exit:
-                ld      e, a
-                ld      ix, $406F
-                jp      $0159               ; CALBAS
 
 ; --- hk_copy: COPY's body, both halves, in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.COPY.md) ---
 ;
@@ -205,7 +181,31 @@ hkc_ref:
                 ld      a,3                 ; refused -> ERR 5
 hkc_done:
                 ; hkc_body returns its disposition in A rather than storing it (see hkn_done).
-                jr      hkn_done            ; 0 / 1 / 2 / 3
+                                            ; 0 / 1 / 2 / 3
+hkn_done:
+                ; The end of KILL, NAME and COPY. A = 1 done: the next statement (fb_stmt_end);
+                ; 0 -> 53 File not found; 2 -> the code pending in DISKOP_ERR; 3 -> 5 Illegal
+                ; function call, raised through ERROR. The text cursor is the slot on the stack.
+                pop     hl
+                dec     a
+                jp      z, fb_stmt_end      ; 1
+                ld      b, a                ; 0 / 2 / 3 -> -1 / 1 / 2
+                ld      a, 53
+                inc     b
+                jr      z, hnd_raise        ; 0: File not found
+                ld      a, (DISKOP_ERR)
+                dec     b
+                dec     b
+                jr      z, hnd_raise        ; 2: the pending disk code
+                ld      a, 5                ; 3: Illegal function call
+hnd_raise:
+; hk_err_exit: an error from a hook handler under any BASIC, A = the code: E := it, then CALBAS into
+; ERROR ($406F, MS-BASIC's published entry), measured. ERROR resets the stack, so the frames above are let go.
+; evidence/AE_fbkill_err.out, AE_fbkill_err_zb.out.
+hk_err_exit:
+                ld      e, a
+                ld      ix, $406F
+                jp      $0159               ; CALBAS
 
 
 
@@ -249,11 +249,7 @@ hk_srcfind:
 hk_files:
                 ; Evidence: evidence/AE_fbfiles_entry.out.
                 ei                          ; the hook arrives DI (CALSLT)
-                dec     a                   ; Z: LFILES
-                ld      a,DISKOP_SEL_FILES
-                jr      nz,hkf_sel
-                ld      a,DISKOP_SEL_LFILES
-hkf_sel:
+                dec     a                   ; DISKOP_SEL_LFILES (0), or DISKOP_SEL_FILES (any other value)
                 push    af                  ; the selector, across the evaluator
                 xor     a
                 ld      (DK_FCB_DRV),a      ; the default drive (A:) and every file, until a name is typed
@@ -417,32 +413,6 @@ df_out:
                 call    CHPUT
                 jp      dbf_out             ; pop bc / de / hl, ret
 
-; hd_end -- ms_binl's tail: VARTAB := the program's end (DE), the lines relinked, then the statement's end.
-hd_end:         ld      (VARTAB),de         ; the program's end
-                ld      de,(TXTTAB)         ; MS-BASIC's relink ($4253, through CALBAS) from TXTTAB, as the NMS
-                ld      ix,$4253            ; 1200's LOAD: a file saved with other line links (another TXTTAB)
-                call    hkd_calbas          ; lists right (evidence/AE_diskmsent_r5.out)
-                ld      a,(FILNAM)          ; BASIC's run flag: $FF for LOAD ,R
-                inc     a
-                ld      b,$8A               ; LOAD ,R: RUN
-                jr      z,hd_line
-                ld      b,$92               ; LOAD: CLEAR
-; hd_line -- the file closed, then BASIC runs `:RUN` or `:CLEAR` (token B) as a direct-mode line. Both clear
-; the variables and close the files as the reference's LOAD does; RUN then runs the program. (The
-; reference's LOAD ,R keeps other open files open, which RUN does not.)
-hd_line:
-                call    ms_close            ; A = 0, HL = 0
-                dec     hl                  ; $FFFF: direct mode
-                ld      (CURLIN),hl
-                ld      h,b
-                ld      l,':'
-                ld      (BUF),hl
-                ld      l,a
-                ld      h,a
-                ld      (BUF+2),a           ; the statement's end
-                ld      (BUF+3),hl          ; and a zero link: no line follows
-                ld      hl,BUF
-                jp      fb_stmt_end
 ; wrseq_wr_writeback -- the FCB (IX) after a WRITTEN sequential record (wrseq_body calls this
 ; only on A=$00; spec-diskbasic-option-closure.md item 5). Fully register-transparent:
 ; preserves AF/BC/DE/HL so wrseq_body returns bdos_seqwrite's exact registers (the kernel

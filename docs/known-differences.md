@@ -18,7 +18,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 | What | On a real machine | Why |
 |---|---|---|
 | **Typing kanji** by their sound, with a dictionary | MSX2+ and turbo R | not planned. [Showing and editing kanji](concepts/kanji.md) works |
-| **A second disk drive** | can be connected | not planned. The one drive answers as `A:` and as `B:`, with a prompt to change disks, as on a real machine with one drive |
+| **A second disk interface** | its drives get the next letters | its drives stay unused, unless an MSX-DOS 2 cartridge is in a lower slot. Two drives on one interface do work |
 
 ## You can see it
 

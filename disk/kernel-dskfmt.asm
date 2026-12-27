@@ -191,19 +191,6 @@ ftk_byte:
                 ld      (FDC_DATA), a
                 inc     hl
                 jr      ftk_loop
-; fmt_rle -- C runs (count, byte; a count of 0 is 256) from HL to DE.
-fmt_rle:
-                ld      b, (hl)
-                inc     hl
-                ld      a, (hl)
-                inc     hl
-fr_put:
-                ld      (de), a
-                inc     de
-                djnz    fr_put
-                dec     c
-                jr      nz, fmt_rle
-                ret
 ; the track: the index gap (80 x $4E), sync, the index mark ($F6 writes C2, then
 ; $FC), gap 1 -- the WD2793 data sheet's Write Track bytes
 fmt_head:
@@ -282,28 +269,6 @@ fd_choice:
                 call    dskfmt_body
                 ret     c
                 ld      hl,fmt_t_done
-                jr      fmt_pr
-fd_ab2:         pop     af
-fd_ab1:         pop     af
-fd_ab0:         pop     bc
-                pop     de
-                ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
-                jr      fmt_pr
-; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
-fmt_ask:
-                call    fmt_pr
-fmt_key:
-                call    key_fresh
-                cp      3
-                ret
-; key_fresh -- the key of FORMAT's questions and of the swap prompt -> A, no echo: a key the console already holds
-; (MSX-DOS: any output takes a waiting key into the hold), else the keyboard buffer is emptied (KILBUF) and the next
-; key typed is it, as on both references: an earlier key does not say "the diskette is in".
-; Keeps BC, DE, HL. Evidence: evidence/phydrv.out, evidence/AE_fmtkeys.out.
-key_fresh:
-                call    hold_get
-                ret     z
-                jp      kf_wait
 ; fmt_pr -- print the 0-terminated string at HL (conout_emit_e: the BIOS paged in by
 ; itself, so from BASIC and from MSX-DOS alike). Out: CF = 0.
 fmt_pr:
@@ -314,6 +279,35 @@ fmt_pr:
                 call    conout_emit_e       ; keeps HL itself
                 inc     hl
                 jr      fmt_pr
+fd_ab2:         pop     af
+fd_ab1:         pop     af
+fd_ab0:         pop     bc
+                pop     de
+                ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
+                jr      fmt_pr
+; key_fresh -- the key of FORMAT's questions and of the swap prompt -> A, no echo: a key the console already holds
+; (MSX-DOS: any output takes a waiting key into the hold), else the keyboard buffer is emptied (KILBUF) and the next
+; key typed is it, as on both references: an earlier key does not say "the diskette is in".
+; Keeps BC, DE, HL. Evidence: evidence/phydrv.out, evidence/AE_fmtkeys.out.
+key_fresh:
+                call    hold_get
+                ret     z
+                call    bios_in
+                call    $0156               ; KILBUF
+; innoe_hold (below) jumps in here.
+dirio_chget:
+                call    $009F               ; CHGET: A := char (no echo, DIRIO contract)
+; the shared exit of the console bodies: page the BIOS back out, keep A.
+dirioin_done:
+                push    af                  ; stash result across mainrom_out (clobbers A)
+; pg0_mainrom_out - restore page 0 from PG_SV_A8 (the RAM slot's own secondary is never
+; touched, so its page-0 subslot is intact). Clobbers A.
+; Evidence: evidence/hole477_probe.py.
+                ld      a, (PG_SV_A8)
+                out     ($A8), a
+                ei
+                pop     af
+                jp      dbf_out             ; bios_in's order
 fmt_t_drive:    db      "Drive name? (A,B) ",0
 fmt_t_done:     db      "Format complete",13,10,0
 fmt_t_abort:    db      13,10,"Aborted",0
@@ -393,14 +387,6 @@ conout_dirio_out:
                 ld      ($F237), a
                 pop     af
                 ld      a, e
-                ret
-; dsel_img -- the drive this operation named, selected (the swap prompt when it is the other one, MSX-DOS too);
-; Cy = the FAT image is loaded and valid (IMG_ST bit 0).
-dsel_img:
-                ld      a, (DK_FCB_DRV)
-                call    dsel_bdos
-                ld      a, (IMG_ST)
-                rrca
                 ret
 ; mnt_keep -- fat_mount's first act, the CF-3300's "unchanged" mount. The drive select comes
 ; first (DK_FCB_DRV -> dsel_bdos: the swap prompt, which invalidates the image). Then, when
@@ -598,21 +584,6 @@ dbf_out:
                 pop     de
 dck_go:
                 pop     hl
-                ret
-; wrblk_size_max -- BDOS_WRBYTES(32) := max(FAT_FILESIZE, WRBLK_MULACC): a 32-bit unsigned
-; compare (MSB byte first); copies the winner into BDOS_WRBYTES.
-wrblk_size_max:
-                call    mulacc_cmp
-                ld      hl, WRBLK_MULACC
-                jr      nc, to_wrbytes      ; MULACC >= FILESIZE: the new size
-                ld      hl, FAT_FILESIZE    ; MULACC < FILESIZE: the old size wins
-; to_wrbytes -- BDOS_WRBYTES := the 4 bytes at HL; copy4 -- (DE) := the 4 bytes at HL.
-; Clobber BC; HL / DE end past the copy.
-to_wrbytes:
-                ld      de, BDOS_WRBYTES
-copy4:
-                ld      bc, 4
-                ldir
                 ret
 ; dskio_bump: FDC_DEST := HL; FDC_LSEC += 1; FDC_CNT -= 1, the per-sector advance for both
 ; directions. Both read arms must store the destination: the page-1 arm's FDC_DEST is

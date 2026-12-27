@@ -238,6 +238,7 @@ def main():
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--blanks", action="store_true", help="with --show: a line's last blanks as <20>")
     ap.add_argument("--machine", default="Philips_NMS_8250")
+    ap.add_argument("--ext", help="a disk interface to put behind the kernel's ROM: one with one drive, which the sessions are for")
     a = ap.parse_args()
     global BLANKS
     BLANKS = a.blanks
@@ -248,7 +249,7 @@ def main():
         names = [n for n in names if n not in away]
         if away:
             print("skipped, for they need zerobas-dos beside this repository: " + " ".join(away))
-    args = ["-machine", a.machine] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"])
+    args = ["-machine", a.machine] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"]) + (["-ext", a.ext] if a.ext else [])
     with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("DOS2_JOBS", 3))) as ex:
         got = dict(zip(names, ex.map(lambda n: run(every[n], args), names)))
     old = {x.split("\n")[0]: x.rstrip("\n").split("\n")[1:] for x in open(RECORD).read().split("\n== ")[1:]} if os.path.exists(RECORD) else {}

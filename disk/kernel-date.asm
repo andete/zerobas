@@ -268,17 +268,16 @@ fmg_ovf:
                 ret
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
-                jp      gtime_body      ; BDOS $2C GTIME entry
-; hl_x128 / hl_x32 -- HL := HL x 128 / x 32.
-hl_x128:
-                add     hl, hl
-                add     hl, hl
-hl_x32:
-                add     hl, hl
-                add     hl, hl
-                add     hl, hl
-                add     hl, hl
-                add     hl, hl
+                                        ; BDOS $2C GTIME entry
+; gtime_body -- BDOS $2C GTIME: BC = HL = hour and minute, D = second, E = 0, A = 0. Without a clock chip
+; 00:00:00 (R-BS-TIME).
+; Evidence: evidence/AE_xclkdos_msx2.out.
+gtime_body:
+                ld      c, CLK_HOUR
+                call    clk_get
+                ld      b, h
+                ld      c, l
+                ld      e, a
                 ret
                 ds      $55E6 - $, $00  ; pad to the $55E6 STIME entry
 k_55E6:                                     ; BDOS $2D STIME entry

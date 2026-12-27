@@ -1,0 +1,28 @@
+# command: python3 probes/dos2/dos2eight.py --dos1
+== 1 and the machine's own: PRINT FRE(0)
+DRVTBL 0281028f00000000 DRVINT 00000081b778000000000000 HIMEM d244
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 1.0
+Ok
+PRINT FRE(0)
+20307
+Ok
+== 2 and the machine's own: PRINT FRE(0)
+DRVTBL 02810285028f0000 DRVINT 00000081b77885b778000000 HIMEM c60f
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 1.0
+Ok
+PRINT FRE(0)
+17182
+Ok
+== 3 and the machine's own: PRINT FRE(0)
+DRVTBL 028102850289028f DRVINT 00000081b77885b77889b778 HIMEM b9f3
+No enough memory
+== 4 and the machine's own: PRINT FRE(0)
+DRVTBL 028102850289028d DRVINT 00000081b77885b77889b778 HIMEM b9f2
+No enough memory
+== 5 and the machine's own: PRINT FRE(0)
+DRVTBL 028102850289028d DRVINT 00000081b77885b77889b778 HIMEM b9f2
+No enough memory

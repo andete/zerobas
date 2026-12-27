@@ -57,8 +57,8 @@ TO_TOKEN        equ     $D9     ; basic/sysvars.inc
 FILES_TOKEN     equ     $B7
 LFILES_TOKEN    equ     $BB
 COLON           equ     $3A     ; ':' statement separator (basic/sysvars.inc)
-DISKOP_SEL_FILES equ    2       ; dirverb: FILES  -> screen, packed rows (sysvars.inc)
-DISKOP_SEL_LFILES equ   3       ; dirverb: LFILES -> printer, one per line (sysvars.inc)
+DISKOP_SEL_FILES equ    $FF     ; dirverb: FILES  -> screen, packed rows (sysvars.inc)
+DISKOP_SEL_LFILES equ   0       ; dirverb: LFILES -> printer, one per line (sysvars.inc)
 
 ; --- Standard hook + entry addresses (disk/PROVENANCE.md §INIT) -------------
 ; HPHYD is the standard PHYDIO hook a disk ROM installs so a host's physical disk
@@ -128,7 +128,13 @@ H_GETP          equ     $FE4E   ; MS-BASIC: the file block's address and mode
 H_NODE          equ     $FEB7   ; MS-BASIC: the device of a name without one
 MOTOR_CNT       equ     $F1BF   ; (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi);
                                 ; the CF-3300 counts in this cell (evidence/AE_motorram.out)
-TIMI_SAVE       equ     $F1C0   ; (5 B) H.TIMI as found before this ROM claimed it; ms_timi ends there
+; The drives' cells, where the two-drive National disk ROMs keep the same (evidence/twodrives_ref.out)
+DRV_SEL         equ     $F1C2   ; the drive the controller has selected, 0 or 1; always 0 with one drive (1 B)
+DRV_TRACK       equ     $F1C3   ; the track of each drive, kept when the other one is selected (2 B)
+DRV_TRACK_AB    equ     (DRV_TRACK & $FF) XOR ((DRV_TRACK + 1) & $FF) ; NOT-A-CELL: from the low byte of one to the other's
+DRV_NUM         equ     $F1C8   ; the drives found at the start, 1 or 2 (1 B)
+DRVINT          equ     $FB29   ; PUBLISHED: four entries, slot and address of the timer routine that was in H.TIMI before
+                                ; a disk ROM took it (3 B each); slot 0: none
 ; As a second disk ROM (guest.asm) this ROM's memory is what it takes below the kernel's HIMEM: the CF-3300's
 ; layout, motor to DPBs, and above them a copy of DSK_MEDIA and the cells at $F314, which are the kernel's then.
 DEVICE          equ     $FD99   ; PUBLISHED: the disk ROMs started so far in the ROM scan
@@ -561,9 +567,9 @@ FDC_SECTOR      equ     $7FBA   ; sector register
 FDC_DATA        equ     $7FBB   ; data register
 FDC_CTRL        equ     $7FBC   ; write = drive/side/motor latch; read = IRQ/!DRQ
 
-; Control-latch write bits (NationalFDC.cc writeMem). Single-drive machine: only
-; drive A is selected (drive B would be $02 — never used).
+; Control-latch write bits (NationalFDC.cc writeMem).
 CTRL_DRIVE_A    equ     $01     ; select drive 0 (A)
+CTRL_DRIVE_B    equ     $02     ; select drive 1 (B), when there is one
 CTRL_SIDE       equ     $04     ; side select (0 = side 0, 1 = side 1)
 CTRL_MOTOR      equ     $08     ; motor on
 
@@ -571,6 +577,7 @@ CTRL_MOTOR      equ     $08     ; motor on
 ; are polled with literal `bit 0,a` / `bit 1,a` in the transfer loops (a `bit`
 ; index cannot take a mask), so only the error-mask bits below need symbols.
 ST_LOST         equ     $04     ; lost data (Type II)
+ST_TRACK0       equ     $04     ; the head is at track 0 (Type I)
 ; Type II attempts that may wait for their FIRST DRQ with interrupt
 ; windows (when the caller had interrupts on); the attempt after them waits masked.
 ; FDC_IFF counts them: 1 + 2 x windowed retries used.
@@ -582,6 +589,7 @@ ST_NOTRDY       equ     $80     ; drive not ready
 
 ; WD2793 commands. Type I flags: head-load $08 + verify $04, step-rate 0 = 6 ms.
 CMD_RESTORE     equ     $0C     ; restore to track 0  ($00 + headload + verify)
+CMD_STEP_OUT    equ     $60     ; one track out, the track register as it was, 6 ms
 CMD_SEEK        equ     $1C     ; seek to (Data reg)  ($10 + headload + verify)
 CMD_READ        equ     $80     ; read sector, single record
 CMD_WRITE       equ     $A0     ; write sector, single record (Type II, $A0 base)

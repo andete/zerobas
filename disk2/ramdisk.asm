@@ -16,8 +16,10 @@ f_ramd:                         ; B = 0: it goes; FFh: ask; else make one of B s
         jr z,rm_del
         inc a
         jr z,rm_ask
-        ld a,(rd_n)
-        or a
+        ld a,(DRIVES)           ; with eight drives H: is one of them: 2.20 answers that there is a RAM disk already
+        and 8                   ; (evidence/dos2k_eight_220.out)
+        ld hl,rd_n
+        or (hl)
         ld a,E_RAMDX
         ret nz
         ld ix,(vartab)          ; as many as there are, the primary mapper's first

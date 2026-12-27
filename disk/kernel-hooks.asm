@@ -79,7 +79,9 @@ init:
                 ; under BASIC, bdos_dskio's key. The CF-3300's INIT zeroes the four cells, and its BIOS leaves $FF
                 ; in all RAM, so a set high byte would send that read's error to a handler at $FFFF.
                 ; Evidence: evidence/CFNODISK_run.out.
-                ld      hl, 0
+                call    drv_find            ; the number of drives; HL = 0, A = 0
+                dec     a
+                ld      (DEVICE), a         ; no other disk ROM after us: this one works with its own drives only
                 ld      (DISKVE), hl
                 ld      (BREAKV), hl
 
@@ -128,7 +130,7 @@ install_basic_hooks:
                 ld      hl, FWBUF           ; publish the DSKI$/DSKO$ buffer at the
                 ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (disk/docs/hooks/H.DSKI.md)
                 ; H.TIMI as found: ms_timi ends by running it. A rerun of this INIT (BASENT from a running program keeps
-                ; the hooks, then main reruns every cartridge INIT) finds its own claim there, and TIMI_SAVE still holds
+                ; the hooks, then main reruns every cartridge INIT) finds its own claim there, and DRVINT still holds
                 ; the earlier one: copying ms_timi over it would make ms_timi chain to itself (MemMan's installer, which
                 ; calls $4022 on a machine with no mapper, then never got past its first interrupt).
                 ; Evidence: evidence/TIMIRERUN_run.out.
@@ -165,12 +167,64 @@ ibh_lp:
                 ei
                 pop     hl
                 jr      ibh_lp
-; timi_keep -- TIMI_SAVE := H.TIMI.
+; timi_keep -- DRVINT := the slot and the address H.TIMI calls; three zeroes when it holds no `rst $30`, as the
+; references (evidence/twodrives_ref.out). Zeroes too for a jump, which stops the references. timi_to: the same to DE. Out: interrupts off.
 timi_keep:
+                ld      de, DRVINT
+timi_to:
                 ld      hl, H_TIMI
-                ld      de, TIMI_SAVE
-                ld      bc, 5
+                ld      bc, 3
+                di
+                ld      a, (hl)
+                inc     hl
+                cp      $F7
+                jr      z, tk_copy
+                ld      hl, $400A           ; the ROM header's zeroes
+tk_copy:
                 ldir
+                ret
+; drv_find -- DRV_NUM := 2 when the controller has a second drive, else 1: a drive that is there says so when its head
+; comes to track 0. Drive A is selected then, both tracks are 0, and the letter the one drive stands for is A.
+; The references look for it with a restore; without a second drive that takes 2 s, the 84 steps here 0.6 s.
+; Clobbers AF, B, HL.
+drv_find:
+                ld      a, CTRL_DRIVE_B
+                ld      (FDC_CTRL), a
+                ld      b, 84
+df_step:
+                ld      a, CMD_STEP_OUT
+                call    fdc_cmd             ; A = the status
+                and     ST_TRACK0
+                jr      nz, df_found
+                djnz    df_step
+df_found:
+                rrca
+                rrca
+                inc     a
+                ld      (DRV_NUM), a
+                ld      hl, 0
+                ld      (DRV_SEL), hl
+                ld      (DRV_SEL + 2), hl
+                jp      mtoff
+; drv_sw -- drive A (0 or 1) gets the controller when there are two: its track to the track register, the other one's
+; kept. Out: Z with one drive, A as it was. Clobbers AF, DE, HL.
+drv_sw:
+                ld      hl, DRV_NUM
+                bit     1, (hl)
+                ret     z
+                ld      (DRV_SEL), a
+                ld      de, FDC_TRACK
+                xor     1                   ; the other drive's cell
+                add     a, DRV_TRACK & $FF
+                ld      l, a
+                ld      a, (de)
+                ld      (hl), a
+                ld      a, l
+                xor     DRV_TRACK_AB        ; this one's
+                ld      l, a
+                ld      a, (hl)
+                ld      (de), a
+                inc     l                   ; NZ
                 ret
 ; sw_put -- our SLTWRK page-1 entry := DE (A = our slot byte, F000SSPP). The decline at N > NMAX
 ; writes it too, as the CF-3300 does.
@@ -242,7 +296,32 @@ ms_binl:
                 pop     de
                 add     hl,de
                 ex      de,hl               ; DE = the program's end
-                jp      hd_end
+; ms_binl's tail: VARTAB := the program's end (DE), the lines relinked, then the statement's end.
+                ld      (VARTAB),de         ; the program's end
+                ld      de,(TXTTAB)         ; MS-BASIC's relink ($4253, through CALBAS) from TXTTAB, as the NMS
+                ld      ix,$4253            ; 1200's LOAD: a file saved with other line links (another TXTTAB)
+                call    hkd_calbas          ; lists right (evidence/AE_diskmsent_r5.out)
+                ld      a,(FILNAM)          ; BASIC's run flag: $FF for LOAD ,R
+                inc     a
+                ld      b,$8A               ; LOAD ,R: RUN
+                jr      z,hd_line
+                ld      b,$92               ; LOAD: CLEAR
+; hd_line -- the file closed, then BASIC runs `:RUN` or `:CLEAR` (token B) as a direct-mode line. Both clear
+; the variables and close the files as the reference's LOAD does; RUN then runs the program. (The
+; reference's LOAD ,R keeps other open files open, which RUN does not.)
+hd_line:
+                call    ms_close            ; A = 0, HL = 0
+                dec     hl                  ; $FFFF: direct mode
+                ld      (CURLIN),hl
+                ld      h,b
+                ld      l,':'
+                ld      (BUF),hl
+                ld      l,a
+                ld      h,a
+                ld      (BUF+2),a           ; the statement's end
+                ld      (BUF+3),hl          ; and a zero link: no line follows
+                ld      hl,BUF
+                jp      fb_stmt_end
 ; rd_blk -- RDBLK of HL bytes (the row's record size is 1) from the row's FCB into DE. Out HL = the bytes read;
 ; IX kept (RDBLK leaves it on the DPB).
 rd_blk:
@@ -320,18 +399,6 @@ bld_go:
                 call    rd_blk
                 call    rd_chk
                 jp      bin_end
-; bget_w -- DE := the word at HL (low first) plus BLOAD's offset; HL += 2.
-bget_w:
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                push    hl
-                ld      hl,(BSV_ARG)
-                add     hl,de
-                ex      de,hl
-                pop     hl
-                ret
 
 
 

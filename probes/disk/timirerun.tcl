@@ -1,7 +1,7 @@
 # Clean-room / BSD-2-Clause (zerobas). A disk whose AUTOEXEC runs MemMan's installer (BLOAD ... ,R), which calls the
-# disk ROM's $4022 on a machine with no mapper. At 30 s: H.TIMI ($FD9F) and SP, and on zerobas TIMI_SAVE ($F1C0, the
-# H.TIMI its INIT found), plus two verdicts read off the name table: MemMan's "No free segment" line, and a prompt on the last
-# non-blank line. Values and screen text only. Env: M (a label), OUTF (appended), ZB (1 = zerobas: read TIMI_SAVE).
+# disk ROM's $4022 on a machine with no mapper. At 30 s: H.TIMI ($FD9F) and SP, and on zerobas DRVINT ($FB29, the
+# slot and address of the H.TIMI its INIT found), plus two verdicts read off the name table: MemMan's "No free segment" line, and a prompt on the last
+# non-blank line. Values and screen text only. Env: M (a label), OUTF (appended), ZB (1 = zerobas: read DRVINT).
 set renderer none
 set throttle off
 catch { set sound_driver null }
@@ -18,7 +18,7 @@ after time 30 {
   set memman [expr {[string first "No free segment for MemMan" $scr] >= 0 ? "yes" : "no"}]
   set last [lindex $lines end]
   set prompt [expr {($last eq "Ok" || $last eq "ZB" || [string match "color*" $last]) ? "yes" : "no"}]
-  set ts [expr {$::env(ZB) ? " TIMI_SAVE=[hex5 0xF1C0]" : ""}]
+  set ts [expr {$::env(ZB) ? " DRVINT=[hex5 0xFB29]" : ""}]
   puts $f "$::env(M) 30 s: H.TIMI=[hex5 0xFD9F]$ts SP=[format %04X [reg sp]] MemMan-no-segment-line=$memman prompt-or-keyline-last=$prompt"
   close $f; exit
 }

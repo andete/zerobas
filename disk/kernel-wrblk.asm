@@ -323,7 +323,7 @@ wr_ext:
                 call    nc, rrnd_sector     ; DE = it
                 pop     bc
                 pop     hl                  ; HL = the first
-                jr      c, wr_full
+                jp      c, wr_full
                 push    hl
                 ld      a, l
                 add     a, b
@@ -354,9 +354,6 @@ wr_go:
                 add     hl, bc
                 ld      (BDOS_DTA), hl      ; Cy = 0: the DTA does not wrap
                 ret
-wr_full:                                    ; the chain could not be extended: the loop's own exit for that
-                pop     af                  ; (wr_run's return)
-                jp      wrblk_full
 ; wrblk_read_or_extend_sector: like fat.asm's fat_read_file_sector, but when the chain runs out (cluster < 2: empty
 ; file; cluster >= $0FF8: end of chain) it allocates a new cluster and links it contiguously instead of returning EOF.
 ; The current cluster is saved in WRBLK_PREVCLUS first, so a new cluster links onto the true last cluster, not a stale
@@ -529,7 +526,15 @@ wz_done:                                    ; A = 0, or WRBLK's failure
                 call      set_rr          ; RR as the caller gave it
                 pop     af                  ; (its flags: Z = success)
                 jp      z, wrrnd_ok         ; CR := r0, A = 0, HL = 0
-                jp      rrnd_finish
+rrnd_finish:                                ; shared tail: dispatcher-flag rule, preserve A and HL
+                ; No FAT write-back here: the CF-3300 writes no FAT sector during WRBLK / WRRND / WRZER calls,
+                ; only at FCLOSE. zerobas's FAT is a whole RAM image, so its write-back is FCLOSE's
+                ; (close_read -> fdu_write -> img_flush). clr_f306 touches A / F only.
+                ; Evidence: evidence/AE_fdcseq_calls.out.
+                push    af
+                call     clr_f306
+                pop     af
+                ret
 ; wz_out (`pop hl / ret`) is the tail of iw_fail.
 
 ; fren_wild: BDOS $17 FREN. Contract: disk/docs/bdos/FREN.md (oracle). Entries match through name_cmp, volume
@@ -549,10 +554,10 @@ fw_z:                                       ; B is fr_entry's `ld b,4` before an
                 ; HL = the idx on top on both entries (0 here, fw_next's `pop / inc / push`)
 fw_lp:
                 call    fr_entry            ; HL = entry idx
-                jr      c, fw_end
+                jp      c, fw_end
                 ld      a, (hl)
                 or      a
-                jr      z, fw_end           ; the end mark
+                jp      z, fw_end           ; the end mark
                 cp      $E5
                 jr      z, fw_next          ; deleted
                 push    ix
@@ -586,14 +591,14 @@ fw_q1:
                 pop     hl
                 push    hl
                 call    fr_entry            ; the entry again (fat_find read others)
-                jr      c, fw_io
+                jp      c, fw_io
                 ex      de, hl
                 ld      hl, 4
                 add     hl, sp
                 call    ldir_11
                 ld      de, (FAT_DIRSEC)
                 call    fws_mbuf            ; (a failed write leaves FAT_MBUF untagged)
-                jr      c, fw_io
+                jp      c, fw_io
                 pop     hl
                 pop     de
                 inc     de                  ; one more renamed
@@ -604,20 +609,6 @@ fw_next:
                 inc     hl
                 push    hl
                 jr      fw_lp
-fw_end:
-                pop     hl
-                pop     de                  ; DE = how many renamed
-                ld      a, d
-                or      e                   ; Z: none
-                jp      fw_done
-fw_io:
-                ld      hl, 16
-                add     hl, sp
-                ld      sp, hl
-fren_ioerr:
-                call    fren_miss           ; clr_f306, Cy = 1 (A $FF, overwritten)
-                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
-                ret
 
 ; wrblk_shrink: HL requested = 0 and the target size (WRBLK_MULACC, already RR*RS) is before the file's current end:
 ; frees the tail chain and EOF-marks the new last cluster so FCLOSE keeps succeeding (stock corrupts the FAT here; a

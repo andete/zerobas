@@ -10,7 +10,8 @@ Installation instructions:
 3. Optionally, copy "extensions/C-BIOS_Disk.xml" to "share/extensions": a
    disk drive cartridge with C-BIOS's disk ROM, for an MSX machine
    without a disk drive of its own: MSX-DOS 1, and Disk BASIC on a
-   machine with MSX BASIC (tested under MSX1 BASIC).
+   machine with MSX BASIC (tested under MSX1 BASIC). The cartridge in
+   "extensions/C-BIOS_Disk_2drives.xml" is the same with two drives.
 4. Optionally, copy "extensions/C-BIOS_MSX-MUSIC.xml" there too: an FM
    music cartridge with C-BIOS's FM BIOS, for an MSX machine without
    MSX-MUSIC, and 8 KB of SRAM for games that save to an FM-PAC. It has

@@ -63,7 +63,6 @@ disk kernel-date.asm unused k_55FF
 disk kernel-dirsearch.asm unused bsw_m34_needclus
 disk kernel-dirsearch.asm unused bsw_ok
 disk kernel-dirsearch.asm unused wrrnd_zero
-disk kernel-errtext.asm unused dxe_wrap
 disk kernel-errtext.asm unused hke_last
 disk kernel-errtext.asm unused hrunc_tail
 disk kernel-errtext.asm unused k_782B
@@ -88,7 +87,7 @@ disk kernel.asm unused getalloc
 disk kernel.asm unused k_501E
 disk kernel.asm unused k_504E
 disk kernel.asm unused k_509F
-disk kernel.asm unused k_5183
+disk kernel-append.asm unused k_5183
 disk kernel.asm unused seldsk_drv
 disk kernel.asm unused setdta_cache
 disk kernel.asm unused setrnd
@@ -98,7 +97,10 @@ disk pageenv.asm unused bdd_call
 disk pageenv.asm unused cpmver_body
 disk pageenv.asm unused dos_handoff_keep
 disk pageenv.asm unused k_41EF
-disk runtime.asm unused conout_not_dispatch
+disk kernel-console.asm unused conout_not_dispatch
+disk kernel-console.asm unused dirio54
+disk runtime.asm unused dskio_ext
+disk kernel-chanout.asm unused dwr_fail
 main basic/biosfnk.asm unused BIOS_DOWNC
 main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px

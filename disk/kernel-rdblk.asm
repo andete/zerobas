@@ -310,27 +310,33 @@ wrrnd_extend:
                 ld      h, a
                 inc     hl                  ; HL = r0+1 (<= 256, safe before the x128 shift)
                 call    hl_x128            ; HL = (r0+1)*RECSIZE = newsize (<= 32768)
-                jp      dwr_szcmp           ; dout_write's own size := max(size, HL), then `xor a / ret`: A = 0, Cy = 0 on both exits
+                                            ; dout_write's own size := max(size, HL), then `xor a / ret`: A = 0, Cy = 0 on both exits
                 ; The directory entry is not written here: the CF-3300 leaves it alone until FCLOSE (measured: FSIZE of an open file it
                 ; grew by random writes answers the entry's old size), and FCLOSE writes the size from the FCB.
+                ld      c, a                ; C:HL = the random record
+                ld      e, (ix+16)
+                ld      d, (ix+17)
+                ex      de, hl
+                or      a
+                sbc     hl, de
+                ld      a, (ix+18)
+                sbc     a, c                ; size - random record, 24 bits
+                jr      nc, dwr_lof         ; the size already reaches it
+                ld      (ix+16), e
+                ld      (ix+17), d
+                ld      (ix+18), c          ; size := the random record
+dwr_lof:
+                xor     a                   ; A = 0, CF = 0
+                ret
 
 ; --- the disk ROM's banner line (docs/disk-rom-layout.md) -------------------
 ; Own text, own code: nothing here is derived from any reference ROM. The only external facts are documented
 ; BIOS/cartridge interface points: CHPUT ($00A2) and the disk-ROM entry table, MSX2 Technical Handbook (see
 ; disk/PROVENANCE.md). The CF-3300 prints `Disk BASIC version 1.0` from its disk ROM under the main banner; so does ours.
 ; CHPUT direct: during the boot scan page 0 is still the main ROM, so conout_emit_e's page-0 swap is not needed.
-; Every register is preserved because `init` falls through into boot_disk.
 ; Evidence: probes/disk/dosl/d6rand.asm, evidence/dosl_d6_3.out.
-disk_show_banner:
-                push    af
-                push    bc
-                push    de
-                push    hl
-                ld      hl, disk_banner
-                call    hke_pr              ; CHPUT, 0-terminated
-                jp      wfk_pops            ; pop hl / de / bc / af, ret
 disk_banner:
-                db      "Disk BASIC version 1.0"  ; as the references; both hosts print it; disk_crlf below ends it
+                db      13,10,"Disk BASIC version 1.0"  ; as the references; both hosts print it; disk_crlf below ends it
 disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail): keep it right after the banner
 ; u32_dbl -- DAC := DE:HL, unsigned, as a double (DE x 65536 + HL), through the NMS 1200's entries: $46FF (an unsigned
 ; word to a single, through CALBAS), $325C (DAC x the single BC:DE, a double), $3042 (to a double), $269A (DAC += ARG).
@@ -569,6 +575,9 @@ dsb_named:
                 call    img_inval           ; (A, F only)
                 pop     af
                 ld      (hl),a
+                call    drv_sw
+                scf
+                ret     nz                  ; two drives: no prompt
                 call    dsl_say
                 call    key_fresh
 ; dsb_nl -- CR LF. Out: Cy = 1.

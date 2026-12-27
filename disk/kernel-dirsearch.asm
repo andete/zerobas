@@ -32,58 +32,6 @@
 ; routine internals decoded. See docs/tier2-m19-spec.md.
 ;   in:  DE = new DTA pointer ; out: ($F23D) := DE ; all registers preserved
 
-; getalloc_body: the $505D kernel GETALLOC-time entry (disk/docs/bdos/ALLOC.md).
-; BDOS $1B GETALLOC: return the volume's allocation geometry.
-;
-; Counts the $000 (free) entries of clusters 2..(rawTotal-1) with fcf_count (basic/fat-prim-body.inc, DSKF's
-; count) over the RAM image the mount just loaded.
-;
-; It clears the dispatcher's HL-passthrough flag ($F306) before `ret`, loading the final A value after the
-; clear: otherwise the kernel's common BDOS-exit path overwrites our HL with a mirror of our own A/BC.
-;
-; Any FDC read error takes the fail-safe exit (A=0 BC=$0200 DE=0 HL=0), as fat_total_clusters' own
-; "report no free space" error posture.
-;
-; CLEAN-ROOM: our own FAT scan (fat_mount + fcf_count over the image) + the published GETALLOC A/BC/DE/HL
-; contract (map.grauw.nl MSX-DOS BDOS functions) + the black-box-pinned $F306 dispatcher-flag semantics (no
-; stock code decoded).
-;   out (success): A=sectors per cluster BC=$0200 DE=total data clusters
-;                  HL=free-cluster count ; ($F306):=$00
-;                  IX = the drive's DPB ($F195 A:, $F1AA B:, as the CF-3300), IY = its FAT image
-;                  ($E595 A:, $DF94 B:, as the CF-3300; img_base)
-;   out (fail-safe): A=0 BC=$0200 DE=0 HL=0
-getalloc_body:
-                ld      a, (DRVCNT)
-                cp      e
-                sbc     a, a                     ; a drive the machine does not have: A = $FF, nothing read, as both
-                ret     c                        ; references (evidence/AE_xdrvb.out)
-                ; Under MSX-DOS the drive E names (0 the current, 1 A, 2 B) is the operation's: fat_mount selects
-                ; it (B's diskette is asked for on one drive, as the CF-3300 does), as fcb_drv does. Under BASIC
-                ; the cell is its parser's: left alone.
-                in      a, ($A8)
-                and     3
-                jr      z, ga_mnt
-                ; Evidence: evidence/AE_getalloc_b_scr.out.
-                ld      a, e
-                ld      (DK_FCB_DRV), a
-ga_mnt:
-                call    fat_mount               ; geometry -> FAT_* scratch, the FAT -> its image
-                jr      c, ga_fail
-                call    dpb_ptr                 ; HL = the drive's DPB
-                push    hl
-                call    img_base                ; IY := its FAT image (the published contract)
-                push    de
-                pop     iy
-                ld      bc, $FFFF               ; no limit
-                call    fcf_count               ; DE = free clusters
-                ex      de, hl                  ; HL := free-cluster count (final)
-                call    fat_total_clusters      ; DE := rawTotal
-                dec     de
-                dec     de                       ; DE := total data clusters (final)
-                call     clr_f306   ; clear the dispatcher's HL-passthrough flag
-                call    spc_a         ; A := sectors/cluster (final)
-                pop     ix                       ; IX := the drive's DPB
-                jr      ga_bc
 ga_fail:
                 call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)
                 ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0
@@ -99,38 +47,6 @@ ga_bc:
 ;   in:  DE -> search FCB (name pattern at DE+1) ; out: A=$00 found / $FF none
 ; SFIRST is "cursor := 0, then SNEXT". The cursor is reset before the mount, so a SFIRST whose mount fails
 ; leaves it at 0; fat_mount and the DTA copy do not read it.
-; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
-; answer (disk/docs/bdos/SFIRST.md, Errors); HL $00FF is the CF-3300's after an SFIRST that finds nothing.
-; fren_miss is FOPEN's miss exit (clr_f306, scf, A $FF).
-; Evidence: evidence/AE_carry_sfirst.out.
-ds_none:
-                ld      hl, $00FF
-fren_miss:
-                call     clr_f306   ; dispatcher-flag rule
-                scf
-frm_ff:
-                ld      a, $FF
-                ret
-sfirst_body:
-                call    sf_dev              ; scan cursor := entry 0; a device name is found there
-                ; falls into snext_body
-
-; snext_body: BDOS SNEXT ($12): resume from BDOS_SRCHIDX, find the NEXT match.
-;   in:  DE -> search FCB (name pattern at DE+1) ; out: A=$00 found / $FF exhausted
-snext_body:
-                call    fcb_drv             ; the search's drive (SNEXT's DE is the search FCB, as SFIRST's)
-                inc     de                  ; DE -> the 11-byte 8.3 pattern (FCB+1)
-                ld      (FAT_NAMEPTR), de   ; dirscan_match compares against this
-                ld      hl, (BDOS_SRCHIDX)  ; 0: SFIRST (sf_dev), which mounts as any call: past the 1 s
-                ld      a, h                ; window the CF-3300 reads the media sector and the FAT again
-                or      l
-                jr      z, snx_full
-                call    dsel_img            ; SNEXT: the drive select first (the swap prompt, as fat_mount's);
-                                            ; then a mount SFIRST left loaded is kept, however old: the CF-3300
-                                            ; and the VG-8020 read no media sector between a DIR's root sectors,
-                jr      nc, snx_full        ; 2.7 s apart (evidence/AE_dirsnext.out)
-                call    dpb_geo             ; the geometry cells from the DPB, Cy = 0
-                jr      snx_go
 snx_full:
                 call    fat_mount           ; no image: the full mount
                 jr      c, ds_none          ; disk error -> no entry
@@ -161,7 +77,19 @@ dsm_skip:
                 jr      dirscan_match
 dsm_end:
                 call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
-                jr      ds_none             ; $00, evidence/MSTATE_cf.out)
+                                            ; $00, evidence/MSTATE_cf.out)
+; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
+; answer (disk/docs/bdos/SFIRST.md, Errors); HL $00FF is the CF-3300's after an SFIRST that finds nothing.
+; fren_miss is FOPEN's miss exit (clr_f306, scf, A $FF).
+; Evidence: evidence/AE_carry_sfirst.out.
+ds_none:
+                ld      hl, $00FF
+fren_miss:
+                call     clr_f306   ; dispatcher-flag rule
+                scf
+frm_ff:
+                ld      a, $FF
+                ret
 dsm_hit:
                 call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
                 jr      dsm_found           ; sf_dev's made-up device entry does not pass here
@@ -511,13 +439,9 @@ rdrnd_body:
                 and     $7F                 ; past the end of the file too (A = 1)
                 ld      (ix+32), a
                 call    rrnd_position
-                jr      c, rrnd_eof
+                jp      c, rrnd_eof
                 call    bsr_have            ; A = $00 record delivered
                 jr      wrrnd_ok            ; CR, EX and the cluster fields, as WRRND / WRZER
-rrnd_eof:
-                ld      hl, 1               ; past the end of the file: A = HL = 1, as the CF-3300
-                ld      a, l
-                jr      rrnd_finish
 
 wrrnd_body:
                 call    dev_wr128           ; IX = kernel FCB-copy pointer, its drive (a device: answered there)
@@ -544,15 +468,6 @@ wrrnd_ok:                                   ; (RDRND's and WRZER's success too)
                 call    rdrnd_ex            ; CR / EX from RR, +14 := 0, +28..31 the record's cluster
 wrrnd_zero:                                 ; (RDRND's success exit too)
                 jp      fw_hl0              ; A = HL = 0, $F306 := 0, an `xor a`'s flags: rrnd_finish's own result for these
-rrnd_finish:                                ; shared tail: dispatcher-flag rule, preserve A and HL
-                ; No FAT write-back here: the CF-3300 writes no FAT sector during WRBLK / WRRND / WRZER calls,
-                ; only at FCLOSE. zerobas's FAT is a whole RAM image, so its write-back is FCLOSE's
-                ; (close_read -> fdu_write -> img_flush). clr_f306 touches A / F only.
-                ; Evidence: evidence/AE_fdcseq_calls.out.
-                push    af
-                call     clr_f306
-                pop     af
-                ret
 ; wrrnd_ext: WRRND / WRZER past the end of the file. rrnd_position refuses there, yet the CF-3300 writes it.
 ; WRBLK already grows a file from the FCB's own state (wrblk_fcbstate / wroe_ext) and leaves the sectors an
 ; extension skips unwritten, which is WRRND's face on the CF-3300 (the disk's bytes kept). So: one record
@@ -583,4 +498,4 @@ wrrnd_ext:                                  ; (a record past 1 MB: wrblk_huge an
                 ld      a, (ix+33)          ; and CR := r0 as on success
                 ld      (ix+32), a
                 ld      a, l                ; (F: the `or a`'s still)
-                jr      rrnd_finish
+                jp      rrnd_finish

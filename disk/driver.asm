@@ -180,11 +180,12 @@ fdc_dis_st:
                 ld      (FDC_IFF), a
                 xor     a
                 ld      (MOTOR_CNT), a  ; no switch-off while the drive works
-                ld      a, CTRL_DRIVE_A + CTRL_MOTOR
-                bit     0, e
-                jr      z, fdc_pp_nos
-                or      CTRL_SIDE
-fdc_pp_nos:
+                ld      a, e                ; the side, 0 or 1
+                add     a, a
+                add     a, a                ; CTRL_SIDE
+                ld      hl, DRV_SEL
+                add     a, (hl)             ; CTRL_DRIVE_A, or CTRL_DRIVE_B one higher
+                add     a, CTRL_DRIVE_A + CTRL_MOTOR
                 ld      (FDC_CTRL), a
                 ld      a, 2
                 ld      (FDC_TRY), a    ; up to two attempts
@@ -253,45 +254,41 @@ fdx_del:
                 pop     hl
                 pop     bc
                 ret
+wr_full:                                    ; the chain could not be extended: the loop's own exit for that
+                pop     af                  ; (wr_run's return)
+                jp      wrblk_full
+                ds      $436C - $, $00      ; pad up to the pinned canonical entry
+k_436C:
+                                            ; $436C: BDOS $13 FDEL canonical entry
+; fdel_body: MSX-DOS-1 kernel FDEL ($13), the body of canonical entry $436C.
+; Contract: disk/docs/bdos/FDEL.md.
+; CLEAN-ROOM. One walk of the root (fat_find, then ff_resume after each match), as both references (evidence/AE_dirkeepdos.out, DKD): each entry that matches
+; the name gets $E5, its sector is written at once, and only then is its
+; chain freed in the FAT image, so a refused write (Abort) leaves the FAT untouched (evidence/AE_wpdel.out); the
+; walk goes on to the end for more matches, and the FAT goes out once after it. Entry: DE = the kernel's FCB copy
+; (IX from fcb_ix, the name at IX+1). A miss -- nothing matched, no disk, or a read error before any match --
+; answers $FF as SFIRST's (ds_none); a read error after a match ends the walk there. A failed write: A = 2.
+; fat_find keeps its own rules: the name with `?`, and attr_hl's (the label, hidden and system entries).
+; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_2.out.
+fdel_body:
+                call    fcb_mount           ; IX = kernel FCB-copy pointer (DE kept)
+                jp      c, ds_none
+                call    ff_ix               ; the first match: HL = it, B = the entries left in its sector
+                jp      c, ds_none          ; none: A $FF, carry set, HL $00FF, as the CF-3300
+fdx_lp:
+                call    fdx_del             ; $E5, the sector written, the chain freed (disk/driver.asm)
+                jp      c, fren_ioerr       ; clr_f306, CF, A = 2
+                call    ff_resume           ; the walk goes on past it (disk/kernel.asm)
+                jr      nc, fdx_lp
+; The end after a deletion: the FAT, every copy, once; then A = HL = 0, or the I/O error.
+                call    img_flush
+                jp      c, fren_ioerr       ; clr_f306, CF, A = 2
+                jp      fw_hl0              ; $F306 := 0, A = HL = 0
 ; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
 hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de
                 ret
-                ds      $436C - $, $00      ; pad up to the pinned canonical entry
-k_436C:
-                jp      fdel_body           ; $436C: BDOS $13 FDEL canonical entry
-; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
-; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
-; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).
-; in:  HL = hook address (a RAM cell in $FD9A..$FFE7); DE = target address in THIS ROM; hook_a: A = the slot byte
-; out: HL advanced past the stub. A = the slot byte (ibh_lp reloads it).
-install_hook:
-                ld      a, (HOOK_SLOT)      ; this ROM's slot byte
-hook_a:
-                ld      (hl), $F7           ; +0: RST 30h (CALLF)
-                inc     hl
-                ld      (hl), a             ; +1: the slot
-                inc     hl
-                call    st_de_inc           ; +2 / +3: the target
-                ld      (hl), $C9           ; +4: RET
-                ret
-; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
-; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
-; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
-dout_slot0:
-                ld      hl, (DRVTBL + 1)
-                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
-                ld      a, (DRVCNT)
-                dec     a
-                jr      nz, dso_add
-                ld      de, CTRL_HIMEM - DOS_RESV_TOP + 62 - 37
-dso_add:
-                add     hl, de
-                ret
-fmt_echo:
-                ld      e,a
-                jp      conout_emit_e
                 ds      $4392 - $, $00      ; pad remainder up to the next canonical entry
 k_4392:
                 jp      fren_wild           ; $4392: BDOS $17 FREN canonical entry
@@ -331,18 +328,6 @@ wroe_link:                                  ; (fac_claim's tail too)
                 call    fat_write_fat_entry ; link it (in the image)
                 pop     hl
                 ret
-; fcb_setrec -- +32 CR := HL AND $7F, +12 EX := HL >> 7 (IX = the FCB; HL kept, A
-; clobbered). SEQREAD's and SEQWRITE's write-backs call it with HL = R + 1.
-fcb_setrec:
-                ld      a, l
-                and     $7F
-                ld      (ix+32), a
-                ld      a, l                ; A = low byte of HL >> 7 = H << 1 | L's bit 7:
-                rla                         ; two rotates, not a 7-step shift of a saved HL
-                ld      a, h                ; (HL kept; neither caller tests a flag)
-                rla
-                ld      (ix+12), a
-                ret
 ; f83_chk -- CF = A is not allowed in a name: below $20, or one of bn_badchars.
 ; k56_chk -- the same test with $5604's ten (k56_sep). Both keep A, BC, DE, HL; out: below $20 Cy, S, NZ;
 ; in the table Cy, Z; else NC, NZ.
@@ -374,9 +359,8 @@ wrseq_flush:
                 ld      (hl), $FF
                 call    fat_flush_data_sector
                 ret     nc
-                ld      hl, DBUF_HELD
-                ld      (hl), 0
                 push    af
+                call    dbuf_drop
                 call    dbt_clr
                 pop     af
                 ret
@@ -413,7 +397,18 @@ hl_at:                                      ; HL := the word at HL
 fcb_next:
                 call    fcb_rec
                 inc     hl
-                jp      fcb_setrec
+; fcb_setrec -- +32 CR := HL AND $7F, +12 EX := HL >> 7 (IX = the FCB; HL kept, A
+; clobbered). SEQREAD's and SEQWRITE's write-backs call it with HL = R + 1.
+fcb_setrec:
+                ld      a, l
+                and     $7F
+                ld      (ix+32), a
+                ld      a, l                ; A = low byte of HL >> 7 = H << 1 | L's bit 7:
+                rla                         ; two rotates, not a 7-step shift of a saved HL
+                ld      a, h                ; (HL kept; neither caller tests a flag)
+                rla
+                ld      (ix+12), a
+                ret
 ; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers BC, DE, HL, F.
 fcb_size_keep:
                 ld      de, BDOS_WRBYTES
@@ -440,6 +435,10 @@ srch_entry:
 bdos_entry:
                 ld      a, c
                 jp      bdos_more2          ; bdos_tab's scan (kernel.asm)
+; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).
+ms_cvi:
+                ld      c,2
+                jp      ms_cv
                 ds      $4462 - $, $00      ; pad up to the pinned FOPEN dir-fill entry
                 jp      fopen_fill_body     ; real FOPEN dir-fill (fat.asm)
 ; dta_put -- store A at (RDBLK_DST) and advance it: the block reads' one store. A DTA in
@@ -580,7 +579,7 @@ cr_chkdir_f:
 ; op_lfiles -- A := FILES_OP; Z when it is DISKOP_SEL_LFILES.
 op_lfiles:
                 ld      a,(FILES_OP)
-                cp      DISKOP_SEL_LFILES
+                or      a
                 ret
 ; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a
 ; floppy file never reaches +19. din_fill's "the end" and din_fetch's last-record test. IX = the row.
@@ -604,20 +603,6 @@ ms_close:
                 ld      l,a
                 ld      (PTRFIL),hl
                 ret
-; login_body -- BDOS $18 LOGIN: the online-drive bitmap, (1 << DRVCNT) - 1 (disk/kernel.asm, $504E).
-login_body:
-                ld      a, (DRVCNT)         ; DRVCNT = $F347 = logical-drive count
-                ld      b, a                ; B := DRVCNT (loop counter, temporarily)
-                ld      hl, 1
-                or      a
-                jr      z, login_bits_done  ; DRVCNT=0 -> bitmap 0 (defensive)
-login_shift:
-                add     hl, hl
-                djnz    login_shift
-login_bits_done:
-                dec     hl
-                ld      a, l                ; A := (1<<DRVCNT)-1 (fits one byte for DRVCNT<8)
-                ret                         ; B = 0 (LOGIN exit contract): the djnz's, or the jr z's
 ; fgr_bad -- no media ID. Under MSX-DOS (DISKVE's high byte non-zero) the disk-error handler is asked first, as on
 ; the references: A = the drive, B = the byte, C = $0A, the VG-8020's and the NMS 8250's "Unsupported media type"
 ; (the CF-3300 passes $0C, "Disk error": a split, the VG-8020's value). Its answer as bdos_dskio's: 1 Retry (the
@@ -653,7 +638,28 @@ cw_ten:
                 ld      a, b
                 call    clk_wr1
                 pop     af
-                jp      clk_wr1
+; clk_wr1 -- the clock chip's register C := A (its low four bits), C - 1. A, B kept. clk_wr_a: register A, the value pushed.
+clk_wr1:
+                push    af
+                ld      a, c
+                dec     c
+clk_wr_a:
+                out     (CLK_REG), a
+                pop     af
+                out     (CLK_DATA), a
+                ret
+; a0_ix -- IX = FCB #0 (dout_slot0), channel #0's FCB (ASCII LOAD / MERGE / SAVE ,A).
+; Clobbers A, DE, HL.
+a0_ix:
+                call    dout_slot0
+                push    hl
+                pop     ix
+                ret
+; g_prm -- the kernel's prompt, in a routine of its own: 2.20's drops one return address and goes back to g_sel, a plain
+; RET there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
+g_prm:
+                call    $F24F
+                ret
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.

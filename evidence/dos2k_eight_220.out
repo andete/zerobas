@@ -1,0 +1,109 @@
+# command: python3 probes/dos2/dos2eight.py --record
+== 1 and the machine's own: FILES
+DRVTBL 0285028f00000000 DRVINT 00000085b778000000000000 HIMEM e5b5
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES
+C:\
+BUILT-IN.TXT
+Ok
+== 2 and the machine's own: FILES"H:"; CALL RAMDISK(100); FILES"H:"; FILES"G:"
+DRVTBL 02850289028f0000 DRVINT 00000085b77889b778000000 HIMEM e582
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES"H:"
+Bad drive name
+Ok
+CALL RAMDISK(100)
+Ok
+FILES"H:"
+File not found
+Ok
+FILES"G:"
+Bad drive name
+Ok
+== 2 and the machine's own: CALL RAMDISK(100); FILES"I:"
+DRVTBL 02850289028f0000 DRVINT 00000085b77889b778000000 HIMEM e582
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+CALL RAMDISK(100)
+Ok
+FILES"I:"
+Bad drive name
+Ok
+== 3 and the machine's own: FILES"H:"; FILES"G:"
+DRVTBL 02850289028d028f DRVINT 00000085b77889b7788db778 HIMEM e54f
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES"H:"
+Insert disk for drive H:
+and strike a key when ready
+H:\
+BUILT-IN.TXT
+Ok
+FILES"G:"
+Insert disk for drive G:
+and strike a key when ready
+G:\
+BUILT-IN.TXT
+Ok
+== 3 and the machine's own: CALL RAMDISK(100); FILES"H:"
+DRVTBL 02850289028d028f DRVINT 00000085b77889b7788db778 HIMEM e54f
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+CALL RAMDISK(100)
+RAM disk already exists
+Ok
+FILES"H:"
+Insert disk for drive H:
+and strike a key when ready
+H:\
+BUILT-IN.TXT
+Ok
+== 3 and the machine's own: A=1:CALL RAMDISK(,A):PRINT A; PRINT DSKF(8)
+DRVTBL 02850289028d028f DRVINT 00000085b77889b7788db778 HIMEM e54f
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+A=1:CALL RAMDISK(,A):PRINT A
+0
+Ok
+PRINT DSKF(8)
+Insert disk for drive H:
+and strike a key when ready
+712
+Ok
+== 4 and the machine's own: FILES"H:"; FILES"I:"
+DRVTBL 02850289028d0282 DRVINT 00000085b77889b7788db778 HIMEM e54e
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES"H:"
+Insert disk for drive H:
+and strike a key when ready
+Disk offline
+Ok
+FILES"I:"
+Bad drive name
+Ok
+== 5 and the machine's own: FILES
+DRVTBL 02850289028d0282 DRVINT 00000085b77889b7788db778 HIMEM e54e
+MSX BASIC version 2.1
+Copyright 1986 by Microsoft
+Disk BASIC version 2.01
+Ok
+FILES
+Disk offline
+Ok

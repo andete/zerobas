@@ -97,7 +97,7 @@ DISK_PARTS := disk/equates.inc disk/init.asm disk/pageenv.asm disk/driver.asm \
               disk/fat.asm \
               disk/kernel.asm disk/kernel-console.asm disk/kernel-date.asm disk/kernel-chanout.asm \
               disk/kernel-chanrand.asm disk/kernel-basent.asm disk/kernel-wrblk.asm disk/kernel-rdblk.asm \
-              disk/kernel-hooks.asm disk/kernel-filecmd.asm disk/kernel-dskfmt.asm disk/kernel-errtext.asm disk/kernel-binio.asm \
+              disk/kernel-hooks.asm disk/kernel-append.asm disk/kernel-filecmd.asm disk/kernel-dskfmt.asm disk/kernel-errtext.asm disk/kernel-binio.asm \
               disk/kernel-dirsearch.asm disk/kernel-sysstmt.asm disk/guest.asm \
               disk/runtime.asm \
               basic/fat-prim-body.inc basic/fat-delete-body.inc
@@ -135,13 +135,13 @@ DOS2_ROM := $(BUILD)/dos2.rom
 $(DOS2_ROM): $(wildcard disk2/*.asm disk2/*.inc) disk2/build.py | $(BUILD)
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 disk2/build.py $(DOS2_ROM)
 
-.PHONY: dos2 dos2-check dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original
+.PHONY: dos2 dos2-check dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original dos2-check-startdrive dos2-check-eight
 dos2: $(DOS2_ROM)
 
 # Our kernel against the recorded answers of kernel 2.20: the calls on devices on three machines, files and
 # directories on two machines with a disk drive, when the driver is asked for a change, the mapper routines on one.
 # The file parts run three emulators at a time themselves, so no -j here.
-dos2-check: dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original
+dos2-check: dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original dos2-check-startdrive dos2-check-eight
 	@echo "dos2-check: every part agrees with kernel 2.20"
 dos2-check-fcb: $(DOS2_ROM)
 	python3 probes/dos2/dos2fcb.py --rom $(DOS2_ROM)
@@ -188,11 +188,17 @@ dos2-check-basic: $(DOS2_ROM)
 	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM)
 # and on zerobas's own BASIC: the sessions that do not show free memory, FORMAT's menu or the drive's own errors
 dos2-check-basic-zb: $(DOS2_ROM)
-	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK files dirs calls program seqfile random killname copy errors full rootfull devices autoexec autoexec2 fields pathlen killname2 copy2 bufuse columns graphic twodisks twodisks2 twodisks3 linenums contabs devnames convert
+	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU --ext zerobas-disk files dirs calls program seqfile random killname copy errors full rootfull devices autoexec autoexec2 fields pathlen killname2 copy2 bufuse columns graphic twodisks twodisks2 twodisks3 linenums contabs devnames convert
 # disk.rom as the second disk ROM: our kernel on it, and beside kernel 2.20 against the HB-F700P's own disk ROM
 dos2-check-zb: $(DOS2_ROM) machines
 	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
 	python3 probes/dos2/dos2fmt.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
+# two more disk ROMs behind the kernel's
+dos2-check-startdrive: $(DOS2_ROM)
+	python3 probes/dos2/dos2startdrive.py --rom $(DOS2_ROM)
+# up to six disk interfaces, by way of two slot expanders
+dos2-check-eight: $(DOS2_ROM)
+	python3 probes/dos2/dos2eight.py --rom $(DOS2_ROM)
 dos2-check-second: machines
 	python3 probes/dos2/dos2second.py
 
@@ -3033,6 +3039,10 @@ cartentry-acceptance: machines
 ramdisk-acceptance: machines
 	python3 evidence/ramdiskplace_probe.py --check zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX2_EU_DISK
 	python3 evidence/diskdevname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+# --- twodrives-acceptance: the disk ROM with two real drives and with one, and its driver's cells, against the recorded FS-5500F2, FS-5500F1 and CF-3300 ---
+.PHONY: twodrives-acceptance
+twodrives-acceptance: machines
+	python3 probes/disk/twodrives_acceptance.py
 # --- pad-acceptance: GTPAD with a scripted pen in an openMSX replay: no window, no mouse ---
 pad-acceptance: machines
 	python3 probes/bios/pad_replay.py

@@ -48,7 +48,7 @@ None.
 
 ## Our implementation
 
-`bb_dirio` in [disk/fat.asm](../../fat.asm) behind $F37D; `dirio54` in [disk/runtime.asm](../../runtime.asm)
+`bb_dirio` in [disk/fat.asm](../../fat.asm) behind $F37D; `dirio54` in [disk/kernel-console.asm](../../kernel-console.asm)
 behind $5454. Both read with `dirio_in_body`; the output side is `conout_dirio_out` in
 [disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
 

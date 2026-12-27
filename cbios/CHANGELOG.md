@@ -8,6 +8,9 @@ date.
 
 ## [Unreleased]
 
+### Added
+- Two disk drives, A: and B:, without changing disks: on the MSX2 machines with a disk drive, and in the C-BIOS_Disk_2drives openMSX extension
+
 ## [0.36] - 2026-12-24
 
 ### Added

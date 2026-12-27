@@ -33,6 +33,8 @@ CASES = {
     "nms8250": ["-machine", "Philips_NMS_8250"],
     "nms8250_220": ["-machine", "Philips_NMS_8250"] + DOS2,
     "hbf700p_220": ["-machine", "Sony_HB-F700P"] + DOS2,
+    "two_220": ["-machine", "Philips_NMS_8255"] + DOS2 + ["-ext", "Sony_HBD-F1"],     # two disk ROMs behind the kernel's
+    "late_220": ["-machine", "Philips_NMS_8250", "-ext", "Sony_HBD-F1"] + DOS2,       # the kernel's ROM behind a disk ROM
     "zerobas": ["-machine", "zerobas_MSX2_EU_DISK"],
     "zerobas_220": ["-machine", "zerobas_MSX2_EU_DISK"] + DOS2,
 }

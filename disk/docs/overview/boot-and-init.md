@@ -50,9 +50,10 @@ In INIT the disk ROM:
 2. writes its work area's base ($F1BF on the CF-3300) into SLTWRK for its own slot;
 3. claims its hooks (see [How a hook works](basic-hooks.md)) — H.RUNC among them, and [H.PHYD](../hooks/H.PHYD.md),
    whose five bytes become `F7 <slot> $10 $40 C9`: an inter-slot call to its own DSKIO;
-4. sets up the drives: the drive count, DRVINF ($FB21), the drive table, so that a later cartridge's code
+4. counts its drives: it selects the second one and steps its head outward until the drive reports track 0. No drive, no report. The answer goes to $F1C8;
+5. sets up the drives: the number of letters, DRVINF ($FB21), the drive table, so that a later cartridge's code
    finds the disk system up;
-5. closes BASIC's file 0 (its mode byte := 0), so that BASIC does not "close" garbage as a cassette file.
+6. closes BASIC's file 0 (its mode byte := 0), so that BASIC does not "close" garbage as a cassette file.
 
 **RAMAD0–3** ($F341–$F344) hold the RAM's slot from the Disk BASIC prompt on, on both references; the
 CF-3300's main BIOS leaves them alone, so the disk ROM fills them. MSX-DOS reads them to put RAM in page 0;
@@ -82,7 +83,7 @@ disk ROM and counts the ones that started. A later disk ROM offers its driver on
 
 | In INIT | The references | Ours |
 |---|---|---|
-| DRVTBL ($FB21), first pair | its number of drives, its slot | the same; two drives on one mechanism, one when $F33F is 0 |
+| DRVTBL ($FB21), first pair | its number of drives, its slot | the same; two letters with two drives, or with one drive unless $F33F is 0 |
 | DEVICE | + 1 | + 1 |
 | HIMEM, from $F1C9 | $F196 (HB-F700P), $F197 (NMS 8250) | $F18B: ten bytes for the copy below, one for the motor's counter |
 | DPBLIST ($F355) | the addresses of two drive parameter blocks | the same |
@@ -100,6 +101,12 @@ disk ROM and counts the ones that started. A later disk ROM offers its driver on
 - GETDPB ($4016) and formatting (CHOICE $4019, DSKFMT $401C) work as they do for the first disk ROM. While the tracks are written the nine cells stay exchanged.
 
 Ours stays out, without any drive, when DRVTBL already holds drives or another cartridge has lowered HIMEM.
+
+## As the first of several
+
+A reference's disk ROM leads the later ones under MSX-DOS 1 too: an NMS 8255 with a Sony HBD-F1 in a slot has A: to D:. Ours works with its own drives only.
+It says so by leaving $FF in DEVICE during the ROM scan, on which the others stay out; at H.RUNC it puts 0 there, as the references do. A kernel of MSX-DOS 2 in a
+later slot stays out as well: put that cartridge in the lower slot.
 
 ## The boot sector
 

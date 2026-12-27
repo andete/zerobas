@@ -19,6 +19,8 @@ One table, one tool (`make machines` runs it):
       a differential rig, not a variant: the CF-3300 reference with its disk ROM swapped for zerobas's.
   extensions/zerobas-disk
       zerobas's disk ROM as a cartridge, for any machine (`-ext zerobas-disk`).
+  extensions/zerobas-disk-2drives
+      the same with two drives.
   extensions/zerobas-dos2
       zerobas's MSX-DOS 2 ROM as a cartridge, for an MSX2 or MSX2+ with a disk drive (`-ext zerobas-dos2`).
   extensions/zerobas-music
@@ -97,17 +99,21 @@ def config_name(gen: str, region: str) -> str:
     return "C-BIOS_" + gen + ("_" + region if region else "")
 
 
-def disk_block(sub: int, disk_rom: str) -> str:
+# how many the reference machines of the generation have (MSX2: NMS 8255)
+DRIVES = {"MSX1": 1, "MSX2": 2, "MSX2+": 1, "MSXTR": 1}
+
+
+def disk_block(sub: int, disk_rom: str, drives: int = 1) -> str:
     return ('      <secondary slot="%d">\n'
             '        <WD2793 id="zerobas-disk FDC">\n'
             '          <connectionstyle>National</connectionstyle>\n'
-            '          <drives>1</drives>\n'
+            '          <drives>%d</drives>\n'
             '          <rom>\n'
             '            <filename>%s</filename>\n'
             '          </rom>\n'
             '          <mem base="0x4000" size="0x8000"/>\n'
             '        </WD2793>\n'
-            '      </secondary>') % (sub, disk_rom)
+            '      </secondary>') % (sub, drives, disk_rom)
 
 
 def dos2_block(slot: str) -> str:
@@ -222,7 +228,7 @@ def hardware(gen: str, region: str) -> tuple[str, str]:
         nxt = re.search(r'^[ \t]*<secondary slot="[%d-3]"' % (sub + 1), body, re.M) if sub < 3 else None
         at = nxt.start() if nxt else body.rindex("\n", 0, body.rindex("</primary>")) + 1
         body = body[:at] + "%DISK%\n" + body[at:]
-    with_disk = xml[:slot3.start()] + body.replace("%DISK%", disk_block(sub, DISK_ROM)) + xml[slot3.end():]
+    with_disk = xml[:slot3.start()] + body.replace("%DISK%", disk_block(sub, DISK_ROM, DRIVES[gen])) + xml[slot3.end():]
     bare = xml if gen == "MSX1" else \
         xml[:slot3.start()] + body.replace("%DISK%", f'      <secondary slot="{sub}"/>') + xml[slot3.end():]
     return bare, with_disk
@@ -230,7 +236,7 @@ def hardware(gen: str, region: str) -> tuple[str, str]:
 
 def titled(xml: str, gen: str, region: str, disk: bool) -> str:
     return retitle(xml, f"zerobas {gen} {region}".rstrip() + (", disk" if disk else ""),
-                   f"zerobas's BASIC on C-BIOS's {gen}" + (", with zerobas's Disk BASIC and one disk drive." if disk else ", without a disk drive."))
+                   f"zerobas's BASIC on C-BIOS's {gen}" + (f", with zerobas's Disk BASIC and {'two disk drives' if DRIVES[gen] == 2 else 'one disk drive'}." if disk else ", without a disk drive."))
 
 
 # What the RAM holds at power-on, repeated over all of it: as openMSX has it for the reference machine of the generation (VG-8020,
@@ -373,9 +379,10 @@ def extension(name: str, description: str, kind: str, devices: str) -> str:
             "</msxconfig>\n")
 
 
-def disk_extension() -> str:
-    return extension("zerobas-disk", "zerobas's disk interface (National-style WD2793) as a cartridge.", "external disk interface",
-                     disk_block(0, DISK_ROM).replace('slot="0"', 'slot="any"'))
+def disk_extension(drives: int = 1) -> str:
+    return extension("zerobas-disk" + ("-2drives" if drives == 2 else ""), "zerobas's disk interface (National-style WD2793) as a cartridge"
+                     + (", with two drives." if drives == 2 else "."), "external disk interface",
+                     disk_block(0, DISK_ROM, drives).replace('slot="0"', 'slot="any"'))
 
 
 def dos2_extension() -> str:
@@ -452,9 +459,10 @@ def main() -> int:
         ext = os.path.join(user_share, "extensions")
         os.makedirs(ext, exist_ok=True)
         openmsx_paths.publish(os.path.join(ext, "zerobas-disk.xml"), disk_extension())
+        openmsx_paths.publish(os.path.join(ext, "zerobas-disk-2drives.xml"), disk_extension(2))
         openmsx_paths.publish(os.path.join(ext, "zerobas-dos2.xml"), dos2_extension())
         openmsx_paths.publish(os.path.join(ext, "zerobas-music.xml"), music_extension())
-        print("installed: extensions zerobas-disk, zerobas-dos2, zerobas-music")
+        print("installed: extensions zerobas-disk, zerobas-disk-2drives, zerobas-dos2, zerobas-music")
     stale = sorted({os.path.basename(p)[:-4] for pat in STALE for p in glob.glob(os.path.join(machines, pat))})
     if stale:
         print(f"\nnot written by this tree any more (remove them from {machines} when convenient):")

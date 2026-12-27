@@ -26,7 +26,7 @@ the media byte in the FAT and asks the driver for that format (GETDPB). MSX-DOS 
 
 ## The RAM disk (68h)
 
-Drive H: in segments of the memory mapper, 16 KB each. B = 0 removes it, FFh asks for its size, any other number makes one of at most so many segments.
+Drive H: in segments of the memory mapper, 16 KB each. With eight disk drives H: is one of them, and there is no RAM disk ([more](start.md#beside-other-disk-roms)). B = 0 removes it, FFh asks for its size, any other number makes one of at most so many segments.
 
 | Of n segments | Value |
 |---|---|
