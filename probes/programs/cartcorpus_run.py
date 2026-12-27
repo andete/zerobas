@@ -24,6 +24,8 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(ROOT, "probes", "lib")]
 import omsx_preflight  # noqa: E402
+# Only the real machines' snapshots are kept: 1.5 MB each, and ours are measured anew every time.
+os.environ.setdefault("ZEROBAS_REFCACHE", "refs")
 import probe_refcache  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 
@@ -33,6 +35,12 @@ SETS = {"msx1": ("zerobas_CBIOS_MSX1_EU", "zerobas_MSX1_EU", "Philips_VG_8020"),
         "msxtr": ("zerobas_CBIOS_MSXTR_JP", "zerobas_MSXTR_JP", "Panasonic_FS-A1GT")}
 TIMES = list(range(9, 43, 3))
 SF_DATALESS = 0x40000000
+
+
+def complete(path):
+    """Every snapshot is there and whole: a full disk cuts them short."""
+    rows = [ln.split() for ln in open(path)] if os.path.exists(path) else []
+    return len(rows) == len(TIMES) and all(len(r) == 6 and len(r[4]) == 4 and len(r[5]) in (0x8000, 0x20000) for r in rows)
 
 
 def run_one(machine, image):
@@ -62,7 +70,7 @@ def run_one(machine, image):
             return "TIMEOUT"
         return "OK"
     try:
-        probe_refcache.cached_run(cmd, [out], run, media=[rom], ok=lambda v: v != "TIMEOUT")
+        probe_refcache.cached_run(cmd, [out], run, media=[rom], ok=lambda v: v != "TIMEOUT" and complete(out))
         caps = []
         for ln in open(out) if os.path.exists(out) else ():
             a = ln.split()
