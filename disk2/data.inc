@@ -140,6 +140,7 @@ v_hl      equ DATA + 52
 v_page1   equ DATA + 54         ; the slot in page 1
 io_drv    equ DATA + 55         ; the last transfer: its drive, and JIFFY then
 io_time   equ DATA + 56
+mt_path   equ DATA + 60         ; not 0: the call that looks at the disk has a path or a drive
 mt_und    equ DATA + 58         ; UNDELB of a disk that is being looked at
 u_cls     equ DATA + 59         ; the handle that is being closed, + 1, or 0
 IO_FRESH  equ 21                ; for so many interrupts after it nobody can have changed the disk: the driver is not asked, as on 2.20

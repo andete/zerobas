@@ -40,6 +40,8 @@ What such a ROM expects from its master:
 - The disk hooks `$F24F`-`$F2B7` hold RET. A driver calls `$F24F` for the prompt "Insert disk for drive B:". See [the prompt](drives.md#one-mechanism-two-letters).
 - `$F34D` holds the address of a buffer of 512 bytes in page 3, `$F36E` a block copy with RAM in page 1, `$F36B` a routine that puts RAM there.
 - `$F313` holds the kernel's version, `22h`. `disk.rom` recognises a DOS 2 kernel by it: as the first disk ROM it puts 0 there itself.
+- Every driver entry is called with interrupts off, DSKCHG with carry set. The NMS 8250's driver counts its motor down in the interrupt: with interrupts on, that can happen in the middle of a transfer.
+- `SLTTBL` (`$FCC5`-`$FCC8`) always equals the secondary slot registers. That driver finds its memory by it.
 - `$F33F` is not 0 when one mechanism may act as two drives. Ours stores 0 only while CTRL is held.
 
 At `H.RUNC` our own page-3 part goes below what those ROMs took. Every address in it, except those from `$F1C9` up, is lower by the same amount; kernel 2.20 does the same
@@ -55,9 +57,10 @@ The kernel waits for `H.RUNC` because a ROM or the BIOS may still use the highes
 |---|---|---|
 | 0 | header, INIT, start; the image of the page-3 part | [rom.asm](../rom.asm), [resident.asm](../resident.asm) |
 | 1 | the kernel | [kernel.asm](../kernel.asm) and what it includes |
-| 2, 3 | empty | |
+| 2 | Disk BASIC | [basic.asm](../basic.asm) and what it includes |
+| 3 | empty | |
 
-A write to `$7FF0` selects the bank in page 1. Bank 0 is there except while bank 1 is copied.
+A write to `$7FF0` selects the bank in page 1. Bank 0 is there except while bank 1 is copied and while Disk BASIC works. Banks 0 and 2 begin with the same bytes ([common.asm](../common.asm)), so the entries of the disk ROM are there in both.
 
 ## Segments of the mapper
 

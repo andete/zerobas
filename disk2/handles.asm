@@ -102,15 +102,7 @@ openfile:
         ld (ix+R_STAT),a
         ld a,(o_mode)
         ld (ix+R_MODE),a
-        ld hl,(e_sec)
-        ld (ix+R_SEC),l
-        ld (ix+R_SEC + 1),h
-        ld a,(e_off)
-        ld (ix+R_OFF),a
-        ld hl,(d_dir)
-        ld (ix+R_DIR),l
-        ld (ix+R_DIR + 1),h
-        xor a
+        call setplace
         ld (ix+R_FLAG),a
         ld (ix+R_CLUS),a
         ld (ix+R_CLUS + 1),a
@@ -300,7 +292,9 @@ f_hmove:                        ; 54h: HL = the new directory
         ret z
         call move
         ret c
-        ld hl,(e_sec)           ; where the entry is now
+; Record IX gets the place of the entry that was found or made. A = 0. Changes HL.
+setplace:
+        ld hl,(e_sec)
         ld (ix+R_SEC),l
         ld (ix+R_SEC + 1),h
         ld a,(e_off)

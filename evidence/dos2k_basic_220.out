@@ -1,0 +1,3709 @@
+# command: python3 probes/dos2/dos2basic.py --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2
+== start
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  PRINT HEX$(PEEK(&HFC4B)*256+PEEK(&HFC4A));FRE(0);FRE("")
+  E5E8 25335  200
+  Ok
+  MAXFILES=3:PRINT FRE(0)
+   24801
+  Ok
+  MAXFILES=15:PRINT FRE(0)
+   21597
+  Ok
+  MAXFILES=0:PRINT FRE(0)
+   25602
+  Ok
+  CLEAR 200,&HD000:PRINT FRE(0);PEEK(&HF85F)
+   19994  0
+  Ok
+  FILES
+  File not found<07>
+  Ok
+END
+== files
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  FILES
+  A:\
+  A       .BAS LONGNAME.TXT
+  NOEXT        B       .BAS
+  Ok
+  FILES"*.BAS"
+  A:\
+  A       .BAS B       .BAS
+  Ok
+  FILES"A.BAS"
+  A:\
+  A       .BAS
+  Ok
+  FILES"A:"
+  A:\
+  A       .BAS LONGNAME.TXT
+  NOEXT        B       .BAS
+  Ok
+  FILES"A:*.TXT"
+  A:\
+  LONGNAME.TXT
+  Ok
+  FILES"?.*"
+  A:\
+  A       .BAS B       .BAS
+  Ok
+  FILES"ZZZ"
+  File not found<07>
+  Ok
+  FILES"H:"
+  Bad drive name<07>
+  Ok
+  FILES"C:"
+  Bad drive name<07>
+  Ok
+  FILES"@:"
+  Bad file name<07>
+  Ok
+  FILES""
+  Bad file name<07>
+  Ok
+  FILES A$
+  Bad file name<07>
+  Ok
+  FILES,L
+  A:\
+  A       .BAS ----a         13
+  LONGNAME.TXT ----a       3000
+  NOEXT        ----a          3
+  B       .BAS ----a         13
+  Ok
+  FILES"*.BAS",L
+  A:\
+  A       .BAS ----a         13
+  B       .BAS ----a         13
+  Ok
+  FILES"A.BAS",L
+  A:\
+  A       .BAS ----a         13
+  Ok
+  FILES"ZZZ",L
+  File not found<07>
+  Ok
+  FILES,X
+  Syntax error<07>
+  Ok
+  FILES"*.BAS",
+  Syntax error<07>
+  Ok
+  FILES"*.BAS",L,L
+  A:\
+  A       .BAS ----a         13
+  B       .BAS ----a         13
+  Syntax error<07>
+  Ok
+  FILES"*.BAS",LL
+  A:\
+  A       .BAS ----a         13
+  B       .BAS ----a         13
+  Syntax error<07>
+  Ok
+  FILES"*.BAS":PRINT"next"
+  A:\
+  A       .BAS B       .BAS
+  next
+  Ok
+  FILES,L:PRINT"next"
+  A:\
+  A       .BAS ----a         13
+  LONGNAME.TXT ----a       3000
+  NOEXT        ----a          3
+  B       .BAS ----a         13
+  next
+  Ok
+  LFILES
+  Ok
+  LFILES"*.BAS",L
+  Ok
+  WIDTH 40:FILES
+  <cls><cls>A:\
+  A       .BAS LONGNAME.TXT NOEXT
+  B       .BAS
+  Ok
+  WIDTH 30:FILES
+  <cls><cls>A:\
+  A       .BAS LONGNAME.TXT
+  NOEXT        B       .BAS
+  Ok
+  WIDTH 38:FILES,L
+  <cls><cls>A:\
+  A       .BAS ----a         13
+  LONGNAME.TXT ----a       3000
+  NOEXT        ----a          3
+  B       .BAS ----a         13
+  Ok
+  WIDTH 80:FILES
+  <cls><cls>A:\
+  A       .BAS LONGNAME.TXT NOEXT        B       .BAS
+  Ok
+  WIDTH 80:FILES,L
+  A:\
+  A       .BAS ----a         13
+  LONGNAME.TXT ----a       3000
+  NOEXT        ----a          3
+  B       .BAS ----a         13
+  Ok
+END
+PRINTER
+  A:\
+  A       .BAS LONGNAME.TXT NOEXT        B       .BAS
+  A:\
+  A       .BAS ----a         13
+  B       .BAS ----a         13
+      disk: A       BAS attributes 20 size 13, 1 clusters, sum 91648B23 b'10 PRINT 1\r\n\x1a'
+      disk: LONGNAMETXT attributes 20 size 3000, 3 clusters, sum 98EE17E7
+      disk: NOEXT       attributes 20 size 3, 1 clusters, sum 352441C2 b'abc'
+      disk: B       BAS attributes 20 size 13, 1 clusters, sum 83D124CD b'10 PRINT 2\r\n\x1a'
+== dirs
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL MKDIR("ONE")
+  Ok
+  CALL MKDIR("ONE\TWO")
+  Ok
+  CALL MKDIR("ONE")
+  Directory already exists<07>
+  Ok
+  CALL MKDIR("X\Y")
+  Directory not found<07>
+  Ok
+  SAVE"ONE\P
+  Ok
+  SAVE"ONE\TWO\Q.BAS
+  Ok
+  SAVE"\R
+  Ok
+  FILES
+  A:\
+  ONE          R
+  Ok
+  FILES"ONE"
+  A:\ONE
+  .            ..
+  TWO          P
+  Ok
+  FILES"ONE\"
+  A:\ONE
+  .            ..
+  TWO          P
+  Ok
+  FILES"ONE\*.*"
+  A:\ONE
+  .            ..
+  TWO          P
+  Ok
+  FILES"\ONE\TWO\"
+  A:\ONE\TWO
+  .            ..
+  Q       .BAS
+  Ok
+  FILES"ONE\TWO
+  A:\ONE\TWO
+  .            ..
+  Q       .BAS
+  Ok
+  FILES"ONE",L
+  A:\ONE
+  .            d----          0
+  ..           d----          0
+  TWO          d----          0
+  P            ----a          3
+  Ok
+  FILES"ONE\",L
+  A:\ONE
+  .            d----          0
+  ..           d----          0
+  TWO          d----          0
+  P            ----a          3
+  Ok
+  FILES"NODIR\"
+  Directory not found<07>
+  Ok
+  CALL CHDIR("ONE")
+  Ok
+  FILES
+  A:\ONE
+  .            ..
+  TWO          P
+  Ok
+  FILES,L
+  A:\ONE
+  .            d----          0
+  ..           d----          0
+  TWO          d----          0
+  P            ----a          3
+  Ok
+  FILES"..\"
+  A:\
+  ONE          R
+  Ok
+  FILES".."
+  A:\
+  ONE          R
+  Ok
+  FILES"TWO
+  A:\ONE\TWO
+  .            ..
+  Q       .BAS
+  Ok
+  FILES"TWO\
+  A:\ONE\TWO
+  .            ..
+  Q       .BAS
+  Ok
+  SAVE"..\S
+  Ok
+  SAVE"T
+  Ok
+  LOAD"\R
+  Ok
+  LOAD"TWO\Q
+  File not found<07>
+  Ok
+  LOAD"TWO\Q.BAS
+  Ok
+  CALL CHDIR
+  Syntax error<07>
+  Ok
+  CALL CHDIR("")
+  Bad file name<07>
+  Ok
+  CALL CHDIR("A:")
+  Ok
+  CALL CHDIR("NODIR")
+  Directory not found<07>
+  Ok
+  CALL CHDIR("\")
+  Ok
+  CALL CHDIR
+  Syntax error<07>
+  Ok
+  CALL RMDIR("ONE")
+  File already exists<07>
+  Ok
+  CALL RMDIR("ONE\TWO")
+  File already exists<07>
+  Ok
+  KILL"ONE\TWO\Q.BAS
+  Ok
+  CALL RMDIR("ONE\TWO")
+  Ok
+  CALL RMDIR("NODIR")
+  File not found<07>
+  Ok
+  CALL RMDIR("R")
+  Directory not found<07>
+  Ok
+  FILES
+  A:\
+  ONE          R
+  S
+  Ok
+END
+      disk: ONE         attributes 10 size 0, 1 clusters, sum 00000000
+      disk: ONE\P           attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: ONE\T           attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: R           attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: S           attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+== calls
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL
+  Syntax error<07>
+  Ok
+  CALL MKDIR
+  Syntax error<07>
+  Ok
+  CALL MKDIR()
+  Syntax error<07>
+  Ok
+  CALL MKDIR("")
+  Bad file name<07>
+  Ok
+  CALL MKDIR(5)
+  Type mismatch<07>
+  Ok
+  CALL MKDIR("A"
+  Syntax error<07>
+  Ok
+  CALL MKDIR("AB","C")
+  Syntax error<07>
+  Ok
+  A$="FROMVAR":CALL MKDIR(A$)
+  Ok
+  CALL MKDIR(A$+"2"):PRINT"next"
+  next
+  Ok
+  _MKDIR("UNDER"):_CHDIR("UNDER"):_CHDIR
+  Syntax error<07>
+  Ok
+  CALL CHDIR("\"):CALL CHDIR
+  Syntax error<07>
+  Ok
+  CALL MKDIR ( "SPACES" ) :PRINT 1
+   1
+  Ok
+  CALL MKDIR("*.*")
+  Bad file name<07>
+  Ok
+  CALL MKDIR("LONGERTHAN8.EXTRA")
+  Bad file name<07>
+  Ok
+  CALL MKDIR("CON")
+  Unprintable error<07>
+  Ok
+  CALL MKDIR("Z:X")
+  Bad drive name<07>
+  Ok
+  CALL MKDIR("A:Y")
+  Ok
+  CALL MKDIRX("Q")
+  Syntax error<07>
+  Ok
+  CALL NOTHING
+  Syntax error<07>
+  Ok
+  CALL CHDRV
+  Syntax error<07>
+  Ok
+  CALL CHDRV()
+  Syntax error<07>
+  Ok
+  CALL CHDRV("")
+  Bad file name<07>
+  Ok
+  CALL CHDRV("H:")
+  Bad drive name<07>
+  Ok
+  CALL CHDRV("A")
+  Bad drive name<07>
+  Ok
+  CALL CHDRV("A:")
+  Ok
+  CALL CHDRV("A:X")
+  Bad drive name<07>
+  Ok
+  CALL CHDRV("Z:")
+  Bad drive name<07>
+  Ok
+  CALL CHDRV("a:"):PRINT"next"
+  next
+  Ok
+  CALL CHDRV("B:"):FILES"A:
+  A:\
+  FROMVAR      FROMVAR2
+  UNDER        SPACES
+  Y
+  Ok
+  CALL CHDIR("*.*")
+  Insert disk for drive B:
+  and strike a key when ready
+  Bad file name<07>
+  Ok
+  ALL RMDIR
+  Syntax error<07>
+  Ok
+  CALL RMDIR("")
+  Bad file name<07>
+  Ok
+  CALL RMDIR("*.*")
+  Ok
+  CALL RMDIR("FROM*")
+  File not found<07>
+  Ok
+  FILES
+  File not found<07>
+  Ok
+END
+== ramdisk
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL RAMDISK
+  Syntax error<07>
+  Ok
+  CALL RAMDISK()
+  Syntax error<07>
+  Ok
+  CALL RAMDISK(0)
+  Ok
+  CALL RAMDISK(0,A):PRINT A
+   0
+  Ok
+  CALL RAMDISK(,A):PRINT A
+   0
+  Ok
+  CALL RAMDISK(100,A):PRINT A
+   32
+  Ok
+  CALL RAMDISK
+  Syntax error<07>
+  Ok
+  CALL RAMDISK(32)
+  RAM disk already exists<07>
+  Ok
+  CALL RAMDISK(,A):PRINT A
+   32
+  Ok
+  CALL RAMDISK(-1)
+  Illegal function call<07>
+  Ok
+  CALL RAMDISK(5000,A):PRINT A
+  RAM disk already exists<07>
+  Ok
+  CALL RAMDISK(1,A!):PRINT A!
+   0
+  Ok
+  CALL RAMDISK(1,A$)
+  Type mismatch<07>
+  Ok
+  CALL RAMDISK("3")
+  Type mismatch<07>
+  Ok
+  CALL RAMDISK(32,A%):PRINT A%
+   32
+  Ok
+  CALL RAMDISK(32,A%
+  Syntax error<07>
+  Ok
+  CALL RAMDISK(32,B(2)):PRINT B(2)
+  RAM disk already exists<07>
+  Ok
+  CALL RAMDISK(40000)
+  Overflow<07>
+  Ok
+  CALL RAMDISK(70000)
+  Overflow<07>
+  Ok
+  10 REM ON THE RAM DISK
+  SAVE"H:X
+  Ok
+  FILES"H:
+  H:\
+  X
+  Ok
+  FILES"H:",L
+  H:\
+  X            ----a         25
+  Ok
+  CALL CHDRV("H:"):FILES
+  H:\
+  X
+  Ok
+  NEW
+  Ok
+  LOAD"X
+  Ok
+  LIST
+  10 REM ON THE RAM DISK
+  Ok
+  COPY"X"TO"A:Y
+  Ok
+  CALL CHDRV("A:"):FILES
+  A:\
+  Y
+  Ok
+  KILL"H:X"
+  Ok
+  PRINT DSKF(8)
+   58
+  Ok
+  CALL RAMDISK(0)
+  Ok
+  FILES"H:"
+  Bad drive name<07>
+  Ok
+END
+      disk: Y           attributes 20 size 25, 1 clusters, sum B3393C8E b'\xff\x17\x80\n\x00\x8f ON THE RAM DISK\x00\x00\x00'
+== program
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  10 REM A PROGRAM
+  20 FOR I=1 TO 3:PRINT I;:NEXT
+  30 PRINT
+  SAVE"P1
+  Ok
+  SAVE"P2.BAS
+  Ok
+  SAVE"P3.ASC",A
+  Ok
+  SAVE"P4",A
+  Ok
+  SAVE"p5.bas
+  Ok
+  SAVE"P 6
+  Ok
+  SAVE"
+  Bad file name<07>
+  Ok
+  SAVE""
+  Bad file name<07>
+  Ok
+  SAVE"TOOLONGNAME.BASIC
+  Bad file name<07>
+  Ok
+  SAVE"A.B.C
+  Bad file name<07>
+  Ok
+  SAVE"*
+  Bad file name<07>
+  Ok
+  SAVE"P7",B
+  Syntax error<07>
+  Ok
+  SAVE"P1",P
+  Syntax error<07>
+  Ok
+  SAVE"Z:P
+  Bad drive name<07>
+  Ok
+  SAVE"A:P8
+  Ok
+  SAVE"P?
+  Bad file name<07>
+  Ok
+  NEW
+  Ok
+  LOAD"P1
+  Ok
+  LIST
+  10 REM A PROGRAM
+  20 FOR I=1 TO 3:PRINT I;:NEXT
+  30 PRINT
+  Ok
+  NEW
+  Ok
+  LOAD"P3.ASC
+  Ok
+  LIST
+  10 REM A PROGRAM
+  20 FOR I=1 TO 3:PRINT I;:NEXT
+  30 PRINT
+  Ok
+  LOAD"P3.ASC",R
+   1  2  3
+  Ok
+  LOAD"P1",R
+   1  2  3
+  Ok
+  RUN"P4
+   1  2  3
+  Ok
+  RUN"P2.BAS",R
+   1  2  3
+  Ok
+  LOAD"P2
+  File not found<07>
+  Ok
+  LOAD"NONE
+  File not found<07>
+  Ok
+  LOAD"NONE.BAS
+  File not found<07>
+  Ok
+  LOAD"P1",X
+  Syntax error<07>
+  Ok
+  RUN"NONE
+  File not found<07>
+  Ok
+  NEW
+  Ok
+  20 PRINT"MERGED"
+  25 PRINT"EXTRA"
+  MERGE"P3.ASC
+  Ok
+  LIST
+  10 REM A PROGRAM
+  20 FOR I=1 TO 3:PRINT I;:NEXT
+  25 PRINT"EXTRA"
+  30 PRINT
+  Ok
+  MERGE"P1
+  Bad file mode<07>
+  Ok
+  MERGE"NONE
+  File not found<07>
+  Ok
+  NEW
+  Ok
+  LOAD"P1.BAS
+  File not found<07>
+  Ok
+  LOAD"P1.
+  Ok
+  LOAD"P1
+  Ok
+  LIST
+  10 REM A PROGRAM
+  20 FOR I=1 TO 3:PRINT I;:NEXT
+  30 PRINT
+  Ok
+  FILES
+  A:\
+  P1           P2      .BAS
+  P3      .ASC P4
+  P5      .BAS P       .6
+  P8
+  Ok
+END
+      disk: P1          attributes 20 size 46, 1 clusters, sum AAC4F841 b'\xff\x11\x80\n\x00\x8f A PROGRAM\x00&\x80\x14\x00\x82 I\xef\x12 \xd9 \x14:\x91 I;:\x83\x00,\x80\x1e\x00\x91\x00\x00\x00'
+      disk: P2      BAS attributes 20 size 46, 1 clusters, sum AAC4F841 b'\xff\x11\x80\n\x00\x8f A PROGRAM\x00&\x80\x14\x00\x82 I\xef\x12 \xd9 \x14:\x91 I;:\x83\x00,\x80\x1e\x00\x91\x00\x00\x00'
+      disk: P3      ASC attributes 20 size 60, 1 clusters, sum 89F20AB8 b'10 REM A PROGRAM\r\n20 FOR I=1 TO 3:PRINT I;:NEXT\r\n30 PRINT\r\n\x1a'
+      disk: P4          attributes 20 size 60, 1 clusters, sum 89F20AB8 b'10 REM A PROGRAM\r\n20 FOR I=1 TO 3:PRINT I;:NEXT\r\n30 PRINT\r\n\x1a'
+      disk: P5      BAS attributes 20 size 46, 1 clusters, sum AAC4F841 b'\xff\x11\x80\n\x00\x8f A PROGRAM\x00&\x80\x14\x00\x82 I\xef\x12 \xd9 \x14:\x91 I;:\x83\x00,\x80\x1e\x00\x91\x00\x00\x00'
+      disk: P       6   attributes 20 size 46, 1 clusters, sum AAC4F841 b'\xff\x11\x80\n\x00\x8f A PROGRAM\x00&\x80\x14\x00\x82 I\xef\x12 \xd9 \x14:\x91 I;:\x83\x00,\x80\x1e\x00\x91\x00\x00\x00'
+      disk: P8          attributes 20 size 46, 1 clusters, sum AAC4F841 b'\xff\x11\x80\n\x00\x8f A PROGRAM\x00&\x80\x14\x00\x82 I\xef\x12 \xd9 \x14:\x91 I;:\x83\x00,\x80\x1e\x00\x91\x00\x00\x00'
+== binary
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  FOR I=0TO20:POKE&HC000+I,I*3:NEXT
+  Ok
+  BSAVE"B1.BIN",&HC000,&HC014
+  Ok
+  BSAVE"B2",&HC000,&HC014,&HC005
+  Ok
+  BSAVE"B3",&HC014,&HC000
+  Illegal function call<07>
+  Ok
+  BSAVE"B4",&HC000
+  Syntax error<07>
+  Ok
+  BSAVE"B5",0,100,S
+  Ok
+  POKE&HD000,7:BSAVE"B6",&HD000,&HD000
+  Ok
+  FOR I=0TO20:POKE&HC000+I,0:NEXT
+  Ok
+  BLOAD"B1.BIN
+  Ok
+  PRINT PEEK(&HC001);PEEK(&HC014)
+   3  60
+  Ok
+  BLOAD"B1.BIN",&H100
+  Ok
+  PRINT PEEK(&HC101);PEEK(&HC114)
+   3  60
+  Ok
+  BLOAD"B1.BIN",&H10,&H10
+  Syntax error<07>
+  Ok
+  POKE&HC000,&HC9:BSAVE"RET",&HC000,&HC000:BLOAD"RET",R:PRINT"back"
+  back
+  Ok
+  BLOAD"B5",S
+  Ok
+  BLOAD"NONE
+  File not found<07>
+  Ok
+  BLOAD"B3
+  File not found<07>
+  Ok
+  SAVE"PROG":BLOAD"PROG
+  Bad file mode<07>
+  Ok
+  LOAD"B1.BIN
+  Direct statement in file<07>
+  Ok
+  BLOAD"FILL":BSAVE"BIG",&H8100,&HD000:PRINT"done"
+  done
+  Ok
+  BLOAD"BIG":PRINT"done"
+  done
+  Ok
+  FILES
+  A:\
+  FILL         B1      .BIN
+  B2           B5
+  B6           RET
+  PROG         BIG
+  Ok
+END
+      disk: FILL        attributes 20 size 20232, 20 clusters, sum A216EC10
+      disk: B1      BIN attributes 20 size 28, 1 clusters, sum 67725C73 b"\xfe\x00\xc0\x14\xc0\x00\xc0\x00\x03\x06\t\x0c\x0f\x12\x15\x18\x1b\x1e!$'*-0369<"
+      disk: B2          attributes 20 size 28, 1 clusters, sum FC5D1734 b"\xfe\x00\xc0\x14\xc0\x05\xc0\x00\x03\x06\t\x0c\x0f\x12\x15\x18\x1b\x1e!$'*-0369<"
+      disk: B5          attributes 20 size 108, 1 clusters, sum DF1B419A
+      disk: B6          attributes 20 size 8, 1 clusters, sum A4F52C1B b'\xfe\x00\xd0\x00\xd0\x00\xd0\x07'
+      disk: RET         attributes 20 size 8, 1 clusters, sum C12484F9 b'\xfe\x00\xc0\x00\xc0\x00\xc0\xc9'
+      disk: PROG        attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: BIG         attributes 20 size 20232, 20 clusters, sum A216EC10
+== seqfile
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  OPEN"S1"FOR OUTPUT AS#1
+  Ok
+  PRINT#1,"first line":PRINT#1,1;2;3
+  Ok
+  PRINT LOF(1);LOC(1);EOF(1)
+   0  0
+  Bad file mode<07>
+  Ok
+  OPEN"S1"FOR INPUT AS#1
+  File already open<07>
+  Ok
+  OPEN"S2"FOR OUTPUT AS#2
+  Bad file number<07>
+  Ok
+  CLOSE#1
+  Ok
+  OPEN"S1"FOR INPUT AS#1
+  Ok
+  PRINT LOF(1);LOC(1);EOF(1)
+   24  24  0
+  Ok
+  LINE INPUT#1,A$:PRINT A$;LOC(1);EOF(1)
+  first line 24  0
+  Ok
+  INPUT#1,A,B,C:PRINT A;B;C;LOC(1);EOF(1)
+   1  2  3  24 -1
+  Ok
+  INPUT#1,A
+  Input past end<07>
+  Ok
+  PRINT INPUT$(1,#1)
+  Input past end<07>
+  Ok
+  CLOSE
+  Ok
+  OPEN"S1"FOR APPEND AS#1:PRINT#1,"appended":PRINT LOF(1);LOC(1):CLOSE
+   24  23
+  Ok
+  OPEN"S1"FOR INPUT AS#1:PRINT INPUT$(30,#1);LOC(1);LOF(1):CLOSE
+  first line
+   1  2  3
+  appende 34  34
+  Ok
+  OPEN"NONE"FOR INPUT AS#1
+  File not found<07>
+  Ok
+  OPEN"NONE2"FOR APPEND AS#1
+  File not found<07>
+  Ok
+  OPEN"NONE3"AS#1:PRINT LOF(1);LOC(1);EOF(1)
+   0  0
+  Bad file mode<07>
+  Ok
+  CLOSE:FILES
+  A:\
+  S1           NONE3
+  Ok
+  PRINT EOF(1)
+  File not OPEN<07>
+  Ok
+  PRINT#1,"X"
+  File not OPEN<07>
+  Ok
+  OPEN"S1"FOR OUTPUT AS#0
+  Bad file number<07>
+  Ok
+  OPEN"S1"FOR OUTPUT AS#5
+  Bad file number<07>
+  Ok
+  OPEN"S1"FOR OUTPUT AS 1:PRINT#1,STRING$(200,"a");STRING$(200,"b");STRING$(200,"c");:PRINT LOF(1);LOC(1)
+  Out of string space<07>
+  Ok
+  FILES,L
+  A:\
+  S1           ----a          0
+  NONE3        ----a          0
+  Ok
+  CLOSE:FILES,L
+  A:\
+  S1           ----a          1
+  NONE3        ----a          0
+  Ok
+  OPEN"S1"FOR INPUT AS 1:A$=INPUT$(200,1):B$=INPUT$(200,1):PRINT LEFT$(B$,3);LOC(1);EOF(1):A$=INPUT$(200,1):PRINT EOF(1);LOC(1)
+  Out of string space<07>
+  Ok
+  OPEN"S1"FOR INPUT AS 1
+  File already open<07>
+  Ok
+  CLOSE
+  Ok
+  MAXFILES=2:OPEN"S1"FOR INPUT AS 1:OPEN"S1"FOR INPUT AS 2:PRINT INPUT$(2,1);INPUT$(3,2):CLOSE
+  File already open<07>
+  Ok
+  OPEN"S1"FOR OUTPUT AS 1:OPEN"S1"FOR OUTPUT AS 2:PRINT#1,"one":PRINT#2,"two, longer":CLOSE
+  File already open<07>
+  Ok
+  OPEN"S1"FOR INPUT AS 1:PRINT INPUT$(5,1):KILL"S1"
+  File already open<07>
+  Ok
+  CLOSE:KILL"S1"
+  Ok
+  FILES
+  A:\
+  NONE3
+  Ok
+END
+      disk: NONE3       attributes 20 size 0, 0 clusters, sum 00000000 b''
+== random
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  OPEN"R1"AS#1 LEN=20
+  Ok
+  FIELD#1,5 AS A$,2 AS I$,4 AS S$,8 AS D$,1 AS Z$:LSET Z$=""
+  Ok
+  LSET A$="ab":LSET I$=MKI$(1234):LSET S$=MKS$(1.5):LSET D$=MKD$(3.14159265)
+  Ok
+  PUT#1,1:PRINT LOF(1);LOC(1);EOF(1)
+   20  1
+  Bad file mode<07>
+  Ok
+  RSET A$="xyz":LSET A$="longer than":RSET A$="q":PUT#1:PRINT LOF(1);LOC(1)
+   40  2
+  Ok
+  RSET A$="longer than":PUT#1,5:PRINT LOF(1);LOC(1)
+   100  5
+  Ok
+  GET#1,1:PRINT A$;CVI(I$);CVS(S$);CVD(D$);LOC(1)
+  ab    1234  1.5  3.14159265  1
+  Ok
+  GET#1:PRINT A$;"|";LOC(1);EOF(1)
+      q| 2
+  Bad file mode<07>
+  Ok
+  GET#1,3:PRINT ASC(A$);LOC(1)
+   0  3
+  Ok
+  GET#1,6:PRINT ASC(A$);LOC(1);EOF(1)
+  Input past end<07>
+  Ok
+  GET#1,0
+  Illegal function call<07>
+  Ok
+  GET#1,-1
+  Illegal function call<07>
+  Ok
+  GET#1,70000
+  Input past end<07>
+  Ok
+  GET#1,1:PRINT A$;LEN(A$);LEN(D$)
+  ab    5  8
+  Ok
+  FIELD#1,20 AS B$:PRINT LEN(B$);LEFT$(B$,2)
+   20 ab
+  Ok
+  FIELD#1,21 AS B$
+  FIELD overflow<07>
+  Ok
+  FIELD#1,10 AS B$,10 AS C$,1 AS E$
+  FIELD overflow<07>
+  Ok
+  FIELD 1,3 AS B$
+  Ok
+  PRINT#1,"HELLO";:PUT#1,2:GET#1,2:PRINT A$
+  Bad file mode<07>
+  Ok
+  A$="gone":GET#1,1:PRINT A$
+  gone
+  Ok
+  CLOSE:PRINT LEN(B$);B$
+   3 ab
+  Ok
+  FILES,L
+  A:\
+  R1           ----a        100
+  Ok
+  OPEN"R1"AS#1:PRINT LOF(1);:FIELD#1,20 AS A$:GET#1,1:PRINT LEFT$(A$,3);LOC(1):CLOSE
+   100 ab  1
+  Ok
+  OPEN"R1"AS#1 LEN=256:CLOSE
+  Ok
+  OPEN"R1"AS#1 LEN=257
+  Illegal function call<07>
+  Ok
+  OPEN"R1"AS#1 LEN=0
+  Illegal function call<07>
+  Ok
+  OPEN"R1"AS#1 LEN=1:FIELD#1,1 AS A$:LSET A$="Z":PUT#1,3000:PRINT LOF(1):CLOSE
+   3000
+  Ok
+  OPEN"R1"FOR INPUT AS#1:GET#1,1
+  Bad file mode<07>
+  Ok
+  FIELD#1,1 AS A$:PRINT "field"
+  Bad file mode<07>
+  Ok
+  CLOSE:GET#1,1
+  File not OPEN<07>
+  Ok
+  FIELD#1,1 AS A$
+  File not OPEN<07>
+  Ok
+  OPEN"R1"FOR INPUT AS#1 LEN=5
+  Syntax error<07>
+  Ok
+  CLOSE:OPEN"R1"FOR RANDOM AS#1
+  Syntax error<07>
+  Ok
+  CLOSE:PRINT CVI("a");
+  Illegal function call<07>
+  Ok
+  PRINT CVI("ab");CVS("abcd");CVD("abcdefgh")
+   25185  6.26364E+32
+   6.2636465666768E+32
+  Ok
+  PRINT CVI(5)
+  Type mismatch<07>
+  Ok
+  PRINT MKI$(70000)
+  Overflow<07>
+  Ok
+  PRINT MKI$("a")
+  Type mismatch<07>
+  Ok
+  PRINT CVS("abc")
+  Illegal function call<07>
+  Ok
+  LSET Q$="new":PRINT Q$
+  Ok
+  Q$="12345":LSET Q$="ab":PRINT Q$;"|":RSET Q$="ab":PRINT Q$;"|"
+  ab   |
+     ab|
+  Ok
+  LSET Q="a"
+  Type mismatch<07>
+  Ok
+END
+      disk: R1          attributes 20 size 3000, 3 clusters, sum 49B76AF0
+== killname
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  KILL"NONE
+  File not found<07>
+  Ok
+  KILL
+  Missing operand<07>
+  Ok
+  KILL""
+  Bad file name<07>
+  Ok
+  KILL A$
+  Bad file name<07>
+  Ok
+  KILL"A.TXT":FILES
+  A:\
+  B       .TXT C       .DAT
+  D       .DAT
+  Ok
+  KILL"*.DAT":PRINT"next"
+  next
+  Ok
+  FILES
+  A:\
+  B       .TXT
+  Ok
+  CALL MKDIR("DD")
+  Ok
+  KILL"DD
+  File not found<07>
+  Ok
+  NAME"B.TXT"AS"B2.TXT
+  Ok
+  FILES
+  A:\
+  DD           B2      .TXT
+  Ok
+  NAME"NONE"AS"X
+  File not found<07>
+  Ok
+  NAME"B2.TXT"AS"DD
+  File already exists<07>
+  Ok
+  NAME"B2.TXT"AS"B2.TXT
+  File already exists<07>
+  Ok
+  NAME"B2.TXT"AS"DD\B3.TXT
+  Bad file name<07>
+  Ok
+  NAME"B2.TXT"AS"A:B4.TXT
+  Bad file name<07>
+  Ok
+  NAME"B4.TXT"AS"B:B5.TXT
+  File not found<07>
+  Ok
+  NAME"B4.TXT"AS"H:B5.TXT
+  File not found<07>
+  Ok
+  NAME"DD"AS"EE":PRINT"next"
+  File not found<07>
+  Ok
+  NAME"B4.TXT"
+  File not found<07>
+  Ok
+  NAME"B4.TXT"AS
+  File not found<07>
+  Ok
+  NAME"B4.TXT"AS""
+  File not found<07>
+  Ok
+  NAME"B4.TXT"AS"*.DAT":FILES
+  File not found<07>
+  Ok
+  NAME"B4.*"AS"?6.*
+  File not found<07>
+  Ok
+  NAME"EE\X"AS"Y
+  Directory not found<07>
+  Ok
+  SAVE"EE\P1":SAVE"EE\P2
+  Directory not found<07>
+  Ok
+  NAME"EE\P?"AS"Q?":FILES"EE
+  Directory not found<07>
+  Ok
+  KILL"EE\Q1
+  Directory not found<07>
+  Ok
+  KILL"EE\*.*
+  Directory not found<07>
+  Ok
+  KILL"EE\":PRINT"next"
+  Directory not found<07>
+  Ok
+  FILES
+  A:\
+  DD           B2      .TXT
+  Ok
+  KILL"*.*":FILES
+  A:\
+  DD
+  Ok
+END
+      disk: DD          attributes 10 size 0, 1 clusters, sum 00000000
+== copy
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  COPY"A.TXT"TO"A2.TXT"
+  Ok
+  COPY"NONE"TO"X"
+  File not found<07>
+  Ok
+  COPY"*.TXT"TO"*.BAK":FILES
+  A:\
+  A       .TXT B       .TXT
+  BIG     .DAT A2      .TXT
+  A       .BAK B       .BAK
+  A2      .BAK
+  Ok
+  COPY"BIG.DAT"TO"BIG2.DAT":FILES,L
+  A:\
+  A       .TXT ----a          7
+  B       .TXT ----a          6
+  BIG     .DAT ----a      51200
+  A2      .TXT ----a          7
+  A       .BAK ----a          7
+  B       .BAK ----a          6
+  A2      .BAK ----a          7
+  BIG2    .DAT ----a      51200
+  Ok
+  CALL MKDIR("DD")
+  Ok
+  COPY"*.TXT"TO"DD":FILES"DD
+  Directory already exists<07>
+  Ok
+  COPY"A.TXT"TO"DD\":FILES"DD
+  A:\DD
+  .            ..
+  A       .TXT
+  Ok
+  COPY"DD\A.TXT"TO"NEW.TXT
+  Ok
+  COPY"A.TXT"TO"A.TXT
+  File still open<07>
+  Ok
+  COPY"A.TXT"
+  File still open<07>
+  Ok
+  COPY"DD\A2.TXT
+  File not found<07>
+  Ok
+  COPY"DD
+  File not found<07>
+  Ok
+  COPY"A.TXT"TO
+  Missing operand<07>
+  Ok
+  COPY"A.TXT"TO"CON
+  alpha
+  Ok
+  COPY"A.TXT"TO"PRN
+  Ok
+  COPY"A.TXT"TO"NUL
+  Ok
+  COPY"A.TXT+B.TXT"TO"AB
+  Bad file name<07>
+  Ok
+  COPY"A.TXT"TO"NODIR\X
+  Directory not found<07>
+  Ok
+  COPY"A.TXT"TO"H:
+  Bad drive name<07>
+  Ok
+  COPY"?.TXT"TO"ONE":FILES
+  A:\
+  A       .TXT B       .TXT
+  BIG     .DAT A2      .TXT
+  A       .BAK B       .BAK
+  A2      .BAK BIG2    .DAT
+  DD           NEW     .TXT
+  ONE
+  Ok
+  COPY"A.TXT"TO"A:":PRINT"next"
+  File still open<07>
+  Ok
+  COPY""TO"X
+  Bad file name<07>
+  Ok
+  COPY A$TO"X
+  Bad file name<07>
+  Ok
+  COPY(0,0)-(5,5)TO"PIC.PIC
+  Illegal function call<07>
+  Ok
+  FILES
+  A:\
+  A       .TXT B       .TXT
+  BIG     .DAT A2      .TXT
+  A       .BAK B       .BAK
+  A2      .BAK BIG2    .DAT
+  DD           NEW     .TXT
+  ONE
+  Ok
+END
+PRINTER
+  alpha
+      disk: A       TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: B       TXT attributes 20 size 6, 1 clusters, sum 5D1FF640 b'beta\r\n'
+      disk: BIG     DAT attributes 20 size 51200, 50 clusters, sum 9C186D14
+      disk: A2      TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: A       BAK attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: B       BAK attributes 20 size 6, 1 clusters, sum 5D1FF640 b'beta\r\n'
+      disk: A2      BAK attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: BIG2    DAT attributes 20 size 51200, 50 clusters, sum 9C186D14
+      disk: DD          attributes 10 size 0, 1 clusters, sum 00000000
+      disk: DD\A       TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: NEW     TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: ONE         attributes 20 size 6, 1 clusters, sum 5D1FF640 b'beta\r\n'
+== sectors
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  PRINT DSKF(0)
+   712
+  Ok
+  PRINT DSKF(1)
+   712
+  Ok
+  PRINT DSKF(2)
+  Insert disk for drive B:
+  and strike a key when ready
+   712
+  Ok
+  RINT DSKF(3)
+  Syntax error<07>
+  Ok
+  PRINT DSKF(8)
+  Bad drive name<07>
+  Ok
+  PRINT DSKF(9)
+  Bad drive name<07>
+  Ok
+  PRINT DSKF(-1)
+  Illegal function call<07>
+  Ok
+  PRINT DSKF(0.6)
+  Insert disk for drive A:
+  and strike a key when ready
+   712
+  Ok
+  RINT DSKF("A")
+  Syntax error<07>
+  Ok
+  PRINT DSKF()
+  Syntax error<07>
+  Ok
+  A$=DSKI$(0,0):D=PEEK(&HF351)+256*PEEK(&HF352):PRINT LEN(A$);PEEK(D+21);PEEK(D+11);PEEK(D+12)
+   0  249  0  2
+  Ok
+  A$=DSKI$(0,7):D=PEEK(&HF351)+256*PEEK(&HF352):PRINT CHR$(PEEK(D));CHR$(PEEK(D+2));PEEK(D+28)
+  A  7
+  Ok
+  POKE D,66:DSKO$0,7
+  Ok
+  FILES
+  A:\
+  B       .TXT
+  Ok
+  A$=DSKI$(1,7):PRINT CHR$(PEEK(D))
+  B
+  Ok
+  DSKO$(1,1000)
+  Syntax error<07>
+  Ok
+  A$=DSKI$(0,1439):PRINT"ok"
+  ok
+  Ok
+  A$=DSKI$(0,1440):PRINT"ok"
+  Disk offline<07>
+  Ok
+  A$=DSKI$(0,-1)
+  Ok
+  A$=DSKI$(3,0)
+  Bad drive name<07>
+  Ok
+  A$=DSKI$(9,0)
+  Bad drive name<07>
+  Ok
+  DSKO$0
+  Syntax error<07>
+  Ok
+  DSKO$3,5
+  Bad drive name<07>
+  Ok
+  PRINT DSKI$(0,0);"|"
+  |
+  Ok
+  SAVE"NEW":PRINT DSKF(0)
+   711
+  Ok
+END
+      disk: B       TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: NEW         attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+== errors
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  10 FOR I=50 TO 75:ON ERROR GOTO 30
+  20 ERROR I
+  30 RESUME 40
+  40 PRINT I;:NEXT
+  RUN
+   50  51  52  53  54  55  56  57  58
+   59  60  61  62  63  64  65  66  67
+   68  69  70  71  72  73  74  75
+  Ok
+  NEW
+  Ok
+  ERROR 50
+  FIELD overflow<07>
+  Ok
+  ERROR 51
+  Internal error<07>
+  Ok
+  ERROR 52
+  Bad file number<07>
+  Ok
+  ERROR 53
+  File not found<07>
+  Ok
+  ERROR 54
+  File already open<07>
+  Ok
+  ERROR 55
+  Input past end<07>
+  Ok
+  ERROR 56
+  Bad file name<07>
+  Ok
+  ERROR 57
+  Direct statement in file<07>
+  Ok
+  ERROR 58
+  Sequential I/O only<07>
+  Ok
+  ERROR 59
+  File not OPEN<07>
+  Ok
+  ERROR 60
+  Bad FAT<07>
+  Ok
+  ERROR 61
+  Bad file mode<07>
+  Ok
+  ERROR 62
+  Bad drive name<07>
+  Ok
+  ERROR 63
+  Bad sector number<07>
+  Ok
+  ERROR 64
+  File still open<07>
+  Ok
+  ERROR 65
+  File already exists<07>
+  Ok
+  ERROR 66
+  Disk full<07>
+  Ok
+  ERROR 67
+  Too many files<07>
+  Ok
+  ERROR 68
+  Disk write protected<07>
+  Ok
+  ERROR 69
+  Disk I/O error<07>
+  Ok
+  ERROR 70
+  Disk offline<07>
+  Ok
+  ERROR 71
+  Rename across disk<07>
+  Ok
+  ERROR 72
+  File write protected<07>
+  Ok
+  ERROR 73
+  Directory already exists<07>
+  Ok
+  ERROR 74
+  Directory not found<07>
+  Ok
+  ERROR 75
+  RAM disk already exists<07>
+  Ok
+  ERROR 76
+  Unprintable error<07>
+  Ok
+  ERROR 100
+  Unprintable error<07>
+  Ok
+  ERROR 200
+  Unprintable error<07>
+  Ok
+  ERROR 255
+  Unprintable error<07>
+  Ok
+  NEW
+  Ok
+  10 ON ERROR GOTO 100
+  20 FILES"NONE
+  30 LOAD"C:X
+  40 CALL MKDIR("X\Y")
+  45 CALL MKDIR("D")
+  50 CALL MKDIR("D")
+  60 CALL RMDIR("D\Z")
+  70 CALL RAMDISK(1)
+  80 KILL"D
+  90 END
+  100 PRINT ERR;ERL:RESUME NEXT
+  RUN
+   53  20
+   62  30
+   74  40
+   73  50
+   53  60
+   53  80
+  Ok
+END
+      disk: D           attributes 10 size 0, 1 clusters, sum 00000000
+== protect
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  FILES
+  A:\
+  A       .TXT
+  Ok
+  SAVE"X
+  Disk write protected<07>
+  Ok
+  KILL"A.TXT
+  Disk write protected<07>
+  Ok
+  NAME"A.TXT"AS"B.TXT
+  Disk write protected<07>
+  Ok
+  CALL MKDIR("D")
+  Disk write protected<07>
+  Ok
+  OPEN"Y"FOR OUTPUT AS#1
+  Ok
+  PRINT#1,"x":CLOSE
+  Disk write protected<07>
+  Ok
+  CLOSE
+  Ok
+  DSKO$0,100
+  Disk write protected<07>
+  Ok
+  FILES
+  A:\
+  A       .TXT
+  Ok
+  PRINT ERR
+   68
+  Ok
+  FILES
+  A:\
+  A       .TXT
+  Ok
+  LOAD"A
+  Disk offline<07>
+  Ok
+  SAVE"X
+  Disk offline<07>
+  Ok
+  PRINT DSKF(0)
+  Disk offline<07>
+  Ok
+  A$=DSKI$(0,0)
+  Disk offline<07>
+  Ok
+  FILES
+  A:\
+  A       .TXT
+  Ok
+  SAVE"X":FILES
+  A:\
+  A       .TXT X
+  Ok
+END
+      disk: A       TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: X           attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+== swap
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 2000:OPEN"F1"FOR OUTPUT AS#1:PRINT#1,"some text"
+  Ok
+  FILES
+  A:\
+  A       .TXT F1
+  Ok
+  PRINT#1,STRING$(250,"x")
+  Ok
+  CLOSE
+  Ok
+  FILES
+  A:\
+  A       .TXT F1
+  Ok
+  FILES
+  A:\
+  A       .TXT F1
+  Ok
+  PRINT#1,STRING$(250,"x")
+  File not OPEN<07>
+  Ok
+  CLOSE
+  Ok
+  FILES
+  A:\
+  A       .TXT
+  Ok
+END
+      disk: A       TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      the other disk:
+      disk: A       TXT attributes 20 size 7, 1 clusters, sum DBBD28F7 b'the oth'
+      disk: F1          attributes 20 size 264, 1 clusters, sum DA4DD1EB
+== full
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 2000:PRINT DSKF(0)
+   3
+  Ok
+  OPEN"F1"FOR OUTPUT AS#1
+  Ok
+  FOR I=1 TO 40:PRINT#1,STRING$(254,64+I):NEXT
+  Disk full<07>
+  Ok
+  PRINT I;LOF(1);LOC(1)
+   13  3072  3072
+  Ok
+  CLOSE
+  Disk full<07>
+  Ok
+  FILES,L
+  A:\
+  BIG     .DAT ----a     727040
+  F1           ----a          0
+  Ok
+  PRINT DSKF(0)
+   0
+  Ok
+  KILL"F1":PRINT DSKF(0)
+  File still open<07>
+  Ok
+  BSAVE"B1",&H8000,&HC000
+  Disk full<07>
+  Ok
+  FILES,L
+  A:\
+  BIG     .DAT ----a     727040
+  F1           ----a          0
+  B1           ----a          0
+  Ok
+  OPEN"R"AS#1:PUT#1,60
+  File already open<07>
+  Ok
+  CLOSE:FILES,L
+  A:\
+  BIG     .DAT ----a     727040
+  F1           ----a       3072
+  B1           ----a          0
+  Ok
+  CALL MKDIR("D")
+  Disk full<07>
+  Ok
+  KILL"*.*":PRINT DSKF(0)
+   713
+  Ok
+END
+== rootfull
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  OPEN"G1"FOR OUTPUT AS#1:CLOSE
+  Ok
+  OPEN"G2"FOR OUTPUT AS#1:CLOSE
+  Ok
+  CALL MKDIR("D")
+  Ok
+  SAVE"G4
+  Too many files<07>
+  Ok
+  OPEN"G5"FOR OUTPUT AS#1:CLOSE
+  Too many files<07>
+  Ok
+  COPY"F1"TO"G6
+  Too many files<07>
+  Ok
+  FILES"F1?.*
+  A:\
+  F1           F10
+  F11          F12
+  F13          F14
+  F15          F16
+  F17          F18
+  F19
+  Ok
+  FILES"F7*"
+  A:\
+  F7           F70
+  F71          F72
+  F73          F74
+  F75          F76
+  F77          F78
+  F79
+  Ok
+  KILL"F1
+  Ok
+  SAVE"G
+  Ok
+  SAVE"H
+  Too many files<07>
+  Ok
+END
+      disk: G           attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: F2          attributes 20 size 1, 1 clusters, sum 83DCEFB7 b'1'
+      disk: F3          attributes 20 size 1, 1 clusters, sum 1AD5BE0D b'2'
+      disk: F4          attributes 20 size 1, 1 clusters, sum 6DD28E9B b'3'
+      disk: F5          attributes 20 size 1, 1 clusters, sum F3B61B38 b'4'
+      disk: F6          attributes 20 size 1, 1 clusters, sum 84B12BAE b'5'
+      disk: F7          attributes 20 size 1, 1 clusters, sum 1DB87A14 b'6'
+      disk: F8          attributes 20 size 1, 1 clusters, sum 6ABF4A82 b'7'
+      disk: F9          attributes 20 size 1, 1 clusters, sum FA005713 b'8'
+      disk: F10         attributes 20 size 1, 1 clusters, sum 8D076785 b'9'
+      disk: F11         attributes 20 size 2, 1 clusters, sum A15D25E1 b'10'
+      disk: F12         attributes 20 size 2, 1 clusters, sum D65A1577 b'11'
+      disk: F13         attributes 20 size 2, 1 clusters, sum 4F5344CD b'12'
+      disk: F14         attributes 20 size 2, 1 clusters, sum 3854745B b'13'
+      disk: F15         attributes 20 size 2, 1 clusters, sum A630E1F8 b'14'
+      disk: F16         attributes 20 size 2, 1 clusters, sum D137D16E b'15'
+      disk: F17         attributes 20 size 2, 1 clusters, sum 483E80D4 b'16'
+      disk: F18         attributes 20 size 2, 1 clusters, sum 3F39B042 b'17'
+      disk: F19         attributes 20 size 2, 1 clusters, sum AF86ADD3 b'18'
+      disk: F20         attributes 20 size 2, 1 clusters, sum D8819D45 b'19'
+      disk: F21         attributes 20 size 2, 1 clusters, sum 8A707622 b'20'
+      disk: F22         attributes 20 size 2, 1 clusters, sum FD7746B4 b'21'
+      disk: F23         attributes 20 size 2, 1 clusters, sum 647E170E b'22'
+      disk: F24         attributes 20 size 2, 1 clusters, sum 13792798 b'23'
+      disk: F25         attributes 20 size 2, 1 clusters, sum 8D1DB23B b'24'
+      disk: F26         attributes 20 size 2, 1 clusters, sum FA1A82AD b'25'
+      disk: F27         attributes 20 size 2, 1 clusters, sum 6313D317 b'26'
+      disk: F28         attributes 20 size 2, 1 clusters, sum 1414E381 b'27'
+      disk: F29         attributes 20 size 2, 1 clusters, sum 84ABFE10 b'28'
+      disk: F30         attributes 20 size 2, 1 clusters, sum F3ACCE86 b'29'
+      disk: F31         attributes 20 size 2, 1 clusters, sum 936B4763 b'30'
+      disk: F32         attributes 20 size 2, 1 clusters, sum E46C77F5 b'31'
+      disk: F33         attributes 20 size 2, 1 clusters, sum 7D65264F b'32'
+      disk: F34         attributes 20 size 2, 1 clusters, sum 0A6216D9 b'33'
+      disk: F35         attributes 20 size 2, 1 clusters, sum 9406837A b'34'
+      disk: F36         attributes 20 size 2, 1 clusters, sum E301B3EC b'35'
+      disk: F37         attributes 20 size 2, 1 clusters, sum 7A08E256 b'36'
+      disk: F38         attributes 20 size 2, 1 clusters, sum 0D0FD2C0 b'37'
+      disk: F39         attributes 20 size 2, 1 clusters, sum 9DB0CF51 b'38'
+      disk: F40         attributes 20 size 2, 1 clusters, sum EAB7FFC7 b'39'
+      disk: F41         attributes 20 size 2, 1 clusters, sum DC2AD1A4 b'40'
+      disk: F42         attributes 20 size 2, 1 clusters, sum AB2DE132 b'41'
+      disk: F43         attributes 20 size 2, 1 clusters, sum 3224B088 b'42'
+      disk: F44         attributes 20 size 2, 1 clusters, sum 4523801E b'43'
+      disk: F45         attributes 20 size 2, 1 clusters, sum DB4715BD b'44'
+      disk: F46         attributes 20 size 2, 1 clusters, sum AC40252B b'45'
+      disk: F47         attributes 20 size 2, 1 clusters, sum 35497491 b'46'
+      disk: F48         attributes 20 size 2, 1 clusters, sum 424E4407 b'47'
+      disk: F49         attributes 20 size 2, 1 clusters, sum D2F15996 b'48'
+      disk: F50         attributes 20 size 2, 1 clusters, sum A5F66900 b'49'
+      disk: F51         attributes 20 size 2, 1 clusters, sum C531E0E5 b'50'
+      disk: F52         attributes 20 size 2, 1 clusters, sum B236D073 b'51'
+      disk: F53         attributes 20 size 2, 1 clusters, sum 2B3F81C9 b'52'
+      disk: F54         attributes 20 size 2, 1 clusters, sum 5C38B15F b'53'
+      disk: F55         attributes 20 size 2, 1 clusters, sum C25C24FC b'54'
+      disk: F56         attributes 20 size 2, 1 clusters, sum B55B146A b'55'
+      disk: F57         attributes 20 size 2, 1 clusters, sum 2C5245D0 b'56'
+      disk: F58         attributes 20 size 2, 1 clusters, sum 5B557546 b'57'
+      disk: F59         attributes 20 size 2, 1 clusters, sum CBEA68D7 b'58'
+      disk: F60         attributes 20 size 2, 1 clusters, sum BCED5841 b'59'
+      disk: F61         attributes 20 size 2, 1 clusters, sum EE1CB326 b'60'
+      disk: F62         attributes 20 size 2, 1 clusters, sum 991B83B0 b'61'
+      disk: F63         attributes 20 size 2, 1 clusters, sum 0012D20A b'62'
+      disk: F64         attributes 20 size 2, 1 clusters, sum 7715E29C b'63'
+      disk: F65         attributes 20 size 2, 1 clusters, sum E971773F b'64'
+      disk: F66         attributes 20 size 2, 1 clusters, sum 9E7647A9 b'65'
+      disk: F67         attributes 20 size 2, 1 clusters, sum 077F1613 b'66'
+      disk: F68         attributes 20 size 2, 1 clusters, sum 70782685 b'67'
+      disk: F69         attributes 20 size 2, 1 clusters, sum E0C73B14 b'68'
+      disk: F70         attributes 20 size 2, 1 clusters, sum 97C00B82 b'69'
+      disk: F71         attributes 20 size 2, 1 clusters, sum F7078267 b'70'
+      disk: F72         attributes 20 size 2, 1 clusters, sum 8000B2F1 b'71'
+      disk: F73         attributes 20 size 2, 1 clusters, sum 1909E34B b'72'
+      disk: F74         attributes 20 size 2, 1 clusters, sum 6E0ED3DD b'73'
+      disk: F75         attributes 20 size 2, 1 clusters, sum F06A467E b'74'
+      disk: F76         attributes 20 size 2, 1 clusters, sum 876D76E8 b'75'
+      disk: F77         attributes 20 size 2, 1 clusters, sum 1E642752 b'76'
+      disk: F78         attributes 20 size 2, 1 clusters, sum 696317C4 b'77'
+      disk: F79         attributes 20 size 2, 1 clusters, sum F9DC0A55 b'78'
+      disk: F80         attributes 20 size 2, 1 clusters, sum 8EDB3AC3 b'79'
+      disk: F81         attributes 20 size 2, 1 clusters, sum 709F9EA8 b'80'
+      disk: F82         attributes 20 size 2, 1 clusters, sum 0798AE3E b'81'
+      disk: F83         attributes 20 size 2, 1 clusters, sum 9E91FF84 b'82'
+      disk: F84         attributes 20 size 2, 1 clusters, sum E996CF12 b'83'
+      disk: F85         attributes 20 size 2, 1 clusters, sum 77F25AB1 b'84'
+      disk: F86         attributes 20 size 2, 1 clusters, sum 00F56A27 b'85'
+      disk: F87         attributes 20 size 2, 1 clusters, sum 99FC3B9D b'86'
+      disk: F88         attributes 20 size 2, 1 clusters, sum EEFB0B0B b'87'
+      disk: F89         attributes 20 size 2, 1 clusters, sum 7E44169A b'88'
+      disk: F90         attributes 20 size 2, 1 clusters, sum 0943260C b'89'
+      disk: F91         attributes 20 size 2, 1 clusters, sum 6984AFE9 b'90'
+      disk: F92         attributes 20 size 2, 1 clusters, sum 1E839F7F b'91'
+      disk: F93         attributes 20 size 2, 1 clusters, sum 878ACEC5 b'92'
+      disk: F94         attributes 20 size 2, 1 clusters, sum F08DFE53 b'93'
+      disk: F95         attributes 20 size 2, 1 clusters, sum 6EE96BF0 b'94'
+      disk: F96         attributes 20 size 2, 1 clusters, sum 19EE5B66 b'95'
+      disk: F97         attributes 20 size 2, 1 clusters, sum 80E70ADC b'96'
+      disk: F98         attributes 20 size 2, 1 clusters, sum F7E03A4A b'97'
+      disk: F99         attributes 20 size 2, 1 clusters, sum 675F27DB b'98'
+      disk: F100        attributes 20 size 2, 1 clusters, sum 1058174D b'99'
+      disk: F101        attributes 20 size 3, 1 clusters, sum 237750EA b'100'
+      disk: F102        attributes 20 size 3, 1 clusters, sum 5470607C b'101'
+      disk: F103        attributes 20 size 3, 1 clusters, sum CD7931C6 b'102'
+      disk: F104        attributes 20 size 3, 1 clusters, sum BA7E0150 b'103'
+      disk: F105        attributes 20 size 3, 1 clusters, sum 241A94F3 b'104'
+      disk: F106        attributes 20 size 3, 1 clusters, sum 531DA465 b'105'
+      disk: F107        attributes 20 size 3, 1 clusters, sum CA14F5DF b'106'
+      disk: F108        attributes 20 size 3, 1 clusters, sum BD13C549 b'107'
+      disk: F109        attributes 20 size 3, 1 clusters, sum 2DACD8D8 b'108'
+      disk: G1          attributes 20 size 1, 1 clusters, sum 2F6016F7 b'\x1a'
+      disk: G2          attributes 20 size 1, 1 clusters, sum 2F6016F7 b'\x1a'
+      disk: D           attributes 10 size 0, 1 clusters, sum 00000000
+== devices
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  OPEN"CON"FOR OUTPUT AS#1:PRINT#1,"to con":CLOSE
+  to con
+  Ok
+  OPEN"PRN"FOR OUTPUT AS#1:PRINT#1,"to prn":CLOSE
+  Ok
+  OPEN"NUL"FOR OUTPUT AS#1:PRINT#1,"to nul":CLOSE
+  Ok
+  OPEN"NUL"FOR INPUT AS#1:PRINT EOF(1):CLOSE
+  -1
+  Ok
+  OPEN"CRT:"FOR OUTPUT AS#1:PRINT#1,"crt":CLOSE
+  crt
+  Ok
+  OPEN"LPT:"FOR OUTPUT AS#1:PRINT#1,"lpt":CLOSE
+  Ok
+  SAVE"CON
+  <FF><00><00>
+  Ok
+  10 PRINT 1
+  SAVE"CON
+  <FF>      <80>
+  <00><91> <12><00><00><00>
+  Ok
+  SAVE"CON",A
+  10 PRINT 1
+  Ok
+  SAVE"PRN",A
+  Ok
+  OPEN"CON"FOR INPUT AS#1
+  LINE INPUT#1,A$:PRINT A$
+  Ok
+  typed text
+  Syntax error<07>
+  Ok
+  CLOSE
+  Ok
+  OPEN"AUX"FOR OUTPUT AS#1:PRINT#1,"x":CLOSE
+  Ok
+  OPEN"X:Y"FOR OUTPUT AS#1
+  Bad drive name<07>
+  Ok
+  OPEN"MEM:Y"FOR OUTPUT AS#1
+  Disk offline<07>
+  Ok
+  FILES
+  File not found<07>
+  Ok
+END
+PRINTER
+  to prn
+  lpt
+  10 PRINT 1
+== autoexec
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  AUTO RUNS
+  Ok
+  PRINT A
+   5
+  Ok
+  LIST
+  10 PRINT "AUTO RUNS"
+  20 A=5
+  Ok
+END
+      disk: AUTOEXECBAS attributes 20 size 31, 1 clusters, sum 3BC8BB30 b'10 PRINT "AUTO RUNS"\r\n20 A=5\r\n\x1a'
+== autoexec2
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Syntax error<07> in 10
+  Ok
+  LIST
+  10 PRINT AUTO RUNS
+  20 GOTO
+  Ok
+END
+      disk: AUTOEXECBAS attributes 20 size 30, 1 clusters, sum 83C3E271 b'10 PRINT AUTO RUNS\r\n20 GOTO\r\n\x1a'
+      disk: REBOOT  BAT attributes 20 size 8, 1 clusters, sum E7BF3A18 b'ECHO x\r\n'
+== nosystem
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL SYSTEM
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  PRINT"still"
+  still
+  Ok
+  CALL SYSTEM("DIR")
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL SYSTEM()
+  Syntax error<07>
+  Ok
+  CALL SYSTEM(5)
+  Type mismatch<07>
+  Ok
+  CALL SYSTEM("")
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  _SYSTEM:PRINT"next"
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  PRINT"end"
+  end
+  Ok
+END
+      disk: A       TXT attributes 20 size 5, 1 clusters, sum D0E0396A b'alpha'
+== format
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL FORMAT
+  Drive name? (A,B)
+  A
+  1 - Single Side
+  2 - Double Side
+  ?
+  1
+  Strike a key when ready
+  Format complete
+  Ok
+  FILES
+  File not found<07>
+  Ok
+  CALL FORMAT
+  Drive name? (A,B)
+  B
+  1 - Single Side
+  2 - Double Side
+  ?
+  3
+  Strike a key when ready
+  Invalid parameter
+  Ok
+  PRINT"end"
+  end
+  Ok
+  CALL FORMAT("A:")
+  Syntax error<07>
+  Ok
+  PRINT"end"
+  end
+  Ok
+END
+      DISK FAULT: the FATs differ
+== format2
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL FORMAT
+  Drive name? (A,B)
+  Aborted
+  Ok
+  PRINT 1
+   1
+  Ok
+  CALL FORMAT
+  Drive name? (A,B)
+  A
+  1 - Single Side
+  2 - Double Side
+  ?
+  Aborted
+  Ok
+  PRINT 2
+   2
+  Ok
+  CALL FORMAT
+  Drive name? (A,B)
+  A
+  1 - Single Side
+  2 - Double Side
+  ?
+  1
+  Strike a key when ready
+  Aborted
+  Ok
+  PRINT 3
+   3
+  Ok
+  CALL FORMAT
+  Drive name? (A,B)
+  A
+  1 - Single Side
+  2 - Double Side
+  ?
+  2
+  Strike a key when ready
+  Not ready
+  Ok
+  PRINT ERR
+   0
+  Ok
+END
+== fields
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  10 OPEN"CON"FOR INPUT AS 1
+  20 LINE INPUT#1,A$:PRINT"[";A$;"]":GOTO 20
+  OPEN"Q"FOR OUTPUT AS 1:PRINT#1,STRING$(28,"z");:CLOSE
+  Ok
+  OPEN"Q"AS 1 LEN=20:FIELD 1,20 AS A$:GET 1,2:PRINT LOF(1);LOC(1);A$;"|";ASC(MID$(A$,15,1))
+   29  2 zzzzzzzz<1A>zzzzzzzzzzz| 122
+  Ok
+  GET 1,3
+  Input past end<07>
+  Ok
+  PRINT LOC(1)
+   2
+  Ok
+  CLOSE
+  Ok
+  PRINT CVI(MKI$(2));CVD(MKD$(2));CVS(MKS$(2));CVS(MKS$(1.23456789));CVS(MKS$(999999.9));CVS(MKS$(-3.5E-9));CVD(MKD$(1.23456789));CVS(MKS$(0))
+   2  2  2  1.23457  1000000 -3.5E-09
+   1.23456789  0
+  Ok
+  RUN
+  one
+  [one]
+  two
+  [two]
+END
+      disk: RO      TXT attributes 20 size 1, 1 clusters, sum 8CDC1683 b'x'
+      disk: Q           attributes 20 size 29, 1 clusters, sum 65523D80 b'zzzzzzzzzzzzzzzzzzzzzzzzzzzz\x1a'
+== pathlen
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 1000:J=58
+  Ok
+  10 J=J+1:IF J>66 THEN END
+  15 ON ERROR GOTO 50
+  20 A$="A:\"+STRING$(J-3,"x"):PRINT J;:FILES A$
+  50 PRINT ERR;:RESUME 10
+  J=58:GOTO 10
+   59
+   53  60
+   53  61
+   53  62
+   53  63
+   53  64  56  65  56  66  56
+  Ok
+  20 A$="A:"+STRING$(J-4,"x")+"\Y":PRINT J;:FILES A$
+  J=58:GOTO 10
+   59
+   74  60
+   74  61
+   74  62
+   74  63
+   74  64  56  65  56  66  56
+  Ok
+  20 A$="A:"+STRING$(J-4,"x")+"\Y":PRINT J;:CALL MKDIR(A$)
+  J=58:GOTO 10
+   59  74  60  74  61  74  62  74  63
+   74  64  56  65  56  66  56
+  Ok
+END
+== seqfile2
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 3000:MAXFILES=3
+  Ok
+  OPEN"S1"FOR OUTPUT AS 1:PRINT#1,STRING$(200,"a");STRING$(200,"b");STRING$(200,"c");:PRINT LOF(1);LOC(1)
+   512  512
+  Ok
+  FILES,L
+  A:\
+  S1           ----a          0
+  Ok
+  CLOSE:FILES,L
+  A:\
+  S1           ----a        601
+  Ok
+  OPEN"S1"FOR INPUT AS 1:A$=INPUT$(200,1):B$=INPUT$(200,1):PRINT LEFT$(B$,3);LOC(1);EOF(1)
+  bbb 512  0
+  Ok
+  A$=INPUT$(200,1):PRINT EOF(1);LOC(1);LEFT$(A$,3)
+  -1  601 ccc
+  Ok
+  PRINT INPUT$(1,1)
+  Input past end<07>
+  Ok
+  CLOSE
+  Ok
+  OPEN"S1"FOR APPEND AS 1:PRINT LOF(1);LOC(1):PRINT#1,STRING$(250,"d"):PRINT LOF(1);LOC(1):CLOSE
+   601  600
+   601  600
+  Ok
+  OPEN"S1"FOR INPUT AS 1:PRINT LOF(1):FOR I=1TO 3:LINE INPUT#1,A$:PRINT LEN(A$);LOC(1);EOF(1):NEXT
+   853
+   255  256  0
+   255  512  0
+   255  768  0
+  Ok
+  CLOSE
+  Ok
+  OPEN"S1"FOR INPUT AS 1:OPEN"S2"FOR OUTPUT AS 2:OPEN"S3"AS 3
+  Ok
+  PRINT LOF(1);LOF(2);LOF(3)
+   853  0  0
+  Ok
+  OPEN"S1"FOR OUTPUT AS 2
+  File already open<07>
+  Ok
+  OPEN"S1"FOR APPEND AS 2
+  File already open<07>
+  Ok
+  OPEN"S1"AS 2
+  File already open<07>
+  Ok
+  FILES"S1
+  A:\
+  S1
+  Ok
+  KILL"S2
+  File still open<07>
+  Ok
+  NAME"S2"AS"S9
+  File still open<07>
+  Ok
+  COPY"S2"TO"S8
+  Ok
+  COPY"S1"TO"S2
+  File still open<07>
+  Ok
+  CLOSE#2,#3
+  Ok
+  LINE INPUT#1,A$:PRINT LEN(A$)
+   255
+  Ok
+  CLOSE
+  Ok
+  OPEN"Z1"FOR OUTPUT AS 1:PRINT#1,CHR$(26);"after";CHR$(0):CLOSE
+  Ok
+  OPEN"Z1"FOR INPUT AS 1:PRINT EOF(1);LOF(1):CLOSE
+  -1  10
+  Ok
+  OPEN"Z1"FOR APPEND AS 1:PRINT#1,"more":CLOSE
+  Ok
+  OPEN"Z1"AS 1 LEN=1:FIELD 1,1 AS A$:FOR I=1 TO LOF(1):GET 1,I:PRINT ASC(A$);:NEXT:CLOSE
+   109  111  114  101  13  10  26  13
+   10  26
+  Ok
+  OPEN"E"FOR OUTPUT AS 1:CLOSE:OPEN"E"FOR INPUT AS 1:PRINT EOF(1);LOF(1);LOC(1):CLOSE
+  -1  1  1
+  Ok
+  KILL"E":OPEN"E"AS 1:CLOSE:OPEN"E"FOR INPUT AS 1:PRINT EOF(1);LOF(1);LOC(1):CLOSE
+  -1  0  0
+  Ok
+  OPEN"E"FOR APPEND AS 1:PRINT LOF(1);LOC(1):PRINT#1,"e":CLOSE
+   0  0
+  Ok
+  PRINT VARPTR(#1)-PEEK(&HFC4A)-256*PEEK(&HFC4B);VARPTR(#0)-VARPTR(#1)
+  -66331 -265
+  Ok
+  OPEN"S1"FOR INPUT AS 1:B=VARPTR(#1):PRINT PEEK(B);PEEK(B+1);PEEK(B+3);PEEK(B+4);PEEK(B+6);PEEK(B+7);PEEK(B+9):CLOSE
+   1  5  97  0  0  0  97
+  Ok
+  OPEN"S4"FOR OUTPUT AS 1:B=VARPTR(#1):PRINT#1,"abc";:PRINT PEEK(B);PEEK(B+1);PEEK(B+3);PEEK(B+4);PEEK(B+6);PEEK(B+7);PEEK(B+9);PEEK(B+11)
+   2  5  0  0  3  0  97  99
+  Ok
+  END
+  Ok
+  OPEN"S5"FOR OUTPUT AS 1
+  Ok
+  NEW
+  Ok
+  OPEN"S5"FOR OUTPUT AS 1:PRINT#1,"x"
+  Ok
+  CLEAR
+  Ok
+  OPEN"S5"FOR INPUT AS 1:PRINT INPUT$(1,1)
+  x
+  Ok
+  RUN
+  Ok
+  OPEN"S5"FOR INPUT AS 1:PRINT INPUT$(1,1)
+  x
+  Ok
+  MAXFILES=1
+  Ok
+  OPEN"S5"FOR INPUT AS 1:PRINT INPUT$(1,1)
+  x
+  Ok
+  LOAD"S1
+  Direct statement in file<07>
+  Ok
+  10 INPUT#1,A$:PRINT A$
+  SAVE"P1
+  Ok
+  LOAD"P1"
+  Ok
+  RUN"P1",R
+  File not OPEN<07> in 10
+  Ok
+  FILES
+  A:\
+  S1           S2
+  S3           S8
+  Z1           E
+  S4           S5
+  P1
+  Ok
+END
+      disk: S1          attributes 20 size 853, 1 clusters, sum 6E12303F
+      disk: S2          attributes 20 size 1, 1 clusters, sum 2F6016F7 b'\x1a'
+      disk: S3          attributes 20 size 0, 0 clusters, sum 00000000 b''
+      disk: S8          attributes 20 size 0, 0 clusters, sum 00000000 b''
+      disk: Z1          attributes 20 size 10, 1 clusters, sum B56D624B b'more\r\n\x1a\r\n\x1a'
+      disk: E           attributes 20 size 4, 1 clusters, sum 22E95A8E b'e\r\n\x1a'
+      disk: S4          attributes 20 size 4, 1 clusters, sum 5A3F912A b'abc\x1a'
+      disk: S5          attributes 20 size 4, 1 clusters, sum 809AD5CC b'x\r\n\x1a'
+      disk: P1          attributes 20 size 19, 1 clusters, sum 2FFFB497 b'\xff\x11\x80\n\x00\x85#\x12,A$:\x91 A$\x00\x00\x00'
+== killname2
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL MKDIR("EE"):CALL MKDIR("EE\FF")
+  Ok
+  SAVE"EE\P1":SAVE"EE\P2"
+  Ok
+  NAME"A.TXT"AS"*.DAT":FILES
+  A:\
+  A       .DAT B       .TXT
+  C       .DAT READ    .ME
+  EE
+  Ok
+  NAME"*.DAT"AS"*.BAK":FILES
+  A:\
+  A       .BAK B       .TXT
+  C       .BAK READ    .ME
+  EE
+  Ok
+  NAME"*.TXT"AS"X.X":FILES
+  A:\
+  A       .BAK X       .X
+  C       .BAK READ    .ME
+  EE
+  Ok
+  NAME"B.*"AS"?6.*":FILES
+  File not found<07>
+  Ok
+  NAME"EE\P?"AS"Q?":FILES"EE
+  A:\EE
+  .            ..
+  FF           Q1
+  Q2
+  Ok
+  NAME"EE\FF"AS"GG":FILES"EE
+  File not found<07>
+  Ok
+  NAME"EE\Q1"AS"\Q3
+  Bad file name<07>
+  Ok
+  NAME"EE\Q1"AS""
+  Bad file name<07>
+  Ok
+  NAME"EE\Q1"
+  Syntax error<07>
+  Ok
+  NAME"EE\Q1"AS
+  Missing operand<07>
+  Ok
+  NAME"EE\Q1","Q3"
+  Syntax error<07>
+  Ok
+  NAME"EE\Q1"AS"B:Q3
+  Bad file name<07>
+  Ok
+  NAME"EE\Q1"AS"H:Q3
+  Bad drive name<07>
+  Ok
+  NAME"EE\Q1"AS"Q2
+  File already exists<07>
+  Ok
+  KILL"EE\Q1
+  Ok
+  KILL"EE\*.*
+  Ok
+  KILL"EE\FF
+  File not found<07>
+  Ok
+  KILL"EE\":PRINT"next"
+  File not found<07>
+  Ok
+  SAVE"EE\P1":KILL"EE":FILES"EE
+  File not found<07>
+  Ok
+  KILL"EE\P*",1
+  Syntax error<07>
+  Ok
+  KILL"A:*.X":PRINT"next"
+  next
+  Ok
+  KILL"CON
+  Ok
+  NAME"CON"AS"X
+  Ok
+  KILL"H:X
+  Bad drive name<07>
+  Ok
+  KILL"NO\X
+  Directory not found<07>
+  Ok
+  KILL"*.ZZZ
+  File not found<07>
+  Ok
+  FILES
+  A:\
+  A       .BAK C       .BAK
+  READ    .ME  EE
+  Ok
+END
+      disk: A       BAK attributes 20 size 3, 1 clusters, sum F007732D b'aaa'
+      disk: C       BAK attributes 20 size 3, 1 clusters, sum 2FBBA4ED b'ccc'
+      disk: READ    ME  attributes 20 size 2, 1 clusters, sum 81DD7542 b'ro'
+      disk: EE          attributes 10 size 0, 1 clusters, sum 00000000
+      disk: EE\FF          attributes 10 size 0, 1 clusters, sum 00000000
+      disk: EE\P1          attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+== copy2
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL MKDIR("DD")
+  Ok
+  CALL MKDIR("DD\EE")
+  Ok
+  COPY"*.*"TO"DD\":FILES"DD
+  A:\DD
+  .            ..
+  EE           A       .TXT
+  B       .TXT C       .TXT
+  Ok
+  COPY"DD"TO"DD\EE\":FILES"DD\EE
+  File not found<07>
+  Ok
+  COPY"DD\"TO"*.NEW":FILES
+  A:\
+  A       .TXT B       .TXT
+  C       .TXT DD
+  A       .NEW B       .NEW
+  C       .NEW
+  Ok
+  CALL CHDIR("DD\EE"):COPY"\A.TXT":FILES
+  A:\DD\EE
+  .            ..
+  A       .TXT
+  Ok
+  COPY"\B.TXT"TO"..\Q":FILES"..
+  A:\DD
+  .            ..
+  EE           A       .TXT
+  B       .TXT C       .TXT
+  Q
+  Ok
+  COPY"..\Q"TO"Q\Z
+  Directory not found<07>
+  Ok
+  COPY"\C.TXT"TO"\C.TXT
+  File still open<07>
+  Ok
+  COPY"\C.TXT"TO"B:":PRINT"next"
+  Insert disk for drive B:
+  and strike a key when ready
+  Insert disk for drive A:
+  and strike a key when ready
+  next
+  Ok
+  ine one
+  Syntax error<07>
+  Ok
+  line two
+  Syntax error<07>
+  Ok
+  <1A>
+  COPY"NUL"TO"NN":FILES
+  A:\DD\EE
+  .            ..
+  A       .TXT NN
+  Ok
+  COPY"\C.TXT"TO"CON
+  gamma
+  Ok
+  COPY"\C.TXT",A
+  Syntax error<07>
+  Ok
+  CALL CHDIR("\")
+  Ok
+END
+      disk: A       TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: B       TXT attributes 20 size 7, 1 clusters, sum 59E14891 b'beta\r\n\x1a'
+      disk: C       TXT attributes 20 size 5, 1 clusters, sum C443D071 b'gamma'
+      disk: DD          attributes 10 size 0, 1 clusters, sum 00000000
+      disk: DD\EE          attributes 10 size 0, 1 clusters, sum 00000000
+      disk: DD\EE\A       TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: DD\EE\NN          attributes 20 size 0, 0 clusters, sum 00000000 b''
+      disk: DD\A       TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: DD\B       TXT attributes 20 size 7, 1 clusters, sum 59E14891 b'beta\r\n\x1a'
+      disk: DD\C       TXT attributes 20 size 5, 1 clusters, sum C443D071 b'gamma'
+      disk: DD\Q           attributes 20 size 7, 1 clusters, sum 59E14891 b'beta\r\n\x1a'
+      disk: A       NEW attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: B       NEW attributes 20 size 7, 1 clusters, sum 59E14891 b'beta\r\n\x1a'
+      disk: C       NEW attributes 20 size 5, 1 clusters, sum C443D071 b'gamma'
+      the other disk:
+      disk: OTHER   TXT attributes 20 size 17, 1 clusters, sum D1EB530F b'the other disk\r\n\x1a'
+      disk: A       TXT attributes 20 size 7, 1 clusters, sum 2DDF5E4A b'other a'
+== errors2
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  10 ON ERROR GOTO 100
+  20 A$=DSKI$(0,1440)
+  30 BSAVE"NO\X",0,1
+  40 OPEN"X"AS#1:OPEN"X"AS#1
+  45 CLOSE:GET#1,1
+  50 COPY"A.TXT"TO"A.TXT
+  55 COPY"NN"TO"NN
+  60 CALL MKDIR("CON")
+  61 CALL MKDIR("X"):SAVE"X
+  62 OPEN"X\"FOR OUTPUT AS#1
+  63 LOAD"X\Y\Z
+  64 CALL RAMDISK(100):CALL RAMDISK(10)
+  65 CALL RMDIR("H:\")
+  66 CALL RMDIR(".")
+  67 CALL CHDIR("H:X\Y\Z")
+  68 CALL CHDIR("::")
+  69 CALL MKDIR("X\1234567890123456789012345678901234567890123456789012345678901234567890")
+  70 OPEN"A.TXT"FOR INPUT AS#1:GET#1,1:CLOSE
+  71 CLOSE:FIELD#1,3 AS A$
+  72 PRINT CVI("a")
+  73 OPEN"X>Y"FOR OUTPUT AS#1
+  74 SAVE"X\
+  75 MERGE"X
+  76 KILL"X
+  77 NAME"X"AS"Y
+  78 BLOAD"X
+  79 FILES"X\*.Q
+  80 END
+  100 PRINT ERR;ERL:RESUME NEXT
+  RUN
+   70  20
+   5  30
+   54  40
+   59  45
+   53  50
+   53  55
+   193  60
+   65  61
+   74  62
+   74  63
+   75  64
+   53  65
+   53  66
+   74  67
+   56  68
+   56  69
+   53  70
+   59  70
+   59  71
+   5  72
+   56  73
+   74  74
+   61  75
+   53  77
+   53  78
+   74  79
+  Ok
+  NEW
+  Ok
+  CALL MKDIR("CON")
+  Unprintable error<07>
+  Ok
+  A$=STRING$(70,"x"):CALL CHDIR(A$)
+  Bad file name<07>
+  Ok
+  FILES A$
+  Bad file name<07>
+  Ok
+END
+== cells
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  10 DEF FNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))
+  20 PRINT FNW$(&HFC4A);" ";FNW$(&HF349);" ";FNW$(&HF34B);" ";FNW$(&HF34D);" ";FNW$(&HF34F);" ";FNW$(&HF351);" ";FNW$(&HF353)
+  30 PRINT FNW$(&HF672);" ";FNW$(&HF674);" ";FNW$(&HF860);" ";FNW$(&HF69B);" ";FNW$(&HF676);" ";FNW$(&HF6C2);" ";FNW$(&HF862)
+  40 PRINT PEEK(&HF313);PEEK(&HF348);PEEK(&HF85F);PEEK(&HF2E1);PEEK(&HF306)
+  50 A$=DSKI$(0,0):PRINT FNW$(&HF351);" ";PEEK(PEEK(&HF351)+256*PEEK(&HF352)+21)
+  RUN
+  E5E8 E7F5 E7F5 EF82 200 E5F5 F182
+  E3D0 E308 E3D2 E3D0 8001 8146 E3DF
+   34  1  1  0  0
+  E5F5  249
+  Ok
+  MAXFILES=3
+  Ok
+  RUN
+  E5E8 E7F5 E7F5 EF82 200 E5F5 F182
+  E1BA E0F2 E1BC E1BA 8001 8146 E1CD
+   34  1  3  0  0
+  E5F5  249
+  Ok
+  NEW
+  Ok
+END
+== names
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 1000
+  Ok
+  SAVE"AB CD EF
+  Bad file name<07>
+  Ok
+  SAVE"AB  C
+  Ok
+  SAVE" X
+  Bad file name<07>
+  Ok
+  SAVE"X Y.BAS
+  Bad file name<07>
+  Ok
+  SAVE"X.Y Z
+  Bad file name<07>
+  Ok
+  SAVE"A+B
+  Bad file name<07>
+  Ok
+  SAVE"A/B
+  Bad file name<07>
+  Ok
+  SAVE"A:Q R
+  Ok
+  SAVE"Q=S
+  Bad file name<07>
+  Ok
+  SAVE"T,U
+  Bad file name<07>
+  Ok
+  SAVE"V;W
+  Bad file name<07>
+  Ok
+  SAVE"[X]
+  Bad file name<07>
+  Ok
+  SAVE".
+  Bad file name<07>
+  Ok
+  SAVE"..
+  Bad file name<07>
+  Ok
+  SAVE".BAS
+  Bad file name<07>
+  Ok
+  SAVE"M.
+  Ok
+  SAVE"N.B.
+  Bad file name<07>
+  Ok
+  SAVE"12345678.123
+  Ok
+  SAVE"123456789
+  Ok
+  SAVE"1.1234
+  Ok
+  SAVE"\\K1
+  Bad file name<07>
+  Ok
+  SAVE"\ K2
+  Bad file name<07>
+  Ok
+  SAVE"A:\K3 X
+  Bad file name<07>
+  Ok
+  SAVE"A:\K4+X
+  Bad file name<07>
+  Ok
+  SAVE"A:\123456789
+  Ok
+  SAVE"K5
+  Ok
+  SAVE"K6"+CHR$(9)+"X"
+  Bad file name<07>
+  Ok
+  SAVE"K7"+CHR$(0)+"X"
+  Bad file name<07>
+  Ok
+  SAVE"K8"+CHR$(1)
+  Bad file name<07>
+  Ok
+  SAVE"K"+CHR$(233)+CHR$(200)
+  Ok
+  SAVE"\K"+CHR$(233)+CHR$(200)
+  Ok
+  SAVE"^K9
+  Ok
+  SAVE"'K
+  Ok
+  SAVE"{}~`
+  Ok
+  SAVE"\{}~`
+  Ok
+  SAVE"K>L
+  Bad file name<07>
+  Ok
+  SAVE"\K>L
+  Bad file name<07>
+  Ok
+  SAVE"\K|M
+  Bad file name<07>
+  Ok
+  SAVE"K|M
+  Bad file name<07>
+  Ok
+  SAVE"\K,N
+  Bad file name<07>
+  Ok
+  SAVE"\K;O
+  Bad file name<07>
+  Ok
+  SAVE"\K=P
+  Bad file name<07>
+  Ok
+  LOAD"AB CD EF
+  Bad file name<07>
+  Ok
+  OPEN"X Y"FOR OUTPUT AS 1:CLOSE
+  Ok
+  FILES"AB CD EF
+  Bad file name<07>
+  Ok
+  KILL"A:Q R
+  Ok
+  NAME"T,U"AS"T V
+  Bad file name<07>
+  Ok
+  BSAVE"BS X",0,1
+  Illegal function call<07>
+  Ok
+  COPY"BS X"TO"BS Y
+  File not found<07>
+  Ok
+  FILES
+  A:\
+  AB      .C   M
+  12345678.123 12345678.9
+  1       .123 12345678
+  K5           K<E9><C8>
+  ^K9          'K
+  {}~`         X       .Y
+  Ok
+END
+      disk: AB      C   attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: M           attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: 12345678123 attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: 123456789   attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: 1       123 attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: 12345678    attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: K5          attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: KéÈ         attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: ^K9         attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: 'K          attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: {}~`        attributes 20 size 3, 1 clusters, sum 41D9EDFF b'\xff\x00\x00'
+      disk: X       Y   attributes 20 size 1, 1 clusters, sum 2F6016F7 b'\x1a'
+== dosbasic
+START
+  <07><cls>MSX-DOS version 2.30
+  zerobas-dos, BSD-2-Clause
+  from AUTOEXEC.BAT A:
+  A>REM
+  A>
+  SET FOO=BAR
+  A>
+  VERIFY ON
+  A>
+  MD SUB
+  A>
+  CD SUB
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  FILES
+  A:\SUB
+  .            ..
+  Ok
+  PRINT PEEK(&HF340);FRE(0)
+   243  25335
+  Ok
+  LIST
+  Ok
+  CALL SYSTEM
+  from REBOOT.BAT A:
+  A>
+  CD
+  A:\SUB
+  A>
+  SET FOO
+  BAR
+  A>
+  VERIFY
+  VERIFY=ON
+  A>
+  BASIC \P.BAS
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  FROM P.BAS
+  Ok
+  A=5
+  Ok
+  CALL SYSTEM("ECHO typed by SYSTEM")
+  typed by SYSTEM
+  A>
+  CD
+  A:\SUB
+  A>
+  BASIC \P.BAS more
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Bad file name<07>
+  Ok
+  _SYSTEM("VER")
+  MSX-DOS kernel version 2.20
+  MSXDOS2.SYS version 2.30
+  COMMAND2.COM version 2.31
+  Copyright 2026 zerobas-dos (BSD)
+  A>
+  CALL BASIC
+  *** Unrecognized command
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL SYSTEM("NOFILE")
+  A>
+END
+      disk: AUTOEXECBAT attributes 20 size 27, 1 clusters, sum 3EB8EA46 b'ECHO from AUTOEXEC.BAT %1\r\n'
+      disk: REBOOT  BAT attributes 20 size 28, 1 clusters, sum 0D58D457 b'ECHO from REBOOT.BAT %1 %2\r\n'
+      disk: AUTOEXECBAS attributes 20 size 31, 1 clusters, sum 19438461 b'10 PRINT "FROM AUTOEXEC.BAS"\r\n\x1a'
+      disk: P       BAS attributes 20 size 24, 1 clusters, sum 8514B59F b'10 PRINT "FROM P.BAS"\r\n\x1a'
+      disk: SUB         attributes 10 size 0, 1 clusters, sum 00000000
+== dosbasic2
+START
+  <07><cls>MSX-DOS version 2.30
+  zerobas-dos, BSD-2-Clause
+  A>REM
+  A>
+  BASIC P
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  File not found<07>
+  Ok
+  CALL SYSTEM
+  A>
+  BASIC NOFILE.BAS
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  File not found<07>
+  Ok
+  CALL SYSTEM
+  A>
+  BASIC E.BAS
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Division by zero<07> in 10
+  Ok
+  CALL SYSTEM
+  A>
+  BASIC p.bas
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  FROM P.BAS
+  Ok
+  _SYSTEM
+  A>
+  BASIC "P.BAS"
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Bad file name<07>
+  Ok
+  _SYSTEM
+  A>
+  BASIC P2.BAS
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  SECOND
+  back
+  A>
+  BASIC  P2.BAS
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  SECOND
+  back
+  A>
+  BASIC B:P.BAS
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Insert disk for drive B:
+  and strike a key when ready
+  FROM P.BAS
+  Ok
+  SYSTEM
+  Syntax error<07>
+  Ok
+  BASIC AUTOEXEC.BAS
+  Syntax error<07>
+  Ok
+  _SYSTEM("")
+  Insert disk for drive A:
+  and strike a key when ready
+  A>SYSTEM("   ")
+  *** Unrecognized command
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  _SYSTEM("   ")
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 1000
+  Ok
+  _SYSTEM("ECHO "+STRING$(121,"X"))
+  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 1000
+  Ok
+  _SYSTEM("ECHO "+STRING$(122,"X"))
+  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+  A>
+  _SYSTEM
+  *** Unrecognized command
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 1000
+  Ok
+  _SYSTEM("ECHO "+STRING$(123,"X"))
+  *** Command too long
+  A>
+  _SYSTEM
+  *** Unrecognized command
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 1000
+  Ok
+  _SYSTEM("ECHO "+STRING$(200,"X"))
+  *** Command too long
+  A>
+END
+      disk: AUTOEXECBAS attributes 20 size 31, 1 clusters, sum 19438461 b'10 PRINT "FROM AUTOEXEC.BAS"\r\n\x1a'
+      disk: P       BAS attributes 20 size 24, 1 clusters, sum 8514B59F b'10 PRINT "FROM P.BAS"\r\n\x1a'
+      disk: E       BAS attributes 20 size 15, 1 clusters, sum BF696EF6 b'10 PRINT 1/0\r\n\x1a'
+      disk: P2      BAS attributes 20 size 45, 1 clusters, sum F632CA55 b'10 PRINT "SECOND":CALL SYSTEM("ECHO back")\r\n\x1a'
+== dosram
+START
+  <07><cls>MSX-DOS version 2.30
+  zerobas-dos, BSD-2-Clause
+  A>REM
+  A>
+  RAMDISK 64
+  A>
+  COPY REBOOT.BAT H:
+  A>
+  H:
+  H>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  FILES
+  H:\
+  REBOOT  .BAT
+  Ok
+  CALL RAMDISK(,A):PRINT A
+   32
+  Ok
+  OPEN"H:X"FOR OUTPUT AS 1:PRINT#1,"hello"
+  Ok
+  CALL SYSTEM
+  rebooted A:
+  A>
+  TYPE X
+  *** File not found
+  A>
+  DIR H:
+   Volume in drive H: has no name
+   Directory of H:\
+  REBOOT   BAT        18
+  X                    8 12-27-26
+   26 bytes in 2 files    28K free
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 200,&HC000
+  Ok
+  PRINT HEX$(PEEK(&HFC4B));HEX$(PEEK(&HFC4A))
+  C00
+  Ok
+  CALL SYSTEM
+  rebooted A:
+  A>
+  CHKDSK
+  *** Unrecognized command
+  A>
+END
+      disk: REBOOT  BAT attributes 20 size 18, 1 clusters, sum BC137C09 b'ECHO rebooted %1\r\n'
+== latesystem
+START
+  <07><cls>MSX-DOS version 2.30
+  zerobas-dos, BSD-2-Clause
+  A>REM
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL SYSTEM
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  A
+  Syntax error<07>
+  Ok
+  FILES
+  A:\
+  MSXDOS2 .SYS COMMAND2.COM
+  REBOOT  .BAT
+  Ok
+  CALL SYSTEM
+  rebooted A:
+  A>
+END
+      disk: REBOOT  BAT attributes 20 size 21, 1 clusters, sum 44306775 b'ECHO rebooted %1 %2\r\n'
+== keeps
+START
+  <07><cls>MSX-DOS version 2.30
+  zerobas-dos, BSD-2-Clause
+  A>REM
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 200,&HD000:MAXFILES=4
+  Ok
+  CALL SYSTEM
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  DEF FNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))
+  Illegal direct<07>
+  Ok
+  10 DEF FNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))
+  20 PRINT FNW$(&HFC4A);" ";FNW$(&HF349);" ";PEEK(&HF85F);FNW$(&HF672);" ";FNW$(&HF674);" ";FNW$(&HF860);FRE(0);FRE("")
+  RUN
+  E5E8 E7F5  1 E3D0 E308 E3D2 25195
+   200
+  Ok
+  CLEAR 200,&HE5E8
+  Ok
+  KEY 1,"hello"+CHR$(13):COLOR 1,2,3:WIDTH 60
+  <cls><cls>Ok
+  POKE &HFD9F,&HC9:POKE &HF38C,PEEK(&HF38C)
+  Ok
+  CALL SYSTEM
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  KEY LIST
+  hello
+  auto
+  goto
+  list
+  run
+  color 15,4,4
+  cload"
+  cont
+  list.
+   run
+  Ok
+  PRINT PEEK(&HF3E9);PEEK(&HF3EA);PEEK(&HF3EB);PEEK(&HF3B0);PEEK(&HF3DE)
+   15  4  4  37  255
+  Ok
+  SCREEN 1
+  Ok
+  CALL SYSTEM
+  A>
+  VER
+  MSX-DOS kernel version 2.20
+  MSXDOS2.SYS version 2.30
+  COMMAND2.COM version 2.31
+  Copyright 2026 zerobas-dos (BSD)
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  PRINT PEEK(&HF3E9);PEEK(&HF3EA);PEEK(&HF3EB);PEEK(&HF3B0);PEEK(&HF3DE);PEEK(&HFCAF)
+   15  4  4  37  255  0
+  Ok
+END
+== bufuse
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  5 GOTO 40
+  10 B=PEEK(&HF351)+256*PEEK(&HF352):FOR I=0 TO 511:POKE B+I,170:NEXT:RETURN
+  20 M=0:L=0:N=0:FOR I=0 TO 511:IF PEEK(B+I)<>170 THEN N=N+1:L=I:IF N=1 THEN M=I
+  30 NEXT:PRINT N;M;L:RETURN
+  40 GOSUB 10:OPEN"D.TXT"FOR INPUT AS 1:GOSUB 20:GOSUB 10:LINE INPUT#1,A$:CLOSE:GOSUB 20
+  50 GOSUB 10:FILES:GOSUB 20
+  60 GOSUB 10:KILL"D.TXT":GOSUB 20
+  70 GOSUB 10:NAME"P.BAS"AS"Q.BAS":GOSUB 20
+  80 GOSUB 10:COPY"Q.BAS"TO"R.BAS":GOSUB 20
+  90 GOSUB 10:PRINT DSKF(0):GOSUB 20
+  100 GOSUB 10:SAVE"T.BAS":GOSUB 20
+  110 GOSUB 10:BSAVE"T.BIN",&HC000,&HC010:GOSUB 20
+  120 GOSUB 10:CALL MKDIR("DD"):GOSUB 20
+  130 GOSUB 10:CALL CHDIR("DD"):GOSUB 20
+  140 GOSUB 10:A$=DSKI$(0,0):GOSUB 20
+  RUN
+   6  0  5
+   0  0  0
+  A:\
+  P       .BAS D       .TXT
+   11  0  10
+   6  0  5
+   6  0  5
+   6  0  5
+   711
+   0  0  0
+   6  0  5
+   6  0  5
+   3  0  2
+   3  0  2
+   511  0  510
+  Ok
+END
+      disk: Q       BAS attributes 20 size 24, 1 clusters, sum 8514B59F b'10 PRINT "FROM P.BAS"\r\n\x1a'
+      disk: R       BAS attributes 20 size 24, 1 clusters, sum 8514B59F b'10 PRINT "FROM P.BAS"\r\n\x1a'
+      disk: T       BAS attributes 20 size 480, 1 clusters, sum B9749E4C
+      disk: T       BIN attributes 20 size 24, 1 clusters, sum C247E4B3 b'\xfe\x00\xc0\x10\xc0\x00\xc0\xeb\xfe\x90ZEROBAS \x00\x02\x02\x01\x00\x02'
+      disk: DD          attributes 10 size 0, 1 clusters, sum 00000000
+== columns
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  WIDTH 38:FILES"F?":PRINT"x"
+  <cls><cls>A:\
+  F1           F2
+  F3           F4
+  F5           F6
+  F7           F8
+  F9           x
+  Ok
+  WIDTH 39:FILES"F?":PRINT"x"
+  <cls><cls>A:\
+  F1           F2           F3
+  F4           F5           F6
+  F7           F8           F9
+  x
+  Ok
+  WIDTH 40:FILES"F?":PRINT"x"
+  <cls><cls>A:\
+  F1           F2           F3
+  F4           F5           F6
+  F7           F8           F9
+  x
+  Ok
+  WIDTH 26:FILES"F?":PRINT"x"
+  <cls><cls>A:\
+  F1           F2
+  F3           F4
+  F5           F6
+  F7           F8
+  F9           x
+  Ok
+  WIDTH 25:FILES"F?":PRINT"x"
+  <cls><cls>A:\
+  F1
+  F2
+  F3
+  F4
+  F5
+  F6
+  F7
+  F8
+  F9
+  x
+  Ok
+  WIDTH 12:FILES"F?":PRINT"x"
+  <cls><cls>A:\
+  F1          F2          F3          F4          F5          F6          F7          F8          F9          x
+  Ok
+  WIDTH 80:PRINT"abc";:FILES"F1":PRINT"x"
+  <cls><cls>abc
+  A:\
+  F1           x
+  Ok
+  LFILES
+  Ok
+  LPRINT"abc";:LFILES"F1"
+  Ok
+END
+PRINTER
+  A:\
+  F1           F2           F3           F4           F5           F6
+  F7           F8           F9           F10          F11          F12
+  F13          F14
+  abcA:\
+  F1
+      disk: F1          attributes 20 size 1, 1 clusters, sum F4DBDF21 b'0'
+      disk: F2          attributes 20 size 1, 1 clusters, sum 83DCEFB7 b'1'
+      disk: F3          attributes 20 size 1, 1 clusters, sum 1AD5BE0D b'2'
+      disk: F4          attributes 20 size 1, 1 clusters, sum 6DD28E9B b'3'
+      disk: F5          attributes 20 size 1, 1 clusters, sum F3B61B38 b'4'
+      disk: F6          attributes 20 size 1, 1 clusters, sum 84B12BAE b'5'
+      disk: F7          attributes 20 size 1, 1 clusters, sum 1DB87A14 b'6'
+      disk: F8          attributes 20 size 1, 1 clusters, sum 6ABF4A82 b'7'
+      disk: F9          attributes 20 size 1, 1 clusters, sum FA005713 b'8'
+      disk: F10         attributes 20 size 1, 1 clusters, sum 8D076785 b'9'
+      disk: F11         attributes 20 size 2, 1 clusters, sum A15D25E1 b'10'
+      disk: F12         attributes 20 size 2, 1 clusters, sum D65A1577 b'11'
+      disk: F13         attributes 20 size 2, 1 clusters, sum 4F5344CD b'12'
+      disk: F14         attributes 20 size 2, 1 clusters, sum 3854745B b'13'
+== ramdisk2
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL RAMDISK(15,A):PRINT A
+   32
+  Ok
+  CALL RAMDISK(0)
+  Ok
+  CALL RAMDISK(16,A):PRINT A
+   16
+  Ok
+  CALL RAMDISK(0)
+  Ok
+  CALL RAMDISK(17,A):PRINT A
+   32
+  Ok
+  CALL RAMDISK(0)
+  Ok
+  CALL RAMDISK(31,A):PRINT A;DSKF(8)
+   32  58
+  Ok
+  CALL RAMDISK(0,A$)
+  Type mismatch<07>
+  Ok
+  PRINT DSKF(8)
+   58
+  Ok
+  CALL RAMDISK(0):CALL RAMDISK(32,A
+  Syntax error<07>
+  Ok
+  PRINT DSKF(8)
+  Bad drive name<07>
+  Ok
+  CALL RAMDISK(0):CALL RAMDISK(16),5
+  Syntax error<07>
+  Ok
+  PRINT DSKF(8)
+  Bad drive name<07>
+  Ok
+  CALL RAMDISK(0):CALL RAMDISK(16.7,A#):PRINT A#
+   16
+  Ok
+  CALL RAMDISK(,A,5)
+  Syntax error<07>
+  Ok
+  CALL RAMDISK(,)
+  Syntax error<07>
+  Ok
+  CALL RAMDISK( , A ):PRINT A
+   16
+  Ok
+END
+== system2
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  PRINT PEEK(&HF340);PEEK(&HF2FD)
+   243  0
+  Ok
+  CALL SYSTEM
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CALL SYSTEM
+  rebooted A:
+  A>
+  ECHO hello
+  hello
+  A>
+  BASIC
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  FILES
+  A:\
+  MSXDOS2 .SYS COMMAND2.COM
+  REBOOT  .BAT AUTOEXEC.BAT
+  AUTOEXEC.BAS
+  Ok
+END
+      disk: REBOOT  BAT attributes 20 size 18, 1 clusters, sum BC137C09 b'ECHO rebooted %1\r\n'
+      disk: AUTOEXECBAT attributes 20 size 14, 1 clusters, sum 40B61991 b'ECHO auto %1\r\n'
+      disk: AUTOEXECBAS attributes 20 size 31, 1 clusters, sum 19438461 b'10 PRINT "FROM AUTOEXEC.BAS"\r\n\x1a'
+== restart
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  FROM AUTOEXEC.BAS
+  Ok
+  NEW
+  Ok
+  CALL SYSTEM
+  <cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  LIST
+  Ok
+  PRINT PEEK(&HF340);PEEK(&HF2FD)
+   243  0
+  Ok
+END
+      disk: AUTOEXECBAS attributes 20 size 31, 1 clusters, sum 19438461 b'10 PRINT "FROM AUTOEXEC.BAS"\r\n\x1a'
+== graphic
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  SCREEN 5:COPY(0,0)-(9,3)TO"P.PIC":COPY"P.PIC"TO(20,20):SCREEN 0:PRINT"done"
+  done
+  Ok
+  SCREEN 5:COPY(0,0)-(9,3)TO"NO\P.PIC"
+  Too many files<07>
+  Ok
+  SCREEN 0
+  Ok
+  SCREEN 5:PSET(20,20),5:COPY"P.PIC"TO(20,20):A=POINT(20,20):SCREEN 0:PRINT A
+   4
+  Ok
+  SCREEN 5:COPY"NONE.PIC"TO(20,20)
+  File not found<07>
+  Ok
+  SCREEN 0:DIM A%(50)
+  Ok
+  SCREEN 5:COPY(0,0)-(9,3)TO A%:COPY A%TO"Q.PIC":COPY"Q.PIC"TO A%:SCREEN 0:PRINT A%(0);A%(1)
+   10  4
+  Ok
+  COPY A%TO"Q2.PIC":PRINT"next"
+  next
+  Ok
+  COPY"A.TXT"TO A%:PRINT A%(0)
+   27745
+  Ok
+  COPY"A.TXT"TO"A3.TXT"
+  Ok
+  FILES,L
+  A:\
+  A       .TXT ----a          7
+  P       .PIC ----a         24
+  Q       .PIC ----a        102
+  Q2      .PIC ----a        102
+  A3      .TXT ----a          7
+  Ok
+END
+      disk: A       TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+      disk: P       PIC attributes 20 size 24, 1 clusters, sum C8121CBE b'\n\x00\x04\x00DDDDDDDDDDDDDDDDDDDD'
+      disk: Q       PIC attributes 20 size 102, 1 clusters, sum 29D6BD3F
+      disk: Q2      PIC attributes 20 size 102, 1 clusters, sum 29D6BD3F
+      disk: A3      TXT attributes 20 size 7, 1 clusters, sum D4B55E69 b'alpha\r\n'
+== phydio
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  10 FOR I=0 TO 29:READ A$:POKE &HC000+I,VAL("&H"+A$):NEXT
+  20 DATA F3,3E,00,B7,06,01,0E,F9,11,07,00,21,00,C8,CD,44,01,F5,E1,22,00,C1,ED,43,02,C1,FB,C9,00,00
+  30 DEFUSR=&HC000:FOR J=0 TO 3 STEP 2:POKE &HC002,J:POKE &HC800,1:POKE&HC809,VAL(MID$("000799",J+1,1)):A=USR(0)
+  40 PRINT J;PEEK(&HC100)AND 1;PEEK(&HC101);PEEK(&HC102);PEEK(&HC103);PEEK(&HC800):NEXT
+  50 POKE &HC002,0:POKE &HC00A,8:A=USR(0):PRINT PEEK(&HC100)AND 1;PEEK(&HC101);PEEK(&HC102)
+  RUN
+   0  0  0  60  0  0
+   2  1  12  249  1  1
+   1  2  0
+  Ok
+END
+== ramdisk3
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  FOR N=1TO18:CALL RAMDISK(0):A=-1:CALL RAMDISK(N,A):PRINT N;A;:NEXT
+   1  0  2  0  3  32  4  0  5  32  6
+   32  7  32  8  0  9  32  10  32  11
+   32  12  32  13  32  14  32  15  32
+   16  16  17  32  18  32
+  Ok
+  CALL RAMDISK(0):CALL RAMDISK(16)
+  Ok
+  ON ERROR GOTO 100:FOR N=1TO3:A=-1:CALL RAMDISK(N,A):PRINT N;A;DSKF(8):NEXT
+  Undefined line number<07>
+  Ok
+  CALL RAMDISK(3)
+  RAM disk already exists<07>
+  Ok
+  PRINT DSKF(8)
+   26
+  Ok
+  CALL RAMDISK(3,A):PRINT A
+  RAM disk already exists<07>
+  Ok
+  CALL RAMDISK(1,A):PRINT A
+   0
+  Ok
+  CALL RAMDISK(1,A):PRINT A
+   0
+  Ok
+  CALL RAMDISK(2,A):PRINT A
+   0
+  Ok
+  CALL RAMDISK(14)
+  Ok
+  CALL RAMDISK(4080)
+  RAM disk already exists<07>
+  Ok
+  CALL RAMDISK(4081)
+  RAM disk already exists<07>
+  Ok
+  CALL RAMDISK(0):CALL RAMDISK(4090,A):PRINT A
+   32
+  Ok
+  CALL RAMDISK(0):CALL RAMDISK(32767,A):PRINT A
+   32
+  Ok
+END
+== twodisks
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  CLEAR 2000:MAXFILES=2:OPEN"A:A.TXT"FOR INPUT AS 1:OPEN"B:Q"FOR OUTPUT AS 2:PRINT"opened"
+  Insert disk for drive B:
+  and strike a key when ready
+  opened
+  Ok
+  FOR I=1 TO 5:A$=INPUT$(130,1):PRINT#2,A$;:PRINT I:NEXT:PRINT"copied"
+   1
+  Insert disk for drive A:
+  and strike a key when ready
+  Insert disk for drive B:
+  and strike a key when ready
+   2
+   3
+  Insert disk for drive A:
+  and strike a key when ready
+  Insert disk for drive B:
+  and strike a key when ready
+   4
+   5
+  copied
+  Ok
+  CLOSE:PRINT"closed"
+  closed
+  Ok
+  FILES"A:
+  Insert disk for drive A:
+  and strike a key when ready
+  A:\
+  A       .TXT
+  Ok
+  FILES"B:
+  Insert disk for drive B:
+  and strike a key when ready
+  B:\
+  OTHER   .TXT Z       .TXT
+  Q
+  Ok
+END
+      disk: A       TXT attributes 20 size 700, 1 clusters, sum 15D8BC08
+      the other disk:
+      disk: OTHER   TXT attributes 20 size 17, 1 clusters, sum D1EB530F b'the other disk\r\n\x1a'
+      disk: Z       TXT attributes 20 size 2, 1 clusters, sum 24D91BA1 b'zz'
+      disk: Q           attributes 20 size 651, 1 clusters, sum EB0D19DF
+== twodisks2
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  COPY"*.*"TO"B:":PRINT"done"
+  Insert disk for drive B:
+  and strike a key when ready
+  Insert disk for drive A:
+  and strike a key when ready
+  Insert disk for drive B:
+  and strike a key when ready
+  Insert disk for drive A:
+  and strike a key when ready
+  done
+  Ok
+  COPY"Z.TXT"TO"B:Z2.TXT"
+  File not found<07>
+  Ok
+  COPY"B:Z.TXT"TO"A:"
+  Insert disk for drive B:
+  and strike a key when ready
+  Insert disk for drive A:
+  and strike a key when ready
+  Insert disk for drive B:
+  and strike a key when ready
+  Ok
+  FILES
+  Insert disk for drive A:
+  and strike a key when ready
+  A:\
+  A       .TXT C       .TXT
+  Z       .TXT
+  Ok
+  FILES"B:
+  Insert disk for drive B:
+  and strike a key when ready
+  B:\
+  OTHER   .TXT Z       .TXT
+  A       .TXT C       .TXT
+  Ok
+  CLEAR 200,&H9000:COPY"A.TXT"TO"B:A2
+  Insert disk for drive A:
+  and strike a key when ready
+  Insert disk for drive B:
+  and strike a key when ready
+  Insert disk for drive A:
+  and strike a key when ready
+  Ok
+END
+      disk: A       TXT attributes 20 size 700, 1 clusters, sum 15D8BC08
+      disk: C       TXT attributes 20 size 2, 1 clusters, sum DBB21A79 b'cc'
+      disk: Z       TXT attributes 20 size 2, 1 clusters, sum 24D91BA1 b'zz'
+      the other disk:
+      disk: OTHER   TXT attributes 20 size 17, 1 clusters, sum D1EB530F b'the other disk\r\n\x1a'
+      disk: Z       TXT attributes 20 size 2, 1 clusters, sum 24D91BA1 b'zz'
+      disk: A       TXT attributes 20 size 700, 1 clusters, sum 15D8BC08
+      disk: C       TXT attributes 20 size 2, 1 clusters, sum DBB21A79 b'cc'
+      disk: A2          attributes 20 size 700, 1 clusters, sum 15D8BC08
+== twodisks3
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  MAXFILES=3:OPEN"A:A.TXT"AS 1 LEN=128:OPEN"B:Z.TXT"AS 2 LEN=128:FIELD 1,1 AS A$:FIELD 2,1 AS B$:PRINT"opened"
+  Insert disk for drive B:
+  and strike a key when ready
+  opened
+  Ok
+  GET 1,1:GET 1,17:GET 1,33:PRINT A$
+  Insert disk for drive A:
+  and strike a key when ready
+  Q
+  Ok
+  GET 2,1:PRINT B$
+  Insert disk for drive B:
+  and strike a key when ready
+  !
+  Ok
+  GET 1,2:PRINT A$
+  Insert disk for drive A:
+  and strike a key when ready
+  A
+  Ok
+  GET 2,2:PRINT B$
+  Insert disk for drive B:
+  and strike a key when ready
+  !
+  Ok
+  GET 1,18:PRINT A$
+  Insert disk for drive A:
+  and strike a key when ready
+  I
+  Ok
+  GET 2,17:PRINT B$
+  Insert disk for drive B:
+  and strike a key when ready
+  )
+  Ok
+  GET 1,34:PRINT A$
+  Insert disk for drive A:
+  and strike a key when ready
+  Q
+  Ok
+  GET 2,3:PRINT B$
+  Insert disk for drive B:
+  and strike a key when ready
+  "
+  Ok
+  FILES"A:
+  Insert disk for drive A:
+  and strike a key when ready
+  A:\
+  A       .TXT
+  Ok
+  GET 2,18:PRINT B$
+  Insert disk for drive B:
+  and strike a key when ready
+  )
+  Ok
+  FILES"A:
+  Insert disk for drive A:
+  and strike a key when ready
+  A:\
+  A       .TXT
+  Ok
+  GET 1,3:PRINT A$
+  B
+  Ok
+END
+      disk: A       TXT attributes 20 size 6000, 6 clusters, sum FB2742F1
+      the other disk:
+      disk: OTHER   TXT attributes 20 size 17, 1 clusters, sum D1EB530F b'the other disk\r\n\x1a'
+      disk: Z       TXT attributes 20 size 6000, 6 clusters, sum F88F0D6D
+== linenums
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  10 GOTO 70
+  20 DATA "a:b",c d,":x:REM GOTO 10
+  30 REM GOTO 10 "
+  40 A=1:B=&H1234:C=&O17:D=200:E=1.5:F=1.23456789012#:G=70:H=9:I=10:A$="x:GOTO 10":GOTO 80'GOTO 10
+  50 PRINT CHR$(13);MID$("abc",2,1):RESTORE 20:ON A GOTO 70,90:DATA x:GOSUB 80
+  60 IF A=1 THEN 90 ELSE 70
+  70 GOTO 40
+  80 A=1:ON A GOTO 85,90
+  85 IF A=2 THEN 90 ELSE 60
+  90 END
+  RUN
+  Ok
+  SAVE"T
+  Ok
+  LIST
+  10 GOTO 70
+  20 DATA "a:b",c d,":x:REM GOTO 10
+  30 REM GOTO 10 "
+  40 A=1:B=&H1234:C=&O17:D=200:E=1.5:F=1.23456789012#:G=70:H=9:I=10:A$="x:GOTO 10":GOTO 80'GOTO 10
+  50 PRINT CHR$(13);MID$("abc",2,1):RESTORE 20:ON A GOTO 70,90:DATA x:GOSUB 80
+  60 IF A=1 THEN 90 ELSE 70
+  70 GOTO 40
+  80 A=1:ON A GOTO 85,90
+  85 IF A=2 THEN 90 ELSE 60
+  90 END
+  Ok
+  RUN
+  Ok
+END
+      disk: T           attributes 20 size 292, 1 clusters, sum D5E257F0
+== linenums2
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  5 GOTO 40
+  40 GOSUB 60:PRINT "x"
+  50 END
+  60 RETURN
+  RUN
+  x
+  Ok
+  BSAVE"A",&H8000,&H8030
+  Ok
+  SAVE"B"
+  Ok
+  BSAVE"C",&H8000,&H8030
+  Ok
+END
+      disk: A           attributes 20 size 56, 1 clusters, sum 09C46C67 b'\xfe\x00\x800\x80\x00\x80\x00\x0b\x80\x05\x00\x89 \r\n\x80\x00\x1b\x80(\x00\x8d \r \x80:\x91 "x"\x00!\x802\x00\x81\x00\'\x80<\x00\x8e\x00\x00\x00\xff\x00\xff\x00\xff\x00\xff\x00'
+      disk: B           attributes 20 size 41, 1 clusters, sum F4600951 b'\xff\x0b\x80\x05\x00\x89 \x0e(\x00\x00\x1b\x80(\x00\x8d \x0e<\x00:\x91 "x"\x00!\x802\x00\x81\x00\'\x80<\x00\x8e\x00\x00\x00'
+      disk: C           attributes 20 size 56, 1 clusters, sum 1FFD3A22 b'\xfe\x00\x800\x80\x00\x80\x00\x0b\x80\x05\x00\x89 \x0e(\x00\x00\x1b\x80(\x00\x8d \x0e<\x00:\x91 "x"\x00!\x802\x00\x81\x00\'\x80<\x00\x8e\x00\x00\x00\xff\x00\xff\x00\xff\x00\xff\x00'
+== contabs
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  OPEN"CON"FOR OUTPUT AS 1:PRINT#1,"abc";CHR$(9);"x"
+  Ok
+  PRINT#1,"ab";:PRINT#1,CHR$(9);"x"
+  Ok
+  PRINT#1,CHR$(27);"Y";CHR$(40);CHR$(40);CHR$(9);"x"
+  Ok
+  PRINT#1,"ab";CHR$(8);CHR$(9);"x"
+  Ok
+  PRINT#1,"ab";CHR$(1);"A";CHR$(9);"x"
+  Ok
+  PRINT#1,"ab";CHR$(10);CHR$(9);"x"
+  Ok
+  PRINT#1,"ab";CHR$(13);CHR$(9);"x"
+  Ok
+  PRINT#1,STRING$(78,"z");CHR$(9);"x"
+  Ok
+  PRINT#1,"12345";:CLOSE:OPEN"CON"FOR OUTPUT AS 1
+  abc     x
+  ab      x
+       x
+  ab<08>       x
+  ab<01>A     x
+  ab
+        x
+  ab        x
+  zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz  x
+  12345
+  Ok
+  PRINT#1,CHR$(9);"x":CLOSE
+  Syntax error<07>
+  Ok
+END
+== intstack
+START
+  <07><cls>MSX-DOS version 2.30
+  zerobas-dos, BSD-2-Clause
+  A>REM
+  A>
+  STK
+  3008 7008 9008 C808 D008
+  A>
+  TIM
+  E9EB
+  A>
+  VER
+  MSX-DOS kernel version 2.20
+  MSXDOS2.SYS version 2.30
+  COMMAND2.COM version 2.31
+  Copyright 2026 zerobas-dos (BSD)
+  A>
+END
+      disk: STK     COM attributes 20 size 146, 1 clusters, sum 5AE753CB
+      disk: TIM     COM attributes 20 size 105, 1 clusters, sum 5C5F54B7

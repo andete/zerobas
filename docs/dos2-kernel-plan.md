@@ -279,7 +279,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 5 | Files, directories, find first / next ([files.md](../disk2/docs/files.md), done); `disk.rom` as [a second disk ROM](../disk/docs/overview/boot-and-init.md#as-the-second-disk-rom) (done) | the same on the NMS 8250, the HB-F700P and `zerobas_MSX2_EU_DISK`: `make dos2-check` |
 | 6 | The [start of MSXDOS2.SYS](../disk2/docs/msx-dos.md): zerobas-dos's stand-in and ASCII's original, each with COMMAND2.COM (done) | `A>` with both, and the typed sessions show the same: `make dos2-check` |
 | 7 | The remaining calls: [file control blocks](../disk2/docs/fcb.md), [formatting, the RAM disk, drive letters](../disk2/docs/drives.md) (done) | all rows: `make dos2-check` |
-| 8 | Disk BASIC 2 | the disk statements equal the turbo R's |
+| 8 | [Disk BASIC 2](../disk2/docs/disk-basic.md) (done) | the typed sessions equal 2.20's on the same machine: `make dos2-check` |
 | 9 | DOS 1 mode, the turbo R machine | the start-up table above, on ours |
 
 Every step ends with its documentation pages, in the format of [disk/docs](../disk/docs/README.md).
@@ -291,7 +291,7 @@ Evidence: [dos2k_devices_220.out](../evidence/dos2k_devices_220.out), [dos2k_map
 - 2.20 starts in two parts. In the ROM scan it lowers `HIMEM` to `$F1C9`, makes `EXTBIO` valid and claims `H.RUNC`; the kernel is set up at the first `H.RUNC`. Ours does the
   same, but takes all its memory (`$E61A`) in the ROM scan.
 - 2.20 then starts Disk BASIC itself, so a turbo R stays on the Z80. Ours returns to BASIC, which goes on in the R800's DRAM mode; there the last four segments stand in for the
-  ROMs. On a turbo R ours keeps them, and has 10 system segments, as 2.31. The hand-over itself is step 8.
+  ROMs. On a turbo R ours keeps them, and has 10 system segments, as 2.31.
 - After "no key" the call "input ready" answers "no" until the next timer interrupt, without looking. Ours does the same.
 - **Later:** 2.20 makes the largest mapper the primary one (D-DOS2KPRIMARY). Ours keeps the one in page 3, and uses up to three others. Not tested: a mapper in the main ROM's own slot (no machine here that can).
 
@@ -303,7 +303,6 @@ Evidence: [dos2k_files_220.out](../evidence/dos2k_files_220.out), [dos2k_calls_2
   Beside kernel 2.20 it does what the HB-F700P's own ROM does:
   [dos2k_second_hbf700p.out](../evidence/dos2k_second_hbf700p.out).
 - The driver ROMs of the NMS 8250 and the HB-F700P work with ours. About as fast as 2.20 on both, by the emulated clock: `dos2calls.py --sets --time`.
-- **Step 8:** 2.20 also fills `$F349`, `$F34F`, `$F351` and `$F353` (buffer addresses and the sector size). Ours leaves them; no driver here missed them.
 - **Step 9:** double-byte characters in names, on Japanese machines.
 
 ### What step 6 found, and leaves for later
@@ -312,12 +311,11 @@ Evidence: [dos2k_console_220.out](../evidence/dos2k_console_220.out), [dos2k_f37
 the pages [msx-dos.md](../disk2/docs/msx-dos.md) and [console.md](../disk2/docs/console.md).
 
 - Both pairs start: zerobas-dos's, and ASCII's MSXDOS2.SYS with COMMAND2.COM. The bar is zerobas-dos's recorded sessions, typed at the prompt; `make dos2-check-sessions` runs
-  those that need nothing of step 8. It needs private system files, and is skipped without them.
+  them, but for the one with `CALL KANJI`. It needs private system files, and is skipped without them.
 - Changes wait in the sector buffers as long as on 2.20, and whole sectors go straight to the caller's memory. The usual file calls take no longer than on 2.20.
 - The order and the moment of every write are 2.20's: the user sees them when a disk is write-protected ([dos2k_order_220.out](../evidence/dos2k_order_220.out)).
 - UNDEL.COM and `VER` take things from the kernel that no document promises: two fields of a file info block, and a text by its address at `$4038`.
 - ASCII's MSXDOS2.SYS calls `$F37A`, where some functions answer differently from `$F37D`.
-- **Step 8:** from MSX-DOS to BASIC. Until then `BASIC` starts the machine again.
 
 ### What step 7 found, and leaves for later
 
@@ -331,3 +329,14 @@ the pages [fcb.md](../disk2/docs/fcb.md) and [drives.md](../disk2/docs/drives.md
 - The kernel's segment is full: 13 bytes are left. Texts, the clock, the RAM disk's layout and the boot program are in bank 0 of the ROM. What step 8 and 9 add must go there, or
   make room first.
 - Two bugs of 2.20 are not copied: [a rename after a new directory](../disk2/docs/fcb.md#what-each-call-does), and [the sector number beyond a RAM disk's end](../disk2/docs/drives.md#the-ram-disk-68h).
+
+### What step 8 found, and leaves for later
+
+Evidence: [dos2k_basic_220.out](../evidence/dos2k_basic_220.out); the page [disk-basic.md](../disk2/docs/disk-basic.md).
+
+- Disk BASIC is a program on the kernel: it uses only published calls, and is in a bank of its own. The kernel's bank has about 20 bytes left.
+- The bar is typed sessions on an NMS 8250, so with Microsoft's BASIC on both sides. On `zerobas_MSX2_EU_DISK` the same sessions run on zerobas's own BASIC; free memory, the
+  driver's FORMAT menu and the driver's error numbers differ there.
+- Two diskettes in one drive showed two rules for calling a driver: interrupts off, and `SLTTBL` always right ([start.md](../disk2/docs/start.md#beside-other-disk-roms)).
+- A call on a handle keeps all sector buffers after a change of disk; a call with a path forgets the clean ones ([files.md](../disk2/docs/files.md#is-it-still-the-same-disk)).
+- MS-BASIC 2.0 and later do not tell GET from PUT in register C ([disk-basic.md](../disk2/docs/disk-basic.md#basic-1-and-the-later-ones)). `disk.rom` goes by C: D-DOS2KGETPUT.

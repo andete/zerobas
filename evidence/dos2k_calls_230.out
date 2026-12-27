@@ -45,53 +45,60 @@
 57 GETDTA: DE=C1D3  | AF=0044 BC=0057 HL=0000 IX=1111 IY=BB80 alternates lost
 31 DPARM of A:: A=00 DE=C1D3  | AF=0044 BC=0000 HL=E7DA IX=AF90 IY=BB80 alternates lost
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
-1B ALLOC of A:: A=02 BC=0200 DE=02C9 HL=02C5 IX=F185 IY=EF70  | AF=0200  alternates lost
-5B PARSE 'A:\\XYZ\\P.Q /F': A=00 DE=CE9A HL=CE97 B=1F C=01  | AF=0044 BC=1F01 IX=B9DA IY=BB80 alternates lost
-5C PFILE 'A:\\XYZ\\P.Q /F': A=00 DE=CE91 HL=C1D3 B=09  | AF=0044 BC=0900 IX=E81E IY=BB80 alternates lost
+1B ALLOC of A:: A=02 BC=0200 DE=02C9 HL=02C4 IX=F185 IY=EF70  | AF=0200  alternates lost
+5B PARSE 'A:\\XYZ\\P.Q /F': A=00 DE=CEEE HL=CEEB B=1F C=01  | AF=0044 BC=1F01 IX=B9DA IY=BB80 alternates lost
+5C PFILE 'A:\\XYZ\\P.Q /F': A=00 DE=CEE5 HL=C1D3 B=09  | AF=0044 BC=0900 IX=E81E IY=BB80 alternates lost
       buffer = 'A          '
-5B PARSE '': A=00 DE=CE9E HL=CE9E B=00 C=01  | AF=0044 BC=0001 IX=B9DA IY=BB80 alternates lost
-5C PFILE '': A=00 DE=CE9E HL=C1D3 B=00  | AF=0044 BC=0000 IX=E81E IY=BB80 alternates lost
+5B PARSE '': A=00 DE=CEF2 HL=CEF2 B=00 C=01  | AF=0044 BC=0001 IX=B9DA IY=BB80 alternates lost
+5C PFILE '': A=00 DE=CEF2 HL=C1D3 B=00  | AF=0044 BC=0000 IX=E81E IY=BB80 alternates lost
       buffer = '           '
-5B PARSE 'B:': A=00 DE=CEA1 HL=CEA1 B=04 C=02  | AF=0044 BC=0402 IX=B9DA IY=BB80 alternates lost
-5C PFILE 'B:': A=00 DE=CEA0 HL=C1D3 B=09  | AF=0044 BC=0900 IX=E81E IY=BB80 alternates lost
+5B PARSE 'B:': A=00 DE=CEF5 HL=CEF5 B=04 C=02  | AF=0044 BC=0402 IX=B9DA IY=BB80 alternates lost
+5C PFILE 'B:': A=00 DE=CEF4 HL=C1D3 B=09  | AF=0044 BC=0900 IX=E81E IY=BB80 alternates lost
       buffer = 'B          '
-5B PARSE '..\\X': A=00 DE=CEA6 HL=CEA5 B=0B C=01  | AF=0044 BC=0B01 IX=B9DA IY=BB80 alternates lost
-5C PFILE '..\\X': A=00 DE=CEA4 HL=C1D3 B=C9  | AF=0044 BC=C900 IX=E81E IY=BB80 alternates lost
+5B PARSE '..\\X': A=00 DE=CEFA HL=CEF9 B=0B C=01  | AF=0044 BC=0B01 IX=B9DA IY=BB80 alternates lost
+5C PFILE '..\\X': A=00 DE=CEF8 HL=C1D3 B=C9  | AF=0044 BC=C900 IX=E81E IY=BB80 alternates lost
       buffer = '..         '
-5B PARSE '..': A=00 DE=CEA9 HL=CEA7 B=C9 C=01  | AF=0044 BC=C901 IX=B9DA IY=BB80 alternates lost
-5C PFILE '..': A=00 DE=CEA9 HL=C1D3 B=C9  | AF=0044 BC=C900 IX=E81E IY=BB80 alternates lost
+5B PARSE '..': A=00 DE=CEFD HL=CEFB B=C9 C=01  | AF=0044 BC=C901 IX=B9DA IY=BB80 alternates lost
+5C PFILE '..': A=00 DE=CEFD HL=C1D3 B=C9  | AF=0044 BC=C900 IX=E81E IY=BB80 alternates lost
       buffer = '..         '
-5B PARSE '.': A=00 DE=CEAB HL=CEAA B=49 C=01  | AF=0044 BC=4901 IX=B9DA IY=BB80 alternates lost
-5C PFILE '.': A=00 DE=CEAB HL=C1D3 B=49  | AF=0044 BC=4900 IX=E81E IY=BB80 alternates lost
+5B PARSE '.': A=00 DE=CEFF HL=CEFE B=49 C=01  | AF=0044 BC=4901 IX=B9DA IY=BB80 alternates lost
+5C PFILE '.': A=00 DE=CEFF HL=C1D3 B=49  | AF=0044 BC=4900 IX=E81E IY=BB80 alternates lost
       buffer = '.          '
-5B PARSE 'FOO*.B?': A=00 DE=CEB3 HL=CEAC B=39 C=01  | AF=0044 BC=3901 IX=B9DA IY=BB80 alternates lost
-5C PFILE 'FOO*.B?': A=00 DE=CEB3 HL=C1D3 B=39  | AF=0044 BC=3900 IX=E81E IY=BB80 alternates lost
+5B PARSE 'FOO*.B?': A=00 DE=CF07 HL=CF00 B=39 C=01  | AF=0044 BC=3901 IX=B9DA IY=BB80 alternates lost
+5C PFILE 'FOO*.B?': A=00 DE=CF07 HL=C1D3 B=39  | AF=0044 BC=3900 IX=E81E IY=BB80 alternates lost
       buffer = 'FOO?????B? '
-5B PARSE '\\': A=00 DE=CEB5 HL=CEB5 B=03 C=01  | AF=0044 BC=0301 IX=B9DA IY=BB80 alternates lost
-5C PFILE '\\': A=00 DE=CEB4 HL=C1D3 B=00  | AF=0044 BC=0000 IX=E81E IY=BB80 alternates lost
+5B PARSE '\\': A=00 DE=CF09 HL=CF09 B=03 C=01  | AF=0044 BC=0301 IX=B9DA IY=BB80 alternates lost
+5C PFILE '\\': A=00 DE=CF08 HL=C1D3 B=00  | AF=0044 BC=0000 IX=E81E IY=BB80 alternates lost
       buffer = '           '
-5B PARSE '\\DIR\\': A=00 DE=CEBB HL=CEBB B=03 C=01  | AF=0044 BC=0301 IX=B9DA IY=BB80 alternates lost
-5C PFILE '\\DIR\\': A=00 DE=CEB6 HL=C1D3 B=00  | AF=0044 BC=0000 IX=E81E IY=BB80 alternates lost
+5B PARSE '\\DIR\\': A=00 DE=CF0F HL=CF0F B=03 C=01  | AF=0044 BC=0301 IX=B9DA IY=BB80 alternates lost
+5C PFILE '\\DIR\\': A=00 DE=CF0A HL=C1D3 B=00  | AF=0044 BC=0000 IX=E81E IY=BB80 alternates lost
       buffer = '           '
-5B PARSE 'AB.CDE.F': A=00 DE=CEC2 HL=CEBC B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates lost
-5C PFILE 'AB.CDE.F': A=00 DE=CEC2 HL=C1D3 B=19  | AF=0044 BC=1900 IX=E81E IY=BB80 alternates lost
+5B PARSE 'AB.CDE.F': A=00 DE=CF16 HL=CF10 B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates lost
+5C PFILE 'AB.CDE.F': A=00 DE=CF16 HL=C1D3 B=19  | AF=0044 BC=1900 IX=E81E IY=BB80 alternates lost
       buffer = 'AB      CDE'
-5B PARSE 'lower.txt': A=00 DE=CECE HL=CEC5 B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates lost
-5C PFILE 'lower.txt': A=00 DE=CECE HL=C1D3 B=19  | AF=0044 BC=1900 IX=E81E IY=BB80 alternates lost
+5B PARSE 'lower.txt': A=00 DE=CF22 HL=CF19 B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates lost
+5C PFILE 'lower.txt': A=00 DE=CF22 HL=C1D3 B=19  | AF=0044 BC=1900 IX=E81E IY=BB80 alternates lost
       buffer = 'LOWER   TXT'
-5B PARSE 'NINELETTERS.LONG': A=00 DE=CEDF HL=CECF B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates lost
-5C PFILE 'NINELETTERS.LONG': A=00 DE=CEDF HL=C1D3 B=19  | AF=0044 BC=1900 IX=E81E IY=BB80 alternates lost
+5B PARSE 'NINELETTERS.LONG': A=00 DE=CF33 HL=CF23 B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates lost
+5C PFILE 'NINELETTERS.LONG': A=00 DE=CF33 HL=C1D3 B=19  | AF=0044 BC=1900 IX=E81E IY=BB80 alternates lost
       buffer = 'NINELETTLON'
-5B PARSE 'Z:X': A=00 DE=CEE3 HL=CEE2 B=0D C=1A  | AF=0044 BC=0D1A IX=B9DA IY=BB80 alternates lost
-5C PFILE 'Z:X': A=00 DE=CEE1 HL=C1D3 B=09  | AF=0044 BC=0900 IX=E81E IY=BB80 alternates lost
+5B PARSE 'Z:X': A=00 DE=CF37 HL=CF36 B=0D C=1A  | AF=0044 BC=0D1A IX=B9DA IY=BB80 alternates lost
+5C PFILE 'Z:X': A=00 DE=CF35 HL=C1D3 B=09  | AF=0044 BC=0900 IX=E81E IY=BB80 alternates lost
       buffer = 'Z          '
-5B PARSE 'A:\\\\X': A=00 DE=CEE9 HL=CEE8 B=0F C=01  | AF=0044 BC=0F01 IX=B9DA IY=BB80 alternates lost
-5C PFILE 'A:\\\\X': A=00 DE=CEE5 HL=C1D3 B=09  | AF=0044 BC=0900 IX=E81E IY=BB80 alternates lost
+5B PARSE 'A:\\\\X': A=00 DE=CF3D HL=CF3C B=0F C=01  | AF=0044 BC=0F01 IX=B9DA IY=BB80 alternates lost
+5C PFILE 'A:\\\\X': A=00 DE=CF39 HL=C1D3 B=09  | AF=0044 BC=0900 IX=E81E IY=BB80 alternates lost
       buffer = 'A          '
-5B PARSE 'a b': A=00 DE=CEEB HL=CEEA B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
-5C PFILE 'a b': A=00 DE=CEEB HL=C1D3 B=09  | AF=0044 BC=0900 IX=E81E IY=BB80 alternates lost
+5B PARSE 'a b': A=00 DE=CF3F HL=CF3E B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
+5C PFILE 'a b': A=00 DE=CF3F HL=C1D3 B=09  | AF=0044 BC=0900 IX=E81E IY=BB80 alternates lost
       buffer = 'A          '
-5B PARSE 'My Disk' as a volume name: A=00 DE=CEF2 HL=CEF0 B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'My Disk' as a volume name: A=00 DE=CF46 HL=CF44 B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'My Disk' with B=01: A=00 DE=CF46 HL=CF44 B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'My Disk' with B=02: A=00 DE=CF46 HL=CF44 B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'My Disk' with B=04: A=00 DE=CF46 HL=CF44 B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'My Disk' with B=08: A=00 DE=CF4B HL=CF44 B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'My Disk' with B=20: A=00 DE=CF46 HL=CF44 B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'My Disk' with B=40: A=00 DE=CF46 HL=CF44 B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'My Disk' with B=80: A=00 DE=CF46 HL=CF44 B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates lost
 5D CHKCHR 61 flags 0: A=00 D=00 E=41  | AF=0044 BC=0000 DE=0041 HL=0000 IX=1111 IY=BB80 alternates lost
 5D CHKCHR 61 flags 1: A=00 D=01 E=61  | AF=0044 BC=0001 DE=0161 HL=0000 IX=1111 IY=BB80 alternates lost
 5D CHKCHR 20 flags 0: A=00 D=10 E=20  | AF=0044 BC=0010 DE=1020 HL=0000 IX=1111 IY=BB80 alternates lost
@@ -125,7 +132,7 @@
       buffer = '' + zero
 6D FENV 1, 2 bytes: A=BF  | AF=BF80 BC=FF6D DE=A250 HL=C1D3 IX=1111 IY=BB80 alternates lost
       buffer = 'TW'
-6C SENV 'A B': A=C0  | AF=C084 BC=FE10 DE=CF17 HL=CF19 IX=1111 IY=BB80 alternates lost
+6C SENV 'A B': A=C0  | AF=C084 BC=FE10 DE=CF6B HL=CF6D IX=1111 IY=BB80 alternates lost
 6C SENV FOO=: A=00  | AF=0044 BC=A258 DE=A24F HL=A259 IX=1111 IY=BB80 alternates lost
 6B GENV FOO: A=00 DE=C1D3  | AF=0044 BC=3F6B HL=0F76 IX=1111 IY=BB80 alternates lost
       buffer = '' + zero
@@ -134,7 +141,7 @@
 43 OPEN of a bad path: A=D9  | AF=D980 BC=0758 DE=B926 HL=AF90 IX=B9DA IY=BB80 alternates lost
 43 OPEN on drive G:: A=DB  | AF=DB84 BC=0D00 DE=B926 HL=BA32 IX=B9DA IY=BB80 alternates lost
 44 CREATE ONE.TXT: A=00 B=05  | AF=0044 BC=05FC DE=A24C HL=AF90 IX=A233 IY=BB80 alternates lost
-49 WRITE 20: A=00 HL=0014  | AF=0044 BC=0014 DE=CF46 IX=A233 IY=BB80 alternates lost
+49 WRITE 20: A=00 HL=0014  | AF=0044 BC=0014 DE=CF9A IX=A233 IY=BB80 alternates lost
 4A SEEK to 4: A=00 DE=0000 HL=0004  | AF=0044 BC=0000 IX=A233 IY=BB80 alternates lost
 48 READ 5: A=00 HL=0005  | AF=0044 BC=0005 DE=C1D8 IX=A233 IY=BB80 alternates lost
       buffer = 'quick'
@@ -158,7 +165,7 @@
 4B IOCTL screen size, a file: A=00 DE=0000  | AF=0044 BC=054B HL=FFFF IX=A233 IY=BB80 alternates lost
 4B IOCTL 9: A=B8  | AF=B884 BC=054B DE=0000 HL=FFFF IX=A233 IY=BB80 alternates lost
 43 OPEN it again: A=00 B=06  | AF=0044 BC=0600 DE=A214 HL=AF90 IX=A1FB IY=BB80 alternates lost
-49 WRITE without the right: A=C6 HL=0000  | AF=C684 BC=0000 DE=CF32 IX=A1FB IY=BB80 alternates lost
+49 WRITE without the right: A=C6 HL=0000  | AF=C684 BC=0000 DE=CF86 IX=A1FB IY=BB80 alternates lost
 45 CLOSE: A=00  | AF=0044 BC=0645 DE=A1FB HL=A38F IX=A1FB IY=BB80 alternates lost
 45 CLOSE again: A=C2  | AF=C280 BC=0645 DE=0000 HL=A38E IX=0000 IY=BB80 alternates lost
 43 OPEN not for reading: A=00 B=06  | AF=0044 BC=0600 DE=A214 HL=AF90 IX=A1FB IY=BB80 alternates lost
@@ -175,7 +182,7 @@
       buffer = 'The'
 46 ENSURE: A=00  | AF=0044 BC=0646 DE=A233 HL=A38E IX=A233 IY=BB80 alternates lost
 4A SEEK to 600: A=00 DE=0000 HL=0258  | AF=0044 BC=0000 IX=A233 IY=BB80 alternates lost
-49 WRITE 1 past the end: A=00 HL=0001  | AF=0044 BC=0001 DE=CF33 IX=A233 IY=BB80 alternates lost
+49 WRITE 1 past the end: A=00 HL=0001  | AF=0044 BC=0001 DE=CF87 IX=A233 IY=BB80 alternates lost
 4A SEEK, the size: A=00 DE=0000 HL=0259  | AF=0044 BC=0000 IX=A233 IY=BB80 alternates lost
 45 CLOSE the copy: A=00  | AF=0044 BC=0000 DE=A24C HL=AF90 IX=A233 IY=BB80 alternates lost
 48 READ a closed handle: A=C2  | AF=C280 BC=0001 DE=C1D3 HL=A38E IX=0000 IY=BB80 alternates lost
@@ -191,7 +198,7 @@
 4B IOCTL screen size: A=00 DE=171D  | AF=0044 BC=000C HL=F3DE IX=A313 IY=BB80 alternates lost
 43 OPEN NUL: A=00 B=06  | AF=0044 BC=0600 DE=A214 HL=AE78 IX=A1FB IY=BB80 alternates lost
 4B IOCTL status of NUL: A=00 DE=00A0  | AF=0044 BC=064B HL=0A03 IX=A1FB IY=BB80 alternates lost
-49 WRITE NUL: A=00 HL=0009  | AF=0044 BC=0009 DE=CF3B IX=A1FB IY=BB80 alternates lost
+49 WRITE NUL: A=00 HL=0009  | AF=0044 BC=0009 DE=CF8F IX=A1FB IY=BB80 alternates lost
 48 READ NUL: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A1FB IY=BB80 alternates lost
       buffer = 1a
 4C HTEST a device: A=00 B=00  | AF=0044 BC=004C DE=AE81 HL=AE78 IX=B9DA IY=BB80 alternates lost
@@ -219,24 +226,24 @@
 5A CHDIR .. from the root: A=D6  | AF=D6A0 BC=C900 DE=B926 HL=AF90 IX=B9DA IY=BB80 alternates lost
 43 OPEN through nowhere: A=D6  | AF=D680 BC=0B58 DE=B926 HL=AF90 IX=B9DA IY=BB80 alternates lost
 40 FFIRST *.*, files: A=00  | AF=0044 BC=0000 DE=C193 HL=E85E IX=E81E IY=BB80 alternates lost
-      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 4069 drive 1
+      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 4153 drive 1
 5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
       buffer = '????????.???' + zero
 41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E85E IX=E81E IY=BB80 alternates lost
-      fib1 = FF 'ONE.TXT' attributes 20 date 1990-01-02 cluster 6 size 601 drive 1
+      fib1 = FF 'ONE.TXT' attributes 20 date 1990-01-02 cluster 7 size 601 drive 1
 41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E85E IX=E81E IY=BB80 alternates lost
-      fib1 = FF 'ONE.TXT' attributes 20 date 1990-01-02 cluster 6 size 601 drive 1
+      fib1 = FF 'ONE.TXT' attributes 20 date 1990-01-02 cluster 7 size 601 drive 1
 41 FNEXT past the last: A=D7  | AF=D784 BC=0000 DE=C193 HL=E85E IX=E81E IY=BB80 alternates lost
-      fib1 = FF 'ONE.TXT' attributes 20 date 1990-01-02 cluster 6 size 601 drive 1
+      fib1 = FF 'ONE.TXT' attributes 20 date 1990-01-02 cluster 7 size 601 drive 1
 40 FFIRST, no name: A=00  | AF=0044 BC=0000 DE=C193 HL=E85E IX=E81E IY=BB80 alternates lost
-      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 4069 drive 1
+      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 4153 drive 1
 40 FFIRST a missing name: A=D7  | AF=D784 BC=0000 DE=C193 HL=E85E IX=E81E IY=BB80 alternates lost
 40 FFIRST the volume name: A=D7  | AF=D784 BC=0000 DE=C193 HL=E85E IX=E81E IY=BB80 alternates lost
 40 FFIRST SUB as a file: A=D7  | AF=D784 BC=0000 DE=C193 HL=E85E IX=E81E IY=BB80 alternates lost
 40 FFIRST SUB: A=00  | AF=0044 BC=0000 DE=C193 HL=E85E IX=E81E IY=BB80 alternates lost
-      fib1 = FF 'SUB' attributes 10 date 1990-01-02 cluster 7 size 0 drive 1
+      fib1 = FF 'SUB' attributes 10 date 1990-01-02 cluster 8 size 0 drive 1
 40 FFIRST inside that FIB: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E85E IX=E81E IY=BB80 alternates lost
-      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 7 size 0 drive 1
+      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 8 size 0 drive 1
 5E WPATH: A=00 HL=C1D7  | AF=006C BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
       buffer = 'SUB\\????????.???' + zero
 41 FNEXT: A=00  | AF=006C BC=0000 DE=C1D3 HL=E85E IX=E81E IY=BB80 alternates lost
@@ -259,7 +266,7 @@
 50 ATTR := read only: A=00 L=01  | AF=0064 BC=D801 DE=ACA5 HL=AC01 IX=B9DA IY=BB80 alternates lost
 4D DELETE a read-only file: A=D1  | AF=D1A4 BC=01FF DE=ACA5 HL=AF90 IX=B9DA IY=BB80 alternates lost
 43 OPEN a read-only file: A=00 B=06  | AF=0064 BC=0600 DE=A214 HL=AF90 IX=A1FB IY=BB80 alternates lost
-49 WRITE a read-only file: A=D1 HL=0000  | AF=D1A4 BC=0000 DE=CF32 IX=A1FB IY=BB80 alternates lost
+49 WRITE a read-only file: A=D1 HL=0000  | AF=D1A4 BC=0000 DE=CF86 IX=A1FB IY=BB80 alternates lost
 45 CLOSE: A=00  | AF=0064 BC=0645 DE=A1FB HL=A38F IX=A1FB IY=BB80 alternates lost
 50 ATTR := directory: A=CF  | AF=CFA4 BC=D810 DE=ACA5 HL=AF90 IX=B9DA IY=BB80 alternates lost
 50 ATTR := 0: A=00 L=00  | AF=0064 BC=D800 DE=ACA5 HL=AC00 IX=B9DA IY=BB80 alternates lost

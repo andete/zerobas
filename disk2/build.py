@@ -74,14 +74,19 @@ def main():
     resident, syms = movable("resident", out)
     slots, sl = movable("slots", out)
     kernel, _ = movable("kernel", out)
-    bank0, _ = assemble("rom", out)
-    room = {"page 3 part": (syms["reslast"], syms["VARTOP"] - 4 * 8), "slot routines": (sl["slend"], syms["BOUNCE"]), "kernel": (len(kernel), BANK - 16), "bank 0": (len(bank0), BANK - 16)}
+    bank0, names = assemble("rom", out)
+    HEAD = names["tail"] - BANK
+    basic, _ = assemble("basic", out)
+    if basic[:HEAD] != bank0[:HEAD] or (bank0[HEAD], basic[HEAD]) != (0, 2):
+        sys.exit("disk2/common.asm: not the same in banks 0 and 2")
+    room = {"page 3 part": (syms["reslast"], syms["VARTOP"] - 4 * 8), "slot routines": (sl["slend"], syms["BOUNCE"]), "kernel": (len(kernel), BANK - 16), "bank 0": (len(bank0), BANK - 16),
+            "Disk BASIC": (len(basic), BANK - 16)}
     for what, (used, limit) in room.items():
         if used > limit:
             sys.exit(f"disk2: the {what} is {used - limit} bytes too large")
-    banks = [bank0, kernel, b"", b""]
+    banks = [bank0, kernel, basic, b""]
     open(rom, "wb").write(b"".join(b.ljust(BANK, b"\xff") for b in banks))
-    print(f"{rom}: bank 0 {len(bank0)} bytes, kernel {len(kernel)}, page 3 {syms['reslast'] - syms['RESIDENT']} ({limit_left(room)} left there)")
+    print(f"{rom}: bank 0 {len(bank0)} bytes, kernel {len(kernel)}, Disk BASIC {len(basic)}, page 3 {syms['reslast'] - syms['RESIDENT']} ({limit_left(room)} left there)")
 
 
 def limit_left(room):

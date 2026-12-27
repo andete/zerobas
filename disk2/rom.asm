@@ -11,18 +11,13 @@
         include "resident.inc"
         include "slots.inc"
 
-        org 4000h
-        db "AB"
-        dw init,0,0,0
-        ds 4010h - $
-        jp service              ; where a disk ROM has its driver: the kernel calls both in the same way
-        ds 4022h - $
+        include "common.asm"
+        db 0                    ; the bank
+        jp init
+        jp start
         jp bo_basic
-        ds 4038h - $
-        dw vertext              ; COMMAND2.COM's VER takes the text from here, with RDSLT from the slot in $F348
-vertext: db "MSX-DOS kernel version 2.20",0
-        ds 4094h - $
-        db 0                    ; openMSX takes this byte for the choice of the switch's address: 0 is $7FF0
+        jp sysboot
+        jp service
 
 ; INIT, from the ROM scan. The first disk ROM is the master, and counts in DEVICE that it is there; the disk ROMs after it see that, and
 ; only add their drives to DRVTBL (evidence/dos2k_slave_which.out). As kernel 2.20: it takes the memory from $F1C9, and claims H.RUNC. The
@@ -82,7 +77,7 @@ in_1:   ld hl,rdslotreg         ; the disk ROMs after us call it
         inc hl
         ld (hl),a
         inc hl
-        ld de,start
+        ld de,e_start
         ld (hl),e
         inc hl
         ld (hl),d
@@ -248,14 +243,117 @@ start:  push af
         pop ix
         pop bc
         call ram_off
+        call basicram
+        ld a,(TXTTAB + 1)
+        or a
+        jr z,st_dos             ; a machine without BASIC
+        call hooks
+        ld b,16                 ; a BASIC program in a cartridge: BASIC runs it by itself
+        ld de,4
+        ld hl,SLTATR + 2
+st_1:   bit 7,(hl)
+        jr nz,st_end
+        add hl,de
+        djnz st_1
+        ld a,(H_STKE)           ; a cartridge that wants to start after Disk BASIC: BASIC calls it when it runs our line
+        cp 0C9h
+        ld a,2
+        jr nz,st_bas
+st_dos: ld a,7                  ; the bell, and an empty screen
+        rst 18h                 ; OUTDO, as 2.20
+        ld a,12
+        rst 18h
         call boot
-        pop iy
+        ld a,0F3h
+        ld (WARMF),a
+        ld a,(TXTTAB + 1)
+        or a
+        jr z,st_end
+        ld a,1
+st_bas: push af
+        ei
+        call H_RUNC             ; who had it before
+        pop af
+        jp hkent + 3 * H_DBASIC
+st_end: pop iy
         pop ix
         pop hl
         pop de
         pop bc
         pop af
         jp H_RUNC
+
+; Disk BASIC's part of page 3, between HIMEM and the kernel's: see equates.inc. Changes AF, BC, DE, HL.
+basicram:
+        ld hl,(DOSLOW)
+        ld de,-512
+        add hl,de
+        ld (SECBUF),hl
+        call basicvar
+        ld hl,200h
+        ld (SECSIZE),hl
+        ld hl,(SSECBUF)
+        inc h
+        inc h
+        ld (DTAEND),hl
+        xor a
+        ld (MBRFLAG),a
+        ld (BOOTDRV),a
+        ld (LOGDRV),a
+        ret
+; The 13 bytes below (SECBUF). MSX-DOS uses them, so also when BASIC starts from there. Changes AF, BC, DE, HL.
+basicvar:
+        ld hl,(SECBUF)
+        ld de,-13
+        add hl,de
+        ld b,13
+        push hl
+        call clear
+        pop hl
+        ld de,CV_H1 - CV_STUB
+        add hl,de
+        dec b                   ; FFh
+        ld (hl),b
+        inc hl
+        ld (hl),b
+        inc hl
+        ld (hl),b
+        ld de,CV_X - CV_RL
+        add hl,de
+        ld (hl),'\'
+        ret
+
+; Disk BASIC's hooks: RST $30, this ROM's slot, the entry, RET. Changes AF, BC, DE, HL.
+hooks:  ld hl,hooktab
+        ld de,hkent
+        ld b,HOOKN
+hs_lp:  push bc
+        ld c,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+        push hl
+        ld h,b
+        ld l,c
+        ld (hl),0F7h
+        inc hl
+        ld a,(MASTER)
+        ld (hl),a
+        inc hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld (hl),0C9h
+        inc de
+        inc de
+        inc de
+        pop hl
+        pop bc
+        djnz hs_lp
+        ret
+hooktab:
+        include "hooks.inc"
 
 page3slot:
         in a,(PSL)
@@ -400,9 +498,21 @@ is_0:   ld a,d                  ; below them the kernel's code and data
         rlca
         rlca
         ld (p_x1s + 1 - P2),a
+        ld a,c
+        and 3
+        add a,SLTTBL & 255
+        ld (p_sl2 + 1 - P2),a
+        ld (p_sl4 + 1 - P2),a
+        ld (p_sl7 + 1 - P2),a
         bit 7,c
         jr nz,is_1
         xor a                   ; not expanded: no secondary register to write
+        ld hl,p_sl2 - P2
+        call nop3
+        ld hl,p_sl4 - P2
+        call nop3
+        ld hl,p_sl7 - P2
+        call nop3
         ld hl,p_wr1 - P2
         call nop3
         ld hl,p_wr2 - P2

@@ -29,13 +29,13 @@ flowchart TD
     C -- "not changed" --> OK
     C -- "changed, or it cannot tell" --> D["read the boot sector"]
     D --> E{"layout and volume id<br>as before?"}
-    E -- "yes, with a volume id" --> K["forget the buffers without changes"]
-    E -- "yes, without one" --> F["write what waits, forget the buffers"]
+    E -- yes --> F{"does the call name<br>a drive or a path?"}
+    F -- "yes" --> K["forget the buffers without changes"]
+    F -- "no, a handle" --> OK
     E -- no --> G{"does something wait for<br>the disk before?"}
     G -- yes --> H["disk error F5h: wrong disk"]
     G -- no --> I["a new disk: its layout is taken over"]
-    K --> J
-    F --> J["look the current directory up by name;<br>the root when it is not there"]
+    K --> J["look the current directory up by name;<br>the root when it is not there"]
     I --> J
 ```
 
@@ -44,7 +44,7 @@ flowchart TD
 - The driver of the NMS 8250 says "not changed" while the motor turns. A disk that is changed 0.6 s after a transfer goes unnoticed, on 2.20 too.
 - An open file remembers its disk's volume id. On another disk a call on its handle gives disk error F4h: wrong disk for this file.
 - Both errors reach the disk error routine with flags 02h, no sector, and DOS 1 code 12. After "abort", CLOSE has closed the handle all the same.
-- A copy of a disk has the same volume id, but its files may be others. So the FAT and the directories are read again.
+- A copy of a disk has the same volume id, but its files may be others. So a call with a drive or a path reads the FAT and the directories again. A call on a handle does not, with or without a volume id.
 - An error while the kernel looks at the disk cannot be ignored: after "ignore" it asks again.
 - Functions 2Fh and 30h, for sectors, do not look at a disk that is known already. The next other call does.
 - Without a volume id two disks of one format look the same. 2.20 then writes what it had kept back on the wrong disk. Ours does the same.

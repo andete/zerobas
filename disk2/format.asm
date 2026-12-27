@@ -82,14 +82,7 @@ drvlay: ld hl,1                 ; the media byte is the FAT's first
         ret c
         ld (iy+D_MEDIA),b
         ld c,b
-        ld l,(iy+D_NUM)
-        ld h,0
-        add hl,hl
-        ld de,DPBLIST - 2
-        add hl,de
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
+        call dpbadr
         ex de,hl
         push hl
         ld a,(iy+D_UNIT)

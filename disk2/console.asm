@@ -225,7 +225,17 @@ co_1:   call co_1c
 co_2:   pop hl
         ret
 co_1c:  call output             ; one character, counted
-        ld hl,outcol
+        call count
+        ld a,(prnecho)
+        or a
+        ret z
+print:  push hl                 ; E to the printer
+        ld h,4
+        call outchar
+        pop hl
+        ret
+; outcol is the column behind character E. Changes A, HL.
+count:  ld hl,outcol
         ld a,e
         cp 13
         jr nz,cc1_1
@@ -234,19 +244,12 @@ cc1_1:  cp 8
         jr nz,cc1_2
         ld a,(hl)
         or a
-        jr z,cc1_3
-        dec (hl)
-        jr cc1_3
-cc1_2:  cp 20h
-        jr c,cc1_3
-        inc (hl)
-cc1_3:  ld a,(prnecho)
-        or a
         ret z
-print:  push hl                 ; E to the printer
-        ld h,4
-        call outchar
-        pop hl
+        dec (hl)
+        ret
+cc1_2:  cp 20h
+        ret c
+        inc (hl)
         ret
 
 ; --- the functions ---

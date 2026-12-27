@@ -77,6 +77,8 @@ kbdos:  ld a,(r_bc)
         ld hl,callno            ; a drive's disk is looked at once per call
         inc (hl)
         call z,newround
+        xor a
+        ld (mt_path),a          ; an aborted call can have left it
         ld bc,(r_bc)
         ld de,(r_de)
         ld hl,(r_hl)

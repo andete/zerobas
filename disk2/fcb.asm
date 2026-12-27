@@ -875,13 +875,7 @@ setsize:
         call getend
         ret c
         call getsize
-        ld hl,(x_size)
-        ld de,(x_end)
-        or a
-        sbc hl,de
-        ld hl,(x_size + 2)
-        ld de,(x_end + 2)
-        sbc hl,de
+        call grown
         jr nc,sz_less
         call grow
         ret c

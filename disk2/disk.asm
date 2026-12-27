@@ -71,7 +71,11 @@ eachbuf:                        ; IX and B for a loop through the buffers. Chang
 
 ; IY = the record of drive A: 0 = the current one, 1 = A:. Its disk has been looked at. Carry, and A = the error: there is none such.
 ; What earlier calls have changed waits no longer, as on 2.20. Changes everything but IX.
-seldrv: call seldrvh
+seldrv: ld hl,mt_path
+        ld (hl),1
+        call seldrvh
+        ld hl,mt_path
+        ld (hl),0
         ret c
         call flushall
         or a
@@ -139,6 +143,17 @@ dv_no:  pop bc
         scf
         ret
 
+; DE = drive IY's parameter block, 0: the RAM disk has none. Changes HL.
+dpbadr: ld l,(iy+D_NUM)
+        ld h,0
+        add hl,hl
+        ld de,DPBLIST - 2
+        add hl,de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ret
+
 ; Is it still the same disk? Otherwise its layout is read anew.
 mount:  ld a,(iy+D_SLOT)        ; the RAM disk always is
         or a
@@ -158,19 +173,12 @@ mount:  ld a,(iy+D_SLOT)        ; the RAM disk always is
         ld de,IO_FRESH
         sbc hl,de
         ret c
-mt_ask: ld l,(iy+D_NUM)         ; the driver may write in that block: it is a DOS 1 one
-        ld h,0
-        add hl,hl
-        ld de,DPBLIST - 2
-        add hl,de
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
+mt_ask: call dpbadr             ; the driver may write in that block: it is a DOS 1 one
         ex de,hl
         ld b,0
         ld c,(iy+D_MEDIA)
         ld a,(iy+D_UNIT)
-        or a
+        scf                     ; as 2.20
         ld ix,DSKCHG
         call driver
         jr c,mt_chk             ; reading will tell
@@ -193,10 +201,9 @@ mt_cmp: ld a,(de)
         inc de
         djnz mt_cmp
         ld (iy+D_OK),1
-        ld a,(iy+D_VOLID + 3)   ; a volume id is at most 7Fh there
-        inc a                   ; without a volume id another disk can look the same: nothing is kept
-        call z,flushall
-        call dropcln            ; and a copy has the same volume id: it is read again, as on 2.20
+        ld a,(mt_path)          ; a call with a path or a drive reads the FAT and the directories again, for it can be a copy with the
+        or a                    ; same volume id; one with a handle goes on with what is in the buffers. As on 2.20
+        call nz,dropcln
         ld (iy+D_HINT + 1),0
         ld (iy+D_HINT),2
         jp cwdback
@@ -666,7 +673,8 @@ de_sys: ld hl,(e_regs + 1)      ; L = the code, H = the flags
 de_try: inc a                   ; NZ
         ret
 
-; Calls the driver of drive IY at IX, with the registers as they are. HL comes back in v_hl. Keeps IY; interrupts are on afterwards.
+; Calls the driver of drive IY at IX, with the registers as they are and interrupts off, as 2.20: the driver's own timer would else stop
+; the motor during a transfer when the other drive has been idle long enough. HL comes back in v_hl. Keeps IY; interrupts are on afterwards.
 driver: ld (v_hl),hl
         ld (v_de),de
         ld (v_bc),bc
@@ -684,7 +692,6 @@ driver: ld (v_hl),hl
         ld bc,(v_bc)
         ld de,(v_de)
         ld hl,(v_hl)
-        ei
         push ix
         ld iy,(u_ptr)           ; as an inter-slot call has it: the slot in the high byte
         push af

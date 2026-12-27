@@ -410,6 +410,14 @@ lp_3:   djnz lp_1
         or a
         ret
 
+; Carry, NZ and A = the error: the file at e_sec is open. Else NC and Z. Keeps BC, HL, IX and IY.
+notopen:
+        call isopen
+        ld a,E_FOPEN
+        ret z
+        scf
+        ret
+
 ; NZ: the file at e_sec is open, not counting record u_own. Keeps BC, HL, IX and IY.
 isopen: push ix
         push hl
@@ -499,12 +507,10 @@ cr_2:   call findfirst
         ld a,E_SYSX
         scf
         ret nz
+        call notopen            ; that counts before read only
+        ret c
         bit 0,c
         ld a,E_FILRO
-        scf
-        ret nz
-        call isopen
-        ld a,E_FOPEN
         scf
         ret nz
         call entcopy
@@ -680,12 +686,10 @@ delete: call entcopy
         ld b,a
         bit 4,b
         jr nz,dl_dir
+        call notopen            ; that counts before read only
+        ret c
         bit 0,b
         ld a,E_FILRO
-        scf
-        ret nz
-        call isopen
-        ld a,E_FOPEN
         scf
         ret nz
         jr dl_go
@@ -771,10 +775,8 @@ cg_2:   ld (iy+D_CWD),l
 rename: call entcopy
         call fixed
         ret c
-        call isopen
-        ld a,E_FOPEN
-        scf
-        ret nz
+        call notopen
+        ret c
         ld hl,(u_new)           ; 0: it is in pathbuf already
         ld a,h
         or l
@@ -833,10 +835,8 @@ bl_2:   inc hl
 move:   call entcopy
         call fixed
         ret c
-        call isopen
-        ld a,E_FOPEN
-        scf
-        ret nz
+        call notopen
+        ret c
         ld hl,(e_sec)
         ld (m_sec),hl
         ld a,(e_off)

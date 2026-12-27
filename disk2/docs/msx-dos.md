@@ -43,8 +43,8 @@ Only the root of A: is looked at, as kernel 2.20 does ([dos2k_boot_probe.out](..
 | `$0038` | the interrupt: the main ROM's handler, with that ROM in page 0 |
 | `$0040` | a few instructions that change the secondary slot register of a slot that is not in page 3 |
 
-The routines behind the jumps are in page 3 ([slots.asm](../slots.asm), [resident.asm](../resident.asm)), so they can switch the other pages. The interrupt takes the kernel's
-stack when the program's own lies in page 0.
+The routines behind the jumps are in page 3 ([slots.asm](../slots.asm), [resident.asm](../resident.asm)), so they can switch the other pages. An interrupt takes 8 bytes of the
+program's stack, as on 2.20, and the end of the kernel's stack for the rest. ASCII's CHKDSK leaves little more room than that.
 
 ## The entries MSXDOS2.SYS uses
 
@@ -92,11 +92,12 @@ COMMAND2.COM's `VER` reads the address of a text at `$4038` of this ROM. The tex
 The cells `$F2FD`, `$F2FE` and `$F34B` were found by changing them on our own kernel and looking where ASCII's file then goes ([dos2k_cells.out](../../evidence/dos2k_cells.out)).
 `$F37A`, `$F300` and `$F302` are in no published document. Their addresses are measured ([dos2k_entry.out](../../evidence/dos2k_entry.out), [dos2k_vect.out](../../evidence/dos2k_vect.out)).
 
+The command `BASIC` starts [Disk BASIC](disk-basic.md#the-start-and-the-way-to-msx-dos-and-back).
+
 ## Programs in programs
 
 FORK keeps the handles of the parent. 2.20 goes 67 deep before its memory is full, and ours at most three less.
 
 ## Not there yet
 
-- Back to BASIC: an MSX-DOS 1 disk that finds no system, and the command `BASIC`, start the machine again.
 - An AUX driver.

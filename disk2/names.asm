@@ -319,9 +319,8 @@ at_1:   xor c
         inc a
         ld a,E_IATTR
         ret nz
-        call isopen
-        ld a,E_FOPEN
-        ret nz
+        call notopen
+        ret c
         ld (hl),c
         call setdirty
         ld a,c
@@ -348,9 +347,8 @@ ftime:  dec a
         add hl,de
         pop af
         jr nz,ft_get
-        call isopen
-        ld a,E_FOPEN
-        ret nz
+        call notopen
+        ret c
         push hl
         ld de,11 - 22
         add hl,de
@@ -487,6 +485,9 @@ f_parse:                        ; 5Bh: DE = the string
         push de
         call getpath
         call parse
+        ld a,(r_bc + 1)
+        bit 3,a                 ; not bit 4, whatever the specification says
+        call nz,volparse
         pop bc                  ; from our copy to the caller's
         push hl
         ld hl,-pathbuf
@@ -503,6 +504,30 @@ f_parse:                        ; 5Bh: DE = the string
         ld a,(p_drive)
         ld c,a
         xor a
+        ret
+
+; The string is a volume name, all of it behind the drive, but it cannot begin with a space. Out: DE = its end, HL = its start, p_flags.
+volparse:
+        ld hl,(p_first)
+        ld d,h
+        ld e,l
+        ld a,(de)
+        cp ' '
+        jr z,vp_2
+vp_1:   ld a,(de)
+        call isvolend
+        jr c,vp_2
+        inc de
+        jr vp_1
+vp_2:   ld a,(p_flags)
+        and 4
+        ld b,a
+        ld a,e
+        cp l
+        ld a,b
+        jr z,vp_3
+        or 9
+vp_3:   ld (p_flags),a
         ret
 
 f_pfile:                        ; 5Ch: DE = the string, HL = 11 bytes for the name

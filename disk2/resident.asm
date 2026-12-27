@@ -94,6 +94,7 @@ p_data: ld a,0
 ; The caller's slots and segments. Changes A, keeps the flags.
 kexit:  ld a,(sv_ssl)
 p_wr2:  ld (SSL),a
+p_sl2:  ld (SLTTBL),a           ; the BIOS's copy of the register, for the RAM's slot: a driver looks there which slot it is in
         ld a,(sv_psl)
         out (PSL),a
 usegs:  ld a,(seg0)
@@ -115,6 +116,7 @@ r_int:  push af
         di
 ri_x:   pop af
 p_wr4:  ld (SSL),a
+p_sl4:  ld (SLTTBL),a           ; what the interrupt ran can have changed it
         pop af
         out (PSL),a
         call ksegs
@@ -263,17 +265,22 @@ p_mpri: or 0
         ret
 
 ; --- $0038 while page 0 is RAM: the main ROM's own handler ---
-; It must not run on a stack in page 0, which goes away under it. No function call is under way then, so the kernel's stack is free.
+; It takes 8 bytes of the program's stack, as on 2.20, and has the end of the kernel's for the rest: ASCII's CHKDSK leaves no room for more, and
+; a stack in page 0 or 1 can go away under the handler. On the kernel's stack it stays where it is, for a call can be under way.
 userint:
         push af
         push hl
         push de
         ld hl,0
         add hl,sp
+        ld de,BOUNCE
+        or a
+        sbc hl,de
         ld a,h
-        cp 40h
-        jr nc,ui_1
-        ld sp,KSTACK
+        add hl,de
+        cp 2
+        jr c,ui_1
+        ld sp,INTSTK
 ui_1:   push hl
         in a,(PSL)
         ld e,a
@@ -287,6 +294,7 @@ ui_1:   push hl
         pop de
         ld a,d
 p_wr7:  ld (SSL),a
+p_sl7:  ld (SLTTBL),a
         ld a,e
         out (PSL),a
         pop hl

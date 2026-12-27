@@ -302,19 +302,23 @@ fw_goa: ld (x_wr),a             ; 2: zeros instead of the caller's bytes
         set F_MOD,(ix+R_FLAG)   ; also when it goes wrong, as on 2.20
         call xfile
         jp c,fr_err
-        ld hl,(x_size)          ; has it grown?
-        ld de,(x_end)
-        or a
-        sbc hl,de
-        ld hl,(x_size + 2)
-        ld de,(x_end + 2)
-        sbc hl,de
+        call grown
         jr nc,fw_5
         ld hl,(x_end)
         ld (x_size),hl
         ld (x_size + 2),de
 fw_5:   call putsize
         jp x_end0
+
+; Carry: the end x_end is behind the size x_size. DE = the high half of x_end.
+grown:  ld hl,(x_size)
+        ld de,(x_end)
+        or a
+        sbc hl,de
+        ld hl,(x_size + 2)
+        ld de,(x_end + 2)
+        sbc hl,de
+        ret
 
 ; HL = the number of clusters for DE:HL bytes. Carry: too many for any disk.
 cluscnt:
@@ -357,12 +361,7 @@ tc_2:   djnz tc_1
 enough: ld bc,(x_need)
         ld l,(iy+D_HINT)
         ld h,(iy+D_HINT + 1)
-eg_1:   ld e,(iy+D_MAXC)
-        ld d,(iy+D_MAXC + 1)
-        ex de,hl
-        or a
-        sbc hl,de
-        ex de,hl
+eg_1:   call pastmax
         ret c
         push hl
         call fatget
@@ -655,14 +654,7 @@ al_1:   ld e,(iy+D_FAT)
         ld (r_iy),de
         ld bc,512
         ldir
-        ld l,(iy+D_NUM)
-        ld h,0
-        add hl,hl
-        ld de,DPBLIST - 2
-        add hl,de
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
+        call dpbadr
         ld a,d
         or e
         jr nz,al_2

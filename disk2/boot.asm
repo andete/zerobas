@@ -5,23 +5,50 @@
 ; it finds there: evidence/dos2k_boot_probe.out, and zerobas-dos's docs/interface/dos2.md). Part of bank 0; page 1 is this ROM all the time.
 
 BOOTSEC equ 0C000h              ; the boot sector's place; the stack comes down over its last bytes
-WARMF   equ 0F340h              ; 0: MSXDOS2.SYS starts for the first time
 INITXT  equ 006Ch
-; in TMP: +0 BASIC's stack pointer, 0 once MSXDOS2.SYS runs; +2 its HIMEM; +4 the slot registers; +6 is the start's
+TOTEXT  equ 00D2h
+; in TMP: +0 BASIC's stack pointer, 0 once MSXDOS2.SYS runs, FFFFh when CALL SYSTEM tries to start it; +2 its HIMEM; +4 the slot registers; +6 is the start's
 
-; Returns when there is nothing to start.
+; CALL SYSTEM: the command is at (SECBUF), a length and its characters. When there is nothing to start, Disk BASIC starts again.
+sysboot:
+        di
+        ld sp,BOOTSEC + 300h    ; clear of the boot sector
+        ld hl,0FFFFh
+        ld (TMP),hl
+        call saveslots
+        ei
+        call endproc
+        ld a,(DRIVES)
+        or a
+        jp z,bo_basic
+        ld e,0                  ; it starts from A:, whatever the drive was
+        ld c,0Eh
+        call SYSTEM
+        jr bo_go
+saveslots:
+        in a,(PSL)
+        ld (TMP + 4),a
+        ld a,(SSL)
+        cpl
+        ld (TMP + 5),a
+        ret
+; What a program or a system has left open is closed, and its memory is free.
+endproc:
+        ld bc,0061h
+        jp SYSTEM
+
+; At the machine's start. Returns when there is nothing to start.
 boot:   ld a,(DRIVES)
         or a
         ret z
         ld (TMP),sp
         ld hl,(HIMEM)
         ld (TMP + 2),hl
-        in a,(PSL)
-        ld (TMP + 4),a
-        ld a,(SSL)
-        cpl
-        ld (TMP + 5),a
+        call saveslots
+        xor a
+        ld (WARMF),a
         ei
+bo_go:
         ld de,BOOTSEC
         ld c,1Ah
         call SYSTEM
@@ -42,6 +69,14 @@ bo_1:   ld hl,(DOSLOW)          ; MSX-DOS has the memory up to the kernel's
         or a
         call bootsec
         call page0
+        ld a,(WARMF)
+        or a
+        jr z,bo_2nd
+        ld hl,(SECBUF)          ; CALL SYSTEM's command goes where a program finds its own
+        ld de,0080h
+        ld bc,128
+        ldir
+bo_2nd:
         ld de,sysname
         ld a,1                  ; for reading
         ld c,43h
@@ -61,12 +96,15 @@ bo_1:   ld hl,(DOSLOW)          ; MSX-DOS has the memory up to the kernel's
         call stddta
         ld iy,(EXPTBL - 1)
         ld ix,INITXT
-        call 001Ch              ; the screen, through the slot routines that are there now
+        ld a,(WARMF)
+        or a
+        jr z,bo_scr
+        ld ix,TOTEXT            ; CALL SYSTEM: a text screen stays as it is
+bo_scr:
+        call 001Ch              ; through the slot routines that are there now
         ld hl,0
         ld (TMP),hl
-        xor a
-        ld (WARMF),a
-        inc a
+        ld a,1
         ld (BOOTDRV),a
         ld sp,0C1F8h
         ei
@@ -75,37 +113,70 @@ bo_1:   ld hl,(DOSLOW)          ; MSX-DOS has the memory up to the kernel's
 bo_old: ld sp,BOOTSEC + 200h    ; no MSXDOS2.SYS: the boot sector may start its own system
         scf
         call bootsec
-; Also the entry $4022, where such a boot sector goes when it finds none.
+; Also the entry $4022: from MSX-DOS, with the command's text at $0080, and from such a boot sector when it finds none.
 bo_basic:
         di
-        ld sp,(TMP)
-        ld hl,0
-        add hl,sp
+        ld hl,(TMP)
         ld a,h
         or l
-        jr z,bo_new
+        jr z,bo_dos
+        ld a,h
+        and l
+        inc a
+        jr z,bo_none
+        ld sp,hl                ; the machine's start: back to it
+        call oldslots
+        ld hl,(TMP + 2)
+        ld (HIMEM),hl
+        ei
+        jr stddta
+bo_dos: ld sp,BOOTSEC + 200h
+        ld de,(SECBUF)
+        ld hl,0080h
+        ld bc,128
+        ldir
+        jr bo_4
+bo_none:
+        ld sp,BOOTSEC + 200h
+        ld hl,(SECBUF)
+        ld (hl),0
+bo_4:   call oldslots
+        ld a,3
+        call JUMPTAB + 8 * 3    ; PUT_P0, and pages 1 and 2
+        ld a,2
+        call JUMPTAB + 10 * 3
+        ld a,1
+        call JUMPTAB + 12 * 3
+        ld hl,errvec            ; the system's own routines go
+        call down
+        ld (DISKVECT),hl
+        ld hl,brkvec
+        call down
+        ld (BREAKVECT),hl
+        ei
+        call endproc
+        call stddta
+        call basicvar
+        xor a
+        jp hkent + 3 * H_DBASIC
+
+oldslots:
         ld a,(TMP + 5)
         ld e,a
         call page3slot
         rlca
-        jr nc,bo_2
+        jr nc,os_1
         ld a,e
         ld (SSL),a
-bo_2:   ld a,(TMP + 4)
+os_1:   ld a,(TMP + 4)
         out (PSL),a
-        ld hl,(TMP + 2)
-        ld (HIMEM),hl
-        ei
+        ret
+
 stddta: ld hl,DTA
         call down
         ex de,hl
         ld c,1Ah
         jp SYSTEM
-; From MSX-DOS there is no way to BASIC yet: BASIC's memory is gone. The machine starts again.
-bo_new: ld sp,BOOTSEC + 200h
-        ld iy,(EXPTBL - 1)
-        ld ix,0
-        jp 001Ch
 
 bootsec:
         ld de,0F368h
@@ -200,4 +271,4 @@ sswt:   ld a,b
 sswe:
 
 sysname:
-        db "A:\MSXDOS2.SYS",0
+        db 'A:\MSXDOS2.SYS',0

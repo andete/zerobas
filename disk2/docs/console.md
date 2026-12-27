@@ -12,7 +12,7 @@ below are kernel 2.20's: [dos2k_console_220.out](../../evidence/dos2k_console_22
 
 | | |
 |---|---|
-| Tab | becomes blanks, to the next multiple of 8 of the characters counted since the last CR. ESC sequences count too |
+| Tab | becomes blanks, to the next multiple of 8 of the characters counted since the last CR. ESC sequences count too. WRITE (49h) to CON does the same, with the same count |
 | 01h | shows what it reads, of the control characters only BS, TAB, LF and CR |
 | 06h | output gives A = 0; as input it takes Ctrl-C and the like as plain characters, as does 07h |
 | Ctrl-C, CTRL+STOP | end the program with error 9Eh or 9Fh, in every other character function |

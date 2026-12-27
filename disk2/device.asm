@@ -88,21 +88,39 @@ x_ret:  ld hl,(x_done)
 
 ; C characters from BOUNCE to the device.
 wr_dev: ld a,(ix+R_DEV)
-        ld de,CHPUT
         or a
-        jr z,wd_1
+        jr z,wd_con
         cp DEV_PRN
         ret nz
-        ld de,LPTOUT
-        jr wd_2
-wd_1:   call ctlkeys            ; Ctrl-S, Ctrl-C and CTRL+STOP work on what is written to the screen
-wd_2:   push ix
-        push de
-        pop ix
+        push ix
+        ld ix,LPTOUT
         ld b,c
         ld hl,BOUNCE
         call charout
         pop ix
+        ret
+
+wd_con: call ctlkeys            ; Ctrl-S, Ctrl-C and CTRL+STOP work on what is written to the screen
+        ld b,c
+        ld hl,BOUNCE
+wd_1:   ld e,(hl)
+        inc hl
+        push hl
+        ld a,e
+        cp 9
+        jr nz,wd_3
+        ld e,' '                ; a tab as spaces, by the same count as in the character functions
+wd_2:   ld a,e
+        call putc
+        call count
+        ld a,(outcol)
+        and 7
+        jr nz,wd_2
+        jr wd_4
+wd_3:   call putc
+        call count
+wd_4:   pop hl
+        djnz wd_1
         ret
 
 f_read:                         ; 48h: B = the handle, DE = the buffer, HL = the count. Out: HL = bytes read

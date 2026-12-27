@@ -1,0 +1,78 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# Disk BASIC 2
+
+Files are handles and names are paths: everything goes through the kernel's own calls at `$F37D`. The code is in bank 2 of the ROM ([basic.asm](../basic.asm)) and is entered by
+[BASIC's hooks](../hooks.inc), from a few bytes in page 3. All answers below are kernel 2.20's: [dos2k_basic_220.out](../../evidence/dos2k_basic_220.out), made with
+[dos2basic.py](../../probes/dos2/dos2basic.py) from [typed sessions](../../probes/dos2/dos2basic.ses).
+
+## The start, and the way to MSX-DOS and back
+
+```mermaid
+flowchart TD
+    A["the machine starts"] --> B{"a system on A:?"}
+    B -- yes --> D["MSX-DOS 2"]
+    B -- no --> C{"AUTOEXEC.BAS on A:?"}
+    C -- yes --> R["Disk BASIC runs it"]
+    C -- no --> O["Disk BASIC, Ok"]
+    D -- "BASIC" --> O
+    D -- "BASIC name" --> P["Disk BASIC runs that program"]
+    O -- "CALL SYSTEM" --> E{"a system on A:?"}
+    E -- yes --> D2["MSX-DOS 2, with REBOOT.BAT"]
+    E -- no --> O
+```
+
+- AUTOEXEC.BAS runs at the machine's start only, not after the `BASIC` command.
+- `CALL SYSTEM("command")` runs that command instead of REBOOT.BAT. Of more than 127 characters MSXDOS2.SYS says that the line is too long.
+- A text screen stays as it is with `CALL SYSTEM`; a graphic one becomes text.
+- Both ways the memory is given up: the program and the variables are gone. The current directories, the environment and VERIFY stay.
+- `$F340` is 0 before MSXDOS2.SYS starts for the first time, F3h afterwards.
+
+## Statements
+
+| | |
+|---|---|
+| `FILES`, `LFILES` `["path"][,L]` | the directory's path first, then the names; with `,L` one name per line, with attributes and size. A directory's name alone shows what is in it |
+| `KILL`, `NAME`, `COPY` | paths. COPY of one file without `TO` copies it to the current directory |
+| `CALL CHDIR("path")`, `MKDIR`, `RMDIR` | |
+| `CALL CHDRV("B:")` | the current drive |
+| `CALL RAMDISK(kilobytes[,variable])` | makes drive H:. The size counts in segments of 16 KB. `CALL RAMDISK(,A)` only gives the size there is |
+| `CALL FORMAT` | asks for the drive and the format. Other keys than those offered do nothing; Ctrl-C ends it with `Aborted` |
+| `DSKF(n)`, `DSKI$`, `DSKO$` | n = 0 is the current drive for DSKF, and A: for the other two. The sector is at the address in `$F351` |
+| `SAVE`, `LOAD`, `RUN`, `MERGE`, `BSAVE`, `BLOAD`, `OPEN` | paths |
+
+COPY reads as much as fits in free memory before it makes the new file. So with two diskettes in one drive there are few prompts.
+
+SAVE turns the line addresses that RUN has put behind GOTO back into line numbers, in the program in memory. BSAVE of the program's own memory does not.
+
+## Errors
+
+The numbers 60 to 75 are Disk BASIC's; `H.ERRP` prints their texts ([baserr.asm](../baserr.asm)). 72 to 75 are new: File write protected, Directory already exists, Directory
+not found, RAM disk already exists. `CALL FORMAT` prints MSX-DOS's own text instead, and is not an error for BASIC.
+
+## Cells
+
+| Address | Content |
+|---|---|
+| `$F349` | the lowest address the kernel uses in page 3 |
+| `$F34F` | 512, the bytes of a sector |
+| `$F351` | the address of the sector buffer. File names go there too |
+| `$F353` | the end of the first transfer address's 512 bytes |
+
+Below `$F351`'s buffer Disk BASIC keeps 13 bytes of its own ([equates.inc](../equates.inc), `CV_`). MSX-DOS overwrites them, and Disk BASIC's start writes them again.
+
+## BASIC 1 and the later ones
+
+One hook gets other registers from MS-BASIC 1 than from 2.0 and later. Ours handles both:
+
+| Hook | MS-BASIC 1, zerobas | MS-BASIC 2.0 to 4.0 |
+|---|---|---|
+| `H.DGET` ($FE80) | C: `91h` GET, `06h` PUT | C tells nothing. The high byte of the third word on the stack does: `00h` GET, `80h` PUT |
+
+## What differs from 2.20
+
+- On a machine with a driver of another make, FORMAT's menu and some error numbers are the driver's.
+- `CALL KANJI` is not in this ROM. zerobas has a ROM of its own for it.

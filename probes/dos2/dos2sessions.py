@@ -21,16 +21,16 @@ import sys
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-
-MISSING = r":BASIC|autoexec"
+KANJI = ("kmodeon",)            # CALL KANJI: 2.20's cartridge has a driver, ours has not (on our machines it is a ROM of its own)
 
 
 def ready(dos):
     for path in sorted(glob.glob(os.path.join(dos, "probes", "dos", "runs", "d2_*.txt"))):
         name, text = os.path.basename(path)[3:-4], open(path).read()
         on = re.search(r"^M:(.*)", text, re.M)
-        if os.path.exists(os.path.join(dos, "tests", "recorded2", f"d2_{name}.json")) and "show only" not in text and (not on or "C20" in on[1]) and not re.search(MISSING, text, re.I):
-            yield name
+        if os.path.exists(os.path.join(dos, "tests", "recorded2", f"d2_{name}.json")) and "show only" not in text and (not on or "C20" in on[1]):
+            if name not in KANJI:
+                yield name
 
 
 def main():

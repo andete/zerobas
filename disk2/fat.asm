@@ -40,16 +40,21 @@ fatoff: push de
         pop de
         ret
 
-; HL = the cluster after HL; carry: it was the last. Keeps BC and DE.
-fatnext:
-        push de
-        call fatget
+; Carry: cluster HL is above the highest. Keeps A, BC and HL.
+pastmax:
         ld e,(iy+D_MAXC)
         ld d,(iy+D_MAXC + 1)
         ex de,hl
         or a
-        sbc hl,de               ; above the highest
+        sbc hl,de
         ex de,hl
+        ret
+
+; HL = the cluster after HL; carry: it was the last. Keeps BC and DE.
+fatnext:
+        push de
+        call fatget
+        call pastmax
         pop de
         ret c
         ld a,h
@@ -190,12 +195,7 @@ newclus:
         call undelend
         ld l,(iy+D_HINT)
         ld h,(iy+D_HINT + 1)
-nc_1:   ex de,hl
-        ld l,(iy+D_MAXC)
-        ld h,(iy+D_MAXC + 1)
-        or a
-        sbc hl,de
-        ex de,hl
+nc_1:   call pastmax
         ld a,E_DKFUL
         ret c
         push hl
@@ -217,12 +217,7 @@ nc_2:   ld (iy+D_HINT),l
 countfree:
         ld bc,0
         ld hl,2
-cf_1:   ld e,(iy+D_MAXC)
-        ld d,(iy+D_MAXC + 1)
-        ex de,hl
-        or a
-        sbc hl,de
-        ex de,hl
+cf_1:   call pastmax
         jr c,cf_3
         push hl
         call fatget

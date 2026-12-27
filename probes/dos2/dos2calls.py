@@ -82,6 +82,8 @@ def rows():
         r(f"PARSE {p!r}", 0x5B, DE=S(p))
         r(f"PFILE {p!r}", 0x5C, DE=S(p), HL=BUF, show=BUF)
     r("PARSE 'My Disk' as a volume name", 0x5B, B=0x10, DE=S("A:My Disk"))
+    for b in (1, 2, 4, 8, 0x20, 0x40, 0x80):
+        r(f"PARSE 'My Disk' with B={b:02X}", 0x5B, B=b, DE=S("A:My Disk"))
     for f, ch in ((0, "a"), (1, "a"), (0, " "), (8, " "), (0, ":"), (0, "*"), (0, "\x81")):
         r(f"CHKCHR {ord(ch):02X} flags {f}", 0x5D, DE=f * 256 + ord(ch))
     # environment
@@ -332,6 +334,12 @@ def sets():
     r("FNEW NUL", 0x42, DE=S("NUL"), IX=F1, show=F1); r("FNEW a directory NUL", 0x42, DE=S("NUL"), B=0x10, IX=F1); r("FNEW .X", 0x42, DE=S(".X"), IX=F1)
     r("FNEW the volume name 'My Disk'", 0x42, DE=S("A:My Disk"), B=8, IX=F1, show=F1); r("FNEW the volume name, new", 0x42, DE=S("NEWVOL"), B=0x88, IX=F1, show=F1); r("FNEW the volume name 'A.B=C:?*'", 0x42, DE=S("A:A.B=C:?*"), B=8, IX=F1, show=F1); r("FNEW the volume name, 13 characters", 0x42, DE=S("ABCDEFGHIJKLM"), B=8, IX=F1, show=F1); r("FNEW the volume name, none", 0x42, DE=S("A:"), B=8, IX=F1, show=F1); r("WPATH", 0x5E, DE=BUF, show=BUF); r("FNEW the volume name in a path", 0x42, DE=S("A:\\SUB\\QQ"), B=8, IX=F1, show=F1)
     r("FNEW the volume name 'My/Disk'", 0x42, DE=S("My/Disk"), B=8, IX=F1, show=F1); r("FNEW the volume name 'Q W'", 0x42, DE=S("Q W"), B=8, IX=F1, show=F1); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("CREATE a read-only file", 0x44, DE=S("RO.X"), B=1, save=1); r("CREATE it again, open", 0x44, DE=S("RO.X"), save=2); r("CREATE it as new, open", 0x44, DE=S("RO.X"), B=0x80)
+    r("DELETE it, open", 0x4D, DE=S("RO.X")); r("RENAME it, open", 0x4E, DE=S("RO.X"), HL=S("RO.Y")); r("FNEW it, open", 0x42, DE=S("RO.X"), IX=F1, show=F1); r("ATTR of it, open", 0x50, DE=S("RO.X"), A=1, HL=1)
+    r("OPEN it for writing", 0x43, DE=S("RO.X"), A=2); r("CLOSE", 0x45, b=1); r("CREATE it again, closed", 0x44, DE=S("RO.X")); r("FNEW it, closed", 0x42, DE=S("RO.X"), IX=F1)
+    r("OPEN it for reading", 0x43, DE=S("RO.X"), A=1, save=1); r("CREATE it, open for reading", 0x44, DE=S("RO.X")); r("CLOSE", 0x45, b=1); r("ATTR := none", 0x50, DE=S("RO.X"), A=1, HL=0); r("DELETE it", 0x4D, DE=S("RO.X"))
+    for v in ("My/Disk", "B:My\\Disk", "A:B:C", "A.B C*", "A NAME OF 16 CHR", "", "A:", "A:/V", " A:X", "Q:X", "a?<b", "MY DISK ", "..", "\x81\x40x|"):
+        r(f"PARSE {v!r}, B=08", 0x5B, B=8, DE=S(v))
     r("PARSE a volume name", 0x5B, B=0x10, DE=S("My/Disk")); r("PARSE a volume name with a \\", 0x5B, B=0x10, DE=S("B:My\\Disk")); r("PARSE a volume name with a dot", 0x5B, B=0x10, DE=S("A.B C*")); r("PARSE a volume name, none", 0x5B, B=0x10, DE=S("A:"))
     r = new("full")
     for i in range(112):

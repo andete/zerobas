@@ -689,7 +689,7 @@
 50 ATTR := read only: A=CF  | AF=CF8C BC=DD13 DE=AA5F HL=AF98 IX=B9DA IY=BB80 alternates lost
 51 FTIME of a directory: A=00 DE=1111 HL=2222  | AF=0044 BC=2222 IX=B9DA IY=BB80 alternates lost
 40 FFIRST \*.*, directories: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
-      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 3228 drive 1
+      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 3654 drive 1
 41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
       fib1 = FF 'OTHER' attributes 10 date 1990-01-02 cluster 10 size 0 drive 1
 40 FFIRST NUL: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
@@ -742,12 +742,43 @@
       fib1 = FF 'Q W        ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
       buffer = 'Q W        ' + zero
-5B PARSE a volume name: A=00 DE=CC7A HL=CC78 B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
-5B PARSE a volume name with a \: A=00 DE=CC8D HL=CC89 B=0F C=02  | AF=0044 BC=0F02 IX=B9DA IY=BB80 alternates lost
-5B PARSE a volume name with a dot: A=00 DE=CC91 HL=CC8E B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates lost
-5B PARSE a volume name, none: A=00 DE=CBF6 HL=CBF6 B=04 C=01  | AF=0044 BC=0401 IX=B9DA IY=BB80 alternates lost
+44 CREATE a read-only file: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+44 CREATE it again, open: A=CA  | AF=CA8C BC=2100 DE=AADF HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE it as new, open: A=CB  | AF=CB88 BC=2110 DE=AADF HL=AF98 IX=B9DA IY=BB80 alternates lost
+4D DELETE it, open: A=CA  | AF=CA8C BC=B7FF DE=AADF HL=AF98 IX=B9DA IY=BB80 alternates lost
+4E RENAME it, open: A=CA  | AF=CA8C BC=E899 DE=AADF HL=AF98 IX=B9DA IY=BB80 alternates lost
+42 FNEW it, open: A=CA  | AF=CA8C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'RO.X' attributes 21 date 1990-01-02 cluster 0 size 0 drive 1
+50 ATTR of it, open: A=CA  | AF=CA8C BC=0001 DE=AADF HL=AF98 IX=B9DA IY=BB80 alternates lost
+43 OPEN it for writing: A=00 B=06  | AF=0044 BC=0610 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE it again, closed: A=CA  | AF=CA8C BC=2100 DE=AADF HL=AF98 IX=B9DA IY=BB80 alternates lost
+42 FNEW it, closed: A=CA  | AF=CA8C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+43 OPEN it for reading: A=00 B=05  | AF=0044 BC=0510 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+44 CREATE it, open for reading: A=CA  | AF=CA8C BC=2100 DE=AADF HL=AF98 IX=B9DA IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+50 ATTR := none: A=CA  | AF=CA8C BC=0000 DE=AADF HL=AF98 IX=B9DA IY=BB80 alternates lost
+4D DELETE it: A=CA  | AF=CA8C BC=B7FF DE=AADF HL=AF98 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'My/Disk', B=08: A=00 DE=CDE2 HL=CDE0 B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'B:My\\Disk', B=08: A=00 DE=CDFF HL=CDF8 B=0D C=02  | AF=0044 BC=0D02 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'A:B:C', B=08: A=00 DE=CE05 HL=CE02 B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'A.B C*', B=08: A=00 DE=CE0C HL=CE06 B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'A NAME OF 16 CHR', B=08: A=00 DE=CE1D HL=CE0D B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
+5B PARSE '', B=08: A=00 DE=CC5B HL=CC5B B=00 C=01  | AF=0044 BC=0001 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'A:', B=08: A=00 DE=CD5E HL=CD5E B=04 C=01  | AF=0044 BC=0401 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'A:/V', B=08: A=00 DE=CE20 HL=CE20 B=04 C=01  | AF=0044 BC=0401 IX=B9DA IY=BB80 alternates lost
+5B PARSE ' A:X', B=08: A=00 DE=CE23 HL=CE23 B=00 C=01  | AF=0044 BC=0001 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'Q:X', B=08: A=00 DE=CE2B HL=CE2A B=0D C=11  | AF=0044 BC=0D11 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'a?<b', B=08: A=00 DE=CE2E HL=CE2C B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
+5B PARSE 'MY DISK ', B=08: A=00 DE=CE39 HL=CE31 B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
+5B PARSE '..', B=08: A=00 DE=CDA8 HL=CDA6 B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
+5B PARSE '\x81@x|', B=08: A=00 DE=CE3D HL=CE3A B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
+5B PARSE a volume name: A=00 DE=CDE2 HL=CDE0 B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates lost
+5B PARSE a volume name with a \: A=00 DE=CDFF HL=CDFB B=0F C=02  | AF=0044 BC=0F02 IX=B9DA IY=BB80 alternates lost
+5B PARSE a volume name with a dot: A=00 DE=CE09 HL=CE06 B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates lost
+5B PARSE a volume name, none: A=00 DE=CD5E HL=CD5E B=04 C=01  | AF=0044 BC=0401 IX=B9DA IY=BB80 alternates lost
 5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
-      disk: DOS2CALL.BIN attributes 20 date 0000 size 3228, clusters 2+4
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 3654, clusters 2+4
       disk: A attributes 12 date 2222 size 0, clusters 6+2
       disk: A\N00 attributes 20 date 1422 size 0, clusters 0+0
       disk: A\N01 attributes 20 date 1422 size 0, clusters 0+0
@@ -793,6 +824,7 @@
       disk: OTHER\ND\IN.IT attributes 20 date 1422 size 0, clusters 0+0
       disk: Q W attributes 28 date 1422 size 0, clusters 0+0
       disk: M attributes 20 date 1422 size 0, clusters 0+0
+      disk: RO.X attributes 21 date 1422 size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
