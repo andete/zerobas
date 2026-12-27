@@ -15,11 +15,13 @@ HBD-F1, agree on every cell of the kernel. Only the driver's cells differ, for t
 |---|---|---|
 | `$F195`, `$F1AA` | the drives' parameter blocks | doscells |
 | `$F1BF` | the motor's countdown | doscells |
+| `$F1C0` | DSKCHG's countdown, 60 after a command (the CF-3300; the HBD-F1 has it elsewhere) | doscells |
 | `$F1C2`-`$F1C5`, `$F1C8` | the selected drive, the two tracks, the letter, the number of drives | [twodrives_ref.out](twodrives_ref.out) |
 | `$F23D` | the transfer address | doscells |
 | `$F23F`-`$F242` | the data buffer: its sector, its drive, not written yet | doscells |
 | `$F2B8` | the directory index | doscells |
 | `$F306` | a function runs that answers in HL | doscells |
+| `$F30D` | VERIFY: E as function 2Eh got it. The CF-3300 starts with 1, the HBD-F1 with 0, ours with 0 | doscells, [dos2k_writes_220.out](dos2k_writes_220.out) |
 | `$F336`, `$F338`, `$F33B`, `$F33F`, `$F341`-`$F348`, `$F34B`, `$F351`, `$F355`, `$F37D` | the published and the known ones | [work-area.md](../disk/docs/overview/work-area.md) |
 | the FAT images, the directory buffer, the data buffer, the FCBs | | [work-area.md](../disk/docs/overview/work-area.md) |
 
@@ -27,8 +29,6 @@ HBD-F1, agree on every cell of the kernel. Only the driver's cells differ, for t
 
 | What | Ours | Theirs | What the run shows |
 |---|---|---|---|
-| VERIFY | `$F23C` | `$F30D` | E = 5Ah at function 2Eh is in `$F30D` afterwards. The CF-3300 starts with 1 there, the HBD-F1 with 0. MSX-DOS's start in ours writes 1 there, which would switch it on. `VERIFY ON` makes kernel 2.20 write `$F30D` as well ([dos2k_writes_220.out](dos2k_writes_220.out)) |
-| the clock of DSKCHG | `$F31B`-`$F31C`, JIFFY at the last command | `$F1C0`, CF-3300 only | 60 after a command, one less per interrupt. With 0 put there DSKCHG reads the disk 30 interrupts after a command, with 20 it says "unchanged" after 80 |
 | where SNEXT goes on | `$F2FE`-`$F2FF` | `$F30B` | 02 after the first match (entry 2), 0B after the second (entry 11). With 1 put there SNEXT finds entry 2 again; 1 in `$F2B8` changes nothing. `$F2FE` is something else: the free entry that FMAKE found, FFh for none |
 | the current cluster | `$F300` | `$F2EC` | 15Ah, 139h, 19Eh: the same numbers as in ours |
 | the sector in the cluster | `$F302` | `$F2DD` | record 155h: 1 |

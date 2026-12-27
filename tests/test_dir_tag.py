@@ -79,8 +79,7 @@ def run():
     m.poke(s["DK_FCB_DRV"], 0)
     m.poke(s["DRVCNT"], 2)
     m.poke(s["DISKVE"] + 1, 0)                      # no disk-error handler: BASIC's route
-    m.poke_w(s["DSK_STAMP"], 1000)
-    m.poke_w(s["JIFFY"], 1000)
+    m.poke(s["DSKCHG_CNT"], 60)
 
     def call(name, **kw):
         log.clear()

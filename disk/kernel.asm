@@ -274,9 +274,7 @@ g_chg:
                 pop     hl
                 scf
                 jr      nz, g_ok
-                call    g_swap              ; (DSK_STAMP)
                 call    dsk_aged
-                call    g_swap
 g_ok:
                 sbc     a, a
                 inc     a
@@ -286,6 +284,13 @@ g_ok:
 fmt_echo:
                 ld      e,a
                 jp      conout_emit_e
+; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
+; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
+; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
+; Evidence: evidence/dskiarg/ref.out.
+hkd_num:
+                ld      ix, $542F
+                jp      hkd_calbas
 ; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
 ; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
 ; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.

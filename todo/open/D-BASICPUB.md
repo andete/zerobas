@@ -44,3 +44,4 @@
         between DAC, ARG, registers and the stack, by estimate 5 to 10 bytes each. Together about 300 bytes in page 0, where the MSX1 has
         71 free in 23 gaps; and a fixed address every few bytes cuts the routines around it into pieces. So it needs a round of
         shrinking first.
+      Joost, 2026-12-27: the other 59 are not in the first release.

@@ -68,7 +68,8 @@ g_init:
                 ld      (DPBLIST), hl
                 ld      c, 19
                 ldir
-                ld      (G_SAVE + DSK_STAMP - FDC_IFF), hl ; long ago: the first DSKCHG says unknown
+                ld      a, b
+                ld      (DSKCHG_CNT), a     ; 0: the first DSKCHG says unknown
                 ld      de, DRVINT + 3      ; the kernel moves the entries one down when the ROM scan is over: ms_timi
                 call    timi_to             ; finds it in the first
                 ld      hl, H_TIMI

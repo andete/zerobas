@@ -4,9 +4,9 @@
 
 The CF-3300 (evidence/AE_m2_dirty.out, M2): a mount within 2 s of the last sector command reads nothing; one
 after it reads the media sector, then the whole FAT image. zerobas: mnt_keep skips when IMG_ST bit 0 says drive
-A's image is valid and JIFFY - DSK_STAMP < 60 (dsk_aged, DSKCHG's rule; 100 until D-DSKCHGTIME, 2026-12-03), refilling the geometry cells from drive
+A's image is valid and DSKCHG_CNT is not 0 (dsk_aged, DSKCHG's rule; 100 until D-DSKCHGTIME, 2026-12-03), refilling the geometry cells from drive
 A's DPB (dpb_geo); otherwise the full mount (sector 1, then the image's sectors). The harness runs no fdc_prep,
-so DSK_STAMP and JIFFY are poked here -- the clock the skip reads. read_sector (and img_load's multi-sector read,
+so DSKCHG_CNT is poked here -- the clock the skip reads. read_sector (and img_load's multi-sector read,
 msxtest's _multi_read) is served from a 720 KB media-$F9 disk built in memory; every sector read is logged.
 """
 
@@ -74,8 +74,7 @@ def run():
     m.poke(s["DRVCNT"], 2)
 
     def clock(stamp, now):
-        m.poke_w(s["DSK_STAMP"], stamp)
-        m.poke_w(s["JIFFY"], now)
+        m.poke(s["DSKCHG_CNT"], max(0, 60 - (now - stamp)))      # ms_timi's countdown after the last sector command
 
     def mount():
         reads.clear()

@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 27 declared addresses in this project's own workspace `$E000..$F37F` (26 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
 * **disk** — 116 declared addresses in this project's own workspace `$E000..$F37F` (110 with a machine-readable width), plus **85** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -93,8 +93,9 @@ second one is the question a per-component map cannot answer.
 | `$F18B` |  | `disk` | `G_DPB` | guest: the DPBs (42 B), from HIMEM up, as on the references |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
-| `$F1B5` | 9 B | `disk` | `G_SAVE` | guest: the copy (9 B), right above the DPBs |  |
+| `$F1B5` | 7 B | `disk` | `G_SAVE` | guest: the copy (7 B), right above the DPBs |  |
 | `$F1BF` | 1 B | `disk` | `MOTOR_CNT` | (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi); |  |
+| `$F1C0` | 1 B | `disk` | `DSKCHG_CNT` | (1 B) interrupts left in which DSKCHG answers "unchanged": fdc_prep sets DSKCHG_FRAMES at every sector |  |
 | `$F1C2` | 1 B | `disk` | `DRV_SEL` | the drive the controller has selected, 0 or 1; always 0 with one drive (1 B) |  |
 | `$F1C3` | 2 B | `disk` | `DRV_TRACK` | the track of each drive, kept when the other one is selected (2 B) |  |
 | `$F1C5` | 1 B | `disk` | `G_DRV` | guest: the drive in the mechanism, 0 A:, 1 B: (1 B) |  |
@@ -103,7 +104,6 @@ second one is the question a per-component map cannot answer.
 | `$F1C9` |  | `disk` | `RES_PRINT` | resident $-string print routine the kernel CALLs (§8.28) |  |
 | `$F1D9` | 48 B | `disk` | `P1_BLIT` | the page-1 mover and the page switches (48 B), resident in the fixed area where both references |  |
 | `$F23B` | 1 B | `disk` | `PRN_ECHO` | (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0 |  |
-| `$F23C` | 1 B | `disk` | `VERIFY_F` | (1 B) a fixed-area byte nothing else writes. BDOS VERIFY: 0 off, else on -- verify_body stores E, INIT clears it, |  |
 | `$F23D` | 2 B | `disk` | `DOS_DTAPTR` | disk work-area current-DTA cache (word, LE) |  |
 | `$F23F` | 2 B | `disk` | `DBUF_TAG` | the logical sector SECTOR_BUF holds, set only by SEQREAD's |  |
 | `$F241` | 1 B | `disk` | `DBUF_DRV` | (1 B) the drive of the sector DBUF_TAG names |  |
@@ -150,6 +150,7 @@ second one is the question a per-component map cannot answer.
 | `$F300` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$F302` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
 | `$F309` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE) -- the CF-3300's |  |
+| `$F30D` | 1 B | `disk` | `VERIFY_F` | (1 B) BDOS VERIFY: 0 off, else on, where the references keep it (evidence/doscells.out) -- verify_body |  |
 | `$F313` | 1 B | `basic` | `DOSVER` | PUBLISHED, DISK-ONLY: the version of the MSX-DOS 2 kernel, 0 without one (1) |  |
 | `$F313` | 1 B | `disk` | `DOSVER` | PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B) |  |
 | `$F314` | 1 B | `disk` | `FDC_IFF` | saved caller IFF2 across a sector op (1 = was EI) (1 B) |  |
@@ -157,8 +158,6 @@ second one is the question a per-component map cannot answer.
 | `$F316` | 2 B | `disk` | `FDC_LSEC` | current logical sector (word) |  |
 | `$F318` | 2 B | `disk` | `FDC_DEST` | current transfer address (word) |  |
 | `$F31A` | 1 B | `disk` | `FDC_TRY` | read attempt counter (1 B) |  |
-| `$F31B` | 2 B | `basic` | `DSK_STAMP` | DISK-ONLY: JIFFY at the last sector command (fdc_prep; DSKCHG's clock) (2) |  |
-| `$F31B` | 2 B | `disk` | `DSK_STAMP` | (2) |  |
 | `$F31D` | 2 B | `disk` | `FAT_FIRSTCLUS` | first cluster of the found file (word) |  |
 | `$F31F` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |
 | `$F323` | 2 B | `disk` | `DISKVE` | word -> a cell holding the disk-error handler's address |  |

@@ -159,7 +159,7 @@ fdc_go:
                 jr      fdc_try
 
 ; fdc_prep: interrupts masked (fdc_di_save), drive A + side (E bit 0) + motor, no settle
-; wait (the drive reports ready itself; a wait here costs the next sector's slot), FDC_TRY = 2, DSK_STAMP := JIFFY. fdc_seek: seek to track D, wait. fdc_again: A / Cy =
+; wait (the drive reports ready itself; a wait here costs the next sector's slot), FDC_TRY = 2, DSKCHG_CNT := DSKCHG_FRAMES. fdc_seek: seek to track D, wait. fdc_again: A / Cy =
 ; a failed attempt's result; with a try left, recalibrate and return (the caller
 ; re-attempts); on the last, drop the caller's return and end the transfer through
 ; fdc_io_done with that result.
@@ -199,9 +199,9 @@ fdc_dis_st:
                 ld      (FDC_CTRL), a
                 ld      a, 2
                 ld      (FDC_TRY), a    ; up to two attempts
-                ld      hl, (JIFFY)     ; the clock DSKCHG reads; every sector
-                ld      (DSK_STAMP), hl ; command starts here (HL is free: both
-                ret                     ; callers reload it from FDC_DEST)
+                ld      a, DSKCHG_FRAMES
+                ld      (DSKCHG_CNT), a ; DSKCHG's clock: every sector command starts here
+                ret
 fdc_again:
                 push    af
                 ld      a, (FDC_TRY)

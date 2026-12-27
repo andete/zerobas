@@ -128,6 +128,8 @@ H_GETP          equ     $FE4E   ; MS-BASIC: the file block's address and mode
 H_NODE          equ     $FEB7   ; MS-BASIC: the device of a name without one
 MOTOR_CNT       equ     $F1BF   ; (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi);
                                 ; the CF-3300 counts in this cell (evidence/AE_motorram.out)
+DSKCHG_CNT      equ     $F1C0   ; (1 B) interrupts left in which DSKCHG answers "unchanged": fdc_prep sets DSKCHG_FRAMES at every sector
+                                ; command, ms_timi counts down to 0; the references' cell and value (evidence/doscells.out)
 ; The drives' cells, where the two-drive National disk ROMs keep the same (evidence/twodrives_ref.out)
 DRV_SEL         equ     $F1C2   ; the drive the controller has selected, 0 or 1; always 0 with one drive (1 B)
 DRV_TRACK       equ     $F1C3   ; the track of each drive, kept when the other one is selected (2 B)
@@ -142,9 +144,10 @@ DRVTBL_S        equ     $FB21   ; PUBLISHED: four pairs, a disk ROM's drives and
 G_HIMEM         equ     $F1C9   ; NOT-A-CELL: HIMEM after a kernel's INIT
 G_DRV           equ     $F1C5   ; guest: the drive in the mechanism, 0 A:, 1 B: (1 B)
 G_CMD           equ     $F1C6   ; guest: the transfer's FDC command (1 B)
-G_CELLS         equ     9       ; NOT-A-CELL: $F314 .. $F31C
-G_SAVE          equ     $F1B5   ; guest: the copy (9 B), right above the DPBs
+G_CELLS         equ     7       ; NOT-A-CELL: $F314 .. $F31A
+G_SAVE          equ     $F1B5   ; guest: the copy (7 B), right above the DPBs
 G_DPB           equ     $F18B   ; guest: the DPBs (42 B), from HIMEM up, as on the references
+DSKCHG_FRAMES   equ     60      ; DSKCHG's "unchanged" after a sector command, in interrupts, as the references
 MOTOR_FRAMES    equ     120     ; the motor's run-on after a transfer, in interrupts: the CF-3300's constant (2.0 s at
                                 ; its 60 Hz, 2.4 s at 50 Hz; evidence/AE_motorram.out). The NMS 1200 fixes 150 the
                                 ; same way, whatever the frequency (evidence/AE_motor60.out)
@@ -275,7 +278,7 @@ FAT_CURCLUS     equ     $F300   ; current cluster in the open file's chain (word
 FAT_CLUSSEC     equ     $F302   ; sector index within current cluster (byte)
 ; FAT_FIRSTCLUS + FAT_FILESIZE (6 B, contiguous: asserted at fat_found's copy) live in
 ; the CF-3300's kernel working cells $F31D-$F322 -- measured 0 at every CF step,
-; outside DSK_STAMP ($F31B) and the FDC cells ($F314-$F31A). Per call (every BDOS
+; outside the FDC cells ($F314-$F31A). Per call (every BDOS
 ; path reloads them from its FCB or the directory).
 FAT_FIRSTCLUS   equ     $F31D   ; first cluster of the found file (word)
 FAT_FILESIZE    equ     $F31F   ; file size in bytes (4-byte LE)
@@ -289,9 +292,9 @@ FAT_SECPERFAT   equ     $F2C2   ; sectors per FAT copy (word; from BPB +22)
 ; INIT_HIMEM), so a cartridge scanned after ours cannot write over it before H.RUNC.
 ; Both references use the whole of $F195-$F37F as the disk ROM's own work area
 ; (measured on the CF-3300 and HBD-F1), so the cell is ours to arrange.
-; HOOK_SLOT, CLAIM_D and VERIFY_F stay clear of $F1C5-$F1C8, which a foreign
+; HOOK_SLOT and CLAIM_D stay clear of $F1C5-$F1C8, which a foreign
 ; claim of 440..473 B covers (the CF-3300 installs up to 473 and keeps nothing fixed
-; below $F1C9). Two of them are copies of published DRVTBL cells.
+; below $F1C9). Both are copies of published DRVTBL cells.
 ; Evidence: evidence/AE_claim473_1.out, evidence/claimuse_probe.py.
 HOOK_SLOT       equ     $F348   ; our slot byte = DRVTBL+0 itself (INIT copies it there) (1)
 ; CLAIM_D: a cartridge scanned before ours that claimed N bytes (HIMEM = $F380 - N
@@ -303,8 +306,8 @@ HOOK_SLOT       equ     $F348   ; our slot byte = DRVTBL+0 itself (INIT copies i
 ; there), inside the fixed area, which no claim takes from us.
 ; Evidence: evidence/AE_schemeD.md, evidence/AE_wasize.md.
 CLAIM_D         equ     $F34B   ; $4030's work-area value, GETWRK_AREA - N = DRVTBL+3 itself (2 B)
-VERIFY_F        equ     $F23C   ; (1 B) a fixed-area byte nothing else writes. BDOS VERIFY: 0 off, else on -- verify_body stores E, INIT clears it,
-                                ; DSKIO's write reads each sector back while set; own cell
+VERIFY_F        equ     $F30D   ; (1 B) BDOS VERIFY: 0 off, else on, where the references keep it (evidence/doscells.out) -- verify_body
+                                ; stores E, INIT clears it, DSKIO's write reads each sector back while set
 CLAIM_NMAX      equ     473     ; NOT-A-CELL: the largest foreign claim followed -- the CF-3300's
 DPBLIST         equ     $F355   ; (2 B) the published DPB-pointer list's drive-A word (the CF-3300 has
                                 ; its DPB's address there at every N)
@@ -484,10 +487,6 @@ BSV_STUB        equ     $EFF4   ; the CALLF stub to bsv_go the name's parse retu
                                 ; ,R's `pop hl / ret` back to the statement's end; BSV_ARG's cells (6 B)
 BSV_ARG         equ     $EFF4   ; over the spent stub: the addresses as given -- BSAVE start, end, exec;
                                 ; BLOAD offset (6 B)
-; JIFFY at the last sector command (fdc_prep sets it every
-; time); DSKCHG's clock -- "unchanged" only within ~2 s of it.
-; basic/sysvars.inc holds the same address under the same name.
-DSK_STAMP       equ     $F31B   ; (2)
 
 ; Random-record ($21/$22) positioning scratch — transient within a single
 ; rrnd_position / rrnd_sector call (no cross-call lifetime, no init needed).

@@ -56,6 +56,7 @@ National's driver has it, measured on the FS-5500F2 (two drives) and the FS-5500
 | Cell | Content |
 |---|---|
 | $F1BF | interrupts left until the motor goes off |
+| $F1C0 | interrupts left in which [DSKCHG](../bios/DSKCHG.md) answers "unchanged" without reading: 60 at each sector command |
 | $F1C2 | the drive the controller has selected: 0 or 1; always 0 with one drive |
 | $F1C3, $F1C4 | the track of A: and of B:, kept while the other drive is selected |
 | $F1C5 | the letter that a single drive stands for: 0 A:, 1 B: (ours: only as the second disk ROM; else it is $F33F) |
@@ -67,7 +68,6 @@ The rest of our driver's state sits at fixed cells in the kernel's area, places 
 |---|---|
 | $F2F0 | the media ID of the mounted disk, or the one last given to DSKIO in C: how logical sectors map to tracks and sides |
 | $F314–$F31A | the operation in progress: the saved interrupt state, sectors left, the current sector, the transfer address, the retry count |
-| $F31B–$F31C | JIFFY at the last sector command: DSKCHG's clock |
 | $F33F | the drive last used; with one drive, the letter it stands for |
 | $F2F7–$F2F8 | the real destination of a sector read into page 1 through the buffer |
 | $F1D9–$F208 | the routine that copies between that buffer and page 1, and the two page-1 switches it, $F368 and $F36B use |

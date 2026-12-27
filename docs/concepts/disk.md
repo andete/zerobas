@@ -216,7 +216,8 @@ zerobas (read from the driver's own code and the work-area map; addresses in
 |---|---|---|
 | `&HF314`–`&HF31A` | 7 | the transfer in flight: the caller's interrupt state, sectors left, the current sector and address, the retry count |
 | `&HF2F0` | 1 | the media ID DSKIO seats a sector by (sides, sectors per track) |
-| `&HF31B` | 2 | `JIFFY` at the last sector command: DSKCHG's "unchanged" window (also the FAT image's 2-second rule) |
+| `&HF1C0` | 1 | interrupts left in which DSKCHG answers "unchanged": 60 at each sector command, counted down to 0 (also the rule for keeping the FAT image) |
+| `&HF30D` | 1 | VERIFY: 0 = off, anything else = on |
 | `&HED95`, `&HF2F7`, `&HEFFE` | 512 + 2 + 27 | a transfer to or from page 1 — where the disk ROM itself sits — goes through the file-data buffer (the CF-3300's `&HED95`), copied by a routine in page 3 |
 | the drive's DPB at `&HF195` and the geometry cells from `&HF2B8` | 19 + ~12 | the disk's layout (sectors per cluster, FAT start and size, root and data start), which GETDPB reads — and DSKCHG through it, when it answers "unknown"; the FAT layer shares them |
 

@@ -8,13 +8,13 @@
         - another place that is measured: move ours there;
         - the reference has it nowhere, or keeps it on the stack or in a register: do the same, or free the cell;
         - can't be measured, or the references differ: a question for Joost, with what was tried.
-      Known to be ours: $F1C0-$F1C4 holds the earlier timer hook, where the references count and keep the drives' tracks. That one moves with
-      D-DOS2KDRIVES. $F2F0 (the disk's media byte) is approved.
+      $F2F0 (the disk's media byte) is approved.
       Done when the list is in evidence/ and no cell is left without a run or a decision.
       📏 **THE LIST (2026-12-27):** [diskcells_list.md](../../evidence/diskcells_list.md), measured with [doscells.py](../../probes/dos2/doscells.py). Repaired at once: `gate` in disk.rom changed `$F313`,
       the published version cell, for a moment to look at it; it only reads it now.
-      ➡️ LEFT, disk.rom (2 bytes free; the other session works in disk/ on D-DISKTURN, so agree on the moment first):
-        1. eleven cells the references have elsewhere: move ours there. VERIFY to `$F30D` (and MSX-DOS's start must write 0 there) and DSKCHG's clock to `$F1C0` first: they last from one call to the next.
+      ➡️ LEFT, disk.rom (a few bytes free):
+        1. nine cells the references have elsewhere: move ours there. They matter during a call only. ✅ VERIFY (`$F30D`) and DSKCHG's clock (`$F1C0`), which last from one call to the next, moved on 2026-12-27 with
+           Joost's approval; [doscells_ours.out](../../evidence/doscells_ours.out) has the same values and the same answers as the CF-3300's.
         2. cells the references do not have: the transfer in progress (`$F314`-`$F31A`) and the disk's layout (`$F2B9`-`$F2C3`). These need room.
         3. the cells not found: measure in the middle of a call.
       ✅ dos2.rom (2026-12-27): `$F230`-`$F237` are free. Joost allowed a log of the addresses 2.20 writes in `$F1C9`-`$F37F` ([dos2k_writes_220.out](../../evidence/dos2k_writes_220.out)): after its INIT it

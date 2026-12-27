@@ -96,8 +96,7 @@ def run():
     m.poke(s["DISKVE"] + 1, 0)                      # no disk-error handler: BASIC's route
 
     def clock(stamp, now):
-        m.poke_w(s["DSK_STAMP"], stamp)
-        m.poke_w(s["JIFFY"], now)
+        m.poke(s["DSKCHG_CNT"], max(0, 60 - (now - stamp)))      # ms_timi's countdown after the last sector command
 
     def img_st():
         return m.mem[s["IMG_ST"]]

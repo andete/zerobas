@@ -133,6 +133,9 @@ class Machine:
             self.string_space(4096)
         # new_prog keeps the program base it finds in TXTTAB; the cold start seeds
         # it ($8001), so seed it here the same way.
+        if "DSKCHG_CNT" in self.sym:
+            # The harness has no interrupts: DSKCHG's countdown stands as just after a sector command.
+            self.poke(self.sym["DSKCHG_CNT"], self.sym["DSKCHG_FRAMES"])
         if "TXTTAB" in self.sym and "TXTBASE" in self.sym:
             self.poke_w(self.sym["TXTTAB"], self.sym["TXTBASE"])
         # The disk ROM's block reads copy through P1_BLIT, the page-3 routine its
@@ -392,7 +395,7 @@ class Machine:
     def new_disk(self):
         """A different disk from here on: IMG_ST := 0, as a swap prompt / DSKCHG's
         2-second rule would make it. Otherwise fat_mount's skip (mnt_keep) keeps the
-        last disk's image and geometry, since the harness's JIFFY and DSK_STAMP do
+        last disk's image and geometry, since the harness's DSKCHG_CNT does
         not move. A test that mounts several disks on one Machine calls this."""
         if "IMG_ST" in self.sym:
             self.poke(self.sym["IMG_ST"], 0)
