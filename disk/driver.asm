@@ -242,7 +242,6 @@ fdc_ag_last:
 ; free failed.
 fdx_del:
                 ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3)
-                push    bc
                 push    hl
                 ld      de, 26
                 add     hl, de
@@ -254,7 +253,6 @@ fdx_del:
                 call    fws_mbuf            ; the directory first
                 call    nc, ffr_first       ; then the chain, in the image
                 pop     hl
-                pop     bc
                 ret
 wr_full:                                    ; the chain could not be extended: the loop's own exit for that
                 pop     af                  ; (wr_run's return)
@@ -272,6 +270,8 @@ fmt_key:
                 call    key_fresh
                 cp      3
                 ret
+FAR_PART        defl    11
+                include "far.asm"
                 ds      $436C - $, $00      ; pad up to the pinned canonical entry
 k_436C:
                                             ; $436C: BDOS $13 FDEL canonical entry
@@ -286,10 +286,7 @@ k_436C:
 ; fat_find keeps its own rules: the name with `?`, and attr_hl's (the label, hidden and system entries).
 ; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_2.out.
 fdel_body:
-                call    fcb_mount           ; IX = kernel FCB-copy pointer (DE kept)
-                jp      c, ds_none
-                call    ff_ix               ; the first match: HL = it, B = the entries left in its sector
-                jp      c, ds_none          ; none: A $FF, carry set, HL $00FF, as the CF-3300
+                call    fcb_find            ; the first match: HL = it; none: A $FF, carry set, HL $00FF, as the CF-3300
 fdx_lp:
                 call    fdx_del             ; $E5, the sector written, the chain freed (disk/driver.asm)
                 jp      c, fren_ioerr       ; clr_f306, CF, A = 2
@@ -304,6 +301,8 @@ hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de
                 ret
+FAR_PART        defl    10
+                include "far.asm"
                 ds      $4392 - $, $00      ; pad remainder up to the next canonical entry
 k_4392:
                 jp      fren_wild           ; $4392: BDOS $17 FREN canonical entry
@@ -512,7 +511,7 @@ pb_iff:         push    af
                 ei
                 ret
 ; wa_seg_*_tmpl -- page 1 := this ROM / the RAM, right behind the mover and resident with it. P1_BLIT and the transfer
-; block (xb_ram) call them, and under MSX-DOS $F368 / $F36B jump to them (build_wa_table): the relocated kernel CALLs
+; block (xb_ram) call them, and under MSX-DOS $F368 / $F36B jump to them (install_dos_env): the relocated kernel CALLs
 ; $F368 to map the disk ROM into page 1 and $F36B to map RAM there. Each goes through page 0's ENASLT ($0024) with the
 ; disk ROM's slot (DRVTBL+0) or page 1's RAM (RAMAD1) and H = $40, as the CF-3300's do (measured: the call, its A and H).
 ; ENASLT changes every register, so AF, BC, DE, HL and IX are kept around it. The bodies run from page-3 RAM, so the
@@ -584,13 +583,9 @@ fmt_out:
                 ret
 ; dpb_fm -- dpb_fill for the disk that was just mounted: its media byte.
 dpb_fm:
-                ld      a, (FAT_MBUF + 21)
+                ld      a, (DSK_MEDIA)
                 ld      b, a
                 jp      dpb_fill
-; cr_chkdir_f -- FCLOSE writes the held WRSEQ sector, then the entry (cr_chkdir, kernel.asm).
-cr_chkdir_f:
-                call    dbuf_flush
-                jp      cr_chkdir
 ; op_lfiles -- A := FILES_OP; Z when it is DISKOP_SEL_LFILES.
 op_lfiles:
                 ld      a,(FILES_OP)
@@ -698,8 +693,7 @@ dp_hl:
 ; --- MSX-DOS-1 kernel FCLOSE-finaliser entry: $456F (disk/docs/bdos/FCLOSE.md, Kernel entry) ---
 ; The RAM kernel implements the FCB write tier (FMAKE/WRSEQ/FCLOSE) itself and calls three
 ; page-1 canonical worker entries for it. This one, the FCLOSE finaliser, runs our own
-; bdos_close (cheap no-op for a read-close, flush + fat_dir_patch for a dirty
-; write-close); only the call-target address was pinned black-box (ret = $D88A dispatcher
+; bdos_close (nothing to do for a file only read, else the held sector, the entry and the FAT); only the call-target address was pinned black-box (ret = $D88A dispatcher
 ; class, DE = IY = $DA40 kernel FCB pointer), no stock algorithm decoded.
 ; derr -- A = the pending disk error's code (DISKOP_ERR), Z: none.
 derr:
@@ -709,86 +703,54 @@ derr:
                 ds      $456F - $, $00      ; pad up to the pinned $456F FCLOSE-finaliser entry
 k_456F:                                     ; $456F: BDOS $10 FCLOSE canonical entry
 ; bdos_close: FCLOSE's body.
+; A file written since FOPEN / FMAKE (+24's 40h cleared, fcb_mark_written): the held sector out, then the root entry at
+; the FCB's index (+25), when it still carries the FCB's name in any case: +22 the time, +24 the date, +26 the first
+; cluster, +28 the size, all from the FCB; the entry's one write, then the FAT. A never-opened FCB whose entry 0 has
+; another name: $FF, nothing written (evidence/bdosunop_run3.out).
+;   in: DE = the FCB; out: A = $00 ok (or nothing to do) / $FF, with the carry
 bdos_close:
-                call    fcb_drv             ; the FCB's drive
-; close_read -- FCLOSE of a file written since FOPEN / FMAKE. The CF-3300 writes the FCB's
-; own date and time (+20 / +22) into the entry at FCLOSE, and every write stamps the current
-; date into the FCB first (a date poked after the write reaches the entry, one poked before
-; it is overwritten by the write, an unwritten close writes nothing; measured on the CF-3300
-; as a black box). So a plain write dates the file today, and COMMAND.COM's COPY, which sets
-; the source's date in the FCB after its last write, keeps it. The FCB says whether a write
-; happened (+24's 40h cleared, fcb_mark_written).
-; cr_chkdir has just written the entry's size and first cluster through fat_dir_patch,
-; whose sector is still in FAT_MBUF at FWR_DIROFF: the FCB's time and date go there and the
-; sector goes back (fdir_wrback). One exit for all three ends, A := 0 - carry: the
-; `add hl, de` of 24 to an FCB address leaves the carry clear for "not written", and
-; cr_chkdir's failure and fdir_wrback's I/O error both come with it set.
-;   in: DE = the FCB; out: A = $00 ok / $FF I/O error
-; Evidence: probes/bios/spec/xbfile5.asm, probes/disk/disk_probe_dosdate.py, evidence/XB5_cf.out.
-close_read:
-                ld      hl, 24
-                add     hl, de              ; Cy = 0
-                ld      a, (hl)
-                and     $C0
-                jr      nz, cr_end          ; not written since FOPEN, or a device: nothing to do (A 0)
-                call    cr_chkdir_f         ; the entry must carry the FCB's name (the held WRSEQ sector goes out first);
-                                            ; then the size + first cluster; HL = +25
-                jr      c, cr_end           ; (A $FF)
-                dec     hl
-                dec     hl
-                dec     hl                  ; HL = the FCB + 22 (its time)
-                ex      de, hl
+                call    fcb_ix              ; IX = the FCB, its drive
+                ld      a, (ix+24)
+                and     $C0                 ; Cy = 0
+                jr      nz, cr_end          ; not written, or a device
+                call    dbuf_flush
+                call    wrblk_fcbstate      ; a mount if one is due; FWR_DIRSEC / FWR_DIROFF = the entry
+                jr      c, cr_end
+                ld      de, (FWR_DIRSEC)
+                call    rs_mbuf
+                jr      c, cr_end
                 ld      hl, (FWR_DIROFF)
-                ld      bc, FAT_MBUF + 22
-                add     hl, bc              ; HL = the entry + 22 (its time)
-                ex      de, hl
-                call    ldi2                ; entry +22..23 := FCB +22..23, the time
-                dec     hl
-                dec     hl
-                dec     hl
-                dec     hl                  ; HL = the FCB + 20
-                call    ldi2                ; entry +24..25 := FCB +20..21, the date
-                call    fdu_write           ; the one entry write, then the FAT; Cy = an I/O error
+                call    fre_mbuf            ; HL = the entry
+                push    ix
+                pop     de
+                ld      b, 11
+ccd_lp:
+                inc     de
+                ld      a, (de)
+                call    toupper
+                cp      (hl)
+                inc     hl
+                scf
+                jr      nz, cr_end          ; another name: not this file's entry
+                djnz    ccd_lp
+                ld      bc, 11
+                add     hl, bc
+                ex      de, hl              ; DE = the entry + 22, HL = the FCB + 11
+                add     hl, bc              ; the FCB + 22
+                call    ldi2                ; the time
+                ld      bc, -4
+                add     hl, bc
+                call    ldi2                ; +20: the date
+                ld      bc, 4
+                add     hl, bc
+                call    ldi2                ; +26: the first cluster
+                ld      bc, -12
+                add     hl, bc
+                call    copy4               ; +16: the size
+                call    fdir_wrback
+                call    nc, img_flush
 cr_end:
                 sbc     a, a                ; A = $00, or $FF with the carry
-                ret
-; blit1 -- ONE byte, A, to (DE) through P1_BLIT (page 1 = RAM), DE advanced. P1_DEST is
-; dskio's bounce word, idle here. Clobbers A, BC, HL.
-blit1:
-                ld      (P1_DEST), a
-                ld      hl, P1_DEST
-                ld      bc, 1
-                jp      P1_BLIT
-; rnd_loc -- the row's random record +33..36 := GP_RECNO (32 bits; out: DE = row+33). LOC is
-; the row's random record, where the CF-3300's FCB keeps it (+33 = 2 after `GET#1,2`), read
-; unsigned by main's LOC and by the bare GET / PUT form. ms_dget sets it to n - 1 before the
-; I/O and to n after it succeeds, as the CF-3300 (PUT #1,1E9: Disk full, LOC 999999999;
-; PUT 5 then GET 9: Input past end, LOC 8). The record's own k = n - 1 is therefore what
-; frnd_off reads during the I/O.
-; IX = the row. Clobbers BC, HL.
-rnd_loc:
-                push    ix
-                pop     hl
-                ld      bc, 33
-                add     hl, bc
-                push    hl
-                ex      de, hl
-                ld      hl, GP_RECNO
-                ld      c, 4
-                ldir
-                pop     de                  ; DE = row+33 (CF = 0: add's)
-                ret
-; dpb_ptr -- HL = the mounted drive's DPB: drive A at (DPBLIST) ($F195), B 21 bytes above ($F1AA),
-; the CF-3300's two 21-byte DPBs. The drive is DSK_CURDRV (0 A:, 1 B:), set by dsel_bdos
-; from the operation's drive; not DK_FCB_DRV, whose numbering is 0 = default / 1 A: / 2 B:.
-; Trashes F, DE.
-dpb_ptr:
-                ld      hl, (DPBLIST)
-                ld      a, (DSK_CURDRV)
-                or      a
-                ret     z
-                ld      de, 21
-                add     hl, de
                 ret
 ; --- MSX-DOS-1 kernel FMAKE-worker entry: $461D (disk/docs/bdos/FMAKE.md, Kernel entry) ---
 ; The RAM kernel's BDOS $16 FMAKE handling calls this page-1 entry with the convention
@@ -907,9 +869,4 @@ rgb_dec:
                 or      a                   ; Cy = 0 success
                 ret
 
-; bdos_close ($10) — close the file; its body is in disk/kernel.asm, and closes through close_read.
-;   out: A = $00 ok / $FF error (MSX2 TH, BDOS conventions)
-; Every FCLOSE closes from its own FCB (close_read): nothing written since FOPEN / FMAKE
-; (+24 bit 6) -> nothing to do; else the entry gets +16..19 / +26 / the date and time.
-; SEQWRITE writes through, so nothing is buffered, and there is no write mode.
 

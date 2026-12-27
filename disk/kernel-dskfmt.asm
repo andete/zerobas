@@ -110,7 +110,7 @@ fs_med:
                 push    hl
                 ld      de, 11
                 add     hl, de
-                call    fmd_idx             ; +11 .. +23, fat_media's BPB
+                call    fmd_idx             ; +11 .. +23, the format's BPB
                 pop     hl
                 inc     h
                 inc     h                   ; sector 1: FAT 1
@@ -408,7 +408,7 @@ conout_dirio_out:
 mnt_keep:
                 call    dsel_img
                 jr      nc, mk_full
-                call    dsk_aged
+                call    drv_aged
                 jr      nc, dpb_geo         ; within the window (dsk_aged: 60 interrupts): kept
 mk_full:
                 ld      hl, IMG_ST          ; bit 0 only: a dirty image (bit 7) is

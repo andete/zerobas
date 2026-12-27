@@ -8,8 +8,9 @@ EVERY host -- both references read them so from the Disk BASIC prompt on
 filled only when the host left RAMAD0 at $FF, and C-BIOS leaves $C9.
 
 The slot is derived from page 3 ($A8 bits 7-6, and $FFFF's inverted subslot when
-EXPTBL says that primary is expanded); IN is served by the test. The $F368 jump
-table keeps the old $FF gate.
+EXPTBL says that primary is expanded); IN is served by the test. $F368 is a RET on
+every host until MSX-DOS starts, and the first ROM to set HOKVLD's bit lays EXTBIO,
+DISINT and ENAINT ($FFCA-$FFD8) as RETs.
 """
 
 import os
@@ -46,16 +47,15 @@ def run():
         print(f"{'PASS' if ok else 'FAIL'}  {msg}")
 
     # (label, RAMAD0 before, HOKVLD before, page-3 primary, expanded?, page-3 subslot,
-    #  want RAMAD, want HOKVLD, want the $F368 table)
+    #  want RAMAD, want HOKVLD)
     rows = [
-        ("C-BIOS host (RAMAD0 $C9), RAM in 3-0", 0xC9, 0x00, 3, True, 0, 0x83, 0x01, False),
-        ("uninitialised host ($FF), RAM in 3-0", 0xFF, 0x00, 3, True, 0, 0x83, 0x01, True),
-        ("RAM in 3-2, expanded", 0xC9, 0x00, 3, True, 2, 0x8B, 0x01, False),
-        ("RAM in slot 3, not expanded (the VG-8020's 03)", 0xC9, 0x00, 3, False, 0, 0x03, 0x01,
-         False),
-        ("HOKVLD's other bits kept", 0xC9, 0x80, 3, True, 0, 0x83, 0x81, False),
+        ("C-BIOS host (RAMAD0 $C9), RAM in 3-0", 0xC9, 0x00, 3, True, 0, 0x83, 0x01),
+        ("uninitialised host ($FF), RAM in 3-0", 0xFF, 0x00, 3, True, 0, 0x83, 0x01),
+        ("RAM in 3-2, expanded", 0xC9, 0x00, 3, True, 2, 0x8B, 0x01),
+        ("RAM in slot 3, not expanded (the VG-8020's 03)", 0xC9, 0x00, 3, False, 0, 0x03, 0x01),
+        ("HOKVLD's other bits kept", 0xC9, 0x80, 3, True, 0, 0x83, 0x81),
     ]
-    for label, ramad0, hok, prim, exp, sub, want, want_hok, want_tab in rows:
+    for label, ramad0, hok, prim, exp, sub, want, want_hok in rows:
         m = Machine(ROM, SYM, rom_base=DISK_BASE)
         m.trap("install_res_print", lambda mach: None)
         # SNSMAT (D-BOOTKEYS' CTRL test): row 6 reads $FF, no key held. 🔴 Unstubbed, $0141
@@ -66,7 +66,7 @@ def run():
         m.poke(HOKVLD, bytes([hok]))
         m.poke(EXPTBL, bytes([0x80 if (i == prim and exp) else 0 for i in range(4)]))
         m.poke(0xFFFF, bytes([(~(sub << 6)) & 0xFF]))      # $FFFF reads inverted
-        m.poke(WA_JMPTAB, bytes([0x5A]))                   # sentinel: table not built
+        m.poke(WA_JMPTAB, bytes([0x5A]))                   # sentinel
         # C-BIOS's fill comes at power-on, BEFORE INIT; INIT's first store then puts our slot in HOOK_SLOT,
         # which IS $F348 since D-CLAIM473 (2026-11-27) -- so the order matters: fill first, then the slot.
         # What this test holds now: set_ramad leaves the slot byte alone on every host.
@@ -79,11 +79,12 @@ def run():
         m.cpu.sp = 0xE000
         m.call("set_ramad", keep_sp=True)
         got = bytes(m.mem[RAMAD0:RAMAD0 + 4])
-        tab = m.mem[WA_JMPTAB] == 0xC3
-        check(got == bytes([want] * 4) and m.mem[HOKVLD] == want_hok and tab == want_tab,
+        ret = m.mem[WA_JMPTAB] == 0xC9
+        ext = bytes(m.mem[0xFFCA:0xFFD9]) == b"\xC9" * 15
+        check(got == bytes([want] * 4) and m.mem[HOKVLD] == want_hok and ret and ext,
               f"{label}: RAMAD {got.hex(' ')} (want {want:02x} x4), HOKVLD "
-              f"{m.mem[HOKVLD]:02X} (want {want_hok:02X}), $F368 table "
-              f"{'built' if tab else 'not built'} (want {'built' if want_tab else 'not'})")
+              f"{m.mem[HOKVLD]:02X} (want {want_hok:02X}), $F368 "
+              f"{m.mem[WA_JMPTAB]:02X} (want C9), EXTBIO to ENAINT all RETs: {ext}")
         # D-MASTERS: $F348 holds the disk ROM's slot on EVERY host (the CF-3300's 87)
         check(m.mem[MASTERS] == 0x87,
               f"{label}: $F348 MASTERS {m.mem[MASTERS]:02X} (want 87, this ROM's slot)")

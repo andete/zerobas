@@ -1761,7 +1761,7 @@ evidence/WR_svs2.out	91a81107e43c	tools/install-repack-machine.py	--merged build
 evidence/WSEQHELD_cf.out	0588f1e3b3a7	probes/disk/build_devnx_disk.py	--asm wseqheld.asm --dos-disk build/zerobas-dos-720k.dsk --out <dsk>; each machine boots <dsk>; $0400..$07EA read at the anchor (scratch dump script): the work area $F195-$F37F after FMAKE + one WRSEQ record (held) and after FCLOSE. The CF-3300's DSKIO ($4010, published) writes logged too.		stated	file
 evidence/XB2_ours.out	79a36ccc05fc				unknown	
 evidence/XB2_stock.out	79a36ccc05fc				unknown	
-evidence/XB5_cf.out	132bba7703e8	probes/disk/disk_probe_dosdate.py			inferred	cite:disk/driver.asm
+evidence/XB5_cf.out	132bba7703e8				unknown	
 evidence/XBABS1_run0_past.out	0bdee5525aa9				unknown	
 evidence/XBABS1_run1.out	0bdee5525aa9				unknown	
 evidence/XBABS1_run2.out	0bdee5525aa9				unknown	
@@ -3231,6 +3231,9 @@ evidence/facusr_run7.out	c891fea1097a				unknown
 evidence/facusr_run8.out	c891fea1097a				unknown	
 evidence/facusr_run9.out	c891fea1097a				unknown	
 evidence/faczero_knives.py	4df7a3480d85				n/a	
+evidence/fardrive_calls.out		evidence/fardrive_calls.py	OUT 20 Philips_NMS_8250 Sony_HBD-F1 -- 'FILES"C:"' 'FILES"D:"' ' ' 'PRINT DSKF(3)'		stated	file
+evidence/fardrive_calls.py					n/a	
+evidence/fardrive_ref.out		probes/disk/fardrive_acceptance.py	--record		stated	file
 evidence/fatbuf_probe.py	9b1499aa2175				n/a	
 evidence/fatcache_probe.py	63b502bc5292				n/a	
 evidence/fatdep_census.py	496267f321ef				n/a	

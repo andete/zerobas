@@ -21,6 +21,7 @@ DOS_F340        equ     $F340   ; disk work-area flag the kernel reads at init (
 DOS_F346        equ     $F346   ; disk work area: MSX-DOS has been booted -- CALL SYSTEM's gate (1 B)
 RAMAD0          equ     $F341   ; RAM-slot id per page ($F341-$F344), MSX2 TH work area
 HOKVLD          equ     $FB20   ; bit 0: the EXTBIO hook ($FFCA) is valid, MSX2 TH work area (1 B)
+EXTBIO          equ     $FFCA   ; the extended BIOS's hook, and DISINT ($FFCF) and ENAINT ($FFD4) behind it, MSX2 TH (15 B)
 EXPTBL          equ     $FCC1   ; expanded-slot flags, 1 byte/primary, bit 7 = expanded
 JIFFY           equ     $FC9E   ; MSX software clock, bumped by the timer ISR (MSX2 TH work area)
 ; FILES/LFILES emit from this ROM, so it needs the list-device entry beside CHPUT
@@ -317,8 +318,8 @@ DPBLIST         equ     $F355   ; (2 B) the published DPB-pointer list's drive-A
 ; index of the NEXT root-dir entry to examine: SFIRST sets it to (first-match+1),
 ; each SNEXT resumes there and updates it to (its-match+1). SNEXT reconstructs the
 ; sector cursor from this index alone (>>4 = sector, &15 = entry-in-sector) so it
-; never persists FAT_DIRSEC/FAT_DIRREM across calls (those alias the loader
-; fat_find/fat_dir_create path). Word (rootEnts <= 254; a word keeps the >>4
+; never persists FAT_DIRSEC across calls (those alias the loader
+; fat_find/fmk_dir path). Word (rootEnts <= 254; a word keeps the >>4
 ; sector math clean).
 ; DOS-phase-only (dead during BASIC/loader); SFIRST always seeds it before any
 ; SNEXT reads it, so no init-time build is needed. See disk/PROVENANCE.md §BDOS.
@@ -364,7 +365,6 @@ FAT_IMG_B       equ     $DF94   ; drive B's FAT image ($DF94..$E593, 1536 B): th
 IMG_ST          equ     $E594   ; FAT image state: bit 0 = the current drive's image loaded and valid, bit 7 = dirty (1 B)
 FAT_NAMEPTR     equ     $F2F1   ; -> 11-byte search name (word)
 FAT_DIRSEC      equ     $F2F3   ; current root-dir sector being scanned (word)
-FAT_DIRREM      equ     $F2F5   ; root-dir sectors remaining to scan (word)
 
 ; --- BDOS / FCB layer (disk/PROVENANCE.md §BDOS interface) ------------------
 ; CP/M-compatible FCB file access reached through the SYSTEM-sysvar vector
@@ -605,6 +605,6 @@ DISK_HIMEM      equ     $DE77
 CTRL_HIMEM      equ     $E48D   ; NOT-A-CELL: a HIMEM value, stored at boot
 
 ; Disk file #6's FCB on a CTRL boot.
-; The CF's slot 6 there ($E584-$E5A8) overlaps the FAT image ($E595); $F0A0-$F0C4 is never written by zerobas (the
-; RAM atlas, every run) -- the CF's media-buffer span, which zerobas does not use.
-SLOT6_CTRL      equ     $F0A0   ; CTRL boot: disk file #6's FCB, $F0A0..$F0C4
+; The CF's slot 6 there ($E584-$E5A8) overlaps the FAT image ($E595); $F01B-$F03F is written by nothing else
+; in zerobas -- the CF's media-buffer span, which zerobas does not use.
+SLOT6_CTRL      equ     $F01B   ; CTRL boot: disk file #6's FCB, $F01B..$F03F

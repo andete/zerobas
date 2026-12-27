@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: disk-ROM fat_dir_create (root-directory slot create), no emulator.
+"""Unit test: disk-ROM fmk_dir (root-directory slot create), no emulator.
 
-fat_dir_create scans the root directory for the first usable 32-byte slot — a
+fmk_dir scans the root directory for the first usable 32-byte slot — a
 $00 end-marker OR a $E5 deleted entry OR an existing same-name entry — stamps the
 11-byte 8.3 name into it, sets the attribute byte (+11), zeros the rest
 (+12..31) and stamps the date 0821h at +24..25 (as the CF-3300; Joost
@@ -111,7 +111,7 @@ def run():
 
     def create(m, name):
         m.poke(NAME_PTR, n83(name))
-        return m.call("fat_dir_create", hl=NAME_PTR)
+        return m.call("fmk_dir", hl=NAME_PTR)
 
     def assert_slot(m, img, name, exp_index):
         """Verify the stamped slot at exp_index + the BDOS_DIRSEC/DIROFF record."""
@@ -132,7 +132,7 @@ def run():
 
     # --- case 1: first free ($00) slot after two used entries -> index 2 ------
     m, img = make_machine([used_entry("COMMAND.COM"), used_entry("AUTOEXEC.BAT")])
-    check(not carry(create(m, "NEWFILE.DAT")), "fat_dir_create NEWFILE.DAT -> Cy=0")
+    check(not carry(create(m, "NEWFILE.DAT")), "fmk_dir NEWFILE.DAT -> Cy=0")
     assert_slot(m, img, "NEWFILE.DAT", exp_index=2)
 
     # --- case 2: a $E5 deleted slot is reused ahead of later free slots -------
@@ -140,14 +140,14 @@ def run():
     deleted[0] = 0xE5
     m2, img2 = make_machine([used_entry("COMMAND.COM"), bytes(deleted),
                              used_entry("KEEP.ME")])
-    check(not carry(create(m2, "REUSE.ME")), "fat_dir_create REUSE.ME -> Cy=0")
+    check(not carry(create(m2, "REUSE.ME")), "fmk_dir REUSE.ME -> Cy=0")
     assert_slot(m2, img2, "REUSE.ME", exp_index=1)      # reuses the deleted slot
     # the entries around it must be untouched
     check(bytes(img2[0:11]) == n83("COMMAND.COM"), "  slot 0 (COMMAND.COM) untouched")
     check(bytes(img2[64:75]) == n83("KEEP.ME"), "  slot 2 (KEEP.ME) untouched")
 
     print()
-    print("ALL PASS — fat_dir_create stamps the first usable slot + records it"
+    print("ALL PASS — fmk_dir stamps the first usable slot + records it"
           if not fails else f"{fails} CHECK(S) FAILED")
     return fails
 

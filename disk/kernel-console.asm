@@ -251,47 +251,6 @@ skip_as:
                 inc     hl
                 ret
 
-; dsm_p1_pre / dsm_p1_post: SFIRST / SNEXT's 33-byte entry is filled straight into the DTA, unless the DTA
-; is in page 1, where a byte-by-byte or overlapping-LDIR fill (dsm_found) would write into this ROM. Then
-; the fill goes to a scratch and one P1_BLIT carries it. The scratch is the half of FAT_MBUF the matched
-; entry is not in, so only then is the held directory sector given up (DIR_TAG): a DIR or FILES walk
-; reads each root sector once, as the references read it. The real DTA waits in P1_DEST (dskio's bounce
-; word; no dskio runs during the fill). The CF-3300 put the entry at $4200 in that case, zerobas $FF.
-;   pre:  in HL = the matched entry (kept)     post: clobbers A, BC, DE, HL
-dsm_p1_post:
-                ld      hl, (DOS_DTAPTR)    ; the scratch (the DTA itself outside page 1)
-                ld      de, (P1_DEST)       ; the real DTA
-                ld      (DOS_DTAPTR), de
-                call    dsm_rc              ; +15 = the record count
-                ld      a, d
-                and     $C0
-                cp      $40
-                ret     nz                  ; not page 1: filled in place, the FCB form
-                call    dtag_clr            ; the found FCB was built in FAT_MBUF's other half
-                ld      bc, 33              ; (B = 0 below)
-                ; Into page 1 the CF-3300 writes the raw directory entry at DTA+1: +0 untouched, the
-                ; attribute at +12, +13..+22 zero, no record count. From the FCB form: the attribute
-                ; down one byte, +13 and +15 cleared, 32 bytes from +1.
-                ; Evidence: evidence/srchfcb_ref.out.
-                push    hl
-                ld      c, 13               ; (B = 0 from the `ld bc, 33` above)
-                add     hl, bc
-                ld      a, (hl)             ; the attribute (+13)
-                ld      (hl), b
-                dec     hl
-                ld      (hl), a             ; -> +12
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      (hl), b             ; +15: no record count in the raw form
-                pop     hl
-                inc     hl                  ; from +1
-                inc     de                  ; to DTA+1
-                ld      c, 32
-                jp      P1_BLIT
-
-
-
 ; --- MSX-DOS-1 kernel console entries: $543C/$5445/$544E ---------------
 ; The relocated kernel calls these page-1 entries for BDOS CONST ($0B) / CONIN ($01) / INNOE ($08)
 ; (tier2-m22-cpmver-spec.md §4.5). Bodies: const_body / conin_body / innoe_body, over the same
@@ -326,6 +285,12 @@ hkf_io:
                 ld      a,2
                 ld      (FILES_HIT),a       ; hkn_done raises the pending disk code
                 ret
+FAR_PART        defl    2
+                include "far.asm"
+FAR_PART        defl    16
+                include "far.asm"
+FAR_PART        defl    12
+                include "far.asm"
                 ds      $535D - $, $00  ; entry at $535D
 k_535D:
 ; ctl_echo -- $535D: MSX-DOS's break handler echoes its `^C` here (A = 03): the control character A printed as caret
@@ -339,21 +304,7 @@ ctl_echo:
                 ld      a, e
                 pop     de
                 ret
-dsm_p1_pre:
-                ld      de, (DOS_DTAPTR)
-                ld      (P1_DEST), de       ; the real DTA
-                ld      a, d
-                and     $C0
-                cp      $40
-                ret     nz                  ; not page 1: the fill goes straight there
-                ld      de, FAT_MBUF + 256  ; the directory buffer's other half
-                or      a
-                sbc     hl, de              ; CF: the entry is in the first half
-                add     hl, de              ; HL back (the carry is the sbc's)
-                jr      c, dpp_set
-                dec     d                   ; FAT_MBUF (+256 - 256)
 setdta_cache_body:                          ; $F23D := DE (runtime DTA pointer; the $5058 entry's body)
-dpp_set:
                 ld      (DOS_DTAPTR), de    ; the fill goes to the scratch
                 ret
 ; --- MSX-DOS-1 kernel CONOUT entry: $5454 ($4000 + $1454; a3 §8.38) ---------
@@ -402,6 +353,8 @@ fr_put:
                 dec     c
                 jr      nz, fmt_rle
                 ret
+FAR_PART        defl    3
+                include "far.asm"
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                                         ; $53A7: BDOS $02 CONOUT canonical entry

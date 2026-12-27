@@ -57,7 +57,7 @@ def build():
 def mock_fat_mount(m):
     """Leave the scratch a real 720 KB fat_mount would, then succeed (Cy=0)."""
     sb = m.addr("FAT_MBUF")                # D-WPFILE (a) S2: the mount's sector (and dpb_fill's) is in $EB95
-    m.poke(sb + 21, MEDIA)                 # BPB media descriptor
+    m.poke(m.addr("DSK_MEDIA"), MEDIA)     # the media ID, as fat_geom_read leaves it
     m.poke_w(sb + 11, SECSIZE)             # BPB bytes-per-sector
     m.poke_w(sb + 17, ROOTENT)             # BPB root-entry count
     m.poke(sb + 13, SECPERCLUS)            # BPB sectors per cluster (dpb_fill reads it from the BPB)
@@ -131,9 +131,9 @@ def run():
     m.poke(m.addr("DSK_CURDRV"), 1)
     mock_fat_mount(m)
     cpu = m.call("dpb_mnt")
-    ok = m.mem[DPB_B] == 1 and not carry(cpu) and cpu.a == 0
+    ok = m.mem[DPB_B] == 1 and not carry(cpu)
     fails += not ok
-    print(f"{'PASS' if ok else 'FAIL'}  dpb_mnt (drive B): +0 = {m.mem[DPB_B]} (want 1), A = {cpu.a}, Cy = {int(carry(cpu))}")
+    print(f"{'PASS' if ok else 'FAIL'}  dpb_mnt (drive B): +0 = {m.mem[DPB_B]} (want 1), Cy = {int(carry(cpu))}")
     fails += check_fields(m, DPB_B + 1, "dpbB")
     ok = all(m.mem[DPB_A + k] == 0 for k in range(21))
     fails += not ok

@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
-* **disk** — 117 declared addresses in this project's own workspace `$E000..$F37F` (111 with a machine-readable width), plus **85** in the MSX standard work area at or above `$F380`.
+* **disk** — 116 declared addresses in this project's own workspace `$E000..$F37F` (110 with a machine-readable width), plus **86** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -76,6 +76,7 @@ second one is the question a per-component map cannot answer.
 | `$EFF4` | 6 B | `disk` | `BSV_ARG/BSV_STUB` | over the spent stub: the addresses as given -- BSAVE start, end, exec; |  |
 | `$F019` | 2 B | `basic` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
 | `$F019` | 2 B | `disk` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
+| `$F01B` | 37 B | `disk` | `SLOT6_CTRL` | CTRL boot: disk file #6's FCB, $F01B..$F03F |  |
 | `$F07B` | 2 B | `basic` | `GP_SEC` | DISK-ONLY: file logical-sector index of the record (2) |  |
 | `$F07D` | 2 B | `basic` | `GP_WITHIN` | DISK-ONLY: byte offset of the record within its sector (0/256, 2) (2 B) |  |
 | `$F07F` | 2 B | `basic` | `GP_CLUS` | DISK-ONLY: current cluster during the chain walk (2) |  |
@@ -88,8 +89,7 @@ second one is the question a per-component map cannot answer.
 | `$F09A` | 2 B | `disk` | `GP_RECLEN` | DISK-ONLY: active channel's record length (word), loaded per calc |  |
 | `$F09D` | 1 B | `basic` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
 | `$F09D` | 1 B | `disk` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
-| `$F0A0` | 37 B | `disk` | `SLOT6_CTRL` | CTRL boot: disk file #6's FCB, $F0A0..$F0C4 |  |
-| `$F0C5` | 144 B | `disk` | `XFER` | the transfer block's copy (xb_inst), per call: $F0C5..$F154, in the per-call transfer area |  |
+| `$F0A0` | 144 B | `disk` | `BOOT_STKTOP/XFER` | the transfer block's copy (xb_inst), per call: $F0A0..$F12F, in the per-call transfer area |  |
 | `$F18B` |  | `disk` | `G_DPB` | guest: the DPBs (42 B), from HIMEM up, as on the references |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
@@ -140,7 +140,6 @@ second one is the question a per-component map cannot answer.
 | `$F2F0` | 1 B | `disk` | `DSK_MEDIA` | the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
 | `$F2F1` | 2 B | `disk` | `FAT_NAMEPTR` | -> 11-byte search name (word) |  |
 | `$F2F3` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
-| `$F2F5` | 2 B | `disk` | `FAT_DIRREM` | root-dir sectors remaining to scan (word) |  |
 | `$F2F7` | 2 B | `disk` | `P1_DEST` | the sector's own buffer while dskio moves it (dskio_route); blit1's byte (2 B) |  |
 | `$F2F9` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
 | `$F2FA` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
@@ -474,5 +473,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FFA7` |  | `disk` | `HPHYD` | PHYDIO hook (5 RAM bytes, default C9) |  |
 | `$FFAC` |  | `disk` | `H_FORM` | the BIOS FORMAT hook: H.FORM, MSX2 TH hook table; |  |
 | `$FFB1` |  | `basic` | `H_ERRO` | PUBLISHED error hook: called on EVERY |  |
+| `$FFCA` | 15 B | `disk` | `EXTBIO` | the extended BIOS's hook, and DISINT ($FFCF) and ENAINT ($FFD4) behind it, MSX2 TH (15 B) |  |
 | `$FFF9` |  | `basic` | `LINENO_CEIL` |  |  |
 

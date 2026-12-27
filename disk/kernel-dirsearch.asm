@@ -51,8 +51,6 @@ snx_full:
                 call    fat_mount           ; no image: the full mount
                 jr      c, ds_none          ; disk error -> no entry
 snx_go:
-                ld      hl, 0
-                ld      (FAT_DIRSEC), hl    ; no root sector held: fr_entry reads the first one
                 ; fall through: BDOS_SRCHIDX already points at the next entry.
 
 ; dirscan_match: walk the root dir from BDOS_SRCHIDX; on the first entry matching the pattern (name_cmp,
@@ -134,7 +132,18 @@ sfd_sp:
                 ld      (FAT_MBUF + 24), de ; +24..25 the date
                 ld      hl, FAT_MBUF
 dsm_found:
-                call    dsm_p1_pre          ; fill a scratch, blit it after (dsm_p1_post)
+                ld      de, (DOS_DTAPTR)    ; DE = runtime DTA base
+                ld      a, d
+                and     $C0
+                cp      $40
+                jr      nz, dsm_fcb
+                ; Into page 1, the RAM under this ROM, the CF-3300 writes the raw directory entry at DTA+1, +0 untouched.
+                ; Evidence: evidence/srchfcb_ref.out.
+                inc     de
+                ld      bc, 32
+                call    P1_BLIT
+                jr      dsm_done
+dsm_fcb:
                 ; HL = matched 32-byte directory entry. Build the runtime DTA as the MSX-DOS SFIRST/SNEXT
                 ; "found FCB" (drive + unopened FCB), matching stock in every field COMMAND.COM's DIR reads
                 ; (name, attribute, time, date, first cluster, size). Layout pinned black-box against stock's
@@ -149,7 +158,6 @@ dsm_found:
                 ; and count "nn files"; a verbatim raw entry (attribute at DTA[12]) breaks the filter.
                 ; CLEAN-ROOM: our own field copy from our own dir walk into the published FCB-result layout.
                 push    hl                  ; save entry ptr
-                ld      de, (DOS_DTAPTR)    ; DE = runtime DTA base
                 push    de                  ; save DTA base
                 ; zero DTA[0..32] (33 bytes) so all gap/unset fields are $00.
                 ld      h, d
@@ -182,7 +190,14 @@ dsm_found:
                 inc     de                  ; DE = DTA+16
                 ld      bc, 17
                 ldir                        ; -> DTA[16..32]
-                call    dsm_p1_post         ; the 33 bytes to the real DTA
+                ld      hl, -4
+                add     hl, de              ; the size, DTA +29
+                call    rec_cnt
+                ld      hl, (DOS_DTAPTR)
+                ld      bc, 15
+                add     hl, bc
+                ld      (hl), a             ; +15 = the record count
+dsm_done:
                 call    dsm_bump            ; BDOS_SRCHIDX := match-index + 1
                 xor     a                   ; A = $00 = found
                 ret

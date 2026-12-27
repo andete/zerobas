@@ -265,7 +265,7 @@ wr_blk0:
 ; is mounted only when mnt_if says so (never read, or drive A's image invalidated since: img_inval);
 ; FAT_FIRSTCLUS from +26,
 ; FAT_FILESIZE from +16..19 (wrblk_fcb_keep writes both after every call); and the directory entry
-; for fat_dir_patch from +25, the root index -- sector FIRSTROOT + index / 16, offset (index mod
+; for bdos_close from +25, the root index -- sector FIRSTROOT + index / 16, offset (index mod
 ; 16) x 32.
 ;   in: IX = the FCB copy; out: CF = the mount failed
 wrblk_fcbstate:
@@ -277,12 +277,12 @@ wrblk_fcbstate:
                 ld      l, (ix+26)
                 ld      h, (ix+27)
                 ld      (FAT_FIRSTCLUS), hl
-                ld      l, (ix+16)
-                ld      h, (ix+17)
-                ld      (FAT_FILESIZE), hl
-                ld      l, (ix+18)
-                ld      h, (ix+19)
-                ld      (FAT_FILESIZE+2), hl
+                push    ix
+                pop     hl
+                ld      bc, 16
+                add     hl, bc
+                ld      de, FAT_FILESIZE
+                call    copy4
                 call    root_pos_ix         ; the entry's root index (ix+25)
                 ld      (BDOS_DIRSEC), de
                 ld      (BDOS_DIROFF), hl
@@ -290,7 +290,6 @@ wrblk_fcbstate:
 
 root_pos_ix:
                 ld      a, (ix+25)
-root_pos:
                 push    af
                 rrca
                 rrca

@@ -78,8 +78,6 @@ init_p2:
                 ; these bytes. bdos_entry is an oracle-validated FCB BDOS (Open $0F / SeqRead $14 /
                 ; Close $10 / SetDTA $1A), reachable from here even with RAM in page 0: our ROM stays
                 ; in page 1 and bdos_entry's scratch is all page-3 RAM, both mapped throughout boot.
-                ld      a, $C3              ; JP opcode
-                ld      (SYSTEM), a
                 ld      hl, F37D_DOOR       ; the CF-3300's $F331 door
                 ld      (SYSTEM + 1), hl    ; $F37D = JP $F331 (install_f37d lays the CALLF)
                 ; default the settable DTA to the MSX-DOS default ($0080), so a SeqRead before any $1A
@@ -92,6 +90,10 @@ init_p2:
                 ; cold/warm seed so MSX-DOS cold-boots (banner/date/AUTOEXEC.BAT) on every host incl.
                 ; C-BIOS (provider-oracle-scope.md §8.16, tier2-cbios-dosboot-autoexec-f340.md).
                 call    set_ramad
+                ld      a, $C3              ; JP
+                ld      (SYSTEM), a
+                ld      (WA_JMPTAB + 6), a
+                call    blk_pub             ; $F36E: the block copy with page 1 the RAM
                 call    clk_find
                 ; A BASENT restart wants BASIC, not DOS: basent_pending is tested once, here.
                 ; basent_resume (fat.asm) sets the mark (DOS_SIG after MSX-DOS's `BASIC`, and after a
@@ -143,8 +145,9 @@ RDBLK_DST       equ     $F2DA   ; current DTA write pointer (word; from BDOS_DTA
 P1_DEST         equ     $F2F7   ; the sector's own buffer while dskio moves it (dskio_route); blit1's byte (2 B)
 ; XFER: where the transfer block (xb_blk, disk/kernel-dirsearch.asm) runs for a buffer in pages 0-1: the start of
 ; the 512 bytes both references rewrite per call with their own transfer code. Evidence: evidence/AE_pagecase_ram.out.
-XFER            equ     $F0C5   ; the transfer block's copy (xb_inst), per call: $F0C5..$F154, in the per-call transfer area
-                                ; $EF95..$F194 but past every cell kept there (the BASIC statements' cells, SLOT6_CTRL)
+XFER            equ     $F0A0   ; the transfer block's copy (xb_inst), per call: $F0A0..$F12F, in the per-call transfer area
+                                ; $EF95..$F194 but past every cell kept there (the BASIC statements' cells, SLOT6_CTRL) and
+                                ; below what two later disk ROMs claim ($F131..$F194, disk/far.asm)
 P1_BLIT         equ     $F1D9   ; the page-1 mover and the page switches (48 B), resident in the fixed area where both references
                                 ; keep the routine that moves a partial sector's bytes (all pages RAM, PC $F1DD),
                                 ; installed at INIT. Evidence: evidence/AE_pagecase_bytes.out.
@@ -256,8 +259,7 @@ boot_sig_ok:
 ; disk/docs/overview/boot-and-init.md, "INIT" (black-box oracle, §8.8/§8.16).
 ;
 ; RAMAD is filled on every host; software that finds RAM through these cells (MemMan's installer)
-; reads it. Only the $F368
-; table below is gated on the host having left RAMAD at $FF. C-BIOS does boot DOS on the *_BASIC_DISK
+; reads it. C-BIOS does boot DOS on the *_BASIC_DISK
 ; machine (tier2-cbios-dosboot-autoexec-f340.md).
 ;
 ; The value is the RAM slot id in standard F000SSPP form, derived from page 3 (always RAM: the stack
@@ -298,14 +300,6 @@ set_ramad:
                 ; is installed unconditionally too: it is not under the RAMAD gate, so on C-BIOS
                 ; (RAMAD0 = $C9) $F1C9 would stay $FF and STROUT would print nothing. (The call is
                 ; below, after DRVTBL+0 is set: it also copies DRVCNT / DRVTBL+0 to DRVINT.)
-                ; HOKVLD bit 0, "the EXTBIO hook is valid": both references read 1 there from the Disk
-                ; BASIC prompt on, with EXTBIO ($FFCA) still five RETs. Software that extends the BIOS
-                ; (MemMan's installer) asks through EXTBIO only when the bit says it may. The hook
-                ; stays C-BIOS's RET fill. Without a disk ROM the VG-8020 leaves the bit 0; with one the disk ROM
-                ; sets it (evidence/AE_hokvld_owner.out).
-                ; Evidence: evidence/strout_run.out.
-                ld      hl, HOKVLD
-                set     0, (hl)
                 call    install_f37d        ; $F37D's stub (and P1_BLIT, every host)
                 ; DRVTBL+0 ($F348), the master disk ROM's slot, is set on every host (HOOK_SLOT is
                 ; DRVTBL+0; INIT's first store put the slot there). The CF-3300 holds its disk ROM's
@@ -333,11 +327,7 @@ set_ramad:
                 ; Both references hold their RAM slot here in plain Disk BASIC, before any DOS: the
                 ; CF-3300 83 83 83 83 (slot 3-0), the VG-8020 + NMS 1200 03 03 03 03 (slot 3),
                 ; observed. Software that finds RAM through these cells (MemMan's installer, DOS
-                ; programs) needs it on every host, incl. C-BIOS with its $C9 fill. Only the $F368
-                ; table is gated: D = 0 iff the host left RAMAD0 at $FF.
-                ld      a, (RAMAD0)
-                inc     a                   ; $FF -> $00
-                push    af                  ; Z: uninitialised (the table's gate)
+                ; programs) needs it on every host, incl. C-BIOS with its $C9 fill.
                 ; --- derive the page-3 RAM slot id (F000SSPP) ---
                 in      a, ($A8)
                 rlca
@@ -366,13 +356,14 @@ sr_store:
                 ld      (RAMAD0 + 2), hl    ; pages 2 and 3
                 ; --- the $F348 DRVTBL +1..+15 on every host -----------------------
                 ; The CF-3300's own values: +1 the reserved top, +3 the $4030 work area, +5 / +7 / +9
-                ; its three buffers ($EF95 / $ED95 / $EB95), +11 0. zerobas keeps no buffer
-                ; at $EF95, so +5 is 0; +7 / +9 are SECTOR_BUF / WBUF (+9 is DSKBUF_PTR; H.RUNC sets
+                ; its three buffers ($EF95 / $ED95 / $EB95), +11 0. zerobas has cells of its own
+                ; at $EF95, so +5 is WBUF too: a later disk ROM's driver reads a sector there (its DSKCHG, a transfer to
+                ; page 1), and nothing of a drive that is not ours stays in WBUF from one call to the next. +7 / +9 are SECTOR_BUF / WBUF (+9 is DSKBUF_PTR; H.RUNC sets
                 ; it to the same WBUF). +13 and +15 (the DPB list: drive A's, drive B's) are ig_dpb's.
                 call    put_block
                 dw      8, DRVTBL + 5               ; +5..+12 (+3 is CLAIM_D, stored by init_gate; +13 the DPB pointer)
                 ; from +5: +1 (the reserved top) and +3 (CLAIM_D) are stored by code
-                dw      0                   ; +5  the CF's media-check buffer ($EF95): none here
+                dw      WBUF                ; +5  the driver's own sector buffer (the CF's $EF95)
                 dw      SECTOR_BUF          ; +7  the file-data buffer (the CF's $ED95)
                 dw      WBUF                ; +9  the directory / FAT buffer, $EB95 (= DSKBUF_PTR)
                 dw      0                   ; +11 unused (stock = $0000)
@@ -390,43 +381,23 @@ sr_store:
                 add     hl, de
                 ld      (DRVTBL + 1), hl    ; DOS_RESV_TOP - N
 sr_top_kept:
-                pop     af
-                ret     nz                  ; the host had RAMAD set: no table (as before)
-                ; fall through to build the $F368 disk-work-area jump table -------
-                ; (only reached under the $FF gate -- the real-CF-3300 DOS host)
-
-; build_wa_table -- lay the disk system's resident jump table at $F368-$F37C. MSXDOS.SYS's resident
-; init CALLs fixed work-area entries $F368/$F36B (the disk system's RAM-segment-switch hooks); on a
-; 64K MSX with no memory mapper these are no-ops (one segment), confirmed black-box on the stock
-; CF-3300: the calls are register/flag-transparent with no memory, FDC, or I/O-port effects (§8.18,
-; disk_probe_dosboot_f368.py). Absent the table $F368 reads $FF and the CALL slides through RST 38h
-; (§8.17). We point the seven slots $F368..$F37A at our own RET stub (wa_stub); $F37D (SYSTEM) is
-; already JP bdos_entry from INIT and is left intact (the loop stops at $F37C). The stub is in our
-; page-1 ROM, reachable as int_h/$0038 are (page 1 stays our disk ROM through boot). Clean-room: our
-; own RET; the stock's $DFxx targets are never read. Source: MSX2 TH disk work area + MSX-DOS
-; segment-switch hook model.
-WA_JMPTAB       equ     $F368   ; disk-work-area resident jump table ($F368-$F37C, 7 slots)
-build_wa_table:
+                ; The disk system's jump table $F365-$F37C, on every host and from INIT on, as the references fill it: a later
+                ; disk ROM's INIT needs it already. $F365 reads the slot register; the others are
+                ; a RET until MSX-DOS starts (install_dos_env lays $F368 and $F36B: page 1 the disk ROM, page 1 the RAM), but for
+                ; $F36E, the block copy with page 1 the RAM, which init_p2 points at P1_BLIT.
                 ld      hl, WA_JMPTAB
-                ld      b, 7                ; 7 JP slots $F368..$F37A (3 bytes each)
-bwt_loop:
-                ld      (hl), $C3           ; JP opcode
-                inc     hl
-                ld      (hl), low wa_stub
-                inc     hl
-                ld      (hl), high wa_stub
-                inc     hl
-                djnz    bwt_loop
-                ; Slots 0/1 ($F368 ROM in, $F368+3 RAM in) get their real bodies at every DOS entry
-                ; (install_dos_env): the bodies are DOS-only RAM, so until then all seven are wa_stub.
-                ; fall through to install the resident work-area routines (§8.28)
+                ld      a, $C9              ; RET
+                ld      bc, 20
+                call    fill
+                call    install_f365
+WA_JMPTAB       equ     $F368   ; disk-work-area resident jump table ($F368-$F37C, 7 slots)
 ; build_resident -- install the disk system's resident RAM routines the kernel CALLs from fixed
 ; work-area addresses (a3 §8.28). After $50A9 the kernel CALLs $F1C9, a $-terminated string-print
 ; helper the genuine disk ROM relocates into the work area (behaviour: walks the string, emitting each
 ; byte through the work-area output path via the $F368/$F36B segment-switch hooks until the '$').
 ; Absent it ($FF) the CALL slides through RST 38h. We install our own clean-room body (never the stock
 ; bytes) into page-3 RAM (always mapped, no slot juggling); it emits each char via conout_body, the
-; same CONOUT path func-2/conin_line_body use. Runs under the same $FF gate as set_ramad.
+; same CONOUT path func-2/conin_line_body use. Runs on every host.
 build_resident:
                 ; --- the $F24E-$F2B7 no-op segment-hook stub table (§8.29/§8.61) ----
                 ; The COMMAND.COM-load dispatch trace (disk_probe_dosboot_dispatch.py, stock) shows
@@ -439,9 +410,10 @@ build_resident:
                 ; $F2B8+ is a kernel data structure (the "MSXDOS  SYS" name + a DPB/param block the
                 ; disk ROM builds via $4354/$5667), so the fill stops at RES_STUBS_END ($F2B8).
                 ld      hl, RES_STUBS
-                ld      a, $C9                  ; RET
-                ld      bc, RES_STUBS_END - RES_STUBS - 1
+                ld      c, RES_STUBS_END - RES_STUBS - 1 ; A = RET still, B = 0 (put_block)
                 call    fill
+                ld      hl, HOKVLD
+                call    ext_bio
                 ; --- drive-A DPB at $F195 (§8.30) -----------------------------------
                 ; The kernel expects a valid drive-A DPB at $F195: $4030's input is IX=$F195 and the
                 ; $50A9 contract hands IX back pointing into the work area; MSXDOS.SYS dereferences
@@ -458,10 +430,8 @@ build_resident:
                 ld      hl, (DPBLIST)           ; the DPB's published address ($F195 / $F194)
                 ld      (hl), a                 ; +0 = drive-A id ($00)
                 call    getdpb                  ; GETDPB: HL = DPB base (fills base+1 on)
-                call    nc, dpb_boot_b          ; and drive B's at $F1AA, as the CF-3300
-                ; F365_STUB install (M15 §7.1/§7.2): the copy runs from install_f365, elsewhere: an inline one
-                ; here overflows the `ds $41FD - $` anchor in pageenv.asm.
-                jp      install_f365
+                ret     c
+                jp      dpb_boot_b          ; and drive B's at $F1AA, as the CF-3300
 RES_STUBS       equ     $F24E   ; no-op segment-hook stub table base (§8.29)
 RES_STUBS_END   equ     $F2B8   ; one past the last stub ($F2B7); $F2B8+ = kernel data (§8.61)
 DRVA_DPB        equ     $F195   ; drive-A DPB base (id byte + 18-byte DPB, §8.30)

@@ -13,11 +13,7 @@
 ; CLEAN-ROOM: uses our own fat_mount/fat_find and the published GET FILE SIZE contract; no stock routine
 ; internals decoded.
 fsize_body:
-                call    fcb_mount             ; IX = the kernel's FCB copy ($DA40), its drive selected; DE still holds it
-                jr      c, fsz_none
-                call    ff_ix               ; the 8.3 name at IX+1            ; Cy=0 found -> FAT_FILESIZE set
-fsz_none:
-                jp      c, ds_none          ; not found: A = $FF, HL = $00FF, Cy = 1, $F306 := 0
+                call    fcb_find            ; IX = the kernel's FCB copy, FAT_FILESIZE set; a miss is answered there
                 ; r0..r2 := ceil(FAT_FILESIZE / 128) = (size + 127) >> 7, 24-bit.
                 ld      hl, (FAT_FILESIZE)
                 ld      de, (FAT_FILESIZE + 2)
@@ -157,7 +153,7 @@ wrblk_loop_done:
                 call    wrblk_set_wrfirst
                 ; wzp_dirupdate (wrblk_fcb_keep) sets FCB +16/+26/+28/+30, as stock. No directory update per call: the
                 ; CF-3300 touches the entry only at FCLOSE (72 writes for 64 data sectors). The close writes
-                ; it from the FCB (bdos_close -> close_read -> cr_dir), which wrblk_fcb_keep keeps current.
+                ; it from the FCB (bdos_close), which wrblk_fcb_keep keeps current.
                 jr      wzp_dirupdate
 wrblk_zero_path:
                 ; HL_requested == 0: target := RR (unchanged) * RS, then hold (target == old size), grow
@@ -200,21 +196,13 @@ wrblk_fits:
                 ld      a, (WRBLK_REC + 2)
                 call    off_sec             ; HL = the last byte's sector in the file
 wf_sec:                                     ; in: HL = the last sector in the file -- wzp_grow's entry
-                call    spc_a
-                ld      e, a
-                ld      d, 0
-                ld      b, d
-                ld      c, d                ; BC = the clusters the request reaches
-wf_div:
-                inc     bc
-                or      a
-                sbc     hl, de
-                jr      nc, wf_div
+                call    spc_div             ; HL = the last sector's cluster in the chain
+                ld      b, h
+                ld      c, l
+                inc     bc                  ; BC = the clusters the request reaches
                 ld      hl, (FAT_FIRSTCLUS)
 wf_walk:                                    ; less the ones the chain has
-                push    hl
                 call    hl_isdata           ; CF iff HL is not a data cluster (0 / the end)
-                pop     hl
                 jp      c, wf_count
                 dec     bc
                 ld      a, b
@@ -256,8 +244,7 @@ wpe_fresh:
                 ld      (WRBLK_CURVALID), a
                 ; A file that already has a cluster seeks by clusters from the FCB's running cluster (wrblk_seek, no data reads),
                 ; as the CF-3300; an empty one keeps the head walk, which allocates its first cluster.
-                ld      hl, (FAT_FIRSTCLUS)
-                ld      a, l
+                ld      a, l                ; (HL = FAT_FIRSTCLUS still: fat_open)
                 and     $FE
                 or      h
                 jr      z, wpe_head         ; cluster 0 / 1: empty
@@ -422,6 +409,14 @@ frs_inc:
                 inc     (hl)                ; Cy = 0 from the cp
                 ret
 
+; wrblk_mul_rr_rs: its contract is at wmr_core.
+; Evidence: evidence/seqmix_run3.out.
+wrblk_mul_rr_rs:
+                call    wmr_core
+                call    dtag_clr            ; the product goes over FAT_MBUF's tail
+                ld      (WRBLK_MULACC), hl
+                ld      (WRBLK_MULACC + 2), de
+                ret
 ; wmr_core: DE:HL := RR (ix+33..35) x RS (WRBLK_RS), mod 2^32, in registers (DE:HL the accumulator, BC = RS):
 ; shift-and-add over RR's 24 bits, most significant first. Trashes A, BC.
 ; Evidence: tests/test_wrblk_fsize.py.
@@ -529,7 +524,7 @@ wz_done:                                    ; A = 0, or WRBLK's failure
 rrnd_finish:                                ; shared tail: dispatcher-flag rule, preserve A and HL
                 ; No FAT write-back here: the CF-3300 writes no FAT sector during WRBLK / WRRND / WRZER calls,
                 ; only at FCLOSE. zerobas's FAT is a whole RAM image, so its write-back is FCLOSE's
-                ; (close_read -> fdu_write -> img_flush). clr_f306 touches A / F only.
+                ; (bdos_close -> img_flush). clr_f306 touches A / F only.
                 ; Evidence: evidence/AE_fdcseq_calls.out.
                 push    af
                 call     clr_f306
@@ -546,7 +541,6 @@ fren_wild:
                 call    fcb_mount             ; IX = the FCB, its drive selected
                 jp      c, fren_miss
                 ld      hl, 0
-                ld      (FAT_DIRSEC), hl    ; no root sector held yet (fr_entry)
                 ld      b, 8                ; the frame (12 B, SP+4 = the built name), [cnt], [idx][cnt]: 8 x 0
 fw_z:                                       ; B is fr_entry's `ld b,4` before any use
                 push    hl

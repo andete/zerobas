@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ; Part of zerobas-disk, included by disk.asm (build with `pasmo -I disk`).
 ; The FAT12 and BDOS/FCB file layer: the entry points that wrap the shared FAT
-; engine. Contents: directory-geometry helpers (fat_dir_start, fat_rootsecs),
+; engine. Contents: the root-directory sector read (dir_rd),
 ; BDOS sequential write (wrseq_body), the random-record reader (rnd_parse,
 ; fat_rand_get), FOPEN (fopen_fill_body), rename (fr_entry, fren_*), absolute
 ; sector read/write (rdabs_body, wrabs_body), getdpb, the FDC command's
@@ -108,7 +108,7 @@ mpd_ret:
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
 ; BDOS function contract: disk/docs/bdos/RDABS.md).
-;   in:  DE = start logical sector, H = sector count, L = drive (ignored: single drive)
+;   in:  DE = start logical sector, H = sector count, L = the drive, 0 = A: (abs_drv)
 ;   out: A = $00, C = the original sector count, B = D = E = H = L = $00 on success;
 ;        DE comes back unchanged and F = $42 (Z, N), as on the CF-3300
 ; The buffer is the runtime DTA (DOS_DTAPTR, $F23D). Calls dskio directly, since RDABS must
@@ -117,7 +117,7 @@ rdabs_body:
                 ; RDABS and WRABS share abs_go, which goes through bdos_dskio (DISKVE's
                 ; handler on an error).
                 ; Evidence: evidence/bdosregs_probe.py.
-                xor     a                   ; drive ignored (single-drive); Cy=0 = read
+                or      a                   ; Cy=0 = read
                 jp      abs_go
 ; dsm_bump -- BDOS_SRCHIDX += 1 (advance the persistent scan cursor). Preserves all
 ; registers (HL is the live entry pointer at both call sites).
@@ -186,7 +186,7 @@ imf_clean:
 ff_endslot:
                 call    ff_slot
                 call    dl_here             ; the search stopped at the end mark
-                jr      ff_endmark
+                jp      sh_no
 ; db_more -- dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
 db_more:
                 jp      c, db_fail
@@ -226,15 +226,9 @@ rnp_flt:
 ; ECMA-107 geometry). Assumes 512-byte sectors (validated at mount); the BPB supplies every
 ; other geometry value, so the same code serves any FAT12 image it describes.
 
-; dsm_rc -- the found entry's +15 = its record count, ceil(size / 128) (the CF-3300: 512 bytes
-; -> 4, 300 -> 3), capped at 128, one extent's worth (own reading of the CP/M field, unmeasured).
-;   in: HL = the 33-byte FCB form (size at +29..+32)   keeps HL, DE
-; Evidence: evidence/srchfcb_ref.out.
-dsm_rc:
-                push    de
-                push    hl
-                ld      bc, 29
-                add     hl, bc
+; rec_cnt -- A := the records of the first extent of a file whose 4-byte size is at HL: ceil(size / 128), at most 128
+; (FCB +15; SFIRST's: evidence/srchfcb_ref.out: 512 bytes -> 4, 300 -> 3). Clobbers DE, HL.
+rec_cnt:
                 ld      e, (hl)
                 inc     hl
                 ld      d, (hl)             ; DE = size, low word
@@ -249,29 +243,11 @@ dsm_rc:
                 ld      a, h
                 cp      $40
                 jr      nc, drc_max         ; 16K or more: one extent's 128
-                ld      a, l
-                rla                         ; CF = bit 7 of L
-                ld      a, h
-                rla                         ; A = (size + 127) >> 7
-                jr      drc_set
+                add     hl, hl
+                ld      a, h                ; A = (size + 127) >> 7
+                ret
 drc_max:
                 ld      a, 128
-drc_set:
-                pop     hl
-                push    hl
-                ld      bc, 15
-                add     hl, bc
-                ld      (hl), a
-                pop     hl
-                pop     de
-                ret
-; ff_endmark -- fat_find's end-of-directory exit (basic/fat-prim-body.inc): the entry's
-; frame dropped, Cy = 1 not found.
-ff_endmark:
-                pop     hl
-                pop     bc
-ff_notfound:
-                scf
                 ret
 ; dskio_next_hl -- HL := P1_DEST + 512, the next sector's buffer; on to dskio_bump.
 dskio_next_hl:
@@ -280,6 +256,8 @@ dskio_bump2:                                ; HL + 512
                 inc     h
                 inc     h
                 jp      dskio_bump
+FAR_PART        defl    4
+                include "far.asm"
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured)
 ; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
@@ -293,7 +271,7 @@ k_477D:
                 jp      wrseq_body          ; $477D: BDOS $15 WRSEQ canonical entry
 ; wrblk_set_wrfirst — BDOS_WRFIRST := FAT_FIRSTCLUS (updated by
 ; wrblk_read_or_extend_sector's first-cluster case, or zeroed by wrblk_shrink's empty-file
-; case): the field fat_dir_patch stamps into the dirent's first-cluster word.
+; case): the first-cluster word FCLOSE writes to the entry.
 wrblk_set_wrfirst:
                 ld      hl, (FAT_FIRSTCLUS)
                 ld      (BDOS_WRFIRST), hl
@@ -372,21 +350,6 @@ wrz_ent:
                 call    wrzer_body
                 pop     bc
                 ld      (ix+15), b
-                ret
-
-; fat_dir_start -- FAT_DIRSEC := the first root sector, FAT_DIRREM := how many
-; there are: the start of every root-directory scan. Clobbers DE, F.
-fat_dir_start:
-                ld      hl, (FAT_FIRSTROOT)
-                ld      (FAT_DIRSEC), hl
-
-; fat_rootsecs -- HL := root-directory sectors = FAT_FIRSTDATA - FAT_FIRSTROOT.
-; Clobbers DE, F.
-                ld      hl, (FAT_FIRSTDATA)
-                ld      de, (FAT_FIRSTROOT)
-                or      a
-                sbc     hl, de
-                ld      (FAT_DIRREM), hl
                 ret
 
 ; --- FDC: Type II transfers wait for their first DRQ with interrupt windows ---
@@ -803,14 +766,6 @@ ms_blk:
                 ld      a,59                ; File not open
 msb_err:
                 jr      err_exit_x
-dir_nextsec:
-                ld      hl, (FAT_DIRSEC)
-                inc     hl
-                ld      (FAT_DIRSEC), hl
-                ld      hl, (FAT_DIRREM)
-                dec     hl
-                ld      (FAT_DIRREM), hl
-                ret
 ; wzp_grow -- WRBLK with HL = 0 to a size past the old one (wrblk_zero_path,
 ; disk/kernel.asm) grows the chain to ceil(size / cluster bytes) clusters, as
 ; the VG-8020 + NMS 1200 and the CF-3300 do: BC := (size - 1) >> 9, the sector holding the last
@@ -927,7 +882,7 @@ fbf_empty:
 fbp_baddrv:
                 ld      a, 62               ; Bad drive name
                 jr      fbf_raise
-; drv_pfx -- HL at "X:": Z, A = the drive (1, 2), HL past it; not A: / B: raises 62. Else NZ, A = (HL+1), cp ':'.
+; drv_pfx -- HL at "X:": Z, A = the drive (1 on), HL past it; one past the last drive raises 62. Else NZ, A = (HL+1), cp ':'.
 drv_pfx:
                 inc     hl
                 ld      a,(hl)
@@ -937,7 +892,10 @@ drv_pfx:
                 ld      a,(hl)
                 and     $DF
                 sub     'A'
-                cp      2
+                push    hl
+                ld      hl,DRVCNT
+                cp      (hl)
+                pop     hl
                 jr      nc,fbp_baddrv
                 inc     a
                 inc     hl
@@ -1295,22 +1253,8 @@ ffb_ex0:
                 ; (size + 127) >> 7 with every carry (any high bit) capping: 0 -> 0, $4000 -> $80,
                 ; $4001 / $7F81 / $FF81 / >= 64 KB -> $80, as the CF-3300 does. B / DE are
                 ; reloaded below (`ld bc,16`, `ex de,hl`).
-                ld      hl, (FAT_FILESIZE + 2)
-                ld      a, h
-                or      l
-                jr      nz, ffb_cap         ; >= 64 KB
-                ld      hl, (FAT_FILESIZE)
-                ld      de, 127
-                add     hl, de
-                jr      c, ffb_cap          ; size >= $FF81
-                add     hl, hl              ; H = (size + 127) >> 7
-                jr      c, ffb_cap          ; size + 127 >= $8000
-                ld      a, h
-                cp      $81
-                jr      c, ffb_rcok
-ffb_cap:
-                ld      a, $80
-ffb_rcok:
+                ld      hl, FAT_FILESIZE
+                call    rec_cnt
                 ld      (ix+15), a
                 ; +16..19 size mirror (4-byte LE)
                 call    hfr_copy
@@ -1355,15 +1299,10 @@ fre_shr:
                 call    hl_shr1
                 djnz    fre_shr             ; HL = the sector within the root
                 ex      de, hl              ; DE = the sector within the root (the bound
-                ld      hl, (FAT_FIRSTROOT) ; is FAT_FIRSTDATA: fat_rootsecs' own difference undone)
+                ld      hl, (FAT_FIRSTROOT) ; is FAT_FIRSTDATA)
                 add     hl, de
                 ex      de, hl              ; DE = the sector
-                ld      hl, (FAT_FIRSTDATA)
-                scf
-                sbc     hl, de              ; Cy: past the root (sector >= FAT_FIRSTDATA)
-                jp      c, sh_no            ; pop hl / scf / ret (disk/kernel-sysstmt.asm; out of jr reach)
-                ld      (FAT_DIRSEC), de
-                call    rs_mbuf             ; (skipped when FAT_MBUF holds it: DIR_TAG)
+                call    dir_rd
                 jp      c, sh_no            ; pop hl / scf / ret (disk/kernel-sysstmt.asm; out of jr reach)
                 pop     hl
                 ld      a, l
@@ -1375,6 +1314,15 @@ fre_mbuf:                                   ; (frnd_pass_len's tail too)
                 ld      de, FAT_MBUF
                 add     hl, de              ; Cy = 0
                 ret
+; dir_rd -- root-directory sector DE into FAT_MBUF (skipped when it holds it: DIR_TAG), FAT_DIRSEC := it.
+; Cy = past the root (sector >= FAT_FIRSTDATA; FAT_DIRSEC kept), or the read failed. fat_find's and fr_entry's.
+dir_rd:
+                ld      hl, (FAT_FIRSTDATA)
+                scf
+                sbc     hl, de
+                ret     c
+                ld      (FAT_DIRSEC), de
+                jp      rs_mbuf
 ; (The error exit `pop hl / scf / ret` is sh_no, disk/kernel-sysstmt.asm, named directly rather than
 ; through an equ: an equ used above its own line assembles as 0 on pasmo 0.5.3.)
 ; fw_refuse -- fren_wild's refusal (disk/kernel.asm): a built name already exists.
@@ -1394,15 +1342,13 @@ fren_refuse:
 ; --- wrabs_body: MSX-DOS-1 WRABS ($30), canonical entry $4720 (disk/docs/bdos/WRABS.md) ---
 ; RDABS's mirror, the DTA as the source; pinned by BDOSX3 record 23 (H=1): on success
 ; A=$00 B=$00 C=$01 D=$00 E=$00 H=$00 L=$00.
-; img_inval's A = 0 is the drive: a WRABS may write the FAT behind the engine's back, so
-; any WRABS invalidates the image.
 wrabs_body:
-                call    img_inval           ; A = 0: drive 0 (ignored, single-drive)
                 scf                         ; Cy=1 = write direction (MSX2 TH DSKIO)
 abs_go:
                 push    de                  ; the sector, handed back as on the CF-3300
                 ld      b, h                ; B := sector count (dskio's own count param)
                 push    bc                  ; preserve original count across the dskio call
+                call    abs_drv
                 ld      hl, (DOS_DTAPTR)    ; the runtime DTA
                 call    bdos_dskio
                 jr      c, abs_err

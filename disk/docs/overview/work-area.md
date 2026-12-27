@@ -79,7 +79,7 @@ The rest of our driver's state sits at fixed cells in the kernel's area, places 
 | $F336, $F337 | the console's held key: $F336 = $FF while one is held (CONST, or output, took it from the BIOS buffer), $F337 the key |
 | $F338 | $FF: a clock chip was found at start-up; 0: none. COMMAND.COM asks the date only on 0 ([evidence](https://github.com/andete/zerobas/blob/9b31684f8bce/evidence/AE_xclkflag_ref.out)) |
 | $F33B | the date, as days since 1980-01-01 (1461 = 1984-01-01 at power-on) |
-| $F33F | the drive last used: 0 A:, 1 B: (with one drive, the letter it stands for, with the swap prompt between) |
+| $F33F | the drive last used: 0 A:, 1 B:, 2 and up a later interface's (with one drive, the letter it stands for, with the swap prompt between) |
 | $F341–$F344 | RAMAD0–3: the RAM's slot in each page |
 | $F346 | 0 after a data-disk boot, 255 once MSX-DOS ran: CALL SYSTEM reads it |
 | $F348 | the disk ROM's own slot |

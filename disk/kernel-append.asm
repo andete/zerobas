@@ -23,65 +23,26 @@ msn_app:
                 or      h
                 or      l
                 ret     z                   ; empty: nothing to resume
-                ld      b,l                 ; B = bytes into the last record
-                ld      l,0
-                ld      a,b
+                ld      a,l
+                ld      l,h
+                ld      h,e                 ; HL = the size / 256
                 or      a
                 jr      nz,mna_rr
-                ld      a,h                 ; a whole last record: re-load it all
-                or      a
-                jr      nz,mna_dech
-                dec     e
-mna_dech:
-                dec     h
+                dec     hl                  ; a whole last record: re-load it all
 mna_rr:
-                call    set_rr              ; the random record: that record's start
-                ld      (ix+35),e
-                push    bc                  ; [B = the count, 0 = 256]
-                ld      l,h
-                ld      h,e
-                call    hl_shr1             ; HL = the record's sector in the file
-                call    spc_a
-                dec     a
-                and     l
-                ld      (FWR_SECIDX),a      ; its sector in the cluster (a power-of-two count)
-                call    spc_div             ; HL = its cluster's index in the chain
-                ld      (ix+30),l
-                ld      (ix+31),h
-                ld      b,h
-                ld      c,l
-                ld      hl,(FAT_FIRSTCLUS)  ; = the row's DOUT_FIRST (set_first above)
-mna_walk:
-                ld      a,b
-                or      c
-                jr      z,mna_there
-                call    fat_next_cluster    ; HL = the next cluster (BC kept)
-                dec     bc
-                jr      mna_walk
-mna_there:
-                call    set_c28
-                ld      (FWR_CLUS),hl
-                call    dout_secread        ; FAT_DBUF = the record's sector
-                pop     bc
-                jp      c,hkd_chk
-                ld      hl,FAT_DBUF
-                bit     0,(ix+34)           ; the sector's second half?
-                jr      z,mna_src
-                inc     h
-mna_src:
                 push    hl
-                call    rnd_rec             ; dout_pos +3
-                ex      de,hl               ; DE = the record
-                pop     hl                  ; HL = its bytes on disk
-                ld      c,b
-                ld      b,0
-                dec     c                   ; BC = B, or 256
-                inc     bc                  ; for B = 0 (C $FF + 1 carries into B)
-                push    bc
-                ldir
+                call    mna_set             ; the random record: that record's start
+                call    din_fill            ; its bytes, read as INPUT's: HL = how many (1..256); +28 / +30 set
+                pop     de
+                jp      c,hkd_chk
+                ex      de,hl
+                call    mna_set             ; RDBLK moved it on
+                push    de
+                call    rnd_rec
                 pop     bc
-                dec     de
-                ld      a,(de)              ; the last byte
+                add     hl,bc
+                dec     hl
+                ld      a,(hl)              ; the last byte
                 cp      $1A
                 jr      nz,mna_pos
                 dec     bc                  ; a Ctrl-Z: the next byte goes ON it
@@ -89,7 +50,41 @@ mna_pos:
                 call    dout_pos
                 ld      (hl),c              ; the position in the record (0 for a whole one)
                 ret
+; mna_set -- the random record := HL * 256. Clobbers HL.
+mna_set:
+                ld      (ix+35),h
+                ld      h,l
+                ld      l,0
+                jp      set_rr
 
+; blit1 -- ONE byte, A, to (DE) through P1_BLIT (page 1 = RAM), DE advanced. P1_DEST is
+; dskio's bounce word, idle here. Clobbers A, BC, HL.
+blit1:
+                ld      (P1_DEST), a
+                ld      hl, P1_DEST
+                ld      bc, 1
+                jp      P1_BLIT
+; rnd_loc -- the row's random record +33..36 := GP_RECNO (32 bits; out: DE = row+33). LOC is
+; the row's random record, where the CF-3300's FCB keeps it (+33 = 2 after `GET#1,2`), read
+; unsigned by main's LOC and by the bare GET / PUT form. ms_dget sets it to n - 1 before the
+; I/O and to n after it succeeds, as the CF-3300 (PUT #1,1E9: Disk full, LOC 999999999;
+; PUT 5 then GET 9: Input past end, LOC 8). The record's own k = n - 1 is therefore what
+; frnd_off reads during the I/O.
+; IX = the row. Clobbers BC, HL.
+rnd_loc:
+                push    ix
+                pop     hl
+                ld      bc, 33
+                add     hl, bc
+                push    hl
+                ex      de, hl
+                ld      hl, GP_RECNO
+                ld      c, 4
+                ldir
+                pop     de                  ; DE = row+33 (CF = 0: add's)
+                ret
+FAR_PART        defl    7
+                include "far.asm"
 ; dout_part -- the FCB at IX's partial last record, if any, to the disk (dout_write; a failure raises).
 dout_part:
                 call    dout_pos

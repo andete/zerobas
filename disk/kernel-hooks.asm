@@ -79,9 +79,7 @@ init:
                 ; under BASIC, bdos_dskio's key. The CF-3300's INIT zeroes the four cells, and its BIOS leaves $FF
                 ; in all RAM, so a set high byte would send that read's error to a handler at $FFFF.
                 ; Evidence: evidence/CFNODISK_run.out.
-                call    drv_find            ; the number of drives; HL = 0, A = 0
-                dec     a
-                ld      (DEVICE), a         ; no other disk ROM after us: this one works with its own drives only
+                call    init_dev            ; the drives, DEVICE and an empty table (disk/far.asm); HL = 0
                 ld      (DISKVE), hl
                 ld      (BREAKV), hl
 
@@ -125,8 +123,16 @@ install_basic_hooks:
                 ; the CF-3300's disk ROM under the same C-BIOS has 2 / $87 (evidence/stkedrv_before.out). init_p2 still calls it on
                 ; the first H.RUNC.
                 call    set_ramad
+                ld      a, (DRVCNT)         ; for a later disk ROM's INIT, as on the references: 0 says that one drive
+                dec     a                   ; has one letter (CTRL held). init_p2's set_ramad selects A: again
+                ld      (DSK_CURDRV), a
+                ld      hl, (STKTOP)
+                push    hl
                 ld      hl, INIT_HIMEM - GETWRK_AREA
                 call    layout_rebuild
+                pop     hl
+                ld      de, (STKTOP)
+                call    stk_move            ; the boot's stack goes down with HIMEM, as the references move it
                 ld      hl, FWBUF           ; publish the DSKI$/DSKO$ buffer at the
                 ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (disk/docs/hooks/H.DSKI.md)
                 ; H.TIMI as found: ms_timi ends by running it. A rerun of this INIT (BASENT from a running program keeps

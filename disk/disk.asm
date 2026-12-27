@@ -158,8 +158,8 @@ CELLS_CLEARED_TOGETHER: equ set_ramad_and_img_flush_count_on_these_neighbours
     IF (G_DRV - (DRV_SEL + 3)) or (DRV_TRACK - (DRV_SEL + 1))
 G_DRV_FOLLOWS_DRV_SEL: equ drv_find_clears_the_four_cells_from_DRV_SEL
     ENDIF
-    IF XFER + (xb_end - xb_blk) > $F155                 ; the transfer block within its declared $F0C5..$F154
-                db      DISK_XFER_BLOCK_PAST_F154
+    IF XFER + (xb_end - xb_blk) > $F130                 ; the transfer block within its declared $F0A0..$F12F
+                db      DISK_XFER_BLOCK_PAST_F12F
     ENDIF
     ; (FAT_B1 - FAT_B0 = 1, fnc_combine's: gone with both cells, D-COPYSLOW step 3 S1.)
     IF (BDOS_WRCLUS - RDBLK_RECSIZE) or (BDOS_WRBYTES + 4 - BDOS_DIRSEC)  ; S6e: the writer block over RDBLK's

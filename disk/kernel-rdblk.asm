@@ -523,21 +523,6 @@ bnr_out:
                 pop     hl
                 or      a                   ; Cy = 0, A = $FF: "ignored"
                 ret
-; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
-; $F247 (CURDRV_CELL) as on the CF-3300 (measured), so CURDRV answers it. An E past the count leaves $F247
-; alone (not measured on the reference). Every register but A / F kept.
-; Evidence: evidence/XB_stock.out.
-seldsk_set:
-                ld      a, (DRVCNT)
-                cp      e
-                ret     c
-                ret     z               ; E >= the count: not a drive
-                push    af
-                ld      a, e
-                ld      (CURDRV_CELL), a
-                pop     af
-                ret
-
 ; dsel_bdos -- the single drive's A: / B: swap, the one routine for BASIC, MSX-DOS, FORMAT and the
 ; DSKIO / DSKCHG entries. One physical drive, two logical ones. Addressing the one the drive does not hold prints,
 ; after a CR LF even at a line's start, "Insert diskette for drive B:" / "and strike a key when ready", waits for a
@@ -557,7 +542,11 @@ dsel_bdos:
 dsb_named:
                 dec     a
                 cp      2
+                jr      c, dsb_ok
+                ld      hl, DRVCNT
+                cp      (hl)
                 ret     nc
+dsb_ok:
                 ld      hl, DSK_CURDRV
                 cp      (hl)
                 ret     z                   ; held already: silent, Cy = 0
@@ -574,10 +563,33 @@ dsb_named:
                 push    af
                 call    img_inval           ; (A, F only)
                 pop     af
-                ld      (hl),a
+                ld      e, a
+                or      (hl)                ; C: or D: selected, now or before: they and B: share one image
+                ld      (hl), e
+                and     2
+                jr      z, dsb_own
+                ld      a, $FF
+                ld      (DIR_LAST), a       ; so the next use mounts (mnt_if)
+dsb_own:
+                ld      a, e
+                call    own_drv
+                ccf
+                ret     c                   ; a later ROM's drive: that one asks for its diskettes itself
+                ld      hl, (DRV_NUM)       ; L
+                bit     1, l
+                ld      hl, DRV_SEL         ; the drive the controller has,
+                jr      nz, dsb_was
+                ld      l, low G_DRV        ; or the letter whose diskette the one drive holds
+dsb_was:
+                cp      (hl)
+                scf
+                ret     z                   ; that one still (C: was between)
+                push    hl
                 call    drv_sw
+                pop     hl
                 scf
                 ret     nz                  ; two drives: no prompt
+                ld      (hl), a
                 call    dsl_say
                 call    key_fresh
 ; dsb_nl -- CR LF. Out: Cy = 1.
@@ -629,7 +641,7 @@ hook_tab:
                 hookrow H_FORM, hk_format_gate ; CALL FORMAT's menu and dispatch
                 hookrow H_DGET, ms_dget      ; GET / PUT's record I/O
                 hookrow H_NOFO, ms_nofo
-                hookrow HPHYD, DSKIO_ENTRY   ; a foreign MSX-BASIC or MSX-DOS host reaches DSKIO here
+                hookrow HPHYD, phyd_ent      ; a foreign MSX-BASIC or MSX-DOS host reaches DSKIO here
                 hookrow H_RUNC, hrunc_h      ; phase 2 and the DOS boot
                 hookrow H_GETP, ms_getp      ; MS-BASIC's channel hooks (disk/docs/overview/file-channels.md)
                 hookrow H_PARD, ms_pard

@@ -24,7 +24,7 @@ hk_kill:
                 ; The delete is the kernel's FDEL, as the CF-3300's KILL (evidence/AE_basdup.out). The mount
                 ; first keeps a disk-offline KILL answering `Disk offline`: FDEL answers a failed mount as no match.
                 call    fat_mount
-                jr      c,hkn_io            ; mount / DSKIO error: main raises it
+                jp      c,hkn_io            ; mount / DSKIO error: main raises it
                 ; An open file is refused before anything is deleted: 64 `File still open`, for a file open for
 ; output or input, live or saved channel, and through a wildcard (CF-3300). Returned as DISKOP_ERR + status 2.
                 call    hkk_open_check      ; CF=1: an open file matches the pattern
@@ -82,11 +82,11 @@ hk_name:
                 call    cpy_up11            ; +17..27 the new name
                 ld      hl,2
                 add     hl,sp
-                ld      a,(DK_FCB_DRV)      ; the new name's drive: none typed (0), or the old one's; a code's bit 1:
-                or      a                   ; 2 = B:, 0 / 1 = A:
+                ld      a,(DK_FCB_DRV)      ; the new name's drive: none typed (0), or the old one's
+                or      a
                 jr      z,hkn_same
-                xor     (hl)
-                and     2
+                ld      c,(hl)
+                call    same_drv
                 ld      a,71                ; Rename across disk
                 jp      nz,hnd_raise
 hkn_same:

@@ -596,7 +596,7 @@ bdos_dskio:
                 push    de
                 push    bc
                 push    af
-                call    dskio
+                call    dskio_any
                 jr      nc, bdd_drop
                 push    af
                 ; A failed transfer (a disk taken out, write-protected, unreadable): the next mount loads in full, not the 2-second skip.
@@ -618,14 +618,6 @@ bdd_drop:                                   ; drop the saved inputs; DE is dskio
                 ret
 bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
                 ld      a, $FF
-                ret
-; wrblk_mul_rr_rs: its contract is at wmr_core.
-; Evidence: evidence/seqmix_run3.out.
-wrblk_mul_rr_rs:
-                call    wmr_core
-                call    dtag_clr            ; the product goes over FAT_MBUF's tail
-                ld      (WRBLK_MULACC), hl
-                ld      (WRBLK_MULACC + 2), de
                 ret
 ; spc_a -- A := the mounted drive's sectors per cluster: its DPB's cluster mask (+6) + 1, where the CF-3300 keeps
 ; it (no cell of its own). Keeps BC, DE, HL; trashes F.
@@ -713,26 +705,10 @@ dskio_ext:
                 pop     hl
                 pop     de
                 jp      db_more
-; mtoff_all -- $4029: MTOFF ($401F) in the slot of each of the four interfaces in DRVTBL ($FB21: two bytes each, the
-; number of drives and the slot), as on every reference. Out: A = 0, HL = $FB29. Evidence: disk/docs/fixed/4029.md.
-mtoff_all:
-                ld      hl, $FB21
-mta_lp:
-                ld      a, (hl)
-                inc     hl
-                ld      d, (hl)
-                inc     hl
-                push    hl
-                push    de
-                pop     iy                  ; IYh = the slot
-                ld      ix, $401F
-                or      a
-                call    nz, CALSLT
-                pop     hl
-                ld      a, l
-                sub     $29
-                jr      nz, mta_lp
-                ret
+FAR_PART        defl    6
+                include "far.asm"
+FAR_PART        defl    9
+                include "far.asm"
                 IF ($ > FDC_WIN_LO)
 CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
                 ENDIF

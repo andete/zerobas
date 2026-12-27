@@ -100,13 +100,27 @@ disk ROM and counts the ones that started. A later disk ROM offers its driver on
 
 - GETDPB ($4016) and formatting (CHOICE $4019, DSKFMT $401C) work as they do for the first disk ROM. While the tracks are written the seven cells stay exchanged.
 
-Ours stays out, without any drive, when DRVTBL already holds drives or another cartridge has lowered HIMEM.
+Ours, as the second one, stays out, without any drive, when DRVTBL already holds drives or another cartridge has lowered HIMEM.
 
 ## As the first of several
 
-A reference's disk ROM leads the later ones under MSX-DOS 1 too: an NMS 8255 with a Sony HBD-F1 in a slot has A: to D:. Ours works with its own drives only.
-It says so by leaving $FF in DEVICE during the ROM scan, on which the others stay out; at H.RUNC it puts 0 there, as the references do. A kernel of MSX-DOS 2 in a
-later slot stays out as well: put that cartridge in the lower slot.
+The first disk ROM leads the later ones under MSX-DOS 1 too: an NMS 8250 with a Sony HBD-F1 in a slot has A: to D:, and so has a machine with our disk ROM and
+another maker's interface in a later slot. With CTRL held at power-on each single drive has one letter, so B: is the second interface's.
+
+| The first ROM | why |
+|---|---|
+| puts 1 in DEVICE at its INIT, 0 at H.RUNC | a later ROM counts itself in DEVICE and keeps the H.TIMI it finds at DRVINT ($FB29) + 3 × DEVICE |
+| moves the stack down with each piece of RAM it claims | the later ROM claims below the new HIMEM: 8 bytes, and 21 for each drive |
+| fills $F365–$F37C and $F24E–$F2B7 at its INIT | a later ROM calls into both from its own INIT |
+| lays EXTBIO ($FFCA), DISINT ($FFCF) and ENAINT ($FFD4) as RETs, and sets bit 0 of HOKVLD ($FB20) | a driver calls DISINT and ENAINT around a transfer, and an MSX1 BIOS leaves the RAM there as it came up |
+| names a buffer of 512 bytes at $F34D, and at $F36E a block copy with page 1 the RAM | a driver reads the boot sector there, and transfers to page 1 go through it |
+
+**The calls.** For a drive of a later ROM the file system calls that ROM's DSKCHG ($4013), DSKIO ($4010) and GETDPB ($4016) through the slot in DRVTBL, with A = the
+unit in that interface, interrupts off, and in IY's high byte the slot. That driver asks for a diskette itself when its one drive stands for two letters.
+
+- **Ours does not call the later GETDPB:** it fills the drive's parameter block itself after a mount.
+- **`CALL FORMAT` offers A: and B: only;** the references offer every drive, with the later ROM's own menu.
+- A kernel of MSX-DOS 2 in a later slot stays out behind ours: put that cartridge in the lower slot.
 
 ## The boot sector
 
@@ -141,12 +155,13 @@ HIMEM $DE77, is claimed only now.
 - [File 0's mode byte and the 10 s cassette pause](https://github.com/andete/zerobas/blob/6ecf0d302546/scratchpad/AE_bootgap_ref.out) · [the drives up at INIT](https://github.com/andete/zerobas/blob/7f5dbf5b91ed/scratchpad/stkedrv_after.out)
 - As the second disk ROM: [the HB-F700P](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_hbf700p_220.out), [the NMS 8250](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_nms8250_220.out),
   [ours](https://github.com/andete/zerobas/blob/e649d89df411/evidence/dos2k_slave_zerobas_220.out), all with kernel 2.20; [drive B:, a page-1 buffer, the motor](https://github.com/andete/zerobas/blob/e649d89df411/evidence/dos2k_second_hbf700p.out); [what DEVICE does](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_which.out)
+- As the first of several: [two references with a Sony HBD-F1](../../../evidence/fardrive_calls.out), the calls and the cells; [the VG-8020 with a driver of our own](../../../evidence/fardrive_ref.out), the screens,
+  compared by `make fardrive-acceptance`
 - [The start-up screen on five MSX1 machines](https://github.com/andete/zerobas/blob/fdfdcc4c85cf/scratchpad/AE_dosref_msx1.out) · [the hand-back](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_handback_ref.out)
 
 ## Not yet measured
 
 - Whether the order in the date question (`M-D-Y` on all our machines, as on the VG-8020; the year first on a Japanese one) should follow the machine's country.
 - H.RUNC on LOAD.
-- The references move their stack below each new STKTOP; ours does so only as the second disk ROM.
 
 **See also:** [H.RUNC](../hooks/H.RUNC.md) · [MSX-DOS](msx-dos.md) · [The work area](work-area.md) · [$4030](../fixed/4030.md)

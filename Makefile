@@ -98,7 +98,7 @@ DISK_PARTS := disk/equates.inc disk/init.asm disk/pageenv.asm disk/driver.asm \
               disk/kernel.asm disk/kernel-console.asm disk/kernel-date.asm disk/kernel-chanout.asm \
               disk/kernel-chanrand.asm disk/kernel-basent.asm disk/kernel-wrblk.asm disk/kernel-rdblk.asm \
               disk/kernel-hooks.asm disk/kernel-append.asm disk/kernel-filecmd.asm disk/kernel-dskfmt.asm disk/kernel-errtext.asm disk/kernel-binio.asm \
-              disk/kernel-dirsearch.asm disk/kernel-sysstmt.asm disk/guest.asm \
+              disk/kernel-dirsearch.asm disk/kernel-sysstmt.asm disk/guest.asm disk/far.asm \
               disk/runtime.asm \
               basic/fat-prim-body.inc basic/fat-delete-body.inc
 # A bare `make` builds `all`, wherever that rule sits: it moved below the (since
@@ -3060,6 +3060,10 @@ cartentry-acceptance: machines
 ramdisk-acceptance: machines
 	python3 evidence/ramdiskplace_probe.py --check zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX2_EU_DISK
 	python3 evidence/diskdevname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+# --- fardrive-acceptance: a second disk interface behind the disk ROM: C: and D:, against the recorded VG-8020 with an NMS 1200 --
+.PHONY: fardrive-acceptance
+fardrive-acceptance: machines
+	PASMO=$(PASMO) python3 probes/disk/fardrive_acceptance.py
 # --- twodrives-acceptance: the disk ROM with two real drives and with one, and its driver's cells, against the recorded FS-5500F2, FS-5500F1 and CF-3300 ---
 .PHONY: twodrives-acceptance
 twodrives-acceptance: machines

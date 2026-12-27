@@ -102,18 +102,6 @@ bsr_borrow:
 
 
 
-; cr_copy1 / cr_copy2 -- copy the closed FCB's first cluster and size (wrblk_fcbstate loaded them into
-; FAT_FIRSTCLUS / FAT_FILESIZE) into BDOS_WRFIRST / BDOS_WRBYTES before fat_dir_patch, which writes
-; FWR_FIRST / FWR_BYTES: at a close those still hold the last-written file's values. Entered only by
-; `call` (cr_dir).
-; Evidence: evidence/mb_5e10.out, evidence/mbtime_run.out.
-cr_copy1:
-                call    wrblk_set_wrfirst   ; BDOS_WRFIRST := FAT_FIRSTCLUS
-; Evidence: evidence/AE_bfiles_u1.out, evidence/padwatch_4ede.out.
-cr_copy2:                                   ; (cr_copy1's second half, disk/kernel.asm)
-                ld      hl, FAT_FILESIZE
-                call    to_wrbytes
-                jp      fat_dir_patch       ; patch only: close_read writes once (fdu_write)
 ; bb_setrnd -- SETRND from $F37D: the same RR; A = L = $12 there, on all three references
 bb_setrnd:
                 push    de
@@ -459,11 +447,10 @@ hkc_df:         ld      a,(de)              ; each '?' takes the source's charac
 hkc_dk:         inc     hl
                 inc     de
                 djnz    hkc_df
-                ld      a,(COPY_SRCDRV)     ; the same name on the other drive is no self-copy (a drive
-                ld      c,a                 ; code's bit 1: 2 = B:, 0 / 1 = A:)
+                ld      a,(COPY_SRCDRV)     ; the same name on another drive is no self-copy (a drive
+                ld      c,a                 ; code: 0 and 1 = A:, 2 = B:, ..)
                 ld      a,(COPY_DSTDRV)
-                xor     c
-                and     2
+                call    same_drv
                 jr      nz,hkc_open
                 ld      b,11                ; compare backwards from where hkc_df left HL / DE
 hkc_same:       dec     hl

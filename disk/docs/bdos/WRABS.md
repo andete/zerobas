@@ -16,7 +16,7 @@ Writes whole sectors, by number, from the DTA.
 | C | $30 | — |
 | DE | the first logical sector | — |
 | H | the number of sectors | — |
-| L | the drive: 0 = A: | — |
+| L | the drive: 0 = A:, 1 = B:, .. | — |
 | A | — | 0 written · $FF not |
 | HL | — | 0 |
 

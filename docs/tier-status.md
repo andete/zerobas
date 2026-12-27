@@ -95,11 +95,11 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 
 | address | entry | status | vs reference | exercised by |
 |---|---|---|---|---|
-| $4010 | DSKIO | exercised | yes | `dskfmt-acceptance`, `p1multi-acceptance`, `zerobas-dos-acceptance` |
-| $4013 | DSKCHG | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `zerobas-dos-acceptance` |
-| $4016 | GETDPB | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `zerobas-dos-acceptance` |
-| $4019 | CHOICE | exercised | yes | `command111-acceptance`, `diskbasic-acceptance`, `diskbasic-dos-acceptance`, `dskfmt-acceptance`, `fmtdos-acceptance`, `hrun-acceptance`, `zerobas-dos-acceptance` |
-| $401C | DSKFMT | exercised | yes | `dskfmt-acceptance`, `zerobas-dos-acceptance` |
+| $4010 | DSKIO | exercised | yes | `dskfmt-acceptance`, `fardrive-acceptance`, `p1multi-acceptance`, `zerobas-dos-acceptance` |
+| $4013 | DSKCHG | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `fardrive-acceptance`, `zerobas-dos-acceptance` |
+| $4016 | GETDPB | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `fardrive-acceptance`, `zerobas-dos-acceptance` |
+| $4019 | CHOICE | exercised | yes | `command111-acceptance`, `diskbasic-acceptance`, `diskbasic-dos-acceptance`, `dskfmt-acceptance`, `fardrive-acceptance`, `fmtdos-acceptance`, `hrun-acceptance`, `zerobas-dos-acceptance` |
+| $401C | DSKFMT | exercised | yes | `dskfmt-acceptance`, `fardrive-acceptance`, `zerobas-dos-acceptance` |
 | $401F | MTOFF | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `zerobas-dos-acceptance` |
 
 | pin | label | function and its status | source |
@@ -126,7 +126,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $47B2 | `k_47B2` | no BDOS function named | disk/fat.asm `k_47B2` |
 | $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm `k_47BE` |
 | $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm `k_47D1` |
-| $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `dxe_12` |
+| $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `seldsk_set` |
 | $4EDE | `(ret )` | no BDOS function named | disk/kernel.asm `cc_basic` |
 | $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm `sfirst` |
 | $5006 | `snext` | BDOS $12 SNEXT (by its label): exercised | disk/kernel.asm `snext` |
@@ -158,8 +158,8 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5C11 | `k_5C11` | no BDOS function named | disk/kernel-chanrand.asm `k_5C11` |
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
 | $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `db_fail` |
-| $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `ccd_out` |
-| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `wa_stub` |
+| $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `nmc_lp` |
+| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `mta_lp` |
 | $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `hkn_nf` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
@@ -279,7 +279,7 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/)
 | $013B | WSLREG | exercised | yes | L3 full contract | — | `slotregs-acceptance` |
 | $013E | RDVDP | exercised | yes | L3 full contract | — | `biosregs-acceptance` |
 | $0141 | SNSMAT | exercised | yes | L3 full contract | — | `biosflags-acceptance`, `biosl-acceptance`, `bootenv-acceptance`, `msx2stage-acceptance`, `msxtr-acceptance`, `tapebios-acceptance` |
-| $0144 | PHYDIO | exercised | yes | L3 full contract | — | `biosflags-acceptance`, `biosl-acceptance`, `diskbasic-acceptance`, `diskbasic-dos-acceptance`, `msx2stage-acceptance`, `msxtr-acceptance` … |
+| $0144 | PHYDIO | exercised | yes | L3 full contract | — | `biosflags-acceptance`, `biosl-acceptance`, `diskbasic-acceptance`, `diskbasic-dos-acceptance`, `fardrive-acceptance`, `msx2stage-acceptance` … |
 | $0147 | FORMAT | covered INDIRECTLY (Joost 2026-11-17: its body is the disk ROM's -- measured with the disk ROM's entries) | — | — | — | — |
 | $014A | ISFLIO | exercised | yes | L3 full contract | — | `biosflags-acceptance`, `biosregs-acceptance` |
 | $014D | OUTDLP | exercised | yes | L4 errors / edges | the Device I/O error abort compared | `outdlp-acceptance` |
@@ -544,7 +544,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 2 | 🔭 | no misbehaviour measured, but the cell is the host's, not ours. | T-B33352 |
 | — | TIER 2 | 🤖 | Joost's direction since 2026-12-24. | T-37905B |
 | — | TIER 3 | 🔭 | a simplification on zerobas-dos's side; it would also put the handler on CI's path. | T-952EBB |
-| — | TIER 3 | 🙋 | two-drive MSX2 machines were real (NMS 8255), and so is a machine with a drive and a disk interface in a slot. | T-1F9922 |
+| — | TIER 3 | 🤖 | two-drive MSX2 machines were real (NMS 8255), and so is a machine with a drive and a disk interface in a slot. | T-1F9922 |
 | — | TIER 4 | 🤖 | RAM usage: this item is the measurement the RAM rung is | T-B1FFA5 |
 | — | TIER 4 | 🤖 | RAM usage (VG-8020): no program run differs today; a PEEK of those bytes, or a cartridge that uses | T-88F530 |
 | — | TIER 4 | 🤖 | RAM usage (VG-8020): the knowledge every RAM decision rests on (D-DISKROMHOST step 4, D-OWNCELLS, | T-CBD3BD |

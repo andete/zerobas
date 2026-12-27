@@ -1,0 +1,58 @@
+# command: python3 probes/disk/fardrive_acceptance.py --record
+== files on C: and D:
+| Ok
+| FILES"C:"
+| FAR .BAS
+| Ok
+| FILES"D:"
+| FAR .BAS
+| Ok
+| PRINT DSKF(3);DSKF(4)
+| 712 712
+| Ok
+| FILES"E:"
+| Bad drive name
+| Ok
+| RUN"C:FAR.BAS"
+| 42
+| Ok
+| FILES"A:"
+| RDABS .BAS PHYDIO .BAS
+| LOGIN .BAS
+| Ok
+== a copy from D: to A:
+| Ok
+| COPY"D:FAR.BAS"TO"A:"
+| Ok
+| RUN"A:FAR.BAS"
+| 42
+| Ok
+| FILES"A:"
+| RDABS .BAS PHYDIO .BAS
+| LOGIN .BAS FAR .BAS
+| Ok
+== RDABS from each drive
+| Ok
+| RUN"RDABS.BAS"
+| 0 0 RDAB
+| Insert diskette for drive B:
+| and strike a key when ready
+| 1 0 RDAB
+| 2 0 FAR
+| 3 0 FAR
+| Ok
+== PHYDIO from each drive
+| Ok
+| RUN"PHYDIO.BAS"
+| 0 255 RDAB
+| Insert diskette for drive B:
+| and strike a key when ready
+| 1 255 RDAB
+| 2 255 FAR
+| 3 255 FAR
+| Ok
+== LOGIN, SELDSK of D:, CURDRV
+| Ok
+| RUN"LOGIN.BAS"
+| 15 0 4 3
+| Ok

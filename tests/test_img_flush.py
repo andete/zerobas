@@ -30,6 +30,7 @@ DISK_BASE = 0x4000
 ROM = tp("zb_imgflush_ut.rom")
 SYM = tp("zb_imgflush_ut.sym")
 DPB_A = 0xF195
+FCB = 0xC000
 FLUSH = [("W", 1), ("W", 2), ("W", 3), ("W", 4), ("W", 5), ("W", 6)]
 EOC = 0xFFF
 
@@ -86,9 +87,6 @@ def run():
         cpu.a = 0
         cpu.f &= ~0x01
     m.trap("dskio", dskio)
-    def no_date(mach):                              # the date: not this test's -- but its exit HL is (D-DISKCARVE
-        mach.cpu.hl = (mach.cpu.hl + 26) & 0xFFFF    # 2026-12-02: out HL = the entry + 26, fat_dir_patch goes on there)
-    m.trap("dir_stamp_date", no_date)
     m.poke_w(s["DPBLIST"], DPB_A)
     m.poke(s["DSK_CURDRV"], 0)
     m.poke(s["DK_FCB_DRV"], 0)
@@ -109,9 +107,6 @@ def run():
 
     def call(name, **kw):
         log.clear()
-        if name == "fat_dir_update":            # a close's two halves: the patch, then the sector and the FAT
-            cpu = m.call("fat_dir_patch", **kw)
-            return cpu if carry(cpu) else m.call("fdu_write")
         return m.call(name, **kw)
 
     clock(1000, 1000)
@@ -119,16 +114,14 @@ def run():
     cpu = call("fat_mount")
     check(not carry(cpu) and img_st() == 1, f"the mount: Cy={carry(cpu)}, IMG_ST ${img_st():02X} (want $01)")
 
-    # 1. clean: img_flush issues nothing, fat_dir_update writes only the entry
+    # 1. clean: img_flush issues nothing, a close writes only the entry
     cpu = call("img_flush")
     check(not carry(cpu) and log == [], f"clean img_flush: {log} (want [])")
-    m.poke_w(s["FWR_DIRSEC"], 7)
-    m.poke_w(s["FWR_DIROFF"], 0)
-    m.poke_w(s["FWR_FIRST"], 5)
-    m.poke(s["FWR_BYTES"], (1000).to_bytes(4, "little"))
-    cpu = call("fat_dir_update")
+    # a written file (+24 bit 6 clear) at directory index 0: size 1000, first cluster 5
+    m.poke(FCB, bytes([1]) + b"FILE    DAT" + bytes(4) + (1000).to_bytes(4, "little") + bytes(6) + (5).to_bytes(2, "little") + bytes(9))
+    cpu = call("bdos_close", de=FCB)
     check(not carry(cpu) and log == [("R", 7), ("W", 7)],
-          f"clean fat_dir_update: {log} (want [R7, W7]: no FAT command)")
+          f"a close, the FAT clean: {log} (want [R7, W7]: no FAT command)")
 
     # 2. a patch: NO command, the image dirty
     cpu = call("fat_write_fat_entry", hl=5, de=6)
@@ -141,10 +134,10 @@ def run():
     # from case 1 and the mount is kept, so it is written unread, as both references write a held
     # directory sector (evidence/AE_dirtag.out).
     m.poke(s["SECTOR_BUF"], b"\xA5" * 512)
-    cpu = call("fat_dir_update")
+    cpu = call("bdos_close", de=FCB)
     mbuf = bytes(m.mem[s["FAT_MBUF"]:s["FAT_MBUF"] + 512])
     check(not carry(cpu) and log == [("W", 7)] + FLUSH,
-          f"dirty fat_dir_update: {log} (want W7 unread: the sector held, then {FLUSH})")
+          f"a close, the FAT dirty: {log} (want W7 unread: the sector held, then {FLUSH})")
     check(img_st() == 0x01 and on_disk(1) == img() and on_disk(4) == img(),
           f"... IMG_ST ${img_st():02X} (want $01: clean), both copies == the image")
     check(mbuf == bytes(d["disk"][7]) and mbuf[26] == 5,

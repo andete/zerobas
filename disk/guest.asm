@@ -23,20 +23,14 @@ g_init:
                 ret     nz                  ; (Cy = 0 when it is)
                 ; The stack goes down with HIMEM, as both references' disk ROMs move it: it has to stay below STKTOP,
                 ; which 2.20 counts on at H.RUNC when it takes more memory itself.
+                push    bc
                 ld      hl, (STKTOP)
-                sbc     hl, sp
-                ld      a, b                ; A = our slot
-                ld      b, h
-                ld      c, l                ; BC = the bytes on it
-                ld      hl, 0
-                add     hl, sp
+                push    hl
+                ld      de, G_DPB - G_HIMEM
+                add     hl, de
                 ex      de, hl
-                ld      hl, G_DPB - G_HIMEM
-                add     hl, sp
-                ld      sp, hl
-                ex      de, hl
-                ldir
-                push    af
+                pop     hl
+                call    stk_move
                 call    drv_find
                 pop     bc                  ; B = our slot
                 ld      hl, DSK_CURDRV

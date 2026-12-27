@@ -184,9 +184,9 @@ def setup_fcb(m, name, rs=128, rr=0, disk=None):
 def close_fcb(m):
     """FCLOSE's write half. D-WRBLKDIR (2026-11-08): wrblk_body keeps the size
     (+16..19) and first cluster (+26) in the FCB; the directory entry is
-    written from them once, at close (`close_read` -> `cr_dir`), not on every
+    written from them once, at close (`bdos_close`), not on every
     WRBLK call. A test reading the dirent after a write must close first."""
-    cpu = m.call("close_read", de=FCB)
+    cpu = m.call("bdos_close", de=FCB)
     return cpu.a
 
 

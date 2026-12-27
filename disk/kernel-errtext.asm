@@ -85,6 +85,9 @@ dke_txt:        db      "FAT", 0            ; 60 (the CF-3300's texts, 60..66 / 
 ; reruns INIT, which claims the hook again.
 ; Before phase 2 it calls the main ROM's start-up-screen routine and makes the second HIMEM claim.
 hrunc_h:
+                ld      hl, (STKTOP)
+                ld      de, BOOT_STKTOP
+                call    stk_move            ; back up: INIT moved it to where the sector buffers are
                 ld      hl, $C9C9           ; $FECB..$FECE; $FECF is the stub's own RET:
                 ld      (H_RUNC), hl        ; all five RET, as the CF-3300 and the
                 ld      (H_RUNC + 2), hl    ; VG-8020 + HBD-F1 leave the hook
@@ -288,7 +291,7 @@ hkmi_store:
 ; +20..21 the date, +24 $F8 + the device (CON $FF, AUX $FE, NUL $FD, LST $FC, PRN $FB), +25 the carried
 ; directory index (DIR_LAST: where the last search stopped, evidence/DLOC_run.out), the rest of
 ; +14..31 zero, no disk access and no file made. A write to a device FCB answers A 0 and HL the count; CON
-; prints the DTA up to a ^Z, the other devices take the data here. FCLOSE answers 0 (close_read: +24's $C0).
+; prints the DTA up to a ^Z, the other devices take the data here. FCLOSE answers 0 (bdos_close: +24's $C0).
 ; Evidence: evidence/DEVNX_run1.out, evidence/DEVNX2_run1.out.
 ; dev_name -- Z iff the FCB at DE names a device; then C + $FA is its +24 code and HL its row's end in dev_tab.
 ; DE kept; trashes A, B, HL.
@@ -347,9 +350,7 @@ dev_open:
 ; prints them). Evidence: evidence/DEVPRN_printer.out, evidence/DEVREC_fcb.out.
 dev_wrseq:
                 call    dw_chk
-                call    fcb_rec
-                inc     hl                  ; R + 1
-                call    fcb_setrec          ; CR / EX := R
+                call    fcb_next
                 jr      dws_set
 dev_wr128:
                 call    dw_chk
@@ -526,14 +527,39 @@ put_block:
 page0_ram_out:
                 ld      a, (RAMAD0)
                 ld      c, a
+                rlca                        ; Cy: an expanded slot
                 ld      a, (BOOT_SV_SEC)
-                call    bpn_sub             ; $FFFF and its mirror
+                call    c, bpn_sub          ; $FFFF and its mirror. Not without subslots: $FFFF is plain RAM there, and a
+                                            ; later disk ROM does not work any more once its value is another
                 ld      a, (BOOT_SV_A8)
                 out     ($A8), a
-; wa_stub — the no-op body for the $F368 segment-switch hooks (RET; see build_wa_table).
-; It is page0_ram_out's own RET: keep this label on a bare `ret`.
-wa_stub:
                 ret
+; mtoff_all -- $4029: MTOFF ($401F) in the slot of each of the four interfaces in DRVTBL ($FB21: two bytes each, the
+; number of drives and the slot), as on every reference. Out: A = 0, HL = $FB29. Evidence: disk/docs/fixed/4029.md.
+mtoff_all:
+                ld      hl, $FB21
+mta_lp:
+                ld      a, (hl)
+                inc     hl
+                ld      d, (hl)
+                inc     hl
+                push    hl
+                push    de
+                pop     iy                  ; IYh = the slot
+                ld      ix, $401F
+                or      a
+                call    nz, CALSLT
+                pop     hl
+                ld      a, l
+                sub     $29
+                jr      nz, mta_lp
+                ret
+FAR_PART        defl    14
+                include "far.asm"
+FAR_PART        defl    8
+                include "far.asm"
+FAR_PART        defl    0
+                include "far.asm"
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
@@ -550,7 +576,7 @@ fcb_mark_written:
 
 ; fmake_fcb_fill -- FMAKE's FCB fields as the CF-3300 fills them: +20..21 the date 0821h, +24 40h, +25 the
 ; entry's index in the root directory. in: IX = the FCB, FWR_DIRSEC/FWR_DIROFF from
-; fat_dir_create.
+; fmk_dir.
 fmake_fcb_fill:
                 call    fcb_mark_written    ; +20..23 the date and time
                 ld      (ix+24), $40
@@ -949,22 +975,6 @@ hkn_nf:
 ; --- the RANDOM record engine's chain walk (own code) ---
 ; IX = the channel's row.
 
-; cr_dir -- close_read's write of a written file's entry: its size and first cluster, from the FCB. The
-; CF-3300 writes the entry at FCLOSE only. Reached only for a file the SEQUENTIAL writer did not write
-; (bdos_close sends that one to its own path): WRBLK keeps +16 / +26 current (wrblk_fcb_keep), WRRND +16
-; (wrrnd_extend), FOPEN / FMAKE +26. in DE = the FCB; out CF = an I/O error, else HL = the FCB + 25.
-cr_dir:
-                push    de
-                pop     ix                  ; IX = the FCB (wrblk_fcbstate's contract)
-                call    wrblk_fcbstate      ; FAT_FIRSTCLUS / FAT_FILESIZE / the entry
-                ret     c
-                call    cr_copy1            ; -> BDOS_WRFIRST / BDOS_WRBYTES, then
-                ret     c                   ; then close_read patches and writes
-                push    ix
-                pop     hl
-                ld      de, 25
-                add     hl, de              ; HL = the FCB + 25
-                ret
 bb_version:
                 ld      hl, $0022           ; MSX-DOS 1 answers version 2.2
                 ld      b, h
@@ -1094,6 +1104,7 @@ install_res_print:
                 ; Evidence: evidence/dskent_drvtbl.out.
                 ld      hl, (DRVCNT)        ; L = the drive count, H = DRVTBL+0 = our slot
                 ld      ($FB21), hl
+                call    drv_count           ; and with a later disk ROM's drives, DRVCNT for the whole machine
                 call    put_block
                 dw      res_print_end - res_print_tmpl, RES_PRINT
 res_print_tmpl:

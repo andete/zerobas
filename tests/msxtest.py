@@ -136,6 +136,11 @@ class Machine:
         if "DSKCHG_CNT" in self.sym:
             # The harness has no interrupts: DSKCHG's countdown stands as just after a sector command.
             self.poke(self.sym["DSKCHG_CNT"], self.sym["DSKCHG_FRAMES"])
+        if "DRVTBL_S" in self.sym:
+            # Two drives of our own and their parameter blocks, as INIT leaves the published tables.
+            self.poke(self.sym["DRVTBL_S"], 2)
+            self.poke_w(self.sym["DPBLIST"], 0xF195)
+            self.poke_w(self.sym["DPBLIST"] + 2, 0xF195 + 21)
         if "TXTTAB" in self.sym and "TXTBASE" in self.sym:
             self.poke_w(self.sym["TXTTAB"], self.sym["TXTBASE"])
         # The disk ROM's block reads copy through P1_BLIT, the page-3 routine its
