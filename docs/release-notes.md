@@ -14,11 +14,11 @@ This release adds BASIC to C-BIOS, on MSX1, MSX2, MSX2+ and turbo R. A machine w
     Disk BASIC version 1.0
     Ok
 
-The version is 1.0 on MSX1, 2.0 on MSX2, 3.0 on MSX2+ and 4.0 on turbo R, with the statements and functions that MSX BASIC has on that generation. BIOS and
-BASIC share a 32 KB ROM, as on a real MSX, and the free memory is the same too: 28815 bytes without a disk drive, 23430 with one.
+MSX1 gets version 1.0, MSX2 2.0, MSX2+ 3.0 and turbo R 4.0. Each has all the statements and functions of the MSX BASIC with that number. BIOS and BASIC
+fit together in the usual 32 KB ROM. You also get the same amount of free memory: 28815 bytes without a disk drive, 23430 with one.
 
-BASIC and the disk ROMs come from [zerobas](https://github.com/andete/zerobas). They were written from published documentation and by comparing with real
-machines from the outside, without reading or disassembling the original ROMs ([details](clean-room.md)).
+BASIC and the disk ROMs come from [zerobas](https://github.com/andete/zerobas). They were written from published documentation, and by running the original
+machines in openMSX and watching what they do. The original ROMs were not read or disassembled ([details](clean-room.md)).
 
 ## Disk BASIC and MSX-DOS
 
@@ -36,17 +36,17 @@ You can plug in more disk interfaces, C-BIOS's own or those of other makers, in 
   `DEVICE` (`$FD99`), so the next disk ROMs know that they are not the first.
 - Those only provide their floppy driver. They add their slot and number of drives to the table `DRVTBL` (`$FB21`) and lower `HIMEM` for some memory of their own. For a file on
   C: the master's file system calls the driver in the other ROM.
-- The order in `DRVTBL` gives the drive letters. An interface with one drive counts as two, since that drive can be both A: and B: with a prompt to change the disk, so the second
-  interface normally starts at C:. With CTRL held at power-on every drive has one letter. The table has room for four disk ROMs, or eight drives.
-- Most of a disk ROM's variables have a fixed address, and the master uses the same ones. As a second ROM, C-BIOS's exchanges a few bytes with its own copy
-  before each call and puts them back afterwards.
+- The order in `DRVTBL` gives the drive letters. An interface with one drive still gets two letters: you can use the drive as A: and as B:, and it asks you to change the
+  disk. That is why the second interface normally starts at C:. With CTRL held at power-on every drive has one letter. The table has room for four disk ROMs, or eight drives.
+- Disk ROMs keep some of their variables at fixed addresses, so two of them would overwrite each other's. When C-BIOS's disk ROM is not the master, it swaps in
+  its own values before each call and puts the master's back afterwards.
 - An MSX-DOS 2 ROM has no drives. When a DOS 1 disk ROM comes before it, it takes over as the master and uses that ROM as a driver. This works with ASCII's
   MSX-DOS 2 cartridge and C-BIOS's disk ROM, and with C-BIOS's MSX-DOS 2 and the ROMs of a Philips NMS 8250 or a Sony HB-F700P.
 - On a turbo R, MSX-DOS 2 runs on the R800 and switches to the Z80 for each call to a floppy driver. If the start disk is an MSX-DOS 1 disk, the MSX-DOS 2 ROM
-  does nothing and the machine starts as one with DOS 1 disk ROMs only.
+  does nothing, and you get Disk BASIC 1.0 or MSX-DOS 1.
 
-For example, a turbo R with a Philips NMS 1200 and a Sony HBD-F1 has the Philips as A:, the Sony as C: and the built-in drive as E:, as an FS-A1GT does. The
-full description, with all the memory cells, is [here](../disk2/docs/start.md#beside-other-disk-roms).
+In openMSX, plug a Philips NMS 1200 and a Sony HBD-F1 into the C-BIOS turbo R: the Philips becomes A:, the Sony C: and the built-in drive E:. The emulated
+Panasonic FS-A1GT gives them the same letters. The full description, with all the memory cells, is [here](../disk2/docs/start.md#beside-other-disk-roms).
 
 ## Sound
 
@@ -59,18 +59,18 @@ full description, with all the memory cells, is [here](../disk2/docs/start.md#be
 
 ## Other things
 
-- `CALL KANJI` switches to a kanji text screen on MSX2+ and turbo R, not only on the Japanese ones. `PRINT`, `LIST` and the screen editor work in it, with up to 80 columns and
+- `CALL KANJI` switches to a kanji text screen on every MSX2+ and turbo R. It doesn't have to be a Japanese one. `PRINT`, `LIST` and the screen editor work in it, with up to 80 columns and
   24 lines ([kanji](concepts/kanji.md)).
 - The turbo R runs BASIC on the R800, or on the Z80 when it was started with an MSX-DOS 1 disk.
 - MSX2 and up have the RAM disk `MEM:`, which uses the 32 KB that BASIC leaves free.
-- There are now turbo R machines for Europe and Brazil and an international one, besides the Japanese one.
+- Besides the Japanese turbo R there is now one for Europe, one for Brazil and an international one.
 - The hooks of BASIC are supported, so a cartridge can add statements ([list](concepts/extension-hooks.md)).
 
 ## Known limits
 
-- Kanji can't be typed by their sound.
+- Kanji can't be typed by their sound (yet).
 - Programs that jump to undocumented addresses in the original BASIC ROM may not work ([known cases](game-internal-addresses.md)).
-- Everything was tested in openMSX, not yet on real hardware.
+- Everything was tested in openMSX only, nothing on real hardware yet.
 - Other differences with a real MSX are listed [here](known-differences.md). If you find one that isn't, please [report it](https://github.com/andete/zerobas/issues).
 
 ## Updating from 0.36
