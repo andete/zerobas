@@ -2767,6 +2767,8 @@ evidence/datareset_knife.out	993a8fd8e82b				unknown
 evidence/datareset_probe.out	993a8fd8e82b	evidence/datareset_probe.py			inferred	name
 evidence/datareset_probe.py	993a8fd8e82b				n/a	
 evidence/dataspan_measure.py	98c0d14b2359				n/a	
+evidence/datedit_probe.out		evidence/datedit_probe.py			stated	file
+evidence/datedit_probe.py					n/a	
 evidence/datlin_probe.py	b709d62faee6				n/a	
 evidence/datlin_run.out	b709d62faee6	evidence/datlin_probe.py		Philips_VG_8020	stated	file
 evidence/datptr_probe.out	993a8fd8e82b	evidence/datptr_probe.py			inferred	name
@@ -4289,6 +4291,8 @@ evidence/officialram_inventory.py	1db183911eb2				n/a
 evidence/okstore_probe.py	9316425d840f				n/a	
 evidence/oldedges_probe.out	8cfde0450bb2	evidence/oldedges_probe.py			stated	file
 evidence/oldedges_probe.py	8cfde0450bb2				n/a	
+evidence/oldfacts_probe.out		evidence/oldfacts_probe.py			stated	file
+evidence/oldfacts_probe.py					n/a	
 evidence/ondom_probe.py	beb19b0a4f49				n/a	
 evidence/onerrarm_probe.py	29c4b69b9bfa				n/a	
 evidence/onerrgo_knives.py	e6b49fb247a5				n/a	
@@ -4839,6 +4843,8 @@ evidence/seam_classify.py	9f53c978be0d				n/a
 evidence/seamscout.py	727e72b565f5				n/a	
 evidence/seedhole2_knives.py	206101ac7fea				n/a	
 evidence/seedprose_knives.py	ec86a4727e67				n/a	
+evidence/selectkey_probe.out		evidence/selectkey_probe.py			stated	file
+evidence/selectkey_probe.py					n/a	
 evidence/selector_probe.py	36f39a23e51d				n/a	
 evidence/sentinel_screen_diff.py	53f39e5bc115				n/a	
 evidence/sentinel_text_diff.py	0af70b305bf0				n/a	

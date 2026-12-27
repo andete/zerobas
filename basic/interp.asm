@@ -40,10 +40,10 @@ init:
                 call    clear_vars          ; deterministic variable table; writes a zero word below STKTOP
                 ld      sp,(SAVSTK)         ; under it, as on the references: a cartridge's INIT has SP = $F08E
                 ; C-BIOS has just cleared the work area and set the tape's timing, MAXFIL, LINL40 (37 columns, as the VG-8020),
-                ; CLMLST and CLIKSW, so nothing of that is done again here. ERR, ERL, `.`, DRAW's angle and scale keep their 0
+                ; CLMLST, CLIKSW and ATRBYT, so nothing of that is done again here. ERR, ERL, `.`, DRAW's angle and scale keep their 0
                 ; until something sets them: NEW, CLEAR and RUN leave them alone, as on the references.
-                ld      a,(FORCLR)
-                ld      (ATRBYT),a
+                ld      a,','
+                ld      (LINEBUF - 1),a     ; BUFMIN, the comma in front of the input line
                 ; The USR vectors point at $475A, the "Illegal function call" entry, as the VG-8020 has them: an unset USR is
                 ; ERR 5. Evidence: probes/basic/basic_probe_usr.py, evidence/usrdef_run.out.
                 ld      hl,USRTAB

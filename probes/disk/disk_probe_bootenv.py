@@ -15,7 +15,9 @@ Our OWN boot code, written into a copy of the DOS test disk's boot sector at $1E
 Measured 2026-10-23 (evidence/bootcallf_run.out): the CF-3300 runs the RAM at
 $0141 for slot $80 (A = $A5: its primary is not expanded) and the BIOS's SNSMAT for
 slot $00 (row 7, no key: $FF); it enters the boot code with DE = $F368 and HL =
-$F323. frayd1.dsk's boot code relies on both (D-BOOTREGS). Read back from RAM at T14.
+$F323. frayd1.dsk's boot code relies on DE / HL (D-BOOTREGS). Read back from RAM at T14.
+Slot $80 differs on purpose: only the CF-3300 runs the RAM there. The VG-8020 with a drive and every MSX2, MSX2+ and turbo R
+measured answer from the BIOS, the fray disks need that on an MSX2 (evidence/bootcallf_gen.out), and so does zerobas ($FF).
 Black box: our own code's answers; nothing of the reference is read.
 """
 import os, shutil, subprocess, sys
@@ -64,7 +66,7 @@ for tag, machine in (("STOCK", RT.REF_MACHINE), ("OURS", RT.OUR_MACHINE)):
     else:
         print(f"{tag}: <NO OUTPUT>")
 S, O = got["STOCK"], got["OURS"]
-ok = len(S) == len(O) == 7 and S[2] == 0x5A and O == S
-print("PASS: the boot code's step-7 environment matches the CF-3300 (DE / HL, CALLF to page 0)"
+ok = len(S) == len(O) == 7 and S[2] == 0x5A and S[0] == 0xA5 and O == b"\xFF" + S[1:]
+print("PASS: the boot code's step-7 environment matches the CF-3300 (DE / HL, CALLF to slot 0), and slot $80 is the BIOS as elsewhere"
       if ok else "FAIL: the step-7 environment differs (see above)")
 sys.exit(0 if ok else 1)
