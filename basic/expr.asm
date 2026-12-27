@@ -280,6 +280,20 @@ lh_jphl:
                 ld      a,b
                 add     a,b                 ; F = $40
                 jp      (hl)
+; --- newstt ($4601): the next statement, for code outside BASIC -------------------
+; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement (its ':' or the line's end), `jp $4601`
+; (measured on the VG-8020). The address and contract are the MSX2 Technical Handbook's (ch.2); the code is our own.
+; Such code may have loaded a program first (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253). Then the statement
+; runs, and what follows it in memory, a typed line's too.
+; Evidence: evidence/AE_fbsavstk_vg.out.
+newstt_go:
+                push    hl
+                ld      hl,(ARYTAB)
+                ld      de,(VARTAB)
+                rst     $20
+                call    c,relink            ; one that left that out: the variables still begin inside its text
+                pop     hl
+                jp      exec_stmt
 ; MS-BASIC's $4AFF, which a disk ROM calls (CALBAS) at the end of FILES, COPY, BLOAD and BSAVE: PTRFIL := 0,
 ; A = 0, Z, NC, nothing else changed (measured: evidence/xdiskentries_regs.out).
                 ds      $4AFF - 4 - $, $00
@@ -505,6 +519,13 @@ ec_evh:
                 ; $4C5F: `=` and then an expression, for a disk ROM's LSET and RSET.
 KEY_PART        defl    2
                 include "basic/key.asm"
+; exc_open -- OPEN on GRP:, CRT: or LPT:, the end of exc_hook (basic/main.asm); here for room
+exc_open:
+                ld      a,e
+                and     2+4                 ; the screens and the printer: out, or no mode at all
+                jp      z,pdf_badname
+                ld      (hl),e
+                ret
                 ds      $4C5F - $, $00
                 rst     $08                 ; SYNCHR
                 db      EQ_TOKEN
@@ -846,9 +867,9 @@ fn_eof:                                     ; EOF(n): -1 at end of the input fil
                 ; `OPEN"CRT:"FOR OUTPUT AS#1:A=EOF(1)` is ERR 5. A tape opened FOR
                 ; INPUT answers EOF on the CF-3300 (0, 0, then -1 after the last line).
                 ; Evidence: evidence/eofcas_run.out.
-                jr      c,eof_dev
                 ld      c,4
-                call    ext_fn              ; a cartridge's file answers itself
+                call    ext_fn              ; a cartridge's file answers itself, and so may a screen's or the printer's
+                jr      c,eof_dev
                 ; A disk channel answers EOF only when it is open FOR INPUT:
                 ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
                 ; A = the mode, INPUT = 1. INPUT$'s own 61
@@ -879,8 +900,8 @@ fn_lof:                                     ; LOF(n): length of open input file 
                 ld      c,6                 ; din_len's op 6: LOF
 ev_ff_field:                                ; C = the din_len's op (6 LOF, 8 LOC)
                 call    fch_mode_class      ; device/cassette channels have no length
-                jp      c,err_illegal          ; ERR 5, as fn_eof above
                 call    ext_fn
+                jp      c,err_illegal       ; a tape: ERR 5, as fn_eof above
                 ld      (FAC+2),de          ; DAC+2 = the file number (fch_check's), VALTYP 2:
                 call    set_factyp2         ; MS-BASIC's shape, where a disk ROM's handler reads
                                             ; it (the NMS 1200's, through CONINT at $521F)

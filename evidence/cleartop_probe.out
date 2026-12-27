@@ -1,0 +1,17 @@
+# command: python3 evidence/cleartop_probe.py
+National_CF-3300         CLEAR 200,&HDE00: 23311 bytes free
+National_CF-3300         CLEAR 200,&HE595: 25252 bytes free
+National_CF-3300         CLEAR 200,&HE600: 25359 bytes free
+National_CF-3300         CLEAR 200,&HF000: 27919 bytes free
+National_CF-3300         CLEAR 200,&HF380: 28815 bytes free
+National_CF-3300         SAVE after no CLEAR: the file is there
+National_CF-3300         SAVE after CLEAR 200,&HF380: not saved
+National_CF-3300         SAVE after the same, with 1,000 characters of strings: DAMAGED: the name without its data
+zerobas_MSX1_EU_DISK     CLEAR 200,&HDE00: 23311 bytes free
+zerobas_MSX1_EU_DISK     CLEAR 200,&HE595: 25252 bytes free
+zerobas_MSX1_EU_DISK     CLEAR 200,&HE600: 25252 bytes free
+zerobas_MSX1_EU_DISK     CLEAR 200,&HF000: 25252 bytes free
+zerobas_MSX1_EU_DISK     CLEAR 200,&HF380: 25252 bytes free
+zerobas_MSX1_EU_DISK     SAVE after no CLEAR: the file is there
+zerobas_MSX1_EU_DISK     SAVE after CLEAR 200,&HF380: the file is there
+zerobas_MSX1_EU_DISK     SAVE after the same, with 1,000 characters of strings: the file is there

@@ -125,7 +125,7 @@ pch_out:
                 call    bios_outdlp         ; the printer: a TAB as spaces, LPTPOS counted, a failure raised
                 jr      pch_done
 pch_ext:
-                call    ext_call            ; the byte in C
+                call    ext_call            ; GRP:, CRT:, LPT: or a cartridge's; the byte in C
                 jr      pch_done
 pch_disk:
                 ; An output file's byte goes through H.FILO as MS-BASIC sends it: HL =
@@ -189,15 +189,10 @@ pchar:
                 ld      a,h
                 or      l
                 jr      z,pch_scr
-                call    blk_dev             ; A = 0 GRP:, 1 CRT:, 2 LPT:, 3 CAS:, CF; else a disk or a cartridge
-                jr      nc,pch_disk
-                or      a
-                jp      z,pch_grp           ; the graphics screen, the byte in C
-                dec     a
-                jr      z,pch_scr
-                dec     a
+                call    blk_dev
+                cp      3
+                jr      nz,pch_disk         ; not the tape
                 ld      a,c
-                jr      z,pch_out
                 call    cas_wbyte
                 jr      pch_done
                 include "basic/pubent-coord.inc"
@@ -257,13 +252,12 @@ sink_col:
                 jr      z,pcz_pop
                 call    blk_dev
                 jr      nc,pcz_file
-                ; On a GRP: file the column never advances (`PRINT #1,"AB","C";`
-                ; moves the cursor 17 glyphs on the VG-8020), so the zone is counted
-                ; from column 0.
-                or      a                   ; 0 = GRP: = the column
-                jr      z,pcz_ret
+                ; On a GRP: or CRT: file the column stays 0, wherever the cursor is, as on the VG-8020 (other references differ:
+                ; evidence/devtab_probe.out).
                 cp      2
-                jr      nz,pcz_pop          ; CRT:, CAS:
+                ld      a,0
+                jr      c,pcz_ret
+                jr      nz,pcz_pop          ; CAS:
                 pop     hl
 pcz_lpt:
                 ld      a,(LPTPOS)          ; already 0-based

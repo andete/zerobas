@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
+* **basic** — 27 declared addresses in this project's own workspace `$E000..$F37F` (26 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
 * **disk** — 115 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **85** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -149,6 +149,7 @@ second one is the question a per-component map cannot answer.
 | `$F300` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$F302` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
 | `$F309` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE) -- the CF-3300's |  |
+| `$F313` | 1 B | `basic` | `DOSVER` | PUBLISHED, DISK-ONLY: the version of the MSX-DOS 2 kernel, 0 without one (1) |  |
 | `$F313` | 1 B | `disk` | `DOSVER` | PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B) |  |
 | `$F314` | 1 B | `disk` | `FDC_IFF` | saved caller IFF2 across a sector op (1 = was EI) (1 B) |  |
 | `$F315` | 1 B | `disk` | `FDC_CNT` | remaining sector count (1 B) |  |

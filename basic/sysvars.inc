@@ -817,7 +817,8 @@ TXTBASE         equ     $8001   ; text base (oracle: TXTTAB value after boot)
 ; because BASIC and DOS never co-exist: a DOS boot replaces BASIC wholesale, and
 ; a program that BLOADs high must CLEAR/HIMEM down first.
 TXTMAX          equ     $E595   ; NOT-A-CELL: the text ceiling (= the workspace floor)
-; mem_layout (basic/main.asm) takes TXTMAX when a disk ROM is there (H.PHYD is no RET),
+DOSVER          equ     $F313   ; PUBLISHED, DISK-ONLY: the version of the MSX-DOS 2 kernel, 0 without one (1)
+; mem_layout (basic/main.asm) takes TXTMAX when a disk ROM without MSX-DOS 2 is there (H.PHYD is no RET, DOSVER 0),
 ; else TXTMAX_NODISK; the disk ROM uses the constant.
 ; The diskless ceiling is the reference's, $F380 (C-BIOS's HIMEM, which boot
 ; keeps). What still sits between TXTMAX and it is disk-only or boot-only and is

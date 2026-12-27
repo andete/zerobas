@@ -84,7 +84,9 @@ the channel number may be left out.
   carriage return starts a new line; every other code below 32, line feed
   included, is ignored; `CHR$(1)` followed by a code from 64 to 95 draws
   graphic character 0 to 31 (`CHR$(1);"A"` is the smiley). A comma in
-  `PRINT #` always pads 14 spaces, and `TAB(n)` always pads n. More than one `GRP:` channel may be open.
+  `PRINT #` always pads 14 spaces, and `TAB(n)` always pads n, on `CRT:` too: the column
+  counts as 0. (So on the VG-8020 and the FS-A1WSX; on other machines
+  `TAB` pads nothing there: [`devtab_probe.out`](../../evidence/devtab_probe.out).) More than one `GRP:` channel may be open.
 
 ### Writing and reading
 

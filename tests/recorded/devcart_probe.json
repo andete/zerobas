@@ -2957,6 +2957,158 @@
 ]
 ]
 },
+"OPEN\"FOO:\"AS#1:GET#1:PRINT 5:PRINT 6": {
+"Philips_VG_8020": [
+"Syntax error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=04 BC=0013 DE=F430 HL=F277 DEVICE=02 PTRFIL=F277: 04 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+],
+[
+4,
+2,
+0,
+0,
+[
+4,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"Syntax error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=04 BC=0013 DE=F430 HL=DD6E DEVICE=02 PTRFIL=DD6E: 04 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+],
+[
+4,
+2,
+0,
+0,
+[
+4,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"AS#1:PUT#1:PRINT\"AB\";:PRINT\"C\"": {
+"Philips_VG_8020": [
+"Syntax error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=04 BC=8013 DE=F430 HL=F277 DEVICE=02 PTRFIL=F277: 04 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+],
+[
+4,
+2,
+0,
+0,
+[
+4,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"Syntax error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=04 BC=8013 DE=F430 HL=DD6E DEVICE=02 PTRFIL=DD6E: 04 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+],
+[
+4,
+2,
+0,
+0,
+[
+4,
+74
+]
+]
+]
+]
+},
 "OPEN\"FOO:\"FOR OUTPUT AS#1:A$=INPUT$(1,#1)": {
 "Philips_VG_8020": [
 "Input past end",

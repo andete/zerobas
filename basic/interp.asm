@@ -123,6 +123,14 @@ MCL_PART        defl    40
                 include "basic/mcl.asm"
     ENDIF
     ENDIF
+; pch_grp: C = the byte. SCREEN 0 and 1 are Illegal function call here, at PRINT #, not at the OPEN. Everything else is the
+; BIOS's GRPPRT, as on the references, the CHR$(1) before a graphic character too.
+pch_grp:
+                ld      a,(SCRMOD)
+                cp      2
+                jp      c,err_illegal
+                ld      a,c
+                jp      $008D               ; GRPPRT
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
 ; init_ceil -- the start-up's second half, $7D31's routine: MS-BASIC's version line and the function-key line, which a disk

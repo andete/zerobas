@@ -99,14 +99,18 @@ odd_chan:
 ; the start-up changes something; everything else reads the two cells.
 
 ; mem_layout: A = MAXFILES, BC = the string space, DE = HIMEM -> DE = MEMSIZ, HL = STKTOP;
-; CF: below 0. A disk machine's ceiling is lower than a HIMEM that CLEAR raised: a disk
-; ROM is there when H.PHYD is no longer a RET.
+; CF: below 0. With a disk ROM the ceiling can be lower than a HIMEM that CLEAR raised, so
+; that BASIC never writes over the ROM's copy of the FAT: H.PHYD is no longer a RET then.
+; MSX-DOS 2 keeps the FAT elsewhere, so there HIMEM is the only limit.
 mem_layout:
                 push    af
                 ld      hl,TXTMAX_NODISK
                 ld      a,(H_PHYD)
                 cp      $C9
                 jr      z,mly_ceil
+                ld      a,(DOSVER)
+                or      a
+                jr      nz,mly_ceil
                 ld      hl,TXTMAX
 mly_ceil:
                 pop     af
@@ -159,13 +163,6 @@ ms_todbl:
 
                 include "basic/paint.asm"
 
-; zb_chget -- waits for a key without a cursor of CHGET's own, and takes it. CHSNS keeps the key line as SHIFT is.
-zb_chget:
-                call    CHSNS
-                jp      nz,CHGET            ; a key is waiting: CHGET takes it
-                halt                        ; (CHSNS enabled interrupts)
-                jr      zb_chget
-
 ; Low-region overflow guard: it must not reach the words at $4000.
     IF $ > $4000
                 db      LOW_REGION_OVERRAN_4000__TRIM_OR_SPLIT
@@ -174,7 +171,7 @@ zb_chget:
 __MEAS_LOW_END:
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    9
+MCL_PART        defl    30
                 include "basic/mcl.asm"
 MCL_PART        defl    25
                 include "basic/mcl.asm"
@@ -308,22 +305,22 @@ mem_set:
                 include "basic/errtext.asm"
 
 
-; --- sub_first ---------------------------------------------------------------
-; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
-; Evidence: probes/bios/biosl/b5sound.asm.
-sub_first:
-                ld      a,1                 ; key scan on from here
-                ld      (SCNCNT),a
-                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
-                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
-                                            ; boot has scanned by then; ours scans from
-                                            ; here; docs/bios/INITIO.md case XI 1)
-                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
-                out     ($A0),a             ; cartridge starts; its GICINI does not write
-                out     ($A1),a             ; R11, so it is set once, at boot. Register
-                                            ; and value are both 11. No PSG writer runs
-                                            ; from the interrupt yet.
-                ret
+; exc_hook -- ext_call's (basic/extdev.asm) for a file on GRP:, CRT: or LPT:
+exc_hook:
+                call    H_GEND
+                or      a
+                jp      z,exc_open
+                cp      4
+                ret     c                   ; CLOSE
+                jp      z,gp_dev            ; GET and PUT: 58
+                cp      6
+                jp      nz,err_illegal
+                call    blk_dev
+                dec     a
+                ld      a,c
+                jp      m,pch_grp           ; the graphics screen, the byte in C
+                jp      z,CHPUT
+                jp      bios_outdlp         ; the printer: a TAB as spaces, LPTPOS counted, a failure raised
 
 ; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------
 ; Reached from ev_optab; dsk_core is in the
@@ -341,10 +338,6 @@ str_dski:
                 ld      hl,STR_EMPTY
                 ld      (STRPTR),hl
                 jp      sfi_done
-dski_hook:
-                ld      a,DSKI_TOKEN        ; A = the token, as MS-BASIC's
-                call    H_DSKI              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
-                jp      err_illegal          ; no disk ROM -> Illegal function call
 
 
 ; --- overflow guard: the image must not overrun the $8000 ceiling ----------
@@ -370,11 +363,8 @@ __MEAS_PAGE1_END:
 ; The rest of page 1 is $00.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    30
+MCL_PART        defl    9
                 include "basic/mcl.asm"
-    ENDIF
-    IF DEFINED TURBOR_BASIC
-                slot0_page1_code            ; C-BIOS's, which has to be in page 1
     ENDIF
                 ds      $8000 - $, $00
 

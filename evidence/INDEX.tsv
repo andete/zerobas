@@ -2619,6 +2619,8 @@ evidence/clearmode_ref.out	92d10708a83d	python3 -		National_CF-3300	stated	file
 evidence/clearopen_probe.py	9b8c0291e0d5				n/a	
 evidence/clearopen_run.out	9b8c0291e0d5				unknown	
 evidence/clearpool_off.py	c212f1fe015f				n/a	
+evidence/cleartop_probe.out		evidence/cleartop_probe.py			stated	file
+evidence/cleartop_probe.py					n/a	
 evidence/clearwrap_after.out	5604b869b497				unknown	
 evidence/clearwrap_run.out	5604b869b497				unknown	
 evidence/clicksw_probe.py	6566babcc4af				n/a	
@@ -2888,7 +2890,11 @@ evidence/devbare_knives.py	c3ea8b8f32ce				n/a
 evidence/devbare_probe.py	c3ea8b8f32ce				n/a	
 evidence/devcart_probe.out	39b43e9e3d52	evidence/devcart_probe.py			stated	file
 evidence/devcart_probe.py	39b43e9e3d52				n/a	
+evidence/devhook_probe.out		evidence/devhook_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/devhook_probe.py					n/a	
 evidence/devprn_run.py	c1ff590b9fcb				n/a	
+evidence/devtab_probe.out		evidence/devtab_probe.py	Philips_VG_8020 National_CF-3300 Canon_V-20_JP Sony_HB-F700P Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT zerobas_MSX1_EU zerobas_MSX2_EU		stated	file
+evidence/devtab_probe.py					n/a	
 evidence/dget_probe.py	57b4558a624a				n/a	
 evidence/dget_run.out	57b4558a624a				unknown	
 evidence/dget_run2.out	57b4558a624a				unknown	
@@ -2980,8 +2986,8 @@ evidence/door_probe.py	9d6fb2206523				n/a
 evidence/dos2k_basic_220.out	52e8aa6a466b	probes/dos2/dos2basic.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_boot_probe.out	e72f8ca17d20	evidence/dos2k_boot_probe.py			stated	file
 evidence/dos2k_boot_probe.py	e72f8ca17d20				n/a	
-evidence/dos2k_bootscr.out		openmsx -machine Philips_NMS_8250 [-ext msxdos2] -diska (a copy of an MSX-DOS 1 disk) -script (the script below), PCO=(the output file)		Philips_NMS_8250	stated	file
-evidence/dos2k_break_220.out		probes/dos2/dos2break.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_bootscr.out	f1f31ae36535	openmsx -machine Philips_NMS_8250 [-ext msxdos2] -diska (a copy of an MSX-DOS 1 disk) -script (the script below), PCO=(the output file)		Philips_NMS_8250	stated	file
+evidence/dos2k_break_220.out	f1f31ae36535	probes/dos2/dos2break.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_calls_220.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_calls_230.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.30, -machine Panasonic_FS-A1ST	Panasonic_FS-A1ST	stated	file
 evidence/dos2k_calls_231.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.31, -machine Panasonic_FS-A1GT	Panasonic_FS-A1GT	stated	file
@@ -2992,7 +2998,7 @@ evidence/dos2k_drives.out	9ea61ca75301	probes/dos2/dos2drives.py	--record		state
 evidence/dos2k_drv_220.out	c7b7ccf71313	probes/dos2/dos2drv.py	--record; kernel 2.20		stated	file
 evidence/dos2k_eight_220.out	077a31f71ef8	probes/dos2/dos2eight.py	--record		stated	file
 evidence/dos2k_eight_dos1.out	077a31f71ef8	probes/dos2/dos2eight.py	--dos1		stated	file
-evidence/dos2k_entries_220.out		probes/dos2/dos2entries.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_entries_220.out	f1f31ae36535	probes/dos2/dos2entries.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_entry.out	88bcff36d107	probes/dos2/dos2entry.py			stated	file
 evidence/dos2k_f300_220.out	c59c93bf3221	probes/dos2/dos2sessions.py	show ignore --kernel220 --errors FILE; -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_f37a_220.out	c59c93bf3221	probes/dos2/dos2calls.py	--f37a --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file

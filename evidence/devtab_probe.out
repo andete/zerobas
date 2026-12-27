@@ -1,0 +1,211 @@
+# command: python3 evidence/devtab_probe.py Philips_VG_8020 National_CF-3300 Canon_V-20_JP Sony_HB-F700P Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT zerobas_MSX1_EU zerobas_MSX2_EU
+CRT: PRINT#1,TAB(9);"A"
+    Philips_VG_8020          <9>41
+    National_CF-3300         41
+    Canon_V-20_JP            41
+    Sony_HB-F700P            41
+    Philips_NMS_8250         41
+    Panasonic_FS-A1WSX       <9>41
+    Panasonic_FS-A1GT        41
+    zerobas_MSX1_EU          <9>41
+    zerobas_MSX2_EU          <9>41
+CRT: PRINT#1,"ABC";TAB(9);"D"
+    Philips_VG_8020          414243<9>44
+    National_CF-3300         41424344
+    Canon_V-20_JP            41424344
+    Sony_HB-F700P            41424344
+    Philips_NMS_8250         41424344
+    Panasonic_FS-A1WSX       414243<9>44
+    Panasonic_FS-A1GT        41424344
+    zerobas_MSX1_EU          414243<9>44
+    zerobas_MSX2_EU          414243<9>44
+CRT: PRINT#1,TAB(40);"A"
+    Philips_VG_8020          <40>41
+    National_CF-3300         41
+    Canon_V-20_JP            41
+    Sony_HB-F700P            41
+    Philips_NMS_8250         41
+    Panasonic_FS-A1WSX       <40>41
+    Panasonic_FS-A1GT        41
+    zerobas_MSX1_EU          <40>41
+    zerobas_MSX2_EU          <40>41
+CRT: PRINT#1,"A","B"
+    Philips_VG_8020          41<14>42
+    National_CF-3300         41<11>42
+    Canon_V-20_JP            41<11>42
+    Sony_HB-F700P            41<11>42
+    Philips_NMS_8250         41<11>42
+    Panasonic_FS-A1WSX       41<14>42
+    Panasonic_FS-A1GT        41<14>42
+    zerobas_MSX1_EU          41<14>42
+    zerobas_MSX2_EU          41<14>42
+CRT: PRINT"XYZ";:PRINT#1,TAB(9);"A"
+    Philips_VG_8020          <9>41
+    National_CF-3300         41
+    Canon_V-20_JP            41
+    Sony_HB-F700P            41
+    Philips_NMS_8250         41
+    Panasonic_FS-A1WSX       <9>41
+    Panasonic_FS-A1GT        41
+    zerobas_MSX1_EU          <9>41
+    zerobas_MSX2_EU          <9>41
+CRT: PRINT#1,SPC(3);"A"
+    Philips_VG_8020          <3>41
+    National_CF-3300         <3>41
+    Canon_V-20_JP            <3>41
+    Sony_HB-F700P            <3>41
+    Philips_NMS_8250         <3>41
+    Panasonic_FS-A1WSX       <3>41
+    Panasonic_FS-A1GT        <3>41
+    zerobas_MSX1_EU          <3>41
+    zerobas_MSX2_EU          <3>41
+CRT: PRINT"0123456789";:PRINT#1,"A","B"
+    Philips_VG_8020          41<14>42
+    National_CF-3300         41<11>42
+    Canon_V-20_JP            41<11>42
+    Sony_HB-F700P            41<11>42
+    Philips_NMS_8250         41<11>42
+    Panasonic_FS-A1WSX       41<14>42
+    Panasonic_FS-A1GT        41<14>42
+    zerobas_MSX1_EU          41<14>42
+    zerobas_MSX2_EU          41<14>42
+LPT: PRINT#1,TAB(9);"A"
+    Philips_VG_8020          <9>41
+    National_CF-3300         41
+    Canon_V-20_JP            41
+    Sony_HB-F700P            41
+    Philips_NMS_8250         41
+    Panasonic_FS-A1WSX       <9>41
+    Panasonic_FS-A1GT        41
+    zerobas_MSX1_EU          <9>41
+    zerobas_MSX2_EU          <9>41
+LPT: PRINT#1,"ABC";TAB(9);"D"
+    Philips_VG_8020          414243<9>44
+    National_CF-3300         41424344
+    Canon_V-20_JP            41424344
+    Sony_HB-F700P            41424344
+    Philips_NMS_8250         41424344
+    Panasonic_FS-A1WSX       414243<9>44
+    Panasonic_FS-A1GT        41424344
+    zerobas_MSX1_EU          414243<9>44
+    zerobas_MSX2_EU          414243<9>44
+LPT: PRINT#1,TAB(40);"A"
+    Philips_VG_8020          <40>41
+    National_CF-3300         41
+    Canon_V-20_JP            41
+    Sony_HB-F700P            41
+    Philips_NMS_8250         41
+    Panasonic_FS-A1WSX       <40>41
+    Panasonic_FS-A1GT        41
+    zerobas_MSX1_EU          <40>41
+    zerobas_MSX2_EU          <40>41
+LPT: PRINT#1,"A","B"
+    Philips_VG_8020          41<14>42
+    National_CF-3300         41<11>42
+    Canon_V-20_JP            41<11>42
+    Sony_HB-F700P            41<11>42
+    Philips_NMS_8250         41<11>42
+    Panasonic_FS-A1WSX       41<14>42
+    Panasonic_FS-A1GT        41<14>42
+    zerobas_MSX1_EU          41<14>42
+    zerobas_MSX2_EU          41<14>42
+LPT: PRINT"XYZ";:PRINT#1,TAB(9);"A"
+    Philips_VG_8020          <9>41
+    National_CF-3300         41
+    Canon_V-20_JP            41
+    Sony_HB-F700P            41
+    Philips_NMS_8250         41
+    Panasonic_FS-A1WSX       <9>41
+    Panasonic_FS-A1GT        41
+    zerobas_MSX1_EU          <9>41
+    zerobas_MSX2_EU          <9>41
+LPT: PRINT#1,SPC(3);"A"
+    Philips_VG_8020          <3>41
+    National_CF-3300         <3>41
+    Canon_V-20_JP            <3>41
+    Sony_HB-F700P            <3>41
+    Philips_NMS_8250         <3>41
+    Panasonic_FS-A1WSX       <3>41
+    Panasonic_FS-A1GT        <3>41
+    zerobas_MSX1_EU          <3>41
+    zerobas_MSX2_EU          <3>41
+LPT: PRINT"0123456789";:PRINT#1,"A","B"
+    Philips_VG_8020          41<14>42
+    National_CF-3300         41<11>42
+    Canon_V-20_JP            41<11>42
+    Sony_HB-F700P            41<11>42
+    Philips_NMS_8250         41<11>42
+    Panasonic_FS-A1WSX       41<14>42
+    Panasonic_FS-A1GT        41<14>42
+    zerobas_MSX1_EU          41<14>42
+    zerobas_MSX2_EU          41<14>42
+GRP: PRINT#1,TAB(9);"A"
+    Philips_VG_8020          <9>41
+    National_CF-3300         41
+    Canon_V-20_JP            41
+    Sony_HB-F700P            41
+    Philips_NMS_8250         41
+    Panasonic_FS-A1WSX       <9>41
+    Panasonic_FS-A1GT        41
+    zerobas_MSX1_EU          <9>41
+    zerobas_MSX2_EU          <9>41
+GRP: PRINT#1,"ABC";TAB(9);"D"
+    Philips_VG_8020          414243<9>44
+    National_CF-3300         41424344
+    Canon_V-20_JP            41424344
+    Sony_HB-F700P            41424344
+    Philips_NMS_8250         41424344
+    Panasonic_FS-A1WSX       414243<9>44
+    Panasonic_FS-A1GT        41424344
+    zerobas_MSX1_EU          414243<9>44
+    zerobas_MSX2_EU          414243<9>44
+GRP: PRINT#1,TAB(40);"A"
+    Philips_VG_8020          <40>41
+    National_CF-3300         41
+    Canon_V-20_JP            41
+    Sony_HB-F700P            41
+    Philips_NMS_8250         41
+    Panasonic_FS-A1WSX       <40>41
+    Panasonic_FS-A1GT        41
+    zerobas_MSX1_EU          <40>41
+    zerobas_MSX2_EU          <40>41
+GRP: PRINT#1,"A","B"
+    Philips_VG_8020          41<14>42
+    National_CF-3300         41<11>42
+    Canon_V-20_JP            41<11>42
+    Sony_HB-F700P            41<11>42
+    Philips_NMS_8250         41<11>42
+    Panasonic_FS-A1WSX       41<14>42
+    Panasonic_FS-A1GT        41<14>42
+    zerobas_MSX1_EU          41<14>42
+    zerobas_MSX2_EU          41<14>42
+GRP: PRINT"XYZ";:PRINT#1,TAB(9);"A"
+    Philips_VG_8020          <9>41
+    National_CF-3300         41
+    Canon_V-20_JP            41
+    Sony_HB-F700P            41
+    Philips_NMS_8250         41
+    Panasonic_FS-A1WSX       <9>41
+    Panasonic_FS-A1GT        41
+    zerobas_MSX1_EU          <9>41
+    zerobas_MSX2_EU          <9>41
+GRP: PRINT#1,SPC(3);"A"
+    Philips_VG_8020          <3>41
+    National_CF-3300         <3>41
+    Canon_V-20_JP            <3>41
+    Sony_HB-F700P            <3>41
+    Philips_NMS_8250         <3>41
+    Panasonic_FS-A1WSX       <3>41
+    Panasonic_FS-A1GT        <3>41
+    zerobas_MSX1_EU          <3>41
+    zerobas_MSX2_EU          <3>41
+GRP: PRINT"0123456789";:PRINT#1,"A","B"
+    Philips_VG_8020          41<14>42
+    National_CF-3300         41<11>42
+    Canon_V-20_JP            41<11>42
+    Sony_HB-F700P            41<11>42
+    Philips_NMS_8250         41<11>42
+    Panasonic_FS-A1WSX       41<14>42
+    Panasonic_FS-A1GT        41<14>42
+    zerobas_MSX1_EU          41<14>42
+    zerobas_MSX2_EU          41<14>42
