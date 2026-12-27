@@ -11,6 +11,9 @@ date.
 ### Added
 - Two disk drives, A: and B:, without changing disks: on the MSX2 machines with a disk drive, and in the C-BIOS_Disk_2drives openMSX extension
 
+### Fixed
+- An interrupt during a sub-ROM routine used 8 bytes more stack than needed: Gakuen Monogatari, which keeps code right below a small stack, could crash
+
 ## [0.36] - 2026-12-24
 
 ### Added

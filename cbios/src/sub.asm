@@ -78,17 +78,18 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 ret
 
 ; $0038 Handler for maskable interrupt.
+; The main ROM's handler saves every register, and CALSLT keeps AF, BC, DE and HL
+; both ways: only what CALSLT itself uses is saved here. A program's stack may be
+; small: a game with 120 bytes keeps a routine right below it.
                 ds      $0038 - $,$C9
-                push    af
-                push    bc
-                push    de
-                push    hl
                 ex      af,af'
                 exx
                 push    af
                 push    bc
                 push    de
                 push    hl
+                ex      af,af'
+                exx
                 push    ix
                 push    iy
                 ld      ix,$38
@@ -96,16 +97,14 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 call    calslt
                 pop     iy
                 pop     ix
-                pop     hl
-                pop     de
-                pop     bc
-                pop     af
                 ex      af,af'
                 exx
                 pop     hl
                 pop     de
                 pop     bc
                 pop     af
+                ex      af,af'
+                exx
                 reti
 
 ; $0066 Handler for non-maskable interrupt (not used on MSX).

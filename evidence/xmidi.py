@@ -28,11 +28,13 @@ def run(machine):
         with open(data, "wb") as f:
             f.write(bytes(range(0x90, 0x90 + 100)) * 100)
         st = br.settings(open(os.path.join(ROOT, "evidence/xmidi.asm")).read())
-        # openMSX drops what it has read while the receiver is off, so the reader is plugged in when a MIDI IN case begins (the
-        # probe counts its cases in DONE). The runner takes a connector and a device: the feeder is set up in the connector's place
-        st["plug"] = [("[set midi-in-readfilename {%s}; set ::fed 0; proc feed {} { set c [debug read memory 0xC000]; "
-                       "if {$c >= 5 && $c <= 7 && $c != $::fed} { catch {unplug MSX-MIDI-in}; plug MSX-MIDI-in midi-in-reader; "
-                       "set ::fed $c }; after time 0.02 feed }; after time 1 feed; set ::conn printerport]" % data, "simpl")]
+        # openMSX drops what it has read while the receiver is off, so the reader is plugged in when a MIDI IN case is under way (the
+        # probe counts its cases in DONE): always 15 ms after the case's start. With bytes from the first 2 ms on, the log can be full
+        # before a timer or VDP interrupt comes, on the FS-A1GT too. The runner takes a connector and a device: the feeder is set up in
+        # the connector's place
+        st["plug"] = [("[set midi-in-readfilename {%s}; proc feed {} { catch {unplug MSX-MIDI-in}; plug MSX-MIDI-in midi-in-reader }; "
+                       "debug set_watchpoint write_mem 0xC000 {} { if {$::wp_last_value >= 5 && $::wp_last_value <= 7} "
+                       "{ after time 0.015 feed } }; set ::conn printerport]" % data, "simpl")]
         g = br.run(machine, br.build("evidence/xmidi.asm", td), st, td)
     if not g or not g.get("CAP"):
         return [f"NO READING (DONE {g and g.get('DONE')})"]
