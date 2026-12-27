@@ -2939,14 +2939,14 @@ evidence/diskcorpus_20261113b.out	cbb4b2462a4a				unknown
 evidence/diskcorpus_20261223.out	e10819afa041	probes/disk/diskcorpus_run.py			stated	file
 evidence/diskcorpus_20261224.out	aa21dbf3432c	probes/disk/diskcorpus_run.py			stated	file
 evidence/diskcorpus_20261226.out	daf15c8de46e	probes/disk/diskcorpus_run.py			stated	file
-evidence/diskcorpus_20261227.out		probes/disk/diskcorpus_run.py			stated	file
+evidence/diskcorpus_20261227.out	4ec408871d9e	probes/disk/diskcorpus_run.py			stated	file
 evidence/diskcorpus_dc.out	68a6d298679e				unknown	
 evidence/diskcorpus_dc5.out	b11c502366f8				unknown	
 evidence/diskcorpus_f37.out	ddf44524f884				unknown	
 evidence/diskcorpus_full_1101.out	5068d1ad1488				unknown	
 evidence/diskcorpus_iffread.out	3ac1df3c175b				unknown	
 evidence/diskcorpus_msx2_20261226.out	daf15c8de46e	probes/disk/diskcorpus_run.py	--ref Sony_HB-F700P --zb zerobas_MSX2_EU_DISK		stated	file
-evidence/diskcorpus_msx2_20261227.out		probes/disk/diskcorpus_run.py	--ref Sony_HB-F700P --zb zerobas_MSX2_EU_DISK		stated	file
+evidence/diskcorpus_msx2_20261227.out	4ec408871d9e	probes/disk/diskcorpus_run.py	--ref Sony_HB-F700P --zb zerobas_MSX2_EU_DISK		stated	file
 evidence/diskcorpus_rerun.out	d7dca9b4285a				unknown	
 evidence/diskcorpus_rerun2.out	7e854f60099b				unknown	
 evidence/diskcorpus_rerun4.out	0b417fb308a2				unknown	
