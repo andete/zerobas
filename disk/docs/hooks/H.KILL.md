@@ -34,7 +34,7 @@ else. It mounts first, so a missing disk answers `Disk offline`: FDEL alone woul
 
 ## Evidence
 
-[the KILL page, with its measurements](https://github.com/andete/zerobas/blob/8cfde0450bb2/docs/keywords/KILL.md) · [a write-protected disk](https://github.com/andete/zerobas/blob/db54050efffc/scratchpad/AE_openfailclose.out) · [the kernel calls per statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)
+[the KILL page, with its measurements](https://github.com/andete/zerobas/blob/fef0e3ea7a54/docs/keywords/KILL.md) · [a write-protected disk](https://github.com/andete/zerobas/blob/db54050efffc/scratchpad/AE_openfailclose.out) · [the kernel calls per statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)
 
 ## Not yet measured
 
