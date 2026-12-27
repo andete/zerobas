@@ -200,9 +200,6 @@ dos2-check-startdrive: $(DOS2_ROM)
 dos2-check-entries: $(DOS2_ROM)
 	python3 probes/dos2/dos2entries.py --rom $(DOS2_ROM)
 	python3 probes/dos2/dos2break.py --rom $(DOS2_ROM)
-# $4029, which stops the motors of every disk interface
-dos2-check-motor: $(DOS2_ROM)
-	python3 probes/dos2/dos2motor.py --rom $(DOS2_ROM)
 # MSX-DOS 1 itself, on kernel 2.20 and on ours: short sessions, then the long one of `make dossession-acceptance`
 dos2-check-dos1: $(DOS2_ROM)
 	python3 probes/dos2/dos2dos1.py --rom $(DOS2_ROM)
@@ -616,6 +613,11 @@ $(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(DOS2_ROM) $(BUILD)/msx2/main.
 # (tools/install_machines.py), ROMs by relative path. `dist` writes build/dist/ and build/zerobas-openmsx.zip (GitHub puts
 # the zip on the rolling `nightly` release); `install-openmsx` also copies it into openMSX's user folder.
 DISK_TEST_DSK := disk/test720.dsk
+
+# part of dos2-check (above): $4029, which stops the motors of every disk interface
+dos2-check-motor: $(DOS2_ROM) $(DISK_TEST_DSK)
+	python3 probes/dos2/dos2motor.py --rom $(DOS2_ROM)
+
 DIST_ROMS = $(MAIN_ROM) $(DISK_ROM) $(DOS2_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp $(DISK_TEST_DSK)
 dist: all $(DIST_ROMS)
 	python3 tools/make_dist.py
