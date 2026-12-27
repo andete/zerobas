@@ -318,15 +318,8 @@ st_none:
         jr z,st_dev             ; the first of them was before us
         ld hl,DRVINT + 3        ; the disk ROMs counted us as the first one; we have no drives, so the first of them is number 0 in DRVTBL,
         ld de,DRVINT            ; and it is by that number that they look here (evidence/dos2k_slave_two_220.out)
-        ld c,9
+        ld c,12                 ; the fourth one's entry is behind the table until now
         ldir
-        xor a
-        ex de,hl
-        ld (hl),a
-        inc hl
-        ld (hl),a
-        inc hl
-        ld (hl),a
 st_dev: xor a
         ld (DEVICE),a
         ld (TWODRV),a

@@ -74,6 +74,10 @@ more. That is what zerobas's `disk.rom` leaves there, so with that ROM in a lowe
 DRVINT (`$FB29`) has three bytes per disk ROM: the slot and the address of the timer routine it found in `H.TIMI`. The ROMs count the kernel's as number 0 when it came first. At `H.RUNC`
 the kernel then moves the table one entry down, so that its numbers are those of DRVTBL.
 
+**The limit is eight drives, A: to H:, from four disk ROMs** ([dos2k_eight_220.out](../../evidence/dos2k_eight_220.out), with two slot expanders). DRVTBL has room for
+no more, and a fifth ROM is left out. With all eight letters in use H: is a disk drive: there is no RAM disk, and `CALL RAMDISK(100)` answers "RAM disk already exists". Without a DOS 2 ROM the memory is the
+limit: the original disk ROMs keep more of it per drive, and with the fourth interface an NMS 8250 stops at "No enough memory" ([dos2k_eight_dos1.out](../../evidence/dos2k_eight_dos1.out)).
+
 **The start drive** is the first drive of a disk ROM, in DRVTBL's order: the first of those with a readable disk whose boot sector begins with EBh or E9h, else A:
 ([dos2k_startdrive_220.out](../../evidence/dos2k_startdrive_220.out)). On an NMS 8255 with one more interface in a lower slot these are A: and C:.
 

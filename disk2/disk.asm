@@ -27,7 +27,7 @@ di_rom: push bc
         jr z,di_none
 di_unit:
         ld a,c
-        cp MAXDRV               ; H: is for the RAM disk
+        cp MAXDRV + 1           ; H: too: the RAM disk's place, when there are fewer
         jr nc,di_none
         ld (iy+D_SLOT),d
         ld (iy+D_UNIT),e
@@ -103,9 +103,10 @@ seliy:
 drvlog: ld (u_log),a
         dec a
         cp MAXDRV
-        jr nc,drvrec
+        inc a
+        jr nc,drvrec            ; no such drive
         push hl
-        add a,asgtab & 255
+        add a,(asgtab & 255) - 1
         ld l,a
         ld h,asgtab / 256
         ld a,(hl)
