@@ -724,9 +724,9 @@ dskio_ext:
 ; leaves it otherwise. Every register and Cy kept.
 gate:
                 push    hl
-                ld      hl, DOSVER
-                inc     (hl)
-                dec     (hl)
+                ld      hl, (DOSVER)        ; only read: programs look at it too
+                inc     l
+                dec     l
                 pop     hl
                 ret
                 IF ($ > FDC_WIN_LO)

@@ -39,7 +39,7 @@ def fcb(name):
     return b"\0" + name.encode().ljust(11) + bytes(25)
 
 
-RESULT = {0x1B: ("A", "BC", "DE", "HL"), "allocation of a wrong drive": ("A",), 0x2A: ("A", "DE", "HL"), 0x2B: ("A",), 0x2C: ("A", "DE", "HL"), 0x2D: ("A",), 0x2F: ("A",), 0x30: ("A",), 0xF1C9: ("A", "DE"),
+RESULT = {0x1B: ("A", "BC", "DE", "HL"), "allocation of a wrong drive": ("A",), 0x2A: ("A", "DE", "HL"), 0x2B: ("A",), 0x2C: ("A", "DE", "HL"), 0x2D: ("A",), 0x2F: ("A",), 0x30: ("A",), 0xF1C9: ("A", "DE"), 0xF36E: ("BC", "DE", "HL"), 0xF365: ("A",), 0xF371: ("A",), 0xF374: ("A",),
           0x5183: ("A",)}     # where an answer is; A and HL otherwise
 STEPS, DATA = [], bytearray()       # a step: (name, function or address or None, de, hl, a, b, memory to show, keys)
 
@@ -72,7 +72,7 @@ call("select A:", 0x0E, 0)
 call("select B:", 0x0E, 1)
 call("select Z:", 0x0E, 25)
 call("select A: again", 0x0E, 0)
-call("allocation", 0x1B, 0)
+call("allocation", 0x1B, 0, show=((0xF355, 16),))      # per drive the address of its parameter block
 call("allocation of a wrong drive", 0x1B, 9)
 call("set date", 0x2B, 0x0203, 1999)
 call("get date again", 0x2A)
@@ -136,6 +136,11 @@ call("read a sector", 0x2F, 0, 0x0100, show=((DTA, 16), (DTA + 0x1C, 6)))
 call("read a sector past the end", 0x2F, 1500, 0x0100)
 put(b"Sector 1000", DTA)
 call("write a sector", 0x30, 1000, 0x0100)
+put(b"block of page 1!", 0x4400)
+call("a block copy out of page 1", 0xF36E, 0x8300, 0x4400, show=((0x8300, 16),))
+call("the slot register", 0xF365)
+call("the serial port, in", 0xF371)
+call("the serial port, out", 0xF374, a=0x41)
 call("CR LF", 0x5183, 0x1234, 0x5678)
 call("print a string by $F1C9", 0xF1C9, data(b"String\r\n$no"))
 put(b"Page1\r\n$", 0x4400)
@@ -210,7 +215,7 @@ def run(how, end=40):
                 table += w(0, 0, n, de, hl, 0, 0)
             else:
                 addr = fn if fn > 255 else ENTRY[fn] if fixed else 0xF37D
-                table += w(addr, a << 8, 0x5A00 + (fn if fn < 256 else 0), de, hl, 0x1111, 0x2222)
+                table += w(addr, a << 8, 0x10 if fn == 0xF36E else 0x5A00 + (fn if fn < 256 else 0), de, hl, 0x1111, 0x2222)
         table += w(1, 0, 0, 0, 0, 0, 0)
         prog = open(p("bin"), "rb").read()
         assert 0x100 + len(prog) == 0x200 and len(table) <= TXT - 0x200, len(table)
