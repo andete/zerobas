@@ -59,7 +59,7 @@ $89 for 12. A good transfer leaves F $42.
 | 12 | other | a media byte below $F8; refused before any sector |
 
 Under an MSX-DOS 2 kernel in an earlier slot the entry answers as the HB-F700P's: a sector that is not on the disk gives 8 for a read too,
-and B is always the sectors not done ([dos2k_past_end.out](../../../evidence/dos2k_past_end.out)).
+and B is always the sectors not done ([dos2k_past_end.out](https://github.com/andete/zerobas/blob/c59c93bf3221/evidence/dos2k_past_end.out)).
 
 A drive the machine does not have is refused with code 12 before any sector, B as asked.
 

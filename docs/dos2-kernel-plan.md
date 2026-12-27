@@ -194,6 +194,8 @@ so that needs no original ROM. Before the bar in a row stands what the specifica
 The first 229 rows are recorded: version, errors, state, names, environment, handles, directories, fork / join, program end and one disk error. Two runs were
 the same on each kernel. Against our DOS 1 `disk.rom` the suite fails, as it must.
 
+7. A change to `disk.rom` runs the disk and MSX-DOS 1 suites too, with it as the first disk ROM. `make dos2-check` has it as the second one only.
+
 What the kernels answer differently, in the promised part:
 
 | | 2.20 | 2.30 | 2.31 |
