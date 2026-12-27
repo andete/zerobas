@@ -406,14 +406,12 @@ hsy_ok:
                 call    boot_rd             ; its sector 0 to $C000, as INIT does
                 jr      c,hsy_syn
                 jr      nz,hsy_syn
-hsy_boot:
-                or      a                   ; Cy = 0: the step-5 call
-                ; CALL SYSTEM calls the boot sector it just read: code from the disk, in no image;
-                ; the boot protocol hands it Cy, and DE / HL as on the CF-3300
-                call    BOOT_ENTRY
+                ; The boot sector it just read is entered once, with Cy = 1, on BASIC's stack, as on the references
+                ; (evidence/bootsp_ref.out).
                 ld      a,1
                 ld      ($F340),a           ; MSX-DOS's cold/warm seed: WARM
                 call    dos_go
+                call    boot_back
                 ei
 hsy_syn:
                 ld      a,2                 ; Syntax error

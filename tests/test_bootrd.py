@@ -9,7 +9,7 @@ checks the request (read, drive A, one sector, sector 0, to $C000) and serves a 
 dos_handoff_keep enters the boot sector's $C01E with CY set, DE = $F368 and HL = $F323 (the CF-3300's entry
 registers), the MSX-DOS defaults in place ($F23B = 0, $F237 = 0, $F30E = 0; $F30D is VERIFY's) and BASENT_REQ
 marked DOS_TRY. $C01E is trapped and records what it saw, then returns as a data disk's `RET NC`/`RET` stub does;
-the host's $F338, $F23B, $F30D/$F30E and BASENT_REQ must be back afterwards.
+$F338 and $F30D must be as they were afterwards, and boot_back clears BASENT_REQ. The stack at both entries is checked too.
 
 The whole boot (A> on screen) is the dossession suite's (probes/disk/disk_probe_dossession.py); this is the fast
 layer under it.
@@ -106,14 +106,26 @@ def run():
     check((saw.get("f338"), saw.get("f23b"), saw.get("f237"), saw.get("f30d"), saw.get("f30e")) == (0xFF, 0, 0, 2, 0),
           f"$C01E sees the clock flag $F338 as INIT left it and the MSX-DOS defaults $F23B 0, $F237 0, $F30E 0, and VERIFY $F30D alone ({saw})")
     check(saw.get("breq") == m.addr("DOS_TRY"), f"$C01E sees BASENT_REQ = DOS_TRY (${saw.get('breq', 0):04X})")
-    back = {a: m.mem[a] for a in host}
-    check(back == host, f"a returning boot sector gets the host's $F338 / $F23B / $F30D / $F30E back ({back})")
+    kept = {a: m.mem[a] for a in (0xF338, 0xF30D)}
+    check(kept == {0xF338: 0xFF, 0xF30D: 0x02}, f"a returning boot sector leaves $F338 and VERIFY's $F30D as they were ({kept})")
+    m.call("boot_back")
     got = m.mem[breq] | m.mem[breq + 1] << 8
-    check(got == 0x1234, f"... and BASENT_REQ back (${got:04X})")
+    check(got == 0, f"... and boot_back clears BASENT_REQ (${got:04X})")
+
+    # the stack a boot sector is entered on: the references' $C1FC at step 5, $C1FE at step 7, the caller's again afterwards
+    m = Machine(ROM, SYM, rom_base=DISK_BASE)
+    sps = []
+    m.trap(BOOT_ENTRY, lambda mm: sps.append((mm.cpu.f & 1, mm.cpu.a, mm.cpu.sp)))
+    for name in ("dos_clear_screen", "boot_back"):
+        m.trap(name, lambda mm: None)
+    m.trap("dos_go", lambda mm: sps.append(("dos_go", mm.cpu.sp)))
+    m.trap("bd_step7", lambda mm: None)
+    m.call("boot_sig_ok")
+    check(sps == [(0, 0, 0xC1FC), ("dos_go", 0xC1FE)], f"step 5 enters with A = 0, Cy = 0, SP = $C1FC; step 7's stack is $C1FE ({sps})")
 
     print()
     print("ALL PASS -- boot_rd reads sector 0 to $C000 and classifies it; the handoff enters $C01E as the CF-3300 "
-          "does and a returning disk leaves the host as it was" if not fails else f"{fails} CHECK(S) FAILED")
+          "does, on the references' stack" if not fails else f"{fails} CHECK(S) FAILED")
     return fails
 
 

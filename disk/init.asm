@@ -219,8 +219,13 @@ boot_disk_go:
                 jp      nz, boot_date    ; not a boot disk -> the date, then BASIC
                                         ; (Z: falls into boot_sig_ok, A / F as before)
 boot_sig_ok:
+                ; The boot sector is entered on a stack right behind it, as on every reference: SP = $C1FC with
+                ; Cy = 0, $C1FE with Cy = 1. They keep only its first 256 bytes; the stack has the other 256.
+                ; Evidence: evidence/bootsp_ref.out.
+                ld      (BOOT_SP), sp
+                ld      sp, BOOT_LOAD + $1FE
                 call    boot_call0      ; step 5, Cy = 0, under the DOS_TRY mark
-                                        ; (disk/driver.asm)
+                pop     af              ; SP = $C200
                 ; --- step 6: stand up the page-0 MSX-DOS environment ----------
                 ; Switch RAM into page 0 (the page-0 BIOS ROM, incl. the inter-slot primitives,
                 ; vanishes) and lay the JP-vector set the boot code + MSXDOS.SYS dereference there
@@ -241,12 +246,10 @@ boot_sig_ok:
                 ; non-system / data disk's $1E stub (D0 C9) takes the C9 RET on CY set and returns
                 ; here, so the environment must be torn down before BASIC: this runs in every host's
                 ; INIT, incl. the C-BIOS_*_BASIC_DISK regression on test720.dsk (sig $EB, stub D0 C9).
-                ; dos_go (free tail) defaults $F338=0 for DOS (COMMAND.COM's "no AUTOEXEC ->
-                ; prompt" branch reads $F338 at PC $C26B; 0 = prompt), restores the host's
-                ; dual-purpose stub for a returning data disk, then does the scf + step-7 call.
-                ; (tier2-f338-default-spec.md)
                 call    dos_clear_screen
                 call    dos_go
+                call    boot_back
+                ld      sp, (BOOT_SP)
                 jp      bd_step7        ; the date, then H.RUNC's caller -> BASIC
 
 ; set_ramad -- RAMAD0-3 ($F341-4) := the host's RAM-slot id. Why a disk ROM fills them:

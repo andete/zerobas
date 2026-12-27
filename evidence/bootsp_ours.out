@@ -1,0 +1,25 @@
+# command: python3 evidence/bootsp_probe.py zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK National_CF-3300_ZEROBASDISK zerobas_MSX2P_JP_DISK
+== zerobas_MSX1_EU_DISK
+   boot sector entered: AF=0044 BC=0001 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=FF FF FF FF sector changed: 2 bytes, from C1FC
+   boot sector entered: AF=0045 BC=0000 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=FF FF FF FF sector changed: 8 bytes, from C1F8
+   CALL SYSTEM typed:
+   boot sector entered: AF=0045 BC=0000 DE=F368 HL=F323 SP=DB7F carry=1 A8=FF mapper=FF FF FF FF sector whole
+   screen: C-BIOS BASIC version 1.0 / Free software, BSD licence / 23430 Bytes free / Disk BASIC version 1.0 / Ok / POKE&HF346,1:CALL SYSTEM / Syntax error / Ok
+== zerobas_MSX2_EU_DISK
+   boot sector entered: AF=0044 BC=0001 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=E3 E2 E1 E0 sector changed: 2 bytes, from C1FC
+   boot sector entered: AF=0045 BC=0000 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=E3 E2 E1 E0 sector changed: 8 bytes, from C1F8
+   CALL SYSTEM typed:
+   boot sector entered: AF=0045 BC=0000 DE=F368 HL=F323 SP=DB7F carry=1 A8=FF mapper=E3 E2 E1 E0 sector whole
+   screen: C-BIOS BASIC version 2.0 / Free software, BSD licence / 23430 Bytes free / Disk BASIC version 1.0 / Ok / POKE&HF346,1:CALL SYSTEM / Syntax error / Ok
+== National_CF-3300_ZEROBASDISK
+   boot sector entered: AF=0044 BC=0001 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=FF FF FF FF sector changed: 2 bytes, from C1FC
+   boot sector entered: AF=0045 BC=0000 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=FF FF FF FF sector changed: 48 bytes, from C1D0
+   CALL SYSTEM typed:
+   boot sector entered: AF=0045 BC=0000 DE=F368 HL=F323 SP=DB7F carry=1 A8=FF mapper=FF FF FF FF sector whole
+   screen: MSX BASIC version 1.0 / Copyright 1983 by Microsoft / 23430 Bytes free / Disk BASIC version 1.0 / Ok / POKE&HF346,1:CALL SYSTEM / Syntax error / Ok
+== zerobas_MSX2P_JP_DISK
+   boot sector entered: AF=0044 BC=0001 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=E3 E2 E1 E0 sector changed: 2 bytes, from C1FC
+   boot sector entered: AF=0045 BC=0000 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=E3 E2 E1 E0 sector changed: 8 bytes, from C1F8
+   CALL SYSTEM typed:
+   boot sector entered: AF=0045 BC=0000 DE=F368 HL=F323 SP=DB7F carry=1 A8=FF mapper=E3 E2 E1 E0 sector whole
+   screen: C-BIOS BASIC version 3.0 / Free software, BSD licence / 23430 Bytes free / Disk BASIC version 1.0 / Ok / POKE&HF346,1:CALL SYSTEM / Syntax error / Ok

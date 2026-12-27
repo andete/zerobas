@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (109)
+## Open (108)
 
 ### TIER 1 (10)
 
@@ -21,14 +21,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 
-### TIER 2 (6)
+### TIER 2 (5)
 
 - [ ] **D-HOOKSET — About 40 hooks that both references call and our BASIC does not** -> [D-HOOKSET](todo/open/D-HOOKSET.md) <!-- item:open/D-HOOKSET -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R** -> [D-BASICPAR](todo/open/D-BASICPAR.md) <!-- item:open/D-BASICPAR -->
-- [ ] **D-DOS2KBOOTSP — `disk.rom` enters a boot sector on another stack than the references** -> [D-DOS2KBOOTSP](todo/open/D-DOS2KBOOTSP.md) <!-- item:open/D-DOS2KBOOTSP -->
 
 ### TIER 3 (2)
 
@@ -144,8 +143,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (368)
+## Done (369)
 
+- [x] **D-DOS2KBOOTSP — `disk.rom` enters a boot sector on another stack than the references** -> [D-DOS2KBOOTSP](todo/done/D-DOS2KBOOTSP.md) <!-- item:done/D-DOS2KBOOTSP -->
 - [x] **D-DATEDEL — The start-up date question is read with BASIC's line editor; the reference uses MSX-DOS's** -> [D-DATEDEL](todo/done/D-DATEDEL.md) <!-- item:done/D-DATEDEL -->
 - [x] **D-DOS2KDOS1SYS — MSX-DOS 1 does not start on our MSX-DOS 2 kernel** -> [D-DOS2KDOS1SYS](todo/done/D-DOS2KDOS1SYS.md) <!-- item:done/D-DOS2KDOS1SYS -->
 - [x] **D-TAPELOAD — Many .cas and .wav tapes do not load** -> [D-TAPELOAD](todo/done/D-TAPELOAD.md) <!-- item:done/D-TAPELOAD -->

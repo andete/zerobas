@@ -85,7 +85,7 @@ disk ROM and counts the ones that started. A later disk ROM offers its driver on
 |---|---|---|
 | DRVTBL ($FB21), first pair | its number of drives, its slot | the same; two letters with two drives, or with one drive unless $F33F is 0 |
 | DEVICE | + 1 | + 1 |
-| HIMEM, from $F1C9 | $F196 (HB-F700P), $F197 (NMS 8250) | $F18B: ten bytes for the copy below, one for the motor's counter |
+| HIMEM, from $F1C9 | $F196 (HB-F700P), $F197 (NMS 8250) | $F18B: seven bytes for the copy below, and the driver's own cells |
 | DPBLIST ($F355) | the addresses of two drive parameter blocks | the same |
 | Those two blocks | a 720 KB disk's, the drive number 0 in both | the same |
 | The stack | moved down with HIMEM | the same |
@@ -93,12 +93,12 @@ disk ROM and counts the ones that started. A later disk ROM offers its driver on
 - **The two blocks matter.** Kernel 2.20 sizes its sector buffer by them. **The stack matters too**: a stack left above the new STKTOP makes 2.20 start over without end.
 - The kernel then calls DSKIO ($4010) and DSKCHG ($4013) through the slot in DRVTBL. When the drive letter is not the last one used, the driver first calls the
   prompt at $F24F with the letter in A. That call must sit in a routine of its own: 2.20 drops its return address and goes back one level up. It finds the driver's slot through [$402D](../fixed/402D.md).
-- **Ours swaps nine cells.** The driver keeps its state at $F314-$F31C, which are cells of the kernel under MSX-DOS 2. So it keeps a
+- **Ours swaps seven cells.** The driver keeps its state at $F314-$F31A, which are cells of the kernel under MSX-DOS 2. So it keeps a
   copy of its own at $F1B5 and exchanges the two around each call. The media byte at $F2F0 is put back after each transfer.
 - A transfer to or from page 1 goes through the kernel's sector buffer (the word at $F34D) with its block copy at $F36E. Under Disk BASIC 2.20 leaves a RET there, so such a
   transfer moves nothing, with the HB-F700P's driver as with ours.
 
-- GETDPB ($4016) and formatting (CHOICE $4019, DSKFMT $401C) work as they do for the first disk ROM. While the tracks are written the nine cells stay exchanged.
+- GETDPB ($4016) and formatting (CHOICE $4019, DSKFMT $401C) work as they do for the first disk ROM. While the tracks are written the seven cells stay exchanged.
 
 Ours stays out, without any drive, when DRVTBL already holds drives or another cartridge has lowered HIMEM.
 
@@ -115,6 +115,17 @@ carry clear, then — with RAM in page 0 and the page-0 environment MSX-DOS need
 system disk the second call loads MSXDOS.SYS and never returns (see [MSX-DOS](msx-dos.md)). A data disk's
 boot code returns, and Disk BASIC starts.
 
+| | First call | Second call |
+|---|---|---|
+| Carry | clear | set |
+| SP | $C1FC | $C1FE |
+| DE, HL | $F368, $F323 | the same |
+| Page 0 | the BIOS | RAM |
+
+Only the first 256 bytes of the sector stay in place on the references: $C100-$C1FF is their stack and their own data. So a boot program
+has to fit in $C01E-$C0FF. Ours has the same stack, and leaves the rest of the sector where it was read. `CALL SYSTEM` reads the
+sector again and makes the second call only, on BASIC's stack.
+
 ## Starting Disk BASIC
 
 When MSX-DOS does not start, the disk ROM asks the date (`Enter date`), unless the machine has a clock chip or the disk has an AUTOEXEC.BAS.
@@ -125,6 +136,7 @@ HIMEM $DE77, is claimed only now.
 ## Evidence
 
 - [BASIC's layout at INIT, both machines](https://github.com/andete/zerobas/blob/5281be5fc615/scratchpad/AE_nmshost_sysdata.out) · [when H.RUNC fires](https://github.com/andete/zerobas/blob/df172c9b2a63/scratchpad/AE_hrunc_when.out)
+- [The stack at the boot sector](../../../evidence/bootsp_ref.out) on four references, [the same on ours](../../../evidence/bootsp_ours.out)
 - [The two-step claim](https://github.com/andete/zerobas/blob/e581593062f2/scratchpad/AE_diskhost2_ref.out) · [HIMEM when MSX-DOS starts](https://github.com/andete/zerobas/blob/0f5e72f1ff87/scratchpad/AE_c_dosstart.out) · [FRE after BASIC](https://github.com/andete/zerobas/blob/0f5e72f1ff87/scratchpad/AE_c_fre.out)
 - [File 0's mode byte and the 10 s cassette pause](https://github.com/andete/zerobas/blob/6ecf0d302546/scratchpad/AE_bootgap_ref.out) · [the drives up at INIT](https://github.com/andete/zerobas/blob/7f5dbf5b91ed/scratchpad/stkedrv_after.out)
 - As the second disk ROM: [the HB-F700P](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_hbf700p_220.out), [the NMS 8250](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_nms8250_220.out),

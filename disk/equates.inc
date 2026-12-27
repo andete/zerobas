@@ -130,6 +130,7 @@ MOTOR_CNT       equ     $F1BF   ; (1 B) interrupts left until the motor goes off
                                 ; the CF-3300 counts in this cell (evidence/AE_motorram.out)
 DSKCHG_CNT      equ     $F1C0   ; (1 B) interrupts left in which DSKCHG answers "unchanged": fdc_prep sets DSKCHG_FRAMES at every sector
                                 ; command, ms_timi counts down to 0; the references' cell and value (evidence/doscells.out)
+BOOT_SP         equ     $F31B   ; the caller's stack pointer while a boot sector runs on the one below it (2 B)
 ; The drives' cells, where the two-drive National disk ROMs keep the same (evidence/twodrives_ref.out)
 DRV_SEL         equ     $F1C2   ; the drive the controller has selected, 0 or 1; always 0 with one drive (1 B)
 DRV_TRACK       equ     $F1C3   ; the track of each drive, kept when the other one is selected (2 B)

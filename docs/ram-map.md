@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
-* **disk** — 116 declared addresses in this project's own workspace `$E000..$F37F` (110 with a machine-readable width), plus **85** in the MSX standard work area at or above `$F380`.
+* **disk** — 117 declared addresses in this project's own workspace `$E000..$F37F` (111 with a machine-readable width), plus **85** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -158,6 +158,7 @@ second one is the question a per-component map cannot answer.
 | `$F316` | 2 B | `disk` | `FDC_LSEC` | current logical sector (word) |  |
 | `$F318` | 2 B | `disk` | `FDC_DEST` | current transfer address (word) |  |
 | `$F31A` | 1 B | `disk` | `FDC_TRY` | read attempt counter (1 B) |  |
+| `$F31B` | 2 B | `disk` | `BOOT_SP` | the caller's stack pointer while a boot sector runs on the one below it (2 B) |  |
 | `$F31D` | 2 B | `disk` | `FAT_FIRSTCLUS` | first cluster of the found file (word) |  |
 | `$F31F` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |
 | `$F323` | 2 B | `disk` | `DISKVE` | word -> a cell holding the disk-error handler's address |  |

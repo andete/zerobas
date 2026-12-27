@@ -1,0 +1,25 @@
+# command: python3 evidence/bootsp_probe.py
+== National_CF-3300
+   boot sector entered: AF=006A BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=FF FF FF FF sector changed: 255 bytes, from C100
+   boot sector entered: AF=0001 BC=00A0 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=FF FF FF FF sector changed: 255 bytes, from C100
+   CALL SYSTEM typed:
+   boot sector entered: AF=F301 BC=00A0 DE=F368 HL=F323 SP=DB81 carry=1 A8=FF mapper=FF FF FF FF sector changed: 255 bytes, from C100
+   screen: MSX BASIC version 1.0 / Copyright 1983 by Microsoft / 23430 Bytes free / Disk BASIC version 1.0 / Ok / POKE&HF346,1:CALL SYSTEM / Syntax error / Ok
+== Philips_VG_8020,-ext,Philips_NMS_1200
+   boot sector entered: AF=006A BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=F4 mapper=FF FF FF FF sector changed: 256 bytes, from C100
+   boot sector entered: AF=0001 BC=00A0 DE=F368 HL=F323 SP=C1FE carry=1 A8=F7 mapper=FF FF FF FF sector changed: 256 bytes, from C100
+   CALL SYSTEM typed:
+   boot sector entered: AF=F301 BC=00A0 DE=F368 HL=F323 SP=DB8B carry=1 A8=F7 mapper=FF FF FF FF sector changed: 256 bytes, from C100
+   screen: MSX BASIC version 1.0 / Copyright 1983 by Microsoft / 23432 Bytes free / Disk BASIC version 1.0 / Ok / POKE&HF346,1:CALL SYSTEM / Syntax error / Ok
+== Philips_NMS_8250
+   boot sector entered: AF=006A BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=FB FA F9 F8 sector changed: 255 bytes, from C100
+   boot sector entered: AF=0001 BC=00A0 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=FB FA F9 F8 sector changed: 255 bytes, from C100
+   CALL SYSTEM typed:
+   boot sector entered: AF=F301 BC=00A0 DE=F368 HL=F323 SP=DB83 carry=1 A8=FF mapper=FB FA F9 F8 sector changed: 254 bytes, from C100
+   screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 1.0 / Ok / POKE&HF346,1:CALL SYSTEM / Syntax error / Ok
+== Panasonic_FS-A1WSX
+   boot sector entered: AF=006A BC=0000 DE=F368 HL=F323 SP=C1FC carry=0 A8=FC mapper=FF FE FD FC sector changed: 256 bytes, from C100
+   boot sector entered: AF=0001 BC=00A0 DE=F368 HL=F323 SP=C1FE carry=1 A8=FF mapper=FF FE FD FC sector changed: 256 bytes, from C100
+   CALL SYSTEM typed:
+   boot sector entered: AF=F301 BC=00A0 DE=F368 HL=F323 SP=DB71 carry=1 A8=FF mapper=FF FE FD FC sector changed: 255 bytes, from C100
+   screen: MSX BASIC version 3.0 / Copyright 1988 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / POKE&HF346,1:CALL SYSTEM / Syntax error / Ok

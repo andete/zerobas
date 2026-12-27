@@ -12,23 +12,23 @@
 ; (fat_find_body is in runtime.asm; tier2-m22-cpmver-spec.md §4.6.)
 
 
-; boot_call0 -- step 5: calls the boot sector's code at $C01E with Cy = 0 ("custom boot") under the DOS_TRY
-; mark, so a boot loader that falls back to $4022 from this call asks the date as the references do.
-; As in dos_go, the mark as it was comes back if the code returns.
+; boot_call0 -- step 5: enters the boot sector's code at $C01E with Cy = 0 ("custom boot"); boot_callc with the
+; caller's Cy. Under the DOS_TRY mark, so a boot loader that falls back to $4022 asks the date as the references do.
+; It is jumped to: its return goes to our caller, as the stack's place asks (init.asm), which calls boot_back when no
+; system was loaded: the mark cleared, the BIOS back in page 0.
 ; Evidence: evidence/diskcorpus_rerun2.out.
 boot_call0:
-                or      a               ; Cy = 0 -> step-5 "custom boot" call
+                xor     a               ; A = 0, Cy = 0 -> step-5 "custom boot" call
 boot_callc:
-                ld      hl, (BASENT_REQ)
-                push    hl
                 ld      hl, DOS_TRY
                 ld      (BASENT_REQ), hl
                 ld      de, $F368       ; DE / HL as the CF-3300 hands them
                 ld      hl, $F323       ; to the boot code at both steps
-                call    BOOT_ENTRY      ; (data-disk default RET NC returns here)
-                pop     hl
+                jp      BOOT_ENTRY
+boot_back:
+                ld      hl, 0
                 ld      (BASENT_REQ), hl
-                ret
+                jp      page0_ram_out
 
 ; --- random record multiply for hk_dget (own code) ---
 

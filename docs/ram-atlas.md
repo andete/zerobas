@@ -459,7 +459,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F30F-$F312` | 4 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   |   |   |  |
 | `$F313-$F313` | 1 |   | I:D | I:D | I:D | I:D |   | b:D H:D B:D | b:D H:D | DOSVER |
 | `$F314-$F31A` | 7 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:D | H:D B:D | FDC_IFF, FDC_CNT, FDC_LSEC, FDC_DEST, FDC_TRY |
-| `$F31B-$F31C` | 2 |   | I:D | I:D | I:D | I:D |   |   |   |  |
+| `$F31B-$F31C` | 2 |   | I:D | I:D | I:D | I:D |   | H:D | H:D | BOOT_SP |
 | `$F31D-$F322` | 6 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:D | B:D | FAT_FIRSTCLUS, FAT_FILESIZE |
 | `$F323-$F324` | 2 |   | I:D H:R D:R B:D | I:D H:D B:D | I:D H:R D:R B:D | I:D H:D B:D |   | b:D H:R D:R B:D | b:D | DISKVE |
 | `$F325-$F326` | 2 |   | I:D D:R B:D | I:D H:D B:D | I:D D:R B:D | I:D H:D B:D |   | b:D D:R B:D | b:D | BREAKV |

@@ -222,19 +222,6 @@ cs_mul:
                 ex      de, hl
                 or      a                   ; Cy = 0 (cluster 1 passes through -1)
                 ret
-; fmt_basic -- the dialogue from BASIC: the work area is ram_room's.
-fmt_basic:
-                call    ram_room            ; none: DSKFMT answers 14
-                ld      b,h
-                ld      c,l
-                jp      fmt_dlg
-; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
-fmt_ask:
-                call    fmt_pr
-fmt_key:
-                call    key_fresh
-                cp      3
-                ret
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.
@@ -299,9 +286,8 @@ BC_TMP          equ     INT_H_HIRAM + (bc_tmp_tmpl - int_h_hiram_tmpl)
 ; COMMAND.COM's own save/restore keeps it 0 afterwards.
 ; dos_go is step 7 for INIT and CALL SYSTEM (hk_system, kernel-basent.asm): RAM into page 0, the page-0
 ; vectors and the $F368 table, IX = the drive-A DPB, then the boot call; a data disk returns and page 0 is
-; the BIOS again. INIT clears the screen first (dos_clear_screen); the CF-3300 returns to MSX-DOS from
-; CALL SYSTEM without clearing it. boot_callc marks BASENT_REQ for the call; a disk that returns puts the
-; old value back. The mark is DOS_TRY, not DOS_SIG: a boot code that
+; the BIOS again (boot_back, the caller's). INIT clears the screen first (dos_clear_screen); the CF-3300 returns to MSX-DOS from
+; CALL SYSTEM without clearing it. boot_callc marks BASENT_REQ for the call. The mark is DOS_TRY, not DOS_SIG: a boot code that
 ; cannot open MSXDOS.SYS jumps to $4022 from INSIDE this call, and $4022 must tell that apart
 ; from MSX-DOS's own `BASIC`. DOS_SIG is set when MSX-DOS really starts: MSXDOS.SYS calls
 ; $50A9 (w50a9_stub, kernel.asm), which no failing boot code does.
@@ -323,22 +309,9 @@ dos_go:
                 call    lay_page0_env
                 ld      ix,(DPBLIST)
 dos_handoff_keep:
-                ld      hl, ($F30E)         ; save host $F30E (date format)
-                push    hl
-                ld      a, ($F23B)          ; save host $F23B (printer-echo state)
-                push    af
                 xor     a
-                ld      ($F23B), a          ; DOS default: $F23B = 0 (no printer echo)
-                ld      ($F237), a          ; DOS default: $F237 = 0 (logical console column;
-                                            ;   seeded before any output so TAB expansion starts
-                                            ;   clean; DOS-console scratch, no host save/restore)
-                ld      ($F30E), a          ; DOS default: $F30E = 0 (date format)
+                ld      ($F23B), a          ; no printer echo
+                ld      ($F237), a          ; the console's column: TAB expansion starts clean
+                ld      ($F30E), a          ; the date format
                 scf                         ; Cy = 1 -> step-7 "load the system" entry
-                ; the boot sector's step-7 call, as at hsy_boot
-                call    boot_callc          ; DOS disk JPs into MSXDOS.SYS (no return)
-                pop     af                  ; data disk returned: recover host $F23B
-                ld      ($F23B), a
-                pop     hl                  ; recover host $F30E
-                ld      a, l
-                ld      ($F30E), a
-                jp      page0_ram_out
+                jp      boot_callc          ; a DOS disk JPs into MSXDOS.SYS (no return), a data disk returns to our caller
