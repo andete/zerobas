@@ -1,0 +1,146 @@
+# command: DISKCORPUS_DIR=... python3 -u probes/disk/diskcorpus_run.py --ref Sony_HB-F700P --zb zerobas_MSX2_EU_DISK
+BOTH-RUN       0  ref S1 pc=  ram  zb S2 pc=31219  PSYCHO.DSK
+BOTH-RUN       0  ref S2 pc=  ram  zb S2 pc=20106  frayd1i.dsk
+BOTH-RUN       0  ref S2 pc=  ram  zb S2 pc=20106  frayg1i.dsk
+BOTH-RUN       0  ref S2 pc=  ram  zb S2 pc=20115  frayg0.dsk
+BOTH-RUN       0  ref S2 pc=  ram  zb S2 pc=20115  frayg1.dsk
+BOTH-RUN       0  ref S2 pc=  ram  zb S2 pc=21022  DASS.DSK
+BOTH-RUN       0  ref S2 pc=  ram  zb S2 pc=37970  frayeng3.xsa
+BOTH-RUN       0  ref S2 pc=  ram  zb S2 pc=37970  frayeng4.xsa
+BOTH-RUN       0  ref S2 pc=  ram  zb S2 pc=47602  quasar19.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc= 1787  facdemo3.di2
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc= 2225  UR-1.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc= 3332  senigma.di2
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc= 6029  TestameB.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc= 8318  SDSNAT1C.DSK
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=11301  mlimit_b.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=13817  mlimitc.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=16466  DiscStation32A.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=16472  DiscStation32B.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=16472  DiscStation32C.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=16836  mlimit_c.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=19253  mlimitb.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=20088  frayeng2.xsa
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=24970  frayg0i.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=24982  frayd1.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=28229  YOUMAKOR.DSK
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=30444  xaki3-4.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=30603  xak2eng5.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=30605  xak2eng4.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=30671  xak2eng2.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=30671  xaki3-3.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=30683  xak2eng3.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=31213  starsh2.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=34170  f1sp3d-1.dsk
+BOTH-RUN       0  ref S2 pc=  rom  zb S2 pc=50052  mlimit_a.dsk
+BOTH-RUN     477  ref S2 pc=  rom  zb S2 pc= 2595  facdemo1.di1
+BOTH-RUN    1027  ref S0 pc=  rom  zb S0 pc=  500  mlimita.dsk
+BOTH-RUN    1342  ref S0 pc=  rom  zb S0 pc=17927  termin-B.dsk
+BOTH-RUN    1343  ref S0 pc=  rom  zb S0 pc=28904  starsh1.dsk
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  HALNOTE.DSK
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  HALNOTE1.DSK
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  HALNOTE2.DSK
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  HELLO.DSK
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  Livingst.dsk
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  bombaman.dsk
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  calculus.di2
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  compass.dsk
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  daivas5.dsk
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  drkvoyag.di2
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  msxdos103-cmd111.dsk
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  msxdos103-cmd111tp.dsk
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  no-waste.dsk
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  roxyplay.dsk
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  test.dsk
+BOTH-RUN    1366  ref S0 pc=  rom  zb S0 pc= 4413  tribal.dsk
+BOTH-RUN    1374  ref S0 pc=  ram  zb S0 pc= 5850  Fdd22.dsk
+BOTH-RUN    1374  ref S0 pc=  ram  zb S0 pc=49195  SDSNAT2.DSK
+BOTH-RUN    1374  ref S0 pc=  ram  zb S0 pc=49195  SDSNAT3.DSK
+BOTH-RUN    1374  ref S0 pc=  ram  zb S0 pc=49195  sdsnat2i.dsk
+BOTH-RUN    1374  ref S0 pc=  ram  zb S0 pc=49195  sdsnat3i.dsk
+BOTH-RUN    1374  ref S0 pc=  ram  zb S0 pc=49680  SDSNAT1O.DSK
+BOTH-RUN    1374  ref S0 pc=  ram  zb S0 pc=56793  f1sp3d-2.dsk
+BOTH-RUN    1374  ref S0 pc=  rom  zb S0 pc= 5055  FDD1.DSK
+BOTH-RUN    1374  ref S2 pc=  ram  zb S2 pc= 6268  ic1a.dsk
+BOTH-RUN    1374  ref S2 pc=  ram  zb S2 pc= 6313  ic1.dsk
+BOTH-RUN    1431  ref S0 pc=  rom  zb S0 pc= 4413  mania003.dsk
+BOTH-RUN    1431  ref S0 pc=  rom  zb S0 pc= 4413  mania017.dsk
+BOTH-RUN    1431  ref S0 pc=  rom  zb S0 pc= 4413  mania036.dsk
+BOTH-RUN    1431  ref S0 pc=  rom  zb S0 pc= 4413  mania036_fixed.dsk
+BOTH-RUN    1454  ref S0 pc=  ram  zb S0 pc=49182  Seedofdb.dsk
+BOTH-RUN    1454  ref S0 pc=  ram  zb S0 pc=49182  Seedofdc.dsk
+BOTH-RUN    1746  ref S1 pc=  rom  zb S1 pc=16843  PARADREA.DSK
+BOTH-RUN    1804  ref S0 pc=  ram  zb S0 pc=49191  SWISS.DSK
+BOTH-RUN    1804  ref S0 pc=  rom  zb S0 pc= 4413  sdjapsc1.dsk
+BOTH-RUN    1804  ref S0 pc=  rom  zb S0 pc= 4413  sdsnat1i.dsk
+BOTH-RUN    2002  ref S2 pc=  rom  zb S2 pc=30643  facdemo2.di2
+BOTH-RUN    2123  ref S0 pc=  rom  zb S0 pc= 4413  mb.dsk
+BOTH-RUN    2255  ref S0 pc=  ram  zb S0 pc=33140  almost_real.dsk
+BOTH-RUN    2411  ref S2 pc=  rom  zb S0 pc=28904  megadoom.dsk
+BOTH-RUN    3181  ref S0 pc=  rom  zb S0 pc=31213  UZIX.DSK
+BOTH-RUN    3318  ref S0 pc=  ram  zb S0 pc= 5371  raydemo.dsk
+BOTH-RUN    3391  ref S2 pc=  ram  zb S2 pc=19152  frayeng1.xsa
+BOTH-RUN    3516  ref S2 pc=  ram  zb S2 pc=19156  frayd0.dsk
+BOTH-RUN    3516  ref S2 pc=  ram  zb S2 pc=19156  frayd0i.dsk
+BOTH-RUN    3554  ref S2 pc=  rom  zb S2 pc=49927  facdemo4.di2
+BOTH-RUN    3713  ref S2 pc=  rom  zb S2 pc= 2866  kq.dsk
+BOTH-RUN    3719  ref S2 pc=  ram  zb S2 pc=45229  Fdd21.dsk
+BOTH-RUN    3876  ref S2 pc=  ram  zb S2 pc=40717  BREAKER.DSK
+BOTH-RUN    4470  ref S2 pc=  rom  zb S2 pc=52736  xaki3-1.dsk
+BOTH-RUN    6144  ref S2 pc=  rom  zb S2 pc=17542  DiscStation32D.dsk
+BOTH-RUN    6616  ref S0 pc=  rom  zb S1 pc=40513  relax.dsk
+BOTH-RUN    6645  ref S2 pc=  rom  zb S2 pc=20881  xak1gam1.dsk
+BOTH-RUN    6645  ref S2 pc=  rom  zb S2 pc=20966  xak1gam2.dsk
+BOTH-RUN    6962  ref S2 pc=  rom  zb S2 pc=44614  UNDEADLN.DSK
+BOTH-RUN    6962  ref S2 pc=  rom  zb S2 pc=44614  UNDEADLN2.DSK
+BOTH-RUN    8042  ref S2 pc=  rom  zb S2 pc=13637  xak1demo.dsk
+BOTH-RUN    8132  ref S2 pc=  rom  zb S2 pc= 6300  ducktales.dsk
+BOTH-RUN    8480  ref S2 pc=  rom  zb S2 pc= 6761  xak2eng1.dsk
+BOTH-RUN    9042  ref S0 pc=  rom  zb S2 pc=33083  ar4.dsk
+BOTH-RUN    9667  ref S2 pc=  ram  zb S2 pc=33792  nosh.di1
+BOTH-RUN    9879  ref S2 pc=  rom  zb S2 pc=14883  elite.dsk
+BOTH-RUN   10515  ref S2 pc=  rom  zb S2 pc=56778  TestameA.dsk
+BOTH-RUN   16061  ref S0 pc=  rom  zb S2 pc=26151  bladelo.dsk
+BOTH-RUN   16251  ref S2 pc=  ram  zb S2 pc=31201  FEEDBACK.DSK
+BOTH-RUN   16350  ref S2 pc=  ram  zb S2 pc=57371  xaki3-2.dsk
+BOTH-RUN   16363  ref S2 pc=  rom  zb S2 pc=30900  SirDan.dsk
+BOTH-RUN   16373  ref S2 pc=  ram  zb S2 pc=32860  ss-final.dsk
+BOTH-RUN   16384  ref S2 pc=  rom  zb S2 pc=17458  quinpl.dsk
+FILES-DIFF (3, 2)  ref S0 pc=  rom  zb S0 pc=   56  Multiple.dsk
+FILES-SAME (10, 10)  ref S0 pc=  rom  zb S0 pc= 4413  crossbla.dsk
+FILES-SAME (12, 12)  ref S0 pc=  rom  zb S0 pc= 4413  exordemo.dsk
+FILES-SAME (2, 2)  ref S0 pc=  rom  zb S0 pc= 4413  SNATCHE1.DSK
+FILES-SAME (2, 2)  ref S0 pc=  rom  zb S0 pc= 4413  daivas5-save.dsk
+FILES-SAME (2, 2)  ref S0 pc=  rom  zb S0 pc= 4413  empty.dsk
+FILES-SAME (2, 2)  ref S0 pc=  rom  zb S0 pc= 4413  facdemo5.di2
+FILES-SAME (2, 2)  ref S0 pc=  rom  zb S0 pc= 4413  mania111_starquake.dsk
+FILES-SAME (2, 2)  ref S0 pc=  rom  zb S0 pc= 4413  xak2eng6.dsk
+FILES-SAME (2, 2)  ref S0 pc=  rom  zb S0 pc= 6218  SNATCHE2.DSK
+FILES-SAME (22, 22)  ref S0 pc=  rom  zb S0 pc= 4413  STONE.DSK
+FILES-SAME (24, 24)  ref S0 pc=  rom  zb S0 pc= 4413  FSA1GT1.DSK
+FILES-SAME (25, 25)  ref S0 pc=  rom  zb S0 pc= 4413  UR-3.dsk
+FILES-SAME (28, 28)  ref S0 pc=  rom  zb S0 pc= 4413  termin-A.dsk
+FILES-SAME (30, 30)  ref S0 pc=  rom  zb S0 pc= 4413  total.dsk
+FILES-SAME (34, 34)  ref S0 pc=  rom  zb S0 pc= 4413  MLS.DSK
+FILES-SAME (38, 38)  ref S0 pc=  rom  zb S0 pc= 4413  UR-2.dsk
+FILES-SAME (6, 6)  ref S0 pc=  rom  zb S0 pc= 4413  FSA1GT3.DSK
+FILES-SAME (6, 6)  ref S0 pc=  rom  zb S0 pc= 4413  dos2.dsk
+FILES-SAME (7, 7)  ref S0 pc=  rom  zb S0 pc= 4413  feud.dsk
+FILES-SAME (7, 7)  ref S0 pc=  rom  zb S0 pc= 4413  muzax3.dsk
+UNSETTLED     zb  ref S0 pc=  rom  zb S0 pc=31210  FSA1GT2.DSK
+UNSETTLED    ref  ref S1 pc=  rom  zb S0 pc=    0  calculus.dsk
+UNSETTLED    ref  ref S1 pc=  rom  zb S2 pc= 4093  SNATCHE3.DSK
+UNSETTLED    ref  ref S1 pc=  rom  zb S2 pc=36064  GAUNT.DSK
+UNSETTLED  refzb  ref S0 pc=  rom  zb S0 pc=26354  ic2.dsk
+UNSETTLED  refzb  ref S0 pc=  rom  zb S0 pc=26358  ic3.dsk
+UNSETTLED  refzb  ref S0 pc=  rom  zb S0 pc=26358  ic4.dsk
+UNSETTLED  refzb  ref S0 pc=  rom  zb S0 pc=26358  ic5.dsk
+UNSETTLED  refzb  ref S0 pc=  rom  zb S0 pc=26358  ic6.dsk
+UNSETTLED  refzb  ref S0 pc=  rom  zb S0 pc=26358  ic7.dsk
+UNSETTLED  refzb  ref S0 pc=  rom  zb S0 pc=26358  ic8.dsk
+ZB-NOBOOT   None  ref S0 pc=  ram  zb S0 pc=64922  ROBOCOP.DSK
+ZB-NOBOOT   None  ref S0 pc=  rom  zb S0 pc= 4413  quinpl-save.dsk
+ZB-NOBOOT   None  ref S2 pc=  rom  zb S0 pc= 4413  Seedofda.dsk
+ZB-ONLY     None  ref S0 pc=  rom  zb S0 pc=  488  zonterra.di2
+ZB-ONLY     None  ref S0 pc=  rom  zb S0 pc=55337  modedit.dsk
+ZB-ONLY     None  ref S0 pc=  rom  zb S2 pc=49252  dr.dsk

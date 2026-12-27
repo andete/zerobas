@@ -515,4 +515,9 @@
       $80 pages the BIOS in ([bootcallf_gen.out](../../evidence/bootcallf_gen.out), the eight fray images; the CF-3300 alone calls the RAM).
       Not ours: ROBOCOP stops at its title on the Sony too; calculus crashes there too; Seedofda is a turbo R game whose CHGCPU call returns on
       no MSX2 ([newer_entries.out](../../evidence/newer_entries.out)); quinpl-save is a save disk: the Sony prints its boot code's "Boot error".
-      - [ ] Multiple: `Type mismatch in 10` here, `Disk I/O error in 10` on the Sony; both fail.
+      - [x] Multiple: `Type mismatch in 10` here, `Disk I/O error in 10` on the Sony; both fail. 2026-12-27: ours loses its stack,
+            and so does the CF-3300; the NMS 8250 ends in a screen full of one character.
+      📏 **2026-12-27, after the MSX-DOS 2 merge, 145 disks (seven more than before):** MSX1 ([diskcorpus_20261227.out](../../evidence/diskcorpus_20261227.out)):
+      101 BOTH-RUN, 18 FILES-SAME, 14 UNSETTLED, 7 ZB-ONLY, 2 FILES-DIFF, 2 ZB-NOBOOT, 1 FILES-EMPTY. MSX2
+      ([diskcorpus_msx2_20261227.out](../../evidence/diskcorpus_msx2_20261227.out)): 107 BOTH-RUN, 20 FILES-SAME, 11 UNSETTLED, 3 ZB-NOBOOT, 3 ZB-ONLY, 1 FILES-DIFF.
+      relax runs since `$4029` is there ([mtoff4029_probe.out](../../evidence/mtoff4029_probe.out)). ROBOCOP on MSX1 crashes on the VG-8020 with the NMS 1200 as it does here.
