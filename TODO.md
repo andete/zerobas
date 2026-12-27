@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (107)
+## Open (108)
 
 ### TIER 1 (10)
 
@@ -43,9 +43,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 - [ ] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing** -> [D-DOS2KCELLS](todo/open/D-DOS2KCELLS.md) <!-- item:open/D-DOS2KCELLS -->
 
-### TIER 5 (7)
+### TIER 5 (8)
 
 - [ ] **D-FOURDRIVEERR — a letter past the last drive hangs our BASIC with a maker's disk ROM first and four drives** -> [D-FOURDRIVEERR](todo/open/D-FOURDRIVEERR.md) <!-- item:open/D-FOURDRIVEERR -->
+- [ ] **D-L5GAP — a disk program waits seven disk revolutions longer than before disk.rom could be a later interface** -> [D-L5GAP](todo/open/D-L5GAP.md) <!-- item:open/D-L5GAP -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PUTCHRKANA — sub-ROM PUTCHR with the Z flag clear converts romaji to kana; ours puts the letter in as it is** -> [D-PUTCHRKANA](todo/open/D-PUTCHRKANA.md) <!-- item:open/D-PUTCHRKANA -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->

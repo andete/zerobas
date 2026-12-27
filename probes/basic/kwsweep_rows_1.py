@@ -421,12 +421,14 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NUMBER and lands a fourth above C4. 🔴 THIS ROW READ 104 UNTIL 2026-09-15 -- "
      "one semitone flat, for every n in 1..96"),
     ("playkw_c", 'play"r"',
-     'PLAY"O4L1T120V8C","O4L1T120V8R":FOR I=1 TO 200:NEXT:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,8:A=INP(&HA2)AND15:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,9:B=INP(&HA2)AND15:PRINT"[3k";A;B;"]"',
+     'PLAY"O4L1T120V8C","O4L1T120V8R":FOR I=1 TO 200:NEXT:A=15:B=15:FOR I=1 TO 3:OUT&HA0,8:A=A AND INP(&HA2):OUT&HA0,9:B=B AND INP(&HA2):NEXT:PRINT"[3k";A;B;"]"',
      "stored",
      "FORM:rest `8 0` -- voice 1 sounds a note at the default volume and voice 2 "
      "RESTS, so the two channel amplitudes differ. 🎯 THE 8 IS THIS ROW'S OWN "
      "CONTROL: give voice 2 a NOTE instead and it reads `8 8`, so the 0 is the "
-     "rest and not an absence"),
+     "rest and not an absence. Each register is read three times and only the "
+     "bits of all three count: an interrupt between OUT and INP selects another "
+     "register, and that reading is 15"),
     ("playkw_d", 'play"o7c"',
      'PLAY"O7L1T120V8C":FOR I=1 TO 200:NEXT:A=0:B=0:C=0:T9=TIME:FOR J9=0 TO 0:J9=TIME=T9:NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3l";A;"]"',
      "stored",

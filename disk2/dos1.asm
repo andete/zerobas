@@ -89,7 +89,13 @@ dos1mode:
         ld de,(HIMEM0)
         dec hl
         dec de
+        exx                     ; the disk ROM's mark of a restart (disk/equates.inc, BASENT_REQ) is in the way: without
+        ld hl,(0F33Dh)          ; it a disk that goes to BASIC starts for ever
+        exx
         lddr
+        exx
+        ld (0F33Dh),hl
+        exx
         ld sp,ix                ; HL and DE went down together, and (HIMEM0) is gone
         jr dm_1
 dm_low: ld h,b

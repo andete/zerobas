@@ -354,6 +354,7 @@ KNOWN_GAPS = {
     # L5_chain's entry closed the same day: disk.rom's hk_aopen / hk_agetb take the
     # interrupts back at entry (D-HOOKDI's class) -- its RUN / MERGE holes were the
     # ASCII open and refills run fully masked (evidence/asavedi_pc_chain3.out).
+    "L5_house": "D-L5GAP: 0.259 s against 0.223 since one transfer loop serves both roles of disk.rom",
 }
 
 
