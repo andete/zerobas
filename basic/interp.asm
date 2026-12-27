@@ -107,16 +107,7 @@ ie_go:
                 call    new_prog_quiet      ; empty stored program; no H.STKE yet -- it
                                             ; comes after the banner
                 call    hrunc               ; the cold start's H.RUNC, after the scan (as the VG-8020)
-                ; The layout again: a disk ROM or a cartridge may have lowered HIMEM. The rest of the start-up
-                ; runs on a stack below what it now owns.
-                call    mem_boot
-                ld      sp,(SAVSTK)         ; 2 under STKTOP, for the zero word is there that ends the search for a frame
-                call    ctl_reset
-                ; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower when
-                ; a disk ROM or a cartridge keeps RAM for itself. mem_layout (basic/main.asm)
-                ; keeps BASIC below the disk ROM's cells when CLEAR raises HIMEM.
-                ; Evidence: evidence/himem_probe.py.
-                jp      boot_main           ; no disk ROM took the hand-over: main's own start
+                jp      boot_lay            ; no disk ROM took the hand-over: main's own start (basic/basicrom.asm)
                 ; READYR, MS-BASIC's published warm start: back to the prompt from
                 ; anywhere, the stack rebuilt. A disk ROM's ^C under Disk BASIC
                 ; leaves a program through it, and so does ours (disk/kernel.asm).

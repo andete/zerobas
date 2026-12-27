@@ -8,7 +8,7 @@
 ; (evidence/scrstmt2_probe.out, evidence/vdpstmt2_probe.out, evidence/setstmt2_probe.out,
 ; evidence/sprstmt2_probe.out, evidence/copystmt2_probe.out, evidence/copydisk2_probe.out, evidence/subentry_probe.out); the entries' addresses and the work area are published.
 ;
-; Included by sub.asm in a build with a BASIC (MERGED_BASIC). The BASIC in the main ROM enters a statement with EXTROM:
+; Included by sub.asm. The BASIC in the main ROM enters a statement with EXTROM:
 ;   in   HL = the text, on the first character behind the statement's word; A and F as CHRGTR left them: A = that character,
 ;        Z = the statement ends there
 ;   out  HL = the text behind what was used. BASIC refuses anything but the statement's end there.

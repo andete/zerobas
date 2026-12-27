@@ -33,13 +33,13 @@ The reference for its behaviour is the National CF-3300.
 
 ## What it promises a host
 
-On C-BIOS **without a BASIC**, the disk ROM:
+On C-BIOS, with zerobas's BASIC or with none (C-BIOS 0.36), the disk ROM:
 
 | # | promise | gate |
 |---|---|---|
-| 1 | boots MSX-DOS 1 and runs MSX-DOS programs as the CF-3300 does, on every C-BIOS config | `make nobasic-all-acceptance` (the typed session on all 13 `zerobas_CBIOS_*_DISK` hosts), `make dossession-acceptance` |
-| 2 | offers the published entries ([DSKIO](DSKIO.md), [DSKCHG](DSKCHG.md), [GETDPB](GETDPB.md), [CHOICE](CHOICE.md), [DSKFMT](DSKFMT.md), MTOFF) and the MSX-DOS 1 BDOS with the CF-3300's observable behaviour | `make bdos-acceptance`, `make bdos-nobasic-acceptance`, `make bdos-cbios-selfcheck` |
-| 3 | depends on nothing of zerobas's main ROM: the six routines Disk BASIC names there are reached only from Disk BASIC's hooks, which a BASIC-less host never runs | `make nobasic-all-acceptance` (`disk_probe_nobasicreach.py`: breakpoints on every such transfer and hook handler) |
+| 1 | boots MSX-DOS 1 and runs MSX-DOS programs as the CF-3300 does, on every C-BIOS config | `make dosall-acceptance` (the typed session on all 16 machines with a drive), `make dossession-acceptance` |
+| 2 | offers the published entries ([DSKIO](DSKIO.md), [DSKCHG](DSKCHG.md), [GETDPB](GETDPB.md), [CHOICE](CHOICE.md), [DSKFMT](DSKFMT.md), MTOFF) and the MSX-DOS 1 BDOS with the CF-3300's observable behaviour | `make bdos-acceptance`, `make bdos-cbios-selfcheck` |
+| 3 | depends on nothing of zerobas's main ROM under MSX-DOS: the six routines Disk BASIC names there are reached only from Disk BASIC's hooks | `make disk-standalone-check`; [evidence/AE_cbios_ext.out](../../evidence/AE_cbios_ext.out) |
 | 4 | uses only the RAM it claims (INIT, then H.RUNC, as the CF-3300), wherever the host put that claim, for a foreign claim of up to 473 B | `make diskguard-acceptance`; [disk-rom-host.md](../concepts/disk-rom-host.md), [ram-atlas.md](../ram-atlas.md) |
 | 5 | builds on its own, from its sources and the committed ABI include | `make disk-standalone-check` |
 
@@ -162,7 +162,10 @@ handler does not return but starts BASIC, and BASIC calls H.STKE
 H.STKE.
 
 If no disk starts, the disk ROM asks the date and H.RUNC returns, because TXTTAB ($F676) is 0: no BASIC has set it. C-BIOS
-then shows "No cartridge found." (`make nobasicstart-acceptance`).
+then shows "No cartridge found."
+
+zerobas's own machines all have BASIC since 2026-12-27, so no test here covers this case any more. The last measurements are in
+[evidence/AE_cbios_ext.out](../../evidence/AE_cbios_ext.out).
 
 **With zerobas BASIC:** Disk BASIC works. zerobas BASIC marks itself with **ZB_HOST** before the cartridge scan:
 $FD0A = $42, the second byte of slot 0's own SLTWRK entry (the first, $FD09, is the slot of the MSX2's RAM disk). The disk ROM checks this marker before entering zerobas BASIC
@@ -185,16 +188,14 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 
 | target | what it holds |
 |---|---|
-| `make nobasic-all-acceptance` | Runs on the C-BIOS staging hosts (`zerobas_CBIOS_*_DISK`: C-BIOS built from cbios/, no BASIC), all 12 C-BIOS configs (daily sweeps). The no-BASIC MSX-DOS session must read as on the CF-3300, and every run must show no disk-ROM path reaching zerobas's main ROM |
+| `make dosall-acceptance` | An MSX-DOS session typed on every machine with a drive, four generations and four countries: it must read as on the CF-3300 |
+| `make diskstart-acceptance` | Starting without a disk, with an empty one and with an MSX-DOS disk, on each generation |
 | `make disk-standalone-check` | The standalone build above |
 | `make bdos-acceptance`, `make bdos-cbios-selfcheck` | The BDOS surface |
 | `make dossession-acceptance` | An MSX-DOS session against the CF-3300 |
 | `make ctlout-acceptance` | Ctrl-C / Ctrl-S typed while MSX-DOS prints, against the CF-3300 |
 | `make dosdrvbx-acceptance` | `DIR B:` / `DIR A:` at A> on one drive: the swap prompts, against the CF-3300 |
 | `make diskguard-acceptance` | Foreign claims of 0-474 B |
-
-The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-all-acceptance`, and
-update the pin's revision and hashes in the same commit.
 
 ## Since cbios-disk-rom-8
 

@@ -68,7 +68,8 @@ def includes(tracked: set[str], read=None) -> list[tuple[str, int, str]]:
 
 
 def resolve(inc: str, src: str, exists) -> str | None:
-    for cand in (os.path.normpath(inc), os.path.normpath(os.path.join(os.path.dirname(src), inc))):
+    for cand in (os.path.normpath(inc), os.path.normpath(os.path.join(os.path.dirname(src), inc)),
+                 os.path.normpath(os.path.join("cbios/src", inc))):
         if exists(cand):
             return cand
     return None

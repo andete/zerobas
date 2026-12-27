@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; island-0b18.asm -- island 3: BASIC code in C-BIOS's padding before its ISR tail pin at $0D01.
-; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main_msx1_eu_basic.asm places it).
+; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main.asm places it).
 
     IF DEFINED MSX2_BASIC                   ; C-BIOS's MSX2 code ends earlier
                 include "basic/linefill.asm"
@@ -24,7 +24,7 @@ MCL_PART        defl    53                      ; it runs on into this
 MCL_PART        defl    49
                 include "basic/mcl.asm"
     IF MODEL_MSX = MODEL_MSXTR
-                include "cbios/src/inlin_take.asm"  ; the line editor's
+                include "inlin_take.asm"  ; the line editor's
     ENDIF
     ENDIF
 ; The tokeniser (basic/tokenise.asm) at a character that is no letter, digit or mark of BASIC's: from 128 on it is left out of
@@ -45,7 +45,7 @@ tk_next:
 
                 ds      $0B18 - $          ; the island's start: the addresses the layout was measured on
 
-; C-BIOS src/main.asm pads `ds $0D01 - $` from the end of debug.asm up to its
+; C-BIOS src/main.asm pads `ds $0D01 - $` from the code before it up to its
 ; pinned compat ISR-exit tail at $0D01 ("Hacker" jumps to $0D02, Star Force calls
 ; $0D0E). The island starts at $0B18, where the layout was measured; C-BIOS's code
 ; ends below it.

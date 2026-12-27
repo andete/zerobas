@@ -9,7 +9,7 @@ import sys,os,subprocess
 from concurrent.futures import ThreadPoolExecutor
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(H,"..","probes","lib"))
 import omsx_preflight, probe_tmp, tempfile
-MS=sys.argv[1:] or ["Panasonic_FS-A1GT","zerobas_CBIOS_MSXTR_JP_DISK"]
+MS=sys.argv[1:] or ["Panasonic_FS-A1GT","zerobas_MSXTR_JP_DISK"]
 ASM="""        org $4000
         db "AB"
         dw go,0,0,0,0,0,0

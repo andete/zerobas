@@ -14,8 +14,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib", "probes", "evidence")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
 from subrom_use_probe import CALLS, REFS, load, call
-OURS = ["zerobas_CBIOS_MSX2_EU", "zerobas_CBIOS_MSX2+_JP"]
-TURBOR = "Panasonic_FS-A1GT", "zerobas_CBIOS_MSXTR_JP_DISK"      # --turbor: these two instead
+OURS = ["zerobas_MSX2_EU", "zerobas_MSX2P_JP"]
+TURBOR = "Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK"      # --turbor: these two instead
 MOVED = "CLS DSPFNK RIGHTC LEFTC UPC TUPC DOWNC TDOWNC MAPXY GRPPRT READC SETC NSETCX SCANR SCANL".split()
 POINTS = [(10, 10), (0, 0), (255, 191), (7, 8), (248, 7)]
 SKIP = {0xFC9E, 0xFC9F, 0xF3F6, 0xFCA2, 0xFCA3, 0xF3E7, 0xF7F6}     # JIFFY, SCNCNT, INTCNT, STATFL

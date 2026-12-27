@@ -3,15 +3,14 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Build every ROM C-BIOS's Makefile lists (`ROMS`) from a fresh copy of cbios/ and check each one.
 
-zerobas builds only some of these ROMs itself, but cbios/ is the copy C-BIOS takes fixes from, so
-every variant must still build. It builds with the pasmo and flags zerobas's own ROMs use ($PASMO,
+zerobas builds its own ROMs with tools/build_main.py, but cbios/ is the copy C-BIOS takes over, with BASIC (basic/) in
+src/basic/, so every variant must build with C-BIOS's Makefile too. It builds with the pasmo and flags zerobas's own ROMs use ($PASMO,
 $PASMOFLAGS from the Makefile): with zerobas's pasmo fork a negative `ds` or an address emitted twice
 fails the build. Stock pasmo exits 0 on a negative `ds` and writes an empty ROM, so each ROM must
 also have its full size (32 KB for a main ROM and the kanji driver, 16 KB for the others).
 
 The copy is fresh (a new temporary directory, without cbios/derived) so every ROM is assembled
-and every warning is seen. The disk ROM is not in `ROMS`; zerobas's own is disk/. The variants with a
-merged BASIC (main_msx1_eu_basic, logo_msx1_basic) are zerobas's main-ROM build (tools/build_main.py).
+and every warning is seen. The disk ROM is not in `ROMS`; zerobas's own is disk/.
 
 Usage: check_cbios_build.py      exit 0 if every ROM is good, 1 otherwise.
 """
@@ -42,6 +41,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         work = os.path.join(tmp, "cbios")
         shutil.copytree(CBIOS, work, ignore=shutil.ignore_patterns("derived"))
+        shutil.copytree(os.path.join(ROOT, "basic"), os.path.join(work, "src", "basic"))
         targets = [f"derived/bin/cbios_{r}.rom" for r in roms]
         pasmo = " ".join([os.environ.get("PASMO", "pasmo"), *os.environ.get("PASMOFLAGS", "").split()])
         p = subprocess.run(["make", "-C", work, "PASMO=" + pasmo, *targets], capture_output=True, text=True)

@@ -82,14 +82,14 @@ def image_base(rom_path):
 
 def assemble_main(rom, sym):
     """Assemble the merged main ROM -- C-BIOS's source with BASIC included
-    (cbios/src/main_msx1_eu_basic.asm), as the build makes it -- into `rom` / `sym`.
+    (cbios/src/main_msx1_eu.asm), as the build makes it -- into `rom` / `sym`.
     Load it with Machine(rom, sym, rom_base=MAIN_BASE): BASIC runs on the real C-BIOS."""
     ver = os.path.join(ROOT, "cbios", "derived", "asm", "version.asm")
     if not os.path.exists(ver):   # C-BIOS's generated version line, made once by any build
         subprocess.run(["make", "-s", "-C", os.path.join(ROOT, "cbios"), "derived/asm/version.asm"],
                        check=True, capture_output=True)
     subprocess.run([os.environ.get("PASMO", "pasmo"), "-I", "cbios/src", "-I", "cbios/derived/asm",
-                    "cbios/src/main_msx1_eu_basic.asm", rom, sym], cwd=ROOT, check=True, capture_output=True)
+                    "cbios/src/main_msx1_eu.asm", rom, sym], cwd=ROOT, check=True, capture_output=True)
 
 
 # routines that take a variable's type from VARTYPE; a test gives it as a=

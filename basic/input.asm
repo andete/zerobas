@@ -58,8 +58,7 @@ lin_console:
                 call    req_letter          ; the target must be a name
                 call    str_target_parse
                 push    hl
-                call    INLIN
-                jr      c,isc_brk
+                call    inp_inlin           ; basic/basicrom.asm
                 call    buf_string
                 pop     hl
                 ret
@@ -101,8 +100,7 @@ ipr_done:
 ; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
 ; from Ctrl-C and Ctrl-STOP.
 inp_question:
-                call    QINLIN
-                jr      c,isc_brk
+                call    inp_qinlin          ; basic/basicrom.asm
                 push    hl
                 rst     $10
                 or      a

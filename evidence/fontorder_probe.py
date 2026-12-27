@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
 GROUPS = [(["Philips_VG_8020", "National_CF-3300"], ["zerobas_MSX1_EU"]),
-          (["Philips_NMS_8250"], ["zerobas_CBIOS_MSX2_EU"]), (["Panasonic_FS-A1WX", "Panasonic_FS-A1GT"], ["zerobas_CBIOS_MSX2+_JP", "zerobas_CBIOS_MSXTR_JP_DISK"])]
+          (["Philips_NMS_8250"], ["zerobas_MSX2_EU"]), (["Panasonic_FS-A1WX", "Panasonic_FS-A1GT"], ["zerobas_MSX2P_JP", "zerobas_MSXTR_JP_DISK"])]
 # the pattern table's address, and the tables that overlap it: name, colour, sprite attributes, sprite patterns
 TAB = {"apart": (0x0800, 0x0000, 0x2000, 0x1B00, 0x3800), "name": (0x0800, 0x0C00, 0x2000, 0x1B00, 0x3800),
        "colour": (0x0800, 0x0000, 0x0A00, 0x1B00, 0x3800), "sprattr": (0x0800, 0x0000, 0x2000, 0x0900, 0x3800),

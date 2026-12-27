@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-IMAGES = {"build/zerobas-main-eu.rom": ["basic/main.asm", "cbios/src/merged_basic.asm"],
+IMAGES = {"build/zerobas-main-eu.rom": ["basic/main.asm", "basic/island-0160.asm", "basic/island-0b18.asm", "basic/island-font.asm"],
           "build/disk.rom": ["disk/disk.asm"]}
 INCLUDE = re.compile(r'^[^;"]*\binclude\s+"([^"]+)"', re.I)
 GENERATED = "cbios/derived/"
@@ -29,7 +29,7 @@ def sources(path, seen):
         names = [m.group(1) for m in map(INCLUDE.match, f) if m]
     top = path.split("/")[0]
     for name in names:
-        for base in ("", os.path.dirname(path), top):
+        for base in ("", os.path.dirname(path), top, "cbios/src"):
             full = os.path.normpath(os.path.join(base, name))
             if os.path.isfile(os.path.join(ROOT, full)):
                 sources(full, seen)

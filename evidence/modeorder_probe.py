@@ -12,7 +12,7 @@ import concurrent.futures as cf, os, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
-MS = ["Philips_VG_8020", "National_CF-3300", "zerobas_MSX1_EU", "Philips_NMS_8250", "zerobas_CBIOS_MSX2_EU", "Panasonic_FS-A1WX", "zerobas_CBIOS_MSX2+_JP"]
+MS = ["Philips_VG_8020", "National_CF-3300", "zerobas_MSX1_EU", "Philips_NMS_8250", "zerobas_MSX2_EU", "Panasonic_FS-A1WX", "zerobas_MSX2P_JP"]
 
 
 def run(m):

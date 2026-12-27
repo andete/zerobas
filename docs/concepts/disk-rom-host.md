@@ -28,6 +28,13 @@ Evidence: [AE_nmshost_step1_zb.out](../../evidence/AE_nmshost_step1_zb.out) (the
 [AE_nmshost_step2_zb.out](../../evidence/AE_nmshost_step2_zb.out) (the path to it), the item's step 3 (1,798 writes
 by the cartridge into $F2C0-$F2EF).
 
+**BASIC has the same problem behind the scan (2026-12-27).** After H.RUNC it lays out its memory again, because a cartridge may
+have lowered HIMEM, and its file buffers can then fall on the stack it started with. When a cartridge kept 209 or 474 bytes (and a
+few other amounts), clearing a buffer changed a return address and the machine started again and again. The stack is now in the line
+buffer meanwhile, and every amount from 1 to 560 bytes starts. The CF-3300 itself starts again and again at exactly 209 and 474
+bytes; the VG-8020, which keeps the first layout, does not
+([test](../../probes/basic/basic_probe_cartclaim.py)).
+
 ## 2. MS-BASIC's memory layout is in place when the INIT runs [M]
 
 At the INIT the reference already has BASIC's layout below HIMEM, and the disk ROM reads it to rebuild the layout

@@ -28,8 +28,8 @@ import tempfile                                       # noqa: E402
 import omsx_preflight                                 # noqa: E402
 
 SEC, LOG, SIZE = 3436363520, 0xC000, 4000             # openMSX's clock; samples of three bytes: PAD(0), PAD(1), PAD(2)
-MACHINES = ["zerobas_CBIOS_MSX1_EU", "zerobas_CBIOS_MSX2_EU", "zerobas_CBIOS_MSX2+_JP", "zerobas_CBIOS_MSXTR_JP_DISK"]
-LATE = {"zerobas_CBIOS_MSXTR_JP_DISK": 30.0, "Panasonic_FS-A1GT": 30.0}         # when the pen starts: these boot slower
+MACHINES = ["zerobas_MSX1_EU", "zerobas_MSX2_EU", "zerobas_MSX2P_JP", "zerobas_MSXTR_JP_DISK"]
+LATE = {"zerobas_MSXTR_JP_DISK": 30.0, "Panasonic_FS-A1GT": 30.0}         # when the pen starts: these boot slower
 ASM = """                org     $4000
                 db      "AB"
                 dw      start, 0, 0, 0, 0, 0, 0

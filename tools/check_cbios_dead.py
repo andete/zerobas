@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Gate: the shipped MSX1 main ROM holds no C-BIOS code that nothing reaches, such as an MSX2 routine without its IF.
 
-    python3 tools/check_cbios_dead.py [cbios/src/main_msx1_eu_basic.asm]
+    python3 tools/check_cbios_dead.py [cbios/src/main_msx1_eu.asm]
 
 check_dead_code.py does this for the BASIC, sub and disk ROMs. Here the source is read as the assembler sees it (IF / ELSE
 and the constants of the variant), and a label's lines are live when a live part names it or runs into it. Live from the
-start: the first line, every part at a fixed address (`ds $xxxx - $`) or holding BASIC's code (`merged_basic_...`), and every
+start: the first line, every part at a fixed address (`ds $xxxx - $`) or holding BASIC's code (`include "basic/...`), and every
 name basic/ uses."""
 import os
 import re
@@ -50,7 +50,9 @@ def load(name, on, out):
             m = re.match(r'\s*include\s+"([^"]+)"', t, re.I)
             if m:
                 if os.path.exists(os.path.join(SRC, m[1])):
-                    load(m[1], on, out)     # else basic/'s: check_dead_code.py's
+                    load(m[1], on, out)
+                else:
+                    out.append((name, n, t))    # basic/'s: check_dead_code.py's
                 continue
             m = re.match(r"(\w+):?\s+equ\s+(.+)", t, re.I)
             if m:
@@ -65,7 +67,7 @@ def load(name, on, out):
 
 
 def main():
-    variant = os.path.basename(sys.argv[1]) if len(sys.argv) > 1 else "main_msx1_eu_basic.asm"
+    variant = os.path.basename(sys.argv[1]) if len(sys.argv) > 1 else "main_msx1_eu.asm"
     lines, blocks = [], [["(start)", variant, 1, []]]
     load(variant, [True], lines)
     for f, n, t in lines:
@@ -84,7 +86,7 @@ def main():
                 words |= set(re.findall(r"\b[A-Za-z_]\w*", re.sub(r";.*", "", src)))
     todo = [0] + [index[w] for w in words if w in index]
     todo += [i for i, b in enumerate(blocks)
-             if any(re.match(r"(ds\s+\$[0-9A-F]+\s*-\s*\$|org|merged_basic_)", x, re.I) for x in b[3])]
+             if any(re.match(r"(ds\s+\$[0-9A-F]+\s*-\s*\$|org|include\s+.basic/)", x, re.I) for x in b[3])]
     live = set()
     while todo:
         i = todo.pop()
@@ -97,7 +99,7 @@ def main():
             todo.append(i + 1)
     dead = [b for i, b in enumerate(blocks) if i not in live and b[3]]
     # inside a live part: an instruction right after an unconditional jump, unless that jump is at a fixed address
-    code = r"(?!(db|dw|ds|org|equ|include|incbin|macro|endm)\b|merged_basic_)[a-z]+\b"
+    code = r"(?!(db|dw|ds|org|equ|include|incbin|macro|endm)\b)[a-z]+\b"
     after = [(b, x) for i, b in enumerate(blocks) if i in live
              for pin, last, x in zip([""] + b[3], b[3], b[3][1:])
              if re.match(JUMP, last, re.I) and re.match(code, x, re.I) and not re.match(r"ds\s+\$", pin, re.I)]

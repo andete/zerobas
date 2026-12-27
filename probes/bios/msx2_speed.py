@@ -27,7 +27,7 @@ import probe_tmp                        # noqa: E402,F401 -- sets tempfile.tempd
 import omsx_preflight                   # noqa: E402
 
 PASMO = os.environ.get("PASMO", "pasmo")
-OURS = "zerobas_CBIOS_MSX2_EU_DISK"
+OURS = "zerobas_MSX2_EU_DISK"
 CPU = 3579545
 SX, SY, DX, DY, NX, NY, CDUMMY, ARG, LOP = 0xF562, 0xF564, 0xF566, 0xF568, 0xF56A, 0xF56C, 0xF56E, 0xF56F, 0xF570
 DATA, NAME = 0xA000, 0x9E00

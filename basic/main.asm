@@ -5,7 +5,7 @@
 ; ===========================================================================
 ; A clean-room MSX1 BASIC, assembled as one contiguous slot-0 image that starts at
 ; BASIC_ORG in the reclaimed page-0 low region and runs through page 1 (to $7FFF).
-; C-BIOS's source includes it (cbios/src/main_msx1_eu_basic.asm). This file
+; C-BIOS's source includes it (cbios/src/main.asm). This file
 ; holds BASIC_ORG, a few small routines in the
 ; low region, and the include list that fixes the order of every other file in
 ; basic/. See README.md and PROVENANCE.md.

@@ -217,7 +217,7 @@ ROMs land in the gitignored `build/`.
 ## How it runs: next to the BIOS
 
 On a real machine BASIC sits in **slot 0 page 1 (`$4000-$7FFF`), right next to the
-BIOS in page 0**, as one ROM. C-BIOS has no BASIC, so it leaves that space free —
+BIOS in page 0**, as one ROM. C-BIOS 0.36 has no BASIC, so it leaves that space free —
 which is exactly the space zerobas is built for, and then some: zerobas also
 reclaims the end of C-BIOS's page 0 (from `BASIC_ORG` in basic/main.asm), so the
 image spans from there to `$7FFF`. BIOS and BASIC together are 32 KB, as on a real MSX1. Disk BASIC is in its own **disk ROM** in slot 3-1
@@ -234,7 +234,7 @@ one. [docs/variants.md](docs/variants.md) lists them.
 **The openMSX package** (2026-10-13) is what users get: `make install-openmsx`
 (or the `zerobas-openmsx.zip` the CI publishes on the
 [nightly release](https://github.com/andete/zerobas/releases/tag/nightly)) puts the 32
-machines with BASIC, two extensions and their ROMs into openMSX's user folder: the four
+machines, two extensions and their ROMs into openMSX's user folder: the four
 generations, each for four countries, without and with a disk drive. It ships the ready-made
 ROMs (C-BIOS's BSD-2 notice beside them), and the machines are the ones the tests run on,
 with ROMs by relative path, so nothing points back into this checkout. `make dist-acceptance`
@@ -252,8 +252,7 @@ openmsx -machine zerobas_MSX1_EU_DISK -diska disk/test720.dsk   # + disk
 These configs embed absolute paths to your openMSX ROMs and this repo, so they're
 an install (regenerated per environment), not a portable file — which is why
 `make machines` is separate from `make`. Which machines it writes, and why, is
-[docs/variants.md](docs/variants.md): BASIC's own (`zerobas_*`),
-the C-BIOS staging machines (`zerobas_CBIOS_*`), and the `National_CF-3300_ZEROBASDISK` test rig.
+[docs/variants.md](docs/variants.md): the 32 `zerobas_*` ones and the `National_CF-3300_ZEROBASDISK` test rig.
 
 ## What works
 
@@ -336,7 +335,6 @@ zerobas/
 │   ├── expr.asm, float*.asm, str-engine.asm, vars.asm, arrays.asm, ...
 │   ├── docs/               # behavioural specs
 │   └── PROVENANCE.md
-├── loader/                 # the small BASIC's own routines; `make loader` takes the rest from basic/
 ├── disk/                   # the disk-interface ROM (slot 3-1): Disk BASIC, FAT12, BDOS
 ├── cbios/                  # zerobas's copy of the C-BIOS source (BSD-2), edited in place
 ├── probes/                 # the black-box oracle harness (openMSX) and its probes

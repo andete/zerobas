@@ -30,7 +30,7 @@ seqwmode-acceptance      # MSX-DOS sequential write on the test disk
 ctlout-acceptance        # MSX-DOS console output control keys
 dosdrvbx-acceptance      # MSX-DOS drive letters on a one-drive machine
 allocorder-acceptance    # MSX-DOS cluster allocation on the test disk
-nobasic-all-acceptance   # disk ROM on all 13 C-BIOS configs, about 5 minutes
+dosall-acceptance        # MSX-DOS on all 16 machines with a drive, about 5 minutes
 #
 # Audio, input and timing suites
 perf-pin-check           # the zerobas timing pins hold on this Mac's openMSX; another openMSX build moves them
@@ -38,7 +38,6 @@ perf-pin-check           # the zerobas timing pins hold on this Mac's openMSX; a
 # Slow disk batteries, not yet recorded
 bdos-acceptance                  # BDOS calls against the CF-3300's disk ROM, on the MSX-DOS boot disk
 bdos-cfhost-acceptance           # the same on a CF-3300 host, on the MSX-DOS boot disk
-bdos-nobasic-acceptance          # the same without BASIC, on the MSX-DOS boot disk
 diskbasic-dos-acceptance         # Disk BASIC's GET(RDBLK) and PUT(WRBLK): the round trip boots the MSX-DOS disk
 dskfmt-acceptance CHOICES=1,4    # FORMAT at its two extremes (1 side x 40, 2 x 80), on the MSX-DOS boot disk, slow
 fmtdos-acceptance CHOICES=1,4    # FORMAT under MSX-DOS at the same two extremes, slow

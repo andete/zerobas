@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Scenarios:** `dos`: test.dsk, 76 s, keys 16 s '⏎', 21 s 'DIR MSXDOS.SYS⏎', 26 s 'COPY MSXDOS.SYS X.SYS⏎', 40 s 'BASIC⏎', 50 s 'OPEN"Y.TXT"FOR OUTPUT AS', 58 s '10 A$=STRING$(50,65):B$='; `basic`: empty720.dsk, 45 s, keys 12.5 s '⏎', 16 s 'OPEN"Y.TXT"FOR OUTPUT AS', 24 s '10 A$=STRING$(50,65):B$='; `plain`: no disk, 30 s, keys 10 s '10 A$=STRING$(50,65):B$='
 
-> **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3252, ZBD dos 3244, ZBD basic 3244.
+> **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3248, ZBD dos 3244, ZBD basic 3244.
 
 720 rows.
 

@@ -58,7 +58,7 @@ z80.Z80.step = _traced_step
 # --- test groups: (label, modules, source, load-base) ------------------------
 # The BASIC tests run the merged main ROM (msxtest.assemble_main); its BASIC part is
 # measured, from BASIC_ORG up.
-MERGED = "cbios/src/main_msx1_eu_basic.asm"
+MERGED = "cbios/src/main_msx1_eu.asm"
 GROUPS = [
     ("BASIC", [
         "test_tokenise", "test_expr", "test_vars", "test_strvar", "test_print",

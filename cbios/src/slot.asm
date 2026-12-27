@@ -126,7 +126,7 @@ wrslt:
 
         IF MODEL_MSX = MODEL_MSXTR
 ; The part of slot0_access that runs while page 0 is another subslot's. It has
-; to be in page 1: main.asm puts it there, or a merged BASIC does.
+; to be in page 1: BASIC puts it there.
 slot0_page1_code        MACRO
 slot0_page1:
                 ld      a,c

@@ -41,8 +41,8 @@ NOCHIP = {0: "A=00 F=44 BC=0000 DE=0101 HL=07C0", 1: "A=00 F=44 BC=0000 DE=0000 
           5: "A=03 F=44 BC=0000 DE=021C HL=07D1", 6: "A=00", 7: "A=00 F=44 BC=0000 DE=0000 HL=0000", 8: "A=FF",
           9: "A=03 F=44 BC=0000 DE=021C HL=07D1", 10: "A=FF", 16: "A=00", 17: "A=05 F=44 BC=0000 DE=060F HL=0825",
           18: "DE=D2CF HL=0000"}
-START = [(MSX1, "00 yes"), (MSX1 + "_RTC", "FF no"), ("zerobas_CBIOS_MSX2_EU_DISK", "FF no"), ("zerobas_CBIOS_MSX2+_JP_DISK", "FF no"),
-         ("zerobas_CBIOS_MSXTR_JP_DISK", "FF no")]
+START = [(MSX1, "00 yes"), (MSX1 + "_RTC", "FF no"), ("zerobas_MSX2_EU_DISK", "FF no"), ("zerobas_MSX2P_JP_DISK", "FF no"),
+         ("zerobas_MSXTR_JP_DISK", "FF no")]
 TCL = r'''set throttle off
 after time 25 {
   set s ""

@@ -19,8 +19,8 @@ import omsx_preflight  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 
 REFS = ["Philips_VG_8020", "National_CF-3300", "Philips_NMS_8250", "Panasonic_FS-A1WX", "Panasonic_FS-A1GT"]
-OURS = ["zerobas_MSX1_EU", "zerobas_CBIOS_MSX1_EU", "zerobas_CBIOS_MSX1_JP", "zerobas_CBIOS_MSX2_EU",
-        "zerobas_CBIOS_MSX2+_JP", "zerobas_CBIOS_MSXTR_JP_DISK"]
+OURS = ["zerobas_MSX1_EU", "zerobas_MSX1_JP", "zerobas_MSX2_EU",
+        "zerobas_MSX2P_JP", "zerobas_MSXTR_JP_DISK"]
 CHARS = ([65] * 3 + [9, 8, 13, 65, 10, 65, 28, 29, 30, 31, 127, 7, 1, 65, 27, 89, 40, 42, 66, 27, 75, 11, 67, 12, 68]
          + [69] * 42 + [8] * 3)
 CASES = [(m, w) for m, w in ((0, 40), (0, 37), (1, 32), (1, 29))]

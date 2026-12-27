@@ -97,7 +97,7 @@ after time 14 {{ puts $o "sub [format %02X [peek 0xFAF8]]"; next }}
 
 
 def main():
-    machines = sys.argv[1:] or REFS + ["zerobas_CBIOS_MSX2_EU", "zerobas_CBIOS_MSX2+_JP"]
+    machines = sys.argv[1:] or REFS + ["zerobas_MSX2_EU", "zerobas_MSX2P_JP"]
     print("# command: python3 evidence/subrom_use_probe.py", " ".join(sys.argv[1:]))
     with cf.ThreadPoolExecutor(3) as p: R = list(p.map(run, machines))
     for k, m in enumerate(machines): print(f"# {k + 1} = {m}")

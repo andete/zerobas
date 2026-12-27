@@ -6,15 +6,15 @@
     CARTCORPUS_DIR=... python3 -u probes/programs/cartcorpus_run.py [--set msx1|msx2|msx2p|msxtr] [--jobs 4]
         [--only SUBSTR] [--limit N] [--out FILE.json]
 
-Each cartridge image of a collection is copied to a temporary folder and started on three machines: C-BIOS as it is without BASIC, the same
-machine with BASIC, and a real one. Every three seconds the screen is read: video memory, the mode, CURLIN. Space is pressed twice, as many
-games wait for it. The machines do not reach the game at the same moment, so the last screens are compared with all the other's.
+Each cartridge image of a collection is copied to a temporary folder and started on our machine and on a real one. Every three
+seconds the screen is read: video memory, the mode, CURLIN. Space is pressed twice, as many games wait for it. The machines do not reach the
+game at the same moment, so the last screens are compared with all the other's.
 
-    SAME          with and without BASIC show the same (fewer than 1 in 50 bytes of video memory apart)
-    BOTH-RUN      both run a program, the screens differ: a game that moves
-    BASIC-WORSE   it runs without BASIC and not with it: ours to repair
-    BASIC-BETTER  the other way round
-    NEITHER       neither runs it; `real` says whether the real machine does
+    SAME       both show the same (fewer than 1 in 50 bytes of video memory apart)
+    BOTH-RUN   both run a program, the screens differ: a game that moves
+    WORSE      it runs on the real machine and not on ours: ours to repair
+    BETTER     the other way round
+    NEITHER    neither runs it
 
 The collection is private: its place and the names in it stay out of the repository. A file that is only in iCloud is skipped, not fetched.
 CLEAN-ROOM: the cartridges are run as black boxes; nothing in them is decoded.
@@ -29,10 +29,8 @@ os.environ.setdefault("ZEROBAS_REFCACHE", "refs")
 import probe_refcache  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 
-SETS = {"msx1": ("zerobas_CBIOS_MSX1_EU", "zerobas_MSX1_EU", "Philips_VG_8020"),
-        "msx2": ("zerobas_CBIOS_MSX2_EU", "zerobas_MSX2_EU", "Philips_NMS_8250"),
-        "msx2p": ("zerobas_CBIOS_MSX2+_JP", "zerobas_MSX2P_JP", "Panasonic_FS-A1WSX"),
-        "msxtr": ("zerobas_CBIOS_MSXTR_JP", "zerobas_MSXTR_JP", "Panasonic_FS-A1GT")}
+SETS = {"msx1": ("zerobas_MSX1_EU", "Philips_VG_8020"), "msx2": ("zerobas_MSX2_EU", "Philips_NMS_8250"),
+        "msx2p": ("zerobas_MSX2P_JP", "Panasonic_FS-A1WSX"), "msxtr": ("zerobas_MSXTR_JP", "Panasonic_FS-A1GT")}
 TIMES = list(range(9, 43, 3))
 SF_DATALESS = 0x40000000
 
@@ -126,14 +124,13 @@ def apart(a, b):
 
 
 def judge(image, machines):
-    c, z, r = (run_one(m, image) for m in machines)
-    rc, rz, rr = runs(c), runs(z), runs(r)
-    near = apart(z, c) if c and z else 1.0
-    cls = ("ERROR" if not c or not z else "BASIC-WORSE" if rc and not rz else "BASIC-BETTER" if rz and not rc else "NEITHER" if not rz
+    z, r = (run_one(m, image) for m in machines)
+    rz, rr = runs(z), runs(r)
+    near = apart(z, r) if z and r else 1.0
+    cls = ("ERROR" if not z or not r else "WORSE" if rr and not rz else "BETTER" if rz and not rr else "NEITHER" if not rz
            else "SAME" if near < 0.02 else "BOTH-RUN")
-    last = {k: (v[-1]["scrmod"], (text(v[-1]) or [])[:6]) if v else None for k, v in (("cbios", c), ("basic", z), ("real", r))}
-    return {"image": os.path.basename(image), "class": cls, "real": rr, "apart": round(near, 4),
-            "real_apart": round(apart(z, r), 4) if r and z else 1.0, "last": last}
+    last = {k: (v[-1]["scrmod"], (text(v[-1]) or [])[:6]) if v else None for k, v in (("ours", z), ("real", r))}
+    return {"image": os.path.basename(image), "class": cls, "apart": round(near, 4), "last": last}
 
 
 def main():
@@ -156,7 +153,7 @@ def main():
         for r in e.map(lambda f: judge(f, SETS[a.set]), here):
             rows.append(r)
             tally[r["class"]] = tally.get(r["class"], 0) + 1
-            print(f"{r['class']:12s} real {'runs' if r['real'] else 'no  '} {r['apart']:.3f} {r['real_apart']:.3f} {r['image']}", flush=True)
+            print(f"{r['class']:8s} {r['apart']:.3f} {r['image']}", flush=True)
             if a.out:
                 json.dump({"set": a.set, "rows": rows, "tally": tally}, open(a.out, "w"), indent=1)
     print("TALLY", json.dumps(tally, sort_keys=True))

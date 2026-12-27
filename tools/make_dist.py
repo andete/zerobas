@@ -68,8 +68,8 @@ too (LICENSE.C-BIOS). The kanji font: LICENSE.kanji-font. Built from {rev}.
 
 
 def machines() -> dict[str, str]:
-    """name -> machine file, of the machines with BASIC"""
-    return {n: x for n, x in install_machines.every_machine()[0].items() if not n.startswith("zerobas_CBIOS_")}
+    """name -> machine file"""
+    return install_machines.every_machine()
 
 
 def extensions() -> dict[str, str]:

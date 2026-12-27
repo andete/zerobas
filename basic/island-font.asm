@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; island-font.asm -- island 1: BASIC code in C-BIOS's padding before the font (pad_font..$1BBE).
-; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main_msx1_eu_basic.asm places it).
+; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main.asm places it).
 
 ; --- LEFT$(a$,n), RIGHT$(a$,n), MID$(a$,p[,n]), entered with HL on the token -------------
 ; str_arg_open: `(a$,n`: A = E = n, 0..255, BC = the word that keeps a$ (str_hold) while the numbers are evaluated.
@@ -191,7 +191,7 @@ MCL_PART        defl    20
                 include "basic/mcl.asm"
 MCL_PART        defl    26
                 include "basic/mcl.asm"
-                include "cbios/src/inlin_take.asm"  ; the line editor's
+                include "inlin_take.asm"  ; the line editor's
     ELSE
 MCL_PART        defl    11
                 include "basic/mcl.asm"
@@ -201,6 +201,6 @@ MCL_PART        defl    27
 MCL_PART        defl    40
                 include "basic/mcl.asm"
     ELSE
-                include "cbios/src/inlin_take.asm"  ; the line editor's
+                include "inlin_take.asm"  ; the line editor's
     ENDIF
     ENDIF

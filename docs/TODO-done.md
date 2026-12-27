@@ -33754,6 +33754,8 @@ the section headings they were written beneath.
       SUB-SLOT REGISTER (BMX Simulator, 2026-10-17)**
       🚫 **WON'T FIX (Joost 2026-11-05: "D-SLOT3EXP: won't fix").** BMX Simulator stays a known
       difference; the slot layout is not changed for it. Closed, not parked: do not re-open.
+      🔄 **2026-12-27, Joost said yes to a smaller change**: an MSX1 WITHOUT a disk drive has no sub-slots in slot 3, as the VG-8020 and
+      C-BIOS's own MSX1. Hustle Chummy and Space Maze Attack run there now. With a drive slot 3 stays expanded: this ruling holds there.
       🎚️ TIER 1 — happy path: loading existing software from tape.
       🙋 **NEEDS-JOOST** — 🅿️ PARKED BY RULING (Joost 2026-10-27: *"Later"*) -- re-opens with the ROM-space layout question (space plan R4). The machine's slot layout (a hardware-shape decision).
       📏 Session harness (PCs, SP, A8, slot state, write ADDRESSES; never data):

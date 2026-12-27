@@ -242,7 +242,7 @@ consolidation.
 * [`tools/check_reloc.py@19e8bfd:7`](../../tools/check_reloc.py) and
   [`tools/build_mainrom.py@19e8bfd:47`](https://github.com/andete/zerobas/blob/03ebe31d7cf0/tools/build_mainrom.py) — docstring/comment references
   to `basic/main-reloc.asm, ROM_BASE=$2812`. One line each.
-* [`tools/overlay_page1.py`](../../tools/overlay_page1.py) — its docstring describes the retired
+* [`tools/overlay_page1.py`](https://github.com/andete/zerobas/blob/f6c8f8422/tools/overlay_page1.py) — its docstring describes the retired
   page-1 lean splice as its purpose. It is **still live** (`build_mainrom.py` imports
   `refs_into`/`spans`), so it stays; the docstring gains one sentence saying the splice path
   is retired and the module survives for its reference-safety scan.

@@ -5,7 +5,7 @@
 
 A cartridge reserves RAM in its INIT in one of two published ways: it lowers HIMEM ($FC4A), or it raises BOTTOM ($FC48; MSX2
 Technical Handbook ch. 5 §7). Our own test cartridge does the one (16 bytes), the other (64 bytes, with a pattern written in
-them), both, or neither. A program is then typed and RUN; it prints HIMEM, BOTTOM, TXTTAB, the byte before the program, MEMSIZ,
+them), both, or neither; and two exact amounts that put a file buffer on the start-up's old stack. A program is then typed and RUN; it prints HIMEM, BOTTOM, TXTTAB, the byte before the program, MEMSIZ,
 and the sum of the 16 bytes at $8000 (the pattern, or the program itself). zerobas without a disk
 ROM is compared with the VG-8020, zerobas with one with the CF-3300.
 
@@ -28,8 +28,13 @@ os.environ.setdefault("ZEROBAS_REFCACHE", "refs")   # zerobas is measured, never
 import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402
 
-PAIRS = (("no disk ROM", "Philips_VG_8020", "zerobas_MSX1_EU"), ("disk ROM", "National_CF-3300", "zerobas_MSX1_EU_DISK"))
-MODES = (("nothing", 0), ("HIMEM", 1), ("BOTTOM", 2), ("both", 3))
+# what is claimed: bytes under HIMEM, and BOTTOM or not
+MODES = (("nothing", 0, 0), ("HIMEM", 16, 0), ("BOTTOM", 0, 1), ("both", 16, 1))
+# With 209 and 474 bytes the first byte of a file buffer comes where the start-up had a return address on its stack. The CF-3300
+# starts again and again then; the VG-8020 starts, and so do our machines. Our disk ROM leaves 474 bytes alone, as the CF-3300's does.
+EXACT = (("209 bytes", 209, 0), ("474 bytes", 474, 0))
+PAIRS = (("no disk ROM", "Philips_VG_8020", "zerobas_MSX1_EU", MODES + EXACT), ("disk ROM", "National_CF-3300", "zerobas_MSX1_EU_DISK", MODES),
+         ("a disk ROM that declines", "Philips_VG_8020", "zerobas_MSX1_EU_DISK", EXACT[1:]))
 CART = """
 HIMEM   equ $FC4A
 BOTTOM  equ $FC48
@@ -48,12 +53,9 @@ init:   ld hl, (HIMEM)          ; moved already: this INIT ran before (the cartr
         ld a, e
         or a
         ret nz
-        ld a, {top}
-        or a
-        jr z, bottom
-        ld hl, $F370
+        ld hl, $F380 - {top}
         ld (HIMEM), hl
-bottom: ld a, {bot}
+        ld a, {bot}
         or a
         ret z
         ld hl, 64
@@ -74,10 +76,10 @@ PROG = ["10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT",
 NAMES = ("HIMEM", "BOTTOM", "TXTTAB", "byte before", "MEMSIZ", "sum at $8000")
 
 
-def cart(mode):
-    asm, rom = probe_tmp.tmp(f"cartclaim{mode}.asm"), probe_tmp.tmp(f"cartclaim{mode}.rom")
+def cart(top, bot):
+    asm, rom = probe_tmp.tmp(f"cartclaim{top}_{bot}.asm"), probe_tmp.tmp(f"cartclaim{top}_{bot}.rom")
     with open(asm, "w") as f:
-        f.write(CART.format(top=mode & 1, bot=mode >> 1))
+        f.write(CART.format(top=top, bot=bot))
     subprocess.run([os.environ.get("PASMO", "pasmo"), "--bin", asm, rom], check=True, stdout=subprocess.DEVNULL)
     with open(rom, "rb") as f:
         b = f.read()
@@ -86,8 +88,8 @@ def cart(mode):
     return rom
 
 
-def reading(machine, mode):
-    raw = omsx_repl.run_cases(machine, [("direct", ["NEW", "CLEAR 200", *PROG, "SCREEN 0", "RUN"])], batch=False, cart=cart(mode),
+def reading(machine, top, bot):
+    raw = omsx_repl.run_cases(machine, [("direct", ["NEW", "CLEAR 200", *PROG, "SCREEN 0", "RUN"])], batch=False, cart=cart(top, bot),
                               boot=14.0, reset=("", "SCREEN 0"), step=3.0)[0]
     m = re.findall(r"\[([0-9A-F ]+)\]", (raw or "").replace("\n", ""))
     return m[-1].split() if m and len(m[-1].split()) == len(NAMES) else None
@@ -95,9 +97,9 @@ def reading(machine, mode):
 
 def main():
     worst = 0
-    for what, ref, zb in PAIRS:
-        for name, mode in MODES:
-            r, z = reading(ref, mode), reading(zb, mode)
+    for what, ref, zb, modes in PAIRS:
+        for name, *claim in modes:
+            r, z = reading(ref, *claim), reading(zb, *claim)
             if r is None or z is None:
                 print(f"NO READING {what}, claims {name}: {ref} {r}, {zb} {z}")
                 worst = 2

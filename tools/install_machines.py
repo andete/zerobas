@@ -6,19 +6,14 @@
 One table, one tool (`make machines` runs it):
 
   zerobas_MSX1_EU, zerobas_MSX1_EU_DISK
-      the product: the merged main ROM (C-BIOS + zerobas's BASIC) and its logo ROM in slot 0, RAM in 3-0,
-      zerobas's disk ROM in 3-1 (the _DISK one). Shipped, gated, probed.
+      the product: the merged main ROM (C-BIOS + zerobas's BASIC) and its logo ROM in slot 0, RAM in slot 3. The _DISK one
+      has sub-slots there: RAM in 3-0, zerobas's disk ROM in 3-1. Shipped, gated, probed.
   zerobas_<GEN>[_<REGION>], zerobas_<GEN>[_<REGION>]_DISK
       the same BASIC on C-BIOS's other machines: MSX1, MSX2, MSX2P (the MSX2+) and MSXTR (the turbo R), each international (no
-      region in the name), EU, JP and BR: the staging machine below with that main ROM, logo ROM and sub-ROM
-  zerobas_CBIOS_<GEN>[_<REGION>], zerobas_CBIOS_<GEN>[_<REGION>]_DISK
-      C-BIOS staging: C-BIOS alone, built from cbios/, for each of C-BIOS's 12 main ROMs (its own machine files,
-      cbios/configs/openMSX/, give the hardware); the _DISK one adds zerobas's disk ROM in the first free subslot of
-      slot 3 (MSX1 / MSX2: 3-1; MSX2+: 3-3). The one without a disk keeps that subslot empty, so the disk ROM
-      can come in as `-ext zerobas-disk`.
-  zerobas_CBIOS_MSXTR[_<REGION>], zerobas_CBIOS_MSXTR[_<REGION>]_DISK
-      the same for the turbo R, a build only zerobas's copy of C-BIOS has: the MSX2+ machine of that country with the turbo R's
-      own chips added.
+      region in the name), EU, JP and BR. C-BIOS's own machine files, cbios/configs/openMSX/, give the hardware; the turbo R is
+      the MSX2+ machine of that country with the turbo R's own chips added. The _DISK one has zerobas's disk ROM in the first
+      free subslot of slot 3 (MSX1 / MSX2: 3-1; MSX2+: 3-3; turbo R: 3-2). The one without a disk keeps that subslot empty (an
+      MSX1 has no subslots then); the disk ROM can come in as `-ext zerobas-disk`.
   National_CF-3300_ZEROBASDISK
       a differential rig, not a variant: the CF-3300 reference with its disk ROM swapped for zerobas's.
   extensions/zerobas-disk
@@ -48,7 +43,7 @@ import openmsx_paths  # noqa: E402
 
 BUILD = os.path.join(ROOT, "build")
 MAIN_ROM = os.path.join(BUILD, "zerobas-main-eu.rom")
-LOGO_ROM = os.path.join(BUILD, "cbios_logo_msx1_basic.rom")
+LOGO_ROM = os.path.join(BUILD, "cbios_logo_msx1.rom")
 DISK_ROM = os.path.join(BUILD, "disk.rom")
 # the country whose main ROM is main.rom in build/<generation>/; the others are main_<country>.rom (tools/build_main.py --msx2)
 BUILT = {"MSX1": "EU", "MSX2": "EU", "MSX2+": "JP", "MSXTR": "JP"}
@@ -56,25 +51,20 @@ CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
 CBIOS_CONFIGS = os.path.join(ROOT, "cbios", "configs", "openMSX")
 KANJI_ROM = os.path.join(CBIOS_BIN, "cbios_kanji.rom")
 
-# C-BIOS's main ROMs: (generation, region) -> its machine file in CBIOS_CONFIGS
-STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
-# the ROM files the staging machines need from cbios/derived/bin (`make machines` builds them)
-CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
-              + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub_msx2.rom", "cbios_sub_msx2+.rom",
-                 "cbios_music.rom", "cbios_music_cart_64k.rom", "cbios_music_msxtr.rom", "cbios_sub_msxtr.rom",
-                 "cbios_kanji.rom", "cbios_kanji_driver.rom", "cbios_msxtr.rom", "cbios_msxtr_eu.rom", "cbios_msxtr_jp.rom", "cbios_msxtr_br.rom"])
+# C-BIOS's own machine files, by generation and region (CBIOS_CONFIGS); the turbo R's come from the MSX2+'s
+CONFIGS = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
+# the ROM files the machines need from cbios/derived/bin (`make machines` builds them)
+CBIOS_ROMS = ["cbios_music.rom", "cbios_music_cart_64k.rom", "cbios_music_msxtr.rom", "cbios_kanji.rom", "cbios_kanji_driver.rom"]
 
 
-def staging_name(gen: str, region: str, disk: bool) -> str:
-    return "zerobas_CBIOS_" + gen + ("_" + region if region else "") + ("_DISK" if disk else "")
-
-
-def basic_name(gen: str, region: str, disk: bool) -> str:
+def machine_name(gen: str, region: str, disk: bool) -> str:
     return "zerobas_" + gen.replace("+", "P") + ("_" + region if region else "") + ("_DISK" if disk else "")
 
 
-def basic_rom(gen: str, region: str) -> str:
-    """the main ROM with BASIC, or the turbo R's chip with it"""
+def main_rom_of(gen: str, region: str) -> str:
+    """the main ROM, or the turbo R's chip with it"""
+    if (gen, region) == ("MSX1", "EU"):
+        return MAIN_ROM
     return os.path.join(BUILD, gen.lower(), ("msxtr" if gen == "MSXTR" else "main") + ("" if region == BUILT[gen] else "_" + (region.lower() or "int")) + ".rom")
 
 
@@ -82,7 +72,7 @@ def shipped_name(path: str) -> str:
     """the file name in the package of a ROM a machine names: C-BIOS's own name for the ROM in that place"""
     for g in BUILT:
         for r in ("", "EU", "JP", "BR"):
-            if path == (MAIN_ROM if (g, r) == ("MSX1", "EU") else basic_rom(g, r)):
+            if path == main_rom_of(g, r):
                 return ("cbios_msxtr" if g == "MSXTR" else f"cbios_main_{g.lower()}") + (f"_{r.lower()}" if r else "") + ".rom"
     for g in ("msx2", "msx2+"):
         for f, name in (("logo.rom", "logo"), ("cbios-sub.rom", "sub")):
@@ -116,14 +106,20 @@ def disk_block(sub: int, disk_rom: str) -> str:
 
 def product(disk: bool, main_rom: str = MAIN_ROM, logo_rom: str = LOGO_ROM,
             disk_rom: str = DISK_ROM) -> str:
-    """zerobas_MSX1_EU[_DISK]: the hardware of C-BIOS's MSX1 EU machine, slot 3 expanded, and the VG-8020's
+    """zerobas_MSX1_EU[_DISK]: the hardware of C-BIOS's MSX1 EU machine, slot 3 expanded for the disk only, and the VG-8020's
     PSG model (the reference: port-direction bits honoured, which also lets a probe press joystick
     triggers 1..4 the scriptable way; zerobas's ROM never sets them)."""
     code, desc = (("zerobas MSX1 EU, disk", "zerobas, the clean-room MSX1 BASIC, on C-BIOS, with zerobas's "
                    "Disk BASIC and one disk drive.") if disk else
                   ("zerobas MSX1 EU", "zerobas, the clean-room MSX1 BASIC, on C-BIOS: an MSX1 with no disk "
                    "drive."))
-    slot1 = disk_block(1, disk_rom) if disk else '      <secondary slot="1"/>'
+    ram = '<RAM id="Main RAM"><mem base="0x0000" size="0x10000"/></RAM>'
+    slot3 = f"""      <secondary slot="0">
+        {ram}
+      </secondary>
+{disk_block(1, disk_rom)}
+      <secondary slot="2"/>
+      <secondary slot="3"/>""" if disk else f"      {ram}"
     # no double hyphen inside an XML comment: a conforming reader refuses the file
     return f"""<?xml version="1.0" ?>
 <!DOCTYPE msxconfig SYSTEM 'msxconfig2.dtd'>
@@ -147,12 +143,7 @@ def product(disk: bool, main_rom: str = MAIN_ROM, logo_rom: str = LOGO_ROM,
     <primary external="true" slot="1"/>
     <primary external="true" slot="2"/>
     <primary slot="3">
-      <secondary slot="0">
-        <RAM id="Main RAM"><mem base="0x0000" size="0x10000"/></RAM>
-      </secondary>
-{slot1}
-      <secondary slot="2"/>
-      <secondary slot="3"/>
+{slot3}
     </primary>
     <PPI id="ppi"><io base="0xA8" num="4"/><sound><volume>16000</volume></sound>
       <key_ghosting>false</key_ghosting><keyboard_type>int</keyboard_type>
@@ -178,22 +169,25 @@ def retitle(xml: str, code: str, description: str) -> str:
     return head + sep + rest
 
 
-def staging(gen: str, region: str) -> tuple[str, str, int]:
-    """(the machine without a disk, the one with it, the disk's subslot) from C-BIOS's own machine file"""
-    config = config_name(gen, region) + ".xml"
-    xml = open(os.path.join(CBIOS_CONFIGS, config)).read()
-    xml = re.sub(r"\s*<!--sha1:[^>]*-->", "", xml)
+def rom_path(name: str) -> str:
+    """this tree's file for a ROM of C-BIOS, which its machine files call `name`"""
+    kind, gen, region = re.fullmatch(r"cbios_([a-z]+)(?:_(msx1|msx2\+?))?(?:_(\w+))?\.rom", name).groups()
+    if kind == "main":
+        return main_rom_of(gen.upper(), (region or "").upper())
+    if kind == "logo" and gen == "msx1":
+        return LOGO_ROM
+    if kind in ("logo", "sub"):
+        return os.path.join(BUILD, gen, "logo.rom" if kind == "logo" else "cbios-sub.rom")
+    if name not in CBIOS_ROMS:
+        raise SystemExit(f"install_machines: {name} is not among the C-BIOS ROMs this tool installs (CBIOS_ROMS)")
+    return os.path.join(CBIOS_BIN, name)
 
-    def repoint(m):
-        f = os.path.basename(m.group(1))
-        if f not in CBIOS_ROMS:
-            raise SystemExit(f"install_machines: {config} wants {f}, which is not among "
-                             f"the C-BIOS ROMs this tool installs (CBIOS_ROMS)")
-        return f"<filename>{os.path.join(CBIOS_BIN, f)}</filename>"
-    xml = re.sub(r"<filename>([^<]+)</filename>", repoint, xml)
-    label = f"C-BIOS {gen}{' ' + region if region else ''}"
-    xml = retitle(xml, f"{label} (zerobas staging)",
-                  f"{label}, built from zerobas's copy of the C-BIOS source; no BASIC.")
+
+def hardware(gen: str, region: str) -> tuple[str, str]:
+    """(the machine without a disk, the one with it) from C-BIOS's own machine file, on this tree's ROMs"""
+    xml = open(os.path.join(CBIOS_CONFIGS, config_name(gen, region) + ".xml")).read()
+    xml = re.sub(r"\s*<!--sha1:[^>]*-->", "", xml)
+    xml = re.sub(r"<filename>([^<]+)</filename>", lambda m: f"<filename>{rom_path(os.path.basename(m[1]))}</filename>", xml)
     slot3 = re.search(r'([ \t]*)<primary slot="3">.*?</primary>', xml, re.DOTALL)
     body = slot3.group(0)
     if "<secondary" not in body:
@@ -210,26 +204,12 @@ def staging(gen: str, region: str) -> tuple[str, str, int]:
         at = nxt.start() if nxt else body.rindex("\n", 0, body.rindex("</primary>")) + 1
         body = body[:at] + "%DISK%\n" + body[at:]
     with_disk = xml[:slot3.start()] + body.replace("%DISK%", disk_block(sub, DISK_ROM)) + xml[slot3.end():]
-    bare = xml[:slot3.start()] + body.replace("%DISK%", f'      <secondary slot="{sub}"/>') + xml[slot3.end():]
-    return bare, with_disk, sub
+    bare = xml if gen == "MSX1" else \
+        xml[:slot3.start()] + body.replace("%DISK%", f'      <secondary slot="{sub}"/>') + xml[slot3.end():]
+    return bare, with_disk
 
 
-def with_basic(xml: str, gen: str, region: str, disk: bool) -> str:
-    """a staging machine -> the one with zerobas's BASIC"""
-    g = gen.lower()
-    country = "_" + region.lower() if region else ""
-    roms = [(f"cbios_main_{g}{country}.rom", basic_rom(gen, region)), (f"cbios_logo_{g}.rom", os.path.join(BUILD, g, "logo.rom"))]
-    if gen == "MSX1":
-        roms[1] = (roms[1][0], LOGO_ROM)
-    elif gen == "MSXTR":    # one chip; the MSX2+'s logo
-        roms = [(f"cbios_msxtr{country}.rom", basic_rom(gen, region)), ("cbios_logo_msx2+.rom", os.path.join(BUILD, "msx2+", "logo.rom"))]
-    else:
-        roms.append((f"cbios_sub_{g}.rom", os.path.join(BUILD, g, "cbios-sub.rom")))
-    for rom, new in roms:
-        old = os.path.join(CBIOS_BIN, rom)
-        if xml.count(old) != 1:
-            raise SystemExit(f"install_machines: {xml.count(old)} x {rom} in the {gen} {region} staging machine, want 1")
-        xml = xml.replace(old, new)
+def titled(xml: str, gen: str, region: str, disk: bool) -> str:
     return retitle(xml, f"zerobas {gen} {region}".rstrip() + (", disk" if disk else ""),
                    f"zerobas's BASIC on C-BIOS's {gen}" + (", with zerobas's Disk BASIC and one disk drive." if disk else ", without a disk drive."))
 
@@ -256,7 +236,7 @@ def rensha(xml: str) -> str:
     Hardware only, no BIOS call; openMSX's setting is `renshaturbo`, 0 to 100, and 0 is off"""
     at = "  <MapperReadBackBits>"
     if xml.count(at) != 1:
-        raise SystemExit("install_machines: no place for the auto-fire in a Japanese MSX2+ staging machine")
+        raise SystemExit("install_machines: no place for the auto-fire in a Japanese MSX2+ machine")
     return xml.replace(at, """  <RenShaTurbo>
     <min_ints>47</min_ints>
     <max_ints>221</max_ints>
@@ -266,7 +246,7 @@ def rensha(xml: str) -> str:
 
 
 def turbor(xml: str, region: str) -> str:
-    """a turbo R from the MSX2+ staging machine of the same country: the S1990 with the R800, the
+    """a turbo R from the MSX2+ machine of the same country: the S1990 with the R800, the
     engine chip T9769C (one more wait at the VDP's ports on the Z80), the R800's timer, the pause port, the PCM, the memory chip and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
     numbers are those of openMSX's own turbo R configs. The disk controller stays the WD2793 our disk ROM drives."""
     country = "_" + region.lower() if region else ""
@@ -274,12 +254,13 @@ def turbor(xml: str, region: str) -> str:
         xml = rensha(xml)
     xml = re.sub(r"cbios-msx2\+\w*\.cmos", f"cbios-msxtr{country}.cmos", xml)
     # The main ROM, sub-ROM and kanji driver are blocks of one chip, and in DRAM mode the last 64 KB of RAM take their place.
-    for rom, first, last in ((f"cbios_main_msx2+{country}.rom", 40, 43), ("cbios_sub_msx2+.rom", 56, 57), ("cbios_kanji_driver.rom", 58, 61)):
-        xml, n = re.subn(r"( *)<rom>\s*<filename>[^<]*" + re.escape(rom) + r"</filename>\s*</rom>",
+    for rom, first, last in ((main_rom_of("MSX2+", region), 40, 43), (rom_path("cbios_sub_msx2+.rom"), 56, 57),
+                             (rom_path("cbios_kanji_driver.rom"), 58, 61)):
+        xml, n = re.subn(r"( *)<rom>\s*<filename>" + re.escape(rom) + r"</filename>\s*</rom>",
                          rf"\1<mappertype>DRAM</mappertype>\n\1<rom>\n\1  <firstblock>{first}</firstblock>\n"
                          rf"\1  <lastblock>{last}</lastblock>\n\1</rom>", xml)
         if n != 1:
-            raise SystemExit(f"install_machines: {n} x {rom} in the MSX2+ JP staging machine, want 1")
+            raise SystemExit(f"install_machines: {n} x {rom} in the MSX2+ {region} machine, want 1")
     for a, b in (("cbios_music.rom", "cbios_music_msxtr.rom"),
                  ("<type>MSX2+</type>", "<type>MSXturboR</type>"), ("<inverted>true<", "<inverted>false<"),
                  ("  <CassettePort/>\n", ""),
@@ -289,7 +270,7 @@ def turbor(xml: str, region: str) -> str:
                  ("<MemoryMapper ", "<PanasonicRAM "), ("</MemoryMapper>", "</PanasonicRAM>"),
                  ("  <MapperReadBackBits>", f"""  <PanasonicRom id="Firmware ROM">
     <rom>
-      <filename>{os.path.join(CBIOS_BIN, f"cbios_msxtr{country}.rom")}</filename>
+      <filename>{main_rom_of("MSXTR", region)}</filename>
     </rom>
   </PanasonicRom>
 
@@ -323,7 +304,7 @@ def turbor(xml: str, region: str) -> str:
 
   </devices>""")):
         if xml.count(a) != 1:
-            raise SystemExit(f"install_machines: {xml.count(a)} x {a!r} in the MSX2+ JP staging machine, want 1")
+            raise SystemExit(f"install_machines: {xml.count(a)} x {a!r} in the MSX2+ {region} machine, want 1")
         xml = xml.replace(a, b)
     # the slots of both turbo R models, which programs name by number: the main ROM in 0-0, MSX-MUSIC in 0-2, RAM in
     # 3-0, the sub-ROM in 3-1, the disk ROM in 3-2
@@ -336,10 +317,7 @@ def turbor(xml: str, region: str) -> str:
             f'      <secondary slot="{i}">\n{b}      </secondary>\n' if b else f'      <secondary slot="{i}"/>\n'
             for i, b in enumerate(parts)) + "    </primary>\n"
     xml = xml.replace(slot["3"].group(0), primary("3", [sub["2"], sub["0"], sub.get("3", ""), ""]))
-    xml = xml.replace(slot["0"].group(0), primary("0", [main_rom, "", sub["1"], ""]))
-    label = f"C-BIOS MSX turbo R {region}".rstrip()
-    return retitle(xml, f"{label} (zerobas staging)",
-                   f"{label}, built from zerobas's copy of the C-BIOS source; no BASIC.")
+    return xml.replace(slot["0"].group(0), primary("0", [main_rom, "", sub["1"], ""]))
 
 
 def cf3300_rig(share_machines: str) -> str:
@@ -388,33 +366,22 @@ def music_extension() -> str:
 # names older trees installed; reported, never deleted (removing files from someone's openMSX folder is not
 # this tool's call)
 STALE = ("C-BIOS_MSX1*_BASIC*.xml", "C-BIOS_MSX1*_REPACK_*.xml", "C-BIOS_MSX1*_TAPE.xml", "CBIOS2_*.xml",
-         "ZEROBAS_MAIN_EU_PROBE.xml", "ZEROBAS_OVF_PROBE.xml")
+         "ZEROBAS_MAIN_EU_PROBE.xml", "ZEROBAS_OVF_PROBE.xml", "zerobas_CBIOS_*.xml")
 
 
-def every_machine() -> tuple[dict[str, str], dict[str, str]]:
-    """(name -> machine file, name -> a remark) of every variant, from this repository alone"""
+def every_machine() -> dict[str, str]:
+    """name -> machine file of every variant, from this repository alone"""
     out: dict[str, str] = {}
-    notes: dict[str, str] = {}
-    out["zerobas_MSX1_EU"] = product(False)
-    out["zerobas_MSX1_EU_DISK"] = product(True)
-    for gen, region in STAGING:
-        bare, with_disk, sub = staging(gen, region)
-        out[staging_name(gen, region, False)] = bare
-        out[staging_name(gen, region, True)] = with_disk
-        notes[staging_name(gen, region, True)] = f"disk in 3-{sub}"
-        kinds = [(gen, bare, with_disk)]
+    for gen, region in CONFIGS:
+        both = hardware(gen, region)
+        kinds = [(gen, both)]
         if gen == "MSX2+":
-            kinds.append(("MSXTR", turbor(bare, region), turbor(with_disk, region)))
-            out[staging_name("MSXTR", region, False)], out[staging_name("MSXTR", region, True)] = kinds[1][1:]
-            notes[staging_name("MSXTR", region, True)] = "disk in 3-2"
-        for g, *both in kinds:
-            if (g, region) != ("MSX1", "EU"):       # that one is product()
-                for disk, xml in enumerate(both):
-                    out[basic_name(g, region, bool(disk))] = with_basic(xml, g, region, bool(disk))
-    for name in out:
-        gen = re.match(r"zerobas_(?:CBIOS_)?(MSXTR|MSX2\+|MSX2P|MSX2|MSX1)(?:_|$)", name).group(1).replace("2P", "2+")
-        out[name] = ram_start(out[name], gen)
-    return out, notes
+            kinds.append(("MSXTR", tuple(turbor(xml, region) for xml in both)))
+        for g, pair in kinds:
+            for disk, xml in enumerate(pair):
+                xml = product(bool(disk)) if (g, region) == ("MSX1", "EU") else titled(xml, g, region, bool(disk))
+                out[machine_name(g, region, bool(disk))] = ram_start(xml, g)
+    return out
 
 
 def main() -> int:
@@ -431,7 +398,7 @@ def main() -> int:
     user_share = openmsx_paths.find_user_share()
     machines = os.path.join(user_share, "machines")
 
-    out, notes = every_machine()
+    out = every_machine()
     out["National_CF-3300_ZEROBASDISK"] = cf3300_rig(share_machines)
     if only:
         unknown = only - set(out)
@@ -439,8 +406,8 @@ def main() -> int:
             ap.error(f"unknown machine(s): {', '.join(sorted(unknown))}")
         out = {k: v for k, v in out.items() if k in only}
 
-    need = [p for p in (MAIN_ROM, LOGO_ROM, DISK_ROM, KANJI_ROM) if not os.path.isfile(p)]
-    need += [p for g in BUILT for r in ("", "EU", "JP", "BR") if (g, r) != ("MSX1", "EU") and not os.path.isfile(p := basic_rom(g, r))]
+    need = [p for p in (LOGO_ROM, DISK_ROM, KANJI_ROM) if not os.path.isfile(p)]
+    need += [p for g in BUILT for r in ("", "EU", "JP", "BR") if not os.path.isfile(p := main_rom_of(g, r))]
     need += [p for g in ("msx2", "msx2+") for f in ("logo.rom", "cbios-sub.rom") if not os.path.isfile(p := os.path.join(BUILD, g, f))]
     need += [os.path.join(CBIOS_BIN, f) for f in CBIOS_ROMS if not os.path.isfile(os.path.join(CBIOS_BIN, f))]
     if need and not a.dry_run:
@@ -453,7 +420,7 @@ def main() -> int:
     os.makedirs(machines, exist_ok=True)
     for name, xml in out.items():
         openmsx_paths.publish(os.path.join(machines, name + ".xml"), xml)
-        print(f"installed: {name}" + (f"  ({notes[name]})" if name in notes else ""))
+        print(f"installed: {name}")
     if not only:
         ext = os.path.join(user_share, "extensions")
         os.makedirs(ext, exist_ok=True)

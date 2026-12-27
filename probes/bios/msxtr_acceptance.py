@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # CLEAN-ROOM: runs our own probe cartridges on the FS-A1GT and on C-BIOS built from this tree; compares the capture
 # bytes the probes write to RAM. No reference ROM byte is read.
-"""msxtr-acceptance: C-BIOS's turbo R calls (zerobas_CBIOS_MSXTR_JP_DISK) against the Panasonic FS-A1GT.
+"""msxtr-acceptance: C-BIOS's turbo R calls (zerobas_MSXTR_JP_DISK) against the Panasonic FS-A1GT.
 
 The CPU probes record timings, the slot RAM sits in and cells the timer interrupt writes, so their captures never agree
 byte for byte. This gate compares the fields the pages in docs/turbor specify and names each that differs:
@@ -40,7 +40,7 @@ import omsx_preflight  # noqa: E402
 import openmsx_paths  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 
-MACHINE = "zerobas_MSXTR_JP_DISK" if os.environ.get("ZEROBAS_BIOS_HOST") == "basic" else "zerobas_CBIOS_MSXTR_JP_DISK"
+MACHINE = "zerobas_MSXTR_JP_DISK"
 DISK = os.path.join(REPO, "build", "zerobas-dos-720k.dsk")
 # the PCM inputs, built on each run; under the probes' temp root, where a recording's key holds a file's content, not its path
 WAVS = os.path.join(tempfile.gettempdir(), f"pcmwav_{os.getpid()}")
@@ -281,9 +281,9 @@ def check():
             print(f"{'FAIL' if bad else 'ok  '} {probe}: {PROBES[probe][0]} case(s)" + "".join("\n     " + b for b in bad[:12]))
             worst = max(worst, 1 if bad else 0)
         for name, job, cpu, state, want in (
-                ("start-up without a disk", boots[0], "r800 0 128 ", "R800 in DRAM mode, $FCB1 $80", "No cartridge found"),
-                ("start-up with 64 KB of RAM in a cartridge", boots[2], "r800 0 128 ", "R800 in DRAM mode, $FCB1 $80", "No cartridge found"),
-                ("start-up with a 512 KB memory mapper in a cartridge", boots[3], "r800 0 128 ", "the same", "No cartridge found"),
+                ("start-up without a disk", boots[0], "r800 0 128 ", "R800 in DRAM mode, $FCB1 $80", " Ok "),
+                ("start-up with 64 KB of RAM in a cartridge", boots[2], "r800 0 128 ", "R800 in DRAM mode, $FCB1 $80", " Ok "),
+                ("start-up with a 512 KB memory mapper in a cartridge", boots[3], "r800 0 128 ", "the same", " Ok "),
                 ("zerobas-dos from a disk", boots[1], "z80 96 2 ", "Z80, $FCB1 $02", "A>")):
             got = job.result()
             # port $A5 is left at 3, sound on, as the FS-A1GT and FS-A1ST do (evidence/pcmboot_probe.out)

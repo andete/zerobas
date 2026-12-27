@@ -41,6 +41,10 @@ switch the `ON STOP GOSUB` trap for the Ctrl-STOP key.
   resumes inside it; `END` would finish it.
 - **The message appears on the text screen.** A `STOP` in a `SCREEN 2`
   program returns to the text screen first, as an error message does.
+- **A program in a cartridge cannot be stopped with the keys.** Ctrl-STOP and
+  STOP do nothing while it runs, `ON STOP GOSUB` does not see them either, and
+  they stay off after it has ended. `BASROM` (`&HFBB1`) is not 0 then. The
+  statement `STOP` works as always.
 - **Music stops.** A `PLAY` still sounding is silenced, and `CONT` does not
   bring it back.
 - **Common errors: not applicable.** `STOP` has no arguments to get wrong;

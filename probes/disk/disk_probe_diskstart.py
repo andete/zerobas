@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""nobasicstart-acceptance: what a C-BIOS machine without BASIC does when no disk starts.
+"""A machine with a drive comes to BASIC, whatever is in the drive.
 
-    disk_probe_nobasicstart.py [MACHINE ...]
+    disk_probe_diskstart.py [MACHINE ...]
 
 Three starts per machine: drive A empty, a disk whose boot sector returns, and one whose boot sector goes to BASIC (`jp $4022`, what
 the boot code of a disk without MSXDOS.SYS does): the disk ROM leaves a mark at $F33D and restarts the machine, and the BIOS must
 keep that mark, or the disk starts again for ever. The disk ROM asks the date on a machine without a
 clock chip (MSX1) and reads the chip on one that has it; RETURN is typed.
-There is no BASIC to start, so H.RUNC must return, and C-BIOS then shows "No cartridge found."; the CPU must be in
-C-BIOS's ROM with its stack in RAM ten seconds later. Exit 0 when every start does, 1 otherwise, 2 without a reading.
-CLEAN-ROOM: our own ROMs and C-BIOS only; the screen, PC and SP are read.
+Ten seconds later BASIC's start-up text is on the screen and the stack is in RAM. Exit 0 when every start does, 1 otherwise, 2 without a reading.
+CLEAN-ROOM: our own ROMs only; the screen, PC and SP are read.
 """
 import os
 import subprocess
@@ -23,8 +22,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_preflight  # noqa: E402
 
-MACHINES = ["zerobas_CBIOS_MSX1_EU_DISK", "zerobas_CBIOS_MSX2_EU_DISK", "zerobas_CBIOS_MSX2+_JP_DISK"]
-WANT = "No cartridge found."
+MACHINES = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]
+WANT = "Bytes free"
 
 TCL = r'''set throttle off
 set o [open {@OUT@} w]
@@ -63,7 +62,7 @@ def disk(path, code):
 def start(job):
     machine, kind = job
     code = KINDS[kind]
-    with tempfile.TemporaryDirectory(prefix="nobasicstart_") as d:
+    with tempfile.TemporaryDirectory(prefix="diskstart_") as d:
         out, tcl, dsk = (os.path.join(d, n) for n in ("out", "run.tcl", "own.dsk"))
         if code:
             disk(dsk, code)
@@ -80,6 +79,7 @@ def start(job):
 
 
 def main():
+    os.environ["ZEROBAS_DATE_PROMPT"] = "keep"      # the question is one of the things looked at: the harness must not answer it
     jobs = [(m, k) for m in sys.argv[1:] or MACHINES for k in KINDS]
     with ThreadPoolExecutor(3) as pool:
         res = list(pool.map(start, jobs))
@@ -95,7 +95,7 @@ def main():
         if not ok:
             print("     the screen: " + " ".join(r[3][1].split())[:200])
             worst = max(worst, 1)
-    print(f"nobasicstart: {('PASS', 'FAIL', 'INSTRUMENT FAULT')[worst]} ({len(jobs)} starts)")
+    print(f"diskstart: {('PASS', 'FAIL', 'INSTRUMENT FAULT')[worst]} ({len(jobs)} starts)")
     return worst
 
 

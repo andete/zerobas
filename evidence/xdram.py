@@ -16,7 +16,7 @@ import tempfile                                       # noqa: E402
 import biosl_run as br                                # noqa: E402
 
 print("# command: python3 evidence/xdram.py\n# ticks of 3.9 us: 20480 reads of main ROM page 0, page 1, RAM; 512 calls of GETCPU, and through CALSLT")
-for machine in ("Panasonic_FS-A1GT", "zerobas_CBIOS_MSXTR_JP"):
+for machine in ("Panasonic_FS-A1GT", "zerobas_MSXTR_JP"):
     with tempfile.TemporaryDirectory(prefix="xdram_") as td:
         src = os.path.join(ROOT, "evidence/xdram.asm")
         g = br.run(machine, br.build(src, td), br.settings(open(src).read()), td)
