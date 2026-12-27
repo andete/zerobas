@@ -5,7 +5,7 @@
 ; basic/main.asm. It holds the binary operators (op_int, op_dbl, op_pow), the
 ; operands as doubles (op_right, dac_dbl, opd_dbl, dbl_int, int_bcd), the store coercions (fac_to_sng, fac_to_dbl),
 ; conversion of the FAC to integers (domain_convert_core, fac_to_int_*), signed integer
-; \ and MOD (signed_div_de_bc, signed_mod_de_bc), the cmp16_bits leaf that
+; \ and MOD (signed_div, signed_mod), the cmp16_bits leaf that
 ; must sit in the page-0 low region.
 ; The four operations themselves are basic/dacmath.asm. It also includes basic/biosfnk.asm.
 ; docs/concepts/numbers.md is the behavioural contract this file implements. No
@@ -618,16 +618,19 @@ opd_zleft:
 ; Signed \ and MOD
 ; =============================================================================
 
-; --- signed_div_de_bc: DE = dividend, BC = divisor, both int16 -> DE = the quotient, cut toward 0.
+; --- signed_div: DE = dividend, HL = divisor, both int16 -> DE = the quotient, cut toward 0, HL = twice the remainder
+; without a sign, FACTYP 2.
 ; -32768\-1 is +32768, which fits no int16: a single, no error (int_signed).
-; --- signed_mod_de_bc: the same -> DE = the remainder, with the dividend's sign.
+; --- signed_mod: the same -> DE = the remainder, with the dividend's sign.
 ; Divisor 0: Division by zero. Clobber A, B, C, D, E, H, L.
-signed_div_de_bc:
-                ld      a,b
+signed_div:
+                call    set_factyp2
+                ld      a,h
                 xor     d
                 call    sdivmod
+                add     hl,hl               ; for IDIV, the published entry (basic/numtext.asm)
                 jp      int_signed
-signed_mod_de_bc:
+signed_mod:
                 ld      a,d
                 call    sdivmod
                 ex      de,hl
@@ -636,12 +639,10 @@ signed_mod_de_bc:
 sdivmod:
                 and     $80
                 push    af
-                ld      a,b
-                or      c
+                ld      a,h
+                or      l
                 jp      z,err_div0
                 push    de
-                ld      h,b
-                ld      l,c
                 call    abs16
                 ld      b,h
                 ld      c,l

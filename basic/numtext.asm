@@ -113,19 +113,16 @@ nf_scale0:
                 ex      de,hl
                 ret
 
-nf_big:                                         ; 1E14 and up: `%` and the number as PRINT shows it, without its sign
-                ld      hl,DAC
-                res     7,(hl)
-                call    num_text
-                jp      nf_over
-
 nf_using:
                 bit     0,(hl)
                 jr      nz,nf_uexp
                 ld      a,d
                 sub     15
-                jp      p,nf_big
-                jr      nf_round
+                jp      m,nf_round
+                ld      hl,DAC                  ; 1E14 and up: `%` and the number as PRINT shows it, without its sign
+                res     7,(hl)
+                call    num_text
+                jp      nf_over
 nf_uexp:
                 push    bc
                 bit     2,(hl)
@@ -144,36 +141,51 @@ nf_rnd0:
                 add     a,d                     ; the first digit that is left out
                 jp      p,nf_rnd1
                 ld      e,0                     ; they all are
-                jp      nf_write
+nf_ready:
+                jp      nf_write                ; basic/numwrite.asm
 nf_rnd1:
                 cp      e
-                jp      nc,nf_write
+                jr      nc,nf_ready
                 ld      e,a
                 call    nf_at
                 cp      5
-                jp      c,nf_write
+                jr      c,nf_ready
 nf_up:
-                ld      a,e
-                or      a
-                jr      z,nf_carry
                 dec     e
+                jp      m,nf_carry              ; basic/expr.asm
                 ld      a,e
                 call    nf_at
                 inc     (hl)
                 cp      9
                 jr      z,nf_up
                 inc     e
-                jp      nf_write
-nf_carry:                                       ; 9.99 has become 10
-                ld      hl,FO_DIG
-                ld      (hl),1
-                inc     e
-                ld      a,(NF_FORM)
-                rra
-                jr      c,nf_carryexp
-                inc     d
-                jp      nf_write
-nf_carryexp:
-                ld      hl,NF_EXP
-                inc     (hl)
-                jp      nf_write                ; basic/numwrite.asm
+                jr      nf_ready
+
+; IDIV, the math pack's published entry: HL := DE divided by HL, two integers, FACTYP 2; DE = twice the remainder, without a sign.
+; -32768 divided by -1 is a single in DAC. HL = 0 is Division by zero. Page 0 alone, as IMULT. Evidence: evidence/idiv_probe.py.
+                ds      $31E6 - $, $00
+                call    signed_div
+                ex      de,hl
+                ret
+
+; --- udiv16: DE / BC -> DE = quotient, HL = remainder ----------------------
+; Restoring division: shift the dividend (DE) left into the remainder (HL) one
+; bit at a time, subtracting the divisor when it fits and setting the quotient
+; bit in DE's vacated low end. Counter in A (untouched by the body). 16 steps.
+udiv16:
+                ld      hl,0                ; remainder
+                ld      a,16
+udiv_lp:
+                ex      de,hl
+                add     hl,hl               ; DE <<= 1; CF = old bit15
+                ex      de,hl
+                adc     hl,hl               ; HL = HL<<1 | CF (32-bit shift of HL:DE)
+                inc     e                   ; the quotient's low bit; C-flag is off: BC is 32768 at most, so HL was less
+                sbc     hl,bc               ; HL -= divisor; CF set if it didn't fit
+                jr      nc,udiv_next
+                add     hl,bc               ; it did not go in: the remainder back, the bit 0
+                dec     e
+udiv_next:
+                dec     a
+                jr      nz,udiv_lp
+                ret

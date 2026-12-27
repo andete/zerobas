@@ -2980,10 +2980,14 @@ trcall-acceptance: machines
 fmmusic-acceptance: machines
 	python3 evidence/fmstmt_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
 	python3 evidence/fmsound_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
-# --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement and of USR, H.DIRD, IMULT ($3193); an extension's CMD, IPL, SET and ATTR$ ---
+# --- speedrest-acceptance: thirty statements timed on the four generations, each beside a real machine; ours may not be slower ---
+speedrest-acceptance: machines
+	python3 evidence/speedrest_probe.py
+# --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement and of USR, H.DIRD, IMULT ($3193), IDIV ($31E6); an extension's CMD, IPL, SET and ATTR$ ---
 cartentry-acceptance: machines
 	python3 evidence/callregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/imult_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 evidence/idiv_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/hookadd_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/hookregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/usrcall_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP

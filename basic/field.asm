@@ -458,8 +458,8 @@ cl_leaf:
                 dw      lg_xor
                 dw      lg_eqv
                 dw      lg_imp
-                dw      signed_mod_de_bc    ; MOD (DE = dividend, BC = divisor)
-                dw      signed_div_de_bc    ; \ (integer division)
+                dw      signed_mod          ; MOD (DE = dividend, HL = divisor)
+                dw      signed_div          ; \ (integer division)
     IF (PLUS_TOKEN-GT_TOKEN != 3) || (AND_TOKEN-GT_TOKEN != 8) || (MOD_TOKEN-GT_TOKEN != 13) || (IDIV_TOKEN-GT_TOKEN != 14) || (EQ_TOKEN != GT_TOKEN+1) || (LT_TOKEN != GT_TOKEN+2) || (POW_TOKEN != PLUS_TOKEN+4) || (IMP_TOKEN != AND_TOKEN+4)
                 db      CL_TOKEN_ORDER_CHANGED  ; cl_lvtab / cl_leaf / the id tests assume it
     ENDIF

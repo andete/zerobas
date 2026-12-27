@@ -42,3 +42,4 @@ bdos-nobasic-acceptance          # the same without BASIC, on the MSX-DOS boot d
 diskbasic-dos-acceptance         # Disk BASIC's GET(RDBLK) and PUT(WRBLK): the round trip boots the MSX-DOS disk
 dskfmt-acceptance CHOICES=1,4    # FORMAT at its two extremes (1 side x 40, 2 x 80), on the MSX-DOS boot disk, slow
 fmtdos-acceptance CHOICES=1,4    # FORMAT under MSX-DOS at the same two extremes, slow
+speedrest-acceptance     # times the reference machines themselves, not recorded

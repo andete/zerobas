@@ -125,7 +125,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   digits in the variable's mantissa bytes (`00 10 00 00 ...`) where zerobas stores eight zero bytes; `"1D-65"`
   agrees. `READ` behaves the same way (the argument of case KNM SN S 1E-65: `00 10 00 00` on the reference, four
   zeros here). Only `VARPTR` / `PEEK` (or `MKD$`) can see it; `STR$` of either is `" 0"`.
-- **`"-32768%"`** (rule R-VAL-SUFFIX, cases KNM VL 189, 192; [D-VALPCT](../../todo/open/D-VALPCT.md)).
+- **`"-32768%"`** (rule R-VAL-SUFFIX, cases KNM VL 189, 192; [D-VALPCT](../../todo/done/D-VALPCT.md)).
   `VAL("-32768%")` and `VAL("-32768.5%")` are −32768 on the VG-8020 and `Overflow` (error 6) here: zerobas
   tests `%`'s range on the magnitude. Every other `%` case agrees (`"32768%"`, `"-32769%"`, `"32767.9%"`,
   `"-1.5%"`).

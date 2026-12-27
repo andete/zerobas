@@ -27,7 +27,7 @@ CASES = {
     "in a name, before a digit": f'"10 A"{C}"1"', "behind GOTO": f'"10 GOTO"{C}"12"', "behind a remark\'s mark": f'"10 \'A"{C}"B"', "behind REM": f'"10 REM A"{C}"B"', "in a string": f'"10 "CHR$(34)"A"{C}CHR$(34){C}"B"',
     "in CALL\'s name": f'"10 CALL A"{C}"B"', "behind CALL\'s name": f'"10 CALL A("{C}"B)"', "in DATA and behind it": f'"10 DATA A"{C}":B"{C}"C"', "behind _": f'"10 _A"{C}"B"', "before ELSE": f'"10 "{C}"ELSE"{C}"5"',
 }
-# Ours, known: in a CALL name only the 1 goes, not the character after it (todo/open/D-CALLGRAPH.md).
+# Ours, known: in a CALL name only the 1 goes, not the character after it (todo/done/D-CALLGRAPH.md).
 OWN = {"loaded, in a CALL name, 1 to 9": ("1: ca 20 41,", "1: ca 20 41 42,")}
 PLACES = {"in a name": ('" A"', '"B"', "1234"), "in a keyword": ('" PRI"', '"NT"', "1234"), "in a CALL name": ('" CALL A"', '"B"', "1234"), "in a hexadecimal number": ('" &H1"', '"2"', "1234"), "at the end": ('" A"', '""', "1234"),
           "at the start": ('" "', '"PRINT"', "14"), "in a line number": ('" GOTO 1"', '"2"', "14"), "in a number": ('" A=3"', '"2"', "14"), "in a string": ('" ";CHR$(34);"A"', '"B";CHR$(34)', "14"), "in REM": ('" REM A"', '"B"', "14"), "in DATA": ('" DATA A"', '"B"', "14")}

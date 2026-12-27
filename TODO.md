@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (131)
+## Open (126)
 
 ### TIER 1 (12)
 
@@ -35,8 +35,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (8)
+### TIER 4 (9)
 
+- [ ] **D-DISKTURN — On an MSX2 `SAVE`, a new file and `BLOAD` wait for turns of the disk; `DSKF` is slow everywhere** -> [D-DISKTURN](todo/open/D-DISKTURN.md) <!-- item:open/D-DISKTURN -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
 - [ ] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
@@ -55,11 +56,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (67)
+### TIER 6 (61)
 
-- [ ] **D-PLAYERRNEXT — After a PLAY that failed in its second voice, the VG-8020's next PLAY fails too** -> [D-PLAYERRNEXT](todo/open/D-PLAYERRNEXT.md) <!-- item:open/D-PLAYERRNEXT -->
 - [ ] **D-FNAMEODD — two odd file names: `":"` without a disk, and `"A B"` with one** -> [D-FNAMEODD](todo/open/D-FNAMEODD.md) <!-- item:open/D-FNAMEODD -->
-- [ ] **D-AMPBBLANK — a blank behind a `&B` number ends the expression on the VG-8020** -> [D-AMPBBLANK](todo/open/D-AMPBBLANK.md) <!-- item:open/D-AMPBBLANK -->
 - [ ] **D-Z80FLOWADDR — `make z80flow-report` stops: its hand-written addresses are old** -> [D-Z80FLOWADDR](todo/open/D-Z80FLOWADDR.md) <!-- item:open/D-Z80FLOWADDR -->
 - [ ] **D-CLEARTOP — After `CLEAR n,address` the VG-8020 has one more byte of string space, until a collection** -> [D-CLEARTOP](todo/open/D-CLEARTOP.md) <!-- item:open/D-CLEARTOP -->
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
@@ -74,8 +73,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays** -> [D-DPBMOVE](todo/open/D-DPBMOVE.md) <!-- item:open/D-DPBMOVE -->
 - [ ] **D-F371VEC — Vectors $F371 / $F374 read $C9 on zerobas; the CF-3300 holds JP $F327 / JP $F32C** -> [D-F371VEC](todo/open/D-F371VEC.md) <!-- item:open/D-F371VEC -->
 - [ ] **D-NOMEDIAID — A FAT without an MSX media ID: zerobas reads it through the BPB, the CF-3300 does not** -> [D-NOMEDIAID](todo/open/D-NOMEDIAID.md) <!-- item:open/D-NOMEDIAID -->
-- [ ] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here** -> [D-INTNEGTYPE](todo/open/D-INTNEGTYPE.md) <!-- item:open/D-INTNEGTYPE -->
-- [ ] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020** -> [D-VALPCT](todo/open/D-VALPCT.md) <!-- item:open/D-VALPCT -->
 - [ ] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows** -> [D-VALEXP](todo/open/D-VALEXP.md) <!-- item:open/D-VALEXP -->
 - [ ] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
 - [ ] **D-CALSLTIY — IY in a CALLF target (and in a target in an expanded slot) differs from the references'** -> [D-CALSLTIY](todo/open/D-CALSLTIY.md) <!-- item:open/D-CALSLTIY -->
@@ -96,7 +93,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-GRPPRTSETC — GRPPRT draws each set glyph bit as one SETC; GRPPRT.md R-GP-VRAM says otherwise** -> [D-GRPPRTSETC](todo/open/D-GRPPRTSETC.md) <!-- item:open/D-GRPPRTSETC -->
 - [ ] **D-C032TEXT — Text facts to check: FSTPOS on scroll, BUFMIN, LINL40 / LINL32 at start, CLS sizes** -> [D-C032TEXT](todo/open/D-C032TEXT.md) <!-- item:open/D-C032TEXT -->
 - [ ] **D-C032GFX — Graphics facts to check: SETC in SCREEN 3, CLRSPR in SCREEN 0, INIT32's order** -> [D-C032GFX](todo/open/D-C032GFX.md) <!-- item:open/D-C032GFX -->
-- [ ] **D-CALLGRAPH — A graphic character in a CALL name leaves its letter behind** -> [D-CALLGRAPH](todo/open/D-CALLGRAPH.md) <!-- item:open/D-CALLGRAPH -->
 - [ ] **D-C032INPUT — Input facts to check: BREAKX on CTRL+STOP, ISCNTC / CKCNTC idle, OUTDO with PRTFLG** -> [D-C032INPUT](todo/open/D-C032INPUT.md) <!-- item:open/D-C032INPUT -->
 - [ ] **D-INIREGS — INIGRP / INIMLT return other DE and HL on zerobas** -> [D-INIREGS](todo/open/D-INIREGS.md) <!-- item:open/D-INIREGS -->
 - [ ] **D-TAPECORPUSNOISE — Tape corpus per-title difference counts swing with timing, not only correctness** -> [D-TAPECORPUSNOISE](todo/open/D-TAPECORPUSNOISE.md) <!-- item:open/D-TAPECORPUSNOISE -->
@@ -115,7 +111,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-BADCLUSTER — A cluster chain past the volume loads empty, silently; the CF-3300 says Disk offline** -> [D-BADCLUSTER](todo/open/D-BADCLUSTER.md) <!-- item:open/D-BADCLUSTER -->
 - [ ] **D-DSKISECT — A sector past the disk's end: DSKI$ / DSKO$ error here, silent success on references** -> [D-DSKISECT](todo/open/D-DSKISECT.md) <!-- item:open/D-DSKISECT -->
 - [ ] **D-SECBUF — SECBUF ($F34D) is 0 on zerobas DISK; the CF-3300 sets $EF95, the NMS 1200 $EF97** -> [D-SECBUF](todo/open/D-SECBUF.md) <!-- item:open/D-SECBUF -->
-- [ ] **D-TEMPD10 — Ten nested pending string temporaries: String formula too complex on VG-8020 only** -> [D-TEMPD10](todo/open/D-TEMPD10.md) <!-- item:open/D-TEMPD10 -->
 - [ ] **D-SYSBOOTERR — CALL SYSTEM with MSXDOS.SYS deleted: CF-3300 loops on Boot error; zerobas restarts** -> [D-SYSBOOTERR](todo/open/D-SYSBOOTERR.md) <!-- item:open/D-SYSBOOTERR -->
 - [ ] **D-SYSLATE — MSX-DOS disk inserted after power-on: CALL SYSTEM restarts BASIC on CF-3300, errors here** -> [D-SYSLATE](todo/open/D-SYSLATE.md) <!-- item:open/D-SYSLATE -->
 - [ ] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
@@ -166,8 +161,14 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (337)
+## Done (343)
 
+- [x] **D-TEMPD10 — Ten nested pending string temporaries: String formula too complex on VG-8020 only** -> [D-TEMPD10](todo/done/D-TEMPD10.md) <!-- item:done/D-TEMPD10 -->
+- [x] **D-CALLGRAPH — A graphic character in a CALL name leaves its letter behind** -> [D-CALLGRAPH](todo/done/D-CALLGRAPH.md) <!-- item:done/D-CALLGRAPH -->
+- [x] **D-PLAYERRNEXT — After a PLAY that failed in its second voice, the VG-8020's next PLAY fails too** -> [D-PLAYERRNEXT](todo/done/D-PLAYERRNEXT.md) <!-- item:done/D-PLAYERRNEXT -->
+- [x] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here** -> [D-INTNEGTYPE](todo/done/D-INTNEGTYPE.md) <!-- item:done/D-INTNEGTYPE -->
+- [x] **D-AMPBBLANK — a blank behind a `&B` number ends the expression on the VG-8020** -> [D-AMPBBLANK](todo/done/D-AMPBBLANK.md) <!-- item:done/D-AMPBBLANK -->
+- [x] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020** -> [D-VALPCT](todo/done/D-VALPCT.md) <!-- item:done/D-VALPCT -->
 - [x] **D-POWERONRAM — the machine descriptions start with RAM at $FF; real machines alternate $00 and $FF** -> [D-POWERONRAM](todo/done/D-POWERONRAM.md) <!-- item:done/D-POWERONRAM -->
 - [x] **build/disk.rom pad-only damage is invisible on purpose** -> [X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE](todo/done/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE.md) <!-- item:done/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE -->
 - [x] **The inline decoded form is measured undecidable, a standing hole rather than a closed item** -> [X-THE-INLINE-DECODED-FORM-IS-MEASURED](todo/done/X-THE-INLINE-DECODED-FORM-IS-MEASURED.md) <!-- item:done/X-THE-INLINE-DECODED-FORM-IS-MEASURED -->

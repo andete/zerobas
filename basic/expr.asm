@@ -310,10 +310,8 @@ cl_red_int:
                 cp      MOD_TOKEN-GT_TOKEN
                 jp      c,lg_apply
                 push    bc
-                ld      b,d
-                ld      c,e                 ; BC = the divisor
-                ex      de,hl               ; DE = the dividend
-                ; z80flow: targets signed_mod_de_bc signed_div_de_bc
+                ex      de,hl               ; DE = the dividend, HL = the divisor
+                ; z80flow: targets signed_mod signed_div
                 ret
 
 ; --- shift: B = the incoming code, C = its id, HL = the top (it goes back) --
@@ -1271,26 +1269,19 @@ vptr_unset:
                 call    vptr_close
                 jp      err_illegal
 
-; --- udiv16: DE / BC -> DE = quotient, HL = remainder ----------------------
-; Restoring division: shift the dividend (DE) left into the remainder (HL) one
-; bit at a time, subtracting the divisor when it fits and setting the quotient
-; bit in DE's vacated low end. Counter in A (untouched by the body). 16 steps.
-udiv16:
-                ld      hl,0                ; remainder
-                ld      a,16
-udiv_lp:
-                ex      de,hl
-                add     hl,hl               ; DE <<= 1; CF = old bit15
-                ex      de,hl
-                adc     hl,hl               ; HL = HL<<1 | CF (32-bit shift of HL:DE)
-                inc     e                   ; the quotient's low bit; C-flag is off: BC is 32768 at most, so HL was less
-                sbc     hl,bc               ; HL -= divisor; CF set if it didn't fit
-                jr      nc,udiv_next
-                add     hl,bc               ; it did not go in: the remainder back, the bit 0
-                dec     e
-udiv_next:
-                dec     a
-                jr      nz,udiv_lp
-                ret
+; nf_carry -- the rounding of a number's text (basic/numtext.asm): 9.99 has become 10.
+nf_carry:
+                ld      hl,FO_DIG
+                ld      (hl),1
+                ld      e,1
+                ld      a,(NF_FORM)
+                rra
+                jr      c,nf_carryexp
+                inc     d
+                jp      nf_write
+nf_carryexp:
+                ld      hl,NF_EXP
+                inc     (hl)
+                jp      nf_write                ; basic/numwrite.asm
 
 

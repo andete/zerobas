@@ -1,4 +1,4 @@
-- [ ] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020**
+- [x] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020**
       (Found 2026-11-24 by D-KWSPEC's goldfish pass 1 on VAL.)
       🎚️ TIER 6 — one value at one edge: a `%`-marked string at exactly -32768 (or -32768.x), an error where the
       reference returns a number.
@@ -13,3 +13,4 @@
       typed `-32768%` in a program line is a unary minus on 32768%, a different path). The acceptance is rule
       R-VAL-SUFFIX and its control "% an overflow from a magnitude of 32768 -- zerobas's rule" in
       [`knum_controls.py`](../../probes/basic/spec/knum_controls.py) (FALSE on 2 of the reference's cases).
+      ✅ **CLOSED 2026-12-27**: kept as it is. Measured again: the VG-8020 still -32768, ours `Overflow`, in `VAL` and in `DATA`. The number reader sees the digits without the sign; the repair is about 20 bytes and its piece has 1. Rare; on [the page of known differences](../../docs/known-differences.md) and on VAL's.

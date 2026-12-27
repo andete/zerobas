@@ -191,7 +191,7 @@ reference's cases: “operands rounded half away from zero (not truncated)” is
 
 The operator-precedence loop in [basic/expr.asm](../../basic/expr.asm) looks
 the token up in `cl_lvtab` ([basic/island-0160.asm](../../basic/island-0160.asm)); the
-remainder is `signed_mod_de_bc` and the integer conversion
+remainder is `signed_mod` and the integer conversion
 `fac_to_int_strict_reset`, both in
 [basic/float-arith.asm](../../basic/float-arith.asm).
 

@@ -1,4 +1,4 @@
-- [ ] **D-TEMPD10 — Ten nested pending string temporaries: String formula too complex on VG-8020 only**
+- [x] **D-TEMPD10 — Ten nested pending string temporaries: String formula too complex on VG-8020 only**
       🎚️ TIER 6 — which of an error and a value a deep string expression gets.
       🤖 **AUTONOMOUS** — measured.
       📏 [`fnstrtemp_run.out`](../../evidence/fnstrtemp_run.out) `ctl` row: `X$=MID$("Z",1)+(` x k
@@ -31,3 +31,4 @@
       📝 **2026-12-22**: the warning above no longer applies. No operation writes through a temp's pointer any more (sh_append and she_snap_keep
         are gone), and a literal kept across another evaluation does take a slot that points into the program text (`str_hold`). Still open:
         the innermost literal, which nothing keeps, takes none here and one on the VG-8020.
+      ✅ **CLOSED 2026-12-27**: kept as it is. Measured again: at ten the VG-8020 says `String formula too complex`, ours gives the text. A program that works there works here, and a slot per constant would make every string expression slower. On [the page of known differences](../../docs/known-differences.md).

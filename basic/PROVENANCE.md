@@ -3763,7 +3763,7 @@ only, lean 16 KB `basic.rom` byte-identical (pinned).
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| `signed_div_de_bc`/`signed_mod_de_bc`: truncating signed division/remainder built around the existing unsigned `udiv16` magnitude divide; divisor 0 → FPERR=2 | — | own design; truncating-toward-zero + remainder-takes-dividend's-sign is oracle-pinned (§10.4: `7\2`→`3`, `-7\2`→`-3`, `7\-2`→`-3`, `-7 mod 2`→`-1`) | sourced |
+| `signed_div`/`signed_mod`: truncating signed division/remainder built around the existing unsigned `udiv16` magnitude divide; divisor 0 → FPERR=2 | — | own design; truncating-toward-zero + remainder-takes-dividend's-sign is oracle-pinned (§10.4: `7\2`→`3`, `-7\2`→`-3`, `7\-2`→`-3`, `-7 mod 2`→`-1`) | sourced |
 | Quirk: `-32768\-1` → true magnitude 32768 does not fit int16 → silently promotes to a double `32768.0` (no Overflow) | — | oracle-pinned (§10.4, the one case where signed division's own result escapes int16) | sourced |
 
 ### Runtime error surface (D-F2-1)

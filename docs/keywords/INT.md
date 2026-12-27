@@ -94,7 +94,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 - **The result's type, for a negative argument with a fraction** (rule R-INT-NEGFRAC, 24 cases; R-INT-ODD, KMA FX 68;
   R-INT-FORMS, KMA FX 55 `INT(-2.5)`): the VG-8020 returns the integer -1 between -1 and 0 and a double below -1;
-  zerobas keeps the argument's type -- [D-INTNEGTYPE](../../todo/open/D-INTNEGTYPE.md). The values agree. Nested, it
+  zerobas keeps the argument's type -- [D-INTNEGTYPE](../../todo/done/D-INTNEGTYPE.md). The values agree. Nested, it
   carries through: `INT(INT(...(-2.5)...))` 16 and 32 deep is the double -3 there, the single -3 here (rule
   R-INT-NEST, KMA FZ 4, 5).
 
@@ -204,7 +204,7 @@ loader refuses the run.
   maths probe). This page said the result keeps the argument's type; read
   through a `USR` routine, the reference's `INT` of a negative number with a
   fraction is the integer −1 or a double
-  ([D-INTNEGTYPE](../../todo/open/D-INTNEGTYPE.md)).
+  ([D-INTNEGTYPE](../../todo/done/D-INTNEGTYPE.md)).
 - **The tests could not see the result's precision** (found 2026-07-12, in the
   review of the first math slice). The double-precision path through `INT` was
   never exercised. zerobas turned out to be right — `INT(12345678.9#)` is

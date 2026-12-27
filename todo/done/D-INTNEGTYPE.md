@@ -1,4 +1,4 @@
-- [ ] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here**
+- [x] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here**
       (Found 2026-11-24 by D-KWSPEC's maths unit.)
       🎚️ TIER 6 — the values agree in every case; only the result's TYPE differs, which no PRINT tried shows.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
@@ -16,3 +16,4 @@
       ➡️ When picked up: `evmc_int` in basic/expr.asm (its "subtract 1 when a negative number lost a fraction" step, spec-basic-math-pack.md §9). The acceptance is
       R-INT-NEGFRAC and its control "the argument's own type -- zerobas's rule" in
       [`kmath_controls.py`](../../probes/basic/spec/kmath_controls.py) (FALSE on 24 of the reference's cases).
+      ✅ **CLOSED 2026-12-27**: kept as it is: the values agree, only the type of the result differs, and no program was found that can tell. On the page of INT.

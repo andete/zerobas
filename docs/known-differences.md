@@ -29,7 +29,10 @@ A difference that is not here and not on the page of its statement is a fault. P
 | The letters on the screen | the maker's font | C-BIOS's font | a font can be copyrighted |
 | The last digit of some results: `PRINT 2/1.4142135623731#` | `1.4142135623729` | `1.4142135623731` | zerobas's is the more exact one; so too for [`SQR`, `EXP`, `LOG`, `TAN`](concepts/numbers.md) |
 | [`VAL`](keywords/VAL.md) of 192 digits or more | 0 or a very small number | `Overflow` | the real machine counts the digits in one byte |
-| `VAL("-32768%")` | -32768 | `Overflow` | rare; not repaired |
+| `VAL("-32768%")`, and `DATA -32768%` | -32768 | `Overflow` | rare; not repaired |
+| [A blank behind a `&B` number](../evidence/ampb_blank.out): `PRINT &B101 +1` | prints 5 and 1; `IF &B1 THEN` is `Syntax error` | prints 6, and accepts the `IF` | a program that works there works here |
+| [Ten pieces of text waiting inside brackets](../evidence/tempd10_run.out) | `String formula too complex` when the last one is a constant | gives the text | a program that works there works here |
+| [`PLAY`](keywords/PLAY.md) after a `PLAY` that failed in its second or third string | fails once more, or plays only voice A | plays what it says | rare; not repaired |
 | [`RESUME NEXT`](keywords/RESUME.md) after a line with a number too many, `20 X=(1)10` | `RESUME without error` | goes on in the next line | rare; not repaired |
 | [`PLAY`](keywords/PLAY.md) with computed strings in two or three voices | plays longer than the notes given | plays the notes given | |
 | The start of the music after `PLAY` | after 126 ms, for 24 notes | after 45 ms | zerobas reads the string faster |
@@ -41,8 +44,8 @@ A difference that is not here and not on the page of its statement is a fault. P
 
 ## A program in machine code can see it
 
-- **Addresses inside the original BASIC ROM.** Not all work. Of the published ones some math routines are missing
-  ([D-BASICPUB](../todo/open/D-BASICPUB.md)); of the unpublished ones only some are there, and
+- **Addresses inside the original BASIC ROM.** Not all work. Of the 67 published math routines 8 are at their address. The other 59 are not;
+  none of 843 cartridges and 130 disks calls one of them in its first minute ([D-BASICPUB](../todo/open/D-BASICPUB.md)); of the unpublished ones only some are there, and
   [this list](game-internal-addresses.md) says which programs use them.
 - **[The hooks of BASIC](concepts/extension-hooks.md#differences-from-the-reference)** are called at the same places, some in another order.
 - **Registers a BIOS call is not documented to return** can hold something else. Each [BIOS page](bios/index.md) says so.
