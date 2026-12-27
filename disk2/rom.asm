@@ -175,7 +175,12 @@ clear:  ld (hl),0
 
 ; HIMEM goes down by BC, and with it what BASIC has laid out below it: the file buffers, all closed, their table, the string space and the
 ; stack's place. Interrupts are off. Changes all but IX and IY.
-lower:  ld (TMP + 2),bc
+lower:  push iy
+        ld hl,0
+        or a
+        sbc hl,bc
+        push hl
+        pop iy                  ; IY = -BC, for lo_get
         ld de,(FILTAB)          ; the table, to its new place
         ld h,d
         ld l,e
@@ -211,7 +216,10 @@ lo_lp:  push bc
         ld hl,NULBUF
         call lo_one
         ld hl,FILTAB
-lo_one: push hl                 ; the word at HL less (TMP + 2)
+        call lo_one
+        pop iy
+        ret
+lo_one: push hl                 ; IY is added to the word at HL
         call lo_get
         ex de,hl
         pop hl
@@ -219,7 +227,7 @@ lo_one: push hl                 ; the word at HL less (TMP + 2)
         inc hl
         ld (hl),d
         ret
-; HL = the word at HL, less (TMP + 2); DE = HL + 2. Changes AF, BC.
+; HL = the word at HL, plus IY; DE = HL + 2. Changes AF, BC.
 lo_get: ld c,(hl)
         inc hl
         ld b,(hl)
@@ -227,16 +235,14 @@ lo_get: ld c,(hl)
         ex de,hl
         ld h,b
         ld l,c
-        ld bc,(TMP + 2)
-        or a
-        sbc hl,bc
+        push iy
+        pop bc
+        add hl,bc
         ret
 
-; The stack goes down by BC, when it lies in the 2 KB below HIMEM; the stack pointer with it. Interrupts are off. Changes all but BC, IX, IY.
+; The stack goes down by BC, when it lies in the 2 KB below HIMEM; the stack pointer with it. Interrupts are off. Changes all but BC.
 stackdown:
-        pop de                  ; the way back
-        ld (TMP),de
-        ld (TMP + 2),bc
+        pop ix                  ; the way back
         ld hl,(HIMEM)
         or a
         sbc hl,sp
@@ -251,15 +257,18 @@ stackdown:
         push hl
         or a
         sbc hl,bc
-        ld (TMP + 4),hl
+        push hl
+        pop iy                  ; the stack pointer then
         ex de,hl
         pop hl
         pop bc
         ldir
-        ld sp,(TMP + 4)
-        ld bc,(TMP + 2)
-sd_x:   ld hl,(TMP)
-        jp (hl)
+        ld sp,iy
+        or a                    ; the two went up together: they still differ by what BC was
+        sbc hl,de
+        ld b,h
+        ld c,l
+sd_x:   jp (ix)
 
 ; Page 2 as ramslot found it, from C and IX. Changes AF.
 ram_off:
@@ -341,8 +350,11 @@ st_dos2:
         ld bc,INITTOP - DOS2TOP
         call stackdown
         call lower
-        pop hl
-        ld (TMP + 6),hl
+        pop de
+        ld hl,DTA               ; from here on `down` works
+        or a
+        sbc hl,de
+        ld (SSECBUF),hl
         call ramslot
         push bc
         push ix
@@ -563,7 +575,7 @@ alters: ld a,(0C000h)
         or a
         ret
 
-; The kernel into its place. C = the slot, D = the segments, (TMP + 6) = how much lower the page-3 part lies than its nominal place.
+; The kernel into its place. C = the slot, D = the segments; (SSECBUF) says where the page-3 part goes (down).
 ; That part is made ready in the kernel's data segment, in page 2, 16 KB below its nominal place.
 P2      equ 4000h
 TAIL    equ 9000h               ; free until the kernel's own start
@@ -875,9 +887,6 @@ is_cpu:
         ld (XFER + 1),hl
         ld hl,(v_ram1 - reslast + TAIL)
         ld (RAMPAGE1 + 1),hl
-        ld hl,DTA
-        call down
-        ld (SSECBUF),hl
         ld hl,(v_ext - reslast + TAIL)
         ld (EXTBIO + 1),hl
         ld hl,(v_bdos - reslast + TAIL)
@@ -887,7 +896,8 @@ is_cpu:
         ld hl,(v_brk - reslast + TAIL)
         ld (BREAKVECT),hl
         ld hl,(v_start - reslast + TAIL)
-        ld (TMP + 4),hl
+        ex (sp),hl              ; under what is on the stack
+        push hl
 
         ld hl,KSTKLOW           ; bank 1 to the code segment; the copier runs in page 3
         call down
@@ -912,7 +922,7 @@ st_set:
         pop de
         ld b,d                  ; the kernel's own start
         ld c,e
-        ld hl,(TMP + 4)
+        pop hl
 jphl:   jp (hl)
 
 ; The memory mappers in other slots than C, at most three: the slot and the segments of each go to HL. Out: B = their number. The data segment is
@@ -1079,7 +1089,7 @@ copier: ld a,1
         ret
 COPYLEN equ $ - copier
 
-; The words that hold a page-3 address, less (TMP + 6). HL = the list: per word the distance from the one before, FFh for 254 and no word, 0 at
+; The words that hold a page-3 address, through down. HL = the list: per word the distance from the one before, FFh for 254 and no word, 0 at
 ; the end; DE = where the part is.
 reloc:  ld a,(hl)
         inc hl
@@ -1114,10 +1124,11 @@ re_2:   push hl
         ld (hl),b
         pop hl
         jr reloc
-; HL = HL - (TMP + 6). Changes BC.
-down:   ld bc,(TMP + 6)
-        or a
-        sbc hl,bc
+; HL = where the page-3 part has what lies at HL nominally: as much lower as (SSECBUF) is than DTA. Changes BC and carry.
+down:   ld bc,(SSECBUF)
+        add hl,bc
+        ld bc,0 - DTA
+        add hl,bc
         ret
 down_de:
         ex de,hl

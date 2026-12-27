@@ -100,8 +100,6 @@ dm_1:   or a                    ; HIMEM less what it was, below 0
         ld b,h
         ld c,l
         call lower
-        ld hl,0                 ; that has used a cell where a file buffer of BASIC's is again
-        ld (TMP + 2),hl
         push iy
         ld a,(DRVTBL + 1)
         push af

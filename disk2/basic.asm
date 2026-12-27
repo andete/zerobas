@@ -8,6 +8,7 @@
 ; Page 0 is the main ROM, page 1 this ROM, pages 2 and 3 are BASIC's memory. A FIB lies on the stack: a statement's end and an error give it back.
 
         include "equates.inc"
+        include "resident.inc"
 
 ; BASIC's own places: published in the MSX2 Technical Handbook, but for the three at the end (disk/inc/disk-equates.inc says how those are known)
 B_ERROR   equ 406Fh             ; the error E

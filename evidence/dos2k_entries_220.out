@@ -74,6 +74,7 @@ print 09 directly: A 00 HL 0000 | the flag cleared
 print 43 directly: A 00 HL 0000 | the flag cleared
 print 0D directly: A 00 HL 0000 | the flag cleared
 print 0A directly: A 00 HL 0000 | the flag cleared
+after an interrupt: 
 a key directly, none: A 00 HL 0000 | the flag cleared
 a key directly: A 00 HL 0000 | the flag cleared
 read that key with echo: A 70 HL 0070 | the flag cleared
@@ -125,7 +126,7 @@ screen:   ^Z
 screen:   AB
 screen:   C
 screen:   ^Z
-disk: 117b0be0c91635fc
+disk: e8a0562f34902b17
 == at $F37D, where it differs
 set date first: A 00
 version: A 22 HL 0022
@@ -219,4 +220,4 @@ CON, a block, Ctrl-Z at once: A 01 HL 0000 | 8200 1aaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 CON, a block of 4, the last not full: open: A 00 HL 0000
 CON, a block of 4, the last not full: A 01 HL 0002 | 8200 41420d0a430d0a00aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0002000000
 reset the disks: A 00 HL 0000
-disk: b8cce36e1ee608a6
+disk: 8d9e8cb270f396d6
