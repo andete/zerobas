@@ -12,7 +12,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > `cbios-disk-rom-4` (2026-12-12, "Since cbios-disk-rom-3"), then `cbios-disk-rom-5` (2026-12-19, "Since
 > cbios-disk-rom-4"), then `cbios-disk-rom-6` (2026-12-20, "Since cbios-disk-rom-5"), then `cbios-disk-rom-7`
 > (2026-12-20, "Since cbios-disk-rom-6"), then `cbios-disk-rom-8` (2026-12-23, "Since cbios-disk-rom-7"), then
-> `cbios-disk-rom-9` (2026-12-23, "Since cbios-disk-rom-8"). The disk ROM's own work goes on after it.
+> `cbios-disk-rom-9` (2026-12-23, "Since cbios-disk-rom-8"), then `cbios-disk-rom-10` (2026-12-27, "Since
+> cbios-disk-rom-9"), the first with `dos2.rom`. The disk ROM's own work goes on after it.
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
 > together, not this page's.
