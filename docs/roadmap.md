@@ -179,11 +179,6 @@ two verbs instead of four.
 - **Pin pads are free space.** The holes in front of pinned addresses need not be filled every time, but they
   count as free space to use again (*"we do need to consider them free space"*). `make basic-reloc` lists them;
   `make pin-check` fails only on a wrong pin.
-- **Free main and shrink the total in turn** (*"Interleave both"*): a slice that moves code out of main alternates
-  with one that makes the whole smaller.
-- **The fast string collector stays.** Sub-ROM bytes are not the budget, main is (*"as long as we have the sub
-  rom, there is no point"*).
-
 ### C-BIOS rebases keep our patches (Joost 2026-11-11)
 
 A rebase onto a newer C-BIOS keeps zerobas's own patches. Upstream's optimisations are ideas to learn from
@@ -245,8 +240,8 @@ reference RAM-resident code is reported as belonging to it, never read. Moves fo
 Joost 2026-09-17: *"every one of the hook implementable keywords must use its hook obviously"*; *"any keyword
 implemented by the disk rom should go via the hook to the disk rom"*. 2026-09-18: *"Lets consider main + sub our
 replacement of reference main; the end result should be similar to the reference both for with disk and without
-disk."* So sub's disk tenants are in scope, one main+sub serves both configurations (no separate diskless ROM
-build), and "no disk-implementation symbol reachable in main+sub" is a gate-able invariant. *"we'd obviously don't
+disk."* All of BASIC is in the main ROM since 2026-12-26; one main ROM serves both configurations (no separate diskless ROM
+build), and it holds no disk implementation. *"we'd obviously don't
 want two FAT12 engines; if needed we need to parametrize where it has its buf"*. Spec:
 `docs/archive/spec-diskcode-eviction.md`.
 

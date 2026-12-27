@@ -8,9 +8,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Status (2026-10-27):** every error code and every message is the
 > reference's, letter for letter, and trapping, `ERR`, `ERL`, `RESUME` and the
-> error hook `H.ERRO` match the VG-8020 in every case measured. Open: a few rare
-> failure paths still print zerobas's own `load error` instead of raising a
-> trappable code (D-LOADERRRET, TIER 3).
+> error hook `H.ERRO` match the VG-8020 in every case measured.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -175,14 +173,8 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-- **A few failure paths still print `load error` and carry on** (D-LOADERRRET,
-  TIER 3): zerobas's own text, with no code and no trap. The ones left include
-  a disk read failing inside `GET` and a failing tape header write; no test
-  row reaches them yet.
-- **`ERROR 60` to `ERROR 64` on the diskless build** print the CF-3300's disk
-  messages; the VG-8020 prints `Unprintable error` (D-NODISKERRTXT, TIER 6,
-  [`errtext6064_run.out`](../../evidence/errtext6064_run.out)). Code 65 is
-  held in the same table.
+None known. The messages of the disk errors, 60 and up, are there only with a disk ROM; without one they are `Unprintable error`,
+as on the VG-8020 ([`freemem_probe.out`](../../evidence/freemem_probe.out)).
 
 ## What we found, and how
 
@@ -303,4 +295,3 @@ visible side effect, so such a statement checks its argument before acting:
 - `make nodiskerr-acceptance` — `Disk offline` on an empty drive.
 - `make missing-acceptance` — `H.ERRO` is called once per error and can change
   the code (rows `he-count`, `he-rewrite`).
-- `make unit-test` — includes the overflow ROM message-table bound check.

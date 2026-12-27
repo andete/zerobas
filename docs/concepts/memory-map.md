@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > since D-BOOTCELLS (2026-11-24) the published layout cells -- MEMSIZ, STKTOP,
 > FRETOP, FILTAB, NULBUF, SAVSTK -- follow MS-BASIC's rule through boot, `CLEAR`
 > and `MAXFILES` ([D-BOOTCELLS](../../todo/open/D-BOOTCELLS.md)). The disk build
-> starts with `HIMEM` `&HDE77`, `FRE(0)` 23415 and `FRE("")` 200, as the National
+> starts with `HIMEM` `&HDE77`, `FRE(0)` 23430 and `FRE("")` 200, as the National
 > CF-3300 does ([`AE_diskhost_fre.out`](../../evidence/AE_diskhost_fre.out)); its
 > disk ROM claims that RAM in the CF-3300's steps (INIT, then H.RUNC). Who writes
 > which part of high RAM, at which moment, on each machine: the generated
@@ -31,9 +31,7 @@ disk system's work area on a disk machine, and from `&HF380` the system work
 area, where the BIOS and BASIC keep their published variables.
 
 Reference: the VG-8020 for BASIC's layout, the CF-3300 for what a disk ROM
-adds. zerobas differs at the top: it keeps its own interpreter variables in
-`&HECF8`–`&HF37F` without a disk (`&HE36A`– with one), RAM the VG-8020 leaves
-free for programs.
+adds.
 
 ## How it works
 
@@ -78,12 +76,11 @@ program's end and `STKTOP`, `MAXFILES` 139; less is `Out of memory`
 |---|---|---|
 | one `FOR` | 25 bytes | 25 bytes |
 | one `GOSUB` | 7 bytes | 7 bytes |
-| inside a `DEF FN` call | 14 bytes | 13 bytes |
+| inside a `DEF FN` call | 26 bytes | 26 bytes |
 
-([`gosub7_fremops.out`](../../evidence/gosub7_fremops.out), 2026-10-17; the
-`GOSUB` frame was 8 bytes until that day.) A program near the end of memory
-still runs out a few frames sooner here, because zerobas keeps a larger
-reserve for its own stack before it refuses a frame.
+([`freemem_probe.out`](../../evidence/freemem_probe.out); the references of MSX2 and up have the same.)
+`GOSUB` runs out of memory after the same number of calls as on the VG-8020 and
+CF-3300; the NMS 8250, with BASIC 2.1, keeps a little more in reserve.
 
 **The stack hook.** Whenever BASIC resets its stack it first calls the
 published hook `H.STKE` (`&HFEDA`, normally a plain `RET`), so a program or
@@ -110,39 +107,15 @@ the end of a program do not. zerobas calls it at the same moments since
 Every allocation measured costs the same on both: `CLEAR 1000` 800 bytes,
 `DIM A(100)` 816, `DIM A%(100)` 210, a 100-character string 6 (plus 100 of
 string space), a 10-line program 270
-([`fremem_run.out`](../../evidence/fremem_run.out)). Apart from the frames
-above, what differs is the starting point. Measured with the same program on all four machines on
-2026-09-30 ([`engrow0_run.out`](../../evidence/engrow0_run.out)), start-up
-`HIMEM` is `$F380` on the VG-8020, `$E000` on zerobas without a disk, `$DE77`
-on the CF-3300 and `$DD12` on zerobas with one; zerobas's `FRE(0)` is **4711
-bytes below the VG-8020's** without a disk and **76 below the CF-3300's** with
-one.
-
-(Those readings predate 2026-10-16.) The diskless gap was zerobas's workspace
--- 1672 bytes at `$ECF8`–`$F37F` from 2026-10-14, 2550 at `$E98A` from
-2026-10-13, 4992 at `$E000` before -- and is gone since 2026-10-16: zerobas
-keeps no state there, and the ceiling is `$F380`
-([`wszero_s15_clear.out`](../../evidence/wszero_s15_clear.out): `CLEAR 28800`
-fits on both, 14 bytes more left here). The VG-8020 in turn spends about 270
-bytes on channel 0, which zerobas does not reserve yet.
-
-With a disk the gap went the other way for a while: once zerobas's workspace
-moved up, its disk ROM's start-up `HIMEM` followed it to `$E07C`, 517 bytes
-**more** free memory than the CF-3300 in every shape. Since 2026-10-19 the
-disk ROM sets the CF-3300's own `$DE77`, and `FRE(0)` at start-up, after
-`MAXFILES` and after `CLEAR` reads the same on both
-([`diskfre_after.out`](../../evidence/diskfre_after.out), gated by
-`diskfre-acceptance`). Inside one program, `FRE(0)` also depends on how deep the expression is that
+([`fremem_run.out`](../../evidence/fremem_run.out)). The starting points are the same too: 28815 without a disk and 23430 with one, and `HIMEM`, `MEMSIZ` and `STKTOP` at the start, after
+`MAXFILES` and after `CLEAR` ([`freemem_probe.out`](../../evidence/freemem_probe.out), gated with a disk by `diskfre-acceptance`). Inside one program, `FRE(0)` also depends on how deep the expression is that
 reads it — on the VG-8020 each level of nesting costs a few bytes — so compare
 readings taken by the same statement shape (see [`FRE`](../keywords/FRE.md)).
 
 ### The disk work area
 
 The CF-3300's disk ROM lowers `HIMEM` at start-up to `$DE77` and keeps 5385
-bytes above it. zerobas's disk ROM lowers it by 750 bytes, for its per-channel
-disk state (50 bytes for each of 15 channels); its other cells live in
-zerobas's own workspace, and its two 512-byte sector buffers just above the
-ceiling, in memory a diskless machine gives to programs. `&HC000`–`&HDFFF` is MSX-DOS's when the machine boots
+bytes above it, and so does zerobas's. `&HC000`–`&HDFFF` is MSX-DOS's when the machine boots
 MSX-DOS; BASIC and MSX-DOS never run together, so in BASIC it is ordinary
 memory (see [msx-dos.md](msx-dos.md)).
 
@@ -191,7 +164,7 @@ F67A
 
 The program starts at `&H8001` (32769); four numeric variables take 44 bytes
 and `Q(9)` 88; `TEMPPT` points at the empty temporary pool; `CLEAR 500` makes
-a 500-byte string space. Nothing here depends on `HIMEM`, which differs.
+a 500-byte string space. Nothing here depends on `HIMEM`.
 
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_memory-map.out`](../../evidence/kwdoc_memory-map.out), from
@@ -199,14 +172,9 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-- **`DIM` leaves a little more room unused** (D-DIMRESERVE, TIER 4): sized to
-  leave `K` bytes of `FRE(0)`, a `DIM` fits on the VG-8020 down to `K` = 110 and
-  here down to 140 (it was 280 until 2026-10-10). zerobas keeps 116 bytes for its
-  own stack below the top of memory, the deepest it goes without its formula
-  check plus room to spare; the remaining 30 bytes are its deeper stack. A
-  program line is stored to exactly the VG-8020's edge
-  ([gate](../../probes/basic/basic_probe_dimedge.py)). Joost ruled on 2026-10-09
-  to match the reference ([`DIM`](../keywords/DIM.md)).
+- **`DIM` leaves two bytes more unused**: the longest array that fits leaves 126 bytes of `FRE(0)` on the VG-8020, 128 here
+  ([`freemem_probe.out`](../../evidence/freemem_probe.out)). A program line is stored to exactly the VG-8020's edge
+  ([gate](../../probes/basic/basic_probe_dimedge.py)).
 
 ## What we found, and how
 
@@ -350,7 +318,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ## How zerobas does it
 
 Every RAM cell is declared in [basic/sysvars.inc](../../basic/sysvars.inc)
-(and `disk/equates.inc`, `overflow/`); [tools/ram_map.py](../../tools/ram_map.py)
+(and `disk/equates.inc`); [tools/ram_map.py](../../tools/ram_map.py)
 generates [docs/ram-map.md](../ram-map.md) from them.
 
 `MEMSIZ` and `STKTOP` are worked out by `mem_layout` in

@@ -1,0 +1,767 @@
+# command: python3 evidence/kanjitext_probe.py Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX
+# Panasonic_FS-A1WSX's answers; those of the others where they differ
+## CLS and WIDTH 20
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,8, palette standard
+ 1  Ok   [C0000000]
+ 2  CLS   [E0000000]
+ 3  Illegal function call   [FEFF7800]
+ 4  Ok   [C0000000]
+ 5  WIDTH 20   [FB000000]
+ 6  Illegal function call   [FEFF7800]
+ 7  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## CALL CLS
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,5, palette standard
+ 1  Ok   [C0000000]
+ 2  PRINT 5+2   [FB800000]
+ 3   7   [40000000]
+ 4  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## a kanji in a line
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 11,4, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT "PR   [FFFFFFF7]
+ 3  INT ";CHR$(34);A$;"B";A$   [EFFFFF00]
+ 4  PRINT "\88\9FX\88\9F   [FBF00000]
+ 5  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## thirty lines
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,12, palette standard
+ 1   21   [60000000]
+ 2   22   [60000000]
+ 3   23   [60000000]
+ 4   24   [60000000]
+ 5   25   [60000000]
+ 6   26   [60000000]
+ 7   27   [60000000]
+ 8   28   [60000000]
+ 9   29   [60000000]
+10   30   [60000000]
+11  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## DEL on a kanji
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 9,5, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT "PR   [FFFFFFF7]
+ 3+ INT ";CHR$(34);"A";A$;"B";A$;"C"   [EFFFFFFF]
+ 5  PRINT "AB\88\9FC   [FBF00000]
+ 6  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## DEL on its second half
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 9,5, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT "PR   [FFFFFFF7]
+ 3+ INT ";CHR$(34);"A";A$;"B";A$;"C"   [EFFFFFFF]
+ 5  PRINT "AB\88\9FC   [FBF00000]
+ 6  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## BS behind it
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 9,5, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT "PR   [FFFFFFF7]
+ 3+ INT ";CHR$(34);"A";A$;"B";A$;"C"   [EFFFFFFF]
+ 5  PRINT "AB\88\9FC   [FBF00000]
+ 6  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS before it
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 11,5, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT "PR   [FFFFFFF7]
+ 3+ INT ";CHR$(34);"A";A$;"B";A$;"C"   [EFFFFFFF]
+ 5  PRINT "AXY\88\9FB\88\9FC   [FBFF0000]
+ 6  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## a letter on its second half
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 11,5, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT "PR   [FFFFFFF7]
+ 3+ INT ";CHR$(34);"A";A$;"B";A$;"C"   [EFFFFFFF]
+ 5  PRINT "A XB\88\9FC   [FB7C0000]
+ 6  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## a letter on its first half
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 10,5, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT "PR   [FFFFFFF7]
+ 3+ INT ";CHR$(34);"A";A$;"B";A$;"C"   [EFFFFFFF]
+ 5  PRINT "AX B\88\9FC   [FBBC0000]
+ 6  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## a kanji that does not fit, and Enter
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,12, palette standard
+ 1+  AAAAAAAAAAAAAAAAAAAAAAAAAAAA";A   [7FFFFFFF]
+ 2  $;"B"   [F8000000]
+ 3+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAAA   [DFFFFFFE]
+ 4  \88\9FB   [E0000000]
+ 5  LIST   [F0000000]
+ 6+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAAAB   [DFFFFFFF]
+ 8  Ok   [C0000000]
+ 9  PRINT PEEK(&H8005);LEN(A$)   [FBFFFFC0]
+10   65  0   [64000000]
+11  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## CLS of the BIOS
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,5, palette standard
+ 1  Ok   [C0000000]
+ 2  PRINT 3   [FA000000]
+ 3   3   [40000000]
+ 4  Ok   [C0000000]
+13  (keys)   [0]
+## KANJI3, WIDTH 80
+R0-2 0A 60 3F, R5-9 F7 1E 04 0A 8C, length 40 29 80, 24 rows, cursor 1,23, palette standard
+ 1   10 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+ 2   11 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+ 3   12 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+ 4   13 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+ 5   14 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+ 6   15 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+ 7   16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+ 8   17 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+ 9   18 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+10   19 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+11   20 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+12   21 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+13   22 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+14   23 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+15   24 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+16   25 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+17   26 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+18   27 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+19   28 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+20   29 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+21   30 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   [6FFFFFFFFFFFFFFF0000]
+22  Ok   [C0000000000000000000]
+24  (keys)   [F800F000F000F000E000]
+## COLOR
+R0-2 06 60 1F, R5-9 EF 0F 1B 0A 80, length 40 29 40, 13 rows, cursor 1,11, palette standard
+ 1  Ok   [C000000000]
+ 2  COLOR 1,11,8   [FBF0000000]
+ 3  Ok   [C000000000]
+ 4+ A$=CHR$(136)+CHR$(159):PRINT "PRINT ";CH   [FFFFFFF7EF]
+ 5  R$(34);"A";A$;"B";A$;"C"   [FFFFFF0000]
+ 6  PRINT "A\88\9FB\88\9FC   [FBFC000000]
+ 7  Ok   [C000000000]
+ 8  PRINT 4   [FA00000000]
+ 9   4   [4000000000]
+10  Ok   [C000000000]
+13  (keys)   [F8F0F0F0E0]
+## WIDTH 26
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 26, 13 rows, cursor 1,10, palette standard
+ 1  Ok   [3000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRI   [3FFFFFF]
+ 3  NT A$;"AB";A$   [37FE000]
+ 4  \88\9FAB\88\9F   [3F00000]
+ 5  Ok   [3000000]
+ 6  PRINT STRING$(30,66)   [3EFFFC0]
+ 7+ BBBBBBBBBBBBBBBBBBBBBBBBBB   [3FFFFFF]
+ 8  BBBB   [3C00000]
+ 9  Ok   [3000000]
+13  (keys)   [3DEF7B8]
+## KANJI1, WIDTH 31
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 31, 13 rows, cursor 1,10, palette standard
+ 1  Ok   [60000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT A$   [7FFFFFFB]
+ 3  ;"AB";A$   [7F800000]
+ 4  \88\9FAB\88\9F   [7E000000]
+ 5  Ok   [60000000]
+ 6  PRINT STRING$(35,66)   [7DFFF800]
+ 7+ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB   [7FFFFFFF]
+ 8  BBBB   [78000000]
+ 9  Ok   [60000000]
+13  (keys)   [7DE79E70]
+## SCREEN 1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 29, 13 rows, cursor 1,10, palette standard
+ 1  Ok   [18000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT   [1FFFFFFE]
+ 3  A$;"AB";A$   [1FF80000]
+ 4  \88\9FAB\88\9F   [1F800000]
+ 5  Ok   [18000000]
+ 6  PRINT STRING$(35,66)   [1F7FFE00]
+ 7+ BBBBBBBBBBBBBBBBBBBBBBBBBBBBB   [1FFFFFFF]
+ 8  BBBBBB   [1F800000]
+ 9  Ok   [18000000]
+13  (keys)   [1F79E79C]
+## SCREEN 1, KANJI1, COLOR
+R0-2 06 60 1F, R5-9 EF 0F 1B 0A 80, length 40 29 36, 13 rows, cursor 1,8, palette standard
+ 1  Ok   [C00000000]
+ 2  COLOR 1,11,8   [FBF000000]
+ 3  Ok   [C00000000]
+ 4+ A$=CHR$(136)+CHR$(159):PRINT A$;"AB"   [FFFFFFF7F]
+ 5  ;A$   [E00000000]
+ 6  \88\9FAB\88\9F   [FC0000000]
+ 7  Ok   [C00000000]
+13  (keys)   [F9E3C78E0]
+## through SCREEN 5
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,6, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT A$;   [FFFFFFF7]
+ 3  "AB";A$   [FE000000]
+ 4  \88\9FAB\88\9F   [FC000000]
+ 5  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## KEY OFF and ON
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 40, 13 rows, cursor 1,12, palette standard
+ 1   8   [4000000000]
+ 2   9   [4000000000]
+ 3   10   [6000000000]
+ 4   11   [6000000000]
+ 5   12   [6000000000]
+ 6   13   [6000000000]
+ 7   14   [6000000000]
+ 8   15   [6000000000]
+ 9  Ok   [C000000000]
+10  KEY ON   [EC00000000]
+11  Ok   [C000000000]
+13  (keys)   [F8F0F0F0E0]
+## KANJI2
+R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 32, 24 rows, cursor 1,23, palette standard
+ 1   10   [60000000]
+ 2   11   [60000000]
+ 3   12   [60000000]
+ 4   13   [60000000]
+ 5   14   [60000000]
+ 6   15   [60000000]
+ 7   16   [60000000]
+ 8   17   [60000000]
+ 9   18   [60000000]
+10   19   [60000000]
+11   20   [60000000]
+12   21   [60000000]
+13   22   [60000000]
+14   23   [60000000]
+15   24   [60000000]
+16   25   [60000000]
+17   26   [60000000]
+18   27   [60000000]
+19   28   [60000000]
+20   29   [60000000]
+21   30   [60000000]
+22  Ok   [C0000000]
+24  (keys)   [FBCF3CE0]
+## ANK
+R0-2 00 70 00, R5-9 EF 0F F4 08 00, length 40 29 40, 24 rows, cursor 1,5, palette standard
+ 1  Ok
+ 2  PRINT 5
+ 3   5
+ 4  Ok
+24  color   auto    goto    list    run
+## to SCREEN 1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,6, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT A$;   [FFFFFFF7]
+ 3  "AB";A$   [FE000000]
+ 4  \88\9FAB\88\9F   [FC000000]
+ 5  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## ESC L and M
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,12, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159):PRINT A$;   [FFFFFFF7]
+ 3  "AB";A$   [FE000000]
+ 4  \88\9FAB\88\9F   [FC000000]
+ 5  Ok   [C0000000]
+ 6  PRINT CHR$(27)+"L"   [FBFFC000]
+ 8  Ok   [C0000000]
+ 9  PRINT CHR$(27)+"M"   [FBFFC000]
+11  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## LOCATE, TAB, commas
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,12, palette standard
+ 1  Ok   [C0000000]
+ 2  LOCATE 5,5:PRINT CSRLIN;POS(0)   [FDFF7FFC]
+ 6        5  8   [2400000]
+ 7  Ok   [C0000000]
+ 8  PRINT TAB(20)"A","B"   [FBFFF000]
+ 9                      A   [800]
+10  B   [80000000]
+11  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## KEY 1, WIDTH 70
+R0-2 0A 60 3F, R5-9 F7 1E 04 0A 8C, length 40 29 70, 24 rows, cursor 1,4, palette standard
+ 1  Ok   [300000000000000000]
+ 2  KEY 1,"abcdefghijklmno"   [3BFFFF800000000000]
+ 3  Ok   [300000000000000000]
+24  (keys)   [3FFEF003C00F003800]
+## KEY 1, WIDTH 26
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 26, 13 rows, cursor 1,4, palette standard
+ 1  Ok   [3000000]
+ 2  KEY 1,"abcdefghijklmno"   [3BFFFF8]
+ 3  Ok   [3000000]
+13  (keys)   [3DEF7B8]
+## SCREEN 1:WIDTH 20, KANJI0
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 20 26, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [3000000]
+13  (keys)   [3DEF7B8]
+## SCREEN 1:WIDTH 32, KANJI0
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 32 32, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## SCREEN 1:WIDTH 20, KANJI1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 20 26, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [3000000]
+13  (keys)   [3DEF7B8]
+## SCREEN 1:WIDTH 26, KANJI1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 26 32, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## SCREEN 1:WIDTH 28, KANJI1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 28 35, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [600000000]
+13  (keys)   [7CF1E3C70]
+## SCREEN 1:WIDTH 30, KANJI1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 30 37, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [1800000000]
+13  (keys)   [1F3C78F1C0]
+## SCREEN 1:WIDTH 31, KANJI1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 31 38, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [3000000000]
+13  (keys)   [3E78F1E380]
+## SCREEN 1:WIDTH 32, KANJI1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 32 40, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [C000000000]
+13  (keys)   [F8F0F0F0E0]
+## SCREEN 1:WIDTH 29, KANJI3
+R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 36, 24 rows, cursor 1,2, palette standard
+ 1  Ok   [C00000000]
+24  (keys)   [F9E3C78E0]
+## SCREEN 1:WIDTH 32, KANJI3
+R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 32 40, 24 rows, cursor 1,2, palette standard
+ 1  Ok   [C000000000]
+24  (keys)   [F8F0F0F0E0]
+## WIDTH 20, KANJI0
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 20 29 26, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [3000000]
+13  (keys)   [3DEF7B8]
+## WIDTH 20, KANJI1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 20 29 26, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [3000000]
+13  (keys)   [3DEF7B8]
+## WIDTH 37, KANJI1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 37 29 37, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [1800000000]
+13  (keys)   [1F3C78F1C0]
+## WIDTH 30, KANJI2
+R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 30 29 26, 24 rows, cursor 1,2, palette standard
+ 1  Ok   [3000000]
+24  (keys)   [3DEF7B8]
+## WIDTH 41, KANJI3
+R0-2 0A 60 3F, R5-9 F7 1E 04 0A 8C, length 41 29 41, 24 rows, cursor 1,2, palette standard
+ 1  Ok   [18000000000]
+24  (keys)   [1F1E1E1E1C0]
+## WIDTH 50, KANJI0
+R0-2 0A 60 1F, R5-9 F7 1E 04 0A 80, length 50 29 40, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [C000000000]
+13  (keys)   [F8F0F0F0E0]
+## WIDTH 70, KANJI1
+R0-2 0A 60 1F, R5-9 F7 1E 04 0A 80, length 70 29 70, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [300000000000000000]
+13  (keys)   [3E00F003C00F003800]
+## PALETTE
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,4, palette 0000000011063307700027035101270671017303610664061104650255057707
+ 1  Ok   [C0000000]
+ 2  CALL PALETTE(4,7,0,0)   [F7FFF800]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PALETTE, COLOR
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,7, palette 0000000011063307700027035101270671017303610664061104650255057707
+ 1  Ok   [C0000000]
+ 2  CALL PALETTE(4,7,0,0)   [F7FFF800]
+ 3  Ok   [C0000000]
+ 4  COLOR   [F8000000]
+ 5  Illegal function call   [FEFF7800]
+ 6  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PALETTE, COLOR=NEW
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,7, palette 0000000011063307700027035101270671017303610664061104650255057707
+ 1  Ok   [C0000000]
+ 2  CALL PALETTE(4,7,0,0)   [F7FFF800]
+ 3  Ok   [C0000000]
+ 4  COLOR=NEW   [FF800000]
+ 5  Illegal function call   [FEFF7800]
+ 6  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PALETTE, COLOR=RESTORE
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,7, palette 0000000011063307700027035101270671017303610664061104650255057707
+ 1  Ok   [C0000000]
+ 2  CALL PALETTE(4,7,0,0)   [F7FFF800]
+ 3  Ok   [C0000000]
+ 4  COLOR=RESTORE   [FFF80000]
+ 5  Illegal function call   [FEFF7800]
+ 6  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PALETTE, PALETTE
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,6, palette standard
+ 1  Ok   [C0000000]
+ 2  CALL PALETTE(4,7,0,0)   [F7FFF800]
+ 3  Ok   [C0000000]
+ 4  CALL PALETTE   [F7F00000]
+ 5  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PALETTE, SCREEN 0
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PALETTE, SCREEN 5:SCREEN 0
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,2, palette standard
+ 1  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PALETTE, ANK
+R0-2 00 70 00, R5-9 EF 0F F4 08 00, length 40 29 40, 24 rows, cursor 1,2, palette standard
+ 1  Ok
+24  color   auto    goto    list    run
+## PALETTE, KANJI1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 40, 13 rows, cursor 1,2, palette 0000000011063307700027035101270671017303610664061104650255057707
+ 1  Ok   [C000000000]
+13  (keys)   [F8F0F0F0E0]
+## COLOR=(...), KANJI0
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,2, palette 0000000011063307700027035101270671017303610664061104650255057707
+ 1  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## COLOR=(...), KANJI0, ANK
+R0-2 00 70 00, R5-9 EF 0F F4 08 00, length 40 29 40, 24 rows, cursor 1,2, palette standard
+ 1  Ok
+24  color   auto    goto    list    run
+## COLOR=(...)
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,5, palette standard
+ 1  Ok   [C0000000]
+ 2  COLOR=(4,7,0,0)   [FFFE0000]
+ 3  Illegal function call   [FEFF7800]
+ 4  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PALETTE of 8
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,5, palette standard
+ 1  Ok   [C0000000]
+ 2  CALL PALETTE(4,8,0,0)   [F7FFF800]
+ 3  Illegal function call   [FEFF7800]
+ 4  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PALETTE of two
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,5, palette standard
+ 1  Ok   [C0000000]
+ 2  CALL PALETTE(4,7)   [F7FF8000]
+ 3  Syntax error   [FDF00000]
+ 4  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## SCREEN 1, PALETTE
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 29, 13 rows, cursor 1,4, palette 0000000011063307700027035101270671017303610664061104650255057707
+ 1  Ok   [18000000]
+ 2  CALL PALETTE(4,7,0,0)   [1EFFFF00]
+ 3  Ok   [18000000]
+13  (keys)   [1F79E79C]
+## PALETTE(4,7,1,2)
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,4, palette 0000000011063307720127035101270671017303610664061104650255057707
+ 1  Ok   [C0000000]
+ 2  CALL PALETTE(4,7,1,2)   [F7FFF800]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PALETTE without KANJI
+R0-2 00 70 00, R5-9 36 07 F4 08 00, length 40 29 40, 24 rows, cursor 1,4, palette 0000000011063307720127035101270671017303610664061104650255057707
+ 1  Ok
+ 2  CALL PALETTE(4,7,1,2)
+ 3  Ok
+24  color   auto    goto    list    run
+## INPUT
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,10, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+ 5  10 INPUT"N";B$:PRINT B$;LEN(B$)   [DFFFF7FE]
+ 6  RUN   [E0000000]
+ 7  N? HELLO   [DF000000]
+ 8  HELLO 5   [FA000000]
+ 9  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## LINE INPUT
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,10, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+ 5  10 LINE INPUT B$:PRINT B$+A$   [DEFBFDF0]
+ 6  RUN   [E0000000]
+ 7  "X, Y   [E8000000]
+ 8  "X, Y   [E8000000]
+ 9  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## TAB, BS, ESC D
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,12, palette standard
+ 1+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 2  +CHR$(250)   [FFC00000]
+ 3  Ok   [C0000000]
+ 4+ PRINT "AB"+CHR$(9)+"C"+CHR$(8)+C   [FBFFFFFF]
+ 5  HR$(8)+"D"   [FFC00000]
+ 6  AB     DC   [C1800000]
+ 7  Ok   [C0000000]
+ 8+ PRINT "ABC"+CHR$(27)+"D"+CHR$(27   [FBFFFFFF]
+ 9  )+"D"+"X"   [FF800000]
+10  AXC   [E0000000]
+11  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## ESC Y and A
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,6, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok            UP   [C0030000]
+ 5+ OkINT CHR$\88\9F\93\FA+"Y"+CHR$(36)+CHR$   [FBFFFFFF]
+ 6  (42)+A$+CHR$(27)+"A"+"UP"   [FFFFFF80]
+13  (keys)   [FBCF3CE0]
+## ESC K on a second half
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,9, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+ 5+ PRINT A$+A$+CHR$(27)+"D"+CHR$(27   [FBFFFFFF]
+ 6  )+"D"+CHR$(27)+"D"+CHR$(27)+"K"   [FFFFFFFE]
+ 7  \88\9F\93\FA\88   [F8000000]
+ 8  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## a first byte alone
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,12, palette standard
+ 1  +CHR$(250)   [FFC00000]
+ 2  Ok   [C0000000]
+ 3  PRINT "12"+CHR$(136)+"3"   [FBFFFF00]
+ 4  12\883   [C0000000]
+ 5  Ok   [C0000000]
+ 6  PRINT CHR$(136)   [FBFE0000]
+ 7  \88   [0]
+ 8  Ok   [C0000000]
+ 9  PRINT "A"   [FB800000]
+10  A   [80000000]
+11  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## CHR$(1), 255, 160
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,9, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+ 5+ PRINT CHR$(1)+"A"+CHR$(1)+"B"+CH   [FBFFFFFF]
+ 6  R$(255)+CHR$(160)+"Z"   [FFFFF800]
+ 7  AB \A0Z   [C8000000]
+ 8  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## 136 and 127, 136 and 253
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,9, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+ 5+ PRINT CHR$(136)+CHR$(127)+CHR$(1   [FBFFFFFF]
+ 6+ 36)+CHR$(253)+"Z"   [FFFF8000]
+ 7  \88\FDZ   [20000000]
+ 8  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS over the end of a row
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 15,3, palette standard
+ 1  Ok   [C0000000]
+ 2+ PRINT 12345678901234567890123456   [FBFFFFFF]
+ 3  7890  ABCDEFGH   [F3FE0000]
+ 4   1.2345678901235E+29   [7FFFF000]
+ 5  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## DEL in two rows
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 7,3, palette standard
+ 1  Ok   [C0000000]
+ 2+ PRINT 12345678901234567890123456   [FBFFFFFF]
+ 3  78901   [F8000000]
+ 4   1.2345678901235E+30   [7FFFF000]
+ 5  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## CTRL+E on a second half
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 3,6, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+ 5  PRINT A$;A$   [FBE00000]
+ 6  \88\9F   [C0000000]
+ 7  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## CTRL+N
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 9,6, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+ 5  PRINT A$;A$   [FBE00000]
+ 6  \88\9F\93\FA\88\9F\93\FA   [FF000000]
+ 7  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## HOME
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,1, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+ 5  ABC   [E0000000]
+13  (keys)   [FBCF3CE0]
+## SHIFT and HOME
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,1, palette standard
+13  (keys)   [FBCF3CE0]
+## CTRL+U
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,5, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## the cursor off and on
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,11, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+ 5+ 10 LOCATE 3,3,0:FOR I=1 TO 500:N   [DFBFEEDF]
+ 6  EXT:LOCATE 8,8,1   [FFDF0000]
+ 7  RUN   [E0000000]
+10  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## DEL in KANJI2
+R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 32, 24 rows, cursor 3,6, palette standard
+ 1  Ok   [C0000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)   [FFFFFFFF]
+ 3  +CHR$(250)   [FFC00000]
+ 4  Ok   [C0000000]
+ 5  PRINT A$;A$;"ABC"   [FBFF8000]
+ 6  \88\9F\88\9F\93\FAABC   [FF800000]
+ 7  Ok   [C0000000]
+24  (keys)   [FBCF3CE0]
+## KANJI3, COLOR
+R0-2 06 60 3F, R5-9 EF 0F F1 0A 8C, length 40 29 40, 24 rows, cursor 1,10, palette standard
+ 1  Ok   [C000000000]
+ 2+ A$=CHR$(136)+CHR$(159)+CHR$(147)+CHR$(25   [FFFFFFFFFF]
+ 3  0)   [C000000000]
+ 4  Ok   [C000000000]
+ 5  COLOR 15,1,1   [FBF0000000]
+ 6  Ok   [C000000000]
+ 7  PRINT A$;"ABC";A$;"DEF"   [FBFFFE0000]
+ 8  \88\9F\93\FAABC\88\9F\93\FADEF   [FFFC000000]
+ 9  Ok   [C000000000]
+24  (keys)   [F8F0F0F0E0]
+## every second byte that is none
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,6, palette standard
+ 1+ \88 /\88!/\88"/\88#/\88$/\88%/\88&/\88'/\88(/\88)/\88*   [24924924]
+ 2+ /\88+/\88,/\88-/\88./\88//\880/\881/\882/\883/\884/   [92492492]
+ 3+ \885/\886/\887/\888/\889/\88:/\88;/\88</\88=/\88>/\88?   [24924924]
+ 4  />\88\80/\88\FC/\88\FD/\88\FE/\88 /   [FF248000]
+ 5  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## control characters behind a first byte
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,3, palette standard
+ 1  C\9F\88\9FD   [F8000000]
+ 2  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## extended BIOS, KANJI0
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,3, palette standard
+ 1  1 22 33 44 55 0 11   [B6DAC000]
+ 2  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## extended BIOS, KANJI1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 40, 13 rows, cursor 1,3, palette standard
+ 1  2 22 33 44 55 0 11   [B6DAC00000]
+ 2  Ok   [C000000000]
+13  (keys)   [F8F0F0F0E0]
+## extended BIOS, KANJI2
+R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 32, 24 rows, cursor 1,3, palette standard
+ 1  3 22 33 44 55 0 11   [B6DAC000]
+ 2  Ok   [C0000000]
+24  (keys)   [FBCF3CE0]
+## extended BIOS, KANJI3
+R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 40, 24 rows, cursor 1,3, palette standard
+ 1  4 22 33 44 55 0 11   [B6DAC00000]
+ 2  Ok   [C000000000]
+24  (keys)   [F8F0F0F0E0]
+## extended BIOS without KANJI
+R0-2 00 70 00, R5-9 36 07 F4 08 00, length 40 29 40, 24 rows, cursor 1,4, palette standard
+ 1  2 22 33 44 55 1 11
+ 2  EE 22 33 44 55 0 11
+ 3  Ok
+24  color   auto    goto    list    run
+## extended BIOS after ANK
+R0-2 00 70 00, R5-9 EF 0F F4 08 00, length 40 29 40, 24 rows, cursor 1,3, palette standard
+ 1  0 22 33 44 55 0 11
+ 2  Ok
+24  color   auto    goto    list    run
+## extended BIOS, set 0
+R0-2 00 70 00, R5-9 EF 0F F4 08 00, length 40 29 40, 24 rows, cursor 1,4, palette standard
+ 1  0 22 33 44 55 1 11
+ 2  0 22 33 44 55 0 11
+ 3  Ok
+24  color   auto    goto    list    run
+## extended BIOS, set 1
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,4, palette standard
+ 1  1 22 33 44 55 1 11   [B6DAC000]
+ 2  1 22 33 44 55 0 11   [B6DAC000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## extended BIOS, set 2
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 40, 13 rows, cursor 1,4, palette standard
+ 1  2 22 33 44 55 1 11   [B6DAC00000]
+ 2  2 22 33 44 55 0 11   [B6DAC00000]
+ 3  Ok   [C000000000]
+13  (keys)   [F8F0F0F0E0]
+## extended BIOS, set 3
+R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 32, 24 rows, cursor 1,4, palette standard
+ 1  3 22 33 44 55 1 11   [B6DAC000]
+ 2  3 22 33 44 55 0 11   [B6DAC000]
+ 3  Ok   [C0000000]
+24  (keys)   [FBCF3CE0]
+## extended BIOS, set 4
+R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 40, 24 rows, cursor 1,4, palette standard
+ 1  4 22 33 44 55 1 11   [B6DAC00000]
+ 2  4 22 33 44 55 0 11   [B6DAC00000]
+ 3  Ok   [C000000000]
+24  (keys)   [F8F0F0F0E0]
+## extended BIOS, set 5
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,4, palette standard
+ 1  5 22 33 44 55 1 11   [B6DAC000]
+ 2  1 22 33 44 55 0 11   [B6DAC000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## extended BIOS, set 255
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,4, palette standard
+ 1  FF 22 33 44 55 1 11   [DB6D6000]
+ 2  1 22 33 44 55 0 11   [B6DAC000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## extended BIOS, set 3 after ANK
+R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 32, 24 rows, cursor 1,4, palette standard
+ 1  3 22 33 44 55 1 11   [B6DAC000]
+ 2  3 22 33 44 55 0 11   [B6DAC000]
+ 3  Ok   [C0000000]
+24  (keys)   [FBCF3CE0]
+## extended BIOS from SCREEN 5
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 40, 13 rows, cursor 1,4, palette standard
+ 1  2 22 33 44 55 1 11   [B6DAC00000]
+ 2  2 22 33 44 55 0 11   [B6DAC00000]
+ 3  Ok   [C000000000]
+13  (keys)   [F8F0F0F0E0]
+## extended BIOS after CLEAR
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 40, 13 rows, cursor 1,3, palette standard
+ 1  2 22 33 44 55 0 11   [B6DAC00000]
+ 2  Ok   [C000000000]
+13  (keys)   [F8F0F0F0E0]
+## extended BIOS, other functions
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,5, palette standard
+ 1  EE 1 0 2 0 2 11   [D5560000]
+ 2  EE 1 0 2 0 3 11   [D5560000]
+ 3  EE 1 0 2 0 FF 11   [D55B0000]
+ 4  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+== 98 cases, 0 answers of another machine differ
+== seconds: Panasonic_FS-A1WSX, zerobas_MSX2P_JP, Panasonic_FS-A1GT, zerobas_MSXTR_JP
+KANJI0 letters     4.00    2.85    1.49    1.02
+KANJI0 kanji       3.71    2.50    1.38    0.90
+KANJI0 scroll      2.03    0.99    1.52    0.87
+KANJI0 clear       3.54    2.84    2.62    2.26
+KANJI1 letters     3.66    3.37    1.24    0.96
+KANJI1 kanji       3.72    3.02    1.22    0.83
+KANJI1 scroll      2.03    1.02    1.59    0.89
+KANJI1 clear       3.51    3.18    2.57    2.29
+KANJI3 letters     3.87    3.58    1.41    1.11
+KANJI3 kanji       3.83    3.12    1.30    0.91
+KANJI3 scroll      2.78    1.02    2.14    0.92
+KANJI3 clear       5.73    5.02    4.64    4.08

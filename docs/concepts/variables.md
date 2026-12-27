@@ -180,10 +180,8 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-- **Less free memory overall**, so a program that only just fits on the
-  VG-8020 can run out here. That is the RAM-usage rung, not yet proven.
-- **The addresses `VARPTR` returns differ**, because the two machines place
-  things differently; distances between entries agree.
+None known. The free memory and the addresses `VARPTR` returns are the VG-8020's too
+([`freemem_probe.out`](../../evidence/freemem_probe.out)).
 
 ## What we found, and how
 

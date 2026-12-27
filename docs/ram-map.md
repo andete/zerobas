@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
-* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (106 with a machine-readable width), plus **84** in the MSX standard work area at or above `$F380`.
+* **disk** — 113 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **84** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -92,7 +92,7 @@ second one is the question a per-component map cannot answer.
 | `$F18B` |  | `disk` | `G_DPB` | guest: the DPBs (42 B), from HIMEM up, as on the references |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
-| `$F1B5` | 10 B | `disk` | `G_SAVE` | guest: the copy (10 B), right above the DPBs |  |
+| `$F1B5` | 9 B | `disk` | `G_SAVE` | guest: the copy (9 B), right above the DPBs |  |
 | `$F1BF` | 1 B | `disk` | `MOTOR_CNT` | (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi); |  |
 | `$F1C0` | 5 B | `disk` | `TIMI_SAVE` | (5 B) H.TIMI as found before this ROM claimed it; ms_timi ends there |  |
 | `$F1C5` | 1 B | `disk` | `G_DRV` | guest: the drive in the mechanism, 0 A:, 1 B: (1 B) |  |
@@ -134,6 +134,7 @@ second one is the question a per-component map cannot answer.
 | `$F2E4` | 2 B | `disk` | `WRBLK_NEXTCLUS` | shrink path: next cluster to free, saved across the |  |
 | `$F2EC` | 1 B | `disk` | `FAT_PARITY` | nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B) |  |
 | `$F2ED` | 2 B | `disk` | `DIR_TAG` | (2 B, word) |  |
+| `$F2F0` | 1 B | `disk` | `DSK_MEDIA` | the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
 | `$F2F1` | 2 B | `disk` | `FAT_NAMEPTR` | -> 11-byte search name (word) |  |
 | `$F2F3` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
 | `$F2F5` | 2 B | `disk` | `FAT_DIRREM` | root-dir sectors remaining to scan (word) |  |
@@ -146,7 +147,7 @@ second one is the question a per-component map cannot answer.
 | `$F300` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$F302` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
 | `$F309` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE) -- the CF-3300's |  |
-| `$F313` | 1 B | `disk` | `DSK_MEDIA` | the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
+| `$F313` | 1 B | `disk` | `DOSVER` | PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B) |  |
 | `$F314` | 1 B | `disk` | `FDC_IFF` | saved caller IFF2 across a sector op (1 = was EI) (1 B) |  |
 | `$F315` | 1 B | `disk` | `FDC_CNT` | remaining sector count (1 B) |  |
 | `$F316` | 2 B | `disk` | `FDC_LSEC` | current logical sector (word) |  |

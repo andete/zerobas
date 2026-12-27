@@ -14,4 +14,4 @@ Installation instructions:
 4. Optionally, copy "extensions/C-BIOS_MSX-MUSIC.xml" there too: an FM
    music cartridge with C-BIOS's FM BIOS, for an MSX machine without
    MSX-MUSIC, and 8 KB of SRAM for games that save to an FM-PAC. It has
-   no BASIC statements (CALL MUSIC).
+   the BASIC statements too (CALL MUSIC and the others).

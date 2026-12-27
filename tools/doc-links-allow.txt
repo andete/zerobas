@@ -5,7 +5,6 @@
 # One `file: target  # reason` per line. THIS SET MAY SHRINK, NEVER GROW: a pin that no longer matches a broken
 # link is refused as stale, so fixing a link means deleting its line.
 
-docs/archive/spec-lean-retire-s3-gates.md: ../README.md  # ambiguous: the repo README or docs/archive/README.md
 docs/keywords/BSAVE.md: ../../basic/sv-bsvdisk.inc  # a source file that was deleted or never existed under this path; no deleting commit found
 docs/keywords/LOAD.md: ../../sub/loadwalk.asm  # a source file that was deleted or never existed under this path; no deleting commit found
 docs/keywords/LSET.md: ../../sub/lrsetst.asm  # a source file that was deleted or never existed under this path; no deleting commit found

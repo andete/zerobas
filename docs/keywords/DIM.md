@@ -188,13 +188,12 @@ edge the `DIM` fits and the next statement may itself be `Out of memory`,
 because a formula needs a little stack too; the gate holds two such statements
 to the VG-8020's edge as well.
 
-More generally, zerobas has less free memory than the VG-8020, so an array that
-only just fits there can be `Out of memory` here. That is part of the **RAM
-usage** rung, which is not yet proven.
+The room is the VG-8020's to two bytes: the longest array there leaves 126 bytes, here 128 ([`freemem_probe.out`](../../evidence/freemem_probe.out)).
 
-## On later generations (MSX2, MSX2+)
+## On MSX2, MSX2+ and turbo R
 
-[A] Not measured yet: the probe has not run on the MSX2 / MSX2+ references (spec-method §4).
+The same. All 13 checks of `DIM` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

@@ -1,0 +1,96 @@
+# command: python3 evidence/country_probe.py Philips_VG_8020 Canon_V-20_JP Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT
+PRINT USING "&  &";"ABCDEF"
+   Philips_VG_8020         ABCDEF
+   Canon_V-20_JP           ABCD
+   Philips_NMS_8250        ABCDEF
+   Sony_HB-F700P           ABCDEF
+   Sony_HB-F1XD            ABCD
+   Panasonic_FS-A1WSX      ABCD
+   Panasonic_FS-A1GT       ABCD
+PRINT USING "@";"ABC"
+   Philips_VG_8020         @ / Illegal function call
+   Canon_V-20_JP           ABC
+   Philips_NMS_8250        @ / Illegal function call
+   Sony_HB-F700P           @ / Illegal function call
+   Sony_HB-F1XD            ABC
+   Panasonic_FS-A1WSX      ABC
+   Panasonic_FS-A1GT       ABC
+PRINT USING CHR$(92)+"  "+CHR$(92);"ABCDEF"
+   Philips_VG_8020         ABCD
+   Canon_V-20_JP           ¥  ¥ / Illegal function call
+   Philips_NMS_8250        ABCD
+   Sony_HB-F700P           ABCD
+   Sony_HB-F1XD            ¥  ¥ / Illegal function call
+   Panasonic_FS-A1WSX      ¥  ¥ / Illegal function call
+   Panasonic_FS-A1GT       ¥  ¥ / Illegal function call
+PRINT USING "$$##";12
+   Philips_VG_8020         $12
+   Canon_V-20_JP           $$12
+   Philips_NMS_8250        $12
+   Sony_HB-F700P           $$12
+   Sony_HB-F1XD            $$12
+   Panasonic_FS-A1WSX      $$12
+   Panasonic_FS-A1GT       $$12
+PRINT USING CHR$(92)+CHR$(92)+"##";12
+   Philips_VG_8020         Type mismatch
+   Canon_V-20_JP           ¥12
+   Philips_NMS_8250        Type mismatch
+   Sony_HB-F700P           Type mismatch
+   Sony_HB-F1XD            ¥12
+   Panasonic_FS-A1WSX      ¥12
+   Panasonic_FS-A1GT       ¥12
+PRINT PEEK(&HF3E9);PEEK(&HF3EA);PEEK(&HF3EB)
+   Philips_VG_8020         15  4  4
+   Canon_V-20_JP           15  4  7
+   Philips_NMS_8250        15  4  4
+   Sony_HB-F700P           15  4  4
+   Sony_HB-F1XD            15  4  7
+   Panasonic_FS-A1WSX      15  4  7
+   Panasonic_FS-A1GT       15  4  7
+FORI=0TO15:A$=A$+CHR$(PEEK(&HF8CF+I)):NEXT:PRINT A$
+   Philips_VG_8020         color 15,4,4
+   Canon_V-20_JP           color 15,4,7
+   Philips_NMS_8250        color 15,4,4
+   Sony_HB-F700P           color 15,4,4
+   Sony_HB-F1XD            color 15,4,7
+   Panasonic_FS-A1WSX      color 15,4,7
+   Panasonic_FS-A1GT       color 15,4,7
+PRINT PEEK(&HFFE8)AND 2
+   Philips_VG_8020         0
+   Canon_V-20_JP           2
+   Philips_NMS_8250        2
+   Sony_HB-F700P           2
+   Sony_HB-F1XD            0
+   Panasonic_FS-A1WSX      0
+   Panasonic_FS-A1GT       0
+SET DATE"03/02/25":GET DATE A$:PRINT A$
+   Philips_VG_8020         Illegal function call
+   Canon_V-20_JP           Illegal function call
+   Philips_NMS_8250        01/02/25
+   Sony_HB-F700P           03/02/25
+   Sony_HB-F1XD            03/02/25
+   Panasonic_FS-A1WSX      03/02/25
+   Panasonic_FS-A1GT       03/02/25
+CALL KLEN(A,"AB"):PRINT A
+   Philips_VG_8020         Syntax error
+   Canon_V-20_JP           Syntax error
+   Philips_NMS_8250        Syntax error
+   Sony_HB-F700P           Syntax error
+   Sony_HB-F1XD            Syntax error
+   Panasonic_FS-A1WSX      2
+   Panasonic_FS-A1GT       2
+SCREEN 5:PUT KANJI(0,0),&H3021:A=0:FORY=0TO15:FORX=0TO15:A=A-(POINT(X,Y)<>4):NEXTX,Y:SCREEN 0:PRINT A=256
+   Philips_VG_8020         Illegal function call
+   Canon_V-20_JP           Illegal function call
+   Philips_NMS_8250        -
+   Sony_HB-F700P           -
+   Sony_HB-F1XD            -
+   Panasonic_FS-A1WSX      -
+   Panasonic_FS-A1GT       0
+first screen: Philips_VG_8020         37 29 37 0
+first screen: Canon_V-20_JP           39 29 29 1
+first screen: Philips_NMS_8250        37 29 37 0
+first screen: Sony_HB-F700P           37 29 37 0
+first screen: Sony_HB-F1XD            39 29 29 1
+first screen: Panasonic_FS-A1WSX      39 29 29 1
+first screen: Panasonic_FS-A1GT       39 29 29 1

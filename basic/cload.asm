@@ -52,6 +52,20 @@ MCL_PART        defl    17
 MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF
+; exec_stmt's: a STOP or CTRL-STOP was pressed
+es_bl:
+                call    es_latch            ; basic/keytrap.asm (A = INTFLG)
+                jp      es_next             ; no trap test at this boundary
+; out_scr without its hook
+scr_plain:
+                xor     a
+                ld      (PRTFLG),a
+; out_scr's end: PRINT goes to no file
+out_nofile:
+                xor     a
+                ld      (PTRFIL),a
+                ld      (PTRFIL+1),a
+                ret
                 ds      $67D0 - $, $00
 frestr_ent:     jp      zb_frestr           ; $67D0
 

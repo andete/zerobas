@@ -30,124 +30,22 @@
 ;
 ; The source is @first,last or an array's name,[bytes]. The forms and the errors
 ; are as measured on the FS-A1GT (zerobas, evidence/trcall_probe.out).
-; BASIC is not in page 1 while this runs: its routines there are called with
-; CALBAS, and those in page 0, which can raise an error in page 1, not at all.
-
-BAS_ERROR:      equ     $406F           ; E = the error
-BAS_FRMEVL:     equ     $4C64           ; the expression at HL to DAC
-BAS_GETBYT:     equ     $521C           ; the byte at HL to E
-BAS_FRMQNT:     equ     $542F           ; the address at HL to DE
-BIOS_CALBAS:    equ     $0159
+; 
 BIOS_PCMPLY:    equ     $0186
 BIOS_PCMREC:    equ     $0189
-B_DEFTBL:       equ     $F6CA           ; the type of the names from A to Z
-B_ARYTAB:       equ     $F6C4           ; the arrays
-B_STREND:       equ     $F6C6           ; and their end
-B_VALTYP:       equ     $F663           ; 2: integer, 3: string, 4, 8: the others
-B_DAC:          equ     $F7F6
-B_INTFLG:       equ     $FC9B
-B_PROCNM:       equ     $FD89           ; the statement's name
 
 PCM_VRAM:       equ     7               ; the bits of the BIOS calls' A
 PCM_COMPRESS:   equ     2
 
 ;--------------------------------
-; The ROM header's statement entry.
-; Input    : HL - the text after the name
-; Output   : carry set: not one of these; else HL - the text after the statement
-pcm_statement:
-                push    hl
-                ld      hl,pcm_names
-pcm_name:
-                ld      de,B_PROCNM
-pcm_char:
-                ld      a,(de)
-                cp      (hl)
-                jr      nz,pcm_other
-                inc     hl
-                inc     de
-                or      a
-                jr      nz,pcm_char
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                ex      (sp),hl         ; to the routine, HL the text
-                call    pcm_expect
-                db      '('
-                ret
-
-; Checks for the character that follows the call, after blanks. Out: HL after it.
-pcm_expect:
-                call    pcm_look
-                ex      (sp),hl
-                cp      (hl)
-                inc     hl
-                ex      (sp),hl
-                inc     hl
-                ret     z
-pcm_syntax:
-                ld      e,2
-                jr      pcm_error
-pcm_type:
-                ld      e,13
-                jr      pcm_error
-pcm_illegal:
-                ld      e,5
-pcm_error:
-                ld      ix,BAS_ERROR
-                jr      pcm_calbas
-pcm_other:
-                ld      a,(hl)          ; to the next name
-                inc     hl
-                or      a
-                jr      nz,pcm_other
-                inc     hl
-                inc     hl
-                ld      a,(hl)
-                or      a
-                jr      nz,pcm_name
-                pop     hl
-                scf
-                ret
-
-pcm_names:
-                db      "PAUSE",0
-                dw      pcm_pause
-                db      "PCMPLAY",0
-                dw      pcm_play
-                db      "PCMREC",0
-                dw      pcm_rec
-                db      0
-
-; HL to the next character that is no blank, A = it.
-pcm_skip:
-                inc     hl
-pcm_look:
-                ld      a,(hl)
-                cp      ' '
-                jr      z,pcm_skip
-                ret
-
-; The byte at HL to E. BC is kept.
-pcm_getbyt:
-                push    bc
-                ld      ix,BAS_GETBYT
-                call    pcm_calbas
-                pop     bc
-                ret
-pcm_calbas:
-                call    BIOS_CALBAS
-                ei                      ; it comes back with interrupts off
-                ret
-
-;--------------------------------
 ; CALL PAUSE: the high byte of the system timer counts each 1.001 ms, on either
 ; CPU.
 pcm_pause:
+                call    call_expect
+                db      '('
                 ld      ix,BAS_FRMQNT
-                call    pcm_calbas
-                call    pcm_expect
+                call    call_basic
+                call    call_expect
                 db      ')'
                 in      a,(SYSTIMER + 1)
                 ld      b,a
@@ -165,6 +63,8 @@ pcm_pause_lp:
 ;--------------------------------
 ; CALL PCMPLAY
 pcm_play:
+                call    call_expect
+                db      '('
                 call    pcm_source
                 call    pcm_video
                 ld      ix,BIOS_PCMPLY
@@ -172,13 +72,15 @@ pcm_play:
 
 ; CALL PCMREC
 pcm_rec:
+                call    call_expect
+                db      '('
                 call    pcm_source
                 call    pcm_option
                 jr      z,pcm_rec_do
                 jr      c,pcm_no_trigger
-                call    pcm_getbyt
+                call    call_getbyt
                 bit     7,e
-                jp      nz,pcm_illegal  ; 0-127
+                jp      nz,call_illegal  ; 0-127
                 ld      a,e
                 and     $78
                 or      b
@@ -187,10 +89,10 @@ pcm_no_trigger:
                 call    pcm_option
                 jr      z,pcm_rec_do
                 jr      c,pcm_no_compress
-                call    pcm_getbyt
+                call    call_getbyt
                 ld      a,e
                 cp      2
-                jp      nc,pcm_illegal
+                jp      nc,call_illegal
                 add     a,a
                 add     a,a
                 or      b
@@ -202,7 +104,7 @@ pcm_rec_do:
 
 ; Both, after pcm_source. In: B = the BIOS call's A, IX = the call.
 pcm_do:
-                call    pcm_expect
+                call    call_expect
                 db      ')'
                 ld      a,b
                 bit     0,c
@@ -219,11 +121,11 @@ pcm_do:
                 inc     d
                 dec     d
 pcm_past:
-                jp      nz,pcm_illegal
+                jp      nz,call_illegal
                 push    hl
                 add     hl,bc
                 pop     hl
-                jp      c,pcm_illegal
+                jp      c,call_illegal
 pcm_length:
                 inc     hl
                 ld      b,h
@@ -240,7 +142,7 @@ pcm_go:
                 pop     hl
                 ret     nc
                 cp      2
-                jp      nz,pcm_illegal  ; the fastest rate, without DRAM mode
+                jp      nz,call_illegal  ; the fastest rate, without DRAM mode
                 inc     a               ; the STOP key: a break after this statement
                 ld      (B_INTFLG),a
                 or      a
@@ -250,26 +152,26 @@ pcm_ix:
 
 ; A comma and S: the address is one in VRAM.
 pcm_video:
-                call    pcm_look
+                call    call_look
                 cp      ','
                 ret     nz
                 inc     hl
-                call    pcm_expect
+                call    call_expect
                 db      'S'
                 bit     0,c
-                jp      nz,pcm_syntax   ; not for an array
+                jp      nz,call_syntax   ; not for an array
                 set     7,b
                 ret
 
 ; The next option of PCMREC. Out: Z: no more; C: left out, HL on the next comma;
 ; else HL on it.
 pcm_option:
-                call    pcm_look
+                call    call_look
                 cp      ')'
                 ret     z
-                call    pcm_expect
+                call    call_expect
                 db      ','
-                call    pcm_look
+                call    call_look
                 cp      ','
                 jr      z,pcm_left_out
                 or      a
@@ -284,14 +186,14 @@ pcm_left_out:
 ; the first address, then bits 16 up of it (low byte) and of the length less 1
 ; (high byte), then the length less 1.
 pcm_source:
-                call    pcm_look
+                call    call_look
                 cp      '@'
                 jr      nz,pcm_array
                 inc     hl
                 call    pcm_address
                 push    af
                 push    de
-                call    pcm_expect
+                call    call_expect
                 db      ','
                 call    pcm_address
                 ex      de,hl           ; A and HL = the last address, DE = the text
@@ -300,7 +202,7 @@ pcm_source:
                 or      a
                 sbc     hl,bc
                 sbc     a,ixh
-                jp      c,pcm_illegal
+                jp      c,call_illegal
                 pop     iy
                 push    hl
                 ld      h,a
@@ -312,118 +214,34 @@ pcm_source:
                 ld      c,0
 pcm_rate:
                 push    iy
-                call    pcm_expect
+                call    call_expect
                 db      ','
-                call    pcm_getbyt
+                call    call_getbyt
                 ld      a,e
                 cp      4
-                jp      nc,pcm_illegal
+                jp      nc,call_illegal
                 ld      b,a
                 ret
 
-; An array's name: B = its type, E and D the first two characters.
 pcm_array:
-                ld      e,a
-                sub     'A'
-                cp      26
-                jp      nc,pcm_syntax
-                push    hl
-                ld      c,a
-                ld      b,0
-                ld      hl,B_DEFTBL
-                add     hl,bc
-                ld      b,(hl)
+                call    call_array
+                ld      b,h
+                ld      c,l
                 pop     hl
-                ld      d,0
-pcm_name_lp:
-                inc     hl
-                ld      a,(hl)
-                call    pcm_alnum
-                jr      c,pcm_suffix
-                inc     d
-                dec     d
-                jr      nz,pcm_name_lp
-                ld      d,a
-                jr      pcm_name_lp
-pcm_suffix:
-                call    pcm_look
-                ld      c,2
-                cp      '%'
-                jr      z,pcm_typed
-                inc     c
-                cp      '$'
-                jr      z,pcm_typed
-                inc     c
-                cp      '!'
-                jr      z,pcm_typed
-                ld      c,8
-                cp      '#'
-                jr      nz,pcm_find
-pcm_typed:
-                ld      b,c
-                inc     hl
-pcm_find:
-                ld      a,b
-                cp      3
-                jp      z,pcm_illegal   ; not of strings
-                push    hl
-                ld      hl,(B_ARYTAB)
-pcm_find_lp:
-                push    de
-                ld      de,(B_STREND)
-                or      a
-                sbc     hl,de
-                add     hl,de
-                pop     de
-                jp      nc,pcm_illegal  ; no such array
-                ld      a,(hl)
-                xor     b
-                ld      c,a
-                inc     hl
-                ld      a,(hl)
-                xor     e
-                or      c
-                ld      c,a
-                inc     hl
-                ld      a,(hl)
-                xor     d
-                or      c
-                inc     hl
-                push    de
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                jr      z,pcm_found
-                add     hl,de
-                pop     de
-                jr      pcm_find_lp
-pcm_found:                              ; HL on the number of dimensions, DE = the bytes from there
-                ld      c,(hl)
-                ld      b,0
-                inc     hl
-                add     hl,bc
-                add     hl,bc
-                ex      de,hl
-                scf
-                sbc     hl,bc
-                or      a
-                sbc     hl,bc           ; HL = the elements' bytes, DE = where they are
-                pop     bc
-                ex      (sp),hl         ; [the bytes]
+                push    bc              ; [the bytes]
                 push    de              ; [the place]
-                call    pcm_expect
+                call    call_expect
                 db      ','
-                call    pcm_look
+                call    call_look
                 cp      ','
                 jr      z,pcm_whole
                 call    pcm_address
                 or      a
-                jp      nz,pcm_illegal
+                jp      nz,call_illegal
                 pop     bc
                 ex      (sp),hl
                 sbc     hl,de
-                jp      c,pcm_illegal
+                jp      c,call_illegal
                 pop     hl
                 jr      pcm_array_len
 pcm_whole:
@@ -446,27 +264,14 @@ pcm_array_some:
                 ld      c,1
                 jp      pcm_rate
 
-; Carry set: A is no letter and no digit.
-pcm_alnum:
-                cp      '0'
-                ret     c
-                cp      '9' + 1
-                ccf
-                ret     nc
-                cp      'A'
-                ret     c
-                cp      'Z' + 1
-                ccf
-                ret
-
 ;--------------------------------
 ; The address at HL: -32768 to 131071. Out: A = bits 16 up, DE = the others.
 pcm_address:
                 ld      ix,BAS_FRMEVL
-                call    pcm_calbas
+                call    call_basic
                 ld      a,(B_VALTYP)
                 cp      3
-                jp      z,pcm_type
+                jp      z,call_type
                 jr      nc,pcm_float
                 xor     a
                 ld      de,(B_DAC + 2)
@@ -482,7 +287,7 @@ pcm_float:
                 xor     a
 pcm_digits:
                 cp      7
-                jp      nc,pcm_illegal
+                jp      nc,call_illegal
                 ld      b,a
                 ld      c,0
                 ld      h,c
@@ -532,14 +337,14 @@ pcm_digit_next:
                 jr      c,pcm_negative
                 cp      2
                 ret     c
-                jp      pcm_illegal
+                jp      call_illegal
 pcm_negative:                           ; as an address: 65536 less
                 or      d
                 or      e
                 ret     z
                 ld      a,c
                 or      a
-                jp      nz,pcm_illegal
+                jp      nz,call_illegal
                 push    hl
                 ld      h,a
                 ld      l,a
@@ -548,4 +353,4 @@ pcm_negative:                           ; as an address: 65536 less
                 pop     hl
                 bit     7,d
                 ret     nz
-                jp      pcm_illegal
+                jp      call_illegal

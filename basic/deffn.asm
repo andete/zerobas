@@ -289,7 +289,9 @@ fn_bind_drop:
                 pop     bc
 fn_bind_next:
                 djnz    fn_bind
-                pop     ix                  ; the body
+                exx                         ; IX belongs to the caller, a machine program perhaps
+                pop     hl                  ; the body
+                exx
                 pop     bc
                 ld      sp,hl
                 push    bc                  ; [where the call ends]
@@ -326,7 +328,9 @@ fn_bind_next:
                 inc     c
                 inc     c
                 ldir
-                push    ix
+                exx
+                push    hl
+                exx
                 pop     hl
                 call    ev_arg
                 call    stmt_must_end       ; Syntax error in the call

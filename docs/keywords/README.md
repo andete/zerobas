@@ -23,7 +23,7 @@ tape, disk, MSX-DOS — see the [concept pages](../concepts/README.md).
 
 ### Words that start other statements
 
-`ON`, `DEF`, `GET` and `PUT` never stand alone; each is the first word of
+`ON`, `DEF`, `GET`, `PUT` and `CALL` never stand alone; each is the first word of
 one or more statements. Their pages list those statements and link to where
 each is described.
 
@@ -31,8 +31,10 @@ each is described.
 |---|---|---|
 | [`ON`](ON.md) | `ON n GOTO`, `ON n GOSUB`, `ON ERROR GOTO`, `ON KEY` / `STRIG` / `SPRITE` / `STOP` / `INTERVAL GOSUB` | the list, and `ON INTERVAL GOSUB` in full |
 | [`DEF`](DEF.md) | `DEF FN`, `DEF USR` | the list |
-| [`GET`](GET.md) | `GET #` | `GET #` in full |
-| [`PUT`](PUT.md) | `PUT #`, `PUT SPRITE` | `PUT #` in full |
+| [`GET`](GET.md) | `GET #`; on MSX2 and up `GET DATE`, `GET TIME` | all in full |
+| [`PUT`](PUT.md) | `PUT #`, `PUT SPRITE`; on MSX2 and up `PUT KANJI` | `PUT #` in full |
+| [`CALL`](CALL.md), or `_` | statements of other ROMs: `CALL FORMAT`, `CALL MUSIC`, `CALL KANJI`, `CALL MEMINI`, … | the list |
+| [`SET`](SET.md) | on MSX2 and up `SET PAGE`, `SET DATE`, `SET SCROLL` and more; nothing on an MSX1 | all in full |
 
 ### Strings
 
@@ -228,7 +230,7 @@ each is described.
 
 | keyword | what it does |
 |---|---|
-| [`COPY`](COPY.md) | copy a file on the disk |
+| [`COPY`](COPY.md) | copy a file on the disk; on MSX2 and up also a part of the picture |
 | [`DSKF`](DSKF.md) | free space on the disk |
 | [`DSKI$`](DSKI$.md) | read a raw disk sector |
 | [`DSKO$`](DSKO$.md) | write a raw disk sector |
@@ -237,13 +239,22 @@ each is described.
 | [`KILL`](KILL.md) | delete a file from the disk |
 | [`NAME`](NAME.md) | rename a file on the disk |
 | [`LOC`](LOC.md) | where a file channel is |
+| [`FPOS`](FPOS.md) | the position in a file of a cartridge's own device; not for disk files |
 | [`LOF`](LOF.md) | the length of an open file |
 | [`FIELD`](FIELD.md) | name the parts of a random-file record |
 | [`LSET`](LSET.md) | fill a string in place, left-justified |
 | [`RSET`](RSET.md) | fill a string in place, right-justified |
-| [`IPL`](IPL.md) | a reserved word that is always refused |
-| [`CMD`](CMD.md) | a reserved word that is always refused |
-| [`SET`](SET.md) | a reserved word that is always refused |
+
+### Words for an extension
+
+These do nothing by themselves. A cartridge or a program can [give them a meaning](../concepts/extension-hooks.md).
+
+| word | |
+|---|---|
+| [`ATTR$`](ATTR$.md) | in an expression |
+| [`CMD`](CMD.md) | a statement |
+| [`IPL`](IPL.md) | a statement |
+| [`SET`](SET.md) | a statement; on MSX2 and up it has work of its own |
 
 ### Joining words
 

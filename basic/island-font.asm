@@ -191,13 +191,16 @@ MCL_PART        defl    20
                 include "basic/mcl.asm"
 MCL_PART        defl    26
                 include "basic/mcl.asm"
-MCL_PART        defl    44
-                include "basic/mcl.asm"
+                include "cbios/src/inlin_take.asm"  ; the line editor's
     ELSE
 MCL_PART        defl    11
                 include "basic/mcl.asm"
 MCL_PART        defl    27
                 include "basic/mcl.asm"
+    IF MODEL_MSX = MODEL_MSXTR
 MCL_PART        defl    40
                 include "basic/mcl.asm"
+    ELSE
+                include "cbios/src/inlin_take.asm"  ; the line editor's
+    ENDIF
     ENDIF

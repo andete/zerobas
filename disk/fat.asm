@@ -276,6 +276,7 @@ ff_notfound:
 ; dskio_next_hl -- HL := P1_DEST + 512, the next sector's buffer; on to dskio_bump.
 dskio_next_hl:
                 ld      hl, (P1_DEST)
+dskio_bump2:                                ; HL + 512
                 inc     h
                 inc     h
                 jp      dskio_bump

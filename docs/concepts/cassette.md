@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > VG-8020, and with the CF-3300 where a row was run there too: the recorded
 > bytes, the search and its messages, the type filter, Ctrl-STOP while
 > reading and while writing, and since 2026-10-14 a machine-code loader that
-> calls `TAPION` again before the previous file's data has ended. Open: a
-> damaged ASCII program still prints `load error` instead of raising a code
-> (part of D-LOADERRRET, TIER 3; the references' answer there is not
-> measured), and a `TAPION` started deep inside a long data block. Speed is deliberately left out of these docs
+> calls `TAPION` again before the previous file's data has ended. Open:
+> a `TAPION` started deep inside a long data block. Speed is deliberately left out of these docs
 > until on-par speed is established for every keyword.
 
 ## Summary
@@ -204,8 +202,6 @@ Measured differences that are open:
 
 Not compared, or not measured:
 
-- **An ASCII program with a line that has no number** prints `load error`
-  here and does not raise a code (part of D-LOADERRRET, TIER 3).
 - **Ctrl-STOP still held after it broke a write.** The VG-8020 runs the
   `ON ERROR` handler at once and breaks it if the key is still down about
   0.7 s later; zerobas waits for the key to come up, then runs the handler,

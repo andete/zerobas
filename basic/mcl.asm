@@ -490,6 +490,7 @@ dr_sc_add:
 ; at once, and bit 7 after the first round, which starts the music.
 ; ===========================================================================
 ex_play:
+                call    H_PLAY
                 xor     a
                 ld      (VCBA+PLV_LEN),a
                 ld      (VCBB+PLV_LEN),a

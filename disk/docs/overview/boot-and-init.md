@@ -92,8 +92,8 @@ disk ROM and counts the ones that started. A later disk ROM offers its driver on
 - **The two blocks matter.** Kernel 2.20 sizes its sector buffer by them. **The stack matters too**: a stack left above the new STKTOP makes 2.20 start over without end.
 - The kernel then calls DSKIO ($4010) and DSKCHG ($4013) through the slot in DRVTBL. When the drive letter is not the last one used, the driver first calls the
   prompt at $F24F with the letter in A. That call must sit in a routine of its own: 2.20 drops its return address and goes back one level up. It finds the driver's slot through [$402D](../fixed/402D.md).
-- **Ours swaps ten cells.** The driver keeps its state at $F313-$F31C, which are cells of the kernel under MSX-DOS 2 ($F313 is its version number). So it keeps a
-  copy of its own at $F1B5 and exchanges the two around each call.
+- **Ours swaps nine cells.** The driver keeps its state at $F314-$F31C, which are cells of the kernel under MSX-DOS 2. So it keeps a
+  copy of its own at $F1B5 and exchanges the two around each call. The media byte at $F2F0 is put back after each transfer.
 - A transfer to or from page 1 goes through the kernel's sector buffer (the word at $F34D) with its block copy at $F36E. Under Disk BASIC 2.20 leaves a RET there, so such a
   transfer moves nothing, with the HB-F700P's driver as with ours.
 

@@ -46,6 +46,30 @@ g CMD 1,2
      => Ok / CMD 1,2 / A / Syntax error / Ok
 g CMD 300
      => Ok / CMD 300 / Illegal function call / Ok
+e PRINT ATTR$;5
+     => Ok / PRINT ATTR$;5 / 1234  5 / Ok
+e A=1+ATTR$*2:PRINT A
+     => Ok / A=1+ATTR$*2:PRINT A / 2469 / Ok
+e PRINT -ATTR$;NOT ATTR$
+     => Ok / PRINT -ATTR$;NOT ATTR$ / -1234 -1235 / Ok
+e PRINT INT(ATTR$/5);(ATTR$)
+     => Ok / PRINT INT(ATTR$/5);(ATTR$) / 246  1234 / Ok
+e PRINT LEN(STR$(ATTR$))
+     => Ok / PRINT LEN(STR$(ATTR$)) / 5 / Ok
+e 10 FOR I=ATTR$TO ATTR$+1:PRINT I:NEXT | RUN
+     => Ok / 10 FOR I=ATTR$TO ATTR$+1:PRINT I:NEXT / RUN / 1234 / 1235 / Ok
+e IF ATTR$=1234 THEN PRINT 5
+     => Ok / IF ATTR$=1234 THEN PRINT 5 / 5 / Ok
+e DIM A(ATTR$):A(ATTR$)=7:PRINT A(1234)
+     => Ok / DIM A(ATTR$):A(ATTR$)=7:PRINT A(1234) / 7 / Ok
+b !X:PRINT 5
+     => Ok / !X:PRINT 5 / * 5 / Ok
+b 10 !:!A,B:PRINT 5 | 20 IF 1 THEN ! | RUN
+     => Ok / 10 !:!A,B:PRINT 5 / 20 IF 1 THEN ! / RUN / ** 5 / * / Ok
+b PRINT 5:!
+     => Ok / PRINT 5:! / 5 / * / Ok
+- !X
+     => Ok / !X / Syntax error / Ok
 - CMD
      => Ok / CMD / Illegal function call / Ok
 - IPL X
@@ -101,6 +125,30 @@ g CMD 1,2
      => Ok / CMD 1,2 / A / Syntax error / Ok
 g CMD 300
      => Ok / CMD 300 / Illegal function call / Ok
+e PRINT ATTR$;5
+     => Ok / PRINT ATTR$;5 / 1234  5 / Ok
+e A=1+ATTR$*2:PRINT A
+     => Ok / A=1+ATTR$*2:PRINT A / 2469 / Ok
+e PRINT -ATTR$;NOT ATTR$
+     => Ok / PRINT -ATTR$;NOT ATTR$ / -1234 -1235 / Ok
+e PRINT INT(ATTR$/5);(ATTR$)
+     => Ok / PRINT INT(ATTR$/5);(ATTR$) / 246  1234 / Ok
+e PRINT LEN(STR$(ATTR$))
+     => Ok / PRINT LEN(STR$(ATTR$)) / 5 / Ok
+e 10 FOR I=ATTR$TO ATTR$+1:PRINT I:NEXT | RUN
+     => Ok / 10 FOR I=ATTR$TO ATTR$+1:PRINT I:NEXT / RUN / 1234 / 1235 / Ok
+e IF ATTR$=1234 THEN PRINT 5
+     => Ok / IF ATTR$=1234 THEN PRINT 5 / 5 / Ok
+e DIM A(ATTR$):A(ATTR$)=7:PRINT A(1234)
+     => Ok / DIM A(ATTR$):A(ATTR$)=7:PRINT A(1234) / 7 / Ok
+b !X:PRINT 5
+     => Ok / !X:PRINT 5 / * 5 / Ok
+b 10 !:!A,B:PRINT 5 | 20 IF 1 THEN ! | RUN
+     => Ok / 10 !:!A,B:PRINT 5 / 20 IF 1 THEN ! / RUN / ** 5 / * / Ok
+b PRINT 5:!
+     => Ok / PRINT 5:! / 5 / * / Ok
+- !X
+     => Ok / !X / Syntax error / Ok
 - CMD
      => Ok / CMD / Illegal function call / Ok
 - IPL X
@@ -156,6 +204,30 @@ g CMD 1,2
      => Ok / CMD 1,2 / A / Syntax error / Ok
 g CMD 300
      => Ok / CMD 300 / Illegal function call / Ok
+e PRINT ATTR$;5
+     => Ok / PRINT ATTR$;5 / 1234  5 / Ok
+e A=1+ATTR$*2:PRINT A
+     => Ok / A=1+ATTR$*2:PRINT A / 2469 / Ok
+e PRINT -ATTR$;NOT ATTR$
+     => Ok / PRINT -ATTR$;NOT ATTR$ / -1234 -1235 / Ok
+e PRINT INT(ATTR$/5);(ATTR$)
+     => Ok / PRINT INT(ATTR$/5);(ATTR$) / 246  1234 / Ok
+e PRINT LEN(STR$(ATTR$))
+     => Ok / PRINT LEN(STR$(ATTR$)) / 5 / Ok
+e 10 FOR I=ATTR$TO ATTR$+1:PRINT I:NEXT | RUN
+     => Ok / 10 FOR I=ATTR$TO ATTR$+1:PRINT I:NEXT / RUN / 1234 / 1235 / Ok
+e IF ATTR$=1234 THEN PRINT 5
+     => Ok / IF ATTR$=1234 THEN PRINT 5 / 5 / Ok
+e DIM A(ATTR$):A(ATTR$)=7:PRINT A(1234)
+     => Ok / DIM A(ATTR$):A(ATTR$)=7:PRINT A(1234) / 7 / Ok
+b !X:PRINT 5
+     => Ok / !X:PRINT 5 / * 5 / Ok
+b 10 !:!A,B:PRINT 5 | 20 IF 1 THEN ! | RUN
+     => Ok / 10 !:!A,B:PRINT 5 / 20 IF 1 THEN ! / RUN / ** 5 / * / Ok
+b PRINT 5:!
+     => Ok / PRINT 5:! / 5 / * / Ok
+- !X
+     => Ok / !X / Syntax error / Ok
 - CMD
      => Ok / CMD / Illegal function call / Ok
 - IPL X
@@ -211,6 +283,30 @@ g CMD 1,2
      => Ok / CMD 1,2 / A / Syntax error / Ok
 g CMD 300
      => Ok / CMD 300 / Illegal function call / Ok
+e PRINT ATTR$;5
+     => Ok / PRINT ATTR$;5 / 1234  5 / Ok
+e A=1+ATTR$*2:PRINT A
+     => Ok / A=1+ATTR$*2:PRINT A / 2469 / Ok
+e PRINT -ATTR$;NOT ATTR$
+     => Ok / PRINT -ATTR$;NOT ATTR$ / -1234 -1235 / Ok
+e PRINT INT(ATTR$/5);(ATTR$)
+     => Ok / PRINT INT(ATTR$/5);(ATTR$) / 246  1234 / Ok
+e PRINT LEN(STR$(ATTR$))
+     => Ok / PRINT LEN(STR$(ATTR$)) / 5 / Ok
+e 10 FOR I=ATTR$TO ATTR$+1:PRINT I:NEXT | RUN
+     => Ok / 10 FOR I=ATTR$TO ATTR$+1:PRINT I:NEXT / RUN / 1234 / 1235 / Ok
+e IF ATTR$=1234 THEN PRINT 5
+     => Ok / IF ATTR$=1234 THEN PRINT 5 / 5 / Ok
+e DIM A(ATTR$):A(ATTR$)=7:PRINT A(1234)
+     => Ok / DIM A(ATTR$):A(ATTR$)=7:PRINT A(1234) / 7 / Ok
+b !X:PRINT 5
+     => Ok / !X:PRINT 5 / * 5 / Ok
+b 10 !:!A,B:PRINT 5 | 20 IF 1 THEN ! | RUN
+     => Ok / 10 !:!A,B:PRINT 5 / 20 IF 1 THEN ! / RUN / ** 5 / * / Ok
+b PRINT 5:!
+     => Ok / PRINT 5:! / 5 / * / Ok
+- !X
+     => Ok / !X / Syntax error / Ok
 - CMD
      => Ok / CMD / Illegal function call / Ok
 - IPL X

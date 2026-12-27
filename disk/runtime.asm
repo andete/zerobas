@@ -604,9 +604,6 @@ bc_tmp_tmpl:    dw      0
 int_h_hiram_end:
                 ret
                 include "guest.asm"
-                IF ($ > FDC_WIN_LO)
-CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
-                ENDIF
                 IF (FDC_WIN_HI - $7FC0)
 FDC_WIN_PIN_IS_LITERAL: equ the_pin_below_is_FDC_WIN_HI_spelled_out_for_the_placer_and_the_wall_check
                 ENDIF
@@ -638,10 +635,8 @@ bdos_dskio:
                 ; stays dirty (a failed data or directory write leaves the FAT changes pending, as the CF-3300's $50A9 writes them),
                 ; and the full mount keeps it rather than read the disk's older FAT over it. A failed FAT write itself has cleared
                 ; bit 7 first (img_flush).
-                push    hl
                 ld      hl, IMG_ST
                 res     0, (hl)
-                pop     hl
                 ld      a, (DISKVE + 1)     ; the key: a handler cell outside page 0
                 or      a
                 jp      nz, bdd_hand
@@ -652,6 +647,9 @@ bdd_drop:                                   ; drop the saved inputs; DE is dskio
                 pop     de
                 pop     de
                 ret
+                IF ($ > FDC_WIN_LO)
+CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
+                ENDIF
                 ds      $7FC0 - $, $00      ; FDC_WIN_HI: skip OVER the dead FDC window
 ; fw_done -- fren_wild's end (disk/kernel.asm): [idx][cnt] and the frame dropped; A =
 ; $FF when nothing was renamed, else 0.

@@ -362,7 +362,6 @@ xbw_byte:
                 jr      nz, xbw_wait
                 ret
 xb_end:
-                ret
 
 ; dskio_route -- where this sector's 512 bytes at HL go. Keeps BC, DE, HL; P1_DEST := HL.
 ;   pages 2-3: IY = FDC_STATUS (from this ROM), Cy = 0;

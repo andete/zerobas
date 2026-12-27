@@ -23,18 +23,18 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 
-### TIER 2 (7)
+### TIER 2 (6)
 
 - [ ] **D-HOOKSET — About 40 hooks that both references call and our BASIC does not** -> [D-HOOKSET](todo/open/D-HOOKSET.md) <!-- item:open/D-HOOKSET -->
-- [ ] **D-FMBASIC — FM music in BASIC (`CALL MUSIC`, `PLAY #2`) is missing on MSX2+ and turbo R** -> [D-FMBASIC](todo/open/D-FMBASIC.md) <!-- item:open/D-FMBASIC -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on** -> [D-CBIOSTURBOR](todo/open/D-CBIOSTURBOR.md) <!-- item:open/D-CBIOSTURBOR -->
 - [ ] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R** -> [D-BASICPAR](todo/open/D-BASICPAR.md) <!-- item:open/D-BASICPAR -->
 
-### TIER 3 (1)
+### TIER 3 (2)
 
+- [ ] **D-POWERONRAM — the machine descriptions start with RAM at $FF; real machines alternate $00 and $FF** -> [D-POWERONRAM](todo/open/D-POWERONRAM.md) <!-- item:open/D-POWERONRAM -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (8)
@@ -72,7 +72,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-S16PREEXIST — Three differences the S16 rows found, present on HEAD's ROM too** -> [D-S16PREEXIST](todo/open/D-S16PREEXIST.md) <!-- item:open/D-S16PREEXIST -->
 - [ ] **D-BRIDGEIX — The host subrom bridge keeps IX (and A, F) the way the machine does not** -> [D-BRIDGEIX](todo/open/D-BRIDGEIX.md) <!-- item:open/D-BRIDGEIX -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
-- [ ] **D-SPRBASE0 — In SCREEN 0, ATRBAS / PATBAS read 0** -> [D-SPRBASE0](todo/open/D-SPRBASE0.md) <!-- item:open/D-SPRBASE0 -->
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
 - [ ] **D-RECHOLE — A never-written random record reads the CF-3300's stale sector buffer; here it blanks** -> [D-RECHOLE](todo/open/D-RECHOLE.md) <!-- item:open/D-RECHOLE -->
 - [ ] **D-FCBSHAPE — Adopt the MSX FCB layout for file channels (unlocks VARPTR(#n))** -> [D-FCBSHAPE](todo/open/D-FCBSHAPE.md) <!-- item:open/D-FCBSHAPE -->
@@ -104,6 +103,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-GRPPRTSETC — GRPPRT draws each set glyph bit as one SETC; GRPPRT.md R-GP-VRAM says otherwise** -> [D-GRPPRTSETC](todo/open/D-GRPPRTSETC.md) <!-- item:open/D-GRPPRTSETC -->
 - [ ] **D-C032TEXT — Text facts to check: FSTPOS on scroll, BUFMIN, LINL40 / LINL32 at start, CLS sizes** -> [D-C032TEXT](todo/open/D-C032TEXT.md) <!-- item:open/D-C032TEXT -->
 - [ ] **D-C032GFX — Graphics facts to check: SETC in SCREEN 3, CLRSPR in SCREEN 0, INIT32's order** -> [D-C032GFX](todo/open/D-C032GFX.md) <!-- item:open/D-C032GFX -->
+- [ ] **D-CALLGRAPH — A graphic character in a CALL name leaves its letter behind** -> [D-CALLGRAPH](todo/open/D-CALLGRAPH.md) <!-- item:open/D-CALLGRAPH -->
 - [ ] **D-C032INPUT — Input facts to check: BREAKX on CTRL+STOP, ISCNTC / CKCNTC idle, OUTDO with PRTFLG** -> [D-C032INPUT](todo/open/D-C032INPUT.md) <!-- item:open/D-C032INPUT -->
 - [ ] **D-INIREGS — INIGRP / INIMLT return other DE and HL on zerobas** -> [D-INIREGS](todo/open/D-INIREGS.md) <!-- item:open/D-INIREGS -->
 - [ ] **D-TAPECORPUSNOISE — Tape corpus per-title difference counts swing with timing, not only correctness** -> [D-TAPECORPUSNOISE](todo/open/D-TAPECORPUSNOISE.md) <!-- item:open/D-TAPECORPUSNOISE -->
@@ -191,8 +191,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (312)
+## Done (315)
 
+- [x] **D-SPRBASE0 — In SCREEN 0, ATRBAS / PATBAS read 0** -> [D-SPRBASE0](todo/done/D-SPRBASE0.md) <!-- item:done/D-SPRBASE0 -->
+- [x] **D-KANJISTMT — The kanji text mode (`CALL KANJI`) of MSX2+ and turbo R is missing** -> [D-KANJISTMT](todo/done/D-KANJISTMT.md) <!-- item:done/D-KANJISTMT -->
+- [x] **D-FMBASIC — FM music in BASIC (`CALL MUSIC`, `PLAY #2`) is missing on MSX2+ and turbo R** -> [D-FMBASIC](todo/done/D-FMBASIC.md) <!-- item:done/D-FMBASIC -->
 - [x] **D-TRBASICCPU — The turbo R's BASIC runs on the slow Z80, where the real one uses the R800** -> [D-TRBASICCPU](todo/done/D-TRBASICCPU.md) <!-- item:done/D-TRBASICCPU -->
 - [x] **D-RAMDISK — MSX2 BASIC's RAM disk: CALL MEMINI, MFILES, MKILL, MNAME and files on MEM:** -> [D-RAMDISK](todo/done/D-RAMDISK.md) <!-- item:done/D-RAMDISK -->
 - [x] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/done/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:done/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->

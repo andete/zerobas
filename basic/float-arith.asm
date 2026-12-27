@@ -199,6 +199,11 @@ dx_over:
 ; pass-through (DE unchanged); else domain_convert_core in the caller's domain, out of
 ; domain -> Overflow raised. Clobbers A, B, C, D, E, H, L.
 fac_to_int_addr:
+    IF MODEL_MSX != MODEL_MSXTR
+                call    num_only
+                ret     m
+                call    H_FRQI              ; on a turbo R it is MSX-MIDI's
+    ENDIF
                 ld      c,1
                 jr      fac_to_int_go
 fac_to_int_strict:

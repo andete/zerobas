@@ -11,8 +11,8 @@ A hook is five bytes of RAM that BASIC or the BIOS calls at a fixed moment.
 At the start each holds `RET`, so nothing happens. A cartridge or a program can
 put a jump or an inter-slot call there and do something of its own.
 
-This page has the hooks for words of BASIC that wait for an extension, and those
-for the screen. `CALL` has a way of its own, through the header of a cartridge.
+This page has the hooks for words of BASIC that wait for an extension, those BASIC
+calls while it works, and those for the screen. `CALL` has a way of its own, through the header of a cartridge.
 
 ## Words that wait for an extension
 
@@ -57,6 +57,45 @@ cmd:    POP  AF         ; this statement is ours
 A program can install it with `POKE`: `&HC3` and the address of `cmd` at `&HFE0D`.
 Write the address first and the `&HC3` last.
 
+## While BASIC works
+
+These are called at fixed moments, whether an extension wants them or not. After a
+plain `RET` BASIC goes on.
+
+| Hook | Address | Called |
+|---|---|---|
+| H.GONE | `$FF43` | before every statement: `HL` on its first character, that character in `A` |
+| H.NEWS | `$FF3E` | when a statement has ended, not before the first one of a typed line |
+| H.PRGE | `$FEF8` | at the end of the program or of the typed line |
+| H.FRME | `$FF66` | before every expression, and before what follows an operator or a minus; `HL` is one place before it, for `CHRGTR` |
+| H.EVAL | `$FF70` | for every operand that is neither a number nor a variable: `HL` on it, its first byte in `A` |
+| H.NTPL | `$FF6B` | at an operator that calculates (`+`, `AND`, `MOD`, …), not at a comparison or between two strings |
+| H.PTRG | `$FFA2` | at every name of a variable: `HL` on its first letter |
+| H.FING | `$FF7A` | at every function: `HL` = 2 × its number, counted from `LEFT$` |
+| H.OKNO | `$FF75` | before H.FING, for the functions from `SQR` on. Not on a turbo R |
+| H.FRQI | `$FF93` | when an address (`POKE`, `PEEK`) is no integer. Not on a turbo R |
+| H.SCRE, H.PLAY, H.RETU | `$FFC0`, `$FFC5`, `$FF4D` | at the start of `SCREEN`, `PLAY`, `RETURN` |
+| H.ONGO | `$FDEA` | in `ON`, but not for `ON ERROR` |
+| H.WIDT | `$FF84` | in `WIDTH`: the width in `A` and `DE` |
+| H.COMP | `$FF57` | at a comma in `PRINT` |
+| H.PRTF | `$FF52` | before a number is printed |
+| H.CRDO | `$FEE9` | before a new line |
+| H.FINP | `$FF5C` | when `PRINT` is done, and when the files are closed |
+| H.CLEA, H.LOPD | `$FED0`, `$FED5` | when the variables are cleared; before every letter's type goes back to double |
+| H.DIRD | `$FF11` | when a typed line has been turned into tokens |
+
+On a turbo R `$FF75` and `$FF93` are the hooks of MSX-MIDI, H.MDIN and H.MDTM. The
+FS-A1GT, which has it, does not call them from BASIC, and zerobas's turbo R does not
+either.
+
+**A statement of your own.** At H.GONE an extension can take a statement that begins
+in a way BASIC does not know, `!` for example. It works as for `CMD`: drop one word,
+do it, return with `HL` at the end of the statement.
+
+**An operand of your own.** At H.EVAL an extension can take an operand. It works as
+for `ATTR$`: drop one word, put the value in `DAC` and its type in `VALTYP`, and
+return with `HL` on the next character that is not a blank.
+
 ## The screen
 
 | Hook | Address | Called |
@@ -73,13 +112,26 @@ main ROM there.
 
 ## Differences from the reference
 
-The Philips VG-8020 and NMS 8250 and zerobas agree on the words, in 27 cases on
-each of the four generations. zerobas does not call H.ISFL and H.OUTD for the
-characters the line editor shows while you type; the references do.
+The Philips VG-8020 and NMS 8250 and zerobas agree on the words, the statement and
+the operand of your own, in 39 cases on each of the four generations. zerobas calls
+the hooks of this page in the same order, but:
+
+- H.FING for `LEFT$`, `RIGHT$` and `MID$` comes before the arguments, not after them.
+- `ON … GOTO` does not call H.GONE a second time for its `GOTO`.
+- `CLEAR`, `NEW` and `RUN` close the files first (H.FINP), then clear the variables.
+- `MAXFILES` calls H.CLEA too.
+- What lies on the stack at H.FRME and H.PTRG differs, so an extension there should
+  only look, and return with a plain `RET`.
+- zerobas does not call H.ISFL and H.OUTD for the characters the line editor shows
+  while you type.
+- H.FRET (`$FF9D`), which the references call after nearly every expression, is only
+  called for a string that is used up.
 
 ## Evidence
 
 [`hookadd_probe.out`](../../evidence/hookadd_probe.out) (an extension of our own on
 the VG-8020, NMS 8250, HB-F700P and FS-A1GT) ·
+[`hookregs_probe.out`](../../evidence/hookregs_probe.out) (the registers at each hook,
+47 lines) ·
 [`hookset_probe.out`](../../evidence/hookset_probe.out) (which hooks 90 typed lines
 call)

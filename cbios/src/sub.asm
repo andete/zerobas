@@ -985,6 +985,11 @@ dspfnk:
                 ld      a,(SCRMOD)
                 cp      2
                 jr      nc,dspfnk_ei
+        IF VDP = V9958
+                call    kanji_on
+                ld      ix,$4019
+                jp      nz,kanji_call
+        ENDIF
                 push    hl
                 ld      hl,CSRY
                 ld      a,(CRTCNT)
@@ -1081,6 +1086,58 @@ call_main:
                 call    calslt
                 ei
                 ret
+
+        IF VDP = V9958
+; NZ: CALL KANJI's text screen is on, and SCRMOD is 0 or 1. The kanji driver is in this ROM's slot, and says so in the
+; second of the slot's 8 bytes in SLTWRK. Changes only F.
+kanji_on:
+                push    hl
+                push    af
+                ld      a,(EXBRSA)
+                ld      l,a
+                and     3
+                add     a,a
+                add     a,a
+                ld      h,a
+                ld      a,l
+                rrca
+                rrca
+                and     3
+                or      h
+                add     a,a
+                add     a,a
+                add     a,a
+                add     a,(SLTWRK + 1) & $FF
+                ld      l,a
+                ld      h,SLTWRK / 256
+                ld      a,(SCRMOD)
+                cp      2
+                sbc     a,a
+                and     (hl)
+                ld      h,a
+                pop     af
+                ld      l,a
+                ld      a,h
+                or      a
+                ld      a,l
+                pop     hl
+                ret
+
+; Calls IX in the kanji driver.
+kanji_call:
+                ld      iy,(EXBRSA - 1)
+                call    calslt
+                ei
+                ret
+
+        IF DEFINED MERGED_BASIC
+; CLS is no statement for the kanji mode.
+kanji_no_cls:
+                call    kanji_on
+                ret     z
+                jp      bas_illegal
+        ENDIF
+        ENDIF
 
 ;-------------------------------------
 ; The graphics cursor. Outside SCREEN 5-8 the sub-ROM always works on the
@@ -1838,6 +1895,11 @@ nvbxfl:
 ; Input    : BAKCLR, BDRCLR, ACPAGE
 ; Registers: All
 cls_sub:
+        IF VDP = V9958
+        IF DEFINED MERGED_BASIC
+                call    c,kanji_no_cls          ; BASIC's statement CLS
+        ENDIF
+        ENDIF
                 ld      a,(SCRMOD)
                 cp      2
                 jr      c,clrtxt
@@ -1858,6 +1920,11 @@ cls_sub:
 ; Remark   : The interrupt state stays as it was, but with a V9938 the key
 ;            line leaves interrupts on.
 clrtxt:
+        IF VDP = V9958
+                call    kanji_on
+                ld      ix,$4013
+                jp      nz,kanji_call
+        ENDIF
                 ld      a,i             ; P/V: interrupts on
                 jp      pe,clrtxt_clear
                 ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
@@ -2359,6 +2426,14 @@ chgmod_regs:
                 or      a
                 call    nz,clrspr_tables
                 call    chgclr
+        IF VDP = V9958
+                call    kanji_on
+                ld      ix,$4010
+                jr      z,chgmod_normal
+                call    kanji_call      ; it becomes a bitmap
+                jr      chgmod_end
+chgmod_normal:
+        ENDIF
                 call    cls
                 ld      ix,$00C9        ; FNKSB: the function key line
                 call    call_main
@@ -3880,8 +3955,12 @@ newpad_wait:
 ; Changes: all
 chgmdp:
                 call    chgmod
-                call    iniplt
-                ret
+        IF VDP = V9958
+                call    kanji_on
+                ld      ix,$401C        ; the registers only
+                jp      nz,kanji_call
+        ENDIF
+                jp      iniplt
 
 ;-------------------------------------
 ; $01BD KNJPRT

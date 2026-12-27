@@ -3,7 +3,7 @@
 ; CLEAN-ROOM: original code. What the statements do is from the public MSX-BASIC language reference and what the VG-8020 answers
 ; (docs/keywords/); the BIOS calls are the published ones.
 ;
-; screenmsx1.asm -- the MSX1's SCREEN, COLOR and WIDTH. From the MSX2 on they are the sub-ROM's (basic/program.asm). The parts stand
+; screenmsx1.asm -- the MSX1's SCREEN, COLOR and WIDTH. From the MSX2 on they are the sub-ROM's, part 6 goes there. The parts stand
 ; in gaps between the fixed entries: the file is included once for each, with SCREEN_PART its number.
 
     IF SCREEN_PART = 1
@@ -50,6 +50,7 @@ clr_set:
     IF SCREEN_PART = 2
 ; SCREEN [mode][,[sprites][,[click][,[baud][,printer]]]]
 ex_screen:
+                call    H_SCRE
                 jp      z,err_missop
                 cp      ','
                 jr      z,scs_sprites
@@ -110,6 +111,7 @@ scs_done:
 ex_width:
                 jp      z,err_missop
                 call    eval_byte_arg       ; E = the width, D = 0
+                call    H_WIDT
                 ld      bc,LINL40
                 ld      d,40
                 ld      a,(SCRMOD)
@@ -146,4 +148,23 @@ clr_eval:
                 cp      16
                 ret     c
                 jp      err_illegal
+    ENDIF
+
+    IF SCREEN_PART = 6
+; From MSX2 on these are the BIOS's sub-ROM's, at its published entries (cbios/src/basic_sub.asm).
+ex_screen:
+                call    H_SCRE
+                ld      ix,$0159
+                jr      exc_sub
+ex_color:
+                ld      ix,$0155
+exc_sub:                                    ; HL = the text, A and F as CHRGTR left them; HL back at the end
+                call    $015F               ; EXTROM
+                ret
+ex_width:
+                call    req_operand
+                call    eval_byte_arg   ; A = E = the width
+                call    H_WIDT
+                ld      ix,$015D
+                jr      exc_sub
     ENDIF

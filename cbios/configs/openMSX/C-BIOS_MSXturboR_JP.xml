@@ -90,6 +90,14 @@
             <lastblock>57</lastblock>
           </rom>
         </ROM>
+        <ROM id="C-BIOS Kanji Driver">
+          <mem base="0x4000" size="0x8000"/>
+          <mappertype>DRAM</mappertype>
+          <rom>
+            <firstblock>58</firstblock>
+            <lastblock>61</lastblock>
+          </rom>
+        </ROM>
       </secondary>
 
       <secondary slot="2">

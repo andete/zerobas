@@ -161,12 +161,12 @@ proc __cap {} {
   lassign [lindex $::c $::i] n wait ram keys
   puts $::f "@@$n"; puts $::f [get_screen]; if {$ram} __ram; flush $::f
   incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }
-  loadstate STATE; after time 0.2 {__go 0} }
+  reload STATE {after time 0.2 {__go 0}} }
 after time 17 {__key "SCREEN 0:WIDTH 40:KEY OFF:CLS\\r"}
 after time 19 {savestate STATE; __go 0}
 """.replace("STATE", state))
     try:
-        rc = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-cart", crt, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
+        rc = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-cart", crt, "-command", omsx_repl.RELOAD, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=90).returncode
     except subprocess.TimeoutExpired:
         rc = "none, stopped after 90 s"

@@ -39,7 +39,8 @@ USR[<n>](<argument>)
   the VG-8020): the argument is in `DAC`, the number accumulator at `&HF7F6`,
   and its type in `VALTYP` (`&HF663`: 2 integer, 4 single, 8 double). An
   integer sits at `DAC+2` and `DAC+3`, low byte first. The routine is entered
-  with HL pointing at `DAC` and A holding the type.
+  with HL pointing at `DAC` and A holding the type; for a string DE holds the
+  address of its descriptor ([measured](../../evidence/usrcall_probe.out)).
 - **A string argument** comes as type 3, with `DAC+2` holding the address of
   the string's descriptor: its length, then the address of its characters.
   For a variable that is the variable's own descriptor, so `USR(S$)` hands

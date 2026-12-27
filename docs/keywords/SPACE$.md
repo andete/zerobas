@@ -150,9 +150,10 @@ the same amount on both machines, but the set of work-area cells written
 differs ([`kwram_full.out`](../../evidence/kwram_full.out)). Nothing a
 program can observe through `FRE` differs. No keyword has this rung yet.
 
-## On later generations (MSX2, MSX2+)
+## On MSX2, MSX2+ and turbo R
 
-[A] Not measured yet: the probe has not run on the MSX2 / MSX2+ references (spec-method §4).
+The same. All 7 checks of `SPACE$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

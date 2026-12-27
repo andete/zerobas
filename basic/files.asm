@@ -245,6 +245,16 @@ pnum_fit:
                 include "basic/strjoin.asm"
 CIRCLE_PART     defl    8
                 include "basic/circle.asm"
+; zf_string -- DE = the descriptor of the string in hand, for zb_frmevl. HL is kept.
+zf_string:
+                push    hl
+                ld      hl,(STRPTR)
+                ld      de,RVDESC           ; one cell for all constants, and STRINI's
+                rst     $20
+                call    z,str_hold          ; HL = its temporary
+                ex      de,hl
+                pop     hl
+                ret
                 ds      $6A0E - $, $00
 ms_namfil:                                  ; $6A0E
                 jp      file_name
@@ -359,26 +369,27 @@ ary_raise:
 
 ; HL = the array. Every subscript must be under its size: place = place * size + subscript.
 ary_elem:
-                push    hl
-                pop     ix
+                ld      de,5
+                add     hl,de
                 ex      af,af'
-                cp      (ix+5)
+                cp      (hl)
                 jr      nz,ary_oor
-                ld      de,6
-                add     ix,de               ; IX = the last dimension's size
-                ld      hl,0
+                inc     hl                  ; HL = the last dimension's size
+                ld      de,0                ; DE = the place so far
 arye_lp:
                 ex      af,af'
-                ld      e,(ix+0)
-                ld      d,(ix+1)
-                inc     ix
-                inc     ix
-                pop     bc
+                pop     bc                  ; the subscript
+                push    de
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
                 ld      a,c
                 sub     e
                 ld      a,b
                 sbc     a,d
                 jr      nc,ary_oor
+                ex      (sp),hl             ; [the next size]
                 ld      a,h
                 or      l
                 jr      z,arye_add
@@ -387,6 +398,8 @@ arye_lp:
                 pop     bc
 arye_add:
                 add     hl,bc
+                pop     de
+                ex      de,hl
                 ex      af,af'
                 dec     a
                 jr      z,arye_size
@@ -397,10 +410,7 @@ CIRCLE_PART     defl    5
                 jp      ms_open0            ; $6AFA: file 0 opened for a disk ROM (basic/mschan.inc)
 arye_size:
                 ld      a,(VARTYPE)         ; the element's size
-                ld      b,a
-                ex      de,hl
-                push    ix
-                pop     hl                  ; behind the last bound: element 0
+                ld      b,a                 ; HL is behind the last bound: element 0
 arye_mul:
                 add     hl,de
                 djnz    arye_mul
@@ -515,6 +525,7 @@ mem_boot:
 ; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
 ; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
 ; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
+; A constant gets a temporary of its own, as in the reference: the caller may make strings before it reads it.
 ; Clobbers A, BC, DE, IX.
 zb_frmevl:
                 call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
@@ -522,7 +533,7 @@ zb_frmevl:
                 rst     $28
                 jp      m,zf_int
                 ret     nz                  ; a float is already in DAC
-                ld      de,(STRPTR)
+                call    zf_string
                 jr      zf_word
 zf_int:
                 push    hl
@@ -659,7 +670,7 @@ CIRCLE_PART     defl    7
                 include "basic/circle.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    9
+MCL_PART        defl    47
                 include "basic/mcl.asm"
     ENDIF
                 ds      $6E41 - $, $00
@@ -836,7 +847,7 @@ fch_close_all:
 fcla_lp:
                 ld      a,(MAXF)
                 cp      b
-                ret     c
+                jp      c,H_FINP            ; PTRFIL stays: a LOAD in ASCII stores a line and reads on
                 push    bc
                 ld      a,b
                 call    ms_blk

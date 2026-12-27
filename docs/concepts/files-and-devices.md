@@ -182,21 +182,10 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - **The position byte of an input channel.** On the CF-3300, header +6 of a
   disk input channel counts the bytes read, modulo 256; here it stays 0. Not
   built: a write on every byte read, for a value only `PEEK` can see.
-- **One file under two spellings** (TIER 6). The CF-3300 lets `"TS.DAT"` and
-  `"ts.dat"` be open at once, comparing names as typed while its disk treats
-  them as one file; zerobas says 54. Joost ruled on 2026-09-27 to fold this
-  into D-FCBSHAPE; the MSX block has no name field, so copying the reference
-  would cost 165 bytes of the disk machine's RAM. Open.
 - **Record number 4294967295** (D-RECBIG): `PUT #1,4294967295#` succeeds on
   the CF-3300, whose free-space check wraps there; zerobas says `Disk full`.
   Every other record number, 1 to 4294967295 and negative ones counted back
   from 65536, agrees since 2026-11-04.
-- **Text after a closing quote** in `INPUT #` from a cassette (D-INPQUOTE2,
-  TIER 6, open): `CD` in `"AB"CD` would be dropped there; from a disk file it
-  goes to the next read, as on the CF-3300, since 2026-11-05.
-- **`OPEN "CRT:" FOR INPUT`** is `Syntax error` here; on the CF-3300 the
-  program never came back, and a hang is deliberately not copied (D-DEVBARE,
-  2026-08-30).
 
 ## What we found, and how
 

@@ -176,14 +176,20 @@ zb_chget:
 ; Measurement label: low-region free = $4000 - __MEAS_LOW_END. Emits no bytes.
 __MEAS_LOW_END:
 ; DRAW and PLAY's parts here
-MCL_PART        defl    7
-                include "basic/mcl.asm"
     IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    9
+                include "basic/mcl.asm"
 MCL_PART        defl    25
                 include "basic/mcl.asm"
     ELSE
+MCL_PART        defl    7
+                include "basic/mcl.asm"
 MCL_PART        defl    23
                 include "basic/mcl.asm"
+    ENDIF
+    IF DEFINED MSX2_BASIC
+SCREEN_PART     defl    6
+                include "basic/screenmsx1.asm"
     ENDIF
                 ds      $4000 - $, $00
 

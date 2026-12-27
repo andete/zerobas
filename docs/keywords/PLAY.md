@@ -295,6 +295,7 @@ the ten test programs also showed a different amount of free string space.
 
 ## Related concepts
 
+- [FM music](../concepts/fm-music.md) — `CALL MUSIC` and `PLAY #2`, on an MSX2+, a turbo R or with an MSX-MUSIC cartridge
 - [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
 
 ## Tests that cover it

@@ -556,7 +556,7 @@ hkd_calbas:
 ; Every register and flag getdpb returns is returned (ex (sp) / ld / pop keep F).
 gdp_ext:
                 call    gate
-                jp      z, dxe_12
+                jp      nz, dxe_12
                 push    hl
                 ld      hl, (DSK_STAMP)
                 ex      (sp), hl            ; [the stamp], HL = the caller's

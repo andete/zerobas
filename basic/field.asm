@@ -111,15 +111,20 @@ ex_put:
                 jp      z,ex_put_sprite
                 ld      a,GP_VERB_PUT
                 jr      gp_common
-ex_get:
     IF DEFINED MSX2_BASIC
-                ld      ix,$01B1            ; the sub-ROM's GET DATE and GET TIME
-                call    $015F               ; EXTROM
-                ret     nc
+gp_done:
+                pop     af
+                ret
     ENDIF
+ex_get:
                 ld      a,GP_VERB_GET
 gp_common:
                 push    af
+    IF DEFINED MSX2_BASIC
+                ld      ix,$01B1            ; the sub-ROM's GET DATE, GET TIME and PUT KANJI: A tells which verb
+                call    $015F               ; EXTROM
+                jr      nc,gp_done
+    ENDIF
                 ld      a,(hl)
                 call    file_num
                 call    fch_check
@@ -401,6 +406,16 @@ MCL_PART        defl    21
 MCL_PART        defl    15
                 include "basic/mcl.asm"
     ENDIF
+; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
+; blank, which does not.
+; Evidence: evidence/tokraw_probe.out.
+tk_control:
+                dec     a
+                jp      z,tk_pair           ; basic/island-0b18.asm
+                sub     9-1
+                cp      10-9+1
+                jp      c,tk_plain
+                jp      tk_blank
                 ds      $739A - $, $00
 ; Pin $739A: a real disk ROM returns here from H.BINL when the loaded program is to run (`,R`, RUN "name"),
 ; with VARTAB at the program's end.

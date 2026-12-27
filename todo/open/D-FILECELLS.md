@@ -5,9 +5,14 @@
       (Filed 2026-12-20 from D-ATLASQUOTES: docs/ram-atlas.md's `basic` scenario, OPEN / PRINT# / CLOSE / FILES.)
 
       📏 **MEASURED (evidence/ramatlas.json, the BASIC moment):** ours alone writes $F2C5-$F2DB, $F300-$F301,
-        $F313-$F322 (the FAT engine's record size, first cluster, byte counts, current cluster, media, found
+        $F314-$F322 (the FAT engine's record size, first cluster, byte counts, current cluster, media, found
         file). Both the CF-3300 and the VG-8020 + HBD-F1 write, and ours does not, $F237, $F23C, $F243-$F244,
         $F248-$F24E, $F2E2-$F2FD, $F303, $F30B-$F30C, $F323-$F326, $F33D-$F33F, $F353-$F356, $F36E,
         $F378-$F37C. $F243-$F244 is the data buffer header's last word ($F195 on the CF-3300, D-DPBFATPTR).
       ➡️ **TO DO:** per reference cell, the job (value at the moment, which call writes it: data writes only), and
         which of ours does that job; then the list to Joost with the cost of each move.
+      📎 **THE MEDIA ID (2026-12-26):** both references keep it per drive in the DPB (+1: $F196 / $F1AB on the CF-3300)
+        and pass it to DSKIO in C. Ours fills the same DPB, but its FAT layer passes C = 0, "the disk of the last call",
+        so DSKIO keeps a copy, DSK_MEDIA ($F2F0; it was at $F313, the published MSX-DOS version cell). As the references
+        do it: the FAT layer passes the DPB's byte, and the 0 rule goes. DSKIO still needs a byte during a transfer;
+        where theirs has it is not measured. It takes room in the disk ROM.

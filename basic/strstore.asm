@@ -27,6 +27,7 @@ zb_frestr:
 ; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Clobbers A, DE.
 str_drop:
                 ld      de,(TEMPPT)
+                call    H_FRET
                 dec     de
                 dec     de
                 dec     de

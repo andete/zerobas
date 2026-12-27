@@ -178,20 +178,10 @@ never for the code it points at. The allowed sources are listed in the
 
 ## Differences from the reference
 
-- **`RST 8` (SYNCHR) is C-BIOS's stub**, which prints `SYNCHR` and returns.
-  It matters to machine code and extension ROMs that use it; filed as
-  D-SYNCHR, TIER 6, not yet measured on either reference.
-- **In `SCREEN 0`, `ATRBAS` and `PATBAS` read 0** (`&HF928`, `&HF926`), where
-  the VG-8020 keeps `&H1B00` and `&H3800`, so `CALATR` and `CALPAT` called in
-  text mode answer differently
-  ([`calatr_probe.out`](../../evidence/calatr_probe.out), rows `atr`, `pat8`).
-  Filed as D-SPRBASE0; Demonia sets its own screen mode first and is not
-  affected.
 - **Scratch registers after some BIOS calls differ.** `SNSMAT` returns `C` =
   the row on the VG-8020; `GTSTCK`, `GTTRIG` and `CLRSPR` leave other values in
   registers they do not document. No program is known to read them; filed as
   D-BIOSSCRATCH.
-- **Open:** a machine layout with more ROM is ruling R4 of the [space plan](../plan-main-rom-space-2026-10.md).
 - **Games that call undocumented addresses.** A few tape games call BIOS or
   BASIC-ROM addresses that are not published entry points. The ones zerobas
   supports, and the ones only recorded, are listed per game in

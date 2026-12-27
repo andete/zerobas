@@ -31,6 +31,8 @@ R.GROUPS = {
                     '20 OPEN"CRT:"FOR OUTPUT AS#1:N=1:' + D, '30 CLOSE:OPEN"GRP:"FOR OUTPUT AS#1:' + D, '40 CLOSE:OPEN"LPT:"FOR OUTPUT AS#1:' + D, "RUN"],
     # LPTPOS, the printer's column, after a TAB: 8 when it goes out as spaces, else 0 or 1
     "a TAB to the printer": ["PRINT PEEK(&HF415)", 'LPRINT CHR$(9);:PRINT PEEK(&HF415)', "LPRINT:PRINT PEEK(&HF415)", 'OPEN"LPT:"FOR OUTPUT AS#1:PRINT#1,CHR$(9);:PRINT PEEK(&HF415)', 'PRINT#1,"AB";:PRINT PEEK(&HF415)', "CLOSE"],
+    # the version of an MSX-DOS 2 kernel: 0 without one, whatever the disk ROM does
+    "the MSX-DOS version": ["PRINT PEEK(&HF313)", '10 A=1', 'SAVE"T.BAS":PRINT PEEK(&HF313)', "FILES", "PRINT PEEK(&HF313)", 'KILL"T.BAS":PRINT PEEK(&HF313)'],
     "during the statement": N + ['20 OPEN"CRT:"FOR OUTPUT AS#1', "30 PRINT#1,FNW(&HF864)-FNB(1);PEEK(&HF416)", '40 CLOSE:OPEN"T"FOR INPUT AS#1:LINE INPUT#1,A$:PRINT FNW(&HF864)', "50 END", "RUN",
                               '20 OPEN"CRT:"FOR OUTPUT AS#1:PRINT#1,1/0', "RUN", "20 PRINT#1,1/0", "RUN"],
 }
@@ -40,6 +42,7 @@ EXPECT = {
     "a read inside PRINT": {-1: "A 0  0 / 0  0  14  0  14  0 / C"},
     "a read inside INPUT#": {-1: "hello 11  14 / ABCDEFGH"},
     "a TAB to the printer": {1: ") / 8", 2: ") / 0", 3: ") / 8", 4: ") / 2"},
+    "the MSX-DOS version": {0: ") / 0", 2: ") / 0", 4: ") / 0", 5: ") / 0"},
     "during the statement": {9: "0  0 / 0", 11: "11  20  0  0", 13: "59  20  0  0"},
 }
 

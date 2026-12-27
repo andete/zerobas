@@ -215,13 +215,13 @@ diskless machine (`HIMEM` `&HF380`, as on the VG-8020, since 2026-10-16 —
 [DSKIO](../disk/DSKIO.md) `&H4010`, [DSKCHG](../disk/DSKCHG.md) `&H4013`,
 [GETDPB](../disk/GETDPB.md) `&H4016`, [CHOICE](../disk/CHOICE.md) `&H4019`,
 [DSKFMT](../disk/DSKFMT.md) `&H401C`, MTOFF `&H401F` — use, in
-zerobas (read from the driver's own code and the work-area map; addresses as of
-2026-12-01, after D-COPYSLOW moved them onto the CF-3300's places):
+zerobas (read from the driver's own code and the work-area map; addresses in
+`disk/equates.inc`):
 
 | cells | bytes | what for |
 |---|---|---|
 | `&HF314`–`&HF31A` | 7 | the transfer in flight: the caller's interrupt state, sectors left, the current sector and address, the retry count |
-| `&HF313` | 1 | the media ID DSKIO seats a sector by (sides, sectors per track) |
+| `&HF2F0` | 1 | the media ID DSKIO seats a sector by (sides, sectors per track) |
 | `&HF31B` | 2 | `JIFFY` at the last sector command: DSKCHG's "unchanged" window (also the FAT image's 2-second rule) |
 | `&HED95`, `&HF2F7`, `&HEFFE` | 512 + 2 + 27 | a transfer to or from page 1 — where the disk ROM itself sits — goes through the file-data buffer (the CF-3300's `&HED95`), copied by a routine in page 3 |
 | the drive's DPB at `&HF195` and the geometry cells from `&HF2B8` | 19 + ~12 | the disk's layout (sectors per cluster, FAT start and size, root and data start), which GETDPB reads — and DSKCHG through it, when it answers "unknown"; the FAT layer shares them |
@@ -290,8 +290,6 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - **`COPY "A:X" TO "B:Y"`** prompts four times on the CF-3300 (B:, A:, B:,
   A: for one small file -- it swaps per buffer); zerobas prompts once
   (D-DSKIB). The copy itself is the same.
-- **A wildcard `COPY` with two or more matches** is error 5 here (D-COPYWILD;
-  Joost, 2026-10-09: *"stay error 5 for now"*).
 - **Keys typed during long disk work** are nearly all kept here; the CF-3300
   loses some of them (D-FDCDI). A key that lands while a sector's bytes move
   can still go (one in 22 at one of three timings, 2026-10-12). zerobas's driver keeps interrupts on while it waits
@@ -480,8 +478,7 @@ MSX-DOS from a system disk ([MSX-DOS](msx-dos.md));
 The statements are parsed in the main ROM
 ([basic/filestmt.asm](../../basic/filestmt.asm) and [basic/files.asm](../../basic/files.asm); names in
 [basic/filename.asm](../../basic/filename.asm)). The FAT12 engine
-([basic/fat-prim-body.inc](../../basic/fat-prim-body.inc)) runs as an overflow ROM
-tenant over `DSKIO`. `FILES`, `KILL`, `NAME`, `COPY` and `DSKF` cross to the
+([basic/fat-prim-body.inc](../../basic/fat-prim-body.inc)) runs over `DSKIO`. `FILES`, `KILL`, `NAME`, `COPY` and `DSKF` cross to the
 disk ROM through hooks (`H_FILE` … `H_DSKF`) answered by `hk_files` …
 `hk_dskf` in [disk/kernel.asm](../../disk/kernel.asm); raw sectors move in
 `sub/dirverb.asm` (deleted by 347452e0; now [`hk_dski` / `hk_dsko`](../../disk/kernel.asm)). Of the error texts,

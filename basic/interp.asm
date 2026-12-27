@@ -31,16 +31,14 @@ init:
                 ; is below $90. A `call` ($CD) satisfies it.
                 ; Evidence: evidence/byte401c.out.
                 ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
-                ; runs, and the scan runs on a stack at STKTOP, below the RAM a disk
+                ; runs, and the scan runs on a stack under STKTOP, below the RAM a disk
                 ; ROM claims. `init` never returns, so dropping the boot stack loses
                 ; nothing live.
                 ; Stack position as on the VG-8020 (measured there).
                 ds      $401C - $, $00              ; run through
                 call    mem_boot
-                push    hl
                 call    clear_vars          ; deterministic variable table; writes a zero word below STKTOP
-                pop     hl
-                ld      sp,hl
+                ld      sp,(SAVSTK)         ; under it, as on the references: a cartridge's INIT has SP = $F08E
                 ; C-BIOS has just cleared the work area and set the tape's timing, MAXFIL, LINL40 (37 columns, as the VG-8020),
                 ; CLMLST and CLIKSW, so nothing of that is done again here. ERR, ERL, `.`, DRAW's angle and scale keep their 0
                 ; until something sets them: NEW, CLEAR and RUN leave them alone, as on the references.
@@ -87,7 +85,7 @@ init_usr:
                 ; The program starts above BOTTOM, which a cartridge's INIT raises to keep RAM for itself.
                 ; Evidence: probes/basic/basic_probe_cartclaim.py.
                 ld      hl,(BOTTOM)
-                ld      (hl),0              ; the 0 before the first line
+                ld      (hl),b              ; the 0 before the first line (trap_init leaves B = 0)
                 inc     hl
                 jr      ie_go               ; (over ERROR's pinned entry)
                 ; ERROR, MS-BASIC's published error entry: E = the code, page 1 =
@@ -127,8 +125,13 @@ ie_go:
                 ; Evidence: evidence/AE_f37dbufin_fix1.out.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    10
+MCL_PART        defl    33
                 include "basic/mcl.asm"
+    ELSE
+    IF MODEL_MSX != MODEL_MSXTR
+MCL_PART        defl    40
+                include "basic/mcl.asm"
+    ENDIF
     ENDIF
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
@@ -324,7 +327,7 @@ is_direct:
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    40
+MCL_PART        defl    44
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    35
@@ -344,6 +347,8 @@ stmt_ret:
 ; A handler ends with a `ret`, HL on the `:` or the line's end: the word on the stack is exec_stmt. The references
 ; have NEWSTT there (evidence/progflow_probe.out, H.GONE).
 exec_stmt:
+                call    H_NEWS
+es_typed:                                   ; a typed line's first statement: no H.NEWS, as on the references
                 ; HL is where the statement ended, or on a `:` or a line's end byte. The STOP / CTRL-STOP latch and the
                 ; traps are looked at here, between two statements, as on the references. Each is reached by a `call`, so it
                 ; sees the stack exec_stmt was called with ; a break drops that one frame. A press that goes to a STOP trap
@@ -351,7 +356,7 @@ exec_stmt:
                 ; Evidence: docs/decision-missing-class-slicing.md §4, evidence/trapstmt_run.out.
                 ld      a,(INTFLG)
                 or      a
-                jr      nz,es_bl
+                jp      nz,es_bl            ; basic/cload.asm
                 ld      a,(TRAPPEND)
                 or      a
                 call    nz,es_trap          ; basic/traps.asm; may not return
@@ -385,6 +390,7 @@ es_stmt:                                    ; HL is in front of a statement: on 
                 ld      (TEMPPT),de
                 ld      de,exec_stmt        ; where a statement's `ret` goes
                 push    de
+                call    H_GONE              ; HL on the statement's first character, A = it
                 ret     z                   ; an empty statement
                 ; A statement is entered with HL on the first character behind its word, A = that character, CHRGTR's
                 ; flags (Z: the statement ends there, C: a digit) and C = its token. An assignment has no word: HL is on
@@ -415,9 +421,6 @@ es_go:
                 rst     $10
                 ; z80flow: table stmt_table 88
                 ret
-es_bl:
-                call    es_latch            ; basic/keytrap.asm (A = INTFLG)
-                jr      es_next             ; no trap test at this boundary
 es_noword:
                 ld      a,c
                 cp      '_'
@@ -625,7 +628,7 @@ raise_error:
                 ; own output. A is reloaded below.
                 ; Evidence: evidence/lpterrnl_run.out.
                 call    lpt_flush
-                call    out_scr             ; a message or a handler's PRINT goes to the screen, not on in the file
+                call    scr_plain           ; a message or a handler's PRINT goes to the screen, not on in the file
                 ; A fault inside an FN body must not leave the shadow frame
                 ; standing. Nothing unwinds fn_leave here (SP is reset outright),
                 ; so a stale PRMLEN would leave later references to a formal's

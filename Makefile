@@ -1777,10 +1777,12 @@ linemax-characterize: machines
 	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(CAS),--cas,)
 
-linemax-acceptance: machines
+linemax-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_linemax.py --gate \
 	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(CAS),--cas,)
+	python3 evidence/tokraw_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU_DISK
+	python3 evidence/graphline_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 
 # --- D-LNBLANK: a blank INSIDE a line number ---------------------------------
 # docs/spec-basic-lnblank.md, measurement docs/lnblank-msx1-characterization.md.
@@ -2683,6 +2685,7 @@ vdpstmt2-acceptance: machines
 setstmt2-acceptance: machines
 	python3 -u evidence/setstmt2_probe.py --check zerobas_MSX2_EU
 	python3 -u evidence/setstmt2_probe.py --check zerobas_MSX2P_JP
+	python3 -u evidence/putkanji_probe.py --check zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 
 # --- sprstmt2-acceptance: PUT SPRITE, COLOR SPRITE, COLOR SPRITE$ and SPRITE$ of the MSX2 test machine: the error or every changed
 # byte of video memory and the registers after 247 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
@@ -2996,18 +2999,37 @@ KWSWEEP_ZB_msxtr  := zerobas_MSXTR_JP_DISK
 kwsweep-msx2-acceptance kwsweep-msx2p-acceptance kwsweep-msxtr-acceptance: kwsweep-%-acceptance: machines $(DISK_TEST_DSK)
 	ZEROBAS_RECORDED_SUITE=kwsweep_$* python3 probes/basic/basic_probe_kwsweep.py --machine $(KWSWEEP_REF_$*) \
 	        --disk-machine $(KWSWEEP_REF_$*) --zb-machine $(KWSWEEP_ZB_$*)
-# --- the 52 programs of probes/programs beside the same machines ---
-programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance: programs-%-acceptance: machines $(DISK_EMPTY_DSK)
-	ZEROBAS_RECORDED_SUITE=programs_$* python3 -u probes/programs/run_programs.py --pair $(KWSWEEP_REF_$*) $(KWSWEEP_ZB_$*)
-# --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers, and the processor BASIC runs on ---
+# --- the 52 programs of probes/programs beside the same machines, on the machines of every country ---
+PROGRAMS_REF_msx1   := National_CF-3300
+PROGRAMS_ZB_msx1    := zerobas_MSX1_JP_DISK
+PROGRAMS_ALSO_msx1  := zerobas_MSX1_DISK,zerobas_MSX1_BR_DISK Philips_NMS_8250
+PROGRAMS_ALSO_msx2  := zerobas_MSX2_DISK,zerobas_MSX2_BR_DISK,zerobas_MSX2_JP_DISK Sony_HB-F1XD
+PROGRAMS_ALSO_msx2p := zerobas_MSX2P_DISK,zerobas_MSX2P_EU_DISK,zerobas_MSX2P_BR_DISK Philips_NMS_8250
+PROGRAMS_ALSO_msxtr := zerobas_MSXTR_DISK,zerobas_MSXTR_EU_DISK,zerobas_MSXTR_BR_DISK Philips_NMS_8250
+programs-msx1-acceptance programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance: programs-%-acceptance: machines $(DISK_EMPTY_DSK)
+	ZEROBAS_RECORDED_SUITE=programs_$* python3 -u probes/programs/run_programs.py --pair $(or $(PROGRAMS_REF_$*),$(KWSWEEP_REF_$*)) $(or $(PROGRAMS_ZB_$*),$(KWSWEEP_ZB_$*)) --also $(PROGRAMS_ALSO_$*)
+# --- country-acceptance: what the country of a machine changes in BASIC, on all sixteen main ROMs, with and without a drive ---
+country-acceptance: machines
+	python3 evidence/country_probe.py --check
+# --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers, the processor BASIC runs on, the ROM of CALL KANJI, its text screen and its statements for strings against the FS-A1WSX's answers ---
 trcall-acceptance: machines
 	python3 evidence/trcall_probe.py --check zerobas_MSXTR_JP_DISK
 	python3 evidence/trbasiccpu.py --check zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
-# --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement, H.DIRD, IMULT ($3193); an extension's CMD, IPL, SET and ATTR$ ---
+	python3 evidence/kanjidrv_probe.py --check zerobas_MSX2P_JP zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
+	python3 evidence/kanjistr_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 evidence/kanjitext_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX2P_EU_DISK zerobas_MSXTR_BR
+# --- fmmusic-acceptance: FM music in BASIC: the answers of its statements and what the chip is told, beside the recorded FS-A1WSX and NMS 8250 ---
+.PHONY: fmmusic-acceptance
+fmmusic-acceptance: machines
+	python3 evidence/fmstmt_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
+	python3 evidence/fmsound_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
+# --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement and of USR, H.DIRD, IMULT ($3193); an extension's CMD, IPL, SET and ATTR$ ---
 cartentry-acceptance: machines
 	python3 evidence/callregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/imult_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/hookadd_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 evidence/hookregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 evidence/usrcall_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 # --- ramdisk-acceptance: the RAM disk of the MSX2 and up, and names on a device in the disk's statements, against the recorded answers ---
 .PHONY: ramdisk-acceptance
 ramdisk-acceptance: machines

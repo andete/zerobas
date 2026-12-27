@@ -75,7 +75,7 @@ repl_tape:
 repl_out:
                 call    lpt_flush
                 call    file_close0         ; an error in SAVE or LOAD has left its file open
-                jp      out_scr             ; the prompt and any output go to the screen
+                jp      scr_plain           ; the prompt and any output go to the screen
 
 ; --- repl_abort: a typed line abandoned with Ctrl-C / Ctrl-STOP ------------
 ; No prompt: the BIOS's editor has moved to the next row, also from an empty line, as

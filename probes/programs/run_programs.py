@@ -43,6 +43,7 @@ work-area RAM (CURLIN, TXTNAM / T32NAM, SCRMOD) out. No reference ROM byte is re
   ... --keep DIR    # keep each run's printer log (.lpt) and screen (.scr) in DIR
   ... --gaps        # also report frame-interrupt gaps (see GAP_TCL)
   ... --pair REF ZB # every program on these two machines, for the MSX2 and up; both with a drive
+  ... --pair REF ZB --also ZB,ZB REF2 # on these machines of other countries too: each line is REF's or that of REF2, a machine of that country
 
 With --pair the listing is on a disk, as the turbo R has no cassette port, and `SCREEN 0:WIDTH 40:RUN"PROG.BAS` is typed at the
 prompt: the Japanese machines start in SCREEN 1, where a program's WIDTH 37 stops it at once. `generation:` shows the first place
@@ -256,6 +257,11 @@ def needs_disk(text):
     return "@DISK" in (text.splitlines()[0] if text else "")
 
 
+def asks_date(machine):
+    """An MSX1 has no clock chip: its disk ROM asks for the date at the start."""
+    return machine == DISK_REF or machine.startswith("zerobas_MSX1")
+
+
 def settled(tcl, machine):
     """On ours, 0.1 s more after the prompt: the cursor is drawn up to 10 ms after it, and the references' recorded screens have it."""
     return tcl.replace("{ __done ENDED; return }", "{ after time 0.1 {__done ENDED}; return }") if machine.startswith("zerobas") else tcl
@@ -283,7 +289,7 @@ def run(machine, name, text, gaps=False, typing="inject", disk_load=False):
                          .replace("GAPWATCH", (GAP_TCL if gaps else "") +
                                   ((GAP_TRACE_TCL.replace("TRACEFILE", os.environ["ZB_GAPTRACE"])
                                     if gaps and os.environ.get("ZB_GAPTRACE") else "")) +
-                                  ((DATE_TCL_PAIR if disk_load else DATE_TCL) if needs_disk(text) else ""))
+                                  ((DATE_TCL_PAIR if disk_load else DATE_TCL) if needs_disk(text) or disk_load and asks_date(machine) else ""))
                          .replace("GAPOUT", GAP_OUT if gaps else ""))
     cmd = [OMSX, "-machine", machine, "-command",
            "set renderer none; set sound_driver null", "-script", tcl]
@@ -383,6 +389,14 @@ def first_diff(a, b):
     return None
 
 
+def first_diff_country(a, b, z):
+    """first_diff(), but each line of z may be the reference's (a) or that of the machine of its country (b)"""
+    la, lb, lz = a.splitlines(), b.splitlines(), z.splitlines()
+    if len(lz) not in (len(la), len(lb)):
+        return first_diff(b, z)
+    return first_diff("\n".join(la[i] if i < len(la) and not first_diff(la[i], x) else lb[i] if i < len(lb) else "<none>" for i, x in enumerate(lz)), z)
+
+
 def main():
     global KEEP
     args = sys.argv[1:]
@@ -393,7 +407,12 @@ def main():
     pair = None
     if "--pair" in args:
         i = args.index("--pair")
-        pair = (args[i + 1], [args[i + 2]])
+        pair = (args[i + 1], args[i + 2].split(","))
+        del args[i:i + 3]
+    also, country = [], None
+    if "--also" in args:
+        i = args.index("--also")
+        also, country = args[i + 1].split(","), args[i + 2]
         del args[i:i + 3]
     gaps = "--gaps" in args
     pick = [a for a in args if a != "--gaps"]
@@ -405,6 +424,7 @@ def main():
         name = os.path.basename(path)[:-4]
         text = open(path).read()
         ref_m, zbs = pair or ((DISK_REF, DISK_ZB) if needs_disk(text) else (REF, ZB))
+        zbs = zbs + also
         any_more = False
         ref = run(ref_m, name, text, gaps, disk_load=bool(pair))
         print(f"{name}")
@@ -420,6 +440,12 @@ def main():
             d_scr = first_diff("\n".join(ref[2]), "\n".join(zb[2]))
             ok = not d_lpt and not d_scr and zb[0].split()[0] == ref[0].split()[0]
             note = ""
+            if not ok and m in also:
+                other = run(country, name, text, gaps, disk_load=bool(pair))
+                ok = not first_diff_country(ref[1], other[1], zb[1]) and not first_diff_country(*("\n".join(x[2]) for x in (ref, other, zb))) and zb[0].split()[0] == other[0].split()[0]
+                if ok:
+                    d_lpt = d_scr = None
+                    note = f"  (where it differs, as the {country})"
             if gaps:   # no more frame-interrupt gaps than the reference (D-GCDI)
                 # the reference has no gaps: zerobas may have none either. It has
                 # some (disk I/O holds DI on the CF-3300 too): the COUNT swings with

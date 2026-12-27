@@ -2441,6 +2441,8 @@ evidence/calbas_run.out	702b31a1831f				unknown
 evidence/calc_tpa_probe.py	f321b4c35773				n/a	
 evidence/calculus_regs.out	617cdb8d2c22	scratchpad/screen_timeline.py			stated	file
 evidence/calculus_timeline.out	617cdb8d2c22	screen_timeline.py			inferred	cite:todo/open/D-DISKRUN.md
+evidence/callattr_probe.out	da52fb340aef	evidence/callattr_probe.py		Philips_VG_8020,Panasonic_FS-A1WSX,zerobas_MSX1_EU,zerobas_MSX2P_JP	stated	file
+evidence/callattr_probe.py	da52fb340aef				n/a	
 evidence/callfmt_lowmem.out	28ba70613fd4				unknown	
 evidence/callregs_probe.out	96c752d24eab	evidence/callregs_probe.py			stated	file
 evidence/callregs_probe.py	96c752d24eab				n/a	
@@ -2456,6 +2458,8 @@ evidence/callsystem_swap.out	aa2385286106	evidence/callsystem_swap.py			inferred
 evidence/callsystem_swap.py	aa2385286106				n/a	
 evidence/callsystem_swap_zb.out	aa2385286106	evidence/callsystem_swap.py			inferred	name
 evidence/callsystem_warm.out	aa2385286106				unknown	
+evidence/cartstart_probe.out	5535268c004a	evidence/cartstart_probe.py			stated	file
+evidence/cartstart_probe.py	5535268c004a				n/a	
 evidence/cartsurvey.py	96459bf2d01b				n/a	
 evidence/carve2_knife.out	97b3a7b1505c				unknown	
 evidence/carve2_knife_arrays.out	97b3a7b1505c				unknown	
@@ -2717,6 +2721,8 @@ evidence/copywild_run6.out	3146e8d6e54c				unknown
 evidence/coremidi_stall.out	23f15638b615	evidence/harness_tail.py	with ZEROBAS_COREMIDI=1 and =0; ZEROBAS_COREMIDI=1|0 ZEROBAS_REFCACHE=0 ZEROBAS_RECORDED=verify make graphics-acceptance		stated	file
 evidence/coshalfpi_measure.bas	d8a9dacdc00d				n/a	
 evidence/coshalfpi_measure.out	d8a9dacdc00d				unknown	
+evidence/country_probe.out	416276446016	evidence/country_probe.py	Philips_VG_8020 Canon_V-20_JP Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/country_probe.py	416276446016				n/a	
 evidence/crossabi_probe.py	a3c58dff63ac				n/a	
 evidence/crossreg_probe.py	0b93cb4babc4				n/a	
 evidence/crtbound_probe.py	a6c09b8314cc				n/a	
@@ -3365,6 +3371,10 @@ evidence/fmbasic_probe.out	b0274c85910e	evidence/fmbasic_probe.py	Panasonic_FS-A
 evidence/fmbasic_probe.py	b0274c85910e				n/a	
 evidence/fmpac_probe.out	1989bad72dc7	evidence/fmpac_probe.py			stated	file
 evidence/fmpac_probe.py	1989bad72dc7				n/a	
+evidence/fmsound_probe.out	011fd9a0b10d	evidence/fmsound_probe.py	Panasonic_FS-A1WSX Philips_NMS_8250+fmpac		stated	file
+evidence/fmsound_probe.py	011fd9a0b10d				n/a	
+evidence/fmstmt_probe.out	7befff2f5f81	evidence/fmstmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250+fmpac Philips_VG_8020+fmpac		stated	file
+evidence/fmstmt_probe.py	7befff2f5f81				n/a	
 evidence/fmt_fillmap.py	8c7b9fd9976e				n/a	
 evidence/fmtbad_probe.py	e77e2f379b92				n/a	
 evidence/fmtbadbas_probe.py	e77e2f379b92				n/a	
@@ -3435,6 +3445,8 @@ evidence/fray_calls_probe.py	d2c26b0ba41e				n/a
 evidence/fray_race_probe.py	c2d917481e8d				n/a	
 evidence/fray_write_probe.py	c2d917481e8d				n/a	
 evidence/freabs_run.out	14428e411109				unknown	
+evidence/freemem_probe.out	81e60584c45b	evidence/freemem_probe.py	Philips_VG_8020 zerobas_MSX1_EU National_CF-3300 zerobas_MSX1_EU_DISK Philips_NMS_8250 zerobas_MSX2_EU_DISK Panasonic_FS-A1WSX zerobas_MSX2P_JP_DISK		stated	file
+evidence/freemem_probe.py	81e60584c45b				n/a	
 evidence/frelive_model.py	ad968cac17d9				n/a	
 evidence/fremem_1012.out	705a178478f1				unknown	
 evidence/fremem_20261103.out	f7f42d43e4c8				unknown	
@@ -3520,6 +3532,8 @@ evidence/gctime_run.out	6ad7daba112c	evidence/gctime_probe.py		Philips_VG_8020	s
 evidence/gcwalk_probe.out	8c14a41b288d	evidence/gcwalk_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
 evidence/gcwalk_probe.py	8c14a41b288d				n/a	
 evidence/gdpstamp_edit.py	34fb3e91a140				n/a	
+evidence/genlist_probe.out	eaa493a83147	evidence/genlist_probe.py	> evidence/genlist_probe.out		stated	file
+evidence/genlist_probe.py	eaa493a83147				n/a	
 evidence/georegions_probe.py	407b798022b8				n/a	
 evidence/getdpb_entry.out	bacde488f9f3				unknown	
 evidence/geteject_run.out	be9d4c4d5f8e				unknown	
@@ -3542,6 +3556,8 @@ evidence/gosubedge_probe.py	429b4681a837				n/a
 evidence/gosuboom_after.out	b265909e88ab				unknown	
 evidence/gosuboom_knife.out	b265909e88ab	evidence/gosuboom_knife.py			inferred	name
 evidence/gosuboom_knife.py	b265909e88ab				n/a	
+evidence/graphline_probe.out	81e60584c45b	evidence/graphline_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/graphline_probe.py	81e60584c45b				n/a	
 evidence/grpac_knife.py	d40f3efcfa7c				n/a	
 evidence/grpheader_probe.out	d247bdc62943	evidence/grpheader_probe.py	Philips_VG_8020:2 zerobas_MSX1_EU:2 Philips_VG_8020:3 zerobas_MSX1_EU:3 Philips_NMS_8250:2 zerobas_MSX2_EU:2 Philips_NMS_8250:5 zerobas_MSX2_EU:5		stated	file
 evidence/grpheader_probe.py	d247bdc62943				n/a	
@@ -3606,6 +3622,8 @@ evidence/hookid_load.py	e4f9cfdbd428				n/a
 evidence/hookid_probe.py	8d76e2e6d77e				n/a	
 evidence/hookorder_probe.out	52c2a7b9c614	evidence/hookorder_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX		stated	file
 evidence/hookorder_probe.py	52c2a7b9c614				n/a	
+evidence/hookregs_probe.out	7c4ef67a4f2f	evidence/hookregs_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1ST Panasonic_FS-A1GT		stated	file
+evidence/hookregs_probe.py	7c4ef67a4f2f				n/a	
 evidence/hookregs_run.out	5d80bc9ab777				unknown	
 evidence/hookscan_probe.py	d368e783534e				n/a	
 evidence/hookset_probe.out	8877138939a2	evidence/hookset_probe.py	MACHINE, once per machine		stated	file
@@ -3698,6 +3716,18 @@ evidence/jr_mapper_disk.py	68a6d298679e				n/a
 evidence/k5c11_probe.py	f24a748890a2				n/a	
 evidence/k5c11_run2.out	f24a748890a2	k5c11_probe.py			inferred	cite:docs/TODO-done.md
 evidence/k5c11_run3.out	f24a748890a2	//github.com/andete/zerobas/blob/8525679eaf65/scratchpad/k5c11_probe.py			inferred	cite:disk/docs/fixed/5C11.md
+evidence/kanjidrv_probe.out	391bbd1f2d87	evidence/kanjidrv_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
+evidence/kanjidrv_probe.py	391bbd1f2d87				n/a	
+evidence/kanjimode_probe.out	391bbd1f2d87	evidence/kanjimode_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
+evidence/kanjimode_probe.py	391bbd1f2d87				n/a	
+evidence/kanjistmt_probe.out	7befff2f5f81	evidence/kanjistmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX Sony_HB-F1XD		stated	file
+evidence/kanjistmt_probe.py	7befff2f5f81				n/a	
+evidence/kanjistr_probe.out	391bbd1f2d87	evidence/kanjistr_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
+evidence/kanjistr_probe.py	391bbd1f2d87				n/a	
+evidence/kanjitext_probe.out	77d950e036cb	evidence/kanjitext_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX		stated	file
+evidence/kanjitext_probe.py	77d950e036cb				n/a	
+evidence/keepix_probe.out	5535268c004a	evidence/keepix_probe.py		Philips_VG_8020,Philips_NMS_8250,zerobas_MSX1_EU,zerobas_MSX2_EU	stated	file
+evidence/keepix_probe.py	5535268c004a				n/a	
 evidence/keyassign_probe.py	0bff8257e05f				n/a	
 evidence/keycells_vg.out	4000867b5cc2				unknown	
 evidence/keycls_probe.py	b2b5ad38cfd1				n/a	
@@ -3738,6 +3768,8 @@ evidence/knives1/dupspan_knives.log	0f182217748f	evidence/dupspan_knives.py			in
 evidence/knives1/paintbord_knives.log	0f182217748f	evidence/paintbord_knives.py			inferred	name
 evidence/knives1/paintmc_knives.log	0f182217748f	evidence/paintmc_knives.py			inferred	name
 evidence/knives1/paints2seed_knives.log	0f182217748f	evidence/paints2seed_knives.py			inferred	name
+evidence/knowndiff_probe.out	eaa493a83147	evidence/knowndiff_probe.py			stated	file
+evidence/knowndiff_probe.py	eaa493a83147				n/a	
 evidence/kq_files_slow.out	d4b6274a5a60				unknown	
 evidence/kwauto_full.out	21481b1afc9b	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/kwdisk_full.out	89f439854416	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
@@ -4604,6 +4636,8 @@ evidence/putiny_neg.out	9f88bcc8699a				unknown
 evidence/putiny_probe.bas	9f88bcc8699a				n/a	
 evidence/putiny_wide.bas	9f88bcc8699a				n/a	
 evidence/putiny_wide.out	9f88bcc8699a				unknown	
+evidence/putkanji_probe.out	011fd9a0b10d	evidence/putkanji_probe.py	Sony_HB-F1XD Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/putkanji_probe.py	011fd9a0b10d				n/a	
 evidence/putstopwatch20.out	7d26f2358f1f				unknown	
 evidence/ram_inventory_f380.md	09d4a23b11f1				n/a	
 evidence/ramad_zb_after.out	d4b6274a5a60				unknown	
@@ -5180,6 +5214,8 @@ evidence/tmorder_run.out	d861114a1629				unknown
 evidence/todo_split.py	fcf3d54e7fdf				n/a	
 evidence/tokfast_after.out	381376afc580				unknown	
 evidence/tokovf_probe.out	73e4c5a9444e				unknown	
+evidence/tokraw_probe.out	77d950e036cb	evidence/tokraw_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300	National_CF-3300	stated	file
+evidence/tokraw_probe.py	77d950e036cb				n/a	
 evidence/tokscout2.py	d368e783534e				n/a	
 evidence/trailblank_probe.py	2174ade9987a				n/a	
 evidence/trall-triage-disk.md	23f4e97d2359				n/a	
@@ -5254,6 +5290,8 @@ evidence/usingmany_probe.out	ad0de9fb0079	evidence/usingmany_probe.py	Philips_VG
 evidence/usingmany_probe.py	ad0de9fb0079				n/a	
 evidence/usingregion.out	c579b1aac8ca	evidence/usingregion_probe.py			stated	file
 evidence/usingregion_probe.py	c579b1aac8ca				n/a	
+evidence/usrcall_probe.out	011fd9a0b10d	evidence/usrcall_probe.py	Philips_VG_8020 Panasonic_FS-A1WSX		stated	file
+evidence/usrcall_probe.py	011fd9a0b10d				n/a	
 evidence/usrdac_after.out	30a03764a805				unknown	
 evidence/usrdac_fac.out	6824edd84dbb				unknown	
 evidence/usrdac_probe.py	30a03764a805				n/a	

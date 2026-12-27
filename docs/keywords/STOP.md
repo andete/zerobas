@@ -138,9 +138,10 @@ and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does no
 None recorded. `STOP ON 1` and `STOP,` are `Syntax error` on the VG-8020 too.
 The rungs not yet proven are **RAM usage** and **every error**.
 
-## On later generations (MSX2, MSX2+)
+## On MSX2, MSX2+ and turbo R
 
-[A] Not measured yet: the probe has not run on the MSX2 / MSX2+ references (spec-method §4).
+The same. All 2 checks of `STOP` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

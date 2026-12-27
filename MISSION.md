@@ -78,15 +78,11 @@ cleanly documented negative result is still a contribution.
 
 ## Scope and boundaries
 
-- **MSX1 today.** The components mirror the hardware they replace: `basic/` (BASIC, merged
-  into the main ROM above zerobas's C-BIOS, with its sub-ROM in `overflow/`) and `disk/` (a
-  disk-interface ROM). The cassette BIOS is C-BIOS's own.
-- **BASIC targets faithful, full MSX1 BASIC** — a clean-room reimplementation of the
-  real MSX1 MSX-BASIC language, reference-compatible where clean-room-achievable.
-  (Phase 1 was *game-loader-scoped* — just enough to boot disk/tape game loader stubs;
-  that target is complete and the charter has since been raised to full-language
-  faithfulness, pursued in Phase 3.) Cassette and disk are **device-complete** (read
-  and write).
+- **All four generations.** The components mirror the hardware they replace: `basic/` (BASIC, in the main ROM with the BIOS),
+  `cbios/` (zerobas's copy of C-BIOS, with the cassette BIOS and each generation's sub-ROM) and `disk/` (a disk-interface ROM).
+- **BASIC targets the faithful, full MSX-BASIC of MSX1, MSX2, MSX2+ and turbo R** — a clean-room reimplementation,
+  reference-compatible where clean-room-achievable. Cassette and disk are **device-complete** (read
+  and write). MSX-DOS 2 follows after BASIC's first release.
 - **The firewall is load-bearing, not aspirational.** Every constant, address, table,
   and algorithm must trace to an allowed source or be explicitly quarantined; an
   unexplained magic value blocks release. This is what makes *both* deliverables real.

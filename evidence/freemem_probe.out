@@ -1,0 +1,91 @@
+# command: python3 evidence/freemem_probe.py Philips_VG_8020 zerobas_MSX1_EU National_CF-3300 zerobas_MSX1_EU_DISK Philips_NMS_8250 zerobas_MSX2_EU_DISK Panasonic_FS-A1WSX zerobas_MSX2P_JP_DISK
+## at the start: FRE(0), FRE("")
+Philips_VG_8020          28815  200
+zerobas_MSX1_EU          28815  200
+National_CF-3300         23430  200
+zerobas_MSX1_EU_DISK     23430  200
+Philips_NMS_8250         23432  200
+zerobas_MSX2_EU_DISK     23430  200
+Panasonic_FS-A1WSX       23414  200
+zerobas_MSX2P_JP_DISK    23430  200
+## HIMEM MEMSIZ STKTOP TXTTAB
+Philips_VG_8020          28714  200  F380 F168 F0A0 8001
+zerobas_MSX1_EU          28714  200  F380 F168 F0A0 8001
+National_CF-3300         23329  200  DE77 DC5F DB97 8001
+zerobas_MSX1_EU_DISK     23329  200  DE77 DC5F DB97 8001
+Philips_NMS_8250         23331  200  DE79 DC61 DB99 8001
+zerobas_MSX2_EU_DISK     23329  200  DE77 DC5F DB97 8001
+Panasonic_FS-A1WSX       23313  200  DE67 DC4F DB87 8001
+zerobas_MSX2P_JP_DISK    23329  200  DE77 DC5F DB97 8001
+## the same after MAXFILES=3
+Philips_VG_8020          28180  200  F380 EF52 EE8A 8001
+zerobas_MSX1_EU          28180  200  F380 EF52 EE8A 8001
+National_CF-3300         22795  200  DE77 DA49 D981 8001
+zerobas_MSX1_EU_DISK     22795  200  DE77 DA49 D981 8001
+Philips_NMS_8250         22797  200  DE79 DA4B D983 8001
+zerobas_MSX2_EU_DISK     22795  200  DE77 DA49 D981 8001
+Panasonic_FS-A1WSX       22779  200  DE67 DA39 D971 8001
+zerobas_MSX2P_JP_DISK    22795  200  DE77 DA49 D981 8001
+## the same after CLEAR 1000,&HD000
+Philips_VG_8020          18826  1000  D000 CDE8 CA00 8001
+zerobas_MSX1_EU          18826  1000  D000 CDE8 CA00 8001
+National_CF-3300         18826  1000  D000 CDE8 CA00 8001
+zerobas_MSX1_EU_DISK     18826  1000  D000 CDE8 CA00 8001
+Philips_NMS_8250         18826  1000  D000 CDE8 CA00 8001
+zerobas_MSX2_EU_DISK     18826  1000  D000 CDE8 CA00 8001
+Panasonic_FS-A1WSX       18826  1000  D000 CDE8 CA00 8001
+zerobas_MSX2P_JP_DISK    18826  1000  D000 CDE8 CA00 8001
+## GOSUBs until Out of memory
+Philips_VG_8020          Out of memory in 10 / 454
+zerobas_MSX1_EU          Out of memory in 10 / 454
+National_CF-3300         Out of memory in 10 / 454
+zerobas_MSX1_EU_DISK     Out of memory in 10 / 454
+Philips_NMS_8250         Out of memory in 10 / 449
+zerobas_MSX2_EU_DISK     Out of memory in 10 / 454
+Panasonic_FS-A1WSX       Out of memory in 10 / 454
+zerobas_MSX2P_JP_DISK    Out of memory in 10 / 454
+## the longest DIM A%(N) of 200 bytes and more: FRE(0) - 2N
+Philips_VG_8020          126  20
+zerobas_MSX1_EU          128  20
+National_CF-3300         126  20
+zerobas_MSX1_EU_DISK     128  20
+Philips_NMS_8250         166  20
+zerobas_MSX2_EU_DISK     128  20
+Panasonic_FS-A1WSX       126  20
+zerobas_MSX2P_JP_DISK    128  20
+## bytes in a FN call
+Philips_VG_8020          26
+zerobas_MSX1_EU          26
+National_CF-3300         26
+zerobas_MSX1_EU_DISK     26
+Philips_NMS_8250         26
+zerobas_MSX2_EU_DISK     26
+Panasonic_FS-A1WSX       26
+zerobas_MSX2P_JP_DISK    26
+## bytes for a FOR, a GOSUB
+Philips_VG_8020          25 / 7
+zerobas_MSX1_EU          25 / 7
+National_CF-3300         25 / 7
+zerobas_MSX1_EU_DISK     25 / 7
+Philips_NMS_8250         25 / 7
+zerobas_MSX2_EU_DISK     25 / 7
+Panasonic_FS-A1WSX       25 / 7
+zerobas_MSX2P_JP_DISK    25 / 7
+## ERROR 60
+Philips_VG_8020          Unprintable error
+zerobas_MSX1_EU          Unprintable error
+National_CF-3300         Bad FAT
+zerobas_MSX1_EU_DISK     Bad FAT
+Philips_NMS_8250         Bad FAT
+zerobas_MSX2_EU_DISK     Bad FAT
+Panasonic_FS-A1WSX       Bad FAT
+zerobas_MSX2P_JP_DISK    Bad FAT
+## ERROR 64
+Philips_VG_8020          Unprintable error
+zerobas_MSX1_EU          Unprintable error
+National_CF-3300         File still open
+zerobas_MSX1_EU_DISK     File still open
+Philips_NMS_8250         File still open
+zerobas_MSX2_EU_DISK     File still open
+Panasonic_FS-A1WSX       File still open
+zerobas_MSX2P_JP_DISK    File still open

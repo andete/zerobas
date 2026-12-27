@@ -75,8 +75,20 @@ attr_hook:
                 ld      a,ATTR_TOKEN
                 call    H_ATTR
                 jp      err_illegal
+; ev_hook: H.EVAL, for an operand that is neither a number nor a variable: A = its first byte, HL on it. An extension that takes it drops
+; the word under the hook and returns as one for H.ATTR does.
+ev_hook:
+                ld      bc,evh_done
+                push    bc
+                call    H_EVAL
+                pop     bc
+                ret
+evh_done:
+                pop     bc                  ; the operand is done: back to who asked for it
+                jr      eva_value
 ev_f_attr:
                 call    attr_hook
+eva_value:
                 push    hl
 usr_ret:
                 call    usr_value
@@ -154,7 +166,7 @@ evu_go:
                 inc     hl
                 ld      b,(hl)              ; BC = routine address (0 too: a reset)
                 ; The published convention, as measured on the VG-8020: the argument in
-                ; DAC with its type in VALTYP, HL = DAC, A = VALTYP.
+                ; DAC with its type in VALTYP, HL = DAC, A = VALTYP, a string's descriptor in DE.
     IF VALTYP_PUB != FACTYP
                 db      VALTYP_PUB_IS_NOT_FACTYP__USR_CALL_MUST_STORE_IT
     ENDIF
@@ -165,8 +177,9 @@ evu_go:
                 ld      de,usr_ret          ; continuation after the routine RETs
                 push    de
                 push    bc                  ; routine entry
-                ; USR: user machine code in RAM; gets HL = DAC, A = VALTYP
-                ; z80flow: targets external reads=HL,A
+                ld      de,(DAC+2)          ; a string's descriptor. Evidence: evidence/usrcall_probe.out
+                ; USR: user machine code in RAM; gets HL = DAC, A = VALTYP, DE = a string's descriptor
+                ; z80flow: targets external reads=HL,A,DE
                 ret                         ; -> routine; its RET -> usr_ret
 ; --- ex_deftype: DEFSTR, DEFINT, DEFSNG, DEFDBL <letter>[-<letter>][,...] ---------
 ; In: C = the token. Each letter's type goes into DEFTBL as its range is read, so an error further on leaves the ranges

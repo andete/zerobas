@@ -12,7 +12,7 @@
 ; Evidence: evidence/phydrv.out.
 dskchg_body:
                 call    gate
-                jp      z, g_chg
+                jp      nz, g_chg
                 ld      b, 1                ; "unchanged", and the refusal's; (dc_unk sets its own)
                 push    af
                 call    drv_sel
@@ -389,11 +389,11 @@ fmt_bnone:
 fmt_bfcb:
                 db      0, "MSXDOS  SYS"
 FMT_BOOTLEN     equ     $ - fmt_boot
-; rh_init: INIT (disk/init.asm's init_p2): no WRSEQ sector held. Keeps A (INIT's 0 is still needed after
-; the call). After FMT_BOOTLEN: not part of the boot template.
+; rh_init: INIT (disk/init.asm's init_p2), A = 0: no WRSEQ sector held, no MSX-DOS 2 kernel. Keeps A (the 0 is still
+; needed after the call). After FMT_BOOTLEN: not part of the boot template.
 rh_init:
-                ld      hl, DBUF_HELD
-                ld      (hl), 0
+                ld      (DBUF_HELD), a
+                ld      (DOSVER), a
                 ret
 ; dpb_boot_b: INIT, right after drive A's GETDPB: drive B's DPB at $F1AA from the same mount -- the
 ; CF-3300 has both DPBs built at boot (dpbb_probe.py: B = A's fields, +0 = 1). One physical drive, so B
@@ -811,18 +811,19 @@ drv_sel:
                 jp      c, dsel_keep
                 pop     af                  ; the call in the entry
                 jp      dxe_bad             ; its AF dropped; back to the entry's caller
-; gate -- Z: this ROM is a second disk ROM (guest.asm). $F313 is a DOS 2 kernel's version number then ($20 ..), and our
-; own media byte ($F8 ..) otherwise. Every register and Cy kept.
+; gate -- NZ: this ROM is a second disk ROM (guest.asm). $F313 is the version of the DOS 2 kernel then, and 0 as INIT
+; leaves it otherwise. Every register and Cy kept.
 gate:
                 push    hl
-                ld      hl, DSK_MEDIA
-                bit     7, (hl)
+                ld      hl, DOSVER
+                inc     (hl)
+                dec     (hl)
                 pop     hl
                 ret
 ; dio_drv -- the DSKIO entry (dskio_phy): the drive, then dskio_ext with its registers.
 dio_drv:
                 call    gate
-                jp      z, g_io
+                jp      nz, g_io
                 push    af                  ; Cy = the direction
                 call    drv_sel
                 pop     af

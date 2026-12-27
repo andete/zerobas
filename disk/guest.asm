@@ -46,6 +46,7 @@ g_init:
                 ld      (DRVTBL_S), de      ; the drives, our slot
                 ld      a, b
                 ld      de, SLTWRK_BASE
+                push    af
                 call    sw_put
                 ld      hl, DEVICE
                 inc     (hl)
@@ -68,27 +69,20 @@ g_init:
                 ld      (DPBLIST), hl
                 ld      c, 19
                 ldir
-                ld      (G_SAVE + DSK_STAMP - DSK_MEDIA), hl ; long ago: the first DSKCHG says unknown
+                ld      (G_SAVE + DSK_STAMP - FDC_IFF), hl ; long ago: the first DSKCHG says unknown
                 call    timi_keep           ; DE = the cell behind it, G_DRV
                 xor     a
                 ld      (de), a
                 ld      hl, H_TIMI
                 ld      de, ms_timi
-                ld      a, (DRVTBL_S + 1)
+                pop     af                  ; our slot
                 di
                 call    hook_a
                 ei
                 ret
-; dpe_8 -- dp_err's B for a write past the disk: the count as entered. Under the kernel, which tells the program the
-; sector by it, the sectors not done, as the HB-F700P. Evidence: evidence/dos2k_past_end.out.
-dpe_8:
-                call    gate
-                ret     z
-                ld      b, h
-                ret
 ; g_sel -- drive A (0 A:, 1 B:) in the mechanism, the kernel's prompt ($F24F, A = the letter) when the other one was;
-; then g_swap: the driver's cells at $F313, which are the kernel's, and our copy of them change places. Every register
-; kept.
+; then g_swap: the driver's cells from $F314 on, which are the kernel's, and our copy of them change places. Every
+; register kept.
 g_sel:
                 push    af
                 push    bc
@@ -107,7 +101,7 @@ g_swap:
                 push    de
                 push    hl
 gsw_go:
-                ld      hl, DSK_MEDIA
+                ld      hl, FDC_IFF
                 ld      de, G_SAVE
                 ld      b, G_CELLS
 gsw_lp:
@@ -125,6 +119,8 @@ gsw_lp:
 g_run:
                 push    iy
                 call    dio_set
+                ld      hl, (DSK_MEDIA)     ; a cell of the kernel's: back at g_end (with the byte behind it)
+                push    hl
                 ld      a, c
                 ld      (DSK_MEDIA), a
                 sbc     a, a
@@ -160,10 +156,10 @@ g_dir:
                 call    g_copy
                 pop     hl
 g_next:
-                inc     h
-                inc     h
-                call    dskio_bump          ; Z: the last one
+                call    dskio_bump2         ; Z: the last one
                 jr      nz, g_lp
                 xor     a
 g_end:
+                pop     hl
+                ld      (DSK_MEDIA), hl
                 jp      dskio_err           ; the motor's run-on, B = the sectors left, IY

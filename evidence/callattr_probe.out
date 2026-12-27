@@ -1,0 +1,20 @@
+# command: python3 evidence/callattr_probe.py
+# machines: Philips_VG_8020 Panasonic_FS-A1WSX zerobas_MSX1_EU zerobas_MSX2P_JP
+CALL ZZQ  => Syntax error
+_ZZQ  => Syntax error
+CALL  => Syntax error
+_  => Syntax error
+CALL 5  => Syntax error
+CALL "A"  => Syntax error
+CALL ZZQ(1,2)  => Syntax error
+CALLZZQ  => Syntax error
+CALL ZZQ:PRINT 5  => Syntax error
+10 _zzq(1):CALL zzq / LIST  => 10 _ZZQ(1):CALL ZZQ
+10 CALLzzq / LIST  => 10 CALLZZQ
+CALL=5  => Syntax error
+10 ON ERROR GOTO 30 / 20 CALL ZZQ:CALL:PRINT ATTR$:END / 30 PRINT ERR;:RESUME NEXT / RUN  => 2  2  5
+PRINT ATTR$  => Illegal function call
+A$=ATTR$(1)  => Illegal function call
+ATTR$=5  => Syntax error
+PRINT ATTR$(0,1)+1  => Illegal function call
+10 a$=attr$ (1) / LIST  => 10 A$=ATTR$ (1)

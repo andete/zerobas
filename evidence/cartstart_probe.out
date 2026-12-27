@@ -1,0 +1,20 @@
+# command: python3 evidence/cartstart_probe.py
+Philips_VG_8020           t=4.952 sp=F08E iff=0 im=1 S0=1F R1=E0 ms since interrupts: 70.85 50.91 30.98 11.04
+National_CF-3300          t=2.692 sp=F08E iff=0 im=1 S0=1F R1=E0 ms since interrupts: 57.07 40.38 23.69 7.00
+Canon_V-20_JP             t=4.978 sp=F08E iff=0 im=1 S0=1F R1=E0 ms since interrupts: 56.31 39.63 22.94 6.25
+Sony_HB-10                t=4.354 sp=F08E iff=0 im=1 S0=9F R1=E0 ms since interrupts: 67.03 50.34 33.65 16.96
+Philips_NMS_8250          t=5.337 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 79.75 59.85 39.88 19.55
+Philips_VG_8230           t=5.237 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 79.79 59.83 39.92 19.53
+Sony_HB-F700P             t=5.456 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 79.54 59.80 39.74 19.47
+Sony_HB-F900              t=4.621 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 66.72 50.06 33.42 16.28
+Panasonic_FS-A1           t=4.621 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 66.72 50.07 33.42 16.28
+Panasonic_FS-A1WX         t=5.194 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 72.81 55.99 39.40 22.20
+Panasonic_FS-A1WSX        t=5.194 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 72.81 55.99 39.40 22.20
+Panasonic_FS-A1GT         t=4.911 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 289.94 273.33 256.49 239.88
+Panasonic_FS-A1ST         t=4.911 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 289.90 273.31 256.49 239.91
+zerobas_MSX1_EU           t=2.648 sp=F08E iff=0 im=1 S0=1F R1=E0 ms since interrupts: 99.80 79.86 59.92 39.98
+zerobas_MSX2_EU           t=4.529 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 119.73 99.79 79.86 59.92
+zerobas_MSX2P_JP          t=3.937 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 82.89 64.10 50.17 33.49
+zerobas_MSXTR_JP          t=3.820 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 83.15 66.87 50.19 33.50
+zerobas_MSX1_EU_DISK      t=2.648 sp=F08E iff=0 im=1 S0=1F R1=E0 ms since interrupts: 99.80 79.86 59.92 39.98
+zerobas_MSX2_EU_DISK      t=4.529 sp=F08E iff=0 im=1 S0=1F R1=60 ms since interrupts: 119.73 99.79 79.86 59.92

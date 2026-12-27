@@ -96,11 +96,9 @@ what else the call site holds open. In an `FN` call's arguments it was
 measured (D-FNRAM): 27 bytes for the call, and 12 for each argument already
 read, on both references and here.
 
-**The absolute `FRE(0)` figure is not the VG-8020's.** zerobas has its own
-working storage in RAM (`$E000`–`$F37F`) and its own memory ceiling for BASIC,
-so a freshly started zerobas reports a different amount of free memory. That
-is the RAM-usage (TIER 4) question, and it is why no example on these pages
-prints an absolute `FRE(0)`.
+**A freshly started machine** reports what the references do: `FRE(0)` is 28815 without a disk, as on the VG-8020, and 23430 with one, as on
+the CF-3300 ([`freemem_probe.out`](../../evidence/freemem_probe.out)). On MSX2 and up the references with a drive differ by a few bytes among themselves
+(NMS 8250 23432, FS-A1WSX 23414); zerobas has 23430 on each.
 
 ## What we found, and how
 

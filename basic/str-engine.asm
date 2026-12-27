@@ -537,10 +537,15 @@ MCL_PART        defl    1
                 include "basic/mcl.asm"
 MCL_PART        defl    6
                 include "basic/mcl.asm"
+MCL_PART        defl    10
+                include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    13
                 include "basic/mcl.asm"
     ENDIF
+; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
+; cartridge in page 1 can read it.
+STR_EMPTY:      db      0
                 ds      $2EF3 - $, $00
 ms_vmove:                                   ; $2EF3: (DE) to (HL)
                 ld      a,(VALTYP_PUB)
@@ -643,7 +648,7 @@ CIRCLE_PART     defl    3
                 include "basic/circle.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    33
+MCL_PART        defl    40
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2F99 - $, $00

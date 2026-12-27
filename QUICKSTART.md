@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Quickstart — run zerobas in openMSX
 
-zerobas is a clean-room MSX1 BASIC. It runs in the [openMSX](https://openmsx.org/)
+zerobas is a clean-room MSX-BASIC. It runs in the [openMSX](https://openmsx.org/)
 emulator, next to the free [C-BIOS](https://cbios.sourceforge.net/) — **no
 proprietary ROM is needed to try it.**
 
@@ -63,7 +63,7 @@ user folder. If openMSX keeps that folder somewhere else:
 
 Start openMSX and choose a zerobas machine in its **Machine** menu:
 
-- **zerobas_MSX1** — BASIC
+- **zerobas_MSX1_EU** — BASIC
 - **zerobas_MSX1_EU_DISK** — BASIC with a disk drive; insert a disk image as
   drive A from the **Media** menu (`test720.dsk`, in the download and in
   `disk/` after a build, has a few files on it)
@@ -71,7 +71,7 @@ Start openMSX and choose a zerobas machine in its **Machine** menu:
 From a terminal the same is:
 
 ```sh
-openmsx -machine zerobas_MSX1
+openmsx -machine zerobas_MSX1_EU
 ```
 
 ```sh
@@ -92,10 +92,10 @@ and, on the disk machine, `FILES` to list the disk.
 ## 4. What to expect, and where to report
 
 zerobas aims to behave exactly like a real MSX1 (a Philips VG-8020 for BASIC, a
-National CF-3300 for Disk BASIC). What already works, keyword by keyword, is in
+National CF-3300 for Disk BASIC); its MSX2, MSX2+ and turbo R machines, which `make machines` builds, follow real ones of those generations. What already works, keyword by keyword, is in
 [docs/keywords/](docs/keywords/README.md); how the machine works underneath is in
-[docs/concepts/](docs/concepts/README.md). Known gaps are listed in the
-[README](README.md#what-works).
+[docs/concepts/](docs/concepts/README.md). What differs from a real MSX is in
+[Known differences](docs/known-differences.md).
 
 Found something that differs from a real MSX? Open an issue at
 <https://github.com/andete/zerobas/issues> with the BASIC you typed, what zerobas

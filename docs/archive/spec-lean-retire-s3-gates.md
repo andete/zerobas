@@ -249,10 +249,10 @@ consolidation.
 
 ### 3.5 Docs
 
-* [`README.md@19e8bfd:328-357`](../README.md) — the probe block with S2's warning banner and six
+* [`README.md@19e8bfd:328-357`](../../README.md) — the probe block with S2's warning banner and six
   `--cart build/basic.rom` invocations, rewritten to the ported commands.
-  [`"How it runs: patched in next to the BIOS"`](../README.md) (the "region-universal page-1 splice carrying a lean build" note)
-  and [`"Layout"`](../README.md) (`main.asm # cartridge header…`) corrected.
+  [`"How it runs: patched in next to the BIOS"`](../../README.md) (the "region-universal page-1 splice carrying a lean build" note)
+  and [`"Layout"`](../../README.md) (`main.asm # cartridge header…`) corrected.
   ⚠️ **FLAGGED, NOT FIXED (pre-existing, per the brief):** README's "Limitations (this
   slice)" section is stale doc debt predating the lean arc. Left alone; filed in TODO.
 * [`probes/README.md`](../../probes/README.md) — the `lib/` row and the run examples.

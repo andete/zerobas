@@ -316,7 +316,7 @@ set_ramad:
                 ld      l, a
                 ld      (DSK_CURDRV), hl    ; $F340 := 0 (above) with it; and no drive is requested yet: DISK_FCB is
                 ld      (HOLD_F), a         ; no console key held
-                call    rh_init             ; no WRSEQ sector held (power-on
+                call    rh_init             ; no MSX-DOS 2 kernel, and no WRSEQ sector held (power-on
                                             ; RAM is garbage); rh_init is in disk/kernel.asm
                 ld      (DK_FCB_DRV), a     ; power-on RAM until BASIC parses a name; a boot
                                             ; loader that mounts before then must not meet a

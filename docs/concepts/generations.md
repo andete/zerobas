@@ -17,6 +17,10 @@ They were found by running the same 52 programs on a Philips VG-8020 (MSX1),
 Philips NMS 8250 (MSX2), Panasonic FS-A1WSX (MSX2+) and Panasonic FS-A1GT
 (turbo R). On all of them zerobas gives the result of the machine beside it.
 
+For single statements there is the keyword list, about 1,000 short checks of every MSX1 word, on the same four machines. Fewer than 30 of
+them answer differently on a newer machine, and all of those are in the tables below or are something new that works
+([`genlist_probe.out`](../../evidence/genlist_probe.out) names each one).
+
 ## The country
 
 Every MSX2+ and turbo R was sold in Japan, so these also separate an MSX2+ from a
@@ -29,7 +33,9 @@ European MSX2.
 | currency sign | `$$###` | `¥¥###` (the character code of `\`) |
 | Frames a second at the start: `TIME`, `ON INTERVAL` | 50 | 60 |
 | [`PLAY`](../keywords/PLAY.md): a quarter note at `T120` | 25 ticks | 30 ticks, the same half second |
+| The first screen | `SCREEN 0` (the Philips VG-8230: `SCREEN 1`) | `SCREEN 1` |
 | `WIDTH` of `SCREEN 0` at the start | 37 | 39 |
+| [`GET DATE`](../keywords/GET.md) | day/month/year (the NMS 8250: month/day/year) | year/month/day |
 | Border colour at the start, and the text of F6 | 4, `color 15,4,4` | 7, `color 15,4,7` |
 
 The currency sign can differ inside Europe too: the German Sony HB-F700P takes
@@ -54,6 +60,17 @@ and up `VDP(10) AND 2` is 2 at 50 Hz and 0 at 60 Hz. An MSX1 cannot switch this 
 there bit 7 of `PEEK(&H2B)` is set on a 50 Hz machine. `PEEK(&H2D)` is 0 on an
 MSX1.
 
+### Which machines zerobas is made for
+
+Four generations, and for each an international, a European, a Japanese and a
+Brazilian machine. The international and the Brazilian one are as the European one,
+at 60 Hz; the Brazilian one has some other characters on the screen.
+
+No MSX2+ or turbo R was sold outside Japan, so for those there is nothing to compare
+with. What the hardware decides is as on the FS-A1WSX and the FS-A1GT: the statements,
+the kanji font, F7. What the country decides is as on the European MSX2: `PRINT
+USING`, the colours, 50 or 60 Hz, the first screen and its width.
+
 ## The generation
 
 | What | MSX1 | MSX2 | MSX2+ and turbo R |
@@ -62,6 +79,10 @@ MSX1.
 | Function key line at `WIDTH 40` | 7 columns a key | 8 | 8 |
 | `VDP(1)` in `SCREEN 1` | 224 | 96 | 96 |
 | [`PAD(n)`](../keywords/PAD.md): the highest `n` | 7 | 19 | 19 |
+| [`PDL(n)`](../keywords/PDL.md), paddles | works | works | MSX2+ works, turbo R always 0 |
+| `SET` with something it does not know | `Illegal function call` | `Syntax error` | `Syntax error` |
+| `VPEEK`, `VPOKE` above 16383, `WIDTH` above 40, `SCREEN` above 3, `BASE` above 19, `VDP(-1)` | `Illegal function call` | work | work |
+| `COPY 5 TO "B"` | `Type mismatch` | `Syntax error` | `Syntax error` |
 | The tape: `CSAVE`, `CLOAD`, `MOTOR`, `CAS:` | yes | yes | MSX2+ yes, turbo R no |
 | The [RAM disk](ram-disk.md): `CALL MEMINI`, `MEM:` | no | yes | yes |
 | Disk BASIC, from the disk ROM | 1 | 1 | MSX2+ 1, turbo R 2 (zerobas: 1) |
@@ -86,6 +107,7 @@ has a section "On MSX2 and up" where its statement changed.
 
 ## Evidence
 
+[`country_probe.out`](../../evidence/country_probe.out) ·
 [`usingregion.out`](../../evidence/usingregion.out) ·
 [`playrate60.out`](../../evidence/playrate60.out) ·
 [`playswitch.out`](../../evidence/playswitch.out) · the programs in

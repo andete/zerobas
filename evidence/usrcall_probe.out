@@ -1,0 +1,47 @@
+# command: python3 evidence/usrcall_probe.py Philips_VG_8020 Panasonic_FS-A1WSX
+== Philips_VG_8020
+B$=USR(Z$)  => 3 F7F6 low
+B$=USR("AB")  => 3 F7F6  2 [A][B]
+Z$="Q":B$=USR(Z$)  => 3 F7F6  1 [Q]
+Z$="Q":B$=USR(Z$+"A")  => 3 F7F6  2 [Q][A]
+B$=USR(STR$(7))  => 3 F7F6  2 [ ][7]
+B$=USR("")  => 3 F7F6  0
+B=USR(5%)  => 2 F7F6
+B=USR(5!)  => 4 F7F6
+B=USR(5#)  => 8 F7F6
+CALL AB (1)  => Syntax error / 41 42 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+CALL  AB  => Syntax error / 41 42 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+CALL AB  CD (1)  => Syntax error / 41 42 20 20 43 44 0 0 0 0 0 0 0 0 0 0
+CALL AB   => Syntax error / 41 42 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+CALL a b:PRINT  => Syntax error / 41 20 42 0 0 0 0 0 0 0 0 0 0 0 0 0
+_ AB CD  => Syntax error / 41 42 20 43 44 0 0 0 0 0 0 0 0 0 0 0
+CALL ABCDEFGHIJKLMNO  => Syntax error / 41 42 43 44 45 46 47 48 49 4A 4B 4C 4D 4 / E 4F 0
+CALL ABCDEFGHIJKLM O  => Syntax error / 41 42 43 44 45 46 47 48 49 4A 4B 4C 4D 2 / 0 4F 0
+CALL AB,1  => Syntax error / 41 42 31 0 0 0 0 0 0 0 0 0 0 0 0 0
+CALL AB 12  => Syntax error / 41 42 20 31 32 0 0 0 0 0 0 0 0 0 0 0
+CALL AB$ C=  => Syntax error / 41 42 20 43 3D 0 0 0 0 0 0 0 0 0 0 0
+CALL AB"C D"  => Syntax error / 41 42 43 20 44 0 0 0 0 0 0 0 0 0 0 0
+CALL AB'C  => Syntax error / 41 42 43 0 0 0 0 0 0 0 0 0 0 0 0 0
+== Panasonic_FS-A1WSX
+B$=USR(Z$)  => 3 F7F6 low
+B$=USR("AB")  => 3 F7F6  2 [A][B]
+Z$="Q":B$=USR(Z$)  => 3 F7F6  1 [Q]
+Z$="Q":B$=USR(Z$+"A")  => 3 F7F6  2 [Q][A]
+B$=USR(STR$(7))  => 3 F7F6  2 [ ][7]
+B$=USR("")  => 3 F7F6  0
+B=USR(5%)  => 2 F7F6
+B=USR(5!)  => 4 F7F6
+B=USR(5#)  => 8 F7F6
+CALL AB (1)  => Syntax error / 41 42 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+CALL  AB  => Syntax error / 41 42 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+CALL AB  CD (1)  => Syntax error / 41 42 20 20 43 44 0 0 0 0 0 0 0 0 0 0
+CALL AB   => Syntax error / 41 42 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+CALL a b:PRINT  => Syntax error / 41 20 42 0 0 0 0 0 0 0 0 0 0 0 0 0
+_ AB CD  => Syntax error / 41 42 20 43 44 0 0 0 0 0 0 0 0 0 0 0
+CALL ABCDEFGHIJKLMNO  => Syntax error / 41 42 43 44 45 46 47 48 49 4A 4B 4C 4D 4 / E 4F 0
+CALL ABCDEFGHIJKLM O  => Syntax error / 41 42 43 44 45 46 47 48 49 4A 4B 4C 4D 2 / 0 4F 0
+CALL AB,1  => Syntax error / 41 42 31 0 0 0 0 0 0 0 0 0 0 0 0 0
+CALL AB 12  => Syntax error / 41 42 20 31 32 0 0 0 0 0 0 0 0 0 0 0
+CALL AB$ C=  => Syntax error / 41 42 20 43 3D 0 0 0 0 0 0 0 0 0 0 0
+CALL AB"C D"  => Syntax error / 41 42 43 20 44 0 0 0 0 0 0 0 0 0 0 0
+CALL AB'C  => Syntax error / 41 42 43 0 0 0 0 0 0 0 0 0 0 0 0 0

@@ -20,7 +20,7 @@ FMT_SYS         equ     14 * 512            ; the largest system area (1 + 2 x 3
 FMT_NEED        equ     FMT_BUF + FMT_SYS   ; exceeds the track image's 6782 B
 dskfmt_body:
                 call    gate
-                jp      z, dxe_12
+                jp      nz, dxe_12
                 dec     a
                 cp      4
                 ld      e, a

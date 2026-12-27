@@ -388,6 +388,13 @@ g_io:
                 call    g_sel
                 call    g_run
                 jp      g_swap
+; dpe_8 -- dp_err's B for a write past the disk: the count as entered. Under the kernel, which tells the program the
+; sector by it, the sectors not done, as the HB-F700P. Evidence: evidence/dos2k_past_end.out.
+dpe_8:
+                call    gate
+                ret     nz
+                ld      b, h
+                ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                 jp      conout_body     ; $53A7: BDOS $02 CONOUT canonical entry
@@ -490,7 +497,7 @@ dp_err:
                 ret     z
                 ld      e, $11
                 cp      8
-                jp      z, dpe_8            ; disk/guest.asm
+                jp      z, dpe_8
                 ld      e, $89
                 cp      12
                 ret     z

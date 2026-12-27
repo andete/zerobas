@@ -26,7 +26,7 @@ builds. [`IPL`](IPL.md) and [`CMD`](CMD.md) are the same kind of word.
 SET [<anything>]
 ```
 
-There is no form that does something.
+There is no form that does something on an MSX1. The forms of later machines are [below](#on-msx2-and-up).
 
 ## Details
 

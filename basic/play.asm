@@ -36,5 +36,5 @@ ev_f_play:
                 pop     hl
                 jp      set_factyp2
 pl_fn_mask:
-                db      7                   ; n=0 -> ANY voice
+                db      $FF                 ; n=0 -> ANY voice, or a player of an extension (bit 7)
                 db      1,2,4               ; n=1..3 -> voice A/B/C

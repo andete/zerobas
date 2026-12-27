@@ -1,0 +1,451 @@
+# command: python3 evidence/kanjistmt_probe.py Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX Sony_HB-F1XD
+# error: the number; A$ in hex. A line with one answer: all machines agree
+CALL KANJI
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI0
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI1
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI2
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI3
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI4  => error 2 A=0 A$=- CSRLIN=21
+CALL KANJI(0)
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL ANK
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL CLS
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL AKCNV(A$,"A")
+     Panasonic_FS-A1WSX: A=0 A$=8260 CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=8260 CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=8260 CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KACNV(A$,"A")
+     Panasonic_FS-A1WSX: A=0 A$=41 CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=41 CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=41 CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL JIS(A$,"A")
+     Panasonic_FS-A1WSX: A=0 A$=3431 CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=3431 CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=3431 CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL SJIS(A$,"A")
+     Panasonic_FS-A1WSX: A=0 A$=3431 CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=3431 CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=3431 CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KEXT(A$,"A",0)
+     Panasonic_FS-A1WSX: A=0 A$=41 CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=41 CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=41 CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KEXT(A$,"A",1)
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KEXT(A$,"A",2)
+     Panasonic_FS-A1WSX: error 5 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: error 5 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: error 5 A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KINSTR(A,"AB","B")
+     Panasonic_FS-A1WSX: A=2 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: A=2 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: A=2 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KINSTR(A,2,"ABAB","A")
+     Panasonic_FS-A1WSX: A=3 A$=- CSRLIN=22
+     Panasonic_FS-A1GT: A=3 A$=- CSRLIN=22
+     Panasonic_FS-A1WX: A=3 A$=- CSRLIN=22
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KLEN(A,"AB")
+     Panasonic_FS-A1WSX: A=2 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: A=2 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: A=2 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KLEN(A,"AB",0)
+     Panasonic_FS-A1WSX: A=2 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: A=2 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: A=2 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KLEN(A,"AB",1)
+     Panasonic_FS-A1WSX: A=2 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: A=2 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: A=2 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KLEN(A,"AB",2)
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KLEN(A,"AB",3)
+     Panasonic_FS-A1WSX: error 5 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: error 5 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: error 5 A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KMID(A$,"ABC",2)
+     Panasonic_FS-A1WSX: A=0 A$=4243 CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=4243 CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=4243 CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KMID(A$,"ABC",2,1)
+     Panasonic_FS-A1WSX: A=0 A$=42 CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=42 CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=42 CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KNJ(A$,"2121")
+     Panasonic_FS-A1WSX: A=0 A$=8140 CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=8140 CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=8140 CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KNJ(A$,"3021")
+     Panasonic_FS-A1WSX: A=0 A$=889f CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=889f CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=889f CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KTYPE(A,"A",1)
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KTYPE(A,"A",2)
+     Panasonic_FS-A1WSX: error 5 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: error 5 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: error 5 A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL PALETTE
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL PALETTE(1,2,3,4)
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL PALETTE(16,2,3,4)
+     Panasonic_FS-A1WSX: error 5 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: error 5 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: error 5 A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KLEN(A)  => error 2 A=0 A$=- CSRLIN=21
+CALL KLEN  => error 2 A=0 A$=- CSRLIN=21
+CALL KLEN(B$,"A")
+     Panasonic_FS-A1WSX: error 13 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: error 13 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: error 13 A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KACNV(A,"A")
+     Panasonic_FS-A1WSX: error 13 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: error 13 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: error 13 A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL AKCNV(A$,1)
+     Panasonic_FS-A1WSX: error 13 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1GT: error 13 A=0 A$=- CSRLIN=21
+     Panasonic_FS-A1WX: error 13 A=0 A$=- CSRLIN=21
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+SCREEN 0  => A=0 A$=- CSRLIN=0
+SCREEN 1  => A=0 A$=- CSRLIN=0
+SCREEN 5  => A=0 A$=- CSRLIN=21
+WIDTH 40  => error 5 A=0 A$=- CSRLIN=21
+WIDTH 80  => error 5 A=0 A$=- CSRLIN=21
+WIDTH 26  => A=0 A$=- CSRLIN=0
+CLS  => A=0 A$=- CSRLIN=0
+LOCATE 5,5  => A=0 A$=- CSRLIN=5
+CALL KANJI:CALL KANJI
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL KANJI0
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL KANJI1
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL KANJI2
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL KANJI3
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL KANJI4
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL KANJI(0)
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL ANK
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL CLS
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL AKCNV(A$,"A")
+     Panasonic_FS-A1WSX: A=0 A$=8260 CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=8260 CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=8260 CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KACNV(A$,"A")
+     Panasonic_FS-A1WSX: A=0 A$=41 CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=41 CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=41 CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL JIS(A$,"A")
+     Panasonic_FS-A1WSX: A=0 A$=3431 CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=3431 CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=3431 CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL SJIS(A$,"A")
+     Panasonic_FS-A1WSX: A=0 A$=3431 CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=3431 CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=3431 CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KEXT(A$,"A",0)
+     Panasonic_FS-A1WSX: A=0 A$=41 CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=41 CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=41 CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KEXT(A$,"A",1)
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KEXT(A$,"A",2)
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KINSTR(A,"AB","B")
+     Panasonic_FS-A1WSX: A=2 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=2 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=2 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KINSTR(A,2,"ABAB","A")
+     Panasonic_FS-A1WSX: A=3 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=3 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=3 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KLEN(A,"AB")
+     Panasonic_FS-A1WSX: A=2 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=2 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=2 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KLEN(A,"AB",0)
+     Panasonic_FS-A1WSX: A=2 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=2 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=2 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KLEN(A,"AB",1)
+     Panasonic_FS-A1WSX: A=2 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=2 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=2 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KLEN(A,"AB",2)
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KLEN(A,"AB",3)
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KMID(A$,"ABC",2)
+     Panasonic_FS-A1WSX: A=0 A$=4243 CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=4243 CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=4243 CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KMID(A$,"ABC",2,1)
+     Panasonic_FS-A1WSX: A=0 A$=42 CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=42 CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=42 CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KNJ(A$,"2121")
+     Panasonic_FS-A1WSX: A=0 A$=8140 CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=8140 CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=8140 CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KNJ(A$,"3021")
+     Panasonic_FS-A1WSX: A=0 A$=889f CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=889f CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=889f CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KTYPE(A,"A",1)
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KTYPE(A,"A",2)
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL PALETTE
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL PALETTE(1,2,3,4)
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL PALETTE(16,2,3,4)
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KLEN(A)
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL KLEN
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CALL KLEN(B$,"A")
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL KACNV(A,"A")
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:CALL AKCNV(A$,1)
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=22
+CALL KANJI:SCREEN 0
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:SCREEN 1
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:SCREEN 5
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:WIDTH 40
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:WIDTH 80
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:WIDTH 26
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=0, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=0, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:CLS
+     Panasonic_FS-A1WSX: stopped
+     Panasonic_FS-A1GT: stopped
+     Panasonic_FS-A1WX: stopped
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+CALL KANJI:LOCATE 5,5
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=5, variables cleared
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=5, variables cleared
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=5, variables cleared
+     Sony_HB-F1XD: error 2 A=0 A$=- CSRLIN=21
+SCREEN 5:PUT KANJI,8481  => A=0 A$=- CSRLIN=21
+SCREEN 5:PUT KANJI(0,0),8481  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H3021  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H3021,15  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H3021,16  => error 5 A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H3021,15,XOR  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H3021,15,TPSET  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H3021,15,PSET,0  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H3021,15,PSET,1  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H3021,15,PSET,2  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H3021,15,PSET,3  => error 5 A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H3021,,,1  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI STEP(1,1),&H3021  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),0  => A=0 A$=- CSRLIN=21
+SCREEN 5:PUT KANJI(0,0),&H2020  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H7F7F  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0),&H5021  => A=0 A$=- CSRLIN=22
+SCREEN 5:PUT KANJI(0,0)  => error 2 A=0 A$=- CSRLIN=21
+SCREEN 5:PUT KANJI  => error 2 A=0 A$=- CSRLIN=21
+SCREEN 5:PUT KANJI(0,0),"A"  => error 13 A=0 A$=- CSRLIN=22
+SCREEN 0:PUT KANJI(0,0),&H3021  => error 5 A=0 A$=- CSRLIN=0
+SCREEN 1:PUT KANJI(0,0),&H3021  => error 5 A=0 A$=- CSRLIN=0
+SCREEN 2:PUT KANJI(0,0),&H3021  => error 5 A=0 A$=- CSRLIN=22
+SCREEN 3:PUT KANJI(0,0),&H3021  => error 5 A=0 A$=- CSRLIN=22
+SCREEN 4:PUT KANJI(0,0),&H3021  => error 5 A=0 A$=- CSRLIN=22
+SCREEN 6:PUT KANJI(0,0),&H3021  => A=0 A$=- CSRLIN=22
+SCREEN 7:PUT KANJI(0,0),&H3021  => A=0 A$=- CSRLIN=22
+SCREEN 8:PUT KANJI(0,0),&H3021  => A=0 A$=- CSRLIN=22
+SCREEN 10:PUT KANJI(0,0),&H3021
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=22
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=22
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=22
+     Sony_HB-F1XD: error 5 A=0 A$=- CSRLIN=22
+SCREEN 11:PUT KANJI(0,0),&H3021
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=22
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=22
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=22
+     Sony_HB-F1XD: error 5 A=0 A$=- CSRLIN=22
+SCREEN 12:PUT KANJI(0,0),&H3021
+     Panasonic_FS-A1WSX: A=0 A$=- CSRLIN=22
+     Panasonic_FS-A1GT: A=0 A$=- CSRLIN=22
+     Panasonic_FS-A1WX: A=0 A$=- CSRLIN=22
+     Sony_HB-F1XD: error 5 A=0 A$=- CSRLIN=22

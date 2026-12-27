@@ -177,9 +177,9 @@ msg_extra:      db      "?Extra ignored",0
 ; out of range; then the room; then the header. DIM is done; any other use goes on to the element.
 ary_new:
                 push    bc                  ; [the name]
-                ld      ix,2
-                add     ix,sp               ; IX = the last subscript
-                push    ix
+                ld      hl,2
+                add     hl,sp
+                push    hl                  ; [the last subscript's place]
                 ex      af,af'
                 ld      b,a
                 ex      af,af'
@@ -187,7 +187,18 @@ ary_new:
                 ld      l,a
                 ld      h,0
 aryn_mul:
-                call    ary_size
+                ex      (sp),hl
+                ld      de,11               ; the size of this dimension
+                ld      a,(DIMFLG)
+                or      a
+                jr      z,aryn_size
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                inc     de
+aryn_size:
+                ex      (sp),hl
                 call    mul16x16_32
                 ld      a,d
                 or      e
@@ -206,7 +217,7 @@ aryn_mul:
                 ld      c,l
                 ld      hl,(STREND)
                 call    var_room
-                pop     ix
+                pop     de
                 ex      (sp),hl             ; [the array]
                 push    bc
                 ld      b,h
@@ -227,39 +238,28 @@ aryn_mul:
                 ld      (hl),a
                 ld      b,a
                 ex      af,af'
+                ld      a,(DIMFLG)
+                or      a
+                jr      nz,aryn_dim
+aryn_ten:
+                inc     hl
+                ld      (hl),11
+                inc     hl
+                ld      (hl),a
+                djnz    aryn_ten
+                pop     hl
+                jp      ary_elem
 aryn_dim:
-                call    ary_size
+                pop     de                  ; DIM: the array is done with, and the subscripts are taken off
+aryn_sub:
+                pop     de
+                inc     de
                 inc     hl
                 ld      (hl),e
                 inc     hl
                 ld      (hl),d
-                djnz    aryn_dim
-                pop     hl
-                ld      a,(DIMFLG)
-                or      a
-                jp      z,ary_elem
-                ex      af,af'              ; DIM: drop the subscripts
-                ld      l,a
-                ld      h,0
-                add     hl,hl
-                add     hl,sp
-                ; the subscripts released
-                ; z80flow: ld-sp 0
-                ld      sp,hl
+                djnz    aryn_sub
                 jp      ary_done
-
-; ary_size: IX = a subscript on the stack -> DE = the size to make that dimension, IX on the next one.
-ary_size:
-                ld      de,11
-                ld      a,(DIMFLG)
-                or      a
-                ret     z
-                ld      e,(ix+0)
-                ld      d,(ix+1)
-                inc     de
-                inc     ix
-                inc     ix
-                ret
 
 ; --- TAB( / SPC( : the two PRINT-positioning items ---------------------------
 ; Measured on the VG-8020 at a pinned WIDTH 40 (docs/cursor-vg8020-characterization.md §4):
