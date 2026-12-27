@@ -10,6 +10,7 @@ RTC_REG   equ 0B4h              ; clock chip: register number
 RTC_DATA  equ 0B5h              ; clock chip: data, 4 bits
 MAP_P0    equ 0FCh              ; mapper register of page 0; pages 1, 2 and 3 follow
 MAP_P2    equ 0FEh
+MAP_P3    equ 0FFh
 SSL       equ 0FFFFh            ; secondary slot select of the slot in page 3, read inverted
 BANKSEL   equ 7FF0h             ; the ROM's bank in page 1
 
@@ -105,8 +106,9 @@ KSTACK    equ 0EB63h - SHIFT    ; where a call of $F37D puts the stack, and MSXD
 SLOTS     equ 0E827h - SHIFT    ; the lowest of the kernel's memory
 INTSTK    equ 0EA39h - SHIFT    ; where an interrupt in a program puts it: a hook then finds the stack where 2.20 has it
 RESIDENT  equ KSTACK
-VARTOP    equ 0EFB2h - SHIFT    ; the end of the mapper variable table: the 0 behind its last entry
-DTA       equ 0EFB4h - SHIFT    ; the disk transfer address at the start; 512 bytes
+VARTOP    equ 0EFB2h - SHIFT    ; the end of the mapper variable table with one mapper: the 0 behind its last entry. Every other mapper adds 8 bytes there,
+                                ; and all below is lower by them, so the end stays where it is, just below the next
+DTA       equ 0EFB4h - SHIFT    ; the disk transfer address at the start; 512 bytes; not one of the kernel's places: (SSECBUF) has it
 JUMPTAB   equ 0F200h
 OLDRUNC   equ JUMPTAB           ; between INIT and the start (approved by Joost): H.RUNC as INIT found it
 OLDTIMI   equ JUMPTAB + 5       ; and H.TIMI

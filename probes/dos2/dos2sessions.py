@@ -39,6 +39,7 @@ def main():
     ap.add_argument("names", nargs="+")
     ap.add_argument("--rom", default=os.path.join(ROOT, "build", "dos2.rom"))
     ap.add_argument("--machine", default="Philips_NMS_8250")
+    ap.add_argument("--ext", metavar="NAME", help="one more cartridge, as ram1mb: the kernel then moves to its memory mapper")
     ap.add_argument("--original", action="store_true")
     ap.add_argument("--kernel220", action="store_true", help="on kernel 2.20 with the original files: what the answer should be")
     ap.add_argument("--jobs", type=int, default=int(os.environ.get("DOS2_JOBS", 3)))
@@ -57,9 +58,11 @@ def main():
     os.chdir(os.path.join(dos, "probes", "dos"))
     import dos2_lib
     import session2_probe
-    args = ["-machine", a.machine, "-cart", os.path.abspath(a.rom), "-romtype", "MSXDOS2"]
+    args = ["-machine", a.machine, "-cart", os.path.abspath(a.rom), "-romtype", "MSXDOS2", *(["-ext", a.ext] if a.ext else [])]
     if not a.kernel220:
         dos2_lib.KERNELS["C20"] = (args, 8)
+    elif a.ext:
+        dos2_lib.KERNELS["C20"] = ([*dos2_lib.KERNELS["C20"][0], "-ext", a.ext], *dos2_lib.KERNELS["C20"][1:])
     if all(os.path.exists(os.path.join(HERE, "runs", f"d2_{n}.txt")) for n in a.names):     # our own sessions
         session2_probe.RUNS = os.path.join(HERE, "runs")
         session2_probe.ANSWERS = os.path.join(ROOT, "evidence", "dos2k_sessions")

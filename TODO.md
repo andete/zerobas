@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (108)
+## Open (107)
 
 ### TIER 1 (10)
 
@@ -34,7 +34,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 - [ ] **D-DOS2KDRIVES — several disk interfaces in one machine, and two real drives** -> [D-DOS2KDRIVES](todo/open/D-DOS2KDRIVES.md) <!-- item:open/D-DOS2KDRIVES -->
 
-### TIER 4 (8)
+### TIER 4 (7)
 
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
@@ -42,7 +42,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
-- [ ] **D-DOS2KPRIMARY — the DOS 2 kernel stays with the mapper in page 3; kernel 2.20 moves to the largest one** -> [D-DOS2KPRIMARY](todo/open/D-DOS2KPRIMARY.md) <!-- item:open/D-DOS2KPRIMARY -->
 - [ ] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing** -> [D-DOS2KCELLS](todo/open/D-DOS2KCELLS.md) <!-- item:open/D-DOS2KCELLS -->
 
 ### TIER 5 (6)
@@ -143,9 +142,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (369)
+## Done (370)
 
 - [x] **D-DOS2KBOOTSP — `disk.rom` enters a boot sector on another stack than the references** -> [D-DOS2KBOOTSP](todo/done/D-DOS2KBOOTSP.md) <!-- item:done/D-DOS2KBOOTSP -->
+- [x] **D-DOS2KPRIMARY — the DOS 2 kernel stays with the mapper in page 3; kernel 2.20 moves to the largest one** -> [D-DOS2KPRIMARY](todo/done/D-DOS2KPRIMARY.md) <!-- item:done/D-DOS2KPRIMARY -->
 - [x] **D-DATEDEL — The start-up date question is read with BASIC's line editor; the reference uses MSX-DOS's** -> [D-DATEDEL](todo/done/D-DATEDEL.md) <!-- item:done/D-DATEDEL -->
 - [x] **D-DOS2KDOS1SYS — MSX-DOS 1 does not start on our MSX-DOS 2 kernel** -> [D-DOS2KDOS1SYS](todo/done/D-DOS2KDOS1SYS.md) <!-- item:done/D-DOS2KDOS1SYS -->
 - [x] **D-TAPELOAD — Many .cas and .wav tapes do not load** -> [D-TAPELOAD](todo/done/D-TAPELOAD.md) <!-- item:done/D-TAPELOAD -->

@@ -32,7 +32,7 @@ Only the root of A: is looked at, as kernel 2.20 does ([dos2k_boot_probe.out](..
 | `$F340` | 0 at the first start |
 | `$F2FD` | the drive it was started from, 1 = A: |
 | `$F2FE` | the address of the kernel's stack top; it calls `$F37A` with its stack there |
-| `$F34B` | the kernel's lowest address: ASCII's file places itself by this cell, zerobas-dos's by `$F349`. Both hold the same |
+| `$F34B` | the kernel's lowest address: ASCII's file places itself by this cell, zerobas-dos's by `$F349`. This one is 0 until a disk is started, then both hold the same |
 | `$F30E` | how the machine's country writes dates: bits 4-6 of `$002B` |
 
 | Page 0 | Routine |

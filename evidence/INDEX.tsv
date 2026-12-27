@@ -2407,9 +2407,9 @@ evidence/bootpath_autoexec00.out	747c53d53c2a				unknown
 evidence/bootpath_robocop_bdos.out	d7dca9b4285a				unknown	
 evidence/bootset_probe.out	52c2a7b9c614	evidence/bootset_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/bootset_probe.py	52c2a7b9c614				n/a	
-evidence/bootsp_ours.out		evidence/bootsp_probe.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK National_CF-3300_ZEROBASDISK zerobas_MSX2P_JP_DISK		stated	file
-evidence/bootsp_probe.py					n/a	
-evidence/bootsp_ref.out		evidence/bootsp_probe.py			stated	file
+evidence/bootsp_ours.out	6aa627f8bdc0	evidence/bootsp_probe.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK National_CF-3300_ZEROBASDISK zerobas_MSX2P_JP_DISK		stated	file
+evidence/bootsp_probe.py	6aa627f8bdc0				n/a	
+evidence/bootsp_ref.out	6aa627f8bdc0	evidence/bootsp_probe.py			stated	file
 evidence/bootvram_probe.out	6a5257576202	evidence/bootvram_probe.py			stated	file
 evidence/bootvram_probe.py	6a5257576202				n/a	
 evidence/bootwho_probe.py	a7c4ca85c38a				n/a	
@@ -3025,6 +3025,7 @@ evidence/dos2k_map_231.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machin
 evidence/dos2k_motor_220.out	9d3a74bc6738	probes/dos2/dos2motor.py	--record; in: A=12 HL=BCDE		stated	file
 evidence/dos2k_order_220.out	c59c93bf3221	probes/dos2/dos2order.py	--record; -machine Philips_NMS_8250 -ext msxdos2, kernel 2.20	Philips_NMS_8250	stated	file
 evidence/dos2k_past_end.out	c59c93bf3221	probes/dos2/dos2calls.py	--sets abssec, on -machine Sony_HB-F700P -ext msxdos2 (kernel 2.20); the two rows with sectors behind the disk's end	Sony_HB-F700P	stated	file
+evidence/dos2k_primary_220.out		probes/dos2/dos2primary.py	--record; kernel 2.20		stated	file
 evidence/dos2k_ramdisk_220.out	1a3131276db2	probes/dos2/dos2ram.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_second_hbf700p.out	e649d89df411	probes/dos2/dos2second.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
 evidence/dos2k_slave_hbf700p_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file

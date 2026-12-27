@@ -113,6 +113,7 @@ bo_next:
 bo_1:   call seldrv
         ld hl,(DOSLOW)          ; MSX-DOS has the memory up to the kernel's
         ld (HIMEM),hl
+        ld (DOSLOW + 2),hl      ; ASCII's MSXDOS2.SYS looks here; 0 until a disk is started, as on 2.20
         ld sp,BOOTSEC + 200h    ; C1FCh at its first instruction, as on 2.20: two calls
         call txtscr             ; the boot sector finds it already (evidence/dos2k_bootscr.out)
         or a
@@ -163,8 +164,8 @@ bo_old: ld sp,BOOTSEC + 202h    ; no MSXDOS2.SYS: the boot sector may start its 
 ; Disk BASIC starts again.
 bo_basic:
         di
-        ld hl,(SSECBUF)         ; no CALL yet: the stack can be anywhere
-        ld de,b_state - DTA
+        ld hl,(DOSLOW)          ; no CALL yet: the stack can be anywhere
+        ld de,b_state - SLOTS
         add hl,de
         ld e,(hl)
         ld (hl),0FFh            ; BASIC from here on
@@ -237,18 +238,15 @@ os_1:   ld a,d
         out (PSL),a
         ret
 
-stddta: ld hl,DTA
-        call down
-        ex de,hl
+stddta: ld de,(SSECBUF)
         ld c,1Ah
         jp SYSTEM
 
 ; Our RAM in page 0, with the slot routines' and the interrupt's jumps, and zeros. Interrupts are on afterwards.
 page0:  di
-        call page3slot
-        ld c,a
-        rlca
-        jr nc,p0_1
+        call page3slot          ; C; in A only when it is expanded
+        bit 7,c
+        jr z,p0_1
         ld a,c
         rrca
         rrca
