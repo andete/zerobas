@@ -160,11 +160,13 @@ wh_v1:  ld (p_drive),a
         ret
 ; pat = the volume name in pathbuf, behind the drive. Carry, and A = the error.
 volname:
+        ld a,9
+        ld (chst),a
         ld hl,(p_first)
         ld de,pat
         ld b,11
 wh_v2:  ld a,(hl)
-        call isvolend
+        call chk
         jr c,wh_v3
         ld (de),a
         inc hl
@@ -189,13 +191,14 @@ savepath:
         ld (w_drv),a
         ld hl,(d_dir)
         ld (w_dir),hl
+        ld a,(c_attr)
+        and 8
+        ld (w_vol),a
+savename:
         ld hl,pat
         ld de,w_pat
         ld bc,11
         ldir
-        ld a,(c_attr)
-        and 8
-        ld (w_vol),a
         ret
 
 f_fnext:                        ; 41h: IX = the block
@@ -448,21 +451,37 @@ f_wpath:                        ; 5Eh: DE = the buffer. Out: HL = the last item 
         call mkpath
         ret c
         ld de,BOUNCE
-        ld a,(hl)
+        push de                 ; the last item's place
+        ld c,0
+wp_1:   ld a,(hl)
+        ld (de),a
         or a
-        jr z,wp_1
-        call copystr
+        jr z,wp_name
+        inc hl
+        inc de
+        call dbl
+        jr nz,wp_1
+        cp '\'
+        jr nz,wp_1
+        pop af
+        push de
+        jr wp_1
+wp_name:
+        ld hl,w_pat
+        ld a,(hl)
+        cp ' '                  ; only directories
+        jr z,wp_3
+        ld a,(BOUNCE)
+        or a
+        jr z,wp_4
         ld a,'\'
         ld (de),a
         inc de
-wp_1:   push de
-        ld hl,w_pat
+wp_4:   pop af
+        push de
         ld a,(w_vol)
         or a
         jr z,wp_2
-        ld a,(hl)
-        cp ' '
-        jr z,wp_2               ; none was given
         ld bc,11                ; a volume name with its spaces
         ldir
         xor a
@@ -514,8 +533,10 @@ volparse:
         ld a,(de)
         cp ' '
         jr z,vp_2
+        ld a,9
+        ld (chst),a
 vp_1:   ld a,(de)
-        call isvolend
+        call chk
         jr c,vp_2
         inc de
         jr vp_1
@@ -560,22 +581,13 @@ f_pfile:                        ; 5Ch: DE = the string, HL = 11 bytes for the na
 
 f_chkchr:                       ; 5Dh: D = the flags, E = the character
         ld a,d
-        and 9
-        ld d,a
+        ld (chst),a
         ld a,e
-        bit 0,d
-        call z,upper
+        call chk
         ld e,a
-        bit 3,d
-        jr nz,cc_vol
-        cp '.'
-        scf
-        call nz,isstop
-        jr cc_1
-cc_vol: call isvolend
-cc_1:   jr nc,cc_2
-        set 4,d
-cc_2:   xor a
+        ld a,(chst)
+        ld d,a
+        xor a
         ret
 
 ; Carry: A ends a volume name. Keeps the registers.
@@ -593,6 +605,3 @@ isvolend:
         ret z
         or a
         ret
-volends:
-        db '/<>|',7Fh,0FFh
-VOLENDS equ $ - volends

@@ -53,6 +53,12 @@ ki_num: ld (hl),c
         inc c
         add hl,de
         djnz ki_num
+        ld a,5                  ; the ROM has them
+        call romcall
+        ld hl,BOUNCE + 16
+        ld de,TABLES
+        ld bc,TABLEN
+        ldir
         call stdopen            ; handles 0 to 4
         jp drvinit
 
@@ -169,8 +175,6 @@ kv_2:   ld a,(r_via)            ; a program expects the sectors of a cluster in 
         ld a,b
         ld (r_bc),a
         ret
-noresult: db 02h,04h,05h,0Ah,0Dh,1Ah,2Eh        ; the functions from CP/M that give nothing back
-NORES   equ $ - noresult
 k_none: ld a,E_IBDOS
         ld (r_a),a
         jr k_err

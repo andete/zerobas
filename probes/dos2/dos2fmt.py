@@ -21,7 +21,7 @@ import dos2calls as d2  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 S = d2.S
 WHERE = os.path.join(d2.ROOT, "evidence", "dos2k_format_220.out")
-SLOT = {"Philips_NMS_8250": (3, 3), "Sony_HB-F700P": (3, 0), "zerobas_MSX2_EU_DISK": (1, 0)}
+SLOT = {"Philips_NMS_8250": (3, 3), "Sony_HB-F700P": (3, 0), "zerobas_MSX2_EU_DISK": (3, 1)}
 d2.RESULT[0x67] = "B HL"
 EMPTY = open(os.path.join(d2.ROOT, "disk", "empty720.dsk"), "rb").read()
 TCL = r"""

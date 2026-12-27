@@ -519,8 +519,6 @@ ue_1:   call getbuf
         inc de
         djnz ue_1
         ret
-vol_id: db "VOL_ID"
-no_id:  db 0FFh,0FFh,0FFh,0FFh
 
 rdboot: ld a,(iy+D_OK)
         or a
@@ -576,8 +574,6 @@ io_don: ld a,(iy+D_NUM)
         ld (io_time),hl
         or a                    ; NZ
         ret
-errmap: db 0,E_WPROT,2,E_NRDY,4,E_DATA,6,E_SEEK,8,E_RNF,10,E_WRERR,18,E_NDOS,20,E_NCOMP,22,E_UFORM,24,E_WDISK,8Ch,E_BADFAT,12,E_DISK
-ERRMAP  equ ($ - errmap) / 2
 
 ; Tells the program of disk error A. Z: ignore it. NZ: try again. An abort does not come back.
 derror: ld (e_regs + 5),a

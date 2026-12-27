@@ -242,7 +242,6 @@ sp_1:   push bc
         inc hl
         djnz sp_1
         ret
-stdtab: db DEV_CON,DEV_CON,DEV_CON,DEV_AUX,DEV_PRN
 
 ; --- the environment: name, 0, value, 0 for each item, the newest one first; a 0 behind the last. In capitals: the names ---
 
@@ -281,11 +280,12 @@ envkey: ld de,envname
         call envstr
         ret c
         ld hl,envname
+        xor a
+        ld (chst),a
 vk_1:   ld a,(hl)
         or a
         jr z,vk_2
-        call upper
-        call isstop
+        call chk
         ld (hl),a
         inc hl
         jr nc,vk_1

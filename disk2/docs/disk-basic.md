@@ -44,6 +44,9 @@ flowchart TD
 | `DSKF(n)`, `DSKI$`, `DSKO$` | n = 0 is the current drive for DSKF, and A: for the other two. The sector is at the address in `$F351` |
 | `SAVE`, `LOAD`, `RUN`, `MERGE`, `BSAVE`, `BLOAD`, `OPEN` | paths |
 
+A path in these statements and in `CALL MKDIR`, `CHDIR` and `RMDIR` has at most one colon, behind one letter. Anything else before a colon is refused before the disk is looked at:
+`Bad drive name` for a device BASIC knows (`CAS:`, `LPT:`), otherwise `Bad file name` ([diskdevname_probe.out](../../evidence/diskdevname_probe.out)).
+
 COPY reads as much as fits in free memory before it makes the new file. So with two diskettes in one drive there are few prompts.
 
 SAVE turns the line addresses that RUN has put behind GOTO back into line numbers, in the program in memory. BSAVE of the program's own memory does not.

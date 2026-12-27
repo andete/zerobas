@@ -253,6 +253,11 @@ fdx_del:
                 pop     hl
                 pop     bc
                 ret
+; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
+hl_plus_dbuf:
+                ld      de,FAT_DBUF
+                add     hl,de
+                ret
                 ds      $436C - $, $00      ; pad up to the pinned canonical entry
 k_436C:
                 jp      fdel_body           ; $436C: BDOS $13 FDEL canonical entry

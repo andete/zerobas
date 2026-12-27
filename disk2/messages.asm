@@ -66,7 +66,7 @@ romcall:
         ld (BOUNCE + 9),a
         ld hl,4010h
         ld (BOUNCE + 10),hl
-        call dio
+        call dio_z
         ld bc,(BOUNCE + 2)
         ld iy,(u_ptr)
         ret

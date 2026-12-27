@@ -100,54 +100,15 @@ drvlay: ld hl,1                 ; the media byte is the FAT's first
         call fm_rd
         pop ix
         ret c
-        ld de,bootbuf + 0Bh     ; the layout: 13 bytes, from the driver's block
-        xor a
-        ld (de),a
-        inc de
-        ld a,2
-        ld (de),a
-        inc de
-        ld a,(ix+6)             ; sectors in a cluster - 1
-        inc a
-        ld (de),a
-        inc de
-        ld a,(ix+8)
-        ld (de),a
-        inc de
-        ld a,(ix+9)
-        ld (de),a
-        inc de
-        ld a,(ix+10)
-        ld (de),a
-        inc de
-        ld a,(ix+11)
-        ld (de),a
-        inc de
-        xor a
-        ld (de),a
-        inc de
-        ld l,(ix+14)            ; the clusters + 1, so all sectors
-        ld h,(ix+15)
-        dec hl
-        ld b,(ix+7)
-        jr fm_sh1
-fm_sh:  add hl,hl
-fm_sh1: djnz fm_sh
-        ld c,(ix+12)
-        ld b,(ix+13)
-        add hl,bc
-        ex de,hl
-        ld (hl),e
-        inc hl
-        ld (hl),d
-        inc hl
-        ld a,(iy+D_MEDIA)
-        ld (hl),a
-        inc hl
-        ld a,(ix+16)
-        ld (hl),a
-        inc hl
-        ld (hl),0
+        push ix
+        pop de
+        ld b,(iy+D_MEDIA)
+        ld a,4                  ; the ROM makes the layout of it (ramlay.asm, drvbpb)
+        call romcall
+        ld hl,BOUNCE + 16
+        ld de,bootbuf + 0Bh
+        ld bc,DB_LEN
+        ldir
         or a
         ret
 

@@ -67,10 +67,6 @@ wk2:    sub 7
         jr nc,wk2
         add a,7
         ret
-wdmonth:                        ; the days before each month, modulo 7
-        db 0,3,3,6,1,4,6,2,5,0,3,5
-
-mdays:  db 31,28,31,30,31,30,31,31,30,31,30,31
 
 bad:    ld a,0FFh
         ret

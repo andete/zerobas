@@ -137,35 +137,104 @@ pn_2:   ld a,(hl)
 pn_end: pop de
         ret
 ; Up to B characters of a name from HL to DE; more are skipped. C: bit 0 when there are any, bit 5 when one is a wildcard.
-part:   ld a,(hl)
-        cp '.'
-        ret z
-        call isstop
+part:   xor a
+        ld (chst),a
+pt_lp:  ld a,(hl)
+        call chk
         ret c
         inc hl
         set 0,c
+        push af
+        ld a,(chst)
+        and 6
+        jr z,pt_one
+        and 2
+        jr z,pt_2
+        ld a,b                  ; the first byte of two: both must fit
+        dec a
+        jr nz,pt_2
+        ld b,a
+pt_2:   pop af
+        jr pt_1
+pt_one: pop af
         cp '*'
         jr z,pt_all
         cp '?'
         jr nz,pt_1
         set 5,c
-pt_1:   call upper
-        inc b
+pt_1:   inc b
         dec b
-        jr z,part
+        jr z,pt_lp
         ld (de),a
         inc de
         dec b
-        jr part
+        jr pt_lp
 pt_all: set 5,c
         inc b
         dec b
-        jr z,part
+        jr z,pt_lp
         ld a,'?'
 pt_a1:  ld (de),a
         inc de
         djnz pt_a1
-        jr part
+        jr pt_lp
+
+; The next character of a string: A, with (chst) = the flags of function 5Dh from the one before. Out: the new flags; A in capitals; carry: it cannot be
+; in a name, or ends it. Keeps BC, DE, HL.
+chk:    push hl
+        ld hl,chst
+        res 2,(hl)
+        res 4,(hl)
+        bit 1,(hl)
+        jr nz,cq_2nd
+        call chlead
+        jr nc,cq_one
+        set 1,(hl)              ; the first of two bytes
+        or a
+        jr cq_ret
+cq_2nd: res 1,(hl)
+        set 2,(hl)
+        or a                    ; the second one can be anything but 0
+        jr nz,cq_ret
+        jr cq_end
+cq_one: bit 0,(hl)
+        call z,upper
+        bit 3,(hl)
+        jr nz,cq_vol
+        cp '.'
+        jr z,cq_end
+        call isstop
+        jr cq_1
+cq_vol: call isvolend
+cq_1:   jr nc,cq_ret
+cq_end: set 4,(hl)
+        scf
+cq_ret: pop hl
+        ret
+
+; Carry: A is the first byte of a 16-bit character, on a Japanese machine. As kernel 2.31; 2.20 and 2.30 know none (evidence/dos2k_kanji.out).
+chlead: call japan
+        ret nc
+        push bc
+        ld b,a
+        xor 20h                 ; 80h-9Fh and E0h-FCh
+        sub 0A0h
+        cp 3Dh
+        ld a,b
+        pop bc
+        ret
+
+; A = a name's next character, C = 0 at its start. Out: NZ: one of the two of a 16-bit character; C for the next one. Keeps the rest.
+dbl:    bit 0,c
+        ld c,0
+        ret nz
+        call chlead
+        jr nc,db_one
+        inc c
+        ret
+db_one: cp a
+        ret
+
 ; Carry: A ends a name in a path. Keeps the registers.
 isstop: cp '\'
         scf
@@ -202,18 +271,26 @@ iv_nx1: ld a,(hl)
         ld a,0FFh
         scf
         ret
-devnames:
-        db DEV_CON,"CON",DEV_NUL,"NUL",DEV_AUX,"AUX",DEV_PRN,"PRN",DEV_PRN,"LST",0FFh
 
 ; From the string in pathbuf to its last item. Out: p_dev; when that is FFh: IY = the drive, d_dir = the directory, pat = the last item.
 ; Carry, and A = the error.
-walk:   call parse
+walk:   xor a
+wk_go:  ld (w_dirs),a
+        xor a                   ; for "get whole path string": nothing yet
+        ld (w_vol),a
+        ld h,a
+        ld l,a
+        ld (w_dir),hl
+        ld a,' '
+        ld (w_pat),a
+        call parse
         ld a,(de)
+        ld (p_junk),a
         or a
         jr z,wk_ok
         ld a,(p_drive)          ; characters that cannot be: 2.20 looks at the drive first
         call seldrv
-        jr nc,wk_chr
+        jr nc,wk_ok
         ld hl,p_def             ; and tells of a drive that is not there only when the string named it
         ld c,a
         ld a,(p_drive)
@@ -221,20 +298,24 @@ walk:   call parse
         ld a,c
         scf
         ret nz
-wk_chr: ld a,E_IPATH
+wk_bad: ld a,E_IPATH
         scf
         ret
-wk_ok:
-        ld a,(p_items)
-        or a
+wk_ok:  ld a,(w_dirs)
+        ld hl,p_items
+        or (hl)
         jr nz,wk_0
-        call isdev              ; without a directory the drive does not matter
+        call isdev              ; a device without a directory: the drive does not matter
         ld (p_dev),a
-        ret nc
+        jr c,wk_0
+        call savename
+        jr wk_junk
 wk_0:   ld a,(p_drive)          ; 0: IY is the drive (a move without a drive's name)
         or a
         call nz,seldrv
         ret c
+        ld a,(iy+D_NUM)
+        ld (w_drv),a
         ld de,0
         ld hl,(p_first)
         ld a,(hl)
@@ -245,14 +326,17 @@ wk_0:   ld a,(p_drive)          ; 0: IY is the drive (a move without a drive's n
         ld e,(iy+D_CWD)
         ld d,(iy+D_CWD + 1)
 wk_1:   ld (d_dir),de
+        ld (w_dir),de
 wk_lp:  ld (p_cur),hl
         ld de,(p_last)
         or a
         sbc hl,de
-        jr z,wk_end
         ld hl,(p_cur)
         ld de,pat
+        push af
         call pname
+        pop af
+        jr z,wk_end
         inc hl
         ld (p_cur),hl
         ld a,c
@@ -264,18 +348,32 @@ wk_lp:  ld (p_cur),hl
         ret c
         ld hl,(p_cur)
         jr wk_lp
-wk_bad: ld a,E_IPATH
-        scf
-        ret
-wk_end: ld hl,(p_last)
-        ld de,pat
-        call pname
-        call isdev
+wk_end: call isdev
         ld (p_dev),a
-        call savepath           ; every call with a path counts for "get whole path string"
-        xor a
-        ld (w_vol),a
-        ret
+        ld a,(w_dirs)
+        or a
+        jr nz,wk_dir
+        call savepath
+wk_junk:
+        ld a,(p_junk)
+        or a
+        ret z
+        jp wk_bad
+
+; The directory that the string in pathbuf names: d_dir. Carry, and A = the error.
+walkdir:
+        ld a,1
+        jp wk_go
+wk_dir: ld a,(p_dev)
+        inc a
+        jr nz,fd_no
+        ld a,(p_flags)
+        bit 5,a
+        jp nz,wk_bad
+        and 0F8h                ; none: the path ends in a \, or is empty
+        call nz,finddir
+        ret c
+        jr wk_junk
 
 ; d_dir = the directory pat in d_dir. Carry, and A = the error.
 finddir:
@@ -292,25 +390,12 @@ finddir:
         inc hl
         ld d,(hl)
         ld (d_dir),de
+        ld (w_dir),de
         or a
         ret
 fd_no:  ld a,E_NODIR
         scf
         ret
-
-; The directory that the string in pathbuf names: d_dir. Carry, and A = the error.
-walkdir:
-        call walk
-        ret c
-        ld a,(p_dev)
-        inc a
-        jr nz,fd_no
-        ld a,(p_flags)
-        bit 5,a
-        jr nz,wk_bad
-        and 0F8h
-        jr nz,finddir
-        ret                     ; the path ends in a \, or is empty
 
 upper:  cp 'a'
         ret c
@@ -318,7 +403,9 @@ upper:  cp 'a'
         jr nc,up_1
         sub 20h
         ret
-up_1:   cp 81h                  ; the international character set, as 2.20 does it on a European machine
+up_1:   call japan              ; the international character set; a Japanese machine has capitals of A to Z only
+        ret c
+        cp 81h
         ret c
         push hl
         push bc
@@ -334,10 +421,6 @@ up_3:   ld a,(hl)
 up_4:   pop bc
         pop hl
         ret
-uptab:  db 081h,09Ah, 082h,045h, 083h,041h, 084h,08Eh, 085h,041h, 086h,08Fh, 087h,080h, 088h,045h, 089h,045h, 08Ah,045h
-        db 08Bh,049h, 08Ch,049h, 08Dh,049h, 091h,092h, 093h,04Fh, 094h,099h, 095h,04Fh, 096h,055h, 097h,055h, 098h,059h
-        db 0A0h,041h, 0A1h,049h, 0A2h,04Fh, 0A3h,055h, 0A4h,0A5h, 0B1h,0B0h, 0B3h,0B2h, 0B5h,0B4h, 0B7h,0B6h, 0B9h,0B8h
-UPTAB   equ ($ - uptab) / 2
 
 ; Carry: A ends a file name (Function Specification, "parse filename"). Keeps A, BC, DE and HL.
 isend:  cp 21h
@@ -353,6 +436,3 @@ isend:  cp 21h
         ret z
         or a
         ret
-endchars:
-        db ':;,=+/"[]<>|',7Fh,0FFh
-ENDCHARS equ $ - endchars

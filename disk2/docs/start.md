@@ -21,6 +21,41 @@ flowchart TD
     H --> I["the former H.RUNC, then BASIC"]
 ```
 
+## On a turbo R
+
+As kernels 2.30 and 2.31, ours has a DOS 1 mode there: it steps aside, and the disk ROM behind it starts as the only one, with Disk BASIC 1 or MSX-DOS 1.
+
+```mermaid
+flowchart TD
+    A["INIT"] --> K{"the key 1 held?"}
+    K -- yes --> D1["DOS 1 mode, on the Z80"]
+    K -- no --> S["the first H.RUNC"]
+    S --> P{"a BASIC program<br>in a cartridge?"}
+    P -- yes --> D1
+    P -- no --> B{"a disk whose boot sector begins with<br>EBh or E9h, without VOL_ID at 20h?"}
+    B -- yes --> D1
+    B -- no --> D2["the R800 in DRAM mode, then DOS 2"]
+```
+
+- No disk, a disk that is not formatted, or a boot sector that begins with something else: DOS 2.
+- To step aside after INIT, our ROM gives back `HIMEM`, the stack, `H.TIMI` and `DRVTBL`, and calls the other ROM's INIT again.
+- Under DOS 2 every call of the floppy driver runs on the Z80. The processor from before the call comes back after it; the turbo light does not change.
+
+- A boot sector may go back to BASIC through `$4022`. That runs the ROM scan again, with `H.TIMI` and the stack as they were. INIT then drops a timer hook of a ROM that
+  comes later in the scan, and puts `STKTOP` just above the stack.
+
+2.20 has no DOS 1 mode, and ours has none on an MSX2 or MSX2+.
+
+Evidence: [dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out), [trbasiccpu.out](../../evidence/trbasiccpu.out); `make dos2-check-turbor` compares ours with them.
+
+## Keys held at the start
+
+| Key | |
+|---|---|
+| SHIFT | no disk ROM takes part: INIT stores FFh in DEVICE, and the ones after it stay out |
+| CTRL | one mechanism is one drive |
+| 1 | DOS 1 mode, on a turbo R |
+
 ## Beside other disk ROMs
 
 The first disk ROM is the master. The others only lend their drivers. The cell DEVICE (`$FD99`) tells them apart, measured with a cartridge of our own that leaves

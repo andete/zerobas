@@ -4,12 +4,14 @@
 """dos2k_boot_probe.py -- what decides how the MSX-DOS 2 kernels start: one change at a time to an empty 720 KB disk, and keys held at power-on.
 
     python3 evidence/dos2k_boot_probe.py [CASE...]
+    python3 evidence/dos2k_boot_probe.py --turbor     our turbo R (disk2/dos1.asm) against what is recorded of 2.31
 
 Every disk is ours: disk/empty720.dsk, with a file of our own named MSXDOS2.SYS (it prints OWN SYS and stops), or another boot sector.
 CLEAN-ROOM: the text screen, and the registers each time OUR boot sector is entered at $C01E (it holds one RET there and a mark at $C080, which is checked).
 """
 import concurrent.futures
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -37,6 +39,10 @@ def disk(*what):
             b[0x20:0x2B] = VOL
         elif w == "vol40":
             b[0x40:0x4B] = VOL
+        elif w == "volX":                  # VOL_ID but for its last letter
+            b[0x20:0x26] = b"VOL_IX"
+        elif w == "e9":                    # another jump instruction
+            b[0:3] = bytes([0xE9, 0xFD, 0xFF])
         elif w == "byte0":
             b[0] = 0
         elif w == "ours":                  # a boot sector of ours: a jump, a RET at $C01E, a mark
@@ -50,7 +56,7 @@ KEY = {"1": (0, 0x02), "SHIFT": (6, 0x01), "CTRL": (6, 0x02), "2": (0, 0x04)}
 CASES = {}
 for v, m in K.items():
     CASES[f"{v}, no disk"] = (m, None, None, None)
-    for t in (("empty",), ("vol20",), ("vol40",), ("sys",), ("sys", "vol20"), ("byte0",), ("byte0", "sys"), ("ours",), ("ours", "sys"), ("ours", "vol20"), ("blank",)):
+    for t in (("empty",), ("vol20",), ("vol40",), ("sys",), ("sys", "vol20"), ("byte0",), ("byte0", "sys"), ("ours",), ("ours", "sys"), ("ours", "vol20"), ("blank",), ("volX",), ("e9",), ("e9", "vol20")):
         CASES[f"{v}, disk: {' + '.join(t)}"] = (m, disk(*t), None, None)
     for k in KEY:
         CASES[f"{v}, no disk, {k} held"] = (m, None, None, k)
@@ -96,7 +102,37 @@ def run(name):
     return [x.rstrip("\n") for x in open(out)] if os.path.exists(out) else ["(nothing) " + p.stderr.decode(errors="replace")[-300:]]
 
 
+# The free memory on ours for what 2.31 shows. 23430 is the CF-3300's; the FS-A1GT's own floppy driver takes other amounts. Under Disk BASIC 2 our
+# BASIC puts its layout lower than HIMEM asks for (todo/open/D-DOS2KTXTMAX.md).
+FREE = {"25271": "25252", "25292": "25252", "23409": "23430"}
+
+
+def start(lines, ref=False):
+    """what a start comes to: which Disk BASIC or system, the free memory, how often the boot sector was entered and how. AF and BC mean nothing there;
+    the stack in DOS 1 mode is disk.rom's matter (todo/open/D-DOS2KBOOTSP.md)."""
+    s = " / ".join(lines)
+    out = [w for w in ("Disk BASIC version 1.0", "Disk BASIC version 2.01", "OWN SYS") if w in s]
+    drop = r" mapper=.*| (AF|BC%s)=\w+" % ("|SP" if out[:1] == ["Disk BASIC version 1.0"] else "")
+    out += [FREE.get(x, x) if ref else x for x in re.findall(r"(\d+) Bytes free", s)]
+    return out + [re.sub(drop, "", x.strip()) for x in lines if "boot sector" in x]
+
+
+def turbor():
+    for n in [n for n in CASES if n.startswith("2.31")]:
+        CASES[n] = (["-machine", "zerobas_MSXTR_JP_DISK"],) + CASES[n][1:]
+    want = {x.split("\n")[0]: x.rstrip("\n").split("\n")[1:] for x in open(os.path.splitext(os.path.abspath(__file__))[0] + ".out").read().split("== ")[1:]}
+    names, bad = [n for n in CASES if n.startswith("2.31")], 0
+    with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("DOS2_JOBS", 3))) as ex:
+        for n, r in zip(names, ex.map(run, names)):
+            a, b = start(want[n], True), start(r)
+            bad += a != b
+            print(f"{n}: " + ("the same" if a == b else f"2.31 {a}\n      ours {b}\n      {r}"))
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--turbor"]:
+        sys.exit(turbor())
     names = [n for n in CASES if not sys.argv[1:] or any(a in n for a in sys.argv[1:])]
     print("# command: python3 evidence/dos2k_boot_probe.py" + "".join(" " + a for a in sys.argv[1:]))
     with concurrent.futures.ThreadPoolExecutor(3) as ex:

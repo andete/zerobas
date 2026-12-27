@@ -3707,3 +3707,42 @@ START
 END
       disk: STK     COM attributes 20 size 146, 1 clusters, sum 5AE753CB
       disk: TIM     COM attributes 20 size 105, 1 clusters, sum 5C5F54B7
+== devnames
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  10 ON ERROR GOTO 90:FOR I=1 TO 20:READ A$
+  20 KILL A$
+  30 CALL MKDIR(A$)
+  40 CALL CHDIR(A$):PRINT:NEXT:END
+  50 DATA "CAS:P","CAS:","GRP:P","lpt:","crt:x",":P","P:","AB:P","LONGNAMEX:P","A.B:P"
+  60 DATA "C:P","1:P","A:B:C","CA S:P"," :P","P:Q.R","A:CAS:X","CAS:\X","SUB\AB:C","H:X"
+  90 PRINT ERR;:RESUME NEXT
+  RUN
+   62  62  62
+   62  62  62
+   62  62  62
+   62  62  62
+   62  62  62
+   56  56  56
+   62  62  62
+   56  56  56
+   56  56  56
+   56  56  56
+   62  62  62
+   56  56  56
+   56  56  56
+   56  56  56
+   56  56  56
+   62  62  62
+   56  56  56
+   62  62  62
+   56  56  56
+   62  62  62
+  Ok
+  FILES
+   53
+  Ok
+END

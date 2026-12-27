@@ -164,11 +164,13 @@ notefree:
 ; Z: the 11 characters at HL match pat. Keeps HL.
 match:  push hl
         ld de,pat
-        ld b,11
+        ld bc,11 * 256
 ma_1:   ld a,(de)
+        call dbl
+        jr nz,ma_3
         cp '?'
         jr z,ma_2
-        cp (hl)
+ma_3:   cp (hl)
         jr nz,ma_no
 ma_2:   inc hl
         inc de
@@ -351,7 +353,7 @@ fibpl_1:   ld (d_dir),hl
 ; The name of 11 characters at HL as a string to DE. DE = its 0.
 namestr:
         push hl
-        ld b,8
+        ld bc,8 * 256
         call ns_part
         pop hl
         ld bc,8
@@ -362,16 +364,18 @@ namestr:
         ld a,'.'
         ld (de),a
         inc de
-        ld b,3
+        ld bc,3 * 256
         call ns_part
 ns_end: xor a
         ld (de),a
         ret
 ns_part:
         ld a,(hl)
+        call dbl
+        jr nz,ns_1
         cp ' '
         ret z
-        ld (de),a
+ns_1:        ld (de),a
         inc hl
         inc de
         djnz ns_part
@@ -379,31 +383,34 @@ ns_part:
 
 ; Carry: no file can have the name at HL.
 legal:  push hl
+        push de
         ld a,(hl)
         cp ' '
-        jr z,lg_bad
+        scf
+        jr z,lg_ret
         ld b,8
         call lg_part
-        jr c,lg_ret
         ld b,3
-        call lg_part
-        jr lg_ret
-lg_bad: scf
-lg_ret: pop hl
+        call nc,lg_part
+lg_ret: pop de
+        pop hl
         ret
 lg_part:                        ; B characters: no ?, and nothing behind a space
         ld c,0
+        ld d,c
 lp_1:   ld a,(hl)
         inc hl
+        call dbl
+        jr nz,lp_2
         cp '?'
         scf
         ret z
         cp ' '
         jr nz,lp_2
-        inc c
+        inc d
         jr lp_3
-lp_2:   inc c
-        dec c
+lp_2:   inc d
+        dec d
         scf
         ret nz
 lp_3:   djnz lp_1
@@ -820,8 +827,10 @@ rn_bad: ld a,E_IFNM
 
 ; Every ? in pat becomes the character at that place of the name at HL.
 blend:  ld de,pat
-        ld b,11
+        ld bc,11 * 256
 bl_1:   ld a,(de)
+        call dbl
+        jr nz,bl_2
         cp '?'
         jr nz,bl_2
         ld a,(hl)

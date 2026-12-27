@@ -15,6 +15,7 @@ B_NEWSTT  equ 4601h             ; the next statement, from HL
 B_CHRGTR  equ 4666h
 B_FRMEVL  equ 4C64h
 B_GETBYT  equ 521Ch
+B_FILEVL  equ 6A0Eh             ; a file name's device: A = up to 8 for a drive; it raises the error for one it does not know
 B_FRMQNT  equ 542Fh             ; an address, -32768 to 65535
 B_PTRGET  equ 5EA4h
 B_STRINI  equ 6627h
@@ -326,6 +327,7 @@ strexp: call frmevl
 ; The same for a file name, which goes to (SECBUF). An empty one is an error.
 nameexp:
         call strexp
+        call devname
 ; DE = a name, A = its length: to (SECBUF), with a 0 behind it; by putname: to IY. Blanks at its end go; without a directory, blanks in it are a point, as if the
 ; name lay in the 8 and 3 places of a directory entry. The kernel refuses what is still wrong then. Keeps HL.
 setname:
@@ -426,6 +428,66 @@ sn_12:  ld a,(hl)
         ld (hl),a
         jr sn_x
 sn_bad: jp nameerr
+
+; What is before a colon must be one letter, and there is no second colon. Otherwise the name of a device BASIC knows is "Bad drive name", and all else
+; "Bad file name", whatever is in the drive (evidence/diskdevname_probe.out). DE = the name, A = its length. Keeps A, DE, HL and Z.
+devname:
+        or a
+        ret z
+        push hl
+        push af
+        push de
+        ld b,a
+        ld c,1
+dn_1:   ld a,(de)
+        cp ':'
+        jr z,dn_2
+        inc de
+        dec c
+        djnz dn_1
+        jr dn_ok
+dn_2:   ld a,c
+        or a
+        jr nz,dn_dev
+        dec de
+        ld a,(de)
+        inc de
+        and 0DFh
+        sub 'A'
+        cp 26
+        jr nc,sn_bad
+dn_3:   dec b
+        jr z,dn_ok
+        inc de
+        ld a,(de)
+        cp ':'
+        jr nz,dn_3
+        jr sn_bad
+dn_ok:  pop de
+        pop af
+        pop hl
+        ret
+dn_dev: pop hl                  ; BASIC's own routine wants it as program text
+        pop bc
+        ld de,(SECBUF)
+        push de
+        ld a,'"'
+        ld (de),a
+        inc de
+        ld c,b
+        ld b,0
+        ldir
+        ld (de),a
+        inc de
+        xor a
+        ld (de),a
+        pop hl
+        ld ix,B_FILEVL
+        call calb
+        cp 9
+        jr c,sn_bad
+        ld a,X_DRIVE
+        jp raise
 
 ; ( a file name ) and the statement's end, for the CALL statements.
 nameparen:

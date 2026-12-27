@@ -12,3 +12,8 @@
       third one; (3) two real drives in disk.rom, on all generations with one ROM, found at the start as the references do (to be
       measured); (4) two drives on our MSX2 machines (Joost, 2026-12-27: like the NMS 8255). The room in disk.rom's 16 KB is the
       question; it is not worked out yet.
+      (5) A second description file for the disk extension with two drives (asked by the main session, 2026-12-27): the same disk.rom, a copy of
+      cbios/configs/openMSX/extensions/C-BIOS_Disk.xml with <drives>2</drives>, for example C-BIOS_Disk_2drives.xml. The one-drive cartridge
+      stays the default. Test: with two drives COPY "A:X" TO "B:" goes to the second disk without the prompt, with one drive the prompt stays.
+      Real two-drive cartridges with this controller, for measuring the count at the start: Mitsubishi ML-30DC / ML-30FD, Sanyo MFD-001, Sharp
+      HB-3600. If the room is too small, the main session is told before anything is cut. The MSX1 machines with a drive built in stay at one.

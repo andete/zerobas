@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The MSX-DOS 2 kernel ROM: plan (DRAFT, 2026-12-26)
 
-Steps 1 to 7 of the [order of work](#order-of-work) are done. This work lives on the branch `dos2-kernel` and is not part of the first BASIC release.
+Steps 1 to 9 of the [order of work](#order-of-work) are done. This work lives on the branch `dos2-kernel`; it goes into the first BASIC release, which waits for it.
 
 zerobas writes the **kernel ROM**. [zerobas-dos](https://github.com/andete/zerobas-dos) writes the two files on the disk,
 MSXDOS2.SYS and COMMAND2.COM.
@@ -175,7 +175,8 @@ The statements hang on the same hooks as Disk BASIC 1's, which are documented in
 |---|---|
 | Published | under 128 KB of mapped RAM DOS 2 does not start (Program 5.1). A DOS 1 ROM works beside a DOS 2 ROM as a driver (System 2.1). Nothing about a DOS 1 mode |
 | Measured | 2.20 has none: neither a disk nor the key 1 brings it. **2.30 and 2.31 go into DOS 1 mode in two cases: the key 1 is held at start-up, or the disk in the drive has a valid boot sector without `VOL_ID` at offset 20h**, also if MSXDOS2.SYS is on it. No disk, an unformatted disk, or a first byte of 0 gives DOS 2 ([dos2k_boot_probe.out](../evidence/dos2k_boot_probe.out)) |
-| To measure | whether part of `VOL_ID` is enough; the first byte `$E9`; 2.20 on a machine with 64 KB (on the NMS 8220 no text screen had appeared after 25 s) |
+| Also measured | the first byte `$E9` counts as `$EB` does; `VOL_ID` with one other letter is no `VOL_ID` |
+| To measure | 2.20 on a machine with 64 KB (on the NMS 8220 no text screen had appeared after 25 s) |
 
 ## The acceptance bar, before any kernel code
 
@@ -280,7 +281,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 6 | The [start of MSXDOS2.SYS](../disk2/docs/msx-dos.md): zerobas-dos's stand-in and ASCII's original, each with COMMAND2.COM (done) | `A>` with both, and the typed sessions show the same: `make dos2-check` |
 | 7 | The remaining calls: [file control blocks](../disk2/docs/fcb.md), [formatting, the RAM disk, drive letters](../disk2/docs/drives.md) (done) | all rows: `make dos2-check` |
 | 8 | [Disk BASIC 2](../disk2/docs/disk-basic.md) (done) | the typed sessions equal 2.20's on the same machine: `make dos2-check` |
-| 9 | DOS 1 mode, the turbo R machine | the start-up table above, on ours |
+| 9 | [DOS 1 mode and the processor](../disk2/docs/start.md#on-a-turbo-r), the turbo R machines, double-byte names (done) | the start-up table above, on ours: `make dos2-check-turbor`, `dos2-check-kanji` |
 | 10 | Several disk interfaces together, and two real drives on our MSX2 machines (D-DOS2KDRIVES) | the combinations of [dos2drives.py](../probes/dos2/dos2drives.py) equal the real machines' |
 
 Every step ends with its documentation pages, in the format of [disk/docs](../disk/docs/README.md).
@@ -343,3 +344,17 @@ Evidence: [dos2k_basic_220.out](../evidence/dos2k_basic_220.out); the page [disk
 - ASCII's own files found three more differences, now repaired: the stack an interrupt uses, the flag for a volume name in function 5Bh, and open before read only.
   They run every session of zerobas-dos: `make dos2-check-original`.
 - MS-BASIC 2.0 and later do not tell GET from PUT in register C ([disk-basic.md](../disk2/docs/disk-basic.md#basic-1-and-the-later-ones)). `disk.rom` goes by C: D-DOS2KGETPUT.
+
+### What step 9 found, and leaves for later
+
+Evidence: [dos2k_boot_probe.out](../evidence/dos2k_boot_probe.out), [trbasiccpu.out](../evidence/trbasiccpu.out), [dos2k_kanji.out](../evidence/dos2k_kanji.out).
+
+- The turbo R machines with a drive have the DOS 2 ROM in slot 3-2 and `disk.rom` in 3-3. In DOS 1 mode the first one gives its memory back and starts the second one as the
+  only disk ROM. What it then shows and how much memory is free is what `disk.rom` alone gives.
+- 2.30 and 2.31 run on the R800 and call the floppy driver on the Z80; DOS 1 mode stays on the Z80. Ours does the same. `disk.rom` no longer chooses a processor.
+- A BASIC program in a cartridge starts in DOS 1 mode too.
+- SHIFT held: no disk ROM takes part, on 2.20 as well.
+- Only 2.31 knows characters of two bytes in names. 2.20 and 2.30 take them as two letters, on a Japanese machine too.
+- The image of the page-3 part covered the end of the mapper variable table in the kernel's data segment when that part grew; ASCII's MSXDOS2.SYS then hung. The image now moves
+  out of the way before the table is made.
+- **Later:** 71 bytes of BASIC's memory (D-DOS2KTXTMAX), the stack at a boot sector in `disk.rom` (D-DOS2KBOOTSP).

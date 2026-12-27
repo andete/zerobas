@@ -25,14 +25,26 @@
 init:   ld a,(DEVICE)
         or a
         ret nz                  ; an earlier disk ROM is the master
-        di
+        call dos1key
+        ret z
+        ld a,6
+        call SNSMAT
+        rra                     ; SHIFT held: no disk ROM takes part
+        jr c,in_go
+        ld a,0FFh
+        ld (DEVICE),a
+        jp extinit
+in_go:  di
+        call staletimi
         ld hl,NOTOP             ; what other ROMs have taken before us must leave room in page 3
         ld de,(HIMEM)
+        or a
         sbc hl,de
         ret c
         ld a,h
         cp 4
         ret nc
+        ld (HIMEM0),de
         call ramslot
         ld a,d
         cp 8
@@ -41,7 +53,16 @@ init:   ld a,(DEVICE)
         ld bc,NOTOP - INITTOP
         call stackdown          ; the disk ROMs after us move the stack too, and count on it being just below STKTOP
         call lower
-        ld hl,DEVICE
+        ld hl,(STKTOP)          ; after a restart the stack can be elsewhere; the disk ROMs move what is between it and STKTOP
+        or a
+        sbc hl,sp
+        ld a,h
+        cp 8
+        jr c,in_stk
+        ld hl,40h               ; as much as the ROM scan can have on it
+        add hl,sp
+        ld (STKTOP),hl          ; BASIC sets it again after the scan
+in_stk: ld hl,DEVICE
         inc (hl)
         ld hl,RAMAD0
         ld b,MASTER + 1 - RAMAD0
@@ -53,23 +74,17 @@ init:   ld a,(DEVICE)
         call SNSMAT
         and 2
         ld (TWODRV),a
-        ld hl,HOKVLD
-        ld a,(hl)
-        rra
-        jr c,in_1
-        set 0,(hl)              ; EXTBIO is valid from here on, with nobody behind it yet
-        ld hl,EXTBIO
-        ld de,EXTBIO + 1
-        ld bc,3 * 5 - 1         ; and nobody behind the two after it, which a disk driver calls around a time without interrupts:
-        ld (hl),0C9h            ; DISINT and ENAINT (System Specification, 3.1)
-        ldir
-in_1:   ld hl,rdslotreg         ; the disk ROMs after us call it
+        call extinit
+        ld hl,rdslotreg         ; the disk ROMs after us call it
         ld de,RDPSL
         ld bc,3
         ldir
         ld hl,H_RUNC
         ld de,OLDRUNC
         ld bc,5
+        ldir
+        ld hl,H_TIMI
+        ld c,5
         ldir
         call romslot
         ld hl,H_RUNC
@@ -87,6 +102,51 @@ in_1:   ld hl,rdslotreg         ; the disk ROMs after us call it
 
 rdslotreg:
         in a,(PSL)
+        ret
+
+; A boot sector can go back to BASIC with a restart that keeps H.TIMI. When the hook calls a ROM that comes after us in the ROM scan, the claim is from
+; before: that ROM would now save its own claim as the one before it, and call itself for ever. Changes AF, BC, DE, HL.
+staletimi:
+        ld a,(H_TIMI)
+        cp 0F7h
+        ret nz
+        call romslot
+        call scanplace
+        ld c,a
+        ld a,(H_TIMI + 1)
+        call scanplace
+        cp c
+        ret c
+        ret z
+        ld a,0C9h
+        ld (H_TIMI),a
+        ret
+; Slot A's place in the ROM scan. Changes B, L.
+scanplace:
+        ld b,a
+        and 3
+        add a,a
+        add a,a
+        ld l,a
+        ld a,b
+        rrca
+        rrca
+        and 3
+        or l
+        ret
+
+; EXTBIO is valid from here on, with nobody behind it yet, and nobody behind the two after it, which a disk driver calls around a time without
+; interrupts: DISINT and ENAINT (System Specification, 3.1). Changes AF, BC, DE, HL.
+extinit:
+        ld hl,HOKVLD
+        bit 0,(hl)
+        ret nz
+        set 0,(hl)
+        ld hl,EXTBIO
+        ld de,EXTBIO + 1
+        ld bc,3 * 5 - 1
+        ld (hl),0C9h
+        ldir
         ret
 
 clear:  ld (hl),0
@@ -226,6 +286,16 @@ start:  push af
         xor a
         ld (DEVICE),a
         ld (TWODRV),a
+        ld a,(MSXVER)
+        cp 3
+        jr c,st_dos2
+        call bascart            ; a turbo R has a DOS 1 mode, for a BASIC program in a cartridge too
+        jr nz,st_dos1
+        call dos1disk
+        jr c,st_dos1
+        ld a,82h                ; and DOS 2 is for the R800, as 2.30 and 2.31 have it
+        call CHGCPU
+st_dos2:
         ld hl,INITTOP           ; how much lower our places are, for what other ROMs have taken
         ld de,(HIMEM)
         or a
@@ -248,13 +318,8 @@ start:  push af
         or a
         jr z,st_dos             ; a machine without BASIC
         call hooks
-        ld b,16                 ; a BASIC program in a cartridge: BASIC runs it by itself
-        ld de,4
-        ld hl,SLTATR + 2
-st_1:   bit 7,(hl)
+        call bascart            ; BASIC runs it by itself
         jr nz,st_end
-        add hl,de
-        djnz st_1
         ld a,(H_STKE)           ; a cartridge that wants to start after Disk BASIC: BASIC calls it when it runs our line
         cp 0C9h
         ld a,2
@@ -275,6 +340,8 @@ st_bas: push af
         call H_RUNC             ; who had it before
         pop af
         jp hkent + 3 * H_DBASIC
+st_dos1:
+        call dos1mode
 st_end: pop iy
         pop ix
         pop hl
@@ -282,6 +349,17 @@ st_end: pop iy
         pop bc
         pop af
         jp H_RUNC
+
+; NZ: there is a BASIC program in a cartridge. Changes AF, B, DE, HL.
+bascart:
+        ld b,16
+        ld de,4
+        ld hl,SLTATR + 2
+bc_1:   bit 7,(hl)
+        ret nz
+        add hl,de
+        djnz bc_1
+        ret
 
 ; Disk BASIC's part of page 3, between HIMEM and the kernel's: see equates.inc. Changes AF, BC, DE, HL.
 basicram:
@@ -451,6 +529,7 @@ alters: ld a,(0C000h)
 ; The kernel into its place. C = the slot, D = the segments, (TMP + 6) = how much lower the page-3 part lies than its nominal place.
 ; That part is made ready in the kernel's data segment, in page 2, 16 KB below its nominal place.
 P2      equ 4000h
+TAIL    equ 9000h               ; free until the kernel's own start
 install:
         ld e,0                  ; a turbo R's last four segments stand in for its ROMs in the R800's DRAM mode
         ld a,(MSXVER)
@@ -476,6 +555,19 @@ is_0:   ld a,d                  ; below them the kernel's code and data
         ld de,SLOTS - P2
         ld bc,SLLEN
         ldir
+        push af
+        ld hl,resreloc
+        ld de,RESIDENT - P2
+        call reloc
+        ld hl,reslast - P2      ; what is behind the page-3 part goes elsewhere in the segment: the mapper variable table comes in its place
+        ld de,TAIL
+        ld bc,RESLEN - (reslast - RESIDENT)
+        push hl
+        ldir
+        pop hl
+        ld b,RESLEN - (reslast - RESIDENT)
+        call clear
+        pop af
         pop de
         pop bc
 
@@ -580,6 +672,7 @@ is_6:   dec b
         push hl
         ld bc,P2
         add hl,bc
+        call down
         ld (vartab - P2),hl
         pop hl
         pop de
@@ -665,9 +758,6 @@ is_9:   ld a,c                  ; the drives that are not there have none
 is_10:  pop de
 
         push de                 ; the page-3 part to its place
-        ld hl,resreloc
-        ld de,RESIDENT - P2
-        call reloc
         ld hl,slreloc
         ld de,SLOTS - P2
         call reloc
@@ -685,6 +775,12 @@ is_10:  pop de
         rrca
         and 7
         ld (DATEFMT),a
+        ld a,(MSXVER)
+        cp 3
+        jr c,is_cpu
+        xor a
+        ld (p_dio + 1 - P2),a
+is_cpu:
         ld hl,SLOTS
         call down
         ex de,hl
@@ -701,7 +797,7 @@ is_10:  pop de
         ld hl,RESIDENT - P2
         ld bc,DTA - RESIDENT
         ldir
-        ld hl,jumps - P2
+        ld hl,jumps - reslast + TAIL
         ld de,JUMPTAB
         ld bc,16 * 3
         ldir
@@ -710,7 +806,7 @@ is_10:  pop de
         ld bc,DISKHOOKN - 1
         ld (hl),0C9h
         ldir
-        ld hl,(v_prompt - P2)   ; but this one
+        ld hl,(v_prompt - reslast + TAIL)   ; but this one
         ld (DISKHOOKS + 1),hl
         ld a,0C3h
         ld (DISKHOOKS),a
@@ -732,26 +828,26 @@ is_10:  pop de
         ld hl,AUXOUTH
         ld (AUXOUT + 1),hl
         ld (hl),0C9h
-        ld hl,(v_dosfn - P2)
+        ld hl,(v_dosfn - reslast + TAIL)
         ld (DOSFN + 1),hl
-        ld hl,(v_rom1 - P2)
+        ld hl,(v_rom1 - reslast + TAIL)
         ld (ROMPAGE1 + 1),hl
-        ld hl,(v_xfer - P2)
+        ld hl,(v_xfer - reslast + TAIL)
         ld (XFER + 1),hl
-        ld hl,(v_ram1 - P2)
+        ld hl,(v_ram1 - reslast + TAIL)
         ld (RAMPAGE1 + 1),hl
         ld hl,DTA
         call down
         ld (SSECBUF),hl
-        ld hl,(v_ext - P2)
+        ld hl,(v_ext - reslast + TAIL)
         ld (EXTBIO + 1),hl
-        ld hl,(v_bdos - P2)
+        ld hl,(v_bdos - reslast + TAIL)
         ld (SYSTEM + 1),hl
-        ld hl,(v_err - P2)
+        ld hl,(v_err - reslast + TAIL)
         ld (DISKVECT),hl
-        ld hl,(v_brk - P2)
+        ld hl,(v_brk - reslast + TAIL)
         ld (BREAKVECT),hl
-        ld hl,(v_start - P2)
+        ld hl,(v_start - reslast + TAIL)
         ld (TMP + 4),hl
 
         ld hl,KSTKLOW           ; bank 1 to the code segment; the copier runs in page 3
@@ -768,6 +864,12 @@ is_10:  pop de
         ld hl,kerreloc
         ld de,8000h
         call reloc
+        ld a,(BASRVN)           ; the character set: 0 is the Japanese one
+        and 0Fh
+        jr nz,st_set
+        ld a,37h                ; SCF
+        ld (8000h + K_JAPAN),a
+st_set:
         pop de
         ld b,d                  ; the kernel's own start
         ld c,e
@@ -915,13 +1017,17 @@ nop3:   ld (hl),a
 ; From the kernel's romcall: A = the service. HL = a place in page 3 to use, for the start has moved the kernel's part of it. The stack is there too; of the
 ; other pages nothing is known.
 service:
+        or a
+        jp z,explain
         dec a
         jp z,bootpart
         dec a
         jp z,ramlay
         dec a
         jp z,clock
-        jp explain
+        dec a
+        jp z,drvbpb
+        jp tables
 
 copier: ld a,1
         ld (BANKSEL),a
@@ -994,8 +1100,11 @@ kerreloc:
         incbin "kernel.rel"
 
         include "boot.asm"
+        include "dos1.asm"
         include "romtext.asm"
         include "bootprog.asm"
         include "ramlay.asm"
         include "clock.asm"
+        include "tables.inc"
+        include "tables.asm"
         end

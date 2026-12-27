@@ -1,8 +1,10 @@
 # command: python3 probes/dos2/dos2fmt.py --record --rom build/dos2.rom --machine zerobas_MSX2_EU_DISK; our kernel on disk.rom's driver
 == calls
 67 CHOICE of the current drive: A=00 B=87 HL=555C
+      driver: CHOICE
       disk: as it was
 67 CHOICE of A:: A=00 B=87 HL=555C
+      driver: CHOICE
       disk: as it was
 67 CHOICE of drive 3: A=DB
       disk: as it was
@@ -11,33 +13,46 @@
 67 CHOICE of drive 9: A=DB
       disk: as it was
 67 choice 0Ah: A=8B
+      driver: DSKFMT A=0A D=00 HL=8000 BC=4000
       disk: as it was
 67 choice 80h: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 67 choice FDh: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 67 choice 9, buffer 8000 size 4000: A=8B
+      driver: DSKFMT A=09 D=00 HL=8000 BC=4000
       disk: as it was
 67 choice 9, buffer 7000 size 4000: A=8B
+      driver: DSKFMT A=09 D=00 HL=8000 BC=3000
       disk: as it was
 67 choice 9, buffer 4000 size 8000: A=8B
+      driver: DSKFMT A=09 D=00 HL=8000 BC=4000
       disk: as it was
 67 choice 9, buffer 3F00 size 8000: A=8B
+      driver: DSKFMT A=09 D=00 HL=8000 BC=4000
       disk: as it was
 67 choice 9, buffer B800 size 1000: A=8B
+      driver: DSKFMT A=09 D=00 HL=8000 BC=0800
       disk: as it was
 67 choice 9, buffer BFFF size 0100: A=8B
+      driver: DSKFMT A=09 D=00 HL=8000 BC=00FF
       disk: as it was
 67 choice 9, buffer 0000 size 0000: A=8B
+      driver: DSKFMT A=09 D=00 HL=8000 BC=0000
       disk: as it was
 67 choice 9, buffer 8000 size 0000: A=8B
+      driver: DSKFMT A=09 D=00 HL=8000 BC=0000
       disk: as it was
 67 choice 9, buffer 8000 size FFFF: A=8B
+      driver: DSKFMT A=09 D=00 HL=8000 BC=4000
       disk: as it was
 67 choice 9, buffer 9000 size 0100: A=8B
+      driver: DSKFMT A=09 D=00 HL=9000 BC=0100
       disk: as it was
 67 choice 9, buffer D000 size 6000: A=8B
+      driver: DSKFMT A=09 D=00 HL=8000 BC=3000
       disk: as it was
 67 format drive 3: A=DB
       disk: as it was
@@ -53,7 +68,7 @@
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, d0 c9, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
       disk: FAT 1: f9 ff ff and more; FAT 2: f9 ff ff and more; root directory not empty; data mixed, 730112 bytes
 67 format, choice 2: A=00
-      driver: write A=01 B=06 sector 0; write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 14; write A=00 B=01 sector 1; write A=00 B=01 sector 4; write A=00 B=01 sector 17; DSKFMT A=02 D=00 HL=8000 BC=4000; write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'MSX_02  ', 00 02 02 01 00 02 70 00 d0 02 fd 02 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
       disk: FAT 1: fd ff ff and zeros; FAT 2: fd ff ff and zeros; root directory zeros; data mixed, 362496 bytes
 1B ALLOC: A=02 BC=0200 DE=0162 HL=0162 IX=F18B IY=EF76
@@ -70,19 +85,19 @@
 40 a search: A=D7
 == single
 67 format, choice 1: A=00
-      driver: write A=01 B=06 sector 0; write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: DSKFMT A=01 D=00 HL=8000 BC=4000; write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'MSX_01  ', 00 02 01 01 00 02 40 00 68 01 fc 02 00 09 00 01 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
       disk: FAT 1: fc ff ff and zeros; FAT 2: fc ff ff and zeros; root directory zeros; data mixed, 179712 bytes
 1B ALLOC: A=01 BC=0200 DE=015F HL=015F IX=F18B IY=EF76
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 01 01 00 02 40 00 68 01 fc 02 05 00 09 00 61 01 00 id 00 00 00 00 00 00 00 00
 67 format, choice 3: A=00
-      driver: write A=01 B=06 sector 0; write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: DSKFMT A=03 D=00 HL=8000 BC=4000; write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'MSX_03  ', 00 02 02 01 00 02 70 00 d0 02 f8 02 00 09 00 01 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program as it was
       disk: FAT 1: f8 ff ff and zeros; FAT 2: f8 ff ff and zeros; root directory zeros; data mixed, 362496 bytes
 == again
 67 format an unformatted disk: A=00
-      driver: write A=01 B=06 sector 0; write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: DSKFMT A=02 D=00 HL=8000 BC=4000; write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'MSX_02  ', 00 02 02 01 00 02 70 00 d0 02 fd 02 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
       disk: FAT 1: fd ff ff and zeros; FAT 2: fd ff ff and zeros; root directory zeros; data mixed, 362496 bytes
 31 DPARM: A=00 DE=C1D3
@@ -97,7 +112,7 @@
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, d0 c9, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
       disk: FAT 1: f9 ff ff and more; FAT 2: f9 ff ff and more; root directory not empty; data mixed, 730112 bytes
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 14; write A=00 B=01 sector 1; write A=00 B=01 sector 4; write A=00 B=01 sector 17; write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
       disk: FAT 1: f9 ff ff and more; FAT 2: f9 ff ff and more; root directory not empty; data mixed, 730112 bytes
 31 DPARM: A=00 DE=C1D3
@@ -112,6 +127,7 @@
       BREAKVECT x1: A=9D B=F4
 40 a search: A=00
 67 again: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
@@ -125,6 +141,7 @@
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, d0 c9, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
       disk: FAT 1: f9 ff ff and more; FAT 2: f9 ff ff and more; root directory not empty; data mixed, 730112 bytes
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 14; write A=00 B=01 sector 1; write A=00 B=01 sector 4; write A=00 B=01 sector 17; write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, d0 c9, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
       disk: FAT 1: f9 ff ff and more; FAT 2: f9 ff ff and more; root directory not empty; data mixed, 730112 bytes
 31 DPARM: A=00 DE=C1D3
@@ -137,239 +154,265 @@
       disk: FAT 1: f9 ff ff and more; FAT 2: f9 ff ff and more; root directory not empty; data mixed, 730112 bytes
 40 a search: A=00
 67 again: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == zeros-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 00 00 00 00 00 00, 00 00, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == zeros-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 00 00 00 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == e5-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector e5 e5 e5 b'\xe5\xe5\xe5\xe5\xe5\xe5\xe5\xe5', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 e5 e5 e5 e5 e5 e5, e5 e5, e5 e5 e5 e5 e5 e5 e5 e5 e5 e5 e5, e5 e5 e5 e5 e5; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == e5-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=06 sector 0; write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector e5 e5 e5 b'\xe5\xe5\xe5\xe5\xe5\xe5\xe5\xe5', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 e5 e5 e5 e5 e5 e5, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == nojump-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == nojump-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == volid-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 12 34 56 78 00 00 00 00 00 00 00 00
 == volid-ff
 67 new boot sector FF: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, d0 c9, VOL_ID 00 id, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == undelete-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 01 12 34 56 78 00 00 00 00 00 00 00 00
 == undelete-ff
 67 new boot sector FF: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, d0 c9, VOL_ID 00 id, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == nospc-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, d0 c9, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == nospc-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == nototal-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, d0 c9, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == nototal-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == noheads-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == noheads-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 00 00 00 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == nofatmedia-fe
 67 new boot sector FE: A=F6
+      driver: 
       disk: as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == nofatmedia-ff
 67 new boot sector FF: A=F6
+      driver: 
       disk: as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == filled-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == filled-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'MYNAME!!', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == hidden-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == hidden-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 77 66, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == wrong-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 01 00 00 00, 00 00, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == wrong-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 01 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == f8-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 d0 02 f8 02 05 00 0c 00 64 01 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == f8-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 d0 02 f8 02 00 09 00 01 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 d0 02 f8 02 05 00 0c 00 64 01 00 id 00 00 00 00 00 00 00 00
 == f8zeros-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 d0 02 f8 02 00 00 00 00 00 00 00, 00 00, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 d0 02 f8 02 05 00 0c 00 64 01 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == f8zeros-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 d0 02 f8 02 00 00 00 00 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 d0 02 f8 02 05 00 0c 00 64 01 00 id 00 00 00 00 00 00 00 00
 == f9zeros-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 00 00 00 00 00 00, 00 00, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == f9zeros-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 00 00 00 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 id 00 00 00 00 00 00 00 00
 == fazeros-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 80 02 fa 01 00 00 00 00 00 00 00, 00 00, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 80 02 fa 01 03 00 0a 00 3d 01 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == fazeros-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 80 02 fa 01 00 00 00 00 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 80 02 fa 01 03 00 0a 00 3d 01 00 id 00 00 00 00 00 00 00 00
 == fczeros-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 01 01 00 02 40 00 68 01 fc 02 00 00 00 00 00 00 00, 00 00, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 01 01 00 02 40 00 68 01 fc 02 05 00 09 00 61 01 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == fczeros-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 01 01 00 02 40 00 68 01 fc 02 00 00 00 00 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 01 01 00 02 40 00 68 01 fc 02 05 00 09 00 61 01 00 id 00 00 00 00 00 00 00 00
 == fezeros-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 01 01 00 02 40 00 40 01 fe 01 00 00 00 00 00 00 00, 00 00, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 01 01 00 02 40 00 40 01 fe 01 03 00 07 00 3b 01 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == fezeros-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 01 01 00 02 40 00 40 01 fe 01 00 00 00 00 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 01 01 00 02 40 00 40 01 fe 01 03 00 07 00 3b 01 00 id 00 00 00 00 00 00 00 00
 == ffzeros-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 80 02 ff 01 00 00 00 00 00 00 00, 00 00, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 80 02 ff 01 03 00 0a 00 3d 01 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == ffzeros-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 80 02 ff 01 00 00 00 00 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 80 02 ff 01 03 00 0a 00 3d 01 00 id 00 00 00 00 00 00 00 00
 == fbzeros-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 00 05 fb 02 00 00 00 00 00 00 00, 00 00, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 00 05 fb 02 05 00 0c 00 7c 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == fbzeros-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 00 05 fb 02 00 00 00 00 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 00 05 fb 02 05 00 0c 00 7c 02 00 id 00 00 00 00 00 00 00 00
 == fdzeros-fe
 67 new boot sector FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 d0 02 fd 02 00 00 00 00 00 00 00, 00 00, 00 00 00 00 00 00 00 00 00 00 00, 00 00 00 00 00; the program as it was
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 d0 02 fd 02 05 00 0c 00 64 01 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == fdzeros-ff
 67 new boot sector FF: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector 00 00 00 b'\x00\x00\x00\x00\x00\x00\x00\x00', 00 02 02 01 00 02 70 00 d0 02 fd 02 00 00 00 00 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 d0 02 fd 02 05 00 0c 00 64 01 00 id 00 00 00 00 00 00 00 00
 == f0zeros-fe
 67 new boot sector FE: A=F6
+      driver: 
       disk: as it was
 31 DPARM: A=9D
       buffer = untouched
@@ -377,6 +420,7 @@
       BREAKVECT x1: A=9D B=F6
 == f0zeros-ff
 67 new boot sector FF: A=F6
+      driver: 
       disk: as it was
 31 DPARM: A=9D
       buffer = untouched
@@ -384,21 +428,28 @@
       BREAKVECT x1: A=9D B=F6
 == codes
 67 code 80: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 67 code 82: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 67 code FC: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 67 code FE: A=00
+      driver: write A=00 B=01 sector 0
       disk: as it was
 67 code 7F: A=8B
+      driver: DSKFMT A=7F D=00 HL=8000 BC=4000
       disk: as it was
 67 code 40: A=8B
+      driver: DSKFMT A=40 D=00 HL=8000 BC=4000
       disk: as it was
 67 code 81: A=00
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
 67 code FB: A=00
+      driver: write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'ZEROBAS ', 00 02 02 01 00 02 70 00 a0 05 f9 03 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program as it was
 == see-zeros
 31 DPARM: A=00 DE=C1D3
@@ -543,18 +594,24 @@
       buffer = 01 00 02 02 01 00 02 70 00 0a 00 f9 03 07 00 0e 00 00 80 00 ff ff ff ff 00 00 00 00 00 00 00 00
 == protected
 67 format: A=F8
+      driver: DSKFMT A=02 D=00 HL=8000 BC=4000
       disk: as it was
 67 new boot sector: A=F8
-      driver: write A=01 B=00 sector 1; write A=01 B=00 sector 2; write A=01 B=00 sector 3; write A=01 B=00 sector 4
+      driver: write A=00 B=01 sector 0
       disk: as it was
 67 CHOICE: A=00 B=87 HL=555C
+      driver: CHOICE
       disk: as it was
 == none
 67 CHOICE: A=00 B=87 HL=555C
+      driver: CHOICE
       disk: as it was
 67 format, no disk: A=FC
+      driver: DSKFMT A=02 D=00 HL=8000 BC=4000
       disk: as it was
 67 CHOICE, no disk: A=00 B=87 HL=555C
+      driver: CHOICE
       disk: as it was
 67 new boot sector, no disk: A=FC
+      driver: 
       disk: as it was

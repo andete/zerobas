@@ -16,6 +16,8 @@ BANKSEL   equ 7FF0h             ; the ROM's bank in page 1
 ; BIOS
 BASRVN    equ 002Bh             ; bits 4-6: how the machine's country writes dates
 MSXVER    equ 002Dh             ; 3: turbo R
+CHGCPU    equ 0180h             ; turbo R: A = 0 the Z80, 1 the R800, 2 the R800 in DRAM mode; bit 7: the light follows
+GETCPU    equ 0183h             ; the same, without bit 7
 CHSNS     equ 009Ch
 CHGET     equ 009Fh
 CHPUT     equ 00A2h
@@ -81,6 +83,7 @@ EXPTBL    equ 0FCC1h            ; bit 7 of byte n: slot n is expanded
 SLTTBL    equ 0FCC5h            ; what is in the secondary slot register of slot n
 DEVICE    equ 0FD99h            ; during the ROM scan: how many disk ROMs have started
 INTFLG    equ 0FC9Bh            ; 3: CTRL + STOP was pressed, 4: STOP
+H_TIMI    equ 0FD9Fh            ; the timer interrupt
 H_RUNC    equ 0FECBh            ; BASIC calls it at its start, when the ROM scan is over, and then at NEW and RUN
 EXTBIO    equ 0FFCAh
 
@@ -102,7 +105,9 @@ VARTOP    equ 0EFB2h - SHIFT    ; the end of the mapper variable table: the 0 be
 DTA       equ 0EFB4h - SHIFT    ; the disk transfer address at the start; 512 bytes
 JUMPTAB   equ 0F200h
 OLDRUNC   equ JUMPTAB           ; between INIT and the start: H.RUNC as INIT found it
+OLDTIMI   equ JUMPTAB + 5       ; and H.TIMI
 TMP       equ JUMPTAB + 48      ; the start's own cells, 8 bytes behind the jump table
+HIMEM0    equ TMP + 6           ; between INIT and the start: HIMEM as INIT found it
 
 ; Disk BASIC's memory: the 512 bytes at (SECBUF), which end where the kernel's begin, and 13 bytes below them, down to HIMEM. The cells, from (SECBUF):
 DBMEM     equ 512 + 13
@@ -131,6 +136,8 @@ K_ALLSEG  equ 0103h
 K_FRESEG  equ 0106h
 K_INIT    equ 0109h
 K_PROMPT  equ 010Ch
+K_JAPAN   equ 010Fh             ; OR A, RET; on a Japanese machine the start makes it SCF, RET
+DB_LEN    equ 13                ; bytes of a boot sector's layout that a driver knows, from 0Bh on
 
 ; errors
 E_WPROT   equ 0F8h

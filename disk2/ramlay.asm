@@ -71,3 +71,52 @@ rl_img: dw 512
         ds 20h - 18h
         db "VOL_ID"
         db 0,1,2,3,4
+
+; What a boot sector has from 0Bh to 17h for a disk that a driver knows. DE = the driver's parameter block, in page 3 (MSX2 Technical Handbook, DPB),
+; B = the media byte. Out: DB_LEN bytes at HL.
+drvbpb: push de
+        pop ix
+        ld (hl),0               ; sectors of 512 bytes
+        inc hl
+        ld (hl),2
+        inc hl
+        ld a,(ix+6)             ; sectors in a cluster - 1
+        inc a
+        ld (hl),a
+        inc hl
+        push bc
+        push hl
+        push ix
+        pop hl
+        ld de,8                 ; the reserved sectors, the FATs, the root's entries
+        add hl,de
+        pop de
+        ld bc,4
+        ldir
+        push de
+        ld l,(ix+14)            ; the clusters + 1, so all sectors
+        ld h,(ix+15)
+        dec hl
+        ld b,(ix+7)
+        jr db_1
+db_lp:  add hl,hl
+db_1:   djnz db_lp
+        ld c,(ix+12)
+        ld b,(ix+13)
+        add hl,bc
+        ex de,hl
+        pop hl
+        pop bc
+        ld (hl),0
+        inc hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld (hl),b
+        inc hl
+        ld a,(ix+16)            ; the sectors of a FAT
+        ld (hl),a
+        inc hl
+        ld (hl),0
+        ret

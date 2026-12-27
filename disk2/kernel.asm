@@ -6,6 +6,7 @@
 
         include "equates.inc"
         include "resident.inc"          ; the addresses of resident.asm, written by build.py
+        include "tables.inc"
         include "data.inc"
 
         org 0
@@ -22,6 +23,8 @@
         jp freseg_k
         jp kinit
         jp k_prompt
+japan:  or a                    ; K_JAPAN. Carry: a Japanese machine
+        ret
 
         include "calls.asm"
         include "mapper.asm"

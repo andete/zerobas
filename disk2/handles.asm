@@ -169,6 +169,9 @@ f_create:                       ; 44h: DE = the name, A = the mode, B = the attr
         ld (o_mode),a
         ld a,b
         ld (c_attr),a
+        bit 3,a                 ; no volume name, whatever the string is
+        ld a,E_IATTR
+        ret nz
         call getpath
         call walk
         ret c
@@ -185,9 +188,6 @@ ct_1:   push hl
         call rootdots
         pop hl
         ret c
-        bit 3,(hl)
-        ld a,E_IATTR
-        ret nz
         bit 4,(hl)
         jr nz,ct_2
         call newhnd

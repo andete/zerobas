@@ -205,9 +205,9 @@ def run(lines, args, limit=70):
 def as_ms(got, typed):
     out, skip = [], False
     for x in (y.replace("<cls>", "") for y in got):
-        if x.endswith("  C-BIOS 0.36   cbios.github.io") or "zerobas version" in x:
+        if x.endswith("  C-BIOS 0.36   cbios.github.io") or "C-BIOS BASIC version" in x:
             skip = True
-            if "zerobas" in x:
+            if "BASIC version" in x:
                 out += ["  " + ("<07>" if x.startswith("  <07>") else "") + "MSX BASIC version 2.1", "  Copyright 1986 by Microsoft"]
         if x.startswith("  Disk BASIC version"):
             skip = False
@@ -227,7 +227,7 @@ def as_ms(got, typed):
                 continue
             break
         if x.strip():
-            out.append("  Ok" if x == "  ZB" else x)
+            out.append(x)
     return out
 
 
@@ -253,7 +253,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("DOS2_JOBS", 3))) as ex:
         got = dict(zip(names, ex.map(lambda n: run(every[n], args), names)))
     old = {x.split("\n")[0]: x.rstrip("\n").split("\n")[1:] for x in open(RECORD).read().split("\n== ")[1:]} if os.path.exists(RECORD) else {}
-    if a.machine.startswith("zerobas"):     # its own banner, its prompt, and no new line in what CHPUT gets when a line has been typed
+    if a.machine.startswith("zerobas"):     # its own banner, and no new line in what CHPUT gets when a line has been typed
         old = {n: [x.replace("<cls>", "").rstrip() for x in v if x.strip()] for n, v in old.items()}
         got = {n: as_ms(got[n], [x for x in every[n] if not x.startswith("@")]) for n in names}
     if a.show:

@@ -68,12 +68,12 @@ fcname: ld a,(hl)
         ld a,(curdrv)
 fn_drv: ld (p_def),a
         ld de,pathbuf
-        ld b,8
+        ld bc,8 * 256
         call fn_part
         ld a,'.'
         ld (de),a
         inc de
-        ld b,3
+        ld bc,3 * 256
         push de
         call fn_part
         pop hl
@@ -87,9 +87,11 @@ fn_ext: xor a
 fn_part:
         ld a,(hl)
         inc hl
+        call dbl
+        jr nz,fn_ch
         cp ' '
         jr z,fn_sp
-        ld (de),a
+fn_ch:  ld (de),a
         inc de
 fn_sp:  djnz fn_part
         ret
@@ -128,7 +130,7 @@ fo_1:   ld hl,fcb
         call fcname
         ld a,2
         call fclook
-        jr c,fc_ff
+        jp c,fc_ff
 fo_got: jr nz,fo_dev
         ld de,fcb + 1
         ld bc,11

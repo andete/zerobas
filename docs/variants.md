@@ -22,8 +22,8 @@ The sub-ROM is not a free dimension: it follows from the generation. There is on
 | 0 | main ROM (C-BIOS + BASIC), logo ROM | main ROM, logo ROM | main ROM, logo ROM | 0-0: main ROM, logo ROM; 0-2: MSX-MUSIC |
 | 3-0 | RAM (plain slot 3 without a disk drive) | sub-ROM | sub-ROM, `CALL KANJI` | RAM (memory mapper) |
 | 3-1 | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | MSX-MUSIC | sub-ROM, `CALL KANJI` |
-| 3-2 | -- | RAM (memory mapper) | RAM (memory mapper) | zerobas disk ROM (`_DISK`) |
-| 3-3 | -- | -- | zerobas disk ROM (`_DISK`) | -- |
+| 3-2 | -- | RAM (memory mapper) | RAM (memory mapper) | zerobas MSX-DOS 2 ROM (`_DISK`) |
+| 3-3 | -- | -- | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) |
 
 The turbo R's slots are those of both turbo R models (FS-A1ST, FS-A1GT): Fray and Illusion City do not start with the
 MSX2+ slots. The disk ROM takes the first subslot of slot 3 the C-BIOS config leaves free. An MSX1 without a disk drive
@@ -41,6 +41,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 | `zerobas_<GEN>[_<REGION>]`, `..._DISK`, with `MSX1`, `MSX2`, `MSX2P` (the MSX2+) or `MSXTR` (the turbo R); no region is the international one (30) | the same BASIC on each of C-BIOS's other machines, with the statements of its generation and the characters, colours and first screen of [its country](concepts/generations.md) | yes | `make country-acceptance`, `programs-*-acceptance`, D-BASICPAR |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
 | extension `zerobas-disk` | zerobas's disk ROM as a cartridge (`-ext zerobas-disk`) | yes | any machine |
+| extension `zerobas-dos2` | zerobas's [MSX-DOS 2 kernel](../disk2/docs/README.md) as a cartridge (`-ext zerobas-dos2`) for an MSX2 or later with a disk drive and 128 KB; the turbo R machines have it built in | yes | `make dos2-check` |
 | extension `zerobas-music` | the FM BIOS, its YM2413 and an FM-PAC's 8 KB of SRAM as a cartridge (`-ext zerobas-music`), with [FM music in BASIC](concepts/fm-music.md) | yes | `make msxtr-acceptance` |
 
 Every MSX2+ and turbo R has the ROM for `CALL KANJI` ([cbios/src/kanji_driver.asm](../cbios/src/kanji_driver.asm)) in the sub-ROM's slot at `$4000`-`$BFFF`, as the

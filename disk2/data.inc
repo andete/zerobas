@@ -13,6 +13,9 @@ x_count   equ DATA + 8
 x_done    equ DATA + 10
 linepos   equ DATA + 12         ; the line read from CON: the next byte to give, bytes left
 lineleft  equ DATA + 14
+chst      equ DATA + 17         ; a string's last character: the flags of function 5Dh
+w_dirs    equ DATA + 18         ; walk: 1: the last item of the path is a directory too
+p_junk    equ DATA + 19         ; not 0: characters behind the path that cannot be in one
 nokeyat   equ DATA + 30         ; JIFFY when the keyboard last had nothing
 rd_spare  equ DATA + 16         ; a byte that is zero, for the RAM disk's sector 0
 linebuf   equ DATA + 100h       ; 255 characters, CR, LF
@@ -65,7 +68,7 @@ MAXBUF    equ 21
 
 handles   equ DATA + 300h       ; per handle the address of its record, or 0
 HANDLES   equ 63
-records   equ DATA + 400h       ; one per open file or device
+records   equ DATA + 430h       ; one per open file or device
 RECSIZE   equ 31
 R_DEV     equ 0                 ; DEV_...
 R_STAT    equ 1                 ; as IOCTL 0 gives it
@@ -92,10 +95,6 @@ R_VOLID   equ 27                ; 4 bytes: the disk it was opened on
 F_MOD     equ 0                 ; written to since it was opened or ensured
 F_DEAD    equ 1                 ; the file is gone
 
-DEV_CON   equ 0
-DEV_NUL   equ 1
-DEV_AUX   equ 2
-DEV_PRN   equ 3
 S_EOF     equ 6                 ; bits of R_STAT
 S_ASCII   equ 5
 
@@ -214,7 +213,7 @@ sn_drv    equ fcb + 57          ; the last search with a block: its drive, or 0;
 sn_ext    equ fcb + 58
 sn_pl     equ fcb + 59
 fr_pl     equ fcb + 76          ; another place
-fcbrec    equ DATA + 0BB0h      ; the block's file as a handle's record, not one of the table: R_NUM is 0
+fcbrec    equ DATA + 0BD8h      ; the block's file as a handle's record, not one of the table: R_NUM is 0
 bootsav   equ DATA + 0F00h      ; per drive 32 bytes: the boot sector's from 0Bh on
 pathbuf   equ DATA + 0D00h      ; a string or a file info block from the caller
 pathout   equ DATA + 0E00h      ; a path is put together here, from the end

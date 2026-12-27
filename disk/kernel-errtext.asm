@@ -161,20 +161,7 @@ ho_tpl_end:
                 ld      (BASENT_REQ + 1), a ; the mark, cleared
                 jr      hrt_plain
 hrt_find:
-                ; auto_find, and a turbo R's processor. CF: no disk, a bad boot
-; boot_cpu -- auto_find before Disk BASIC starts, and its answer. A turbo R whose drive has no disk that can be mounted runs BASIC
-; on the R800, in DRAM mode; with a disk it stays on the Z80. Evidence: evidence/trbasiccpu.out.
-                call    auto_find
-                push    af
-                cp      2                   ; not mounted
-                jr      nz, bcp_done
-                ld      a, ($002D)          ; 3: a turbo R
-                cp      3
-                ld      a, $82
-                call    nc, $0180           ; CHGCPU
-bcp_done:
-                pop     af
-                                            ; sector, or no AUTOEXEC.BAS; A = 0 when found
+                call    auto_find           ; CF: no disk, a bad boot sector, or no AUTOEXEC.BAS; A = 0 when found
                 ld      hl, DSK_STAMP + 1   ; the look-up's reads set 256 interrupts back (CF kept): the first
                 dec     (hl)                ; DSKCHG after start-up reads the disk, as on the references
                 jr      nc, hrt_line
@@ -582,11 +569,6 @@ page0_ram_out:
 ; wa_stub — the no-op body for the $F368 segment-switch hooks (RET; see build_wa_table).
 ; It is page0_ram_out's own RET: keep this label on a bare `ret`.
 wa_stub:
-                ret
-; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
-hl_plus_dbuf:
-                ld      de,FAT_DBUF
-                add     hl,de
                 ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once

@@ -111,6 +111,28 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
 - A volume name is taken as it is typed, spaces and dots included. `/`, `<`, `>` and `|` cannot be in it.
 - The current directory becomes the root when it, or one above it, is renamed, moved or deleted.
 
+### In which order a path is looked at
+
+- The directories are looked up first: one that is not there gives D6h. Only then do wrong characters behind it give D9h. CHDIR takes every item for a directory.
+- "Whole path string" gives the directory that was reached, without a name unless the last item was reached. For a device it gives the name only.
+- CREATE with bit 3 of the attributes set gives CFh, whatever the string is.
+- One difference: after a search for `DIR\|` ours gives `DIR` as the whole path, and 2.20 `DIR\????????.???`.
+
+### Characters of two bytes
+
+| Kernel | 80h-9Fh and E0h-FCh on a Japanese machine |
+|---|---|
+| 2.20 and 2.30 | letters like any other |
+| 2.31 | the first byte of a character of two bytes |
+| ours | as 2.31, on every generation |
+
+On a machine that is not Japanese all of them see letters of one byte. A machine is Japanese when the low four bits of `$002B` are 0.
+
+The second byte can be anything but 0. It is never changed to a capital, and is no wildcard and no separator, also when it is `\` or `|`. A character that does not fit in the name
+as a whole is left out.
+
+Evidence: [dos2k_kanji.out](../../evidence/dos2k_kanji.out); `make dos2-check-kanji`.
+
 ## Our implementation
 
 | File | What |
@@ -123,8 +145,7 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
 | [files.asm](../files.asm), [handles.asm](../handles.asm) | reading, writing, sectors; the calls on handles |
 | [dates.asm](../dates.asm) | the calls for date and time |
 
-Whole sectors that follow each other on the disk go in one call of the driver; the rest goes through the sector buffers. Not there yet: double-byte
-characters on a Japanese machine.
+Whole sectors that follow each other on the disk go in one call of the driver; the rest goes through the sector buffers.
 
 Evidence: [dos2k_files_220.out](../../evidence/dos2k_files_220.out), sets of calls on a fresh disk each, with an independent check of the disk image after them.
 `make dos2-check` compares ours on the NMS 8250 and the HB-F700P.

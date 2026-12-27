@@ -322,7 +322,24 @@ rompage1:
 
 ; --- the driver's entry with the caller's memory in the other pages ---
 ; In: BOUNCE = its AF, BC, DE, HL, its slot, the caller's slot in page 1, and the entry. Out: AF as the driver gives it. Changes the rest.
-dio:    di
+; On a turbo R the driver runs on the Z80, as with 2.30 and 2.31 (evidence/trbasiccpu.out): the start makes P_DIO jump to DIO_TR.
+dio:
+p_dio:  jr dio_z
+dio_tr: ld ix,GETCPU
+        call bios
+        push af
+        xor a
+        call setcpu
+        call dio_z
+        pop bc
+        push af
+        ld a,b
+        call setcpu             ; without bit 7: the light stays as it is
+        pop af
+        ret
+setcpu: ld ix,CHGCPU
+        jp bios
+dio_z:  di
         call kexit
         ld a,(BOUNCE + 8)
         push af

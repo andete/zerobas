@@ -318,8 +318,7 @@ wrrnd_extend:
 ; --- the disk ROM's banner line (docs/disk-rom-layout.md) -------------------
 ; Own text, own code: nothing here is derived from any reference ROM. The only external facts are documented
 ; BIOS/cartridge interface points: CHPUT ($00A2) and the disk-ROM entry table, MSX2 Technical Handbook (see
-; disk/PROVENANCE.md). The CF-3300 prints `Disk BASIC version 1.0` from its disk ROM under the main banner. No version
-; number: the main banner already carries one, and a second would have to be kept in step with it.
+; disk/PROVENANCE.md). The CF-3300 prints `Disk BASIC version 1.0` from its disk ROM under the main banner; so does ours.
 ; CHPUT direct: during the boot scan page 0 is still the main ROM, so conout_emit_e's page-0 swap is not needed.
 ; Every register is preserved because `init` falls through into boot_disk.
 ; Evidence: probes/disk/dosl/d6rand.asm, evidence/dosl_d6_3.out.
@@ -332,7 +331,7 @@ disk_show_banner:
                 call    hke_pr              ; CHPUT, 0-terminated
                 jp      wfk_pops            ; pop hl / de / bc / af, ret
 disk_banner:
-                db      "ZB Disk BASIC 1.0"  ; both hosts print it; disk_crlf below ends it
+                db      "Disk BASIC version 1.0"  ; as the references; both hosts print it; disk_crlf below ends it
 disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail): keep it right after the banner
 ; u32_dbl -- DAC := DE:HL, unsigned, as a double (DE x 65536 + HL), through the NMS 1200's entries: $46FF (an unsigned
 ; word to a single, through CALBAS), $325C (DAC x the single BC:DE, a double), $3042 (to a double), $269A (DAC += ARG).
