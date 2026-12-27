@@ -143,10 +143,12 @@ gp_common:
                 pop     af
                 ld      bc,gp_back
                 push    bc                  ; H.DGET comes back here, HL past the record number
-                push    de                  ; the text, which it reads
-                push    de
                 ld      c,a
-                ld      b,0                 ; BC = the verb, as BASIC enters the hook
+                ld      b,0                 ; BC = the verb, as MSX1 BASIC enters the hook
+                cpl
+                and     $80
+                push    af                  ; A = $80 for PUT, 0 for GET: the disk ROM of an MSX2 or later goes by this word
+                push    de                  ; the text, which it reads. Evidence: evidence/dgetverb_probe.out
                 call    H_DGET
 gp_back:
                 ei                          ; a CALLF returns DI

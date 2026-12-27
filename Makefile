@@ -2659,6 +2659,10 @@ startstate-acceptance: machines
 bootlogo-acceptance: machines
 	python3 -u evidence/bootvram_probe.py --check
 
+# --- dgetverb-acceptance: the word that tells the disk ROM's GET / PUT handler which of the two it is, and that both do their work ---
+dgetverb-acceptance: machines $(DISK_EMPTY_DSK)
+	python3 -u evidence/dgetverb_probe.py --check
+
 # --- spritereg-acceptance: PUT SPRITE, VDP(n)=, BASE(n)= and SCREEN's sprite size: the error, the registers, the table of addresses and
 # the sprite's bytes in video memory, against the VG-8020's and the NMS 8250's recorded answers.
 spritereg-acceptance: machines

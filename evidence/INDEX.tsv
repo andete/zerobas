@@ -2891,6 +2891,8 @@ evidence/dget_probe.py	57b4558a624a				n/a
 evidence/dget_run.out	57b4558a624a				unknown	
 evidence/dget_run2.out	57b4558a624a				unknown	
 evidence/dget_run3.out	57b4558a624a				unknown	
+evidence/dgetverb_probe.out		evidence/dgetverb_probe.py			stated	file
+evidence/dgetverb_probe.py					n/a	
 evidence/dimbare_knives.py	81ac3f5228e7				n/a	
 evidence/dimedge2_probe.py	681ce39d2d6d				n/a	
 evidence/dimedge2_run.out	681ce39d2d6d	evidence/dimedge2_probe.py			stated	file
