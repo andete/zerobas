@@ -2656,6 +2656,11 @@ paintorder-acceptance: machines
 startstate-acceptance: machines
 	python3 probes/basic/basic_probe_startstate.py
 
+# --- bootlogo-acceptance: the logo is shown at power-on and not after a jump to $0000, and the second screen page is left as the
+# references leave it, against their recorded answers.
+bootlogo-acceptance: machines
+	python3 -u evidence/bootvram_probe.py --check
+
 # --- spritereg-acceptance: PUT SPRITE, VDP(n)=, BASE(n)= and SCREEN's sprite size: the error, the registers, the table of addresses and
 # the sprite's bytes in video memory, against the VG-8020's and the NMS 8250's recorded answers.
 spritereg-acceptance: machines

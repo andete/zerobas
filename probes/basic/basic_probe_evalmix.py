@@ -19,13 +19,14 @@ RECORD = os.path.join(REPO, "evidence", "evalmix_run.out")
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 E = r'''
-"A"+1|1+"A"|"A"-1|"A"*1|1*"A"|"A"^2|2^"A"|"A"\\1|"A"MOD1|1MOD"A"|"A"AND1|1AND"A"|1OR"A"|"A"IMP1|NOT"A"|-"A"|+"A"|-A$|+A$|--A$
+"A"+1|1+"A"|"A"-1|"A"*1|1*"A"|"A"^2|2^"A"|"A"\1|"A"MOD1|1MOD"A"|"A"AND1|1AND"A"|1OR"A"|"A"IMP1|NOT"A"|-"A"|+"A"|-A$|+A$|--A$
 "A"=1|1="A"|"A"="A"|"A"="A"=-1|"A"="B"-1|"A"="B"+1|"A"="B"*2|"A"="A"AND1|1+"A"="A"|2*"A"="A"|"A"+"B"="AB"|"AB"="A"+"B"|"AB"="A"+"B"=-1|("A"="A")+1|("A")+1|("A")+"B"|(("A"))="A"|("A"+"B")="AB"
 "A"+1/0|1/0+"A"|"A"-1/0|"A"*(1/0)|"A"=1/0|1=("A"+1/0)|"A"AND1/0|1AND"A"+1/0|-("A"+1/0)|NOT("A"=1/0)|LEN("A"+1/0)|LEN(1+1/0)
 LEN(1)|LEN("A"+"B")|LEN(("A"))|LEN("A"="B")|ASC(1)|VAL(1)|SQR("A")|SQR("4"+1)|ABS("A")|CHR$("A")|STR$("A")|STR$("A"="A")|LEFT$(1,1)|LEFT$("AB","A")|LEFT$("AB"=1,1)|LEFT$(A$=A$,1)|INSTR("AB","B")|INSTR("AB",1)|INSTR(1,"AB",1)|INSTR(1)|STRING$(2,"A"="A")|STRING$(2,"AB")|STRING$("A",2)
 A$+B|B+A$|A$(1)+B|B+A$(1)|A$=B|B=A$|A$+|+A$+B$|A$+B$+|A$+*B|A$*|A$=|=A$|(A$|(A$+|A$)|(A$+1|A$ B$|A$ 1|"A""B"|(A$)(B$)|A$+-B$|A$+(B)|A$+NOT B|A$>B$>1|A$>1>B$|1>2>A$
 FNS$(1)|FNN(1)+"A"|"A"+FNN(1)|FNS$(1)+1|FNN("A")|FNS$("A")|FNN(1/0)|USR("A")+1|PEEK("A")|A("A")|A$("A")|A(1)+A$(1)|VARPTR(A$)+"A"|INKEY$+1|INKEY$=1|TIME+"A"|"A"+TIME|HEX$("A")|MID$("ABC","A")|MID$(1,1)|RIGHT$("A"+1,1)
 1+NOT2|1+NOT2+1|2*NOT1|1+2*NOT1|-NOT1|NOT NOT1|A$+NOT B+1|A$+NOTB+1/0|1-NOT"A"|2^NOT1|"A"=NOT1|B=NOTB|FNT$(1)|FNU(1)|FNT$(1)+"A"|FNU(1)+1|((("A")))+("B")|"A"+("B"="B")|("A"+"B"="AB")+1|"A"<"B"AND"C">"B"|"A"<"B"+1=2|USR1("A")|("A"|"A")|"A"=|"A"+|"A"+)|LEN"A"|LEN("A"|LEN("A",1)|LEFT$("AB"|LEFT$("AB")|LEFT$("AB",1|CHR$(65|CHR$65|MID$("AB")|STRING$(2)|HEX$(|VAL("1"+1)|FRE("A"="B")>0|FRE("A"+1)|POS("A"+1)|POS("A"=1)|INSTR("A"="A","B","B")|INSTR(1,1,"B")|INSTR(1/0,"A")|FNV$("1")|FNV$("1")="1Q"|FNW$("1","2")|FNX("a")|FNX("b")|FNY$("1","2")|FNV$("1"+"2")+FNV$("3")
+1+"A"+|1+"A"+)|1-"A"+|2*"A"+|1+"A"+(1/0)|1-"A"+(1/0)|2*"A"+(1/0)|2/"A"+(1/0)|2^"A"+(1/0)|2\"A"+(1/0)|2MOD"A"+(1/0)|-"A"+(1/0)|1+"A"+"B"+(1/0)|1+"A"*(1/0)|1+"A"+1+(1/0)
 '''.strip().replace("\n", "|").split("|")
 USES = {"PRINT": "PRINT {};", "V=": "V={}:PRINT V;", "V$=": "V$={}:PRINT V$;"}
 SETUP = ['CLEAR 500:DIM A(3),A$(3):A$="Q":B$="R":B=2:A$(1)="E":ON ERROR GOTO 900',

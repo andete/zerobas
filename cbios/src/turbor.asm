@@ -73,7 +73,9 @@ cpu_init:
                 ld      a,$02           ; the Z80 runs, the turbo LED is off
                 ld      (CHGCPU_LED),a
                 out     (PAUSE_LED),a
-                ld      a,$A0           ; soft boot; bit 5 stays 1 from here on
+                in      a,(SYSFLAGS)    ; bit 7 is kept: 0 at power-on, 1 once the logo has been shown
+                and     $80
+                or      $20             ; bit 5 stays 1 from here on
                 out     (SYSFLAGS),a
                 ld      a,$80           ; the PCM: silence, with the sound switched on
                 out     (PCM_DATA),a

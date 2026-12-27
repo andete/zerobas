@@ -104,6 +104,8 @@ def runs(caps):
     c = caps[-1]
     if c["scrmod"] > 12 or 3 * sum(x["scrmod"] > 12 for x in caps) > len(caps):     # no such mode, now or often: it has crashed
         return False
+    if not any(x["regs"][1] & 0x40 for x in caps[-4:]):     # the display has been off for twelve seconds: a black picture
+        return False
     t = text(c)
     if t is None:
         return len(set(c["vram"])) > 3

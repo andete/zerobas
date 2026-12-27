@@ -8,11 +8,13 @@ catalogue that the discipline below depends on.
 
 ## Two co-equal goals
 
-1. **Clean-room implementations.** Reimplement MSX1 system software — the BASIC
+1. **Clean-room implementations.** Reimplement MSX system software — the BASIC
    interpreter, the cassette layer, the disk interface — from *published interfaces*
    and this project's own *black-box observation* of real machines alone, **never**
    from disassembly of the original ROMs. The result is freely distributable
-   precisely because nothing protected went into it.
+   precisely because nothing protected went into it. It reaches its users through
+   [C-BIOS](https://cbios.github.io): zerobas is the staging area where it is written
+   and tested first.
 
 2. **Clean-provenance documentation.** In doing the first, produce documentation of
    **how these systems actually work** — and where good documentation does not yet

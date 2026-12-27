@@ -18,7 +18,7 @@ serves the firewall on both.
 ## Read first
 
 - [`MISSION.md`](MISSION.md) — what the project is for, and why provenance is load-bearing.
-- [`README.md`](README.md#traceability-is-the-whole-point) — the firewall and the
+- [`docs/clean-room.md`](docs/clean-room.md#traceability-is-the-whole-point) — the firewall and the
   allowed-source category list.
 - [`docs/allowed-sources.md`](docs/allowed-sources.md) — every concrete source, rated and
   scoped.
@@ -126,6 +126,6 @@ provenance first.
 ## License of contributions
 
 zerobas is licensed under the **[BSD 2-Clause License](LICENSE)** (code *and* documentation — see the
-[License section](README.md#license)). **Inbound = outbound:** your contributions are
+[License section](docs/clean-room.md#license)). **Inbound = outbound:** your contributions are
 accepted under that same BSD-2-Clause license. There is no separate CLA; the sign-off above and
 the project license are sufficient.

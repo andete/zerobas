@@ -124,6 +124,8 @@ relational, `AND`, a PRINT separator or a function argument all raise first. zer
 raises early in the three additive cases and runs on past `"X"+1` (a string
 concatenation given a number). That is an evaluation-ORDER divergence, not a
 deferral one, in both directions; it is filed on its own as D-TMORDER (TIER 6).
+Since 2026-12-27 all of them agree: a string followed by `+` is joined with the next operand before
+anything that waits is worked out ([`joinorder_probe.out`](../evidence/joinorder_probe.out)).
 The prediction ("the reference raises a mismatch only at the end of the expression")
 missed: 7 of the 10 cases raise before the USR.
 

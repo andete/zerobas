@@ -357,8 +357,8 @@ logo_height:    equ     ($ - logo_names) / logo_width
         ENDIF
 ;
         IF VDP = V9938
-                ; Save the RAM at logo_buffer to VRAM page 1; it is put back
-                ; after the logo, so programs can keep data in RAM over a reset.
+                ; Save the RAM at logo_buffer to VRAM page 1; logo_restore puts it
+                ; back, so programs can keep data in RAM over a reset.
                 ld      a,$40                   ; write
                 call    logo_vram
                 call    logo_otir
@@ -576,11 +576,7 @@ glare_loop:
                 djnz    glare_loop
 
                 call    logo_title
-                xor     a                       ; read
-                call    logo_vram
-                call    logo_inir
-                xor     a
-                jp      logo_bank
+                jp      logo_restore
 
 setpalette:
                 push    hl
@@ -1033,8 +1029,8 @@ msx2logodata:
                 call    $17d
                 ; MSX2+ logo version
 
-                ; Save the RAM at logo_buffer to VRAM page 1; it is put back
-                ; after the logo, so programs can keep data in RAM over a reset.
+                ; Save the RAM at logo_buffer to VRAM page 1; logo_restore puts it
+                ; back, so programs can keep data in RAM over a reset.
                 ld      a,$40                   ; write
                 call    logo_vram
                 call    logo_otir
@@ -1233,11 +1229,7 @@ glare_loop_1:
 
                 djnz    glare_loop_1
 
-                xor     a                       ; read
-                call    logo_vram
-                call    logo_inir
-                xor     a
-                jp      logo_bank
+                jp      logo_restore
 
 setpalette_1:   di
                 xor     a
@@ -1568,6 +1560,33 @@ logo_inir:
                 dec     d
                 jr      nz,logo_inir
                 ret
+
+; Puts the RAM back from VRAM page 1 and wipes that page, for a program that looks at it without a CLS. After its own
+; logo it is empty on the NMS 8250, VG 8230, HB-F700P and HB-F1XD, and full of colour 5 on the FS-A1WSX and FS-A1GT.
+; Evidence: evidence/bootvram_probe.out.
+logo_restore:
+                xor     a                       ; read
+                call    logo_vram
+                call    logo_inir
+                xor     a
+                call    logo_bank
+                di
+                ld      a,36
+                out     ($99),a
+                ld      a,128+ 17
+                out     ($99),a
+                ei
+                ld      hl,logo_wipe
+                ld      bc,11 *256+ $9b
+                otir
+                ret
+logo_wipe:      dw      0,256,256,256           ; X, Y, width, height: all of page 1
+        IF VDP = V9958
+                db      $55
+        ELSE
+                db      0
+        ENDIF
+                db      0,$c0                   ; HMMV
 
 logo_buffer:    equ     $c000
 logo_size:      equ     128 * 85                ; 85 lines of SCREEN 5

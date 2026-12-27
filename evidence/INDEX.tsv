@@ -2405,6 +2405,8 @@ evidence/bootpath_autoexec00.out	747c53d53c2a				unknown
 evidence/bootpath_robocop_bdos.out	d7dca9b4285a				unknown	
 evidence/bootset_probe.out	52c2a7b9c614	evidence/bootset_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/bootset_probe.py	52c2a7b9c614				n/a	
+evidence/bootvram_probe.out		evidence/bootvram_probe.py			stated	file
+evidence/bootvram_probe.py					n/a	
 evidence/bootwho_probe.py	a7c4ca85c38a				n/a	
 evidence/bpbrule_media.out	8c938ad5d186				unknown	
 evidence/bpbrule_p8f.out	d7dca9b4285a				unknown	
@@ -3125,7 +3127,7 @@ evidence/errtext_probe.py	5f384b7b6050				n/a
 evidence/evalcell_probe.out	3d6569e79ca1	evidence/evalcell_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/evalcell_probe.py	3d6569e79ca1				n/a	
 evidence/evaldepth_probe.py	ef186d14ac75				n/a	
-evidence/evalmix_run.out	7baa6a85810c	probes/basic/basic_probe_evalmix.py	Philips_VG_8020		stated	file
+evidence/evalmix_run.out	7baa6a85810c	probes/basic/basic_probe_evalmix.py	Philips_VG_8020	Philips_VG_8020	stated	file
 evidence/evalslope_after.out	de3a0e508ef6	probes/basic/basic_probe_logicops.py			inferred	cite:basic/expr.asm
 evidence/evalslope_before.out	de3a0e508ef6				unknown	
 evidence/evalslope_probe.py	de3a0e508ef6				n/a	
@@ -3689,6 +3691,8 @@ evidence/iscntc_run8.out	e86da8e7d36e				unknown
 evidence/isrprof_probe.py	629d36b0671d				n/a	
 evidence/isrprof_runs.out	629d36b0671d	isrprof_probe.py			inferred	cite:todo/open/X-STEP-9-RE-OPENED-WITH-AN.md
 evidence/iyclobber.out	64903472fe19				unknown	
+evidence/joinorder_probe.out		evidence/joinorder_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/joinorder_probe.py					n/a	
 evidence/jr_mapper.py	5f5bf007a784				n/a	
 evidence/jr_mapper_disk.py	68a6d298679e				n/a	
 evidence/k5c11_probe.py	f24a748890a2				n/a	

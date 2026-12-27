@@ -36,8 +36,10 @@ SPDX-License-Identifier: BSD-2-Clause
 | [The plan for the first release of BASIC](basic-release-plan.md) | what is done and what is not |
 | [The release notes](release-notes.md) | a draft |
 | [How the work is done](roadmap.md) | priorities and standing decisions |
+| [Building, running and checking](building.md) | what to install, the `make` targets, where things are |
 | [Development](dev-workflow.md) | from a change to its proof; [the tools](tools.md), [the test machines](openmsx-harness.md) |
 | [Which machines are built](variants.md) and [where BASIC sits in the ROM](basic-placement.md) | |
+| [Clean room, authorship and licence](clean-room.md) | the rules every line follows |
 | [Which sources may be used](allowed-sources.md) and [where each fact comes from](../PROVENANCE.md) | |
 | [How each word stands](tier-status.md) | generated from measurements |
 

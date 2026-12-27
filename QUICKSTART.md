@@ -5,8 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Quickstart — run zerobas in openMSX
 
-zerobas is a clean-room MSX BASIC for the MSX1, MSX2, MSX2+ and turbo R. It runs in the [openMSX](https://openmsx.org/)
-emulator, next to the free [C-BIOS](https://cbios.sourceforge.net/) — **no
+zerobas is where the MSX BASIC of C-BIOS is made, for MSX1, MSX2, MSX2+ and turbo R; this is how to try it before it is in a C-BIOS release. It runs in the [openMSX](https://openmsx.org/)
+emulator, next to the free [C-BIOS](https://cbios.github.io) — **no
 proprietary ROM is needed to try it.**
 
 ## 1. Get openMSX
@@ -116,4 +116,4 @@ showed, and — if you know it — what a real MSX shows.
 - `make unit-test` — the emulator-free unit tests; no openMSX needed.
 - The full check compares zerobas with the reference machines running in
   openMSX, which needs your own copies of their system ROMs. See
-  [How it is checked](README.md#how-it-is-checked).
+  [How it is checked](docs/building.md#how-it-is-checked).

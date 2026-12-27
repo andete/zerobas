@@ -102,7 +102,7 @@ str_only:                                   ; FACTYP must say string
 ; bits (1 <, 2 =, 4 >), + $20 when its left operand is a string.
 ;
 ; An operand is a number (FACTYP 2, 4, 8: DE / FAC) or a string (FACTYP 3: STRPTR -> its
-; descriptor). `+` joins two strings at once, one operand at a time; a comparison keeps
+; descriptor). `+` joins two strings at once, one operand at a time, whatever waits on the stack; a comparison keeps
 ; its left string as one word (str_hold) and checks the types when it is reduced; any
 ; other operator on a string is Type mismatch, before its right side is evaluated.
 ; What waits on the stack is what waits there on the references, to the byte, since FRE(0) shows it: `(` 6, NOT and
@@ -154,6 +154,10 @@ cl_after:
                 ld      hl,cl_lvtab
                 add     hl,bc
                 ld      b,(hl)
+                cp      PLUS_TOKEN-GT_TOKEN
+                jr      nz,cl_cmp
+                rst     $28                 ; GETYPR; Z: a string and `+` are joined with the next operand before anything
+                jr      z,cl_join           ; that waits is worked out: `1+"X"+` is Missing operand
 cl_cmp:                                     ; B = the incoming code, C = its id
                 pop     hl                  ; HL = the top entry
                 ld      a,h
@@ -219,13 +223,12 @@ cl_lhs_str:
                 ld      a,b
                 cp      CL_ADD
                 jr      c,cls_rel
-                ld      a,c
-                cp      PLUS_TOKEN-GT_TOKEN
-                jp      nz,err_type
+                jp      err_type
                 ; `+`: join with one operand, now. The result is again the operand in hand.
                 ; A NOT there takes the rest as its own operand and the left string is
                 ; forgotten, as on the VG-8020 (`A$+NOT 2` is -3).
-                pop     hl                  ; cl_after: nothing waits for this operator
+cl_join:
+                call    set_factyp2
                 ld      hl,(TEMP2)
                 rst     $10
                 cp      NOT_TOKEN

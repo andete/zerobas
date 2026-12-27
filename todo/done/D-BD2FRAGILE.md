@@ -1,4 +1,4 @@
-- [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value**
+- [x] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value**
       🎚️ TIER 1 — a program that runs on the reference stops running.
       🤖 **AUTONOMOUS** — registers / RAM only, the tape is RUN, never decoded. With batch 6's fp_trunc (identical INT / FIX in value and
       RAM) the title sits at line 10 with the PC in $FCE0-$FD69 from T120 on; without
@@ -102,3 +102,5 @@
       measuring of the reference's landing, and NO size-neutral constraint on main page 1 any more: a layout change
       may make it reset, and the tape corpus records that as a known, accepted failure, not a regression. Boulder
       Dash II (the other half of this item) stays autonomous.
+      ✅ **CLOSED 2026-12-27**: the code whose layout and speed this was about has been written anew. The game runs to the VG-8020's line 3341 in all of
+      [`tapecorpus_20261226.out`](../../evidence/tapecorpus_20261226.out), and the tapes are run once more before the release.
