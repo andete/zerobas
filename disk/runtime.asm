@@ -619,19 +619,6 @@ bdd_drop:                                   ; drop the saved inputs; DE is dskio
 bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
                 ld      a, $FF
                 ret
-; spc_a -- A := the mounted drive's sectors per cluster: its DPB's cluster mask (+6) + 1, where the CF-3300 keeps
-; it (no cell of its own). Keeps BC, DE, HL; trashes F.
-spc_a:
-                push    hl
-                push    de
-                call    dpb_ptr
-                ld      de, 6
-                add     hl, de
-                ld      a, (hl)
-                inc     a
-                pop     de
-                pop     hl
-                ret
 ; dp_err -- dskio_phy's F for a failure code A: 2 (past the disk) $41, 8 (a write past it) $11, 12 (a media byte
 ; not taken) $89, as both references. A write past the disk also leaves B = the count as entered (H), as the
 ; CF-3300 does after writing the sectors before the end (the VG-8020's NMS 1200 leaves the sectors not written).
@@ -648,14 +635,6 @@ dp_err:
                 ret     z
                 ld      e, $01
                 ret
-; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
-; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
-;   out: DE = absolute logical sector number; trashes AF, BC, HL
-rrnd_sector:
-                ld      a, (FAT_CLUSSEC)
-                dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
-                ld      hl, (FAT_CURCLUS)
-                jp      clus_sec            ; DE = the absolute sector
 ; dio_drv -- the DSKIO entry (dskio_phy): the drive, then dskio_ext with its registers.
 dio_drv:
                 call    gate
@@ -706,8 +685,6 @@ dskio_ext:
                 pop     de
                 jp      db_more
 FAR_PART        defl    6
-                include "far.asm"
-FAR_PART        defl    9
                 include "far.asm"
                 IF ($ > FDC_WIN_LO)
 CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO

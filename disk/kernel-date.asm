@@ -160,6 +160,14 @@ sdate_body:
                 ld      d, e
                 ld      c, CLK_YEAR
                 jp      clk_put             ; A = 0
+; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
+; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
+;   out: DE = absolute logical sector number; trashes AF, BC, HL
+rrnd_sector:
+                ld      a, (FAT_CLUSSEC)
+                dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
+                ld      hl, (FAT_CURCLUS)
+                jp      clus_sec            ; DE = the absolute sector
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;

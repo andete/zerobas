@@ -85,7 +85,7 @@ disk ROM and counts the ones that started. A later disk ROM offers its driver on
 |---|---|---|
 | DRVTBL ($FB21), first pair | its number of drives, its slot | the same; two letters with two drives, or with one drive unless $F33F is 0 |
 | DEVICE | + 1 | + 1 |
-| HIMEM, from $F1C9 | $F196 (HB-F700P), $F197 (NMS 8250) | $F18B: seven bytes for the copy below, and the driver's own cells |
+| HIMEM, from $F1C9 | $F196 (HB-F700P), $F197 (NMS 8250) | $F195 |
 | DPBLIST ($F355) | the addresses of two drive parameter blocks | the same |
 | Those two blocks | a 720 KB disk's, the drive number 0 in both | the same |
 | The stack | moved down with HIMEM | the same |
@@ -93,12 +93,12 @@ disk ROM and counts the ones that started. A later disk ROM offers its driver on
 - **The two blocks matter.** Kernel 2.20 sizes its sector buffer by them. **The stack matters too**: a stack left above the new STKTOP makes 2.20 start over without end.
 - The kernel then calls DSKIO ($4010) and DSKCHG ($4013) through the slot in DRVTBL. When the drive letter is not the last one used, the driver first calls the
   prompt at $F24F with the letter in A. That call must sit in a routine of its own: 2.20 drops its return address and goes back one level up. It finds the driver's slot through [$402D](../fixed/402D.md).
-- **Ours swaps seven cells.** The driver keeps its state at $F314-$F31A, which are cells of the kernel under MSX-DOS 2. So it keeps a
-  copy of its own at $F1B5 and exchanges the two around each call. The media byte at $F2F0 is put back after each transfer.
+- **Ours borrows eight cells.** During a transfer the driver keeps its state at $F314-$F31A, which are cells of the kernel under MSX-DOS 2. They
+  go on the stack for the call and come back at its end, and so does the media byte at $F2F0.
 - A transfer to or from page 1 goes through the kernel's sector buffer (the word at $F34D) with its block copy at $F36E. Under Disk BASIC 2.20 leaves a RET there, so such a
   transfer moves nothing, with the HB-F700P's driver as with ours.
 
-- GETDPB ($4016) and formatting (CHOICE $4019, DSKFMT $401C) work as they do for the first disk ROM. While the tracks are written the seven cells stay exchanged.
+- GETDPB ($4016) and formatting (CHOICE $4019, DSKFMT $401C) work as they do for the first disk ROM. The cells of the kernel are back before the system area is written.
 
 Ours, as the second one, stays out, without any drive, when DRVTBL already holds drives or another cartridge has lowered HIMEM.
 
@@ -120,7 +120,7 @@ unit in that interface, interrupts off, and in IY's high byte the slot. That dri
 
 - **Ours does not call the later GETDPB:** it fills the drive's parameter block itself after a mount.
 - **`CALL FORMAT` offers A: and B: only;** the references offer every drive, with the later ROM's own menu.
-- A kernel of MSX-DOS 2 in a later slot stays out behind ours: put that cartridge in the lower slot.
+- **A kernel of MSX-DOS 2 in a later slot takes over,** as it does behind another maker's disk ROM: the disk ROM before it is its driver then.
 
 ## The boot sector
 

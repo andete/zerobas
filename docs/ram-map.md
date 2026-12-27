@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
-* **disk** — 116 declared addresses in this project's own workspace `$E000..$F37F` (110 with a machine-readable width), plus **86** in the MSX standard work area at or above `$F380`.
+* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **86** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -90,10 +90,8 @@ second one is the question a per-component map cannot answer.
 | `$F09D` | 1 B | `basic` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
 | `$F09D` | 1 B | `disk` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
 | `$F0A0` | 144 B | `disk` | `BOOT_STKTOP/XFER` | the transfer block's copy (xb_inst), per call: $F0A0..$F12F, in the per-call transfer area |  |
-| `$F18B` |  | `disk` | `G_DPB` | guest: the DPBs (42 B), from HIMEM up, as on the references |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
-| `$F1B5` | 7 B | `disk` | `G_SAVE` | guest: the copy (7 B), right above the DPBs |  |
 | `$F1BF` | 1 B | `disk` | `MOTOR_CNT` | (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi); |  |
 | `$F1C0` | 1 B | `disk` | `DSKCHG_CNT` | (1 B) interrupts left in which DSKCHG answers "unchanged": fdc_prep sets DSKCHG_FRAMES at every sector |  |
 | `$F1C2` | 1 B | `disk` | `DRV_SEL` | the drive the controller has selected, 0 or 1; always 0 with one drive (1 B) |  |

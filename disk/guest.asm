@@ -26,7 +26,7 @@ g_init:
                 push    bc
                 ld      hl, (STKTOP)
                 push    hl
-                ld      de, G_DPB - G_HIMEM
+                ld      de, DRVA_DPB - G_HIMEM
                 add     hl, de
                 ex      de, hl
                 pop     hl
@@ -49,16 +49,16 @@ g_init:
                 call    sw_put
                 ld      hl, DEVICE
                 inc     (hl)
-                ld      hl, G_DPB
+                ld      hl, DRVA_DPB
                 call    lr_abs              ; HIMEM, and MS-BASIC's layout below it
-                ld      hl, G_DPB           ; both drives' DPBs, a 720 KB disk's as on the references: the kernel sizes
+                ld      hl, DRVA_DPB           ; both drives' DPBs, a 720 KB disk's as on the references: the kernel sizes
                 ld      (hl), 0             ; its sector buffer by them
                 ld      b, $F9
                 call    gdp_ext             ; DE = the byte behind the DPB, B = 0
                 inc     de
                 inc     de
                 ld      (DPBLIST + 2), de
-                ld      hl, G_DPB
+                ld      hl, DRVA_DPB
                 ld      (DPBLIST), hl
                 ld      c, 19
                 ldir
@@ -72,9 +72,9 @@ g_init:
                 call    hook_a
                 ei
                 ret
-; g_sel -- drive A (0 A:, 1 B:) in the mechanism, the kernel's prompt ($F24F, A = the letter) when the other one was;
-; then g_swap: the driver's cells from $F314 on, which are the kernel's, and our copy of them change places. Every
-; register kept.
+; g_sel -- drive A (0 A:, 1 B:) in the mechanism, the kernel's prompt ($F24F, A = the letter) when the other one was.
+; Then the cells from $F314 on, which the driver works with and which are the kernel's, go on the stack, and the caller
+; returns through g_back, which puts them back. Every register kept, IY only at the end.
 g_sel:
                 push    af
                 push    bc
@@ -83,31 +83,48 @@ g_sel:
                 ld      hl, G_DRV
                 cp      (hl)
                 ld      (hl), a
-                jr      z, gsw_go
+                jr      z, gsl_go
                 call    drv_sw
-                jr      nz, gsw_go          ; two drives: no prompt
+                jr      nz, gsl_go          ; two drives: no prompt
                 add     a, 'A'
                 call    g_prm
-                jr      gsw_go
-g_swap:
-                push    af
-                push    bc
-                push    de
+gsl_go:
+                pop     hl
+                pop     de
+                pop     bc
+                pop     af
+                ex      (sp), iy            ; IY = the return address
                 push    hl
-gsw_go:
-                ld      hl, FDC_IFF
-                ld      de, G_SAVE
-                ld      b, G_CELLS
-gsw_lp:
-                ld      a, (de)
-                ld      c, (hl)
-                ld      (hl), a
-                ld      a, c
-                ld      (de), a
-                inc     hl
-                inc     de
-                djnz    gsw_lp
-                jp      wfk_pops
+                ld      hl, (FDC_IFF)
+                ex      (sp), hl
+                push    hl
+                ld      hl, (FDC_IFF + 2)
+                ex      (sp), hl
+                push    hl
+                ld      hl, (FDC_IFF + 4)
+                ex      (sp), hl
+                push    hl
+                ld      hl, (FDC_IFF + 6)
+                ex      (sp), hl
+                push    hl
+                ld      hl, g_back
+                ex      (sp), hl
+                jp      (iy)
+g_back:
+                ex      (sp), hl
+                ld      (FDC_IFF + 6), hl
+                pop     hl
+                ex      (sp), hl
+                ld      (FDC_IFF + 4), hl
+                pop     hl
+                ex      (sp), hl
+                ld      (FDC_IFF + 2), hl
+                pop     hl
+                ex      (sp), hl
+                ld      (FDC_IFF), hl
+                pop     hl
+                pop     iy
+                ret
 ; g_run -- the sectors, one by one. A buffer that touches page 1, which this ROM covers, goes through the kernel's
 ; sector buffer ($F34D) with its block copy ($F36E, page 1 the RAM): out before and in after, whichever the direction.
 g_run:

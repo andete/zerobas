@@ -71,7 +71,7 @@
       driver: write A=00 B=01 sector 14; write A=00 B=01 sector 1; write A=00 B=01 sector 4; write A=00 B=01 sector 17; DSKFMT A=02 D=00 HL=8000 BC=4000; write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'MSX_02  ', 00 02 02 01 00 02 70 00 d0 02 fd 02 00 09 00 02 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
       disk: FAT 1: fd ff ff and zeros; FAT 2: fd ff ff and zeros; root directory zeros; data mixed, 362496 bytes
-1B ALLOC: A=02 BC=0200 DE=0162 HL=0162 IX=F18B IY=EF76
+1B ALLOC: A=02 BC=0200 DE=0162 HL=0162 IX=F195 IY=EF80
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 02 01 00 02 70 00 d0 02 fd 02 05 00 0c 00 64 01 00 id 00 00 00 00 00 00 00 00
 59 GETCD: A=00
@@ -88,7 +88,7 @@
       driver: DSKFMT A=01 D=00 HL=8000 BC=4000; write A=00 B=01 sector 0
       disk: boot sector eb fe 90 b'MSX_01  ', 00 02 01 01 00 02 40 00 68 01 fc 02 00 09 00 01 00 00 00, 18 10, VOL_ID 00 id, 00 00 00 00 00; the program changed
       disk: FAT 1: fc ff ff and zeros; FAT 2: fc ff ff and zeros; root directory zeros; data mixed, 179712 bytes
-1B ALLOC: A=01 BC=0200 DE=015F HL=015F IX=F18B IY=EF76
+1B ALLOC: A=01 BC=0200 DE=015F HL=015F IX=F195 IY=EF80
 31 DPARM: A=00 DE=C1D3
       buffer = 01 00 02 01 01 00 02 40 00 68 01 fc 02 05 00 09 00 61 01 00 id 00 00 00 00 00 00 00 00
 67 format, choice 3: A=00

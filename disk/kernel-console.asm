@@ -331,8 +331,7 @@ dta_set:
 ; g_io -- DSKIO: registers as dio_drv's.
 g_io:
                 call    g_sel
-                call    g_run
-                jp      g_swap
+                jp      g_run
 ; dpe_8 -- dp_err's B for a write past the disk: the count as entered. Under the kernel, which tells the program the
 ; sector by it, the sectors not done, as the HB-F700P. Evidence: evidence/dos2k_past_end.out.
 dpe_8:

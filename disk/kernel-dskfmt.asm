@@ -18,7 +18,6 @@
 FMT_BUF         equ     8                   ; work area: +0 the choice (0..3), +1..7 its row
 FMT_SYS         equ     14 * 512            ; the largest system area (1 + 2 x 3 + 7)
 FMT_NEED        equ     FMT_BUF + FMT_SYS   ; exceeds the track image's 6782 B
-; As the second disk ROM the driver's cells are swapped in while the tracks are written (guest.asm).
 dskfmt_body:
                 dec     a
                 cp      4
@@ -34,54 +33,8 @@ dskfmt_body:
                 ccf
                 ret     c                   ; not enough memory
                 ld      (ix+0), e
-                ld      a, d
-                call    gate
-                call    nz, g_sel
-                jr      nz, df_img
-                push    af
-                call    drv_sel             ; the drive: refused, or the swap prompt
-                pop     af
-                call    img_inval           ; a new disk's FAT from here on (A, F only)
-df_img:
-                call    fmt_buf
-                ex      de, hl              ; DE = the image
-                ld      hl, fmt_head
-                ld      c, 5
-                call    fmt_rle             ; the index gap
-                ld      b, 9
-fb_sec:
-                push    bc
-                ld      hl, fmt_sec
-                ld      c, 14
-                call    fmt_rle             ; a sector
-                pop     bc
-                djnz    fb_sec
-                ld      hl, fmt_tail
-                ld      c, 3
-                call    fmt_rle             ; fill to the index and past it
-                ld      d, b                ; B = 0: track 0
-ft_trk:
-                xor     a
-                ld      (FDC_IFF), a        ; as dio_set: 0 until fdc_di_save finds interrupts on
-                ld      e, a                ; side 0
-ft_side:
-                call    fmt_track
-                jp      c, fmt_err
-                ld      a, (ix+0)
-                and     1                   ; two sides: choices 2 and 4
-                inc     a
-                inc     e
-                cp      e
-                jr      nz, ft_side
-                inc     d
-                ld      a, 40
-                bit     1, (ix+0)           ; 80 tracks: choices 3 and 4
-                jr      z, ft_40
-                add     a, a
-ft_40:
-                cp      d
-                jr      nz, ft_trk
-                call    fmt_out
+                call    fmt_trks
+                ret     c
                 ; the system area: zeroed, the boot sector, both FATs' first bytes
                 call    fmt_buf
                 push    hl
@@ -197,6 +150,58 @@ ftk_byte:
 ; $FC), gap 1 -- the WD2793 data sheet's Write Track bytes
 fmt_head:
                 db      80, $4E, 12, $00, 3, $F6, 1, $FC, 50, $4E
+; fmt_trks -- the drive D, and every track written. Cy, A: DSKIO's code. As the second disk ROM the kernel's cells are
+; back when it returns (g_sel, guest.asm).
+fmt_trks:
+                ld      a, d
+                call    gate
+                call    nz, g_sel
+                jr      nz, df_img
+                push    af
+                call    drv_sel             ; the drive: refused, or the swap prompt
+                pop     af
+                call    img_inval           ; a new disk's FAT from here on (A, F only)
+df_img:
+                call    fmt_buf
+                ex      de, hl              ; DE = the image
+                ld      hl, fmt_head
+                ld      c, 5
+                call    fmt_rle             ; the index gap
+                ld      b, 9
+fb_sec:
+                push    bc
+                ld      hl, fmt_sec
+                ld      c, 14
+                call    fmt_rle             ; a sector
+                pop     bc
+                djnz    fb_sec
+                ld      hl, fmt_tail
+                ld      c, 3
+                call    fmt_rle             ; fill to the index and past it
+                ld      d, b                ; B = 0: track 0
+ft_trk:
+                xor     a
+                ld      (FDC_IFF), a        ; as dio_set: 0 until fdc_di_save finds interrupts on
+                ld      e, a                ; side 0
+ft_side:
+                call    fmt_track
+                jp      c, fmt_err
+                ld      a, (ix+0)
+                and     1                   ; two sides: choices 2 and 4
+                inc     a
+                inc     e
+                cp      e
+                jr      nz, ft_side
+                inc     d
+                ld      a, 40
+                bit     1, (ix+0)           ; 80 tracks: choices 3 and 4
+                jr      z, ft_40
+                add     a, a
+ft_40:
+                cp      d
+                jr      nz, ft_trk
+                or      a
+                ret
 ; hk_format_gate -- H_FORM's row (hook_tab). H_FORM is CALL FORMAT under zerobas BASIC and the
 ; BIOS's FORMAT ($0147). The dialogue, with the work area from
 ; $8000: the CF-3300's BIOS FORMAT, measured from an MSX-DOS program, ran the same dialogue

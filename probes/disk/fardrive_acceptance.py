@@ -8,7 +8,9 @@
     python3 probes/disk/fardrive_acceptance.py --record    the VG-8020 with an NMS 1200
 
 The later interface is probes/disk/fardrv.asm on both: a driver with two drives and a small disk of its own. The answers are in
-evidence/fardrive_ref.out. The row "hooks" is ours alone: a BIOS that leaves EXTBIO, DISINT and ENAINT as the RAM came up (an MSX1).
+evidence/fardrive_ref.out. Two rows are ours alone. "hooks": a BIOS that leaves EXTBIO, DISINT and ENAINT as the RAM came up (an MSX1).
+"DOS 2 behind": our MSX-DOS 2 cartridge in the later slot takes over ($F313 = $22), as kernel 2.20 does behind another maker's disk ROM
+(evidence/dos2k_drives.out), with our disk ROM as its driver; the drive parameter block of B: stays whole.
 """
 import concurrent.futures
 import os
@@ -51,7 +53,8 @@ ROWS = [("files on C: and D:", ['FILES"C:"', 'FILES"D:"', "PRINT DSKF(3);DSKF(4)
         ("PHYDIO from each drive", ['RUN"PHYDIO.BAS"', "", " ", ""], 0),
         ("LOGIN, SELDSK of D:, CURDRV", ['RUN"LOGIN.BAS"', ""], 0)]
 if not RECORD:
-    ROWS.append(("hooks", ['FILES"C:"'], 1))
+    ROWS += [("hooks", ['FILES"C:"'], 1),
+             ("DOS 2 behind", ["", 'PRINT PEEK(&HF313)', 'FILES"B:"', " ", "", "5 FORI=&HF1AATO&HF1BC:?HEX$(PEEK(I));", "6 NEXT", "RUN"], 0)]
 
 
 def run(row):
@@ -73,11 +76,12 @@ def run(row):
         t = START
         for k in lines:
             if k:
-                s += 'after time %d { __key "%s\\r" }\n' % (t, k.replace('"', '\\"'))
+                s += 'after time %d { __key "%s\\r" }\n' % (t, k.replace('"', '\\"').replace('$', '\\$'))
             t += STEP
         s += "after time %d { set o [open {%s} w]; puts $o [get_screen]; close $o; exit }\n" % (t, out)
         open(tcl, "w").write(s)
-        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", MACHINE, "-ext", FIRST, "-cartb", rom, "-script", tcl]),
+        there = ["zerobas_MSX2_EU", "-ext", FIRST, "-ext", "zerobas-dos2"] if name == "DOS 2 behind" else [MACHINE, "-ext", FIRST, "-cartb", rom]
+        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", *there, "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
         got = open(out, encoding="latin1").read().split("\n") if os.path.exists(out) else ["did not run"]
     got = [" ".join("".join(c if " " <= c < "\x7f" else "." for c in x).split()) for x in got]
@@ -93,6 +97,23 @@ if RECORD:
     sys.exit()
 want = ["== " + x.rstrip("\n") for x in open(REF).read().split("\n== ")[1:]]
 want.append("== hooks\n| Ok\n| FILES\"C:\"\n| FAR .BAS\n| Ok")
+want.append("""== DOS 2 behind
+| Ok
+| PRINT PEEK(&HF313)
+| 34
+| Ok
+| FILES"B:"
+| Insert disk for drive B:
+| and strike a key when ready
+| B:\\
+| RDABS .BAS PHYDIO .BAS
+| LOGIN .BAS
+| Ok
+| 5 FORI=&HF1AATO&HF1BC:?HEX$(PEEK(I));
+| 6 NEXT
+| RUN
+| 1F902F41210270E0CA2370
+| Ok""")
 bad = [(w, g) for w, g in zip(want, got) if w != g]
 for w, g in bad:
     print("the reference:\n%s\nours:\n%s\n" % (w, g))

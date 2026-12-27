@@ -574,12 +574,6 @@ fmt_err:
                 push    af
                 call    mtoff
                 pop     af
-; fmt_out -- as the second disk ROM: the kernel's cells back. AF kept.
-fmt_out:
-                push    af
-                call    gate
-                call    nz, g_swap
-                pop     af
                 ret
 ; dpb_fm -- dpb_fill for the disk that was just mounted: its media byte.
 dpb_fm:
@@ -670,6 +664,8 @@ a0_ix:
 g_prm:
                 call    $F24F
                 ret
+FAR_PART        defl    9
+                include "far.asm"
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.

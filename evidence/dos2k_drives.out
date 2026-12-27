@@ -56,7 +56,7 @@ NMS 8255 + our DOS 2 + HBD-F1
   | Ok
   | color  auto   goto   list   run
 NMS 8250 + our disk ROM
-  DRVTBL 2:01 0:00 0:00 0:00 HIMEM DE77
+  DRVTBL 2:01 2:8F 0:00 0:00 HIMEM DE77
   | MSX BASIC version 2.1
   | Copyright 1986 by Microsoft
   | Disk BASIC version 1.0
@@ -82,39 +82,39 @@ our MSX2 with two drives + our DOS 2 + HBD-F1
   DRVTBL 2:02 0:00 0:00 0:00 HIMEM E5E7
   | C-BIOS BASIC version 2.0
   | Free software, BSD licence
-  | 25252 Bytes free
+  | 25334 Bytes free
   | Disk BASIC version 2.01
   | Ok
   | color  auto   goto   list   run
 our MSX2 + our disk ROM with two drives + DOS 2.20
-  DRVTBL 2:01 0:00 0:00 0:00 HIMEM DE77
+  DRVTBL 2:01 0:00 0:00 0:00 HIMEM E5E6
   | C-BIOS BASIC version 2.0
   | Free software, BSD licence
-  | 23430 Bytes free
-  | Disk BASIC version 1.0
+  | 25333 Bytes free
+  | Disk BASIC version 2.01
   | Ok
   | color  auto   goto   list   run
 our MSX2 + our disk ROM with two drives + our DOS 2
-  DRVTBL 2:01 0:00 0:00 0:00 HIMEM DE77
+  DRVTBL 2:01 0:00 0:00 0:00 HIMEM E5E6
   | C-BIOS BASIC version 2.0
   | Free software, BSD licence
-  | 23430 Bytes free
-  | Disk BASIC version 1.0
+  | 25333 Bytes free
+  | Disk BASIC version 2.01
   | Ok
   | color  auto   goto   list   run
 our MSX2 + slot expander: DOS 2.20 + our disk ROM with two drives + HBD-F1
-  DRVTBL 2:85 2:89 0:00 0:00 HIMEM E5A9
+  DRVTBL 2:85 2:89 0:00 0:00 HIMEM E5B3
   | C-BIOS BASIC version 2.0
   | Free software, BSD licence
-  | 25252 Bytes free
+  | 25282 Bytes free
   | Disk BASIC version 2.01
   | Ok
   | color  auto   goto   list   run
 our MSX2 + slot expander: our DOS 2 + our disk ROM with two drives + HBD-F1
-  DRVTBL 2:85 2:89 0:00 0:00 HIMEM E5A9
+  DRVTBL 2:85 2:89 0:00 0:00 HIMEM E5B3
   | C-BIOS BASIC version 2.0
   | Free software, BSD licence
-  | 25252 Bytes free
+  | 25282 Bytes free
   | Disk BASIC version 2.01
   | Ok
   | color  auto   goto   list   run

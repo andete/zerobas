@@ -376,13 +376,13 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F112-$F169` | 88 |   | H:D | H:D | H:D D:D B:D | B:D |   |   |   | (in BOOT_STKTOP/XFER) |
 | `$F16A-$F16E` | 5 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:M |   |  |
 | `$F16F-$F17C` | 14 |   | H:D | H:D | H:D D:D B:D | B:D |   |   |   |  |
-| `$F17D-$F194` | 24 |   | H:D | H:D | D:D B:D | B:D |   |   |   | G_DPB |
+| `$F17D-$F194` | 24 |   | H:D | H:D | D:D B:D | B:D |   |   |   |  |
 | `$F195-$F195` | 1 |   | H:D | H:D | I:D H:D | I:D H:D |   | b:D H:D D:D B:D | b:D H:D B:D | DRVA_DPB/INIT_HIMEM |
 | `$F196-$F1A7` | 18 |   | I:D H:D | I:D H:D | I:D H:D D:D B:D | I:D H:D B:D |   | b:D H:D D:D B:D | b:D H:D B:D | (in DRVA_DPB/INIT_HIMEM) |
 | `$F1A8-$F1A9` | 2 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D B:D | b:D |  |
 | `$F1AA-$F1AA` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D H:D B:D | b:D H:D | W50A9_RET_DE |
 | `$F1AB-$F1AB` | 1 |   | I:D H:D | I:D H:D | I:D | I:D |   | b:D H:D B:D | b:D H:D |  |
-| `$F1AC-$F1BC` | 17 |   | I:D | I:D | I:D | I:D |   | b:D H:D B:D | b:D H:D | G_SAVE |
+| `$F1AC-$F1BC` | 17 |   | I:D | I:D | I:D | I:D |   | b:D H:D B:D | b:D H:D |  |
 | `$F1BD-$F1BD` | 1 |   | I:D | I:D | I:D H:D | I:D H:D |   | b:D H:D B:D | b:D H:D |  |
 | `$F1BE-$F1BE` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D H:D B:D | b:D H:D |  |
 | `$F1BF-$F1BF` | 1 |   | I:D H:D | I:D H:D | I:D H:D D:D B:D | I:D H:D B:D |   | b:D I:D H:D D:D B:D | b:D I:D H:D B:D | MOTOR_CNT |

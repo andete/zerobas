@@ -110,6 +110,19 @@ ms_eof:
                 ld      h,a
                 call    $2F99               ; MAKINT: DAC := HL, VALTYP 2
                 jr      ms_iy2
+; spc_a -- A := the mounted drive's sectors per cluster: its DPB's cluster mask (+6) + 1, where the CF-3300 keeps
+; it (no cell of its own). Keeps BC, DE, HL; trashes F.
+spc_a:
+                push    hl
+                push    de
+                call    dpb_ptr
+                ld      de, 6
+                add     hl, de
+                ld      a, (hl)
+                inc     a
+                pop     de
+                pop     hl
+                ret
                 ds      $5183 - $, $00  ; entry at $5183
 ; k_5183 -- the kernel's CR LF entry: prints CR, then LF, through CONOUT. MSX-DOS's disk-error handler
 ; calls it straight after the answer key's echo, so the answer ends its row. Out: A = 10, F = $44

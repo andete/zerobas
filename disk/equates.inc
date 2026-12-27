@@ -140,15 +140,12 @@ DRV_NUM         equ     $F1C8   ; the drives found at the start, 1 or 2 (1 B)
 DRVINT          equ     $FB29   ; PUBLISHED: four entries, slot and address of the timer routine that was in H.TIMI before
                                 ; a disk ROM took it (3 B each); slot 0: none
 ; As a second disk ROM (guest.asm) this ROM's memory is what it takes below the kernel's HIMEM: the CF-3300's
-; layout, motor to DPBs, and above them a copy of DSK_MEDIA and the cells at $F314, which are the kernel's then.
+; layout, motor to DPBs, and the driver's own cells above them.
 DEVICE          equ     $FD99   ; PUBLISHED: the disk ROMs started so far in the ROM scan
 DRVTBL_S        equ     $FB21   ; PUBLISHED: four pairs, a disk ROM's drives and its slot
 G_HIMEM         equ     $F1C9   ; NOT-A-CELL: HIMEM after a kernel's INIT
 G_DRV           equ     $F1C5   ; guest: the drive in the mechanism, 0 A:, 1 B: (1 B)
 G_CMD           equ     $F1C6   ; guest: the transfer's FDC command (1 B)
-G_CELLS         equ     7       ; NOT-A-CELL: $F314 .. $F31A
-G_SAVE          equ     $F1B5   ; guest: the copy (7 B), right above the DPBs
-G_DPB           equ     $F18B   ; guest: the DPBs (42 B), from HIMEM up, as on the references
 DSKCHG_FRAMES   equ     60      ; DSKCHG's "unchanged" after a sector command, in interrupts, as the references
 MOTOR_FRAMES    equ     120     ; the motor's run-on after a transfer, in interrupts: the CF-3300's constant (2.0 s at
                                 ; its 60 Hz, 2.4 s at 50 Hz; evidence/AE_motorram.out). The NMS 1200 fixes 150 the
