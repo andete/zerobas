@@ -160,12 +160,13 @@ ed_cr:
                 pop     hl
                 pop     bc
                 ret
-; dnb -- k47b2_nextbyte's fetch (HL = BDOS_BYTESLEFT + 3): a file's next byte from its sector, or CON's next
-; typed byte (dev_seek), a new line read when the held one is used up. Out: A = the byte, Cy = 0.
+; dnb -- the transfer loop's fetch (HL = BDOS_BYTESLEFT + 3): CON's next typed byte (dev_seek), a new line read when the
+; held one is used up. Out: A = the byte, Cy = 0. A file's sector is used up when the transfer loop comes here: the next
+; one is read, and the loop goes on with it.
 dnb:
                 ld      a, (hl)
                 sub     $80
-                jp      c, rdblk_getbyte    ; a file
+                jp      c, dnb_file
                 ld      e, a                ; E = the index in the line
                 ld      a, (FAT_MBUF + 1)
                 cp      e
@@ -543,7 +544,7 @@ fdc_seek:
                 ld      a, CMD_SEEK
                 jp      fdc_cmd         ; fdc_restore's store
 ; dev_seek -- RDBLK's positioning (k47b2_body): a file goes to k47b2_seek. CON reads typed lines: the
-; transfer loop's byte source becomes dnb (k47b2_nextbyte), through BDOS_BYTESLEFT +3 = $80 + the index in the
+; transfer loop's byte source becomes dnb, through BDOS_BYTESLEFT +3 = $80 + the index in the
 ; line held in FAT_MBUF (+1 its length, 0: none yet); no whole-sector run (RDBLK_BUFPOS 512, BYTESLEFT +2 0).
 ; Another device, or CON after its ^Z (+24 $BF), is at its end: Cy.
 ;   in: IX = the FCB. out: Cy = nothing to deliver

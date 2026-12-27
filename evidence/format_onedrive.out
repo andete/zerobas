@@ -1,0 +1,17 @@
+# command: python3 evidence/format_onedrive.py National_CF-3300 zerobas_MSX1_JP_DISK
+== National_CF-3300
+| Ok
+| CALL FORMAT
+| 1 - 1 side
+| 2 - 2 sides
+| 3 - 1 side, double track
+| 4 - 2 sides,double track
+| ?
+== zerobas_MSX1_JP_DISK
+| Ok
+| CALL FORMAT
+| 1 - 1 side
+| 2 - 2 sides
+| 3 - 1 side, double track
+| 4 - 2 sides,double track
+| ?

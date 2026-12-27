@@ -455,30 +455,15 @@ ms_cvi:
                 jp      ms_cv
                 ds      $4462 - $, $00      ; pad up to the pinned FOPEN dir-fill entry
                 jp      fopen_fill_body     ; real FOPEN dir-fill (fat.asm)
-; dta_put -- store A at (RDBLK_DST) and advance it: the block reads' one store. A DTA in
-; page 1 is RAM under this ROM, so a plain `ld (hl),a` would write into the ROM; a page-1
-; byte goes through P1_BLIT with page 1 = RAM. P1_DEST is dskio's bounce word, idle while
-; a block read copies out of the buffer.
-;   in: A = the byte   out: RDBLK_DST advanced   clobbers A, BC, DE, HL
+; dta_put -- store A at (RDBLK_DST) and advance it, for CON's bytes and a record's padding: a run of one (kr_copy), so
+; a page-1 DTA goes to the RAM there too. P1_DEST is dskio's bounce word, idle while a block read copies.
+;   in: A = the byte   clobbers A, BC, DE, HL
 ; Evidence: evidence/p1dta_run.out, evidence/starsh2_p1.out.
 dta_put:
-                ld      hl, (RDBLK_DST)
-                ld      c, a
-                ld      a, h
-                and     $C0
-                cp      $40
-                ld      a, c
-                jr      nz, dp_plain        ; not page 1: a plain store
-                ex      de, hl              ; DE = the destination
-                call    blit1               ; the shared one-byte P1_BLIT (bsr_have's)
-                ex      de, hl              ; HL = past the destination
-                jr      dp_done
-dp_plain:
+                ld      hl, P1_DEST
                 ld      (hl), a
-                inc     hl
-dp_done:
-                ld      (RDBLK_DST), hl
-                ret
+                ld      bc, 1
+                jp      kr_copy
 ; install_p1blit -- put P1_BLIT in the fixed area, every host.
 install_p1blit:
                 call    put_block
@@ -548,7 +533,7 @@ p1_blit_end:
 ; unless DBUF_TAG says SECTOR_BUF holds it, so no iterator survives between calls and a call
 ; in between (FSIZE, SFIRST, another file's read) cannot leave a stale buffer. The size-0
 ; test is srd_pos's "R x 128 >= size". On a delivered record the write-back is CR / EX :=
-; R + 1 (fcb_setrec) and A = $00; B = 0 (bsr_borrow's djnz), as the kernel mirrors H := B,
+; R + 1 (fcb_setrec) and A = $00; B = 0, as the kernel mirrors H := B,
 ; L := A. On end of file A = $01 and the FCB is untouched. $F306 is left untouched.
 ; Evidence: probes/disk/dosl/d3copy.asm, evidence/bdosfcb_run3.out.
 wrseq_rd:                                   ; $4775: BDOS $14 SEQREAD
@@ -561,6 +546,7 @@ wrseq_rd:                                   ; $4775: BDOS $14 SEQREAD
                 ret     c
                 call    fcb_next            ; CR / EX := R + 1
                 xor     a                   ; A = $00 delivered
+                ld      b, a
                 ret
 ; CALBAS helpers for hk_dski / hk_dsko
 hkd_frm:                                    ; FRMEVL ($4C64) at HL (fb_fstr's too)
@@ -666,6 +652,14 @@ g_prm:
                 ret
 FAR_PART        defl    9
                 include "far.asm"
+; dnb_file -- dnb's (disk/kernel-basent.asm) next sector of a file, back into RDBLK's transfer loop.
+dnb_file:
+                pop     hl                  ; the loop's return
+                call    fat_read_file_sector
+                jp      c, k47b2_xfer_eofcheck ; the chain ended
+                ld      hl, 0
+                ld      (RDBLK_BUFPOS), hl
+                jp      k47b2_xfer_byteloop
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.
@@ -828,41 +822,5 @@ bdos_create_body:                       ; [bdos_create, bdos_create_failpop) —
                 xor     a                   ; A = $00 success
                 ret
 
-; rdblk_getbyte — deliver the next byte of the open file in A, refilling
-; SECTOR_BUF from the cluster chain when exhausted and decrementing BDOS_BYTESLEFT.
-;   out: Cy = 0 ok (A = byte) / Cy = 1 chain ended (caller guards with BYTESLEFT).
-; Uses RDBLK_BUFPOS (0..512). Clobbers A + flags only (works through HL/DE/C via the
-; helper, which the caller does not rely on across the call).
-; BUFPOS < 512 is H < 2 (unsigned), and HL stays the position on both arms (the
-; refill's 0 goes straight into the `inc`/store, not through the cell).
-rdblk_getbyte:
-                ld      hl, (RDBLK_BUFPOS)
-                ld      a, h
-                cp      2
-                jr      c, rgb_have         ; BUFPOS < 512 -> a byte is buffered
-                call    fat_read_file_sector ; refill SECTOR_BUF with the next sector
-                ret     c                   ; chain ended -> Cy = 1
-                ld      hl, 0
-rgb_have:
-                inc     hl
-                ld      (RDBLK_BUFPOS), hl  ; advance for next time
-                dec     hl                  ; HL = the byte's index
-                call    hl_plus_dbuf    ; HL += SECTOR_BUF
-                ld      c, (hl)             ; C = the file byte
-                ; BDOS_BYTESLEFT -= 1 (4-byte LE): the borrow rides the carry (DEC E leaves
-                ; it alone). Every caller saves or reloads DE, which now ends with E = 0.
-                ld      hl, BDOS_BYTESLEFT
-                ld      e, 4
-                scf
-rgb_dec:
-                ld      a, (hl)
-                sbc     a, 0
-                ld      (hl), a
-                inc     hl
-                dec     e
-                jr      nz, rgb_dec
-                ld      a, c                ; A = the byte
-                or      a                   ; Cy = 0 success
-                ret
 
 

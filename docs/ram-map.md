@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
-* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **86** in the MSX standard work area at or above `$F380`.
+* **disk** — 113 declared addresses in this project's own workspace `$E000..$F37F` (108 with a machine-readable width), plus **86** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -138,11 +138,10 @@ second one is the question a per-component map cannot answer.
 | `$F2F0` | 1 B | `disk` | `DSK_MEDIA` | the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
 | `$F2F1` | 2 B | `disk` | `FAT_NAMEPTR` | -> 11-byte search name (word) |  |
 | `$F2F3` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
-| `$F2F7` | 2 B | `disk` | `P1_DEST` | the sector's own buffer while dskio moves it (dskio_route); blit1's byte (2 B) |  |
+| `$F2F7` | 2 B | `disk` | `P1_DEST` | the sector's own buffer while dskio moves it (dskio_route); dta_put's byte (2 B) |  |
 | `$F2F9` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
 | `$F2FA` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
 | `$F2FB` | 2 B | `disk` | `BDOS_DTA` | current DTA pointer (word; default DTA_DEFAULT) |  |
-| `$F2FD` | 1 B | `disk` | `BDOS_RECIDX` | the next record within SECTOR_BUF, 0..4 (1 B) |  |
 | `$F2FE` | 2 B | `disk` | `BDOS_SRCHIDX` | runtime dir-search cursor (word) |  |
 | `$F300` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$F302` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |

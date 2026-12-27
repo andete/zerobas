@@ -352,6 +352,15 @@ seldsk_set:
                 ret
 FAR_PART        defl    1
                 include "far.asm"
+; fnc_eoc -- HL := cluster HL's link (fat_next_cluster: clobbers A/BC/DE); Cy iff it is $0FF8 or more, the end of
+; the chain.
+fnc_eoc:
+                call    fat_next_cluster
+                ld      a, l
+                add     a, 8
+                ld      a, h
+                adc     a, $F0
+                ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---

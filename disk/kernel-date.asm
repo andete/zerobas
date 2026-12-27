@@ -32,54 +32,6 @@ boot_back:
 
 ; --- random record multiply for hk_dget (own code) ---
 
-; bsr_have -- the record to the DTA: SEQREAD's and RDRND's, after srd_pos set the sector and RECIDX.
-bsr_have:
-                ; n = real bytes this record = min(RECSIZE, BYTESLEFT).
-                ; BYTESLEFT is nonzero here; if the high word is set or low word
-                ; >= RECSIZE then a full RECSIZE record; otherwise n = low byte.
-                ld      hl, BDOS_BYTESLEFT + 3
-                ld      a, (hl)
-                dec     hl
-                or      (hl)
-                dec     hl
-                or      (hl)
-                jr      nz, bsr_full                ; >= 256 left -> full record
-                dec     hl
-                ld      a, (hl)                     ; < 256 bytes left
-                cp      RECSIZE
-                jr      c, bsr_partial              ; < 128 -> partial record
-bsr_full:
-                ld      a, RECSIZE                  ; full 128-byte record
-bsr_partial:
-                ; A = n (real bytes, 1..128). Compute source in SECTOR_BUF.
-                push    af                          ; save n (for the pad and the decrement)
-                ld      c, a
-                ld      b, 0            ; BC = n real bytes
-                ld      a, (BDOS_RECIDX)
-                ld      h, b
-                ld      l, a
-                call    hl_x128            ; HL = RECIDX * 128
-                call    hl_plus_dbuf    ; HL = source record in SECTOR_BUF
-                ld      de, (BDOS_DTA)  ; settable DTA (BDOS $1A); default $0080
-                call    P1_BLIT         ; copy n real bytes to the DTA via P1_BLIT (page 1 = RAM,
-                                        ; so a page-1 DTA gets them too)
-                ; zero-fill the remaining RECSIZE - n bytes of the record (DE now
-                ; points just past the real bytes in the DTA).
-                pop     af              ; A = n
-                push    af              ; keep n for the decrement
-                neg
-                add     a, RECSIZE      ; A = RECSIZE - n (pad count, 0..127)
-                jr      z, bsr_nopad
-                ld      b, a            ; B = pad byte count
-bsr_padloop:
-                push    bc              ; each pad byte through P1_BLIT too
-                xor     a               ; a $00 source byte (oracle: MSX-DOS pads with $00)
-                call    blit1           ; DE advances
-                pop     bc
-                djnz    bsr_padloop
-bsr_nopad:
-                ; BYTESLEFT -= n (n in A on stack); 4-byte LE subtract.
-                pop     af              ; A = n
 ; bl_sub_a -- BDOS_BYTESLEFT -= A (1..255); also used by k47b2_run's run copy (disk/kernel.asm).
 ; Out: A = 0, Cy = 0, B = 0, C = the A given (BC = n).
 bl_sub_a:
@@ -96,8 +48,7 @@ bsr_borrow:
                 ld      (hl), a
                 inc     hl
                 djnz    bsr_borrow
-                                        ; no RECIDX ++: SEQREAD and RDRND each set RECIDX before every record
-                xor     a               ; A = $00 success
+                xor     a
                 ret
 
 
@@ -168,6 +119,8 @@ rrnd_sector:
                 dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
                 ld      hl, (FAT_CURCLUS)
                 jp      clus_sec            ; DE = the absolute sector
+FAR_PART        defl    17
+                include "far.asm"
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;
@@ -219,10 +172,8 @@ rnd_tab:
                 add     hl, de
                 ret
 
-; choice_txt -- CHOICE's menu (disk/driver.asm `choice`): the CF-3300's text, with the $00. The CR LF in
-; front is fmt_dlg's, after the drive echo (choice_txt - 2): the CF-3300 leaves a blank line there.
-; there (evidence/AE_sliceC_fmtrow.out).
-                db      13, 10
+; choice_txt -- CHOICE's menu (disk/driver.asm `choice`): the CF-3300's text, with the $00
+; (evidence/AE_sliceC_fmtrow.out).
 choice_txt:
                 db      13, 10, "1 - 1 side"
                 db      13, 10, "2 - 2 sides"

@@ -499,15 +499,6 @@ mdv_out:
                 pop     de
                 pop     hl
                 ret
-; cf_frame -- A := the bytes CALLF leaves on the stack under a hook's handler: 3 words, 7 when this ROM's slot is
-; expanded. Only A and F change.
-cf_frame:
-                ld      a,(HOOK_SLOT)
-                rla                         ; Cy = expanded
-                sbc     a,a
-                and     8
-                add     a,6
-                ret
 ; put_block -- the bytes behind the call to RAM: `call put_block`, a word (their count), a word (their place), the
 ; bytes; returns behind them. Out BC = 0, DE = past the copy; A and F's carry kept; clobbers HL.
 put_block:
@@ -554,8 +545,6 @@ mta_lp:
                 sub     $29
                 jr      nz, mta_lp
                 ret
-FAR_PART        defl    14
-                include "far.asm"
 FAR_PART        defl    8
                 include "far.asm"
 FAR_PART        defl    0
@@ -816,19 +805,15 @@ k47b2_at:
                 jp      set_c30
 
 ; srd_pos -- SEQREAD's first act (wrseq_rd, IX = the FCB). The CF-3300 reads the record the FCB names,
-; EX * 128 + CR: after RDRND RR 6 (CR 6) it reads record 6 and leaves CR 7. Also seeds BDOS_DTA.
+; EX * 128 + CR: after RDRND RR 6 (CR 6) it reads record 6 and leaves CR 7.
 ; Positioned per call from the FCB, as RDBLK: O = R x 128; O at or past the size is end of file with nothing
 ; changed (Cy = 1); otherwise k47b2_at positions (BYTESLEFT, FAT_CURCLUS / CLUSSEC, +28 / +30 -- a walk from
-; the FCB's own running cluster, FAT sectors only), RECIDX := R & 3, and srd_load fetches the sector unless
+; the FCB's own running cluster, FAT sectors only), and srd_load fetches the sector unless
 ; DBUF_TAG names it. Out: Cy = 1 nothing to deliver; Cy = 0 ready for bsr_have.
 ; Evidence: evidence/bdosfcb_run4.out.
 srd_pos:
-                call    dta_from_dos
                 call    fcb_rec             ; HL = R
 srd_hl:                                     ; (rrnd_position: HL = RR)
-                ld      a, l
-                and     RECPERSEC - 1       ; R & 3
-                ld      (BDOS_RECIDX), a
                 ld      a, h
                 srl     a                   ; A = R >> 9, O's top byte
                 call    hl_x128             ; HL = O & $FFFF (A kept)
@@ -852,6 +837,10 @@ srd_hl:                                     ; (rrnd_position: HL = RR)
                 ret     c                   ; O >= size: end of file, the FCB untouched
                 ld      (WRBLK_REC), hl
                 ld      (WRBLK_REC + 2), a  ; WRBLK_REC = O
+                ld      a, h
+                and     1
+                ld      h, a
+                ld      (RDBLK_BUFPOS), hl  ; O & 511: the record's place in its sector
                 call    k47b2_at
                 ret     c                   ; unreadable disk
 ; srd_load -- SECTOR_BUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC), unless DBUF_TAG already
@@ -871,30 +860,6 @@ srd_load:
                 ret     c
 srd_tag:                                    ; (also ffds's hold, basic/fat-prim-body.inc: flags kept)
                 ld      (DBUF_TAG), de      ; SECTOR_BUF holds this sector
-                ret
-; mulacc_cmp -- WRBLK_MULACC vs FAT_FILESIZE, 32-bit unsigned, MSB first: Z = equal,
-; Cy = MULACC below. Shared by wrblk_zero_path and wrblk_size_max. Clobbers A, HL, DE, B (16-bit `dec` and
-; `djnz` keep the last `cp`'s flags); both callers load DE / BC before they use them.
-mulacc_cmp:
-                ld      de, WRBLK_MULACC + 3
-                ld      hl, FAT_FILESIZE + 3
-                ld      b, 4
-mc_lp:
-                ld      a, (de)
-                cp      (hl)
-                ret     nz
-                dec     de
-                dec     hl
-                djnz    mc_lp
-                ret
-; fnc_eoc -- HL := cluster HL's link (fat_next_cluster: clobbers A/BC/DE); Cy iff it is $0FF8 or more, the end of
-; the chain.
-fnc_eoc:
-                call    fat_next_cluster
-                ld      a, l
-                add     a, 8
-                ld      a, h
-                adc     a, $F0
                 ret
 ; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
 ms_node:
@@ -970,6 +935,8 @@ mt_chain:
 hkn_nf:
                 xor     a                   ; 0 = old file not found -> ERR 53
                 jp      hkn_done
+FAR_PART        defl    14
+                include "far.asm"
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---
@@ -1053,6 +1020,21 @@ co_c:           cp      $03
 ; break handler (brk_go, disk/pageenv.asm), which echoes the `^C` itself through $535D.
 co_brk:
 cc_break:       jp      brk_go
+; mulacc_cmp -- WRBLK_MULACC vs FAT_FILESIZE, 32-bit unsigned, MSB first: Z = equal,
+; Cy = MULACC below. Shared by wrblk_zero_path and wrblk_size_max. Clobbers A, HL, DE, B (16-bit `dec` and
+; `djnz` keep the last `cp`'s flags); both callers load DE / BC before they use them.
+mulacc_cmp:
+                ld      de, WRBLK_MULACC + 3
+                ld      hl, FAT_FILESIZE + 3
+                ld      b, 4
+mc_lp:
+                ld      a, (de)
+                cp      (hl)
+                ret     nz
+                dec     de
+                dec     hl
+                djnz    mc_lp
+                ret
                 ds      $782B - $, $00
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---
 ; k_47B2 -- faithful Random Block Read (tier2-m31-rdblk-randrecord-spec.md §3). The kernel's $27 RDBLK

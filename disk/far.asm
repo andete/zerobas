@@ -29,7 +29,7 @@ drv_aged:
                 scf
                 ret
 ; far_call -- the entry IX of the disk ROM the selected drive belongs to: A = the unit there, interrupts off, Cy, BC, DE, HL
-; as they are; out as it answers, interrupts as they were. IY kept.
+; as they are (DSKFMT: D = the unit, A = the choice given in E); out as it answers, interrupts as they were. IY kept.
 far_call:
                 push    iy
                 ex      af, af'
@@ -42,6 +42,12 @@ fcl_di:
                 ld      a, (DSK_CURDRV)
                 call    far_unit
                 ld      iyl, a
+                ld      a, ixl
+                cp      $1C
+                jr      nz, fcl_go
+                ld      d, iyl              ; DSKFMT: the unit in D, the choice (E) in A
+                ld      iyl, e
+fcl_go:
                 ex      af, af'
                 ld      a, iyl
                 call    CALSLT
@@ -305,5 +311,41 @@ same_drv:
                 cp      1
                 adc     a, 0
                 cp      b
+                ret
+    ENDIF
+    IF FAR_PART = 17
+; far_choice -- FORMAT's menu for drive A, CHOICE ($4019) of the disk ROM it belongs to, on a new line. Out: Cy = 1 printed;
+; Cy = 0, A = '2': that ROM has one format and no text (HL = 0; the '2' is what the NMS 1200's dialogue passes then).
+; Evidence: evidence/fardrive_ref.out.
+far_choice:
+                ld      hl, (DSK_CURDRV)
+                push    hl                  ; not selected yet: the prompt for the other diskette comes after the questions
+                ld      (DSK_CURDRV), a
+                call    dsb_nl
+                ld      ix, $4019
+                call    far_call
+                ld      a, h
+                or      l
+                jr      z, fch_out
+                ld      a, (DSK_CURDRV)
+                call    far_unit            ; IYh = the slot
+fch_lp:
+                ld      a, iyh
+                call    RDSLT
+                or      a
+                jr      z, fch_end
+                ld      e, a
+                call    conout_emit_e
+                inc     hl
+                jr      fch_lp
+fch_end:
+                ld      hl, HOOK_SLOT
+                ld      (WA_SEG_ROM + 2), hl ; as after far_call
+                scf
+fch_out:
+                pop     hl
+                ld      (DSK_CURDRV), hl
+                ld      a, '2'
+                ei
                 ret
     ENDIF

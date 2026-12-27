@@ -384,12 +384,6 @@ BDOS_F_RDBLK    equ     $27     ; Random Block Read (RDBLK) (MSX-DOS BDOS table;
                                 ; MSX-DOS-1 boot loads MSXDOS.SYS through this — a3 §8.9)
 DTA_DEFAULT     equ     $0080   ; default Disk Transfer Area (MSX2 TH, BDOS conv.)
 RECSIZE         equ     128     ; sequential-read record size (MSX2 TH, FCB seq I/O)
-RECPERSEC       equ     4       ; 512 / 128 = records per 512-byte sector (own deriv.)
-; BDOS sequential-read position (own choice; free page-3 RAM after FAT scratch).
-; Records consumed from SECTOR_BUF so far; RECPERSEC means "buffer exhausted,
-; refill on next read". File position otherwise lives in the FAT iterator.
-; A CF-3300 kernel working cell; per call.
-BDOS_RECIDX     equ     $F2FD   ; the next record within SECTOR_BUF, 0..4 (1 B)
 ; Settable DTA pointer (BDOS call $1A). Under MSX-DOS the default DTA is page-0
 ; RAM at $0080; under the combined Disk-BASIC machine page 0 is BIOS ROM, so a
 ; SeqRead to $0080 silently fails. BDOS $1A lets the caller (BLOAD) point the

@@ -16,19 +16,10 @@
 k47b2_body:
                 call    fcb_ix              ; selects the FCB's drive (mnt_if may mount)
                 push    de                  ; save the FCB ptr (RR write-back, IY return)
-                ; RDBLK_REQ and the record size (FCB+14..15, 0 -> 128)
-
-; rdblk_rs -- RDBLK_REQ := HL (the requested record count); RDBLK_RECSIZE := the record size of the FCB
-; at IX (fcb_rs). k47b2_body's; DE kept.
-                ld      (RDBLK_REQ), hl
-                push    de
-                call    fcb_rs
-                ld      (RDBLK_RECSIZE), de
-                pop     de
-                ; DTA <- (DOS_DTAPTR) -> RDBLK_DST
-                ; the kernel's SETDTA touches only DOS_DTAPTR, never BDOS_DTA
-                call    dta_from_dos
-                ld      (RDBLK_DST), hl
+                push    hl
+                call    fcb_rs              ; DE = the record size (FCB+14..15, 0 -> 128)
+                pop     hl
+                call    k47b2_init
                 ; position from the FCB
                 ; No re-mount, re-find or per-byte skip: the CF-3300 keeps a running cluster in the FCB (published layout, read
                 ; as data after FOPEN / block 0 / block 5): +26 first cluster, +28 the last cluster accessed, +30 its index in the
@@ -36,13 +27,32 @@ k47b2_body:
                 ; offset O = RR x RS, target cluster index ci = O / (512 x spc); walk the chain from +28/+30 when that is at or
                 ; before ci (else from +26), write ci's cluster back to +28/+30, prime the iterator at O's sector. Geometry is
                 ; mounted only when it has never been read.
-                ld      hl, 0
-                ld      (RDBLK_DONE), hl    ; no records delivered yet
-                                            ; (also the count the EOF exits write back)
                 call    dev_seek            ; Cy = 1 -> nothing to deliver (CON: typed lines)
-                jr      c, k47b2_eof
-k47b2_pos_done:
-                ; transfer loop (zero-pad variant of rdb_recloop_body)
+                ld      a, 1
+                call    nc, k47b2_xfer
+                ld      e, a                ; E = the 0/1 result (A is clobbered by the 24-bit add)
+                ; RR (FCB+33..35, untouched during the call) += the delivered count, 24 bits; a count of 0 leaves RR unchanged (§3.2
+                ; step 9). The entry FCB ptr is popped into IY: the IY-return contract (§5.4/§8.50), and iy+33..35 addressing.
+                pop     iy                  ; IY = entry FCB ptr
+                push    iy
+                pop     ix
+                ld      bc, (RDBLK_DONE)    ; BC = records delivered
+                call    rr_add_bc
+                ld      h, b
+                ld      l, c                ; HL = BC = records delivered
+                ld      ix, (DPBLIST)       ; IX = the drive-A DPB (§8.50), as published at $F355
+                call     clr_f306   ; dispatcher-flag rule
+                ld      a, e                ; A = the 0/1 EOF result
+                ret
+; bsr_have -- the record to the DTA: SEQREAD's and RDRND's, after srd_hl loaded its sector and set RDBLK_BUFPOS: one
+; record of 128 bytes through the loop below. Out: A = 0, Cy = 0.
+bsr_have:
+                ld      hl, 1
+                ld      de, RECSIZE
+                call    k47b2_init
+; k47b2_xfer -- the transfer loop, for k47b2_init's cells and a position (BDOS_BYTESLEFT, RDBLK_BUFPOS, FAT_CURCLUS).
+; Out: A = 0 every record delivered / 1 the end came first; RDBLK_DONE = the count.
+k47b2_xfer:
                 ; A partial record (>= 1 byte already copied) is recovered by comparing RDBLK_CNT (bytes still owed) against
                 ; RDBLK_RECSIZE: CNT < RECSIZE iff a byte already landed, so no flag cell is needed.
 k47b2_xfer_rec:                             ; no `or a`: CF = 0 on both entries
@@ -58,9 +68,18 @@ k47b2_xfer_byteloop:
                 or      l
                 jr      z, k47b2_xfer_recdone       ; whole record copied -> next record
                 call    k47b2_run           ; Cy = 0: a run of buffered bytes went in
-                jr      nc, k47b2_xfer_byteloop     ; (every counter moved); Cy = 1: one byte, below
-                call    k47b2_nextbyte      ; A = next byte / Cy=1 EOF or chain end
-                jr      c, k47b2_xfer_eofcheck
+                jr      nc, k47b2_xfer_byteloop     ; (every counter moved); Cy = 1: none left, or CON's next byte
+                ; nothing left for a run: the end, a file's next sector (dnb goes on in the loop with it), or CON's next byte
+                ld      hl, BDOS_BYTESLEFT
+                ld      a, (hl)
+                inc     hl
+                or      (hl)
+                inc     hl
+                or      (hl)
+                inc     hl
+                or      (hl)
+                jr      z, k47b2_xfer_eofcheck
+                call    dnb                 ; A = the byte
                 call    dta_put_cnt
                                             ; Evidence: evidence/p1dta_run.out.
                 jr      k47b2_xfer_byteloop
@@ -88,70 +107,36 @@ k47b2_xfer_recdone:
                 inc     hl
                 ld      (RDBLK_DONE), hl
                 jr      k47b2_xfer_rec
-                ; one exit: both A values meet here
 k47b2_ok:
                 xor     a                   ; A = $00: all requested records delivered
-                db      $01                 ; ld bc,nn: skips the next load (the tail below sets BC)
+                ret
 k47b2_eof:
                 ld      a, 1                ; A = $01: EOF first
-                ld      e, a                ; E = the 0/1 result (A is clobbered by the 24-bit add)
-                ; RR (FCB+33..35, untouched during the call) += the delivered count, 24 bits; a count of 0 leaves RR unchanged (§3.2
-                ; step 9). The entry FCB ptr is popped into IY: the IY-return contract (§5.4/§8.50), and iy+33..35 addressing.
-                pop     iy                  ; IY = entry FCB ptr
-                push    iy
-                pop     ix
-                ld      bc, (RDBLK_DONE)    ; BC = records delivered
-                call    rr_add_bc
-                ld      h, b
-                ld      l, c                ; HL = BC = records delivered
-                ld      ix, (DPBLIST)       ; IX = the drive-A DPB (§8.50), as published at $F355
-                call     clr_f306   ; dispatcher-flag rule
-                ld      a, e                ; A = the 0/1 EOF result
                 ret
 
-; rr_add_bc -- the FCB's random record (IX +33..35, 24 bits) += BC. Out HL = its low word, A = +35. BC, DE kept.
-rr_add_bc:
-                call    get_rr
-                add     hl, bc
-                call    set_rr
-                ld      a, (ix+35)
-                adc     a, 0
-                ld      (ix+35), a
-                ret
-; k47b2_nextbyte: the transfer loop's byte fetch.
-;   out: Cy = 0, A = the next file byte (BDOS_BYTESLEFT > 0; rdblk_getbyte advances BDOS_BYTESLEFT and the sector buffer)
-;        Cy = 1  BDOS_BYTESLEFT == 0 (clean EOF) or rdblk_getbyte's chain end; the caller treats both alike
-;        (§3.2 step 7/8)
-k47b2_nextbyte:
-                ld      hl, BDOS_BYTESLEFT
-                ld      a, (hl)
-                inc     hl
-                or      (hl)
-                inc     hl
-                or      (hl)
-                inc     hl
-                or      (hl)
-                jp      nz, dnb             ; BYTESLEFT != 0: fetch (a file's sector, or CON)
-                scf                                 ; BYTESLEFT == 0: Cy = 1, clean EOF
-                ret
 
-; k47b2_run: the transfer loop's run copy. The byte path costs ~750 T a byte, ~110 ms of CPU a sector, so every next
+; k47b2_run: the transfer loop's run copy. A byte at a time would cost ~750 T a byte, ~110 ms of CPU a sector, so every next
 ; sector's slot is missed and waits a revolution; COMMAND.COM loads a .COM with one $27 at RS = 1 (count = the size,
 ; DTA $0100), so the run path is what matters. It copies n = min(255, BDOS_BYTESLEFT, the bytes still in SECTOR_BUF,
 ; the bytes owed) in one LDIR, owed being this record's RDBLK_CNT or, at RS = 1, the records still asked for (REQ -
 ; DONE), each one byte. It moves every counter the byte path moves: BYTESLEFT (bl_sub_a), CNT and DONE (at RS = 1:
 ; DONE += n - 1 and CNT := 0, so k47b2_xfer_recdone counts the last), RDBLK_BUFPOS and RDBLK_DST. n = 0 leaves
-; everything to the byte path: the buffer used up (the refill is rdblk_getbyte's), BYTESLEFT = 0 (the EOF and zero-pad
-; tail), or the DTA in the last 256 bytes of a 16 KB page (no run crosses a page). A page-1 DTA goes through P1_BLIT
+; it to the loop: the buffer used up (dnb reads the next sector), or BYTESLEFT = 0 (the EOF and zero-pad tail).
+; No run crosses a 16 KB page. A page-1 DTA goes through P1_BLIT
 ; (dta_put's rule); any other is a plain LDIR.
 ;   in  (the byte loop, RDBLK_CNT <> 0)   out  Cy = 0 a run went in / Cy = 1 nothing moved
 ;   Trashes A, BC, DE, HL.
 k47b2_run:
-                ld      a, (RDBLK_DST + 1)
-                or      $C0
-                add     a, 1
-                ret     c                   ; the DTA in a page's last 256 bytes: the byte path
+                ld      hl, (RDBLK_DST)
                 ld      b, $FF              ; B = n, at most 255
+                ld      a, h
+                or      $C0
+                inc     a
+                jr      nz, kr_lim
+                sub     l                   ; the DTA in a page's last 256 bytes: up to the page's end
+                jr      z, kr_lim
+                ld      b, a
+kr_lim:
                 call    kr_avail            ; n <= BYTESLEFT, n <= 512 - RDBLK_BUFPOS
                 ld      hl, (RDBLK_RECSIZE)
                 dec     hl
@@ -169,7 +154,7 @@ kr_rec:
                 call    kr_clip
                 ld      a, b
                 cp      1
-                ret     c                   ; n = 0: the byte path
+                ret     c                   ; n = 0
                 call    bl_sub_a            ; BYTESLEFT -= n; BC = n, Cy = 0
                 ld      hl, (RDBLK_CNT)
                 sbc     hl, bc
@@ -202,7 +187,7 @@ kr_copy:
 ; DSKIO per sector loses a revolution per sector to the work between the calls; one call takes each next sector as
 ; it passes. DSKIO routes each sector by its page. The buffer stays used up. A held WRSEQ sector is written first:
 ; it may be one of these. Out Cy = 0: n sectors went in (DONE += 512 n - 1 and CNT := 0, so xfer_recdone counts the
-; last); Cy = 1: not taken, or the read failed -- the byte path's refill reads it again and reports.
+; last); Cy = 1: not taken, or the read failed -- the refill reads it again and reports.
 ; Evidence: evidence/AE_copymotor.out.
 kr_whole:
                 ld      a, h

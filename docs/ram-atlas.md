@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3252, ZBD dos 3294, ZBD basic 3294.
 
-726 rows.
+725 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -446,7 +446,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F2F7-$F2F8` | 2 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | b:D H:D D:D B:D | b:D H:D B:D | P1_DEST |
 | `$F2F9-$F2FA` | 2 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | H:D | H:D | BOOT_SV_A8, BOOT_SV_SEC |
 | `$F2FB-$F2FC` | 2 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | H:D D:D B:D | H:D B:D | BDOS_DTA |
-| `$F2FD-$F2FD` | 1 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   |   |   | BDOS_RECIDX |
+| `$F2FD-$F2FD` | 1 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   |   |   |  |
 | `$F2FE-$F2FF` | 2 |   | I:D H:D D:D B:D | I:D H:D B:D | I:D H:D D:D B:D | I:D H:D B:D |   | D:D B:D |   | BDOS_SRCHIDX |
 | `$F300-$F301` | 2 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:D | B:D | FAT_CURCLUS |
 | `$F302-$F302` | 1 |   | I:D D:D B:D | I:D B:D | I:D D:D B:D | I:D B:D |   | H:D D:D B:D | B:D | FAT_CLUSSEC |
@@ -533,10 +533,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F4C5-$F4CA` | 6 |   |   |   | H:R |   |   |   |   | (in TOKBUF), (in ED_LINE) |
 | `$F4CB-$F4D6` | 12 |   |   |   | H:DR |   |   |   |   | (in TOKBUF), (in ED_LINE) |
 | `$F4D7-$F4DC` | 6 |   | H:R |   | H:DR |   |   |   |   | (in TOKBUF), (in ED_LINE) |
-| `$F4DD-$F4DE` | 2 |   | H:DR |   | H:DR |   |   |   |   | (in TOKBUF), (in ED_LINE) |
-| `$F4DF-$F4F0` | 18 |   | H:DR |   | H:DR |   |   | H:R |   | (in TOKBUF), (in ED_LINE) |
+| `$F4DD-$F4F0` | 20 |   | H:DR |   | H:DR |   |   | H:R |   | (in TOKBUF), (in ED_LINE) |
 | `$F4F1-$F4F2` | 2 |   | H:DR |   | H:DR |   |   | H:DR |   | (in TOKBUF), (in ED_LINE) |
-| `$F4F3-$F4F4` | 2 |   | H:D |   | H:DR |   |   | H:DR |   | (in TOKBUF), (in ED_LINE) |
+| `$F4F3-$F4F4` | 2 |   | H:D |   | H:DR |   |   | H:D |   | (in TOKBUF), (in ED_LINE) |
 | `$F4F5-$F4F8` | 4 |   | H:DR |   | H:DR |   |   | H:D |   | (in TOKBUF), (in ED_LINE) |
 | `$F4F9-$F4FE` | 6 |   | H:D |   | H:DR |   |   | H:D |   | (in TOKBUF), (in ED_LINE) |
 | `$F4FF-$F508` | 10 |   | H:DR |   | H:DR |   |   | H:D |   | (in TOKBUF), (in ED_LINE) |

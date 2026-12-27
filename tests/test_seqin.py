@@ -5,7 +5,7 @@ H.EOF / H.LOF / H.LOC (ms_eof, ms_lof, ms_loc) -- no emulator.
 
 The channel is a file block opened by msn_open (mode 1) over a FAT12 model; its
 read-ahead is the block's 256 B record (+9, the position at +6, the held byte at +3),
-refilled through RDBLK's own k47b2_seek / k47b2_nextbyte. Each handler is entered in
+refilled through RDBLK's own k47b2_seek and transfer loop. Each handler is entered in
 BASIC's frame (hook_frame of test_hk_dpbload: BC, DE, HL as BASIC pushed them come back).
 The text rules were measured on the CF-3300 (evidence/ipe_run*.out, inpnum_run2/3.out):
 

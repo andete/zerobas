@@ -14,6 +14,7 @@ evidence/fardrive_ref.out. Two rows are ours alone. "hooks": a BIOS that leaves 
 """
 import concurrent.futures
 import os
+import re
 import subprocess
 import sys
 
@@ -51,7 +52,8 @@ ROWS = [("files on C: and D:", ['FILES"C:"', 'FILES"D:"', "PRINT DSKF(3);DSKF(4)
         ("a copy from D: to A:", ['COPY"D:FAR.BAS"TO"A:"', "", 'RUN"A:FAR.BAS"', 'FILES"A:"'], 0),
         ("RDABS from each drive", ['RUN"RDABS.BAS"', "", " ", ""], 0),
         ("PHYDIO from each drive", ['RUN"PHYDIO.BAS"', "", " ", ""], 0),
-        ("LOGIN, SELDSK of D:, CURDRV", ['RUN"LOGIN.BAS"', ""], 0)]
+        ("LOGIN, SELDSK of D:, CURDRV", ['RUN"LOGIN.BAS"', ""], 0),
+        ("CALL FORMAT of D:", ["CALL FORMAT", "d", "2", " "], 0), ("CALL FORMAT of C:, whose ROM has one format", ["CALL FORMAT", "c", " ", ""], 0)]
 if not RECORD:
     ROWS += [("hooks", ['FILES"C:"'], 1),
              ("DOS 2 behind", ["", 'PRINT PEEK(&HF313)', 'FILES"B:"', " ", "", "5 FORI=&HF1AATO&HF1BC:?HEX$(PEEK(I));", "6 NEXT", "RUN"], 0)]
@@ -63,6 +65,12 @@ def run(row):
         out, tcl, rom, dsk = (os.path.join(td, x) for x in ("o", "t", "far.rom", "a.dsk"))
         subprocess.run([os.environ.get("PASMO", "pasmo"), "--bin", os.path.join(ROOT, "probes", "disk", "fardrv.asm"), rom], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if "one format" in name:
+            b = bytearray(open(rom, "rb").read())
+            at = b[0x1A] + 256 * b[0x1B] - 0x4000   # CHOICE: ld hl, its text; 0: no choice
+            assert b[at] == 0x21
+            b[at + 1:at + 3] = b"\0\0"
+            open(rom, "wb").write(b)
         img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
         for f, text in FILES.items():
             fat12_add(img, f, "BAS", text)
@@ -114,6 +122,8 @@ want.append("""== DOS 2 behind
 | RUN
 | 1F902F41210270E0CA2370
 | Ok""")
+# our dialogue's own words, on a line of their own before the format starts
+want = [re.sub(r"\| Strike a key when ready (\d\d)\n\| Format", r"| and strike a key when ready\n| \1Format", w) for w in want]
 bad = [(w, g) for w, g in zip(want, got) if w != g]
 for w, g in bad:
     print("the reference:\n%s\nours:\n%s\n" % (w, g))

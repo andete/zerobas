@@ -142,7 +142,7 @@ RDBLK_REQ       equ     $F2D6   ; records requested (HL on entry) (word)
 RDBLK_DONE      equ     $F2D8   ; records delivered so far (word; = HL on return)
 RDBLK_DST       equ     $F2DA   ; current DTA write pointer (word; from BDOS_DTA)
 ; page-1 transfer bounce scratch (a3 §8.35; free page-3 RAM after RDBLK_DST)
-P1_DEST         equ     $F2F7   ; the sector's own buffer while dskio moves it (dskio_route); blit1's byte (2 B)
+P1_DEST         equ     $F2F7   ; the sector's own buffer while dskio moves it (dskio_route); dta_put's byte (2 B)
 ; XFER: where the transfer block (xb_blk, disk/kernel-dirsearch.asm) runs for a buffer in pages 0-1: the start of
 ; the 512 bytes both references rewrite per call with their own transfer code. Evidence: evidence/AE_pagecase_ram.out.
 XFER            equ     $F0A0   ; the transfer block's copy (xb_inst), per call: $F0A0..$F12F, in the per-call transfer area

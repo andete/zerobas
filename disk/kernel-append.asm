@@ -57,13 +57,6 @@ mna_set:
                 ld      l,0
                 jp      set_rr
 
-; blit1 -- ONE byte, A, to (DE) through P1_BLIT (page 1 = RAM), DE advanced. P1_DEST is
-; dskio's bounce word, idle here. Clobbers A, BC, HL.
-blit1:
-                ld      (P1_DEST), a
-                ld      hl, P1_DEST
-                ld      bc, 1
-                jp      P1_BLIT
 ; rnd_loc -- the row's random record +33..36 := GP_RECNO (32 bits; out: DE = row+33). LOC is
 ; the row's random record, where the CF-3300's FCB keeps it (+33 = 2 after `GET#1,2`), read
 ; unsigned by main's LOC and by the bare GET / PUT form. ms_dget sets it to n - 1 before the
@@ -122,6 +115,15 @@ spc_a:
                 inc     a
                 pop     de
                 pop     hl
+                ret
+; cf_frame -- A := the bytes CALLF leaves on the stack under a hook's handler: 3 words, 7 when this ROM's slot is
+; expanded. Only A and F change.
+cf_frame:
+                ld      a,(HOOK_SLOT)
+                rla                         ; Cy = expanded
+                sbc     a,a
+                and     8
+                add     a,6
                 ret
                 ds      $5183 - $, $00  ; entry at $5183
 ; k_5183 -- the kernel's CR LF entry: prints CR, then LF, through CONOUT. MSX-DOS's disk-error handler

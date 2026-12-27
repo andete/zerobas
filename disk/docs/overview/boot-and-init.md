@@ -116,10 +116,10 @@ another maker's interface in a later slot. With CTRL held at power-on each singl
 | names a buffer of 512 bytes at $F34D, and at $F36E a block copy with page 1 the RAM | a driver reads the boot sector there, and transfers to page 1 go through it |
 
 **The calls.** For a drive of a later ROM the file system calls that ROM's DSKCHG ($4013), DSKIO ($4010) and GETDPB ($4016) through the slot in DRVTBL, with A = the
-unit in that interface, interrupts off, and in IY's high byte the slot. That driver asks for a diskette itself when its one drive stands for two letters.
+unit in that interface, interrupts off, and in IY's high byte the slot. That driver asks for a diskette itself when its one drive stands for two letters. `CALL FORMAT` offers every
+drive, prints the text the later ROM's CHOICE ($4019) names (HL = 0: one format, no question), and calls its DSKFMT ($401C) with the unit in D.
 
 - **Ours does not call the later GETDPB:** it fills the drive's parameter block itself after a mount.
-- **`CALL FORMAT` offers A: and B: only;** the references offer every drive, with the later ROM's own menu.
 - **A kernel of MSX-DOS 2 in a later slot takes over,** as it does behind another maker's disk ROM: the disk ROM before it is its driver then.
 
 ## The boot sector

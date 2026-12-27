@@ -3,12 +3,13 @@
 ; A disk ROM with a driver only, for tests of the disk system's side towards a later interface: its INIT adds two drives
 ; to DRVTBL, their parameter blocks to DPBLIST and counts DEVICE up, as the references' later ROMs do
 ; (evidence/fardrive_ref.out). The "disk" is 16 sectors of the ROM's own; both units show the same one, and a write is
-; counted, not kept. WAITS: the interrupts DSKIO waits for, with interrupts on, as a real driver does for its motor.
+; counted, not kept. DSKFMT shows what it was asked: the choice and the unit. WAITS: the interrupts DSKIO waits for, with interrupts on, as a real driver does for its motor.
 ; CLEAN-ROOM: the published driver entries ($4010-$401F) and work-area cells; own code.
 ; Build: pasmo --bin probes/disk/fardrv.asm fardrv.rom.
 WAITS           equ     3
 DRVTBL          equ     $FB21
 DEVICE          equ     $FD99
+CHPUT           equ     $00A2
 HIMEM           equ     $FC4A
 DPBLIST         equ     $F355
 DISINT          equ     $FFCF               ; the extended BIOS's hooks, which a driver calls around a transfer
@@ -120,7 +121,12 @@ getdpb:         inc     hl
                 ret
 choice:         ld      hl, c_txt
                 ret
-dskfmt:         or      a
+dskfmt:         add     a, '0'
+                call    CHPUT
+                ld      a, d
+                add     a, '0'
+                call    CHPUT
+                or      a
                 ret
 c_txt:          db      "1 - one", 13, 10, "2 - two", 13, 10, 0
 ; media, sector size, directory mask / shift, cluster mask / shift, first FAT, FATs, root entries, first data, max cluster,

@@ -753,13 +753,12 @@ const_take:
 ; rrnd_position is SEQREAD's positioner (srd_pos) entered with the random record instead of EX * 128 + CR:
 ; from the FCB's own size, chain start and running cluster, no directory or FAT re-read. Cy = 1: the record
 ; starts at or past the end of the file (or the disk is unreadable). Cy = 0: SECTOR_BUF holds the record's
-; sector, BDOS_RECIDX its place in it, BDOS_BYTESLEFT what the file has from it on. RDRND then delivers it as
+; sector, RDBLK_BUFPOS its place in it, BDOS_BYTESLEFT what the file has from it on. RDRND then delivers it as
 ; SEQREAD does (bsr_have); WRRND writes over it and holds the sector, or, past the end, grows the file
 ; through WRBLK (wrrnd_ext).
 ;
 ; Exit: A = 0, HL = 0 on success. Both set CR := r0 MOD 128 and EX := RR >> 7, as the references do.
 rrnd_position:
-                call    dta_from_dos
                 call    get_rr              ; HL = the record (r0 / r1)
                 jp      srd_hl
                 ds      $8000 - $, $00

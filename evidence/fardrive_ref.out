@@ -56,3 +56,20 @@
 | RUN"LOGIN.BAS"
 | 15 0 4 3
 | Ok
+== CALL FORMAT of D:
+| Ok
+| CALL FORMAT
+| Drive name? (A,B,C,D) d
+| 1 - one
+| 2 - two
+| ? 2
+| Strike a key when ready 21
+| Format complete
+| Ok
+== CALL FORMAT of C:, whose ROM has one format
+| Ok
+| CALL FORMAT
+| Drive name? (A,B,C,D) c
+| Strike a key when ready 20
+| Format complete
+| Ok

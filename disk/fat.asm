@@ -104,6 +104,25 @@ mpd_ret:
                 call    mpd_scan
                 pop     af
                 ret
+; rr_add_bc -- the FCB's random record (IX +33..35, 24 bits) += BC. Out HL = its low word, A = +35. BC, DE kept.
+rr_add_bc:
+                call    get_rr
+                add     hl, bc
+                call    set_rr
+                ld      a, (ix+35)
+                adc     a, 0
+                ld      (ix+35), a
+                ret
+; k47b2_init -- the transfer loop's cells: HL = the records asked for, DE = the record size, the DTA from DOS_DTAPTR,
+; none delivered yet.
+k47b2_init:
+                ld      (RDBLK_REQ), hl
+                ld      (RDBLK_RECSIZE), de
+                ld      hl, (DOS_DTAPTR)
+                ld      (RDBLK_DST), hl
+                ld      hl, 0
+                ld      (RDBLK_DONE), hl
+                ret
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
@@ -462,7 +481,7 @@ fx_out:
 ;   block+3 = the read-ahead byte ($00 none), block+6 = the index of the last byte
 ;        fetched from the record, +9.. the record.
 ; A refill uses RDBLK's own positioning and byte source (k47b2_seek /
-; k47b2_nextbyte): no re-mount, no re-find, the chain walked from the FCB's
+; dnb): no re-mount, no re-find, the chain walked from the FCB's
 ; running cluster, 256 B a refill.
 
 ; din_open_fcb -- an INPUT open after FOPEN filled the FCB at IX (OPEN FOR INPUT, and ASCII LOAD / MERGE on

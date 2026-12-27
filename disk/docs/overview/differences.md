@@ -19,7 +19,6 @@ that a program could see are listed first.
   at $F195 (D-DPBMOVE).
 
 - **As the second disk ROM, under an MSX-DOS 2 cartridge:** DSKCHG does not fill the parameter block again.
-- **With another maker's interface in a later slot:** `CALL FORMAT` offers A: and B: only, not C: and D:.
 - **As the second disk ROM beside a third one:** ours stays out when another disk ROM or cartridge came between it and the master.
 
 ## Per entry

@@ -465,10 +465,8 @@ wrrnd_body:
                 ; issues no FDC command for a WRRND inside the file: the held sector goes out when another
                 ; one is needed (dbuf_chk), or at FCLOSE / DSKRST, like WRSEQ's and WRBLK's.
                 ; Evidence: evidence/WRRND_fdc.out.
-                ld      a, (BDOS_RECIDX)
-                ld      h, a
-                ld      l, 0
-                call    hl_shr1             ; HL = BDOS_RECIDX * 128
+                call    dta_from_dos
+                ld      hl, (RDBLK_BUFPOS)
                 call    dta_rec             ; the caller's record -> its place in SECTOR_BUF
                 call    frs_head            ; DE = the sector (srd_pos found it: Cy = 0)
                 call    dbuf_hold           ; held

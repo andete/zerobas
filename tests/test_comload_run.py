@@ -1,21 +1,14 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: D-COMLOAD (2026-12-02) -- RDBLK's run copy (k47b2_run) answers as the byte path did.
+"""Unit test: RDBLK's run copy (k47b2_run) answers alike whatever the size of its runs.
 
-MSX-DOS's COMMAND.COM loads a .COM with ONE random block read ($27, record size 1,
-count = the size, DTA $0100). k47b2_body's transfer loop moved it a byte at a time,
-~110 ms of CPU a sector, so each next sector's slot was missed (19.26 s for a 53376 B
-.COM against the CF-3300's 7.75, evidence/AE_comload.out). k47b2_run copies a run of
-buffered bytes with one LDIR (P1_BLIT for a page-1 DTA) and moves every counter the
-byte path moves. It is a SPEED change only, so every row here runs the same read
-TWICE on fresh machines: once as built, once with k47b2_run trapped to answer
-"nothing moved" (Cy = 1) -- which leaves exactly the byte path, unchanged -- and
-requires the two to agree on everything the call leaves behind: the DTA bytes
-(canary-filled around the transfer), A, HL, BC, IX, IY, the whole FCB (+28..31 the
-running cluster, +33..35 the random record), BDOS_BYTESLEFT and the RDBLK_* cells,
-and the number of sector reads. Each row also counts the runs (entries into
-kr_copy) and the bytes they carried, so a run copy that silently fell back to the
-byte path fails here rather than passing as "identical".
+MSX-DOS's COMMAND.COM loads a .COM with ONE random block read ($27, record size 1, count = the size, DTA $0100).
+k47b2_run copies a run of buffered bytes with one LDIR (P1_BLIT for a page-1 DTA) and moves every counter; whole sectors
+go straight into the DTA (kr_whole). Every row here runs the same read TWICE on fresh machines: once as built, once with
+every run held to one byte and kr_whole refusing, and requires the two to agree on everything the call leaves behind: the
+DTA bytes (canary-filled around the transfer), A, HL, BC, IX, IY, the whole FCB (+28..31 the running cluster, +33..35 the
+random record), BDOS_BYTESLEFT and the RDBLK_* cells, and the number of sector reads. Each row also counts the runs
+(entries into kr_copy) and the bytes they carried, so a copy that fell back to single bytes fails here.
 
 Rows: RS = 1 over several sectors (whole file asked for, more than the file asked
 for, from mid-file), the DTA in page 0 ($0100, COMMAND.COM's), page 2 crossing into
@@ -41,7 +34,7 @@ CANARY = 0xEE
 
 
 def run_one(data, rs, rr, count, dta, span, fast):
-    """One RDBLK on a fresh machine. fast=False traps k47b2_run to Cy = 1 (the byte path)."""
+    """One RDBLK on a fresh machine. fast=False: runs of one byte, no whole sectors."""
     m = new_machine()
     reads = []
     make_file(m, "DATA.BIN", data)
@@ -63,11 +56,11 @@ def run_one(data, rs, rr, count, dta, span, fast):
         c.hl, c.de, c.bc = (c.hl + c.bc) & 0xFFFF, (c.de + c.bc) & 0xFFFF, 0
     m.trap("P1_BLIT", p1blit)
     if not fast:
-        def no_run(mm):
+        def no_whole(mm):
             mm.cpu.f |= 0x01
-        m.trap("k47b2_run", no_run)
+        m.trap("kr_whole", no_whole)
     runs = {"n": 0, "bytes": 0}
-    krc, kwn = m.addr("kr_copy"), m.addr("kw_n")
+    krc, kwn, lim = m.addr("kr_copy"), m.addr("kw_n"), m.addr("kr_lim")
     step = m.cpu.step
 
     def counting_step():
@@ -77,6 +70,8 @@ def run_one(data, rs, rr, count, dta, span, fast):
         elif m.cpu.pc == kwn:               # whole sectors straight into the DTA (kr_whole, B of them)
             runs["n"] += 1
             runs["bytes"] += 512 * m.cpu.b
+        elif m.cpu.pc == lim and not fast:
+            m.cpu.b = 1
         return step()
     m.cpu.step = counting_step
     cpu = m.call("k47b2_body", de=FCB, hl=count)
@@ -106,7 +101,7 @@ def run():
         old = run_one(data, rs, rr, count, dta, span, fast=False)
         same = [k for k in ("a", "hl", "bc", "ix", "iy", "dta", "page1", "fcb", "cells", "reads")
                 if new[k] != old[k]]
-        check(not same, f"{label}: run path == byte path (differs in: {same or 'nothing'})")
+        check(not same, f"{label}: runs == single bytes (differs in: {same or 'nothing'})")
         check(new["a"] == want_a and new["hl"] == want_hl,
               f"  A={new['a']} HL={new['hl']} (want {want_a}, {want_hl})")
         if want_dta is not None:
@@ -114,7 +109,7 @@ def run():
                 bytes(new["page1"].get(dta + i, new["dta"][16 + i] if dta + i < 0x4000 else CANARY)
                       for i in range(len(want_dta)))
             check(got == want_dta, f"  the DTA holds the expected {len(want_dta)} bytes")
-        check(old["runs"]["n"] == 0, f"  the trapped run copied nothing ({old['runs']['n']} runs)")
+        check(old["runs"]["n"] == old["runs"]["bytes"], f"  held to one byte a run ({old['runs']['n']} runs)")
         check(new["runs"]["bytes"] >= min_run_bytes,
               f"  {new['runs']['n']} runs carried {new['runs']['bytes']} B "
               f"(want >= {min_run_bytes}: the run path was taken)")
@@ -132,7 +127,7 @@ def run():
     # from mid-file (RR 700: mid-sector), a count that ends mid-sector
     row("RS=1 RR 700 count 1500", f3000, 1, 700, 1500, 0x8100, 2100, 0, 1500, f3000[700:2200],
         min_run_bytes=1400)
-    # page 2 running into page 3: the last 256 bytes of page 2 go the byte path, no run crosses
+    # page 2 running into page 3: no run crosses
     row("RS=1 DTA $BE80 (page 2 -> 3)", f3000, 1, 0, 3000, 0xBE80, 3600, 0, 3000, f3000,
         min_run_bytes=2500)
     # page 0 running into page 1: P1_BLIT for the page-1 part (dta_put's rule)
@@ -150,7 +145,7 @@ def run():
     # at / past the end: nothing moves
     row("RS=1 RR = the size", f1024, 1, 1024, 5, 0x8100, 64, 1, 0)
 
-    # --- RS > 1: whole records inside a sector by run, the zero-padded tail by byte --------------
+    # --- RS > 1: whole records inside a sector by run, the zero-padded tail --------------
     # RS 128, RR 1, 10 asked of a 1000 B file: records 1..7, the 7th 104 B + 24 zero
     row("RS=128 partial tail", f3000[:1000], 128, 1, 10, 0x8100, 1100, 1, 7,
         f3000[128:1000] + bytes(24), min_run_bytes=800)
@@ -164,7 +159,7 @@ def run():
         min_run_bytes=1000)
 
     print()
-    print("ALL PASS — D-COMLOAD run copy == the byte path" if not fails else f"{fails} CHECK(S) FAILED")
+    print("ALL PASS: the run copy answers as single bytes do" if not fails else f"{fails} CHECK(S) FAILED")
     return fails
 
 

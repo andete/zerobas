@@ -219,7 +219,7 @@ fmt_dos:
                 ld      e,c
 ; fmt_dlg -- the dialogue, from either: DE / BC = the work area.
 ; Keys as both references (evidence/AE_fmtkeys.out, MSX-DOS and CALL FORMAT alike): the drive key is echoed, and
-; one that is not A or B (either case) asks again on a new line; a choice 1..9 is echoed (other keys ignored); the
+; one that is no drive's (either case) asks again on a new line; a choice 1..9 is echoed (other keys ignored); the
 ; key to start is not echoed. Each through key_fresh. The swap prompt comes before
 ; the format when the drive holds the other diskette, A: as well as B:. Ctrl-C at any of the three: CR LF, "Aborted", and the return as after a format (A = 0, Cy =
 ; 0) -- `A>` / `Ok` on the next line. The wording differs: "and strike a key when ready" is the ROM's own swap
@@ -229,7 +229,23 @@ fmt_dlg:
                 push    de
                 push    bc
 fd_drive:
+                ld      a,(DRVCNT)          ; the drives of the whole machine, a letter each
+                ld      b,a
+                dec     a
+                jr      z,fd_drv            ; one letter (CTRL held at power-on): no question, as the CF-3300
                 ld      hl,fmt_t_drive
+                call    fmt_pr
+                ld      d,'A'
+                jr      fd_letter
+fd_comma:
+                ld      e,','
+                call    conout_emit_e
+fd_letter:
+                ld      e,d
+                call    conout_emit_e
+                inc     d
+                djnz    fd_comma
+                ld      hl,fmt_t_paren
                 call    fmt_ask
                 jr      z,fd_ab0            ; Ctrl-C
                 push    af
@@ -237,14 +253,15 @@ fd_drive:
                 pop     af
                 and     $DF                 ; either case
                 sub     'A'
-                cp      2
-                jr      c,fd_drv            ; A = 0 (A:) / 1 (B:)
+                ld      hl,DRVCNT
+                cp      (hl)
+                jr      c,fd_drv            ; A = 0 (A:) and up
                 call    dsb_nl
                 jr      fd_drive            ; any other key: asked again
 fd_drv:
                 push    af                  ; [the drive]
-                ld      hl,choice_txt - 2   ; CR LF, then the menu (whose own CR LF makes the blank line)
-                call    fmt_pr
+                call    far_choice          ; CR LF, then the menu (ours starts with its own CR LF, the blank line)
+                jr      nc,fd_one           ; one format: nothing to choose
                 ld      hl,fmt_t_q
                 call    fmt_pr
 ; The choice: any digit 1..9 is taken and echoed, as the CF-3300 does, and any other key is ignored. A digit past
@@ -257,8 +274,9 @@ fd_choice:
                 jr      c,fd_choice
                 cp      '9'+1
                 jr      nc,fd_choice
+fd_one:
                 push    af                  ; [the choice]
-                call    fmt_echo
+                call    c,fmt_echo
                 ld      hl,dsl_text_2 + 1   ; CR LF, "and strike a key when ready"
                 call    fmt_ask             ; not echoed
                 jr      z,fd_ab2
@@ -272,8 +290,11 @@ fd_choice:
                 sub     '0'                 ; A = the choice
                 pop     bc
                 pop     hl
-                ld      de,(DSK_CURDRV - 1) ; D = the drive, selected above
-                call    dskfmt_body
+                ld      e,a
+                call    img_inval
+                call    dbt_clr
+                ld      ix,$401C            ; DSKFMT of the disk ROM the drive belongs to
+                call    far_call
                 ret     c
                 ld      hl,fmt_t_done
 ; fmt_pr -- print the 0-terminated string at HL (conout_emit_e: the BIOS paged in by
@@ -315,7 +336,8 @@ dirioin_done:
                 ei
                 pop     af
                 jp      dbf_out             ; bios_in's order
-fmt_t_drive:    db      "Drive name? (A,B) ",0
+fmt_t_drive:    db      "Drive name? (",0
+fmt_t_paren:    db      ") ",0
 fmt_t_done:     db      "Format complete",13,10,0
 fmt_t_abort:    db      13,10,"Aborted",0
     IF (BDOS_WRBYTES + 4 - BDOS_WRCLUS - 11) or (BDOS_WRFIRST - BDOS_WRCLUS - 2) or (BDOS_WRSECIDX - BDOS_WRCLUS - 4) or (BDOS_WRBUFLEN - BDOS_WRCLUS - 5)
