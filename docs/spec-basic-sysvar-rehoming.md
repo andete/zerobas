@@ -164,7 +164,7 @@ unmirrored `STREND` is §2.2's confident wrong answer with extra steps.
 
 ### 5.1 The instrument gap, and it is a real one
 
-[`../probes/basic/basic_probe_sysvarsweep.py`](../probes/basic/basic_probe_sysvarsweep.py)
+[`../probes/basic/basic_probe_sysvarsweep.py`](https://github.com/andete/zerobas/blob/f98d780f5/probes/basic/basic_probe_sysvarsweep.py)
 sweeps `$F380..$FFFE`. **Every zerobas private address in §1 is BELOW that span**
 (`$E0C8`, `$E1C0..$E1D1`, `$E268`, `$F153`). So the existing sweep can see that
 zerobas leaves the *published* address at its power-on value, and **cannot see

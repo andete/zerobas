@@ -229,6 +229,10 @@ mbl_lp:
                 ld      (de),a
                 inc     de
                 jr      mbl_lp
+; num_chk -- A = a VALTYP: a string is Type mismatch, else CF = an integer.
+num_chk:
+                cp      3
+                ret     nz
 mls_tm:
                 ld      a,13                ; Type mismatch
 hdg_raise:

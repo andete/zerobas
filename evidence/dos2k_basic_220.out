@@ -3746,3 +3746,19 @@ START
    53
   Ok
 END
+== convert
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  10 ON ERROR GOTO 90:PRINT CVS(MKS$(-7));CVD(MKD$(-7));CVD(MKD$(32767));CVS(MKS$(0))
+  20 PRINT CVS(MKS$(1/3));CVS(MKS$(-32768));CVD(MKD$(1.5));CVI(MKI$(-3.7));CVI(MKI$(-32768))
+  30 PRINT MKS$("A"):PRINT MKD$("A"):PRINT MKI$("A"):PRINT MKI$(-32769):END
+  90 PRINT ERR;:RESUME NEXT
+  RUN
+  -7 -7  32767  0
+   .333333 -32768  1.5 -3 -32768
+   13  13  13  6
+  Ok
+END

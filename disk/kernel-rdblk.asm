@@ -176,10 +176,7 @@ kr_rec:
                 jr      nc, kr_cnt          ; within the record: CNT -= n
                 ld      hl, (RDBLK_DONE)    ; RS = 1, n > 1: DONE += n - 1,
                 add     hl, bc
-                dec     hl
-                ld      (RDBLK_DONE), hl
-                ld      h, b                ; CNT := 0 (B = 0): xfer_recdone counts the n-th
-                ld      l, b
+                call    kw_done             ; CNT := 0: xfer_recdone counts the n-th
 kr_cnt:
                 ld      (RDBLK_CNT), hl
                 ld      hl, (RDBLK_BUFPOS)
@@ -280,6 +277,8 @@ kw_adv:
                 ld      (RDBLK_DONE), hl    ; DONE += 512
                 pop     bc
                 djnz    kw_adv
+; kw_done: DONE := HL - 1, CNT := HL := 0 (B = 0). Out Cy = 0.
+kw_done:
                 dec     hl
                 ld      (RDBLK_DONE), hl    ; DONE -= 1: xfer_recdone counts the last
                 ld      h, b
@@ -352,12 +351,27 @@ u32_dbl:
                 call    $3042
                 jp      $269A               ; DAC += ARG
 
+; mk_sng -- DAC as a single. For an integer FRCSNG goes on in page 1, where this ROM is, so that one goes there itself.
+mk_sng:
+                ld      a,(FACTYP)
+                call    num_chk
+                jp      nc,$2FB2            ; FRCSNG
+                ld      hl,(FAC+2)
+                or      h                   ; (A = 2)
+                jp      p,udb_sng           ; (an unsigned word)
+                ex      de,hl
+                ld      hl,0
+                sbc     hl,de               ; CF = 0 from the or
+                call    udb_sng
+                ld      hl,FAC
+                set     7,(hl)              ; the sign
+                ret
 ; ms_mks / ms_mkd -- H.MKS / H.MKD: the argument as a single through the Math-Pack's FRCSNG ($2FB2), then the
 ; string of its packed bytes. A double is the single with four zero mantissa bytes appended, exact in this BCD
 ; form, so MKD$ widens here instead of calling FRCDBL, whose published address does not hold on every MSX1.
 ; Evidence: evidence/AE_fbmkd_acc.out (row mks).
 ms_mks:
-                call    $2FB2               ; FRCSNG
+                call    mk_sng
                 ld      c,4
                 jr      ms_mkstr
 ms_mkd:
@@ -365,7 +379,7 @@ ms_mkd:
                 cp      8
                 ld      c,a                 ; 8: already a double
                 jr      z,ms_mkstr
-                call    $2FB2               ; FRCSNG
+                call    mk_sng
                 ld      hl,0
                 ld      (FAC+4),hl
                 ld      (FAC+6),hl

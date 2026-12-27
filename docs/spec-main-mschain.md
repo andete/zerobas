@@ -68,7 +68,8 @@ Each family is one slice: built, its rows on both machines, one gate.
    are already on H.FIEL, H.LSET, H.RSET, H.DGET, H.MKS etc.; main's statements call those cells as KILL does).
    ✅ FIELD, LSET, RSET, GET, PUT built 2026-12-09 (basic/field.asm); main keeps SAVTXT as MS-BASIC does, which
    the disk ROM reads to find FIELD's text. GET / PUT enter H.DGET with BC = $0091 / $0006, as the VG-8020 does,
-   and the disk ROM takes the verb from C (a THEN / ELSE clause too).
+   and the disk ROM takes the verb from C (a THEN / ELSE clause too). The MSX2 and later have the same C for both; on every
+   generation the word above the text on the stack is $80xx for PUT and $00xx for GET, here too ([`dgetverb_probe.out`](../evidence/dgetverb_probe.out)).
 2. **OPEN and CLOSE**: PARD, NODE, NOFO (OPEN without FOR), NULO with E = the mode and HL = the free block; CLOSE is
    GETP then NTFL. CLEAR, MAXFILES and RUN close through the same path.
    ✅ Built 2026-12-09 (basic/files.asm ms_open, fdcc_disk): NOFO, the statement's end, NULO; NTFL for every disk

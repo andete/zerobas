@@ -1038,15 +1038,15 @@ f83_sskip:
 f83_rej:
                 pop     de                  ; CF is f83_char's
                 ret
-; ms_dget -- H.DGET, GET / PUT. Contract: disk/docs/hooks/H.DGET.md. The verb in C is kept in GP_FLAGS until
-; the transfer. `,n` is read with FRMEVL, then rnd_parse's domain; none is the next record, LOC + 1; record 0
+; ms_dget -- H.DGET, GET / PUT. Contract: disk/docs/hooks/H.DGET.md. The verb, bit 7 of slot 2 (set for PUT), is
+; kept in GP_FLAGS until the transfer. `,n` is read with FRMEVL, then rnd_parse's domain; none is the next record, LOC + 1; record 0
 ; is Illegal function call. DE = slot 4 on the way out.
 ms_dget:
                 ei
-                ld      a,c
-                ld      (GP_FLAGS),a        ; the verb, for mdg_xfer
                 ld      iy,6
                 call    chd_top             ; IX = past slot 2
+                ld      a,(ix-1)
+                ld      (GP_FLAGS),a        ; the verb, for mdg_xfer
                 ld      e,(ix+2)
                 ld      d,(ix+3)
                 push    de                  ; [slot 4]
@@ -1078,13 +1078,12 @@ mdg_nonum:
                 add     hl,de
                 ld      de,GP_RECNO
                 call    copy4
-                ld      hl,GP_RECNO
-                ld      b,4
+                ld      hl,GP_RECNO         ; at most $FFFFFFFE, for a failed transfer leaves n - 1: no carry past the 4th byte
 mdg_inc:
                 inc     (hl)
                 jr      nz,mdg_have
                 inc     hl
-                djnz    mdg_inc
+                jr      mdg_inc
 mdg_have:
                 ld      hl,GP_RECNO
                 ld      a,(hl)

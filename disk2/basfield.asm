@@ -197,7 +197,16 @@ tosingle:
         jp z,tmerr
         jr nc,ts_1
         ld hl,(DAC + 2)
-        jp td_1
+        bit 7,h
+        jp z,td_1               ; which takes a word without a sign
+        ex de,hl
+        ld hl,0
+        or a
+        sbc hl,de
+        call td_1
+        ld hl,DAC
+        set 7,(hl)
+        ret
 ts_1:   cp 4
         ret z
         ld a,(DAC + 4)

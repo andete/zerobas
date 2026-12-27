@@ -282,9 +282,9 @@ ms_getp:
 ; a float is truncated toward zero from its BCD digits here.
 ms_mki:
                 ld      a,(FACTYP)
-                cp      2
+                call    num_chk
                 ld      hl,(FAC+2)
-                jr      z,hkmi_store        ; an integer: DAC+2
+                jr      c,hkmi_store        ; an integer: DAC+2
                 call    fac_mag             ; HL = |x| truncated, CF = past 65535
                 jr      c,hkmi_ovf
                 ld      a,(FAC)
@@ -301,10 +301,9 @@ hkmi_neg:
                 ld      l,a
                 sbc     a,a
                 sub     h
-                ld      h,a                 ; (A = H)
+                ld      h,a                 ; (A = H, S = bit 7)
                 ; |x| 1..32768 negates to $FFFF..$8000 (bit 15 set), 0 stays 0, 32769..65535 to $7FFF..$0001
-                bit     7,h
-                jr      nz,hkmi_store
+                jp      m,hkmi_store
                 or      l
                 jr      nz,hkmi_ovf
 hkmi_store:
@@ -493,10 +492,6 @@ dsel_keep:
                 push    bc
                 call    dsel_bdos
                 jp      dbf_out             ; pop bc / de / hl, ret
-; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
-hkn_nf:
-                xor     a                   ; 0 = old file not found -> ERR 53
-                jp      hkn_done
 ; (BSAVE and BLOAD's H.PARD divert, disk/kernel-binio.asm.)
 ; mpd_div -- A = the drive. When BASIC's slot 3 is the word BSAVE's or BLOAD's name parse returns to (the call,
 ; not the statement: a THEN clause or a nested call is told apart as on the reference), it := BSV_STUB, a CALLF
@@ -982,6 +977,10 @@ kf_wait:
                 call    bios_in
                 call    $0156               ; KILBUF
                 jp      dirio_chget
+; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
+hkn_nf:
+                xor     a                   ; 0 = old file not found -> ERR 53
+                jp      hkn_done
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

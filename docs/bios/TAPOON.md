@@ -19,6 +19,9 @@ values (the VG-8020: A $10, BC $0000, HL $0000).
 
 zerobas does all of it the same (DE and port C's low nibble since D-TAPOONDE / D-TAPOONPORT, 2026-11-19).
 
+The motor first runs for 0.549 seconds without a tone. If interrupts were on they stay on until that silence is over, so `TIME` and the
+keys go on; then they are turned off ([`tapewave_probe.out`](../../evidence/tapewave_probe.out)).
+
 ## The specification
 
 References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface

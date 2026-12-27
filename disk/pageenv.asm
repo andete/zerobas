@@ -330,7 +330,6 @@ dos_handoff_keep:
                 ld      ($F30D), hl         ; DOS default: $F30D=01, $F30E=00 (date format)
                 scf                         ; Cy = 1 -> step-7 "load the system" entry
                 ; the boot sector's step-7 call, as at hsy_boot
-                ; z80flow: targets external reads=DE,HL,F
                 call    boot_callc          ; DOS disk JPs into MSXDOS.SYS (no return)
                 pop     af                  ; data disk returned: recover host $F23B
                 ld      ($F23B), a

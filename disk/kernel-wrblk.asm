@@ -418,7 +418,6 @@ wroe_part:
                 jp      c, fat_read_file_sector ; it holds the file's bytes: read it
                 call    dbuf_flush          ; past the end: not read, as both references (evidence/AE_verifydefault.out);
                 call    dbt_clr             ; the held sector goes out as the read would send it, and SECTOR_BUF names none
-                jr      frs_inc
 ; frs_inc: FAT_CLUSSEC += 1, Cy kept. Also the tail of fat_read_file_sector in disk.rom (basic/fat-prim-body.inc):
 ; every disk.rom caller of it tests Cy alone.
 frs_inc:

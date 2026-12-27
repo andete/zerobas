@@ -680,7 +680,7 @@ evidence/AE_m5_alloc.out	3d6319f6a192	m5alloc_probe.py			inferred	cite:todo/done
 evidence/AE_md_phydioerr-acceptance.out	5a2a38319c8b				unknown	
 evidence/AE_media_sweep.out	2c833784b905				unknown	
 evidence/AE_media_sweep_fix.out	5a2a38319c8b				unknown	
-evidence/AE_memboot_diff.out	f0dac4beebad	sysdata_diff.py			inferred	cite:todo/open/D-BOOTCELLS.md
+evidence/AE_memboot_diff.out	f0dac4beebad	sysdata_diff.py			inferred	cite:todo/done/D-BOOTCELLS.md
 evidence/AE_minusnot_live.out	e959b598d079				unknown	
 evidence/AE_mirror_page2.out	6698227da41e	scratchpad/xp1nonexp.py		Philips_VG_8020	stated	file
 evidence/AE_motor120.out	7bb61c2497f9	evidence/motorram_probe.py	--machine C-BIOS_MSX1_EU_REPACK_DISK > evidence/AE_motor120.out	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
@@ -2194,6 +2194,8 @@ evidence/asavespd_after.out	f65743bd3944				unknown
 evidence/asctape_pc.out	f65743bd3944				unknown	
 evidence/asctape_pc2.out	6930045ad030				unknown	
 evidence/asctape_pc3.out	6930045ad030				unknown	
+evidence/asctapeload_probe.out		evidence/asctapeload_probe.py			stated	file
+evidence/asctapeload_probe.py					n/a	
 evidence/asctok_end.bas	f65743bd3944				n/a	
 evidence/asctok_end.out	f65743bd3944				unknown	
 evidence/asctok_save.bas	f65743bd3944				n/a	
@@ -2891,6 +2893,8 @@ evidence/dget_probe.py	57b4558a624a				n/a
 evidence/dget_run.out	57b4558a624a				unknown	
 evidence/dget_run2.out	57b4558a624a				unknown	
 evidence/dget_run3.out	57b4558a624a				unknown	
+evidence/dgetverb_probe.out		evidence/dgetverb_probe.py			stated	file
+evidence/dgetverb_probe.py					n/a	
 evidence/dimbare_knives.py	81ac3f5228e7				n/a	
 evidence/dimedge2_probe.py	681ce39d2d6d				n/a	
 evidence/dimedge2_run.out	681ce39d2d6d	evidence/dimedge2_probe.py			stated	file
@@ -2992,7 +2996,7 @@ evidence/dos2k_fcbsys_220.out	3fd640a111b5	probes/dos2/dos2fcb.py	--record --f37
 evidence/dos2k_files_220.out	c7b7ccf71313	probes/dos2/dos2calls.py	--sets --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_format_220.out	3fd640a111b5	probes/dos2/dos2fmt.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_format_zb.out	1a3131276db2	probes/dos2/dos2fmt.py	--record --rom build/dos2.rom --machine zerobas_MSX2_EU_DISK; our kernel on disk.rom's driver	zerobas_MSX2_EU_DISK	stated	file
-evidence/dos2k_kanji.out		probes/dos2/dos2kanji.py	--record		stated	file
+evidence/dos2k_kanji.out	11463228fee5	probes/dos2/dos2kanji.py	--record		stated	file
 evidence/dos2k_map_220.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machine Philips_NMS_8250 -ext msxdos2; table = [slot, segments, free, system, user] per mapper	Philips_NMS_8250	stated	file
 evidence/dos2k_map_220_two.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machine Philips_NMS_8250 -ext msxdos2 -ext ram1mb; table = [slot, segments, free, system, user] per mapper	Philips_NMS_8250	stated	file
 evidence/dos2k_map_220_zb.out	3f4133cb3980	probes/dos2/dos2map.py	--record; -machine zerobas_MSX2_EU -ext msxdos2; table = [slot, segments, free, system, user] per mapper	zerobas_MSX2_EU	stated	file
@@ -4193,6 +4197,7 @@ evidence/mclread_probe.out	7158346b8ce6	evidence/mclread_probe.py			stated	file
 evidence/mclread_probe.py	7158346b8ce6				n/a	
 evidence/mdr_probe.py	e7bc1cc26c52				n/a	
 evidence/media_sweep.py	2c833784b905				n/a	
+evidence/memboot_diff.out		evidence/memboot_probe.py	&& python3 evidence/sysdata_diff.py /tmp/zerobas/memboot_keep/memboot_ref.log /tmp/zerobas/memboot_keep/memboot_zb.log		stated	file
 evidence/memboot_probe.py	f0dac4beebad				n/a	
 evidence/memman_cells.out	d4b6274a5a60				unknown	
 evidence/memman_cells_eu.out	d4b6274a5a60				unknown	
@@ -4731,11 +4736,11 @@ evidence/reclaim_probe.py	17b958db5868				n/a
 evidence/reclen2_knives.py	d371657f0a53				n/a	
 evidence/reclen2_probe.py	d371657f0a53				n/a	
 evidence/reclen_probe.py	f685abb86d2c				n/a	
-evidence/recslow_fdc.out	541dcd1e3184	recslow_fdc_probe.py			inferred	cite:todo/open/D-TAPEQ3.md
+evidence/recslow_fdc.out	541dcd1e3184	recslow_fdc_probe.py			inferred	cite:todo/done/D-TAPEQ3.md
 evidence/recslow_fdc_after.out	541dcd1e3184				unknown	
 evidence/recslow_fdc_probe.py	541dcd1e3184				n/a	
 evidence/recslow_host.py	541dcd1e3184				n/a	
-evidence/recslow_time.out	541dcd1e3184	recslow_time_probe.py			inferred	cite:todo/open/D-TAPEQ3.md
+evidence/recslow_time.out	541dcd1e3184	recslow_time_probe.py			inferred	cite:todo/done/D-TAPEQ3.md
 evidence/recslow_time_probe.py	541dcd1e3184				n/a	
 evidence/recwide_cf.out	9bc945dab8a0	recwide_probe.py			inferred	cite:docs/TODO-done.md
 evidence/recwide_cf2.out	9bc945dab8a0				unknown	
@@ -5206,6 +5211,8 @@ evidence/tapes_xmachine_Sony_HB-75P.out	9b4cf1f6e40d				unknown
 evidence/tapes_xmachine_Toshiba_HX-10.out	9b4cf1f6e40d				unknown	
 evidence/tapeskip_probe.out	d192b010f921	evidence/tapeskip_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeskip_probe.py	d192b010f921				n/a	
+evidence/tapestop_probe.out		evidence/tapestop_probe.py			stated	file
+evidence/tapestop_probe.py					n/a	
 evidence/tapetail_after.out	5c620c87aa86				unknown	
 evidence/tapetail_before.out	5c620c87aa86				unknown	
 evidence/tapetail_big.out	5c620c87aa86				unknown	
@@ -5215,6 +5222,8 @@ evidence/tapetail_knives_miss.out	5c620c87aa86	evidence/tapetail_knives.py			inf
 evidence/tapetail_s.out	5c620c87aa86				unknown	
 evidence/tapetail_witness.out	5c620c87aa86				unknown	
 evidence/tapetrace_probe.py	64903472fe19				n/a	
+evidence/tapewave_probe.out		evidence/tapewave_probe.py			stated	file
+evidence/tapewave_probe.py					n/a	
 evidence/tapin_margin.py	a8010f53e38b				n/a	
 evidence/tapin_margin_knives.py	a8010f53e38b				n/a	
 evidence/tapin_margin_postmove.out	2f4700f040aa	evidence/tapin_margin.py			inferred	name

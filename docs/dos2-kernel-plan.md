@@ -343,7 +343,7 @@ Evidence: [dos2k_basic_220.out](../evidence/dos2k_basic_220.out); the page [disk
 - A call on a handle keeps all sector buffers after a change of disk; a call with a path forgets the clean ones ([files.md](../disk2/docs/files.md#is-it-still-the-same-disk)).
 - ASCII's own files found three more differences, now repaired: the stack an interrupt uses, the flag for a volume name in function 5Bh, and open before read only.
   They run every session of zerobas-dos: `make dos2-check-original`.
-- MS-BASIC 2.0 and later do not tell GET from PUT in register C ([disk-basic.md](../disk2/docs/disk-basic.md#basic-1-and-the-later-ones)). `disk.rom` goes by C: D-DOS2KGETPUT.
+- MS-BASIC 2.0 and later do not tell GET from PUT in register C ([disk-basic.md](../disk2/docs/disk-basic.md#basic-1-and-the-later-ones)). The word on the stack above the text does, on every generation; `disk.rom` goes by it too.
 
 ### What step 9 found, and leaves for later
 
@@ -357,4 +357,7 @@ Evidence: [dos2k_boot_probe.out](../evidence/dos2k_boot_probe.out), [trbasiccpu.
 - Only 2.31 knows characters of two bytes in names. 2.20 and 2.30 take them as two letters, on a Japanese machine too.
 - The image of the page-3 part covered the end of the mapper variable table in the kernel's data segment when that part grew; ASCII's MSXDOS2.SYS then hung. The image now moves
   out of the way before the table is made.
+- With another maker's BASIC, `disk.rom` took PUT for GET from the MSX2 on, and gave a wrong number for `MKS$` and `MKD$` of an integer. Both are repaired; the DOS 2 ROM
+  lost the sign of a negative integer there.
+- A boot sector that goes back to BASIC restarts the ROM scan with the old timer hook and the stack far down. INIT and DOS 1 mode allow for both.
 - **Later:** 71 bytes of BASIC's memory (D-DOS2KTXTMAX), the stack at a boot sector in `disk.rom` (D-DOS2KBOOTSP).

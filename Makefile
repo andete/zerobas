@@ -188,7 +188,7 @@ dos2-check-basic: $(DOS2_ROM)
 	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM)
 # and on zerobas's own BASIC: the sessions that do not show free memory, FORMAT's menu or the drive's own errors
 dos2-check-basic-zb: $(DOS2_ROM)
-	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK files dirs calls program seqfile random killname copy errors full rootfull devices autoexec autoexec2 fields pathlen killname2 copy2 bufuse columns graphic twodisks twodisks2 twodisks3 linenums contabs devnames
+	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK files dirs calls program seqfile random killname copy errors full rootfull devices autoexec autoexec2 fields pathlen killname2 copy2 bufuse columns graphic twodisks twodisks2 twodisks3 linenums contabs devnames convert
 # disk.rom as the second disk ROM: our kernel on it, and beside kernel 2.20 against the HB-F700P's own disk ROM
 dos2-check-zb: $(DOS2_ROM) machines
 	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
@@ -544,8 +544,6 @@ diskdep-selftest:
 # --- The merged main ROM ---------------------------------------------------------
 # The 32 KB slot-0 main ROM: one assembly of C-BIOS's source (cbios/) with BASIC included
 # (cbios/src/main_msx1_eu.asm, tools/build_main.py).
-# CBIOS (an upstream C-BIOS checkout) is read only by z80flow's contract diff; nothing else builds from it.
-CBIOS ?= ~/projects/cbios
 CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # Real file rule so `machines` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
@@ -1028,33 +1026,6 @@ kwram: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_kwram.py --selftest
 	python3 probes/basic/basic_probe_kwram.py --negative --zb-machine $(MACHINE_DISK)
 	python3 probes/basic/basic_probe_kwram.py --zb-machine $(MACHINE_DISK)
-
-# --- System-variable SWEEP (the MSX work-area denominator, NOT a pass/fail gate) ---
-# The same shape as `kwsweep`, for the other surface that had no denominator: every
-# byte of the published work area $F380..$FFFE, on all three sides, in a baseline
-# state and after each stimulus -- docs/sysvar-msx1-coverage.md, spec
-# docs/spec-basic-sysvar-denominator.md.
-# It exists because zerobas keeps the last error code at $E1C5 and MSX's ERRFLG at
-# $F414 appears NOWHERE in this repo -- the standard address was never considered,
-# and that was found BY ACCIDENT while asking an unrelated question. There was no
-# list against which the question could have been asked.
-# Deliberately NOT a gate: its expected state is "N addresses diverge", so it exits
-# 0 with findings. Non-zero means the APPARATUS failed -- the echo guard (a stimulus
-# that never arrived reads as a three-way agreement and fails TOWARD "pass"),
-# C-INSTR (read_block disagreeing with a real PEEK), or C-REPRO (the sweep failing
-# to re-find the known $F414 row it was not told about).
-# ⚠️ --repeat is REFUSED below 2: it IS the volatility control, and the repeats are
-# JITTERED because openMSX is deterministic -- an unjittered repeat reports ZERO
-# volatile bytes in the whole work area, JIFFY included.
-# The denominator is generated from zerobas's C-BIOS copy's systemvars.asm
-# (cbios/src/systemvars.asm), admissible for published sysvar
-# addresses per docs/allowed-sources.md "Tooling / project-internal" -- a GENERATOR ONLY; every verdict comes
-# from measurement. Oracle-dependent (boots openMSX; needs your
-# VG-8020 and CF-3300 reference ROMs); NOT part of the emulator-free `unit-test`.
-sysvarsweep: machines $(DISK_TEST_DSK)
-	python3 probes/basic/basic_probe_sysvarsweep.py \
-	        --zb-machine $(MACHINE_DISK) --cbios cbios/src/systemvars.asm \
-	        $(if $(ONLY),--only '$(ONLY)',) $(if $(SIDES),--sides '$(SIDES)',)
 
 # --- Logical-operator characterization + gate (AND/OR/XOR/EQV/IMP/NOT) ------------
 # `logicops-characterize` is the MEASUREMENT run behind
@@ -2727,6 +2698,10 @@ startstate-acceptance: machines
 bootlogo-acceptance: machines
 	python3 -u evidence/bootvram_probe.py --check
 
+# --- dgetverb-acceptance: the word that tells the disk ROM's GET / PUT handler which of the two it is, and that both do their work ---
+dgetverb-acceptance: machines $(DISK_EMPTY_DSK)
+	python3 -u evidence/dgetverb_probe.py --check
+
 # --- spritereg-acceptance: PUT SPRITE, VDP(n)=, BASE(n)= and SCREEN's sprite size: the error, the registers, the table of addresses and
 # the sprite's bytes in video memory, against the VG-8020's and the NMS 8250's recorded answers.
 spritereg-acceptance: machines
@@ -3134,6 +3109,14 @@ initio-acceptance: machines
 # during TAPION / TAPIN / TAPOUT (Cy, INTFLG, the key still down on return).
 tapebios-acceptance: machines
 	python3 probes/tape/bios_probe_tapdiff.py
+
+# --- tapewave-acceptance: what CSAVE puts on the tape: the silences around a block and the tones, at 1200 and 2400 baud ---
+tapewave-acceptance: machines
+	python3 -u evidence/tapewave_probe.py --check
+
+# --- tapestop-acceptance: CTRL+STOP at 13 moments of a tape: in the silences, the leaders and the data ---
+tapestop-acceptance: machines
+	python3 -u evidence/tapestop_probe.py --check
 
 # --- drvinf-acceptance: DRVINF ($FB21 / $FB22) as Disk BASIC reads it (D-DRVCOUNT) -------
 # The drive count must be the CF-3300's: main's DISKSLOT_OK `inc` made it 3 (2026-11-13).
@@ -4792,7 +4775,7 @@ clean:
         biosregs-acceptance txtceil-acceptance \
         input-acceptance error-acceptance tabs-acceptance idioms-acceptance prompt-acceptance drawings-acceptance error-trap-acceptance stop-trap-acceptance strig-trap-acceptance key-trap-acceptance sprite-trap-acceptance intarg-acceptance abort-acceptance direct-ctrl-acceptance sound-acceptance play-acceptance play-trace-acceptance beep-acceptance float-acceptance math-acceptance \
         \
-        graphics-acceptance kwsweep kwtime kwram sysvarsweep fat-error-acceptance \
+        graphics-acceptance kwsweep kwtime kwram fat-error-acceptance \
         logicops-characterize cursor-characterize cursor-acceptance \
         curgeo-characterize curgeo-acceptance expwrap-acceptance posdummy-acceptance errtxt60-acceptance \
         binfre-characterize binfre-acceptance \
@@ -4854,33 +4837,4 @@ gates-fast:
 morning:
 	python3 tools/morning.py $(MORNING_ARGS)
 
-# --- z80flow: register contracts (tools/z80flow/README.md) --------------------
-# Static control-flow + liveness analysis of the built images (main,
-# disk.rom): what each routine reads, what it changes, and which of those changes
-# its callers rely on. Hand facts the analysis cannot settle are `; z80flow:`
-# markers next to the code they describe. Opt-in, emulator-free, ~1 min a run.
-#   make contract NAME=cmp16_bits     one routine's contract, before reworking it
-#   make contract-diff BASE=<rev>     what changed since <rev>; exit 1 on `broken`
-#   make contracts                    every routine -> build/contracts.json
-Z80FLOW       := PYTHONPATH=tools/z80flow python3 -m z80flow
-Z80FLOW_DEPS  := $(MAIN_ROM) $(RELOC_SYM) $(DISK_ROM)
-
-contract: $(Z80FLOW_DEPS)
-	@test -n "$(NAME)" || { echo "usage: make contract NAME=<routine> [NAME='a b']"; exit 2; }
-	$(Z80FLOW).contracts show . $(NAME)
-
-contracts: $(Z80FLOW_DEPS)
-	$(Z80FLOW).contracts dump . $(BUILD)/contracts.json
-
-contract-diff: $(Z80FLOW_DEPS)
-	@test -n "$(BASE)" || { echo "usage: make contract-diff BASE=<rev>"; exit 2; }
-	$(Z80FLOW).contracts diff-rev . $(BASE) $(CBIOS)
-
-z80flow-report: $(Z80FLOW_DEPS)
-	$(Z80FLOW).run_zerobas --zerobas . --out $(BUILD)/z80flow
-
-z80flow-selftest:
-	cd tools/z80flow && python3 -m unittest discover -s tests
-
 .PHONY: morning
-.PHONY: contract contracts contract-diff z80flow-report z80flow-selftest

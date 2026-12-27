@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (124)
+## Open (111)
 
 ### TIER 1 (11)
 
@@ -37,18 +37,15 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOS2KDRIVES — several disk interfaces in one machine, and two real drives** -> [D-DOS2KDRIVES](todo/open/D-DOS2KDRIVES.md) <!-- item:open/D-DOS2KDRIVES -->
 - [ ] **D-DOS2KTXTMAX — 71 bytes of BASIC's memory stay unused under MSX-DOS 2** -> [D-DOS2KTXTMAX](todo/open/D-DOS2KTXTMAX.md) <!-- item:open/D-DOS2KTXTMAX -->
 
-### TIER 4 (11)
+### TIER 4 (8)
 
 - [ ] **D-DISKTURN — On an MSX2 `SAVE`, a new file and `BLOAD` wait for turns of the disk; `DSKF` is slow everywhere** -> [D-DISKTURN](todo/open/D-DISKTURN.md) <!-- item:open/D-DISKTURN -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
-- [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
 - [ ] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
-- [ ] **D-SWEEPCTL — `make sysvarsweep` stops at its own control: it watches a cell that is not there any more** -> [D-SWEEPCTL](todo/open/D-SWEEPCTL.md) <!-- item:open/D-SWEEPCTL -->
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
-- [ ] **D-DOS2KGETPUT — `disk.rom` on another BASIC than ours: PUT may act as GET, and MKS$ / MKD$ may go wrong** -> [D-DOS2KGETPUT](todo/open/D-DOS2KGETPUT.md) <!-- item:open/D-DOS2KGETPUT -->
 - [ ] **D-DOS2KPRIMARY — the DOS 2 kernel stays with the mapper in page 3; kernel 2.20 moves to the largest one** -> [D-DOS2KPRIMARY](todo/open/D-DOS2KPRIMARY.md) <!-- item:open/D-DOS2KPRIMARY -->
 
 ### TIER 5 (7)
@@ -57,14 +54,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PUTCHRKANA — sub-ROM PUTCHR with the Z flag clear converts romaji to kana; ours puts the letter in as it is** -> [D-PUTCHRKANA](todo/open/D-PUTCHRKANA.md) <!-- item:open/D-PUTCHRKANA -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
-- [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
+- [ ] **D-ASCTAPESPD — SAVE ,A on a disk takes 5.7 s where the CF-3300 takes 1.5** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 - [ ] **D-DATEDEL — The start-up date question is read with BASIC's line editor; the reference uses MSX-DOS's** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 
-### TIER 6 (54)
+### TIER 6 (50)
 
 - [ ] **D-FNAMEODD — two odd file names: `":"` without a disk, and `"A B"` with one** -> [D-FNAMEODD](todo/open/D-FNAMEODD.md) <!-- item:open/D-FNAMEODD -->
-- [ ] **D-Z80FLOWADDR — `make z80flow-report` stops: its hand-written addresses are old** -> [D-Z80FLOWADDR](todo/open/D-Z80FLOWADDR.md) <!-- item:open/D-Z80FLOWADDR -->
 - [ ] **D-CLEARTOP — After `CLEAR n,address` the VG-8020 has one more byte of string space, until a collection** -> [D-CLEARTOP](todo/open/D-CLEARTOP.md) <!-- item:open/D-CLEARTOP -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
@@ -98,9 +94,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DATARESUME — After a bad DATA item, RESUME to a READ that starts its line keeps the DATA line's number** -> [D-DATARESUME](todo/open/D-DATARESUME.md) <!-- item:open/D-DATARESUME -->
 - [ ] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's** -> [D-TEXTAF](todo/open/D-TEXTAF.md) <!-- item:open/D-TEXTAF -->
 - [ ] **D-SLACK — A new file's never-written records hold different garbage** -> [D-SLACK](todo/open/D-SLACK.md) <!-- item:open/D-SLACK -->
-- [ ] **PLAY zeroes the other voices' amplitudes on the VG-8020, not here** -> [X-A-PLAY-ZEROES-THE-OTHER-VOICES](todo/open/X-A-PLAY-ZEROES-THE-OTHER-VOICES.md) <!-- item:open/X-A-PLAY-ZEROES-THE-OTHER-VOICES -->
 - [ ] **OUTDLP on a non-MSX printer (NTMSXP $F417 != 0): the hiragana to katakana transform is unmeasured** -> [X-OUTDLP-ON-A-NON-MSX-PRINTER](todo/open/X-OUTDLP-ON-A-NON-MSX-PRINTER.md) <!-- item:open/X-OUTDLP-ON-A-NON-MSX-PRINTER -->
-- [ ] **SCREEN 3 leaves unused VRAM unlike the VG-8020** -> [X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE](todo/open/X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE.md) <!-- item:open/X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE -->
 - [ ] **A BASIC output file and $F37D RDRND / WRRND in one program** -> [X-A-BASIC-OUTPUT-FILE-AND-F37D](todo/open/X-A-BASIC-OUTPUT-FILE-AND-F37D.md) <!-- item:open/X-A-BASIC-OUTPUT-FILE-AND-F37D -->
 - [ ] **The NMS 1200 disk ROM beeps at boot (R0 = $55 at a cartridge's INIT); zerobas's does not** -> [X-THE-NMS-1200-DISK-ROM-BEEPS](todo/open/X-THE-NMS-1200-DISK-ROM-BEEPS.md) <!-- item:open/X-THE-NMS-1200-DISK-ROM-BEEPS -->
 - [ ] **D-FMTERR — FORMAT's dialogue off the happy path is unmeasured** -> [D-FMTERR](todo/open/D-FMTERR.md) <!-- item:open/D-FMTERR -->
@@ -111,30 +105,23 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-SECBUF — SECBUF ($F34D) is 0 on zerobas DISK; the CF-3300 sets $EF95, the NMS 1200 $EF97** -> [D-SECBUF](todo/open/D-SECBUF.md) <!-- item:open/D-SECBUF -->
 - [ ] **D-SYSBOOTERR — CALL SYSTEM with MSXDOS.SYS deleted: CF-3300 loops on Boot error; zerobas restarts** -> [D-SYSBOOTERR](todo/open/D-SYSBOOTERR.md) <!-- item:open/D-SYSBOOTERR -->
 - [ ] **D-SYSLATE — MSX-DOS disk inserted after power-on: CALL SYSTEM restarts BASIC on CF-3300, errors here** -> [D-SYSLATE](todo/open/D-SYSLATE.md) <!-- item:open/D-SYSLATE -->
-- [ ] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-DOCGAPS — Gaps found while writing the disk docs: what no measurement covers yet** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/open/D-F1D6CELLS.md) <!-- item:open/D-F1D6CELLS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 
-### APPARATUS (17)
+### APPARATUS (11)
 
-- [ ] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
 - [ ] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
 - [ ] **Capture on a done sentinel: the program announces completion instead of fixed-time budgets** -> [X-CAPTURE-ON-A-DONE-SENTINEL](todo/open/X-CAPTURE-ON-A-DONE-SENTINEL.md) <!-- item:open/X-CAPTURE-ON-A-DONE-SENTINEL -->
-- [ ] **A probe with an honest rc that no battery collects is not an oracle** -> [X-A-PROBE-WITH-AN-HONEST-RC](todo/open/X-A-PROBE-WITH-AN-HONEST-RC.md) <!-- item:open/X-A-PROBE-WITH-AN-HONEST-RC -->
 - [ ] **A linear predecessor walk stops at ENDIF and calls it an instruction** -> [X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT](todo/open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT.md) <!-- item:open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT -->
 - [ ] **Two fat-error gaps left by the 8-of-8 closure** -> [X-TWO-FAT-ERROR-GAPS-LEFT-BY](todo/open/X-TWO-FAT-ERROR-GAPS-LEFT-BY.md) <!-- item:open/X-TWO-FAT-ERROR-GAPS-LEFT-BY -->
 - [ ] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
-- [ ] **Nine acceptance rows still need a refusal cut, one per path** -> [X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A](todo/open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A.md) <!-- item:open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A -->
-- [ ] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** -> [X-THE-BATTERY-IS-NOW-846-S](todo/open/X-THE-BATTERY-IS-NOW-846-S.md) <!-- item:open/X-THE-BATTERY-IS-NOW-846-S -->
 - [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
-- [ ] **lof-acceptance intermittent oracle drift: two sightings, nothing since** -> [X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO](todo/open/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO.md) <!-- item:open/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO -->
 - [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
 - [ ] **D-KNIFEROWS — A knife harness scores the rows a crashed probe never printed as unmoved** -> [D-KNIFEROWS](todo/open/D-KNIFEROWS.md) <!-- item:open/D-KNIFEROWS -->
 - [ ] **The --say surface is still un-gated outside ONLY=lnrd-** -> [X-THE-SAY-SURFACE-IS-STILL-UN](todo/open/X-THE-SAY-SURFACE-IS-STILL-UN.md) <!-- item:open/X-THE-SAY-SURFACE-IS-STILL-UN -->
-- [ ] **A --say row with no brackets cannot have a reading** -> [X-A-SAY-ROW-WITH-NO-BRACKETS](todo/open/X-A-SAY-ROW-WITH-NO-BRACKETS.md) <!-- item:open/X-A-SAY-ROW-WITH-NO-BRACKETS -->
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 - [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
 
@@ -159,8 +146,21 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (350)
+## Done (364)
 
+- [x] **D-DOS2KGETPUT — `disk.rom` on another BASIC than ours: PUT may act as GET, and MKS$ / MKD$ may go wrong** -> [D-DOS2KGETPUT](todo/done/D-DOS2KGETPUT.md) <!-- item:done/D-DOS2KGETPUT -->
+- [x] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/done/D-BOOTCELLS.md) <!-- item:done/D-BOOTCELLS -->
+- [x] **D-SWEEPCTL — `make sysvarsweep` stops at its own control: it watches a cell that is not there any more** -> [D-SWEEPCTL](todo/done/D-SWEEPCTL.md) <!-- item:done/D-SWEEPCTL -->
+- [x] **D-Z80FLOWADDR — `make z80flow-report` stops: its hand-written addresses are old** -> [D-Z80FLOWADDR](todo/done/D-Z80FLOWADDR.md) <!-- item:done/D-Z80FLOWADDR -->
+- [x] **PLAY zeroes the other voices' amplitudes on the VG-8020, not here** -> [X-A-PLAY-ZEROES-THE-OTHER-VOICES](todo/done/X-A-PLAY-ZEROES-THE-OTHER-VOICES.md) <!-- item:done/X-A-PLAY-ZEROES-THE-OTHER-VOICES -->
+- [x] **SCREEN 3 leaves unused VRAM unlike the VG-8020** -> [X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE](todo/done/X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE.md) <!-- item:done/X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE -->
+- [x] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names** -> [D-TAPEQ3](todo/done/D-TAPEQ3.md) <!-- item:done/D-TAPEQ3 -->
+- [x] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/done/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:done/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
+- [x] **A probe with an honest rc that no battery collects is not an oracle** -> [X-A-PROBE-WITH-AN-HONEST-RC](todo/done/X-A-PROBE-WITH-AN-HONEST-RC.md) <!-- item:done/X-A-PROBE-WITH-AN-HONEST-RC -->
+- [x] **Nine acceptance rows still need a refusal cut, one per path** -> [X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A](todo/done/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A.md) <!-- item:done/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A -->
+- [x] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** -> [X-THE-BATTERY-IS-NOW-846-S](todo/done/X-THE-BATTERY-IS-NOW-846-S.md) <!-- item:done/X-THE-BATTERY-IS-NOW-846-S -->
+- [x] **lof-acceptance intermittent oracle drift: two sightings, nothing since** -> [X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO](todo/done/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO.md) <!-- item:done/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO -->
+- [x] **A --say row with no brackets cannot have a reading** -> [X-A-SAY-ROW-WITH-NO-BRACKETS](todo/done/X-A-SAY-ROW-WITH-NO-BRACKETS.md) <!-- item:done/X-A-SAY-ROW-WITH-NO-BRACKETS -->
 - [x] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/done/D-BD2FRAGILE.md) <!-- item:done/D-BD2FRAGILE -->
 - [x] **D-TMORDER — A type mismatch is raised at a different point of the expression than on the VG-8020** -> [D-TMORDER](todo/done/D-TMORDER.md) <!-- item:done/D-TMORDER -->
 - [x] **D-GRPPRTSETC — GRPPRT draws each set glyph bit as one SETC; GRPPRT.md R-GP-VRAM says otherwise** -> [D-GRPPRTSETC](todo/done/D-GRPPRTSETC.md) <!-- item:done/D-GRPPRTSETC -->
@@ -511,3 +511,4 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [x] **D-EJECTOPEN — OPEN FOR INPUT of an existing file with the disk taken out said nothing; both references Disk...** -> [D-EJECTOPEN](todo/done/D-EJECTOPEN.md) <!-- item:done/D-EJECTOPEN -->
 - [x] **D-INITSLOT — As a cartridge on an MSX2 with Microsoft's BIOS the disk ROM took slot $3F: nothing installed** -> [D-INITSLOT](todo/done/D-INITSLOT.md) <!-- item:done/D-INITSLOT -->
 - [x] **D-DOSCI — The MSX-DOS suites run in CI on zerobas-dos's boot disk** -> [D-DOSCI](todo/done/D-DOSCI.md) <!-- item:done/D-DOSCI -->
+- [x] **D-PUTMSX2 — With our disk ROM in a real MSX2 or later, PUT reads instead of writing** -> [D-PUTMSX2](todo/done/D-PUTMSX2.md) <!-- item:done/D-PUTMSX2 -->

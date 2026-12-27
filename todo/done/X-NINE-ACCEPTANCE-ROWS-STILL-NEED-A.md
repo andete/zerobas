@@ -1,4 +1,4 @@
-- [ ] **Nine acceptance rows still need a refusal cut, one per path** Filed
+- [x] **Nine acceptance rows still need a refusal cut, one per path** Filed
       2026-08-17 by D-GATEBLIND round 5 (§20). `M-PSETOFF` and `M-DRWSCALE` proved
       the shape works — an off-screen `PSET` made to raise reddens
       `pset_offscr_ok`, and a narrowed `S` bound reddens `scale255ok`/`scale0` —
@@ -135,3 +135,4 @@
       checks — now with evidence that no cheaper arm exists at the clip site.
       🎚️ APPARATUS — refusal cuts
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).
+      ✅ **CLOSED 2026-12-27** (Joost: "yes, remove sysvarsweep and close those six"): three have their cut, and the other six were shown to have no cheap one.

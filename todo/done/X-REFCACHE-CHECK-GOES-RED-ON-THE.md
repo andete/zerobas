@@ -1,4 +1,4 @@
-- [ ] **refcache-check goes red on the calendar, and the retry arm calls it real**
+- [x] **refcache-check goes red on the calendar, and the retry arm calls it real**
       🎚️ APPARATUS — a time-dependent red is indistinguishable from a
       regression at the moment you have to decide whether to commit.
       🤖 **AUTONOMOUS** — no ruling needed.
@@ -99,3 +99,4 @@
       mutation discipline this item's own D-REFRACE entry had to learn.
       ⚠️ **THE ROOT CAUSE OF THE FILED RED IS STILL OPEN** — this fixes what the
       battery SAYS about it, not why the store aged out. The item stays open.
+      ✅ **CLOSED 2026-12-27** (Joost: "yes, remove sysvarsweep and close those six"): not seen again; should it come back, the message names the entry, its age and why it stayed.

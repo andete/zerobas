@@ -80,6 +80,9 @@ ROWS = [
                                                  # first run's XPASS, 2026-12-04): the menu that follows
     ("mki", ['PRINT "[";CVI(MKI$(258));"]"'], "["),
     ("mks", ['PRINT "[";CVS(MKS$(1.5));CVD(MKD$(-2.25));LEN(MKS$(1));LEN(MKD$(1));"]"'], "["),
+    ("mksint", ['PRINT "[";CVS(MKS$(7));CVD(MKD$(-7));CVS(MKS$(32767));"]"'], "["),
+    ("mkstr", ['PRINT MKS$("A")'], "Type mismatch"),
+    ("mkistr", ['PRINT MKI$("A")'], "Type mismatch"),
     # The channel layer in MS-BASIC's hook convention (D-FOREIGNCHAN): LOAD (tokenised, then `,R`), OPEN FOR
     # INPUT, a missing file. PROG3.BAS is `10 PRINT "[3h]"`, HI.TXT one line (disk/test720.dsk).
     ("load", ['LOAD"PROG3.BAS"', 'LIST'], '"[3h]"'),

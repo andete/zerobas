@@ -347,7 +347,7 @@ arguments in [basic/clear.asm](../../basic/clear.asm).
 - `make chancost-characterize`, `make fcbhdr-acceptance` — a file channel's
   cost and block.
 - `make fcb0-acceptance` — channel 0's block, the stride and the blocks' order.
-- `make sysvarsweep`, `make kwram` — the documented work-area cells, and RAM
-  usage per keyword, against the reference.
+- `make kwram` — RAM usage per keyword, against the reference.
+- [`memboot_diff.out`](../../evidence/memboot_diff.out) — the work area after power-on beside the VG-8020's.
 - `tests/test_hstke.py` (in `make unit-test`) — the stack hook is called with
   every register kept, from `NEW` and not from the early reset at start-up.

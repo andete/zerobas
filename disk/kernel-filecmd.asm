@@ -365,9 +365,8 @@ de_name:
                 inc     hl                  ; bytes are printable, so the OR of the three is
                 or      (hl)                ; exactly ' ' only when all three are spaces
                 cp      ' '
+                jr      z,de_dot
                 ld      a,'.'
-                jr      nz,de_dot
-                ld      a,' '
 de_dot:
                 call    df_out
                 pop     hl

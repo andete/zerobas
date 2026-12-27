@@ -256,6 +256,5 @@ the type table, which `ex_deftype` ([basic/usr.asm](../../basic/usr.asm)) fills.
   and a program edit clearing simple variables.
 - `make arrdim-acceptance` — the array size limit and the number of dimensions.
 - `make namspc-acceptance`, `make lnblank-acceptance` — spaces and dots in names.
-- `make sysvarsweep` — the published work-area variables, `DEFTBL` among them.
 - `make kwsweep` and `make kwram` — the everyday and error rows of `LET`, `DIM`,
   `ERASE`, the `DEF` statements and `VARPTR`, and the RAM-usage comparison.

@@ -18,8 +18,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools", "z80flow"))
-from z80flow.decode import decode  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from z80_decode import decode  # noqa: E402
 
 ROMS = (("build/zerobas-main-eu.rom", "build/basic-reloc.sym"), ("build/msx2/main.rom", "build/msx2/main.sym"),
         ("build/msx2+/main.rom", "build/msx2+/main.sym"), ("build/msxtr/main.rom", "build/msxtr/main.sym"))

@@ -1,0 +1,28 @@
+# command: python3 -u evidence/memboot_probe.py && python3 evidence/sysdata_diff.py /tmp/zerobas/memboot_keep/memboot_ref.log /tmp/zerobas/memboot_keep/memboot_zb.log
+# VG-8020 against zerobas_MSX1_EU, no cartridge, 12 s after power-on
+cell      name                ref                      zerobas
+$F663   1  FACTYP              03                       08
+$F67A   1  TEMPPOOL            04                       00
+$F698   1  RVDESC              04                       00
+$F7F6   8  FAC                 00007AF600000000         4528815000000000
+$FD0A   1  ZB_HOST             00                       42
+
+76 differing byte(s) in cells zerobas does not name:
+  $F3EC-$F3EC  ref C3  zb 00
+  $F3EF-$F3EF  ref C3  zb 00
+  $F3F5-$F3F7  ref FF0101  zb 000239
+  $F654-$F654  ref 00  zb C8
+  $F656-$F658  ref 000000  zb 416A42
+  $F65A-$F65F  ref 000000000000  zb 9A6BA0F0E16F
+  $F67B-$F67C  ref D73F  zb 0000
+  $F699-$F69A  ref D73F  zb 0000
+  $F6A8-$F6A8  ref 80  zb 00
+  $F74C-$F74D  ref E4F6  zb 0000
+  $F7C6-$F7CB  ref 203238383135  zb 000000000000
+  $F7EE-$F7F3  ref 000000000000  zb 203238383135
+  $F806-$F80A  ref 0000000000  zb 0208080105
+  $FBCA-$FBCB  ref 00F4  zb 0501
+  $FC20-$FC3F  ref 75746F202020676F746F2020206C6973  zb 00000000000000000000000000000000
+  $FC9E-$FC9E  ref 1F  zb 54
+  $FCA2-$FCA2  ref E1  zb AC
+  $FCC8-$FCC8  ref 0F  zb 00

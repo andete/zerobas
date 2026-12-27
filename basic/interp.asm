@@ -411,7 +411,6 @@ es_go:
                 push    hl
                 ex      de,hl
                 rst     $10
-                ; z80flow: table stmt_table 88
                 ret
 es_noword:
                 ld      a,c

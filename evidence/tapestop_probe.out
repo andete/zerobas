@@ -1,0 +1,17 @@
+# command: python3 evidence/tapestop_probe.py
+Philips_VG_8020     0.5 stops
+Philips_VG_8020     1.5 stops
+Philips_VG_8020     2.5 stops
+Philips_VG_8020     3.5 stops
+Philips_VG_8020     4.5 stops
+Philips_VG_8020     5.5 stops
+Philips_VG_8020     6.5 stops
+Philips_VG_8020     7.5 stops
+Philips_VG_8020     8.5 stops
+Philips_VG_8020     9.5 stops
+Philips_VG_8020    10.5 stops
+Philips_VG_8020    11.5 stops
+Philips_VG_8020    12.5 stops
+zerobas_MSX1_EU    13 of 13 moments as the Philips_VG_8020
+zerobas_MSX2_EU    13 of 13 moments as the Philips_VG_8020
+PASS

@@ -161,8 +161,7 @@ dnb_ok_x:
 dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-errtext.asm)
 ; mdg_xfer -- ms_dget's transfer (disk/fat.asm), through the kernel's block I/O as the CF-3300's Disk BASIC
 ; does it: the FCB's record size := the file's LEN, its random record already n - 1 (mdg_have), the DTA :=
-; the record (block+9), then one record by WRBLK (PUT, the hook's C = $06) or RDBLK (GET, $91; bit 7 in
-; GP_FLAGS). A refusal raises the pending disk error, else Disk full (PUT) or Input past end (GET: nothing
+; the record (block+9), then one record by WRBLK (PUT, bit 7 of GP_FLAGS set) or RDBLK (GET). A refusal raises the pending disk error, else Disk full (PUT) or Input past end (GET: nothing
 ; at the record; a record that runs past the end comes back padded, as RDBLK pads it).
 ; Evidence: evidence/AE_basbdos_regs.out (record size 32, RR = n - 1, HL = 1).
 mdg_xfer:
@@ -177,8 +176,8 @@ mdg_xfer:
                 ld      hl,1
                 ld      a,(GP_FLAGS)
                 push    ix
-                rla                         ; CF = GET
-                jr      c,mdg_get
+                rla                         ; CF = PUT
+                jr      nc,mdg_get
                 call    wrblk_body          ; A = 0 written, 1 full, 2 I/O
                 ld      c,66                ; Disk full
                 jr      mdg_fin

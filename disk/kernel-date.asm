@@ -25,7 +25,6 @@ boot_callc:
                 ld      (BASENT_REQ), hl
                 ld      de, $F368       ; DE / HL as the CF-3300 hands them
                 ld      hl, $F323       ; to the boot code at both steps
-                ; z80flow: targets external reads=DE,HL,F
                 call    BOOT_ENTRY      ; (data-disk default RET NC returns here)
                 pop     hl
                 ld      (BASENT_REQ), hl

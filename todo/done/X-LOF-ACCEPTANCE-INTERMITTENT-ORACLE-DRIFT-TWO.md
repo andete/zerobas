@@ -1,4 +1,4 @@
-- [ ] **lof-acceptance intermittent oracle drift: two sightings, nothing since** Sighting 3 has not occurred across EIGHT consecutive slices
+- [x] **lof-acceptance intermittent oracle drift: two sightings, nothing since** Sighting 3 has not occurred across EIGHT consecutive slices
       (D-PINDATA, D-INJSINK, D-ROMJUDGE, D-DSKJUDGE, D-CITEJUDGE, D-DOCJUDGE,
       D-BYTEJUDGE, D-REVJUDGE — the last at 45 cases, 0 oracle drift, whole log
       captured, 59 lines). A third IS a finding to
@@ -15,3 +15,4 @@
       when it comes.
       🎚️ APPARATUS — oracle flake
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).
+      ✅ **CLOSED 2026-12-27** (Joost: "yes, remove sysvarsweep and close those six"): never seen a third time, and the reference's answers are recorded now, so they cannot drift.

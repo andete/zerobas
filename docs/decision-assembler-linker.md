@@ -53,7 +53,7 @@ addresses. Of the usual Z80 toolchains, only WLA-DX does that by itself.
   distance.
 - **The tool layer is built on pasmo's output.** About 280 Python files mention a `.sym` file: tests, tools,
   probes and scratchpad scripts. `space_profile.py` and two others read pasmo's `-d` trace. Every audit, the
-  dead-code check, `z80flow` and the knives would have to be rebased.
+  dead-code check and the knives would have to be rebased.
 - **C-BIOS.** C-BIOS builds with pasmo (`Z80_ASSEMBLER?=pasmo`), and what we port upstream must be plain source
   they can take. On another assembler, every port becomes a translation.
 - **CI and users.** CI deliberately builds with the distribution's pasmo 0.5.3 (D-PASMO053), and the

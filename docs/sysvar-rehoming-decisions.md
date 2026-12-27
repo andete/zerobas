@@ -11,12 +11,9 @@ each: honour the published address, or state why not.
 
 Spec [`spec-basic-sysvar-rehoming.md`](spec-basic-sysvar-rehoming.md) (sign-off
 in §9), measurement [`sysvar-msx1-coverage.md`](sysvar-msx1-coverage.md),
-probe [`../probes/basic/basic_probe_sysvarsweep.py`](../probes/basic/basic_probe_sysvarsweep.py).
-Reproduce every number below with:
-
-```bash
-make sysvarsweep ONLY=s1-err,s6-armed,s7-fired,s8-str4,s9-str20,s10-defint,s11-defstr,s12-scal1,s13-scal3
-```
+probe [`../probes/basic/basic_probe_sysvarsweep.py`](https://github.com/andete/zerobas/blob/f98d780f5/probes/basic/basic_probe_sysvarsweep.py).
+The probe was removed on 2026-12-27, when every
+decision below had long been carried out.
 
 **The decision itself lives beside each equate in
 [`../basic/sysvars.inc`](../basic/sysvars.inc)** — that is the deliverable. This

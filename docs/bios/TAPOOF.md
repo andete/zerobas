@@ -11,11 +11,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`TAPOOF` stops the motor (port C bit 4 := 1) and returns with interrupts **on**; A, F, BC, DE and
-HL are kept.
+`TAPOOF` waits 0.549 seconds without a tone, stops the motor (port C bit 4 := 1) and returns with interrupts **on**; A, F, BC,
+DE and HL are kept.
 
-zerobas does the same (D-TAPOOFBIT5 / D-TAPOFFREGS, 2026-11-19): its trailing carrier ends with the
-cassette output back where it was on entry, and A, F, BC, DE and HL are kept.
+zerobas does the same. The wait is measured from the port writes of a `CSAVE`
+([`tapewave_probe.out`](../../evidence/tapewave_probe.out)).
 
 ## The specification
 

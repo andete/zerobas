@@ -394,7 +394,6 @@ hsy_boot:
                 or      a                   ; Cy = 0: the step-5 call
                 ; CALL SYSTEM calls the boot sector it just read: code from the disk, in no image;
                 ; the boot protocol hands it Cy, and DE / HL as on the CF-3300
-                ; z80flow: targets external reads=DE,HL,F
                 call    BOOT_ENTRY
                 ld      a,1
                 ld      ($F340),a           ; MSX-DOS's cold/warm seed: WARM

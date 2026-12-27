@@ -6,7 +6,8 @@ for the 16 ops and zerobas does not, named from C-BIOS's systemvars.asm (the
 sysvar denominator's own generator), with any D-REHOME verdict attached.
 
 Offline: reads scratchpad/ramfoot_run.out, runs no emulator. The names are a
-LABEL for a byte, never a verdict (sysvarsweep's rule)."""
+LABEL for a byte, never a verdict (sysvarsweep's rule).
+Runs on commit f98d780f5 and before: it imports basic_probe_sysvarsweep.py, which is gone since."""
 import os
 import re
 import sys

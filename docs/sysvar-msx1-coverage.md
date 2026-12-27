@@ -6,13 +6,10 @@ SPDX-License-Identifier: BSD-2-Clause
 # MSX work-area coverage — the system-variable DENOMINATOR
 
 Measured 2026-08-01 on three sides (Philips VG-8020, National CF-3300, zerobas
-repack) at `--repeat 2`, boot-per-case, jittered. Reproduce with:
+repack) at `--repeat 2`, boot-per-case, jittered. The probe was removed on 2026-12-27, its work done; what the cells
+hold after power-on is in [`memboot_diff.out`](../evidence/memboot_diff.out).
 
-```bash
-make sysvarsweep
-```
-
-Probe [`../probes/basic/basic_probe_sysvarsweep.py`](../probes/basic/basic_probe_sysvarsweep.py),
+Probe [`../probes/basic/basic_probe_sysvarsweep.py`](https://github.com/andete/zerobas/blob/f98d780f5/probes/basic/basic_probe_sysvarsweep.py),
 spec [`spec-basic-sysvar-denominator.md`](spec-basic-sysvar-denominator.md).
 This is a **coverage report, not a pass/fail gate** — the same standing as
 [`kwsweep-msx1-coverage.md`](kwsweep-msx1-coverage.md). A non-zero exit means the
