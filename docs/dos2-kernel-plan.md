@@ -281,6 +281,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 7 | The remaining calls: [file control blocks](../disk2/docs/fcb.md), [formatting, the RAM disk, drive letters](../disk2/docs/drives.md) (done) | all rows: `make dos2-check` |
 | 8 | [Disk BASIC 2](../disk2/docs/disk-basic.md) (done) | the typed sessions equal 2.20's on the same machine: `make dos2-check` |
 | 9 | DOS 1 mode, the turbo R machine | the start-up table above, on ours |
+| 10 | Several disk interfaces together, and two real drives on our MSX2 machines (D-DOS2KDRIVES) | the combinations of [dos2drives.py](../probes/dos2/dos2drives.py) equal the real machines' |
 
 Every step ends with its documentation pages, in the format of [disk/docs](../disk/docs/README.md).
 
@@ -339,4 +340,6 @@ Evidence: [dos2k_basic_220.out](../evidence/dos2k_basic_220.out); the page [disk
   driver's FORMAT menu and the driver's error numbers differ there.
 - Two diskettes in one drive showed two rules for calling a driver: interrupts off, and `SLTTBL` always right ([start.md](../disk2/docs/start.md#beside-other-disk-roms)).
 - A call on a handle keeps all sector buffers after a change of disk; a call with a path forgets the clean ones ([files.md](../disk2/docs/files.md#is-it-still-the-same-disk)).
+- ASCII's own files found three more differences, now repaired: the stack an interrupt uses, the flag for a volume name in function 5Bh, and open before read only.
+  They run every session of zerobas-dos: `make dos2-check-original`.
 - MS-BASIC 2.0 and later do not tell GET from PUT in register C ([disk-basic.md](../disk2/docs/disk-basic.md#basic-1-and-the-later-ones)). `disk.rom` goes by C: D-DOS2KGETPUT.

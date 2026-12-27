@@ -2965,7 +2965,7 @@ evidence/donothing_probe.py	fd1d826f0e07				n/a
 evidence/donothing_run.out	fd1d826f0e07				unknown	
 evidence/door_probe.asm	9d6fb2206523				n/a	
 evidence/door_probe.py	9d6fb2206523				n/a	
-evidence/dos2k_basic_220.out		probes/dos2/dos2basic.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_basic_220.out	52e8aa6a466b	probes/dos2/dos2basic.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_boot_probe.out	e72f8ca17d20	evidence/dos2k_boot_probe.py			stated	file
 evidence/dos2k_boot_probe.py	e72f8ca17d20				n/a	
 evidence/dos2k_calls_220.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
@@ -2974,6 +2974,7 @@ evidence/dos2k_calls_231.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; ker
 evidence/dos2k_cells.out	c59c93bf3221	probes/dos2/dos2cells.py	; -machine Philips_NMS_8250 with our build/dos2.rom	Philips_NMS_8250	stated	file
 evidence/dos2k_console_220.out	229968561665	probes/dos2/dos2calls.py	--console --record; kernel 2.20, -machine zerobas_MSX2_EU -ext msxdos2	zerobas_MSX2_EU	stated	file
 evidence/dos2k_devices_220.out	3f4133cb3980	probes/dos2/dos2calls.py	--devices --record; kernel 2.20, -machine zerobas_MSX2_EU -ext msxdos2	zerobas_MSX2_EU	stated	file
+evidence/dos2k_drives.out		probes/dos2/dos2drives.py	--record		stated	file
 evidence/dos2k_drv_220.out	c7b7ccf71313	probes/dos2/dos2drv.py	--record; kernel 2.20		stated	file
 evidence/dos2k_entry.out	88bcff36d107	probes/dos2/dos2entry.py			stated	file
 evidence/dos2k_f300_220.out	c59c93bf3221	probes/dos2/dos2sessions.py	show ignore --kernel220 --errors FILE; -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
