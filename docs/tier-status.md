@@ -550,7 +550,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 4 | 🤖 | RAM usage (VG-8020) (filed 2026-11-20, from D-PAINTRAMCLASH's measurement). | T-6AED1B |
 | — | TIER 4 | 🔭 | RAM usage: no program result differs; a PEEK of these cells after a file statement does. | T-345A66 |
 | — | TIER 4 | 🔭 | a 360 KB image formatted as 720 KB (choice 2 or 4); no real drive measured. | T-BA451D |
-| — | TIER 4 | 🤖 | RAM usage: a program that reads or writes a reference's cell finds something else in ours. | T-A7CECE |
+| — | TIER 4 | 🙋 | RAM usage: a program that reads or writes a reference's cell finds something else in ours. | T-A7CECE |
 | `LOAD` | TIER 5 | 🤖 | on-par speed, on `LOAD`. ⏱ **RE-TAGGED 2026-10-10 FROM TIER 2: | T-8FD7A6 |
 | `LOAD` | TIER 5 | 🔭 | on-par speed, on `LOAD`. | T-DD5C71 |
 | — | TIER 5 | 🔭 | two disk interfaces of other makers in one of our machines, and a drive letter that does not exist. | T-CD7631 |
