@@ -2882,7 +2882,7 @@ evidence/demonia_run2.out	e0071c284aaa				unknown
 evidence/demonia_timing.out	bb88c8f17653				unknown	
 evidence/demonia_trace2.out	e0071c284aaa				unknown	
 evidence/demonia_trace3_head.out	e0071c284aaa				unknown	
-evidence/demonia_trace3_pre.out	e0071c284aaa	evidence/demonia_probe.py			inferred	cite:todo/open/D-TAPELOAD.md
+evidence/demonia_trace3_pre.out	e0071c284aaa	evidence/demonia_probe.py			inferred	cite:todo/done/D-TAPELOAD.md
 evidence/demonia_trace5.out	e0071c284aaa				unknown	
 evidence/demonia_trace6.out	e0071c284aaa				unknown	
 evidence/demonia_trace7.out	e0071c284aaa				unknown	
@@ -2963,13 +2963,15 @@ evidence/disklook.py	747c53d53c2a				n/a
 evidence/diskmount_machine_edit.py	99719bc97a0f				n/a	
 evidence/diskngram.py	adcfe8ae457b				n/a	
 evidence/diskreads_probe.py	3f4d9c7a71ab				n/a	
-evidence/diskstmtspeed_probe.out	f6c8f84227f1	evidence/diskstmtspeed_probe.py			stated	file
+evidence/diskstmtspeed_probe.out	f6c8f84227f1	evidence/diskstmtspeed_probe.py	National_CF-3300 zerobas_MSX1_EU_DISK Philips_NMS_8250 zerobas_MSX2_EU_DISK		stated	file
 evidence/diskstmtspeed_probe.py	f6c8f84227f1				n/a	
 evidence/diskswap.ses	142c792a83a7				unknown	
 evidence/diskswap_cf.out	142c792a83a7				unknown	
 evidence/diskswap_zb.out	142c792a83a7				unknown	
 evidence/diskswap_zb_cache.out	3c2709ad8966				unknown	
 evidence/diskveretry_trace.py	8c57c78bc91f				n/a	
+evidence/diskwait_probe.out		evidence/diskwait_probe.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK National_CF-3300 Philips_NMS_8250		stated	file
+evidence/diskwait_probe.py					n/a	
 evidence/diskwork_fill_probe.py	0f0accdf2ec1				n/a	
 evidence/diskwork_fill_run.out	0f0accdf2ec1				unknown	
 evidence/diskwrites_probe.py	5c8196da2313				n/a	

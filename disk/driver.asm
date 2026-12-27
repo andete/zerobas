@@ -56,12 +56,14 @@ dskio_rd:
 dr_bump:
                 call    dskio_next_hl   ; HL = the buffer + 512; advance for the next sector
                 jr      dskio_next
-; dio_set -- the transfer's count B, first sector DE and buffer HL in the driver's cells. Flags kept; A := B.
+; dio_set -- the transfer's count B, first sector DE and buffer HL in the driver's cells, and no interrupts to give
+; back yet: FDC_IFF, the byte below FDC_CNT, is 0 until fdc_di_save finds them on. Flags kept; clobbers DE.
 dio_set:
-                ld      a, b
-                ld      (FDC_CNT), a
                 ld      (FDC_LSEC), de
                 ld      (FDC_DEST), hl
+                ld      d, b
+                ld      e, 0
+                ld      (FDC_IFF), de
                 ret
 ; dskio_head -- the loop head for both directions. Count left: C = sector, D = track,
 ; E = side (lsec_chs), HL = FDC_DEST, return. Count 0: drops the loop's return and leaves
@@ -95,6 +97,15 @@ dskio_err:
                 ld      b, a            ; B = sectors not transferred
                 pop     af
                 pop     iy
+; fdc_io_done -- the end of a transfer: interrupts back on when they were on at its first sector. A, F kept.
+fdc_io_done:
+                push    af
+                ld      a, (FDC_IFF)
+                or      a
+                jr      z, fdc_iod_x    ; the caller had them off
+                ei
+fdc_iod_x:
+                pop     af
                 ret                     ; Cy still set, A = error code (dh_none: A = 0, NC)
 ; --- write path -------------------------------------------------------------
 ; Mirrors the read loop: each logical sector -> CHS via lsec_chs, then fdc_write_phys.
@@ -132,18 +143,18 @@ fdc_try:
                 call    fdc_seekrdy     ; seek; Cy, A = 2 when the drive is not ready
                 jr      nc, fdc_go
                 bit     5, b
-                jr      nz, fdc_io_done ; a write
+                ret     nz              ; a write
 fdc_go:
                 ld      a, b
                 call    fdc_xfer
-                jr      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
+                ret     nc              ; success: Cy = 0, HL = buffer + 512
                 ; failure: A = error code, Cy = 1
                 ; A = 0 is write-protect. `inc a / dec a` tests A = 0 and leaves Cy alone
                 ; (`cp 0` would clear the carry and report a failed write as success).
                 ; Evidence: evidence/errkeep2_run3.out, evidence/wptrace_probe.py.
                 inc     a
                 dec     a               ; Z iff A = 0 (write protected); Cy KEPT
-                jr      z, fdc_io_done
+                ret     z
                 call    fdc_again       ; last try: ends at fdc_io_done; else restored
                 jr      fdc_try
 
@@ -173,11 +184,10 @@ fdc_di_save:
                 ld      a, i            ; a false 0 is possible: ask again
 fdc_dis_x:
                 di
-                ld      a, 0            ; (no flags touched)
-                jp      po, fdc_dis_st  ; PO -> masked: remember 0
-                inc     a               ; enabled: remember 1
-fdc_dis_st:
+                jp      po, fdc_dis_st  ; masked: by the caller, or since this transfer's first sector
+                ld      a, 1
                 ld      (FDC_IFF), a
+fdc_dis_st:
                 xor     a
                 ld      (MOTOR_CNT), a  ; no switch-off while the drive works
                 ld      a, e                ; the side, 0 or 1
@@ -225,14 +235,6 @@ fdc_wr_loop:
 fdc_ag_last:
                 pop     af              ; the error code + carry
                 pop     hl              ; drop the caller's return: the transfer ends
-fdc_io_done:
-                push    af              ; preserve result (A error code + Cy)
-                ld      a, (FDC_IFF)
-                or      a
-                jr      z, fdc_iod_x    ; caller had interrupts masked: leave masked
-                ei                      ; restore the caller's enabled interrupts
-fdc_iod_x:
-                pop     af
                 ret
 
 ; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (sector FAT_DIRSEC). $E5, the sector

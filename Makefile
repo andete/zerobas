@@ -2604,7 +2604,7 @@ loaddi-acceptance: machines $(DISK_TEST_DSK)
 
 # --- fdcdi-acceptance: keys typed during long disk work are kept (D-FDCDI)
 # The wait for a sector's first byte opens interrupt windows (disk/fat.asm
-# fdc_fdrq, disk/kernel-dirsearch.asm fdc_read_data_body); a line typed 3 / 5 / 8 s into a
+# fdc_xfer, disk/kernel-dirsearch.asm xb_go); a line typed 3 / 5 / 8 s into a
 # 4200 B PRINT# + CLOSE must arrive whole.
 fdcdi-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_fdcdi.py

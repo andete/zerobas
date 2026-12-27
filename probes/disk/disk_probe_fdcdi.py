@@ -60,10 +60,10 @@ def kept(echo):
     return n
 
 
-def run(delay):
-    dsk = probe_tmp.tmp(f"fdcdi_{delay}.dsk")
+def run(delay, machine=ZB, boot=12):
+    dsk = probe_tmp.tmp(f"fdcdi_{machine}_{delay}.dsk")
     shutil.copyfile(os.path.join(REPO, "disk", "test720.dsk"), dsk)
-    out = probe_tmp.tmp(f"fdcdi_{delay}.txt")
+    out = probe_tmp.tmp(f"fdcdi_{machine}_{delay}.txt")
     if os.path.exists(out):
         os.remove(out)
     tcl = f'''set throttle off
@@ -78,14 +78,14 @@ proc poll {{}} {{
   if {{$v == 2 && $::t2 == 0}} {{ set ::t2 [machine_info time] }}
   if {{$::t2 == 0}} {{ after time 0.02 poll }}
 }}
-after time 12 {{ type "\\r" }}
-after time 14 {{ debug write memory 0xD000 0; type "open\\"big.txt\\" for output as #1:poke \\&hd000,1:{LOOP}\\r"; poll }}
+after time {boot} {{ type "\\r" }}
+after time {boot + 4} {{ debug write memory 0xD000 0; type "open\\"big.txt\\" for output as #1:poke \\&hd000,1:{LOOP}\\r"; poll }}
 after time 400 {{ puts $f "timeout m=[debug read memory 0xD000] scr=[scr]"; close $f; exit }}
 '''
-    tf = probe_tmp.tmp(f"fdcdi_{delay}.tcl")
+    tf = probe_tmp.tmp(f"fdcdi_{machine}_{delay}.tcl")
     open(tf, "w").write(tcl)
     subprocess.run(omsx_preflight.guarded(
-        [OMSX, "-machine", ZB, "-diska", dsk, "-command",
+        [OMSX, "-machine", machine, "-diska", dsk, "-command",
          "set renderer none; set sound_driver null; set save_settings_on_exit false",
          "-script", tf]), capture_output=True, timeout=900)
     r = open(out).read().strip() if os.path.exists(out) else ""

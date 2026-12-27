@@ -1,4 +1,4 @@
-- [ ] **D-TAPELOAD — Many .cas and .wav tapes do not load**
+- [x] **D-TAPELOAD — Many .cas and .wav tapes do not load**
       (Filed by Joost 2026-10-11; triaged 2026-10-14.)
       🏗️ **JOOST 2026-10-28: *"yes, triage the RUNS? tapes after the deferred work"*.** The 21 titles
       tapecorpus_run.py tallies RUNS? (both running, screens far apart): per title, a timing / phase
@@ -682,3 +682,8 @@
         The tool runs six titles side by side now: about a minute for all.
       📼 **2026-12-26, all 42 after the rewrite of BASIC** ([`tapecorpus_20261226.out`](../../evidence/tapecorpus_20261226.out)): nothing lost. Chuckie Egg
         runs now. Demonia is back at the start-up screen at T420; on the VG-8020 it ends there too, at about 840 s.
+      📼 **2026-12-27, 1,076 tapes** beside the VG-8020: 1,053 in the same place (587 the same line running, 375 the same picture, 47 the same
+        screen mode, 44 the same text at the prompt). The rest: calls into the original ROM (docs/game-internal-addresses.md), timing, and
+        one text file that LOAD refuses on the VG-8020 with `Bad file name` and that runs here (cause not found).
+      ✅ **CLOSED 2026-12-27**: every tape of the collection is the same or explained; the repairs are in the suites tapegap, tapestart,
+        tapestop, tapewave, tapebios and goneword. The speed of text files is D-ASCTAPESPD.

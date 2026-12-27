@@ -61,7 +61,9 @@ fb_sec:
                 call    fmt_rle             ; fill to the index and past it
                 ld      d, b                ; B = 0: track 0
 ft_trk:
-                ld      e, 0
+                xor     a
+                ld      (FDC_IFF), a        ; as dio_set: 0 until fdc_di_save finds interrupts on
+                ld      e, a                ; side 0
 ft_side:
                 call    fmt_track
                 jp      c, fmt_err

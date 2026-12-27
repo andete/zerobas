@@ -53,7 +53,7 @@ def run_one(name, addr):
     base = r.GAP_TCL
     r.GAP_TCL = base + """
 set ::__km [open {%s} w]
-proc __fkm {} { puts $::__km "[format %%.4f [machine_info time]] K iff=[reg iff]"; flush $::__km }
+proc __fkm {} { puts $::__km "[format %%.4f [machine_info time]] K iff=[expr {[reg iff] || [peek 0xF314]}]"; flush $::__km }
 debug set_bp 0x%04X {[pc_in_slot 3]} __fkm
 """ % (dump, addr)
     try:

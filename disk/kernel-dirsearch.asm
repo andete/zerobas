@@ -219,32 +219,35 @@ xb_blk:
                 ld      a, (RAMAD0 + 2)
                 ld      h, $80
                 jp      $0024               ; page 2 := the RAM
-; xb_go -- the data phase of the command B just issued (bit 5: a write): 512 bytes from / to (HL), HL past them.
+; xb_go -- the data phase of the command B just issued (CMD_READ or CMD_WRITE): 512 bytes from / to (HL), HL past them.
 ; Ends at the 512th byte or when the command ends first (the status then says why). IY = the registers (+0 status,
-; +3 data). C <> 0: the wait for the FIRST byte opens interrupt windows, two status reads per window -- a 2DD byte
-; must be taken within 32 us of its DRQ. Clobbers A, B, E.
-; Evidence: evidence/fdcseq_win_diag.out, evidence/fdcdi_full.out.
+; +3 data). C = 0: interrupts stay off. Else the wait for the FIRST byte lets a pending interrupt in after 256 looks at the
+; status, 4.4 ms: the next sector on the track has come by then (4.2 ms), so a run of sectors is never disturbed. An interrupt
+; that meets the first byte costs the sector and a turn of the disk. On an MSX2 it takes 2 ms, on an MSX1 mostly 0.6. So on
+; an MSX1 it is let in every 4.4 ms, as keys are read at each third one only, and else once: the CF-3300 lets
+; interrupts in while it waits, the NMS 8250 does not. A byte has to be taken within 32 us (114 T-states) of its DRQ: a look and
+; the way to the byte take 109. Clobbers A - E but keeps IX, IY.
+; Evidence: evidence/diskwait_probe.out, evidence/fdcseq_win_diag.out, evidence/fdcdi_full.out.
 xb_go:
                 ld      e, 2                ; two 256-byte halves
-                bit     5, b
+                ld      a, b
                 ld      b, 0                ; djnz 0 -> 256 iterations
-                jr      nz, xb_wr
+                cp      CMD_WRITE           ; Cy: a read, kept until the first byte
                 inc     c
                 dec     c
-                jr      z, xbr_wait         ; no windows
-xbr_poll:
+                jr      z, xb_masked
+xb_poll:
                 ld      a, (iy+0)
-                bit     1, a
-                jr      nz, xbr_byte        ; the first DRQ: take the byte at once
-                bit     0, a
-                ret     z                   ; ended without a DRQ
-                ld      a, (iy+0)
-                bit     1, a
-                jr      nz, xbr_byte
-                ei
-                nop                         ; a pending interrupt is taken here
-                di
-                jr      xbr_poll
+                bit     1, a                ; DRQ?
+                jr      z, xb_none
+                jr      nc, xbw_byte
+xbr_byte:
+                ld      a, (iy+3)
+                ld      (hl), a
+                inc     hl
+                djnz    xbr_wait
+                dec     e
+                ret     z
 xbr_wait:
                 ld      a, (iy+0)
                 bit     1, a                ; DRQ?
@@ -252,28 +255,21 @@ xbr_wait:
                 bit     0, a                ; BUSY?
                 jr      nz, xbr_wait
                 ret                         ; ended without a DRQ
-xbr_byte:
-                ld      a, (iy+3)
-                ld      (hl), a
-                inc     hl
-                djnz    xbr_wait
-                dec     e
-                jr      nz, xbr_wait
-                ret
-xb_wr:
-                inc     c
+xb_none:
                 dec     c
-                jr      z, xbw_wait
-xbw_win:
+                jr      nz, xb_poll
+                bit     0, a                ; BUSY?
+                ret     z                   ; ended without a DRQ
                 ei
                 nop                         ; a pending interrupt is taken here
                 di
-                ld      a, (iy+0)
-                bit     1, a
-                jr      nz, xbw_byte        ; the first DRQ
-                bit     0, a
-                jr      nz, xbw_win
-                ret                         ; ended without a DRQ
+                ld      a, ($002D)          ; the generation: with C not 0 page 0 is the BIOS
+                ld      d, a
+                inc     d
+                dec     d
+                jr      z, xb_poll          ; an MSX1 (Cy as it was)
+xb_masked:
+                jr      c, xbr_wait
 xbw_wait:
                 ld      a, (iy+0)
                 bit     1, a                ; DRQ?

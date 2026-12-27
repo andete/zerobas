@@ -52,7 +52,15 @@ flowchart TD
 The data moves byte by byte, each when the status register's DRQ bit is set; the interrupt lines are not
 connected to the Z80, so the driver polls. The controller does not wait: a byte not taken in time is **lost
 data**. So the transfer runs with interrupts off — the 50 Hz video interrupt that MSX-DOS runs with would
-otherwise steal the time — and the caller's interrupt state is put back afterwards.
+otherwise steal the time — and the caller's interrupt state is put back after the last sector.
+
+**Between two sectors there is little time.** On a 720 KB disk the next sector's data starts about 4.5 ms after the last byte of
+the one before, and the command for it has to be out after about 3 ms. An interrupt takes up to 2.5 ms on an MSX2, where it reads the keyboard
+every time, so one in between can cost a whole turn of the disk: 0.2 seconds. zerobas therefore keeps interrupts off over all sectors
+of one transfer. Only a wait of more than 4.4 ms for a sector's first byte lets one in: on an MSX1 every 4.4 ms, on later machines once.
+That way a line typed while the disk works mostly arrives: of 22 characters 21 or 22 on our MSX1 (9 to 12 on the CF-3300) and 14 to 18 on
+our MSX2 (14 to 21 on the NMS 8250). Measured: [the waits and the keys](../../../evidence/diskwait_probe.out),
+[the time of each disk statement](../../../evidence/diskstmtspeed_probe.out).
 
 The motor stays on after a transfer: DSKIO's end starts a 2-second count that [H.TIMI](../hooks/H.TIMI.md) runs down,
 so a file read sector by sector spins the drive up once, as on the CF-3300.

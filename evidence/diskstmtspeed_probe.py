@@ -7,7 +7,8 @@
 
 Statements are typed or run from a program, on a scratch copy of disk/test720.dsk. A POKE to $A000 marks each step and the time of the emulated
 machine at that write is kept; for a typed statement the end is the next call of the hook H.CHGE ($FDC2), where the prompt waits for a key. The
-disk turns five times a second, so every step is timed from four start moments: the mean, the least and the most.
+disk turns five times a second, which is ten frames, and typed keys arrive on a frame: a typed statement would always meet the disk at the same
+place. So a FOR/NEXT loop of eight different lengths goes before each: the mean, the least and the most of eight.
 CLEAN-ROOM: no ROM byte is read; one RAM address is watched and one published hook's address reached.
 """
 import os
@@ -36,19 +37,19 @@ def run(mk):
     s=["set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false",f"set f [open {{{o}}} w]; fconfigure $f -buffering line",omsx_repl.key_proc(),"proc mk {} { puts $::f \"$::wp_last_value [machine_info time]\"; set ::arm 1 }","set ::arm 0; debug set_bp 0xFDC2 {$::arm} { puts $::f \"99 [machine_info time]\"; set ::arm 0 }"]
     t=9.0 if m.startswith("zerobas") else 20.0
     s.append('after time %g {__key "\\r"}'%(t-3))
-    for x in P:
+    for x in P+["8 FOR J=1 TO %d:NEXT"%(k*13+1)]:
         x+="\r"
         for a in range(0,len(x),30): s.append("after time %g {__key [subst -nocommands -novariables {%s}]}"%(t,x[a:a+30].replace("\r","\\r"))); t+=.45
-    w=t-.6; t+=.053*k
+    w=t-.6; t+=0
     for x in Q:
-        x+="\r"
+        x=(x if x=="RUN" else "FORI=1TO%d:NEXT:"%(k*13+1)+x)+"\r"
         for a in range(0,len(x),30): s.append("after time %g {__key [subst -nocommands -novariables {%s}]}"%(t,x[a:a+30].replace("\r","\\r"))); t+=.45
         t+=12
     s+=["after time %g {debug set_watchpoint write_mem 0xA000 {} mk}"%w,"after time %g {puts $f [get_screen]; exit}"%(t+60)]
     open(d+"/t.tcl","w").write("\n".join(s))
     subprocess.run(op.guarded([op.find_omsx(),"-machine",m,"-diska",img,"-script",d+"/t.tcl"]),capture_output=True,timeout=200)
     x=open(o).read(); return [(int(v),float(y)) for v,y in re.findall(r"^(\d+) (\d+\.\d+)$",x,re.M)],x[-400:]
-ms=sys.argv[1:] or ["National_CF-3300","zerobas_MSX1_EU_DISK","Philips_NMS_8250","zerobas_MSX2_EU_DISK"]; K=4
+ms=sys.argv[1:] or ["National_CF-3300","zerobas_MSX1_EU_DISK","Philips_NMS_8250","zerobas_MSX2_EU_DISK"]; K=8
 print("# command: python3 evidence/diskstmtspeed_probe.py "+" ".join(sys.argv[1:]))
 print("# seconds, mean (least-most): "+", ".join(ms))
 with ThreadPoolExecutor(6) as ex: got=dict(zip([(m,k) for m in ms for k in range(K)],ex.map(run,[(m,k) for m in ms for k in range(K)])))

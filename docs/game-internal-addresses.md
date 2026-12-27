@@ -59,6 +59,7 @@ work-area cells in, the same out) and given its own entry at that address
 | Don Quijote | $7980 (and $73AC, supported) | BASIC ROM |
 | Introduzione al Basic | $6678 | BASIC ROM |
 | Megachess | $37FD | BASIC ROM |
+| Curso de Basic | $15DF, $167E, $16AC | BIOS |
 | The Ice King | $2BDF | BASIC ROM |
 | PERT | $411D, as the target of the hook at $FF89 | BASIC ROM |
 | M-droid | $FFFF: it runs through the unused bytes behind the hooks and returns on the $F0 that an MSX1's start-up leaves in $FFFF | RAM |

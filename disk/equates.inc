@@ -581,7 +581,7 @@ ST_TRACK0       equ     $04     ; the head is at track 0 (Type I)
 ; Type II attempts that may wait for their FIRST DRQ with interrupt
 ; windows (when the caller had interrupts on); the attempt after them waits masked.
 ; FDC_IFF counts them: 1 + 2 x windowed retries used.
-FDC_WINMAX      equ     3
+FDC_WINMAX      equ     1
 ST_CRC          equ     $08     ; CRC error
 ST_RNF          equ     $10     ; record not found (Type II)
 ST_WP           equ     $40     ; write protect / write fault

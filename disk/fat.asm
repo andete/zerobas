@@ -393,9 +393,10 @@ fat_dir_start:
 ; (WD2793 DS: DRQ per byte, a Lost Data status bit when a byte is not taken in time;
 ; disk/PROVENANCE.md §FDC.) The rotational wait before a sector's first byte is most of a
 ; disk command's time. When the caller had interrupts on (FDC_IFF != 0) and windowed tries
-; remain, the wait opens a one-instruction interrupt window per poll. An interrupt landing
-; as the first DRQ arrives can cost a byte (Lost Data); that attempt is re-issued
+; remain, the wait lets a pending interrupt in, first after 4.4 ms (xb_go): the next sector of a run has come by then.
+; An interrupt landing as the first DRQ arrives can cost a byte (Lost Data); that attempt is re-issued
 ; (fdc_xfer), still windowed, up to FDC_WINMAX times; the attempt after them waits masked.
+; Between the sectors of one transfer the interrupts stay off (fdc_io_done).
 ; A masked caller (the MSX-DOS boot) never opens a window, and neither does MSX-DOS itself
 ; (page 0 is RAM there, not the BIOS).
 
@@ -426,7 +427,7 @@ fx_issue:
                 in      a, ($A8)            ; primary slot register: page 0 in bits 1-0
                 and     3
                 jr      nz, fx_go           ; page 0 not the BIOS -- MSX-DOS: masked
-                inc     c
+                dec     c                   ; 255 looks before the first window
 fx_go:
                 push    iy
                 pop     de

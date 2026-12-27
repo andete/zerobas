@@ -17,7 +17,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 
 | What | On a real machine | Why |
 |---|---|---|
-| **Typing kanji** by their sound, with a dictionary | MSX2+ and turbo R | not planned. [Showing and editing kanji](concepts/kanji.md) works |
+| **Typing kanji** by their sound, with a dictionary | MSX2+ and turbo R | not in the first release; wanted later. [Showing and editing kanji](concepts/kanji.md) works |
 | **A second disk interface** | its drives get the next letters | its drives stay unused, unless an MSX-DOS 2 cartridge is in a lower slot. Two drives on one interface do work |
 
 ## You can see it
