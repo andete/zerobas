@@ -4,8 +4,8 @@
 ; rom.asm -- bank 0 of the DOS 2 ROM: the cartridge header, and the start, which puts the kernel in place.
 ;
 ; The ROM is 64 KB, in banks of 16 KB that all appear in page 1, switched by a write to $7FF0, as openMSX models ASCII's cartridge.
-; Without a memory mapper of 128 KB or more in the slot of page 3, it changes nothing: the kernel does not start (Program Interface
-; Specification 2.20, 5.1).
+; Without a memory mapper of 128 KB or more it changes nothing: the kernel does not start (Program Interface Specification 2.20, 5.1).
+; The largest mapper becomes the primary one, and pages 2 and 3 move to it when they are elsewhere (pickmap, tomapper).
 
         include "equates.inc"
         include "resident.inc"
@@ -49,11 +49,15 @@ in_go:  di
         ret nc
         ld (HIMEM0),de
         call ramslot
+        call ram_off
         ld a,d
         cp 8
-        jp c,ram_off
-        call ram_off
-        ld a,(DEVICE)
+        jr nc,in_map
+        call pickmap            ; only now the other slots: the test for RAM can upset a cartridge
+        ld a,d
+        cp 8
+        ret c
+in_map: ld a,(DEVICE)
         or a
         jr nz,in_cells
         ld bc,NOTOP - INITTOP
@@ -357,25 +361,46 @@ st_dev: xor a
         cp 3
         jr c,st_dos2
         call bascart            ; a turbo R has a DOS 1 mode, for a BASIC program in a cartridge too
-        jr nz,st_dos1
+        jp nz,st_dos1
         call dos1disk
-        jr c,st_dos1
+        jp c,st_dos1
         ld a,82h                ; and DOS 2 is for the R800, as 2.30 and 2.31 have it
         call CHGCPU
 st_dos2:
+        call pickmap
+        ld a,c
+        push af
+        ld a,e                  ; BC = what the other mappers' entries in the variable table take
+        dec a
+        add a,a
+        add a,a
+        add a,a
+        ld c,a
+        ld b,0
         ld hl,INITTOP           ; how much lower our places are, for what other ROMs have taken
         ld de,(HIMEM)
         or a
         sbc hl,de
-        push hl
-        ld bc,INITTOP - DOS2TOP
-        call stackdown
-        call lower
-        pop de
-        ld hl,DTA               ; from here on `down` works
+        ex de,hl
+        ld hl,DTA
         or a
         sbc hl,de
         ld (SSECBUF),hl
+        ld de,SLOTS - DTA       ; from here on `down` works
+        add hl,de
+        or a
+        sbc hl,bc
+        ld (DOSLOW),hl
+        ld hl,0
+        ld (DOSLOW + 2),hl
+        ld hl,INITTOP - DOS2TOP
+        add hl,bc
+        ld b,h
+        ld c,l
+        call stackdown
+        call lower
+        pop af
+        call tomapper
         call ramslot
         push bc
         push ix
@@ -503,6 +528,7 @@ hs_lp:  push bc
 hooktab:
         include "hooks.inc"
 
+; Out: C = the slot of page 3; A too when it is expanded, else A = 0. Changes B, HL.
 page3slot:
         in a,(PSL)
         rlca
@@ -526,6 +552,202 @@ page3slot:
         rrca
         or c
         ld c,a
+        ret
+
+; Out: A = the slot of page 2. Changes BC, HL.
+page2slot:
+        in a,(PSL)
+        rrca
+        rrca
+        rrca
+        rrca
+        and 3
+        ld c,a
+        ld b,0
+        ld hl,EXPTBL
+        add hl,bc
+        ld a,(hl)
+        and 80h
+        or c
+        ret p
+        ld hl,SLTTBL
+        add hl,bc
+        ld c,a
+        ld a,(hl)
+        and 30h
+        rrca
+        rrca
+        or c
+        ret
+
+; The primary mapper to be, as kernel 2.20 takes it (evidence/dos2k_primary_220.out): the largest one, the one in the lowest slot when they are equal.
+; On a turbo R it is the machine's own, as 2.30 has it; and an MSX1's BIOS does not set the segments, so there too it stays the one in page 3.
+; Out: C = its slot, D = its segments, 0 when there is none, E = the number of mappers, 1 to 4. Page 2 is as it was, with segment 1. Interrupts are
+; off, page 0 is the BIOS. Changes AF, B, HL.
+pickmap:
+        call page2slot
+        push af
+        call page3slot
+        ld l,c                  ; L = page 3's slot, C = the best one until now
+        ld h,0                  ; H = 1: only that one can be it
+        ld a,(MSXVER)
+        dec a
+        cp 2
+        jr c,pm_0
+        inc h
+pm_0:   ld de,0
+        ld b,0                  ; the slot
+pm_1:   ld a,b
+        and 3
+        push hl
+        ld hl,EXPTBL
+        add a,l
+        ld l,a
+        ld a,(hl)
+        pop hl
+        and 80h
+        or b
+        ld b,a
+        push bc
+        push de
+        push hl
+        ld h,80h
+        call 0024h              ; ENASLT
+        call countother
+        ld a,d
+        pop hl
+        pop de
+        pop bc
+        cp 2                    ; one segment, or none: that is no mapper
+        jr c,pm_3
+        inc e
+        bit 0,h
+        jr z,pm_2
+        push af
+        ld a,b
+        cp l
+        jr z,pm_own
+        pop af
+        jr pm_3
+pm_own: pop af
+pm_2:   cp d
+        jr c,pm_3
+        jr z,pm_3
+        ld d,a
+        ld c,b
+pm_3:   bit 7,b
+        jr z,pm_4
+        ld a,b                  ; the next secondary slot
+        add a,4
+        ld b,a
+        bit 4,a
+        jr z,pm_1
+pm_4:   ld a,b
+        and 3
+        inc a
+        ld b,a
+        cp 4
+        jr nz,pm_1
+        ld a,e
+        cp 5
+        jr c,pm_5
+        ld e,4                  ; the table has room for four
+pm_5:   or a
+        jr nz,pm_6
+        inc e
+pm_6:   pop af
+        push bc
+        push de
+        ld h,80h
+        call 0024h
+        pop de
+        pop bc
+        ld a,1
+        out (MAP_P2),a
+        ret
+
+; Pages 2 and 3 go to the mapper in slot A, with what is in them, the stack too. Interrupts are off, page 0 is the BIOS. Changes AF, BC, DE, HL.
+tomapper:
+        ld e,a
+        push de
+        call page3slot
+        pop de
+        ld a,e
+        cp c
+        ret z
+        push de
+        call page2slot
+        pop de
+        ld c,a                  ; C = where page 2 comes from, E = where all goes
+        push bc
+        push de
+        ld a,e
+        ld h,80h
+        call 0024h              ; ENASLT
+        xor a
+        out (MAP_P2),a
+        out (MAP_P3),a
+        ld a,3
+        out (MAP_P0),a
+        dec a
+        out (MAP_P0 + 1),a
+        ld hl,0C000h            ; page 3 through page 2; $FFFF is a slot register
+        ld de,8000h
+        ld bc,3FFFh
+        ldir
+        pop de
+        pop bc
+        ld a,e                  ; the slot in page 3: no stack until it is there
+        rrca
+        rrca
+        and 0C0h
+        ld d,a
+        in a,(PSL)
+        and 3Fh
+        or d
+        out (PSL),a
+        bit 7,e
+        jr z,tm_1
+        ld a,e
+        and 0Ch
+        rlca
+        rlca
+        rlca
+        rlca
+        ld d,a
+        ld a,(SSL)
+        cpl
+        and 3Fh
+        or d
+        ld (SSL),a
+        ld d,a
+        ld a,e
+        and 3
+        add a,SLTTBL & 255
+        ld l,a
+        ld h,SLTTBL / 256
+        ld (hl),d
+tm_1:   push de
+        ld a,c
+        ld h,80h
+        call 0024h
+        ld a,1
+        out (MAP_P2),a
+        out (MAP_P3),a          ; page 2's new segment in page 3: again no stack
+        ld hl,8000h
+        ld de,0C000h
+        ld bc,3FFFh
+        ldir
+        xor a
+        out (MAP_P3),a
+        ld a,(0BFFFh)
+        pop de
+        push af
+        ld a,e
+        ld h,80h
+        call 0024h
+        pop af
+        ld (0BFFFh),a
         ret
 
 ; Slot C in page 2. Changes AF, B.
@@ -596,8 +818,8 @@ alters: ld a,(0C000h)
         or a
         ret
 
-; The kernel into its place. C = the slot, D = the segments; (SSECBUF) says where the page-3 part goes (down).
-; That part is made ready in the kernel's data segment, in page 2, 16 KB below its nominal place.
+; The kernel into its place. C = the slot, D = the segments; (DOSLOW) says where the page-3 part goes (down).
+; That part is made ready in the kernel's data segment, in page 2, 16 KB below its nominal place. The variable table grows upwards there.
 P2      equ 4000h
 TAIL    equ 9000h               ; free until the kernel's own start
 install:
@@ -614,7 +836,7 @@ is_0:   ld a,d                  ; below them the kernel's code and data
         push de
         ld hl,RESIDENT - P2
         ld de,RESIDENT - P2 + 1
-        ld bc,DTA - RESIDENT - 1
+        ld bc,DTA + 3 * 8 - RESIDENT - 1
         ld (hl),0
         ldir
         ld hl,resimage
@@ -718,7 +940,13 @@ is_2:   push bc                 ; the mapper variable table: the primary one, th
         push hl
         call others
         pop de
+        ld a,b
+        add a,a
+        add a,a
+        add a,a
         ld hl,VARTOP - P2
+        add a,l                 ; no carry: 24 bytes at the most
+        ld l,a
         jr is_6
 is_5:   push bc                 ; the slot, the segments, and how many are free
         ld bc,-8
@@ -782,9 +1010,7 @@ is_4:   ld a,(hl)
         djnz is_4
         ld (DRIVES),a
         push de
-        ld hl,DTA               ; every drive's parameter block gets the drive's number, and the address where the FAT can be seen
-        call down
-        ex de,hl
+        ld de,(SSECBUF)         ; every drive's parameter block gets the drive's number, and the address where the FAT can be seen
         ld hl,512 + 19
         add hl,de               ; the RAM disk's gets only that
         ld (hl),e
@@ -831,10 +1057,6 @@ is_10:  pop de
         ld hl,slreloc
         ld de,SLOTS - P2
         call reloc
-        ld hl,SLOTS
-        call down
-        ld (DOSLOW),hl
-        ld (DOSLOW + 2),hl      ; ASCII's MSXDOS2.SYS looks here
         ld hl,KSTACK
         call down
         ld (DOSSP),hl
@@ -864,8 +1086,12 @@ is_cpu:
         ld hl,RESIDENT
         call down
         ex de,hl
+        ld hl,(SSECBUF)
+        or a
+        sbc hl,de
+        ld b,h
+        ld c,l
         ld hl,RESIDENT - P2
-        ld bc,DTA - RESIDENT
         ldir
         ld hl,jumps - reslast + TAIL
         ld de,JUMPTAB
@@ -1145,10 +1371,10 @@ re_2:   push hl
         ld (hl),b
         pop hl
         jr reloc
-; HL = where the page-3 part has what lies at HL nominally: as much lower as (SSECBUF) is than DTA. Changes BC and carry.
-down:   ld bc,(SSECBUF)
+; HL = where the page-3 part has what lies at HL nominally: as much lower as (DOSLOW) is than SLOTS. Changes BC and carry.
+down:   ld bc,(DOSLOW)
         add hl,bc
-        ld bc,0 - DTA
+        ld bc,0 - SLOTS
         add hl,bc
         ret
 down_de:

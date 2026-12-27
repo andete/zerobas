@@ -296,7 +296,7 @@ Evidence: [dos2k_devices_220.out](../evidence/dos2k_devices_220.out), [dos2k_map
 - 2.20 then starts Disk BASIC itself, so a turbo R stays on the Z80. Ours returns to BASIC, which goes on in the R800's DRAM mode; there the last four segments stand in for the
   ROMs. On a turbo R ours keeps them, and has 10 system segments, as 2.31.
 - After "no key" the call "input ready" answers "no" until the next timer interrupt, without looking. Ours does the same.
-- **Later:** 2.20 makes the largest mapper the primary one (D-DOS2KPRIMARY). Ours keeps the one in page 3, and uses up to three others. Not tested: a mapper in the main ROM's own slot (no machine here that can).
+- 2.20 makes the largest mapper the primary one, and so does ours (evidence/dos2k_primary_220.out); up to three others are used. Not tested: a mapper in the main ROM's own slot (no machine here that can).
 
 ### What step 5 found, and leaves for later
 

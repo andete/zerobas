@@ -5,18 +5,26 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The start
 
-The ROM needs a memory mapper of 128 KB or more in the slot that holds page 3, and no disk ROM before it that wants to be alone. Otherwise it changes nothing. Mappers in other slots are used as well, for programs and the RAM disk.
+The ROM needs a memory mapper of 128 KB or more, in any slot, and no disk ROM before it that wants to be alone. Otherwise it changes nothing.
 
-One difference: 2.20 makes the largest mapper the primary one and moves page 3 there. Ours stays with the one in page 3.
+## The primary mapper
+
+The largest mapper becomes the primary one: the kernel is in it, and so are pages 0 to 3 from then on. Of two equally large ones it is the one in the lowest slot. The others are used as well, three of them at most, for programs and the RAM disk.
+
+- When page 3 is in another slot at the start, pages 2 and 3 are copied to segments 1 and 0 of the primary mapper, the stack with them. A machine with 64 KB inside starts DOS 2 this way with a larger cartridge.
+- Every mapper besides the primary one takes 8 bytes of page 3, for its entry in the [variable table](mapper-support.md). `HIMEM`, `$F349` and the free memory are lower by as much.
+- On a turbo R the machine's own memory stays the primary one, however large the cartridge is. On an MSX1, where 2.20 does not run, it is the mapper that holds page 3.
+
+Measured on 2.20 with 17 combinations of machine and cartridges ([dos2k_primary_220.out](../../evidence/dos2k_primary_220.out)); ours gives the same (`make dos2-check-primary`), and MSX-DOS 2's sessions run as recorded with the kernel moved (`make dos2-check-moved dos2-check-larger`). For the turbo R: [dos2k_map_230_two.out](../../evidence/dos2k_map_230_two.out).
 
 ```mermaid
 flowchart TD
-    A["ROM scan: INIT ($4002)"] --> B{"DEVICE below 80h and<br>8 segments or more?"}
+    A["ROM scan: INIT ($4002)"] --> B{"DEVICE below 80h and<br>a mapper with 8 segments or more?"}
     B -- no --> C["return: no DOS 2"]
     B -- yes --> D["DEVICE = 0: HIMEM down to $F1C9, DEVICE = 1<br>always: $F313 = 22h, EXTBIO valid (HOKVLD bit 0),<br>H.RUNC = ours"]
     D --> E["the other ROMs' INIT:<br>a disk ROM adds its drives to DRVTBL"]
     E --> F["BASIC's first H.RUNC"]
-    F --> G["H.RUNC given back, DEVICE = 0, HIMEM down again<br>page-3 part, jump table and variable table written<br>kernel copied to its segment"]
+    F --> G["H.RUNC given back, DEVICE = 0, HIMEM down again<br>pages 2 and 3 to the largest mapper<br>page-3 part, jump table and variable table written<br>kernel copied to its segment"]
     G --> H["F37D, EXTBIO, DISKVECT, BREAKVECT, RAMAD0-3, MASTER set"]
     H --> I["the former H.RUNC, then BASIC"]
 ```

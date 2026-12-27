@@ -58,8 +58,8 @@ e_slot: ld a,(MASTER)
 e_place:
         push af
         push de
-        ld hl,(SSECBUF)
-        ld de,b_state - DTA
+        ld hl,(DOSLOW)
+        ld de,b_state - SLOTS
         add hl,de
         xor a
         ld (hl),a

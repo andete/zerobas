@@ -80,7 +80,7 @@ def main():
     dos1, _ = assemble("dos1sys", out)
     if basic[:HEAD] != bank0[:HEAD] or dos1[:HEAD] != bank0[:HEAD] or (bank0[HEAD], basic[HEAD], dos1[HEAD]) != (0, 2, 3):
         sys.exit("disk2/common.asm: not the same in banks 0, 2 and 3")
-    room = {"page 3 part": (syms["reslast"], syms["VARTOP"] - 4 * 8), "slot routines": (sl["slend"], syms["BOUNCE"]), "kernel": (len(kernel), BANK - 16), "bank 0": (len(bank0), BANK - 16),
+    room = {"page 3 part": (syms["reslast"], syms["VARTOP"] - 8), "slot routines": (sl["slend"], syms["BOUNCE"]), "kernel": (len(kernel), BANK - 16), "bank 0": (len(bank0), BANK - 16),
             "Disk BASIC": (len(basic), BANK - 16), "MSX-DOS 1 entries": (len(dos1), BANK - 16)}
     for what, (used, limit) in room.items():
         if used > limit:

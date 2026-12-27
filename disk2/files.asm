@@ -650,15 +650,17 @@ f_alloc:                        ; 1Bh: E = the drive
 al_1:   ld e,(iy+D_FAT)
         ld d,(iy+D_FAT + 1)
         call getbuf             ; the FAT's first sector goes where the caller can see it
-        ld de,DTA
+        ld de,(SSECBUF)
         ld (r_iy),de
         ld bc,512
         ldir
+        push de                 ; the address behind it
         call dpbadr
+        pop hl
         ld a,d
         or e
         jr nz,al_2
-        ld de,DTA + 512         ; the RAM disk has a block with the FAT's address only, as on 2.20
+        ex de,hl                ; the RAM disk has a block with the FAT's address only, as on 2.20
 al_2:   ld (r_ix),de
         call countfree
         ld e,(iy+D_MAXC)

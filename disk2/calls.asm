@@ -12,7 +12,7 @@ kinit:  push bc
         ld bc,3FFFh
         ld (hl),0
         ldir
-        ld hl,DTA
+        ld hl,(SSECBUF)
         ld (dtaptr),hl
         pop bc
         ld hl,segstat           ; the basic 64 KB is the system's, and so are the two highest and those above them
