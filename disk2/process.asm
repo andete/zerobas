@@ -205,8 +205,7 @@ freepid:
         ld a,(level)
         add a,SEG_USER
         ld e,a
-        ld ix,(vartab)
-        ld hl,segstat
+        call segtab
 fp_1:   ld a,(ix+0)
         or a
         jr z,fp_x

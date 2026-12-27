@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (111)
+## Open (110)
 
-### TIER 1 (11)
+### TIER 1 (10)
 
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
 - [ ] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300** -> [D-DISKRUN](todo/open/D-DISKRUN.md) <!-- item:open/D-DISKRUN -->
@@ -20,7 +20,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-DOS2KDOS1SYS — MSX-DOS 1 does not start on our MSX-DOS 2 kernel** -> [D-DOS2KDOS1SYS](todo/open/D-DOS2KDOS1SYS.md) <!-- item:open/D-DOS2KDOS1SYS -->
 
 ### TIER 2 (6)
 
@@ -146,8 +145,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (366)
+## Done (367)
 
+- [x] **D-DOS2KDOS1SYS — MSX-DOS 1 does not start on our MSX-DOS 2 kernel** -> [D-DOS2KDOS1SYS](todo/done/D-DOS2KDOS1SYS.md) <!-- item:done/D-DOS2KDOS1SYS -->
 - [x] **D-TAPELOAD — Many .cas and .wav tapes do not load** -> [D-TAPELOAD](todo/done/D-TAPELOAD.md) <!-- item:done/D-TAPELOAD -->
 - [x] **D-DOS2KTXTMAX — 71 bytes of BASIC's memory stay unused under MSX-DOS 2** -> [D-DOS2KTXTMAX](todo/done/D-DOS2KTXTMAX.md) <!-- item:done/D-DOS2KTXTMAX -->
 - [x] **D-DOS2KGETPUT — `disk.rom` on another BASIC than ours: PUT may act as GET, and MKS$ / MKD$ may go wrong** -> [D-DOS2KGETPUT](todo/done/D-DOS2KGETPUT.md) <!-- item:done/D-DOS2KGETPUT -->

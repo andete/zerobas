@@ -4,6 +4,11 @@
 ; mapper.asm -- ALL_SEG and FRE_SEG: which segment of which mapper is in use. Interrupts are off, on the caller's stack.
 ; The counts are in the variable table, in page 3, 8 bytes per mapper: +0 slot, +1 segments, +2 free, +3 system, +4 user.
 
+; IX = the first mapper's counts, HL = its segments' states.
+segtab: ld ix,(vartab)
+        ld hl,segstat
+        ret
+
 ; A = 0: a user segment, the lowest free one; otherwise a system segment, the highest. B = 0: in the primary mapper; else its slot in
 ; bits 0-3 and 7, and in bits 4-6 where to look: 0 there, 1 anywhere else, 2 there first, 3 anywhere else first.
 ; Out: carry: none. Else A = the segment, B = its slot (0 when called with 0). C is lost; the stub keeps DE, HL and IX.
@@ -12,8 +17,7 @@ allseg_k:
         ld a,b
         or a
         jr nz,as_any
-        ld ix,(vartab)
-        ld hl,segstat
+        call segtab
         call as_try
         ld b,0
         ret
@@ -45,8 +49,7 @@ as_here:
         ld b,(ix+0)
         ret
 as_other:
-        ld ix,(vartab)
-        ld hl,segstat
+        call segtab
 ao_lp:  ld a,(ix+0)
         or a
         scf
@@ -104,8 +107,7 @@ at_ok:  dec (ix+2)
 
 ; IX = the entry of the mapper in slot C, HL = its states. Carry: there is none.
 findmap:
-        ld ix,(vartab)
-        ld hl,segstat
+        call segtab
 fm_lp:  ld a,(ix+0)
         or a
         scf
@@ -122,8 +124,7 @@ fm_lp:  ld a,(ix+0)
 ; A = the segment, B = the mapper's slot or 0. Carry: it is not there, or free already.
 freseg_k:
         ld e,a
-        ld ix,(vartab)
-        ld hl,segstat
+        call segtab
         ld a,b
         or a
         jr z,fs_1

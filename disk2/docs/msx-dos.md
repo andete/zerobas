@@ -101,3 +101,28 @@ FORK keeps the handles of the parent. 2.20 goes 67 deep before its memory is ful
 ## Not there yet
 
 - An AUX driver.
+
+## MSX-DOS 1 on this kernel
+
+A disk without MSXDOS2.SYS is started by its own boot sector: MSXDOS.SYS 1 and COMMAND.COM 1 run here as on kernel 2.20. MSXDOS.SYS 1 does not use `$F37D`. It puts this ROM in page 1
+and calls a fixed address for each function ([the list](../../disk/docs/index-by-address.md)). Bank 3 of the ROM has them ([dos1sys.asm](../dos1sys.asm)), and it is in page 1 while the boot
+sector's program runs.
+
+| Address | What it does |
+|---|---|
+| one per function | what `$F37D` does with that function's number, and `$F306` = 0 |
+| `$4030` | HL = the kernel's lowest address: MSXDOS.SYS places itself below it |
+| `$402D` | A = this ROM's slot |
+| `$4022` | the command `BASIC`: Disk BASIC 2, with the program that was named |
+| `$4025` | the command `FORMAT`, with the questions of `CALL FORMAT` |
+| `$50A9` | what is in the sector buffers goes to the disk; before every `A>` |
+| `$535D` | the words for a program that was broken off: "*** Ctrl-C pressed", "*** Ctrl-STOP pressed", "*** Disk operation aborted" |
+| `$F1C9` | in RAM: prints the text at DE, up to a `$` |
+
+MSXDOS.SYS sets `$F306` before a call. A ROM that leaves it set makes a program get B and A in place of HL, so every entry with an answer in HL clears it; `$4030` and `$402D` do not.
+
+One thing looks like a fault and is not, for 2.20 and 2.31 do it too: `COPY CON file` ends with "Disk error reading drive A" when the new file is closed. COMMAND.COM's file control block does
+not have the disk's volume id then, and the kernel takes it for another disk. Ignore is the right answer.
+
+Evidence: [the addresses](../../evidence/dos2k_entries_220.out), [the words for a break](../../evidence/dos2k_break_220.out), [the screen and the cells at the boot sector](../../evidence/dos2k_bootscr.out).
+`make dos2-check-dos1` runs MSX-DOS 1 on 2.20 and on ours side by side.

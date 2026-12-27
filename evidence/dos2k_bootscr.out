@@ -1,0 +1,22 @@
+# command: openmsx -machine Philips_NMS_8250 [-ext msxdos2] -diska (a copy of an MSX-DOS 1 disk) -script (the script below), PCO=(the output file)
+# The screen and three cells when a boot sector gets the machine (its program at C01Eh, first with carry 0 and then with carry 1), when MSXDOS.SYS 1.03 starts at 0100h,
+# and at its A>. Philips NMS 8250, the same MSX-DOS 1 disk. Read with this openMSX script, a breakpoint at each of the two addresses:
+#   set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+#   set o [open $::env(PCO) w]
+#   proc p {a} {debug read memory $a}
+#   proc st {w} { global o; puts $o "$w SCRMOD [p 0xFCAF] LINL40 [p 0xF3AE] LINL32 [p 0xF3AF] LINLEN [p 0xF3B0] CNSDFG [p 0xF3DE] CSR [p 0xF3DC],[p 0xF3DD] F338 [p 0xF338] F340 [p 0xF340] F346 [p 0xF346]" }
+#   debug set_bp 0xC01E {} {st "bootsec cy=[expr {[reg F]&1}]"}
+#   debug set_bp 0x0100 {[get_selected_slot 0] ne "0 X"} {st 0100}
+#   after time 24 {st end; close $o; exit}
+== kernel 2.20: -ext msxdos2
+bootsec cy=0 SCRMOD 0 LINL40 37 LINL32 29 LINLEN 37 CNSDFG 0 CSR 1,1 F338 255 F340 0 F346 0
+bootsec cy=1 SCRMOD 0 LINL40 37 LINL32 29 LINLEN 37 CNSDFG 0 CSR 1,1 F338 255 F340 0 F346 255
+0100 SCRMOD 0 LINL40 37 LINL32 29 LINLEN 37 CNSDFG 0 CSR 1,1 F338 255 F340 0 F346 255
+0100 SCRMOD 0 LINL40 37 LINL32 29 LINLEN 37 CNSDFG 0 CSR 4,1 F338 255 F340 243 F346 255
+end SCRMOD 0 LINL40 37 LINL32 29 LINLEN 37 CNSDFG 0 CSR 8,3 F338 255 F340 243 F346 255
+== the machine's own disk ROM, kernel 1
+bootsec cy=0 SCRMOD 0 LINL40 37 LINL32 29 LINLEN 37 CNSDFG 0 CSR 1,1 F338 255 F340 0 F346 0
+bootsec cy=1 SCRMOD 0 LINL40 37 LINL32 29 LINLEN 37 CNSDFG 0 CSR 1,1 F338 255 F340 0 F346 235
+0100 SCRMOD 0 LINL40 37 LINL32 29 LINLEN 37 CNSDFG 0 CSR 1,1 F338 255 F340 0 F346 235
+0100 SCRMOD 0 LINL40 37 LINL32 29 LINLEN 37 CNSDFG 0 CSR 4,1 F338 255 F340 243 F346 235
+end SCRMOD 0 LINL40 37 LINL32 29 LINLEN 37 CNSDFG 0 CSR 8,3 F338 255 F340 243 F346 235

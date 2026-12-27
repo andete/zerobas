@@ -78,7 +78,7 @@ ensure: bit F_DEAD,(ix+R_FLAG)
         jr z,es_1
         call recent1
         ret c
-        push hl
+ensent: push hl                 ; HL = its entry, for one who has looked at the disk already
         call readclock
         ld b,h
         ld c,l

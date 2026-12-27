@@ -211,6 +211,8 @@ r_abort:
         ld sp,(r_sp0)
         xor a
         ld (r_nest),a
+        ld a,c
+        ld (r_a),a              ; MSX-DOS 1 asks for it (dos1sys.asm, broken); function 65h does not give it
         ld de,(KABVEC)
         ld hl,(BREAKVECT)
         call vector

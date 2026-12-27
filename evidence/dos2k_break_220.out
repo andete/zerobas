@@ -1,0 +1,17 @@
+# command: python3 probes/dos2/dos2break.py --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2
+call none: A, B at the break: 9E 00
+call 65h: A, B at the break: 9E 00, its answer: 00
+call 0Bh: A, B at the break: 9E 00
+call 19h: A, B at the break: 9E 00
+call 2Fh: A, B at the break: 9E 00
+call none: A, B at the break: 9F 00
+call 65h: A, B at the break: 9F 00, its answer: 00
+call none: A, B at the break: 9F 00
+screen: *** Ctrl-C pressed
+screen: *** User error 1
+screen: *** User error 1
+screen: *** User error 1
+screen: *** User error 1
+screen: *** Ctrl-STOP pressed
+screen: *** User error 1
+screen: *** Ctrl-STOP pressed

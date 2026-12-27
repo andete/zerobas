@@ -33,8 +33,7 @@ ki_top: dec l
         djnz ki_top
         xor a
         ld (rd_set),a
-        ld ix,(vartab)          ; what the states leave of the segment is for the environment, processes and sector buffers
-        ld hl,segstat
+        call segtab          ; what the states leave of the segment is for the environment, processes and sector buffers
 ki_map: ld c,(ix+1)
         call nextmap
         ld a,(ix+0)
@@ -201,7 +200,7 @@ lg_1:   ld a,b
         ccf
         adc hl,hl
         djnz lg_1
-        xor a
+        ld a,l
         ret
 f_seldsk:                       ; 0Eh: E = the drive, 0 = A:. Out: L = the number of drives
         ld hl,(DRIVES)
@@ -227,10 +226,11 @@ f_setdta:                       ; 1Ah
         ret
 f_verify:                       ; 2Eh
         ld a,e
-        or a
-        jr z,fv_1
-        ld a,0FFh
-fv_1:   ld (verify),a
+        cp 1
+        sbc a,a
+        cpl                     ; 0, or FFh
+        ld (verify),a
+        xor a
         ret
 f_getdta:                       ; 57h
         ld de,(dtaptr)

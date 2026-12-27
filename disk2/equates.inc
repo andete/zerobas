@@ -26,6 +26,7 @@ LPTSTT    equ 00A8h
 SNSMAT    equ 0141h
 
 ; work area
+PRTEXT    equ 0F1C9h            ; MSX-DOS 1 calls this for a text that ends in $, as on every disk ROM and on 2.20 (evidence/dos2k_entries_220.out)
 DISKHOOKS equ 0F24Fh            ; the disk system's hooks: 35 of 3 bytes
 DISKHOOKN equ 105
 DOSVER    equ 0F313h            ; the kernel's version, 22h: a disk ROM or a program sees by it that a DOS 2 kernel runs
@@ -35,6 +36,7 @@ DATEFMT   equ 0F30Eh            ; how a date is written: 0 year-month-day, 1 mon
 BOOTDRV   equ 0F2FDh            ; the drive MSX-DOS starts from, 1 = A:
 DOSSP     equ 0F2FEh            ; address of the stack that MSXDOS2.SYS uses for its calls: ASCII's file takes KSTACK from here
 SSW       equ 0040h             ; while page 0 is RAM: boot.asm, sswt
+BOOTSEC   equ 0C000h            ; the boot sector's place; the stack comes down over its last bytes
 DISKVECT  equ 0F323h            ; address of a word that holds the disk error routine
 BREAKVECT equ 0F325h            ; the same for the abort routine
 TWODRV    equ 0F33Fh            ; during the ROM scan: not 0, and a disk ROM with one drive counts two (evidence/dos2k_slave_which.out)
@@ -51,10 +53,11 @@ AUXOUTH   equ 0F32Ch
 AUXIN     equ 0F371h            ; JP to the serial driver's routines
 AUXOUT    equ 0F374h
 RAMPAGE1  equ 0F36Bh            ; JP to a routine that puts RAM in page 1
-MBRFLAG   equ 0F306h            ; not 0 and a call of $F37D gives other registers back, on kernel 1
+MBRFLAG   equ 0F306h            ; not 0: a call of $F37D gives other registers back, on kernel 1; MSX-DOS 1 sets it before a call, and the disk ROM clears it when HL holds the answer
 SECSIZE   equ 0F34Fh            ; the bytes of a sector, 200h
 SECBUF    equ 0F351h            ; address of the 512 bytes where DSKI$ reads and DSKO$ writes. Disk BASIC's file names go there too
 DTAEND    equ 0F353h            ; the end of the first transfer address's 512 bytes
+DOSRAN    equ 0F346h            ; FFh when a boot sector gets the machine for MSX-DOS 1
 WARMF     equ 0F340h            ; 0: MSXDOS2.SYS starts for the first time; else F3h
 XFER      equ 0F36Eh            ; JP to a block copy with RAM in page 1, for disk drivers
 DPBLIST   equ 0F355h            ; per drive the address of its disk ROM's parameter block

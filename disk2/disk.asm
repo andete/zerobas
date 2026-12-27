@@ -310,7 +310,7 @@ mt_c4:  djnz mt_c3
         ld (iy+D_HINT + 1),a
         ld (iy+D_HINT),2
         ld (iy+D_OK),1
-        jp cwdback
+        jr cwdback
 mt_bad: ld (iy+D_OK),0
         ld hl,0FFFFh
         ld (io_sec),hl

@@ -261,7 +261,8 @@ fx_1:   ld a,(de)
         inc hl
         inc de
         djnz fx_1
-        call ensure
+        call entry
+        call nc,ensent          ; not ensure: a program that ignored "wrong disk" would be asked again
         jp c,fc_ff
         call fcstore
         jp fc_put
@@ -576,6 +577,12 @@ r1_fit:
         ld a,(fc_wr)
         or a
         jr nz,r1_ok
+        bit S_EOF,(ix+R_STAT)   ; a sequential read keeps the Ctrl-Z from CON and what is behind it
+        jr z,r1_zer
+        ld a,(fn)
+        cp 14h
+        jr z,r1_ok
+r1_zer:
         ld hl,128
         sbc hl,de
         call zeros
@@ -591,7 +598,25 @@ fcmove: ld de,(dtaptr)
         jr z,fv_file
         or a
         jp nz,wr_lp
-        jp rd_dev
+fv_dev: call rd_dev
+        or a
+        jr nz,fv_eof
+        call chunk              ; from CON line after line, until one starts with Ctrl-Z, as on 2.20 (evidence/dos2k_entries_220.out)
+        jr nz,fv_dev
+        jp x_ret
+fv_eof: ld hl,(x_ptr)           ; the Ctrl-Z does not count
+        dec hl
+        ld (x_ptr),hl
+        ld hl,(x_done)
+        dec hl
+        ld (x_done),hl
+        ld b,a
+        ld a,h
+        or l
+        ld a,b
+        ret z
+        xor a
+        ret
 fv_file:
         or a
         jp nz,filewrite
@@ -608,10 +633,11 @@ zo_1:   call chunk
         call give
         jr zo_1
 zbounce:                        ; BOUNCE := zeros. Keeps BC, DE.
-        push bc
+        xor a
+fillb:  push bc                 ; := the byte A
         ld hl,BOUNCE
         ld b,BNCLEN
-zb_1:   ld (hl),0
+zb_1:   ld (hl),a
         inc hl
         djnz zb_1
         pop bc

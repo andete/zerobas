@@ -54,19 +54,17 @@ stopchk:
         ret nz
         xor a
         ld (INTFLG),a
-        ld (chsaved),a
-        ld (prnecho),a
-        push hl
         ld hl,(PUTPNT)          ; its key code goes with it
         ld (GETPNT),hl
-        pop hl
         ld a,E_STOP
-        jr abort0
-ctrlc:  xor a
+        jr brk
+ctrlc:  ld a,E_CTRLC
+brk:    ld c,a
+        xor a
         ld (chsaved),a
         ld (prnecho),a
-        ld a,E_CTRLC
-abort0: ld b,0
+        ld b,a
+        ld a,c
         jp r_abort
 
 ; A = a key, the saved one first; waits for one. Keeps BC, DE, HL, IX.

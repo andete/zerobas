@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""The typed MSX-DOS session (disk_probe_dossession) on every machine with a drive, against the CF-3300.
+"""The typed MSX-DOS session (disk_probe_dossession) on every machine with a drive, against the CF-3300;
+the turbo Rs, which have an MSX-DOS 2 kernel, against the FS-A1GT.
 
     disk_probe_dosall.py [MACHINE ...]      default: the four generations, international, European, Japanese and Brazilian; four at a time
 
@@ -21,7 +22,7 @@ ALL = [f"zerobas_{g}{c}_DISK" for g in ("MSX1", "MSX2", "MSX2P", "MSXTR") for c 
 def one(machine):
     # a list literal with no `-machine` (tools/check_probe_preflight.py): the session guards its own openMSX launches
     p = subprocess.run(["python3", "-u", "probes/disk/disk_probe_dossession.py"], cwd=REPO, capture_output=True, text=True, timeout=1800,
-                       env=dict(os.environ, DOSSESSION_ZB_MACHINE=machine))
+                       env=dict(os.environ, DOSSESSION_ZB_MACHINE=machine, **({"DOSSESSION_REF_MACHINE": "Panasonic_FS-A1GT"} if "MSXTR" in machine else {})))
     return p.returncode, p.stdout + p.stderr
 
 
