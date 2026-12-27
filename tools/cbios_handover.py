@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""The next C-BIOS as one patch: C-BIOS at the base of cbios/UPSTREAM, plus everything changed in cbios/ here, plus the sources of BASIC and
-of both disk ROMs.
+"""The next C-BIOS as one patch, with BASIC and both disk ROMs, all as they are at one tag of zerobas.
 
-    python3 tools/cbios_handover.py CBIOS_CHECKOUT DISK_TAG OUT_DIR
+The patch is on the base in cbios/UPSTREAM: everything changed in cbios/ here, and the sources of BASIC and the disk ROMs.
 
-BASIC (basic/*.asm, *.inc) goes to src/basic/, where src/main.asm finds it. The disk ROMs are taken from DISK_TAG: disk/ goes to
-src/disk/, and disk2/ (MSX-DOS 2) to src/disk2/, with the addresses that disk2/build.py works out. OUT_DIR gets cbios/, the whole
-tree built and compared with our own ROMs, and cbios.patch, which `git am` or `git apply` takes on the base commit. The C-BIOS
-checkout is only read."""
+    python3 tools/cbios_handover.py CBIOS_CHECKOUT TAG OUT_DIR
+
+TAG is cbios-handover-N, or any commit for a rehearsal. BASIC (basic/*.asm, *.inc) goes to src/basic/, where src/main.asm finds it,
+disk/ to src/disk/, and disk2/ (MSX-DOS 2) to src/disk2/, with the addresses that disk2/build.py works out. OUT_DIR gets cbios/, the
+whole tree built and compared with our own ROMs, and cbios.patch, which `git apply` takes on the base commit. Our own ROMs are those
+in build/, so the sources here have to be the tag's. The C-BIOS checkout is only read."""
 import glob
 import hashlib
 import io
@@ -79,7 +80,9 @@ def main() -> int:
     if len(sys.argv) != 4:
         sys.exit(__doc__)
     checkout, tag, out = sys.argv[1], sys.argv[2], os.path.abspath(sys.argv[3])
-    base = re.search(r"^base: (\w+)", open(os.path.join(ROOT, "cbios/UPSTREAM")).read(), re.M)[1]
+    if subprocess.run(["git", "-C", ROOT, "diff", "--quiet", tag, "--", "basic", "cbios", "disk/*.asm", "disk/*.inc", "disk2"]).returncode:
+        sys.exit(f"cbios_handover: the sources here are not those of {tag}, so build/ has other ROMs")
+    base = re.search(r"^base: (\w+)", git(ROOT, "show", f"{tag}:cbios/UPSTREAM").decode(), re.M)[1]
     tree = os.path.join(out, "cbios")
     if os.path.exists(tree):
         sys.exit(f"cbios_handover: {tree} is there already")
@@ -90,14 +93,17 @@ def main() -> int:
     who = ("-c", "user.name=zerobas", "-c", "user.email=zerobas@localhost")
     git(tree, *who, "commit", "-q", "-m", f"C-BIOS {base}")
 
-    ours = [(n, n[len("cbios/"):]) for n in git(ROOT, "ls-files", "cbios").decode().splitlines() if n != "cbios/UPSTREAM"]
-    basic = [(n, "src/" + n) for n in git(ROOT, "ls-files", "basic/*.asm", "basic/*.inc").decode().splitlines()]
+    here = os.path.join(out, "zerobas")
+    tarfile.open(fileobj=io.BytesIO(git(ROOT, "archive", tag, "cbios", "basic"))).extractall(here, filter="data")
+    names = git(ROOT, "ls-tree", "-r", "--name-only", tag, "cbios", "basic").decode().splitlines()
+    ours = [(n, n[len("cbios/"):]) for n in names if n.startswith("cbios/") and n != "cbios/UPSTREAM"]
+    basic = [(n, "src/" + n) for n in names if re.fullmatch(r"basic/.+\.(asm|inc)", n)]
     for name in git(tree, "ls-files").decode().splitlines():        # what we dropped
         if not name.startswith("src/disk/") and name not in dict((rel, 1) for _, rel in ours):
             os.remove(os.path.join(tree, name))
     for name, rel in ours + basic:
         os.makedirs(os.path.dirname(os.path.join(tree, rel)), exist_ok=True)
-        shutil.copy(os.path.join(ROOT, name), os.path.join(tree, rel))
+        shutil.copy(os.path.join(here, name), os.path.join(tree, rel))
 
     pasmo = os.environ.get("PASMO", "pasmo")
     commit = git(ROOT, "rev-parse", "--short=9", tag + "^{commit}").decode().strip()
@@ -119,7 +125,7 @@ def main() -> int:
             bad.append(f"{name} differs from ours")
     readme = os.path.join(tree, "src", "disk", "README.txt")
     text = open(readme).read()
-    text = re.sub(r"cbios-disk-rom-\d+ \(\w+\)", f"{tag} ({commit})", text)
+    text = re.sub(r"cbios-(?:disk-rom|handover)-\d+ \(\w+\)", f"{tag} ({commit})", text)
     text = re.sub(r"These \d+ files", f"These {count} files", text)
     text = re.sub(r"\b[0-9a-f]{40}\b", rom, text)
     with open(readme, "w") as f:
@@ -127,7 +133,7 @@ def main() -> int:
     git(tree, "add", "-A")                                                     # derived/ is ignored
     with open(os.path.join(out, "cbios.patch"), "wb") as f:
         f.write(git(tree, "diff", "--cached", "--binary", "HEAD"))
-    print(git(tree, "diff", "--cached", "--stat", "HEAD").decode() + f"disk ROM {rom} ({tag})\n{n} ROMs compared with ours")
+    print(git(tree, "diff", "--cached", "--stat", "HEAD").decode() + f"zerobas {tag} ({commit}), disk ROM {rom}\n{n} ROMs compared with ours")
     print("\n".join("🔴 " + b for b in bad) or "all the same")
     return 1 if bad else 0
 

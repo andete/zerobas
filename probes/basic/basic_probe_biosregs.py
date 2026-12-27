@@ -360,6 +360,10 @@ ROWS = {
     "calbas": prog(0x0159, 0x5A, hl=0x3F10, ix=0x004D, before="VPOKE &H3F10,0",
                    after='PRINT:PRINT "[C";HEX$(VPEEK(&H3F10));"]"'),
     "outdo": prog(0x0018, 0x42, after="PRINT"),
+    # BASIC's "close file A" ($6B24), as a disk ROM calls it before it raises an error: file 0 is not open, and the device
+    # byte of its block (+4) is what the memory held. DE comes back as a leftover there and is not compared.
+    **{f"close0_{v}": prog(0x0159, 0, ix=0x6B24, before="F=PEEK(&HF860)+256*PEEK(&HF861):F=PEEK(F)+256*PEEK(F+1):"
+                           f"POKE F+4,{v}", after='POKE &HD102,0:POKE &HD103,0:PRINT "[C";PEEK(&HF864)+256*PEEK(&HF865);PEEK(F);"]"') for v in (140, 234)},
 }
 # GRPPRT ($008D), D-BIOSRUNG 2026-11-12: the BIOS entry draws in EVERY mode with the pitch
 # from SCRMOD's bit 0 (SCREEN 1 and 3: 4x4 blocks, advance and CR 32; SCREEN 2: 8) -- the

@@ -39,7 +39,6 @@ A difference that is not here and not on the page of its statement is a fault. P
 | `FILES "A:   .   "`, blanks around a point | every file | `Bad file name` | rare |
 | The question for the date at the start, on a Japanese machine with a drive | year, month, day, in Japanese letters | month, day, year, as on a European one | |
 | `COPY` from `A:` to `B:` on one drive | asks for each disk several times | asks once | |
-| A drive letter that does not exist (`FILES"E:"`), with another maker's disk interface first and four drives in all | `Bad drive name` | the machine hangs | a fault, not repaired yet: [D-FOURDRIVEERR](../todo/open/D-FOURDRIVEERR.md) |
 | [`CLEAR 200,&HF000`](keywords/CLEAR.md) with a disk drive: a memory top over the disk ROM's own memory, above `&HE595` | gives that memory to the program; the next `SAVE` hangs or damages the disk | keeps it for the disk ROM, `FRE(0)` stays 25252 | protects the disk. With MSX-DOS 2 as on the real machine |
 | `CALL SYSTEM` after `MSXDOS.SYS` was deleted | `Boot error` | starts Disk BASIC again | rare; [MSX-DOS](concepts/msx-dos.md) has one more such case |
 | [FM music](concepts/fm-music.md): the voices from the ROM | the maker's | C-BIOS's own, with the same names | the originals are copyrighted; the fifteen in the sound chip are the same |

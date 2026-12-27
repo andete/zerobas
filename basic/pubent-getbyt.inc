@@ -9,10 +9,12 @@
 ms_close_a:
                 push    hl
                 call    ms_blkptr
-                pop     de
+                ld      de,msc0_back
+                ex      de,hl
+                ex      (sp),hl
+                ret     z                   ; not open: nothing to close, and its block says nothing about a device
+                ex      de,hl               ; HL = the block, DE = the caller's HL
                 call    blk_ext
-                ld      bc,msc0_back
-                push    bc
                 ld      a,2
                 jp      c,ext_call
                 push    de

@@ -13,7 +13,9 @@ SPDX-License-Identifier: BSD-2-Clause
 > cbios-disk-rom-4"), then `cbios-disk-rom-6` (2026-12-20, "Since cbios-disk-rom-5"), then `cbios-disk-rom-7`
 > (2026-12-20, "Since cbios-disk-rom-6"), then `cbios-disk-rom-8` (2026-12-23, "Since cbios-disk-rom-7"), then
 > `cbios-disk-rom-9` (2026-12-23, "Since cbios-disk-rom-8"), then `cbios-disk-rom-10` (2026-12-27, "Since
-> cbios-disk-rom-9"), the first with `dos2.rom`. The disk ROM's own work goes on after it.
+> cbios-disk-rom-9"), the first with `dos2.rom`.
+> That was the last tag for the disk ROMs alone. C-BIOS now takes the BIOS, BASIC and both disk ROMs together, so each hand-over has one
+> tag for all of them, `cbios-handover-N` (Joost, 2026-12-27; [cbios_handover.py](../../tools/cbios_handover.py)).
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
 > together, not this page's.
@@ -230,8 +232,8 @@ Under Microsoft's BASIC `GET` and `PUT` work on every generation, and `MKS$` and
 What the host has to do: keep `$F300`-`$F37F` over a restart. The disk ROM has a mark there; without it a disk that goes to BASIC
 starts for ever. C-BIOS does this since 0.36.
 
-Known differences: [below](#known-differences-from-the-cf-3300), and one fault: with another maker's interface first and four drives in all, a drive letter that
-does not exist hangs the machine under our BASIC ([D-FOURDRIVEERR](../../todo/open/D-FOURDRIVEERR.md)).
+Known differences: [below](#known-differences-from-the-cf-3300). The tag's text names a fault as well, a drive letter that does not exist hanging the machine with
+another maker's interface first. It was in zerobas's BASIC, not in the disk ROM, and is repaired there ([D-FOURDRIVEERR](../../todo/done/D-FOURDRIVEERR.md)).
 
 ## Since cbios-disk-rom-8
 

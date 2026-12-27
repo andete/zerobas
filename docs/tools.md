@@ -118,7 +118,7 @@ Imported or run only by other tools, probes or tests.
 Nothing in the tree runs these; the usage is in each tool's docstring.
 
 - [agent_wt.py](../tools/agent_wt.py) -- Run anything in an isolated zerobas: its own worktree, openMSX home and temp root.
-- [cbios_handover.py](../tools/cbios_handover.py) -- The next C-BIOS as one patch: C-BIOS at the base of cbios/UPSTREAM, plus everything changed in cbios/ here, plus the sources of BASIC and of both disk ROMs.
+- [cbios_handover.py](../tools/cbios_handover.py) -- The next C-BIOS as one patch, with BASIC and both disk ROMs, all as they are at one tag of zerobas.
 - [cbios_review.py](../tools/cbios_review.py) -- Run zerobas's machine-code BIOS suite on a C-BIOS build (a release candidate under review).
 - [clone_scout.py](../tools/clone_scout.py) -- Find carves of the fat.asm shape: groups of label-blocks that are IDENTICAL except for one or two operands, i.e. N copies of one body saying one thing N times.
 - [dupspan_indep.py](../tools/dupspan_indep.py) -- Decide position-independence for byte-identical spans.
