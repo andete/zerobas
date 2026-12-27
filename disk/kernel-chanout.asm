@@ -215,7 +215,35 @@ dout_write:
 wr_blk:
                 call    wr_blk0
                 ret     z
-                jp      dwr_fail
+; dwr_fail -- a record write failed. A file of FCB #0 (SAVE, BSAVE) on a full disk keeps what is already on
+; it, and what its record still holds is written first: the CF-3300 stamps SAVE ,A's file with the records that
+; fit, SAVE's with its marker alone, BSAVE's with its header and a Ctrl-Z. Any other failure raises with the
+; chain kept: the file is still open.
+; Evidence: evidence/savefull_run.out, evidence/AE_diskfullstamp.out.
+dwr_fail:
+                ld      a,(DISKOP_ERR)
+                cp      66
+                scf                         ; (hkd_chk raises when CF = 1)
+                jp      nz,hkd_chk
+                call    dout_slot0
+                push    ix
+                pop     de
+                or      a
+                sbc     hl,de
+                jr      nz,dwf_66           ; FCB #0 only, not a numbered file
+                call    dout_pos
+                ld      a,(hl)
+                ld      (hl),0              ; emptied first: a write that fails again lands here with nothing
+                or      a
+                ld      l,a
+                ld      h,0
+                call    nz,dout_write       ; what the record holds: BSAVE's Ctrl-Z (wr_head)
+                push    ix
+                pop     de
+                call    bdos_close          ; (its DSKIO clears the code)
+dwf_66:
+                ld      a,66
+                jp      hk_err_exit
 ; wr_blk0 -- one WRBLK of HL records at DE, to the FCB at IX (COPY's too). Out: Z written; NZ failed, its code in
 ; DISKOP_ERR: the driver's, or 66 (Disk full: nothing written).
 wr_blk0:
@@ -230,22 +258,6 @@ wr_blk0:
                 ld      a, 66               ; Disk full
                 ld      (DISKOP_ERR), a
                 or      a
-                ret
-dwr_szcmp:                                  ; (wrrnd_extend's compare too: A:HL = the new size, A = 0)
-                ld      c, a                ; C:HL = the random record
-                ld      e, (ix+16)
-                ld      d, (ix+17)
-                ex      de, hl
-                or      a
-                sbc     hl, de
-                ld      a, (ix+18)
-                sbc     a, c                ; size - random record, 24 bits
-                jr      nc, dwr_lof         ; the size already reaches it
-                ld      (ix+16), e
-                ld      (ix+17), d
-                ld      (ix+18), c          ; size := the random record
-dwr_lof:
-                xor     a                   ; A = 0, CF = 0
                 ret
 
 

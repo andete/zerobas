@@ -12,9 +12,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Scenarios:** `dos`: test.dsk, 76 s, keys 16 s '⏎', 21 s 'DIR MSXDOS.SYS⏎', 26 s 'COPY MSXDOS.SYS X.SYS⏎', 40 s 'BASIC⏎', 50 s 'OPEN"Y.TXT"FOR OUTPUT AS', 58 s '10 A$=STRING$(50,65):B$='; `basic`: empty720.dsk, 45 s, keys 12.5 s '⏎', 16 s 'OPEN"Y.TXT"FOR OUTPUT AS', 24 s '10 A$=STRING$(50,65):B$='; `plain`: no disk, 30 s, keys 10 s '10 A$=STRING$(50,65):B$='
 
-> **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3252, ZBD dos 3252, ZBD basic 3252.
+> **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3252, ZBD dos 3264, ZBD basic 3264.
 
-722 rows.
+720 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -57,25 +57,25 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB16-$DB16` | 1 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR |   |  |
 | `$DB17-$DB18` | 2 |   | D:R |   | D:R B:MDR | B:MD |   | D:R B:MDR | B:D |  |
 | `$DB19-$DB1A` | 2 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:D |  |
-| `$DB1B-$DB1C` | 2 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:R |  |
-| `$DB1D-$DB1D` | 1 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:M |  |
-| `$DB1E-$DB1E` | 1 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MR | B:M |  |
-| `$DB1F-$DB1F` | 1 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
-| `$DB20-$DB21` | 2 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
+| `$DB1B-$DB1B` | 1 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:R |  |
+| `$DB1C-$DB1C` | 1 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:DR |  |
+| `$DB1D-$DB1F` | 3 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
+| `$DB20-$DB21` | 2 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
 | `$DB22-$DB22` | 1 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
 | `$DB23-$DB24` | 2 |   | D:R |   | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
 | `$DB25-$DB27` | 3 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
 | `$DB28-$DB28` | 1 |   | D:R B:MD |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
-| `$DB29-$DB2A` | 2 |   | D:R B:MD |   | D:R B:MR | B:MR |   | D:R B:MDR | B:MDR |  |
-| `$DB2B-$DB2C` | 2 |   | D:R B:MD |   | D:R B:MDR | B:MR |   | D:R B:MDR | B:MD |  |
-| `$DB2D-$DB2D` | 1 |   | D:R B:MD |   | D:R B:MDR | B:MR |   | D:R B:MDR | B:MDR |  |
-| `$DB2E-$DB2E` | 1 |   | D:R B:MD |   | D:R B:MDR | B:MR |   | D:R B:MD | B:MDR |  |
+| `$DB29-$DB2A` | 2 |   | D:R B:MD |   | D:R B:MR | B:MR |   | D:R B:MDR | B:MR |  |
+| `$DB2B-$DB2B` | 1 |   | D:R B:MD |   | D:R B:MDR | B:MR |   | D:R B:MDR | B:MD |  |
+| `$DB2C-$DB2D` | 2 |   | D:R B:MD |   | D:R B:MDR | B:MR |   | D:R B:MDR | B:MDR |  |
+| `$DB2E-$DB2E` | 1 |   | D:R B:MD |   | D:R B:MDR | B:MR |   | D:R B:MDR | B:MD |  |
 | `$DB2F-$DB2F` | 1 |   | D:R B:MD |   | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
 | `$DB30-$DB32` | 3 |   | D:R B:MDR |   | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
 | `$DB33-$DB34` | 2 |   | D:R B:MDR |   | D:R B:MDR | B:MD |   | D:R B:MDR | B:MR |  |
 | `$DB35-$DB35` | 1 |   | D:R B:MDR |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
 | `$DB36-$DB36` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
-| `$DB37-$DB38` | 2 |   | D:R B:MDR | B:D | D:R B:MDR | B:MD |   | D:R B:MDR | B:MD |  |
+| `$DB37-$DB37` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MD |   | D:R B:MD | B:MD |  |
+| `$DB38-$DB38` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MD |   | D:R B:MDR | B:MD |  |
 | `$DB39-$DB3A` | 2 |   | D:R B:MDR | B:D | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
 | `$DB3B-$DB3B` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
 | `$DB3C-$DB3C` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
@@ -93,13 +93,13 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB48-$DB48` | 1 |   | D:R B:MD | B:MD | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
 | `$DB49-$DB49` | 1 |   | D:R B:MD | B:MD | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
 | `$DB4A-$DB4A` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
-| `$DB4B-$DB4B` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MD |   | D:R B:MDR | B:MD |  |
-| `$DB4C-$DB4C` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MD |   | D:R B:MDR | B:MD |  |
-| `$DB4D-$DB4E` | 2 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
-| `$DB4F-$DB4F` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
-| `$DB50-$DB50` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
-| `$DB51-$DB51` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
-| `$DB52-$DB53` | 2 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
+| `$DB4B-$DB4B` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MD |   | D:R B:MD | B:MD |  |
+| `$DB4C-$DB4C` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MD |   | D:R B:MD | B:MD |  |
+| `$DB4D-$DB4E` | 2 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
+| `$DB4F-$DB4F` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
+| `$DB50-$DB51` | 2 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
+| `$DB52-$DB52` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
+| `$DB53-$DB53` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
 | `$DB54-$DB54` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
 | `$DB55-$DB55` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
 | `$DB56-$DB56` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
@@ -124,8 +124,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB87-$DB8C` | 6 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
 | `$DB8D-$DB8D` | 1 |   | D:R B:MDR | B:MDR | D:R B:MD | B:MD |   | D:R B:MD | B:MD |  |
 | `$DB8E-$DB8E` | 1 |   | D:R B:MD | B:MD | D:R B:MD | B:MD |   | D:R B:MD | B:MD |  |
-| `$DB8F-$DB91` | 3 |   | D:R B:MD | B:MD | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
-| `$DB92-$DB92` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
+| `$DB8F-$DB91` | 3 |   | D:R B:MD | B:MD | D:R B:MDR | B:MDR |   | D:R B:MR | B:MR |  |
+| `$DB92-$DB92` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MR | B:MR |  |
 | `$DB93-$DB93` | 1 |   | D:R B:MDR | B:MDR | D:R B:MD | B:MD |   | D:R B:MD | B:MD |  |
 | `$DB94-$DB94` | 1 |   | D:R B:MD | B:MD | D:R B:MD | B:MD |   | D:R B:MD | B:MD |  |
 | `$DB95-$DB96` | 2 |   | D:R B:MD | B:MD | D:R B:MD | B:MD |   | D:R B:MDR | B:MDR |  |
@@ -139,15 +139,15 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DBBE-$DBBF` | 2 |   | D:MDR B:MDR |   | D:MDR B:M |   |   | D:MDR B:D |   |  |
 | `$DBC0-$DBC1` | 2 |   | D:MDR B:MDR |   | D:MDR B:MR |   |   | D:MDR B:D |   |  |
 | `$DBC2-$DBC3` | 2 |   | D:MDR B:MDR |   | D:MDR B:MR |   |   | D:MR B:R |   |  |
-| `$DBC4-$DBC5` | 2 |   | D:MDR B:MDR |   | D:MDR B:MR |   |   | D:MR B:M |   |  |
-| `$DBC6-$DBC9` | 4 |   | D:MDR B:MR |   | D:MDR B:MR |   |   | D:MR B:M |   |  |
+| `$DBC4-$DBC5` | 2 |   | D:MDR B:MDR |   | D:MDR B:MR |   |   | D:MDR B:M |   |  |
+| `$DBC6-$DBC7` | 2 |   | D:MDR B:MR |   | D:MDR B:MR |   |   | D:MDR B:M |   |  |
+| `$DBC8-$DBC9` | 2 |   | D:MDR B:MR |   | D:MDR B:MR |   |   | D:MR B:M |   |  |
 | `$DBCA-$DBCB` | 2 |   | D:MDR B:MR |   | D:MDR B:M |   |   | D:MR B:M |   |  |
 | `$DBCC-$DBCD` | 2 |   | D:MDR B:M |   | D:MDR B:M |   |   | D:MR B:M |   |  |
 | `$DBCE-$DBCF` | 2 |   | D:MDR B:M |   | D:MDR B:M |   |   | D:MR B:MR |   |  |
 | `$DBD0-$DBD1` | 2 |   | D:MDR B:M |   | D:MDR B:M |   |   | D:MR B:M |   |  |
 | `$DBD2-$DBDF` | 14 |   | D:MDR B:M |   | D:MDR B:M |   |   | D:MDR B:M |   |  |
-| `$DBE0-$DBE3` | 4 |   | D:MDR B:M |   | D:MDR B:MR |   |   | D:MDR B:M |   |  |
-| `$DBE4-$DBE5` | 2 |   | D:MDR B:M |   | D:MDR B:MR |   |   | D:MDR B:MD |   |  |
+| `$DBE0-$DBE5` | 6 |   | D:MDR B:M |   | D:MDR B:MR |   |   | D:MDR B:M |   |  |
 | `$DBE6-$DBE7` | 2 |   | D:MDR B:M |   | D:MDR B:MR |   |   | D:MDR B:MDR |   |  |
 | `$DBE8-$DBEB` | 4 |   | D:MDR B:MR |   | D:MDR B:MR |   |   | D:MDR B:MDR |   |  |
 | `$DBEC-$DBED` | 2 |   | D:MDR B:MDR |   | D:MDR B:MDR |   |   | D:MDR B:MDR |   |  |
@@ -185,27 +185,26 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DCA6-$DCB3` | 14 |   | H:D | H:D | H:D | H:D |   |   |   |  |
 | `$DCB4-$DCB4` | 1 |   | H:D | H:D |   |   |   |   |   |  |
 | `$DCB5-$DD61` | 173 |   |   |   |   |   |   |   |   | GETWRK_AREA |
-| `$DD62-$DD65` | 4 |   |   |   | D:D |   |   | D:D |   |  |
-| `$DD66-$DD67` | 2 |   |   |   | D:D |   |   | D:R |   |  |
-| `$DD68-$DD6B` | 4 |   | H:D D:D |   | D:D |   |   | D:M |   |  |
-| `$DD6C-$DD6D` | 2 |   | H:D D:D |   | D:MDR |   |   | D:M |   |  |
-| `$DD6E-$DD6E` | 1 |   | H:MD D:MD |   | D:MR B:MD | B:MD |   | D:M B:MD | B:MD |  |
-| `$DD6F-$DD6F` | 1 |   | H:MD D:MD B:MD | B:MD | D:MR B:D | B:D |   | D:M B:D | B:D |  |
-| `$DD70-$DD70` | 1 |   | H:MR D:MR B:D | B:D | D:M B:D | B:D |   | D:M B:D | B:D |  |
-| `$DD71-$DD71` | 1 |   | H:MR D:MR B:D | B:D | D:M B:D | B:D |   | D:M |   |  |
-| `$DD72-$DD72` | 1 |   | H:M D:M B:D | B:D | D:M B:D | B:D |   | D:MR B:D | B:D |  |
-| `$DD73-$DD73` | 1 |   | H:M D:M B:D | B:D | D:M |   |   | D:MR B:D | B:D |  |
-| `$DD74-$DD74` | 1 |   | H:MR D:MR |   | D:M B:D | B:D |   | D:M B:D | B:D |  |
-| `$DD75-$DD75` | 1 |   | H:MR D:MR B:D | B:D | D:M B:MD | B:MD |   | D:M B:D | B:D |  |
-| `$DD76-$DD76` | 1 |   | H:M D:M B:MD | B:MD | D:M |   |   | D:M B:D | B:D |  |
-| `$DD77-$DD77` | 1 |   | H:M D:M |   | D:M B:D | B:D |   | D:M B:D | B:D |  |
-| `$DD78-$DD79` | 2 |   | H:M D:M B:D | B:D | D:MR B:D | B:D |   | D:M B:D | B:D |  |
-| `$DD7A-$DD7A` | 1 |   | H:M D:M B:D | B:D | H:D D:MDR B:D | H:D B:D |   | D:M B:D | B:D |  |
-| `$DD7B-$DD7B` | 1 |   | H:M D:M B:D | B:D | H:D D:MDR B:D | H:D |   | D:M |   |  |
-| `$DD7C-$DD7C` | 1 |   | H:M D:M |   | H:D D:MD B:D | H:D |   | D:MD |   |  |
-| `$DD7D-$DD7D` | 1 |   | H:M D:M |   | H:D D:MD B:D | H:D |   | H:D D:MD B:D | H:D |  |
-| `$DD7E-$DD7F` | 2 |   | H:MD D:MD | H:D | H:D D:MD B:D | H:D |   | H:D D:MD B:D | H:D |  |
-| `$DD80-$DD81` | 2 |   | H:MD D:MD | H:D | H:D D:MD B:D | H:D |   | H:D D:MR B:D | H:D |  |
+| `$DD62-$DD67` | 6 |   |   |   | D:D |   |   |   |   |  |
+| `$DD68-$DD6B` | 4 |   | H:D D:D |   | D:D |   |   |   |   |  |
+| `$DD6C-$DD6D` | 2 |   | H:D D:D |   | D:MDR |   |   |   |   |  |
+| `$DD6E-$DD6E` | 1 |   | H:MD D:MD |   | D:MR B:MD | B:MD |   | B:MD | B:MD |  |
+| `$DD6F-$DD6F` | 1 |   | H:MD D:MD B:MD | B:MD | D:MR B:D | B:D |   | B:D | B:D |  |
+| `$DD70-$DD70` | 1 |   | H:MR D:MR B:D | B:D | D:M B:D | B:D |   | B:D | B:D |  |
+| `$DD71-$DD71` | 1 |   | H:MR D:MR B:D | B:D | D:M B:D | B:D |   |   |   |  |
+| `$DD72-$DD72` | 1 |   | H:M D:M B:D | B:D | D:M B:D | B:D |   | B:D | B:D |  |
+| `$DD73-$DD73` | 1 |   | H:M D:M B:D | B:D | D:M |   |   | B:D | B:D |  |
+| `$DD74-$DD74` | 1 |   | H:MR D:MR |   | D:M B:D | B:D |   | B:D | B:D |  |
+| `$DD75-$DD75` | 1 |   | H:MR D:MR B:D | B:D | D:M B:MD | B:MD |   | B:D | B:D |  |
+| `$DD76-$DD76` | 1 |   | H:M D:M B:MD | B:MD | D:M |   |   | B:D | B:D |  |
+| `$DD77-$DD77` | 1 |   | H:M D:M |   | D:M B:D | B:D |   | B:D | B:D |  |
+| `$DD78-$DD79` | 2 |   | H:M D:M B:D | B:D | D:MR B:D | B:D |   | B:D | B:D |  |
+| `$DD7A-$DD7A` | 1 |   | H:M D:M B:D | B:D | H:D D:MDR B:D | H:D B:D |   | B:D | B:D |  |
+| `$DD7B-$DD7B` | 1 |   | H:M D:M B:D | B:D | H:D D:MDR B:D | H:D |   |   |   |  |
+| `$DD7C-$DD7C` | 1 |   | H:M D:M |   | H:D D:MD B:D | H:D |   | D:D |   |  |
+| `$DD7D-$DD7D` | 1 |   | H:M D:M |   | H:D D:MD B:D | H:D |   | H:D D:D B:D | H:D |  |
+| `$DD7E-$DD7F` | 2 |   | H:MD D:MD | H:D | H:D D:MD B:D | H:D |   | H:D D:D B:D | H:D |  |
+| `$DD80-$DD81` | 2 |   | H:MD D:MD | H:D | H:D D:MD B:D | H:D |   | H:D D:R B:D | H:D |  |
 | `$DD82-$DD83` | 2 |   | H:MD D:MD | H:D | H:D D:MD B:D | H:D |   | D:M |   |  |
 | `$DD84-$DD85` | 2 |   | H:MD D:MD | H:MD | H:MR D:MR B:MR | H:MR |   | D:M |   |  |
 | `$DD86-$DD87` | 2 |   | H:MR D:MR | H:MR | H:M D:M B:M | H:M |   | D:M |   |  |
@@ -231,11 +230,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DEB5-$DEB5` | 1 |   | H:D | H:D | H:D B:D | H:D B:D |   | H:D B:D | H:D B:D | BR_CALLF |
 | `$DEB6-$DED9` | 36 |   | H:D B:D | H:D B:D | H:D B:D | H:D B:D |   | H:D B:D | H:D B:D | BR_CALS |
 | `$DEDA-$DEDA` | 1 |   | H:D B:D | H:D B:D | H:D | H:D |   | H:D | H:D |  |
-| `$DEDB-$DEE0` | 6 |   | H:D | H:D | H:D | H:D |   | H:D | H:D |  |
-| `$DEE1-$DEE3` | 3 |   | H:D | H:D | H:D | H:D |   | H:DR | H:D |  |
-| `$DEE4-$DF4D` | 106 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BC_FIELD, BC_JPIX, BC_TMP |
-| `$DF4E-$DF4F` | 2 |   | H:D | H:D | H:D | H:D |   | H:DR | H:D |  |
-| `$DF50-$DF93` | 68 |   | H:D | H:D | H:D | H:D |   |   |   | DOS_RESV_TOP |
+| `$DEDB-$DF23` | 73 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BC_FIELD, BC_JPIX |
+| `$DF24-$DF25` | 2 |   | H:D | H:D | H:D | H:D |   | H:DR | H:D | BC_TMP |
+| `$DF26-$DF93` | 110 |   | H:D | H:D | H:D | H:D |   |   |   | DOS_RESV_TOP |
 | `$DF94-$DF94` | 1 |   | H:D | H:D |   |   |   |   |   | FAT_IMG_B |
 | `$DF95-$E293` | 767 |   |   |   |   |   |   |   |   | (in FAT_IMG_B) |
 | `$E294-$E29C` | 9 |   |   |   | H:D | H:D |   |   |   | (in FAT_IMG_B) |
@@ -325,41 +322,40 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EFEC-$EFF1` | 6 |   | H:D | H:D | H:D D:D B:D | B:D |   |   |   |  |
 | `$EFF2-$EFF2` | 1 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:D | B:D | BSV_DRV |
 | `$EFF3-$F02F` | 61 |   | H:D | H:D | H:D D:D B:D | B:D |   |   |   | FLD_END, BSV_FL, BSV_ARG/BSV_STUB |
-| `$F030-$F031` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   |   | H:D |  |
-| `$F032-$F033` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:D | H:D B:D |  |
+| `$F030-$F033` | 4 |   | H:D | H:D | H:D D:D B:D | B:D |   |   | H:D |  |
 | `$F034-$F035` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:D | H:DR B:D |  |
-| `$F036-$F037` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:DR | H:MR B:DR |  |
-| `$F038-$F039` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MR | H:M B:MR |  |
-| `$F03A-$F03B` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:M | H:M B:M |  |
-| `$F03C-$F03F` | 4 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MD | H:MD B:MD |  |
-| `$F040-$F041` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MDR | H:MR B:MDR |  |
-| `$F042-$F043` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MR | H:MR B:MR |  |
-| `$F044-$F045` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MR | H:M B:MR |  |
-| `$F046-$F049` | 4 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:M | H:MD B:M |  |
-| `$F04A-$F04B` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:M | H:MDR B:MD |  |
-| `$F04C-$F04D` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MR | H:MDR B:MDR |  |
-| `$F04E-$F04F` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MR | H:MR B:MR |  |
-| `$F050-$F051` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:D B:MD | H:MD B:M |  |
-| `$F052-$F053` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:D B:MD | H:MD B:MD |  |
-| `$F054-$F055` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:DR B:MR | H:MDR B:MD |  |
-| `$F056-$F057` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:MR B:M | H:MR B:MR |  |
-| `$F058-$F059` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:M B:M | H:MD B:M |  |
-| `$F05A-$F05B` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:M B:MD | H:MDR B:MDR |  |
+| `$F036-$F037` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:D | H:MR B:D |  |
+| `$F038-$F039` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:DR | H:M B:DR |  |
+| `$F03A-$F03B` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MR | H:MD B:MR |  |
+| `$F03C-$F03D` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:M | H:MD B:M |  |
+| `$F03E-$F03F` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MD | H:MDR B:MD |  |
+| `$F040-$F041` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MD | H:MR B:MD |  |
+| `$F042-$F043` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MDR | H:MDR B:MDR |  |
+| `$F044-$F045` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MR | H:MD B:MR |  |
+| `$F046-$F047` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:MR | H:MR B:MR |  |
+| `$F048-$F049` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:D B:MD | H:MD B:M |  |
+| `$F04A-$F04B` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:D B:MD | H:MDR B:MD |  |
+| `$F04C-$F04D` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:R B:MR | H:MDR B:MD |  |
+| `$F04E-$F04F` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:M B:MR | H:MR B:MR |  |
+| `$F050-$F051` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:MD B:MR | H:MD B:MR |  |
+| `$F052-$F053` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:MD B:M | H:MDR B:M |  |
+| `$F054-$F055` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:MDR B:MD | H:MDR B:M |  |
+| `$F056-$F057` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:MD B:MD | H:MD B:M |  |
+| `$F058-$F059` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:MR B:MR | H:MDR B:M |  |
+| `$F05A-$F05B` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:M B:M | H:MDR B:MR |  |
 | `$F05C-$F05F` | 4 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:M B:MD | H:MD B:MD |  |
-| `$F060-$F061` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:MR B:MDR | H:MDR B:MD |  |
-| `$F062-$F063` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:MR B:MD | H:MDR B:MDR |  |
-| `$F064-$F06D` | 10 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:M B:MD | H:MD B:MD |  |
+| `$F060-$F061` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:MR B:MD | H:MDR B:MD |  |
+| `$F062-$F063` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:M B:MD | H:MD B:MD |  |
+| `$F064-$F065` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:MR B:MDR | H:MDR B:MD |  |
+| `$F066-$F06D` | 8 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:M B:MD | H:MD B:MD |  |
 | `$F06E-$F06F` | 2 | B:M | H:D | H:D | H:D D:D B:D | B:D |   | H:M B:MD | H:MD B:MD |  |
-| `$F070-$F073` | 4 | B:M | H:D | H:D | H:D D:D B:D | B:D |   | H:MD B:MD | H:MD B:MD |  |
-| `$F074-$F075` | 2 | B:M | H:D | H:D | H:D D:D B:D | B:D |   | I:D H:MD B:MD | I:D H:MD B:MD |  |
-| `$F076-$F077` | 2 | B:M | H:D | H:D | H:D D:D B:D | B:D | B:M | I:D H:MD B:MD | I:D H:MD B:MD |  |
-| `$F078-$F079` | 2 | B:M | H:D | H:D | H:D D:D B:D | B:D | B:M | I:R H:MD B:MDR | I:R H:MD B:MD |  |
-| `$F07A-$F07B` | 2 | B:M | H:D | H:D | H:D D:D B:D | B:D | B:M | I:M H:MD B:MD | I:M H:MD B:MD | GP_SEC |
-| `$F07C-$F07D` | 2 | B:M | H:D | H:D | H:D D:D B:D | B:D | B:M | I:M H:MDR B:MDR | I:M H:MDR B:MD | GP_WITHIN |
-| `$F07E-$F07F` | 2 | B:M | H:D | H:D | H:D D:D B:D | B:D | B:M | b:D I:M H:MD B:MD | b:D I:M H:MD B:D | GP_CLUS |
-| `$F080-$F081` | 2 | B:M | H:D | H:D | b:D H:D D:D B:D | b:D B:D | B:M | b:D I:MD H:MD B:MD | b:D I:MD H:MD B:D | GP_CLIDX |
+| `$F070-$F075` | 6 | B:M | H:D | H:D | H:D D:D B:D | B:D |   | H:MD B:MD | H:MD B:MD |  |
+| `$F076-$F07B` | 6 | B:M | H:D | H:D | H:D D:D B:D | B:D | B:M | H:MD B:MD | H:MD B:MD | GP_SEC |
+| `$F07C-$F07D` | 2 | B:M | H:D | H:D | H:D D:D B:D | B:D | B:M | H:MDR B:MDR | H:MDR B:MD | GP_WITHIN |
+| `$F07E-$F07F` | 2 | B:M | H:D | H:D | H:D D:D B:D | B:D | B:M | b:D H:MD B:MD | b:D H:MD B:D | GP_CLUS |
+| `$F080-$F081` | 2 | B:M | H:D | H:D | b:D H:D D:D B:D | b:D B:D | B:M | b:D I:D H:MD B:MD | b:D I:D H:MD B:D | GP_CLIDX |
 | `$F082-$F083` | 2 | B:M | H:D | H:D | b:D H:D D:D B:D | b:D B:D | B:M | b:D I:MD H:D B:MD | b:D I:MD H:D B:D | GP_SECINCL |
-| `$F084-$F085` | 2 | B:M | b:D H:D | b:D H:D | b:D H:D D:D B:D | b:D B:D | B:M | b:D I:MDR H:R B:MDR | b:D I:MDR H:R | GP_PHYS |
+| `$F084-$F085` | 2 | B:M | b:D H:D | b:D H:D | b:D H:D D:D B:D | b:D B:D | B:M | b:D I:MD H:R B:MDR | b:D I:MD H:R | GP_PHYS |
 | `$F086-$F087` | 2 | B:M | b:D H:D | b:D H:D | b:R H:D D:D B:D | b:R B:D | B:M | b:R I:M H:M B:MR | b:R I:M H:M |  |
 | `$F088-$F08B` | 4 | B:M | b:D H:D | b:D H:D | H:D D:D B:D | B:D | B:M | I:M H:M B:M | I:M H:M | GP_FLAGS |
 | `$F08C-$F08C` | 1 | B:M | b:D H:D | b:D H:D | I:D H:D D:D B:D | I:D B:D | B:M | I:M H:M B:M | I:M H:M |  |
@@ -394,13 +390,13 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F1AC-$F1BC` | 17 |   | I:D | I:D | I:D | I:D |   |   |   | G_SAVE |
 | `$F1BD-$F1BD` | 1 |   | I:D | I:D | I:D H:D | I:D H:D |   | b:D B:D | b:D | (in G_SAVE) |
 | `$F1BE-$F1BE` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D B:D | b:D |  |
-| `$F1BF-$F1BF` | 1 |   | I:D H:D | I:D H:D | I:D H:D D:D B:D | I:D H:D B:D |   | I:D H:D D:D B:D | I:D H:D B:D | MOTOR_CNT |
-| `$F1C0-$F1C0` | 1 |   | I:D | I:D | I:D H:D D:D B:D | I:D H:D B:D |   | I:D B:D | I:D | TIMI_SAVE |
-| `$F1C1-$F1C4` | 4 |   | I:D | I:D | I:D | I:D |   | I:D B:D | I:D | (in TIMI_SAVE) |
-| `$F1C5-$F1C5` | 1 |   | I:D | I:D | I:D | I:D |   |   |   | G_DRV |
+| `$F1BF-$F1BF` | 1 |   | I:D H:D | I:D H:D | I:D H:D D:D B:D | I:D H:D B:D |   | H:D D:D B:D | H:D B:D | MOTOR_CNT |
+| `$F1C0-$F1C0` | 1 |   | I:D | I:D | I:D H:D D:D B:D | I:D H:D B:D |   |   |   |  |
+| `$F1C1-$F1C1` | 1 |   | I:D | I:D | I:D | I:D |   |   |   |  |
+| `$F1C2-$F1C5` | 4 |   | I:D | I:D | I:D | I:D |   | b:D B:D | b:D | DRV_SEL, DRV_TRACK, G_DRV |
 | `$F1C6-$F1C6` | 1 |   | I:D H:D D:D B:D | I:D H:D B:D | I:D D:D B:D | I:D B:D |   |   |   | G_CMD |
 | `$F1C7-$F1C7` | 1 |   | I:D | I:D | I:D H:D D:D B:D | I:D H:D B:D |   |   |   |  |
-| `$F1C8-$F1C8` | 1 |   | I:D | I:D | I:D | I:D |   |   |   |  |
+| `$F1C8-$F1C8` | 1 |   | I:D | I:D | I:D | I:D |   | b:D B:D | b:D | DRV_NUM |
 | `$F1C9-$F1CE` | 6 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D H:D B:D | b:D H:D | RES_PRINT |
 | `$F1CF-$F1D8` | 10 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   |   |   |  |
 | `$F1D9-$F207` | 47 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D H:D B:D | b:D H:D | P1_BLIT |
@@ -512,12 +508,12 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F3DC-$F3DD` | 2 |   | H:M D:M B:M | H:M B:M | H:M D:M B:M | H:M B:M |   | H:MD D:M B:M | H:MD B:M | CSRY, CSRX |
 | `$F3DE-$F3DE` | 1 |   | B:MD | B:MD | B:MD | B:MD |   | B:MD | B:MD | CNSDFG |
 | `$F3DF-$F3E6` | 8 |   | H:M | H:M | H:M | H:M |   | H:M B:M | H:M | RG0SAV, RG1SAV |
-| `$F3E7-$F3E8` | 2 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | I:M H:M D:M B:M | I:M H:M B:M | STATFL |
+| `$F3E7-$F3E8` | 2 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M | STATFL |
 | `$F3E9-$F3E9` | 1 |   |   |   |   |   |   |   |   | FORCLR |
 | `$F3EA-$F3EB` | 2 |   |   |   |   |   | b:R | b:R | b:R | BAKCLR, BDRCLR |
 | `$F3EC-$F3F5` | 10 |   |   |   |   |   |   |   |   | ATRBYT, QUEUES |
-| `$F3F6-$F3F6` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | I:M H:M D:M B:M | I:M H:MD B:M | SCNCNT, BD_SCNCNT |
-| `$F3F7-$F3F7` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | I:M H:M D:M B:M | I:M H:M B:M |  |
+| `$F3F6-$F3F6` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:MD B:M | SCNCNT, BD_SCNCNT |
+| `$F3F7-$F3F7` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M |  |
 | `$F3F8-$F3FB` | 4 |   | D:M B:M | B:M | D:M B:M | B:M |   | D:M B:M | B:M | PUTPNT, GETPNT, KEY_GETPNT |
 | `$F3FC-$F40E` | 19 |   |   |   |   |   |   |   |   | CS120_LOW, CS240_LOW, ACT_LOW, ASPCT1, ASPCT2 |
 | `$F40F-$F40F` | 1 |   |   |   |   |   |   | B:M |   |  |
@@ -608,7 +604,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F74E-$F74F` | 2 |   | B:M | B:M | B:M | B:M |   |   |   |  |
 | `$F750-$F770` | 33 |   |   |   |   |   |   |   |   |  |
 | `$F771-$F771` | 1 |   |   |   |   |   |   | D:D B:D |   | CONOUT_CHAR |
-| `$F772-$F772` | 1 |   |   |   |   |   |   | D:DR B:D |   | PG_SV_A8 |
+| `$F772-$F772` | 1 |   |   |   |   |   |   | H:D D:DR B:D | H:D | PG_SV_A8 |
 | `$F773-$F7A2` | 48 |   |   |   |   |   |   |   |   |  |
 | `$F7A3-$F7A4` | 2 |   |   |   |   |   |   | D:R |   | INT_SP_SAVE |
 | `$F7A5-$F7A7` | 3 |   |   |   |   |   |   | D:D |   | CONIN_BUF, ED_TLEN |
@@ -645,7 +641,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F96B-$FB1F` | 437 |   |   |   |   |   |   |   |   | VOICAQ, VOICBQ, VOICCQ, EXBRSA |
 | `$FB20-$FB20` | 1 |   | b:D | b:D | b:D | b:D |   | b:D H:D B:D | b:D H:D | HOKVLD |
 | `$FB21-$FB22` | 2 |   | I:D | I:D | I:D | I:D |   | b:D H:D B:D | b:D H:D | DISKSLOT_OK, DISKSLOT, DISKSLOT_OK/DRVTBL_S |
-| `$FB23-$FB34` | 18 |   | I:D | I:D | I:D | I:D |   |   |   |  |
+| `$FB23-$FB28` | 6 |   | I:D | I:D | I:D | I:D |   |   |   |  |
+| `$FB29-$FB2B` | 3 |   | I:D | I:D | I:D | I:D |   | I:D B:D | I:D | DRVINT |
+| `$FB2C-$FB34` | 9 |   | I:D | I:D | I:D | I:D |   |   |   |  |
 | `$FB35-$FB3E` | 10 |   |   |   |   |   |   |   |   | VOICEN, MCLPTR, QUEUEN |
 | `$FB3F-$FBAF` | 113 |   | I:M | I:M | I:M | I:M |   |   |   | MUSICF, PLYCNT, VCBA, VCBB, VCBC |
 | `$FBB0-$FBB1` | 2 |   |   |   |   |   |   |   |   | BASROM |
@@ -656,9 +654,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FBCC-$FBCC` | 1 |   | D:M B:M | H:M B:M | D:M B:M | H:M B:M |   | D:M B:M | H:M B:M |  |
 | `$FBCD-$FBCD` | 1 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | FNKSWI |
 | `$FBCE-$FBD8` | 11 |   | B:M | B:M | B:M | B:M |   | I:M B:M | I:M | FNKFLG, TRAPPEND |
-| `$FBD9-$FBD9` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | I:M H:M D:M B:M | I:M H:M B:M |  |
+| `$FBD9-$FBD9` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M |  |
 | `$FBDA-$FBE4` | 11 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | D:M B:M | B:M | OLDKEY |
-| `$FBE5-$FBEF` | 11 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | I:M H:M D:M B:M | I:M H:M B:M | NEWKEY |
+| `$FBE5-$FBEF` | 11 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M | NEWKEY |
 | `$FBF0-$FC15` | 38 |   | D:M B:M | B:M | D:M B:M | B:M |   | D:M B:M | B:M |  |
 | `$FC16-$FC17` | 2 |   | B:M | B:M | B:M | B:M |   | B:M | B:M |  |
 | `$FC18-$FC1F` | 8 |   | D:M B:M | H:M B:M | D:M B:M | H:M B:M |   | D:M B:M | H:M B:M |  |
@@ -671,9 +669,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FC9A-$FC9A` | 1 |   |   |   |   |   |   | H:D D:D B:D | H:D B:D | DISKOP_ERR |
 | `$FC9B-$FC9B` | 1 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | INTFLG |
 | `$FC9C-$FC9D` | 2 |   |   |   |   |   |   |   |   |  |
-| `$FC9E-$FC9F` | 2 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | I:M H:M D:M B:M | I:M H:M B:M | JIFFY |
+| `$FC9E-$FC9F` | 2 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M | JIFFY |
 | `$FCA0-$FCA1` | 2 |   |   |   |   |   |   |   |   | INTVAL |
-| `$FCA2-$FCA3` | 2 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | I:M H:M D:M B:M | I:M H:M B:M | INTCNT |
+| `$FCA2-$FCA3` | 2 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M | INTCNT |
 | `$FCA4-$FCA5` | 2 |   |   |   |   |   |   |   |   |  |
 | `$FCA6-$FCA6` | 1 |   | I:M D:M B:M | I:M H:M B:M | I:M D:M B:M | I:M H:M B:M |   | D:M B:M | H:M B:M | GRPHED/GRP_HDR |
 | `$FCA7-$FCA7` | 1 |   | D:M B:M | B:M | D:M B:M | B:M |   | D:M B:M |   |  |
@@ -708,7 +706,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FD2D-$FD72` | 70 |   |   |   |   |   |   |   |   |  |
 | `$FD73-$FD74` | 2 |   |   |   | I:D | I:D |   | b:D B:D | b:D |  |
 | `$FD75-$FD98` | 36 |   |   |   |   |   |   |   |   | PROCNM |
-| `$FD99-$FD99` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   |   |   | DEVICE |
+| `$FD99-$FD99` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D H:D B:D | b:D H:D | DEVICE |
 | `$FD9A-$FD9E` | 5 |   |   |   |   |   |   | B:R |   |  |
 | `$FD9F-$FDA3` | 5 |   | I:D | I:D | I:D | I:D |   | I:D B:DR | I:D | H_TIMI, HOOK_LO/H_TIMI |
 | `$FDA4-$FDEE` | 75 |   |   |   |   |   |   | B:R |   |  |

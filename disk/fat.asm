@@ -799,16 +799,6 @@ ms_blk:
                 ld      a,59                ; File not open
 msb_err:
                 jr      err_exit_x
-; gtime_body -- BDOS $2C GTIME: BC = HL = hour and minute, D = second, E = 0, A = 0. Without a clock chip
-; 00:00:00 (R-BS-TIME).
-; Evidence: evidence/AE_xclkdos_msx2.out.
-gtime_body:
-                ld      c, CLK_HOUR
-                call    clk_get
-                ld      b, h
-                ld      c, l
-                ld      e, a
-                ret
 dir_nextsec:
                 ld      hl, (FAT_DIRSEC)
                 inc     hl

@@ -269,38 +269,32 @@ f83_char:
                 sub     1                   ; Cy = C is a blank
                 ld      a, (hl)
                 ret
-; dnb -- k47b2_nextbyte's fetch (HL = BDOS_BYTESLEFT + 3): a file's next byte from its sector, or CON's next
-; typed byte (dev_seek), a new line read when the held one is used up. Out: A = the byte, Cy = 0.
-dnb:
-                ld      a, (hl)
-                sub     $80
-                jp      c, rdblk_getbyte    ; a file
-                ld      e, a                ; E = the index in the line
-                ld      a, (FAT_MBUF + 1)
-                cp      e
-                call    z, dnb_line         ; used up: the next line (E = 0, HL = BYTESLEFT + 3 = $80)
-                inc     (hl)
-                ld      d, 0
-                ld      hl, FAT_MBUF + 2
-                add     hl, de
-                ld      a, (hl)
-                cp      $1A
-                jp      z, dnb_z            ; ^Z (disk/kernel-chanrand.asm)
-                cp      $0A
-                ld      e, a
-                call    z, conout_echo      ; the line's LF is echoed as it is delivered: a read that
-                                            ; stops at the CR leaves the cursor on the line, as the CF-3300
-dnb_ok:
-                or      a                   ; Cy = 0
-                ret
-ed_cr:
-                ld      e, a
-                call    conout_echo         ; CR: the CF-3300 leaves the cursor at column 0 of the line (BC kept)
-                call    ed_save
-                ld      (hl), $0D           ; CR after the last character, as both references
-                ld      a, (hl)             ; A = $0D, as both references answer BUFIN from $F37D
-                pop     hl
-                pop     bc
+; dsl_say -- the swap prompt's text (dsel_bdos). CR LF first, at column 1
+; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
+;   in   A = the new drive, 0 / 1. Keeps IX.
+dsl_say:
+                push    af
+                ld      hl,dsl_text_1
+                call    fmt_pr
+                pop     af
+                add     a,'A'
+                call    fmt_echo            ; the drive letter
+                ld      hl,dsl_text_2
+                jp      fmt_pr              ; ":" CR LF "and strike a key when ready"
+; wrblk_size_max -- BDOS_WRBYTES(32) := max(FAT_FILESIZE, WRBLK_MULACC): a 32-bit unsigned
+; compare (MSB byte first); copies the winner into BDOS_WRBYTES.
+wrblk_size_max:
+                call    mulacc_cmp
+                ld      hl, WRBLK_MULACC
+                jr      nc, to_wrbytes      ; MULACC >= FILESIZE: the new size
+                ld      hl, FAT_FILESIZE    ; MULACC < FILESIZE: the old size wins
+; to_wrbytes -- BDOS_WRBYTES := the 4 bytes at HL; copy4 -- (DE) := the 4 bytes at HL.
+; Clobber BC; HL / DE end past the copy.
+to_wrbytes:
+                ld      de, BDOS_WRBYTES
+copy4:
+                ld      bc, 4
+                ldir
                 ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
@@ -523,25 +517,21 @@ yr_len:
 ; month_len -- A := the length of month B (0 = January) in year 1980 + C.
 ; Keeps BC, DE, HL.
 month_len:
-                push    hl
-                ld      hl, month_days
-                ld      a, l
-                add     a, b
-                ld      l, a
-                jr      nc, ml_nc
-                inc     h
-ml_nc:
-                ld      a, (hl)
-                pop     hl
-                cp      28
-                ret     nz                  ; not February
-                bit     0, c
-                ret     nz
-                bit     1, c
-                ret     nz                  ; not a leap year
-                inc     a                   ; 29
+                ld      a, b
+                dec     a
+                jr      z, ml_feb
+                inc     a
+                cp      7                   ; 31 days: the even ones up to July (6), the odd ones from August
+                adc     a, 0                ; bit 0 set for those
+                or      30                  ; 30 or 31
                 ret
-month_days:     db      31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+ml_feb:
+                ld      a, c
+                and     3
+                ld      a, 28
+                ret     nz
+                inc     a                   ; a leap year
+                ret
 
 ; date_fat_word -- DE := DATE_DAYS as a FAT date word: (year - 1980) << 9 |
 ; month << 5 | day (1984-01-01 = 0821h, 1999-12-31 = 279Fh). Trashes AF, BC, HL.

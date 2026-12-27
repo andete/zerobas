@@ -88,6 +88,8 @@ hrunc_h:
                 ld      hl, $C9C9           ; $FECB..$FECE; $FECF is the stub's own RET:
                 ld      (H_RUNC), hl        ; all five RET, as the CF-3300 and the
                 ld      (H_RUNC + 2), hl    ; VG-8020 + HBD-F1 leave the hook
+                xor     a                   ; the count of disk ROMs is for INIT alone: the next start (BASENT) counts anew,
+                ld      (DEVICE), a         ; as the references' H.RUNC (evidence/dos2k_slave_late_220.out)
                 ; --- host contract item 4: the start-up-screen routine whose address the host's main ROM keeps
                 ; at $7D2F (disk/docs/overview/boot-and-init.md, "H.RUNC"): read the word with RDSLT from the main ROM's slot
                 ; (EXPTBL) and CALSLT it there, as the HBD-F1 / NMS 1200 do. It sets up the machine's start-up screen
@@ -186,9 +188,8 @@ hrt_line:
                 rst     $18                 ; OUTDO (published): the screen cleared
                 ld      ix, HO_VERLINE
                 call    CALBAS              ; BASIC's version line (+ "Bytes free" on MSX1), and back
-                ld      hl, disk_crlf
-                call    hke_pr              ; CR LF first, as the references
-                call    disk_show_banner    ; ours, under it
+                ld      hl, disk_banner     ; ours, under it, a CR LF first, as the references
+                call    hke_pr
                 jp      LINEBUF + 9 + (ho_tramp - ho_tpl)
 ; hkd_ds -- `d,s` at HL (CHRGTR's state): the drive (0..2; 3.. Bad drive name, not a byte Illegal function call),
 ; selected, then `,`, then the sector. out DE = the sector, HL past it, A = (HL).
@@ -240,34 +241,6 @@ hkd_syn:
                 ld      a, 2                ; Syntax error
 hkd_raise:
                 jp      hk_err_exit
-; dskio_ext: the $4010 DSKIO entry (disk/init.asm). A WRITE through it (Cy = 1) comes from outside the engine
-; (a disk tool's PHYDIO) and may hit the FAT span, so it invalidates the image first, without looking at which
-; sectors the caller writes. A read leaves it. Registers as dskio takes them.
-; Evidence: evidence/AE_dc_padwatch.out.
-dskio_ext:
-                push    af                  ; Cy = the direction
-                ld      a, c                ; a media byte below $F8 is refused: A 12, Cy 1, B as asked
-                cp      $F8                 ; as the CF-3300, with a disk or without
-                                            ; (evidence/AE_media_sweep.out)
-                jp      c, dxe_bad          ; zerobas's own C 0 calls go to dskio
-                pop     af
-                push    af
-                call    c, img_inval        ; a write: the image first
-                                            ; the last sector must fit 16 bits, then dskio
-; dxe_wrap -- dskio_ext's tail: a transfer whose last sector DE + B - 1 (B 0: 256) does not fit 16 bits is
-; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (disk/docs/bios/DSKIO.md, Errors).
-; Evidence: evidence/XDSK6_run1.out.
-dxe_wrap:
-                push    hl
-                ld      a, b
-                dec     a
-                ld      l, a
-                ld      h, 0                ; HL = B - 1
-                add     hl, de              ; Cy: the last sector is past $FFFF
-                pop     hl
-                jp      c, dxw_bad
-                pop     af
-                jp      dxe_go
 ; ms_getp -- H.GETP. Contract: disk/docs/hooks/H.GETP.md.
 ms_getp:
                 dec     hl
@@ -934,10 +907,6 @@ dnb_line:
                 ld      (hl), $80
                 ld      e, d
                 ret
-; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).
-ms_cvi:
-                ld      c,2
-                jp      ms_cv
 ; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
 ; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
 ; ",double track" with no space, CR LF CR LF last.
@@ -948,8 +917,8 @@ choice:
 
 ; ms_timi -- H.TIMI: the drive motor's switch-off. DSKIO's end loads MOTOR_CNT and the motor's start clears it
 ; (fdc_prep); each interrupt counts it down, and the one that reaches 0 turns the motor off (mtoff), one write,
-; as the CF-3300 does 2.0 s after its last command. Then whatever held H.TIMI before this ROM claimed it runs
-; (TIMI_SAVE), with A and every register as the interrupt passed them.
+; as the CF-3300 does 2.0 s after its last command. Then what held H.TIMI before this ROM claimed it runs
+; (DRVINT), with A, BC, DE and HL as the interrupt passed them.
 ; Evidence: evidence/AE_motorram.out.
 ms_timi:
                 push    af
@@ -963,7 +932,12 @@ ms_timi:
 mt_chain:
                 pop     hl
                 pop     af
-                jp      TIMI_SAVE
+                ld      iy, (DRVINT - 1)    ; its slot
+                inc     iyh
+                dec     iyh
+                ret     z                   ; there was none
+                ld      ix, (DRVINT + 1)
+                jp      CALSLT
 ; clk_rd1 -- A := the clock chip's register C (four bits), C - 1. B kept.
 clk_rd1:
                 ld      a, c
@@ -972,11 +946,6 @@ clk_rd1:
                 in      a, (CLK_DATA)
                 and     $0F
                 ret
-; kf_wait -- key_fresh's end: KILBUF, then the next key typed.
-kf_wait:
-                call    bios_in
-                call    $0156               ; KILBUF
-                jp      dirio_chget
 ; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
 hkn_nf:
                 xor     a                   ; 0 = old file not found -> ERR 53

@@ -107,7 +107,7 @@ copyright lines, COMMAND.COM's, the date prompt, then `A>`.
 | What | On the CF-3300 | Here |
 |---|---|---|
 | the drive-A DPB after a cartridge claimed N > 0 bytes | at $F195 − N | at $F195 ($F355 says so) |
-| a second disk interface | supported | not handled |
+| a second disk interface | supported: its drives get the next letters | its drives stay unused under MSX-DOS 1; both work under an MSX-DOS 2 cartridge in a lower slot |
 
 The full list, BASIC's included: [differences](overview/differences.md).
 

@@ -3008,15 +3008,16 @@ evidence/dos2k_past_end.out	c59c93bf3221	probes/dos2/dos2calls.py	--sets abssec,
 evidence/dos2k_ramdisk_220.out	1a3131276db2	probes/dos2/dos2ram.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_second_hbf700p.out	e649d89df411	probes/dos2/dos2second.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
 evidence/dos2k_slave_hbf700p_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
+evidence/dos2k_slave_late_220.out		probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8250 -ext Sony_HBD-F1 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_slave_nms8250.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8250	Philips_NMS_8250	stated	file
 evidence/dos2k_slave_nms8250_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
-evidence/dos2k_slave_two_220.out		probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8255 -ext msxdos2 -ext Sony_HBD-F1	Philips_NMS_8255	stated	file
+evidence/dos2k_slave_two_220.out	dc42a61f535b	probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8255 -ext msxdos2 -ext Sony_HBD-F1	Philips_NMS_8255	stated	file
 evidence/dos2k_slave_which.out	d6729a8964e1	probes/dos2/dos2slave.py	--which --record		stated	file
 evidence/dos2k_slave_zerobas.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine zerobas_MSX2_EU_DISK	zerobas_MSX2_EU_DISK	stated	file
 evidence/dos2k_slave_zerobas_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine zerobas_MSX2_EU_DISK -ext msxdos2	zerobas_MSX2_EU_DISK	stated	file
 evidence/dos2k_start_probe.out	29101b311528	evidence/dos2k_start_probe.py			stated	file
 evidence/dos2k_start_probe.py	29101b311528				n/a	
-evidence/dos2k_startdrive_220.out		probes/dos2/dos2startdrive.py	--record		stated	file
+evidence/dos2k_startdrive_220.out	dc42a61f535b	probes/dos2/dos2startdrive.py	--record		stated	file
 evidence/dos2k_undel_fib.out	c59c93bf3221	probes/dos2/dos2undel.py	; -machine Philips_NMS_8250 with our build/dos2.rom	Philips_NMS_8250	stated	file
 evidence/dos2k_vect.out	8c64c6ea4fab	probes/dos2/dos2vect.py	; repeated with --cells		stated	file
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
@@ -5316,6 +5317,7 @@ evidence/ttypos_probe.out	47c0c6125c10	evidence/ttypos_probe.py			stated	file
 evidence/ttypos_probe.py	47c0c6125c10				n/a	
 evidence/turbo537.py	b78350f2adc5				n/a	
 evidence/twochan_probe.py	0da01618e2fd				n/a	
+evidence/twodrives_ref.out		probes/disk/twodrives_acceptance.py	--record		stated	file
 evidence/txttab_move.out	d1dcaf994dc1				unknown	
 evidence/txttab_move_zb.out	a971728c7bde				unknown	
 evidence/txttab_saveload.out	6b2d783be7e6				unknown	

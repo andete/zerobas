@@ -31,7 +31,7 @@ keeps the same things, so programs that peek at the CF-3300's cells find them he
 | $EF95–$F194 | 512 B | the media check's buffer | Disk BASIC's own cells, and the page-1 copy routine |
 | $F195–$F1A7 | 19 B | drive A's DPB | the same |
 | $F1AA–$F1BC | 19 B | drive B's DPB | the same |
-| $F1BF–$F1C8 | 10 B | the FDC driver's own work area, named in SLTWRK | claimed, not used (below) |
+| $F1BF–$F1C8 | 10 B | the FDC driver's own work area, named in SLTWRK | the same (below) |
 | $F1C9–$F37F | | the fixed work area: the drive table, the vectors below, the kernel's cells | shared |
 
 ## Why the CF-3300's numbers
@@ -50,17 +50,25 @@ differs between interfaces:
 than with the NMS 1200, as with the CF-3300.
 
 A real MSX-DOS 1 driver keeps its state in that area because the kernel and the driver are separate: with two
-disk interfaces only one runs the kernel, and a driver cannot know a fixed address. Ours is kernel and driver in
-one ROM for one drive, so its driver state sits at fixed cells in the kernel's area, places the CF-3300 clears at
-INIT and never writes in any measured case. The 10 B under SLTWRK are claimed all the same, so every published
-pointer and HIMEM keeps the CF-3300's value. It is a deliberate choice: the layout is the CF-3300's throughout.
+disk interfaces only one runs the kernel, and a driver cannot know a fixed address. In ours what belongs to the drives is where
+National's driver has it, measured on the FS-5500F2 (two drives) and the FS-5500F1 (one):
+
+| Cell | Content |
+|---|---|
+| $F1BF | interrupts left until the motor goes off |
+| $F1C2 | the drive the controller has selected: 0 or 1; always 0 with one drive |
+| $F1C3, $F1C4 | the track of A: and of B:, kept while the other drive is selected |
+| $F1C5 | the letter that a single drive stands for: 0 A:, 1 B: (ours: only as the second disk ROM; else it is $F33F) |
+| $F1C8 | how many drives there are: 1 or 2, counted at INIT |
+
+The rest of our driver's state sits at fixed cells in the kernel's area, places the CF-3300 clears at INIT and never writes in any measured case.
 
 | Cells | Our driver's state |
 |---|---|
 | $F2F0 | the media ID of the mounted disk, or the one last given to DSKIO in C: how logical sectors map to tracks and sides |
 | $F314–$F31A | the operation in progress: the saved interrupt state, sectors left, the current sector, the transfer address, the retry count |
 | $F31B–$F31C | JIFFY at the last sector command: DSKCHG's clock |
-| $F33F | the logical drive the one mechanism holds |
+| $F33F | the drive last used; with one drive, the letter it stands for |
 | $F2F7–$F2F8 | the real destination of a sector read into page 1 through the buffer |
 | $F1D9–$F208 | the routine that copies between that buffer and page 1, and the two page-1 switches it, $F368 and $F36B use |
 
@@ -71,7 +79,7 @@ pointer and HIMEM keeps the CF-3300's value. It is a deliberate choice: the layo
 | $F336, $F337 | the console's held key: $F336 = $FF while one is held (CONST, or output, took it from the BIOS buffer), $F337 the key |
 | $F338 | $FF: a clock chip was found at start-up; 0: none. COMMAND.COM asks the date only on 0 ([evidence](https://github.com/andete/zerobas/blob/9b31684f8bce/evidence/AE_xclkflag_ref.out)) |
 | $F33B | the date, as days since 1980-01-01 (1461 = 1984-01-01 at power-on) |
-| $F33F | the current drive: 0 A:, 1 B: (one mechanism, the swap prompt between) |
+| $F33F | the drive last used: 0 A:, 1 B: (with one drive, the letter it stands for, with the swap prompt between) |
 | $F341–$F344 | RAMAD0–3: the RAM's slot in each page |
 | $F346 | 0 after a data-disk boot, 255 once MSX-DOS ran: CALL SYSTEM reads it |
 | $F348 | the disk ROM's own slot |

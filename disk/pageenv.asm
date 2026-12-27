@@ -92,7 +92,14 @@ cinl_echo:
                 add     a, $40
                 ld      e, a
 ce_out:
-                jp      conout_echo
+; conout_echo -- conout_body for an ECHO of a key just read (BUFIN's echo and its CR, CONIN's, CON read as a file,
+; the disk-error answer's CR LF): the waiting key is taken into the hold as for any output, but a pending ^C / ^S
+; is not acted on -- the CF-3300 stores a ^S typed at the prompt (evidence/AE_bufinctl_keys.out). Every other
+; output makes co_ctl's checks. E = the character; as conout_body (A := E; a TAB answers 0).
+conout_echo:
+                push    af
+                call    const_body          ; a waiting key into an empty hold
+                jp      cnd_echo            ; conout_not_dispatch past co_ctl (runtime.asm)
 ; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
 ; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not the geometry cells: Disk BASIC's output channel
 ; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses them at every later PRINT# / CLOSE
@@ -144,20 +151,6 @@ bdd_call:
                 ex      (sp), hl            ; the handler's RET: page 1 back to the disk ROM
                 push    hl                  ; $F36B's RET: into the handler
                 jp      $F36B
-; hold_get -- the console's held key (const_body, disk/runtime.asm): Z: A = the key, the hold emptied; NZ: none
-; held (A clobbered). Other registers kept.
-hold_get:
-                ld      a, (HOLD_F)
-                inc     a                   ; $FF -> 0
-                ret     nz
-                ld      (HOLD_F), a
-                ld      a, (HOLD_K)
-                ret
-; fdx_end -- fdel_body's end after a deletion: the FAT, every copy, once; then A = HL = 0, or the I/O error.
-fdx_end:
-                call    img_flush
-                jp      c, fren_ioerr       ; clr_f306, CF, A = 2
-                jp      fw_hl0              ; $F306 := 0, A = HL = 0
 ; dbuf_hold -- the sector DE, written into FAT_DBUF, is held there unwritten: the buffer's header names it (the
 ; tag, the drive) and DBUF_HELD := 1, as the CF-3300 (evidence/WSEQHELD_cf.out). Out: Cy = 0; A trashed.
 dbuf_hold:
@@ -228,6 +221,19 @@ cs_mul:
                 add     hl, de
                 ex      de, hl
                 or      a                   ; Cy = 0 (cluster 1 passes through -1)
+                ret
+; fmt_basic -- the dialogue from BASIC: the work area is ram_room's.
+fmt_basic:
+                call    ram_room            ; none: DSKFMT answers 14
+                ld      b,h
+                ld      c,l
+                jp      fmt_dlg
+; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
+fmt_ask:
+                call    fmt_pr
+fmt_key:
+                call    key_fresh
+                cp      3
                 ret
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry

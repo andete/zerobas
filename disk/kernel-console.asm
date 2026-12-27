@@ -365,16 +365,6 @@ dpp_set:
 ; disk ROMs in the shared ASCII-kernel block ($4768-$576F), the same ABI class as $4010 DSKIO /
 ; $4016 GETDPB, never a byte copy (oracle-artifacts.md "Cross-vendor disk-ROM set";
 ; spec-diskrom-kernel.md §1.3).
-; clk_wr1 -- the clock chip's register C := A (its low four bits), C - 1. A, B kept. clk_wr_a: register A, the value pushed.
-clk_wr1:
-                push    af
-                ld      a, c
-                dec     c
-clk_wr_a:
-                out     (CLK_REG), a
-                pop     af
-                out     (CLK_DATA), a
-                ret
 
 ; dta_init -- INIT: both DTA cells start at $0000, as both references' $F23D before any
 ; SETDTA: BDOS_DTA (read by this ROM's sequential bodies) and DOS_DTAPTR (read by the
@@ -399,9 +389,40 @@ dpe_8:
                 ret     nz
                 ld      b, h
                 ret
+; fmt_rle -- C runs (count, byte; a count of 0 is 256) from HL to DE.
+fmt_rle:
+                ld      b, (hl)
+                inc     hl
+                ld      a, (hl)
+                inc     hl
+fr_put:
+                ld      (de), a
+                inc     de
+                djnz    fr_put
+                dec     c
+                jr      nz, fmt_rle
+                ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
-                jp      conout_body     ; $53A7: BDOS $02 CONOUT canonical entry
+                                        ; $53A7: BDOS $02 CONOUT canonical entry
+; TAB expansion and the $F237 logical-column bookkeeping. The per-char emit
+; (conout_emit_e) sits above the FDC window and is reached by absolute call.
+; Contract: char in E, A := E.
+conout_body:
+                push    af                  ; preserve caller AF/flags before any check
+conout_not_dispatch:
+                call    co_ctl              ; a pending ^C / ^S under MSX-DOS (disk/kernel.asm)
+cnd_echo:
+                ld      a, (PRN_ECHO)       ; Ctrl-P's printer echo: the char to the
+                dec     a                   ; printer too. Only when exactly 1: under BASIC the cell keeps
+                call    z, lstout_body      ; the RAM fill $FF. lstout_body keeps BC/DE/HL.
+                ld      a, e                ; char arrives in E ($5454 CONOUT contract)
+                cp      $09                 ; TAB? -> expand to the next 8-column stop
+                jp      z, conout_tab
+                call    conout_emit_e       ; CHPUT the char + $F237 column bookkeeping
+                pop     af                  ; restore caller AF/flags (pushed at entry)
+                ld      a, e                ; return A := E (the emitted char, §5.1)
+                ret
 ; --- console / info functions at $F37D (oracle; MSX2 TH BDOS) ---
 ; Both references answer these from a BASIC program. Most bodies serve the same functions under
 ; MSX-DOS (the k_ entries); the DOS kernel finishes their registers there, so where the measured
@@ -491,22 +512,6 @@ bm_zero:
                 ret                         ; (Z / P set, F $44) as the CF-3300; $31, $40, $5F,
                                             ; $6F (DOS 2's _DOSVER), $7F, $FF all measured
                                             ; Evidence: evidence/AE_f37d_high.out.
-; dp_err -- dskio_phy's F for a failure code A: 2 (past the disk) $41, 8 (a write past it) $11, 12 (a media byte
-; not taken) $89, as both references. A write past the disk also leaves B = the count as entered (H), as the
-; CF-3300 does after writing the sectors before the end (the VG-8020's NMS 1200 leaves the sectors not written).
-; The other codes were not measured: the carry alone. Out: E = F.
-dp_err:
-                ld      e, $41
-                cp      2
-                ret     z
-                ld      e, $11
-                cp      8
-                jp      z, dpe_8
-                ld      e, $89
-                cp      12
-                ret     z
-                ld      e, $01
-                ret
                 ds      $543C - $, $00  ; entry at $543C
 k_543C:
                 jp      const_body      ; $543C: BDOS $0B CONST canonical entry
@@ -536,18 +541,21 @@ innoe_body:
 
                 ds      $5454 - $, $00  ; entry at $5454
 conout:
-                jp      dirio54         ; DIRIO: a key for E = $FF, else conout_body (runtime.asm)
+                                        ; DIRIO: a key for E = $FF, else conout_body (runtime.asm)
+dirio54:
+                push    af
+                ld      a, e
+                inc     a
+                jp      z, c54_in
+                push    hl
+                jp      conout_dirio_out    ; (disk/kernel-dskfmt.asm) pops HL, then AF
+bv_done:
+                pop     hl
+bld_end:
+                jp      bin_end
 
 ; --- MSX-DOS-1 kernel DIRIN entry: $5462 (disk/docs/bdos/DIRIN.md, Kernel entry) ---
 ; The relocated kernel calls this page-1 entry for BDOS DIRIN ($07); the entry jumps to innoe_body (§4.6).
-; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
-; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
-;   out: DE = absolute logical sector number; trashes AF, BC, HL
-rrnd_sector:
-                ld      a, (FAT_CLUSSEC)
-                dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
-                ld      hl, (FAT_CURCLUS)
-                jp      clus_sec            ; DE = the absolute sector
                 ds      $5462 - $, $00  ; entry at $5462
 k_5462:
                 jp      innoe_hold      ; $5462: BDOS $07 DIRIN canonical entry

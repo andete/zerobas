@@ -1,0 +1,75 @@
+# command: python3 probes/disk/twodrives_acceptance.py --record
+== two drives: files on both, a 40 KB copy from A: to B:
+F347 02 F1C2 00 F1C3 0000 F1C5 00 F1C8 02
+> FILES'A:'
+F347 02 F1C2 00 F1C3 0000 F1C5 00 F1C8 02
+> FILES'B:'
+F347 02 F1C2 01 F1C3 0000 F1C5 00 F1C8 02
+> COPY'A:PAD.DAT'TO'B:'
+> FILES'B:'
+F347 02 F1C2 01 F1C3 0000 F1C5 00 F1C8 02
+> FILES'A:'
+F347 02 F1C2 00 F1C3 0000 F1C5 00 F1C8 02
+| Ok
+| FILES"A:"
+| ON-A .TXT PAD .DAT
+| Ok
+| FILES"B:"
+| ON-B .TXT
+| Ok
+| COPY"A:PAD.DAT"TO"B:"
+| Ok
+| FILES"B:"
+| ON-B .TXT PAD .DAT
+| Ok
+| FILES"A:"
+| ON-A .TXT PAD .DAT
+| Ok
+disk B: 0a3c858314017da2
+== two drives, CTRL held at power-on: one
+F347 01 F1C2 00 F1C3 0000 F1C5 00 F1C8 02
+> FILES'A:'
+F347 01 F1C2 00 F1C3 0000 F1C5 00 F1C8 02
+> FILES'B:'
+F347 01 F1C2 00 F1C3 0000 F1C5 00 F1C8 02
+| Ok
+| FILES"A:"
+| ON-A .TXT PAD .DAT
+| Ok
+| FILES"B:"
+| Bad drive name
+| Ok
+disk B: 005910f48f1ce1be
+== two drives, no disk in B:
+F347 02 F1C2 00 F1C3 0000 F1C5 00 F1C8 02
+> FILES'B:'
+F347 02 F1C2 01 F1C3 0000 F1C5 00 F1C8 02
+> FILES'A:'
+F347 02 F1C2 00 F1C3 0000 F1C5 00 F1C8 02
+| Ok
+| FILES"B:"
+| Disk offline
+| Ok
+| FILES"A:"
+| ON-A .TXT PAD .DAT
+| Ok
+== one drive: files, no B: asked for
+F347 02 F1C2 00 F1C3 0000 F1C5 00 F1C8 01
+> FILES'A:'
+F347 02 F1C2 00 F1C3 0000 F1C5 00 F1C8 01
+| Ok
+| FILES"A:"
+| ON-A .TXT PAD .DAT
+| Ok
+== one drive, CTRL held at power-on
+F347 01 F1C2 00 F1C3 0000 F1C5 00 F1C8 01
+> FILES'B:'
+F347 01 F1C2 00 F1C3 0000 F1C5 00 F1C8 01
+| Ok
+| FILES"B:"
+| Bad drive name
+| Ok
+== timer: an inter-slot call
+DRVINT 014040 ran 1
+== timer: a RET
+DRVINT 000000 ran 0

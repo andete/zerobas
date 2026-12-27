@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
-* **disk** — 113 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **84** in the MSX standard work area at or above `$F380`.
+* **disk** — 115 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **85** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -94,9 +94,11 @@ second one is the question a per-component map cannot answer.
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
 | `$F1B5` | 9 B | `disk` | `G_SAVE` | guest: the copy (9 B), right above the DPBs |  |
 | `$F1BF` | 1 B | `disk` | `MOTOR_CNT` | (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi); |  |
-| `$F1C0` | 5 B | `disk` | `TIMI_SAVE` | (5 B) H.TIMI as found before this ROM claimed it; ms_timi ends there |  |
+| `$F1C2` | 1 B | `disk` | `DRV_SEL` | the drive the controller has selected, 0 or 1; always 0 with one drive (1 B) |  |
+| `$F1C3` | 2 B | `disk` | `DRV_TRACK` | the track of each drive, kept when the other one is selected (2 B) |  |
 | `$F1C5` | 1 B | `disk` | `G_DRV` | guest: the drive in the mechanism, 0 A:, 1 B: (1 B) |  |
 | `$F1C6` | 1 B | `disk` | `G_CMD` | guest: the transfer's FDC command (1 B) |  |
+| `$F1C8` | 1 B | `disk` | `DRV_NUM` | the drives found at the start, 1 or 2 (1 B) |  |
 | `$F1C9` |  | `disk` | `RES_PRINT` | resident $-string print routine the kernel CALLs (§8.28) |  |
 | `$F1D9` | 48 B | `disk` | `P1_BLIT` | the page-1 mover and the page switches (48 B), resident in the fixed area where both references |  |
 | `$F23B` | 1 B | `disk` | `PRN_ECHO` | (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0 |  |
@@ -340,6 +342,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FB21` | 1 B | `basic` | `DISKSLOT_OK` | nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran) |  |
 | `$FB21` | 1 B | `disk` | `DISKSLOT_OK/DRVTBL_S` | nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran) |  |
 | `$FB22` | 1 B | `basic` | `DISKSLOT` | disk ROM slot id for CALSLT (1) |  |
+| `$FB29` | 3 B | `disk` | `DRVINT` | PUBLISHED: four entries, slot and address of the timer routine that was in H.TIMI before |  |
 | `$FB38` |  | `basic` | `VOICEN` | voice currently being parsed (0..2) |  |
 | `$FB3C` |  | `basic` | `MCLPTR` | address of the MML string being parsed (source cursor) |  |
 | `$FB3E` |  | `basic` | `QUEUEN` | active queue # scratch (0..2) |  |

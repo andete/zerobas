@@ -32,8 +32,9 @@ The count is a constant in both, whatever the machine's frequency: the NMS 1200 
 still loads $96 ([measured](https://github.com/andete/zerobas/blob/f48f5d3d4471/evidence/AE_motor60.out)). The CF-3300's disk ROM is built into a 60 Hz
 machine.
 
-Neither keeps a copy of an earlier H.TIMI claim that RAM shows: a marker put in the hook before INIT is in no RAM cell
-after the claim.
+An earlier claim that is an inter-slot call, `F7 <slot> <address> C9`, is kept in DRVINT ($FB29, three bytes per disk ROM: the slot and
+the address) and called after the disk ROM's own work. A hook that begins with anything else counts as empty: DRVINT is 0. A
+cartridge that puts a jump there stops the references at the start; ours starts, without that routine.
 
 ```mermaid
 flowchart LR
@@ -51,20 +52,21 @@ None.
 
 ## Our implementation
 
-INIT copies the cell's five bytes to `TIMI_SAVE` ($F1C0..$F1C4) and then claims it (`hook_tab`'s H_TIMI row,
-[disk/kernel-rdblk.asm](../../kernel-rdblk.asm)). An INIT that finds its own claim there leaves `TIMI_SAVE` as it is: BASENT
+INIT puts the slot and the address of an earlier inter-slot call in DRVINT (`timi_keep`,
+[disk/kernel-hooks.asm](../../kernel-hooks.asm)) and then claims the hook (`hook_tab`'s H_TIMI row,
+[disk/kernel-rdblk.asm](../../kernel-rdblk.asm)). An INIT that finds its own claim there leaves DRVINT as it is: BASENT
 from a running program keeps the hooks and then reruns every cartridge INIT (MemMan's installer does this on a machine with
 no mapper), and a copy of the claim would make `ms_timi` run itself ([TIMIRERUN_run.out](https://github.com/andete/zerobas/blob/96c68a2926ca/evidence/TIMIRERUN_run.out)).
 `ms_timi` in [disk/kernel-errtext.asm](../../kernel-errtext.asm) counts
-`MOTOR_CNT` ($F1BF, the CF-3300's cell) down and calls MTOFF at 0, then jumps to `TIMI_SAVE`. `fdc_prep` clears the
+`MOTOR_CNT` ($F1BF, the CF-3300's cell) down and calls MTOFF at 0, then calls the routine in DRVINT, if there is one. `fdc_prep` clears the
 count when the motor starts and DSKIO's end loads 120, the CF-3300's constant (2.0 s at 60 Hz, 2.4 s at 50 Hz), in
 [disk/driver.asm](../../driver.asm). FORMAT's error exit still turns the motor off at once.
 
-zerobas BASIC writes nothing to H.TIMI: its own interrupt work runs in the BIOS interrupt, so the copy holds `ret`.
+zerobas BASIC writes nothing to H.TIMI: its own interrupt work runs in the BIOS interrupt, so DRVINT's entry is 0.
 
 ## Evidence
 
-[The count cells and the marker test](https://github.com/andete/zerobas/blob/7ffac57d2bcd/scratchpad/AE_motorram.out)
+[An earlier claim, on the FS-5500F2](../../../evidence/twodrives_ref.out) · [The count cells](https://github.com/andete/zerobas/blob/7ffac57d2bcd/scratchpad/AE_motorram.out)
 
 ## Not yet measured
 
