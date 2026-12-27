@@ -116,11 +116,11 @@ c_rmdir:
         ld de,(SECBUF)
         ld bc,1000h + 40h
         call dos
-rd_1:   ld a,(ix+F_ATTR)
+rdr_1:   ld a,(ix+F_ATTR)
         and A_DIR
         ld a,74
         jp z,raise
-rd_2:   call delfib
+rdr_2:   call delfib
         ld c,41h
         call dosq
         jr z,rd_3
@@ -134,7 +134,7 @@ fibdone:                        ; the search is over: A = why
         jp stmtend
 rd_3:   ld a,(ix+F_ATTR)
         and A_DIR
-        jr nz,rd_2
+        jr nz,rdr_2
         ld c,41h                ; a file between them stays
         call dosq
         jr z,rd_3

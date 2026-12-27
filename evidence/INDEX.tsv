@@ -2933,7 +2933,7 @@ evidence/diskbasic2_probe.py	b0274c85910e				n/a
 evidence/diskcarve_dupspan.out	10cc15b3e407				unknown	
 evidence/diskcarve_jr.out	68a6d298679e				unknown	
 evidence/diskcarve_ngram.out	b11c502366f8				unknown	
-evidence/diskcells_list.md					n/a	
+evidence/diskcells_list.md	dd10a9a9c3fb				n/a	
 evidence/diskcorpus_20261104.out	9c15c6a591cf				unknown	
 evidence/diskcorpus_20261113b.out	cbb4b2462a4a				unknown	
 evidence/diskcorpus_20261223.out	e10819afa041	probes/disk/diskcorpus_run.py			stated	file
@@ -3032,8 +3032,9 @@ evidence/dos2k_start_probe.py	29101b311528				n/a
 evidence/dos2k_startdrive_220.out	dc42a61f535b	probes/dos2/dos2startdrive.py	--record		stated	file
 evidence/dos2k_undel_fib.out	c59c93bf3221	probes/dos2/dos2undel.py	; -machine Philips_NMS_8250 with our build/dos2.rom	Philips_NMS_8250	stated	file
 evidence/dos2k_vect.out	8c64c6ea4fab	probes/dos2/dos2vect.py	; repeated with --cells		stated	file
+evidence/dos2k_writes_220.out		probes/dos2/dos2kwrites.py	; which addresses only, no values		stated	file
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
-evidence/doscells.out		probes/dos2/doscells.py	National_CF-3300 Philips_VG_8020,-ext,Sony_HBD-F1	National_CF-3300	stated	file
+evidence/doscells.out	dd10a9a9c3fb	probes/dos2/doscells.py	National_CF-3300 Philips_VG_8020,-ext,Sony_HBD-F1	National_CF-3300	stated	file
 evidence/dosctlc_probe.py	227888223244				n/a	
 evidence/doskinds_probe.py	d39fd5431955				n/a	
 evidence/dosl_d1_1.out	224cb5196f28				unknown	

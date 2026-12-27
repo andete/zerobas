@@ -6,15 +6,13 @@
 
 INITXT  equ 006Ch
 TOTEXT  equ 00D2h
-; in TMP: +0 BASIC's stack pointer during the machine's start, 0 once MSXDOS2.SYS or MSXDOS.SYS runs, FFFFh in BASIC and while CALL SYSTEM tries; +2 its HIMEM;
-; +4 the slot registers; +6 is the start's, for down
 
 ; CALL SYSTEM: the command is at (SECBUF), a length and its characters. When there is nothing to start, Disk BASIC starts again.
 sysboot:
         di
         ld sp,BOOTSEC + 300h    ; clear of the boot sector
         ld hl,0FFFFh
-        ld (TMP),hl
+        call setstate
         call saveslots
         ei
         call endproc
@@ -34,12 +32,26 @@ ts_1:   call 001Ch
         ret
 seldrv: ld c,0Eh
         jp SYSTEM
+; b_state := HL; HL = b_himem then. Changes BC, DE.
+setstate:
+        ex de,hl
+        ld hl,b_state
+        call down
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ret
+; Changes A, BC, HL.
 saveslots:
+        ld hl,b_slots
+        call down
         in a,(PSL)
-        ld (TMP + 4),a
+        ld (hl),a
+        inc hl
         ld a,(SSL)
         cpl
-        ld (TMP + 5),a
+        ld (hl),a
         ret
 ; What a program or a system has left open is closed, and its memory is free.
 endproc:
@@ -50,9 +62,13 @@ endproc:
 boot:   ld a,(DRIVES)
         or a
         ret z
-        ld (TMP),sp
-        ld hl,(HIMEM)
-        ld (TMP + 2),hl
+        ld hl,0
+        add hl,sp
+        call setstate
+        ld de,(HIMEM)
+        ld (hl),e
+        inc hl
+        ld (hl),d
         call saveslots
         xor a
         ld (WARMF),a
@@ -129,7 +145,7 @@ bo_2nd:
         call stddta
         call txtscr
         ld hl,0
-        ld (TMP),hl
+        call setstate
         ld c,19h                ; the current drive
         call SYSTEM
         inc a
@@ -147,9 +163,16 @@ bo_old: ld sp,BOOTSEC + 202h    ; no MSXDOS2.SYS: the boot sector may start its 
 ; Disk BASIC starts again.
 bo_basic:
         di
-        ld hl,(TMP)
-        ld de,0FFFFh            ; BASIC from here on
-        ld (TMP),de
+        ld hl,(SSECBUF)         ; no CALL yet: the stack can be anywhere
+        ld de,b_state - DTA
+        add hl,de
+        ld e,(hl)
+        ld (hl),0FFh            ; BASIC from here on
+        inc hl
+        ld d,(hl)
+        ld (hl),0FFh
+        inc hl
+        ex de,hl                ; DE = b_himem
         ld a,h
         or l
         jr z,bo_dos
@@ -158,9 +181,13 @@ bo_basic:
         inc a
         jr z,bo_none
         ld sp,hl                ; the machine's start: back to it
+        push de
         call oldslots
-        ld hl,(TMP + 2)
-        ld (HIMEM),hl
+        pop hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld (HIMEM),de
         ei
         jr stddta
 bo_dos: ld sp,BOOTSEC + 200h
@@ -194,14 +221,19 @@ bo_4:   call oldslots
         jp hkent + 3 * H_DBASIC
 
 oldslots:
-        ld a,(TMP + 5)
-        ld e,a
+        ld hl,b_slots
+        call down
+        ld d,(hl)
+        inc hl
+        ld e,(hl)
+        push de
         call page3slot
+        pop de
         rlca
         jr nc,os_1
         ld a,e
         ld (SSL),a
-os_1:   ld a,(TMP + 4)
+os_1:   ld a,d
         out (PSL),a
         ret
 

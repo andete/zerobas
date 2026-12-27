@@ -643,6 +643,13 @@ r_sp0:  dw 0                    ; the stack pointer of the outermost call,
 r_sp1:  dw 0                    ; where it has saved IY and IX
 r_dio:  db 0                    ; 1: dio's driver is running
 r_nest: db 0                    ; 1: a disk error routine is running
+b_state:                        ; the start's (boot.asm): BASIC's stack pointer while the machine starts, 0 once MSXDOS2.SYS or MSXDOS.SYS runs,
+        dw 0FFFFh               ; FFFFh in BASIC and while CALL SYSTEM tries;
+b_himem:
+        dw 0                    ; its HIMEM;
+b_slots:
+        dw 0                    ; the slot registers
+; from here to resend: kept on the stack while a call is made from inside another
 sv_psl: db 0
 sv_ssl: db 0
 r_sp:   dw 0

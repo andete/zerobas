@@ -52,8 +52,17 @@ e_slot: ld a,(MASTER)
         ret
 ; $4030: MSXDOS.SYS 1 asks this when it starts and places itself below it. From then on $4022 finds a system that runs, not the machine's start.
 e_place:
-        ld hl,0
-        ld (TMP),hl
+        push af
+        push de
+        ld hl,(SSECBUF)
+        ld de,b_state - DTA
+        add hl,de
+        xor a
+        ld (hl),a
+        inc hl
+        ld (hl),a
+        pop de
+        pop af
         ld hl,(DOSLOW)
         ret
         ds 4094h - $

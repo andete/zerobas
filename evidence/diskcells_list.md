@@ -27,7 +27,7 @@ HBD-F1, agree on every cell of the kernel. Only the driver's cells differ, for t
 
 | What | Ours | Theirs | What the run shows |
 |---|---|---|---|
-| VERIFY | `$F23C` | `$F30D` | E = 5Ah at function 2Eh is in `$F30D` afterwards. The CF-3300 starts with 1 there, the HBD-F1 with 0. MSX-DOS's start in ours writes 1 there, which would switch it on |
+| VERIFY | `$F23C` | `$F30D` | E = 5Ah at function 2Eh is in `$F30D` afterwards. The CF-3300 starts with 1 there, the HBD-F1 with 0. MSX-DOS's start in ours writes 1 there, which would switch it on. `VERIFY ON` makes kernel 2.20 write `$F30D` as well ([dos2k_writes_220.out](dos2k_writes_220.out)) |
 | the clock of DSKCHG | `$F31B`-`$F31C`, JIFFY at the last command | `$F1C0`, CF-3300 only | 60 after a command, one less per interrupt. With 0 put there DSKCHG reads the disk 30 interrupts after a command, with 20 it says "unchanged" after 80 |
 | where SNEXT goes on | `$F2FE`-`$F2FF` | `$F30B` | 02 after the first match (entry 2), 0B after the second (entry 11). With 1 put there SNEXT finds entry 2 again; 1 in `$F2B8` changes nothing. `$F2FE` is something else: the free entry that FMAKE found, FFh for none |
 | the current cluster | `$F300` | `$F2EC` | 15Ah, 139h, 19Eh: the same numbers as in ours |
@@ -73,7 +73,14 @@ No cell of the references shows these after a call, and a cell in the middle of 
 
 `$F327` and `$F32C`, the serial port's own routines, are where the CF-3300 has them; on 2.20 only the entries `$F371` and `$F374` that lead there were called.
 
-**A place of our own: `$F230`-`$F237`**, behind the jump table: BASIC's stack pointer and HIMEM during the start, the slot registers, and whether BASIC or MSX-DOS runs. What 2.20 has there is not
-measured. Also ours: `$F200`-`$F209` between INIT and the start, for the two earlier hooks.
+**Repaired: `$F230`-`$F237`.** The start kept eight bytes of its own there. Kernel 2.20 fills all of `$F1C9`-`$F37F` during its INIT and never writes these eight again
+([dos2k_writes_220.out](dos2k_writes_220.out)), so nothing that changes is there on 2.20. Now they are free in ours too:
+
+- how much lower our page-3 part lies follows from `$F34D`, the address of the first transfer buffer;
+- BASIC's stack pointer, its HIMEM, the slot registers, and whether BASIC or MSX-DOS runs are in the kernel's own memory above HIMEM;
+- the rest is in registers and on the stack.
+
+**Still a place of our own: `$F200`-`$F20B`**, between INIT and the first `H.RUNC` only: the earlier `H.RUNC` and `H.TIMI`, and HIMEM as INIT found it. The mapper's jump table comes over them. 2.20 writes the whole range at that
+time, so the addresses do not tell where it keeps these.
 
 The rest between `$E61A` and `$F1C9` is the kernel's own memory, on 2.20 as well. It is not published, and was not read there.

@@ -110,8 +110,7 @@ DTA       equ 0EFB4h - SHIFT    ; the disk transfer address at the start; 512 by
 JUMPTAB   equ 0F200h
 OLDRUNC   equ JUMPTAB           ; between INIT and the start: H.RUNC as INIT found it
 OLDTIMI   equ JUMPTAB + 5       ; and H.TIMI
-TMP       equ JUMPTAB + 48      ; the start's own cells, 8 bytes behind the jump table
-HIMEM0    equ TMP + 6           ; between INIT and the start: HIMEM as INIT found it
+HIMEM0    equ JUMPTAB + 10      ; and HIMEM
 
 ; Disk BASIC's memory: the 512 bytes at (SECBUF), which end where the kernel's begin, and 13 bytes below them, down to HIMEM. The cells, from (SECBUF):
 DBMEM     equ 512 + 13

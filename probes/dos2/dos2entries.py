@@ -39,7 +39,7 @@ def fcb(name):
     return b"\0" + name.encode().ljust(11) + bytes(25)
 
 
-RESULT = {0x1B: ("A", "BC", "DE", "HL"), "allocation of a wrong drive": ("A",), 0x2A: ("A", "DE", "HL"), 0x2B: ("A",), 0x2C: ("A", "DE", "HL"), 0x2D: ("A",), 0x2F: ("A",), 0x30: ("A",), 0xF1C9: ("A", "DE"), 0xF36E: ("BC", "DE", "HL"), 0xF365: ("A",), 0xF371: ("A",), 0xF374: ("A",),
+RESULT = {0x1B: ("A", "BC", "DE", "HL"), "allocation of a wrong drive": ("A",), 0x2A: ("A", "DE", "HL"), 0x2B: ("A",), 0x2C: ("A", "DE", "HL"), 0x2D: ("A",), 0x2F: ("A",), 0x30: ("A",), 0xF1C9: ("A", "DE"), 0xF36E: ("BC", "DE", "HL"), 0xF365: ("A",), 0x8340: (), 0xF371: ("A",), 0xF374: ("A",),
           0x5183: ("A",)}     # where an answer is; A and HL otherwise
 STEPS, DATA = [], bytearray()       # a step: (name, function or address or None, de, hl, a, b, memory to show, keys)
 
@@ -150,6 +150,8 @@ for c in b"\tA\7B\x01":
 call("print E=47h, A=46h", 0x02, 0x47, a=0x46)
 for c in b"\tC\r\n":
     call(f"print {c:02X} directly", 0x06, c)
+put(b"\xFB\x76\xC9", 0x8340)              # EI, HALT, RET: "no key" stays the answer until the next interrupt, so the two calls must lie between two
+call("after an interrupt", 0x8340)
 call("a key directly, none", 0x06, 0xFF)
 call("a key directly", 0x06, 0xFF, keys="p")
 call("read that key with echo", 0x01)

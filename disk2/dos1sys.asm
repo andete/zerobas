@@ -125,10 +125,9 @@ text:   ld a,(hl)
         db 028h                 ; WRZER
 
 ; HL = the kernel's cell for A: after a break the reason, until the next call. Changes DE and the flags.
-reason: ld hl,r_a
-        ld de,(TMP + 6)         ; the page-3 part lies so much lower
-        or a
-        sbc hl,de
+reason: ld hl,(SSECBUF)         ; it moves with the page-3 part
+        ld de,r_a - DTA
+        add hl,de
         ret
 ; $543C, the console status. MSXDOS.SYS asks it between a break and $535D, and as on 2.20 that keeps the reason. Keeps BC and DE.
 status: push de
