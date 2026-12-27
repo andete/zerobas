@@ -7,7 +7,7 @@
 BOOTSEC equ 0C000h              ; the boot sector's place; the stack comes down over its last bytes
 INITXT  equ 006Ch
 TOTEXT  equ 00D2h
-; in TMP: +0 BASIC's stack pointer, 0 once MSXDOS2.SYS runs, FFFFh when CALL SYSTEM tries to start it; +2 its HIMEM; +4 the slot registers; +6 is the start's
+; in TMP: +0 BASIC's stack pointer, 0 once MSXDOS2.SYS runs, FFFFh when CALL SYSTEM tries to start it; +2 its HIMEM; +4 the slot registers; +6 is the start's, for down
 
 ; CALL SYSTEM: the command is at (SECBUF), a length and its characters. When there is nothing to start, Disk BASIC starts again.
 sysboot:
@@ -21,10 +21,9 @@ sysboot:
         ld a,(DRIVES)
         or a
         jp z,bo_basic
-        ld e,0                  ; it starts from A:, whatever the drive was
-        ld c,0Eh
-        call SYSTEM
         jr bo_go
+seldrv: ld c,0Eh
+        jp SYSTEM
 saveslots:
         in a,(PSL)
         ld (TMP + 4),a
@@ -52,18 +51,41 @@ bo_go:
         ld de,BOOTSEC
         ld c,1Ah
         call SYSTEM
+; The first drive of every disk ROM is tried, in their order, whatever the drive was. The first disk with a program in its boot sector is it, and
+; its drive the current one; otherwise A: is.
+        ld hl,DRVTBL
+        ld e,0
+bo_drv: push hl
+        push de
+        ld l,e
+        ld h,1                  ; one sector
         ld de,0
-        ld hl,0100h             ; one sector, of A:
         ld c,2Fh
         call SYSTEM
+        pop de
         or a
-        jr nz,bo_basic
+        jr nz,bo_next
         ld a,(BOOTSEC)          ; a jump: a boot sector with a program
         cp 0EBh
         jr z,bo_1
         cp 0E9h
-        jr nz,bo_basic
-bo_1:   ld hl,(DOSLOW)          ; MSX-DOS has the memory up to the kernel's
+        jr z,bo_1
+bo_next:
+        pop hl
+        ld a,(hl)
+        add a,e
+        ld e,a                  ; the next ROM's first drive
+        inc hl
+        inc hl
+        ld a,(DRIVES)           ; the fifth ROM's place in DRVTBL is never looked at: four have all the drives there are
+        dec a
+        cp e
+        jr nc,bo_drv
+        ld e,0
+        call seldrv
+        jr bo_basic
+bo_1:   call seldrv
+        ld hl,(DOSLOW)          ; MSX-DOS has the memory up to the kernel's
         ld (HIMEM),hl
         ld sp,BOOTSEC + 1FEh
         or a
@@ -104,7 +126,9 @@ bo_scr:
         call 001Ch              ; through the slot routines that are there now
         ld hl,0
         ld (TMP),hl
-        ld a,1
+        ld c,19h                ; the current drive
+        call SYSTEM
+        inc a
         ld (BOOTDRV),a
         ld sp,0C1F8h
         ei
@@ -271,4 +295,4 @@ sswt:   ld a,b
 sswe:
 
 sysname:
-        db 'A:\MSXDOS2.SYS',0
+        db '\MSXDOS2.SYS',0

@@ -75,6 +75,11 @@ in_stk: ld hl,DEVICE
         and 2
         ld (TWODRV),a
         call extinit
+        ld hl,DISKHOOKS         ; the disk system's hooks do nothing until someone takes them; disk drivers call some, from their INIT on
+        ld de,DISKHOOKS + 1
+        ld bc,DISKHOOKN - 1
+        ld (hl),0C9h
+        ldir
         ld hl,rdslotreg         ; the disk ROMs after us call it
         ld de,RDPSL
         ld bc,3
@@ -283,7 +288,17 @@ start:  push af
         ld de,H_RUNC
         ld bc,5
         ldir
+        ld hl,DRVINT + 3        ; the disk ROMs counted us as the first one; we have no drives, so the first of them is number 0 in DRVTBL,
+        ld de,DRVINT            ; and it is by that number that they look here (evidence/dos2k_slave_two_220.out)
+        ld c,9
+        ldir
         xor a
+        ex de,hl
+        ld (hl),a
+        inc hl
+        ld (hl),a
+        inc hl
+        ld (hl),a
         ld (DEVICE),a
         ld (TWODRV),a
         ld a,(MSXVER)
@@ -801,12 +816,7 @@ is_cpu:
         ld de,JUMPTAB
         ld bc,16 * 3
         ldir
-        ld hl,DISKHOOKS         ; the disk system's hooks do nothing until someone takes them; disk drivers call some
-        ld de,DISKHOOKS + 1
-        ld bc,DISKHOOKN - 1
-        ld (hl),0C9h
-        ldir
-        ld hl,(v_prompt - reslast + TAIL)   ; but this one
+        ld hl,(v_prompt - reslast + TAIL)   ; the disk system's one hook that is ours
         ld (DISKHOOKS + 1),hl
         ld a,0C3h
         ld (DISKHOOKS),a

@@ -3010,11 +3010,13 @@ evidence/dos2k_second_hbf700p.out	e649d89df411	probes/dos2/dos2second.py	--recor
 evidence/dos2k_slave_hbf700p_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
 evidence/dos2k_slave_nms8250.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8250	Philips_NMS_8250	stated	file
 evidence/dos2k_slave_nms8250_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_slave_two_220.out		probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8255 -ext msxdos2 -ext Sony_HBD-F1	Philips_NMS_8255	stated	file
 evidence/dos2k_slave_which.out	d6729a8964e1	probes/dos2/dos2slave.py	--which --record		stated	file
 evidence/dos2k_slave_zerobas.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine zerobas_MSX2_EU_DISK	zerobas_MSX2_EU_DISK	stated	file
 evidence/dos2k_slave_zerobas_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine zerobas_MSX2_EU_DISK -ext msxdos2	zerobas_MSX2_EU_DISK	stated	file
 evidence/dos2k_start_probe.out	29101b311528	evidence/dos2k_start_probe.py			stated	file
 evidence/dos2k_start_probe.py	29101b311528				n/a	
+evidence/dos2k_startdrive_220.out		probes/dos2/dos2startdrive.py	--record		stated	file
 evidence/dos2k_undel_fib.out	c59c93bf3221	probes/dos2/dos2undel.py	; -machine Philips_NMS_8250 with our build/dos2.rom	Philips_NMS_8250	stated	file
 evidence/dos2k_vect.out	8c64c6ea4fab	probes/dos2/dos2vect.py	; repeated with --cells		stated	file
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
@@ -3567,8 +3569,8 @@ evidence/getypr_run.out	ec85d2af8f14				unknown
 evidence/gicini_knives.py	445d3182b806				n/a	
 evidence/gicini_probe.py	445d3182b806				n/a	
 evidence/gicini_psg.py	445d3182b806				n/a	
-evidence/goneword_probe.out		evidence/goneword_probe.py			stated	file
-evidence/goneword_probe.py					n/a	
+evidence/goneword_probe.out	2a9ef757f16b	evidence/goneword_probe.py			stated	file
+evidence/goneword_probe.py	2a9ef757f16b				n/a	
 evidence/gosub7_fremops.out	8f8b9f39ffbb				unknown	
 evidence/gosub7_knife.out	8f8b9f39ffbb	evidence/gosub7_knife.py			inferred	name
 evidence/gosub7_knife.py	8f8b9f39ffbb				n/a	
@@ -5202,8 +5204,8 @@ evidence/tapecorpus_sliceD.out	ab27657c00c8				unknown
 evidence/tapecorpus_sliceE.out	539f1a10d8de				unknown	
 evidence/tapecorpus_tapeloop.out	2f4700f040aa				unknown	
 evidence/tapefresh_falsify.py	0ce3cb839c97				n/a	
-evidence/tapegap_probe.out		evidence/tapegap_probe.py			stated	file
-evidence/tapegap_probe.py					n/a	
+evidence/tapegap_probe.out	2a9ef757f16b	evidence/tapegap_probe.py			stated	file
+evidence/tapegap_probe.py	2a9ef757f16b				n/a	
 evidence/tapeload_probe.out	d192b010f921	evidence/tapeload_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeload_probe.py	d192b010f921				n/a	
 evidence/tapeload_space_t300.out	bd907e899297				unknown	
@@ -5215,8 +5217,8 @@ evidence/tapes_xmachine_Sony_HB-75P.out	9b4cf1f6e40d				unknown
 evidence/tapes_xmachine_Toshiba_HX-10.out	9b4cf1f6e40d				unknown	
 evidence/tapeskip_probe.out	d192b010f921	evidence/tapeskip_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeskip_probe.py	d192b010f921				n/a	
-evidence/tapestart_probe.out		evidence/tapestart_probe.py			stated	file
-evidence/tapestart_probe.py					n/a	
+evidence/tapestart_probe.out	2a9ef757f16b	evidence/tapestart_probe.py			stated	file
+evidence/tapestart_probe.py	2a9ef757f16b				n/a	
 evidence/tapestop_probe.out	1466b9afdd3c	evidence/tapestop_probe.py			stated	file
 evidence/tapestop_probe.py	1466b9afdd3c				n/a	
 evidence/tapetail_after.out	5c620c87aa86				unknown	
