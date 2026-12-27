@@ -138,7 +138,9 @@ class Machine:
             self.poke(self.sym["DSKCHG_CNT"], self.sym["DSKCHG_FRAMES"])
         if "DRVTBL_S" in self.sym:
             # Two drives of our own and their parameter blocks, as INIT leaves the published tables.
-            self.poke(self.sym["DRVTBL_S"], 2)
+            # Port $A8 reads $FF here: this ROM is in slot 3, not expanded, and it is the first disk ROM.
+            self.poke(self.sym["DRVTBL_S"], bytes([2, 3]))
+            self.poke(self.sym["HOOK_SLOT"], 3)
             if "DIR_TAG" in self.sym:
                 self.poke(self.sym["DIR_TAG"], 0xFF)    # no directory sector held, as after a mount
             self.poke_w(self.sym["DPBLIST"], 0xF195)

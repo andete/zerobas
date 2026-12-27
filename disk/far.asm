@@ -33,11 +33,7 @@ drv_aged:
 far_call:
                 push    iy
                 ex      af, af'
-                ld      a, i                ; P/V: interrupts on
-                jp      pe, fcl_di
-                ld      a, i                ; a false 0 is possible: ask again
-fcl_di:
-                di
+                call    di_get
                 push    af
                 ld      a, (DSK_CURDRV)
                 call    far_unit
@@ -103,7 +99,8 @@ phd_far:
     IF FAR_PART = 2
 ; init_dev -- INIT: our drives counted (drv_find), DRVTBL and DRVINT emptied behind our entry, and DEVICE = 1, as the
 ; references: a later disk ROM adds its drives, puts the H.TIMI it finds at DRVINT + 3 * DEVICE and counts DEVICE up.
-; Each one takes up to 50 bytes below HIMEM (8 of its own and a DPB per drive): $F131-$F194 has room for two.
+; Each one takes bytes below HIMEM, 50 on the references (8 of its own and a DPB per drive) and 62 for this ROM as the
+; later one (guest.asm): $F119-$F194 has room for two.
 ; Evidence: evidence/fardrive_calls.out. Out: HL = 0.
 init_dev:
                 call    drv_find
@@ -134,16 +131,11 @@ dpb_ptr:
                 ret
     ENDIF
     IF FAR_PART = 4
-; drv_count -- DRVCNT := the drives of all entries of DRVTBL, and a later disk ROM's DPBs (dpb_far). Clobbers AF, B, DE, HL.
+; drv_count -- DRVCNT := the drives of all entries of DRVTBL, and a later disk ROM's DPBs (dpb_far). Clobbers AF, BC, DE, HL.
 drv_count:
-                ld      hl, DRVTBL_S
-                ld      b, 4
                 xor     a
-dct_lp:
-                add     a, (hl)
-                inc     hl
-                inc     hl
-                djnz    dct_lp
+                call    ent_of              ; C = the drives before the first free entry
+                ld      a, c
                 ld      (DRVCNT), a
                 jp      dpb_far
     ENDIF
@@ -164,7 +156,15 @@ lgn_lp:
     IF FAR_PART = 6
 ; stk_move -- the stack from SP to its top HL goes to end at the top DE. Nothing when that is 256 bytes or more: then HL is
 ; not its top. Clobbers AF, BC, DE, HL.
+; lr_stk -- lr_abs with HIMEM = HL, and the stack goes down with it: it has to stay below STKTOP, which a kernel of MSX-DOS 2
+; counts on at H.RUNC when it takes more memory itself.
 BOOT_STKTOP     equ     $F0A0               ; STKTOP during the ROM scan, before a disk ROM's claim: every MSX measured
+lr_stk:
+                ld      de, (STKTOP)
+                push    de
+                call    lr_abs
+                pop     hl
+                ld      de, (STKTOP)
 stk_move:
                 or      a
                 sbc     hl, sp

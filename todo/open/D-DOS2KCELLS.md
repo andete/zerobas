@@ -15,7 +15,7 @@
       ➡️ LEFT, disk.rom (a few bytes free):
         1. ✅ done (2026-12-27): the nine cells the references had elsewhere are where they have them, with their values
            ([doscells_ours.out](../../evidence/doscells_ours.out)). VERIFY (`$F30D`) and DSKCHG's clock (`$F1C0`) had moved before, with Joost's approval.
-        2. cells the references do not have: the transfer in progress (`$F314`-`$F31A`) and the disk's layout (`$F2F1`-`$F2F2`, `$F2FB`-`$F303`). These need room.
+        2. cells the references do not have: the transfer in progress (`$F314`-`$F31A`) and the disk's layout (`$F2F7`-`$F2F8`, `$F2FB`-`$F303`). These need room.
         3. the cells not found: measure in the middle of a call.
       ✅ dos2.rom (2026-12-27): `$F230`-`$F237` are free. Joost allowed a log of the addresses 2.20 writes in `$F1C9`-`$F37F` ([dos2k_writes_220.out](../../evidence/dos2k_writes_220.out)): after its INIT it
         never writes those eight. What we had there follows from `$F34D` or is in the kernel's own memory. `$F200`-`$F20B` between INIT and the first H.RUNC stay ours, approved by Joost (2026-12-27): the addresses do not tell where 2.20 has them.

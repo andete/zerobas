@@ -31,11 +31,8 @@ dskio_keep:
                 ; One setup for both directions (no `ld` touches the flags); a zero count
                 ; leaves by the loop head's own test.
                 call    dio_set
-                call    dbt_clr         ; any transfer invalidates the sequential-read data-buffer tag
-                                        ; (A is dead until the pop)
-                ld      a, h
-                add     a, a            ; NC: the buffer starts below $8000
-                call    nc, xb_inst     ; the transfer block to XFER when the page-2 window opens
+                call    gate            ; (A is dead until the pop)
+                call    z, dio_own
                 pop     af              ; Cy = the direction
                 jr      c, dskio_write
                 ; --- read path ---
@@ -45,10 +42,10 @@ dskio_next:
                 jr      nc, dskio_rd
                 call    fdc_read_phys   ; into FAT_MBUF
                 jr      c, dr_err
-                ld      hl, FAT_MBUF
+                ld      hl, (SECBUF)
                 ld      de, (P1_DEST)
                 ld      bc, 512
-                call    P1_BLIT         ; to the buffer, page 1 RAM
+                call    WA_BLOCK        ; to the buffer, page 1 RAM
                 jr      dr_bump
 dskio_rd:
                 call    fdc_read_phys
@@ -56,6 +53,14 @@ dskio_rd:
 dr_bump:
                 call    dskio_next_hl   ; HL = the buffer + 512; advance for the next sector
                 jr      dskio_next
+; dio_own -- the file system is in this ROM too: any transfer invalidates the sequential-read data buffer's tag, and the
+; transfer block goes to XFER for a buffer HL that starts below $8000 (the page-2 window opens).
+dio_own:
+                call    dbt_clr
+                ld      a, h
+                add     a, a
+                jp      nc, xb_inst
+                ret
 ; dio_set -- the transfer's count B, first sector DE and buffer HL in the driver's cells, and no interrupts to give
 ; back yet: FDC_IFF, the byte below FDC_CNT, is 0 until fdc_di_save finds them on. Flags kept; clobbers DE.
 dio_set:
@@ -83,6 +88,7 @@ dskio_head:
 ; Evidence: disk/docs/bios/DSKIO.md, evidence/AE_dskiocyl1.out.
 dr_err:
                 cp      8
+                call    z, gate         ; NZ: under another disk ROM's kernel it stays 8, as the HB-F700P
                 scf
                 jr      nz, dskio_err
                 ld      a, 2            ; NOT READY (Cy kept)
@@ -114,9 +120,9 @@ dskio_write:
                 call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest
                 call    dskio_route     ; IY; Cy: through FAT_MBUF
                 jr      nc, dw_go
-                ld      de, FAT_MBUF
+                ld      de, (SECBUF)
                 ld      bc, 512
-                call    P1_BLIT         ; the source to FAT_MBUF, page 1 RAM
+                call    WA_BLOCK        ; the source to FAT_MBUF, page 1 RAM
                 call    dskio_head      ; C / D / E again; HL = FAT_MBUF
 dw_go:
                 call    fdc_write_phys
@@ -179,11 +185,7 @@ fdc_prep:
 ; last read's flags survive the `di` and the `ld a,0`.
 ; Evidence: disk/docs/overview/hardware-and-driver.md.
 fdc_di_save:
-                ld      a, i            ; P/V = IFF2 (interrupts enabled?)
-                jp      pe, fdc_dis_x   ; PE -> IFF2 was set
-                ld      a, i            ; a false 0 is possible: ask again
-fdc_dis_x:
-                di
+                call    di_get
                 jp      po, fdc_dis_st  ; masked: by the caller, or since this transfer's first sector
                 ld      a, 1
                 ld      (FDC_IFF), a
@@ -254,9 +256,6 @@ fdx_del:
                 call    nc, ffr_first       ; then the chain, in the image
                 pop     hl
                 ret
-wr_full:                                    ; the chain could not be extended: the loop's own exit for that
-                pop     af                  ; (wr_run's return)
-                jp      wrblk_full
 ; fmt_basic -- the dialogue from BASIC: the work area is ram_room's.
 fmt_basic:
                 call    ram_room            ; none: DSKFMT answers 14
@@ -449,6 +448,9 @@ bdos_entry:
 ms_cvi:
                 ld      c,2
                 jp      ms_cv
+wr_full:                                    ; the chain could not be extended: the loop's own exit for that
+                pop     af                  ; (wr_run's return)
+                jp      wrblk_full
                 ds      $4462 - $, $00      ; pad up to the pinned FOPEN dir-fill entry
                 jp      fopen_fill_body     ; real FOPEN dir-fill (fat.asm)
 ; dta_put -- store A at (RDBLK_DST) and advance it, for CON's bytes and a record's padding: a run of one (kr_copy), so
@@ -562,11 +564,6 @@ dpb_fm:
                 ld      a, (DSK_MEDIA)
                 ld      b, a
                 jp      dpb_fill
-; op_lfiles -- A := FILES_OP; Z when it is DISKOP_SEL_LFILES.
-op_lfiles:
-                ld      a,(FILES_OP)
-                or      a
-                ret
 ; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a
 ; floppy file never reaches +19. din_fill's "the end" and din_fetch's last-record test. IX = the row.
 ; Clobbers A.
@@ -641,11 +638,12 @@ a0_ix:
                 push    hl
                 pop     ix
                 ret
-; g_prm -- the kernel's prompt, in a routine of its own: 2.20's drops one return address and goes back to g_sel, a plain
-; RET there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
+; g_prm -- the prompt for drive A, in a routine of its own: a kernel of MSX-DOS 2 has its prompt at $F24F, drops one return
+; address and goes back to g_sel. The RET that MSX-DOS 1 has there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
 g_prm:
+                add     a, 'A'
                 call    $F24F
-                ret
+                jp      dsl_ask
 FAR_PART        defl    9
                 include "far.asm"
 ; dnb_file -- dnb's (disk/kernel-basent.asm) next sector of a file, back into RDBLK's transfer loop.

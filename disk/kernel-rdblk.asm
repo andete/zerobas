@@ -575,6 +575,8 @@ dsb_was:
                 scf
                 ret     nz                  ; two drives: no prompt
                 ld      (hl), a
+                add     a, 'A'
+dsl_ask:
                 call    dsl_say
                 call    key_fresh
 ; dsb_nl -- CR LF. Out: Cy = 1.

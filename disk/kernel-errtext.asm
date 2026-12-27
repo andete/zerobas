@@ -125,7 +125,7 @@ hrunc_h:
                 ; (falls into hrunc_tail; reached only by hook_tab's H_RUNC row, by label.)
 ; hrunc_tail -- hrunc_h's end. The last claim, then FCB #1's mode := 0 (closed: it held the RAM's $FF fill, and
 ; MS-BASIC's start-up would otherwise treat #1 and #0 as cassette files -- 5 s each, interrupts off, the motor
-; on). Not in layout_rebuild: at INIT's claim FCB #1 lies on the boot-scan stack.
+; on). Not in lr_abs: at INIT's claim FCB #1 lies on the boot-scan stack.
 ; Then, on any BASIC zerobas's main included, what both reference disk ROMs do (measured on the VG-8020 + NMS
 ; 1200, the CF-2000 + NMS 1200 and the NMS 8250's own): never returns; BASIC's stack from its top, the screen
 ; cleared, BASIC's version line through CALBAS ($7D31), ours under it, then BASIC runs BUF+10 ($4173).
@@ -549,6 +549,24 @@ FAR_PART        defl    8
                 include "far.asm"
 FAR_PART        defl    0
                 include "far.asm"
+ga_fail:
+                call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)
+                ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0
+                ld      e, a
+                ld      h, a
+                ld      l, a
+ga_bc:
+                ld      bc, $0200                ; BC := bytes/sector
+                or      a                        ; Cy = 0 (A = 0 on the failure path)
+                ret
+; di_get -- interrupts off; P/V = 1: they were on. A false 0 is possible once, so it asks twice. Clobbers A.
+di_get:
+                ld      a, i
+                jp      pe, dig_x
+                ld      a, i
+dig_x:
+                di
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
@@ -894,12 +912,6 @@ dnb_line:
                 ld      (hl), $80
                 ld      e, d
                 ret
-; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
-; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
-; ",double track" with no space, CR LF CR LF last.
-choice:
-                ld      hl, choice_txt
-                ret
 
 
 ; ms_timi -- H.TIMI: the drive motor's switch-off. DSKIO's end loads MOTOR_CNT and the motor's start clears it
@@ -909,8 +921,13 @@ choice:
 ; Evidence: evidence/AE_motorram.out.
 ms_timi:
                 push    af
+                push    bc
+                push    de
                 push    hl
-                ld      hl, DSKCHG_CNT
+                ld      hl, MOTOR_CNT
+                call    gate
+                call    nz, g_adr           ; behind another disk ROM the counters are in our own RAM
+                inc     hl                  ; DSKCHG_CNT
                 ld      a, (hl)
                 or      a
                 jr      z, mt_motor
@@ -923,45 +940,28 @@ mt_motor:
                 dec     (hl)
                 call    z, mtoff
 mt_chain:
+                call    own_ent             ; DE = DRVINT's entry: its slot, its address
+                ld      a, (de)
+                ld      iyh, a
+                ex      de, hl
+                call    str_at
+                push    hl
+                pop     ix
                 pop     hl
+                pop     de
+                pop     bc
                 pop     af
-                ld      iy, (DRVINT - 1)    ; its slot
                 inc     iyh
                 dec     iyh
                 ret     z                   ; there was none
-                ld      ix, (DRVINT + 1)
                 jp      CALSLT
-; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
-hkn_nf:
-                xor     a                   ; 0 = old file not found -> ERR 53
-                jp      hkn_done
 FAR_PART        defl    14
                 include "far.asm"
-; srch_entry -- fr_entry (disk/fat.asm) for the search cursor's entry (SNEXT).
-srch_entry:
-                ld      hl,(BDOS_SRCHIDX)
-                ld      h,0
-                jp      fr_entry
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---
 ; IX = the channel's row.
 
-bb_version:
-                ld      hl, $0022           ; MSX-DOS 1 answers version 2.2
-                ld      b, h
-                ld      a, l
-                ret
-; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
-; WRBLK's, RDBLK's and a device WRBLK's.
-fcb_rs:
-                ld      e, (ix+14)
-                ld      d, (ix+15)
-                ld      a, d
-                or      e
-                ret     nz
-                ld      e, RECSIZE
-                ret
 ; rs_mbuf -- logical sector DE into FAT_MBUF, the metadata buffer (directory sectors, the mount's
 ; sector 1). The read is skipped when FAT_MBUF holds that sector already (DIR_TAG) and the mount is
 ; kept (IMG_ST bit 0): a full mount, a swap, FORMAT, DSKO$ and the $4010 writes clear the bit, and the
@@ -1036,6 +1036,21 @@ mc_lp:
                 dec     de
                 dec     hl
                 djnz    mc_lp
+                ret
+bb_version:
+                ld      hl, $0022           ; MSX-DOS 1 answers version 2.2
+                ld      b, h
+                ld      a, l
+                ret
+; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
+; WRBLK's, RDBLK's and a device WRBLK's.
+fcb_rs:
+                ld      e, (ix+14)
+                ld      d, (ix+15)
+                ld      a, d
+                or      e
+                ret     nz
+                ld      e, RECSIZE
                 ret
                 ds      $782B - $, $00
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---

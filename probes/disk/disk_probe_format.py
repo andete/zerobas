@@ -111,7 +111,7 @@ def read_fat_file(img, name8, ext3):
 
 
 def build_tcl(lines):
-    body, t = ['after time 4 { type "\\r" }'], 8  # D-STEP7DATE: an E5-filled disk gets the date question
+    body, t = ['after time 5 { type "\\r" }'], 8  # D-STEP7DATE: an E5-filled disk gets the date question
     for ln, enter, gap in lines:
         body.append(f'after time {t} {{ type {{{ln}}} }}')
         if enter:

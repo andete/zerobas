@@ -29,10 +29,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R** -> [D-BASICPAR](todo/open/D-BASICPAR.md) <!-- item:open/D-BASICPAR -->
 
-### TIER 3 (2)
+### TIER 3 (1)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
-- [ ] **D-DOS2KDRIVES — several disk interfaces in one machine, and two real drives** -> [D-DOS2KDRIVES](todo/open/D-DOS2KDRIVES.md) <!-- item:open/D-DOS2KDRIVES -->
 
 ### TIER 4 (7)
 
@@ -44,8 +43,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 - [ ] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing** -> [D-DOS2KCELLS](todo/open/D-DOS2KCELLS.md) <!-- item:open/D-DOS2KCELLS -->
 
-### TIER 5 (6)
+### TIER 5 (7)
 
+- [ ] **D-FOURDRIVEERR — a letter past the last drive hangs our BASIC with a maker's disk ROM first and four drives** -> [D-FOURDRIVEERR](todo/open/D-FOURDRIVEERR.md) <!-- item:open/D-FOURDRIVEERR -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PUTCHRKANA — sub-ROM PUTCHR with the Z flag clear converts romaji to kana; ours puts the letter in as it is** -> [D-PUTCHRKANA](todo/open/D-PUTCHRKANA.md) <!-- item:open/D-PUTCHRKANA -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
@@ -142,8 +142,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (370)
+## Done (371)
 
+- [x] **D-DOS2KDRIVES — several disk interfaces in one machine, and two real drives** -> [D-DOS2KDRIVES](todo/done/D-DOS2KDRIVES.md) <!-- item:done/D-DOS2KDRIVES -->
 - [x] **D-DOS2KBOOTSP — `disk.rom` enters a boot sector on another stack than the references** -> [D-DOS2KBOOTSP](todo/done/D-DOS2KBOOTSP.md) <!-- item:done/D-DOS2KBOOTSP -->
 - [x] **D-DOS2KPRIMARY — the DOS 2 kernel stays with the mapper in page 3; kernel 2.20 moves to the largest one** -> [D-DOS2KPRIMARY](todo/done/D-DOS2KPRIMARY.md) <!-- item:done/D-DOS2KPRIMARY -->
 - [x] **D-DATEDEL — The start-up date question is read with BASIC's line editor; the reference uses MSX-DOS's** -> [D-DATEDEL](todo/done/D-DATEDEL.md) <!-- item:done/D-DATEDEL -->

@@ -3064,6 +3064,10 @@ ramdisk-acceptance: machines
 .PHONY: fardrive-acceptance
 fardrive-acceptance: machines
 	PASMO=$(PASMO) python3 probes/disk/fardrive_acceptance.py
+# --- laterdrive-acceptance: the disk ROM as the second disk interface, against a recorded VG-8020 with two makers' interfaces ---
+.PHONY: laterdrive-acceptance
+laterdrive-acceptance: machines
+	python3 probes/disk/laterdrive_acceptance.py
 # --- twodrives-acceptance: the disk ROM with two real drives and with one, and its driver's cells, against the recorded FS-5500F2, FS-5500F1 and CF-3300 ---
 .PHONY: twodrives-acceptance
 twodrives-acceptance: machines

@@ -107,6 +107,8 @@ KEY_GETPNT      equ     $F3FA   ; MSX work area GETPNT: the key buffer's get poi
                                 ; pending key through it without taking it
 PRN_ECHO        equ     $F23B   ; (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0
 ED_LINE         equ     $F459   ; BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E
+SECBUF          equ     $F34D   ; PUBLISHED: word -> the first disk ROM's sector buffer (ours: FAT_MBUF), a driver's to use (2 B)
+WA_BLOCK        equ     $F36E   ; NOT-A-CELL: its block copy, an LDIR with page 1 the RAM (ours: P1_BLIT)
 DSKBUF_PTR      equ     $F351   ; word -> the DSKI$/DSKO$ sector buffer; the disk ROM writes it
                                 ; at init (basic/sysvars.inc has the same cell and the reading)
 ; FSECTOR_BUF is not mirrored here: it arrives through disk/basic-resident-abi.inc,
@@ -139,13 +141,10 @@ DRV_TRACK_AB    equ     (DRV_TRACK & $FF) XOR ((DRV_TRACK + 1) & $FF) ; NOT-A-CE
 DRV_NUM         equ     $F1C8   ; the drives found at the start, 1 or 2 (1 B)
 DRVINT          equ     $FB29   ; PUBLISHED: four entries, slot and address of the timer routine that was in H.TIMI before
                                 ; a disk ROM took it (3 B each); slot 0: none
-; As a second disk ROM (guest.asm) this ROM's memory is what it takes below the kernel's HIMEM: the CF-3300's
-; layout, motor to DPBs, and the driver's own cells above them.
+; As a later disk ROM (guest.asm) this ROM takes its memory below HIMEM: two DPBs and the cells $F1BF - $F1C8.
 DEVICE          equ     $FD99   ; PUBLISHED: the disk ROMs started so far in the ROM scan
 DRVTBL_S        equ     $FB21   ; PUBLISHED: four pairs, a disk ROM's drives and its slot
-G_HIMEM         equ     $F1C9   ; NOT-A-CELL: HIMEM after a kernel's INIT
 G_DRV           equ     $F1C5   ; guest: the drive in the mechanism, 0 A:, 1 B: (1 B)
-G_CMD           equ     $F1C6   ; guest: the transfer's FDC command (1 B)
 DSKCHG_FRAMES   equ     60      ; DSKCHG's "unchanged" after a sector command, in interrupts, as the references
 MOTOR_FRAMES    equ     120     ; the motor's run-on after a transfer, in interrupts: the CF-3300's constant (2.0 s at
                                 ; its 60 Hz, 2.4 s at 50 Hz; evidence/AE_motorram.out). The NMS 1200 fixes 150 the
@@ -268,7 +267,7 @@ SECTOR_BUF      equ     $ED95   ; 512-byte sector buffer ($ED95..$EF94) = main F
 DIR_LAST        equ     $F2B8   ; the carried directory index (byte)
 FAT_FATSTART    equ     $F2FB   ; first FAT sector (= reserved sectors) (word)
 FAT_FIRSTROOT   equ     $F2FD   ; first root-directory sector (word)
-FAT_TOTCLUS     equ     $F2F1   ; total clusters + 2, from fat_mount (word)
+FAT_TOTCLUS     equ     $F2F7   ; total clusters + 2, from fat_mount (word)
 FAT_FIRSTDATA   equ     $F2FF   ; first data sector (word)
 ; Both where the references keep the same (evidence/diskcells_list.md).
 FAT_CURCLUS     equ     $F2EC   ; current cluster in the open file's chain (word)
@@ -298,7 +297,7 @@ HOOK_SLOT       equ     $F348   ; our slot byte = DRVTBL+0 itself (INIT copies i
 ; at our INIT) moves every number the references publish by -N and leaves every
 ; cell where it is. init_gate stores the claim here as the value $4030 hands
 ; MSX-DOS, GETWRK_AREA - N (N = 0: $DD0E), so $4030 stays `ld hl,(CLAIM_D) / ret`;
-; layout_rebuild's callers pass their HIMEM as an offset from GETWRK_AREA and it
+; each claim step's HIMEM is an offset from GETWRK_AREA to which it
 ; adds this cell. It is the published DRVTBL+3 ($F34B, the same value INIT puts
 ; there), inside the fixed area, which no claim takes from us.
 ; Evidence: evidence/AE_schemeD.md, evidence/AE_wasize.md.

@@ -213,16 +213,11 @@ ec_lp:          dec     a
                 jp      m, ed_key
                 call    ed_skip1            ; (keeps A)
                 jr      ec_lp
-ed_esc:                                     ; ESC / ^U (cinl_ctl): un-echo the line, start over
-                call    ed_erase1
-                jr      nc, ed_esc
-ed_top_x:
-                jp      ed_top
 ed_home:
                 call    ed_msg
                 db      "@", 13, 10, 0
                 call    ed_save             ; the line is the new template
-                jr      ed_top_x
+                jp      ed_top
 ; ed_copy1 -- one template character into the line. Cy = 1: none left, or the line is full. Keeps A.
 ed_copy1:
                 inc     e
@@ -615,9 +610,6 @@ bdd_drop:                                   ; drop the saved inputs; DE is dskio
                 pop     de
                 pop     de
                 pop     de
-                ret
-bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
-                ld      a, $FF
                 ret
 ; dp_err -- dskio_phy's F for a failure code A: 2 (past the disk) $41, 8 (a write past it) $11, 12 (a media byte
 ; not taken) $89, as both references. A write past the disk also leaves B = the count as entered (H), as the

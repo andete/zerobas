@@ -71,8 +71,11 @@ def run():
         # which IS $F348 since D-CLAIM473 (2026-11-27) -- so the order matters: fill first, then the slot.
         # What this test holds now: set_ramad leaves the slot byte alone on every host.
         m.poke(MASTERS, bytes([0xC9]))                     # C-BIOS's fill
-        m.poke(m.addr("HOOK_SLOT"), bytes([0x87]))         # this ROM in 3-1, as INIT set it
-        m.cpu.io_in = lambda port, prim=prim: (prim << 6) if port & 0xFF == 0xA8 else 0xFF
+        # this ROM in 3-1, or in slot 1 when slot 3 is not expanded, as INIT set it; page 1 shows it
+        own, page1 = (0x87, 3) if exp else (0x01, 1)
+        m.poke(m.addr("HOOK_SLOT"), bytes([own]))
+        m.poke(EXPTBL + 4, bytes([0x04 if (i == 3 and exp) else 0 for i in range(4)]))    # SLTTBL
+        m.cpu.io_in = lambda port, v=prim << 6 | page1 << 2: v if port & 0xFF == 0xA8 else 0xFF
         # 🔴 The harness's default SP ($F380) puts the stack ON the $F368 table under test:
         # D-DISKVE's bdos_dskio (8 B more stack on build_resident's failing mount read)
         # pushed over the freshly built table. Run on a stack below the work area.
@@ -85,9 +88,9 @@ def run():
               f"{label}: RAMAD {got.hex(' ')} (want {want:02x} x4), HOKVLD "
               f"{m.mem[HOKVLD]:02X} (want {want_hok:02X}), $F368 "
               f"{m.mem[WA_JMPTAB]:02X} (want C9), EXTBIO to ENAINT all RETs: {ext}")
-        # D-MASTERS: $F348 holds the disk ROM's slot on EVERY host (the CF-3300's 87)
-        check(m.mem[MASTERS] == 0x87,
-              f"{label}: $F348 MASTERS {m.mem[MASTERS]:02X} (want 87, this ROM's slot)")
+        # $F348 holds the disk ROM's slot on EVERY host (the CF-3300's 87)
+        check(m.mem[MASTERS] == own,
+              f"{label}: $F348 MASTERS {m.mem[MASTERS]:02X} (want {own:02X}, this ROM's slot)")
 
     print()
     print("ALL PASS — RAMAD0-3 and HOKVLD as both references hold them"

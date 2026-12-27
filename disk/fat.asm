@@ -123,6 +123,11 @@ k47b2_init:
                 ld      hl, 0
                 ld      (RDBLK_DONE), hl
                 ret
+; op_lfiles -- A := FILES_OP; Z when it is DISKOP_SEL_LFILES.
+op_lfiles:
+                ld      a,(FILES_OP)
+                or      a
+                ret
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
@@ -141,8 +146,12 @@ rdabs_body:
 ; name_set -- SRCH_NAME := the 11 bytes at HL. Clobbers BC, DE, HL.
 name_set:
                 ld      de, SRCH_NAME
-                ld      bc, 11
-                ldir
+                jp      ldir_11
+; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
+; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
+; ",double track" with no space, CR LF CR LF last.
+choice:
+                ld      hl, choice_txt
                 ret
                 ds      $46C8 - $, $00      ; pad up to the $46C8 entry
                 ret                         ; $46C8: a COMMAND.COM-load kernel entry, no body: returns at once
@@ -267,13 +276,19 @@ drc_max:
                 ret
 ; dskio_next_hl -- HL := P1_DEST + 512, the next sector's buffer; on to dskio_bump.
 dskio_next_hl:
-                ld      hl, (P1_DEST)
-dskio_bump2:                                ; HL + 512
+                ld      hl, (P1_DEST)     ; + 512
                 inc     h
                 inc     h
                 jp      dskio_bump
 FAR_PART        defl    4
                 include "far.asm"
+; set_first -- the row's DOUT_FIRST := FAT_FIRSTCLUS (HL = it on return). Shared by hk_frnd and hk_fapp.
+set_first:
+                ld      hl, (FAT_FIRSTCLUS)
+set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
+                ld      (ix+DOUT_FIRST), l
+                ld      (ix+DOUT_FIRST+1), h
+                ret
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured)
 ; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
@@ -756,13 +771,22 @@ bf_lp:
 bd_invalid:     db      10, "Invalid date"      ; runs on into bd_prompt
 bd_prompt:      db      13, 10, "Enter date (M-D-Y):", 0
 
-; gate -- NZ: this ROM is a second disk ROM (guest.asm). $F313 is the version of the DOS 2 kernel then, and 0 as INIT
-; leaves it otherwise. Every register and Cy kept.
+; gate -- NZ: another disk ROM came first, or took over (guest.asm): $F348, the first one's slot, is not ours. Every
+; register and Cy kept.
 gate:
                 push    hl
-                ld      hl, (DOSVER)        ; only read: programs look at it too
-                inc     l
-                dec     l
+                push    bc
+                push    af
+                call    k402d_body          ; A = our slot
+                ld      hl, HOOK_SLOT
+                sub     (hl)
+                ld      c, a
+                pop     hl
+                ld      a, h
+                rr      l                   ; Cy as it was
+                inc     c
+                dec     c
+                pop     bc
                 pop     hl
                 ret
 

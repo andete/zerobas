@@ -1,9 +1,9 @@
 # command: python3 probes/dos2/dos2fmt.py --record --rom build/dos2.rom --machine zerobas_MSX2_EU_DISK; our kernel on disk.rom's driver
 == calls
-67 CHOICE of the current drive: A=00 B=87 HL=555C
+67 CHOICE of the current drive: A=00 B=87 HL=a text in the disk ROM
       driver: CHOICE
       disk: as it was
-67 CHOICE of A:: A=00 B=87 HL=555C
+67 CHOICE of A:: A=00 B=87 HL=a text in the disk ROM
       driver: CHOICE
       disk: as it was
 67 CHOICE of drive 3: A=DB
@@ -599,17 +599,17 @@
 67 new boot sector: A=F8
       driver: write A=00 B=01 sector 0
       disk: as it was
-67 CHOICE: A=00 B=87 HL=555C
+67 CHOICE: A=00 B=87 HL=a text in the disk ROM
       driver: CHOICE
       disk: as it was
 == none
-67 CHOICE: A=00 B=87 HL=555C
+67 CHOICE: A=00 B=87 HL=a text in the disk ROM
       driver: CHOICE
       disk: as it was
 67 format, no disk: A=FC
       driver: DSKFMT A=02 D=00 HL=8000 BC=4000
       disk: as it was
-67 CHOICE, no disk: A=00 B=87 HL=555C
+67 CHOICE, no disk: A=00 B=87 HL=a text in the disk ROM
       driver: CHOICE
       disk: as it was
 67 new boot sector, no disk: A=FC

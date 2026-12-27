@@ -329,7 +329,7 @@ dta_set:
 ; g_io -- DSKIO: registers as dio_drv's.
 g_io:
                 call    g_sel
-                jp      g_run
+                jp      dskio
 ; dpe_8 -- dp_err's B for a write past the disk: the count as entered. Under the kernel, which tells the program the
 ; sector by it, the sectors not done, as the HB-F700P. Evidence: evidence/dos2k_past_end.out.
 dpe_8:
@@ -357,8 +357,12 @@ FAR_PART        defl    3
 dw_char:
                 ld      a, (P1_DEST + 1)
                 or      a
-                jp      z, conout_body
+                jr      z, conout_body
                 jp      lstout_body
+; ms_cvs -- H.CVS: ms_cv with C = 4 (disk/kernel-rdblk.asm).
+ms_cvs:
+                ld      c,4
+                jp      ms_cv
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                                         ; $53A7: BDOS $02 CONOUT canonical entry

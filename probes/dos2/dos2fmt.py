@@ -128,6 +128,8 @@ def job(a, name):
         if not x.startswith(" ") and n + 1 < len(rows):
             n += 1
             new = [re.sub(r"  \| .*", "", x)]
+            if a.machine and rows[n][1] == 0x67 and not rows[n][2]["A"]:    # where the text lies in our disk ROM may change with every build
+                new[0] = re.sub(r" HL=[4-7]\w{3}\b", " HL=a text in the disk ROM", new[0])
             if " A=9D" in new[0]:
                 new[0] = new[0].split(" HL=")[0]
             if rows[n][1] == 0x67 and rows[n][2]["A"]:

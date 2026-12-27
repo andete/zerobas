@@ -1,0 +1,95 @@
+# command: python3 probes/disk/laterdrive_acceptance.py --record
+== files, and back to A:
+| Ok
+| FILES"C:"
+| DISK2 .TXT P2 .BAS
+| Ok
+| FILES"A:"
+| DISK1 .TXT P1 .BAS
+| Ok
+| FILES"C:"
+| DISK2 .TXT P2 .BAS
+| Ok
+| FILES"A:"
+| DISK1 .TXT P1 .BAS
+| Ok
+| RUN"C:P2.BAS"
+| 2
+| Ok
+| RUN"A:P1.BAS"
+| 1
+| Ok
+== copies both ways
+| Ok
+| FILES"C:"
+| DISK2 .TXT P2 .BAS
+| DISK1 .TXT X
+| Ok
+| FILES"A:"
+| DISK1 .TXT P1 .BAS
+| DISK2 .TXT
+| Ok
+| PRINT DSKF(1);DSKF(3)
+| 710 709
+| Ok
+== save, load, kill
+| Ok
+| 10 PRINT 6*7
+| SAVE"C:NEW"
+| Ok
+| SAVE"A:OLD",A
+| Ok
+| KILL"C:P2.BAS"
+| Ok
+| KILL"A:P1.BAS"
+| Ok
+| NEW
+| Ok
+| RUN"C:NEW"
+| 42
+| Ok
+| FILES"C:"
+| DISK2 .TXT NEW
+| Ok
+| FILES"A:"
+| DISK1 .TXT OLD
+| Ok
+== the letter D:
+| Ok
+| FILES"C:"
+| DISK2 .TXT P2 .BAS
+| Ok
+| FILES"D:"
+| Insert diskette for drive D:
+| and strike a key when ready
+| DISK2 .TXT P2 .BAS
+| Ok
+| FILES"A:"
+| DISK1 .TXT P1 .BAS
+| Ok
+| FILES"D:"
+| DISK2 .TXT P2 .BAS
+| Ok
+| FILES"E:"
+| Bad drive name
+| Ok
+== CTRL held
+| Ok
+| FILES"A:"
+| DISK1 .TXT P1 .BAS
+| Ok
+| FILES"B:"
+| DISK2 .TXT P2 .BAS
+| Ok
+| COPY"B:DISK2.TXT"TO"A:"
+| Ok
+| FILES"A:"
+| DISK1 .TXT P1 .BAS
+| DISK2 .TXT
+| Ok
+| FILES"C:"
+| Bad drive name
+| Ok
+| PRINT DSKF(2)
+| 711
+| Ok

@@ -38,16 +38,6 @@ conin_body:
                                             ; returns the key, $09 too (CONIN.md R-BC-CTRL)
                 pop     de
                 ret
-kc_ldir:
-                ldir
-kc_put:
-                ld      (RDBLK_DST), de
-                ret
-; get_rr: HL := the FCB copy's random record r0 / r1 (+33 / +34). Flags kept.
-get_rr:
-                ld      l, (ix+33)
-                ld      h, (ix+34)
-                ret
 ; hke_pr -- print the 0-ended string at HL through CHPUT; A = 0, HL past the 0.
 hke_pr:
                 ld      a, (hl)
@@ -187,13 +177,6 @@ dwc_lp:
 dwc_end:
                 pop     bc
                 ret
-; set_first -- the row's DOUT_FIRST := FAT_FIRSTCLUS (HL = it on return). Shared by hk_frnd and hk_fapp.
-set_first:
-                ld      hl, (FAT_FIRSTCLUS)
-set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
-                ld      (ix+DOUT_FIRST), l
-                ld      (ix+DOUT_FIRST+1), h
-                ret
 
 ; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from
 ; TXTTAB up to VARTAB (its $0000 end link included): two WRBLKs, as the CF-3300's. On a full disk the marker's
@@ -254,13 +237,24 @@ ff_slot:
 ; (unknown). The DPB is left alone: a DOS 2 kernel reads the boot sector itself.
 g_chg:
                 push    hl
-                ld      hl, G_DRV
+                push    de
+                push    bc
+                push    af
+                call    g_adr
+                inc     hl
+                ld      e, (hl)             ; our DSKCHG_CNT
+                ld      bc, G_DRV - DSKCHG_CNT
+                add     hl, bc
+                pop     af
                 cp      (hl)
-                pop     hl
                 scf
                 jr      nz, g_ok
-                call    dsk_aged
+                ld      a, e
+                sub     1                   ; dsk_aged's rule
 g_ok:
+                pop     bc
+                pop     de
+                pop     hl
                 sbc     a, a
                 inc     a
                 ld      b, a
@@ -638,6 +632,11 @@ bget_w:
                 ret
 FAR_PART        defl    5
                 include "far.asm"
+; dout_secread -- FAT_DBUF := the sector at (FWR_CLUS, FWR_SECIDX). Cy = I/O error. The address
+; arithmetic is clus_sec, shared with the random record engine's chain walk (frnd_locate).
+dout_secread:
+                call    fwr_sec             ; DE = the sector
+                jp      rs_dbuf
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
 sfirst:
                                         ; find the first matching dir entry
@@ -717,10 +716,10 @@ dhl_2:
                 rl      e
                 rl      d
                 ret
-; g_copy -- 512 bytes HL -> DE by a DOS 2 kernel's block copy, page 1 the RAM (guest.asm).
-g_copy:
-                ld      bc, 512
-                jp      $F36E
+ed_esc:                                     ; ESC / ^U (cinl_ctl): un-echo the line, start over
+                call    ed_erase1
+                jr      nc, ed_esc
+                jp      ed_top
                 ds      $501E - $, $00  ; pinned: FSIZE entry
 k_501E:
                 jp      fsize_body      ; $501E: BDOS $23 FSIZE canonical entry
@@ -787,6 +786,11 @@ k_504E:
 ; real runtime DTA (black-box callseq/capture/callwatch). Body =
 ; setdta_cache_body (free tail). CLEAN-ROOM: our own DE->$F23D store + the observed
 ; entry-register / write-target contract; no stock routine internals decoded.
+kc_ldir:
+                ldir
+kc_put:
+                ld      (RDBLK_DST), de
+                ret
                 ds      $5058 - $, $00  ; pinned: SETDTA-cache entry
 setdta_cache:
                 jp      setdta_cache_body ; ($F23D) := DE (the runtime DTA)

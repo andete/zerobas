@@ -123,7 +123,7 @@ def build_tcl(out_path, lines, cf3300):
     if cf3300:
         body.append('after time 11 { __inj "" }')   # initial CR to reach the prompt
     else:
-        body.append('after time 4 { __inj "" }')  # D-STEP7DATE: zerobas's date question
+        body.append('after time 5 { __inj "" }')  # D-STEP7DATE: zerobas's date question
     for ln in lines:
         body.append(f'after time {t} {{ __inj {{{ln}}} }}')
         t += step

@@ -52,8 +52,8 @@ Ours had them somewhere else until 2026-12-27. The same run on ours now gives th
 
 | What | Ours | What the run shows |
 |---|---|---|
-| a transfer in progress: interrupts, count, sector, address, tries | `$F314`-`$F31A`, `$F2F7` | a DSKIO of three sectors writes no cell of the kernel on either reference: it is in registers or on the stack |
-| the disk's layout | `$F2F1`-`$F2F2`, `$F2FB`-`$F303` | they take it from the parameter block |
+| a transfer in progress: interrupts, count, sector, address, tries | `$F314`-`$F31A`, `$F2F1` | a DSKIO of three sectors writes no cell of the kernel on either reference: it is in registers or on the stack |
+| the disk's layout | `$F2F7`-`$F2F8`, `$F2FB`-`$F303` | they take it from the parameter block |
 | the disk's media byte | `$F2F0` | approved by Joost. On the references this cell becomes 1 at a block write |
 
 ## disk.rom: not found

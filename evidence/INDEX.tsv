@@ -4083,6 +4083,7 @@ evidence/ladsettle_programs.out	a8dd3e35b1ba	tools/install-repack-machine.py	--m
 evidence/latchedge_probe.py	4b6aec3308c7				n/a	
 evidence/latchedge_run.out	4b6aec3308c7	latchedge_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
 evidence/lateint_knife.py	e637168814d4				n/a	
+evidence/laterdrive_ref.out		probes/disk/laterdrive_acceptance.py	--record		stated	file
 evidence/leader_count_2400b.out	c58ffa975b90				unknown	
 evidence/leader_count_probe.py	c58ffa975b90				n/a	
 evidence/leader_count_run1.out	c58ffa975b90				unknown	

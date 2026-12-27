@@ -1,26 +1,23 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
-; layout_rebuild, the shared FAT engine bodies and tokenised SAVE / LOAD.
+; lr_abs, the shared FAT engine bodies and tokenised SAVE / LOAD.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
-; --- layout_rebuild: HIMEM := HL, and MS-BASIC's layout under it ---
+; --- lr_abs: HIMEM := HL, and MS-BASIC's layout under it ---
 ; Cells: MSX2 TH work-area map. Own code; the values are measured (oracle: evidence/AE_diskhost2_ref.out;
 ; disk/docs/overview/boot-and-init.md, "INIT"). The file area sits on top: FCB #1 at HIMEM - 265, FCB #0 at
 ; HIMEM - $212, the pointer table FILTAB = FCB #0 - 4 holding the two, NULBUF = FCB #0 + 9; then
 ; MEMSIZ = FILTAB - 2, STKTOP = MEMSIZ - 200, SAVSTK = STKTOP - 2. FRETOP is left alone (BASIC's next
 ; CLEAR sets it); MAXFILES is 1. The main ROM recomputes the same cells at its next clear_vars, so this
 ; only moves a foreign MS-BASIC host's layout.
-; in:  HL = HIMEM - GETWRK_AREA. The HIMEM stored is HL + CLAIM_D (= GETWRK_AREA - N), so every claim
-;      step lands N below the constant, as both references do (evidence/AE_wasize.md).
+; in:  HL = HIMEM. Each claim step passes its constant + CLAIM_D - GETWRK_AREA, so it lands N below the constant, as both
+;      references do (evidence/AE_wasize.md).
 ; out: DE = FCB #1. FCB #0's mode byte is 0: MS-BASIC's start-up closes a non-0 one
 ;      (evidence/AE_bootgap_vg.out). Clobbers F, BC, DE, HL; A is kept.
 ; CLEAN-ROOM: HIMEM and the MS-BASIC layout cells (MSX2 TH work area), measured as a black box.
 ; Evidence: disk/docs/overview/basic-hooks.md.
-layout_rebuild:
-                ld      de, (CLAIM_D)
-                add     hl, de              ; the HIMEM of this claim step, N below the constant
 lr_abs:
                 ld      (HIMEM), hl
                 ld      bc, 9               ; (B = 0: FCB #0's mode below)
@@ -112,12 +109,12 @@ init:
 ; operation (a re-stage may re-read the FAT through FWBUF), as the reference's raw buffer is across directory work.
 install_basic_hooks:
                 ; The claim is in two steps, as the stock disk ROMs make it, and each step rebuilds MS-BASIC's layout under the new HIMEM
-                ; (layout_rebuild). Measured black box (evidence/diskhost2_ref.py -> AE_diskhost2_ref.out): the CF-3300's INIT
+                ; (lr_abs). Measured black box (evidence/diskhost2_ref.py -> AE_diskhost2_ref.out): the CF-3300's INIT
                 ; lowers HIMEM $F380 -> $F195 (the VG-8020 + HBD-F1's $F196) and its H.RUNC handler to $DF93 (/ $DF94), and both rewrite
                 ; MEMSIZ / STKTOP / SAVSTK / FILTAB + its table / NULBUF by MS-BASIC's rule at each step. This INIT step reserves our
                 ; cells from INIT_HIMEM up (DRVA_DPB $F195 is the lowest); hrunc_h makes the second, to the CF-3300's $DE77 (CTRL held:
                 ; $E48D), which keeps the engine table rows 1..FCH_CEIL reserved (asserted there). Every HIMEM is passed as an offset from
-                ; GETWRK_AREA; layout_rebuild adds CLAIM_D (= GETWRK_AREA - N).
+                ; GETWRK_AREA; CLAIM_D (= GETWRK_AREA - N) is added.
                 ; set_ramad (the drive count, DRVINT $FB21, DSKIO's seating, the RAMAD / DRVTBL cells) runs here in phase 1 too: C-BIOS
                 ; calls H.STKE before H.RUNC, and a cartridge whose INIT points H.STKE at its own code found DRVINT 0 / 0 (no disk) where
                 ; the CF-3300's disk ROM under the same C-BIOS has 2 / $87 (evidence/stkedrv_before.out). init_p2 still calls it on
@@ -126,13 +123,10 @@ install_basic_hooks:
                 ld      a, (DRVCNT)         ; for a later disk ROM's INIT, as on the references: 0 says that one drive
                 dec     a                   ; has one letter (CTRL held). init_p2's set_ramad selects A: again
                 ld      (DSK_CURDRV), a
-                ld      hl, (STKTOP)
-                push    hl
                 ld      hl, INIT_HIMEM - GETWRK_AREA
-                call    layout_rebuild
-                pop     hl
-                ld      de, (STKTOP)
-                call    stk_move            ; the boot's stack goes down with HIMEM, as the references move it
+                ld      de, (CLAIM_D)
+                add     hl, de
+                call    lr_stk              ; the boot's stack goes down with HIMEM, as the references move it
                 ld      hl, FWBUF           ; publish the DSKI$/DSKO$ buffer at the
                 ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (disk/docs/hooks/H.DSKI.md)
                 ; H.TIMI as found: ms_timi ends by running it. A rerun of this INIT (BASENT from a running program keeps
@@ -235,6 +229,10 @@ drv_sw:
 ; sw_put -- our SLTWRK page-1 entry := DE (A = our slot byte, F000SSPP). The decline at N > NMAX
 ; writes it too, as the CF-3300 does.
 sw_put:
+                call    sw_adr
+                jr      st_de
+; sw_adr -- HL = SLTWRK's word for page 1 of slot A. Clobbers AF.
+sw_adr:
                 ld      l, a
                 and     $03
                 rrca
@@ -248,6 +246,7 @@ sw_put:
                 add     a, low (SLTWRK + 2) ; + page 1's word
                 ld      l, a
                 ld      h, high SLTWRK
+                ret
 ; st_de -- (HL) := DE, HL += 1 (at D). sw_put's tail; other callers share it.
 st_de:
                 ld      (hl), e

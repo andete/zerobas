@@ -89,7 +89,7 @@ second one is the question a per-component map cannot answer.
 | `$F09A` | 2 B | `disk` | `GP_RECLEN` | DISK-ONLY: active channel's record length (word), loaded per calc |  |
 | `$F09D` | 1 B | `basic` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
 | `$F09D` | 1 B | `disk` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
-| `$F0A0` | 144 B | `disk` | `BOOT_STKTOP/XFER` | the transfer block's copy (xb_inst), per call: $F0A0..$F12F, in the per-call transfer area |  |
+| `$F0A0` | 121 B | `disk` | `BOOT_STKTOP/XFER` | $F0A0..$F118, the transfer block's copy (xb_inst), per call: in the per-call transfer area |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
 | `$F1BF` | 1 B | `disk` | `MOTOR_CNT` | (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi); |  |
@@ -97,7 +97,6 @@ second one is the question a per-component map cannot answer.
 | `$F1C2` | 1 B | `disk` | `DRV_SEL` | the drive the controller has selected, 0 or 1; always 0 with one drive (1 B) |  |
 | `$F1C3` | 2 B | `disk` | `DRV_TRACK` | the track of each drive, kept when the other one is selected (2 B) |  |
 | `$F1C5` | 1 B | `disk` | `G_DRV` | guest: the drive in the mechanism, 0 A:, 1 B: (1 B) |  |
-| `$F1C6` | 1 B | `disk` | `G_CMD` | guest: the transfer's FDC command (1 B) |  |
 | `$F1C8` | 1 B | `disk` | `DRV_NUM` | the drives found at the start, 1 or 2 (1 B) |  |
 | `$F1C9` |  | `disk` | `RES_PRINT` | resident $-string print routine the kernel CALLs (§8.28) |  |
 | `$F1D9` | 48 B | `disk` | `P1_BLIT` | the page-1 mover and the page switches (48 B), resident in the fixed area where both references |  |
@@ -134,9 +133,9 @@ second one is the question a per-component map cannot answer.
 | `$F2EC` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$F2EE` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
 | `$F2F0` | 1 B | `disk` | `DSK_MEDIA` | the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
-| `$F2F1` | 2 B | `disk` | `FAT_TOTCLUS` | total clusters + 2, from fat_mount (word) |  |
+| `$F2F1` | 2 B | `disk` | `P1_DEST` | the sector's own buffer while dskio moves it (dskio_route); dta_put's byte (2 B) |  |
 | `$F2F4` | 3 B | `disk` | `WRBLK_REC` | the 24-bit BYTE offset of the next write (3 bytes) |  |
-| `$F2F7` | 2 B | `disk` | `P1_DEST` | the sector's own buffer while dskio moves it (dskio_route); dta_put's byte (2 B) |  |
+| `$F2F7` | 2 B | `disk` | `FAT_TOTCLUS` | total clusters + 2, from fat_mount (word) |  |
 | `$F2F9` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
 | `$F2FA` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
 | `$F2FB` | 2 B | `disk` | `FAT_FATSTART` | first FAT sector (= reserved sectors) (word) |  |
@@ -171,6 +170,7 @@ second one is the question a per-component map cannot answer.
 | `$F347` | 1 B | `disk` | `DRVCNT` | DRVTBL-1: logical-drive count ($02); read by $50D5 (M17) (1 B) |  |
 | `$F348` | 16 B | `disk` | `DRVTBL/HOOK_SLOT` | our slot byte = DRVTBL+0 itself (INIT copies it there) (1) |  |
 | `$F34B` | 2 B | `disk` | `CLAIM_D` | $4030's work-area value, GETWRK_AREA - N = DRVTBL+3 itself (2 B) |  |
+| `$F34D` | 2 B | `disk` | `SECBUF` | PUBLISHED: word -> the first disk ROM's sector buffer (ours: FAT_MBUF), a driver's to use (2 B) |  |
 | `$F351` | 2 B | `basic` | `DSKBUF_PTR` | DISK-ONLY: word -> the DSKI$/DSKO$ sector buffer (2) |  |
 | `$F351` | 2 B | `disk` | `DSKBUF_PTR` | word -> the DSKI$/DSKO$ sector buffer; the disk ROM writes it |  |
 | `$F355` | 2 B | `disk` | `DPBLIST` | (2 B) the published DPB-pointer list's drive-A word (the CF-3300 has |  |

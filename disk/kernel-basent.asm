@@ -193,6 +193,11 @@ dsel_img:
                 ld      a, (IMG_ST)
                 rrca
                 ret
+; get_rr: HL := the FCB copy's random record r0 / r1 (+33 / +34). Flags kept.
+get_rr:
+                ld      l, (ix+33)
+                ld      h, (ix+34)
+                ret
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,

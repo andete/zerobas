@@ -273,13 +273,12 @@ f83_char:
                 ret
 ; dsl_say -- the swap prompt's text (dsel_bdos). CR LF first, at column 1
 ; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
-;   in   A = the new drive, 0 / 1. Keeps IX.
+;   in   A = the new drive's letter. Keeps IX.
 dsl_say:
                 push    af
                 ld      hl,dsl_text_1
                 call    fmt_pr
                 pop     af
-                add     a,'A'
                 call    fmt_echo            ; the drive letter
                 ld      hl,dsl_text_2
                 jp      fmt_pr              ; ":" CR LF "and strike a key when ready"
@@ -297,6 +296,9 @@ to_wrbytes:
 copy4:
                 ld      bc, 4
                 ldir
+                ret
+bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
+                ld      a, $FF
                 ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11

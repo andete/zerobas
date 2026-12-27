@@ -32,16 +32,6 @@
 ; routine internals decoded. See docs/tier2-m19-spec.md.
 ;   in:  DE = new DTA pointer ; out: ($F23D) := DE ; all registers preserved
 
-ga_fail:
-                call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)
-                ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0
-                ld      e, a
-                ld      h, a
-                ld      l, a
-ga_bc:
-                ld      bc, $0200                ; BC := bytes/sector
-                or      a                        ; Cy = 0 (A = 0 on the failure path)
-                ret
 
 ; sfirst_body: BDOS SFIRST ($11): find the first matching root-dir entry.
 ;   in:  DE -> search FCB (name pattern at DE+1) ; out: A=$00 found / $FF none
@@ -61,7 +51,9 @@ snx_go:
 dirscan_match:
                 ld      hl, BDOS_SRCHIDX
                 inc     (hl)
-                call    srch_entry          ; HL = the entry in FAT_MBUF; Cy: past the root, or the read failed
+                ld      hl, (BDOS_SRCHIDX)  ; a byte
+                ld      h, 0
+                call    fr_entry            ; HL = the entry in FAT_MBUF; Cy: past the root, or the read failed
                 jr      c, dsm_past
                 ld      a, (hl)
                 or      a
@@ -315,19 +307,26 @@ dskio_route:
                 add     a, a
                 ccf
                 ret     nc                  ; pages 2-3
+                call    gate
+                jr      nz, drt_g           ; behind another disk ROM XFER is not ours
                 ld      a, l
                 add     a, $FF              ; Cy: L <> 0
                 ld      a, h
                 adc     a, 0                ; the buffer's last byte is below $8000 iff this is below $7F
                 cp      $7F
                 ccf                         ; Cy: across $8000
+                call    c, dtag_clr         ; the bounce overwrites FAT_MBUF
                 jr      c, drt_bnc
                 ld      iy, FDC_STATUS + $4000
                 ret
+drt_g:
+                ld      a, h
+                cp      $3E
+                ccf
+                ret     nc                  ; wholly in page 0
 drt_bnc:
-                call    dtag_clr            ; the bounce overwrites FAT_MBUF
                 push    hl
-                ld      hl, FAT_MBUF
+                ld      hl, (SECBUF)        ; = FAT_MBUF; the first disk ROM's own buffer
                 ld      (FDC_DEST), hl
                 pop     hl
                 scf

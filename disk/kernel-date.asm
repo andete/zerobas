@@ -66,31 +66,33 @@ bb_setrnd:
                 ld      a, $12              ; A = L = $12
                 ld      l, a
                 ret
-; dout_secread -- FAT_DBUF := the sector at (FWR_CLUS, FWR_SECIDX). Cy = I/O error. The address
-; arithmetic is clus_sec, shared with the random record engine's chain walk (frnd_locate).
-dout_secread:
-                call    fwr_sec             ; DE = the sector
-                jp      rs_dbuf
-; ms_cvs -- H.CVS: ms_cv with C = 4 (disk/kernel-rdblk.asm).
-ms_cvs:
-                ld      c,4
-                jp      ms_cv
 ; k402d_body -- the $402D entry MSXDOS.SYS calls: this disk ROM's slot, also as the second one: a DOS 2 kernel's
-; prompt ($F24F) asks for it and comes back to page 1 by it. Out: A = the slot ID (DRVTBL's first pair) with
+; prompt ($F24F) asks for it and comes back to page 1 by it. Out: A = the slot ID, page 1's, with
 ; the flags of `or a`, B = 0, C = $80 + its primary slot, HL = that primary slot's SLTTBL cell ($FCC5 + it);
 ; DE kept. The CF-3300's answers, measured as a black box (it never calls HL).
 ; Evidence: evidence/K402D_run.out.
 k402d_body:
-                ld      a, (DRVTBL_S + 1)
-                push    af
+                in      a, ($A8)
+                rrca
+                rrca
                 and     3
-                ld      c, a
+                ld      c, a                ; page 1's primary slot
                 ld      b, 0
-                ld      hl, $FCC5           ; SLTTBL
+                ld      hl, EXPTBL
                 add     hl, bc
+                ld      a, (hl)
+                and     $80
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl                  ; SLTTBL
+                jr      z, k4d_p
+                ld      a, (hl)
+                and     $0C
+                or      $80
+k4d_p:
+                or      c
                 set     7, c
-                pop     af
-                or      a
                 ret
 ; sdate_body -- BDOS $2B SDATE: HL = year, D = month, E = day; out: A = 0 set / $FF not a date. A date goes to
 ; DATE_DAYS and to the clock chip, whose day of the week stays as it is, as on the references.
@@ -121,6 +123,8 @@ rrnd_sector:
                 jp      clus_sec            ; DE = the absolute sector
 FAR_PART        defl    17
                 include "far.asm"
+jp_iy:
+                jp      (iy)
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;
@@ -130,6 +134,12 @@ FAR_PART        defl    17
 ; Documented default + black-box return contract; no stock bytes. See disk/docs/bdos/GDATE.md.
 gdate_handler:
                 jp      gdate_body          ; the stored date
+; ff_ix -- fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
+ff_ix:
+                push    ix
+                pop     hl
+                inc     hl
+                jp      fat_find
 ; f365_iord_tmpl -- body for the fixed disk-work-area slot-read stub at $F365. Reads the PPI primary-slot-select
 ; register (port $A8) and returns; the disk-ROM work area's own per-char output loop CALLs this fixed address
 ; (observed black-box: reader PC = $F365 itself, an executed 2-instruction stub; docs/tier2-m15-spec.md §7.2).
@@ -153,14 +163,8 @@ f365_iord_end:
                 ret
 ; --- MSX-DOS-1 kernel _SDATE entry: $5552 ---
 ; Measured (oracle) on our own ROM: the first page-1 PC during SDATE is $5552. The entry must hold the jump: zero padding
-; would NOP-slide into the pinned `jp gtime_body` at $55DB and return A = 0 for every date.
+; would NOP-slide into the pinned `jp gtime_body`
 ; at $55DB and return A = 0 for every date.
-; ff_ix -- fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
-ff_ix:
-                push    ix
-                pop     hl
-                inc     hl
-                jp      fat_find
                 ds      $5552 - $, $00
 k_5552:         jr      sdate_body
 
@@ -213,6 +217,10 @@ dxw_bad:
 fmg_ovf:
                 scf
                 ret
+; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
+hkn_nf:
+                xor     a                   ; 0 = old file not found -> ERR 53
+                jp      hkn_done
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
                                         ; BDOS $2C GTIME entry

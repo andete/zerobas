@@ -78,29 +78,32 @@ program line, which the disk ROM ignores by putting the hook back to `ret`). In 
 
 ## As the second disk ROM
 
-A cartridge with MSX-DOS 2 in an earlier slot is the master of the disk system. The cell DEVICE ($FD99) says so: it is 0 for the first
-disk ROM and counts the ones that started. A later disk ROM offers its driver only. It claims no hook but H.TIMI, and its H.RUNC never runs.
+The first disk ROM in the slot scan is the master of the disk system: a cartridge with MSX-DOS 2, or any maker's interface with Disk BASIC 1. The cell DEVICE ($FD99)
+says so: it is 0 for the first disk ROM and counts the ones that started. A later disk ROM offers its driver only. It claims no hook but H.TIMI, and its H.RUNC never runs.
 
 | In INIT | The references | Ours |
 |---|---|---|
-| DRVTBL ($FB21), first pair | its number of drives, its slot | the same; two letters with two drives, or with one drive unless $F33F is 0 |
+| DRVTBL ($FB21), the first free pair | its number of drives, its slot | the same; two letters with two drives, or with one drive unless $F33F is 0 |
 | DEVICE | + 1 | + 1 |
-| HIMEM, from $F1C9 | $F196 (HB-F700P), $F197 (NMS 8250) | $F195 |
-| DPBLIST ($F355) | the addresses of two drive parameter blocks | the same |
-| Those two blocks | a 720 KB disk's, the drive number 0 in both | the same |
+| HIMEM, from $F1C9 under MSX-DOS 2 | $F196 (HB-F700P), $F197 (NMS 8250) | $F195 |
+| DPBLIST ($F355), behind the earlier drives | the addresses of two drive parameter blocks | the same |
+| Those two blocks | a 720 KB disk's | the same |
 | The stack | moved down with HIMEM | the same |
 
 - **The two blocks matter.** Kernel 2.20 sizes its sector buffer by them. **The stack matters too**: a stack left above the new STKTOP makes 2.20 start over without end.
 - The kernel then calls DSKIO ($4010) and DSKCHG ($4013) through the slot in DRVTBL. When the drive letter is not the last one used, the driver first calls the
   prompt at $F24F with the letter in A. That call must sit in a routine of its own: 2.20 drops its return address and goes back one level up. It finds the driver's slot through [$402D](../fixed/402D.md).
-- **Ours borrows eight cells.** During a transfer the driver keeps its state at $F314-$F31A, which are cells of the kernel under MSX-DOS 2. They
-  go on the stack for the call and come back at its end, and so does the media byte at $F2F0.
+- **During that prompt IX and IY have to be the ones the kernel called with.** With another value in IY the read after 2.20's prompt finds no file; with another one in IX the prompt comes back.
+- **Ours keeps its cells where they are, for the time of a call.** Its memory below HIMEM is two drive parameter blocks and, at the top, ten bytes: the drives' cells, which
+  change places with $F1BF-$F1C8 while the driver works. SLTWRK's word for the ROM's slot points to them. A transfer's own state ($F314-$F31A, $F2F0-$F2F2) means nothing between two
+  calls, so what the master has there waits on the stack. The timer routine counts in the ten bytes themselves.
 - A transfer to or from page 1 goes through the kernel's sector buffer (the word at $F34D) with its block copy at $F36E. Under Disk BASIC 2.20 leaves a RET there, so such a
   transfer moves nothing, with the HB-F700P's driver as with ours.
 
 - GETDPB ($4016) and formatting (CHOICE $4019, DSKFMT $401C) work as they do for the first disk ROM. The cells of the kernel are back before the system area is written.
 
-Ours, as the second one, stays out, without any drive, when DRVTBL already holds drives or another cartridge has lowered HIMEM.
+- **Under Disk BASIC 1** the drives are C: and D: behind a master with one drive, or B: alone when CTRL was held at power-on: the master then leaves 0 in $F33F.
+  Two makers' interfaces do the same, and ours behind either of them answers as they do: files, copies both ways, `CALL FORMAT`, and MSX-DOS 1.
 
 ## As the first of several
 
@@ -157,6 +160,7 @@ HIMEM $DE77, is claimed only now.
   [ours](https://github.com/andete/zerobas/blob/e649d89df411/evidence/dos2k_slave_zerobas_220.out), all with kernel 2.20; [drive B:, a page-1 buffer, the motor](https://github.com/andete/zerobas/blob/e649d89df411/evidence/dos2k_second_hbf700p.out); [what DEVICE does](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_which.out)
 - As the first of several: [two references with a Sony HBD-F1](https://github.com/andete/zerobas/blob/d89715893f29/evidence/fardrive_calls.out), the calls and the cells; [the VG-8020 with a driver of our own](https://github.com/andete/zerobas/blob/ec705673d0db/evidence/fardrive_ref.out), the screens,
   compared by `make fardrive-acceptance`
+- As a later one under Disk BASIC 1: the VG-8020 with an NMS 1200 and an HBD-F1, compared by `make laterdrive-acceptance`
 - [The start-up screen on five MSX1 machines](https://github.com/andete/zerobas/blob/fdfdcc4c85cf/scratchpad/AE_dosref_msx1.out) · [the hand-back](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_handback_ref.out)
 
 ## Not yet measured
