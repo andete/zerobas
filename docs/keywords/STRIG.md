@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `STRIG` — is the space bar or a fire button pressed?
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -88,6 +85,10 @@ None known.
 **RAM usage** is not yet proven: the RAM comparison has no `STRIG` row yet,
 because its rows need a key held or a button pressed.
 
+## Related concepts
+
+- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
+
 ## What we found, and how
 
 - **`STRIG` arrived on 2026-07-23**, with `STICK`, after both machines were
@@ -116,10 +117,6 @@ because its rows need a key held or a button pressed.
   2026-10-21); the trap is polled from the timer interrupt in
   [basic/traps.asm](../../basic/traps.asm).
 - Design notes: [spec-basic-input-devices.md](../spec-basic-input-devices.md).
-
-## Related concepts
-
-- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
 
 ## Tests that cover it
 

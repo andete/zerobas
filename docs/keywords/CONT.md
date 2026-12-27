@@ -6,17 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CONT` — continue a stopped program
 
-> **Spec:** DRAFT 1 (2026-11-25) — 19 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kstop.py`](../../probes/basic/spec/kstop.py), with END's, STOP's, CONT's and RUN's
-> cases together; it reads the screen); every rule is executable and every recorded output is read by one.
-> Goldfish pass 1 acted on (2026-11-25: the model is now an interpreter that predicts the whole screen, 15 more
-> cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-06):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓.
-> No recorded difference since 2026-11-06 (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -85,7 +75,30 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_cont.out`](../../evidence/kwdoc_cont.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+No recorded difference since 2026-12-23.
+
+The three that stood until 2026-11-06 are under *What we found*.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 2 checks of `CONT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Errors](../concepts/errors.md) — codes, messages and `ON ERROR`
+- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
+- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 19 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kstop.py`](../../probes/basic/spec/kstop.py), with END's, STOP's, CONT's and RUN's
+> cases together; it reads the screen); every rule is executable and every recorded output is read by one.
+> Goldfish pass 1 acted on (2026-11-25: the model is now an interpreter that predicts the whole screen, 15 more
+> cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -103,8 +116,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 **Evidence.** One probe, [`probes/basic/spec/kstop.py`](../../probes/basic/spec/kstop.py): these statements stop or
 restart the program, so a program cannot record them -- the probe reads the SCREEN. Each case starts with `NEW` and
 `CLS`, types a short program and the commands it names (RUN, CONT, ...), and keeps the screen NORMALISED: lines
-stripped, the prompt -- "Ok" on the VG-8020, "ZB" on zerobas, a deliberate difference (basic/repl.asm) -- read as one
-token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (goldfish pass 1's separating
+stripped, the prompt read as one token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (goldfish pass 1's separating
 cases); run file [`evidence/KSP_run1.out`](../../evidence/KSP_run1.out) (JSON, 2026-11-25). The model,
 [`kstop_model.py`](../../probes/basic/spec/kstop_model.py), is an INTERPRETER: it types each case into a small BASIC
 and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does nothing"), the echo of every typed line
@@ -151,19 +163,6 @@ and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does no
 | **R-CONT-WHERE** After an error, CONT runs the failing statement AGAIN (with whatever was changed meanwhile); after the program ran off its end, CONT does nothing, every time. The rest of CONT's own line is never run; CONT inside a program with nothing to continue is `Can't CONTINUE in n`. | 5 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-No recorded difference since 2026-12-23.
-
-The three that stood until 2026-11-06 are under *What we found*.
-
-The rung not yet proven is **RAM usage**.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 2 checks of `CONT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 
@@ -222,12 +221,6 @@ The same. All 2 checks of `CONT` in the keyword list give the VG-8020's answer o
 stops records its resume point through `cont_record` (same file), called from
 `do_break` (`STOP`, Ctrl-STOP), `ex_end` and the error and end-of-program
 exits in [basic/interp.asm](../../basic/interp.asm).
-
-## Related concepts
-
-- [Errors](../concepts/errors.md) — codes, messages and `ON ERROR`
-- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
-- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## Tests that cover it
 

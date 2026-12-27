@@ -127,8 +127,8 @@ def run(machine, cases, ext=None):
     return out + [line]
 
 
-OURS = [("zerobas_CBIOS_MSXTR_JP_DISK", None), ("zerobas_CBIOS_MSX2+_JP_DISK", None),
-        ("zerobas_CBIOS_MSX1_EU_DISK", "zerobas-music"), ("zerobas_CBIOS_MSX2_EU_DISK", "zerobas-music")]
+OURS = [("zerobas_MSXTR_JP_DISK", None), ("zerobas_MSX2P_JP_DISK", None),
+        ("zerobas_MSX1_EU_DISK", "zerobas-music"), ("zerobas_MSX2_EU_DISK", "zerobas-music")]
 
 
 def facts(lines):
@@ -138,7 +138,7 @@ def facts(lines):
     for ln in lines:
         if ln.startswith(("#", "FM BIOS")):
             continue
-        ln = re.sub(r"SLTWRK\+\d+", "SLTWRK", ln)
+        ln = re.sub(r"SLTWRK\+\d+", "SLTWRK", ln.replace(" SLTWRK+1=42", ""))                   # that one is our BASIC's own mark
         ln = re.sub(r"^(    RDDATA \w+:) \w\w", r"\1", ln)                                      # all but F
         ln = re.sub(r"^(    TSTBGM:) \w\w (\w\w).*", lambda m: m[1] + (" 0" if m[2] == "00" else " plays"), ln)
         ln = re.sub(r"^(    MSTOP: out.*?)((?: \w\w)+) wrote.*", r"\1", ln)                      # none

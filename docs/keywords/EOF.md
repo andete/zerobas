@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `EOF` — has a file been read to its end?
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -90,9 +87,13 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**. Not measured: `EOF` on a
-cassette channel open for output — the CF-3300 never came back from opening
-one with an input tape in the recorder.
+Not measured: `EOF` on a cassette channel open for output — the CF-3300 never came back from opening one with an input
+tape in the recorder.
+
+## Related concepts
+
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
+- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
 
 ## What we found, and how
 
@@ -121,11 +122,6 @@ one with an input tape in the recorder.
 - The look-ahead itself is the disk ROM's for a disk file (`hk_chin` /
   `din_peek` in [disk/fat.asm](../../disk/fat.asm), since S10.C, 2026-10-15)
   and `eof_dev`'s in [basic/expr.asm](../../basic/expr.asm) for the cassette.
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
-- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
 
 ## Tests that cover it
 

@@ -4,7 +4,7 @@
 ; interp.asm -- the interpreter spine: cold-boot entry, the statement execution
 ; loop, and error handling.
 ;
-; The main pieces are: `init` (the cartridge's INIT entry); `tokenise` (basic/tokenise.asm); exec / exec_stmt (walk a line statement by
+; The main pieces are: `init` (where the BIOS's start-up jumps to); `tokenise` (basic/tokenise.asm); exec / exec_stmt (walk a line statement by
 ; statement, separated by ':', dispatching each through the statement table in
 ; basic/field.asm on its leading token); the error path (raise_error, error_ent,
 ; ex_error, ex_resume and the ON ERROR bookkeeping); and the
@@ -16,7 +16,7 @@
 ; (basic-spec/docs/spec-tokenise.md, spec-tokens-statements.md) and the public
 ; MSX-BASIC language reference. No disassembly.
 
-; --- INIT entry (cartridge header points here) -----------------------------
+; --- init: the BIOS's start-up comes here -----------------------------------
 init:
                 ei                          ; keyboard ISR must run for CHGET
     IF DEFINED MSX2_BASIC
@@ -40,10 +40,10 @@ init:
                 call    clear_vars          ; deterministic variable table; writes a zero word below STKTOP
                 ld      sp,(SAVSTK)         ; under it, as on the references: a cartridge's INIT has SP = $F08E
                 ; C-BIOS has just cleared the work area and set the tape's timing, MAXFIL, LINL40 (37 columns, as the VG-8020),
-                ; CLMLST and CLIKSW, so nothing of that is done again here. ERR, ERL, `.`, DRAW's angle and scale keep their 0
+                ; CLMLST, CLIKSW and ATRBYT, so nothing of that is done again here. ERR, ERL, `.`, DRAW's angle and scale keep their 0
                 ; until something sets them: NEW, CLEAR and RUN leave them alone, as on the references.
-                ld      a,(FORCLR)
-                ld      (ATRBYT),a
+                ld      a,','
+                ld      (LINEBUF - 1),a     ; BUFMIN, the comma in front of the input line
                 ; The USR vectors point at $475A, the "Illegal function call" entry, as the VG-8020 has them: an unset USR is
                 ; ERR 5. Evidence: probes/basic/basic_probe_usr.py, evidence/usrdef_run.out.
                 ld      hl,USRTAB
@@ -67,8 +67,7 @@ init_usr:
                 ld      (KBFMIN),a          ; the `:` SAVTXT names when a typed line begins, as MS-BASIC keeps it
                 ld      (ENDPRG),a          ; and four zeros: a line with nothing on it
                 call    sub_first           ; SCNCNT := 1
-                ; C-BIOS's scan came to this ROM first, and `init` never returns to it. So it goes on
-                ; from here: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
+                ; The scan for other ROMs, C-BIOS's: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
                 ; entries in SLTATR; from MSX2+ on those in the rest of slot 0 first, where the music ROM is.
                 ; A cartridge's INIT finds the cursor on row 15, as on the VG-8020 and the CF-3300.
                 ld      a,15
@@ -108,16 +107,7 @@ ie_go:
                 call    new_prog_quiet      ; empty stored program; no H.STKE yet -- it
                                             ; comes after the banner
                 call    hrunc               ; the cold start's H.RUNC, after the scan (as the VG-8020)
-                ; The layout again: a disk ROM or a cartridge may have lowered HIMEM. The rest of the start-up
-                ; runs on a stack below what it now owns.
-                call    mem_boot
-                ld      sp,(SAVSTK)         ; 2 under STKTOP, for the zero word is there that ends the search for a frame
-                call    ctl_reset
-                ; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower when
-                ; a disk ROM or a cartridge keeps RAM for itself. mem_layout (basic/main.asm)
-                ; keeps BASIC below the disk ROM's cells when CLEAR raises HIMEM.
-                ; Evidence: evidence/himem_probe.py.
-                jp      boot_main           ; no disk ROM took the hand-over: main's own start
+                jp      boot_lay            ; no disk ROM took the hand-over: main's own start (basic/basicrom.asm)
                 ; READYR, MS-BASIC's published warm start: back to the prompt from
                 ; anywhere, the stack rebuilt. A disk ROM's ^C under Disk BASIC
                 ; leaves a program through it, and so does ours (disk/kernel.asm).
@@ -141,11 +131,13 @@ init_ceil:
                 call    mem_boot            ; the layout below it
     IF DEFINED MSX2_BASIC
                 ld      ix,$0189            ; SETSCR: the screen as SET SCREEN keeps it, the key line, the version
-                jp      $015F               ; EXTROM
+                call    $015F               ; EXTROM
+                jp      show_free
 startup_screen:
                 ld      ix,$0185            ; SDFSCR: the screen as SET SCREEN keeps it
                 jp      $015F
     ELSE
+                ld      hl,banner_text
                 call    show_title          ; startup header lines
                 jp      DSPFNK
     ENDIF

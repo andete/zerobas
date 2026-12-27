@@ -190,8 +190,8 @@ def check(m):
         if len(refs) < len(want[s]):                        # those machines have an adjustment and interlace of their own
             for k in ("copy 9", "copy 18", "R#18"): d.pop(k, 0)
         if d: bad += 1; print(f"DIFFERS {s}: " + ", ".join(f"{k} {v}, the references {sorted({str(r.get(k)) for r in refs})}" for k, v in d.items()))
-    p = prompts(m); n += 1                                  # zerobas's own prompt is ZB, the references' Ok
-    if p != ["Yes?", "ZB"]: bad += 1; print(f"DIFFERS the prompt: {p}, the references {open(os.path.join(ROOT, 'evidence', 'setstmt2_probe.out')).read().split(chr(10))[2]}")
+    p = prompts(m); n += 1
+    if p != ["Yes?", "Ok"]: bad += 1; print(f"DIFFERS the prompt: {p}, the references {open(os.path.join(ROOT, 'evidence', 'setstmt2_probe.out')).read().split(chr(10))[2]}")
     print(f"RESULT: {n} lines on {m}, {bad} differ from the NMS 8250, the HB-F900, the FS-A1WSX and the FS-A1GT")
     return 1 if bad else 0
 

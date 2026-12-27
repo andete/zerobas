@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SAVE` — write the program to a file
 
-> **Status (2026-10-11):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. No known
-> divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -95,12 +91,8 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-**Every error** is not yet ticked: re-measured on 2026-10-07 every case of
-`SAVE`'s enumerated error set ({2, 13, 24, 62} tokenised, {2} with `,A`)
-agrees with the CF-3300
-([`t6enum_b8_zb_1007.out`](../../evidence/t6enum_b8_zb_1007.out)), but the
-keyword sweep does not yet carry a row for every code of every form.
-**RAM usage** is not yet proven either.
+Every error of `SAVE` that was measured on the CF-3300 is the same here
+([`t6enum_b8_zb_1007.out`](../../evidence/t6enum_b8_zb_1007.out)).
 
 Related, and not about `SAVE` alone: keys typed while a long disk write runs
 are nearly all kept here (at most one in 22 lost in the timings measured, a
@@ -108,6 +100,12 @@ key that lands while a sector's bytes move) and partly lost on the CF-3300
 (about 77 % kept there). Until
 2026-10-11 zerobas kept fewer, about 42 %; the disk driver now waits for each
 sector with interrupts on (D-FDCDI).
+
+## Related concepts
+
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
+- [MSX-DOS](../concepts/msx-dos.md) — booting DOS, the BDOS, and the way back to BASIC
+- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## What we found, and how
 
@@ -189,12 +187,6 @@ sector with interrupts on (D-FDCDI).
 - Without `,A` a disk file is saved as it is in memory: `sav_tokens`, then the disk ROM through H.BINS (`hk_dpsave` in [disk/kernel.asm](../../disk/kernel.asm)).
 - The tape's header, its blocks and its end: `cas_head` in [basic/tapehead.asm](../../basic/tapehead.asm),
   `cas_wbyte` and `cas_ascii_finish` in [basic/tapewbyte.asm](../../basic/tapewbyte.asm).
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
-- [MSX-DOS](../concepts/msx-dos.md) — booting DOS, the BDOS, and the way back to BASIC
-- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## Tests that cover it
 

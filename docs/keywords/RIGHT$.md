@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `RIGHT$` — the last characters of a string
 
-> **Spec:** DRAFT 1 (2026-11-23) — 167 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kslice.py`](../../probes/basic/spec/kslice.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 15 findings, 10 measured (14 new cases, KS FY), 3 moved to open, 2
-> wording; zerobas agrees in every new case.
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -94,7 +85,24 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_right_s.out`](../../evidence/kwdoc_right_s.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`RIGHT$` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `RIGHT$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-23) — 167 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kslice.py`](../../probes/basic/spec/kslice.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 15 findings, 10 measured (14 new cases, KS FY), 3 moved to open, 2
+> wording; zerobas agrees in every new case.
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -152,20 +160,6 @@ result.
 | **R-RIGHT-ALIAS** Assigned to its own source (S$=RIGHT$(S$,2)), the result is taken from the OLD value, and S$ then holds exactly the result. | 1 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**: `RIGHT$` changes free memory
-by the same amount on both machines, but the set of work-area cells written
-differs ([`kwram_full.out`](../../evidence/kwram_full.out)). Nothing a
-program can observe through `FRE` differs. No keyword has this rung yet.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `RIGHT$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

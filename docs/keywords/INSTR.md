@@ -6,19 +6,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INSTR` — find one string inside another
 
-> **Spec:** DRAFT 1 (2026-11-24) — 1,202 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kstr.py`](../../probes/basic/spec/kstr.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
->
 > **Goldfish pass 1 (test writer) 2026-11-24:** 7 findings, 4 measured, 1 moved to open.
 >
-> **Status (2026-10-12):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Strings of 128
-> characters and more are found since 2026-10-12. Two divergences found on
-> 2026-11-24 by the spec probe (an empty string to find past the end; a space
-> before the closing parenthesis): see Differences.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -97,7 +87,20 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_instr.out`](../../evidence/kwdoc_instr.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None measured: every case agrees with the VG-8020 (D-CLOSESPACE and D-INSTREMPTY were fixed 2026-11-24).
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 9 checks of `INSTR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 1,202 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kstr.py`](../../probes/basic/spec/kstr.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -148,15 +151,6 @@ pass 1 the length and the sum only, which a keyword that reordered a source's by
 | **R-INSTR-KEEP** The source strings are left as they were, in every case, error or not (S$ and T$ read back after every case: length, first and last byte, the sum and the sum of position x byte). | 1202 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-None measured: every case agrees with the VG-8020 (D-CLOSESPACE and D-INSTREMPTY were fixed 2026-11-24).
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 9 checks of `INSTR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

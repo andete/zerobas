@@ -6,13 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Numbers — integers, single and double precision
 
-> **Status (2026-10-09):** number types, literals, arithmetic, conversions and
-> printed output agree with the VG-8020 in every measured case, apart from
-> deliberate last-digit differences where zerobas is the more accurate side
-> (long divisors, `SQR`, `EXP`, `LOG`, `ATN`); `SIN`, `COS` and `TAN` reduce
-> the angle as the reference does and differ only in the last digit or two.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** number types, literals, arithmetic, conversions and printed output agree, but
+> for the last digit or two of some divisions and functions ([below](#differences-from-the-reference)).
 
 ## Summary
 
@@ -205,17 +200,17 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   exactly as the reference does and differ only in the last digit or two
   (since 2026-11-04), and [`ATN`](../keywords/ATN.md) differs by one unit either
   way.
+- **Digits that are none.** Bytes poked into a variable can hold digits from A to F. What a product makes of them differs
+  ([`badbcd_probe.out`](../../evidence/badbcd_probe.out)).
+
+## What we found, and how
+
 - **`READ` of a number** (fixed 2026-10-09, D-READFLT): `DATA 1.5`, `2E3` and
   `-.25` were `Syntax error` here and `DATA 40000` read back as −25536, because
   `READ` parsed integers only. It now uses the same number reader as
   [`INPUT`](../keywords/INPUT.md) and `VAL`
   ([`readflt_after.out`](../../evidence/readflt_after.out)).
 - **`TAN(1E38)`** (fixed 2026-11-04, D-TANBIG): `Overflow` on both machines.
-- **RAM usage** is not proven: same free memory used, different work-area
-  cells written.
-
-## What we found, and how
-
 - **Adding zero to a small double could give a wrong answer** (fixed
   2026-11-05, D-DBLNORM; found by a program-ladder test, a matrix solver whose
   error total started from `R=0`). `R=0:R=R+1E-13` printed `.0000000000001`,

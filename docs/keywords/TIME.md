@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `TIME` — the frame counter, readable and settable
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -89,9 +86,11 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**: reading or setting `TIME` uses
-the same amount of free memory on both machines, but the work-area cells each
-side writes along the way differ.
+Reading or setting `TIME` takes the same amount of free memory on both machines.
+
+## Related concepts
+
+- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
 
 ## What we found, and how
 
@@ -134,10 +133,6 @@ The read is `ev_f_time` in [basic/expr.asm](../../basic/expr.asm), sharing its
 tail with `ERL`; the assignment is `ex_time_assign` in
 [basic/time.asm](../../basic/time.asm), dispatched from
 [basic/interp.asm](../../basic/interp.asm) when a statement starts with `TIME`.
-
-## Related concepts
-
-- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
 
 ## Tests that cover it
 

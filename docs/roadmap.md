@@ -245,7 +245,7 @@ build), and it holds no disk implementation. *"we'd obviously don't
 want two FAT12 engines; if needed we need to parametrize where it has its buf"*. Spec:
 `docs/archive/spec-diskcode-eviction.md`.
 
-### Filed divergent rows are pinned ([X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](../todo/done/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md), [X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS](../todo/open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.md))
+### Filed divergent rows are pinned ([X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](../todo/done/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md), [X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS](../todo/done/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.md))
 
 `tools/filed-row-known.txt` pins, per probe, the divergent rows a filed item owns; `probes/basic/filed_row_sweep.py`
 calls each row known, UNFILED or NO-LONGER-DIVERGING, and `make filed-pin-check` holds it in the battery. A pin is
@@ -284,5 +284,5 @@ believing it.
   readout gives an unmodelled result a self-describing sentinel (`<UNREADABLE: …>` with the screen text), never a
   bucket that reads as "nothing"; `make error-alphabet-check` enforces it for error-alphabet classifiers. Existing
   sentinels convert when touched, never in a sweep.
-- **The carve routes measured shut** ([D-LONGRUN](../todo/open/D-LONGRUN.md)): the mechanical carve family is about
+- **The carve routes measured shut** ([D-LONGRUN](../todo/done/D-LONGRUN.md)): the mechanical carve family is about
   20-40 B and none of it in one piece; the `push de` + `push_lhs_frame` + `set_factyp_int_ret` run stays refused.

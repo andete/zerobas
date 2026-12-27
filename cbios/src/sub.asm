@@ -37,13 +37,8 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 org     $0000
                 db      "CD"
                 dw      0               ; Initialisation routine.
-        IF DEFINED MERGED_BASIC
                 dw      mem_call        ; Statement handler.
                 dw      mem_device      ; Device handler.
-        ELSE
-                dw      0               ; Statement handler.
-                dw      0               ; Device handler.
-        ENDIF
 ; $0008
                 ds      $0008 - $,$C9
 
@@ -117,7 +112,6 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 ds      $0066 - $,$C9
                 jp      nmi_sub
 
-        IF DEFINED MERGED_BASIC
 ; $0069 PAINT, with a BASIC
                 ei
                 jp      bas_paint
@@ -132,12 +126,6 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 ds      $0075 - $,$C9
                 ei
                 jp      bas_line
-        ELSE
-; $0069 PAINT   (BASIC)
-; $006D PSET    (BASIC)
-; $0071 ATRSCN  (BASIC)
-; $0075 GLINE   (BASIC)
-        ENDIF
 ; $0079 DOBOXF  (BASIC)
 ; $0081 BOXLIN  (BASIC)
 
@@ -385,71 +373,49 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 jp      setplt
 
 ; $0151 PUTSPRT (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $0151 - $,$C9
                 ei
                 jp      bas_put_sprite
-        ENDIF
 ; $0155 COLOR   (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $0155 - $,$C9
                 ei
                 jp      bas_color
-        ENDIF
 ; $0159 SCREEN  (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $0159 - $,$C9
                 ei
                 jp      bas_screen
-        ENDIF
 ; $015D WIDTHS  (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $015D - $,$C9
                 ei
                 jp      bas_width
-        ENDIF
 ; $0161 VDP     (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $0161 - $,$C9
                 ei
                 jp      bas_vdp
-        ENDIF
 ; $0165 VDPF    (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $0165 - $,$C9
                 ei
                 jp      bas_vdpf
-        ENDIF
 ; $0169 BASE    (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $0169 - $,$C9
                 ei
                 jp      bas_base
-        ENDIF
 ; $016D BASEF   (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $016D - $,$C9
                 ei
                 jp      bas_basef
-        ENDIF
 ; $0171 VPOKE   (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $0171 - $,$C9
                 ei
                 jp      bas_vpoke
-        ENDIF
 ; $0175 VPEEK   (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $0175 - $,$C9
                 ei
                 jp      bas_vpeek
-        ENDIF
 ; $0179 SETS    (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $0179 - $,$C9
                 ei
                 jp      bas_set
-        ENDIF
 
 ; $017D BEEP
                 ds      $017D - $,$C9
@@ -472,11 +438,9 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 jp      setscr
 
 ; $018D SCOPY   (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $018D - $,$C9
                 ei
                 jp      bas_copy
-        ENDIF
 
 ; $0191 BLTVV Copy from VRAM to VRAM
                 ds      $0191 - $,$C9
@@ -519,11 +483,9 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 jp      newpad
 
 ; $01B1 GETPUT  (BASIC)
-        IF DEFINED MERGED_BASIC
                 ds      $01B1 - $,$C9
                 ei
                 jp      bas_get
-        ENDIF
 
 ; $01B5 CHGMDP Set screen mode, initialise palette.
                 ds      $01B5 - $,$C9
@@ -549,7 +511,6 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 ds      $0200 - $,$C9
 
                 include "util.asm"
-                include "debug.asm"
                 include "slot.asm"
                 include "video_sub.asm"
                 include "video_shared.asm"
@@ -1130,13 +1091,11 @@ kanji_call:
                 ei
                 ret
 
-        IF DEFINED MERGED_BASIC
 ; CLS is no statement for the kanji mode.
 kanji_no_cls:
                 call    kanji_on
                 ret     z
                 jp      bas_illegal
-        ENDIF
         ENDIF
 
 ;-------------------------------------
@@ -1896,9 +1855,7 @@ nvbxfl:
 ; Registers: All
 cls_sub:
         IF VDP = V9958
-        IF DEFINED MERGED_BASIC
                 call    c,kanji_no_cls          ; BASIC's statement CLS
-        ENDIF
         ENDIF
                 ld      a,(SCRMOD)
                 cp      2
@@ -3124,16 +3081,8 @@ print_line_chr:
                 call    chput_main
                 jr      print_line
 
-        IF DEFINED MERGED_BASIC
-prompt_ok:      db      "ZB"                    ; this BASIC's own prompt
-        ELSE
 prompt_ok:      db      "Ok"
-        ENDIF
 prompt_crlf:    db      $0D,$0A,0
-        IF NOT DEFINED MERGED_BASIC
-setscr_text:
-                include "../derived/asm/version.asm"
-        ENDIF
 
 ; CHPUT in the main ROM. Registers: IX, IY
 chput_main:
@@ -4164,20 +4113,16 @@ set_clmlst:
                 ld      (CLMLST),a
                 ret
 
-        IF DEFINED MERGED_BASIC
                 include "basic_sub.asm"
-        ENDIF
 
         IF TURBO_R = YES
                 include "pcm.asm"
         ENDIF
 
 ; C-BIOS's own entries, for its main ROM only
-        IF DEFINED MERGED_BASIC
                 ds      SUB_MEMDEV - $
                 jp      mem_device
                 jp      mem_error_text
-        ENDIF
         IF TURBO_R = YES
                 ds      SUB_PCMPLY - $
                 jp      pcmply

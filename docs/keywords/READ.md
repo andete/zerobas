@@ -6,17 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `READ` — take the next values from `DATA`
 
-> **Spec:** DRAFT 1 (2026-11-25) — 9 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdata.py`](../../probes/basic/spec/kdata.py), with DATA's, READ's and RESTORE's cases
-> together; it reads the screen); every rule is executable, every recorded output is read by one, and
-> every rule is pinned by a control of its own. Not yet reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-13):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. No
-> known difference (the line a bad item's error names, fixed 2026-10-10).
-> Numbers like `1.5` read correctly since 2026-10-09.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference). The list
+> of errors on this page may not be complete.
 
 ## Summary
 
@@ -83,7 +74,29 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_read.out`](../../evidence/kwdoc_read.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+- After a bad item the DATA line is the current line: a later error, `STOP` or `RETURN` in the READ's own line names the
+  DATA line, on both machines ([data_error_line.out](../../evidence/data_error_line.out)). One case differs: a plain
+  `RESUME` to a READ that is the first statement of its line. The VG-8020 names that line again, zerobas the DATA line.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `READ` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 9 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kdata.py`](../../probes/basic/spec/kdata.py), with DATA's, READ's and RESTORE's cases
+> together; it reads the screen); every rule is executable, every recorded output is read by one, and
+> every rule is pinned by a control of its own. Not yet reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -102,8 +115,7 @@ on its own cases.
 
 **Evidence.** One probe, [`probes/basic/spec/kdata.py`](../../probes/basic/spec/kdata.py): it reads the SCREEN, as
 [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
-and the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate
-difference -- read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
+and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 the one interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen. Run file
 [`evidence/KDA_run1.out`](../../evidence/KDA_run1.out) (JSON, 2026-11-25).
 - **[KDA FX *i*]** (READ), the lines typed after NEW / CLS:
@@ -138,19 +150,6 @@ interpreter and runs over the reference's cases: “a READ at the prompt starts 
 | **R-READ-ERRORS** No item left is error 4 (Out of DATA), also in the middle of a READ; an array element out of its DIM is error 9; a number an integer cannot hold is error 6. | 4 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-- After a bad item the DATA line is the current line: a later error, `STOP` or `RETURN` in the READ's own line names the
-  DATA line, on both machines ([data_error_line.out](../../evidence/data_error_line.out)). One case differs: a plain
-  `RESUME` to a READ that is the first statement of its line. The VG-8020 names that line again, zerobas the DATA line.
-
-The rung not yet proven is **RAM usage**.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `READ` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 
@@ -222,12 +221,6 @@ The same. All 4 checks of `READ` in the keyword list give the VG-8020's answer o
   item, and a number is read as `VAL` reads it. The position is one published word, `DATPTR` (`$F6C8`): the end
   of the last item, or the zero in front of a line after `RUN` and `RESTORE`.
   `DATLIN` (`$F6A3`) is the number of the item's line.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
-- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

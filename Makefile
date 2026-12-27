@@ -239,7 +239,7 @@ rom-parts-check:
 	python3 tools/check_rom_parts.py
 
 # The layout of the merged main ROM and the walls of both ROMs: BASIC's part of the main ROM
-# ($(RELOC_ROM) / $(RELOC_SYM), cut from the merged build by tools/build_main.py) lands its "AB" header at
+# ($(RELOC_ROM) / $(RELOC_SYM), cut from the merged build by tools/build_main.py) has no "A" at
 # $4000 and stays inside its region; the island plan, the disk ROM's free room, the kwtable
 # copies and the disk ROM's include agree with the build.
 basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(DISK_ROM)
@@ -538,7 +538,7 @@ diskdep-selftest:
 
 # --- The merged main ROM ---------------------------------------------------------
 # The 32 KB slot-0 main ROM: one assembly of C-BIOS's source (cbios/) with BASIC included
-# (cbios/src/main_msx1_eu_basic.asm, tools/build_main.py).
+# (cbios/src/main_msx1_eu.asm, tools/build_main.py).
 # CBIOS (an upstream C-BIOS checkout) is read only by z80flow's contract diff; nothing else builds from it.
 CBIOS ?= ~/projects/cbios
 CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
@@ -553,7 +553,7 @@ $(BUILD)/msx2/main.rom: $(MAIN_ROM) $(DISK_ROM) tools/build_main.py tools/gen_re
 # The others that recipe writes, after main.rom. Without a rule `make -q` calls such a file up to date, and a probe would run an old one.
 MSX2_UP_ROMS = $(addprefix $(BUILD)/,msx2/logo.rom msx2/cbios-sub.rom msx2+/main.rom msx2+/logo.rom msx2+/cbios-sub.rom msxtr/msxtr.rom)
 $(MSX2_UP_ROMS): $(BUILD)/msx2/main.rom ;
-# The product machine boots to the ZB prompt and runs a statement.
+# The product machine boots to the prompt and runs a statement.
 boot-check: machines
 	python3 probes/basic/basic_probe_boot.py
 
@@ -573,9 +573,8 @@ disk-ext: $(DISK_ROM) tools/make_disk_extension.py
 	python3 tools/make_disk_extension.py $(DISK_ROM) $(DISK_EXT_DIR)
 
 # --- openMSX machines (docs/variants.md) ----------------------------------------
-# Every variant, one installer: the product (zerobas_MSX1_EU, zerobas_MSX1_EU_DISK), the MSX2 test machine, C-BIOS staging
-# (zerobas_CBIOS_<GEN>[_<REGION>][_DISK], C-BIOS's 12 main ROMs built from cbios/), the CF-3300 rig and the
-# zerobas-disk extension. A stamp: it reinstalls when a ROM or the installer changes.
+# Every variant, one installer: zerobas_<GEN>[_<REGION>][_DISK] for the four generations and four regions, the CF-3300 rig
+# and the two extensions. A stamp: it reinstalls when a ROM or the installer changes.
 MACHINE_DISK   := zerobas_MSX1_EU_DISK
 MACHINE_NODISK := zerobas_MSX1_EU
 CBIOS_ROMS := $(addprefix cbios/derived/bin/,$(shell python3 -c "import sys; sys.path.insert(0, 'tools'); \
@@ -588,29 +587,31 @@ $(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD) $(MAIN_ROM)
 	@touch $@
 machines: $(BUILD)/machines.stamp
 $(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp tools/install_machines.py \
-                         tools/openmsx_paths.py
+                         tools/openmsx_paths.py $(wildcard cbios/configs/openMSX/*.xml cbios/configs/openMSX/extensions/*.xml)
 	python3 tools/install_machines.py
 	@touch $@
 
 # --- the openMSX download (Joost, 2026-10-13) -----------------------------------
-# "the primary use is with openMSX": a ready-to-unzip package with the
-# READY-MADE main ROM ("using the ready made Rom makes more sense") and the GATED
-# machine definitions (tools/install_machines.py), ROMs by relative path.
-# `dist` writes build/dist/ and build/zerobas-openmsx.zip (CI publishes the zip
-# on the rolling `nightly` release); `install-openmsx` also copies it into
-# openMSX's user folder -- QUICKSTART.md's build-it-yourself path.
-dist: all $(MAIN_ROM) $(DISK_TEST_DSK)
-	python3 tools/make_dist.py $(if $(LOGO),--logo $(LOGO),)
+# "the primary use is with openMSX": a package to unzip, with the ready-made ROMs and the machines the tests run
+# (tools/install_machines.py), ROMs by relative path. `dist` writes build/dist/ and build/zerobas-openmsx.zip (GitHub puts
+# the zip on the rolling `nightly` release); `install-openmsx` also copies it into openMSX's user folder.
+DISK_TEST_DSK := disk/test720.dsk
+DIST_ROMS = $(MAIN_ROM) $(DISK_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp $(DISK_TEST_DSK)
+dist: all $(DIST_ROMS)
+	python3 tools/make_dist.py
 
-install-openmsx: all $(MAIN_ROM) $(DISK_TEST_DSK)
-	python3 tools/make_dist.py --install $(if $(LOGO),--logo $(LOGO),)
+# The package unpacked into an empty openMSX folder: every machine in it starts.
+dist-acceptance: machines dist $(DISK_TEST_DSK)
+	python3 probes/basic/dist_probe.py
+
+install-openmsx: all $(DIST_ROMS)
+	python3 tools/make_dist.py --install
 
 # Build everything portable, then install the openMSX machine configs.
 install: all machines
 
 # A 720 KB FAT12 test image with deterministic content, for disk integration
 # tests (see disk/TODO.md). Reproducible from the Microsoft FAT spec generator.
-DISK_TEST_DSK := disk/test720.dsk
 
 $(DISK_TEST_DSK): tools/make_test_dsk.py
 	python3 tools/make_test_dsk.py $(DISK_TEST_DSK)
@@ -676,13 +677,6 @@ probe: $(DISK_ROM) $(DISK_TEST_DSK) machines
 # (the disk ROM as a cartridge under a real MSX's BIOS).
 bdos-acceptance: $(DISK_ROM) machines
 	ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
-
-# --- bdos-nobasic-acceptance: bdos-acceptance with OURS = the C-BIOS port's host, NO BASIC (D-DISKCONTRACT gap 1) ---
-# zerobas_CBIOS_MSX1_EU_DISK (C-BIOS from cbios/, no BASIC) with THIS tree's disk ROM: every BDOS exerciser's
-# result diffed against the CF-3300 there, as bdos-acceptance does on the zerobas-BASIC host. Needs the DOS disk, so
-# it is in tests/morning-local.txt: the morning run runs it live.
-bdos-nobasic-acceptance: $(DISK_ROM) machines
-	ZEROBAS_OURS_MACHINE=zerobas_CBIOS_MSX1_EU_DISK python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
 
 # --- phydioerr-acceptance: PHYDIO's DSKIO error paths and a write vs the CF-3300 (D-DISKCONTRACT gaps 2 / 3) ---
 phydioerr-acceptance: machines $(DISK_TEST_DSK)
@@ -1513,7 +1507,7 @@ biosl-acceptance: machines
 	python3 -u probes/bios/biosl_run.py --all
 
 # msx2stage-acceptance (D-MSX2STAGE): every MSX2 spec probe on the NMS 8250, HB-F900 and FS-A1WSX against C-BIOS
-# built from cbios/ (zerobas_CBIOS_MSX2_*_DISK, with zerobas's disk ROM), each row's state (SAME / DIFFERS / no reading)
+# built from cbios/ (our MSX2, MSX2+ and turbo R machines with a drive), each row's state (SAME / DIFFERS / no reading)
 # pinned in tests/msx2stage-pin.txt. A fix in cbios/src turns its rows SAME: move them with `--update` in the same
 # commit. References replay from tests/recorded/; ~20 s.
 msx2stage-acceptance: machines
@@ -2574,17 +2568,14 @@ cartclaim-acceptance: machines $(DISK_TEST_DSK)
 endclose-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_endclose.py
 
-# --- nobasic-all-acceptance: the C-BIOS port's host, PINNED (C-BIOS integration step 3, Joost 2026-11-27) ---
-# zerobas_CBIOS_<variant>_DISK (C-BIOS from cbios/, no BASIC) with THIS tree's disk ROM: the no-BASIC MSX-DOS session against
-# the CF-3300 (disk_probe_dossession), and the reach proof -- no disk-ROM path enters zerobas's main ROM, every run
-# witnessed booting our ROM and reaching its BDOS (probes/disk/disk_probe_nobasicreach.py). All 13 config variants
-# (MSX1 / MSX2 / MSX2+ x international, EU, JP, BR; turbo R JP); one variant: `python3 -u probes/disk/disk_probe_nobasichosts.py MSX1_EU`.
-nobasic-all-acceptance: $(DISK_ROM) machines
-	python3 -u probes/disk/disk_probe_nobasichosts.py
+# --- dosall-acceptance: the typed MSX-DOS session on every machine with a drive, against the CF-3300 ---
+# Four generations, four countries; one machine: `python3 -u probes/disk/disk_probe_dosall.py zerobas_MSX2_JP_DISK`.
+dosall-acceptance: machines
+	python3 -u probes/disk/disk_probe_dosall.py
 
-# --- nobasicstart-acceptance: a C-BIOS machine without BASIC and without a disk that starts: "No cartridge found." ---
-nobasicstart-acceptance: machines
-	python3 -u probes/disk/disk_probe_nobasicstart.py
+# --- diskstart-acceptance: a machine with a drive comes to BASIC with no disk, a disk that does not start and one that goes to BASIC ---
+diskstart-acceptance: machines
+	python3 -u probes/disk/disk_probe_diskstart.py
 
 # --- ram-atlas: the high-RAM atlas (D-RAMATLAS) ---------------------------------
 # docs/ram-atlas.md: who writes each range of $D000-$FFFF, at which moment (boot,
@@ -2725,6 +2716,11 @@ paintorder-acceptance: machines
 # --- startstate-acceptance: every launch starts with the same clock-chip memory and SRAM, whatever an earlier one stored.
 startstate-acceptance: machines
 	python3 probes/basic/basic_probe_startstate.py
+
+# --- bootlogo-acceptance: the logo is shown at power-on and not after a jump to $0000, and the second screen page is left as the
+# references leave it, against their recorded answers.
+bootlogo-acceptance: machines
+	python3 -u evidence/bootvram_probe.py --check
 
 # --- spritereg-acceptance: PUT SPRITE, VDP(n)=, BASE(n)= and SCREEN's sprite size: the error, the registers, the table of addresses and
 # the sprite's bytes in video memory, against the VG-8020's and the NMS 8250's recorded answers.
@@ -3041,10 +3037,14 @@ trcall-acceptance: machines
 fmmusic-acceptance: machines
 	python3 evidence/fmstmt_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
 	python3 evidence/fmsound_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
-# --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement and of USR, H.DIRD, IMULT ($3193); an extension's CMD, IPL, SET and ATTR$ ---
+# --- speedrest-acceptance: thirty statements timed on the four generations, each beside a real machine; ours may not be slower ---
+speedrest-acceptance: machines
+	python3 evidence/speedrest_probe.py
+# --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement and of USR, H.DIRD, IMULT ($3193), IDIV ($31E6); an extension's CMD, IPL, SET and ATTR$ ---
 cartentry-acceptance: machines
 	python3 evidence/callregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/imult_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 evidence/idiv_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/hookadd_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/hookregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/usrcall_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
@@ -3562,31 +3562,15 @@ readvar-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_readvar.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
-# --- the small BASIC (loader/, tools/loader_rom.py) ----------------------------
-# One 16 KB ROM at $4000 with what a loader program uses, made from basic/. The suite runs the
-# same programs on it (C-BIOS MSX1, without and with our disk ROM) and on the full BASIC. zerobas only.
-LOADER_ROM := $(BUILD)/loader.rom
-.PHONY: loader
-loader: $(LOADER_ROM)
-$(LOADER_ROM): $(BUILD)/machines.stamp tools/loader_rom.py loader/pieces.asm
-	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/loader_rom.py
-loader-acceptance: $(LOADER_ROM)
-	python3 probes/basic/basic_probe_loader.py $(ONLY)
-
-# the same with a prompt: typed and stored lines, LIST and CONT (loader/prompt.asm)
-PROMPT_ROM := $(BUILD)/prompt.rom
-loader-prompt: $(PROMPT_ROM)
-$(PROMPT_ROM): $(LOADER_ROM) loader/prompt.asm
-	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/loader_rom.py --prompt
-loaderprompt-acceptance: $(LOADER_ROM) $(PROMPT_ROM)
-	python3 probes/basic/basic_probe_loader.py --prompt $(ONLY)
+# --- startprogs-acceptance: small programs from a cartridge, a disk and the keyboard, against the recorded VG-8020 and CF-3300 ---
+.PHONY: startprogs-acceptance
+startprogs-acceptance: machines $(DISK_EMPTY_DSK)
+	python3 probes/basic/basic_probe_startprogs.py $(ONLY)
 
 # --- realdisk-acceptance: our BASIC with five makers' own disk ROMs, against MS-BASIC with one -----
 # The BASIC addresses a disk ROM calls, and the stack words it uses. Needs reference ROMs: local.
-realdisk-acceptance: $(LOADER_ROM) $(PROMPT_ROM)
+realdisk-acceptance: machines
 	python3 probes/disk/realdisk_acceptance.py $(ONLY)
-	python3 probes/disk/realdisk_acceptance.py --small
-	python3 probes/disk/realdisk_acceptance.py --prompt
 
 # --- Does INPUT take an ARRAY ELEMENT target? (D-READVAR follow-up) -----------
 # D-READVAR deferred `READ A(1)` / `READ A$(1)` and said in as many words that
@@ -4819,7 +4803,7 @@ clean:
         runtail-characterize runtail-acceptance runline-acceptance \
         castail-characterize castail-acceptance cas-ascii-acceptance wprotect-acceptance \
         cassave-characterize cassave-acceptance \
-        readvar-characterize readvar-acceptance loader-acceptance loaderprompt-acceptance loader-prompt \
+        readvar-characterize readvar-acceptance \
         inputary-characterize inputary-acceptance \
         arylv-characterize arylv-acceptance lvsites-characterize \
         lvfix-characterize lvfix-acceptance \

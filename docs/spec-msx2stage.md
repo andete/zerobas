@@ -1,19 +1,19 @@
 # Spec — staging C-BIOS's MSX2 / MSX2+ BIOS-call fixes in zerobas (D-MSX2STAGE)
 
 **Status: BUILT (2026-12-21).** Joost, 2026-12-03: *"the prime goal is be able to use zerobas as a staging area for
-fixes for the msx2 and higher bios calls, basic comes later."* No zerobas BASIC runs on these machines.
+fixes for the msx2 and higher bios calls, basic comes later."* Since 2026-12-27 these machines have BASIC too: there are no others.
 
 ## 1. The staging area
 
 - **The source.** zerobas holds one copy of C-BIOS's source, [cbios/](../cbios/) (based on 0.36, cbios/UPSTREAM).
   A fix to an MSX2 / MSX2+ BIOS call is an edit under `cbios/src/`.
 - **The machines.** `make machines` builds every C-BIOS main ROM from that copy and installs each as
-  `zerobas_CBIOS_<GEN>_<REGION>[_DISK]` ([variants.md](variants.md)). The rows below use `zerobas_CBIOS_MSX2_EU_DISK`,
-  `zerobas_CBIOS_MSX2_JP_DISK` and `zerobas_CBIOS_MSX2+_JP_DISK`: each reference has a drive, so each staging
-  machine carries zerobas's disk ROM (Joost 2026-12-21).
+  `zerobas_<GEN>_<REGION>[_DISK]` ([variants.md](variants.md)). The rows below use `zerobas_MSX2_EU_DISK`,
+  `zerobas_MSX2_JP_DISK` and `zerobas_MSX2P_JP_DISK`: each reference has a drive, so each of these
+  machines carries zerobas's disk ROM (Joost 2026-12-21).
 - **The measurements.** The MSX2 spec probes (`probes/bios/spec/x*.asm` whose header names a [docs/msx2/](msx2/index.md)
   page) run through `probes/bios/biosl_run.py --row msx2eu|msx2jp|msx2p`: the Philips NMS 8250, the Sony HB-F900 and
-  the Panasonic FS-A1WSX against the matching staging machine, capture byte by capture byte.
+  the Panasonic FS-A1WSX against our matching machine, capture byte by capture byte.
 - **The gate.** `make msx2stage-acceptance` ([probes/bios/msx2stage_acceptance.py](../probes/bios/msx2stage_acceptance.py))
   runs every such probe on its three rows and compares each row's state with
   [tests/msx2stage-pin.txt](../tests/msx2stage-pin.txt): SAME, DIFFERS, OURS-NO-READING (the probe never finished on
@@ -43,7 +43,7 @@ in something chosen; its docs/msx2 page says which.
 2. A fix is offered to C-BIOS when its rows are SAME on all three references (zerobas is C-BIOS's staging area;
    the hand-off is Joost's).
 3. Turbo R alongside (answer 5 below): zerobas's copy of C-BIOS has a turbo R build (`main_msxtr_jp`), checked by
-   `make msxtr-acceptance`; what it lacks is in [D-CBIOSTURBOR](../todo/open/D-CBIOSTURBOR.md).
+   `make msxtr-acceptance`; what it lacks is in [D-CBIOSTURBOR](../todo/done/D-CBIOSTURBOR.md).
 
 ## 4. Questions for Joost
 

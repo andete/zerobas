@@ -139,7 +139,7 @@ def hx(s):
 # F2 additions: arithmetic + relationals + signed-int migration
 # (docs/concepts/numbers.md). Drives float-arith.asm's routines
 # directly (fp_add/fp_sub/fp_mul/fp_div, fac_to_int_strict/fac_to_int_addr,
-# signed_div_de_bc/signed_mod_de_bc, fp_cmp) plus a handful of eval()
+# signed_div/signed_mod, fp_cmp) plus a handful of eval()
 # integration cases for int-overflow promotion. Mirrors the arithmetic pins of
 # basic_probe_float_arith.py; this is the fast regression layer under the
 # oracle gate (make float-acceptance ARITH half), not a replacement for it.
@@ -395,34 +395,34 @@ def run_f2(m, s, ck):
     ]
     for a, b, want in SDIV_CASES:
         m.raised = 0
-        cpu = m.call("signed_div_de_bc", de=a & 0xFFFF, bc=b & 0xFFFF)
-        ckf(f"signed_div_de_bc({a}\\{b})", to_signed(cpu.de), want)
-        ckf(f"signed_div_de_bc({a}\\{b}) ERR", m.raised, 0)
+        cpu = m.call("signed_div", de=a & 0xFFFF, hl=b & 0xFFFF)
+        ckf(f"signed_div({a}\\{b})", to_signed(cpu.de), want)
+        ckf(f"signed_div({a}\\{b}) ERR", m.raised, 0)
     SMOD_CASES = [
         (7, 2, 1), (-7, 2, -1), (7, -2, 1), (-7, -2, -1),
     ]
     for a, b, want in SMOD_CASES:
         m.raised = 0
-        cpu = m.call("signed_mod_de_bc", de=a & 0xFFFF, bc=b & 0xFFFF)
-        ckf(f"signed_mod_de_bc({a} mod {b})", to_signed(cpu.de), want)
-        ckf(f"signed_mod_de_bc({a} mod {b}) ERR", m.raised, 0)
+        cpu = m.call("signed_mod", de=a & 0xFFFF, hl=b & 0xFFFF)
+        ckf(f"signed_mod({a} mod {b})", to_signed(cpu.de), want)
+        ckf(f"signed_mod({a} mod {b}) ERR", m.raised, 0)
     # div-by-zero
     m.raised = 0
-    cpu = m.call("signed_div_de_bc", de=1, bc=0)
-    ckf("signed_div_de_bc(1\\0) ERR=division by zero", m.raised, 11)
+    cpu = m.call("signed_div", de=1, hl=0)
+    ckf("signed_div(1\\0) ERR=division by zero", m.raised, 11)
     # (No DE row: D-DEFERRSTUDY raises Division by zero AT ONCE, so the routine never
     # returns a value -- the "DE = 0" was the deferred tail's, penderr_de0's. msxtest's
     # raise_now trap abandons the call and keeps the code, which the ERR row reads.)
     m.raised = 0
-    cpu = m.call("signed_mod_de_bc", de=1, bc=0)
-    ckf("signed_mod_de_bc(1 mod 0) ERR=division by zero", m.raised, 11)
+    cpu = m.call("signed_mod", de=1, hl=0)
+    ckf("signed_mod(1 mod 0) ERR=division by zero", m.raised, 11)
     # the -32768\-1 escape quirk: true magnitude 32768 doesn't fit int16 ->
     # a single, 45 32 76 80 (evidence/int_edge_type.out)
     m.raised = 0
-    cpu = m.call("signed_div_de_bc", de=(-32768) & 0xFFFF, bc=(-1) & 0xFFFF)
-    ckf("signed_div_de_bc(-32768\\-1) ERR (no error, quirk)", m.raised, 0)
-    ckf("signed_div_de_bc(-32768\\-1) is a single", m.peek(FACTYP)[0], 4)
-    ckf("signed_div_de_bc(-32768\\-1) FAC value", decode_fac(m, s), D(32768))
+    cpu = m.call("signed_div", de=(-32768) & 0xFFFF, hl=(-1) & 0xFFFF)
+    ckf("signed_div(-32768\\-1) ERR (no error, quirk)", m.raised, 0)
+    ckf("signed_div(-32768\\-1) is a single", m.peek(FACTYP)[0], 4)
+    ckf("signed_div(-32768\\-1) FAC value", decode_fac(m, s), D(32768))
 
     print("# --- F2: int-overflow promotion (eval() integration, spec §10.2) ---")
     PROMOTE_CASES = [

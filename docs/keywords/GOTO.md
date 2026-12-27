@@ -6,17 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `GOTO` — jump to a line
 
-> **Spec:** DRAFT 1 (2026-11-25) — 22 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kgosub.py`](../../probes/basic/spec/kgosub.py), with GOTO's, GOSUB's and RETURN's cases
-> together); every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on
-> (2026-11-25: the model is now an interpreter, 9 more cases); not yet re-reviewed ([the keyword
-> plan](spec-plan.md)).
->
-> **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No recorded
-> difference since `GO TO` with one space was fixed on 2026-11-25 (D-GOTOSPACE).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -86,7 +76,27 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_goto.out`](../../evidence/kwdoc_goto.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known in behaviour (`GO TO` with one space is GOTO since 2026-11-25, D-GOTOSPACE). A plain `GOTO` with no line
+number is `Syntax error` on both machines; inside `IF`, see [`IF`](IF.md).
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `GOTO` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 22 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kgosub.py`](../../probes/basic/spec/kgosub.py), with GOTO's, GOSUB's and RETURN's cases
+> together); every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on
+> (2026-11-25: the model is now an interpreter, 9 more cases); not yet re-reviewed ([the keyword
+> plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -163,16 +173,6 @@ per-case answer.
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None known in behaviour (`GO TO` with one space is GOTO since 2026-11-25, D-GOTOSPACE). A plain `GOTO` with no line number is `Syntax error` on both machines; inside `IF`, see [`IF`](IF.md). The one rung
-not yet proven is **RAM usage**.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `GOTO` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -223,10 +223,6 @@ The line number is read by the shared `req_lineno` (also used by `GOSUB`,
 `RESUME` and `ON ERROR GOTO`); `goto_resolve` is shared with `RESUME <line>`.
 `ON … GOTO` is `ex_on` and `eon_seek_nth` in
 [basic/program.asm](../../basic/program.asm).
-
-## Related concepts
-
-- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## Tests that cover it
 

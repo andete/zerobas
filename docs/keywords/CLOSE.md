@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLOSE` — close one channel, several, or all
 
-> **Status (2026-10-11):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -87,14 +84,16 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**.
-
 Related, and not about `CLOSE` alone: keys typed while a long disk write runs
 are nearly all kept here (at most one in 22 lost in the timings measured, a
 key that lands while a sector's bytes move) and partly lost on the CF-3300
 (about 77 % kept there). Until
 2026-10-11 zerobas kept fewer, about 42 %; the disk driver now waits for each
 sector with interrupts on (D-FDCDI).
+
+## Related concepts
+
+- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
 
 ## What we found, and how
 
@@ -122,10 +121,6 @@ sector with interrupts on (D-FDCDI).
 - What is left of a disk file's output, its Ctrl-Z and the directory entry are the disk ROM's (H.NTFL, `hk_chclose` in [disk/kernel.asm](../../disk/kernel.asm)),
   for a file that was read too.
 - `SAVE` and `LOAD` use file 0. When an error stops them the prompt closes it: `file_close0` in [basic/filestmt.asm](../../basic/filestmt.asm).
-
-## Related concepts
-
-- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
 
 ## Tests that cover it
 

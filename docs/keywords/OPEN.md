@@ -6,13 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `OPEN` — open a file or device on a numbered channel
 
-> **Status (2026-11-01):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. `OPEN "GRP:"`, text on
-> the graphics screen, works since 2026-10-12. Recorded differences, all in
-> the channel table: `VARPTR(#0)`, where the blocks sit, and the position
-> byte of an input channel (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -183,7 +177,11 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   match. `TAB(` and `SPC(` in a `PRINT #` to `GRP:` agree too (measured
   2026-11-05, [`grptab_run.out`](../../evidence/grptab_run.out)).
 
-**RAM usage** is not yet proven.
+## Related concepts
+
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
+- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
+- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
 ## What we found, and how
 
@@ -311,12 +309,6 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   [disk/fat.asm](../../disk/fat.asm)).
 - The block layout: [spec-fcbshape.md](../spec-fcbshape.md); the channel
   number rule: [spec-basic-badfnum-channel-class.md](../spec-basic-badfnum-channel-class.md).
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
-- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
-- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
 ## Tests that cover it
 

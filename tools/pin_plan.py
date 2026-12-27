@@ -129,6 +129,7 @@ PINS = [
     Pin(0x6E41, 3, "jp", "din_bk", "D-IFACEVALID past H.BAKU (the NMS 1200 jumps here): jp din_bk"),
     Pin(0x7323, 5, bytes.fromhex("3A61F6B7C8"), None, "D-IFACEVALID newline unless TTYPOS is 0"),
     Pin(0x7328, 3, "jp", "print_crlf", "D-IFACEVALID newline: jp print_crlf"),
+    Pin(0x39AD, 3, bytes.fromhex("11E573"), None, "$39AE: PLAY's word in the table of statements, which three cartridges fetch: ld de,$73E5"),
     Pin(0x73E5, 3, "jp", "ex_play", "D-AVTAK PLAY body: jp basicint_play (run PLAY, return)"),
     # $7D2F: the word MSX1 disk ROMs CALSLT from H.RUNC -- the start-up screen; EU:
     # INITXT $006C (basic/program.asm, skipped as the operand of a `ld de,nn`)
@@ -139,6 +140,7 @@ PINS = [
     Pin(0x4173, 3, "jp", "boot_run", "$4173 run entry: jp boot_run"),
     Pin(0x4601, 3, "jp", "newstt_go", "NEWSTT: jp newstt_go"),
     Pin(0x3193, 3, "call", "set_factyp2", "IMULT: HL := DE * HL, page 0 alone: call set_factyp2 ..."),
+    Pin(0x31E6, 3, "call", "signed_div", "IDIV: HL := DE / HL, page 0 alone: call signed_div ..."),
     Pin(0x4666, 3, "jp", "chrgtr", "CHRGTR: jp chrgtr"),
     Pin(0x4C64, 3, "jp", "zb_frmevl", "FRMEVL: jp zb_frmevl"),
     Pin(0x542F, 3, "jp", "eval_addr", "FRMQNT: jp eval_addr"),
@@ -180,7 +182,7 @@ def unlisted_ds_pins() -> list[str]:
                     out.append(f"${m.group(1).upper()} (basic/{f})")
     return out
 
-SRC = "cbios/src/main_msx1_eu_basic.asm"   # the merged main ROM: C-BIOS with BASIC included
+SRC = "cbios/src/main_msx1_eu.asm"   # the merged main ROM: C-BIOS with BASIC included
 INCS = ("-I", "cbios/src", "-I", "cbios/derived/asm")
 BASE, TOP = BASIC_ORG, 0x8000
 REGIONS = (("low", BASIC_ORG, 0x4000, "__MEAS_LOW_END"),

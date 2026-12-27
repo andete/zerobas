@@ -7,8 +7,7 @@
 BASIC is one image from BASIC_ORG (basic/main.asm, read through tools/basic_org.py) up to $7FFF. This gate checks:
 
   1. the image spans BASIC_ORG-$7FFF exactly,
-  2. the "AB" cartridge header is pinned at $4000 (C-BIOS boots BASIC via the page-1
-     cartridge scan; page 0 is never scanned), and
+  2. the byte at $4000 is not "A": some cartridges look for their own slot by that byte, slot 0 first, and
   3. the low region BASIC_ORG-$3FFF is OCCUPIED (not all $00): BASIC's code really sits below page 1.
 
     python3 tools/check_reloc.py build/basic-reloc.rom build/basic-reloc.sym
@@ -65,8 +64,8 @@ def main() -> int:
     errs = []
     if len(reloc) != SIZE:
         errs.append(f"reloc size {len(reloc)} != {SIZE} (${LOW:04X}-$7FFF)")
-    if reloc[off:off + 2] != b"AB":
-        errs.append(f'"AB" header not at $4000 (offset {off:#x}): {reloc[off:off+2]!r}')
+    if reloc[off] == 0x41:
+        errs.append('the byte at $4000 is "A": a cartridge that looks for its own slot would take this ROM for itself')
     if set(reloc[:off]) in ({0}, set()):
         errs.append(f"low region ${LOW:04X}-$3FFF is empty ($00): BASIC's code did not land below page 1")
     if errs:

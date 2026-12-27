@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `LLIST` — print the program on the printer
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors: not applicable · RAM usage not yet proven · every error not yet
-> proven. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -67,12 +63,13 @@ printer into the emulator and compares the exact bytes it received.
 
 None known.
 
-**Common errors** are declared not applicable to `LLIST`: Joost ruled on
-2026-09-29 that it has no common error to prove. Two rungs
-are not yet proven: **RAM usage**, and **every error** — the full set of errors
-`LLIST` can raise has not been enumerated on the reference yet.
+The full set of errors `LLIST` can raise has not been measured on the reference.
 
 Not measured: what happens when no printer is connected.
+
+## Related concepts
+
+- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## What we found, and how
 
@@ -101,10 +98,6 @@ Not measured: what happens when no printer is connected.
 range (`prg_range` in [basic/linerange.asm](../../basic/linerange.asm)) and walk
 (`list_walk`), and only selects the printer as the destination, after the parse
 so that a refused `LLIST` never leaves the printer selected.
-
-## Related concepts
-
-- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## Tests that cover it
 

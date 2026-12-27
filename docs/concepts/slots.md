@@ -87,11 +87,12 @@ Measured on the calls' pages, on all three rows below [M]:
 | Philips VG-8020 (row `N`) | 0 | 3 | 1 | none |
 | VG-8020 + NMS 1200 (row `D`) | 0 | 3 | 2 | slot 1 |
 | National CF-3300 (row `C`) | 0 | 3-0 | 1 | slot 3 |
-| zerobas | 0 | 3-0 | 1 | slot 3 |
+| zerobas MSX1 without a disk drive | 0 | 3 | 1 | none |
+| zerobas MSX1 with a disk drive | 0 | 3-0 | 1 | slot 3 |
 
-zerobas's own ROMs sit in slot 3 too (the disk ROM in 3-1; see
-[ROM layout](rom-layout.md)), so its RAM is the expanded 3-0. The VG-8020's is plain slot 3, so on
-rows `N` and `D` the two machines are handed different IDs for the same RAM, and the values that
+zerobas's disk ROM sits in 3-1 (see [ROM layout](rom-layout.md)), so with a disk drive its RAM is the
+expanded 3-0; without one it is plain slot 3, as on the VG-8020. The VG-8020 with an NMS 1200 has plain slot 3
+too, so on row `D` the two machines are handed different IDs for the same RAM, and the values that
 come from the expanded path (B and C, the secondary selection, the stack depth in a target) are
 not compared there. The **CF-3300 row** exists for that: its RAM is the expanded 3-0, as zerobas's
 is, so row `C` compares those values slot kind for slot kind (Joost's ruling of 2026-11-18, "Add a

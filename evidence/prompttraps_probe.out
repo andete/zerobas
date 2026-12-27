@@ -1,0 +1,6 @@
+# command: python3 evidence/prompttraps_probe.py
+Philips_VG_8020 | -1 / 0
+Philips_NMS_8250 | -1 / 0
+Panasonic_FS-A1WSX | -1 / 0
+zerobas_MSX1_EU | -1 / 0
+zerobas_MSX2_EU | -1 / 0

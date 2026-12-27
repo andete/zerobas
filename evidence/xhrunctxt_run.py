@@ -29,7 +29,7 @@ after time 22 {{ close $o; exit }}
         subprocess.run([omsx_preflight.find_omsx(),"-machine",m,"-command","set renderer none","-script",d+"/t.tcl"],env=env,capture_output=True,timeout=200)
         return open(out).read()
 
-M = ["National_CF-3300","Philips_NMS_8250","Panasonic_FS-A1WSX","zerobas_MSX1_EU_DISK","zerobas_CBIOS_MSX1_EU_DISK","zerobas_CBIOS_MSX2_EU_DISK","zerobas_CBIOS_MSX2+_JP_DISK"]
+M = ["National_CF-3300","Philips_NMS_8250","Panasonic_FS-A1WSX","zerobas_MSX1_EU_DISK","zerobas_MSX2_EU_DISK","zerobas_MSX2P_JP_DISK"]
 with ThreadPoolExecutor(3) as p:
     print("# command: python3 evidence/xhrunctxt_run.py")
     for m,t in zip(M,p.map(boot,M)): print(m); print("  "+"\n  ".join(t.splitlines()[:6]))

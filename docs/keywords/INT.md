@@ -6,17 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INT` — round a number down to a whole number
 
-> **Spec:** DRAFT 1 (2026-11-24) — 182 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kmath.py`](../../probes/basic/spec/kmath.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 10 findings, 9 measured (or checked on the run), 0 moved to open; 1 was wording.
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One difference,
-> invisible to PRINT (a result's type, below); a variable's bytes agree since D-ZEROLET, a
-> product's since D-ZEROMUL.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -100,7 +90,31 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_int.out`](../../evidence/kwdoc_int.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+- **The result's type, for a negative argument with a fraction** (rule R-INT-NEGFRAC, 24 cases; R-INT-ODD, KMA FX 68;
+  R-INT-FORMS, KMA FX 55 `INT(-2.5)`): the VG-8020 returns the integer -1 between -1 and 0 and a double below -1;
+  zerobas keeps the argument's type -- [D-INTNEGTYPE](../../todo/done/D-INTNEGTYPE.md). The values agree. Nested, it
+  carries through: `INT(INT(...(-2.5)...))` 16 and 32 deep is the double -3 there, the single -3 here (rule
+  R-INT-NEST, KMA FZ 4, 5).
+
+`INT` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `INT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 182 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kmath.py`](../../probes/basic/spec/kmath.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 10 findings, 9 measured (or checked on the run), 0 moved to open; 1 was wording.
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -172,25 +186,6 @@ loader refuses the run.
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-- **The result's type, for a negative argument with a fraction** (rule R-INT-NEGFRAC, 24 cases; R-INT-ODD, KMA FX 68;
-  R-INT-FORMS, KMA FX 55 `INT(-2.5)`): the VG-8020 returns the integer -1 between -1 and 0 and a double below -1;
-  zerobas keeps the argument's type -- [D-INTNEGTYPE](../../todo/open/D-INTNEGTYPE.md). The values agree. Nested, it
-  carries through: `INT(INT(...(-2.5)...))` 16 and 32 deep is the double -3 there, the single -3 here (rule
-  R-INT-NEST, KMA FZ 4, 5).
-
-The one rung not yet proven is **RAM usage**: `INT` uses the same amount of
-free memory on both machines, but the two write different work-area cells
-along the way — the VG-8020 a few that zerobas does not, and zerobas two of
-its own. Nothing a program can observe through `FRE` or the documented
-variables differs.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `INT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -209,7 +204,7 @@ The same. All 4 checks of `INT` in the keyword list give the VG-8020's answer on
   maths probe). This page said the result keeps the argument's type; read
   through a `USR` routine, the reference's `INT` of a negative number with a
   fraction is the integer −1 or a double
-  ([D-INTNEGTYPE](../../todo/open/D-INTNEGTYPE.md)).
+  ([D-INTNEGTYPE](../../todo/done/D-INTNEGTYPE.md)).
 - **The tests could not see the result's precision** (found 2026-07-12, in the
   review of the first math slice). The double-precision path through `INT` was
   never exercised. zerobas turned out to be right — `INT(12345678.9#)` is
@@ -236,10 +231,6 @@ The same. All 4 checks of `INT` in the keyword list give the VG-8020's answer on
 negative number lost a fraction. [`FIX`](FIX.md) is the same code without that
 last step. The design notes are in
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) §9.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

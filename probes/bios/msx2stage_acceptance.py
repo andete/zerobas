@@ -6,11 +6,11 @@
 """msx2stage-acceptance: C-BIOS's MSX2 / MSX2+ BIOS calls against the references, pinned (D-MSX2STAGE).
 
 Every MSX2 spec probe (probes/bios/spec/x*.asm whose header names a docs/msx2/ page) runs through
-probes/bios/biosl_run.py on its three rows: msx2eu (Philips NMS 8250 vs zerobas_CBIOS_MSX2_EU_DISK), msx2jp (Sony
-HB-F900 vs zerobas_CBIOS_MSX2_JP_DISK) and msx2p (Panasonic FS-A1WSX vs zerobas_CBIOS_MSX2+_JP_DISK): each
-reference has a drive, so each staging machine carries zerobas's disk ROM. The staging machines run
+probes/bios/biosl_run.py on its three rows: msx2eu (Philips NMS 8250 vs zerobas_MSX2_EU_DISK), msx2jp (Sony
+HB-F900 vs zerobas_MSX2_JP_DISK) and msx2p (Panasonic FS-A1WSX vs zerobas_MSX2P_JP_DISK): each
+reference has a drive, so each of ours has one too. Our machines run
 C-BIOS built from cbios/, so a fix there is measured here in the same commit. The same probes run on a fourth row,
-msxtr (Panasonic FS-A1GT vs zerobas_CBIOS_MSXTR_JP_DISK), except those in NOT_TURBOR.
+msxtr (Panasonic FS-A1GT vs zerobas_MSXTR_JP_DISK), except those in NOT_TURBOR.
 
 Each (probe, row) has one state:
   SAME              every capture byte agrees (allowlisted bytes excused)

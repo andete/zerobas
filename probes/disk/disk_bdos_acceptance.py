@@ -224,8 +224,7 @@ CMD_RE = re.compile(r"(python3\s+probes/disk/disk_probe_diff\.py\s+.*)$")
 
 
 def acc_dsk(name: str) -> str:
-    """where build_and_plan leaves exerciser NAME's disk (also read by disk_probe_nobasicreach, in the
-    same process). This process's own scratch directory: the bdos suites run side by side."""
+    """where build_and_plan leaves exerciser NAME's disk. This process's own scratch directory: the bdos suites run side by side."""
     return probe_tmp.tmp(f"acc_{name.lower()}.dsk")
 
 
@@ -537,7 +536,7 @@ def main() -> int:
                     help="build + print the replay plan without running any probe")
     args = ap.parse_args()
     # Name the ours machine, so a run's log shows which host it measured
-    # (bdos-nobasic-acceptance sets the BASIC-less C-BIOS host; omsx_session.OURS_MACHINE reads the same variable).
+    # (omsx_session.OURS_MACHINE reads the same variable).
     print(f"ours: {os.environ.get('ZEROBAS_OURS_MACHINE', 'National_CF-3300_ZEROBASDISK (omsx_session default)')}")
 
     if not os.path.isfile(args.dos_disk):

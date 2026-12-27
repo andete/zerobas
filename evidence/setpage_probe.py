@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
 REFS = ["Philips_NMS_8250", "Panasonic_FS-A1", "Sony_HB-F1XD", "Panasonic_FS-A1WX"]
-OURS = ["zerobas_CBIOS_MSX2_EU", "zerobas_CBIOS_MSX2+_JP"]
+OURS = ["zerobas_MSX2_EU", "zerobas_MSX2P_JP"]
 
 
 PAGES = (3, 4, 5, 7, 8, 11, 31, 32, 64, 127, 128, 129, 192, 254, 255)

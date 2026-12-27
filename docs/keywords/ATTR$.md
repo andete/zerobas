@@ -7,6 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ← [Keyword pages](README.md)
 
+> **Compared with the real machines:** no difference known.
+
 ## Summary
 
 BASIC has no `ATTR$` of its own, on any generation. A cartridge or a program can give it a value through the hook H.ATTR

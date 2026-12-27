@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DEFSTR` — make variables strings by their first letter
 
-> **Spec:** DRAFT 1 (2026-11-25) — 11 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdeftype.py`](../../probes/basic/spec/kdeftype.py), with the other three
-> `DEF` type statements' cases); every rule is executable and every recorded output is read by one. Goldfish
-> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 33 more cases); not yet
-> re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-12-23):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -65,7 +56,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_defstr.out`](../../evidence/kwdoc_defstr.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+No difference in any measured case.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `DEFSTR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 11 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kdeftype.py`](../../probes/basic/spec/kdeftype.py), with the other three
+> `DEF` type statements' cases); every rule is executable and every recorded output is read by one. Goldfish
+> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 33 more cases); not yet
+> re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -133,20 +143,6 @@ case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-No difference in any measured case.
-
-The one rung not yet proven is **RAM usage**. In its test program
-(`DEFSTR A:A="x"`) the assignment takes one byte of string space on zerobas
-and none on the VG-8020, and the two machines write different cells of the
-documented work area.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `DEFSTR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] A `DEF` inside a running `DEF FN` body; `ERASE` after a `DEF` change.
@@ -184,10 +180,6 @@ The same. All 4 checks of `DEFSTR` in the keyword list give the VG-8020's answer
 The same code as `DEFINT`: `ex_deftype` in [basic/usr.asm](../../basic/usr.asm). The check
 that a string-typed name is not read as a number is `check_vartype_num` in
 [basic/arrays.asm](../../basic/arrays.asm).
-
-## Related concepts
-
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

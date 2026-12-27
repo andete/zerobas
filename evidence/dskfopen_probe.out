@@ -1,0 +1,8 @@
+# command: python3 evidence/dskfopen_probe.py
+# describe: cbios-disk-rom-9-199-gae311fbe3-dirty
+# machines: National_CF-3300
+# roms: basic-reloc.rom=17eda992 cbios_logo_msx1_basic.rom=0ef89046 cbios_with_basic.rom=473b250e cbios_with_basic_br.rom=b963aa4a cbios_with_basic_eu.rom=7a54fd25 cbios_with_basic_jp.rom=41119fbc disk.rom=2d445a8f loader-c-bios.rom=000ab2cd loader.rom=c2d52330 overflow.rom=1682b71d pc_now-c.rom=e8ef1299 pc_now.rom=f054ec32 pc_prompt.rom=aa7af1b9 pc_prompt_LIST.rom=241cfd19 pc_prompt_LIST_CONT.rom=612bf99b pc_prompt_LIST_CONT_DELETE_RENUM_AUTO.rom=010aee9f pr.rom=a411d0ee pr_c.rom=b0c01745 pr_c_br.rom=033d6aea pr_c_eu.rom=c2b7714f pr_c_jp.rom=71108aa6 pr_flat.rom=82b08a2d prompt-c-bios.rom=1da1a114 prompt-c-bios_br.rom=967519a3 prompt-c-bios_eu.rom=b6a55e9e prompt-c-bios_jp.rom=3dedcc37 prompt.rom=4618945a sub.rom=892c5d76 zerobas-main-eu.rom=faf3d5bc
+== National_CF-3300
+Ok / PRINT DSKF(0) / Disk offline / Ok / PRINT ERR / 70 / Ok / OPEN "CRT:" FOR OUTPUT AS #1 / Ok / PRINT DSKF(0) / Disk offline / Ok / PRINT ERR / 70 / Ok / CLOSE / Ok / color / auto / goto / list / run
+== zerobas_MSX1_EU_DISK
+ZB / PRINT DSKF(0) / Disk offline / ZB / PRINT ERR / 70 / ZB / OPEN "CRT:" FOR OUTPUT AS #1 / ZB / PRINT DSKF(0) / Disk offline / ZB / PRINT ERR / 70 / ZB / CLOSE / ZB / color  auto / goto / list / run

@@ -54,7 +54,7 @@ MCL_PART        defl    4
     ENDIF
 ; exec_stmt's: a STOP or CTRL-STOP was pressed
 es_bl:
-                call    es_latch            ; basic/keytrap.asm (A = INTFLG)
+                call    es_latch            ; basic/keytrap.asm
                 jp      es_next             ; no trap test at this boundary
 ; out_scr without its hook
 scr_plain:

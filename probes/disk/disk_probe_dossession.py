@@ -43,13 +43,9 @@ OMSX = omsx_preflight.find_omsx()
 from omsx_session import dos_disk                   # noqa: E402
 DOS = sys.argv[1] if len(sys.argv) > 1 else dos_disk()
 MACHINES = (("CF", "National_CF-3300"), ("ZB", "zerobas_MSX1_EU_DISK"))
-# DOSSESSION_ZB_MACHINE swaps zerobas's side for another host --
-# zerobas_CBIOS_MSX1_EU_DISK (`make machines`) is C-BIOS built from cbios/,
-# no BASIC at all, zerobas's disk ROM in slot 3-1 (`make nobasic-all-acceptance` runs it with every staging host).
+# DOSSESSION_ZB_MACHINE: another of our machines (`make dosall-acceptance` runs them all)
 if os.environ.get("DOSSESSION_ZB_MACHINE"):
     MACHINES = (MACHINES[0], ("ZB", os.environ["DOSSESSION_ZB_MACHINE"]))
-# zerobas_CBIOS_* is C-BIOS alone (docs/variants.md): no BASIC behind the BASIC command
-NOBASIC_HOST = MACHINES[1][1].startswith("zerobas_CBIOS_")
 HELLO = b"HELLO FROM THE SESSION\r\nSECOND LINE\r\n\x1a"
 # D-DISKMSX2HOST (2026-11-27): P1TEST.COM, our own 53 bytes -- keeps a byte in page 1 of the TPA across a call of
 # the disk ROM's BDOS entry $F37D (an MSX-DOS program calling it, page 0 = RAM: the br_bdos bridge) and says
@@ -315,14 +311,6 @@ def main():
             blind.append(tag)
         elif tag in UNSCORED:
             verdict = "printed (Disk BASIC's banner: zerobas's own by design; the next row is scored)"
-        elif tag in VALUE_ROWS and NOBASIC_HOST:
-            # 💽 a host with NO BASIC (gap 3): `BASIC` at A> has nothing to start, so the restart comes back to
-            # MSX-DOS -- the row must SHOW that (the banner again), not merely differ from the CF-3300's BASIC
-            back = bool(zb) and any("MSX-DOS version" in r for r in zb[1])
-            verdict = ("SAME (no BASIC on this host: A>BASIC restarts into MSX-DOS, as it must)" if back
-                       else "DIVERGES")
-            if not back:
-                bad.append(tag)
         elif tag in VALUE_ROWS:
             pick = lambda v: next((m.group(1).split() for r in reversed(v[1])        # the margin differs: strip
                                    for m in [re.match(r"M([0-9A-F]{4}\s+-?\d+\s+\d+)$", r.strip())] if m),

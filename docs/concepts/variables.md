@@ -6,13 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Variables — names, types, arrays, and where they live
 
-> **Status (2026-12-23):** names, type suffixes, the `DEF` type statements,
-> arrays, what clears variables, the published pointers `VARTAB`, `ARYTAB`
-> and `STREND`, and every byte of the table between them agree with the VG-8020
-> in every measured case, and so does how close to the end of memory a new
-> array may come. Open: zerobas has less free memory overall (the RAM-usage rung).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** names, types, the `DEF` type statements, arrays, what clears variables, and
+> every byte of the table agree in every case measured.
 
 ## Summary
 

@@ -28,7 +28,7 @@ import probe_refcache                                 # noqa: E402
 import biosl_run as br                                # noqa: E402
 
 RECORDED = os.path.join(ROOT, "evidence", "AE_xcals0.out")
-REFS, OURS = ("Panasonic_FS-A1WSX", "Panasonic_FS-A1GT", "Panasonic_FS-A1ST"), ("zerobas_CBIOS_MSXTR_JP_DISK",)
+REFS, OURS = ("Panasonic_FS-A1WSX", "Panasonic_FS-A1GT", "Panasonic_FS-A1ST"), ("zerobas_MSXTR_JP_DISK",)
 CASES = [("CALSLT", 0x84, 0), ("CALSLT", 0x88, 0), ("CALSLT", 0x8C, 0), ("CALSLT IYL=C3 F=A5", 0x84, 0), ("CALSLT", 0x84, 1),
          ("CALSLT", 0x8C, 1), ("CALSLT", 0xF4, 0), ("CALLF", 0x84, 0), ("CALLF F=A5", 0x8C, 0), ("CALLF", 0x88, 1), ("CALSLT again", 0x84, 0),
          ("CALSLT", 0x80, 0), ("CALLF", 0x80, 0), ("CALSLT", 0x00, 0), ("CALSLT", 0x80, 1)]

@@ -6,18 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `VAL` — the number at the start of a string
 
-> **Spec:** DRAFT 1 (2026-11-24) — 230 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`knum.py`](../../probes/basic/spec/knum.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 13 findings, 7 measured, 1 moved to open.
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓ for the plain call; five
-> divergences found on 2026-11-24 by the spec probe, two of them an error where the
-> reference returns a value (TAB / LF in or before a number, a gap after `&`, a digit
-> count past 191, a zero that keeps its digits, `"-32768%"`): see Differences.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -124,7 +113,42 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_val.out`](../../evidence/kwdoc_val.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+- **A digit count that wraps the exponent** (rule R-VAL-RANGE, cases KNM VL 148, 175, 185, 186;
+  [D-VALEXP](../../todo/open/D-VALEXP.md)). The reference counts the digits' exponent in 8 bits, so 192 ones are a
+  zero with its digits kept, 193 ones 1.1111111111111E-63, 200 ones 1.1111111111111E-57 and 255 ones
+  .011111111111111 there; zerobas raises `Overflow`. 64 to 191 digits are `Overflow` on both, and so is an `E`
+  exponent that leaves the range (`"1E-194"`, `"1E300"`): the reference does not wrap that part.
+- **An exponent that lands exactly on 0** (rule R-VAL-RANGE, cases KNM VL 103, 178, 179, 180 -- and 185 above;
+  [D-VALEXP](../../todo/open/D-VALEXP.md)). `VAL("1E-65")` is 0 on both machines, but the reference leaves the
+  digits in the variable's mantissa bytes (`00 10 00 00 ...`) where zerobas stores eight zero bytes; `"1D-65"`
+  agrees. `READ` behaves the same way (the argument of case KNM SN S 1E-65: `00 10 00 00` on the reference, four
+  zeros here). Only `VARPTR` / `PEEK` (or `MKD$`) can see it; `STR$` of either is `" 0"`.
+- **`"-32768%"`** (rule R-VAL-SUFFIX, cases KNM VL 189, 192; [D-VALPCT](../../todo/done/D-VALPCT.md)).
+  `VAL("-32768%")` and `VAL("-32768.5%")` are −32768 on the VG-8020 and `Overflow` (error 6) here: zerobas
+  tests `%`'s range on the magnitude. Every other `%` case agrees (`"32768%"`, `"-32769%"`, `"32767.9%"`,
+  `"-1.5%"`).
+- **R-VAL-END** (VAL reads its own string only) holds on zerobas in every case: none of the differences above is a
+  read past the end of `a$`.
+
+`VAL` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 11 checks of `VAL` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 230 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`knum.py`](../../probes/basic/spec/knum.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 13 findings, 7 measured, 1 moved to open.
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -182,35 +206,6 @@ from the `DATA` text.
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-- **A digit count that wraps the exponent** (rule R-VAL-RANGE, cases KNM VL 148, 175, 185, 186;
-  [D-VALEXP](../../todo/open/D-VALEXP.md)). The reference counts the digits' exponent in 8 bits, so 192 ones are a
-  zero with its digits kept, 193 ones 1.1111111111111E-63, 200 ones 1.1111111111111E-57 and 255 ones
-  .011111111111111 there; zerobas raises `Overflow`. 64 to 191 digits are `Overflow` on both, and so is an `E`
-  exponent that leaves the range (`"1E-194"`, `"1E300"`): the reference does not wrap that part.
-- **An exponent that lands exactly on 0** (rule R-VAL-RANGE, cases KNM VL 103, 178, 179, 180 -- and 185 above;
-  [D-VALEXP](../../todo/open/D-VALEXP.md)). `VAL("1E-65")` is 0 on both machines, but the reference leaves the
-  digits in the variable's mantissa bytes (`00 10 00 00 ...`) where zerobas stores eight zero bytes; `"1D-65"`
-  agrees. `READ` behaves the same way (the argument of case KNM SN S 1E-65: `00 10 00 00` on the reference, four
-  zeros here). Only `VARPTR` / `PEEK` (or `MKD$`) can see it; `STR$` of either is `" 0"`.
-- **`"-32768%"`** (rule R-VAL-SUFFIX, cases KNM VL 189, 192; [D-VALPCT](../../todo/open/D-VALPCT.md)).
-  `VAL("-32768%")` and `VAL("-32768.5%")` are −32768 on the VG-8020 and `Overflow` (error 6) here: zerobas
-  tests `%`'s range on the magnitude. Every other `%` case agrees (`"32768%"`, `"-32769%"`, `"32767.9%"`,
-  `"-1.5%"`).
-- **R-VAL-END** (VAL reads its own string only) holds on zerobas in every case: none of the differences above is a
-  read past the end of `a$`.
-
-The one rung not yet proven is **RAM usage**: `VAL` changes free memory by
-the same amount on both machines, but the set of work-area cells written
-differs ([`kwram_full.out`](../../evidence/kwram_full.out)). Nothing a
-program can observe through `FRE` differs. No keyword has this rung yet.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 11 checks of `VAL` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -250,10 +245,6 @@ The same. All 11 checks of `VAL` in the keyword list give the VG-8020's answer o
 `fn_val` in [basic/str-engine.asm](../../basic/str-engine.asm) puts a zero behind the
 string for as long as it reads, and `val_read` in [basic/number.asm](../../basic/number.asm)
 turns the text into a number: the reader that serves typed numbers, `INPUT` and `READ` too.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

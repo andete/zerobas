@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `TRON` — trace a running program, line by line
 
-> **Spec:** DRAFT 1 (2026-11-25) — 23 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktron.py`](../../probes/basic/spec/ktron.py), with TRON's, TROFF's and REM's cases
-> together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish pass 1
-> acted on (2026-11-25: every rule pinned by a control of its own, 10 more cases); not yet re-reviewed
-> ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -77,7 +68,24 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 Line 10 is not traced, line 30 is jumped over, line 40 runs once while 50 and
 60 run twice, and line 80 comes after `TROFF`.
 
+## Differences from the reference
+
+None known.
+
+`TRON` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 3 checks of `TRON` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 23 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`ktron.py`](../../probes/basic/spec/ktron.py), with TRON's, TROFF's and REM's cases
+> together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish pass 1
+> acted on (2026-11-25: every rule pinned by a control of its own, 10 more cases); not yet re-reviewed
+> ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -94,8 +102,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/ktron.py`](../../probes/basic/spec/ktron.py): the trace goes to the
 screen, so the probe reads the SCREEN, as [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with
-`NEW` and `CLS`, types a short program and the commands it names, and keeps the normalised screen (the prompt -- "Ok"
-there, "ZB" here, a deliberate difference -- read as one token). The model is kstop's small BASIC
+`NEW` and `CLS`, types a short program and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
 probe: it types each case and predicts the WHOLE screen. Run file
 [`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON, 2026-11-25).
@@ -145,19 +152,6 @@ probe: it types each case and predicts the WHOLE screen. Run file
 | **R-TRON-ONOFF** TRON starts the trace at the NEXT line entered (the line holding it is not traced); a statement typed at the prompt is never traced; the trace stays on through RUN, and NEW switches it off. Anything after TRON is error 2. | 5 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**: `TRON` uses the same amount of
-free memory on both machines, but the two machines write different cells of
-the documented work area while doing it.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 3 checks of `TRON` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

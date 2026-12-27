@@ -7,7 +7,7 @@
 Boots zerobas_MSX1_EU (the merged main ROM and its logo ROM, installed by `make machines`) with no
 cartridge inserted, and asserts:
 
-  1. cold boot reaches the zerobas title and the `ZB` prompt (BASIC is found and initialised through C-BIOS's
+  1. cold boot reaches the title and the `Ok` prompt (BASIC is found and initialised through C-BIOS's
      page-1 cartridge scan), and
   2. the interpreter is live: typing `PRINT 12+34` prints `46`.
 
@@ -64,7 +64,7 @@ def main() -> int:
     if not boot:
         print("FAIL: no VRAM capture on cold boot"); return 1
     show("cold boot", boot)
-    boot_ok = "zerobas" in "\n".join(boot) and "ZB" in "\n".join(boot)
+    boot_ok = "C-BIOS BASIC version" in "\n".join(boot) and "Ok" in [r.strip() for r in boot]
 
     # zerobas drops a trailing CR sharing the text burst, so Enter is a separate,
     # later --type event (per basic_probe_print).
@@ -73,7 +73,7 @@ def main() -> int:
     print_ok = "46" in "\n".join(run or [])
 
     print("-------------------")
-    print("cold boot title + ZB prompt:", "PASS" if boot_ok else "FAIL")
+    print("cold boot title + Ok prompt:", "PASS" if boot_ok else "FAIL")
     print("live PRINT 12+34 -> 46      :", "PASS" if print_ok else "FAIL")
     ok = boot_ok and print_ok
     print("boot-check:", "PASS" if ok else "FAIL")

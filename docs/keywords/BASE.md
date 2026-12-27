@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `BASE` — where each screen mode keeps its tables in video memory
 
-> **Status (2026-11-01):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -100,9 +97,17 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_base.out`](../../evidence/kwdoc_base.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+Reading `BASE` takes the same amount of free memory on both machines.
+
 ## On MSX2 and up
 
-- Reading goes to `BASE(44)`: five numbers for each mode, `SCREEN 0` to `SCREEN 8`.
+- Reading goes to `BASE(44)`: five numbers for each mode, `SCREEN 0` to `SCREEN 8`. On an MSX2+ and a turbo R `BASE(50)` to
+  `BASE(64)` are there too, for `SCREEN 10` to `12`; `BASE(45)` to `(49)` are error 5, as there is no `SCREEN 9`
+  ([`modes_probe.out`](../../evidence/modes_probe.out)). [Screen modes](../concepts/screen-modes.md#the-modes-of-the-msx2-and-up) has the addresses.
 - Writing stays at `BASE(0)` to `BASE(19)`, the four MSX1 modes. If the mode is on the screen, it uses the new address at once.
 - In 80 columns `BASE(2)` is always 4096.
 
@@ -112,14 +117,9 @@ the same answers ([`vdpstmt2_probe.py`](../../evidence/vdpstmt2_probe.py), [`vdp
 The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
 
-## Differences from the reference
+## Related concepts
 
-None known.
-
-The one rung not yet proven is **RAM usage**: reading `BASE` uses the same
-amount of free memory on both machines, but the VG-8020 writes a few
-work-area cells that zerobas does not, and an assignment writes different
-cells on each side.
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 
@@ -157,10 +157,6 @@ cells on each side.
 [basic/interp.asm](../../basic/interp.asm). The table
 is the published work-area cells at `&HF3B3`, two bytes per slot; the video chip gets it from the BIOS's `SETTXT`, `SETGRP` or
 `SETMLT`.
-
-## Related concepts
-
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

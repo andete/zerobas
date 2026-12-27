@@ -6,11 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INPUT` — read a typed line into variables
 
-> **Status (2026-12-03):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. One
-> recorded difference: a disk file that ends in blanks (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference). The list
+> of errors on this page may not be complete.
 
 ## Summary
 
@@ -114,10 +111,13 @@ blanks, `INPUT #` into a number is `Input past end` on the CF-3300; zerobas
 reads 0 and no error. Blanks with a line end after them read 0 on both
 ([readings](../../evidence/AE_disknum.out), row `bl_sp`; D-FOREIGNCHAN).
 
-**Every error** is not yet proven: the full set of errors `INPUT` can raise
-has not been listed and compared yet. **RAM usage** is not proven either: the
-RAM comparison has rows only for the file form `INPUT #`, none yet for the
-keyboard form.
+The full set of errors `INPUT` can raise has not been measured on the reference.
+
+## Related concepts
+
+- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
+- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## What we found, and how
 
@@ -267,12 +267,6 @@ keyboard form.
 - Design notes: [spec-basic-input.md](../spec-basic-input.md) (2026-07-11;
   its "integer fields" and "lower-case messages" no longer hold — this page is
   current).
-
-## Related concepts
-
-- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
-- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

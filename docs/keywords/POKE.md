@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `POKE` — write one byte to memory
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -83,9 +80,11 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**: a `POKE` statement uses the same
-amount of free memory on both machines, but the VG-8020 writes a few work-area
-cells along the way that zerobas does not.
+A `POKE` statement takes the same amount of free memory on both machines.
+
+## Related concepts
+
+- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
 ## What we found, and how
 
@@ -104,10 +103,6 @@ cells along the way that zerobas does not.
 
 `ex_poke` in [basic/poke.asm](../../basic/poke.asm). The value check is the shared
 `eval_byte_arg`.
-
-## Related concepts
-
-- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
 ## Tests that cover it
 

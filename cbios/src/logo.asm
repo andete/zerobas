@@ -357,8 +357,8 @@ logo_height:    equ     ($ - logo_names) / logo_width
         ENDIF
 ;
         IF VDP = V9938
-                ; Save the RAM at logo_buffer to VRAM page 1; it is put back
-                ; after the logo, so programs can keep data in RAM over a reset.
+                ; Save the RAM at logo_buffer to VRAM page 1; logo_restore puts it
+                ; back, so programs can keep data in RAM over a reset.
                 ld      a,$40                   ; write
                 call    logo_vram
                 call    logo_otir
@@ -372,7 +372,6 @@ logo_height:    equ     ($ - logo_names) / logo_width
                 ld      a,5
                 call    $5f
 
-        IF DEFINED MERGED_BASIC
                 ld      a,1                     ; the keyboard answers from here on: a password may be typed early
                 ld      (SCNCNT),a
                 call    logo_background
@@ -388,10 +387,6 @@ logo_flat:      ld      a,e
                 out     ($9a),a
                 djnz    logo_flat
                 ei
-        ELSE
-                ld      hl,palette1
-                call    setpalette
-        ENDIF
 
                 call    $41
 
@@ -454,7 +449,6 @@ loop_logo:      ld      a,2
                 jr      loop_logo
 
 done_logo:
-        IF DEFINED MERGED_BASIC
                 call    logo_background
                 ld      hl,logo_buffer
                 ld      b,16
@@ -463,12 +457,6 @@ logo_fade:      ld      (hl),e
                 ld      (hl),d
                 inc     hl
                 djnz    logo_fade
-        ELSE
-                ld      bc,32
-                ld      de,logo_buffer
-                ld      hl,palette1
-                ldir
-        ENDIF
 
                 ld      hl,22 *8
                 ld      (GRPACX),hl
@@ -587,27 +575,18 @@ glare_loop:
 
                 djnz    glare_loop
 
-        IF DEFINED MERGED_BASIC
                 call    logo_title
-        ENDIF
-                xor     a                       ; read
-                call    logo_vram
-                call    logo_inir
-                xor     a
-                jp      logo_bank
+                jp      logo_restore
 
 setpalette:
-        IF DEFINED MERGED_BASIC
                 push    hl
                 call    logo_background
                 pop     hl
-        ENDIF
                 di
                 xor     a
                 out     ($99),a
                 ld      a,128+ 16
                 out     ($99),a
-        IF DEFINED MERGED_BASIC
                 ld      bc,2 *256+ $9a
                 otir
                 out     (c),e                   ; colour 1: the background SET TITLE keeps
@@ -615,14 +594,10 @@ setpalette:
                 out     (c),d
                 inc     hl
                 ld      b,28
-        ELSE
-                ld      bc,32 *256+ $9a
-        ENDIF
                 otir
                 ei
                 ret
 
-        IF DEFINED MERGED_BASIC
 ; What SET TITLE and SET PASSWORD keep in the clock chip's block 3: register 0 tells what it is, 0 = a title, 1 = a
 ; password, 2 = a prompt. A title has six characters from register 1 on, the low half first, 0 = no more. A
 ; password has 1, 2, 3 and its CRC. Colours and rules as on the NMS 8250, the FS-A1WSX and the FS-A1GT.
@@ -765,7 +740,6 @@ logo_clock:
                 pop     bc
                 and     15
                 ret
-        ENDIF
 
 prn_text:
                 ld      a,(SCRMOD)
@@ -1055,8 +1029,8 @@ msx2logodata:
                 call    $17d
                 ; MSX2+ logo version
 
-                ; Save the RAM at logo_buffer to VRAM page 1; it is put back
-                ; after the logo, so programs can keep data in RAM over a reset.
+                ; Save the RAM at logo_buffer to VRAM page 1; logo_restore puts it
+                ; back, so programs can keep data in RAM over a reset.
                 ld      a,$40                   ; write
                 call    logo_vram
                 call    logo_otir
@@ -1255,11 +1229,7 @@ glare_loop_1:
 
                 djnz    glare_loop_1
 
-                xor     a                       ; read
-                call    logo_vram
-                call    logo_inir
-                xor     a
-                jp      logo_bank
+                jp      logo_restore
 
 setpalette_1:   di
                 xor     a
@@ -1591,12 +1561,38 @@ logo_inir:
                 jr      nz,logo_inir
                 ret
 
+; Puts the RAM back from VRAM page 1 and wipes that page, for a program that looks at it without a CLS. After its own
+; logo it is empty on the NMS 8250, VG 8230, HB-F700P and HB-F1XD, and full of colour 5 on the FS-A1WSX and FS-A1GT.
+; Evidence: evidence/bootvram_probe.out.
+logo_restore:
+                xor     a                       ; read
+                call    logo_vram
+                call    logo_inir
+                xor     a
+                call    logo_bank
+                di
+                ld      a,36
+                out     ($99),a
+                ld      a,128+ 17
+                out     ($99),a
+                ei
+                ld      hl,logo_wipe
+                ld      bc,11 *256+ $9b
+                otir
+                ret
+logo_wipe:      dw      0,256,256,256           ; X, Y, width, height: all of page 1
+        IF VDP = V9958
+                db      $55
+        ELSE
+                db      0
+        ENDIF
+                db      0,$c0                   ; HMMV
+
 logo_buffer:    equ     $c000
 logo_size:      equ     128 * 85                ; 85 lines of SCREEN 5
         ENDIF
 ;
-        IF DEFINED MERGED_BASIC
-; The boot banner, for a main ROM with a merged BASIC. It prints it through logo_info, at a fixed address,
+; The boot banner. The main ROM prints it through logo_info, at a fixed address,
 ; because its own page 0 has no room for the text.
                 ds      $bf80 - $,$ff
 logo_info:
@@ -1614,5 +1610,4 @@ logo_proginfo:
                 db      $0D,$0A
                 include "locale.asm"
                 db      $0D,$0A,$0D,$0A,$00
-        ENDIF
                 ds      $c000 - $,$ff

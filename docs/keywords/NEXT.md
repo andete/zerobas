@@ -6,15 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `NEXT` — end of a `FOR` loop: step, test, go round
 
-> **Spec:** DRAFT 1 (2026-11-25) — 18 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kfor.py`](../../probes/basic/spec/kfor.py), with FOR's and NEXT's cases together);
-> every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on (2026-11-25:
-> the model is now an interpreter, 10 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · every error ✓ (2026-12-23) · RAM usage not yet proven.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -92,7 +84,21 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_next.out`](../../evidence/kwdoc_next.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None in the cases measured.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 8 checks of `NEXT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 18 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kfor.py`](../../probes/basic/spec/kfor.py), with FOR's and NEXT's cases together);
+> every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on (2026-11-25:
+> the model is now an interpreter, 10 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -166,17 +172,6 @@ two groups).
 | **R-NEXT-CREATE** A NEXT that names a variable MAKES it, even when it then fails (NEXT I without FOR: I exists and reads 0; a failed NEXT J makes J) -- a bare NEXT makes nothing. | 2 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-None in the cases measured.
-
-The rung not yet proven is **RAM usage**.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 8 checks of `NEXT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

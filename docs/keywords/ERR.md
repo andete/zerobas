@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `ERR` — the code of the last error
 
-> **Spec:** DRAFT 1 (2026-11-25) — 11 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kerr.py`](../../probes/basic/spec/kerr.py), with ERROR's, ERR's, ERL's and RESUME's
-> cases together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish
-> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 6 more cases); not yet
-> re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -74,7 +65,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 Line 30 runs after the `RESUME NEXT`: `ERR` is back to 0, `ERL` still says 20.
 
+## Differences from the reference
+
+None known.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 2 checks of `ERR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Errors](../concepts/errors.md) — codes, messages and `ON ERROR`
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 11 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kerr.py`](../../probes/basic/spec/kerr.py), with ERROR's, ERR's, ERL's and RESUME's
+> cases together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish
+> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 6 more cases); not yet
+> re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -92,8 +102,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 **Evidence.** One probe, [`probes/basic/spec/kerr.py`](../../probes/basic/spec/kerr.py). A probe that records into RAM
 catches every error with ON ERROR / RESUME NEXT -- the keywords under test -- so this one reads the SCREEN, as
 [`kstop.py`](../../probes/basic/spec/kstop.py) does: each case starts with `NEW` and `CLS`, types a short program and
-the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate difference
--- read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
+the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 ONE interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen, every prompt
 included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON, 2026-11-25).
 - **[KER FX *i*]** (ERR), the lines typed after NEW / CLS:
@@ -132,18 +141,6 @@ included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON,
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**: the RAM comparison has not yet
-been able to rate `ERR`'s test programs.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 2 checks of `ERR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Errors inside a GOSUB or a FOR in the handler, ERR / ERL after RUN and CLEAR, an error trap
@@ -171,10 +168,6 @@ The same. All 2 checks of `ERR` in the keyword list give the VG-8020's answer on
 `ev_f_errfn` in [basic/expr.asm](../../basic/expr.asm) reads the code that
 `raise_error` in [basic/interp.asm](../../basic/interp.asm) stored; `ex_resume`
 in the same file clears it.
-
-## Related concepts
-
-- [Errors](../concepts/errors.md) — codes, messages and `ON ERROR`
 
 ## Tests that cover it
 

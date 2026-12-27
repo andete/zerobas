@@ -83,6 +83,4 @@ rnd_seed_fac:
                 ldir
                 ret
 
-; The constants of advance(S), MSD first: A as a double, whose lead byte nothing reads.
-RND_A:          db      $40,$21,$13,$24,$86,$54,$05,$19
-RND_C:          db      $14,$38,$98,$20,$42,$08,$21
+; The constants of advance(S), RND_A and RND_C, are in basic/str-engine.asm and basic/field.asm, where there was room.

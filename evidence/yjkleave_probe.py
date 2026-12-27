@@ -12,7 +12,7 @@ import concurrent.futures as cf, os, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
-PAIRS = [("Panasonic_FS-A1WX", "zerobas_CBIOS_MSX2+_JP"), ("Panasonic_FS-A1GT", "zerobas_CBIOS_MSXTR_JP_DISK")]
+PAIRS = [("Panasonic_FS-A1WX", "zerobas_MSX2P_JP"), ("Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK")]
 CALLS = [("CHGMOD", 0x5F, 0xD1, range(0, 11)), ("INITXT", 0x6C, 0xD5, [0]), ("INIT32", 0x6F, 0xD9, [0]), ("INIGRP", 0x72, 0xDD, [0]),
          ("INIMLT", 0x75, 0xE1, [0]), ("SETTXT", 0x78, 0xE5, [0]), ("SETT32", 0x7B, 0xE9, [0]), ("SETGRP", 0x7E, 0xED, [0]),
          ("SETMLT", 0x81, 0xF1, [0]), ("CHGMDP", 0, 0x1B5, range(0, 11)), ("SETPAG", 0, 0x13D, [0])]

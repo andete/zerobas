@@ -38,8 +38,11 @@ work-area cells in, the same out) and given its own entry at that address
 | A View to a Kill | $73E5 | BASIC ROM | the PLAY statement's body |
 | Head over Heels | $4EF8 | BASIC ROM | reached by a `ret` from the game's own code |
 | Animal Land | $3193 | BASIC ROM | IMULT, published in the MSX2 Technical Handbook: HL = DE times HL |
+| A ray-tracing demo on disk (MSX2) | $31E6 | BASIC ROM | IDIV, published in the MSX2 Technical Handbook: HL = DE divided by HL |
 | MSX-FAN Fandom Library 1, 2, 3 | $6B9C, $6C1C, $4253, $6AFA, $4AFF | BASIC ROM | a CALL statement and a device of the cartridge's own, which load programs in tokens |
 | Buzz Off, Shark Hunter | $0D12 | BIOS | the reference's keyboard scan |
+| Color Tochika, Color Midway, Gokiburi Daisakusen (cartridges, one maker) | $39AE | BASIC ROM | the word for `PLAY` in the reference's table of statement addresses ($392E and up). The game fetches it and jumps there with HL at its string. zerobas has the address $73E5 there, its `PLAY`; the rest of the table is not there |
+| 1942 (cartridge) | $016B | BIOS, on an MSX1 only | on an MSX2 this is the published [BIGFIL](msx2/main/BIGFIL.md); the game calls it on an MSX1 too, where the VG-8020 comes back with the stack intact. zerobas has a `ret` there |
 
 ## Recorded, not supported
 

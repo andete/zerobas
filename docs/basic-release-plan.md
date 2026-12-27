@@ -29,24 +29,23 @@ Agreed with Joost on 2026-12-26. BASIC fits in the main ROM beside C-BIOS's BIOS
 
 | | Step | Ready when |
 |---|---|---|
-| 1 | **MSX1 again after the rewrite**: tapes, disks, speed (`CLOSE`, `MAXFILES`, `FRE(0)`, `ON INTERVAL`, `VDP(n)`, the sprites, strings on the turbo R's R800: 3.25 seconds against 3.11) | the comparisons are in `evidence/`, regressions are repaired |
+| 1 | **MSX1 again after the rewrite**: tapes, disks, speed. **Speed done 2026-12-27**: [30 statements](../evidence/speedrest_probe.out) are faster than on the real machine on all four generations, strings on the turbo R's R800 too; [disk statements](../evidence/diskstmtspeed_probe.out) are as fast or faster, but for [`SAVE`, a new file and `BLOAD` on the MSX2 and `DSKF`](../todo/open/D-DISKTURN.md), which wait for step 5b | the comparisons are in `evidence/`, regressions are repaired |
 | 2 | **MSX2, MSX2+, turbo R**: keyword list and programs beside the HB-F700P (BASIC 2.0), NMS 8250 (2.1), FS-A1WSX and FS-A1GT; what each generation changes | the lists run for each machine and are recorded, so that GitHub runs them too |
 | 3 | **Known differences**: `FRE(0)` in nine cases inside `POINT`, `VARPTR`, `TAB`, `SPC`, `POKE`, `DIM`, `KEY` and `CLEAR` | repaired |
 | 4 | **Turbo R**: `CALL PAUSE`, `CALL PCMPLAY`, `CALL PCMREC` in C-BIOS's music ROM | the same answers as the FS-A1GT |
 | 4a | **Every C-BIOS machine gets BASIC**: international, European, Japanese and Brazilian, on MSX1, MSX2, MSX2+ and turbo R, 16 main ROMs. New for C-BIOS: the turbo R's three outside Japan. **Built** ([the machines](variants.md)): the programs and `make country-acceptance` run on each | each starts, runs the 52 programs, and answers by the rule below; the kanji font is in the machine files of every MSX2+ and turbo R |
-| 4b | **Cartridges with BASIC in the machine**: C-BIOS's users mostly start games. The cartridge checks and the BIOS suites on the ROMs with BASIC | nothing starts worse than with today's C-BIOS |
-| 4c | **The builds without BASIC go**, when 4b is green: the switches in the source, the second logo and sub-ROM files. The ROMs keep C-BIOS's own file names, so its machine files stay as they are | one build per machine |
+| 4b | **Cartridges with BASIC in the machine**: C-BIOS's users mostly start games. The cartridge checks and the BIOS suites on the ROMs with BASIC. **Looked at on every generation**: of 843 cartridges one runs on the VG-8020 and stops on our European MSX1: it needs a Japanese machine's `PRINT USING`, and runs on our Japanese one. What else was marked worse crashes, hangs or stays black on a real machine of that generation too. Once more after the DOS 2 merge | nothing starts worse than with today's C-BIOS |
+| 4c | **The builds without BASIC go**: done 2026-12-27. One build per machine; the ROMs did not change by a byte, and C-BIOS's own Makefile builds them with `basic/` in `src/basic/`. The small loader BASIC went with them; its programs are now `make startprogs-acceptance` | done |
 | 5 | **Kanji statements**: `PUT KANJI` on MSX2 and up, and the ten statements for Japanese strings on MSX2+ and turbo R ([the page](concepts/kanji.md)). The kanji text screen, `CALL KANJI` (Joost, 2026-12-26). **All done** | the answers of the references |
 | 5a | **FM music in BASIC** (D-FMBASIC): `CALL MUSIC`, `PLAY #2` and about ten more statements, on every MSX2+ and turbo R, and on an MSX1 or MSX2 with the cartridge. **Done**: [the page](concepts/fm-music.md) | the same answers as the FS-A1WSX, or listed as a known difference |
-| 6 | **The published addresses of the math routines** ([D-BASICPUB](../todo/open/D-BASICPUB.md), about 70): count which we have as a routine already, and what the rest costs | a list with the price of each, then Joost decides |
-| 7 | **Decisions looked at again**: every place where zerobas differs on purpose, everything put off, the rare edges | each one is kept, repaired or closed |
-| 8 | **Documentation** for its readers. Quick start: the right machine name, all generations. README: how to run it first, today's scope, speed and gaps. An index of `docs/` that leads to every set of pages and says which notes are only working notes. New pages: differences between generations, known differences (with the turbo R's: no MSX-DOS 2, so no Disk BASIC 2 either), `CALL`, `ATTR$`, the screens of MSX2 and up. Texts about things that are gone corrected | read through as each kind of reader |
-| 9 | **The package**: the start-up text below, the prompt `Ok`; ROM names; release notes | agreed with Joost |
+| 5b | **MSX-DOS 2 with Disk BASIC 2, built in on the turbo R** (Joost, 2026-12-26: in this release, which waits for it). It is written on the branch `dos2-kernel`: a ROM of its own beside `disk.rom`, also usable as a cartridge on MSX2 and MSX2+. The branch changes `disk.rom` as well, so it comes into main before the disk collection, the cartridges and the package are done for the last time. Until then main leaves the code in `disk/` alone | the branch's own plan is done: ASCII's MSXDOS2.SYS and COMMAND2.COM start, the disk statements equal the FS-A1GT's, DOS 1 mode works; and on the other machines `disk.rom` does what it did |
+| 6 | **The published addresses of the math routines** ([D-BASICPUB](../todo/open/D-BASICPUB.md), 67): count which we have as a routine already, and what the rest costs. **Counted 2026-12-27**: 8 are at their address; the other 59 cost about 300 bytes, and none of 843 cartridges and 130 disks calls one in its first minute. Advice: not in this release | Joost decides |
+| 7 | **Decisions looked at again**: every place where zerobas differs on purpose, everything put off, the rare edges. Started: six rare edges closed as kept (2026-12-27) | each one is kept, repaired or closed |
+| 8 | **Documentation** for its readers. Quick start: the right machine name, all generations. README: how to run it first, today's scope, speed and gaps. An index of `docs/` that leads to every set of pages and says which notes are only working notes. New pages: differences between generations, known differences, `CALL`, `ATTR$`, the screens of MSX2 and up. Texts about things that are gone corrected | read through as each kind of reader |
+| 9 | **The package**: the start-up text below and the prompt `Ok` (done 2026-12-27); ROM names: C-BIOS's own, and all 32 machines in the openMSX package (done 2026-12-27, `make dist-acceptance`); release notes ([draft](release-notes.md)) | agreed with Joost |
 | 10 | **Hand-over to C-BIOS**: the patches on its master, all machines tested in a clone | C-BIOS has it |
 
 Steps 1 and 2 come first because they tell how much work the rest is.
-
-**After the release** (agreed with Joost, 2026-12-26): MSX-DOS 2 with Disk BASIC 2 for the turbo R, which has them built in. It is a project of its own: our disk ROM is full.
 
 ## Kanji, by generation
 
@@ -82,5 +81,6 @@ Work-area bytes that differ without a program noticing. Register values left beh
 
 - **MSX2: two references.** MSX BASIC 2.0 (the Sony HB-F700P) and 2.1 (the Philips NMS 8250), and a choice for each difference between them. The
   RAM disk follows 2.0: 2.1's is larger, but refuses small sizes that 2.0 takes ([The RAM disk](concepts/ram-disk.md)).
-- The prompt becomes `Ok`; until now it was `ZB`, to show that this is not the original. The first line does that now.
+- The prompt is `Ok` (built 2026-12-27, with the start-up text); before, it was `ZB`, to show that this is not the original. The first line
+  does that now. Disk BASIC's line, in the disk ROM, follows when the branch `dos2-kernel` is in.
 - `EXP` of a large negative number gives `Overflow` where the references do (built on 2026-12-26; the NMS 8250 and the FS-A1WSX answer as the VG-8020).

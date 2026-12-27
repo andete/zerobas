@@ -533,8 +533,8 @@ RUN -- they stop or restart the program that records, so they need a screen-base
 ### The flow region's last unit (2026-11-25): END, STOP, CONT, RUN -- the region complete
 
 These stop or restart the program, so a program cannot record them: [kstop.py](../../probes/basic/spec/kstop.py) is
-the first keyword probe that reads the SCREEN (omsx_repl's capture), normalised -- lines stripped, the prompt ("Ok" /
-"ZB", a deliberate difference) one token, the key line dropped -- and a rule reads a case's RESPONSE: the screen
+the first keyword probe that reads the SCREEN (omsx_repl's capture), normalised -- lines stripped, the prompt one
+token, the key line dropped -- and a rule reads a case's RESPONSE: the screen
 without the prompts and without the echo of what was typed, cut at the line width (37, not 40: the first model missed
 the two wrapped echoes). 19 cases; run file [evidence/KSP_run1.out](../../evidence/KSP_run1.out) (JSON); model
 [kstop_model.py](../../probes/basic/spec/kstop_model.py), controls

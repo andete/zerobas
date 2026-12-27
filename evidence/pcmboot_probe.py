@@ -36,7 +36,7 @@ def one(m):
     return m, open(d + "/log").read().split()
 
 
-ms = sys.argv[1:] or ["Panasonic_FS-A1GT", "Panasonic_FS-A1ST", "zerobas_CBIOS_MSXTR_JP_DISK"]
+ms = sys.argv[1:] or ["Panasonic_FS-A1GT", "Panasonic_FS-A1ST", "zerobas_MSXTR_JP_DISK"]
 print("# command: python3 evidence/pcmboot_probe.py " + " ".join(ms))
 with ThreadPoolExecutor(3) as ex:
     for m, w in ex.map(one, ms):

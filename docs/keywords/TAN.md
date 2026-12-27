@@ -6,18 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `TAN` — the tangent of an angle
 
-> **Spec:** DRAFT 1 (2026-11-24) — 330 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 13 findings, 10 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
->
-> **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> difference (below): the last digit (within the bound); a zero result's
-> bytes agree since D-TRANSZERO, and survive `*` since D-ZEROMUL. `TAN(1E38)` is `Overflow` on both machines since
-> D-TANBIG; results near a half or whole turn agree since D-TRIGHALF.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -81,7 +70,31 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_tan.out`](../../evidence/kwdoc_tan.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+- **The last digit, within the bound.** zerobas's sine and cosine digits may differ; every measured TAN is within R-TAN-NEAR's bound.
+- **The quotient's rounding.** zerobas divides its sine by its cosine correctly rounded; the VG-8020's quotient is
+  within 2.8 units of its own SIN(x) / COS(x), not always the rounded one (R-TAN-OWN holds on both; a control shows
+  "correctly rounded" is false on 99 of the reference's 249 cases). `TAN(1000)` is 1.4703241557953 there and
+  1.4703241557954 here.
+
+`TAN` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `TAN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 330 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 13 findings, 10 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -157,21 +170,6 @@ type and bytes on both machines, or the loader refuses the run.
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-- **The last digit, within the bound.** zerobas's sine and cosine digits may differ; every measured TAN is within R-TAN-NEAR's bound.
-- **The quotient's rounding.** zerobas divides its sine by its cosine correctly rounded; the VG-8020's quotient is
-  within 2.8 units of its own SIN(x) / COS(x), not always the rounded one (R-TAN-OWN holds on both; a control shows
-  "correctly rounded" is false on 99 of the reference's 249 cases). `TAN(1000)` is 1.4703241557953 there and
-  1.4703241557954 here.
-
-The one rung not yet proven is **RAM usage**: `TAN` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `TAN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -226,10 +224,6 @@ The same. All 5 checks of `TAN` in the keyword list give the VG-8020's answer on
   worked out on its own.
 - The design notes are in
   [mathpack.md](../mathpack.md) §6.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

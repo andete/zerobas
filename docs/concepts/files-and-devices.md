@@ -6,12 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Files and devices — numbered channels to the disk, the tape, the screen and the printer
 
-> **Status (2026-10-09):** every everyday channel operation agrees with the
-> references — `GET #` / `PUT #` without a record number take the next record
-> since 2026-10-09 (D-RECAUTO), and channel #0 has its block, the blocks in
-> the references' order, since 2026-10-10 (D-FCBSHAPE); the recorded
-> differences left are TIER 6 edges. Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** every everyday use of a channel agrees; two rare differences are listed
+> [below](#differences-from-the-reference).
 
 ## Summary
 

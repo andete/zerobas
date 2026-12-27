@@ -7,9 +7,6 @@
 ; (evidence/linein_probe.out). `dispatch_line` stores a numbered line or tokenises and runs a direct one, and the loop
 ; repeats. repl_abort handles an abandoned line. txt_mode is the prompt's text-screen setup.
 ;
-; The prompt is deliberately "ZB", not the original interpreter's "Ok": zerobas
-; should never be mistaken for stock MSX-BASIC.
-;
 ; The prompt starts on a line of its own (ms_crdonz, basic/field.asm): `PRINT "A";` reads `A` then `Ok` on two rows
 ; (docs/spec-basic-missing-class.md).
 ;
@@ -41,7 +38,7 @@ repl_prompt:
                                             ; CURLIN = $FFFF, as the reference shows
                                             ; (body: str-engine.asm)
     IF DEFINED MSX2_BASIC
-                ld      ix,$0181            ; the sub-ROM's PROMPT: SET PROMPT's text, else "ZB"
+                ld      ix,$0181            ; the sub-ROM's PROMPT: SET PROMPT's text, else "Ok"
                 call    $015F
     ELSE
                 ld      hl,prompt_text
@@ -109,11 +106,10 @@ print_string:
 ; Evidence: evidence/scr1prompt_probe.py.
 txt_mode        equ     TOTEXT
 
-; The prompt text stays `ZB` (the identity marker); the layout is the
-; reference's -- `Ok` sits alone on its row and the typed line starts at column 0
-; of the next, so a typed line wraps at the same column as on the reference.
+; `Ok` sits alone on its row and the typed line starts at column 0 of the next, as on the reference, so a typed line
+; wraps at the same column.
 ; Pure data, read only by absolute `ld`.
     IF NOT DEFINED MSX2_BASIC
 prompt_text:
-                db      "ZB",13,10,0
+                db      "Ok",13,10,0
     ENDIF

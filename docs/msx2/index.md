@@ -27,8 +27,8 @@ build only). Sub-ROM: 88 addresses, all MSX2 (none added by the MSX2+) — 67 BI
 statement internals and 1 reserved entry. Of the 67 calls, 43 are in the handbook (36 in App. 1, 7 in
 App. 3) and 24 only in MAP. C-BIOS: 52 implemented, 10 stub, 5 missing (DELLNO,
 INSLNO, PUTVRM, KYKLOK, PUTCHR); of the 20 BASIC internals 16 are there in a build with a BASIC; the
-other 4 and RESVI are missing too. Turbo R entries
-(CHGCPU, GETCPU, PCMPLY, PCMREC): out of scope.
+other 4 and RESVI are missing too. The turbo R's
+entries (CHGCPU, GETCPU, PCMPLY, PCMREC) have [their own list](../turbor/index.md).
 
 | address | name | ROM | standard | C-BIOS | listed in | page | note |
 |---|---|---|---|---|---|---|---|

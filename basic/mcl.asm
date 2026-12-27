@@ -462,6 +462,13 @@ dr_scale:
 dr_sc_add:
                 add     hl,de
                 djnz    dr_sc_add
+    IF NOT DEFINED MSX2_BASIC
+                jr      dr_sc_quarter
+    ENDIF
+    ENDIF
+
+    IF MCL_PART = 53
+dr_sc_quarter:
                 ex      de,hl
                 ld      b,d
                 bit     7,d
@@ -543,6 +550,14 @@ pl_round:
 pl_voice:
                 ld      (VOICEN),a
                 ld      (QUEUEN),a
+    IF $ < $0200
+                jr      pl_try
+                ds      $016B - $
+; On an MSX2 this address is BIGFIL. The game "1942" calls it on an MSX1 as well,
+; where the real machine comes back without harm.
+                ret
+pl_try:
+    ENDIF
                 call    pl_room
                 jp      c,pl_next
                 call    pl_string

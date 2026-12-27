@@ -42,7 +42,7 @@ SLOTCALC = ["21 P=INP(&HA8):X=255-PEEK(&HFFFF)",
             "24 S0=0:IF PEEK(&HFCC1)>127 THEN S0=128+(X AND 3)*4"]
 # tag, entry, HL, slot, A/E are memory (byte), ENASLT-restore, DE in
 CASES = [("rd6", 0x000C, 0x0006, "S0", False), ("rdram", 0x000C, 0xF380, "SR", False),
-         ("rdr1", 0x000C, 0x4000, "SR", False), ("rdr0", 0x000C, 0x0100, "SR", False),
+         ("rdr1", 0x000C, 0x4000, "SR", False), ("rdr0", 0x000C, 0x0100, "SR", True),
          ("rdr2", 0x000C, 0x8000, "SR", True), ("rdb1", 0x000C, 0x4000, "S0", True),
          ("ena2", 0x0024, 0x8000, "S2", False), ("enar1", 0x0024, 0x4000, "SR", False, True),
          ("wr3", 0x0014, 0xD200, "SR", False, False, 0x565A),

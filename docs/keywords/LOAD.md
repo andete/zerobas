@@ -6,12 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `LOAD` — replace the program with one from a file
 
-> **Status (2026-11-07):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known user-visible
-> divergence; one open internal item, and one edge not yet measured on the
-> reference (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -118,7 +113,10 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   of bytes. What the CF-3300 does with a file that does not fit has **not been
   measured** yet.
 
-**RAM usage** is not yet proven.
+## Related concepts
+
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
+- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## What we found, and how
 
@@ -220,11 +218,6 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   [disk/runtime.asm](../../disk/runtime.asm) reads it into place. BASIC then checks its lines: `lw_tenant` in
   [sub/loadwalk.asm](../../sub/loadwalk.asm).
 - The search on the tape: `cas_find` in [basic/tape.asm](../../basic/tape.asm).
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
-- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## Tests that cover it
 

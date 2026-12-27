@@ -97,11 +97,9 @@ Rows (Joost 2026-11-10: ROM cartridges only, a NODISK row per rung):
     nodisk  Philips_VG_8020         vs  zerobas_MSX1_EU
     disk    Philips_VG_8020_NMS1200 vs  zerobas_MSX1_EU_DISK
     cf3300  National_CF-3300        vs  zerobas_MSX1_EU_DISK   (only on request: --row cf3300)
-    cf3300nb  National_CF-3300      vs  zerobas_CBIOS_MSX1_EU_DISK -- the C-BIOS port's host, no BASIC, this
-            tree's disk ROM, installed pinned first (D-DISKCONTRACT gap 1; only on request: --row cf3300nb)
-    msx2eu / msx2jp / msx2p   Philips NMS 8250 / Sony HB-F900 / Panasonic FS-A1WSX vs C-BIOS's own MSX2 EU / MSX2
-            JP / MSX2+ JP builds (zerobas_CBIOS_*, `make machines`); --row msx2all runs the three (D-MSX2SPEC)
-    msxtr   Panasonic FS-A1GT vs zerobas_CBIOS_MSXTR_JP_DISK, C-BIOS's turbo R build (msxtr-acceptance)
+    msx2eu / msx2jp / msx2p   Philips NMS 8250 / Sony HB-F900 / Panasonic FS-A1WSX vs zerobas's MSX2 EU / MSX2
+            JP / MSX2+ JP machines (`make machines`); --row msx2all runs the three (D-MSX2SPEC)
+    msxtr   Panasonic FS-A1GT vs zerobas_MSXTR_JP_DISK, C-BIOS's turbo R build (msxtr-acceptance)
     turbor  Panasonic FS-A1GT vs Panasonic FS-A1ST (only on request):
             this row sets the two turbo R references against each other: "ref" = the FS-A1GT (openMSX's generic
             `turbor`), "ours" = the FS-A1ST, and a DIFF is where the two references disagree. Both boot with their
@@ -195,26 +193,18 @@ ROWS = {
     # Philips-style FDC) -- for the disk pages' black-box rules. MSX2: a run here answers "does the rule hold on
     # another interface", not "is zerobas an MSX2"; zerobas's side is the same disk machine as the other rows.
     "nms8250": ("Philips_NMS_8250", "zerobas_MSX1_EU_DISK"),
-    # D-DISKCONTRACT gap 1 (2026-12-02): the C-BIOS PORT's host -- C-BIOS MSX1 EU with NO BASIC and THIS tree's
-    # disk ROM (zerobas_CBIOS_MSX1_EU_DISK, C-BIOS built from cbios/; `make machines` installs it) -- against the
-    # CF-3300.
-    "cf3300nb": ("National_CF-3300", "zerobas_CBIOS_MSX1_EU_DISK"),
-    # D-MSX2SPEC (Joost 2026-11-23): the MSX2 / MSX2+ references -- openMSX's generic machines -- against C-BIOS's
-    # MSX2 / MSX2+ builds from cbios/ with zerobas's disk ROM, as the references have a drive (Joost 2026-12-21;
+    # D-MSX2SPEC (Joost 2026-11-23): the MSX2 / MSX2+ references -- openMSX's generic machines -- against zerobas's
+    # MSX2 / MSX2+ machines with a disk drive, as the references have a drive (Joost 2026-12-21;
     # `make machines`). Gated by msx2stage-acceptance.
-    "msx2eu": ("Philips_NMS_8250", "zerobas_CBIOS_MSX2_EU_DISK"),
-    "msx2jp": ("Sony_HB-F900", "zerobas_CBIOS_MSX2_JP_DISK"),
-    "msx2p": ("Panasonic_FS-A1WSX", "zerobas_CBIOS_MSX2+_JP_DISK"),
+    "msx2eu": ("Philips_NMS_8250", "zerobas_MSX2_EU_DISK"),
+    "msx2jp": ("Sony_HB-F900", "zerobas_MSX2_JP_DISK"),
+    "msx2p": ("Panasonic_FS-A1WSX", "zerobas_MSX2P_JP_DISK"),
     # D-TRSPEC (2026-11-23): the two turbo R references. The second machine is the OTHER turbo R
     # reference: the row's diff is a reference-vs-reference comparison (FS-A1GT = "ref", FS-A1ST = "ours").
     "turbor": ("Panasonic_FS-A1GT", "Panasonic_FS-A1ST"),
     # the turbo R build of zerobas's C-BIOS copy, against the FS-A1GT
-    "msxtr": ("Panasonic_FS-A1GT", "zerobas_CBIOS_MSXTR_JP_DISK"),
+    "msxtr": ("Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK"),
 }
-# ZEROBAS_BIOS_HOST=basic: the same calls on the machines whose main ROM holds BASIC (zerobas_MSX2_EU_DISK for zerobas_CBIOS_MSX2_EU_DISK, ...)
-if os.environ.get("ZEROBAS_BIOS_HOST") == "basic":
-    ROWS = {k: (r, o.replace("zerobas_CBIOS_", "zerobas_").replace("MSX2+", "MSX2P")) for k, (r, o) in ROWS.items()}
-
 
 def settings(asm_text: str) -> dict:
     s = {"keys": None, "matrix": None, "vram": [], "timeout": 30.0, "disk": None,
@@ -591,7 +581,7 @@ def main() -> int:
     ap.add_argument("rung", nargs="?")
     ap.add_argument("--all", action="store_true", help="every rung in probes/bios/biosl, and xfont")
     ap.add_argument("--row", choices=("nodisk", "disk", "both", "cf3300", "nms8250", "msx2eu", "msx2jp", "msx2p", "msx2all",
-                                      "turbor", "msxtr", "cf3300nb"),
+                                      "turbor", "msxtr"),
                     default="both")
     a = ap.parse_args()
     if a.all:

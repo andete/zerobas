@@ -6,15 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `MKD$` — pack a double-precision number into an 8-byte string
 
-> **Spec:** DRAFT 1 (2026-11-24) — 96 cases measured on the National CF-3300 (Disk BASIC, the reference) against zerobas's
-> disk build, and on the Philips VG-8020 (no Disk BASIC) against its diskless one, by typed BASIC
-> ([`kmkcv.py`](../../probes/basic/spec/kmkcv.py)); every rule is executable and every recorded output is read by one.
-> Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (one error code differs). 1 difference, found by the spec probe (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -81,7 +73,27 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_mkd_s.out`](../../evidence/kwdoc_mkd_s.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+No rule on this page fails here.
+
+`MKD$` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `MKD$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 96 cases measured on the National CF-3300 (Disk BASIC, the reference) against zerobas's
+> disk build, and on the Philips VG-8020 (no Disk BASIC) against its diskless one, by typed BASIC
+> ([`kmkcv.py`](../../probes/basic/spec/kmkcv.py)); every rule is executable and every recorded output is read by one.
+> Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 
 Reference: the National CF-3300's Disk BASIC, against zerobas on the disk machine
 (`zerobas_MSX1_EU_DISK`); and, for the diskless rules, the Philips VG-8020's MSX BASIC against zerobas
@@ -153,19 +165,6 @@ reference's cases: “every number's bytes as a double's -- an integer's two byt
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-No rule on this page fails here.
-
-The one rung not yet proven is **RAM usage**: `MKD$` uses the same amount of
-free memory on both machines, but the two write different sets of work-area
-cells while doing it.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `MKD$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -198,10 +197,6 @@ The same. All 5 checks of `MKD$` in the keyword list give the VG-8020's answer o
   unclaimed hook is error 5.
 - Disk ROM: `hk_mkfloat` in [disk/kernel.asm](../../disk/kernel.asm) widens the
   argument (since 2026-10-20) and packs it, shared with `MKS$`.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

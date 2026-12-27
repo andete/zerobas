@@ -6,14 +6,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SCREEN` — choose the display mode
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
-`SCREEN m` switches the display to one of the four MSX1 modes: 0 is 40-column
+`SCREEN m` switches the display to another mode. An MSX1 has four: 0 is 40-column
 text, 1 is 32-column text, 2 is high-resolution graphics and 3 is multicolour
 (low-resolution) graphics. Further arguments set the sprite size, the key
 click and two cassette and printer settings. zerobas behaves exactly like the
@@ -88,6 +85,12 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_screen.out`](../../evidence/kwdoc_screen.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`SCREEN` takes the same amount of free memory on both machines.
+
 ## On MSX2 and up
 
 - The modes run from 0 to 8. The MSX2+ and the turbo R add 10, 11 and 12: `SCREEN 8` with YJK colours.
@@ -107,13 +110,10 @@ The modes 10 to 12 are measured on the FS-A1WX, the FS-A1WSX and the FS-A1GT, an
 The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
 
-## Differences from the reference
+## Related concepts
 
-None known.
-
-The one rung not yet proven is **RAM usage**: `SCREEN` moves free memory the
-same way on both machines, but the set of documented work-area cells each one
-writes is not the same.
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 
@@ -147,11 +147,6 @@ writes is not the same.
 
 `ex_screen` in [basic/screenmsx1.asm](../../basic/screenmsx1.asm) on MSX1; `scs_arg` reads each argument behind the mode. From MSX2 on the statement is in the BIOS's sub-ROM. The return
 to text is `txt_mode` in [basic/repl.asm](../../basic/repl.asm).
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

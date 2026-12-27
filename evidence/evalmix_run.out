@@ -1,4 +1,7 @@
-# command: python3 -u probes/basic/basic_probe_evalmix.py Philips_VG_8020
+# command: python3 probes/basic/basic_probe_evalmix.py Philips_VG_8020
+# describe: cbios-disk-rom-9-224-gf53e37eb2-dirty
+# machines: Philips_VG_8020
+# roms: basic-reloc.rom=56c0460d cbios_logo_msx1.rom=0ef89046 cbios_logo_msx1_basic.rom=0ef89046 cbios_with_basic.rom=67b682c2 cbios_with_basic_br.rom=72065e66 cbios_with_basic_eu.rom=eecec89f cbios_with_basic_jp.rom=eaf93b1f disk.rom=6561d20d loader-c-bios.rom=ed3d18ef loader.rom=75e45d2c overflow.rom=1682b71d pc_now-c.rom=e8ef1299 pc_now.rom=f054ec32 pc_prompt.rom=aa7af1b9 pc_prompt_LIST.rom=241cfd19 pc_prompt_LIST_CONT.rom=612bf99b pc_prompt_LIST_CONT_DELETE_RENUM_AUTO.rom=010aee9f pr.rom=a411d0ee pr_c.rom=b0c01745 pr_c_br.rom=033d6aea pr_c_eu.rom=c2b7714f pr_c_jp.rom=71108aa6 pr_flat.rom=82b08a2d prompt-c-bios.rom=c12418ef prompt-c-bios_br.rom=c360446f prompt-c-bios_eu.rom=f8843f0b prompt-c-bios_jp.rom=bdf06da6 prompt.rom=ee92c2dc sub.rom=892c5d76 zerobas-main-eu.rom=fa325795
 == Philips_VG_8020
 PRINT	"A"+1	E 13
 PRINT	1+"A"	E 13
@@ -7,7 +10,7 @@ PRINT	"A"*1	E 13
 PRINT	1*"A"	E 13
 PRINT	"A"^2	E 13
 PRINT	2^"A"	E 13
-PRINT	"A"\\1	E 13
+PRINT	"A"\1	E 13
 PRINT	"A"MOD1	E 13
 PRINT	1MOD"A"	E 13
 PRINT	"A"AND1	E 13
@@ -174,6 +177,21 @@ PRINT	FNX("a")	-1
 PRINT	FNX("b")	0
 PRINT	FNY$("1","2")	21
 PRINT	FNV$("1"+"2")+FNV$("3")	12Q3Q
+PRINT	1+"A"+	E 2
+PRINT	1+"A"+)	E 2
+PRINT	1-"A"+	E 2
+PRINT	2*"A"+	E 2
+PRINT	1+"A"+(1/0)	E 11
+PRINT	1-"A"+(1/0)	E 11
+PRINT	2*"A"+(1/0)	E 11
+PRINT	2/"A"+(1/0)	E 11
+PRINT	2^"A"+(1/0)	E 11
+PRINT	2\"A"+(1/0)	E 11
+PRINT	2MOD"A"+(1/0)	E 11
+PRINT	-"A"+(1/0)	E 11
+PRINT	1+"A"+"B"+(1/0)	E 11
+PRINT	1+"A"*(1/0)	E 13
+PRINT	1+"A"+1+(1/0)	E 13
 V=	"A"+1	E 13
 V=	1+"A"	E 13
 V=	"A"-1	E 13
@@ -181,7 +199,7 @@ V=	"A"*1	E 13
 V=	1*"A"	E 13
 V=	"A"^2	E 13
 V=	2^"A"	E 13
-V=	"A"\\1	E 13
+V=	"A"\1	E 13
 V=	"A"MOD1	E 13
 V=	1MOD"A"	E 13
 V=	"A"AND1	E 13
@@ -345,6 +363,21 @@ V=	FNX("a")	-1
 V=	FNX("b")	0
 V=	FNY$("1","2")	E 13
 V=	FNV$("1"+"2")+FNV$("3")	E 13
+V=	1+"A"+	E 24
+V=	1+"A"+)	E 2
+V=	1-"A"+	E 24
+V=	2*"A"+	E 24
+V=	1+"A"+(1/0)	E 11
+V=	1-"A"+(1/0)	E 11
+V=	2*"A"+(1/0)	E 11
+V=	2/"A"+(1/0)	E 11
+V=	2^"A"+(1/0)	E 11
+V=	2\"A"+(1/0)	E 11
+V=	2MOD"A"+(1/0)	E 11
+V=	-"A"+(1/0)	E 11
+V=	1+"A"+"B"+(1/0)	E 11
+V=	1+"A"*(1/0)	E 13
+V=	1+"A"+1+(1/0)	E 13
 V$=	"A"+1	E 13
 V$=	1+"A"	E 13
 V$=	"A"-1	E 13
@@ -352,7 +385,7 @@ V$=	"A"*1	E 13
 V$=	1*"A"	E 13
 V$=	"A"^2	E 13
 V$=	2^"A"	E 13
-V$=	"A"\\1	E 13
+V$=	"A"\1	E 13
 V$=	"A"MOD1	E 13
 V$=	1MOD"A"	E 13
 V$=	"A"AND1	E 13
@@ -516,3 +549,18 @@ V$=	FNX("a")	E 13
 V$=	FNX("b")	E 13
 V$=	FNY$("1","2")	21
 V$=	FNV$("1"+"2")+FNV$("3")	12Q3Q
+V$=	1+"A"+	E 24
+V$=	1+"A"+)	E 2
+V$=	1-"A"+	E 24
+V$=	2*"A"+	E 24
+V$=	1+"A"+(1/0)	E 11
+V$=	1-"A"+(1/0)	E 11
+V$=	2*"A"+(1/0)	E 11
+V$=	2/"A"+(1/0)	E 11
+V$=	2^"A"+(1/0)	E 11
+V$=	2\"A"+(1/0)	E 11
+V$=	2MOD"A"+(1/0)	E 11
+V$=	-"A"+(1/0)	E 11
+V$=	1+"A"+"B"+(1/0)	E 11
+V$=	1+"A"*(1/0)	E 13
+V$=	1+"A"+1+(1/0)	E 13

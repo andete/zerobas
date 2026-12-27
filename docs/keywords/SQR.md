@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SQR` — the square root of a number
 
-> **Spec:** DRAFT 1 (2026-11-24) — 176 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kmath.py`](../../probes/basic/spec/kmath.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 19 findings, 10 measured (or checked on the run), 2 moved to open; 2 fixed in the checks, 5 were wording.
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference: the last printed digit of some roots (below). The bytes of `SQR(0%)` agree since D-SQRZERO.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -87,7 +78,32 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_sqr.out`](../../evidence/kwdoc_sqr.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+- **The last digit of a root that is not exact can differ, by design.** The VG-8020's root is within 3 units of the 14th
+  digit of the exact one (measured from 1.9 units low to 2.5 units high), zerobas's within 1; both hold R-SQR-NEAR.
+  `SQR(3)` is 1.7320508075688 there and 1.7320508075689 here (the true root: 1.73205080756888). Copying the digits would mean
+  copying the reference's algorithm, whose rule the printed digits do not reveal ([mathpack.md](../mathpack.md) §3). A
+  program that prints such a root in full can show a different last digit, and one that compares it with `=`
+  against a typed-in constant could branch differently.
+
+`SQR` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `SQR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 176 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kmath.py`](../../probes/basic/spec/kmath.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 19 findings, 10 measured (or checked on the run), 2 moved to open; 2 fixed in the checks, 5 were wording.
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -163,25 +179,6 @@ R-SQR-ASSIGN reads every case that assigns R. The counts therefore add to more t
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-- **The last digit of a root that is not exact can differ, by design.** The VG-8020's root is within 3 units of the 14th
-  digit of the exact one (measured from 1.9 units low to 2.5 units high), zerobas's within 1; both hold R-SQR-NEAR.
-  `SQR(3)` is 1.7320508075688 there and 1.7320508075689 here (the true root: 1.73205080756888). Copying the digits would mean
-  copying the reference's algorithm, whose rule the printed digits do not reveal ([mathpack.md](../mathpack.md) §3). A
-  program that prints such a root in full can show a different last digit, and one that compares it with `=`
-  against a typed-in constant could branch differently.
-
-The one rung not yet proven is **RAM usage**: `SQR` uses the same amount of
-free memory on both machines, but the two write different work-area cells
-along the way — the VG-8020 a few that zerobas does not, and zerobas some
-scratch cells of its own for the calculation.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `SQR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -230,10 +227,6 @@ The same. All 5 checks of `SQR` in the keyword list give the VG-8020's answer on
   and computes the root.
 - The design notes are in
   [mathpack.md](../mathpack.md) §3.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

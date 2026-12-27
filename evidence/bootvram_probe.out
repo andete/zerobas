@@ -1,0 +1,13 @@
+# command: python3 evidence/bootvram_probe.py
+Philips_NMS_8250     power-on: logo; restart: logo; page 1 $00 32768 times
+Philips_VG_8230      power-on: logo; restart: no logo; page 1 $00 32768 times
+Sony_HB-F700P        power-on: logo; restart: logo; page 1 $00 32768 times
+Sony_HB-F1XD         power-on: logo; restart: logo; page 1 $00 32768 times
+Panasonic_FS-A1      power-on: logo; restart: logo; page 1 $00 8511 times, $6A 7773 times, $02 4124 times
+Panasonic_FS-A1WSX   power-on: logo; restart: no logo; page 1 $55 32768 times
+Panasonic_FS-A1GT    power-on: logo; restart: no logo; page 1 $55 32768 times
+zerobas_MSX2_EU      power-on: logo; restart: logo; page 1 $00 32768 times; the same as Philips_NMS_8250
+zerobas_MSX2_JP      power-on: logo; restart: logo; page 1 $00 32768 times; the same as Sony_HB-F1XD
+zerobas_MSX2P_JP     power-on: logo; restart: no logo; page 1 $55 32768 times; the same as Panasonic_FS-A1WSX
+zerobas_MSXTR_JP     power-on: logo; restart: no logo; page 1 $55 32768 times; the same as Panasonic_FS-A1GT
+PASS

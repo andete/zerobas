@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DSKO$` — write a raw disk sector
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -87,7 +84,9 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**.
+## Related concepts
+
+- [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy, one drive
 
 ## What we found, and how
 
@@ -130,10 +129,6 @@ The one rung not yet proven is **RAM usage**.
   serves a foreign BASIC such as the VG-8020's (since 2026-12-04; it called
   back into zerobas's own evaluator before).
 - Design and measurements: [spec-basic-dskio.md](../spec-basic-dskio.md).
-
-## Related concepts
-
-- [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy, one drive
 
 ## Tests that cover it
 

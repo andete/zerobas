@@ -104,10 +104,9 @@ inlin_del_cell:
                 call    wrtvrm          ; into this cell
                 pop     hl
                 jr      inlin_del_cell
-        IF DEFINED MERGED_BASIC
         IF MODEL_MSX = MODEL_MSXTR
-                merged_basic_dadd
-        ENDIF
+                ds      $269A - $       ; a disk ROM calls the double-precision add here
+                jp      ms_dadd
         ENDIF
 inlin_del_done:
                 pop     hl              ; the line's last cell
@@ -165,10 +164,11 @@ inlin_loop:
 inlin_put:
                 call    chput
                 jr      inlin_loop
-        IF DEFINED MERGED_BASIC
         IF VDP != TMS99X8
         IF MODEL_MSX != MODEL_MSXTR
-                merged_basic_dadd
+        IF NOT DEFINED KANJI_SCREEN
+                ds      $269A - $       ; a disk ROM calls the double-precision add here
+                jp      ms_dadd
         ENDIF
         ENDIF
         ENDIF
@@ -284,10 +284,9 @@ inlin_startpos_col:
                 ld      (CSRY),hl
                 ret
 
-        IF DEFINED MERGED_BASIC
         IF VDP = TMS99X8
-                merged_basic_dadd
-        ENDIF
+                ds      $269A - $       ; a disk ROM calls the double-precision add here
+                jp      ms_dadd
         ENDIF
 
 ; CTRL+N: to the cell after the logical line's last character.
@@ -383,7 +382,7 @@ inlin_end:
                 pop     af
                 ret
 
-        IF NOT DEFINED MERGED_BASIC
+        IF DEFINED KANJI_SCREEN         ; (in the main ROM it is with BASIC's pieces)
                 include "inlin_take.asm"
         ENDIF
 

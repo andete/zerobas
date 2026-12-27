@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `BLOAD` — load a binary file into memory
 
-> **Status (2026-10-14):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -108,8 +105,10 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**. Not yet measured on a
-reference: every error.
+## Related concepts
+
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
+- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
 ## What we found, and how
 
@@ -242,11 +241,6 @@ reference: every error.
   VRAM for `,S`.
 - Tape: `tap_bload` in [basic/tapefile.asm](../../basic/tapefile.asm); the search is `cas_find` in [basic/tape.asm](../../basic/tape.asm).
 - `load_handoff` in [basic/tapefile.asm](../../basic/tapefile.asm) makes the `,R` call into the loaded code, for a disk file too, and runs the rest of the line.
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
-- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
 ## Tests that cover it
 

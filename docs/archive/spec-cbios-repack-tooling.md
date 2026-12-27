@@ -83,7 +83,7 @@ emits one patch:
   completions into the combined 32 KB image; (3) diff vs **pristine stock C-BIOS** →
   **one** `zerobas-msx1.ips`/`.bps`. The shipped diff spans the repack region, tape, and
   BASIC — still an overlay on the stock the user brings.
-- [`overlay_page1.py`](../../tools/overlay_page1.py) hardcodes `PAGE1=0x4000` /
+- [`overlay_page1.py`](https://github.com/andete/zerobas/blob/f6c8f8422/tools/overlay_page1.py) hardcodes `PAGE1=0x4000` /
   `len(basic)==0x4000` / a page-1-only splice → generalize to a **parameterized boundary
   + variable BASIC size** onto the *repacked* base.
 - [`build_main.py`](../../tools/build_main.py) gains the combined-main-ROM path; the

@@ -6,17 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DATA` — values stored in the program for `READ`
 
-> **Spec:** DRAFT 1 (2026-11-25) — 13 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdata.py`](../../probes/basic/spec/kdata.py), with DATA's, READ's and RESTORE's cases
-> together; it reads the screen); every rule is executable, every recorded output is read by one, and
-> every rule is pinned by a control of its own. Not yet reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. No
-> known difference (the line a bad item's error names, fixed 2026-10-10).
-> Numbers like `1.5` read correctly since 2026-10-09.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -77,7 +67,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_data.out`](../../evidence/kwdoc_data.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+No known difference in behaviour.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 8 checks of `DATA` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
+- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 13 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kdata.py`](../../probes/basic/spec/kdata.py), with DATA's, READ's and RESTORE's cases
+> together; it reads the screen); every rule is executable, every recorded output is read by one, and
+> every rule is pinned by a control of its own. Not yet reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -96,8 +105,7 @@ on its own cases.
 
 **Evidence.** One probe, [`probes/basic/spec/kdata.py`](../../probes/basic/spec/kdata.py): it reads the SCREEN, as
 [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
-and the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate
-difference -- read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
+and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 the one interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen. Run file
 [`evidence/KDA_run1.out`](../../evidence/KDA_run1.out) (JSON, 2026-11-25).
 - **[KDA FX *i*]** (DATA), the lines typed after NEW / CLS:
@@ -136,17 +144,6 @@ interpreter and runs over the reference's cases: “unquoted trailing spaces are
 | **R-DATA-TYPE** Text read into a number is error 2 (Syntax error) -- reported in the DATA line, not the READ's. | 1 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-No known difference in behaviour.
-
-The rung not yet proven is **RAM usage**.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 8 checks of `DATA` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 
@@ -207,11 +204,6 @@ The same. All 8 checks of `DATA` in the keyword list give the VG-8020's answer o
 - `data_item` in [basic/data.asm](../../basic/data.asm) finds the next item. The position is one published word, `DATPTR` (`$F6C8`): the end
   of the last item, or the zero in front of a line after `RUN` and `RESTORE`.
   `DATLIN` (`$F6A3`) is the number of the item's line.
-
-## Related concepts
-
-- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
-- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
 
 ## Tests that cover it
 

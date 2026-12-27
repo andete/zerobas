@@ -6,15 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PUT` — write a record to a random-access file (and `PUT SPRITE`, `PUT KANJI`)
 
-> **Status (2026-11-08):** `PUT` starts two statements: `PUT #`, documented
-> here, and `PUT SPRITE`, documented on [`SPRITE`](SPRITE.md). One recorded
-> difference for `PUT #`: the single record 4294967295 (below); one open
-> item, a disk swapped before `CLOSE`. Record
-> numbers follow the CF-3300 across the rest of its range since 2026-11-04.
-> A `PUT` without a record number writes the next record, as on
-> the CF-3300, since 2026-10-09.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference). `PUT` starts two
+> statements: `PUT #`, described here, and `PUT SPRITE`, described on [`SPRITE`](SPRITE.md).
 
 ## Summary
 

@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `POINT` — the colour of one pixel
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -54,15 +51,6 @@ the pair an offset from the last point drawn.
 The errors measured for `POINT` on the reference are {2, 13}, the same on
 both machines.
 
-## On MSX2 and up
-
-`POINT` also reads in `SCREEN 4` to `8`: 0 to 15 in `SCREEN 5` and `7`, 0 to 3 in `SCREEN 6`, 0 to 255 in `SCREEN 8`, from the active page. Outside the
-screen it is -1: from x = 256 (512 in `SCREEN 6` and `7`) and from y = 212.
-
-Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
-([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
-drawing statements; `make drawstmt2-acceptance`). The dot is read by the BIOS (`SCALXY`, `MAPXYC` and `READC`), on MSX1 as well.
-
 ## Example
 
 ```
@@ -93,7 +81,18 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**.
+## On MSX2 and up
+
+`POINT` also reads in `SCREEN 4` to `8`: 0 to 15 in `SCREEN 5` and `7`, 0 to 3 in `SCREEN 6`, 0 to 255 in `SCREEN 8`, from the active page. Outside the
+screen it is -1: from x = 256 (512 in `SCREEN 6` and `7`) and from y = 212.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The dot is read by the BIOS (`SCALXY`, `MAPXYC` and `READC`), on MSX1 as well.
+
+## Related concepts
+
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 
@@ -117,10 +116,6 @@ The one rung not yet proven is **RAM usage**.
 
 `ev_f_point` in [basic/graphics.asm](../../basic/graphics.asm) parses the point and answers −1 off screen; the BIOS's `MAPXYC` and
 `READC` find the pixel and its colour.
-
-## Related concepts
-
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

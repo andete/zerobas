@@ -123,7 +123,7 @@ PROLOGUE = "@prologue:"
 PAGE1 = 0x4000
 
 
-MAIN_TOP = "cbios/src/main_msx1_eu_basic.asm"
+MAIN_TOP = "cbios/src/main_msx1_eu.asm"
 
 class Spans:
     """The span model for one build."""

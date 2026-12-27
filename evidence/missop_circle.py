@@ -82,7 +82,7 @@ def main():
             cfg["machine"], [("direct", ['10 PRINT"[";7;0;"]"', "RUN"])],
             batch=False, boot=cfg["boot"], step=3.0, cap_gap=8.0, timeout=300.0)
         scr = caps[0] or ""
-        ok = "zerobas version" in scr and "clean-room" in scr
+        ok = "C-BIOS BASIC version" in scr and "Free software" in scr
         print(f"  banner   {'PRESENT' if ok else '🔴 GONE'}  "
               f"(marker {face(caps[0])!r})")
         if not ok:

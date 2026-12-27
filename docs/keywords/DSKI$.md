@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DSKI$` — read a raw disk sector
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference: a sector number past the end of the disk (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -94,7 +90,9 @@ same crafted disk: neither shape arises on an intact disk.
 `DSKI$(0,9999)` agrees (no error on either machine), so the rule behind the
 difference is not yet known.
 
-The one rung not yet proven is **RAM usage**.
+## Related concepts
+
+- [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy, one drive
 
 ## What we found, and how
 
@@ -133,10 +131,6 @@ The one rung not yet proven is **RAM usage**.
   foreign BASIC such as the VG-8020's (since 2026-12-04; it called back into
   zerobas's own evaluator before).
 - Design and measurements: [spec-basic-dskio.md](../spec-basic-dskio.md).
-
-## Related concepts
-
-- [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy, one drive
 
 ## Tests that cover it
 

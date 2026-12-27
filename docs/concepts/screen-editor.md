@@ -10,8 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > the VG-8020, and with the CF-3300 wherever it was asked too: typing, the cursor
 > keys, INS / DEL / BS, the CTRL editing keys, TAB, the function keys, and reading
 > a line that spans several rows back when RETURN is pressed. No TIER 1–3 item
-> is open at the BASIC level. The one visible difference there is the prompt,
-> which reads `ZB` by decision (below). **The BIOS calls underneath (2026-11-17)
+> is open at the BASIC level. **The BIOS calls underneath (2026-11-17)
 > do have open items, TIER 1 and 3 among them** (the key line's labels and row,
 > DSPFNK's scroll, PINLIN's start, the boot-time key strings). They are listed
 > per call in [docs/bios/index.md](../bios/index.md)'s differences column, and
@@ -192,13 +191,6 @@ The editing keys cannot be typed by that checker; the gates below cover them.
 
 ## Differences from the reference
 
-- **The prompt reads `ZB`, not `Ok`.** Joost kept it on 2026-09-01 as the sign
-  that this is not the reference machine, and on 2026-09-24 gave it the
-  reference's layout: *"the ZB prompt stays, but it should have the crlf like
-  the OK prompt of the reference."* So it sits alone on its row, like `Ok`, and
-  appears in the same places (after a command or an error, not after a stored
-  line). The one place an editing key notices: CTRL+B from the start of a line
-  lands on `ZB` where the reference lands on `Ok`.
 - **Not measured on the reference:** CTRL with the keys outside the main block
   (keypad, cursor and special keys); CTRL+F from one row of a wrapped line to
   the next (the reading was not valid on either machine); how many rows the

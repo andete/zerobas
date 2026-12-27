@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `EXP` — e raised to a power
 
-> **Spec:** DRAFT 1 (2026-11-24) — 329 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 11 findings, 8 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
->
-> **Status (2026-12-26):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference (below), deliberate: the last printed digits.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -80,7 +71,32 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_exp.out`](../../evidence/kwdoc_exp.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+- **The digits differ, and zerobas's are the accurate ones, by design** (Joost, 2026-07-13). Both machines hold
+  R-EXP-SMALL / -POS / -NEG: zerobas within 2.4 units of the 14th digit of e^x on every argument measured (an
+  observation, `ktrans_controls.py --zb`, not a rule), the VG-8020 within 2.5 for |x| <= 1, 472 above 1 and 39,533
+  below -1 (EXP(1) 2.7182818284588 there, 2.7182818284591 here, the true value 2.71828182845905;
+  EXP(-2) .13533528329591 there, .13533528323661 here, the true value .135335283236613). Matching the reference
+  would mean building its error in on purpose ([spec-basic-mathacc.md](../spec-basic-mathacc.md)).
+
+`EXP` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `EXP` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 329 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 11 findings, 8 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -160,22 +176,6 @@ type and bytes on both machines, or the loader refuses the run.
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-- **The digits differ, and zerobas's are the accurate ones, by design** (Joost, 2026-07-13). Both machines hold
-  R-EXP-SMALL / -POS / -NEG: zerobas within 2.4 units of the 14th digit of e^x on every argument measured (an
-  observation, `ktrans_controls.py --zb`, not a rule), the VG-8020 within 2.5 for |x| <= 1, 472 above 1 and 39,533
-  below -1 (EXP(1) 2.7182818284588 there, 2.7182818284591 here, the true value 2.71828182845905;
-  EXP(-2) .13533528329591 there, .13533528323661 here, the true value .135335283236613). Matching the reference
-  would mean building its error in on purpose ([spec-basic-mathacc.md](../spec-basic-mathacc.md)).
-
-The one rung not yet proven is **RAM usage**: `EXP` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `EXP` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -231,10 +231,6 @@ The same. All 5 checks of `EXP` in the keyword list give the VG-8020's answer on
   never the reference's.
 - The design notes are in
   [mathpack.md](../mathpack.md) §4.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

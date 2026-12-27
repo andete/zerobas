@@ -42,17 +42,13 @@ import paint_stopwatch as sw                                       # noqa: E402
 MARGIN = 0.03
 
 # label: (pinned zb seconds, date, why this number)
+# The rule since 2026-12-24 is "never slower than the reference": BASIC was rewritten to the reference's size, and PAINT gave up the
+# whole-cell scan that made it four times as fast. A pin plus its margin stays under the faster of the two references.
 PINS = {
-    "paint.flood":  (3.595617,  "2026-10-20", "D-PAINTCELL: the neighbour-row scan answers a "
-                                "whole cell from one pattern/colour read; was 30.922748 "
-                                "(2026-09-16), 2.10x the VG-8020 -> 0.24x"),
-    "paint.circle": (1.454911,  "2026-10-20", "same run; was 7.708053, 1.98x -> 0.37x"),
-    "circle":       (0.267453,  "2026-11-03", "RE-PINNED +10.9 % ON PURPOSE: the sub "
-                                "ROM's D-REREAD batch 2 folded CIRCLE's eight unrolled "
-                                "mirror emits into a table loop (~75 B for D-SUB2RETIRE; "
-                                "ROM space before speed, Joost 10-20); still 0.65x the "
-                                "references. Was 0.241185 (2026-10-20), 0.254279 before"),
-    "line":         (0.114851,  "2026-10-20", "faster than both references (was 0.123786)"),
+    "paint.flood":  (14.087301, "2026-12-27", "0.96x the VG-8020; was 3.595617 (2026-10-20) before the rewrite"),
+    "paint.circle": (3.656041,  "2026-12-27", "0.94x; was 1.454911"),
+    "circle":       (0.309464,  "2026-12-27", "0.76x; was 0.267453"),
+    "line":         (0.112349,  "2026-12-27", "0.83x; was 0.114851"),
 }
 
 

@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `LOCATE` — move the text cursor
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -96,9 +93,11 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**: `LOCATE` moves free memory the
-same way on both machines, but the set of documented work-area cells each one
-writes is not the same.
+`LOCATE` takes the same amount of free memory on both machines.
+
+## Related concepts
+
+- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
 
 ## What we found, and how
 
@@ -130,10 +129,6 @@ writes is not the same.
 ## Where it lives
 
 `ex_locate` in [basic/locate.asm](../../basic/locate.asm). The cursor moves with the BIOS's [`POSIT`](../bios/POSIT.md), as on the references.
-
-## Related concepts
-
-- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
 
 ## Tests that cover it
 

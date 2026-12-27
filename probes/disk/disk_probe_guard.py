@@ -20,15 +20,16 @@ FRE and DSKF are POKEd to $A000 / $A002 by typed lines and read back from RAM ($
 Disk BASIC); openMSX's get_screen reads nothing on zerobas after BASIC at A> (a probe artefact, D-DISKROMHOST).
 
 Rows: N = 0, 16, 300, 439, 456, 473 (the CF-3300's largest, CLAIM_NMAX) and 474 must ALL be SAME as the CF-3300
-(D-CLAIM473, 2026-11-27: zerobas follows up to 473 and declines at 474 as the CF-3300 ends up doing -- at the
-BASIC prompt HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive; until then it declined from 440, a KNOWN
+(D-CLAIM473, 2026-11-27: zerobas follows up to 473 and declines at 474 as the CF-3300 does -- at the
+end HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive; until then it declined from 440, a KNOWN
 row). Past NMAX the two 20 s readings (HIMEM and $0006 at A>) are left out: the CF-3300 is mid-decline then (HIMEM
 $F1BF - N, $0006 garbage, AE_claim473_guard1.out), a transient. Instrument checks: up to NMAX the CF-3300 must
 install and read HIMEM $F195 - N at its H.RUNC entry; past NMAX it must DECLINE with HIMEM $F380 - N there (the
 claimer claimed exactly N), else exit 2. The 474 rows are KNOWN: the disk ROM declines as the CF-3300 does (FB21,
-HIMEM at H.RUNC and at the prompt, SLTWRK all SAME), but with no disk ROM to rebuild it the CF-3300 leaves MEMSIZ and
-STKTOP under the old HIMEM ($F168 / $F0A0) until the next `CLEAR n`, where zerobas lays them out under the claim at once
-(cartclaim-acceptance) -- so MEMSIZ, STKTOP and FRE differ, and the row FAILS if anything else does.
+HIMEM at H.RUNC and at the end, SLTWRK all SAME), and then the CF-3300 starts again and again (measured
+2026-12-27; probably because a file buffer's first byte then falls on a return address of its start-up). zerobas starts BASIC, laid out under the claim
+(cartclaim-acceptance), as the VG-8020 starts with the same cartridge -- so MEMSIZ, STKTOP and FRE differ, and the row FAILS if
+anything else does.
 
 Clean room: typed keys in; only RAM cells out -- published work-area cells, MSX-DOS's $0006 and the two POKEd
 words, read from the RAM slot RAMAD0 ($F341) names. Breakpoints sit on RAM addresses only (the H.RUNC hook $FECB,

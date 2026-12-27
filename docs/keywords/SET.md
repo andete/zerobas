@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SET` — always refused on an MSX1; settings on MSX2 and up
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -60,6 +57,10 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_set.out`](../../evidence/kwdoc_set.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
 ## On MSX2 and up
 
 `SET` has a job there. It moves the picture or changes a setting; most settings go to the clock chip's memory, which a battery
@@ -85,7 +86,7 @@ keeps, and count again after a reset.
 - `SET SCROLL` works in every screen mode. The picture moves when all numbers are read, so an error leaves it where it was. A new
   screen mode ends the scroll, and `CLS` and a `WIDTH` that keeps the mode do not
   ([`yjkstmt2_probe.out`](../../evidence/yjkstmt2_probe.out), three machines; `make yjkstmt2-acceptance`).
-- `SET PROMPT` works at once. Without one, zerobas's prompt is `ZB` where the references have `Ok`.
+- `SET PROMPT` works at once. Without one, the prompt is `Ok`.
 
 At the next start the machine uses what was kept ([`bootset_probe.out`](../../evidence/bootset_probe.out), three machines;
 `make bootset-acceptance`):
@@ -101,12 +102,6 @@ and the FS-A1GT; zerobas's MSX2 test machine gives
 the same answers ([`setstmt2_probe.py`](../../evidence/setstmt2_probe.py), [`setstmt2_probe.out`](../../evidence/setstmt2_probe.out); `make setstmt2-acceptance`).
 The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
-
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 

@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLOAD` — load a BASIC program from cassette
 
-> **Status (2026-10-11):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. No known
-> divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -80,16 +76,20 @@ same search — `CLOAD"ZR"` reading `Skip :ZQ` and `Found:ZR`, and bare `CLOAD`
 reading `Found:ZQ` — is a row of `make kwsweep`, run against the VG-8020 with
 that two-program tape.
 
-## On a turbo R
-
-A turbo R has no cassette port: `CLOAD` is a `Syntax error` there, on the FS-A1GT and on zerobas
-([the turbo R's own statements](../concepts/turbor-statements.md)).
-
 ## Differences from the reference
 
 None known.
 
 **Every error** and **RAM usage** are not yet proven.
+
+## On a turbo R
+
+A turbo R has no cassette port: `CLOAD` is a `Syntax error` there, on the FS-A1GT and on zerobas
+([the turbo R's own statements](../concepts/turbor-statements.md)).
+
+## Related concepts
+
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 
 ## What we found, and how
 
@@ -150,10 +150,6 @@ None known.
 - The search, `cas_find` there: behind each header tone the first ten bytes must be the type; at the first that is not, the next tone is looked
   for. So a file's data is passed without a look at what is in it.
 - The tape signal itself: [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm).
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 
 ## Tests that cover it
 

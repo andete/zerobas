@@ -6,17 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `ATN` — the arctangent of a number
 
-> **Spec:** DRAFT 1 (2026-11-24) — 329 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 5 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> difference (below): the last printed digit of some results; a zero
-> result's bytes agree since D-TRANSZERO, and survive `*` since D-ZEROMUL.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -75,7 +65,33 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_atn.out`](../../evidence/kwdoc_atn.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+- **The last digit of some results differs, and neither side is always right.** Both machines hold R-ATN-NEAR
+  (within 3 units of the 14th digit of atan x): the VG-8020's worst is 2.7 units (ATN(1.0471975511966#)) and
+  zerobas's 2.7 too (ATN(.693147!)) -- so the 2-unit target of Joost's 2026-07-13 sign-off (the reference's own worst
+  case as it was then measured) is met by neither machine on the wider matrix; a control shows "within 2 units" is
+  false on 3 of the reference's cases. `ATN(1)` prints .78539816339745 there and .78539816339744 here; the true
+  value is .785398163397448 ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §11.10,
+  [spec-basic-mathacc.md](../spec-basic-mathacc.md)).
+
+`ATN` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 3 checks of `ATN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 329 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 5 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -149,23 +165,6 @@ type and bytes on both machines, or the loader refuses the run.
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-- **The last digit of some results differs, and neither side is always right.** Both machines hold R-ATN-NEAR
-  (within 3 units of the 14th digit of atan x): the VG-8020's worst is 2.7 units (ATN(1.0471975511966#)) and
-  zerobas's 2.7 too (ATN(.693147!)) -- so the 2-unit target of Joost's 2026-07-13 sign-off (the reference's own worst
-  case as it was then measured) is met by neither machine on the wider matrix; a control shows "within 2 units" is
-  false on 3 of the reference's cases. `ATN(1)` prints .78539816339745 there and .78539816339744 here; the true
-  value is .785398163397448 ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §11.10,
-  [spec-basic-mathacc.md](../spec-basic-mathacc.md)).
-
-The one rung not yet proven is **RAM usage**: `ATN` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 3 checks of `ATN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -214,10 +213,6 @@ The same. All 3 checks of `ATN` in the keyword list give the VG-8020's answer on
   project's own polynomial, never the reference's.
 - The design notes are in
   [mathpack.md](../mathpack.md) §3.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

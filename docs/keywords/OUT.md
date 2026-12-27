@@ -6,12 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `OUT` — write a byte to an I/O port
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence in
-> `OUT` itself; one recorded difference when a program reads back the sound
-> chip (see [`INP`](INP.md)).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -54,9 +49,7 @@ Both arguments are required.
 | `OUT` | error 24, `Missing operand` |
 | `OUT &H2F`, `OUT &H2F,1,1` | error 2, `Syntax error` |
 
-The error set recorded for `OUT`'s every-error rung is {2, 5, 13, 24}; the
-`Overflow` rows are measured separately, by the argument-range gate. Both
-machines agree on all of them.
+Both machines raise the same errors here.
 
 ## Example
 
@@ -92,9 +85,7 @@ register 14 instead when an interrupt lands in between; zerobas's interrupt
 never changes the register select. Recorded on 2026-09-24 (D-PSGLATCH) and not
 filed as work — the details are on the [`INP`](INP.md) page.
 
-The one rung not yet proven is **RAM usage**: an `OUT` uses the same amount of
-free memory on both machines, but the work-area cells each one writes along
-the way differ.
+An `OUT` takes the same amount of free memory on both machines.
 
 ## What we found, and how
 

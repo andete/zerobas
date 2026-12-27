@@ -30,7 +30,7 @@ proc fin {} { binary scan [debug read_block VRAM $::b0 256] cu* v; set n 0; set 
 after time 60 exit'''.replace("OUT",out).replace("CASES"," ".join("{%d %d %d %d %d}"%c for c in cs))
     open(td+"/s","w").write(t); r=subprocess.run(omsx_preflight.guarded(["openmsx","-machine",m,"-script",td+"/s"]),capture_output=True,text=True,timeout=60,env=env)
     return cs,[l.split() for l in open(out).read().splitlines()] or r.stderr[-300:]
-with ThreadPoolExecutor(2) as p: (cs,a),(_,b)=p.map(run,["Panasonic_FS-A1WX","zerobas_CBIOS_MSX2+_JP"])
+with ThreadPoolExecutor(2) as p: (cs,a),(_,b)=p.map(run,["Panasonic_FS-A1WX","zerobas_MSX2P_JP"])
 bad=0; slow=(0,)
 print("# command: python3 evidence/sc10scan_probe.py")
 for c,x,y in zip(cs,a,b):

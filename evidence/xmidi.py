@@ -79,7 +79,7 @@ def complete(lines):
 
 def main():
     what = sys.argv[1]
-    machine = "Panasonic_FS-A1GT" if what == "measure" else "zerobas_CBIOS_MSXTR_JP_DISK"
+    machine = "Panasonic_FS-A1GT" if what == "measure" else "zerobas_MSXTR_JP_DISK"
     got = run(machine)
     for _again in range(3):
         if complete(got):

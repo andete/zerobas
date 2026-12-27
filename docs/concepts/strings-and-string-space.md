@@ -6,12 +6,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Strings and string space — where string values live
 
-> **Status (2026-10-09):** what a program can see agrees with the Philips
-> VG-8020 in every measured case: the size of the string space, what each
-> string costs, when `Out of string space` and `String formula too complex`
-> happen, and where in memory each string lies (one byte excepted, below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the size of the string space, what each string costs, and when `Out of string
+> space` and `String formula too complex` come agree. Two edges of a few bytes are listed
+> [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -139,7 +136,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-- **After `CLEAR n,address` one more byte fits on the VG-8020** (open, TIER 6):
+- **After `CLEAR n,address` one more byte fits on the VG-8020**:
   its `FRETOP` starts one byte above `MEMSIZ` there, until the first
   collection. `CLEAR 20,&HC000:A$=STRING$(21,"X")` works on the VG-8020 and is
   `Out of string space` here.

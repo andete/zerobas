@@ -6,13 +6,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # MSX-DOS — booting DOS, the BDOS, and the way back to BASIC
 
-> **Status (2026-10-21):** zerobas's disk ROM boots MSX-DOS 1 from a system
-> disk and services the BDOS functions DOS 1 programs use, compared with the
-> CF-3300 by standing gates; `A>BASIC` returns to Disk BASIC (since
-> 2026-10-02), and `CALL SYSTEM` goes back to DOS (since 2026-10-09). Not
-> there: BDOS calls through `&HF37D` answer a subset of the functions only.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the disk ROM starts MSX-DOS 1 from a system disk and serves its programs as the
+> CF-3300 does; `A>BASIC` and `CALL SYSTEM` go back and forth. The differences are listed
+> [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -213,16 +209,8 @@ area on both machines.
 - **`CALL SYSTEM` after a data-disk start with the DOS disk put in later**: the
   CF-3300 restarts Disk BASIC; zerobas answers `Illegal function call`
   (D-SYSLATE).
-- **BDOS through `&HF37D`** does not yet answer the random record functions,
-  file size and the block write (`&H21`-`&H24`, `&H26`, `&H28`), which both
-  references answer from BASIC; a rename's `?` in the new name is taken
-  literally (unmeasured on the references); and
-  three it answers come out differently there — closing a file that was never
-  opened, a sequential read from one, and the block read's counts
-  ([`bdosset_run.out`](../../evidence/bdosset_run.out)). It also uses the sector buffers BASIC's open
-  files use, without saving them: the buffer audit of 2026-09-24 (TODO.md)
-  names it as the one crossing that cannot be guarded, because the caller is
-  the user's machine code.
+- **A program that calls `&HF37D` from BASIC** gets every function a DOS program gets: both go through one table. What
+  differs per function is on that function's page ([the BDOS functions](../../disk/docs/README.md)).
 - **A block write of zero records before the end of a file** (`&H26` with
   HL=0, which shrinks it): zerobas sets the new size and frees the rest of
   the chain, so the following close succeeds; the CF-3300 leaves the chain
@@ -231,7 +219,8 @@ area on both machines.
   from the FCB; the CF-3300 sets the field to 1. Deliberate; the gate excuses
   those bytes.
 - **After `A>BASIC`** the CF-3300 shows its BASIC banner, 23430 bytes free and
-  `Disk BASIC version 1.0`; zerobas shows its own banner and its `ZB` prompt.
+  `Disk BASIC version 1.0`; zerobas shows its own two lines in place of the first,
+  the same number and its own line for Disk BASIC.
 
 ## What we found, and how
 

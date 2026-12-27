@@ -10,6 +10,7 @@
 ;   * the cartridge stays mapped in PAGE 2 for good;
 ;   * TXTTAB = TEXT + 1 (the program's first line; TEXT holds its 0 byte);
 ;   * the variables start at $C000 (VARTAB), the first byte past the ROM;
+;   * BASROM = the high byte of TXTTAB, and stays that after the program has ended (probes/basic/basic_probe_startprogs.py);
 ;   * it runs in the screen it finds, without the title and the function-key line: SCREEN 1 at WIDTH 29 as the BIOS
 ;     leaves it, or the start-up screen when there is a disk ROM; at END the prompt follows, the program still
 ;     LIST-able from the ROM.
@@ -45,6 +46,34 @@ brom_run:
                 ld      hl,($8008)          ; its TEXT word
                 inc     hl
                 ld      (TXTTAB),hl         ; the program starts at TEXT + 1
+                ld      a,h
+                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
                 ld      hl,$C000            ; as on the references (measured)
                 ld      (VARTAB),hl
                 jp      run_prog
+
+; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
+; With a program from a cartridge (BASROM) it counts as an empty line.
+inp_inlin:
+                call    INLIN
+                jr      inp_brk
+inp_qinlin:
+                call    QINLIN
+inp_brk:
+                ret     nc
+                ld      a,(BASROM)
+                or      a
+                ret     nz
+                jp      isc_brk
+
+; boot_lay -- the start-up behind H.RUNC. The memory is laid out again, for a disk ROM or a cartridge may have lowered HIMEM, and the
+; rest runs on a stack below what it now owns. The stack of before is where file buffers may come now, and clearing those would
+; change a return address, so the stack is in the line buffer meanwhile (probes/basic/basic_probe_cartclaim.py).
+; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower. mem_layout (basic/main.asm) keeps BASIC below the disk ROM's cells
+; when CLEAR raises HIMEM. Evidence: evidence/himem_probe.py.
+boot_lay:
+                ld      sp,BUF + 258
+                call    mem_boot
+                ld      sp,(SAVSTK)         ; 2 under STKTOP, for the zero word is there that ends the search for a frame
+                call    ctl_reset
+                jp      boot_main

@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `MERGE` — add the lines of a text file to the program
 
-> **Status (2026-11-06):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -89,7 +86,10 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 None is known.
 
-The one rung not yet proven is **RAM usage**.
+## Related concepts
+
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
+- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## What we found, and how
 
@@ -156,11 +156,6 @@ The one rung not yet proven is **RAM usage**.
 - The name: `file_name` in [basic/filename.asm](../../basic/filename.asm), one routine for every file statement and for the disk ROM (`$6A0E`).
 - A disk file's bytes come from the disk ROM one at a time (H.INDS), a tape's from `cas_get` in
   [basic/cload.asm](../../basic/cload.asm).
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
-- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## Tests that cover it
 

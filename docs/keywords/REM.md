@@ -6,17 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `REM` — a comment
 
-> **Spec:** DRAFT 1 (2026-11-25) — 14 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktron.py`](../../probes/basic/spec/ktron.py), with TRON's, TROFF's and REM's cases
-> together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish pass 1
-> acted on (2026-11-25: every rule pinned by a control of its own, 6 more cases); not yet re-reviewed
-> ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors: not applicable · RAM usage not yet proven · every error not yet
-> proven. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -66,7 +56,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_rem.out`](../../evidence/kwdoc_rem.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. The one check of `REM` in the keyword list gives the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 14 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`ktron.py`](../../probes/basic/spec/ktron.py), with TRON's, TROFF's and REM's cases
+> together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish pass 1
+> acted on (2026-11-25: every rule pinned by a control of its own, 6 more cases); not yet re-reviewed
+> ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -83,8 +92,7 @@ The tables are generated from the checks, so a sentence here cannot say more tha
 
 **Evidence.** One probe, [`probes/basic/spec/ktron.py`](../../probes/basic/spec/ktron.py): the trace goes to the
 screen, so the probe reads the SCREEN, as [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with
-`NEW` and `CLS`, types a short program and the commands it names, and keeps the normalised screen (the prompt -- "Ok"
-there, "ZB" here, a deliberate difference -- read as one token). The model is kstop's small BASIC
+`NEW` and `CLS`, types a short program and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
 probe: it types each case and predicts the WHOLE screen. Run file
 [`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON, 2026-11-25).
@@ -120,20 +128,6 @@ probe: it types each case and predicts the WHOLE screen. Run file
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None known.
-
-Two rungs are not yet proven. **Every error**: no error set has been measured,
-since `REM` has no error of its own. **RAM usage**: a `REM` line uses the same
-amount of free memory on both machines, but the two machines write different
-cells of the documented work area while running it.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. The one check of `REM` in the keyword list gives the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] `LIST` / `LLIST` of a comment and `RENUM` around one (the program region); REM inside a `DEF FN`
@@ -159,10 +153,6 @@ copies the comment text verbatim; the statement skipper used by `IF`,
 `tok_skip` in the same file as `ex_rem`, knows that a `REM` runs
 to the end of the line; and `LIST` turns the stored form of `'` back into `'`
 ([basic/list.asm](../../basic/list.asm)).
-
-## Related concepts
-
-- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## Tests that cover it
 

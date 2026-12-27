@@ -6,8 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DEF` — the start of `DEF FN` and `DEF USR`
 
-> **Status (2026-10-09):** `DEF` has no form of its own; it only ever starts
-> `DEF FN` or `DEF USR`, and each is tracked and documented as that statement.
+> `DEF` has no form of its own: it only ever starts `DEF FN` or `DEF USR`, and each is described as that statement.
 
 ## Summary
 

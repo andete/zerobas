@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `BSAVE` — save a block of memory to a file
 
-> **Status (2026-10-11):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. No known
-> divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -95,11 +91,12 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-**Every error** is not yet ticked: re-measured on 2026-10-07 every case of
-`BSAVE`'s error set agrees with the CF-3300
-([`t6enum_b8_zb_1007.out`](../../evidence/t6enum_b8_zb_1007.out)), but the
-keyword sweep does not yet carry a row for each code of each form, which the
-rung requires. **RAM usage** is not yet proven either.
+Every error of `BSAVE` that was measured on the CF-3300 is the same here
+([`t6enum_b8_zb_1007.out`](../../evidence/t6enum_b8_zb_1007.out)).
+
+## Related concepts
+
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 
 ## What we found, and how
 
@@ -160,10 +157,6 @@ rung requires. **RAM usage** is not yet proven either.
   return address `$6E95`, as on the references, and writes the file: `hk_dpbsave` in [disk/kernel.asm](../../disk/kernel.asm) over
   [basic/sv-bsvdisk.inc](../../basic/sv-bsvdisk.inc).
 - Tape: `tap_bsave` in [basic/tapefile.asm](../../basic/tapefile.asm).
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 
 ## Tests that cover it
 

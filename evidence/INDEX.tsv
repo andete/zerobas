@@ -2224,6 +2224,8 @@ evidence/b7b_contract.out	bb626834e977	tools/build_patches.py	--main --cbios ~/p
 evidence/b8_contract.out	d7694764ebd6	tools/build_patches.py	--main --cbios ~/projects/cbios		stated	file
 evidence/b9_contract.out	5b59a6b5f260	tools/build_patches.py	--main --cbios ~/projects/cbios		stated	file
 evidence/b9_kwsweep.out	2b4ecd161ba5	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/badbcd_probe.out	863130603116	evidence/badbcd_probe.py			stated	file
+evidence/badbcd_probe.py	863130603116				n/a	
 evidence/banner_knife.py	e87596449460				n/a	
 evidence/bareform_probe.py	d893b02db755				n/a	
 evidence/barerun.out	766948424b0c				unknown	
@@ -2403,6 +2405,8 @@ evidence/bootpath_autoexec00.out	747c53d53c2a				unknown
 evidence/bootpath_robocop_bdos.out	d7dca9b4285a				unknown	
 evidence/bootset_probe.out	52c2a7b9c614	evidence/bootset_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/bootset_probe.py	52c2a7b9c614				n/a	
+evidence/bootvram_probe.out		evidence/bootvram_probe.py			stated	file
+evidence/bootvram_probe.py					n/a	
 evidence/bootwho_probe.py	a7c4ca85c38a				n/a	
 evidence/bpbrule_media.out	8c938ad5d186				unknown	
 evidence/bpbrule_p8f.out	d7dca9b4285a				unknown	
@@ -2624,12 +2628,12 @@ evidence/clmlst_probe1.out	7bcc49520805				unknown
 evidence/clmlst_probe2.out	7bcc49520805				unknown	
 evidence/clmlst_probe3.out	7bcc49520805	make clmlst-acceptance			inferred	cite:todo/done/D-DSKIOCYL.md
 evidence/cload_ta_probe7.out	ca76bbeb83af				unknown	
-evidence/cloadverr_after.out	66f4b6d3eb86	basic_probe_cloadverr.py			inferred	cite:todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md
+evidence/cloadverr_after.out	66f4b6d3eb86	basic_probe_cloadverr.py			inferred	cite:todo/done/X-ERR-VERIFY-AND-BRK-MSG-ARE.md
 evidence/cloadverr_gate.out	66f4b6d3eb86				unknown	
 evidence/cloadverr_knife.out	66f4b6d3eb86	evidence/cloadverr_knife.py			inferred	name
 evidence/cloadverr_knife.py	66f4b6d3eb86				n/a	
 evidence/cloadverr_probe.py	66f4b6d3eb86				n/a	
-evidence/cloadverr_run.out	66f4b6d3eb86	cloadverr_probe.py			inferred	cite:todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md
+evidence/cloadverr_run.out	66f4b6d3eb86	cloadverr_probe.py			inferred	cite:todo/done/X-ERR-VERIFY-AND-BRK-MSG-ARE.md
 evidence/clockvalid_probe.out	c7145e4d44da	evidence/clockvalid_probe.py		Philips_NMS_8250,Sony_HB-F1XD,Panasonic_FS-A1WX,zerobas_CBIOS_MSX2_EU,zerobas_CBIOS_MSX2+_JP	stated	file
 evidence/clockvalid_probe.py	c7145e4d44da				n/a	
 evidence/closeall_probe.py	ca9ac3f265be				n/a	
@@ -2765,6 +2769,8 @@ evidence/datareset_knife.out	993a8fd8e82b				unknown
 evidence/datareset_probe.out	993a8fd8e82b	evidence/datareset_probe.py			inferred	name
 evidence/datareset_probe.py	993a8fd8e82b				n/a	
 evidence/dataspan_measure.py	98c0d14b2359				n/a	
+evidence/datedit_probe.out	767a00ed2014	evidence/datedit_probe.py			stated	file
+evidence/datedit_probe.py	767a00ed2014				n/a	
 evidence/datlin_probe.py	b709d62faee6				n/a	
 evidence/datlin_run.out	b709d62faee6	evidence/datlin_probe.py		Philips_VG_8020	stated	file
 evidence/datptr_probe.out	993a8fd8e82b	evidence/datptr_probe.py			inferred	name
@@ -2947,6 +2953,8 @@ evidence/disklook.py	747c53d53c2a				n/a
 evidence/diskmount_machine_edit.py	99719bc97a0f				n/a	
 evidence/diskngram.py	adcfe8ae457b				n/a	
 evidence/diskreads_probe.py	3f4d9c7a71ab				n/a	
+evidence/diskstmtspeed_probe.out	f6c8f84227f1	evidence/diskstmtspeed_probe.py			stated	file
+evidence/diskstmtspeed_probe.py	f6c8f84227f1				n/a	
 evidence/diskswap.ses	142c792a83a7				unknown	
 evidence/diskswap_cf.out	142c792a83a7				unknown	
 evidence/diskswap_zb.out	142c792a83a7				unknown	
@@ -3079,6 +3087,8 @@ evidence/dskent_both3.out	53ab1db18f55				unknown
 evidence/dskent_drvtbl.out	af8a8b85cd89				unknown	
 evidence/dskfmt_acc.out	a3d96d015d7d				unknown	
 evidence/dskfmt_stock2.out	6f986d363f91				unknown	
+evidence/dskfopen_probe.out	8cfde0450bb2	evidence/dskfopen_probe.py		National_CF-3300	stated	file
+evidence/dskfopen_probe.py	8cfde0450bb2				n/a	
 evidence/dskfslow_probe.py	ba0a151439b9				n/a	
 evidence/dskiarg/dskiarg_ref.py	3a00e3ab80b6				n/a	
 evidence/dskiarg/ref.out	3a00e3ab80b6				unknown	
@@ -3156,7 +3166,7 @@ evidence/errtext_probe.py	5f384b7b6050				n/a
 evidence/evalcell_probe.out	3d6569e79ca1	evidence/evalcell_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/evalcell_probe.py	3d6569e79ca1				n/a	
 evidence/evaldepth_probe.py	ef186d14ac75				n/a	
-evidence/evalmix_run.out	7baa6a85810c	probes/basic/basic_probe_evalmix.py	Philips_VG_8020		stated	file
+evidence/evalmix_run.out	7baa6a85810c	probes/basic/basic_probe_evalmix.py	Philips_VG_8020	Philips_VG_8020	stated	file
 evidence/evalslope_after.out	de3a0e508ef6	probes/basic/basic_probe_logicops.py			inferred	cite:basic/expr.asm
 evidence/evalslope_before.out	de3a0e508ef6				unknown	
 evidence/evalslope_probe.py	de3a0e508ef6				n/a	
@@ -3646,6 +3656,8 @@ evidence/i2_frame.py	559e15dbfa52				n/a
 evidence/i2_input_notes.md	1fe02d277dc5				n/a	
 evidence/i2_pinmap.py	f25ad594722d				n/a	
 evidence/idioms.out	64dfc6bd5f15	probes/basic/basic_probe_idioms.py			stated	file
+evidence/idiv_probe.out	f6c8f84227f1	evidence/idiv_probe.py			stated	file
+evidence/idiv_probe.py	f6c8f84227f1				n/a	
 evidence/iffread_journal_noseed.out	01503928f7c4				unknown	
 evidence/iffread_journal_seed.out	01503928f7c4				unknown	
 evidence/ifgoto_after.out	d43b2bd398d6				unknown	
@@ -3718,6 +3730,8 @@ evidence/iscntc_run8.out	e86da8e7d36e				unknown
 evidence/isrprof_probe.py	629d36b0671d				n/a	
 evidence/isrprof_runs.out	629d36b0671d	isrprof_probe.py			inferred	cite:todo/open/X-STEP-9-RE-OPENED-WITH-AN.md
 evidence/iyclobber.out	64903472fe19				unknown	
+evidence/joinorder_probe.out		evidence/joinorder_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/joinorder_probe.py					n/a	
 evidence/jr_mapper.py	5f5bf007a784				n/a	
 evidence/jr_mapper_disk.py	68a6d298679e				n/a	
 evidence/k5c11_probe.py	f24a748890a2				n/a	
@@ -4219,6 +4233,8 @@ evidence/mksd_knives.py	7bf799c356ee				n/a
 evidence/mksd_probe.py	7bf799c356ee				n/a	
 evidence/modeorder_probe.out	0e9920e3b478	evidence/modeorder_probe.py			stated	file
 evidence/modeorder_probe.py	0e9920e3b478				n/a	
+evidence/modes_probe.out	943e909090cb	evidence/modes_probe.py		Philips_VG_8020	stated	file
+evidence/modes_probe.py	943e909090cb				n/a	
 evidence/motorram_probe.py	7ffac57d2bcd				n/a	
 evidence/move_routine.py	01a3350ddb05				n/a	
 evidence/movescout.py	61b850fc03b2				n/a	
@@ -4316,6 +4332,10 @@ evidence/officialcell_probe.py	5f2e0e5e6fb6				n/a
 evidence/officialram_inventory.out	1db183911eb2	evidence/officialram_inventory.py			inferred	name
 evidence/officialram_inventory.py	1db183911eb2				n/a	
 evidence/okstore_probe.py	9316425d840f				n/a	
+evidence/oldedges_probe.out	8cfde0450bb2	evidence/oldedges_probe.py			stated	file
+evidence/oldedges_probe.py	8cfde0450bb2				n/a	
+evidence/oldfacts_probe.out	767a00ed2014	evidence/oldfacts_probe.py			stated	file
+evidence/oldfacts_probe.py	767a00ed2014				n/a	
 evidence/ondom_probe.py	beb19b0a4f49				n/a	
 evidence/onerrarm_probe.py	29c4b69b9bfa				n/a	
 evidence/onerrgo_knives.py	e6b49fb247a5				n/a	
@@ -4585,6 +4605,8 @@ evidence/progladder_marks3.out	e63a8bcf5fef				unknown
 evidence/prologue_flatten.py	98c0d14b2359				n/a	
 evidence/prologue_knives.py	98c0d14b2359				n/a	
 evidence/prompt.out	60a29c068338	probes/basic/basic_probe_prompt.py			stated	file
+evidence/prompttraps_probe.out	8cfde0450bb2	evidence/prompttraps_probe.py			stated	file
+evidence/prompttraps_probe.py	8cfde0450bb2				n/a	
 evidence/prstr2x_measure.bas	84084f595fb3				n/a	
 evidence/prstrfn_measure.bas	91836d85a864				n/a	
 evidence/prstrfn_measure.out	91836d85a864				unknown	
@@ -4830,6 +4852,8 @@ evidence/savetrap_probe.py	8ab05e190210				n/a
 evidence/savetrap_run.out	8ab05e190210				unknown	
 evidence/sc10scan_probe.out	33b78f7d9070	evidence/sc10scan_probe.py			stated	file
 evidence/sc10scan_probe.py	33b78f7d9070				n/a	
+evidence/scankskip_probe.out	863130603116	evidence/scankskip_probe.py		Philips_VG_8020	stated	file
+evidence/scankskip_probe.py	863130603116				n/a	
 evidence/scr1prompt_probe.py	598c51f0878b				n/a	
 evidence/scr3sweep_probe.py	6fcdeb78bb56				n/a	
 evidence/scr3sweep_run.out	6fcdeb78bb56				unknown	
@@ -4862,6 +4886,8 @@ evidence/seam_classify.py	9f53c978be0d				n/a
 evidence/seamscout.py	727e72b565f5				n/a	
 evidence/seedhole2_knives.py	206101ac7fea				n/a	
 evidence/seedprose_knives.py	ec86a4727e67				n/a	
+evidence/selectkey_probe.out	767a00ed2014	evidence/selectkey_probe.py			stated	file
+evidence/selectkey_probe.py	767a00ed2014				n/a	
 evidence/selector_probe.py	36f39a23e51d				n/a	
 evidence/sentinel_screen_diff.py	53f39e5bc115				n/a	
 evidence/sentinel_text_diff.py	0af70b305bf0				n/a	
@@ -4943,6 +4969,8 @@ evidence/space_place.py	98af2b723474				n/a
 evidence/space_profile.py	ac788b8eceb5				n/a	
 evidence/spclamp_probe.py	8bb16baed640				n/a	
 evidence/speedprof_rig.py	130e2803284c				n/a	
+evidence/speedrest_probe.out	f6c8f84227f1	evidence/speedrest_probe.py			stated	file
+evidence/speedrest_probe.py	f6c8f84227f1				n/a	
 evidence/spmerge_deffn_clean.out	55450e28c819	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/spmerge_deffn_patched.out	55450e28c819	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/spmerge_drain_after.out	03452ff4b846				unknown	

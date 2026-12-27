@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; island-0160.asm -- island 2: BASIC code in C-BIOS's padding after its jump table ($018C..$01FF).
-; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main_msx1_eu_basic.asm places it).
+; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main.asm places it).
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC

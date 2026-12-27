@@ -153,7 +153,7 @@ the top 64 KB on both) [XD]. Otherwise none in any measured output of the 40 + 1
 S1990 registers, $FCB1, $FFFD, work-area changes, GETCPU, active CPU — beyond interrupt-timing cells and ±2 timer ticks
 [XC 0-39]. The boot switches to R800 DRAM later on the FS-A1GT (13.2 s vs 11.4 s) [XB].
 
-**C-BIOS / zerobas:** the turbo R build (`cbios/src/turbor.asm`, on `zerobas_CBIOS_MSXTR_JP_DISK`) agrees with the FS-A1GT in
+**C-BIOS / zerobas:** the turbo R build (`cbios/src/turbor.asm`, on `zerobas_MSXTR_JP_DISK`) agrees with the FS-A1GT in
 every field above, case for case, and starts a disk on the Z80 (`make msxtr-acceptance`). Two things differ. DRAM mode does not copy the ROM to RAM: the
 machine's mapper is an ordinary one, so no segment refuses writes. And at cartridge INIT ($FFFD) holds $FF00, not $F054.
 

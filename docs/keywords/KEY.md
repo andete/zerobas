@@ -6,12 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `KEY` — function-key texts and the function-key line
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference: one work-area cell reads differently while the key line is on
-> (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -113,9 +108,6 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**: the set
-of documented work-area cells each machine writes is not the same.
-
 ## On MSX2 and up
 
 The same statement, on three machines and on zerobas's MSX2 test machine
@@ -130,6 +122,13 @@ The same statement, on three machines and on zerobas's MSX2 test machine
 - In `SCREEN 2` and up nothing is drawn, but `KEY ON` and `KEY OFF` still
   count: the line appears, or stays away, at the next text screen.
 - `KEY ON` draws the line through the sub-ROM's own entry (`$011D`).
+
+## Related concepts
+
+- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
+- [ROM layout](../concepts/rom-layout.md) — how zerobas is put together
+- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 
@@ -184,13 +183,6 @@ The same statement, on three machines and on zerobas's MSX2 test machine
 `ex_key` in [basic/key.asm](../../basic/key.asm) reads the statement, and `key_text` there stores the text; `key_list` in [basic/screen.asm](../../basic/screen.asm) prints `KEY LIST`. The ten default texts and
 the line itself are the BIOS's: [`INIFNK`](../bios/INIFNK.md), [`DSPFNK`](../bios/DSPFNK.md), [`ERAFNK`](../bios/ERAFNK.md) and
 [`FNKSB`](../bios/FNKSB.md). SHIFT is followed by [`CHSNS`](../bios/CHSNS.md), as on the references.
-
-## Related concepts
-
-- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
-- [ROM layout](../concepts/rom-layout.md) — how zerobas is put together
-- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

@@ -36,14 +36,15 @@ BIOS entry points — and those are where a real MSX has them.
 
 | slot | page 0 `$0000` | page 1 `$4000` | pages 2–3 |
 |---|---|---|---|
-| 0 | C-BIOS + the low part of BASIC | BASIC (`"AB"` header at `$4000`) | C-BIOS logo ROM (page 2) |
+| 0 | C-BIOS + the low part of BASIC | BASIC | C-BIOS logo ROM (page 2) |
 | 1, 2 | | cartridge slots | |
 | 3-0 | RAM | RAM | RAM |
 | 3-1 | | disk ROM (disk machine only) | |
 | 3-2 | | | |
 | 3-3 | | | |
 
-Slot bytes: `$83` RAM, `$87` disk ROM. On an MSX2, slot 3-0 holds C-BIOS's sub-ROM and the RAM is in 3-2
+This is the machine with a disk drive. Slot bytes: `$83` RAM, `$87` disk ROM. An MSX1 without a drive has no sub-slots: RAM is
+slot 3 as a whole, slot byte `$03`. On an MSX2, slot 3-0 holds C-BIOS's sub-ROM and the RAM is in 3-2
 ([variants.md](../variants.md)).
 
 ### C-BIOS, and zerobas next to it
@@ -212,7 +213,8 @@ never for the code it points at. The allowed sources are listed in the
   program in its page 2 is run at boot by the reference: the cartridge stays
   mapped at `&H8000`, `TXTTAB` is TEXT + 1, the variables start at `&HC000`,
   and it runs in `SCREEN 1` at width 29, with no header first; after `END` it
-  can be LISTed. zerobas booted to its prompt. It now does the same
+  can be LISTed. Ctrl-STOP and STOP do nothing from then on
+  ([STOP](../keywords/STOP.md)). zerobas booted to its prompt. It now does the same
   ([`basicrom_gate.out`](../../evidence/basicrom_gate.out), our own test
   cartridges). Vampier's game now starts, and then stops: its machine code
   keeps data in RAM that is free on the reference and is zerobas's own
@@ -251,7 +253,7 @@ never for the code it points at. The allowed sources are listed in the
 ## How zerobas does it
 
 The main ROM is one assembly: C-BIOS's source with BASIC included
-([cbios/src/main_msx1_eu_basic.asm](../../cbios/src/main_msx1_eu_basic.asm)).
+([cbios/src/main.asm](../../cbios/src/main.asm)).
 BASIC's part, [basic/main.asm](../../basic/main.asm), holds the low-region
 files, the `"AB"` header, page 1, then the islands, which `org` back into
 C-BIOS's padding; each island checks it stays inside its gap.

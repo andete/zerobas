@@ -6,17 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `ABS` — the absolute value of a number
 
-> **Spec:** DRAFT 1 (2026-11-24) — 172 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kmath.py`](../../probes/basic/spec/kmath.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 11 findings, 9 measured (or checked on the run), 0 moved to open; 2 were wording.
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One difference
-> found by the spec probe, invisible to PRINT (below); a variable's bytes agree
-> since D-ZEROLET.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -87,7 +77,23 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_abs.out`](../../evidence/kwdoc_abs.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+No rule on this page fails here.
+
+`ABS` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `ABS` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 172 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kmath.py`](../../probes/basic/spec/kmath.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 11 findings, 9 measured (or checked on the run), 0 moved to open; 2 were wording.
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -156,20 +162,6 @@ loader refuses the run.
 | **R-ABS-TARGET** Stored in an INTEGER variable, ABS's result loses its fraction -- truncated, not rounded (SQR(3) stores 1) -- and a value outside -32768..32767 is error 6 (Overflow), the variable unchanged; stored in a SINGLE, a single keeps its own 4 bytes (an exponent-0 one its digit bytes too), an integer becomes its value, a double is cut to 6 digits (SQR(2): 1.41421). Read back through USR(T%) / USR(T!). | 3 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-No rule on this page fails here.
-
-The one rung not yet proven is **RAM usage**: `ABS` uses the same amount of
-free memory on both machines, but the VG-8020 writes a few work-area cells
-along the way that zerobas does not. Nothing a program can observe through
-`FRE` or the documented variables differs.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `ABS` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

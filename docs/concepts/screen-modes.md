@@ -4,15 +4,9 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 <!-- example: reference=VG-8020 disk=no -->
 
-# Screen modes — the four MSX1 displays
+# Screen modes
 
-> **Status (2026-10-09):** every keyword that sets up or draws on the screen
-> (`SCREEN`, `WIDTH`, `COLOR`, `BASE`, `VDP`, `SPRITE`, `PSET`, `LINE` and the
-> rest) is at level 3 with no known everyday difference from the VG-8020; RAM
-> usage is not yet proven for any of them. Open, both TIER 6: `CIRCLE` with a
-> negative radius (D-CIRCNEGR) and `CLS` with a stray argument (D-BAREEXTRA).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known in what the statements draw or answer.
 
 ## Summary
 
@@ -30,6 +24,9 @@ You type, `PRINT` and edit in a text mode, and draw in a graphics mode; when
 a program ends or stops on an error, the machine goes back to the last text
 mode for the message and the prompt. zerobas behaves like the Philips VG-8020
 in every case measured.
+
+An MSX2 has a newer chip and five more modes, `SCREEN 4` to `8`; an MSX2+ and a turbo R add `SCREEN 10`, `11`
+and `12`. They are [described below](#the-modes-of-the-msx2-and-up).
 
 ## How it works
 
@@ -73,14 +70,15 @@ the same statements. A point off the screen is skipped without an error by
 | | `SCREEN 0` | `SCREEN 1` | `SCREEN 2` | `SCREEN 3` |
 |---|---|---|---|---|
 | `PSET`, `PRESET`, `LINE`, `CIRCLE`, `PAINT`, `DRAW` | error 5 | error 5 | draws | draws |
-| `POINT` | no error, no meaning | not measured | the pixel's colour | the block's colour |
+| `POINT` | no error, no meaning | no error, no meaning | the pixel's colour | the block's colour |
 | `PUT SPRITE`, `SPRITE$(n)=` (reading `SPRITE$` works everywhere) | error 5 | works | works | works |
 | `WIDTH` | 1–40 | 1–32 | 1–40, kept for `SCREEN 0` | 1–40, kept for `SCREEN 0` |
 | `VPEEK`, `VPOKE`, `BASE`, `VDP` | every mode | | | |
 
 Drawing statements check the mode *after* their coordinates (`PSET("A",1)` in
-`SCREEN 0` is `Type mismatch`). What `PRINT` does in a graphics mode has not
-been measured; the example switches back to `SCREEN 0` before printing.
+`SCREEN 0` is `Type mismatch`). `PRINT` in a graphics mode shows nothing, without an error. To write text on a
+drawing, open the graphics screen as a file: `OPEN "GRP:" AS #1`, then `PRINT #1,"text"`
+([files and devices](files-and-devices.md)). The example switches back to `SCREEN 0` before printing.
 
 ### The tables in video memory: `BASE(n)`
 
@@ -101,6 +99,47 @@ are the same on the VG-8020 and on zerobas:
 at the same offset from the colour table; the leftmost pixel is the byte's
 top bit. A table can be moved by assigning to `BASE(n)`, below 16384 and on
 the step the chip requires ([`BASE`](../keywords/BASE.md)).
+
+### The modes of the MSX2 and up
+
+| mode | machine | size | colours | pages | in short |
+|---|---|---|---|---|---|
+| `SCREEN 4` | MSX2 | 256 × 192 | 16 | — | `SCREEN 2` with the MSX2's sprites |
+| `SCREEN 5` | MSX2 | 256 × 212 | 16 | 0–3 | every dot its own colour |
+| `SCREEN 6` | MSX2 | 512 × 212 | 4 | 0–3 | narrow dots |
+| `SCREEN 7` | MSX2 | 512 × 212 | 16 | 0–1 | narrow dots |
+| `SCREEN 8` | MSX2 | 256 × 212 | 256 | 0–1 | a dot is a byte with a fixed colour; no palette |
+| `SCREEN 10` | MSX2+ | 256 × 212 | 12,499 | 0–1 | photograph colours and the 16 of the palette; the statements draw with those 16 |
+| `SCREEN 11` | MSX2+ | 256 × 212 | 12,499 | 0–1 | as 10, but the statements write the byte itself |
+| `SCREEN 12` | MSX2+ | 256 × 212 | 19,268 | 0–1 | photograph colours only |
+
+- **From `SCREEN 5` on there is no colour clash**: a dot is 2, 4 or 8 bits of its own. In `SCREEN 10` to `12` four
+  dots beside each other share part of their colour (YJK); [`SCREEN`](../keywords/SCREEN.md#on-msx2-and-up) has the details.
+- **A page is a whole picture in video memory.** `SET PAGE shown,active` chooses the one on the screen and the one the statements
+  draw in ([`SET`](../keywords/SET.md)); a page number that is too high, or `SET PAGE` in `SCREEN 4` and lower, is error 5.
+- **The 16 colours come from a palette** that you can change: `COLOR=(number,red,green,blue)`, each 0 to 7
+  ([`COLOR`](../keywords/COLOR.md)).
+- **Off the screen** the drawing statements and `POINT` behave as in `SCREEN 2`: `POINT(256,0)` in `SCREEN 5` is −1.
+- **`COPY` moves pieces of a picture** between places, pages, arrays and files, from `SCREEN 5` on ([`COPY`](../keywords/COPY.md)).
+- **`SCREEN 0` goes up to `WIDTH 80`.** A width above 40 switches to 80 columns.
+- **Sprites from `SCREEN 4` on** can have a colour per line, and eight can stand beside each other instead of four
+  ([`SPRITE`](../keywords/SPRITE.md), [`PUT`](../keywords/PUT.md)).
+- **`SCREEN 9`** is error 5: it belongs to Korean machines.
+
+`BASE(n)` for these modes, on every machine measured:
+
+| table (`n MOD 5`) | `SCREEN 4` | `SCREEN 5`, `6` | `SCREEN 7` to `12` |
+|---|---|---|---|
+| 0 — names, or the picture itself | `&H1800` | `&H0000` | `&H0000` |
+| 1 — colours | `&H2000` | `&H0000` | `&H0000` |
+| 2 — patterns | `&H0000` | `&H0000` | `&H0000` |
+| 3 — sprite attributes | `&H1E00` | `&H7600` | `&HFA00` |
+| 4 — sprite patterns | `&H3800` | `&H7800` | `&HF000` |
+
+From `SCREEN 5` on the addresses count from the start of a page. The sizes, pages and addresses are measured on the
+HB-F700P, the NMS 8250, the FS-A1WSX and the FS-A1GT, and zerobas gives the same answers
+([`modes_probe.out`](../../evidence/modes_probe.out), from [`modes_probe.py`](../../evidence/modes_probe.py)); the
+numbers of photograph colours are the chip's, as published.
 
 ### Colours
 
@@ -211,13 +250,7 @@ None known in the measured behaviour of the four modes.
 - **Style differences between the references** (the power-on width, the F6
   text) follow the VG-8020 on both builds. Joost, 2026-09-04: *"when there is
   stylish differences (color, screen) between the oracles, pick the VG8020"*.
-- **Open, TIER 6:** `CIRCLE(99,99),-5` is error 5 here and draws on the
-  VG-8020 (D-CIRCNEGR); `CLS 1` clears the screen before its `Syntax error`,
-  where the VG-8020 leaves it (D-BAREEXTRA).
-- **Not measured:** the contents of the `SCREEN 3` name table, text colours in
-  `SCREEN 1`, `PRINT` in a graphics mode, and `CIRCLE`'s shape in `SCREEN 3`.
-- **RAM usage**: free memory moves alike, but the work-area cells written
-  differ, so that rung is not proven for any screen keyword.
+- **Not measured:** text colours in `SCREEN 1`.
 
 ## What we found, and how
 

@@ -180,7 +180,7 @@
         prompt. No row is slower than the full BASIC.
         - Found on the way and fixed: a `READ` past the last item searched the variables for a `DATA`, and could find one.
         - Not there yet: anything with a disk. A disk ROM enters BASIC at fixed addresses, which the small ROM has to hold.
-      ✅ **IN THE TREE, 2026-12-23**: `make loader` ([`tools/loader_rom.py`](../../tools/loader_rom.py), [`loader/pieces.asm`](../../loader/pieces.asm)) makes the small ROM from the same
+      ✅ **IN THE TREE, 2026-12-23**: `make loader` ([`tools/loader_rom.py`](https://github.com/andete/zerobas/blob/f6c8f8422/tools/loader_rom.py), [`loader/pieces.asm`](https://github.com/andete/zerobas/blob/f6c8f8422/loader/pieces.asm)) makes the small ROM from the same
         sources: 15,265 B with the fixed addresses a disk ROM enters, 1,119 B free at $4000. It starts `AUTOEXEC.BAS`, and `RUN`,
         `LOAD` and `BLOAD` work from disk. Gate: `make loader-acceptance`, 29 programs (18 in a cartridge, 9 on disk, 2 that must give
         error 2) against the full BASIC.
@@ -248,7 +248,7 @@
         - with `LIST` too: 21,916 (5,693 more); `CONT` is 12 more. The table of all words is about 1,200 of it, shared by both.
         - Room: 161 at $4000 and 5,360 below it, free in all four MSX1 variants of C-BIOS (six gaps, 160 to 1,907 bytes). So prompt and
           `LIST` are 172 bytes short of fitting in the 32 KB, before any saving and before what the split over six gaps costs.
-      ✅ **Step 2 is built, 2026-12-24** (`tools/loader_rom.py --prompt`, [`loader/prompt.asm`](../../loader/prompt.asm),
+      ✅ **Step 2 is built, 2026-12-24** (`tools/loader_rom.py --prompt`, [`loader/prompt.asm`](https://github.com/andete/zerobas/blob/f6c8f8422/loader/prompt.asm),
         `make loader-prompt`): prompt, typed and stored lines, `LIST`, `CONT` and CTRL+STOP. A second output of the same tool; the version
         without a prompt is the same bytes as before. 16,325 bytes at $4000 and 4,788 in the gaps below it, 565 left there.
         - Tests: `make loaderprompt-acceptance`, the 44 loader programs and 22 typed sessions on the four MSX1 variants (264 runs, 0 differ),

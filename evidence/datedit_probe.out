@@ -1,0 +1,20 @@
+# command: python3 evidence/datedit_probe.py
+same  1-2-90                             REF_VG_8020_NMS_1200: taken
+same  1-2-990                            REF_VG_8020_NMS_1200: refused, the line reads '1-2-990'
+DIFF  1-2-990 LEFT LEFT LEFT             REF_VG_8020_NMS_1200: refused, the line reads '1-2-'
+                                         zerobas_MSX1_EU_DISK: refused, the line reads '1-2-990'
+DIFF  1-2-990 LEFT LEFT LEFT 85          REF_VG_8020_NMS_1200: taken
+                                         zerobas_MSX1_EU_DISK: refused, the line reads '1-2-850'
+DIFF  1-2-990 LEFT LEFT LEFT DEL         REF_VG_8020_NMS_1200: refused, the line reads '1-2-'
+                                         zerobas_MSX1_EU_DISK: taken
+DIFF  1-2-990 LEFT LEFT BS               REF_VG_8020_NMS_1200: refused, the line reads '1-2-'
+                                         zerobas_MSX1_EU_DISK: taken
+DIFF  1-2-990 LEFT LEFT LEFT RIGHT RIGHT REF_VG_8020_NMS_1200: refused, the line reads '1-2-'
+                                         zerobas_MSX1_EU_DISK: refused, the line reads '1-2-990'
+same  1-2-90 DEL                         REF_VG_8020_NMS_1200: taken
+DIFF  1-2-90 LEFT INS 8                  REF_VG_8020_NMS_1200: taken
+                                         zerobas_MSX1_EU_DISK: refused, the line reads '1-2-980'
+same  1-2-90 HOME                        REF_VG_8020_NMS_1200: taken
+DIFF  1-2-990 ESC 1-2-90                 REF_VG_8020_NMS_1200: taken
+                                         zerobas_MSX1_EU_DISK: refused, the line reads '1-2-9901-2-90'
+same  1-2-9 BS 85                        REF_VG_8020_NMS_1200: taken

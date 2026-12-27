@@ -71,6 +71,9 @@ ALLOW = {
         "D-FOREIGNBASIC (2026-12-03): its own cartridge claims the Disk BASIC hooks on a DISKLESS Philips VG-8020 "
         "(or zerobas_MSX1_EU) -- no disk ROM present is the method: the drive verbs it types reach OUR "
         "handlers, never a drive",
+    "oldedges_probe.py":
+        "`OPEN \":\"` on two machines WITHOUT a drive (Philips VG-8020, zerobas_MSX1_EU): the name is the "
+        "cassette's there, and its error number is what is measured",
     "filesguard2_knife.py":
         "the literal is the knife's own VERDICT MESSAGE ('...every plain LFILES "
         "control held...'), printed to stdout and never typed at a machine",

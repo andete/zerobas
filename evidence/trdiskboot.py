@@ -21,7 +21,7 @@ import omsx_preflight  # noqa: E402
 import openmsx_paths  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 
-MACHINES = ("Panasonic_FS-A1GT", "zerobas_CBIOS_MSXTR_JP_DISK")
+MACHINES = ("Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK")
 TCL = r'''set throttle off
 set o [open {@OUT@} w]
 proc state {w} { puts $::o [format "  t=%6.3f %-12s cpu=%s R#6=$%02X $FCB1=$%02X" [machine_info time] $w [get_active_cpu] [debug read {S1990 regs} 6] [debug read memory 0xFCB1]]; flush $::o }

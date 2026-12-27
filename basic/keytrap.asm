@@ -20,14 +20,19 @@
 ; latch (INTFLG) that runs before each statement.
 
 
-; es_latch -- called with A = INTFLG (non-zero) and HL = the statement about to run, from
+; es_latch -- called with INTFLG not 0 and HL = the statement about to run, from
 ; exec_stmt (every statement: the VG-8020 broke at the USR's statement,
 ; `Break in 20`, one statement earlier than a line-start-only check --
 ; evidence/brkconsume_run.out). 4 -> stop_pause, then on (or 3 from it); 3 -> rp_break
 ; below. RETURNS when the program goes on (a pause ended, a STOP trap took the press); a
 ; break leaves through do_break, which ends the run. Returning paths clobber A and HL
 ; only (KILBUF / trap_pend / stop_pause touch nothing else): exec_stmt's dispatch keeps B / C.
+; With a program from a cartridge (BASROM) neither key does anything, a STOP trap included, and INTFLG stays as it is.
 es_latch:
+                ld      a,(BASROM)
+                or      a
+                ret     nz
+                ld      a,(INTFLG)
                 cp      3
                 jp      z,rp_break          ; page 1 (basic/program.asm)
                 cp      4

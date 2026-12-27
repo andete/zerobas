@@ -7,6 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ← [Keyword pages](README.md)
 
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
+
 ## Summary
 
 `CALL` runs a statement that another ROM in the machine adds: the disk ROM, the music ROM, a cartridge. BASIC only reads the name and asks
@@ -61,7 +63,7 @@ Error 2
 ## Differences from the reference
 
 One, which nobody is likely to meet: a graphic character inside the name leaves its letter behind
-([D-CALLGRAPH](../../todo/open/D-CALLGRAPH.md)). In 13 other lines the VG-8020, the FS-A1WSX and zerobas's MSX1 and MSX2+ machines
+([D-CALLGRAPH](../../todo/done/D-CALLGRAPH.md)). In 13 other lines the VG-8020, the FS-A1WSX and zerobas's MSX1 and MSX2+ machines
 answer the same ([`callattr_probe.out`](../../evidence/callattr_probe.out)).
 
 ## Where it lives

@@ -6,15 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `FOR` — start a counted loop
 
-> **Spec:** DRAFT 1 (2026-11-25) — 58 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kfor.py`](../../probes/basic/spec/kfor.py), with FOR's and NEXT's cases together);
-> every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on (2026-11-25:
-> the model is now an interpreter, 15 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · every error ✓ (2026-12-23) · RAM usage not yet proven.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -104,7 +96,27 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_for.out`](../../evidence/kwdoc_for.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None in the cases measured.
+
+The loop's record on the stack takes 25 bytes, as on the reference.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 11 checks of `FOR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 58 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kfor.py`](../../probes/basic/spec/kfor.py), with FOR's and NEXT's cases together);
+> every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on (2026-11-25:
+> the model is now an interpreter, 15 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -229,18 +241,6 @@ two groups).
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None in the cases measured.
-
-The rung not yet proven is **RAM usage**. The loop's record on the stack was rebuilt at the reference's own size, 25
-bytes, in September 2026; the cell-by-cell RAM comparison has not yet proven the rung.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 11 checks of `FOR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -292,10 +292,6 @@ step into the variable's type and builds the loop's record (`FOR_FRAME` in
 [`NEXT`](NEXT.md) does the arithmetic.
 The design notes are in [spec-basic-forvar.md](../spec-basic-forvar.md) and
 [spec-basic-forfloat.md](../spec-basic-forfloat.md).
-
-## Related concepts
-
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

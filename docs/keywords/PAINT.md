@@ -6,8 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PAINT` — fill an area with a colour
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -75,21 +74,6 @@ PAINT [STEP](<x>,<y>)[,[<colour>][,<border>]]
 The errors measured for `PAINT` are {2, 5, 6, 13, 24}, the same on both
 machines.
 
-## On MSX2 and up
-
-`PAINT` also fills in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up). `SCREEN 4` works as `SCREEN 2`. In
-`SCREEN 5` and up, as in `SCREEN 3`, the border may have another colour than the paint: `PAINT(30,30),7,5` fills up to colour 5. Without it the
-border is the paint's own colour.
-
-- **A row that is wholly in the paint's colour already stops it.** Where a band in the paint's colour crosses the area from border to border, what lies
-  behind it stays as it was.
-- There is no operation. Text behind the border colour is a `Syntax error`, after the area is filled.
-- A start outside the screen is error 5, `Illegal function call`; a start on the border fills nothing.
-
-Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
-([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
-drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
-
 ## Example
 
 ```
@@ -117,7 +101,24 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 None known: 448 random pictures are the same, in what is seen and in the bytes of video
 memory ([`paint_random.out`](../../evidence/paint_random.out)).
 
-The one rung not yet proven is **RAM usage**.
+## On MSX2 and up
+
+`PAINT` also fills in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up). `SCREEN 4` works as `SCREEN 2`. In
+`SCREEN 5` and up, as in `SCREEN 3`, the border may have another colour than the paint: `PAINT(30,30),7,5` fills up to colour 5. Without it the
+border is the paint's own colour.
+
+- **A row that is wholly in the paint's colour already stops it.** Where a band in the paint's colour crosses the area from border to border, what lies
+  behind it stays as it was.
+- There is no operation. Text behind the border colour is a `Syntax error`, after the area is filled.
+- A start outside the screen is error 5, `Illegal function call`; a start on the border fills nothing.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+
+## Related concepts
+
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 
@@ -190,10 +191,6 @@ arguments, sets the border with `PNTINI`, puts the cursor with `SCALXY` and `MAP
 It has no memory of its own. What it keeps is in the published cells `LOHMSK` (`&HF949`) to `RTPROG` (`&HF955`), with the
 reference's meaning: the way it goes (`PDIREC`), the stretch's length (`MOVCNT`), what is left to look at (`SKPCNT`), the
 part to the left (`LOHADR`, `LOHMSK`, `LOHCNT`, `LOHDIR`), and whether something was painted (`LFPROG`, `RTPROG`).
-
-## Related concepts
-
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `WIDTH` — set the number of text columns
 
-> **Status (2026-11-13):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. No known
-> divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -87,6 +83,12 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_width.out`](../../evidence/kwdoc_width.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+The errors of a `WIDTH` to the width already in force have not been measured on the reference.
+
 ## On MSX2 and up
 
 - The width goes to 80 in `SCREEN 0`; above 40 the screen switches to the 80-column text mode.
@@ -100,15 +102,10 @@ the same answers ([`scrstmt2_probe.py`](../../evidence/scrstmt2_probe.py), [`scr
 The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
 
-## Differences from the reference
+## Related concepts
 
-None known.
-
-Two rungs are not yet proven. **Every error**: the error sets of the two
-"set a width" forms are measured and agree, but that of the third form, a
-`WIDTH` to the width already in force, has not been measured on the reference.
-**RAM usage**: the set of documented work-area cells each machine writes is
-not the same.
+- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 
@@ -149,11 +146,6 @@ not the same.
 `ex_width` in [basic/screenmsx1.asm](../../basic/screenmsx1.asm) on MSX1 (from MSX2 on it is in the BIOS's sub-ROM): the range check
 per mode, the no-op test against `LINLEN`, then the BIOS mode switch to apply
 the new width, which also draws the function-key line again.
-
-## Related concepts
-
-- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

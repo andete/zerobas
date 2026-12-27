@@ -16,8 +16,7 @@ ROMS:=main_msx1 main_msx1_eu main_msx1_jp main_msx1_br \
 	main_msx2+_eu main_msx2+_jp main_msx2+_br main_msxtr \
 	main_msxtr_eu main_msxtr_jp main_msxtr_br \
 	sub_msx2 sub_msx2+ sub_msxtr logo_msx1 logo_msx2 logo_msx2+ music music_cart music_msxtr \
-	kanji_driver \
-	basic
+	kanji_driver
 ROMS_FULLPATH:=$(ROMS:%=derived/bin/cbios_%.rom)
 
 # If needed override location of pasmo.
@@ -74,6 +73,9 @@ ifeq ($(Z80_ASSEMBLER),z80-as)
 		sed -e "s/;//g" -e 's/\\$$/0x/g'` -o $@
 endif
 
+# BASIC, in every main ROM. The scan for dependencies below leaves its files out.
+$(filter derived/bin/cbios_main_%,$(ROMS_FULLPATH)): $(wildcard src/basic/*)
+
 # zerobas's disk ROM, pasmo only: see src/disk/README.txt.
 ROMS_FULLPATH+=derived/bin/cbios_disk.rom
 all: derived/bin/cbios_disk.rom
@@ -124,10 +126,10 @@ $(GENERATED_DEPS): derived/dep/%.dep: derived/asm/%.asm
 	@echo "Depending: $<"
 	@mkdir -p $(@D)
 	@echo "INCLUDES:=" > $@
-	@sed -n '/include/s/^[\t ]*include[\t ]*"\(\.\.\/derived\/asm\/\)\{0,1\}\(.*\)".*$$/INCLUDES+=\2/p' \
+	@sed -n '/"basic\//d;/include/s/^[\t ]*include[\t ]*"\(\.\.\/derived\/asm\/\)\{0,1\}\([^"]*\)".*$$/INCLUDES+=\2/p' \
 		< $< >> $@
 	@echo "INCBINS:=" >> $@
-	@sed -n '/incbin/s/^[\t ]*incbin[\t ]*"\(\.\.\/derived\/asm\/\)\{0,1\}\(.*\)".*$$/INCBINS+=\2/p' \
+	@sed -n '/incbin/s/^[\t ]*incbin[\t ]*"\(\.\.\/derived\/asm\/\)\{0,1\}\([^"]*\)".*$$/INCBINS+=\2/p' \
 		< $< >> $@
 	@echo ".SECONDARY: $(<:derived/asm/%=vdep/%)" >> $@
 	@echo "$(<:derived/asm/%=vdep/%): $<" >> $@
@@ -140,10 +142,10 @@ derived/dep/%.dep: src/%.asm
 	@echo "Depending: $<"
 	@mkdir -p $(@D)
 	@echo "INCLUDES:=" > $@
-	@sed -n '/include/s/^[\t ]*include[\t ]*"\(\.\.\/derived\/asm\/\)\{0,1\}\(.*\)".*$$/INCLUDES+=\2/p' \
+	@sed -n '/"basic\//d;/include/s/^[\t ]*include[\t ]*"\(\.\.\/derived\/asm\/\)\{0,1\}\([^"]*\)".*$$/INCLUDES+=\2/p' \
 		< $< >> $@
 	@echo "INCBINS:=" >> $@
-	@sed -n '/incbin/s/^[\t ]*incbin[\t ]*"\(\.\.\/derived\/asm\/\)\{0,1\}\(.*\)".*$$/INCBINS+=\2/p' \
+	@sed -n '/incbin/s/^[\t ]*incbin[\t ]*"\(\.\.\/derived\/asm\/\)\{0,1\}\([^"]*\)".*$$/INCBINS+=\2/p' \
 		< $< >> $@
 	@echo ".SECONDARY: $(<:src/%=vdep/%)" >> $@
 	@echo "$(<:src/%=vdep/%): $(<:src/%=$(ASMDIR)/%)" >> $@

@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DSKF` — free space on the disk
 
-> **Status (2026-10-27):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No recorded difference
-> since 2026-10-27 (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -85,13 +81,12 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-One possible gap is filed without a reproduction: with a file
-open, an error the disk ROM reports for `DSKF` (such as `Disk offline`) could
-lose its error code and print as a plain `load error`. The same flaw was
-fixed for `KILL`, `NAME`, `COPY` and `SAVE` on 2026-09-28; for `DSKF` it has
-not been reproduced (D-ERRKEEP2, TIER 3).
+None known. With no disk in the drive, `DSKF(0)` is `Disk offline` (70) on both machines, with or without a file open
+([`dskfopen_probe.out`](../../evidence/dskfopen_probe.out)).
 
-The one rung not yet proven is **RAM usage**.
+## Related concepts
+
+- [MSX-DOS](../concepts/msx-dos.md) — booting DOS, the BDOS, and the way back to BASIC
 
 ## What we found, and how
 
@@ -139,10 +134,6 @@ The one rung not yet proven is **RAM usage**.
 - Disk ROM: `hk_dskf` in [disk/kernel.asm](../../disk/kernel.asm) checks the
   byte and the drive, then counts with `fat_count_free`
   ([basic/fat-prim-body.inc](../../basic/fat-prim-body.inc)).
-
-## Related concepts
-
-- [MSX-DOS](../concepts/msx-dos.md) — booting DOS, the BDOS, and the way back to BASIC
 
 ## Tests that cover it
 

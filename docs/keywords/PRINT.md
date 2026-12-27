@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PRINT` — write text and numbers to the screen
 
-> **Status (2026-10-14):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -101,7 +98,6 @@ The 24 columns count every `#`, the point, commas, a leading `+`, `**` and
 `$$`, but not `^^^^` and not a trailing `+` or `-`. A format itself can be up
 to 255 characters long.
 
-
 ## On a Japanese machine
 
 `PRINT USING` and `LPRINT USING` use three other characters there
@@ -152,10 +148,12 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-Two rungs are not yet proven. **Every error**: the error sets of `TAB(` and
-`SPC(` are measured and agree, but those of the separator forms (`;`, `,`,
-trailing separator) have not been measured on the reference. **RAM usage**:
-the set of documented work-area cells each machine writes is not the same.
+The errors of the separator forms (`;`, `,`, a trailing separator) have not been measured on the reference.
+
+## Related concepts
+
+- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## What we found, and how
 
@@ -276,11 +274,6 @@ the set of documented work-area cells each machine writes is not the same.
 - `PRINT USING`: `ex_print_using` in
   [basic/printusing.asm](../../basic/printusing.asm) reads the format and makes
   the format byte, the columns and the places that `num_fmt` takes.
-
-## Related concepts
-
-- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

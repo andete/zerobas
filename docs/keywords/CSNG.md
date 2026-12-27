@@ -6,14 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CSNG` — convert a number to single precision
 
-> **Spec:** DRAFT 1 (2026-11-24) — 132 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kconv.py`](../../probes/basic/spec/kconv.py)); every rule is executable and
-> every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One difference, found by the spec probe (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -76,7 +69,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_csng.out`](../../evidence/kwdoc_csng.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+No difference in a result or an error is known.
+
+`CSNG` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 3 checks of `CSNG` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 132 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kconv.py`](../../probes/basic/spec/kconv.py)); every rule is executable and
+> every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -150,19 +162,6 @@ reference's cases: “the 7th digit and beyond dropped (truncation)” is FALSE 
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-No difference in a result or an error is known.
-
-The one rung not yet proven is **RAM usage**: `CSNG` uses the same amount of
-free memory on both machines, but the two write different sets of work-area
-cells while doing it. Nothing a program can observe through `FRE` differs.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 3 checks of `CSNG` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -200,10 +199,6 @@ integer).
 function table (`ev_optab`) names it directly. The rounding is
 `round_single_and_pack` in [basic/float-arith.asm](../../basic/float-arith.asm),
 the same routine a store into a single variable uses.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

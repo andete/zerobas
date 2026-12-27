@@ -16,7 +16,7 @@ observation, captured in
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| Cartridge ROM header layout (`AB`, INIT, STATEMENT, DEVICE, TEXT, 6 reserved) | 16 bytes at $4000 | MSX2 Technical Handbook, cartridge ROM format | sourced |
+| Cartridge ROM header layout (`AB`, INIT, STATEMENT, DEVICE, TEXT, 6 reserved) | 16 bytes at $4000 or $8000 of the ROMs `init` looks for (the main ROM has none) | MSX2 Technical Handbook, cartridge ROM format | sourced |
 | ROM page span | $4000–$7FFF (16 KB) | MSX2 Technical Handbook, memory map | sourced |
 | TAPION entry point | $00E1 | MSX Assembly Page BIOS call list / MSX2 Tech Handbook | sourced |
 | TAPIN entry point | $00E4 | MSX Assembly Page BIOS call list / MSX2 Tech Handbook | sourced |
@@ -57,7 +57,7 @@ the `REM`/`'` comment tail are still copied verbatim.
 |------|-------|------------------|--------|
 | INITXT entry point | $006C | MSX Assembly Page BIOS call list / MSX2 Tech Handbook | sourced |
 | CHPUT entry point | $00A2 | MSX Assembly Page BIOS call list / MSX2 Tech Handbook | sourced |
-| Header text ("zerobas version 0.1 / clean-room MSX-BASIC program loader") | — | **own content** (project branding). Same *role* as MSX-BASIC's top-of-screen header before its prompt; **no** reference header text copied (that would be a clean-room violation and a false copyright claim) | sourced |
+| Header text ("C-BIOS BASIC version 1.0 / Free software, BSD licence", and the number of free bytes) | — | **own content** (project branding). Same *role* as MSX-BASIC's top-of-screen header before its prompt; **no** reference header text copied (that would be a clean-room violation and a false copyright claim) | sourced |
 | CR/LF control codes ($0D/$0A) for CHPUT | — | ASCII / MSX2 Tech Handbook (console control codes) | sourced |
 
 No quarantined items.
@@ -3763,7 +3763,7 @@ only, lean 16 KB `basic.rom` byte-identical (pinned).
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| `signed_div_de_bc`/`signed_mod_de_bc`: truncating signed division/remainder built around the existing unsigned `udiv16` magnitude divide; divisor 0 → FPERR=2 | — | own design; truncating-toward-zero + remainder-takes-dividend's-sign is oracle-pinned (§10.4: `7\2`→`3`, `-7\2`→`-3`, `7\-2`→`-3`, `-7 mod 2`→`-1`) | sourced |
+| `signed_div`/`signed_mod`: truncating signed division/remainder built around the existing unsigned `udiv16` magnitude divide; divisor 0 → FPERR=2 | — | own design; truncating-toward-zero + remainder-takes-dividend's-sign is oracle-pinned (§10.4: `7\2`→`3`, `-7\2`→`-3`, `7\-2`→`-3`, `-7 mod 2`→`-1`) | sourced |
 | Quirk: `-32768\-1` → true magnitude 32768 does not fit int16 → silently promotes to a double `32768.0` (no Overflow) | — | oracle-pinned (§10.4, the one case where signed division's own result escapes int16) | sourced |
 
 ### Runtime error surface (D-F2-1)

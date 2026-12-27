@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `IF` — run part of a line only when a condition holds
 
-> **Spec:** DRAFT 1 (2026-11-25) — 60 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kif.py`](../../probes/basic/spec/kif.py)); every rule is executable and every recorded
-> output is read by one. Goldfish pass 1 acted on (2026-11-25: the model is now an interpreter, 28 more
-> cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No recorded
-> difference since `IF 1 GOTO` was fixed on 2026-10-24.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -92,7 +83,21 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_if.out`](../../evidence/kwdoc_if.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known in behaviour.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 11 checks of `IF` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 60 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kif.py`](../../probes/basic/spec/kif.py)); every rule is executable and every recorded
+> output is read by one. Goldfish pass 1 acted on (2026-11-25: the model is now an interpreter, 28 more
+> cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -210,15 +215,6 @@ INTERPRETER of the laws the rules state; it holds no per-case answer.
 | **R-IF-ERRORS** A string as the condition is error 13 (Type mismatch), and so is a comparison of a string with a number; no THEN, no condition, junk after ELSE or a string after GOTO is error 2; the condition's own error is that error (1/0: 11). RESUME NEXT then goes on at the next `:` OR ELSE after the error -- and an ELSE reached that way ends the line, so neither part runs. | 10 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-None known in behaviour. The one rung not yet proven is **RAM usage**.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 11 checks of `IF` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

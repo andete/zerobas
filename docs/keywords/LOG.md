@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `LOG` — the natural logarithm of a number
 
-> **Spec:** DRAFT 1 (2026-11-24) — 321 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 0 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference, deliberate: the last printed digits of some results (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -74,7 +65,34 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_log.out`](../../evidence/kwdoc_log.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+- **The last digits of a result can differ.** The VG-8020's `LOG` is within 8.3 units of the 14th digit of ln x over
+  the 180 positive arguments measured (R-LOG-NEAR, bound 9; this page said "up to 5 units" before 2026-11-24 -- a
+  control shows 5 is false on 3 cases, and 8 on 1), zerobas within 6.4 (LOG(2.718281828459#), just below 1; an observation,
+  `ktrans_controls.py --zb`, not a rule). zerobas uses its own calculation, never the reference's;
+  reproducing the reference's digits would need its internal constants, which can only be read from its ROM --
+  something this project does not do. The approach — be accurate and record the difference rather than imitate —
+  was signed off by Joost on 2026-07-13 ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §2).
+  Every LOG rule holds on zerobas.
+
+`LOG` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `LOG` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 321 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 0 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -147,24 +165,6 @@ type and bytes on both machines, or the loader refuses the run.
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-- **The last digits of a result can differ.** The VG-8020's `LOG` is within 8.3 units of the 14th digit of ln x over
-  the 180 positive arguments measured (R-LOG-NEAR, bound 9; this page said "up to 5 units" before 2026-11-24 -- a
-  control shows 5 is false on 3 cases, and 8 on 1), zerobas within 6.4 (LOG(2.718281828459#), just below 1; an observation,
-  `ktrans_controls.py --zb`, not a rule). zerobas uses its own calculation, never the reference's;
-  reproducing the reference's digits would need its internal constants, which can only be read from its ROM --
-  something this project does not do. The approach — be accurate and record the difference rather than imitate —
-  was signed off by Joost on 2026-07-13 ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §2).
-  Every LOG rule holds on zerobas.
-
-The one rung not yet proven is **RAM usage**: `LOG` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `LOG` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -202,10 +202,6 @@ The same. All 5 checks of `LOG` in the keyword list give the VG-8020's answer on
   values before anything is computed, with this project's own polynomials.
 - The design notes are in
   [mathpack.md](../mathpack.md) §4.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 
