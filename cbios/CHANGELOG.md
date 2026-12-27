@@ -11,7 +11,7 @@ date.
 ### Added
 - BASIC, in every machine: C-BIOS BASIC version 1.0 on MSX1, 2.0 on MSX2, 3.0 on MSX2+ and 4.0 on MSX turbo R, from zerobas. It has every statement and function of the MSX BASIC of that generation, the RAM disk on MSX2 and up, and works with cartridges that need the BASIC ROM. The source is in src/basic
 - Disk BASIC on every machine with a disk drive
-- MSX-DOS 2 with Disk BASIC 2 on the MSX turbo R, in cbios_dos2.rom, and as a cartridge for MSX2 and MSX2+: the C-BIOS_MSX-DOS2 openMSX extension. MSX-DOS's own files are not included
+- MSX-DOS 2 with Disk BASIC 2 on the MSX turbo R, in cbios_dos2.rom, and as a cartridge for MSX2 and MSX2+: the C-BIOS_MSX-DOS2 openMSX extension. The files of the MSX-DOS disk are not included; zerobas-dos (https://github.com/andete/zerobas-dos) has free ones
 - FM music in BASIC: CALL MUSIC and the other statements, in every music ROM
 - CALL KANJI with the kanji text screen, PUT KANJI and the kanji string statements on MSX2+ and turbo R, in cbios_kanji_driver.rom; typing kanji by their sound is not there
 - CALL PAUSE, PCMPLAY and PCMREC on the turbo R
