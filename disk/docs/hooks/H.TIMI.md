@@ -66,7 +66,7 @@ zerobas BASIC writes nothing to H.TIMI: its own interrupt work runs in the BIOS 
 
 ## Evidence
 
-[An earlier claim, on the FS-5500F2](../../../evidence/twodrives_ref.out) · [The count cells](https://github.com/andete/zerobas/blob/7ffac57d2bcd/scratchpad/AE_motorram.out)
+[An earlier claim, on the FS-5500F2](https://github.com/andete/zerobas/blob/ee82447c3de3/evidence/twodrives_ref.out) · [The count cells](https://github.com/andete/zerobas/blob/7ffac57d2bcd/scratchpad/AE_motorram.out)
 
 ## Not yet measured
 
