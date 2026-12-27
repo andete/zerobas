@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (116)
+## Open (109)
 
 ### TIER 1 (11)
 
@@ -35,12 +35,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (8)
+### TIER 4 (7)
 
 - [ ] **D-DISKTURN — On an MSX2 `SAVE`, a new file and `BLOAD` wait for turns of the disk; `DSKF` is slow everywhere** -> [D-DISKTURN](todo/open/D-DISKTURN.md) <!-- item:open/D-DISKTURN -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
-- [ ] **D-SWEEPCTL — `make sysvarsweep` stops at its own control: it watches a cell that is not there any more** -> [D-SWEEPCTL](todo/open/D-SWEEPCTL.md) <!-- item:open/D-SWEEPCTL -->
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
@@ -110,23 +109,17 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/open/D-F1D6CELLS.md) <!-- item:open/D-F1D6CELLS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 
-### APPARATUS (17)
+### APPARATUS (11)
 
-- [ ] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
 - [ ] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
 - [ ] **Capture on a done sentinel: the program announces completion instead of fixed-time budgets** -> [X-CAPTURE-ON-A-DONE-SENTINEL](todo/open/X-CAPTURE-ON-A-DONE-SENTINEL.md) <!-- item:open/X-CAPTURE-ON-A-DONE-SENTINEL -->
-- [ ] **A probe with an honest rc that no battery collects is not an oracle** -> [X-A-PROBE-WITH-AN-HONEST-RC](todo/open/X-A-PROBE-WITH-AN-HONEST-RC.md) <!-- item:open/X-A-PROBE-WITH-AN-HONEST-RC -->
 - [ ] **A linear predecessor walk stops at ENDIF and calls it an instruction** -> [X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT](todo/open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT.md) <!-- item:open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT -->
 - [ ] **Two fat-error gaps left by the 8-of-8 closure** -> [X-TWO-FAT-ERROR-GAPS-LEFT-BY](todo/open/X-TWO-FAT-ERROR-GAPS-LEFT-BY.md) <!-- item:open/X-TWO-FAT-ERROR-GAPS-LEFT-BY -->
 - [ ] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
-- [ ] **Nine acceptance rows still need a refusal cut, one per path** -> [X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A](todo/open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A.md) <!-- item:open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A -->
-- [ ] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** -> [X-THE-BATTERY-IS-NOW-846-S](todo/open/X-THE-BATTERY-IS-NOW-846-S.md) <!-- item:open/X-THE-BATTERY-IS-NOW-846-S -->
 - [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
-- [ ] **lof-acceptance intermittent oracle drift: two sightings, nothing since** -> [X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO](todo/open/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO.md) <!-- item:open/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO -->
 - [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
 - [ ] **D-KNIFEROWS — A knife harness scores the rows a crashed probe never printed as unmoved** -> [D-KNIFEROWS](todo/open/D-KNIFEROWS.md) <!-- item:open/D-KNIFEROWS -->
 - [ ] **The --say surface is still un-gated outside ONLY=lnrd-** -> [X-THE-SAY-SURFACE-IS-STILL-UN](todo/open/X-THE-SAY-SURFACE-IS-STILL-UN.md) <!-- item:open/X-THE-SAY-SURFACE-IS-STILL-UN -->
-- [ ] **A --say row with no brackets cannot have a reading** -> [X-A-SAY-ROW-WITH-NO-BRACKETS](todo/open/X-A-SAY-ROW-WITH-NO-BRACKETS.md) <!-- item:open/X-A-SAY-ROW-WITH-NO-BRACKETS -->
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 - [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
 
@@ -151,8 +144,15 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (354)
+## Done (361)
 
+- [x] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/done/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:done/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
+- [x] **lof-acceptance intermittent oracle drift: two sightings, nothing since** -> [X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO](todo/done/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO.md) <!-- item:done/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO -->
+- [x] **A --say row with no brackets cannot have a reading** -> [X-A-SAY-ROW-WITH-NO-BRACKETS](todo/done/X-A-SAY-ROW-WITH-NO-BRACKETS.md) <!-- item:done/X-A-SAY-ROW-WITH-NO-BRACKETS -->
+- [x] **Nine acceptance rows still need a refusal cut, one per path** -> [X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A](todo/done/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A.md) <!-- item:done/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A -->
+- [x] **A probe with an honest rc that no battery collects is not an oracle** -> [X-A-PROBE-WITH-AN-HONEST-RC](todo/done/X-A-PROBE-WITH-AN-HONEST-RC.md) <!-- item:done/X-A-PROBE-WITH-AN-HONEST-RC -->
+- [x] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** -> [X-THE-BATTERY-IS-NOW-846-S](todo/done/X-THE-BATTERY-IS-NOW-846-S.md) <!-- item:done/X-THE-BATTERY-IS-NOW-846-S -->
+- [x] **D-SWEEPCTL — `make sysvarsweep` stops at its own control: it watches a cell that is not there any more** -> [D-SWEEPCTL](todo/done/D-SWEEPCTL.md) <!-- item:done/D-SWEEPCTL -->
 - [x] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/done/D-BOOTCELLS.md) <!-- item:done/D-BOOTCELLS -->
 - [x] **D-Z80FLOWADDR — `make z80flow-report` stops: its hand-written addresses are old** -> [D-Z80FLOWADDR](todo/done/D-Z80FLOWADDR.md) <!-- item:done/D-Z80FLOWADDR -->
 - [x] **SCREEN 3 leaves unused VRAM unlike the VG-8020** -> [X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE](todo/done/X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE.md) <!-- item:done/X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE -->

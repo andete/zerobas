@@ -99,7 +99,7 @@ the `$E234..$E23F` free window is **not** touched.
 | ~~5~~ | ~~`ex_resume`~~ | ~~writer (d)~~ — **REMOVED, §9.1**: the rule does not exist | — | **−14 B** |
 | 6 | [`basic/interp.asm`](../basic/interp.asm) `init` | cold init to 0 (`HL` is already 0 there) | main p1 | 3 B |
 | 7 | [`basic/sysvars.inc`](../basic/sysvars.inc) | `DOT equ $F6B5` + the §3 record | — | 0 B |
-| 8 | [`probes/basic/basic_probe_sysvarsweep.py`](../probes/basic/basic_probe_sysvarsweep.py) | the new honoured entry | — | — |
+| 8 | [`probes/basic/basic_probe_sysvarsweep.py`](https://github.com/andete/zerobas/blob/f98d780f5/probes/basic/basic_probe_sysvarsweep.py) | the new honoured entry | — | — |
 
 **Estimated main page 1: ~22 B of 311 free. Sub page 1: ~17 B of 2428 free.**
 

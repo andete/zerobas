@@ -1,4 +1,4 @@
-- [ ] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** Joost's suggestion,
+- [x] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** Joost's suggestion,
       filed 2026-09-01 with the number that motivates it: D-COLLECTALL took the
       battery from **49 units / 450 s to 92 units / 846 s**. Nothing is wasted —
       every added unit measures something real and 92/92 are green — but the
@@ -218,3 +218,4 @@
       `namspc`/`tgtspc` (2 `run_cases` sites each), `sysvarsweep` (85-line
       `run_side`), `banner` (no single `run_side` at all), plus `graphics` (44
       sites) and `deffn` (shared harness).
+      ✅ **CLOSED 2026-12-27** (Joost: "yes, remove sysvarsweep and close those six"): GitHub runs the suites, 8 to 16 minutes for all; the long local run is gone.

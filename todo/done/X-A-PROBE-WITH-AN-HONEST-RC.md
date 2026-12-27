@@ -1,4 +1,4 @@
-- [ ] **A probe with an honest rc that no battery collects is not an oracle**
+- [x] **A probe with an honest rc that no battery collects is not an oracle**
       Opened 2026-08-27 by D-WALLIT,
       [`docs/spec-wall-literals.md`](../../docs/spec-wall-literals.md) §3.1.
       `basic_probe_cas_verbs.py` had **two failing cases for an unknown number of
@@ -133,3 +133,5 @@
       blocks a keyword tier; still his call when it is picked.
       🤖 AUTONOMOUS — 🏗️ **RULED BY JOOST 2026-10-27**: *"You pick, under a budget"* -- rank the 104 by what each catches that the battery does not, collect the best into ~+120 s; (a) is done; (b) was which of the 104 earn a battery slot, a
       runtime-budget call and the measuring in front of it is finished.
+      ✅ **CLOSED 2026-12-27** (Joost: "yes, remove sysvarsweep and close those six"): the long local run it wanted to fill is gone. Every suite is now in CI, in
+      tests/morning-local.txt, in the static checks, or in tests/manual-suites.txt with its reason, and `battery-membership-check` holds that.

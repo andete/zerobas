@@ -961,33 +961,6 @@ kwram: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_kwram.py --negative --zb-machine $(MACHINE_DISK)
 	python3 probes/basic/basic_probe_kwram.py --zb-machine $(MACHINE_DISK)
 
-# --- System-variable SWEEP (the MSX work-area denominator, NOT a pass/fail gate) ---
-# The same shape as `kwsweep`, for the other surface that had no denominator: every
-# byte of the published work area $F380..$FFFE, on all three sides, in a baseline
-# state and after each stimulus -- docs/sysvar-msx1-coverage.md, spec
-# docs/spec-basic-sysvar-denominator.md.
-# It exists because zerobas keeps the last error code at $E1C5 and MSX's ERRFLG at
-# $F414 appears NOWHERE in this repo -- the standard address was never considered,
-# and that was found BY ACCIDENT while asking an unrelated question. There was no
-# list against which the question could have been asked.
-# Deliberately NOT a gate: its expected state is "N addresses diverge", so it exits
-# 0 with findings. Non-zero means the APPARATUS failed -- the echo guard (a stimulus
-# that never arrived reads as a three-way agreement and fails TOWARD "pass"),
-# C-INSTR (read_block disagreeing with a real PEEK), or C-REPRO (the sweep failing
-# to re-find the known $F414 row it was not told about).
-# ⚠️ --repeat is REFUSED below 2: it IS the volatility control, and the repeats are
-# JITTERED because openMSX is deterministic -- an unjittered repeat reports ZERO
-# volatile bytes in the whole work area, JIFFY included.
-# The denominator is generated from zerobas's C-BIOS copy's systemvars.asm
-# (cbios/src/systemvars.asm), admissible for published sysvar
-# addresses per docs/allowed-sources.md "Tooling / project-internal" -- a GENERATOR ONLY; every verdict comes
-# from measurement. Oracle-dependent (boots openMSX; needs your
-# VG-8020 and CF-3300 reference ROMs); NOT part of the emulator-free `unit-test`.
-sysvarsweep: machines $(DISK_TEST_DSK)
-	python3 probes/basic/basic_probe_sysvarsweep.py \
-	        --zb-machine $(MACHINE_DISK) --cbios cbios/src/systemvars.asm \
-	        $(if $(ONLY),--only '$(ONLY)',) $(if $(SIDES),--sides '$(SIDES)',)
-
 # --- Logical-operator characterization + gate (AND/OR/XOR/EQV/IMP/NOT) ------------
 # `logicops-characterize` is the MEASUREMENT run behind
 # docs/logicops-vg8020-characterization.md: semantics, precedence (every ordered
@@ -4728,7 +4701,7 @@ clean:
         biosregs-acceptance txtceil-acceptance \
         input-acceptance error-acceptance tabs-acceptance idioms-acceptance prompt-acceptance drawings-acceptance error-trap-acceptance stop-trap-acceptance strig-trap-acceptance key-trap-acceptance sprite-trap-acceptance intarg-acceptance abort-acceptance direct-ctrl-acceptance sound-acceptance play-acceptance play-trace-acceptance beep-acceptance float-acceptance math-acceptance \
         \
-        graphics-acceptance kwsweep kwtime kwram sysvarsweep fat-error-acceptance \
+        graphics-acceptance kwsweep kwtime kwram fat-error-acceptance \
         logicops-characterize cursor-characterize cursor-acceptance \
         curgeo-characterize curgeo-acceptance expwrap-acceptance posdummy-acceptance errtxt60-acceptance \
         binfre-characterize binfre-acceptance \

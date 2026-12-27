@@ -114,3 +114,5 @@
       every rule pinned. REGION 7 COMPLETE AT DRAFT 1 BUT AUTO (CTRL+STOP) AND LLIST (a printer): each needs its own
       harness. NEXT: a goldfish pass over region 7, then region 8 (memory: PEEK POKE VARPTR FRE USR FN BASE INP OUT
       WAIT TIME).
+      With the next `kwknife --all`: the CSAVE row's note in probes/basic/kwsweep_rows_4.py says CSAVE "ends the program"; it goes on
+      (evidence/pagemeasure.out). Any edit of that file voids the knife pin, so it waits for that run.

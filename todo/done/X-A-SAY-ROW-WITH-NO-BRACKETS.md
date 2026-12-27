@@ -1,4 +1,4 @@
-- [ ] **A --say row with no brackets cannot have a reading**
+- [x] **A --say row with no brackets cannot have a reading**
       Found 2026-08-01 in D-NAMBLANK. `result_span_after_echo`
       ([`probes/lib/omsx_repl.py _run_batch`](../../probes/lib/omsx_repl.py)) returns the
       text between the last `[` and its `]`, so a `SAY_ONLY` payload that prints
@@ -56,3 +56,5 @@
       a sentinel that also means "no reading" is not a measurement.
       🎚️ APPARATUS — --say readout
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).
+      ✅ **CLOSED 2026-12-27** (Joost: "yes, remove sysvarsweep and close those six"): looked for in every recorded reference answer: of 11,337 none is without a reading. Nine show no bracket and no usual
+      error word; read one by one, each is a real answer.
