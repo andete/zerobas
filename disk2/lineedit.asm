@@ -171,7 +171,7 @@ eb_0:   ld a,(le_pos)
         ld l,e
         inc l
         ldir
-eb_1:   jp el_show
+eb_1:   jr el_show
 
 ; A character that is typed: over the one at the cursor, or before it.
 el_char:

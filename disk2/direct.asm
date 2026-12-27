@@ -83,8 +83,7 @@ xdrive: ld hl,(x_ptr)
         ret
 xv_go:  ld (x_sec),de
         push ix                 ; what the buffers have of them
-        ld ix,bufs
-        ld b,NBUF
+        call eachbuf
 xv_1:   ld a,(ix+B_DRV)
         cp (iy+D_NUM)
         jr nz,xv_3
@@ -112,6 +111,15 @@ xv_2:   ld (ix+B_DRV),0         ; a write: it is old
         ld (ix+B_DIRTY),0
 xv_3:   call bufnext
         djnz xv_1
+        ld a,(iy+D_SLOT)
+        or a
+        jr nz,xv_5
+        call rdxfer
+        pop ix
+        jp nc,io_don
+        push af
+        jr xv_4
+xv_5:
         ld a,(x_wr)
         rrca                    ; the carry: write
         ld a,(iy+D_UNIT)

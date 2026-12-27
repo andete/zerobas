@@ -437,7 +437,43 @@ is_1:   ld a,(EXPTBL)           ; the main ROM's slot
         ldir
         pop de
         pop bc
-is_2:   ld hl,VARTOP - 8 - P2   ; the mapper variable table: one mapper
+is_2:   push bc                 ; the mapper variable table: the primary one, then the others
+        push de
+        push bc
+        ld hl,BOUNCE
+        call down
+        pop bc
+        push hl
+        call others
+        pop de
+        ld hl,VARTOP - P2
+        jr is_6
+is_5:   push bc                 ; the slot, the segments, and how many are free
+        ld bc,-8
+        add hl,bc
+        ld a,(de)
+        inc de
+        ld (hl),a
+        inc hl
+        ld a,(de)
+        inc de
+        ld (hl),a
+        inc hl
+        ld (hl),a
+        dec hl
+        dec hl
+        pop bc
+is_6:   dec b
+        jp p,is_5
+        ld bc,-8
+        add hl,bc
+        push hl
+        ld bc,P2
+        add hl,bc
+        ld (vartab - P2),hl
+        pop hl
+        pop de
+        pop bc
         ld (hl),c
         inc hl
         ld (hl),d
@@ -472,6 +508,51 @@ is_4:   ld a,(hl)
         inc hl
         djnz is_4
         ld (DRIVES),a
+        push de
+        ld hl,DTA               ; every drive's parameter block gets the drive's number, and the address where the FAT can be seen
+        call down
+        ex de,hl
+        ld hl,512 + 19
+        add hl,de               ; the RAM disk's gets only that
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        ld hl,DPBLIST
+        ld a,(DRIVES)
+        ld b,a
+        ld c,0
+        or a
+        jr z,is_9
+is_7:   push hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        or h
+        jr z,is_8
+        ld (hl),c
+        push bc
+        ld bc,19
+        add hl,bc
+        pop bc
+        ld (hl),e
+        inc hl
+        ld (hl),d
+is_8:   pop hl
+        inc hl
+        inc hl
+        inc c
+        djnz is_7
+is_9:   ld a,c                  ; the drives that are not there have none
+        cp 8
+        jr nc,is_10
+        ld (hl),b
+        inc hl
+        ld (hl),b
+        inc hl
+        inc c
+        jr is_9
+is_10:  pop de
 
         push de                 ; the page-3 part to its place
         ld hl,resreloc
@@ -519,7 +600,10 @@ is_4:   ld a,(hl)
         ld bc,DISKHOOKN - 1
         ld (hl),0C9h
         ldir
+        ld hl,(v_prompt - P2)   ; but this one
+        ld (DISKHOOKS + 1),hl
         ld a,0C3h
+        ld (DISKHOOKS),a
         ld (EXTBIO),a
         ld (SYSTEM),a
         ld (XFER),a
@@ -580,6 +664,107 @@ is_4:   ld a,(hl)
         ld hl,(TMP + 4)
 jphl:   jp (hl)
 
+; The memory mappers in other slots than C, at most three: the slot and the segments of each go to HL. Out: B = their number. The data segment is
+; in page 2 again. Page 0 is the BIOS.
+others: ld a,(p_data + 1 - P2)
+        push af
+        push bc
+        ld de,4 * 256           ; D = the slots to go; E = how many there are
+        ld b,0                  ; B = the slot
+ot_1:   ld a,b
+        and 3
+        push hl
+        ld hl,EXPTBL
+        add a,l
+        ld l,a
+        ld a,(hl)
+        pop hl
+        and 80h
+        or b
+        ld b,a
+        cp c
+        call nz,ot_look
+        bit 7,b
+        jr z,ot_2
+        ld a,b                  ; the next secondary slot
+        add a,4
+        ld b,a
+        bit 4,a
+        jr z,ot_1
+ot_2:   ld a,b
+        and 3
+        inc a
+        ld b,a
+        dec d
+        jr nz,ot_1
+        ld d,e
+        pop bc
+        call ram2
+        pop af
+        out (MAP_P2),a
+        ld b,d
+        ret
+ot_look:
+        ld a,e
+        cp 3
+        ret z
+        push bc
+        push de
+        push hl
+        ld a,b
+        push af
+        ld h,80h
+        call 0024h              ; ENASLT
+        call countother
+        pop af
+        pop hl
+        ld b,d
+        pop de
+        ld c,a
+        ld a,b
+        cp 2                    ; one segment, or none: that is no mapper
+        jr c,ot_4
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        inc hl
+        inc e
+ot_4:   pop bc
+        ret
+; D = the segments of the mapper in page 2, at most 255; 0 when there is no RAM. As countsegs, but by its own segment 0.
+countother:
+        ld d,0
+        ld hl,8000h
+co_1:   ld a,d
+        out (MAP_P2),a
+        ld b,(hl)
+        ld a,b
+        cpl
+        ld (hl),a
+        cp (hl)
+        jr nz,co_3              ; no RAM
+        ld a,d
+        or a
+        jr z,co_2
+        xor a                   ; is it segment 0 again?
+        out (MAP_P2),a
+        ld a,(hl)
+        cp e
+        ld a,d
+        out (MAP_P2),a
+        jr nz,co_3
+co_2:   ld (hl),b
+        xor a
+        out (MAP_P2),a
+        ld e,(hl)               ; what segment 0 has there
+        inc d
+        ld a,d
+        inc a
+        jr nz,co_1
+        ret
+co_3:   ld (hl),b
+        ret
+
 ; A = this ROM's slot. Changes DE, HL.
 romslot:
         in a,(PSL)
@@ -622,6 +807,10 @@ nop3:   ld (hl),a
 service:
         dec a
         jp z,bootpart
+        dec a
+        jp z,ramlay
+        dec a
+        jp z,clock
         jp explain
 
 copier: ld a,1
@@ -697,4 +886,6 @@ kerreloc:
         include "boot.asm"
         include "romtext.asm"
         include "bootprog.asm"
+        include "ramlay.asm"
+        include "clock.asm"
         end

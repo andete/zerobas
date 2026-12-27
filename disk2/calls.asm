@@ -33,6 +33,19 @@ ki_top: dec l
         djnz ki_top
         xor a
         ld (rd_set),a
+        ld ix,(vartab)          ; what the states leave of the segment is for the environment, processes and sector buffers
+        ld hl,segstat
+ki_map: ld c,(ix+1)
+        call nextmap
+        ld a,(ix+0)
+        or a
+        jr nz,ki_map
+        dec h                   ; the last mapper's page of states is used as far as it has segments
+        ld l,c
+        ld (bufs),hl
+        ld bc,MAXBUF * 8
+        add hl,bc
+        ld (envbeg),hl
         ld hl,records + R_NUM
         ld de,RECSIZE
         ld bc,RECORDS * 256 + 1
@@ -91,24 +104,30 @@ k_nr:   cp (hl)
         jr k_cpm
 k_hl0:  ld hl,0                 ; as 2.20. MSXDOS2.SYS gives H to a program as B
         ld (r_hl),hl
-k_cpm:  ld a,(r_via)
+k_cpm:  ld a,(r_a)
+        push af
+        call k_via
+        pop bc
+        ld a,(r_via)
         or a
-        call nz,k_via
-        xor a                   ; the functions from CP/M give no error
+        ld hl,r_a
+        ld a,(hl)
+        jr nz,k_err
+        ld (hl),b               ; the functions from CP/M give no error at $F37D, but function 65h does afterwards
 k_err:  ld (lasterr),a
         ret
-; At $F37A A is the error for a function from CP/M too, B = what it is at $F37D. See evidence/dos2k_f37a_220.out.
+; Function (fn), one from CP/M: r_a = the error, B = what A is at $F37D. See evidence/dos2k_f37a_220.out.
 k_via:  ld a,(fn)
         cp 2Fh                  ; sectors, a drive's parameters: it is that already
         ret nc
-        sub 0Fh                 ; those with a file control block have done it themselves
+        ld hl,r_a
+        sub 0Fh                 ; those with a file control block have it in C
         cp 9
-        ret c
+        jr c,kv_fcb
         sub 21h - 0Fh
         cp 8
-        ret c
+        jr c,kv_fcb
         ld a,(fn)
-        ld hl,r_a
         ld (hl),0
         cp 1Bh                  ; the sectors of a cluster
         jr z,kv_1
@@ -129,16 +148,23 @@ kv_3:   ld a,b                  ; 0 or FFh
         ld (hl),c
         ret
 kv_4:   ld a,(r_de)
-        cp b
-        ret c
+        inc a
+        call drvlog
+        ret nc
         ld (hl),E_IDRV
+        ret
+kv_fcb: ld a,(r_bc)
+        ld (hl),a
         ret
 kv_1:   ld (hl),E_IDRV
         inc b
         ret z
         dec b
         ld (hl),0
-kv_2:   ld a,b
+kv_2:   ld a,(r_via)            ; a program expects the sectors of a cluster in BC
+        or a
+        ret z
+        ld a,b
         ld (r_bc),a
         ret
 noresult: db 02h,04h,05h,0Ah,0Dh,1Ah,2Eh        ; the functions from CP/M that give nothing back
@@ -148,9 +174,9 @@ k_none: ld a,E_IBDOS
         jr k_err
 
 f_cpmver:                       ; 0Ch
-        ld a,22h
         ld hl,0022h
-        ld b,0
+        ld a,l
+        ld b,h
         ret
 newround:
         inc (hl)
@@ -162,12 +188,11 @@ nr_1:   ld (hl),d
         djnz nr_1
         ret
 f_login:                        ; 18h: a bit per drive
-        ld a,(DRIVES)
-        ld b,a
         ld hl,0
-        or a
-        ret z
-lg_1:   scf
+        ld b,MAXDRV
+lg_1:   ld a,b
+        call drvlog
+        ccf
         adc hl,hl
         djnz lg_1
         xor a
@@ -176,8 +201,10 @@ f_seldsk:                       ; 0Eh: E = the drive, 0 = A:. Out: L = the numbe
         ld hl,(DRIVES)
         ld h,0
         ld a,e
-        cp l
-        jr nc,sd_no
+        inc a
+        call drvlog
+        jr c,sd_no
+        ld a,e
         inc a
         ld (curdrv),a
 sd_no:  ld a,l

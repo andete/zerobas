@@ -324,12 +324,6 @@ hkmi_store:
                 ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
                 ld      c,2
                 jp      ms_mkstr
-; fmt_err: the motor off, A / F kept (FORMAT's error exit).
-fmt_err:
-                push    af
-                call    mtoff
-                pop     af
-                ret
 ; --- the MSX-DOS devices in FCB calls: CON, AUX, NUL, LST, PRN ---
 ; The CF-3300 (the oracle, read as a black box) opens a device name in FOPEN / FMAKE whatever the extension and drive (CON.TXT, B:CON): A 0, FCB
 ; +20..21 the date, +24 $F8 + the device (CON $FF, AUX $FE, NUL $FD, LST $FC, PRN $FB), +25 the carried

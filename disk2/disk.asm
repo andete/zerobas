@@ -27,7 +27,7 @@ di_rom: push bc
         jr z,di_none
 di_unit:
         ld a,c
-        cp MAXDRV + 1
+        cp MAXDRV               ; H: is for the RAM disk
         jr nc,di_none
         ld (iy+D_SLOT),d
         ld (iy+D_UNIT),e
@@ -44,17 +44,29 @@ di_none:
         pop bc
         ld c,a
         djnz di_rom
-        ld hl,bufmem            ; the buffers
-        ld ix,bufs
+        call asg_all
+        ld a,5
+; There are A sector buffers, all empty, at the end of the segment.
+setbufs:
+        ld (nbuf),a
+        call eachbuf
         ld (curbuf),ix
-        ld b,NBUF
-di_buf: ld (ix+B_ADR),l
-        ld (ix+B_ADR + 1),h
-        inc h
-        inc h
+        ld h,(DATA + 4000h) / 256
         ld de,8
+        xor a
+sb_1:   dec h
+        dec h
+        ld (ix+B_DRV),a
+        ld (ix+B_DIRTY),a
+        ld (ix+B_ADR),a
+        ld (ix+B_ADR + 1),h
         add ix,de
-        djnz di_buf
+        djnz sb_1
+        ret
+eachbuf:                        ; IX and B for a loop through the buffers. Changes A.
+        ld a,(nbuf)
+        ld b,a
+        ld ix,(bufs)
         ret
 
 ; IY = the record of drive A: 0 = the current one, 1 = A:. Its disk has been looked at. Carry, and A = the error: there is none such.
@@ -69,8 +81,10 @@ seldrvh:
         or a
         jr nz,sl_1
         ld a,(curdrv)
-sl_1:   call drvrec
+sl_1:   call drvlog
         ret c
+; The same, IY is known.
+seliy:
         ld a,(callno)           ; once per call is enough
         cp (iy+D_CALL)
         ret z
@@ -81,16 +95,32 @@ sl_1:   call drvrec
         or a
         ret
 
-; IY = the record of drive A, from 1. Carry, and A = the error. Keeps the others.
+; IY = the record of the drive that the user's drive A, from 1, stands for (function 6Ah). Carry, and A = the error. Keeps the others.
+drvlog: ld (u_log),a
+        dec a
+        cp MAXDRV
+        jr nc,drvrec
+        push hl
+        add a,asgtab & 255
+        ld l,a
+        ld h,asgtab / 256
+        ld a,(hl)
+        pop hl
+; IY = the record of drive A itself. The same.
 drvrec: push hl
         push bc
         ld b,a
         ld hl,DRIVES
         dec a
         cp (hl)
-        jr nc,dv_no
-        cp MAXDRV
-        jr nc,dv_no
+        jr c,dv_ok
+        ld hl,rd_n
+        cp RAMDRV - 1
+        jr nz,dv_no
+        dec (hl)                ; 0: no RAM disk
+        inc (hl)
+        jr z,dv_no
+dv_ok:
         rrca
         rrca
         rrca
@@ -110,7 +140,10 @@ dv_no:  pop bc
         ret
 
 ; Is it still the same disk? Otherwise its layout is read anew.
-mount:  ld a,(iy+D_OK)
+mount:  ld a,(iy+D_SLOT)        ; the RAM disk always is
+        or a
+        ret z
+        ld a,(iy+D_OK)
         or a
         jp z,mt_new
         dec a
@@ -169,8 +202,7 @@ mt_cmp: ld a,(de)
         jp cwdback
 mt_oth: ld a,c
         ld (mt_und),a
-        ld ix,bufs              ; another disk. Is there something that belongs on the one before?
-        ld b,NBUF
+        call eachbuf            ; another disk. Is there something that belongs on the one before?
 mt_o1:  ld a,(ix+B_DRV)
         cp (iy+D_NUM)
         jr nz,mt_o2
@@ -185,7 +217,7 @@ mt_o4:  ld a,(mt_und)
 mt_o3:  ld a,E_WDISK
         call wrong
         jr z,mt_o4
-        jp mt_chk
+        jr mt_chk
 mt_new: call rdboot
         call undelget
 mt_set: call dropdrv
@@ -513,6 +545,9 @@ dskio1: ld a,(io_wr)
         ld c,(iy+D_MEDIA)
         ld de,(io_sec)
         ld hl,(io_adr)
+        inc (iy+D_SLOT)         ; 0: the RAM disk. Keeps the carry
+        dec (iy+D_SLOT)
+        jp z,rdio
         ld ix,DSKIO
         jp driver
 ; The driver's error A: Z: ignore it, NZ: try again.
@@ -568,19 +603,7 @@ de_2:   dec hl
         ld hl,(io_sec)
         bit 3,a
         jr nz,de_3
-        ld a,(fn)               ; looking at the disk failed. Reading and writing sectors tells which one was wanted, as 2.20
-        sub 2Fh
-        cp 2
-        ld hl,0FFFFh
-        jr nc,de_3
-        ld hl,e_regs + 1
-        or (hl)
-        ld (hl),a
-        inc hl
-        and 1
-        or 8
-        ld (hl),a
-        ld hl,(x_sec)
+        ld hl,0FFFFh            ; looking at the disk failed
 de_3:   ld (e_regs + 3),hl
         push iy
         ld a,(fn)               ; the routine may make calls of its own
@@ -801,8 +824,7 @@ gb_0:   push ix
         push bc
         push de
         push af
-        ld ix,bufs
-        ld b,NBUF
+        call eachbuf
 gb_1:   ld a,(ix+B_DRV)
         cp (iy+D_NUM)
         jr nz,gb_2
@@ -814,9 +836,8 @@ gb_1:   ld a,(ix+B_DRV)
         jr z,gb_got
 gb_2:   call bufnext
         djnz gb_1
-        ld ix,bufs              ; none: the one that has waited longest
+        call eachbuf            ; none: the one that has waited longest
         ld h,0
-        ld b,NBUF
 gb_3:   ld a,(ix+B_DRV)
         or a
         ld a,0FFh
@@ -937,8 +958,8 @@ fl_ign:
 ; Writes all changed buffers, the one that has waited longest first, as 2.20: the FAT, a file's data, its directory. Keeps IX and IY.
 flushall:
         push ix
-fa_0:   ld ix,bufs
-        ld bc,NBUF * 256        ; C = 0: none yet
+fa_0:   call eachbuf
+        ld c,0                  ; none yet
 fa_1:   ld a,(ix+B_DIRTY)
         or a
         jr z,fa_3
@@ -975,8 +996,7 @@ dropdrv:
         push ix
         push bc
         ld c,0FFh
-dd_0:   ld ix,bufs
-        ld b,NBUF
+dd_0:   call eachbuf
 dd_1:   ld a,(ix+B_DRV)
         cp (iy+D_NUM)
         jr nz,dd_2

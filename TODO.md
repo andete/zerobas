@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (153)
+## Open (154)
 
 ### TIER 1 (12)
 
@@ -37,7 +37,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-POWERONRAM — the machine descriptions start with RAM at $FF; real machines alternate $00 and $FF** -> [D-POWERONRAM](todo/open/D-POWERONRAM.md) <!-- item:open/D-POWERONRAM -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (8)
+### TIER 4 (9)
 
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
@@ -47,6 +47,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
+- [ ] **D-DOS2KPRIMARY — the DOS 2 kernel stays with the mapper in page 3; kernel 2.20 moves to the largest one** -> [D-DOS2KPRIMARY](todo/open/D-DOS2KPRIMARY.md) <!-- item:open/D-DOS2KPRIMARY -->
 
 ### TIER 5 (7)
 
@@ -85,7 +86,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows** -> [D-VALEXP](todo/open/D-VALEXP.md) <!-- item:open/D-VALEXP -->
 - [ ] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
 - [ ] **D-CALSLTIY — IY in a CALLF target (and in a target in an expanded slot) differs from the references'** -> [D-CALSLTIY](todo/open/D-CALSLTIY.md) <!-- item:open/D-CALSLTIY -->
-- [ ] **D-GETDPBMEDIA — GETDPB reads the disk for its DPB; the reference builds it from the media byte in B** -> [D-GETDPBMEDIA](todo/open/D-GETDPBMEDIA.md) <!-- item:open/D-GETDPBMEDIA -->
+- [ ] **D-GETDPBMEDIA — GETDPB gives other values back in A, C and HL than the reference** -> [D-GETDPBMEDIA](todo/open/D-GETDPBMEDIA.md) <!-- item:open/D-GETDPBMEDIA -->
 - [ ] **D-FCBEXTENT — Sequential writes ignore the FCB's extent and record; FOPEN opens any extent** -> [D-FCBEXTENT](todo/open/D-FCBEXTENT.md) <!-- item:open/D-FCBEXTENT -->
 - [ ] **D-FSIZERS — FSIZE leaves the FCB's +14; both references clear it (and keep +15)** -> [D-FSIZERS](todo/open/D-FSIZERS.md) <!-- item:open/D-FSIZERS -->
 - [ ] **D-WRZEREXT — WRZER past 16 KB leaves +12 0 and RR's low byte in +32; references split RR** -> [D-WRZEREXT](todo/open/D-WRZEREXT.md) <!-- item:open/D-WRZEREXT -->

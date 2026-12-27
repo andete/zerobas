@@ -14,30 +14,12 @@ f_term:                         ; 62h: B = the code. The routine behind BREAKVEC
 f_fork:                         ; 60h: out: B = the parent
         xor a
         ld (rd_set),a
-        ld a,(level)
-        cp FORKS
+        ld de,64
+        call room
         ld a,E_NORAM
-        ret z
-        ld a,(level)
-        call forkplc
-        ld hl,handles
-        ld b,HANDLES
-fk_0:   ld a,(hl)
-        inc hl
-        push hl
-        ld h,(hl)
-        ld l,a
-        or h
-        jr z,fk_00
-        inc hl
-        inc hl
-        inc hl
-        ld a,(hl)
-fk_00:  pop hl
-        inc hl
-        ld (de),a
-        inc de
-        djnz fk_0
+        ret c
+        ex de,hl
+        call hndsave
         ld b,HANDLES            ; what is not inheritable is closed for the child only
         ld hl,handles
 fk_1:   ld e,(hl)
@@ -63,19 +45,70 @@ fk_3:   inc hl
         ld b,(hl)               ; processes count from 1
         xor a
         ret
-; DE = where the table of level A is kept. Changes AF, HL.
-forkplc:
-        ld l,a                  ; 64 bytes each
-        ld h,0
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        ld de,forktab
+; The record's number of every handle, 0: closed, to DE.
+hndsave:
+        ld hl,handles
+        ld b,HANDLES
+fk_0:   ld a,(hl)
+        inc hl
+        push hl
+        ld h,(hl)
+        ld l,a
+        or h
+        jr z,fk_00
+        inc hl
+        inc hl
+        inc hl
+        ld a,(hl)
+fk_00:  pop hl
+        inc hl
+        ld (de),a
+        inc de
+        djnz fk_0
+        ret
+; HL = record A, or 0. Changes AF.
+numrec: ld hl,0
+        or a
+        ret z
+        push de
+        ld hl,records - RECSIZE
+        ld de,RECSIZE
+nu_1:   add hl,de
+        dec a
+        jr nz,nu_1
+        pop de
+        ret
+; HL = the end of what grows from envbeg on: the environment, and then for every process that waits 64 bytes, its table of handles.
+; Keeps DE.
+lowend: ld hl,(envbeg)
+        call envleft
+        add hl,bc
+        ld a,(level)
+        ld b,a                  ; 64 * the level
+        ld c,0
+        srl b
+        rr c
+        srl b
+        rr c
+        add hl,bc
+        ret
+; HL = the same. Carry: there is no room for DE bytes more below the sector buffers. Keeps DE.
+room:   call lowend
+        push hl
         add hl,de
         ex de,hl
+        ex (sp),hl
+        push hl
+        ld a,(nbuf)
+        add a,a
+        neg
+        add a,(DATA + 4000h) / 256
+        ld h,a
+        ld l,0
+        or a
+        sbc hl,de
+        pop hl
+        pop de
         ret
 
 f_join:                         ; 61h: B = the process to go back to, 0: a fresh start
@@ -101,29 +134,18 @@ jo_lp:  ld a,(level)            ; level by level: the parent is back first, then
         jr z,jo_end
         push bc
         call freepid
-        ld hl,handles
         ld de,jointab
-        ld bc,HANDLES * 2
-        ldir
+        call hndsave
         ld hl,level
         dec (hl)
-        ld a,(hl)
-        call forkplc
+        call lowend
+        ex de,hl
         ld ix,handles
         ld b,HANDLES
 jo_2:   ld a,(de)
         inc de
-        ld hl,0
-        or a
-        jr z,jo_4
-        push de
-        ld hl,records - RECSIZE
-        ld de,RECSIZE
-jo_3:   add hl,de
-        dec a
-        jr nz,jo_3
-        pop de
-jo_4:   ld (ix+0),l
+        call numrec
+        ld (ix+0),l
         ld (ix+1),h
         inc ix
         inc ix
@@ -138,10 +160,8 @@ jo_end: call flushall
         ld a,b
         ret nz
         call freepid
-        ld hl,handles
         ld de,jointab
-        ld bc,HANDLES * 2
-        ldir
+        call hndsave
         ld hl,handles
         ld de,handles + 1
         ld bc,HANDLES * 2 - 1
@@ -158,18 +178,15 @@ jo_end: call flushall
 closeall:
         ld hl,jointab
         ld b,HANDLES
-cl_1x:   ld e,(hl)
+cl_1x:   ld a,(hl)
         ld (hl),0
         inc hl
-        ld d,(hl)
-        ld (hl),0
-        inc hl
-        ld a,d
-        or e
+        or a
         jr z,cl_2
         push hl
         push bc
-        push de
+        call numrec
+        push hl
         pop ix
         dec (ix+R_REFS)
         bit 7,(ix+R_DEV)
@@ -281,7 +298,7 @@ vk_2:   ld a,c
 
 ; HL = the item envname, NZ: there is none. Changes AF, BC, DE.
 envfind:
-        ld hl,envmem
+        ld hl,(envbeg)
 vf_1:   ld a,(hl)
         or a
         jr z,vf_no
@@ -367,7 +384,7 @@ f_fenv:                         ; 6Dh: DE = the number, from 1; HL = a buffer of
         ld a,b
         ld (e_size),a
         ld (x_ptr),hl
-        ld hl,envmem
+        ld hl,(envbeg)
         ld a,d
         or e
         jr z,ge_no
@@ -395,11 +412,14 @@ f_senv:                         ; 6Ch: HL = the name, DE = the value; an empty v
         jr nz,se_1
         push hl                 ; the old one goes
         call envskip
-        pop de
         push hl
+        call lowend
+        pop de                  ; behind it
+        or a
+        sbc hl,de
+        ld b,h
+        ld c,l
         ex de,hl
-        ex (sp),hl              ; HL = behind it, (SP) = its start
-        call envleft
         pop de
         ldir
 se_1:   ld hl,envval
@@ -413,29 +433,29 @@ se_1:   ld hl,envval
         pop de
         push hl
         add hl,de
-        push hl                 ; the new item's size
-        ld hl,envmem
-        call envleft            ; BC = the bytes there are now
-        pop hl
+        ex de,hl                ; DE = the new item's size
+        call room
+        pop bc
+        ld a,E_NORAM
+        ret c
+        push bc
+        push hl                 ; what is there goes up by DE
+        add hl,de
+        ex (sp),hl
         push hl
-        add hl,bc
-        ld de,ENVSIZE + 1
+        ld de,(envbeg)
         or a
         sbc hl,de
-        pop de
+        ld b,h
+        ld c,l
         pop hl
-        ld a,E_NORAM
-        ret nc
-        push hl
-        ld hl,envmem - 1        ; all of it up by DE
-        add hl,bc
-        ex de,hl
-        add hl,de
-        ex de,hl
+        pop de
+        dec hl
+        dec de
         lddr
         pop bc
         ld hl,envname
-        ld de,envmem
+        ld de,(envbeg)
         ldir
         ld hl,envval
 se_2:   ld a,(hl)

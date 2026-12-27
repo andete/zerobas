@@ -230,6 +230,15 @@ def sets():
     r.write("WRSEQ to the second", 0x15, 1); r("back", 0x19, swap=1); r("FLUSH and forget", 0x5F, B=0xFF, DE=0xFF00); r.f("CLOSE the second", 0x10, 1)
     for v in out.values():
         v("FLUSH", 0x5F, B=0xFF)
+    r = new("last-error")                       # what 65h gives after each of the functions from CP/M
+    file(r, "A.TXT", 200); r("ATTR read only", 0x50, DE=S("A.TXT"), A=1, HL=1)
+    calls = [lambda: r("SELDSK 25", 0x0E, DE=25), lambda: r("SELDSK 0", 0x0E, DE=0), lambda: r("ALLOC 26", 0x1B, DE=26), lambda: r("SDATE 1990-13-02", 0x2B, HL=1990, DE=0x0D02), lambda: r("STIME 25:00", 0x2D, HL=0x1900),
+             lambda: r.open("NOPE.TXT"), lambda: r.open("A.TXT"), lambda: r.open("A.TXT", drive=9), lambda: r.write("WRSEQ, read only", 0x15), lambda: r.f("RDSEQ", 0x14, data=128), lambda: r.f("RDSEQ, the end", 0x14, poke={CR: b"\x05"}, data=128),
+             lambda: r.f("RDRND, the end", 0x21, poke={RR: b"\x20\0\0"}, data=128), lambda: r.f("RDBLK, the end", 0x27, poke={RS: b"\1\0", RR: b"\0\2\0\0"}, HL=1, data=1), lambda: r.f("FDEL, none", 0x13, 1, {0: block("NOPE.TXT")}), lambda: r.f("FDEL, read only", 0x13, 1, {0: block("A.TXT")}),
+             lambda: r.f("SFIRST, none", 0x11, 1, {0: block("NOPE.TXT")}), lambda: r.f("SFIRST", 0x11, 1, {0: block("A.TXT")}), lambda: r.f("SNEXT, no more", 0x12, 1), lambda: r.f("FSIZE, none", 0x23, 1, {0: block("NOPE.TXT")}), lambda: r.f("FREN, none", 0x17, 1, {0: block("NOPE.TXT"), 0x11: b"B       TXT"}),
+             lambda: r.open("A.TXT", fn=0x16, label="CREATE, read only"), lambda: r("CURDRV", 0x19), lambda: r("no such function", 0x20), lambda: r("no such function 1D", 0x1D)]
+    for one in calls:
+        one(); r("ERROR", 0x65)
     return {n: v.rows for n, v in out.items()}
 
 
@@ -247,6 +256,11 @@ def plain(lines):
         out = [re.sub(r"^(1B .* BC=)\w\w", r"\1--", x) for x in out]
     # the seconds of a time that the running clock gave: an entry at the transfer address, bytes 23-24
     return [re.sub(r"^( +data = (?:\w\w ){23})(\w\w)(?= \w\w 22 14)", lambda m: m[1] + f"{int(m[2], 16) & 0xE0:02x}", x) for x in out]
+
+
+def capacity(name, old, now):
+    """More to look at in the raw answers: lines that say what is wrong (dos2ram.py)"""
+    return []
 
 
 def main():
@@ -269,7 +283,7 @@ def main():
     bad = 0
     for n in names:
         w, g = (v if a.all else plain(v) for v in (old[n], got[n]))
-        d = [x for x in difflib.unified_diff(w, g, "2.20", "now", lineterm="", n=0) if not x.startswith("@@")]
+        d = [x for x in difflib.unified_diff(w, g, "2.20", "now", lineterm="", n=0) if not x.startswith("@@")] + capacity(n, old[n], got[n])
         bad += bool(d)
         print(f"{n}: " + (f"the same as 2.20, {len(w)} lines" if not d else "\n".join(d)))
     return 1 if bad else 0

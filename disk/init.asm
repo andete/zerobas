@@ -25,7 +25,7 @@
                 jp      dskio_phy       ; +$10  sector read/write    ($4010) -- a write invalidates
                                         ; the FAT image first
                 jp      dskchg_body          ; +$13  disk-change status   ($4013)
-                jp      gdp_ext         ; +$16  build DPB from BPB   ($4016)
+                jp      gdp_ext         ; +$16  DPB of a media byte  ($4016)
                 jp      choice          ; +$19  format-choice string ($4019)
                 jp      dskfmt_body          ; +$1C  format disk          ($401C)
                 jp      mtoff           ; +$1F  motors off           ($401F)

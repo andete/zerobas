@@ -18,9 +18,8 @@
 FMT_BUF         equ     8                   ; work area: +0 the choice (0..3), +1..7 its row
 FMT_SYS         equ     14 * 512            ; the largest system area (1 + 2 x 3 + 7)
 FMT_NEED        equ     FMT_BUF + FMT_SYS   ; exceeds the track image's 6782 B
+; As the second disk ROM the driver's cells are swapped in while the tracks are written (guest.asm).
 dskfmt_body:
-                call    gate
-                jp      nz, dxe_12
                 dec     a
                 cp      4
                 ld      e, a
@@ -34,12 +33,16 @@ dskfmt_body:
                 ld      a, 14
                 ccf
                 ret     c                   ; not enough memory
+                ld      (ix+0), e
                 ld      a, d
+                call    gate
+                call    nz, g_sel
+                jr      nz, df_img
                 push    af
                 call    drv_sel             ; the drive: refused, or the swap prompt
                 pop     af
-                ld      (ix+0), e
                 call    img_inval           ; a new disk's FAT from here on (A, F only)
+df_img:
                 call    fmt_buf
                 ex      de, hl              ; DE = the image
                 ld      hl, fmt_head
@@ -76,6 +79,7 @@ ft_side:
 ft_40:
                 cp      d
                 jr      nz, ft_trk
+                call    fmt_out
                 ; the system area: zeroed, the boot sector, both FATs' first bytes
                 call    fmt_buf
                 push    hl
@@ -89,13 +93,14 @@ ft_40:
                 ldir                        ; sector 0: the template
                 pop     hl
                 ld      a, (ix+0)
+                ld      c, a
                 add     a, '1'
                 ld      (ix+FMT_BUF+8), a   ; "MSX_0N", N = the choice (fmt_boot + 8)
-                ld      a, (ix+0)
+                ld      a, c
                 and     1
                 inc     a
                 ld      (ix+FMT_BUF+26), a  ; heads: 1, 2, 1, 2
-                ld      a, (ix+0)
+                ld      a, c
                 sub     2
                 jr      nc, fs_med
                 add     a, 6                ; the media's index: 4 $FC, 5 $FD, 0 $F8, 1 $F9

@@ -7,7 +7,7 @@ f_ffirst:                       ; 40h: DE = a path or a file info block, HL = th
         ld a,b
         ld (c_attr),a
         call where
-        jp c,fibbad
+        jr c,fibbad
         jr nz,devfib
         call savepath
         ld a,(c_attr)
@@ -442,7 +442,9 @@ f_chdir:                        ; 5Ah: DE = the path
 f_wpath:                        ; 5Eh: DE = the buffer. Out: HL = the last item in it
         ld (u_new),de
         ld a,(w_drv)
-        call seldrvh
+        call drvrec
+        ret c
+        call seliy
         ret c
         ld hl,(w_dir)
         call mkpath

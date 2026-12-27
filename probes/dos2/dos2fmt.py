@@ -152,21 +152,25 @@ def main():
     ap.add_argument("--record", action="store_true"); ap.add_argument("--rom"); ap.add_argument("--machine"); ap.add_argument("sets", nargs="*")
     a = ap.parse_args()
     names = a.sets or list(sets())
+    global WHERE
+    who = "2.20"
+    if a.machine:                               # another driver has other formats: our kernel's answers there, reviewed against 2.20's when they were recorded
+        WHERE, who = WHERE.replace("_220", "_zb"), "recorded"
     with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("DOS2_JOBS", 3))) as ex:
         got = dict(zip(names, ex.map(lambda n: job(a, n), names)))
     old = {x.split("\n")[0]: x.rstrip("\n").split("\n")[1:] for x in open(WHERE).read().split("\n== ")[1:]} if os.path.exists(WHERE) else {}
-    if a.record and not a.rom and not a.machine:
+    if a.record and bool(a.rom) == bool(a.machine):
         new = {**old, **got}
-        open(WHERE, "w").write("# command: python3 probes/dos2/dos2fmt.py --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2\n" + "".join(f"== {n}\n" + "\n".join(new[n]) + "\n" for n in sets() if n in new))
+        open(WHERE, "w").write((f"# command: python3 probes/dos2/dos2fmt.py --record --rom build/dos2.rom --machine {a.machine}; our kernel on disk.rom's driver\n" if a.machine else "# command: python3 probes/dos2/dos2fmt.py --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2\n") + "".join(f"== {n}\n" + "\n".join(new[n]) + "\n" for n in sets() if n in new))
         print(" ".join(f"{n}: {len(v)}{' UNFINISHED' if any(x.startswith('NOT') for x in v) else ''}" for n, v in got.items()))
         return 0
     bad_ = 0
     for n in names:
         if not a.rom and not a.record:
             print("==", n, *got[n], sep="\n")
-        d = [x for x in difflib.unified_diff(old[n], got[n], "2.20", "now", lineterm="", n=0) if not x.startswith("@@")]
+        d = [x for x in difflib.unified_diff(old[n], got[n], who, "now", lineterm="", n=0) if not x.startswith("@@")]
         bad_ += bool(d)
-        print(f"{n}: " + (f"the same as 2.20, {len(got[n])} lines" if not d else "\n".join(d)))
+        print(f"{n}: " + (f"the same as {who}, {len(got[n])} lines" if not d else "\n".join(d)))
     return 1 if bad_ else 0
 
 

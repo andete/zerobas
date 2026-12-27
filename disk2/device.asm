@@ -264,13 +264,13 @@ io_file:                        ; of a disk file
         jr c,if_no              ; it has no ASCII mode
         jr z,if_in
         cp 4
-        jp c,io_yes
-        jp z,io_no              ; no screen
+        jr c,io_yes
+        jr z,io_no              ; no screen
 if_no:  ld a,E_ISBFN
         ret
 if_in:  call ateof              ; 2.20 says "ready" at the end, and only there
-        jp c,io_yes
-        jp io_no
+        jr c,io_yes
+        jr io_no
 if_stat:
         call ateof
         ld e,(ix+R_STAT)

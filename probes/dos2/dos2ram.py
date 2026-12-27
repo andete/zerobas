@@ -44,6 +44,10 @@ def sets():
         for n in sizes:
             r.ram(n); r.ram(255); r.disk(); r.ram(0)
         r.ram(255); r.ram(0)
+    for i, sizes in enumerate(((63, 64, 96, 126), (127, 128, 129, 130), (192, 200, 253, 254))):
+        r = new(f"huge{i}-size")
+        for n in sizes:
+            r.ram(n); r.disk(); r.ram(0)
     r = new("ram-calls")
     r("a search without it", 0x40, DE=S("H:*.*"), IX=d2.F1); r("SELDSK 7", 0x0E, DE=7); r("CURDRV", 0x19); r("GETCD of H:", 0x59, B=8, DE=d2.BUF, show=d2.BUF)
     r.ram(1); r.ram(1, "RAMD: create again"); r("LOGIN", 0x18); r("SELDSK 7", 0x0E, DE=7); r("CURDRV", 0x19); r("a search", 0x40, DE=S("*.*"), B=0x1F, IX=d2.F1, show=d2.F1); r("CHOICE of H:", 0x67, A=0, B=8); r("new boot sector on H:", 0x67, A=0xFF, B=8)
@@ -63,6 +67,21 @@ def sets():
     for n in (0, 1, 2, 3, 5, 6, 10, 15, 16, 20, 21, 24, 25, 255, 0, 5, 0):
         r(f"BUFFER {n}", 0x69, B=n)
     r("CREATE", 0x44, DE=S("X.DAT"), save=1); r("WRITE", 0x49, b=1, DE=0x8000, HL=700); r("BUFFER 2, one changed", 0x69, B=2); r("CLOSE", 0x45, b=1); r.ram(1); r("BUFFER 255", 0x69, B=255); r.ram(0); r("BUFFER 5", 0x69, B=5)
+    # what shares its memory with the buffers: processes that wait, handles, the environment
+    env = lambda i: (S(f"V{i:02}"), S("x" * 250))
+    fork = lambda n, label: [r(f"{label} {i + 1}", 0x60) for i in range(n)]
+    r = new("pool-ram")
+    r.ram(2); r("BUFFER 255", 0x69, B=255); r("BUFFER 5", 0x69, B=5)
+    r = new("pool-fork")
+    r("BUFFER 21", 0x69, B=21); fork(70, "FORK"); r("BUFFER 255", 0x69, B=255)
+    r = new("pool-fork2")
+    fork(70, "FORK"); r("BUFFER 255", 0x69, B=255); r("BUFFER 2", 0x69, B=2); fork(20, "FORK"); r("BUFFER 255", 0x69, B=255)
+    for name, first in (("pool-env", 21), ("pool-env5", 5), ("pool-env2", 2)):
+        r = new(name)
+        r("BUFFER", 0x69, B=first)
+        for i in range(45):
+            r(f"SENV {i}", 0x6C, HL=env(i)[0], DE=env(i)[1])
+        r("BUFFER 255", 0x69, B=255); fork(20, "FORK")
     r = new("assign")
     ask = lambda d: r(f"what is {chr(64 + d)}:", 0x6A, B=d, DE=0xFF00)
     r.ram(1); r("CREATE on H:", 0x44, DE=S("H:HHH"), save=1); r("CLOSE", 0x45, b=1)
@@ -75,6 +94,19 @@ def sets():
     r("C: itself", 0x6A, B=3, DE=0); ask(3); r("CURDRV", 0x19); r("a search", 0x40, DE=S("*.*"), IX=d2.F1); r("E: is A:", 0x6A, B=5, DE=0x0100); r.ram(0, "RAMD: destroy, A: is assigned to it"); r("a search on A:", 0x40, DE=S("A:*.*"), IX=d2.F1); r("all themselves", 0x6A, B=0, DE=0); ask(5); ask(1); r("a search on A:", 0x40, DE=S("A:*.*"), IX=d2.F1, show=d2.F1); r("B=0, D=1", 0x6A, B=0, DE=0x0100)
     r = new("assign-error")
     r("C: is A:", 0x6A, B=3, DE=0x0100); r("a search on C:, no disk", 0x40, DE=S("C:*.*"), IX=d2.F1); r("sector on C:, no disk", 0x2F, DE=1, HL=0x0102); r("SELDSK 2", 0x0E, DE=2); r("OPEN with a block", 0x0F, DE=F(0), poke=[(F(0), f.block("A.TXT", 3))], fcb=F(0))
+    r = new("nodisk-error")
+    r("sector", 0x2F, DE=1, HL=0x0100); r("sector", 0x2F, DE=1, HL=0x0100); r("a search", 0x40, DE=S("*.*"), IX=d2.F1); r("sector", 0x2F, DE=1, HL=0x0100); r("sector", 0x2F, DE=1, HL=0x0100)
+    # one mechanism as two drives: the keys are typed at the moments that KEYS says; the last prompt gets none, and the screen is shown
+    sec = lambda d: r(f"sector of {'AB'[d]}:", 0x2F, DE=1, HL=0x0100 + d, fcb=F(0), data=1)
+    r = new("prompt")
+    r("SELDSK 0", 0x0E, DE=0); sec(0); sec(1); sec(1); sec(0); sec(1)
+    r = new("prompt-ahead")                 # three keys at once: do the ones behind the first count for the next prompt?
+    sec(0); sec(1); sec(0); sec(1); sec(0)
+    r = new("prompt-ctrlc")
+    sec(0); sec(1); sec(1); sec(0)
+    r = new("whole-path")
+    wp = lambda: r("WPATH", 0x5E, DE=d2.BUF, show=d2.BUF); se = lambda: r("a search", 0x40, DE=S("*.*"), IX=d2.F1)
+    se(); wp(); r("CREATE", 0x44, DE=S("FFF"), save=1); wp(); se(); r("CLOSE", 0x45, b=1); wp(); r("CREATE directory", 0x44, DE=S("SUB"), B=0x10); wp(); se(); r("CHDIR", 0x5A, DE=S("SUB")); wp(); r("CHDIR", 0x5A, DE=S("\\")); wp(); se(); r("CREATE directory", 0x44, DE=S("SUC"), B=0x10); wp()
     r = new("big-other")
     r.ram(20); r.disk(); r("CREATE", 0x44, DE=S("H:B"), save=1)
     for i in range(10):
@@ -83,13 +115,35 @@ def sets():
     return {k: v.rows for k, v in out.items()}
 
 
+KEYS = {"prompt": ((30, '" "'), (34, '"\\r"')), "prompt-ahead": ((30, '"xyz"'),), "prompt-ctrlc": ((30, '"\\x03"'), (34, '"q"'))}
+
+
 def job(a, name):
-    args = ["-machine", a.machine or "Philips_NMS_8250"] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"]) + (["-ext", "ram512k"] if name.startswith("big") else [])
-    extra = "after time 16.5 {diska eject}\n" if name == "assign-error" else ""
+    args = ["-machine", a.machine or "Philips_NMS_8250"] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"]) + (["-ext", "ram512k"] if name.startswith("big") else ["-ext", "ram4mb"] if name.startswith("huge") else [])
+    extra = "after time 16.5 {diska eject}\n" if name.endswith("-error") else ""
+    extra += "".join(f"after time {t} {{__key {k}}}\n" for t, k in KEYS.get(name, ()))
     return d2.run(args, rom=True, blocks=sets()[name], extra=extra)
 
 
-f.sets, f.job = sets, job
+def plain(lines, before=f.plain):
+    """Besides: 2.20 gives a disk error's routine the number of the sector behind the RAM disk's last one plus 1; ours gives the sector's own. How many
+    processes and strings fit is for capacity()"""
+    pool = any(x.startswith(("60 ", "6C ")) for x in lines)
+    out = [x.replace("C=0C DE=0065", "C=0C DE=0064").replace("C=0D DE=0022", "C=0D DE=0021") for x in before(lines)]
+    return [x for x in out if not (pool and x.startswith(("60 ", "6C ", "69 BUFFER 255")))]
+
+
+def capacity(name, old, now):
+    """The environment, waiting processes and sector buffers share the memory that the kernel has left: nearly as much must fit as on 2.20"""
+    bad = []
+    for what, less in (("60 FORK", 3), ("6C SENV", 1)):
+        a, b = (sum(x.startswith(what) and "A=00" in x for x in v) for v in (old, now))
+        if b < a - less:
+            bad.append(f"{what}: {b} fit, on 2.20 {a}")
+    return bad
+
+
+f.sets, f.job, f.plain, f.capacity = sets, job, plain, capacity
 f.COMMAND = "dos2ram.py"
 if __name__ == "__main__":
     sys.exit(f.main())

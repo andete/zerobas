@@ -277,7 +277,7 @@ FIB_DIR equ 53                  ; d_dir, FFFFh for the root directory: UNDEL tak
 
 ; Writes the entry at e_sec to the caller's file info block at IX.
 putfib: call entcopy
-        ld a,(iy+D_NUM)
+        ld a,(u_log)
 ; The same for t_ent, with the drive A.
 fibout: ld c,a
         ld hl,BOUNCE
@@ -843,14 +843,23 @@ move:   call entcopy
         ld (m_off),a
         ld hl,(u_new)
         call getstr
-        ld a,(iy+D_NUM)
+        xor a                   ; the file's own drive
         ld (p_def),a
         call parse
         ld a,(p_drive)
-        cp (iy+D_NUM)
+        or a
+        jr z,mv_3
+        push iy
+        pop de
+        call drvlog
+        ret c
+        push iy
+        pop hl
+        sbc hl,de
         ld a,E_IDRV
         scf
         ret nz
+mv_3:
         call walkdir
         ret c
         ld a,(t_ent + 11)

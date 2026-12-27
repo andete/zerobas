@@ -99,6 +99,7 @@ K_BDOS    equ 0100h
 K_ALLSEG  equ 0103h
 K_FRESEG  equ 0106h
 K_INIT    equ 0109h
+K_PROMPT  equ 010Ch
 
 ; errors
 E_WPROT   equ 0F8h
@@ -117,6 +118,7 @@ E_IFORM   equ 0F0h
 E_NORAM   equ 0DEh
 E_IPROC   equ 0C5h
 E_IENV    equ 0C0h
+E_RAMDX   equ 0BCh
 E_IDATE   equ 0BEh
 E_ITIME   equ 0BDh
 E_ELONG   equ 0BFh

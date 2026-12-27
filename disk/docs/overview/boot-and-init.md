@@ -97,6 +97,8 @@ disk ROM and counts the ones that started. A later disk ROM offers its driver on
 - A transfer to or from page 1 goes through the kernel's sector buffer (the word at $F34D) with its block copy at $F36E. Under Disk BASIC 2.20 leaves a RET there, so such a
   transfer moves nothing, with the HB-F700P's driver as with ours.
 
+- GETDPB ($4016) and formatting (CHOICE $4019, DSKFMT $401C) work as they do for the first disk ROM. While the tracks are written the nine cells stay exchanged.
+
 Ours stays out, without any drive, when DRVTBL already holds drives or another cartridge has lowered HIMEM.
 
 ## The boot sector

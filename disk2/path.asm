@@ -231,8 +231,9 @@ wk_ok:
         call isdev              ; without a directory the drive does not matter
         ld (p_dev),a
         ret nc
-wk_0:   ld a,(p_drive)
-        call seldrv
+wk_0:   ld a,(p_drive)          ; 0: IY is the drive (a move without a drive's name)
+        or a
+        call nz,seldrv
         ret c
         ld de,0
         ld hl,(p_first)
@@ -271,7 +272,9 @@ wk_end: ld hl,(p_last)
         call pname
         call isdev
         ld (p_dev),a
-        or a
+        call savepath           ; every call with a path counts for "get whole path string"
+        xor a
+        ld (w_vol),a
         ret
 
 ; d_dir = the directory pat in d_dir. Carry, and A = the error.
@@ -304,7 +307,7 @@ walkdir:
         jr nz,fd_no
         ld a,(p_flags)
         bit 5,a
-        jp nz,wk_bad
+        jr nz,wk_bad
         and 0F8h
         jr nz,finddir
         ret                     ; the path ends in a \, or is empty

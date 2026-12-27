@@ -21,13 +21,13 @@
         jp allseg_k
         jp freseg_k
         jp kinit
+        jp k_prompt
 
         include "calls.asm"
         include "mapper.asm"
         include "handles.asm"
         include "device.asm"
         include "path.asm"
-        include "clock.asm"
         include "dates.asm"
         include "disk.asm"
         include "fat.asm"
@@ -37,6 +37,7 @@
         include "direct.asm"
         include "fcb.asm"
         include "format.asm"
+        include "ramdisk.asm"
         include "console.asm"
         include "lineedit.asm"
         include "process.asm"

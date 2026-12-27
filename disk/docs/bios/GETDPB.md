@@ -47,12 +47,11 @@ None on the NMS 1200 for $F8–$FF.
 
 ## Our implementation
 
-`getdpb` in [disk/fat.asm](../../fat.asm).
+`gdp_ext` in [disk/fat.asm](../../fat.asm). It takes $F8 to $FF, as the NMS 1200 does. It uses no memory of its own, so it also works [as the second disk ROM](../overview/boot-and-init.md#as-the-second-disk-rom).
 
 ## Differences from the reference
 
-Ours reads the disk and fills the block of the format **on the disk**, whatever B says; with no disk it fails
-with A = 2 and the carry set. Tracked as D-GETDPBMEDIA.
+A, C and HL come back with other values. Tracked as D-GETDPBMEDIA.
 
 ## Evidence
 

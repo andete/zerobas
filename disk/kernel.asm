@@ -479,15 +479,7 @@ fat_media:
                 sub     $F8
                 ret     c                   ; not a media ID
 fmd_idx:                                    ; A = the index, HL = the BPB's +11 (dskfmt_body)
-                ld      c, a
-                add     a, a
-                add     a, a
-                add     a, c                ; A = 5 * index
-                add     a, low fmd_tab
-                ld      e, a
-                adc     a, high fmd_tab
-                sub     e
-                ld      d, a                ; DE = the format's entry
+                call    fmd_ent
                 call    fmd_02c             ; +11 $0200 bytes per sector, +13 sectors per cluster
                 ld      (hl), 1
                 inc     hl                  ; +14 reserved sectors, 1
@@ -503,6 +495,16 @@ fmd_idx:                                    ; A = the index, HL = the BPB's +11 
                 call    fmd_copy            ; +22 sectors per FAT
                 ld      (hl), 0             ; +23
                 ret                         ; CF = 0: nothing after the `sub $F8` sets it
+; fmd_ent -- DE = the entry of format A, 0 to 7, C = A. A clobbered.
+fmd_ent:
+                ld      c, a
+                add     a, a
+                add     a, a
+                add     a, c                ; A = 5 * index
+                add     a, low fmd_tab
+                ld      e, a
+                ld      d, high fmd_tab
+                ret
 fmd_02c:
                 ld      (hl), 0
                 inc     hl
@@ -526,6 +528,9 @@ fmd_tab:        db      2, 112, low 720,  high 720,  2  ; $F8 1 side, 80 tracks,
                 db      2, 112, low 720,  high 720,  2  ; $FD 2 sides, 40 tracks, 9 sectors
                 db      1, 64,  low 320,  high 320,  1  ; $FE 1 side, 40 tracks, 8 sectors
                 db      2, 112, low 640,  high 640,  1  ; $FF 2 sides, 40 tracks, 8 sectors
+                IF (high fmd_tab) - (high ($ - 1))
+FMD_TAB_CROSSES_A_PAGE: equ fmd_ent_adds_to_its_low_byte_only
+                ENDIF
 ; --- MSX-DOS-1 kernel SFIRST/SNEXT dir-search entries: $4FB8/$5006 -------
 ; The relocated kernel CALLs these two page-1 entries while processing BDOS SFIRST ($11) / SNEXT
 ; ($12), to walk the root directory for entries matching the search FCB's 8.3 pattern. Black-box
@@ -912,7 +917,7 @@ dpb_mnt:
                 call    dpb_ptr
                 ld      (hl), a             ; +0 = the drive (0 / 1)
                 inc     hl
-                call    dpb_fill
+                call    dpb_fm  
                 xor     a
                 ret
                 ds      $50D5 - $, $00  ; pinned: SELDSK entry

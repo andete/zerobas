@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The MSX-DOS 2 kernel ROM: plan (DRAFT, 2026-12-26)
 
-Steps 1 to 5 of the [order of work](#order-of-work) are done. This work lives on the branch `dos2-kernel` and is not part of the first BASIC release.
+Steps 1 to 7 of the [order of work](#order-of-work) are done. This work lives on the branch `dos2-kernel` and is not part of the first BASIC release.
 
 zerobas writes the **kernel ROM**. [zerobas-dos](https://github.com/andete/zerobas-dos) writes the two files on the disk,
 MSXDOS2.SYS and COMMAND2.COM.
@@ -278,7 +278,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 4 | The smallest kernel ([disk2/](../disk2/docs/README.md), done): starts on `zerobas_MSX2_EU`, which has no disk ROM, makes the mapper tables, answers 6Fh and the handle calls on the devices CON, NUL and PRN | those rows equal 2.20's: `make dos2-check` |
 | 5 | Files, directories, find first / next ([files.md](../disk2/docs/files.md), done); `disk.rom` as [a second disk ROM](../disk/docs/overview/boot-and-init.md#as-the-second-disk-rom) (done) | the same on the NMS 8250, the HB-F700P and `zerobas_MSX2_EU_DISK`: `make dos2-check` |
 | 6 | The [start of MSXDOS2.SYS](../disk2/docs/msx-dos.md): zerobas-dos's stand-in and ASCII's original, each with COMMAND2.COM (done) | `A>` with both, and the typed sessions show the same: `make dos2-check` |
-| 7 | The remaining calls; the RAM disk; formatting | all rows |
+| 7 | The remaining calls: [file control blocks](../disk2/docs/fcb.md), [formatting, the RAM disk, drive letters](../disk2/docs/drives.md) (done) | all rows: `make dos2-check` |
 | 8 | Disk BASIC 2 | the disk statements equal the turbo R's |
 | 9 | DOS 1 mode, the turbo R machine | the start-up table above, on ours |
 
@@ -293,7 +293,7 @@ Evidence: [dos2k_devices_220.out](../evidence/dos2k_devices_220.out), [dos2k_map
 - 2.20 then starts Disk BASIC itself, so a turbo R stays on the Z80. Ours returns to BASIC, which goes on in the R800's DRAM mode; there the last four segments stand in for the
   ROMs. On a turbo R ours keeps them, and has 10 system segments, as 2.31. The hand-over itself is step 8.
 - After "no key" the call "input ready" answers "no" until the next timer interrupt, without looking. Ours does the same.
-- **Later:** only the mapper in page 3's slot is used, no other ones. Not tested: a mapper in the main ROM's own slot (no machine here that can).
+- **Later:** 2.20 makes the largest mapper the primary one (D-DOS2KPRIMARY). Ours keeps the one in page 3, and uses up to three others. Not tested: a mapper in the main ROM's own slot (no machine here that can).
 
 ### What step 5 found, and leaves for later
 
@@ -302,7 +302,6 @@ Evidence: [dos2k_files_220.out](../evidence/dos2k_files_220.out), [dos2k_calls_2
 - **`disk.rom` as a second disk ROM** took about 330 bytes, not the 230 expected. They came from code that did the same thing twice; no fixed address moved.
   Beside kernel 2.20 it does what the HB-F700P's own ROM does:
   [dos2k_second_hbf700p.out](../evidence/dos2k_second_hbf700p.out).
-- **Step 7:** GETDPB and DSKFMT of `disk.rom` in that role; the prompt at `$F24F` of our kernel, for one mechanism as two drives.
 - The driver ROMs of the NMS 8250 and the HB-F700P work with ours. About as fast as 2.20 on both, by the emulated clock: `dos2calls.py --sets --time`.
 - **Step 8:** 2.20 also fills `$F349`, `$F34F`, `$F351` and `$F353` (buffer addresses and the sector size). Ours leaves them; no driver here missed them.
 - **Step 9:** double-byte characters in names, on Japanese machines.
@@ -313,10 +312,22 @@ Evidence: [dos2k_console_220.out](../evidence/dos2k_console_220.out), [dos2k_f37
 the pages [msx-dos.md](../disk2/docs/msx-dos.md) and [console.md](../disk2/docs/console.md).
 
 - Both pairs start: zerobas-dos's, and ASCII's MSXDOS2.SYS with COMMAND2.COM. The bar is zerobas-dos's recorded sessions, typed at the prompt; `make dos2-check-sessions` runs
-  those that need nothing of step 7 or 8. It needs private system files, and is skipped without them.
+  those that need nothing of step 8. It needs private system files, and is skipped without them.
 - Changes wait in the sector buffers as long as on 2.20, and whole sectors go straight to the caller's memory. The usual file calls take no longer than on 2.20.
 - The order and the moment of every write are 2.20's: the user sees them when a disk is write-protected ([dos2k_order_220.out](../evidence/dos2k_order_220.out)).
 - UNDEL.COM and `VER` take things from the kernel that no document promises: two fields of a file info block, and a text by its address at `$4038`.
 - ASCII's MSXDOS2.SYS calls `$F37A`, where some functions answer differently from `$F37D`.
-- **Step 7:** more than five sector buffers, and FORK deeper than 18 (2.20: 67). Both need a segment of their own.
 - **Step 8:** from MSX-DOS to BASIC. Until then `BASIC` starts the machine again.
+
+### What step 7 found, and leaves for later
+
+Evidence: [dos2k_fcb_220.out](../evidence/dos2k_fcb_220.out), [dos2k_format_220.out](../evidence/dos2k_format_220.out), [dos2k_ramdisk_220.out](../evidence/dos2k_ramdisk_220.out);
+the pages [fcb.md](../disk2/docs/fcb.md) and [drives.md](../disk2/docs/drives.md).
+
+- More sector buffers and deeper FORK needed no segment of their own. 2.20 has them in the data segment too, together with the environment.
+- `disk.rom` formats as the second disk ROM as well. Its GETDPB now builds the block from the media byte alone, as the references do, for both roles; that took less room than
+  the old one.
+- After every failed call from CP/M, function 65h has the real error. COMMAND2.COM needs it for `Z:`.
+- The kernel's segment is full: 13 bytes are left. Texts, the clock, the RAM disk's layout and the boot program are in bank 0 of the ROM. What step 8 and 9 add must go there, or
+  make room first.
+- Two bugs of 2.20 are not copied: [a rename after a new directory](../disk2/docs/fcb.md#what-each-call-does), and [the sector number beyond a RAM disk's end](../disk2/docs/drives.md#the-ram-disk-68h).

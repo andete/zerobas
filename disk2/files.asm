@@ -10,7 +10,9 @@
 ; IY = the drive of record IX, with the disk that the file is on. Carry, and A = the error.
 filedrv:
         ld a,(ix+R_DRV)
-        call seldrvh
+        call drvrec
+        ret c
+        call seliy
         ret c
         call samevol
         ret z
@@ -185,7 +187,7 @@ fileread:
         ld hl,(x_count)
         ld a,h
         or l
-        jp z,x_end0
+        jr z,x_end0
         ld hl,(x_size)          ; what is left in the file
         ld e,(ix+R_POS)
         ld d,(ix+R_POS + 1)
@@ -510,7 +512,7 @@ xf_1:   ld (x_n),hl
         sub 128
         ld (ix+B_AGE),a
         pop ix
-        jp xfer
+        jr xfer
 
 ; x_buf = byte x_off of sector DE, in a buffer; x_n bytes there will be written when x_wr is not 0.
 xsector:
@@ -613,9 +615,10 @@ ab_1:   ld (x_wr),a
         push hl
         ld a,l
         inc a
-        call drvrec
+        call drvlog
         jr c,ab_bad
-        ld a,(iy+D_OK)          ; only a disk that has never been seen is looked at, as on 2.20
+        ld a,(iy+D_OK)          ; only a disk that has never been seen is looked at, and it stays one, as on 2.20
+        ld (x_seen),a
         or a
         call z,mount
         call flushall
@@ -628,6 +631,11 @@ ab_1:   ld (x_wr),a
         or a
         call nz,xdrive
         call forget             ; it may have been the boot sector
+        ld a,(x_seen)
+        or a
+        jr nz,ab_2
+        ld (iy+D_OK),a
+ab_2:
         xor a
         ret
 ab_bad: pop hl
@@ -655,7 +663,11 @@ al_1:   ld e,(iy+D_FAT)
         ld e,(hl)
         inc hl
         ld d,(hl)
-        ld (r_ix),de
+        ld a,d
+        or e
+        jr nz,al_2
+        ld de,DTA + 512         ; the RAM disk has a block with the FAT's address only, as on 2.20
+al_2:   ld (r_ix),de
         call countfree
         ld e,(iy+D_MAXC)
         ld d,(iy+D_MAXC + 1)
@@ -738,21 +750,19 @@ f_flush:                        ; 5Fh: B = the drive, 0 the current one, FFh all
         jr nz,fu_one
         inc d
         jr nz,fu_ok
-        ld a,1
+        ld a,MAXDRV
 fu_all: push af
         call drvrec
-        jr c,fu_end
-        call forget
+        call nc,forget
         pop af
-        inc a
-        jr fu_all
-fu_end: pop af
+        dec a
+        jr nz,fu_all
 fu_ok:  xor a
         ret
 fu_one: dec a
         jr nz,fu_1
         ld a,(curdrv)
-fu_1:   call drvrec
+fu_1:   call drvlog
         ret c
         inc d
         call z,forget

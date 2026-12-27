@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 
-MISSING = r"RAMDISK|ASSIGN|FORMAT|FIXDISK|BUFFERS|:BASIC|autoexec"      # what our kernel has not got yet: a session that uses it is not `ready`
+MISSING = r":BASIC|autoexec"
 
 
 def ready(dos):
@@ -67,6 +67,9 @@ def main():
     exact = session2_probe.difference
 
     def difference(want, got):                  # another kernel's files get another time by some seconds, that is no difference
+        if any("FIXDISK" in s["step"] and "/S" in s["step"] for s in want["steps"]) and want.get("blankfacts") and got.get("blankfacts"):
+            # that writes the kernel's own boot program: the fields before it are compared, not the program. dos2fmt.py has more on it
+            got = dict(got, blankfacts=dict(got["blankfacts"], boot=want["blankfacts"]["boot"]))
         for part in ("disk", "diskb", "blank"):
             w, g = want.get(part), got.get(part)
             if isinstance(w, dict) and isinstance(g, dict) and "entries" in w and "entries" in g:

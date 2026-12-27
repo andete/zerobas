@@ -96,7 +96,7 @@ kexit:  ld a,(sv_ssl)
 p_wr2:  ld (SSL),a
         ld a,(sv_psl)
         out (PSL),a
-        ld a,(seg0)
+usegs:  ld a,(seg0)
         out (MAP_P0),a
         ld a,(seg2)
         out (MAP_P2),a
@@ -113,7 +113,7 @@ r_int:  push af
         call kexit
         call 0038h
         di
-        pop af
+ri_x:   pop af
 p_wr4:  ld (SSL),a
         pop af
         out (PSL),a
@@ -121,6 +121,39 @@ p_wr4:  ld (SSL),a
         pop af
         ei
         ret
+
+; --- behind $F24F: a disk driver with one mechanism for two drives calls it, in a routine of its own, when the disk of the other drive
+; is wanted next. As on 2.20 it goes back to the caller of that routine (evidence/dos2k_second_hbf700p.out). Keeps the registers ---
+prompt: inc sp
+        inc sp
+        push af
+        push bc
+        push de
+        push hl
+        push ix
+        push iy
+        call pr_1
+        ld a,(r_dio)            ; the caller's segments, when the driver had them
+        or a
+        call nz,usegs
+        pop iy
+        pop ix
+        pop hl
+        pop de
+        pop bc
+        pop af
+        ret
+pr_1:   push af
+        di
+        in a,(PSL)
+        push af
+        ld a,(SSL)
+        cpl
+        push af
+        call kset
+        call K_PROMPT
+        di
+        jr ri_x
 
 ; --- a disk error, for the program's routine behind DISKVECT (System Specification, 2.3.2): (e_regs) = its A, C, B, DE and A' ---
 ; Out: C = its answer.
@@ -298,9 +331,15 @@ dio:    di
         ld hl,(BOUNCE + 6)
         ei
         ld ix,(BOUNCE + 10)
+        push af
+        ld a,1
+        ld (r_dio),a
+        pop af
         call jpix
         di
         push af
+        xor a
+        ld (r_dio),a
         ld (BOUNCE + 2),bc      ; B = the sectors that were not done
         ld a,(BOUNCE + 9)
         ld h,40h
@@ -575,6 +614,7 @@ e_regs: ds 6
 onechar: db 0                   ; a character on its way to or from a standard handle, or a length for the caller
 r_sp0:  dw 0                    ; the stack pointer of the outermost call,
 r_sp1:  dw 0                    ; where it has saved IY and IX
+r_dio:  db 0                    ; 1: dio's driver is running
 r_nest: db 0                    ; 1: a disk error routine is running
 sv_psl: db 0
 sv_ssl: db 0
@@ -609,6 +649,8 @@ v_ram1: dw rampg1
 v_dosfn:
         dw dosfn
 v_rom1: dw rompage1
+v_prompt:
+        dw prompt
 jumps:  jp allseg
         jp freseg
         jp rd_seg

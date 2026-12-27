@@ -135,13 +135,13 @@ DOS2_ROM := $(BUILD)/dos2.rom
 $(DOS2_ROM): $(wildcard disk2/*.asm disk2/*.inc) disk2/build.py | $(BUILD)
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 disk2/build.py $(DOS2_ROM)
 
-.PHONY: dos2 dos2-check dos2-check-format dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-map dos2-check-zb dos2-check-second
+.PHONY: dos2 dos2-check dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-map dos2-check-zb dos2-check-second
 dos2: $(DOS2_ROM)
 
 # Our kernel against the recorded answers of kernel 2.20: the calls on devices on three machines, files and
 # directories on two machines with a disk drive, when the driver is asked for a change, the mapper routines on one.
 # The file parts run three emulators at a time themselves, so no -j here.
-dos2-check: dos2-check-fcb dos2-check-fcb-f37a dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-map dos2-check-zb dos2-check-second
+dos2-check: dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-map dos2-check-zb dos2-check-second
 	@echo "dos2-check: every part agrees with kernel 2.20"
 dos2-check-fcb: $(DOS2_ROM)
 	python3 probes/dos2/dos2fcb.py --rom $(DOS2_ROM)
@@ -149,6 +149,8 @@ dos2-check-fcb-f37a: $(DOS2_ROM)
 	python3 probes/dos2/dos2fcb.py --f37a --rom $(DOS2_ROM)
 dos2-check-format: $(DOS2_ROM)
 	python3 probes/dos2/dos2fmt.py --rom $(DOS2_ROM)
+dos2-check-ramdisk: $(DOS2_ROM)
+	python3 probes/dos2/dos2ram.py --rom $(DOS2_ROM)
 dos2-check-devices: $(DOS2_ROM)
 	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM)
 dos2-check-console: $(DOS2_ROM)
@@ -176,6 +178,7 @@ dos2-check-map: $(DOS2_ROM)
 # disk.rom as the second disk ROM: our kernel on it, and beside kernel 2.20 against the HB-F700P's own disk ROM
 dos2-check-zb: $(DOS2_ROM) machines
 	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
+	python3 probes/dos2/dos2fmt.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
 dos2-check-second: machines
 	python3 probes/dos2/dos2second.py
 

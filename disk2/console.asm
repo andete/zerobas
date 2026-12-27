@@ -280,7 +280,7 @@ getchar:                        ; a character that is not a control key
         ret
 
 f_conout:                       ; 02h
-        jp conout
+        jr conout
 
 f_auxin:                        ; 03h
         ld b,3

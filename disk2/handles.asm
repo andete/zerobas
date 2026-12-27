@@ -220,6 +220,11 @@ f_close:                        ; 45h
         ld (u_cls),a
         bit 7,(ix+R_DEV)
         call nz,ensure
+        jr nc,cl_ok
+        cp E_IDRV               ; the RAM disk that it was on is gone
+        jr z,cl_ok
+        scf
+cl_ok:
         ld b,a
         ld a,0
         ld (u_cls),a

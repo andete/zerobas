@@ -4,7 +4,7 @@
 ; Page-3 RAM templates and bodies: the console entries (conout_body, dirio_in_body,
 ; const_body, conin_line_body); the int_h_hiram template (the live $0038 handler) with
 ; the br_* bridge templates that share its RAM block; dos_go; install_dos_env;
-; relocated FCB and file-size helpers; gdp_ext.
+; relocated FCB and file-size helpers.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 

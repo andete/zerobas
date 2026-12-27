@@ -1,22 +1,25 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; clock.asm -- the clock chip (RP5C01; MSX2 Technical Handbook): 13 registers of one decimal digit each.
+; clock.asm -- in bank 0: the clock chip (RP5C01; MSX2 Technical Handbook): 13 registers of one decimal digit each.
 
-; DE = the time (hours, minutes, seconds / 2: 5, 6 and 5 bits), HL = the date (years from 1980, month, day: 7, 4 and 5 bits), A = 0.
-readclock:
+; At HL: the time (hours, minutes, seconds / 2: 5, 6 and 5 bits), the date (years from 1980, month, day: 7, 4 and 5 bits), the seconds; the 13
+; digits lie from HL + 8 on.
+clock:  push hl
         ld a,13                 ; the mode register: block 0 is the time
         out (RTC_REG),a
         in a,(RTC_DATA)
         and 0Ch
         out (RTC_DATA),a
-rk_1:   xor a
+        ld de,8
+        add hl,de
+ck_1:   push hl
+        xor a
         out (RTC_REG),a
         in a,(RTC_DATA)
         ld b,a
-        ld hl,rtcval
         ld c,0
-rk_lp:  ld a,c
+ck_lp:  ld a,c
         out (RTC_REG),a
         in a,(RTC_DATA)
         and 0Fh
@@ -25,30 +28,19 @@ rk_lp:  ld a,c
         inc c
         ld a,c
         cp 13
-        jr nz,rk_lp
+        jr nz,ck_lp
         xor a                   ; a second went by: read again
         out (RTC_REG),a
         in a,(RTC_DATA)
         cp b
-        jr nz,rk_1
-        ld hl,rtcval + 5        ; the hours
-        call digits
+        jr z,ck_2
+        pop hl
+        jr ck_1
+ck_2:   pop af
+        dec hl
+        call digits             ; the years
         ld d,a
-        ld hl,rtcval + 3        ; the minutes
-        call digits
-        call shift5
-        ld hl,rtcval + 1        ; the seconds
-        call digits
-        rra
-        and 1Fh
-        or e
-        ld e,a
-        push de
-        ld hl,rtcval + 12       ; the years
-        call digits
-        ld d,a
-        ld hl,rtcval + 10       ; the month
-        call digits
+        call digits             ; the month
         ld c,a                  ; the date: years * 512 + month * 32 + day
         ld a,d
         add a,a
@@ -64,13 +56,35 @@ rk_lp:  ld a,c
         ld a,c
         and 0E0h
         ld e,a
-        ld hl,rtcval + 8        ; the day
-        call digits
+        call digits             ; the day
         or e
-        ld l,a
-        ld h,d
+        ld e,a
+        push de
+        dec hl                  ; the day of the week
+        call digits             ; the hours
+        ld d,a
+        call digits             ; the minutes
+        push hl
+        call shift5
+        pop hl
+        call digits             ; the seconds
+        ld b,a
+        rra
+        and 1Fh
+        or e
+        ld e,a
+        pop hl                  ; the date
+        ex (sp),hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
         pop de
-        xor a
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld (hl),b
         ret
 
 ; DE = the hours D and the minutes A in their places: D * 2048 + A * 32
@@ -90,7 +104,7 @@ shift5: ld l,a
         ld e,l
         ret
 
-; A = the two digits that end at HL, the tens there and the ones before it
+; A = the two digits that end at HL, the tens there and the ones before it. HL goes on by 2; changes C.
 digits: ld a,(hl)
         add a,a
         ld c,a
@@ -99,4 +113,5 @@ digits: ld a,(hl)
         add a,c
         dec hl
         add a,(hl)
+        dec hl
         ret

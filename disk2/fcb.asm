@@ -16,7 +16,7 @@ FC_VOL  equ 20
 FC_IN   equ 24                  ; ours, 8 bytes: bit 7 = written to, bits 4-6 = the drive, 0-3 = the entry in its sector; or a device's number
 FC_SEC  equ 25                  ; the entry's sector
 FC_1ST  equ 27                  ; the first cluster, 12 bits; above it bits 8-11 of the place of the one below
-FC_CLU  equ 29                  ; a cluster of the file, 12 bits; bit 12 = read only, bit 13 = a device
+FC_CLU  equ 29                  ; a cluster of the file, 12 bits; bit 12 = read only, bit 13 = a device, bit 14 = was opened
 FC_CNUM equ 31                  ; its place in the chain, bits 0-7
 FC_CR   equ 32                  ; the record in the extent
 FC_RR   equ 33                  ; the random record
@@ -140,6 +140,7 @@ fo_got: jr nz,fo_dev
         rlca
         rlca
         rlca
+        or 40h                  ; the block is one that was opened
         ld (fcb + FC_CLU + 1),a
         ld de,26 - 11
         add hl,de
@@ -307,7 +308,13 @@ fl_file:
         rrca
         and 7
         inc a
-        ld (ix+R_DRV),a
+        bit 6,b
+        jr nz,fl_drv
+        ld a,(fcb)              ; it was never opened
+        or a
+        jr nz,fl_drv
+        ld a,(curdrv)
+fl_drv: ld (ix+R_DRV),a
         ld hl,(fcb + FC_SEC)
         ld (fcbrec + R_SEC),hl
         ld hl,(fcb + FC_1ST)
@@ -350,7 +357,8 @@ fcstore:
         bit F_MOD,(ix+R_FLAG)
         jr z,fcb_fe_1
         set 7,(hl)
-fcb_fe_1:   ld hl,(fcbrec + R_CNUM)
+fcb_fe_1:
+        ld hl,(fcbrec + R_CNUM)
         ld a,l
         ld (fcb + FC_CNUM),a
         ld a,h
@@ -453,6 +461,8 @@ sq_1:   ld (fc_wr),a
         ld a,b
         jr nz,rn_err
         cp E_EOF
+        jr z,sq_eof
+        cp E_IDRV               ; a block that was never opened
         jr z,sq_eof
         cp E_FILAL
         jr nz,rn_err
@@ -956,7 +966,7 @@ sf_got: push bc
         ld hl,sn_pl
         call plsave
         pop bc
-        ld a,(iy+D_NUM)
+        ld a,(u_log)
         ld (sn_drv),a
 sf_out: push af                 ; A = the drive, C = the records in the extent
         push bc

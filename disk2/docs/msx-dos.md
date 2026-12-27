@@ -94,9 +94,9 @@ The cells `$F2FD`, `$F2FE` and `$F34B` were found by changing them on our own ke
 
 ## Programs in programs
 
-FORK keeps the handles of the parent. 2.20 goes 67 deep before its memory is full; ours goes 18 deep.
+FORK keeps the handles of the parent. 2.20 goes 67 deep before its memory is full, and ours at most three less.
 
 ## Not there yet
 
 - Back to BASIC: an MSX-DOS 1 disk that finds no system, and the command `BASIC`, start the machine again.
-- An AUX driver, `$F24F`'s prompt for the second drive letter of one mechanism.
+- An AUX driver.

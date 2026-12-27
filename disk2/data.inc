@@ -14,7 +14,7 @@ x_done    equ DATA + 10
 linepos   equ DATA + 12         ; the line read from CON: the next byte to give, bytes left
 lineleft  equ DATA + 14
 nokeyat   equ DATA + 30         ; JIFFY when the keyboard last had nothing
-rtcval    equ DATA + 16         ; 13 digits of the clock
+rd_spare  equ DATA + 16         ; a byte that is zero, for the RAM disk's sector 0
 linebuf   equ DATA + 100h       ; 255 characters, CR, LF
 LINEMAX   equ 255
 
@@ -46,14 +46,22 @@ x_left    equ DATA + 22Bh       ; how many are wanted,
 x_sec     equ DATA + 22Ch       ; the first one
 strbuf    equ DATA + 280h       ; a piece of a string for the screen
 
-envmem    equ DATA + 1800h      ; the environment
-ENVSIZE   equ 1000h
-histbuf   equ DATA + 2800h      ; the lines typed before
-envname   equ DATA + 2900h
-envval    equ DATA + 2A00h
-forktab   equ DATA + 2B00h      ; per process that waits 64 bytes: the R_NUM of each handle
-FORKS     equ 18
-jointab   equ DATA + 2F80h
+histbuf   equ DATA + 1000h      ; the lines typed before
+bootbuf   equ DATA + 1100h      ; the boot sector
+envname   equ bootbuf           ; no call needs both
+envval    equ bootbuf + 256
+jointab   equ DATA + 230h
+cwdnam    equ DATA + 270h       ; one name of a current directory's path
+cwdtxt    equ DATA + 1300h      ; per drive 64 bytes: the current directory's path, for when the disk may be another one
+x_seen    equ DATA + 64         ; what "read sectors" found the drive as
+asgtab    equ DATA + 80         ; per drive the one that is used for it
+u_log     equ DATA + 88         ; the drive as the user named it
+rd_n      equ DATA + 89         ; the segments of the RAM disk, 0: there is none
+nbuf      equ DATA + 90         ; how many sector buffers
+bufs      equ DATA + 92         ; the address of their headers, 8 bytes each: drive or 0, changed, sector, address, age, 1 = of the FAT
+envbeg    equ DATA + 94         ; where the rest starts: from there up the environment, then per process that waits 64 bytes, the R_NUM of
+                                ; each handle; from the segment's end down the sector buffers
+MAXBUF    equ 21
 
 handles   equ DATA + 300h       ; per handle the address of its record, or 0
 HANDLES   equ 63
@@ -135,14 +143,12 @@ io_time   equ DATA + 56
 mt_und    equ DATA + 58         ; UNDELB of a disk that is being looked at
 u_cls     equ DATA + 59         ; the handle that is being closed, + 1, or 0
 IO_FRESH  equ 21                ; for so many interrupts after it nobody can have changed the disk: the driver is not asked, as on 2.20
-bufs      equ DATA + 64         ; the headers: drive or 0, changed, sector, address, age, 1 = of the FAT
 B_DRV     equ 0
 B_DIRTY   equ 1
 B_SEC     equ 2
 B_ADR     equ 4
 B_AGE     equ 6
 B_FAT     equ 7                 ; bit 0: of the FAT, bit 1: of the FAT or a directory
-NBUF      equ 5
 
 p_dir     equ DATA + 112        ; a path: the directory's cluster,
 p_flags   equ DATA + 114        ; the parse flags of function 5Bh,
@@ -212,12 +218,9 @@ bootsav   equ DATA + 0F00h      ; per drive 32 bytes: the boot sector's from 0Bh
 pathbuf   equ DATA + 0D00h      ; a string or a file info block from the caller
 pathout   equ DATA + 0E00h      ; a path is put together here, from the end
 POUTEND   equ pathout + 96
-bootbuf   equ DATA + 3000h      ; the boot sector
-bufmem    equ DATA + 3200h      ; the sector buffers
-cwdtxt    equ DATA + 3C00h      ; per drive 64 bytes: the current directory's path, for when the disk may be another one
-cwdnam    equ DATA + 3E00h      ; one name of it
 
-segstat   equ DATA + 1000h      ; per mapper, in the variable table's order, 256 bytes: a segment's SEG_...
+segstat   equ DATA + 1500h      ; per mapper, in the variable table's order, 256 bytes: a segment's SEG_...
 SEG_FREE  equ 0
 SEG_SYS   equ 1
-SEG_USER  equ 2                 ; and more: + the process that took it
+SEG_RAMD  equ 2                 ; of the RAM disk
+SEG_USER  equ 3                 ; and more: + the process that took it

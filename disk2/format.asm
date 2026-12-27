@@ -15,9 +15,13 @@ f_format:                       ; A = 0: B, HL = the text of the choices; 1-7Fh:
         or a
         jr nz,fm_drv
         ld a,(curdrv)
-fm_drv: call drvrec
+fm_drv: call drvlog
         ret c
+        ld a,(iy+D_SLOT)        ; the RAM disk has no driver
+        ld b,a
+        or a
         ld a,(fm_ch)
+        jr z,fm_ram
         or a
         jr nz,fm_act
         ld ix,CHOICE
@@ -44,6 +48,11 @@ fm_act: call flushall
         call io_map
         ld b,a
 fm_err: ld a,b
+        ret
+fm_ram: or a
+        ld a,E_IFORM
+        ret z
+        ld a,E_NCOMP
         ret
 fm_new: ld a,0FFh               ; the format's own boot sector gets a volume id
         ld (fm_ch),a

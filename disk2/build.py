@@ -75,7 +75,7 @@ def main():
     slots, sl = movable("slots", out)
     kernel, _ = movable("kernel", out)
     bank0, _ = assemble("rom", out)
-    room = {"page 3 part": (syms["reslast"], syms["VARTOP"] - 16 * 8), "slot routines": (sl["slend"], syms["BOUNCE"]), "kernel": (len(kernel), BANK - 16), "bank 0": (len(bank0), BANK - 16)}
+    room = {"page 3 part": (syms["reslast"], syms["VARTOP"] - 4 * 8), "slot routines": (sl["slend"], syms["BOUNCE"]), "kernel": (len(kernel), BANK - 16), "bank 0": (len(bank0), BANK - 16)}
     for what, (used, limit) in room.items():
         if used > limit:
             sys.exit(f"disk2: the {what} is {used - limit} bytes too large")

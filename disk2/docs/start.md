@@ -5,7 +5,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The start
 
-The ROM needs a memory mapper of 128 KB or more in the slot that holds page 3, and to be the first disk ROM. Otherwise it changes nothing.
+The ROM needs a memory mapper of 128 KB or more in the slot that holds page 3, and to be the first disk ROM. Otherwise it changes nothing. Mappers in other slots are used as well, for programs and the RAM disk.
+
+One difference: 2.20 makes the largest mapper the primary one and moves page 3 there. Ours stays with the one in page 3.
 
 ```mermaid
 flowchart TD
@@ -35,7 +37,7 @@ What such a ROM expects from its master:
 - `EXTBIO` and the two calls behind it, DISINT (`$FFCF`) and ENAINT (`$FFD4`), can be called: a RET each.
 - `$F365` holds `IN A,($A8)` and `RET`.
 - The stack lies just below `STKTOP`. The ROM moves the stack, with BASIC's file buffers and string space, when it lowers `HIMEM`; so does ours.
-- The disk hooks `$F24F`-`$F2B7` hold RET. A driver calls `$F24F` for the prompt "Insert disk for drive B:". Ours only returns, so there is no prompt yet.
+- The disk hooks `$F24F`-`$F2B7` hold RET. A driver calls `$F24F` for the prompt "Insert disk for drive B:". See [the prompt](drives.md#one-mechanism-two-letters).
 - `$F34D` holds the address of a buffer of 512 bytes in page 3, `$F36E` a block copy with RAM in page 1, `$F36B` a routine that puts RAM there.
 - `$F313` holds the kernel's version, `22h`. `disk.rom` recognises a DOS 2 kernel by it: as the first disk ROM it puts 0 there itself.
 - `$F33F` is not 0 when one mechanism may act as two drives. Ours stores 0 only while CTRL is held.

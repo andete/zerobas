@@ -6,7 +6,7 @@
 ; DTA cells, calbak (the one inter-slot call back into the main ROM's page 1) and
 ; install_p1blit (the page-1 mover).
 ; DSKCHG, GETDPB and DSKFMT are elsewhere: dskchg_body and dskfmt_body (kernel.asm),
-; getdpb (fat.asm), gdp_ext (runtime.asm).
+; getdpb and gdp_ext (fat.asm).
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
@@ -551,20 +551,23 @@ hkd_calbas:
                 call    $0159               ; CALBAS
                 ei                          ; C-BIOS's CALSLT returns DI: the clock runs during the I/O
                 ret
-; gdp_ext -- the $4016 GETDPB entry: getdpb with DSK_STAMP kept (a GETDPB does not restart
-; DSKCHG's count on either reference; getdpb's boot-sector read stamps it via fdc_prep).
-; Every register and flag getdpb returns is returned (ex (sp) / ld / pop keep F).
-gdp_ext:
+; fmt_err: the motor off, A / F kept (FORMAT's error exit).
+fmt_err:
+                push    af
+                call    mtoff
+                pop     af
+; fmt_out -- as the second disk ROM: the kernel's cells back. AF kept.
+fmt_out:
+                push    af
                 call    gate
-                jp      nz, dxe_12
-                push    hl
-                ld      hl, (DSK_STAMP)
-                ex      (sp), hl            ; [the stamp], HL = the caller's
-                call    getdpb
-                ex      (sp), hl            ; HL = the stamp, [getdpb's HL]
-                ld      (DSK_STAMP), hl
-                pop     hl
+                call    nz, g_swap
+                pop     af
                 ret
+; dpb_fm -- dpb_fill for the disk that was just mounted: its media byte.
+dpb_fm:
+                ld      a, (FAT_MBUF + 21)
+                ld      b, a
+                jp      dpb_fill
 ; cr_chkdir_f -- FCLOSE writes the held WRSEQ sector, then the entry (cr_chkdir, kernel.asm).
 cr_chkdir_f:
                 call    dbuf_flush

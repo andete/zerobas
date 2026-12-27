@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # Drives, files and directories
 
 `$F37D` with C = the function. A = the error, 0 for none. The Function Specification describes the calls; this page has what it leaves open, as kernel 2.20 does it.
-Handles on devices have [their own page](device-handles.md), and so has [the start beside other disk ROMs](start.md#beside-other-disk-roms).
+Handles on devices have [their own page](device-handles.md), and so have [the calls with a file control block](fcb.md), [formatting and the RAM disk](drives.md) and [the start beside other disk ROMs](start.md#beside-other-disk-roms).
 
 ## The calls
 
@@ -115,7 +115,7 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
 
 | File | What |
 |---|---|
-| [disk.asm](../disk.asm) | drives, five sector buffers, the driver, disk errors |
+| [disk.asm](../disk.asm) | drives, the sector buffers, the driver, disk errors |
 | [fat.asm](../fat.asm) | cluster chains |
 | [dir.asm](../dir.asm) | directory entries: search, create, delete, rename, move |
 | [path.asm](../path.asm), [names.asm](../names.asm) | paths and patterns; the calls on names |
@@ -123,8 +123,8 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
 | [files.asm](../files.asm), [handles.asm](../handles.asm) | reading, writing, sectors; the calls on handles |
 | [dates.asm](../dates.asm) | the calls for date and time |
 
-Whole sectors that follow each other on the disk go in one call of the driver; the rest goes through the sector buffers. Not there yet: more buffers
-than five, double-byte characters on a Japanese machine, and the calls with FCBs.
+Whole sectors that follow each other on the disk go in one call of the driver; the rest goes through the sector buffers. Not there yet: double-byte
+characters on a Japanese machine.
 
 Evidence: [dos2k_files_220.out](../../evidence/dos2k_files_220.out), sets of calls on a fresh disk each, with an independent check of the disk image after them.
 `make dos2-check` compares ours on the NMS 8250 and the HB-F700P.

@@ -3,6 +3,19 @@
 ;
 ; dates.asm -- the functions for the date and the time; the clock chip keeps both.
 
+; DE = the time, HL = the date, A = 0, as the clock has them now (clock.asm).
+readclock:
+        push ix
+        push iy
+        ld a,3
+        call romcall
+        pop iy
+        pop ix
+        ld de,(BOUNCE + 16)
+        ld hl,(BOUNCE + 18)
+        xor a
+        ret
+
 f_gdate:                        ; 2Ah: HL = the year, D = the month, E = the day, A = the day of the week, 0 = Sunday
         call readclock
         ld a,h
@@ -122,17 +135,23 @@ sd_1:   ld a,e
 
 f_gtime:                        ; 2Ch: H = the hours, L = the minutes, D = the seconds, E = 0
         call readclock
-        ld hl,rtcval + 1
-        call digits
+        ex de,hl
+        add hl,hl               ; hours, minutes and half seconds: 5, 6 and 5 bits
+        add hl,hl
+        add hl,hl
+        ld a,(BOUNCE + 17)
+        rrca
+        rrca
+        rrca
+        and 1Fh
+        ld l,h
+        ld h,a
+        ld a,l
+        and 3Fh
+        ld l,a
+        ld a,(BOUNCE + 20)
         ld d,a
         ld e,0
-        ld hl,rtcval + 3
-        call digits
-        ld b,a
-        ld hl,rtcval + 5
-        call digits
-        ld h,a
-        ld l,b
         xor a
         ret
 
