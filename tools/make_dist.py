@@ -8,7 +8,7 @@ The download ships the ready-made ROMs, so it works whatever C-BIOS an openMSX r
 ROMs come along under C-BIOS's own names, by relative path, so nothing points back into this checkout:
 
     share/machines/zerobas_<GEN>[_<REGION>][_DISK].xml
-    share/extensions/zerobas-disk.xml, zerobas-music.xml
+    share/extensions/zerobas-disk.xml, zerobas-dos2.xml, zerobas-music.xml
     share/machines/zerobas/*.rom, LICENSE*, README.txt
     share/extensions/zerobas/*.rom
 
@@ -59,8 +59,9 @@ archive has a few files on it. From a terminal:
 An MSX1 with a disk drive asks for the date first, as a real one without a
 clock does: press Enter.
 
-Two extensions work in other machines too: zerobas-disk (a disk drive) and
-zerobas-music (FM music).
+Three extensions work in other machines too: zerobas-disk (a disk drive),
+zerobas-dos2 (MSX-DOS 2, for an MSX2 or later with a disk drive and 128 KB of
+memory) and zerobas-music (FM music).
 
 Licences: zerobas is BSD-2-Clause (LICENSE). The ROMs contain C-BIOS, BSD-2-Clause
 too (LICENSE.C-BIOS). The kanji font: LICENSE.kanji-font. Built from {rev}.
@@ -73,7 +74,7 @@ def machines() -> dict[str, str]:
 
 
 def extensions() -> dict[str, str]:
-    return {"zerobas-disk": install_machines.disk_extension(), "zerobas-music": install_machines.music_extension()}
+    return {"zerobas-disk": install_machines.disk_extension(), "zerobas-dos2": install_machines.dos2_extension(), "zerobas-music": install_machines.music_extension()}
 
 
 def relative(xml: str) -> tuple[str, dict[str, str]]:
@@ -150,6 +151,8 @@ def selftest() -> int:
     arm("D3 a ROM's name stands for one ROM", len({(k, v) for r in roms for k, v in r.items()}) == len({k for r in roms for k in r}))
     arm("D4 the disk ROM is in the machines with a drive, and only there",
         all(("cbios_disk.rom" in done[n][1]) == n.endswith("_DISK") for n in ms))
+    arm("D5 the MSX-DOS 2 ROM is in the turbo R machines with a drive, and in its cartridge",
+        {n for n in done if "cbios_dos2.rom" in done[n][1]} == {n for n in ms if "MSXTR" in n and n.endswith("_DISK")} | {"zerobas-dos2"})
     print("selftest:", "GREEN" if ok else "🔴 RED")
     return 0 if ok else 2
 
