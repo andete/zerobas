@@ -10,7 +10,6 @@ basic/files.asm  max=1763
 basic/str-engine.asm  max=1927
 probes/lib/omsx_repl.py  max=2465
 basic/float-arith.asm  max=2144
-tools/z80flow/z80flow/analysis.py  max=2293
 basic/interp.asm  max=1582
 probes/basic/basic_probe_math_conv.py  max=2266
 probes/basic/basic_probe_graphics.py  max=2171

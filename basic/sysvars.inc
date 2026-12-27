@@ -668,7 +668,6 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; SAVSTK is written where a frame comes or goes (FOR, NEXT, gosub_push, RETURN) and by ctl_reset;
 ; Evidence: docs/sysvar-rehoming-decisions.md §3; docs/spec-basic-error-handling-s2b-packet.md §3.
 ; every reset through it abandons the running statement (unwind)
-; z80flow: stack-anchor unwind
 ; --- Re-homing decision (docs/sysvar-rehoming-decisions.md) ---------------------
 ; ERRFLG / ERRLIN are the published ERR / ERL variables, at their published addresses. `ERR` reads $F414, so
 ; POKE &HF414 is visible to it: the cell must be the published one, not a mirror.

@@ -179,7 +179,6 @@ evu_go:
                 push    bc                  ; routine entry
                 ld      de,(DAC+2)          ; a string's descriptor. Evidence: evidence/usrcall_probe.out
                 ; USR: user machine code in RAM; gets HL = DAC, A = VALTYP, DE = a string's descriptor
-                ; z80flow: targets external reads=HL,A,DE
                 ret                         ; -> routine; its RET -> usr_ret
 ; --- ex_deftype: DEFSTR, DEFINT, DEFSNG, DEFDBL <letter>[-<letter>][,...] ---------
 ; In: C = the token. Each letter's type goes into DEFTBL as its range is read, so an error further on leaves the ranges

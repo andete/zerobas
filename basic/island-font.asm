@@ -137,7 +137,6 @@ err_missop:
 raise_now8:
                 ld      hl,FACTYP
                 ld      (hl),8              ; a double, as the reference leaves it
-; z80flow: noreturn
 raise_now:                                  ; MKS$ of the disk ROM has that ROM in page 1, so through CALLF: the main
                 rst     $30                 ; ROM is in slot 0. raise_error does not come back
                 db      0

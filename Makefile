@@ -478,8 +478,6 @@ diskdep-selftest:
 # --- The merged main ROM ---------------------------------------------------------
 # The 32 KB slot-0 main ROM: one assembly of C-BIOS's source (cbios/) with BASIC included
 # (cbios/src/main_msx1_eu.asm, tools/build_main.py).
-# CBIOS (an upstream C-BIOS checkout) is read only by z80flow's contract diff; nothing else builds from it.
-CBIOS ?= ~/projects/cbios
 CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # Real file rule so `machines` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
@@ -4788,33 +4786,4 @@ gates-fast:
 morning:
 	python3 tools/morning.py $(MORNING_ARGS)
 
-# --- z80flow: register contracts (tools/z80flow/README.md) --------------------
-# Static control-flow + liveness analysis of the built images (main,
-# disk.rom): what each routine reads, what it changes, and which of those changes
-# its callers rely on. Hand facts the analysis cannot settle are `; z80flow:`
-# markers next to the code they describe. Opt-in, emulator-free, ~1 min a run.
-#   make contract NAME=cmp16_bits     one routine's contract, before reworking it
-#   make contract-diff BASE=<rev>     what changed since <rev>; exit 1 on `broken`
-#   make contracts                    every routine -> build/contracts.json
-Z80FLOW       := PYTHONPATH=tools/z80flow python3 -m z80flow
-Z80FLOW_DEPS  := $(MAIN_ROM) $(RELOC_SYM) $(DISK_ROM)
-
-contract: $(Z80FLOW_DEPS)
-	@test -n "$(NAME)" || { echo "usage: make contract NAME=<routine> [NAME='a b']"; exit 2; }
-	$(Z80FLOW).contracts show . $(NAME)
-
-contracts: $(Z80FLOW_DEPS)
-	$(Z80FLOW).contracts dump . $(BUILD)/contracts.json
-
-contract-diff: $(Z80FLOW_DEPS)
-	@test -n "$(BASE)" || { echo "usage: make contract-diff BASE=<rev>"; exit 2; }
-	$(Z80FLOW).contracts diff-rev . $(BASE) $(CBIOS)
-
-z80flow-report: $(Z80FLOW_DEPS)
-	$(Z80FLOW).run_zerobas --zerobas . --out $(BUILD)/z80flow
-
-z80flow-selftest:
-	cd tools/z80flow && python3 -m unittest discover -s tests
-
 .PHONY: morning
-.PHONY: contract contracts contract-diff z80flow-report z80flow-selftest

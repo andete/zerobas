@@ -1,4 +1,4 @@
-- [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's**
+- [x] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's**
       (Found 2026-11-24; Joost: "I also wonder if we already match the VG8020 for memory" / "make the measurement without a cartridge".)
       🎚️ TIER 4 — RAM usage (VG-8020): no program run differs, but a program or extension ROM that PEEKs / uses a
       published MS-BASIC cell sees zerobas's value.
@@ -108,4 +108,7 @@
       🔧 APPARATUS: `memboot_probe.py`'s zerobas run hangs in `get_screen` (180 s timeout) after the SYSDATA line is
       written but before it is flushed -- the zb log is cut at 4096 B and `sysdata_diff.py` dies on it. The probe now
       flushes before `get_screen`, so the data survives; why `get_screen` hangs on zerobas is not looked at.
-
+      ✅ **CLOSED 2026-12-27**: measured again ([`memboot_diff.out`](../../evidence/memboot_diff.out)). FRETOP is the same now, and zerobas's own
+      state is out of the published cells: of the named ones FACTYP, TEMPPOOL, RVDESC, FAC and $FD0A differ, all left by the last thing
+      that ran. The other 76 bytes are buffers and pointers of that kind, $FBCA-$FBCB (approved) and what the machine sets
+      (JIFFY, the slot cells).

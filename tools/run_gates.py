@@ -62,8 +62,7 @@ preflight-check latch-check diskdep-check cbios-build-check
 refcache-check knife-guard-check knife-rom-guard-check
 selftest-check
 deffn-selftest
-probe-sides-selftest
-z80flow-selftest""".split()
+probe-sides-selftest""".split()
 
 # The keyword sweeps are the morning run's (tools/morning.py runs kwsweep as one of its suites and kwtime / kwram
 # when their pins are a day old). tiers-md-check reads their pins, so a run keeps them across the build wipe

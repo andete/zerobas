@@ -26,6 +26,7 @@ With this release every C-BIOS machine has BASIC, so that you can type a program
   Microsoft's and not included: you need a disk that has it.
 - **Tape**: `CLOAD`, `CSAVE`, `BLOAD` and the rest.
 - **Four countries** for each generation: Europe, Japan, Brazil and an international one ([variants](variants.md)).
+- **A start-up logo that slides in** on the MSX2+ and the turbo R, as it does on the originals; the picture is C-BIOS's own.
 - **Speed**: the aim is that no statement is slower than on the original. Every one that was timed without a disk is faster, on all four
   generations. With a disk most are too, but `DSKF`, and on an MSX2 `SAVE`, `BLOAD` and a new file, still take longer *(coming)*.
 

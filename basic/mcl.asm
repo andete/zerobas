@@ -60,7 +60,6 @@ pl_table:
 ; The reader
 ; ===========================================================================
 ; mcl_next runs the commands of the string in MCLLEN / MCLPTR. It returns to what is below the word 0 on the stack.
-; z80flow: stack-effect var
 mcl_next:
                 ld      a,(MCLFLG)
                 or      a
@@ -588,7 +587,6 @@ pl_wait:
                 or      a
                 sbc     hl,de
                 jp      c,err_illegal
-                ; z80flow: ld-sp 0
                 ld      sp,(SAVSP)
                 jp      pl_leave
     ENDIF

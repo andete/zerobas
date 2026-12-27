@@ -81,6 +81,8 @@ Work-area bytes that differ without a program noticing. Register values left beh
 
 - **MSX2: two references.** MSX BASIC 2.0 (the Sony HB-F700P) and 2.1 (the Philips NMS 8250), and a choice for each difference between them. The
   RAM disk follows 2.0: 2.1's is larger, but refuses small sizes that 2.0 takes ([The RAM disk](concepts/ram-disk.md)).
+- The logo slides in on the MSX2+ (even lines from the left, odd ones from the right) and on the turbo R (as a wave), with the V9958's
+  horizontal scroll, as on the FS-A1WSX and FS-A1GT; picture and movement are our own (built 2026-12-27).
 - The prompt is `Ok` (built 2026-12-27, with the start-up text); before, it was `ZB`, to show that this is not the original. The first line
   does that now. Disk BASIC's line, in the disk ROM, follows when the branch `dos2-kernel` is in.
 - `EXP` of a large negative number gives `Overflow` where the references do (built on 2026-12-26; the NMS 8250 and the FS-A1WSX answer as the VG-8020).

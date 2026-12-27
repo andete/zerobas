@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import openmsx_paths  # noqa: E402
 
 SECONDS = float(sys.argv[1]) if len(sys.argv) > 1 else 12.0
-MACHINES = [("ref", "Philips_VG_8020"), ("zb", "C-BIOS_MSX1_EU_REPACK_NODISK")]
+MACHINES = [("ref", "Philips_VG_8020"), ("zb", "zerobas_MSX1_EU")]
 TCL = r"""
 set renderer none
 set throttle off

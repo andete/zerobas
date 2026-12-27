@@ -680,7 +680,7 @@ evidence/AE_m5_alloc.out	3d6319f6a192	m5alloc_probe.py			inferred	cite:todo/done
 evidence/AE_md_phydioerr-acceptance.out	5a2a38319c8b				unknown	
 evidence/AE_media_sweep.out	2c833784b905				unknown	
 evidence/AE_media_sweep_fix.out	5a2a38319c8b				unknown	
-evidence/AE_memboot_diff.out	f0dac4beebad	sysdata_diff.py			inferred	cite:todo/open/D-BOOTCELLS.md
+evidence/AE_memboot_diff.out	f0dac4beebad	sysdata_diff.py			inferred	cite:todo/done/D-BOOTCELLS.md
 evidence/AE_minusnot_live.out	e959b598d079				unknown	
 evidence/AE_mirror_page2.out	6698227da41e	scratchpad/xp1nonexp.py		Philips_VG_8020	stated	file
 evidence/AE_motor120.out	7bb61c2497f9	evidence/motorram_probe.py	--machine C-BIOS_MSX1_EU_REPACK_DISK > evidence/AE_motor120.out	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
@@ -2405,8 +2405,8 @@ evidence/bootpath_autoexec00.out	747c53d53c2a				unknown
 evidence/bootpath_robocop_bdos.out	d7dca9b4285a				unknown	
 evidence/bootset_probe.out	52c2a7b9c614	evidence/bootset_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/bootset_probe.py	52c2a7b9c614				n/a	
-evidence/bootvram_probe.out		evidence/bootvram_probe.py			stated	file
-evidence/bootvram_probe.py					n/a	
+evidence/bootvram_probe.out	6a5257576202	evidence/bootvram_probe.py			stated	file
+evidence/bootvram_probe.py	6a5257576202				n/a	
 evidence/bootwho_probe.py	a7c4ca85c38a				n/a	
 evidence/bpbrule_media.out	8c938ad5d186				unknown	
 evidence/bpbrule_p8f.out	d7dca9b4285a				unknown	
@@ -3691,8 +3691,8 @@ evidence/iscntc_run8.out	e86da8e7d36e				unknown
 evidence/isrprof_probe.py	629d36b0671d				n/a	
 evidence/isrprof_runs.out	629d36b0671d	isrprof_probe.py			inferred	cite:todo/open/X-STEP-9-RE-OPENED-WITH-AN.md
 evidence/iyclobber.out	64903472fe19				unknown	
-evidence/joinorder_probe.out		evidence/joinorder_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
-evidence/joinorder_probe.py					n/a	
+evidence/joinorder_probe.out	6a5257576202	evidence/joinorder_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/joinorder_probe.py	6a5257576202				n/a	
 evidence/jr_mapper.py	5f5bf007a784				n/a	
 evidence/jr_mapper_disk.py	68a6d298679e				n/a	
 evidence/k5c11_probe.py	f24a748890a2				n/a	
@@ -4153,6 +4153,7 @@ evidence/mclread_probe.out	7158346b8ce6	evidence/mclread_probe.py			stated	file
 evidence/mclread_probe.py	7158346b8ce6				n/a	
 evidence/mdr_probe.py	e7bc1cc26c52				n/a	
 evidence/media_sweep.py	2c833784b905				n/a	
+evidence/memboot_diff.out		evidence/memboot_probe.py	&& python3 evidence/sysdata_diff.py /tmp/zerobas/memboot_keep/memboot_ref.log /tmp/zerobas/memboot_keep/memboot_zb.log		stated	file
 evidence/memboot_probe.py	f0dac4beebad				n/a	
 evidence/memman_cells.out	d4b6274a5a60				unknown	
 evidence/memman_cells_eu.out	d4b6274a5a60				unknown	

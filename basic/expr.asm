@@ -169,11 +169,9 @@ cl_cmp:                                     ; B = the incoming code, C = its id
                 ; sentinel test: every operator entry pushed by cl_shift / cl_sh_int / cl_sh_rel
                 ; has an even code (cl_lvtab), the caller's sentinel an odd one, so this ret is
                 ; taken exactly at the routine's entry depth
-                ; z80flow: depth 0
                 ret     c                   ; the sentinel: the token is our caller's
 ; --- reduce the top entry: its routine is under it, then the left operand; the right one is in hand
-                ; z80flow: targets cl_red_num cl_red_int cl_red_str
-                ret                         ; the routine; what is under its operand is where it returns
+                ret                         ; the routine (cl_red_num, cl_red_int or cl_red_str); what is under its operand is where it returns
 ; + - * / ^ and a comparison of two numbers, C = the entry's low byte: the left operand comes off the stack as
 ; cl_shift put it there. Two integers go to op_int in HL and DE; any other pair to op_dbl as doubles, the left one in
 ; DAC, the right one in ARG, B = the left one's type.
@@ -314,8 +312,7 @@ cl_red_int:
                 jp      c,lg_apply
                 push    bc
                 ex      de,hl               ; DE = the dividend, HL = the divisor
-                ; z80flow: targets signed_mod signed_div
-                ret
+                ret                         ; to signed_mod or signed_div
 
 ; --- shift: B = the incoming code, C = its id, HL = the top (it goes back) --
 ; On the stack, the first pushed first: cl_after, where the operator's result goes; op_rel2 for a comparison, which turns
@@ -414,11 +411,8 @@ lg_apply:
                 ld      h,a
                 ex      de,hl               ; DE = result
                 ret
-; analysed inside each caller, so the table lines below can tell them apart
-; z80flow: inline
 lg_go:          push    bc
                 ; BC = a cl_leaf row of cl_red_int's, through lg_apply: AND OR XOR EQV IMP
-                ; z80flow: table cl_leaf 5 in=lg_apply
                 ret                         ; jump to (BC); the leaf rets to us
 
 lg_and:         and     e
@@ -744,7 +738,6 @@ ev_disp:                                    ; keeps DE and HL
                 ld      b,(hl)
                 pop     hl
                 push    bc
-                ; z80flow: table ev_optab 65
                 ret                         ; to the arm
 fn_back:
                 pop     hl
@@ -940,8 +933,7 @@ dsk_call:
                 ld      de,dsk_back
                 push    de                  ; where the function exit returns
                 push    de                  ; the word it drops
-                ; z80flow: targets H_MKI H_MKS H_MKD H_CVI H_CVS H_CVD
-                jp      (hl)
+                jp      (hl)                ; H_MKI, H_MKS, H_MKD, H_CVI, H_CVS or H_CVD
 dsk_back:
                 ei                          ; a CALLF returns DI
                 jp      usr_value

@@ -57,7 +57,7 @@ chokepoint-check wall-literal-check filed-pin-check disk-mount-check bios-spec-i
 tool-index-check disk-docs-links-check doc-link-check asm-warn-check
 spec-rules-check spec-live shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
 hook-equate-check preflight-check latch-check diskdep-check cbios-build-check patch-freshness-check refcache-check
-knife-guard-check knife-rom-guard-check selftest-check deffn-selftest probe-sides-selftest z80flow-selftest
+knife-guard-check knife-rom-guard-check selftest-check deffn-selftest probe-sides-selftest
 tiers-md-check inputs-unchanged-check evidence-index-check""".split())
 
 ALLOW = (re.compile(r"^docs/(?:[^/]+/)*[^/]+\.md$"),
