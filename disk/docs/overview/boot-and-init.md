@@ -155,7 +155,7 @@ HIMEM $DE77, is claimed only now.
 - [File 0's mode byte and the 10 s cassette pause](https://github.com/andete/zerobas/blob/6ecf0d302546/scratchpad/AE_bootgap_ref.out) · [the drives up at INIT](https://github.com/andete/zerobas/blob/7f5dbf5b91ed/scratchpad/stkedrv_after.out)
 - As the second disk ROM: [the HB-F700P](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_hbf700p_220.out), [the NMS 8250](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_nms8250_220.out),
   [ours](https://github.com/andete/zerobas/blob/e649d89df411/evidence/dos2k_slave_zerobas_220.out), all with kernel 2.20; [drive B:, a page-1 buffer, the motor](https://github.com/andete/zerobas/blob/e649d89df411/evidence/dos2k_second_hbf700p.out); [what DEVICE does](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_which.out)
-- As the first of several: [two references with a Sony HBD-F1](../../../evidence/fardrive_calls.out), the calls and the cells; [the VG-8020 with a driver of our own](../../../evidence/fardrive_ref.out), the screens,
+- As the first of several: [two references with a Sony HBD-F1](https://github.com/andete/zerobas/blob/d89715893f29/evidence/fardrive_calls.out), the calls and the cells; [the VG-8020 with a driver of our own](https://github.com/andete/zerobas/blob/d89715893f29/evidence/fardrive_ref.out), the screens,
   compared by `make fardrive-acceptance`
 - [The start-up screen on five MSX1 machines](https://github.com/andete/zerobas/blob/fdfdcc4c85cf/scratchpad/AE_dosref_msx1.out) · [the hand-back](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_handback_ref.out)
 

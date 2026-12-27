@@ -3231,9 +3231,9 @@ evidence/facusr_run7.out	c891fea1097a				unknown
 evidence/facusr_run8.out	c891fea1097a				unknown	
 evidence/facusr_run9.out	c891fea1097a				unknown	
 evidence/faczero_knives.py	4df7a3480d85				n/a	
-evidence/fardrive_calls.out		evidence/fardrive_calls.py	OUT 20 Philips_NMS_8250 Sony_HBD-F1 -- 'FILES"C:"' 'FILES"D:"' ' ' 'PRINT DSKF(3)'		stated	file
-evidence/fardrive_calls.py					n/a	
-evidence/fardrive_ref.out		probes/disk/fardrive_acceptance.py	--record		stated	file
+evidence/fardrive_calls.out	d89715893f29	evidence/fardrive_calls.py	OUT 20 Philips_NMS_8250 Sony_HBD-F1 -- 'FILES"C:"' 'FILES"D:"' ' ' 'PRINT DSKF(3)'		stated	file
+evidence/fardrive_calls.py	d89715893f29				n/a	
+evidence/fardrive_ref.out	d89715893f29	probes/disk/fardrive_acceptance.py	--record		stated	file
 evidence/fatbuf_probe.py	9b1499aa2175				n/a	
 evidence/fatcache_probe.py	63b502bc5292				n/a	
 evidence/fatdep_census.py	496267f321ef				n/a	
