@@ -18,7 +18,6 @@ disk driver.asm unused k_461D
 disk equates.inc 3pass -
 disk fat.asm unused BD_LINL40
 disk fat.asm unused BIOS_INITXT
-disk fat.asm unused dpb_copy
 disk fat.asm unused fdc_div_done
 disk fat.asm unused ff_notfound
 disk fat.asm unused fren_refuse

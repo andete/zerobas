@@ -2893,8 +2893,8 @@ evidence/dget_probe.py	57b4558a624a				n/a
 evidence/dget_run.out	57b4558a624a				unknown	
 evidence/dget_run2.out	57b4558a624a				unknown	
 evidence/dget_run3.out	57b4558a624a				unknown	
-evidence/dgetverb_probe.out		evidence/dgetverb_probe.py			stated	file
-evidence/dgetverb_probe.py					n/a	
+evidence/dgetverb_probe.out	c69f01aa21a6	evidence/dgetverb_probe.py			stated	file
+evidence/dgetverb_probe.py	c69f01aa21a6				n/a	
 evidence/dimbare_knives.py	81ac3f5228e7				n/a	
 evidence/dimedge2_probe.py	681ce39d2d6d				n/a	
 evidence/dimedge2_run.out	681ce39d2d6d	evidence/dimedge2_probe.py			stated	file
@@ -4197,7 +4197,7 @@ evidence/mclread_probe.out	7158346b8ce6	evidence/mclread_probe.py			stated	file
 evidence/mclread_probe.py	7158346b8ce6				n/a	
 evidence/mdr_probe.py	e7bc1cc26c52				n/a	
 evidence/media_sweep.py	2c833784b905				n/a	
-evidence/memboot_diff.out		evidence/memboot_probe.py	&& python3 evidence/sysdata_diff.py /tmp/zerobas/memboot_keep/memboot_ref.log /tmp/zerobas/memboot_keep/memboot_zb.log		stated	file
+evidence/memboot_diff.out	22092710ea2a	evidence/memboot_probe.py	&& python3 evidence/sysdata_diff.py /tmp/zerobas/memboot_keep/memboot_ref.log /tmp/zerobas/memboot_keep/memboot_zb.log		stated	file
 evidence/memboot_probe.py	f0dac4beebad				n/a	
 evidence/memman_cells.out	d4b6274a5a60				unknown	
 evidence/memman_cells_eu.out	d4b6274a5a60				unknown	

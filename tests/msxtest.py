@@ -331,6 +331,21 @@ class Machine:
                 m.mem[m.sym["DSK_MEDIA"]] = 0xF9
         self.trap("fat_geom_read", geom)
 
+        def dpb(m):
+            """dpb_fm: the drive's DPB, HL = its +1, from the same BPB (the ROM's own goes by the media byte)."""
+            b = bytes(m.peek(m.sym["FAT_MBUF"], 24))
+            word = lambda i: b[i] | b[i + 1] << 8
+            spc, first_fat, fats, root, per_fat = b[13], word(14), b[16], word(17), word(22)
+            first_root = first_fat + fats * per_fat
+            first_data = first_root + (root + 15) // 16
+            clusters = ((word(19) - first_data) & 0xFFFF) // max(spc, 1)
+            m.poke(m.cpu.hl, bytes([b[21], 0, 2, 15, 4, (spc - 1) & 0xFF, spc.bit_length(), first_fat & 0xFF, first_fat >> 8, fats, root & 0xFF,
+                                    first_data & 0xFF, first_data >> 8, (clusters + 1) & 0xFF, (clusters + 1) >> 8 & 0xFF, per_fat & 0xFF,
+                                    first_root & 0xFF, first_root >> 8]))
+            m.cpu.f &= ~0x01
+        if "dpb_fm" in self.sym:
+            self.trap("dpb_fm", dpb)
+
     @staticmethod
     def _multi_read(m):
         """The read_sector trap in force NOW (a test may re-trap it per case)."""

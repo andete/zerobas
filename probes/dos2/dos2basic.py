@@ -31,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [os.path.join(ROOT, "probes", "lib"), os.path.join(ROOT, "probes", "disk")]
 import omsx_preflight  # noqa: E402
+import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 from disk_probe_bdos import fat12_add  # noqa: E402
 
@@ -49,11 +50,9 @@ debug set_bp 0xFDA4 {} { append ::buf [format %%02x [reg A]]; ev 1 }
 debug set_bp 0xFDC2 {} { ev 0 }
 if {%(idle)s > 1} { debug set_bp 0xFF3E {} { set ::since [now] } }
 proc empty {} { expr {[debug read memory 0xF3F8] == [debug read memory 0xF3FA] && [debug read memory 0xF3F9] == [debug read memory 0xF3FB]} }
-proc feed {} {
+%(key)sproc feed {} {
   if {$::kbuf ne "" && [empty]} {
-    set a [expr {[debug read memory 0xF3F8] + 256 * [debug read memory 0xF3F9]}]
-    foreach c [split [string range $::kbuf 0 29] ""] { debug write memory $a [scan $c %%c]; incr a; if {$a >= 0xFC18} { set a 0xFBF0 } }
-    debug write memory 0xF3F8 [expr {$a & 255}]; debug write memory 0xF3F9 [expr {$a >> 8}]
+    __key [string range $::kbuf 0 29]
     set ::kbuf [string range $::kbuf 30 end]; ev 1
   }
 }
@@ -174,7 +173,7 @@ def run(lines, args, limit=70):
             steps.append(x)
     open(path["a.dsk"], "wb").write(img)
     open(path["b.dsk"], "wb").write(other)
-    open(path["t.tcl"], "w").write(TCL % {"out": path["out"], "prn": path["prn"], "limit": limit, "idle": 1.5 if "zerobas" in " ".join(args) else 0.35, "disks": f"{{{path['a.dsk']}}} {{{path['b.dsk']}}}", "dos": dos, "steps": " ".join(x.encode("latin-1").hex() for x in steps)})
+    open(path["t.tcl"], "w").write(TCL % {"key": omsx_repl.key_proc(), "out": path["out"], "prn": path["prn"], "limit": limit, "idle": 1.5 if "zerobas" in " ".join(args) else 0.35, "disks": f"{{{path['a.dsk']}}} {{{path['b.dsk']}}}", "dos": dos, "steps": " ".join(x.encode("latin-1").hex() for x in steps)})
     subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, *(["-diska", path["a.dsk"]] if disk else []), "-command", "set renderer none; set sound_driver null", "-script", path["t.tcl"]]),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=400)
     got, timed = [], [i for i, x in enumerate([x for x in lines if not x.startswith(("@file", "@otherfile", "@nodisk", "@many", "@system"))]) if x == "@time"]
