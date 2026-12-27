@@ -743,10 +743,11 @@ fn_back:
                 pop     hl
                 ret
 
-; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2.
+; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
+; Evidence: evidence/hookset_probe.out.
 fn_chan:
-                call    get_byte_arg
-                call    set_factyp2
+                call    H_SAVD
+                call    get_byte2
                 jp      fch_check           ; 5 / 59 / 52
 
 fn_peek:
@@ -889,14 +890,17 @@ fn_loc:                                     ; LOC(n)
                 call    fn_chan
                 ld      c,8                 ; din_len's op 8: LOC
                 jr      ev_ff_field
+; get_byte2 -- get_byte_arg, and the value in hand is an integer.
+get_byte2:
+                call    get_byte_arg
+                jp      set_factyp2
 ; --- VARPTR(#n): the address of file n's block, #0's too, open or not. HL on the `#` ------
 ; Fixed-stride blocks (ms_blk); the base is machine-specific, as the variable form's is. A number past MAXFILES is 52.
 varptr_chan:
                 inc     hl
                 call    ev_f_inner
                 push    hl
-                call    get_byte_arg
-                call    set_factyp2
+                call    get_byte2
                 ld      a,e
                 or      a
                 call    nz,fch_check_nz

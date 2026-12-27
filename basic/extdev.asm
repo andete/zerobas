@@ -157,8 +157,8 @@ exf_go:
 ; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
 ; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
 fn_fpos:
-                call    get_byte_arg
-                call    set_factyp2
+                call    H_SAVD
+                call    get_byte2
                 ld      a,d
                 or      e
                 call    nz,fch_check        ; 5 / 52

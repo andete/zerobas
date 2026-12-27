@@ -27,7 +27,7 @@ TAPECORPUS_DIR (or --dir). The pick is probes/tape/tapecorpus_pick.list.
     BOTH-PROMPT both in direct mode     ERROR a machine did not run / no .cas
 
     TAPECORPUS_DIR=... python3 -u probes/tape/tapecorpus_run.py [--only SUBSTR]
-        [--times 60,180,300,420] [--out FILE.json] [--resume] [--jobs 6]
+        [--all] [--zb MACHINE] [--times 60,180,300,420] [--out FILE.json] [--resume] [--jobs 6]
 """
 import argparse, hashlib, json, os, shutil, signal, subprocess, sys, tempfile, time, zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -141,7 +141,7 @@ def classify(ref, zb, last):
     if apart < 128:
         return "NEAR", apart
     sr = state(ref[last], "MSX BASIC version")
-    sz = state(zb[last], "zerobas version")
+    sz = state(zb[last], "C-BIOS BASIC version")
     if sz == "BANNER" and sr != "BANNER":
         return "RESET", apart
     if sz == "LOADING" and sr == "RUNNING":
@@ -168,6 +168,8 @@ def main():
     # Joost 2026-11-01 (D-BASICINT / D-BASICPUB scope): does a title run on OTHER
     # MSX models at all? --ref puts another machine in the reference's place.
     ap.add_argument("--ref", default=REF)
+    ap.add_argument("--zb", default=ZB)
+    ap.add_argument("--all", action="store_true", help="every zip of the collection, not the pick")
     ap.add_argument("--jobs", type=int, default=6, help="titles side by side (the whole pick: about a minute)")
     a = ap.parse_args()
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
@@ -176,6 +178,8 @@ def main():
     times = [float(x) for x in a.times.split(",")]
     last = f"T{int(times[-1])}"
     titles = [ln.strip() for ln in open(PICK) if ln.strip() and not ln.startswith("#")]
+    if a.all:
+        titles = sorted(f[:-4] for f in os.listdir(a.dir) if f.lower().endswith(".zip"))
     only = [o.strip().lower() for o in a.only.split(",") if o.strip()]
     titles = [t for t in titles if not only or any(o in t.lower() for o in only)]
     results, tally = [], {}
@@ -191,7 +195,7 @@ def main():
         try:
             cas = unpack(zpath, td) if os.path.exists(zpath) else None
             ref = run_one(a.ref, cas, times) if cas else None
-            return ref, run_one(ZB, cas, times) if cas else None
+            return ref, run_one(a.zb, cas, times) if cas else None
         finally:
             shutil.rmtree(td, ignore_errors=True)
 
