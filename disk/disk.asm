@@ -52,9 +52,9 @@
 ; table bdos_tab: open, close, create, delete, rename, sequential, random and
 ; block I/O, directory search, date and console functions); the BASIC hook
 ; bodies; and the page-0 environment, RAM templates and bridges the MSX-DOS
-; boot path needs. GETDPB ($4016) is REAL: it builds a Drive Parameter Block from the
-; on-disk BPB for a foreign host (provider direction), field-for-field confirmed
-; against a black-box CF-3300 GETDPB trace (see getdpb / disk/PROVENANCE.md §DPB).
+; boot path needs. GETDPB ($4016) builds a Drive Parameter Block from the media byte
+; alone, without reading the disk, field-for-field as the CF-3300's (see gdp_ext /
+; disk/PROVENANCE.md §DPB).
 ; End-to-end disk I/O is implemented and the read + BDOS paths are differentially
 ; oracle-confirmed (probes/disk/disk_probe_dskio.py / disk_probe_bdos.py).
 ; ===========================================================================
