@@ -8,7 +8,7 @@ The download ships the ready-made ROMs, so it works whatever C-BIOS an openMSX r
 ROMs come along under C-BIOS's own names, by relative path, so nothing points back into this checkout:
 
     share/machines/zerobas_<GEN>[_<REGION>][_DISK].xml
-    share/extensions/zerobas-disk.xml, zerobas-dos2.xml, zerobas-music.xml
+    share/extensions/zerobas-disk.xml, zerobas-disk-2drives.xml, zerobas-dos2.xml, zerobas-music.xml
     share/machines/zerobas/*.rom, LICENSE*, README.txt
     share/extensions/zerobas/*.rom
 
@@ -51,7 +51,7 @@ the `share` folder already there. Then choose a machine in openMSX:
 
 The end of the name is the country: _EU Europe (50 Hz), _JP Japan, _BR Brazil, none
 international (60 Hz). Every generation has all four. With _DISK behind it the
-machine has a disk drive: insert a disk image as drive A; test720.dsk in this
+machine has a disk drive, an MSX2 has two: insert a disk image as drive A; test720.dsk in this
 archive has a few files on it. From a terminal:
 
   openmsx -machine zerobas_MSX2_EU_DISK -diska test720.dsk
@@ -59,7 +59,8 @@ archive has a few files on it. From a terminal:
 An MSX1 with a disk drive asks for the date first, as a real one without a
 clock does: press Enter.
 
-Three extensions work in other machines too: zerobas-disk (a disk drive),
+Four extensions work in other machines too: zerobas-disk (a disk drive),
+zerobas-disk-2drives (two of them),
 zerobas-dos2 (MSX-DOS 2, for an MSX2 or later with a disk drive and 128 KB of
 memory) and zerobas-music (FM music).
 
@@ -74,7 +75,8 @@ def machines() -> dict[str, str]:
 
 
 def extensions() -> dict[str, str]:
-    return {"zerobas-disk": install_machines.disk_extension(), "zerobas-dos2": install_machines.dos2_extension(), "zerobas-music": install_machines.music_extension()}
+    return {"zerobas-disk": install_machines.disk_extension(), "zerobas-disk-2drives": install_machines.disk_extension(2),
+            "zerobas-dos2": install_machines.dos2_extension(), "zerobas-music": install_machines.music_extension()}
 
 
 def relative(xml: str) -> tuple[str, dict[str, str]]:
