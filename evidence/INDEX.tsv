@@ -3019,7 +3019,7 @@ evidence/dos2k_map_220_zb.out	3f4133cb3980	probes/dos2/dos2map.py	--record; -mac
 evidence/dos2k_map_230.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machine Panasonic_FS-A1ST; table = [slot, segments, free, system, user] per mapper	Panasonic_FS-A1ST	stated	file
 evidence/dos2k_map_230_two.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machine Panasonic_FS-A1ST -ext ram1mb; table = [slot, segments, free, system, user] per mapper	Panasonic_FS-A1ST	stated	file
 evidence/dos2k_map_231.out	e72f8ca17d20	probes/dos2/dos2map.py	--record; -machine Panasonic_FS-A1GT; table = [slot, segments, free, system, user] per mapper	Panasonic_FS-A1GT	stated	file
-evidence/dos2k_motor_220.out		probes/dos2/dos2motor.py	--record; in: A=12 HL=BCDE		stated	file
+evidence/dos2k_motor_220.out	9d3a74bc6738	probes/dos2/dos2motor.py	--record; in: A=12 HL=BCDE		stated	file
 evidence/dos2k_order_220.out	c59c93bf3221	probes/dos2/dos2order.py	--record; -machine Philips_NMS_8250 -ext msxdos2, kernel 2.20	Philips_NMS_8250	stated	file
 evidence/dos2k_past_end.out	c59c93bf3221	probes/dos2/dos2calls.py	--sets abssec, on -machine Sony_HB-F700P -ext msxdos2 (kernel 2.20); the two rows with sectors behind the disk's end	Sony_HB-F700P	stated	file
 evidence/dos2k_ramdisk_220.out	1a3131276db2	probes/dos2/dos2ram.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
