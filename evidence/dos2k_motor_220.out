@@ -1,0 +1,13 @@
+# command: python3 probes/dos2/dos2motor.py --record; in: A=12 HL=BCDE
+== kernel 2.20, Philips_NMS_8250
+no call: the light goes out later
+$401F: the light goes out later, A=12 HL=BCDE, in slot 1
+$4029: the light goes out at once, A=00 HL=FB29, in slot 3-3
+== Panasonic_FS-A1ST
+no call: the light goes out at once
+$401F: the light goes out at once, A=04 HL=BCDE, in slot 3-2
+$4029: the light goes out at once, A=00 HL=FB29, in slot 3-2
+== Panasonic_FS-A1GT
+no call: the light goes out at once
+$401F: the light goes out at once, A=04 HL=BCDE, in slot 3-2
+$4029: the light goes out at once, A=00 HL=FB29, in slot 3-2

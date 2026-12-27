@@ -12,9 +12,13 @@
         jp e_service            ; where a disk ROM has its driver: the kernel calls both in the same way
 e_init: call to0
         jp t_init
+        ds 401Fh - $
+        ret                     ; MTOFF: this slot has no drives
         ds 4022h - $
         jp e_basic
         jp e_format             ; MSX-DOS 1's FORMAT
+        ds 4029h - $
+        jp e_motors
         ds 402Dh - $
         jp e_slot
         jp e_place
@@ -67,6 +71,17 @@ e_place:
         ret
         ds 4094h - $
         db 0                    ; openMSX takes this byte for the choice of the switch's address: 0 is $7FF0
+
+; $4029: the motors of every disk ROM's drives off; programs call it. Out: A = 0, HL = the end of DRVTBL. Changes all.
+e_motors:
+        ld a,(tail)
+        push af
+        call to0
+        call t_motors
+        pop af
+        ld (BANKSEL),a
+        xor a
+        ret
 
 ; One entry per hook: to the jump with the same number in bank 2. All registers but IX get there as they came, and the stack too.
 hookin: ex (sp),ix              ; IX = behind the entry's CALL
@@ -137,4 +152,5 @@ t_start equ tail + 4
 t_basic equ tail + 7
 t_boot  equ tail + 10
 t_service equ tail + 13
+t_motors equ tail + 16
 t_format equ tail + 1           ; in bank 3: this one
