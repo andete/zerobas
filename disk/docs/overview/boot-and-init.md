@@ -136,7 +136,7 @@ HIMEM $DE77, is claimed only now.
 ## Evidence
 
 - [BASIC's layout at INIT, both machines](https://github.com/andete/zerobas/blob/5281be5fc615/scratchpad/AE_nmshost_sysdata.out) · [when H.RUNC fires](https://github.com/andete/zerobas/blob/df172c9b2a63/scratchpad/AE_hrunc_when.out)
-- [The stack at the boot sector](../../../evidence/bootsp_ref.out) on four references, [the same on ours](../../../evidence/bootsp_ours.out)
+- [The stack at the boot sector](https://github.com/andete/zerobas/blob/6aa627f8bdc0/evidence/bootsp_ref.out) on four references, [the same on ours](https://github.com/andete/zerobas/blob/6aa627f8bdc0/evidence/bootsp_ours.out)
 - [The two-step claim](https://github.com/andete/zerobas/blob/e581593062f2/scratchpad/AE_diskhost2_ref.out) · [HIMEM when MSX-DOS starts](https://github.com/andete/zerobas/blob/0f5e72f1ff87/scratchpad/AE_c_dosstart.out) · [FRE after BASIC](https://github.com/andete/zerobas/blob/0f5e72f1ff87/scratchpad/AE_c_fre.out)
 - [File 0's mode byte and the 10 s cassette pause](https://github.com/andete/zerobas/blob/6ecf0d302546/scratchpad/AE_bootgap_ref.out) · [the drives up at INIT](https://github.com/andete/zerobas/blob/7f5dbf5b91ed/scratchpad/stkedrv_after.out)
 - As the second disk ROM: [the HB-F700P](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_hbf700p_220.out), [the NMS 8250](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_nms8250_220.out),
