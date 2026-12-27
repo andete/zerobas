@@ -15,6 +15,9 @@ SPDX-License-Identifier: BSD-2-Clause
 $55, $AA, $FF, $01, $80, $7F, $FE, as TAPOUT wrote them, when the calls come back to back (the
 probe's tight loop).
 
+CTRL+STOP ends the call, or the next one, with the carry set, wherever the tape is: in a silence, in a leader, in the data
+([`tapestop_probe.out`](../../evidence/tapestop_probe.out)).
+
 zerobas does all of it the same.
 
 ## The specification

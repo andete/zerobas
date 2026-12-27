@@ -1,8 +1,9 @@
-- [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed**
+- [ ] **D-ASCTAPESPD — SAVE ,A on a disk takes 5.7 s where the CF-3300 takes 1.5**
       (Found 2026-10-27 by D-TAPELOAD's corpus.)
       🎚️ TIER 5 — on-par speed of loading an ASCII program from tape (within T2's 10×)
-      🤖 **AUTONOMOUS** — black-box timing settles it; ⏸️ speed is PAUSED (Joost 10-20:
-      ROM space first), so this is filed, not chased.
+      ⛔ **BLOCKED** — waits for the merge of the branch `dos2-kernel`: what is left is in the disk ROM, with the other slow disk statements.
+      ✅ **The tape half is done** (2026-12-27): 150 lines saved as text load in 86.7 s, on the VG-8020 in 88.6
+      ([`asctapeload_probe.out`](../../evidence/asctapeload_probe.out)).
       📏 [`tapeload_space_timing.out`](../../evidence/tapeload_space_timing.out): the collection's "Space"
       (`RUN"CAS:"` of an ASCII program), sampled every 30 s: the VG-8020 starts the
       program between T210 and T240, zerobas between T300 and T330 -- ~90 s later,

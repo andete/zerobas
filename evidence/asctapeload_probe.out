@@ -1,0 +1,7 @@
+# command: python3 evidence/asctapeload_probe.py
+  15 lines  Philips_VG_8020      14.7 s
+  15 lines  zerobas_MSX1_EU      14.5 s
+  15 lines  zerobas_MSX2_EU      14.5 s
+ 151 lines  Philips_VG_8020      88.6 s
+ 151 lines  zerobas_MSX1_EU      86.7 s
+ 151 lines  zerobas_MSX2_EU      86.9 s

@@ -2194,6 +2194,8 @@ evidence/asavespd_after.out	f65743bd3944				unknown
 evidence/asctape_pc.out	f65743bd3944				unknown	
 evidence/asctape_pc2.out	6930045ad030				unknown	
 evidence/asctape_pc3.out	6930045ad030				unknown	
+evidence/asctapeload_probe.out		evidence/asctapeload_probe.py			stated	file
+evidence/asctapeload_probe.py					n/a	
 evidence/asctok_end.bas	f65743bd3944				n/a	
 evidence/asctok_end.out	f65743bd3944				unknown	
 evidence/asctok_save.bas	f65743bd3944				n/a	
@@ -4694,11 +4696,11 @@ evidence/reclaim_probe.py	17b958db5868				n/a
 evidence/reclen2_knives.py	d371657f0a53				n/a	
 evidence/reclen2_probe.py	d371657f0a53				n/a	
 evidence/reclen_probe.py	f685abb86d2c				n/a	
-evidence/recslow_fdc.out	541dcd1e3184	recslow_fdc_probe.py			inferred	cite:todo/open/D-TAPEQ3.md
+evidence/recslow_fdc.out	541dcd1e3184	recslow_fdc_probe.py			inferred	cite:todo/done/D-TAPEQ3.md
 evidence/recslow_fdc_after.out	541dcd1e3184				unknown	
 evidence/recslow_fdc_probe.py	541dcd1e3184				n/a	
 evidence/recslow_host.py	541dcd1e3184				n/a	
-evidence/recslow_time.out	541dcd1e3184	recslow_time_probe.py			inferred	cite:todo/open/D-TAPEQ3.md
+evidence/recslow_time.out	541dcd1e3184	recslow_time_probe.py			inferred	cite:todo/done/D-TAPEQ3.md
 evidence/recslow_time_probe.py	541dcd1e3184				n/a	
 evidence/recwide_cf.out	9bc945dab8a0	recwide_probe.py			inferred	cite:docs/TODO-done.md
 evidence/recwide_cf2.out	9bc945dab8a0				unknown	
@@ -5169,6 +5171,8 @@ evidence/tapes_xmachine_Sony_HB-75P.out	9b4cf1f6e40d				unknown
 evidence/tapes_xmachine_Toshiba_HX-10.out	9b4cf1f6e40d				unknown	
 evidence/tapeskip_probe.out	d192b010f921	evidence/tapeskip_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeskip_probe.py	d192b010f921				n/a	
+evidence/tapestop_probe.out		evidence/tapestop_probe.py			stated	file
+evidence/tapestop_probe.py					n/a	
 evidence/tapetail_after.out	5c620c87aa86				unknown	
 evidence/tapetail_before.out	5c620c87aa86				unknown	
 evidence/tapetail_big.out	5c620c87aa86				unknown	
@@ -5178,6 +5182,8 @@ evidence/tapetail_knives_miss.out	5c620c87aa86	evidence/tapetail_knives.py			inf
 evidence/tapetail_s.out	5c620c87aa86				unknown	
 evidence/tapetail_witness.out	5c620c87aa86				unknown	
 evidence/tapetrace_probe.py	64903472fe19				n/a	
+evidence/tapewave_probe.out		evidence/tapewave_probe.py			stated	file
+evidence/tapewave_probe.py					n/a	
 evidence/tapin_margin.py	a8010f53e38b				n/a	
 evidence/tapin_margin_knives.py	a8010f53e38b				n/a	
 evidence/tapin_margin_postmove.out	2f4700f040aa	evidence/tapin_margin.py			inferred	name

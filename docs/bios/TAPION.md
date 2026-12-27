@@ -15,6 +15,9 @@ SPDX-License-Identifier: BSD-2-Clause
 interrupts **off**, and port C's bit 4 := 0 (the motor on) and low nibble := 7 (keyboard row 7
 selected), bits 5-7 kept: $50 gives $47, $F8 $E7. A, BC, DE and HL are left with working values.
 
+CTRL+STOP ends the call at once with the carry set, wherever the tape is: in a silence, in a leader, in the data
+([`tapestop_probe.out`](../../evidence/tapestop_probe.out)).
+
 zerobas does all of it the same.
 
 ## The specification

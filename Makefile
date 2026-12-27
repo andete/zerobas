@@ -3044,6 +3044,14 @@ initio-acceptance: machines
 tapebios-acceptance: machines
 	python3 probes/tape/bios_probe_tapdiff.py
 
+# --- tapewave-acceptance: what CSAVE puts on the tape: the silences around a block and the tones, at 1200 and 2400 baud ---
+tapewave-acceptance: machines
+	python3 -u evidence/tapewave_probe.py --check
+
+# --- tapestop-acceptance: CTRL+STOP at 13 moments of a tape: in the silences, the leaders and the data ---
+tapestop-acceptance: machines
+	python3 -u evidence/tapestop_probe.py --check
+
 # --- drvinf-acceptance: DRVINF ($FB21 / $FB22) as Disk BASIC reads it (D-DRVCOUNT) -------
 # The drive count must be the CF-3300's: main's DISKSLOT_OK `inc` made it 3 (2026-11-13).
 drvinf-acceptance: machines $(DISK_TEST_DSK)

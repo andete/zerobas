@@ -1,4 +1,4 @@
-- [ ] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names**
+- [x] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names**
       (Found 2026-10-09 by the cassette concept page.)
       🎚️ TIER 6 (latent) — cassette edge cases
       🤖 **AUTONOMOUS** — measure each on the VG-8020 first.
@@ -38,3 +38,7 @@
         writes nothing before CLOSE (spec-diskwcache.md W3b, parked).
       📍 **2026-12-21 (tape layer retired, Joost):** tape/tape.asm is gone; the cassette BIOS is C-BIOS's
         (cbios/src/tape.asm, the routines C-BIOS took over from zerobas). A fix lands there, in zerobas's C-BIOS copy.
+      ✅ **CLOSED 2026-12-27**: measured on the VG-8020 and ours. A tape without a file: both keep waiting, for `CLOAD` and for `OPEN`
+      (2 minutes watched). `CSAVE"ABCDEFGHIJ"`, then `CLOAD"ABCDEFGHIJ"`: `Found:ABCDEF` on both. `SCREEN ,,,2` and `CSAVE"A",2` record
+      at 2400 baud on both. Fixed with it: the motor stops 0.549 s after a block's last tone, as on the VG-8020 (it stopped at once),
+      and the tones at 2400 baud are 1 % off at most (4 % before): [`tapewave_probe.out`](../../evidence/tapewave_probe.out).
