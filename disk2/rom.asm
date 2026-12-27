@@ -850,6 +850,13 @@ is_cpu:
         ld (DOSFN),a
         ld (AUXIN),a
         ld (AUXOUT),a
+        ld (PRTEXT + 3),a
+        ld a,0CDh
+        ld (PRTEXT),a           ; CALL ROMPAGE1; JP e_print
+        ld hl,ROMPAGE1
+        ld (PRTEXT + 1),hl
+        ld hl,e_print
+        ld (PRTEXT + 4),hl
         ld hl,AUXINH
         ld (AUXIN + 1),hl
         ld (hl),3Eh             ; LD A,$1A; RET

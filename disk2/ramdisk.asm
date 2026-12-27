@@ -22,8 +22,7 @@ f_ramd:                         ; B = 0: it goes; FFh: ask; else make one of B s
         or (hl)
         ld a,E_RAMDX
         ret nz
-        ld ix,(vartab)          ; as many as there are, the primary mapper's first
-        ld hl,segstat
+        call segtab          ; as many as there are, the primary mapper's first
 rm_1:   ld a,(ix+0)
         or a
         jr z,rm_got
@@ -60,8 +59,7 @@ rm_del: ld a,(rd_n)
         ld iy,rdrec
         ld (cwdtxt + (RAMDRV - 1) * 64),a
         call fm_seen
-        ld ix,(vartab)
-        ld hl,segstat
+        call segtab
 rm_4:   ld a,(ix+0)
         or a
         ret z
@@ -176,8 +174,7 @@ rmp_1:  srl d
         rr e
         djnz rmp_1
         inc e                   ; the segment's number, from 1
-        ld ix,(vartab)
-        ld hl,segstat
+        call segtab
 rmp_2:  ld b,(ix+1)
 rmp_3:  ld a,(hl)
         cp SEG_RAMD

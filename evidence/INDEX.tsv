@@ -2980,6 +2980,8 @@ evidence/door_probe.py	9d6fb2206523				n/a
 evidence/dos2k_basic_220.out	52e8aa6a466b	probes/dos2/dos2basic.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_boot_probe.out	e72f8ca17d20	evidence/dos2k_boot_probe.py			stated	file
 evidence/dos2k_boot_probe.py	e72f8ca17d20				n/a	
+evidence/dos2k_bootscr.out		openmsx -machine Philips_NMS_8250 [-ext msxdos2] -diska (a copy of an MSX-DOS 1 disk) -script (the script below), PCO=(the output file)		Philips_NMS_8250	stated	file
+evidence/dos2k_break_220.out		probes/dos2/dos2break.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_calls_220.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_calls_230.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.30, -machine Panasonic_FS-A1ST	Panasonic_FS-A1ST	stated	file
 evidence/dos2k_calls_231.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.31, -machine Panasonic_FS-A1GT	Panasonic_FS-A1GT	stated	file
@@ -2990,6 +2992,7 @@ evidence/dos2k_drives.out	9ea61ca75301	probes/dos2/dos2drives.py	--record		state
 evidence/dos2k_drv_220.out	c7b7ccf71313	probes/dos2/dos2drv.py	--record; kernel 2.20		stated	file
 evidence/dos2k_eight_220.out	077a31f71ef8	probes/dos2/dos2eight.py	--record		stated	file
 evidence/dos2k_eight_dos1.out	077a31f71ef8	probes/dos2/dos2eight.py	--dos1		stated	file
+evidence/dos2k_entries_220.out		probes/dos2/dos2entries.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_entry.out	88bcff36d107	probes/dos2/dos2entry.py			stated	file
 evidence/dos2k_f300_220.out	c59c93bf3221	probes/dos2/dos2sessions.py	show ignore --kernel220 --errors FILE; -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_f37a_220.out	c59c93bf3221	probes/dos2/dos2calls.py	--f37a --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file

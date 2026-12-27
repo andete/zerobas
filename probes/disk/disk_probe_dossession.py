@@ -46,6 +46,13 @@ MACHINES = (("CF", "National_CF-3300"), ("ZB", "zerobas_MSX1_EU_DISK"))
 # DOSSESSION_ZB_MACHINE: another of our machines (`make dosall-acceptance` runs them all)
 if os.environ.get("DOSSESSION_ZB_MACHINE"):
     MACHINES = (MACHINES[0], ("ZB", os.environ["DOSSESSION_ZB_MACHINE"]))
+# DOSSESSION_REF_MACHINE: another reference, for a machine with an MSX-DOS 2 kernel: MSX-DOS 1 shows some things differently there. Extra openMSX
+# arguments may follow either name.
+if os.environ.get("DOSSESSION_REF_MACHINE"):
+    MACHINES = (("CF", os.environ["DOSSESSION_REF_MACHINE"]), MACHINES[1])
+    TYPE_LINE = '  if {$tag eq "mode"} { debug write memory 0xF30E 0 }\n'         # MSX-DOS 2's order of a date: year first on both
+else:
+    TYPE_LINE = ""
 HELLO = b"HELLO FROM THE SESSION\r\nSECOND LINE\r\n\x1a"
 # D-DISKMSX2HOST (2026-11-27): P1TEST.COM, our own 53 bytes -- keeps a byte in page 1 of the TPA across a call of
 # the disk ROM's BDOS entry $F37D (an MSX-DOS program calling it, page 0 = RAM: the br_bdos bridge) and says
@@ -112,14 +119,21 @@ SESSION = [
 NO_PROMPT = ("boot", "datecmd", "basic", "basicmem", "copyconin", "conline")
 # how a step's text is typed (a "^Z" step through the keyboard buffer, as `type` has no key for it); the probes that
 # reuse this Tcl find this line to add to it or replace it (disk_probe_ctlout.py, disk_probe_dosctl.py)
-TYPE_LINE = '  if {$typed eq "^Z"} { type_via_keybuf "\\x1a\\r" } elseif {$tag ne "boot"} { type "$typed\\r" }'
+if os.environ.get("DOSSESSION_REF_MACHINE"):
+    # COPY CON of MSX-DOS 1 on an MSX-DOS 2 kernel, the originals too: closing the new file gives a disk error ("wrong disk"), and Ignore is right
+    SESSION.insert([s[0] for s in SESSION].index("conend") + 1, ("conignore", "I", 6))
+    NO_PROMPT += ("conend",)
+    TYPE_LINE += '  if {$tag eq "conignore"} { type "I"; set typed {}; set tag boot }\n'
+TYPE_LINE += '  if {$typed eq "^Z"} { type_via_keybuf "\\x1a\\r" } elseif {$tag ne "boot"} { type "$typed\\r" }'
 # rows whose screen is not compared, only the numbers after an "M" (see "basic" above)
 VALUE_ROWS = ("basicmem",)
 UNSCORED = ("basic",)
+if os.environ.get("DOSSESSION_REF_MACHINE") and MACHINES[1][1].startswith("zerobas_"):
+    UNSCORED += ("basicmem",)           # each machine's own floppy driver takes some of it: `make dos2-check-map` compares the kernels
 
 
 def has_clock(machine):
-    return "MSX2" in machine or "MSXTR" in machine
+    return "MSX1" not in machine and "CF-3300" not in machine
 
 
 def a_clock_day(lines, screens, listing):
@@ -131,8 +145,12 @@ def a_clock_day(lines, screens, listing):
     words = {f"{(d.year - 1980) << 9 | d.month << 5 | d.day:04X}" for d in days}
     screens = {tag: (w, ["Current date is Sun 1984-01-01" + r[30:] if r[:30] in shown else r for r in rows])
                for tag, (w, rows) in screens.items()}
+    # a new file's time of day in a DIR, after the day of the run or the session's own date
+    screens = {tag: (w, [re.sub("(" + "|".join(["87-11-23", *(f"{d:%y-%m-%d}" for d in days)]) + r") +\d+:\d\d[ap]", r"\1 (time)", r) for r in rows])
+               for tag, (w, rows) in screens.items()}
     listing = [re.sub(r"date=\w+ time=\w+", "date=0821 time=0000", e) if e.split(" date=")[1][:4] in words else e
                for e in listing]
+    listing = [re.sub(r"date=0F77 time=\w+", "date=0F77", e) for e in listing]        # written after the session's own date, 87-11-23
     return screens, listing
 
 
@@ -238,8 +256,9 @@ def _date(img, name11, date):
 
 
 def run(machine):
-    out = probe_tmp.tmp(f"dossession_{machine}.txt")
-    dsk = probe_tmp.tmp(f"dossession_{machine}.dsk")
+    name = re.sub(r"[^\w-]+", "_", machine)
+    out = probe_tmp.tmp(f"dossession_{name}.txt")
+    dsk = probe_tmp.tmp(f"dossession_{name}.dsk")
     img = bytearray(open(DOS, "rb").read())
     fat12_add(img, "HELLO", "TXT", HELLO)
     fat12_add(img, "P1TEST", "COM", P1TEST)
@@ -248,11 +267,11 @@ def run(machine):
     open(dsk, "wb").write(img)
     if os.path.exists(out):
         os.unlink(out)
-    script = probe_tmp.tmp(f"dossession_{machine}.tcl")
+    script = probe_tmp.tmp(f"dossession_{name}.tcl")
     # openMSX's Tcl has no `clock`: the new file's own time says which day the run is
     day = f'set f [open {{{out}}} a]; puts $f "host [file mtime {{{out}}}]"; close $f\n' if has_clock(machine) else ""
     open(script, "w").write(day + tcl(out))
-    cmd = [OMSX, "-machine", machine, "-diska", dsk, "-command",
+    cmd = [OMSX, "-machine", *machine.split(), "-diska", dsk, "-command",
            "set renderer none; set sound_driver null", "-script", script]
 
     def spawn():
@@ -310,7 +329,8 @@ def main():
             verdict = "NO-REFERENCE"
             blind.append(tag)
         elif tag in UNSCORED:
-            verdict = "printed (Disk BASIC's banner: zerobas's own by design; the next row is scored)"
+            verdict = ("printed (Disk BASIC's banner: zerobas's own by design; the next row is scored)" if tag == "basic" else
+                       "printed (the two floppy drivers take different room)")
         elif tag in VALUE_ROWS:
             pick = lambda v: next((m.group(1).split() for r in reversed(v[1])        # the margin differs: strip
                                    for m in [re.match(r"M([0-9A-F]{4}\s+-?\d+\s+\d+)$", r.strip())] if m),

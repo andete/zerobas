@@ -4,10 +4,10 @@
 ; boot.asm -- from the kernel to MSX-DOS 2: the boot sector is called, MSXDOS2.SYS is read and started (System Specification 2.1 and 2.2; what
 ; it finds there: evidence/dos2k_boot_probe.out, and zerobas-dos's docs/interface/dos2.md). Part of bank 0; page 1 is this ROM all the time.
 
-BOOTSEC equ 0C000h              ; the boot sector's place; the stack comes down over its last bytes
 INITXT  equ 006Ch
 TOTEXT  equ 00D2h
-; in TMP: +0 BASIC's stack pointer, 0 once MSXDOS2.SYS runs, FFFFh when CALL SYSTEM tries to start it; +2 its HIMEM; +4 the slot registers; +6 is the start's, for down
+; in TMP: +0 BASIC's stack pointer during the machine's start, 0 once MSXDOS2.SYS or MSXDOS.SYS runs, FFFFh in BASIC and while CALL SYSTEM tries; +2 its HIMEM;
+; +4 the slot registers; +6 is the start's, for down
 
 ; CALL SYSTEM: the command is at (SECBUF), a length and its characters. When there is nothing to start, Disk BASIC starts again.
 sysboot:
@@ -22,6 +22,16 @@ sysboot:
         or a
         jp z,bo_basic
         jr bo_go
+; A text screen, with the slot routines that are in page 0 now.
+txtscr: ld iy,(EXPTBL - 1)
+        ld ix,INITXT
+        ld a,(WARMF)
+        or a
+        jr z,ts_1
+        ld ix,TOTEXT            ; CALL SYSTEM: a text screen stays as it is
+ts_1:   call 001Ch
+        ei
+        ret
 seldrv: ld c,0Eh
         jp SYSTEM
 saveslots:
@@ -87,7 +97,8 @@ bo_next:
 bo_1:   call seldrv
         ld hl,(DOSLOW)          ; MSX-DOS has the memory up to the kernel's
         ld (HIMEM),hl
-        ld sp,BOOTSEC + 1FEh
+        ld sp,BOOTSEC + 200h    ; C1FCh at its first instruction, as on 2.20: two calls
+        call txtscr             ; the boot sector finds it already (evidence/dos2k_bootscr.out)
         or a
         call bootsec
         call page0
@@ -116,14 +127,7 @@ bo_2nd:
         pop af
         jr nz,bo_old
         call stddta
-        ld iy,(EXPTBL - 1)
-        ld ix,INITXT
-        ld a,(WARMF)
-        or a
-        jr z,bo_scr
-        ld ix,TOTEXT            ; CALL SYSTEM: a text screen stays as it is
-bo_scr:
-        call 001Ch              ; through the slot routines that are there now
+        call txtscr
         ld hl,0
         ld (TMP),hl
         ld c,19h                ; the current drive
@@ -134,13 +138,18 @@ bo_scr:
         ei
         jp 0100h
 
-bo_old: ld sp,BOOTSEC + 200h    ; no MSXDOS2.SYS: the boot sector may start its own system
+bo_old: ld sp,BOOTSEC + 202h    ; no MSXDOS2.SYS: the boot sector may start its own system
+        ld a,0FFh
+        ld (DOSRAN),a
         scf
         call bootsec
-; Also the entry $4022: from MSX-DOS, with the command's text at $0080, and from such a boot sector when it finds none.
+; Also the entry $4022: from MSX-DOS, with the command's text at $0080; from such a boot sector when it finds none; from a BASIC program, and then
+; Disk BASIC starts again.
 bo_basic:
         di
         ld hl,(TMP)
+        ld de,0FFFFh            ; BASIC from here on
+        ld (TMP),de
         ld a,h
         or l
         jr z,bo_dos
@@ -201,11 +210,6 @@ stddta: ld hl,DTA
         ex de,hl
         ld c,1Ah
         jp SYSTEM
-
-bootsec:
-        ld de,0F368h
-        ld hl,DISKVECT
-        jp BOOTSEC + 1Eh
 
 ; Our RAM in page 0, with the slot routines' and the interrupt's jumps, and zeros. Interrupts are on afterwards.
 page0:  di

@@ -30,6 +30,9 @@ advance:
         ld (x_count),hl
         ret
 
+; The byte A to the caller.
+give1:  ld (BOUNCE),a
+        ld bc,1
 ; BC bytes, at most BNCLEN, from BOUNCE to the caller.
 give:   push bc
         ld hl,BOUNCE
@@ -136,19 +139,12 @@ rd_dev: res S_EOF,(ix+R_STAT)
         jr z,rd_con
         bit S_ASCII,(ix+R_STAT)
         jr nz,rd_eof
-        ld hl,BOUNCE            ; binary: Ctrl-Zs without end
-        ld b,BNCLEN
-rd_f:   ld (hl),1Ah
-        inc hl
-        djnz rd_f
-rd_lp:  call chunk
-        jr z,x_ret
-        call give
-        jr rd_lp
+        ld a,1Ah                ; binary: Ctrl-Zs without end
+        call fillb
+        call zo_1
+        jr x_ret
 rd_eof: ld a,1Ah                ; the buffer gets it, the count does not
-        ld (BOUNCE),a
-        ld bc,1
-        call give
+        call give1
         set S_EOF,(ix+R_STAT)
         ld hl,0
         ld a,E_EOF
@@ -159,9 +155,7 @@ rd_con: bit S_ASCII,(ix+R_STAT)
 rc_lp:  push ix                 ; binary: keys, without echo
         call key
         pop ix
-        ld (BOUNCE),a
-        ld bc,1
-        call give
+        call give1
         call chunk
         jr nz,rc_lp
         jp x_ret

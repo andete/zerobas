@@ -1,0 +1,218 @@
+# command: python3 probes/dos2/dos2entries.py --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2
+== at the fixed addresses
+get the work area: A 00 HL E7F5
+the slot: A 01 HL 5678
+set date first: A 00 | the flag cleared
+version: A 22 HL 0022 | the flag cleared
+current drive: A 00 HL 0000 | the flag cleared
+login: A 03 HL 0003 | the flag cleared
+console status: A 00 HL 0000 | the flag cleared
+select A:: A 02 HL 0002 | the flag cleared
+select B:: A 02 HL 0002 | the flag cleared
+select Z:: A 02 HL 0002 | the flag cleared
+select A: again: A 02 HL 0002 | the flag cleared
+allocation: A 02 BC 0200 DE 02C9 HL 02C3 | the flag cleared
+allocation of a wrong drive: A FF | the flag cleared
+set date: A 00 | the flag cleared
+get date again: A 03 DE 0203 HL 07CF | the flag cleared
+set a wrong date: A FF | the flag cleared
+set time: A 00 | the flag cleared
+set a wrong time: A FF | the flag cleared
+get time: A 04 DE 0500 HL 0304 | the flag cleared
+verify on: A 00 HL 0000 | the flag cleared
+verify off: A 00 HL 0000 | the flag cleared
+set DTA: A 00 HL 0000 | the flag cleared
+open: A 00 HL 0000 | the flag cleared | 8100 00444154412020202054585400200006 | 8120 0000000000
+size: A 00 HL 0000 | the flag cleared | 8100 00444154412020202054585400200006 | 8120 0006000000
+read sequentially: A 00 HL 0000 | the flag cleared | 8100 00444154412020202054585400200006 | 8120 0106000000 | 8200 4141414141414141414141414141414141414141414141414141414141414141
+read sequentially on: A 00 HL 0000 | the flag cleared | 8100 00444154412020202054585400200006 | 8120 0206000000 | 8200 4242424242424242424242424242424242424242424242424242424242424242
+set random: A 00 HL 0000 | the flag cleared | 8100 00444154412020202054585400200006 | 8120 0202000000
+read randomly: A 00 HL 0000 | the flag cleared | 8100 00444154412020202054585400200006 | 8120 0202000000 | 8200 4343434343434343434343434343434343434343434343434343434343434343
+read a block: A 00 HL 0002 | the flag cleared | 8100 00444154412020202054585400201000 | 8120 0205000000 | 8200 4141414141414141414141414141414141414141414141414141414141414141
+read a block past the end: A 01 HL 0027 | the flag cleared | 8100 00444154412020202054585400201000 | 8120 022c000000
+open once more: A 00 HL 0000 | the flag cleared
+DTA in page 1: A 00 HL 0000 | the flag cleared
+read a block into page 1: A 00 HL 0002 | the flag cleared | 8100 00444154412020202054585400200002 | 8120 0002000000
+  the memory: | 8200 4141414141414141414141414141414141414141414141414141414141414141
+DTA in page 0: A 00 HL 0000 | the flag cleared
+read a block into page 0: A 00 HL 0002 | the flag cleared | 3000 4141414141414141414141414141414141414141414141414141414141414141
+DTA back: A 00 HL 0000 | the flag cleared
+open what is not there: A FF HL 00FF | the flag cleared
+open with a wrong drive: A FF HL 00FF | the flag cleared
+make: A 00 HL 0000 | the flag cleared | 8100 004e4557202020202054585400200000 | 8120 0000000000
+write sequentially: A 00 HL 0000 | the flag cleared | 8100 004e4557202020202054585400200001 | 8120 0100000000
+write sequentially on: A 00 HL 0000 | the flag cleared | 8100 004e4557202020202054585400200002 | 8120 0200000000
+write randomly: A 00 HL 0000 | the flag cleared | 8100 004e4557202020202054585400200006 | 8120 0505000000
+write with zeroes: A 00 HL 0000 | the flag cleared | 8100 004e4557202020202054585400200008 | 8120 0707000000
+write a block: A 00 HL 0003 | the flag cleared | 8100 004e4557202020202054585400201000 | 8120 0704000000
+close: A 00 HL 0000 | the flag cleared | 8100 004e4557202020202054585400201000 | 8120 0704000000
+search first: A 00 HL 0000 | the flag cleared | 8200 014441544120202020545854 | 821D bc020000
+search next: A 00 HL 0000 | the flag cleared | 8200 014e45572020202020545854 | 821D 00040000
+search next, none: A FF HL 00FF | the flag cleared
+rename: A 00 HL 0000 | the flag cleared
+rename once more: A FF HL 00FF | the flag cleared
+open the renamed: A 00 HL 0000 | the flag cleared
+delete: A 00 HL 0000 | the flag cleared
+delete once more: A FF HL 00FF | the flag cleared
+read a sector: A 00 | the flag cleared | 8200 ebfe905a45524f424153200002020100 | 821C 00001810564f
+read a sector past the end: A 9D | the flag cleared
+write a sector: A 00 | the flag cleared
+CR LF: A 00 | the flag cleared
+print a string by $F1C9: A 24 DE 11FC | the flag cleared
+print a string in page 1 by $F1C9: A 24 DE 4407 | the flag cleared
+print 09: A 00 HL 0000 | the flag cleared
+print 41: A 00 HL 0000 | the flag cleared
+print 07: A 00 HL 0000 | the flag cleared
+print 42: A 00 HL 0000 | the flag cleared
+print 01: A 00 HL 0000 | the flag cleared
+print E=47h, A=46h: A 00 HL 0000 | the flag cleared
+print 09 directly: A 00 HL 0000 | the flag cleared
+print 43 directly: A 00 HL 0000 | the flag cleared
+print 0D directly: A 00 HL 0000 | the flag cleared
+print 0A directly: A 00 HL 0000 | the flag cleared
+a key directly, none: A 00 HL 0000 | the flag cleared
+a key directly: A 00 HL 0000 | the flag cleared
+read that key with echo: A 70 HL 0070 | the flag cleared
+read a key without echo: A 6D HL 006D | the flag cleared
+read a key directly: A 6E HL 006E | the flag cleared
+read a line: A 00 HL 0000 | the flag cleared | 8300 14046c696e650d
+read a line into page 1: A 00 HL 0000 | the flag cleared
+  the memory: | 8300 1400ff00ff00ff00ff
+console status with a key: A FF HL 00FF | the flag cleared
+read that key: A 71 HL 0071 | the flag cleared
+CON, a block, 200 of 1: open: A 00 HL 0000 | the flag cleared
+CON, a block, 200 of 1: A 01 HL 0008 | the flag cleared | 8200 41420d0a43440d0a1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0008000000
+CON, a block, 5 of 1: open: A 00 HL 0000 | the flag cleared
+CON, a block, 5 of 1: A 00 HL 0005 | the flag cleared | 8200 4142434445aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0005000000
+CON, a block, the rest of that line: open: A 00 HL 0000 | the flag cleared
+CON, a block, the rest of that line: A 01 HL 0005 | the flag cleared | 8200 4647480d0a1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0005000000
+CON, a block, 3 of 4: open: A 00 HL 0000 | the flag cleared
+CON, a block, 3 of 4: A 00 HL 0003 | the flag cleared | 8200 414243440d0a45464748494aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0003000000
+CON, a block, Ctrl-Z in a line: open: A 00 HL 0000 | the flag cleared
+CON, a block, Ctrl-Z in a line: A 01 HL 000C | the flag cleared | 8200 4b4c4d0d0a41421a43440d0a1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 000c000000
+CON, a sequential read: open: A 00 HL 0000 | the flag cleared
+CON, a sequential read: A 00 HL 0000 | the flag cleared | 8200 41420d0a43440d0a1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0100000000
+CON, a random read: open: A 00 HL 0000 | the flag cleared
+CON, a random read: A 00 HL 0000 | the flag cleared | 8200 47480d0a000000000000000000000000000000000000000000000000000000000000000000000000 | 8120 0000000000
+CON, a block, Ctrl-Z at once: open: A 00 HL 0000 | the flag cleared
+CON, a block, Ctrl-Z at once: A 01 HL 0000 | the flag cleared | 8200 1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0000000000
+CON, a block of 4, the last not full: open: A 00 HL 0000 | the flag cleared
+CON, a block of 4, the last not full: A 01 HL 0002 | the flag cleared | 8200 41420d0a430d0a00aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0002000000
+reset the disks: A 00 HL 0000 | the flag cleared
+the start's set-up: A 00 HL 5678 | the flag cleared
+screen:   String
+screen:   Page1
+screen:           AB...     C
+screen:   AB
+screen:   CD
+screen:   ^Z
+screen:   ABCDEFGH
+screen:   ^ZXY
+screen:   ABCD
+screen:   EFGHIJKLM
+screen:   AB^ZCD
+screen:   ^ZQ
+screen:   AB
+screen:   CD
+screen:   ^Z
+screen:   GH
+screen:   ^Z
+screen:   ^Z
+screen:   AB
+screen:   C
+screen:   ^Z
+disk: 872fe9bf86315c2a
+== at $F37D, where it differs
+set date first: A 00
+version: A 22 HL 0022
+current drive: A 00 HL 0000
+login: A 03 HL 0003
+console status: A 00 HL 0000
+select A:: A 02 HL 0002
+select B:: A 02 HL 0002
+select Z:: A 02 HL 0002
+select A: again: A 02 HL 0002
+allocation: A 02 BC 0200 DE 02C9 HL 02C3
+allocation of a wrong drive: A FF
+set date: A 00
+get date again: A 03 DE 0203 HL 07CF
+set a wrong date: A FF
+set time: A 00
+set a wrong time: A FF
+get time: A 04 DE 0500 HL 0304
+verify on: A 00 HL 0000
+verify off: A 00 HL 0000
+set DTA: A 00 HL 0000
+open: A 00 HL 0000 | 8100 00444154412020202054585400200006 | 8120 0000000000
+size: A 00 HL 0000 | 8100 00444154412020202054585400200006 | 8120 0006000000
+read sequentially: A 00 HL 0000 | 8100 00444154412020202054585400200006 | 8120 0106000000 | 8200 4141414141414141414141414141414141414141414141414141414141414141
+read sequentially on: A 00 HL 0000 | 8100 00444154412020202054585400200006 | 8120 0206000000 | 8200 4242424242424242424242424242424242424242424242424242424242424242
+set random: A 00 HL 0000 | 8100 00444154412020202054585400200006 | 8120 0202000000
+read randomly: A 00 HL 0000 | 8100 00444154412020202054585400200006 | 8120 0202000000 | 8200 4343434343434343434343434343434343434343434343434343434343434343
+read a block: A 00 HL 0002 | 8100 00444154412020202054585400201000 | 8120 0205000000 | 8200 4141414141414141414141414141414141414141414141414141414141414141
+read a block past the end: A 01 HL 0027 | 8100 00444154412020202054585400201000 | 8120 022c000000
+open once more: A 00 HL 0000
+DTA in page 1: A 00 HL 0000
+read a block into page 1: A 00 HL 0002 | 8100 00444154412020202054585400200002 | 8120 0002000000
+DTA in page 0: A 00 HL 0000
+read a block into page 0: A 00 HL 0002 | 3000 4141414141414141414141414141414141414141414141414141414141414141
+DTA back: A 00 HL 0000
+open what is not there: A FF HL 00FF
+open with a wrong drive: A FF HL 00FF
+make: A 00 HL 0000 | 8100 004e4557202020202054585400200000 | 8120 0000000000
+write sequentially: A 00 HL 0000 | 8100 004e4557202020202054585400200001 | 8120 0100000000
+write sequentially on: A 00 HL 0000 | 8100 004e4557202020202054585400200002 | 8120 0200000000
+write randomly: A 00 HL 0000 | 8100 004e4557202020202054585400200006 | 8120 0505000000
+write with zeroes: A 00 HL 0000 | 8100 004e4557202020202054585400200008 | 8120 0707000000
+write a block: A 00 HL 0003 | 8100 004e4557202020202054585400201000 | 8120 0704000000
+close: A 00 HL 0000 | 8100 004e4557202020202054585400201000 | 8120 0704000000
+search first: A 00 HL 0000 | 8200 014441544120202020545854 | 821D bc020000
+search next: A 00 HL 0000 | 8200 014e45572020202020545854 | 821D 00040000
+search next, none: A FF HL 00FF
+rename: A 00 HL 0000
+rename once more: A FF HL 00FF
+open the renamed: A 00 HL 0000
+delete: A 00 HL 0000
+delete once more: A FF HL 00FF
+read a sector: A 00 | 8200 ebfe905a45524f424153200002020100 | 821C 00001810564f
+read a sector past the end: A 9D
+write a sector: A 00
+print 09: A 00 HL 0000
+print 41: A 00 HL 0000
+print 07: A 00 HL 0000
+print 42: A 00 HL 0000
+print 01: A 00 HL 0000
+print E=47h, A=46h: A 00 HL 0000
+print 09 directly: A 00 HL 0000
+print 43 directly: A 00 HL 0000
+print 0D directly: A 00 HL 0000
+print 0A directly: A 00 HL 0000
+a key directly, none: A 00 HL 0000
+a key directly: A 00 HL 0000
+read that key with echo: A 70 HL 0070
+read a key without echo: A 6D HL 006D
+read a key directly: A 6E HL 006E
+read a line: A 00 HL 0000 | 8300 14046c696e650d
+read a line into page 1: A 00 HL 0000
+console status with a key: A FF HL 00FF
+read that key: A 71 HL 0071
+CON, a block, 200 of 1: open: A 00 HL 0000
+CON, a block, 200 of 1: A 01 HL 0008 | 8200 41420d0a43440d0a1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0008000000
+CON, a block, 5 of 1: open: A 00 HL 0000
+CON, a block, 5 of 1: A 00 HL 0005 | 8200 4142434445aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0005000000
+CON, a block, the rest of that line: open: A 00 HL 0000
+CON, a block, the rest of that line: A 01 HL 0005 | 8200 4647480d0a1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0005000000
+CON, a block, 3 of 4: open: A 00 HL 0000
+CON, a block, 3 of 4: A 00 HL 0003 | 8200 414243440d0a45464748494aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0003000000
+CON, a block, Ctrl-Z in a line: open: A 00 HL 0000
+CON, a block, Ctrl-Z in a line: A 01 HL 000C | 8200 4b4c4d0d0a41421a43440d0a1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 000c000000
+CON, a sequential read: open: A 00 HL 0000
+CON, a sequential read: A 00 HL 0000 | 8200 41420d0a43440d0a1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0100000000
+CON, a random read: open: A 00 HL 0000
+CON, a random read: A 00 HL 0000 | 8200 47480d0a000000000000000000000000000000000000000000000000000000000000000000000000 | 8120 0000000000
+CON, a block, Ctrl-Z at once: open: A 00 HL 0000
+CON, a block, Ctrl-Z at once: A 01 HL 0000 | 8200 1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0000000000
+CON, a block of 4, the last not full: open: A 00 HL 0000
+CON, a block of 4, the last not full: A 01 HL 0002 | 8200 41420d0a430d0a00aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0002000000
+reset the disks: A 00 HL 0000
+disk: 4e17acec52d7d769

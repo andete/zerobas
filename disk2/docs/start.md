@@ -23,7 +23,7 @@ flowchart TD
 
 ## On a turbo R
 
-As kernels 2.30 and 2.31, ours has a DOS 1 mode there: it steps aside, and the disk ROM behind it starts as the only one, with Disk BASIC 1 or MSX-DOS 1. Without that mode MSX-DOS 1 does not start yet: 2.20 runs MSXDOS.SYS 1.03, ours hangs (todo D-DOS2KDOS1SYS).
+As kernels 2.30 and 2.31, ours has a DOS 1 mode there: it steps aside, and the disk ROM behind it starts as the only one, with Disk BASIC 1 or MSX-DOS 1. Without that mode an MSX-DOS 1 disk starts too, on this kernel: [msx-dos.md](msx-dos.md#msx-dos-1-on-this-kernel).
 
 ```mermaid
 flowchart TD
@@ -107,9 +107,10 @@ The kernel waits for `H.RUNC` because a ROM or the BIOS may still use the highes
 | 0 | header, INIT, start; the image of the page-3 part | [rom.asm](../rom.asm), [resident.asm](../resident.asm) |
 | 1 | the kernel | [kernel.asm](../kernel.asm) and what it includes |
 | 2 | Disk BASIC | [basic.asm](../basic.asm) and what it includes |
-| 3 | empty | |
+| 3 | the addresses that MSX-DOS 1 calls ([msx-dos.md](msx-dos.md#msx-dos-1-on-this-kernel)) | [dos1sys.asm](../dos1sys.asm) |
 
-A write to `$7FF0` selects the bank in page 1. Bank 0 is there except while bank 1 is copied and while Disk BASIC works. Banks 0 and 2 begin with the same bytes ([common.asm](../common.asm)), so the entries of the disk ROM are there in both.
+A write to `$7FF0` selects the bank in page 1. Bank 0 is there except while bank 1 is copied, while Disk BASIC works, and while a boot sector's program and MSX-DOS 1
+run: that is bank 3. Banks 0, 2 and 3 begin with the same bytes ([common.asm](../common.asm)), so the entries of the disk ROM are there in each.
 
 ## Segments of the mapper
 

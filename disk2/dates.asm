@@ -148,7 +148,7 @@ f_gtime:                        ; 2Ch: H = the hours, L = the minutes, D = the s
         ld a,(BOUNCE + 20)
         ld d,a
         ld e,0
-        xor a
+        ld a,l
         ret
 
 f_stime:                        ; 2Dh: H = the hours, L = the minutes, D = the seconds. Out: A = 0 or FFh
