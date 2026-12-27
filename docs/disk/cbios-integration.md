@@ -5,8 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Carrying zerobas's disk ROM in C-BIOS
 
-> **Status (2026-12-23):** ready for MSX-DOS 1 on a C-BIOS with no BASIC. Disk BASIC runs with zerobas BASIC as
-> host, and since cbios-disk-rom-3 under MS-BASIC too (the Philips VG-8020, the NMS 1200's machine).
+> **Status (2026-12-27):** ready for a C-BIOS with BASIC (Disk BASIC) and for MSX-DOS 1. It also works under MS-BASIC, since
+> cbios-disk-rom-3 (the Philips VG-8020, the NMS 1200's machine), and as the driver of an MSX-DOS 2 kernel.
 > The hand-off is a git TAG on the ready commit (Joost, 2026-12-02): `cbios-disk-rom-1`, `cbios-disk-rom-2`
 > (2026-12-03), `cbios-disk-rom-3` (2026-12-11, the changes under "Since cbios-disk-rom-2" below), then
 > `cbios-disk-rom-4` (2026-12-12, "Since cbios-disk-rom-3"), then `cbios-disk-rom-5` (2026-12-19, "Since
@@ -196,6 +196,41 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 | `make ctlout-acceptance` | Ctrl-C / Ctrl-S typed while MSX-DOS prints, against the CF-3300 |
 | `make dosdrvbx-acceptance` | `DIR B:` / `DIR A:` at A> on one drive: the swap prompts, against the CF-3300 |
 | `make diskguard-acceptance` | Foreign claims of 0-474 B |
+
+## Since cbios-disk-rom-9
+
+There is a second ROM now, `dos2.rom` (64 KB, `disk2/`): MSX-DOS 2 with Disk BASIC 2, built in on the turbo R and a cartridge on
+the MSX2 and MSX2+. It has no floppy driver and uses `disk.rom`'s. What follows is `disk.rom`.
+
+Drives:
+
+- **Two real drives.** The drives are counted at the start; with two, nothing asks for a disk swap.
+- **More than one disk interface**, C-BIOS's own or another maker's, in any order. The later one's drives come behind the first
+  one's, for files, `COPY`, `CALL FORMAT` and MSX-DOS 1. With CTRL held at power-on each single drive has one letter.
+- **MSX-DOS 2 beside it**, in an earlier or a later slot: the kernel takes over and this ROM is its driver.
+- `COPY`, `FILES`, `NAME` and `KILL` know which drive a name is on. `NAME "B:X" AS "Y"` used to rename the file on A:.
+
+Programs and boot disks:
+
+- `$4029` stops the motors of every interface, as on every disk ROM measured. There was the middle of an instruction there; a demo disk that
+  calls it restarted an MSX2 over and over.
+- `$F313` is the version of an MSX-DOS 2 kernel, 0 without one. DSKIO's media byte was there, and programs read the cell to know whether they have MSX-DOS 2.
+- The boot sector runs on the stack the CF-3300 gives it ($C1FC, then $C1FE), and `CALL SYSTEM` enters it once instead of twice.
+- `$4022` keeps the memory a program reserved ($F349) and the hooks a boot loader planted: MemMan stays installed.
+- VERIFY ($F30D), DSKCHG's countdown ($F1C0) and nine work cells of the kernel are where the CF-3300 has them, with its values.
+
+Speed and the keyboard:
+
+- Interrupts stay off over a whole transfer. `SAVE`, a new file and `BLOAD` used to lose turns of the disk when an interrupt came between two sectors.
+- The date question at the start uses MSX-DOS's line editor: cursor left erases, ESC starts afresh, cursor down recalls.
+
+Under Microsoft's BASIC `GET` and `PUT` work on every generation, and `MKS$` and `MKD$` of an integer are right.
+
+What the host has to do: keep `$F300`-`$F37F` over a restart. The disk ROM has a mark there; without it a disk that goes to BASIC
+starts for ever. C-BIOS does this since 0.36.
+
+Known differences: [below](#known-differences-from-the-cf-3300), and one fault: with another maker's interface first and four drives in all, a drive letter that
+does not exist hangs the machine under our BASIC ([D-FOURDRIVEERR](../../todo/open/D-FOURDRIVEERR.md)).
 
 ## Since cbios-disk-rom-8
 
