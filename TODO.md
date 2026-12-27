@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (111)
+## Open (112)
 
 ### TIER 1 (11)
 
@@ -37,7 +37,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOS2KDRIVES — several disk interfaces in one machine, and two real drives** -> [D-DOS2KDRIVES](todo/open/D-DOS2KDRIVES.md) <!-- item:open/D-DOS2KDRIVES -->
 - [ ] **D-DOS2KTXTMAX — 71 bytes of BASIC's memory stay unused under MSX-DOS 2** -> [D-DOS2KTXTMAX](todo/open/D-DOS2KTXTMAX.md) <!-- item:open/D-DOS2KTXTMAX -->
 
-### TIER 4 (8)
+### TIER 4 (9)
 
 - [ ] **D-DISKTURN — On an MSX2 `SAVE`, a new file and `BLOAD` wait for turns of the disk; `DSKF` is slow everywhere** -> [D-DISKTURN](todo/open/D-DISKTURN.md) <!-- item:open/D-DISKTURN -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
@@ -47,6 +47,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 - [ ] **D-DOS2KPRIMARY — the DOS 2 kernel stays with the mapper in page 3; kernel 2.20 moves to the largest one** -> [D-DOS2KPRIMARY](todo/open/D-DOS2KPRIMARY.md) <!-- item:open/D-DOS2KPRIMARY -->
+- [ ] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing** -> [D-DOS2KCELLS](todo/open/D-DOS2KCELLS.md) <!-- item:open/D-DOS2KCELLS -->
 
 ### TIER 5 (7)
 
