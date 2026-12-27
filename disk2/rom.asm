@@ -47,7 +47,6 @@ in_go:  di
         ld a,h
         cp 4
         ret nc
-        ld (HIMEM0),de
         call ramslot
         call ram_off
         ld a,d
@@ -59,7 +58,9 @@ in_go:  di
         ret c
 in_map: ld a,(DEVICE)
         or a
-        jr nz,in_cells
+        jr nz,in_late
+        ld hl,(HIMEM)
+        ld (HIMEM0),hl
         ld bc,NOTOP - INITTOP
         call stackdown          ; the disk ROMs after us move the stack too, and count on it being just below STKTOP
         call lower
@@ -78,6 +79,17 @@ in_stk: ld hl,DEVICE
         ld b,20
         call clear
         xor a
+        jr in_cells
+in_late:                        ; another disk ROM came first. On a turbo R it starts as if we were not there when DOS 1 is wanted: nothing of
+        ld a,(MSXVER)           ; it has been touched yet
+        cp 3
+        jr c,in_2nd
+        call bascart
+        ret nz
+        call dos1disk
+        ret c
+        di
+in_2nd: or 0FFh
 in_cells:
         push af                 ; Z: we are the first one
         ld hl,RAMAD0
@@ -349,6 +361,7 @@ st_none:
         ld a,(DEVICE)
         cp c
         ld bc,0
+        push af                 ; [Z: the first of them was before us]
         jr z,st_dev             ; the first of them was before us
         ld hl,DRVINT + 3        ; the disk ROMs counted us as the first one; we have no drives, so the first of them is number 0 in DRVTBL,
         ld de,DRVINT            ; and it is by that number that they look here (evidence/dos2k_slave_two_220.out)
@@ -357,13 +370,17 @@ st_none:
 st_dev: xor a
         ld (DEVICE),a
         ld (TWODRV),a
+        pop bc
         ld a,(MSXVER)
         cp 3
         jr c,st_dos2
+        bit 6,c                 ; its Z: INIT has looked already
+        jr nz,st_r800
         call bascart            ; a turbo R has a DOS 1 mode, for a BASIC program in a cartridge too
         jp nz,st_dos1
         call dos1disk
         jp c,st_dos1
+st_r800:
         ld a,82h                ; and DOS 2 is for the R800, as 2.30 and 2.31 have it
         call CHGCPU
 st_dos2:
@@ -1071,7 +1088,8 @@ is_10:  pop de
         cp 3
         jr c,is_cpu
         xor a
-        ld (p_dio + 1 - P2),a
+        ld (p_cpu1 - P2),a      ; NOP
+        ld (p_cpu2 - P2),a
 is_cpu:
         ld hl,SLOTS
         call down

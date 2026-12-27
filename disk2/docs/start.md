@@ -46,15 +46,17 @@ flowchart TD
 ```
 
 - No disk, a disk that is not formatted, or a boot sector that begins with something else: DOS 2.
-- To step aside after INIT, our ROM gives back `HIMEM`, the stack, `H.TIMI` and `DRVTBL`, and calls the other ROM's INIT again.
-- Under DOS 2 every call of the floppy driver runs on the Z80. The processor from before the call comes back after it; the turbo light does not change.
+- To step aside after INIT, our ROM gives back `HIMEM`, the stack, `H.TIMI` and `DRVTBL`, and calls the INIT of every ROM with drives again, in the same order.
+- With a disk interface in slot 1 or 2, that ROM comes before ours. Our INIT then looks at the disk itself, and for DOS 1 returns without having changed anything.
+  All drives take part, as on an FS-A1GT: with a Philips NMS 1200 and a Sony HBD-F1 they are A:, C: and, inside, E:.
+- Under DOS 2 every call that uses the disk runs on the Z80: the kernel's, a format, and BASIC's `PHYDIO`. The processor from before the call comes back after it; the turbo light does not change. On the R800 some drivers fail: a Philips NMS 1200 then answers "Disk offline".
 
 - A boot sector may go back to BASIC through `$4022`. That runs the ROM scan again, with `H.TIMI` and the stack as they were. INIT then drops a timer hook of a ROM that
   comes later in the scan, and puts `STKTOP` just above the stack.
 
 2.20 has no DOS 1 mode, and ours has none on an MSX2 or MSX2+.
 
-Evidence: [dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out), [trbasiccpu.out](../../evidence/trbasiccpu.out); `make dos2-check-turbor` compares ours with them.
+Evidence: [dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out), [trbasiccpu.out](../../evidence/trbasiccpu.out); `make dos2-check-turbor` compares ours with them, looks at the processor at every driver call, and starts DOS 1 mode with more disk ROMs.
 
 ## Keys held at the start
 
@@ -77,7 +79,7 @@ values behind ([dos2k_slave_which.out](../../evidence/dos2k_slave_which.out)):
 
 **Behind another disk ROM** kernel 2.20 takes over, and so does ours ([dos2k_slave_late_220.out](../../evidence/dos2k_slave_late_220.out)). At INIT it does not count
 itself, takes no memory and leaves DRVTBL as it is, but it claims `H.RUNC`: the first ROM's own start never runs. That ROM keeps A: and B:. It stays out only when DEVICE is 80h or
-more. That is what zerobas's `disk.rom` leaves there, so with that ROM in a lower slot the machine starts with Disk BASIC 1.0.
+more. zerobas's `disk.rom` leaves 1 there, so behind it the kernel takes over as well.
 
 DRVINT (`$FB29`) has three bytes per disk ROM: the slot and the address of the timer routine it found in `H.TIMI`. The ROMs count the kernel's as number 0 when it came first. At `H.RUNC`
 the kernel then moves the table one entry down, so that its numbers are those of DRVTBL.

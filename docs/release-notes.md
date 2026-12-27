@@ -4,54 +4,81 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 <!-- example: verify=no reason="no example" -->
 
-# C-BIOS BASIC: release notes (draft)
+# C-BIOS with BASIC: release notes
 
-> **Draft.** The first release is not out yet; [the plan](basic-release-plan.md) says what is still open. This page describes the release
-> as it will be.
+C-BIOS now has BASIC. Start any of its machines without a cartridge and it says:
 
-C-BIOS is the free BIOS for MSX. Until now there was no BASIC in it: it ran cartridges, and stopped with a message when there was none.
-With this release every C-BIOS machine has BASIC, so that you can type a program, load one from tape or disk, and run games that need the BASIC ROM.
+    C-BIOS BASIC version 2.0
+    Free software, BSD licence
+    23430 Bytes free
+    Disk BASIC version 1.0
+    Ok
 
-## What you get
+It is a new MSX BASIC, written from published documentation and from watching what real machines do. No original ROM was read or disassembled for
+it ([how we worked](clean-room.md)). BIOS and BASIC together fit in the same 32 KB as on a real MSX, and a program has the same memory: 28815 bytes
+without a disk drive, 23430 with one.
 
-| Machine | BASIC | What it adds |
+## Four generations
+
+| Machine | BASIC | Among other things |
 |---|---|---|
-| MSX1 | 1.0 | MSX BASIC as on a Philips VG-8020 |
-| MSX2 | 2.0 | `SCREEN 4` to `8`, 80 columns, pictures with `COPY`, the palette, the clock, the RAM disk |
-| MSX2+ | 3.0 | `SCREEN 10` to `12`, smooth scrolling, kanji on the screen, FM music |
-| MSX turbo R | 4.0 | the fast processor, recorded sound with `CALL PCMREC` and `PCMPLAY`, MSX-DOS 2 with Disk BASIC 2 |
+| MSX1 | 1.0 | everything in MSX BASIC, tape included |
+| MSX2 | 2.0 | `SCREEN 4` to `8`, `COPY` with pictures, the clock, the RAM disk `MEM:` |
+| MSX2+ | 3.0 | `SCREEN 10` to `12`, `SET SCROLL`, `CALL KANJI`, `CALL MUSIC` |
+| MSX turbo R | 4.0 | the R800, `CALL PCMREC` and `PCMPLAY`, MSX-DOS 2 with Disk BASIC 2 |
 
-- **Every statement and function of MSX BASIC** of that generation, each with [its own page](keywords/README.md).
-- **Disk BASIC and MSX-DOS 1** on every machine with a drive ([disk](concepts/disk.md), [MSX-DOS](concepts/msx-dos.md)). MSX-DOS itself is
-  Microsoft's and not included: you need a disk that has it. The turbo R has the later MSX-DOS 2 built in, and it can be plugged
-  into an MSX2 or MSX2+ as a cartridge.
-- **Tape**: `CLOAD`, `CSAVE`, `BLOAD` and the rest.
-- **Four countries** for each generation: Europe, Japan, Brazil and an international one ([variants](variants.md)).
-- **A start-up logo that slides in** on the MSX2+ and the turbo R, as it does on the originals; the picture is C-BIOS's own.
-- **Speed**: the aim is that no statement is slower than on the original. Every one that was timed without a disk is faster, on all four
-  generations. With a disk they take as long as on the original or less, but for `DSKF`: 0.14 seconds instead of 0.09.
+Each comes for Europe, Japan and Brazil and in an international version. That includes machines nobody ever sold: a Brazilian turbo R, or a European
+MSX2+ with a kanji text screen.
 
-## How it was tested
+## Mix your disk interfaces
 
-In the openMSX emulator, side by side with real machines' own ROMs: about a thousand small checks and a set of test programs on each
-generation. On top of that came 1,076 tapes (MSX1), 145 disks (MSX1 and MSX2) and 843 cartridge images (each generation). About fifty of the
-cartridges run with BASIC and not without it.
+The disk ROM works next to those of other makers, before or after them. The drives get the letters they would have on a real machine. These sets were
+tried with the makers' own ROMs, copying files from one interface to another:
 
-Of the tapes, 1,053 were in the same place as on a Philips VG-8020 after the same time: the same line of the same program, the same
-screen, or the same message. Most of the other 23 jump into the original ROM ([the list](game-internal-addresses.md)) or were a few
-moments ahead or behind.
+| Machine | Plugged in | Result |
+|---|---|---|
+| MSX1 with a drive | Philips NMS 1200, Sony HBD-F1 | MSX-DOS 1; A: is the Philips, C: the Sony, E: the drive inside |
+| MSX1 without a drive | the same two | MSX-DOS 1 without C-BIOS's disk ROM: A: and C: |
+| MSX2 with a drive | C-BIOS's MSX-DOS 2, Sony HBD-F1 | MSX-DOS 2; A: is the drive inside, C: the Sony |
+| turbo R | Philips NMS 1200, Sony HBD-F1 | MSX-DOS 2 with six drive letters, as on a Panasonic FS-A1GT; with an MSX-DOS 1 disk it steps back to DOS 1, all drives included |
 
-## What to know before you start
+- **MSX-DOS 2 works in both directions.** ASCII's own cartridge (2.20) takes C-BIOS's disk ROM as its driver, and C-BIOS's MSX-DOS 2 takes the ones of
+  a Philips NMS 8250 or a Sony HB-F700P.
+- ASCII's `MSXDOS2.SYS` and `COMMAND2.COM` run on it, and so does MSX-DOS 1.
+- `CALL FORMAT` shows the menu of the interface that the drive belongs to.
+- CTRL held at the start gives each drive one letter instead of two, as it should.
+- No Microsoft or ASCII disk at hand? With the free [zerobas-dos](https://github.com/andete/zerobas-dos) an MSX goes from power-on to `A>` on
+  free software only.
 
-- **It is not the original.** The first line says `C-BIOS BASIC`, and the letters on the screen are C-BIOS's own.
-- **Known differences** are on [one page](known-differences.md), with the reason for each. Anything else is a fault:
-  please [report it](https://github.com/andete/zerobas/issues), with the machine you used and the program.
-- **Programs that jump into the middle of the original BASIC ROM** may not work. [This list](game-internal-addresses.md) has the ones we know.
-- **Two disk drives on the MSX2 machines, one on the others.** With one drive `B:` works as on the originals: it asks you to change the disk.
-  A second disk interface may be plugged in, C-BIOS's own (there is one with one drive and one with two) or another maker's: its drives
-  come after the first one's.
+## Small print that games read
 
-## How it was made
+- **Addresses nobody published.** Some games jump into the middle of the original BASIC ROM. Punch & Judy, Harry Fox, Demonia, A View to a Kill and
+  Head over Heels find what they expect there. Color Tochika looks up the address of `PLAY` in BASIC's own table of statements; that works too.
+- **1942** calls an MSX2 routine on an MSX1 and gets away with it on a real one. Now also here.
+- **Gakuen Monogatari** keeps its code right below a very small stack: 8 bytes more in an interrupt, and it crashed.
+- **The moment counts.** A cartridge starts with the stack, the interrupt mode and the point in the frame of a real machine, and memory holds what it
+  holds after power-on. Some games stopped without that.
+- **`PRINT USING`** has the signs of the country, as the originals: a text is `\  \` in Europe and `&  &` in Japan.
+- **`PRINT 2/1.4142135623731#`** ends in 31, not in 29. That is the right answer; the original is a little off.
 
-The code is written from published documentation and from what real machines answer from the outside. None of it comes from the original
-ROMs or from a disassembly of them ([how we worked](clean-room-audit.md)). The licence is BSD, the same as C-BIOS's: you may use, change and pass it on.
+## For those who write extensions
+
+- The hooks of BASIC are called [where the original calls them](concepts/extension-hooks.md), so a cartridge can add its own words. `CMD` and
+  `IPL` wait for one, as ever.
+- Every [statement and function](keywords/README.md), [BIOS call](bios/index.md) and [disk hook](../disk/docs/README.md) has a page that says
+  what it does, down to the odd cases.
+
+## Known limits
+
+- **MSX-DOS's own files are not included.** Bring a disk, or use zerobas-dos.
+- **Kanji cannot be typed by their sound** yet. Showing, printing and editing them works.
+- **Other programs that jump into the original ROM** may fail; [this list](game-internal-addresses.md) has the ones we know.
+- **Tried in openMSX, not on real hardware**: 1,076 tapes, 145 disks and 843 cartridge images. Of the tapes 1,053 did the same as on a Philips VG-8020.
+- What else differs from a real MSX is on [one page](known-differences.md), with the reason. Anything not on it is a fault:
+  [please report it](https://github.com/andete/zerobas/issues), with the machine and the program.
+
+## Coming from 0.36
+
+- A machine without a cartridge starts BASIC instead of saying that there is none.
+- Copy all ROM files and machine files again: there is one main ROM for each generation and country, and `cbios_dos2.rom` and `cbios_kanji_driver.rom` are new.
+- New for openMSX: turbo R machines for Europe and Brazil and an international one, and the extensions `C-BIOS_MSX-DOS2` and `C-BIOS_Disk_2drives`.

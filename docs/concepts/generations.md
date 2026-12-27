@@ -85,7 +85,7 @@ USING`, the colours, 50 or 60 Hz, the first screen and its width.
 | `COPY 5 TO "B"` | `Type mismatch` | `Syntax error` | `Syntax error` |
 | The tape: `CSAVE`, `CLOAD`, `MOTOR`, `CAS:` | yes | yes | MSX2+ yes, turbo R no |
 | The [RAM disk](ram-disk.md): `CALL MEMINI`, `MEM:` | no | yes | yes |
-| Disk BASIC, from the disk ROM | 1 | 1 | MSX2+ 1, turbo R 2 (zerobas: 1) |
+| Disk BASIC, from the disk ROM | 1 | 1 | MSX2+ 1, turbo R 2 |
 | The processor | Z80 | Z80 | MSX2+ Z80, turbo R [Z80 or R800](turbor-statements.md#which-processor-basic-runs-on) |
 | `CALL PAUSE`, `PCMPLAY`, `PCMREC` | no | no | only the [turbo R](turbor-statements.md) |
 

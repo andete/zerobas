@@ -529,8 +529,29 @@ ph_2:   inc hl
         pop bc
         pop de
         pop hl
+        push af
+        ld a,(MSXVER)
+        cp 3
+        jr nc,ph_tr
+        pop af
         ld ix,4010h
         jp CALSLT
+ph_tr:  call GETCPU             ; a turbo R: on the Z80, as every driver call. Both routines keep the other registers
+        pop ix
+        push af                 ; [the processor]
+        push ix
+        xor a
+        call CHGCPU
+        pop af
+        ld ix,4010h
+        call CALSLT
+        pop ix
+        push af
+        push ix
+        pop af
+        call CHGCPU
+        pop af
+        ret
 
 ; --- FILES and LFILES ---
 

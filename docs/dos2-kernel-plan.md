@@ -3,7 +3,7 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# The MSX-DOS 2 kernel ROM: plan (DRAFT, 2026-12-26)
+# The MSX-DOS 2 kernel ROM: plan
 
 Steps 1 to 9 of the [order of work](#order-of-work) are done and in main; it is part of the first BASIC release.
 

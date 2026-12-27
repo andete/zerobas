@@ -678,39 +678,37 @@ driver: ld (v_hl),hl
         push af
         pop hl
         ld (v_af),hl
+        push ix
+        call drz80
+        pop ix
         call page1
         ld (v_page1),a
         ld a,(iy+D_SLOT)
         ld h,40h
         call enaslt
+        push ix
+        ld h,(iy+D_SLOT)        ; as an inter-slot call has it: the slot in the high byte
+        ld l,0
+        push hl
+        pop iy
         ld hl,(v_af)
         push hl
         pop af
         ld bc,(v_bc)
         ld de,(v_de)
         ld hl,(v_hl)
-        push ix
-        ld iy,(u_ptr)           ; as an inter-slot call has it: the slot in the high byte
-        push af
-        ld a,(iy+D_SLOT)
-        push hl
-        ld h,a
-        ld l,0
-        push hl
-        pop iy
-        pop hl
-        pop af
         call dr_ix
         di
         ld (v_hl),hl
-        pop ix
         push af
         push bc
         ld a,(v_page1)
         ld h,40h
         call enaslt
+        call drback
         pop bc
         pop af
+        pop ix
         ld iy,(u_ptr)
         ei
         ret

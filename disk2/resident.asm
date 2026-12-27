@@ -324,21 +324,25 @@ rompage1:
 
 ; --- the driver's entry with the caller's memory in the other pages ---
 ; In: BOUNCE = its AF, BC, DE, HL, its slot, the caller's slot in page 1, and the entry. Out: AF as the driver gives it. Changes the rest.
-; On a turbo R the driver runs on the Z80, as with 2.30 and 2.31 (evidence/trbasiccpu.out): the start makes P_DIO jump to DIO_TR.
-dio:
-p_dio:  jr dio_z
-dio_tr: ld ix,GETCPU
-        call bios
-        push af
-        xor a
-        call setcpu
+; On a turbo R every driver call runs on the Z80, as with 2.30 and 2.31 (evidence/trbasiccpu.out).
+dio:    call drz80
         call dio_z
-        pop bc
         push af
-        ld a,b
-        call setcpu             ; without bit 7: the light stays as it is
+        call drback
         pop af
         ret
+; Before a driver call and after it: the Z80, and the processor from before. Only on a turbo R: there the start makes a NOP of the first RET of
+; both. Interrupts are on afterwards. Changes AF and IX.
+drz80:
+p_cpu1: ret
+        ld ix,GETCPU
+        call bios
+        ld (r_cpu),a
+        xor a
+        jr setcpu
+drback:
+p_cpu2: ret
+        ld a,(r_cpu)            ; without bit 7: the light stays as it is
 setcpu: ld ix,CHGCPU
         jp bios
 dio_z:  di
@@ -642,6 +646,7 @@ onechar: db 0                   ; a character on its way to or from a standard h
 r_sp0:  dw 0                    ; the stack pointer of the outermost call,
 r_sp1:  dw 0                    ; where it has saved IY and IX
 r_dio:  db 0                    ; 1: dio's driver is running
+r_cpu:  db 0                    ; the processor from before a driver call
 r_nest: db 0                    ; 1: a disk error routine is running
 b_state:                        ; the start's (boot.asm): BASIC's stack pointer while the machine starts, 0 once MSXDOS2.SYS or MSXDOS.SYS runs,
         dw 0FFFFh               ; FFFFh in BASIC and while CALL SYSTEM tries;

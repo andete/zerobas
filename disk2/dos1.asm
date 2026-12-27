@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; dos1.asm -- the DOS 1 mode of a turbo R: this ROM steps aside, and the disk ROM after it starts as the first one, with Disk BASIC 1 or
+; dos1.asm -- the DOS 1 mode of a turbo R: this ROM steps aside, and the disk ROMs after it start without it, with Disk BASIC 1 or
 ; MSX-DOS 1. As kernels 2.30 and 2.31 it does so when the key 1 is held, or for a disk that is not made for MSX-DOS 2: its boot sector
 ; has no VOL_ID at 20h (evidence/dos2k_boot_probe.out). 2.20, the cartridge, never does. Part of bank 0.
 
@@ -59,7 +59,8 @@ dd_no:  or a
 volid1: db "VOL_ID"
 VOLID1  equ $ - volid1
 
-; What INIT took is given back, and the disk ROM of the first drives is started again, now as the first one. Interrupts are off. Changes all.
+; What INIT took is given back, and the disk ROMs with drives are started again, now without us: the first of them as the first one, the others
+; after it, as in the ROM scan. Interrupts are off. Changes all.
 dos1mode:
         di
         ld hl,OLDTIMI           ; the disk ROM's timer routine needs memory that goes now; it claims the hook again
@@ -107,14 +108,33 @@ dm_1:   or a                    ; HIMEM less what it was, below 0
         ld c,l
         call lower
         push iy
-        ld a,(DRVTBL + 1)
-        push af
-        ld hl,DRVTBL
+        ld hl,DRVTBL + 7        ; the disk ROMs with drives: the first one on top
+        ld b,4
+dm_2:   ld d,(hl)               ; the slot,
+        dec hl
+        ld e,(hl)               ; and its drives
+        dec hl
+        push de
+        djnz dm_2
+        inc hl
         ld b,20
         call clear
         xor a
         ld (DOSVER),a
-        pop af
+        ld b,4
+dm_3:   pop de                  ; an INIT may move the stack: only what is on it can be trusted
+        ld a,e
+        or a
+        jr z,dm_4
+        push bc
+        ld a,d
+        call dm_init
+        di
+        pop bc
+dm_4:   djnz dm_3
+        ret
+; INIT of the ROM in slot A, with its slot in C as in the ROM scan.
+dm_init:
         push af
         ld hl,4002h
         call RDSLT
@@ -132,7 +152,7 @@ dm_1:   or a                    ; HIMEM less what it was, below 0
         push de
         pop ix
         pop af
-        ld c,a                  ; INIT gets its slot in C
+        ld c,a
         push af
         pop iy
         jp CALSLT

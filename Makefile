@@ -177,6 +177,8 @@ dos2-check-tr: $(DOS2_ROM)
 dos2-check-turbor: machines
 	python3 evidence/dos2k_boot_probe.py --turbor
 	python3 evidence/trbasiccpu.py --check zerobas_MSXTR_JP_DISK
+	python3 evidence/trbasiccpu.py --drivers zerobas_MSXTR_JP_DISK
+	python3 evidence/trbasiccpu.py --second zerobas_MSXTR_JP_DISK
 dos2-check-map: $(DOS2_ROM)
 	python3 probes/dos2/dos2map.py --rom $(DOS2_ROM)
 dos2-check-primary: $(DOS2_ROM)
