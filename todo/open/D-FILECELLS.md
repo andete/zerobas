@@ -16,3 +16,4 @@
         so DSKIO keeps a copy, DSK_MEDIA ($F2F0; it was at $F313, the published MSX-DOS version cell). As the references
         do it: the FAT layer passes the DPB's byte, and the 0 rule goes. DSKIO still needs a byte during a transfer;
         where theirs has it is not measured. It takes room in the disk ROM.
+      📏 **2026-12-27:** the job of most of these reference cells is measured: [diskcells_list.md](../../evidence/diskcells_list.md) (D-DOS2KCELLS). Left here: Disk BASIC's own cells in `$EF9B`-`$F09D`.

@@ -1,0 +1,79 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# The RAM cells of both disk ROMs, against the references (D-DOS2KCELLS)
+
+The question per cell: do the references keep the same thing in the same place? Measured with [doscells.py](../probes/dos2/doscells.py): our own program makes
+calls with numbers that are easy to recognise, and the data cells are read after each ([doscells.out](doscells.out)). The two references, the CF-3300 and the VG-8020 with the
+HBD-F1, agree on every cell of the kernel. Only the driver's cells differ, for the drives' hardware differs. Which addresses are written when: [ram-atlas.md](../docs/ram-atlas.md).
+
+## disk.rom: the same place
+
+| Cell | What | Run |
+|---|---|---|
+| `$F195`, `$F1AA` | the drives' parameter blocks | doscells |
+| `$F1BF` | the motor's countdown | doscells |
+| `$F1C2`-`$F1C5`, `$F1C8` | the selected drive, the two tracks, the letter, the number of drives | [twodrives_ref.out](twodrives_ref.out) |
+| `$F23D` | the transfer address | doscells |
+| `$F23F`-`$F242` | the data buffer: its sector, its drive, not written yet | doscells |
+| `$F2B8` | the directory index | doscells |
+| `$F306` | a function runs that answers in HL | doscells |
+| `$F336`, `$F338`, `$F33B`, `$F33F`, `$F341`-`$F348`, `$F34B`, `$F351`, `$F355`, `$F37D` | the published and the known ones | [work-area.md](../disk/docs/overview/work-area.md) |
+| the FAT images, the directory buffer, the data buffer, the FCBs | | [work-area.md](../disk/docs/overview/work-area.md) |
+
+## disk.rom: the references have it somewhere else
+
+| What | Ours | Theirs | What the run shows |
+|---|---|---|---|
+| VERIFY | `$F23C` | `$F30D` | E = 5Ah at function 2Eh is in `$F30D` afterwards. The CF-3300 starts with 1 there, the HBD-F1 with 0. MSX-DOS's start in ours writes 1 there, which would switch it on |
+| the clock of DSKCHG | `$F31B`-`$F31C`, JIFFY at the last command | `$F1C0`, CF-3300 only | 60 after a command, one less per interrupt. With 0 put there DSKCHG reads the disk 30 interrupts after a command, with 20 it says "unchanged" after 80 |
+| where SNEXT goes on | `$F2FE`-`$F2FF` | `$F30B` | 02 after the first match (entry 2), 0B after the second (entry 11). With 1 put there SNEXT finds entry 2 again; 1 in `$F2B8` changes nothing. `$F2FE` is something else: the free entry that FMAKE found, FFh for none |
+| the current cluster | `$F300` | `$F2EC` | 15Ah, 139h, 19Eh: the same numbers as in ours |
+| the sector in the cluster | `$F302` | `$F2DD` | record 155h: 1 |
+| the running transfer address | `$F2FB`, `$F2DA` | `$F2E2` | 98F6h, B0D3h: behind the last byte |
+| the number of records | `$F2D6`, `$F2DC` | `$F2E8` | 21h, 25h |
+| the byte position in the file | `$F2C4` | `$F2F4` | AA80h, 1F95h, 1776h |
+| the sector of the file | `$F2CB` | `$F2EE` | 55h, 0Fh at a read; at a write it is one more than ours |
+| the directory sector in the buffer | `$F2ED`, its number | `$F245`, counted from the directory's first, and its drive in `$F246` | 1 for entry 15h, 0 for entry 2 |
+| the name that is looked for | `$EF9C`, or a pointer in `$F2F1` | `$F2B9`-`$F2C3` | the name itself |
+
+## disk.rom: the references have no such cell
+
+| What | Ours | What the run shows |
+|---|---|---|
+| a transfer in progress: interrupts, count, sector, address, tries | `$F314`-`$F31A`, `$F2F7` | a DSKIO of three sectors writes no cell of the kernel on either reference: it is in registers or on the stack |
+| the disk's layout | `$F2B9`-`$F2C3` | they take it from the parameter block; the name is here |
+| the disk's media byte | `$F2F0` | approved by Joost. On the references this cell becomes 1 at a block write |
+
+## disk.rom: not found
+
+No cell of the references shows these after a call, and a cell in the middle of a call was not looked at.
+
+- `$F2C7`-`$F2E5`, what is left of the block functions' work after the rows above; `$F2EC`; `$F2F3`-`$F2F6`; `$F2FD`; `$F309`-`$F30C`; `$F31D`-`$F322`.
+- `$F2F9`-`$F2FA`, the slots while a boot sector runs.
+- `$F33D`-`$F33E`, why BASIC starts again. The references write these two in BASIC's file statements; for what is not measured.
+- `$EF9B`-`$F09D`, Disk BASIC's statements. The references have a sector buffer there (D-FILECELLS).
+- `$FC9A`, the disk error's code (D-RTYCNTERR), `$F771`, the character on its way to the screen, and `$FD0A`, by which zerobas's BASIC tells the disk ROM that it is there.
+
+## dos2.rom
+
+| Cell | What | Run on 2.20 |
+|---|---|---|
+| `$F1C9`, `$F365`, `$F36E`, `$F371`, `$F374`, `$F355` | the text routine, the slot register, the block copy, the serial port, the parameter blocks | [dos2k_entries_220.out](dos2k_entries_220.out) |
+| `$F200` | the mapper's jump table | [dos2k_map_220.out](dos2k_map_220.out) |
+| `$F2E1`, `$F349`-`$F354` | the drive of the last access, the lowest address, the buffers' addresses | [dos2k_basic_220.out](dos2k_basic_220.out) |
+| `$F2FD`, `$F2FE`, `$F34B` | what MSXDOS2.SYS reads | [dos2k_cells.out](dos2k_cells.out) |
+| `$F300`-`$F303`, `$F323`-`$F326`, `$F340` | what MSXDOS2.SYS writes | [dos2k_vect.out](dos2k_vect.out) |
+| `$F306` | as above | [dos2k_entries_220.out](dos2k_entries_220.out) |
+| `$F33F`, `$F347`, `$F348` | two letters for one drive, the drives, the slot | [dos2k_slave_which.out](dos2k_slave_which.out), [dos2k_slave_nms8250_220.out](dos2k_slave_nms8250_220.out) |
+| `$F346` | FFh when a boot sector gets the machine | [dos2k_bootscr.out](dos2k_bootscr.out) |
+| `$E61A`, `$EA39`, `$EB63`, `$EFB2`, `$EFB4` | HIMEM, the two stacks, the variable table, the transfer address | [dos2k_map_220_zb.out](dos2k_map_220_zb.out), [dos2k_devices_220.out](dos2k_devices_220.out), [dos2k_entry.out](dos2k_entry.out) |
+
+`$F327` and `$F32C`, the serial port's own routines, are where the CF-3300 has them; on 2.20 only the entries `$F371` and `$F374` that lead there were called.
+
+**A place of our own: `$F230`-`$F237`**, behind the jump table: BASIC's stack pointer and HIMEM during the start, the slot registers, and whether BASIC or MSX-DOS runs. What 2.20 has there is not
+measured. Also ours: `$F200`-`$F209` between INIT and the start, for the two earlier hooks.
+
+The rest between `$E61A` and `$F1C9` is the kernel's own memory, on 2.20 as well. It is not published, and was not read there.

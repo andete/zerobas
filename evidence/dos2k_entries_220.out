@@ -11,7 +11,7 @@ select A:: A 02 HL 0002 | the flag cleared
 select B:: A 02 HL 0002 | the flag cleared
 select Z:: A 02 HL 0002 | the flag cleared
 select A: again: A 02 HL 0002 | the flag cleared
-allocation: A 02 BC 0200 DE 02C9 HL 02C3 | the flag cleared
+allocation: A 02 BC 0200 DE 02C9 HL 02C3 | the flag cleared | F355 97f1acf1000000000000000000000000
 allocation of a wrong drive: A FF | the flag cleared
 set date: A 00 | the flag cleared
 get date again: A 03 DE 0203 HL 07CF | the flag cleared
@@ -57,8 +57,12 @@ delete once more: A FF HL 00FF | the flag cleared
 read a sector: A 00 | the flag cleared | 8200 ebfe905a45524f424153200002020100 | 821C 00001810564f
 read a sector past the end: A 9D | the flag cleared
 write a sector: A 00 | the flag cleared
+a block copy out of page 1: BC 0000 DE 8310 HL 4410 | 8300 626c6f636b206f662070616765203121
+the slot register: A F7
+the serial port, in: A 1A
+the serial port, out: A 41
 CR LF: A 00 | the flag cleared
-print a string by $F1C9: A 24 DE 11FC | the flag cleared
+print a string by $F1C9: A 24 DE 120C | the flag cleared
 print a string in page 1 by $F1C9: A 24 DE 4407 | the flag cleared
 print 09: A 00 HL 0000 | the flag cleared
 print 41: A 00 HL 0000 | the flag cleared
@@ -121,7 +125,7 @@ screen:   ^Z
 screen:   AB
 screen:   C
 screen:   ^Z
-disk: 872fe9bf86315c2a
+disk: 117b0be0c91635fc
 == at $F37D, where it differs
 set date first: A 00
 version: A 22 HL 0022
@@ -132,7 +136,7 @@ select A:: A 02 HL 0002
 select B:: A 02 HL 0002
 select Z:: A 02 HL 0002
 select A: again: A 02 HL 0002
-allocation: A 02 BC 0200 DE 02C9 HL 02C3
+allocation: A 02 BC 0200 DE 02C9 HL 02C3 | F355 97f1acf1000000000000000000000000
 allocation of a wrong drive: A FF
 set date: A 00
 get date again: A 03 DE 0203 HL 07CF
@@ -215,4 +219,4 @@ CON, a block, Ctrl-Z at once: A 01 HL 0000 | 8200 1aaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 CON, a block of 4, the last not full: open: A 00 HL 0000
 CON, a block of 4, the last not full: A 01 HL 0002 | 8200 41420d0a430d0a00aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 8120 0002000000
 reset the disks: A 00 HL 0000
-disk: 4e17acec52d7d769
+disk: b8cce36e1ee608a6
