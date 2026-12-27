@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (111)
+## Open (110)
 
 ### TIER 1 (11)
 
@@ -31,11 +31,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R** -> [D-BASICPAR](todo/open/D-BASICPAR.md) <!-- item:open/D-BASICPAR -->
 - [ ] **D-DOS2KBOOTSP — `disk.rom` enters a boot sector on another stack than the references** -> [D-DOS2KBOOTSP](todo/open/D-DOS2KBOOTSP.md) <!-- item:open/D-DOS2KBOOTSP -->
 
-### TIER 3 (3)
+### TIER 3 (2)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 - [ ] **D-DOS2KDRIVES — several disk interfaces in one machine, and two real drives** -> [D-DOS2KDRIVES](todo/open/D-DOS2KDRIVES.md) <!-- item:open/D-DOS2KDRIVES -->
-- [ ] **D-DOS2KTXTMAX — 71 bytes of BASIC's memory stay unused under MSX-DOS 2** -> [D-DOS2KTXTMAX](todo/open/D-DOS2KTXTMAX.md) <!-- item:open/D-DOS2KTXTMAX -->
 
 ### TIER 4 (8)
 
@@ -146,8 +145,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (364)
+## Done (365)
 
+- [x] **D-DOS2KTXTMAX — 71 bytes of BASIC's memory stay unused under MSX-DOS 2** -> [D-DOS2KTXTMAX](todo/done/D-DOS2KTXTMAX.md) <!-- item:done/D-DOS2KTXTMAX -->
 - [x] **D-DOS2KGETPUT — `disk.rom` on another BASIC than ours: PUT may act as GET, and MKS$ / MKD$ may go wrong** -> [D-DOS2KGETPUT](todo/done/D-DOS2KGETPUT.md) <!-- item:done/D-DOS2KGETPUT -->
 - [x] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/done/D-BOOTCELLS.md) <!-- item:done/D-BOOTCELLS -->
 - [x] **D-SWEEPCTL — `make sysvarsweep` stops at its own control: it watches a cell that is not there any more** -> [D-SWEEPCTL](todo/done/D-SWEEPCTL.md) <!-- item:done/D-SWEEPCTL -->

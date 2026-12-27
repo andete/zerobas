@@ -99,14 +99,18 @@ odd_chan:
 ; the start-up changes something; everything else reads the two cells.
 
 ; mem_layout: A = MAXFILES, BC = the string space, DE = HIMEM -> DE = MEMSIZ, HL = STKTOP;
-; CF: below 0. A disk machine's ceiling is lower than a HIMEM that CLEAR raised: a disk
-; ROM is there when H.PHYD is no longer a RET.
+; CF: below 0. With a disk ROM the ceiling can be lower than a HIMEM that CLEAR raised, so
+; that BASIC never writes over the ROM's copy of the FAT: H.PHYD is no longer a RET then.
+; MSX-DOS 2 keeps the FAT elsewhere, so there HIMEM is the only limit.
 mem_layout:
                 push    af
                 ld      hl,TXTMAX_NODISK
                 ld      a,(H_PHYD)
                 cp      $C9
                 jr      z,mly_ceil
+                ld      a,(DOSVER)
+                or      a
+                jr      nz,mly_ceil
                 ld      hl,TXTMAX
 mly_ceil:
                 pop     af
@@ -158,13 +162,6 @@ ms_todbl:
                 jp      fac_is_dbl
 
                 include "basic/paint.asm"
-
-; zb_chget -- waits for a key without a cursor of CHGET's own, and takes it. CHSNS keeps the key line as SHIFT is.
-zb_chget:
-                call    CHSNS
-                jp      nz,CHGET            ; a key is waiting: CHGET takes it
-                halt                        ; (CHSNS enabled interrupts)
-                jr      zb_chget
 
 ; Low-region overflow guard: it must not reach the words at $4000.
     IF $ > $4000

@@ -192,6 +192,10 @@ probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 20
 
 ## What we found, and how
 
+- **With a disk drive a top above `&HE595` gives no more memory** (a difference on purpose). The disk ROM keeps its copy of the disk's FAT
+  from there on. On the CF-3300 BASIC takes that memory, and a `SAVE` after it hangs or leaves a file name on the disk without its data;
+  zerobas keeps it for the disk ROM, so `FRE(0)` stays 25252 ([`cleartop_probe.out`](../../evidence/cleartop_probe.out)). MSX-DOS 2 has
+  the FAT elsewhere: with it zerobas gives as much as the FS-A1GT, up to 28815.
 - **`CONT` still continued after a typed `CLEAR`** (fixed 2026-11-06,
   D-CLEARCONT). Both references answer `Can't CONTINUE`; zerobas went back into
   the stopped program with its `FOR` loop wiped and stopped at `NEXT without

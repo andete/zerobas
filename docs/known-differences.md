@@ -39,6 +39,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 | [`LOAD`](keywords/LOAD.md) of a program that does not fit | reads it, then `Out of memory` | `Out of memory` at once | |
 | `FILES "A:   .   "`, blanks around a point | every file | `Bad file name` | rare |
 | `COPY` from `A:` to `B:` on one drive | asks for each disk several times | asks once | |
+| [`CLEAR 200,&HF000`](keywords/CLEAR.md) with a disk drive: a memory top over the disk ROM's own memory, above `&HE595` | gives that memory to the program; the next `SAVE` hangs or damages the disk | keeps it for the disk ROM, `FRE(0)` stays 25252 | protects the disk. With MSX-DOS 2 as on the real machine |
 | `CALL SYSTEM` after `MSXDOS.SYS` was deleted | `Boot error` | starts Disk BASIC again | rare; [MSX-DOS](concepts/msx-dos.md) has one more such case |
 | [FM music](concepts/fm-music.md): the voices from the ROM | the maker's | C-BIOS's own, with the same names | the originals are copyrighted; the fifteen in the sound chip are the same |
 

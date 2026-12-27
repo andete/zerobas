@@ -102,9 +102,8 @@ def run(name):
     return [x.rstrip("\n") for x in open(out)] if os.path.exists(out) else ["(nothing) " + p.stderr.decode(errors="replace")[-300:]]
 
 
-# The free memory on ours for what 2.31 shows. 23430 is the CF-3300's; the FS-A1GT's own floppy driver takes other amounts. Under Disk BASIC 2 our
-# BASIC puts its layout lower than HIMEM asks for (todo/open/D-DOS2KTXTMAX.md).
-FREE = {"25271": "25252", "25292": "25252", "23409": "23430"}
+# The free memory on ours for what 2.31 shows. 23430 is the CF-3300's; the FS-A1GT's own floppy driver takes other amounts.
+FREE = {"25271": "25323", "25292": "25323", "23409": "23430"}
 
 
 def start(lines, ref=False):
