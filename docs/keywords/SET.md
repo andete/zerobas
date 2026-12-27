@@ -86,7 +86,7 @@ keeps, and count again after a reset.
 - `SET SCROLL` works in every screen mode. The picture moves when all numbers are read, so an error leaves it where it was. A new
   screen mode ends the scroll, and `CLS` and a `WIDTH` that keeps the mode do not
   ([`yjkstmt2_probe.out`](../../evidence/yjkstmt2_probe.out), three machines; `make yjkstmt2-acceptance`).
-- `SET PROMPT` works at once. Without one, zerobas's prompt is `ZB` where the references have `Ok`.
+- `SET PROMPT` works at once. Without one, the prompt is `Ok`.
 
 At the next start the machine uses what was kept ([`bootset_probe.out`](../../evidence/bootset_probe.out), three machines;
 `make bootset-acceptance`):

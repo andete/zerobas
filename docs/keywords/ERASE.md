@@ -103,8 +103,7 @@ on its own cases.
 
 **Evidence.** One probe, [`probes/basic/spec/kdim.py`](../../probes/basic/spec/kdim.py): it reads the SCREEN, as
 [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
-and the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate
-difference -- read as one token). The memory-limit cases are far from the edge (`DIM A%(20000)`, `CLEAR 30000` exceed
+and the commands it names, and keeps the normalised screen (the prompt read as one token). The memory-limit cases are far from the edge (`DIM A%(20000)`, `CLEAR 30000` exceed
 any free memory a 32 K VG-8020 has -- `CLEAR 30000` by a few hundred bytes only), and the model's
 one memory figure (29000 bytes, which the string space and the arrays share) sits between the reference's
 accepted CLEAR 28000 and refused CLEAR 30000. The model is kstop's small

@@ -457,7 +457,7 @@ def alike(rows, prompt=False):
     """The full BASIC's screen as the small one would show it."""
     for text, n in () if prompt else TEXTS.items():
         rows = [re.sub("^" + text, f"Error {n}", t) for t in rows]
-    return rows[:rows.index("ZB")] if "ZB" in rows and not prompt else rows
+    return rows[:rows.index("Ok")] if "Ok" in rows and not prompt else rows
 
 
 def main() -> int:
@@ -514,9 +514,9 @@ def main() -> int:
         got = job.result()
         want = ONLY_SMALL[n][1] if n in ONLY_SMALL else ONLY_SMALL_DISK[n] if n in ONLY_SMALL_DISK else alike(jobs[kind, n, "FULLD" if kind == "disk" or n.startswith("td_") else "FULL"].result(), prompt)
         if prompt and n in ONLY_SMALL:
-            want = ["Syntax error in 20", "ZB"]
+            want = ["Syntax error in 20", "Ok"]
         if prompt and n in ONLY_SMALL_DISK:
-            want = [want[0], "Syntax error", "ZB", want[-1]]
+            want = [want[0], "Syntax error", "Ok", want[-1]]
         if m.endswith("_JP") and n in ONLY_SMALL_DISK:      # it stays in the start screen: the CF-3300's key line there
             want = [KEYS_32 if t == KEYS_40 else t for t in want]
         same = got == want and bool(got) and not got[0].startswith("<NO")

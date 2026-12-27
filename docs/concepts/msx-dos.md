@@ -219,7 +219,8 @@ area on both machines.
   from the FCB; the CF-3300 sets the field to 1. Deliberate; the gate excuses
   those bytes.
 - **After `A>BASIC`** the CF-3300 shows its BASIC banner, 23430 bytes free and
-  `Disk BASIC version 1.0`; zerobas shows its own banner and its `ZB` prompt.
+  `Disk BASIC version 1.0`; zerobas shows its own two lines in place of the first,
+  the same number and its own line for Disk BASIC.
 
 ## What we found, and how
 

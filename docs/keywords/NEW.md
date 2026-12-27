@@ -98,8 +98,7 @@ on its own cases.
 
 **Evidence.** One probe, [`probes/basic/spec/klist.py`](../../probes/basic/spec/klist.py): it reads the SCREEN, as
 [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
-and the commands it names, and keeps the normalised screen (the prompt -- "Ok" there, "ZB" here, a deliberate
-difference -- read as one token; a listed line longer than 37 characters wraps). The model is kstop's small BASIC
+and the commands it names, and keeps the normalised screen (the prompt read as one token; a listed line longer than 37 characters wraps). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
 probe. Run file [`evidence/KNL_run1.out`](../../evidence/KNL_run1.out) (JSON, 2026-11-25).
 - **[KNL FX *i*]** (NEW), the lines typed after NEW / CLS:

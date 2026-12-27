@@ -61,7 +61,7 @@ the `share` folder already there. Then choose a machine in openMSX:
 
 or from a terminal:  openmsx -machine zerobas_MSX1_EU
 
-The prompt is `ZB` where a real MSX says `Ok`.
+It starts with `C-BIOS BASIC version 1.0` and the prompt `Ok`.
 
 Licences: zerobas is BSD-2-Clause (LICENSE). The main ROM contains C-BIOS, BSD-2-Clause too
 (LICENSE.C-BIOS). Built from {rev}.

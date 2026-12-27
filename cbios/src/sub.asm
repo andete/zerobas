@@ -3124,11 +3124,7 @@ print_line_chr:
                 call    chput_main
                 jr      print_line
 
-        IF DEFINED MERGED_BASIC
-prompt_ok:      db      "ZB"                    ; this BASIC's own prompt
-        ELSE
 prompt_ok:      db      "Ok"
-        ENDIF
 prompt_crlf:    db      $0D,$0A,0
         IF NOT DEFINED MERGED_BASIC
 setscr_text:

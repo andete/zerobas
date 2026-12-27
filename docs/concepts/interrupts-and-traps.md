@@ -258,7 +258,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   2026-10-09, D-BOOTSCAN, reported by Joost). The interrupt scans the keyboard
   only when a countdown cell (`SCNCNT`, `&HF3F6`) reaches 0; the VG-8020's
   start-up clears it, C-BIOS leaves it at its power-on `&HFF`, so zerobas
-  showed `ZB` about 2.5 seconds before it took the first key. zerobas now sets
+  showed its prompt about 2.5 seconds before it took the first key. zerobas now sets
   it at start-up, and the first key is taken as soon as the prompt shows, as
   on the reference.
 - **A held key started repeating too soon, and a key could come out twice**

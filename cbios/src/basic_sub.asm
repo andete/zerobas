@@ -1358,12 +1358,21 @@ bas_set_screen_colour:
                 pop     hl
                 jp      wrtclk
 
-; The start-up header SETSCR prints, with a blank line under it. The text is zerobas's own (basic/title-body.inc has
-; the MSX1's).
+; The start-up header SETSCR prints; the main ROM prints the free memory under it. The text is our own (basic/title.asm
+; has the MSX1's).
 setscr_text:
-                db      "zerobas version 0.1",13,10
-                db      "clean-room MSX2 BASIC",13,10,13,10
-                db      0
+                db      "C-BIOS BASIC version "
+        IF VDP = V9938
+                db      "2"
+        ELSE
+        IF TURBO_R = YES
+                db      "4"
+        ELSE
+                db      "3"
+        ENDIF
+        ENDIF
+                db      ".0",13,10
+                db      "Free software, BSD licence",13,10,0
 
 ; SET TITLE [text][,colour]: six characters; the colour is 1 to 4
 bas_set_title:

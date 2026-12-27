@@ -25,7 +25,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 
 | What | A real machine | zerobas | Why |
 |---|---|---|---|
-| The prompt and the start-up text | `Ok`, and the maker's text | `ZB`, and its own text | so that it is clear which one is running; the prompt becomes `Ok` for the release |
+| The start-up text | the maker's version line and copyright | `C-BIOS BASIC version` and the licence, in the same layout; Disk BASIC's line is `ZB Disk BASIC 1.0` for now | so that it is clear which one is running |
 | The letters on the screen | the maker's font | C-BIOS's font | a font can be copyrighted |
 | The last digit of some results: `PRINT 2/1.4142135623731#` | `1.4142135623729` | `1.4142135623731` | zerobas's is the more exact one; so too for [`SQR`, `EXP`, `LOG`, `TAN`](concepts/numbers.md) |
 | [`VAL`](keywords/VAL.md) of 192 digits or more | 0 or a very small number | `Overflow` | the real machine counts the digits in one byte |

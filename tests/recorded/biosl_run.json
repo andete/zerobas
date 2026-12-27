@@ -1957,6 +1957,22 @@
     "outs":[
      "eNrtls1u2zAMx+95Cj/AEJC25EgFfBjWXbdiBQbs6C+h2bCiWDsM3dNPJCWna0wl2XkOQJvxz39TEkXz+uOH9xW2dvPu7U3VW2MBoB4wGge7ALUnCxj/6AEGB3yMOMCME9jB9MYkfmR+Yt6iYX4s8DPzgfld0p8LfHjBQ4yT+LDCW+FDJKNhS3y80nkf9eP/IVnWT2PVeGQSD7wp83Q/kg1bgwKa9fH2FL+hwZKNDwQcQ5xLLPDzSGR6CgYThhM8k/NB3xV4ip/1yYo+jaTEI+unp6I+jbWoL7xY4Dxc52080fTF9Z8asVMTJ1R8XjaNj/nFWRN/LuebO47nwAeyY/x5k/OtxE91jsdnX+NrLR4o8SvxlPi1+VHm0xTmE494L+NdbNqPdKzOv08bQ95f8zZL/ur8eIlH0T+Kp/9bvwmhn1T9zNuXO5DeqsQf7/B+nFlZrGu9XCn6xPeUv8kS30s+q7wTcuHdCX7HZKB6wvt9p/A5ftqMjmza7+yrPMb7yPqY4uErJR4LnC9O1kv2u/jr+ok3gHWOX3yFnxb9+iz9KeuTPUMfL4wfL4zfL/peCGOK+n6J34uqKeoPU9oYhr54tErWgNPzgXjk+oq7zCMU8mdKdcMFyiCZH1Dzp835Jvm55I+Wz+2F9dZdWP/dP+ufX8/l/VJFTTxnX/se8f0QxMazT/4aT/0Mvu5/8hXofMt8u/DtCT4wHxY+BL2f4XShzk36H2uSv96/Cd8wXy98o/Fcf8b4TEiW8oev1uPpD/rJcv/QaPEzb/i+WXij86n/pP7QySitfJ92xX4Vma9f8EHl8bW++AV+Zl6o2D+Lr/YDkOLtuVI4dDl+p8djWd8u+WBP5I/h+O0Sv9HiSeuFuT5wfQPl+0L15DI+ry91nks/nPy1eP4f6dh8vr75hFVTb26/3FZf9yE8dz7WvOrp+WGeOqgex/vx/qkDrO7nX9/m5y6sHtVdvLd/c/e0/77vRn/8q8aHn91vF4W7dtvGF4RxwK6uHtF7+NF2sMWrFirY7q4MVLj10dv8AV+4kiY="
     ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Panasonic_FS-A1GT",
+     "-cart",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"bdfb641174d238fbd99c284074a2ecbf159c5ce8a43f0addda65a3e5b6d8d671",
+    "outs":[
+     "eNq1j7EKwjAYhPc8xf8AUi7RpI3wD2JdtVgQHGNMaBVLsRWpT2/AUVfvprsPDq7cbTckjRbrVUUOgEKMDk47aKdQwCGPCpCpDx+uXfyTxKGs9pKsEfWxpksb48RzA9A49eHMoMF3vhsZkrrwvIaJf+9Qk1g7a8b21rK33ybfP/hVpGHWWTpF0Z8kKxqktbgbRiaXBoQsXy5AMrMpiTdQCF9l"
+    ]
    }
   ],
   "Panasonic_FS-A1WSX":[

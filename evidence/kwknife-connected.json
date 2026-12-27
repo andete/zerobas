@@ -1,6 +1,6 @@
 {
- "measured_rev": "cbios-disk-rom-9-192-g6d33bdafb-dirty",
- "rom_fingerprint": "fea81c20 2d445a8f 2157a4d1",
+ "measured_rev": "cbios-disk-rom-9-217-g2719a3189-dirty",
+ "rom_fingerprint": "83e7e031 6561d20d ccf88ba3",
  "rows": {
   "ABS": {
    "connected": true,
@@ -2621,5 +2621,5 @@
    }
   }
  },
- "written": "2026-12-26 19:36:53"
+ "written": "2026-12-27 03:03:36"
 }

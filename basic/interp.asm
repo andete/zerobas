@@ -140,11 +140,13 @@ init_ceil:
                 call    mem_boot            ; the layout below it
     IF DEFINED MSX2_BASIC
                 ld      ix,$0189            ; SETSCR: the screen as SET SCREEN keeps it, the key line, the version
-                jp      $015F               ; EXTROM
+                call    $015F               ; EXTROM
+                jp      show_free
 startup_screen:
                 ld      ix,$0185            ; SDFSCR: the screen as SET SCREEN keeps it
                 jp      $015F
     ELSE
+                ld      hl,banner_text
                 call    show_title          ; startup header lines
                 jp      DSPFNK
     ENDIF

@@ -327,6 +327,8 @@ tap_end:
                 pop     bc
                 jp      c,dpl_dio           ; basic/tape.asm
                 ret
+; what RND adds (basic/math-rnd.asm), MSD first
+RND_C:          db      $14,$38,$98,$20,$42,$08,$21
                 ds      $72E9 - $, $00
 tap_read:
                 push    bc

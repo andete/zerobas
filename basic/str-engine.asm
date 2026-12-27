@@ -651,6 +651,8 @@ CIRCLE_PART     defl    3
 MCL_PART        defl    40
                 include "basic/mcl.asm"
     ENDIF
+; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
+RND_A:          db      $40,$21,$13,$24,$86,$54,$05,$19
                 ds      $2F99 - $, $00
 makint:                                     ; $2F99
 ; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF

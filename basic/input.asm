@@ -349,6 +349,7 @@ MCL_PART        defl    24
 MCL_PART        defl    31
                 include "basic/mcl.asm"
     ENDIF
+free_text:      db      " Bytes free",0      ; basic/title.asm
                 ds      $6627 - $, $00
 ms_strini_ent:                              ; $6627: STRINI
                 jp      ms_strini

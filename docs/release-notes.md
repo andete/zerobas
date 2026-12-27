@@ -36,7 +36,7 @@ cartridges run with BASIC and not without it.
 
 ## What to know before you start
 
-- **It is not the original.** The first line says `C-BIOS BASIC` *(coming)*, and the letters on the screen are C-BIOS's own.
+- **It is not the original.** The first line says `C-BIOS BASIC`, and the letters on the screen are C-BIOS's own.
 - **Known differences** are on [one page](known-differences.md), with the reason for each. Anything else is a fault:
   please [report it](https://github.com/andete/zerobas/issues), with the machine you used and the program.
 - **Programs that jump into the middle of the original BASIC ROM** may not work. [This list](game-internal-addresses.md) has the ones we know.

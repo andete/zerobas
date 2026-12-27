@@ -492,7 +492,7 @@ $(BUILD)/msx2/main.rom: $(MAIN_ROM) $(DISK_ROM) tools/build_main.py tools/gen_re
 # The others that recipe writes, after main.rom. Without a rule `make -q` calls such a file up to date, and a probe would run an old one.
 MSX2_UP_ROMS = $(addprefix $(BUILD)/,msx2/logo.rom msx2/cbios-sub.rom msx2+/main.rom msx2+/logo.rom msx2+/cbios-sub.rom msxtr/msxtr.rom)
 $(MSX2_UP_ROMS): $(BUILD)/msx2/main.rom ;
-# The product machine boots to the ZB prompt and runs a statement.
+# The product machine boots to the prompt and runs a statement.
 boot-check: machines
 	python3 probes/basic/basic_probe_boot.py
 
