@@ -18,6 +18,7 @@
         jp bo_basic
         jp sysboot
         jp service
+        jp motors
 
 ; INIT, from the ROM scan. The first disk ROM is the master, and counts in DEVICE that it is there; the disk ROMs after it see that, and
 ; only add their drives to DRVTBL (evidence/dos2k_slave_which.out). As kernel 2.20: it takes the memory from $F1C9, and claims H.RUNC. The
@@ -298,6 +299,26 @@ ramslot:
         pop ix
         call ram2
         jp countsegs
+
+; MTOFF in the slot of every disk ROM with drives. Out: HL = the end of DRVTBL. Changes all.
+motors: ld hl,DRVTBL
+        ld b,4
+mo_1:   ld a,(hl)
+        inc hl
+        or a
+        jr z,mo_2
+        push bc
+        push hl
+        ld h,(hl)               ; the slot
+        push hl
+        pop iy
+        ld ix,401Fh
+        call 001Ch              ; CALSLT
+        pop hl
+        pop bc
+mo_2:   inc hl
+        djnz mo_1
+        ret
 
 ; The first H.RUNC: the kernel's start. The hook is given back first, and called, for who had it before.
 start:  push af

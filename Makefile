@@ -135,13 +135,13 @@ DOS2_ROM := $(BUILD)/dos2.rom
 $(DOS2_ROM): $(wildcard disk2/*.asm disk2/*.inc) disk2/build.py | $(BUILD)
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 disk2/build.py $(DOS2_ROM)
 
-.PHONY: dos2 dos2-check dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original dos2-check-startdrive dos2-check-eight dos2-check-entries dos2-check-dos1
+.PHONY: dos2 dos2-check dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original dos2-check-startdrive dos2-check-eight dos2-check-entries dos2-check-motor dos2-check-dos1
 dos2: $(DOS2_ROM)
 
 # Our kernel against the recorded answers of kernel 2.20: the calls on devices on three machines, files and
 # directories on two machines with a disk drive, when the driver is asked for a change, the mapper routines on one.
 # The file parts run three emulators at a time themselves, so no -j here.
-dos2-check: dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original dos2-check-startdrive dos2-check-eight dos2-check-entries dos2-check-dos1
+dos2-check: dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original dos2-check-startdrive dos2-check-eight dos2-check-entries dos2-check-motor dos2-check-dos1
 	@echo "dos2-check: every part agrees with kernel 2.20"
 dos2-check-fcb: $(DOS2_ROM)
 	python3 probes/dos2/dos2fcb.py --rom $(DOS2_ROM)
@@ -200,6 +200,9 @@ dos2-check-startdrive: $(DOS2_ROM)
 dos2-check-entries: $(DOS2_ROM)
 	python3 probes/dos2/dos2entries.py --rom $(DOS2_ROM)
 	python3 probes/dos2/dos2break.py --rom $(DOS2_ROM)
+# $4029, which stops the motors of every disk interface
+dos2-check-motor: $(DOS2_ROM)
+	python3 probes/dos2/dos2motor.py --rom $(DOS2_ROM)
 # MSX-DOS 1 itself, on kernel 2.20 and on ours: short sessions, then the long one of `make dossession-acceptance`
 dos2-check-dos1: $(DOS2_ROM)
 	python3 probes/dos2/dos2dos1.py --rom $(DOS2_ROM)

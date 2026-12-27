@@ -113,6 +113,7 @@ sector's program runs.
 | one per function | what `$F37D` does with that function's number, and `$F306` = 0 |
 | `$4030` | HL = the kernel's lowest address: MSXDOS.SYS places itself below it |
 | `$402D` | A = this ROM's slot |
+| `$4029` | the motors of every disk interface off: MTOFF in each slot of DRVTBL. Not for MSXDOS.SYS: programs call it, in the slot at `$F348`. A = 0, HL = `$FB29` ([dos2k_motor_220.out](../../evidence/dos2k_motor_220.out)) |
 | `$4022` | the command `BASIC`: Disk BASIC 2, with the program that was named |
 | `$4025` | the command `FORMAT`, with the questions of `CALL FORMAT` |
 | `$50A9` | what is in the sector buffers goes to the disk; before every `A>` |
