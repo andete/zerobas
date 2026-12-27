@@ -10,10 +10,6 @@ f_dskrst:                       ; 0Dh
         xor a
         ret
 
-f_format:                       ; 67h: not made yet
-        ld a,E_IFORM
-        ret
-
 f_ramd:                         ; 68h: there is no RAM disk yet: its size is 0, and none can be made
         ld a,b
         ld b,0

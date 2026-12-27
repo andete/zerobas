@@ -143,10 +143,12 @@ E_SYSX    equ 0CDh
 E_DIRX    equ 0CCh
 E_FILEX   equ 0CBh
 E_FOPEN   equ 0CAh
+BOOTPART  equ 96                ; the boot program goes to the kernel in five parts; the sector's last 2 bytes stay
 E_EOF     equ 0C7h
 E_ACCV    equ 0C6h
 E_BADFAT  equ 0F2h
 E_FILAL   equ 0C8h
+E_OVFL    equ 0C9h
 E_NHAND   equ 0C4h
 E_IHAND   equ 0C3h
 E_NOPEN   equ 0C2h

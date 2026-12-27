@@ -189,29 +189,26 @@ mt_o3:  ld a,E_WDISK
 mt_new: call rdboot
         call undelget
 mt_set: call dropdrv
-        ld hl,(bootbuf + 0Bh)   ; is this a DOS disk?
-        ld de,512
-        or a
-        sbc hl,de
-        jp nz,mt_bad
-        ld a,(bootbuf + 0Dh)    ; sectors per cluster
+        call savadr             ; as it is on the disk, for the next comparison
+        ld hl,bootbuf + 0Bh
+        ld bc,BOOTCMP
+        ldir
+        call bpbok
+        jr nc,mt_lay
+        call drvlay             ; a DOS 1 disk can be without a layout there
+        jp c,mt_bad
+mt_lay: ld a,(bootbuf + 0Dh)    ; sectors per cluster
         ld (iy+D_SPC),a
-        or a
-        jp z,mt_bad
         ld b,0FFh
 mt_log: inc b
         srl a
         jr nc,mt_log
-        or a
-        jp nz,mt_bad            ; no power of 2
         ld (iy+D_CSH),b
         ld hl,(bootbuf + 0Eh)
         ld (iy+D_FAT),l
         ld (iy+D_FAT + 1),h
         ld a,(bootbuf + 10h)
         ld (iy+D_NFAT),a
-        or a
-        jp z,mt_bad
         ld b,a
         ld a,(bootbuf + 16h)
         ld (iy+D_SPF),a
@@ -221,32 +218,42 @@ mt_fat: add hl,de
         djnz mt_fat
         ld (iy+D_ROOT),l
         ld (iy+D_ROOT + 1),h
-        ld de,(bootbuf + 11h)
-        ld (iy+D_RENT),e
-        ld (iy+D_RENT + 1),d
-        ld b,4                  ; 16 entries in a sector
-mt_ent: srl d
-        rr e
+        ex de,hl
+        ld hl,(bootbuf + 11h)
+        ld (iy+D_RENT),l
+        ld (iy+D_RENT + 1),h
+        ld bc,15                ; 16 entries in a sector
+        add hl,bc
+        ld b,4
+mt_ent: srl h
+        rr l
         djnz mt_ent
         add hl,de
         ld (iy+D_DATA),l
         ld (iy+D_DATA + 1),h
         ex de,hl
         ld hl,(bootbuf + 13h)
-        ld (iy+D_TOTAL),l
-        ld (iy+D_TOTAL + 1),h
         or a
         sbc hl,de
-        jr c,mt_bad
         ld b,(iy+D_CSH)
         inc b
         jr mt_c2
 mt_c1:  srl h
         rr l
 mt_c2:  djnz mt_c1
+        push hl
         inc hl
         ld (iy+D_MAXC),l
         ld (iy+D_MAXC + 1),h
+        pop hl                  ; the sectors: only what is in a whole cluster
+        ld b,(iy+D_CSH)
+        inc b
+        jr mt_c4
+mt_c3:  add hl,hl
+mt_c4:  djnz mt_c3
+        add hl,de
+        ld (iy+D_TOTAL),l
+        ld (iy+D_TOTAL + 1),h
         ld a,(bootbuf + 15h)
         ld (iy+D_MEDIA),a
         push iy
@@ -257,10 +264,6 @@ mt_c2:  djnz mt_c1
         call volid
         ld bc,4
         ldir
-        call savadr
-        ld hl,bootbuf + 0Bh
-        ld bc,BOOTCMP
-        ldir
         xor a
         ld (iy+D_CWD),a
         ld (iy+D_CWD + 1),a
@@ -269,14 +272,41 @@ mt_c2:  djnz mt_c1
         ld (iy+D_OK),1
         jp cwdback
 mt_bad: ld (iy+D_OK),0
-        ld a,E_NDOS
         ld hl,0FFFFh
         ld (io_sec),hl
-        ld a,2                  ; should not be ignored
-        ld (io_flg),a
-        ld a,E_NDOS
+        ld hl,io_flg
+        ld (hl),2               ; should not be ignored
         call derror
         jp mt_new
+
+; Carry: the layout in bootbuf is none, by what kernel 2.20 looks at (evidence/dos2k_format_220.out, bpb-...).
+bpbok:  ld hl,(bootbuf + 0Bh)
+        ld de,512
+        or a
+        sbc hl,de
+        jr nz,bo_no
+        ld a,(bootbuf + 0Dh)    ; a power of 2
+        ld b,a
+        dec a
+        and b
+        jr nz,bo_no
+        or b
+        jr z,bo_no
+        ld a,(bootbuf + 10h)    ; 1 to 7 FATs
+        dec a
+        cp 7
+        jr nc,bo_no
+        ld hl,(bootbuf + 16h)   ; of 1 to 12 sectors
+        dec hl
+        ld a,h
+        or a
+        jr nz,bo_no
+        ld a,l
+        cp 12
+        ccf
+        ret
+bo_no:  scf
+        ret
 
 BOOTCMP equ 32                  ; the layout and the volume id
 ; D_UNDEL from the boot sector; there it becomes 0, for the comparison.
@@ -470,7 +500,13 @@ rb_1:   ld hl,0
         ret
 
 ; One sector, io_sec, from or to io_adr. Comes back when it is done, or its error ignored.
-dskio:  ld a,(io_wr)
+dskio:  call dskio1
+        jr nc,io_don
+        call ioerr
+        ret z
+        jr dskio
+; Tries it once. Carry, and A = the driver's error.
+dskio1: ld a,(io_wr)
         rrca                    ; the carry
         ld a,(iy+D_UNIT)
         ld b,1
@@ -478,13 +514,11 @@ dskio:  ld a,(io_wr)
         ld de,(io_sec)
         ld hl,(io_adr)
         ld ix,DSKIO
-        call driver
-        jr nc,io_don
-        call ioerr
-        ret z
-        jr dskio
+        jp driver
 ; The driver's error A: Z: ignore it, NZ: try again.
-ioerr:  ld hl,errmap            ; to the DOS 2 code
+ioerr:  call io_map
+        jr derror
+io_map: ld hl,errmap            ; to the DOS 2 code
         ld b,ERRMAP
 io_e1:  cp (hl)
         inc hl
@@ -493,7 +527,7 @@ io_e1:  cp (hl)
         djnz io_e1
         dec hl                  ; the last one is for all others
 io_e2:  ld a,(hl)
-        jr derror
+        ret
 io_don: ld a,(iy+D_NUM)
         ld (io_drv),a
         ld hl,(JIFFY)
@@ -609,7 +643,7 @@ de_sys: ld hl,(e_regs + 1)      ; L = the code, H = the flags
 de_try: inc a                   ; NZ
         ret
 
-; Calls the driver of drive IY at IX, with the registers as they are. Keeps IY; interrupts are on afterwards.
+; Calls the driver of drive IY at IX, with the registers as they are. HL comes back in v_hl. Keeps IY; interrupts are on afterwards.
 driver: ld (v_hl),hl
         ld (v_de),de
         ld (v_bc),bc
@@ -641,6 +675,7 @@ driver: ld (v_hl),hl
         pop af
         call dr_ix
         di
+        ld (v_hl),hl
         pop ix
         push af
         push bc

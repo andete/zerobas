@@ -14,6 +14,8 @@
         org 4000h
         db "AB"
         dw init,0,0,0
+        ds 4010h - $
+        jp service              ; where a disk ROM has its driver: the kernel calls both in the same way
         ds 4022h - $
         jp bo_basic
         ds 4038h - $
@@ -615,6 +617,13 @@ nop3:   ld (hl),a
         ld (hl),a
         ret
 
+; From the kernel's romcall: A = the service. HL = a place in page 3 to use, for the start has moved the kernel's part of it. The stack is there too; of the
+; other pages nothing is known.
+service:
+        dec a
+        jp z,bootpart
+        jp explain
+
 copier: ld a,1
         ld (BANKSEL),a
         ld hl,4000h
@@ -686,4 +695,6 @@ kerreloc:
         incbin "kernel.rel"
 
         include "boot.asm"
+        include "romtext.asm"
+        include "bootprog.asm"
         end

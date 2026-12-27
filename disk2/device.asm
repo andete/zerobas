@@ -110,7 +110,7 @@ f_read:                         ; 48h: B = the handle, DE = the buffer, HL = the
         call livehnd
         jp c,fr_err
         jp nz,fileread
-        res S_EOF,(ix+R_STAT)
+rd_dev: res S_EOF,(ix+R_STAT)
         call chunk
         jr z,x_ret
         ld a,(ix+R_DEV)

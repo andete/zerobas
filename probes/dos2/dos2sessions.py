@@ -76,12 +76,12 @@ def main():
         return exact(want, got)
     near = session2_probe.near
 
-    def near_time(want, got):                   # the same in a listing: a minute earlier or later
-        clock = r"\b(\d+):(\d\d)(?=[ap]\b)"
-        times = [[int(h) % 12 * 60 + int(m) for h, m in re.findall(clock, x)] for x in (want, got)]
+    def near_time(want, got):                   # the same in a listing, and in what TIME says: a minute earlier or later
+        clock = r"\b(\d+):(\d\d)(:\d\d)?(?=[ap]\b)"
+        times = [[int(h) % 12 * 60 + int(m) + int(s[1:] or 0) / 60 for h, m, s in re.findall(clock, x)] for x in (want, got)]
         if len(times[0]) == len(times[1]) and all(abs(x - y) <= 1 for x, y in zip(*times)):
-            here = iter(re.findall(clock, want))
-            got = re.sub(clock, lambda m: ":".join(next(here)), got)
+            here = iter(m[0] for m in re.finditer(clock, want))
+            got = re.sub(clock, lambda m: next(here), got)
         return near(want, got)
     if not a.kernel220:
         session2_probe.difference = difference

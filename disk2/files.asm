@@ -102,7 +102,10 @@ ensure: bit F_DEAD,(ix+R_FLAG)
         ld c,6
         ldir
         call setdirty
-        push ix                 ; the other handles on the file learn it now
+        push ix                 ; the other handles on the file learn it now, but not from a file control block, as on 2.20
+        ld a,(ix+R_NUM)
+        or a
+        jr z,es_4
         ld ix,records
         ld b,RECORDS
 es_2:   ld a,(ix+R_REFS)
@@ -121,7 +124,7 @@ es_2:   ld a,(ix+R_REFS)
 es_3:   ld de,RECSIZE
         add ix,de
         djnz es_2
-        pop ix
+es_4:   pop ix
 es_1:   res F_MOD,(ix+R_FLAG)   ; before the writing: what an error stops is not tried again, as on 2.20
         call flushall
         xor a
@@ -234,10 +237,14 @@ filewrite:
         jr z,x_end0
         call getend
         jr c,fr_err
-        ld hl,(x_end)
+        call grow
+        jr c,fr_err
+        jr fw_go
+; Clusters for x_end bytes; x_first and x_size as getsize gives them. Carry, and A = the error: the disk is full.
+grow:   ld hl,(x_end)
         ld de,(x_end + 2)
         call cluscnt            ; the clusters for that, against those it has
-        jp c,fw_full
+        jr c,fw_full
         push hl
         ld hl,(x_size)
         ld de,(x_size + 2)
@@ -246,8 +253,8 @@ filewrite:
         pop hl
         or a
         sbc hl,de
-        jr c,fw_go
-        jr z,fw_go
+        jr c,fw_enuf
+        ret z
         ld (x_need),hl
         push de
         call enough
@@ -260,10 +267,10 @@ filewrite:
         ex de,hl
         dec hl
         call cluat
-        jr c,fr_err
+        ret c
 fw_1:   ld (x_tail),hl
 fw_2:   call newclus
-        jr c,fr_err
+        ret c
         push hl
         ex de,hl
         ld hl,(x_tail)
@@ -281,8 +288,15 @@ fw_4:   pop hl
         ld a,h
         or l
         jr nz,fw_2
+fw_enuf:
+        or a
+        ret
+fw_full:
+        ld a,E_DKFUL
+        scf
+        ret
 fw_go:  ld a,1
-        ld (x_wr),a
+fw_goa: ld (x_wr),a             ; 2: zeros instead of the caller's bytes
         set F_MOD,(ix+R_FLAG)   ; also when it goes wrong, as on 2.20
         call xfile
         jp c,fr_err
@@ -299,9 +313,6 @@ fw_go:  ld a,1
         ld (x_size + 2),de
 fw_5:   call putsize
         jp x_end0
-fw_full:
-        ld a,E_DKFUL
-        jp fr_err
 
 ; HL = the number of clusters for DE:HL bytes. Carry: too many for any disk.
 cluscnt:
@@ -571,14 +582,19 @@ xc_1:   ld (x_n),hl
         pop bc
         call give
         jr xcopy
-xc_wr:  push bc
+xc_wr:  dec a
+        jr z,xc_w1
+        call zbounce
+        push bc
+        jr xc_w2
+xc_w1:  push bc
         ld hl,(x_ptr)
         ld de,BOUNCE
         call umove
         ld (x_ptr),hl
         pop bc
         push bc
-        ld hl,BOUNCE
+xc_w2:  ld hl,BOUNCE
         ld de,(x_buf)
         ldir
         ld (x_buf),de

@@ -11,6 +11,9 @@ xdirect:
         ld a,b
         or c
         jr nz,xd_no
+        ld a,(x_wr)             ; zeros are not in the caller's memory
+        cp 2
+        jr z,xd_no
         ld a,(x_count + 1)
         srl a
         jr z,xd_no
@@ -126,6 +129,8 @@ xv_3:   call bufnext
         ld (BOUNCE + 8),a
         call page1
         ld (BOUNCE + 9),a
+        ld hl,DSKIO
+        ld (BOUNCE + 10),hl
         call dio
         pop ix
         ld iy,(u_ptr)

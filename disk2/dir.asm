@@ -775,8 +775,10 @@ rename: call entcopy
         ld a,E_FOPEN
         scf
         ret nz
-        ld hl,(u_new)
-        call getstr
+        ld hl,(u_new)           ; 0: it is in pathbuf already
+        ld a,h
+        or l
+        call nz,getstr
         ld hl,pathbuf
         ld de,pat
         call pname

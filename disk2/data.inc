@@ -190,6 +190,24 @@ m_sec     equ DATA + 248        ; e_sec and e_off of what is being moved
 m_off     equ DATA + 250
 u_new     equ DATA + 252        ; the caller's second string
 u_own     equ DATA + 254        ; the handle's record that a call is about, or 0
+fcb       equ DATA + 0E80h      ; a file control block from the caller, 37 bytes
+fcbptr    equ fcb + 37          ; and where it is
+fc_wr     equ fcb + 39          ; 0: read, 1: write, 2: write with zeros in front
+fc_rec    equ fcb + 40          ; a record's number, 4 bytes
+bk_cnt    equ fcb + 44          ; records wanted, and bytes
+bk_want   equ fcb + 46
+mu_n      equ fcb + 48
+zg_n      equ fcb + 52
+zg_any    equ fcb + 93          ; not 0: the size of fcbrec is that of its clusters
+fm_ch     equ fcb + 94          ; formatting: the choice; the buffer's place and size
+fm_adr    equ fcb + 95
+fm_siz    equ fcb + 97
+fc_any    equ fcb + 56          ; 0: a file was deleted or renamed
+sn_drv    equ fcb + 57          ; the last search with a block: its drive, or 0; the extent; the place
+sn_ext    equ fcb + 58
+sn_pl     equ fcb + 59
+fr_pl     equ fcb + 76          ; another place
+fcbrec    equ DATA + 0BB0h      ; the block's file as a handle's record, not one of the table: R_NUM is 0
 bootsav   equ DATA + 0F00h      ; per drive 32 bytes: the boot sector's from 0Bh on
 pathbuf   equ DATA + 0D00h      ; a string or a file info block from the caller
 pathout   equ DATA + 0E00h      ; a path is put together here, from the end

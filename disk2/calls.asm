@@ -101,6 +101,13 @@ k_err:  ld (lasterr),a
 k_via:  ld a,(fn)
         cp 2Fh                  ; sectors, a drive's parameters: it is that already
         ret nc
+        sub 0Fh                 ; those with a file control block have done it themselves
+        cp 9
+        ret c
+        sub 21h - 0Fh
+        cp 8
+        ret c
+        ld a,(fn)
         ld hl,r_a
         ld (hl),0
         cp 1Bh                  ; the sectors of a cluster
@@ -136,17 +143,7 @@ kv_2:   ld a,b
         ret
 noresult: db 02h,04h,05h,0Ah,0Dh,1Ah,2Eh        ; the functions from CP/M that give nothing back
 NORES   equ $ - noresult
-k_none: ld a,(fn)               ; the FCB functions are not made yet: they fail as such a call fails, with FFh
-        cp 0Fh
-        jr c,k_no
-        cp 29h
-        jr nc,k_no
-        ld a,0FFh
-        ld (r_a),a
-        ld (r_hl),a
-        ld a,E_IBDOS
-        jr k_err
-k_no:   ld a,E_IBDOS
+k_none: ld a,E_IBDOS
         ld (r_a),a
         jr k_err
 
@@ -224,11 +221,11 @@ f_dosver:                       ; 6Fh: the kernel's version, and MSXDOS2.SYS's, 
         ret
 
 fntab:  dw f_term0,f_conin,f_conout,f_auxin,f_auxout,f_lstout,f_dirio,f_dirin                 ; 00
-        dw f_innoe,f_strout,f_bufin,f_const,f_cpmver,f_dskrst,f_seldsk,0
-        dw 0,0,0,0,0,0,0,0                                                              ; 10
+        dw f_innoe,f_strout,f_bufin,f_const,f_cpmver,f_dskrst,f_seldsk,f_fopen
+        dw f_fclose,f_sfirst,f_snext,f_fdel,f_rdseq,f_wrseq,f_fmake,f_fren                    ; 10
         dw f_login,f_curdrv,f_setdta,f_alloc,0,0,0,0
-        dw 0,0,0,0,0,0,0,0                                                              ; 20
-        dw 0,0,f_gdate,f_sdate,f_gtime,f_stime,f_verify,f_rdabs
+        dw 0,f_rdrnd,f_wrrnd,f_fsize,f_setrnd,0,f_wrblk,f_rdblk                               ; 20
+        dw f_wrzer,0,f_gdate,f_sdate,f_gtime,f_stime,f_verify,f_rdabs
         dw f_wrabs,f_dparm,0,0,0,0,0,0                                                  ; 30
         dw 0,0,0,0,0,0,0,0
         dw f_ffirst,f_fnext,f_fnew,f_open,f_create,f_close,f_ensure,f_dup               ; 40

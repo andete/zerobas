@@ -279,8 +279,8 @@ rompage1:
         pop af
         ret
 
-; --- the driver at $4010 with the caller's memory in the other pages ---
-; In: BOUNCE = its AF, BC, DE, HL, its slot, and the caller's slot in page 1. Out: AF as the driver gives it. Changes the rest.
+; --- the driver's entry with the caller's memory in the other pages ---
+; In: BOUNCE = its AF, BC, DE, HL, its slot, the caller's slot in page 1, and the entry. Out: AF as the driver gives it. Changes the rest.
 dio:    di
         call kexit
         ld a,(BOUNCE + 8)
@@ -297,7 +297,8 @@ dio:    di
         ld de,(BOUNCE + 4)
         ld hl,(BOUNCE + 6)
         ei
-        call 4010h
+        ld ix,(BOUNCE + 10)
+        call jpix
         di
         push af
         ld (BOUNCE + 2),bc      ; B = the sectors that were not done

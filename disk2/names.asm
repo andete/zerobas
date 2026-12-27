@@ -57,7 +57,15 @@ fb_2:   ld (hl),0
         ret
 
 ; The file info block of a device.
-devfib: ld hl,t_ent
+devfib: call devent
+        ld a,(p_dev)
+        ld (d_idx),a
+        ld a,(p_drive)
+        call fibout
+        xor a
+        ret
+; t_ent = the directory entry that a device would have.
+devent: ld hl,t_ent
         push hl
         ld b,32
 dv_1:   ld (hl),0
@@ -76,11 +84,6 @@ dv_2:   ld (hl),' '
         call readclock
         ld (t_ent + 22),de
         ld (t_ent + 24),hl
-        ld a,(p_dev)
-        ld (d_idx),a
-        ld a,(p_drive)
-        call fibout
-        xor a
         ret
 
 ; For "find": d_dir and pat from DE, and from HL when DE is a file info block. No name is every name. NZ: it is a device.

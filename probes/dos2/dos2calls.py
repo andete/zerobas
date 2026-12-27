@@ -535,17 +535,21 @@ proc hex {a n} { binary scan [debug read_block memory $a $n] H* h; return $h }
 proc row {} {
   puts $::o "[hex %(rec)d %(reslen)d] [hex %(fib1)d 26] [hex %(fib2)d 26] [hex %(buf)d 256]"
   puts $::t [machine_info time]; flush $::t
-  incr ::n
+  if {[info exists ::look($::n)]} { set s MEM; foreach {a n} $::look($::n) { append s " [hex $a $n]" }; puts $::o $s }
+  incr ::n; pokes
+  if {$::n > %(rowcount)d} { bye "RUNAWAY" }
   if {$::n == %(eject)d} { diska eject }
   if {[lsearch {%(swap)s} $::n] >= 0} { set ::d2 [expr {!$::d2}]; diska [lindex {{%(dsk)s} {%(dsk2)s}} $::d2] }
 }
 proc bye {why} { puts $::o $why; close $::o; exit }
+array set ::look {%(look)s}; array set ::poke {%(poke)s}
+proc pokes {} { if {[info exists ::poke($::n)]} { foreach {a h} $::poke($::n) { debug write_block memory $a [binary format H* $h] } } }
 debug set_bp %(rowdone)d {} {row}
 debug set_bp %(alldone)d {} {bye END}
 after time 16 {diska {%(dsk)s}}
 after time 17 {__key "\r"}
 after time 19 {__key "CLEAR 200,&HBFFF\r"}
-after time 21 { set f [open {%(prog)s} rb]; debug write_block memory 0xC000 [read $f]; close $f; __key "CLS:DEFUSR=&HC000:A=USR(0)\r" }
+after time 21 { pokes; set f [open {%(prog)s} rb]; debug write_block memory 0xC000 [read $f]; close $f; __key "CLS:DEFUSR=&HC000:A=USR(0)\r" }
 after time 200 {bye "TIMEOUT: [string map {\n /} [string trim [get_screen]]]"}
 """
 TCL = r"""
@@ -624,10 +628,16 @@ def shown(name, data, fn):
 TIMES = None        # with --time: per set the emulated seconds from its first row to its last, and the slowest rows
 
 
-def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=None):
-    """-> the answers as lines; with TABLE, rows of the caller's own and EXTRA Tcl, the lines and each row's time"""
+def memory(table):
+    """for the Tcl part: what goes into memory before a row, and what is read after it. Of a file control block never its internal bytes, 18h-1Fh"""
+    look = " ".join(f"{i} {{{k['fcb']} 24 {k['fcb'] + 32} 5" + (f" {0x9400} {k['data'] + 16}" if k.get("data") else "") + "}" for i, (_, _, k) in enumerate(table) if "fcb" in k)
+    return {"look": look, "poke": " ".join(f"{i} {{" + " ".join(f"{a} {v.hex()}" for a, v in k["poke"]) + "}" for i, (_, _, k) in enumerate(table) if k.get("poke"))}
+
+
+def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=None, blocks=None, logs=None):
+    """LOGS: gets the lines that EXTRA writes. -> the answers as lines; with TABLE, rows of the caller's own and EXTRA Tcl, the lines and each row's time. BLOCKS: rows of dos2fcb.py, on the disk of set WHICH"""
     own = table
-    prog, syms, table = build(table if table else rows_ if rows_ else device_rows() if devices else sets()[which] if which else None, waits=int(bool(rows_)))
+    prog, syms, table = build(blocks if blocks else table if table else rows_ if rows_ else device_rows() if devices else sets()[which] if which else None, waits=int(bool(rows_)))
     td = tempfile.mkdtemp(prefix="dos2calls_")
     img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
     fat12_add(img, "DOS2CALL", "BIN", prog)
@@ -670,14 +680,17 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
     prn, loose = os.path.join(td, "prn"), os.path.join(td, "prog")
     open(loose, "wb").write(prog[7:])
     eject = next((i for i, x in enumerate(table) if x[2].get("eject")), -1)
-    open(tcl, "w").write(omsx_repl.key_proc() + (TCL_DEVICES if devices else TCL_ROM + extra if rom else TCL) % dict(syms, out=out, dsk=dsk, reslen=reslen, eject=eject, chput=bool(rows_), dsk2=dsk2, swap=" ".join(str(i) for i, x in enumerate(table) if x[2].get("swap")), keys=" ".join("%d {%s}" % (i, x[2]["keys"]) for i, x in enumerate(table) if "keys" in x[2]), prn=prn, prog=loose))
+    open(tcl, "w").write(omsx_repl.key_proc() + (TCL_DEVICES if devices else TCL_ROM + extra if rom else TCL) % dict(syms, out=out, dsk=dsk, rowcount=len(table), reslen=reslen, eject=eject, chput=bool(rows_), dsk2=dsk2, swap=" ".join(str(i) for i, x in enumerate(table) if x[2].get("swap")), keys=" ".join("%d {%s}" % (i, x[2]["keys"]) for i, x in enumerate(table) if "keys" in x[2]), prn=prn, prog=loose, **memory(table)))
     p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=150)
     raw = open(out).read().splitlines() if os.path.exists(out) else []
     lines = [x for x in raw if x.startswith("CELLS")]
-    tail = [x.rstrip() for x in raw if x.startswith("SCREEN")] + ([f"PRINTER {open(prn, 'rb').read()!r}"] if devices and os.path.exists(prn) else [])
+    tail = [x.rstrip() for x in raw if x.startswith("SCREEN")] + ([f"PRINTER {open(prn, 'rb').read()!r}"] if (devices or blocks) and os.path.exists(prn) else [])
     tail += [f"CHPUT {bytes.fromhex(x[6:])!r}" for x in raw if x.startswith("CHPUT")]
-    raw = [x for x in raw if not x.startswith(("CELLS", "SCREEN", "CHPUT"))]
+    mem = [x.split()[1:] for x in raw if x.startswith("MEM")]
+    if logs is not None:                    # lines of the caller's own Tcl, one per row
+        logs += [x for x in raw if x.startswith("LOG")]
+    raw = [x for x in raw if not x.startswith(("CELLS", "SCREEN", "CHPUT", "MEM", "LOG"))]
     for (label, fn, k), x in zip(table, raw):
         f = x.split(" ")
         if len(f) != 4:
@@ -697,6 +710,14 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
         for name in (k.get("show"),):
             if name:
                 lines.append("      " + shown(name, {BUF: buf, F1: f1, F2: f2}[name], fn))
+        if "fcb" in k and mem:
+            m = [bytes.fromhex(v) for v in mem.pop(0)]
+            lines.append(f"      block = {m[0][:1].hex()} {m[0][1:12].decode('latin-1')!r} {m[0][12:16].hex(' ')}, {m[0][16:20].hex(' ')}, {m[0][20:].hex(' ')}; {m[1].hex(' ')}")
+            if len(m) > 2:
+                d = m[2]
+                while d[-1:] == b"\xEE":
+                    d = d[:-1]
+                lines.append("      data = " + (d.hex(" ") if len(d) <= 40 else f"{len(d)} bytes {d[:8].hex(' ')} ... {d[-8:].hex(' ')}, sum {zlib.crc32(d):08X}") if d else "      data untouched")
         if res[21]:
             lines.append(f"      DISKVECT x{res[21]}: A={res[22]:02X} A'={res[23]:02X} B={res[25]:02X} C={res[24]:02X} DE={struct.unpack_from('<H', res, 26)[0]:04X} SP={struct.unpack_from('<H', res, 28)[0]:04X}")
         if res[18]:
@@ -709,9 +730,9 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
     if not raw or raw[-1] != "END":
         last = raw[-1][:600] if raw and len(raw[-1].split(" ")) != 4 or raw and raw[-1].startswith("TIMEOUT") else ""
         lines.append(f"NOT FINISHED after {len([x for x in raw if len(x.split(' ')) == 4])} of {len(table)} rows {last} {p.stderr.decode(errors='replace')[-300:]}")
-    if which and not which.endswith("chars"):
+    if (which or blocks) and not (which or "").endswith("chars"):
         tail += image(open(dsk, "rb").read())
-        if which.startswith("swap"):
+        if (which or "").startswith("swap"):
             tail += ["      the other disk:"] + image(open(dsk2, "rb").read())
     return lines[:-1] + tail + lines[-1:] if lines and lines[-1].startswith("NOT FINISHED") else lines + tail
 

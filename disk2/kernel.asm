@@ -35,6 +35,8 @@
         include "names.asm"
         include "files.asm"
         include "direct.asm"
+        include "fcb.asm"
+        include "format.asm"
         include "console.asm"
         include "lineedit.asm"
         include "process.asm"
