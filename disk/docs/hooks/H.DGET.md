@@ -38,7 +38,7 @@ The handler reads `,n` from the text itself. The word on the stack tells GET fro
 
 ## Evidence
 
-[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the word on the stack](../../../evidence/dgetverb_probe.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [GET against PUT in C](https://github.com/andete/zerobas/blob/fbb08b669621/scratchpad/AE_dget_verb.out)
+[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the word on the stack](https://github.com/andete/zerobas/blob/613598e9cf0a/evidence/dgetverb_probe.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [GET against PUT in C](https://github.com/andete/zerobas/blob/fbb08b669621/scratchpad/AE_dget_verb.out)
 
 ## Not yet measured
 

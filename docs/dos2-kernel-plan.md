@@ -282,7 +282,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 7 | The remaining calls: [file control blocks](../disk2/docs/fcb.md), [formatting, the RAM disk, drive letters](../disk2/docs/drives.md) (done) | all rows: `make dos2-check` |
 | 8 | [Disk BASIC 2](../disk2/docs/disk-basic.md) (done) | the typed sessions equal 2.20's on the same machine: `make dos2-check` |
 | 9 | [DOS 1 mode and the processor](../disk2/docs/start.md#on-a-turbo-r), the turbo R machines, double-byte names (done) | the start-up table above, on ours: `make dos2-check-turbor`, `dos2-check-kanji` |
-| 10 | Several disk interfaces together, and two real drives on our MSX2 machines (D-DOS2KDRIVES) | the combinations of [dos2drives.py](../probes/dos2/dos2drives.py) equal the real machines' |
+| 10 | Several disk interfaces together, two real drives on our MSX2 machines, and a disk cartridge with two drives (D-DOS2KDRIVES) | the combinations of [dos2drives.py](../probes/dos2/dos2drives.py) equal the real machines' |
 
 Every step ends with its documentation pages, in the format of [disk/docs](../disk/docs/README.md).
 
