@@ -144,15 +144,13 @@ cas_half_hi:                            ; high: count until a falling edge
                 jr      nc,cas_half_loset
                 inc     b
                 jp      nz,cas_half_hi
-                scf
-                ret
+                ret                     ; the ADD left C set: timeout
 cas_half_hiset:
                 ld      d,$80
                 or      a
                 ret
 cas_half_loset:
-                ld      d,$00
-                or      a
+                ld      d,$00           ; the ADD left C clear
                 ret
 
 ;--------------------------------
@@ -176,9 +174,10 @@ cas_islong:
 ;--------------------------------
 ; Reads one data bit (its first edge already found).
 ; Output   : C = the bit
-; Changes  : AF, B, D (a timeout mid-byte reads as a 1, it never hangs)
+; Changes  : AF, B, D (silence reads as a 0, it never hangs)
 cas_readbit:
                 call    cas_half
+                jr      c,cas_readbit_0 ; silence: a 0, as on the VG-8020
                 call    cas_islong      ; long: a 0
                 jr      c,cas_readbit_0
                 call    cas_half        ; short: a 1, two high cycles, 4 halves
@@ -212,10 +211,8 @@ tapion:
                 di
                 call    cas_level
 tapion_wait:
-                call    cas_break       ; C: CTRL+STOP
-                ret     c
-                call    cas_half        ; C: flat (silence, spin-up)
-                jr      c,tapion_wait   ; else an edge: carrier
+                call    cas_edge        ; through silence and spin-up
+                ret     c               ; CTRL+STOP
                 ld      b,CAS_SKIP & $FF ; 0 = 256
 tapion_skip:
                 push    bc
@@ -288,34 +285,36 @@ tapion_verify:
 ;--------------------------------
 ; $00E4 TAPIN
 ; Function : Reads one byte from the tape (after TAPION)
-; Output   : A = the byte; C set on an error: CTRL+STOP, or no start bit
+; Output   : A = the byte; C set for CTRL+STOP, the only way it fails
 ; Registers: All
-; Remark   : CTRL+STOP is tested before each byte, and every 256 halves of the
-;            hunt for the start bit, which can go through a whole leader. That
-;            test reads the STOP key alone, to cost less than one count.
+; Remark   : It waits through silence and leaders of any length for a start
+;            bit; a silence behind an edge counts as one long half, so as a
+;            start bit, and bits that are not there are 0
+;            (evidence/tapegap_probe.out). CTRL+STOP is tested before each
+;            byte, on each timeout, and every 256 halves of the hunt for the
+;            start bit, which can go through a whole leader. That last test
+;            reads the STOP key alone, to cost less than one count.
 tapin:
-                call    cas_break       ; C: CTRL+STOP
-                ret     c
                 call    cas_level
-                ld      hl,0            ; the start bit hunt: 64K halves, more
-tapin_hunt:                             ; than a whole leader
+                call    cas_edge        ; the rest of the half it is in
+                ret     c               ; CTRL+STOP
+tapin_hunt:
                 call    cas_half
-                ret     c
+                jr      c,tapin_quiet
                 call    cas_islong      ; a long half: the start bit (a 0)
                 jr      c,tapin_start
-                dec     l
+                dec     l               ; whatever it began with
                 jr      nz,tapin_hunt
                 in      a,(KBD_STAT)    ; row 7, by CAS_BREAK
                 and     $10             ; Z: STOP is down
                 call    z,cas_break
                 ret     c
-                dec     h
-                jr      nz,tapin_hunt
-                scf                     ; no start bit
-                ret
+                jr      tapin_hunt
+tapin_quiet:                            ; a silence is one long half, so a
+                call    cas_edge        ; start bit, as on the VG-8020
+                ret     c
 tapin_start:
                 call    cas_half        ; the start bit's second half
-                ret     c
                 ld      e,0
                 ld      c,8
 tapin_bit:
@@ -337,6 +336,19 @@ cas_break:
                 in      a,(GIO_REGS)
                 or      1               ; C clear
                 out     (GIO_REGS),a
+                ret
+
+;--------------------------------
+; Waits for the next edge, through any silence, testing CTRL+STOP before it and
+; on each timeout.
+; Input    : D = the current level; PSG register 14 selected
+; Output   : D = the new level; C set if CTRL+STOP is down
+; Changes  : AF, B, D
+cas_edge:
+                call    cas_break
+                ret     c
+                call    cas_half
+                jr      c,cas_edge
                 ret
 
 ;--------------------------------

@@ -1,0 +1,12 @@
+# command: python3 evidence/tapegap_probe.py
+Philips_VG_8020 no gap                           | 4.0:11 4.0:22 4.0:33 4.0:44 4.0:55 4.1:66
+Philips_VG_8020 2 s high, a leader               | 4.0:11 4.0:22 6.0:FF 9.0:33 9.0:44 9.0:55
+Philips_VG_8020 2 s low, a leader                | 4.0:11 4.0:22 4.1:1 9.0:33 9.0:44 9.0:55
+Philips_VG_8020 2 s high, a leader; upside down  | 4.0:11 4.0:22 6.0:FF 9.0:33 9.0:44 9.0:55
+Philips_VG_8020 2 s low, a leader; upside down   | 4.0:11 4.0:22 4.1:1 9.0:33 9.0:44 9.0:55
+Philips_VG_8020 2 s high, no leader              | 4.0:11 4.0:22 6.0:66 6.0:44 6.0:55 6.1:66
+Philips_VG_8020 2 s low after 4 bits, a leader   | 4.0:11 4.0:22 4.0:?? 9.0:33 9.0:44 9.0:55
+Philips_VG_8020 a leader of 20 s                 | 4.0:11 4.0:22 24.0:33 24.0:44 24.0:55 24.1:66
+zerobas_MSX1_EU 8 of 8 tapes as the Philips_VG_8020
+zerobas_MSX2_EU 8 of 8 tapes as the Philips_VG_8020
+PASS

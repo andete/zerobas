@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The MSX-DOS 2 kernel ROM: plan (DRAFT, 2026-12-26)
 
-Steps 1 to 9 of the [order of work](#order-of-work) are done. This work lives on the branch `dos2-kernel`; it goes into the first BASIC release, which waits for it.
+Steps 1 to 9 of the [order of work](#order-of-work) are done and in main; it is part of the first BASIC release.
 
 zerobas writes the **kernel ROM**. [zerobas-dos](https://github.com/andete/zerobas-dos) writes the two files on the disk,
 MSXDOS2.SYS and COMMAND2.COM.

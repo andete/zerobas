@@ -3114,6 +3114,18 @@ tapebios-acceptance: machines
 tapewave-acceptance: machines
 	python3 -u evidence/tapewave_probe.py --check
 
+# --- tapegap-acceptance: TAPIN across a silence or a long leader in the middle of the bytes ---
+tapegap-acceptance: machines
+	python3 -u evidence/tapegap_probe.py --check
+
+# --- tapestart-acceptance: the registers of a BLOAD ,R from tape, the prompt after CLOAD in SCREEN 2, RUN "CAS:" with a file open ---
+tapestart-acceptance: machines
+	python3 -u evidence/tapestart_probe.py --check
+
+# --- goneword-acceptance: H.GONE: which statements call it, and the word in the A it returns ---
+goneword-acceptance: machines
+	python3 -u evidence/goneword_probe.py --check
+
 # --- tapestop-acceptance: CTRL+STOP at 13 moments of a tape: in the silences, the leaders and the data ---
 tapestop-acceptance: machines
 	python3 -u evidence/tapestop_probe.py --check

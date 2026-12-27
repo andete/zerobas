@@ -32,11 +32,10 @@ opn_char:
                 cp      (hl)
                 jr      nz,opn_wrong
                 inc     bc
-                inc     hl
+                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
                 jr      opn_char
 opn_out:                                    ; OUTPUT is OUT and PUT
-                inc     hl
-                ld      a,(hl)
+                rst     $10
                 cp      PUT_TOKEN
                 jr      nz,opn_wrong
 opn_mode:
@@ -48,8 +47,7 @@ opn_as:
                 call    upcase
                 cp      'A'
                 jr      nz,opn_wrong
-                inc     hl
-                ld      a,(hl)
+                rst     $10
                 call    upcase
                 cp      'S'
 opn_wrong:

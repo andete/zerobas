@@ -64,7 +64,7 @@ plain `RET` BASIC goes on.
 
 | Hook | Address | Called |
 |---|---|---|
-| H.GONE | `$FF43` | before every statement: `HL` on its first character, that character in `A` |
+| H.GONE | `$FF43` | before every statement that is not empty: `HL` on its first character, that character in `A`. The `A` that comes back is what is done |
 | H.NEWS | `$FF3E` | when a statement has ended, not before the first one of a typed line |
 | H.PRGE | `$FEF8` | at the end of the program or of the typed line |
 | H.FRME | `$FF66` | before every expression, and before what follows an operator or a minus; `HL` is one place before it, for `CHRGTR` |
@@ -90,7 +90,9 @@ either.
 
 **A statement of your own.** At H.GONE an extension can take a statement that begins
 in a way BASIC does not know, `!` for example. It works as for `CMD`: drop one word,
-do it, return with `HL` at the end of the statement.
+do it, return with `HL` at the end of the statement. A handler can also return another `A`: BASIC then does that word, with `HL`
+where it was. With the token of `CMD` in `A` for a `|`, `|MOUSE 1,2` becomes `CMD MOUSE 1,2`, for a handler at H.CMD. The flags
+that come back do not matter ([`goneword_probe.out`](../../evidence/goneword_probe.out)).
 
 **An operand of your own.** At H.EVAL an extension can take an operand. It works as
 for `ATTR$`: drop one word, put the value in `DAC` and its type in `VALTYP`, and

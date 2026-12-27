@@ -36,6 +36,7 @@ work-area cells in, the same out) and given its own entry at that address
 | Harry Fox | $6CF3, $3297 | BASIC ROM | |
 | Demonia | $72E9, $72D4 | BASIC ROM | reads its tape through them, per block and per byte |
 | A View to a Kill | $73E5 | BASIC ROM | the PLAY statement's body |
+| Buck Rogers, Congo Bongo (tapes, MSX1 only) | $73E8 | BASIC ROM | the same body, three bytes further, past the hook's call |
 | Head over Heels | $4EF8 | BASIC ROM | reached by a `ret` from the game's own code |
 | Animal Land | $3193 | BASIC ROM | IMULT, published in the MSX2 Technical Handbook: HL = DE times HL |
 | A ray-tracing demo on disk (MSX2) | $31E6 | BASIC ROM | IDIV, published in the MSX2 Technical Handbook: HL = DE divided by HL |
@@ -52,6 +53,15 @@ work-area cells in, the same out) and given its own entry at that address
 | Loopy Laundry | $4604 $4649 $4669 $4B02 $4C70 $4CA9 $4DDC $593F $5EAC $629D $62A4 $62B2 $62F3 $6686 $67F1 $6AB6 $6AF9 $6B12 $6C48 $6F18 $6F92 $732B $732E $7331 $79CF, and $3002 | BASIC ROM |
 | Loopy Laundry | $01C4, $1462, $1B49, $18E8 | BIOS |
 | Loopy Laundry | $2010 | the font |
+| Dizzy Dice | $0B15, $05D2, $0602 | BIOS |
+| Miner Machine | $0849 | BIOS |
+| Reflex | $0744, $1253 | BIOS |
+| Don Quijote | $7980 (and $73AC, supported) | BASIC ROM |
+| Introduzione al Basic | $6678 | BASIC ROM |
+| Megachess | $37FD | BASIC ROM |
+| The Ice King | $2BDF | BASIC ROM |
+| PERT | $411D, as the target of the hook at $FF89 | BASIC ROM |
+| M-droid | $FFFF: it runs through the unused bytes behind the hooks and returns on the $F0 that an MSX1's start-up leaves in $FFFF | RAM |
 | Professional Mahjong (cartridge) | $0F74 | BIOS |
 | Ski Command (cartridge) | $0042: it jumps to `LDIRVM` with a left-over word on the stack, so it "returns" into the address part of the jump at $0041 | BIOS |
 

@@ -1,0 +1,10 @@
+# command: python3 evidence/tapestart_probe.py
+Philips_VG_8020    start    AF=0040 BC=0000 DE=0007 HL=D000
+Philips_VG_8020    prompt   SCRMOD=2
+Philips_VG_8020    files    second
+Philips_NMS_8250   start    AF=0040 BC=0000 DE=0007 HL=D000
+Philips_NMS_8250   prompt   SCRMOD=2
+Philips_NMS_8250   files    second
+zerobas_MSX1_EU    3 of 3 as the Philips_VG_8020
+zerobas_MSX2_EU    3 of 3 as the Philips_NMS_8250
+PASS
