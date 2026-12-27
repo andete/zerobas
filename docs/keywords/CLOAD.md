@@ -43,7 +43,8 @@ tape with the program in memory instead of loading it; a difference is error
   `ON ERROR` handler can trap.
 - **Run from a program, `CLOAD` stops it**: after the load the machine returns
   to `Ok`, and the rest of the old program does not run. A successful `CLOAD?`
-  also ends the line.
+  also ends the line. The screen mode stays: after a `CLOAD` in `SCREEN 2` the machine reads its next line there, without a visible
+  `Ok` ([`tapestart_probe.out`](../../evidence/tapestart_probe.out)).
 - **Two programs on one tape both load**, by name or with two bare `CLOAD`s in
   a row.
 
@@ -93,6 +94,9 @@ A turbo R has no cassette port: `CLOAD` is a `Syntax error` there, on the FS-A1G
 
 ## What we found, and how
 
+- **`CLOAD` in a graphics program went back to a text screen** (fixed 2026-12-27). A course on tape puts `CLOAD` and `RUN` into the
+  keyboard buffer and does a `CLOAD` of its own in `SCREEN 2`: on the VG-8020 the typed `CLOAD` gets lost in the graphics screen and the
+  `RUN` starts the new program. Here the `CLOAD` was read, and waited for a next program that is not there.
 - **`CLOAD` looked at the rest of the line, and `CLOAD?` kept the variables** (fixed 2026-12-25). On the VG-8020 and the NMS 8250 whatever
   stands behind the name is not looked at (`CLOAD "X",1` loads, `CLOAD:PRINT 7` prints nothing), and a `CLOAD?` that finds no difference
   clears the variables as a load does ([`tapeload_probe.out`](../../evidence/tapeload_probe.out)).

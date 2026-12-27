@@ -1,0 +1,14 @@
+# command: python3 evidence/goneword_probe.py
+Philips_VG_8020    empty statements           | 89 41 91 ' 5'
+Philips_VG_8020    a word nobody knows        | 89 7C error 2 'Syntax error in 10'
+Philips_VG_8020    A = CMD's token, Z         | 89 7C CMD
+Philips_VG_8020    A = CMD's token, NZ and C  | 89 7C CMD
+Philips_VG_8020    A = PRINT's token, Z       | 89 7C 91 ' 0' ' 5'
+Philips_NMS_8250   empty statements           | 89 41 91 ' 5'
+Philips_NMS_8250   a word nobody knows        | 89 7C error 2 'Syntax error in 10'
+Philips_NMS_8250   A = CMD's token, Z         | 89 7C CMD
+Philips_NMS_8250   A = CMD's token, NZ and C  | 89 7C CMD
+Philips_NMS_8250   A = PRINT's token, Z       | 89 7C 91 ' 0' ' 5'
+zerobas_MSX1_EU    5 of 5 as the Philips_VG_8020
+zerobas_MSX2_EU    5 of 5 as the Philips_NMS_8250
+PASS

@@ -94,8 +94,6 @@ load_handoff:
 lh_back:                                    ; $6CF3's target: a game that pops our return address jumps there
                 pop     hl
                 jp      lh_adopt            ; the rest of the line runs, ,R or not
-lh_jphl:
-                jp      (hl)
 
 ; cas_get -- the next byte of the tape's file whose block is at HL: A, CF clear; CF set = the end, a Ctrl-Z, which
 ; stays the next byte. As MS-BASIC keeps it: +6 = the position in the 256-byte buffer behind the header, 0 = the next

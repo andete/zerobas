@@ -272,6 +272,14 @@ blk_dev:
                 cp      4
                 ret
                 include "basic/math-steps.asm"
+; lh_jphl -- the loaded code of a BLOAD ,R (basic/tapefile.asm), with the registers it gets on every generation.
+; Evidence: evidence/tapestart_probe.out.
+lh_jphl:
+                ld      bc,0
+                ld      de,7
+                ld      a,b
+                add     a,b                 ; F = $40
+                jp      (hl)
 ; MS-BASIC's $4AFF, which a disk ROM calls (CALBAS) at the end of FILES, COPY, BLOAD and BSAVE: PTRFIL := 0,
 ; A = 0, Z, NC, nothing else changed (measured: evidence/xdiskentries_regs.out).
                 ds      $4AFF - 4 - $, $00

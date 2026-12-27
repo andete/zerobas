@@ -18,6 +18,12 @@ probe's tight loop).
 CTRL+STOP ends the call, or the next one, with the carry set, wherever the tape is: in a silence, in a leader, in the data
 ([`tapestop_probe.out`](../../evidence/tapestop_probe.out)).
 
+It never gives an error for what is on the tape: it waits for a start bit through a silence or a leader of any length. A silence
+whose level differs from the half in front of it counts as one long half, so as a start bit: the call returns when the signal comes
+back, with a byte made of what follows ($FF from a leader). At the same level it counts as a half that is too long, and the call
+returns at once with $01. The next call then finds the real bytes. Loaders of games read across the gap between two blocks this way
+([`tapegap_probe.out`](../../evidence/tapegap_probe.out)).
+
 zerobas does all of it the same.
 
 ## The specification
@@ -95,7 +101,8 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 - **[A]** The carry set on entry was measured for four bytes ($00, $55, $AA, $FF), after a long leader,
   interrupts off.
-- **[A]** A read error (a bad bit, an edge timeout) setting the carry; TAPIN without a TAPION before it.
+- **[A]** TAPIN without a TAPION before it.
+- **[A]** The value of a byte that a silence cuts off: it can differ, as each machine waits a little longer or shorter for each bit.
 - **[A]** BC, DE, HL and the interrupt state after TAPIN are not recorded (the loop records A and F
   only); port C is recorded once, after the last: $47 on both
   machines (the motor running), read by no rule here (it is the entry value of the TAPOOF / TAPIOF
@@ -109,7 +116,6 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
   zerobas loads) covers zerobas's reader, not its writer.
 - **[A]** Entry values other than those measured; the alternate registers and SP; the time it takes.
 - **[A]** RAM other than the registers and port C: the cells the calls keep (LOWLIM, WINWID, ...).
-- **[A]** CTRL+STOP during a call (the carry-set path); a recorder with no signal.
 - **[A]** The CF-3300 (the second reference).
 
 ## Related pages

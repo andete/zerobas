@@ -450,6 +450,9 @@ MCL_PART        defl    41
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      ex_play             ; basic/mcl.asm
+    IF NOT DEFINED MSX2_BASIC
+                jp      ex_play             ; $73E8, past the hook's call: Buck Rogers and Congo Bongo
+    ENDIF
 
 
 ; cl_leaf -- the evaluator's leaf for each operator on integers alone, by id (token - GT_TOKEN, 8..14), read only by

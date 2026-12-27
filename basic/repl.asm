@@ -30,10 +30,10 @@ repl:
                 ; the screen are captured separately); flushing first is a choice.
                 call    repl_out
                 call    H_READ              ; before the prompt and its new line
-repl_prompt:
-                call    ms_crdonz
                 call    txt_mode            ; the prompt after a graphics program is
                                             ; read in a text mode on both references
+repl_ok:
+                call    ms_crdonz
                 call    curlin_direct       ; back at the prompt is direct mode,
                                             ; CURLIN = $FFFF, as the reference shows
                                             ; (body: str-engine.asm)
@@ -68,7 +68,7 @@ repl_quiet:
 repl_tape:
                 ld      sp,(SAVSTK)
                 call    repl_out
-                jr      repl_prompt
+                jr      repl_ok             ; the screen mode stays, on every generation: evidence/tapestart_probe.out
 repl_out:
                 call    lpt_flush
                 call    file_close0         ; an error in SAVE or LOAD has left its file open

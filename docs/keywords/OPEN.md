@@ -185,6 +185,8 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## What we found, and how
 
+- **`OUT PUT` was a `Syntax error`** (fixed 2026-12-27). On the VG-8020 blanks may stand inside every word behind the name: `FOR OUT PUT`,
+  `FOR A PPEND`, `A S #1`. A game on tape has the first.
 - **File names go through one routine** (2026-12-25). 93 names were typed on the VG-8020, the NMS 8250 and the VG-8020 with a disk
   interface ([readings](../../evidence/filename_probe.out)): the same device, the same eleven characters and the same error in all but two,
   `":A"` and `"::"`. `":A"` is error 56 on both sides and leaves another character in a work area; `"::"` is `Bad drive name` here with a

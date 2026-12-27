@@ -31,7 +31,8 @@ The file name is a string expression (`BLOAD A$` works) and may carry a device:
 - **The file says where it goes.** A BSAVE file starts with a 7-byte header:
   the byte `&HFE`, then the start, end and run (exec) addresses. `BLOAD` puts
   the bytes from the start address up to the end address.
-- **`,R` runs the code** at the exec address once it is loaded. Six bytes of
+- **`,R` runs the code** at the exec address once it is loaded. It starts with A, B and C 0, F $40, DE 7 and HL
+  the exec address ([`tapestart_probe.out`](../../evidence/tapestart_probe.out)); one game on tape needs the zero flag. Six bytes of
   machine code saved with BSAVE and reloaded with `BLOAD "R.BIN",R` run, and a
   plain `BLOAD` of the same file does not. The code is CALLED: when it
   returns, the rest of the line runs, so `BLOAD "CAS:",R:BLOAD "CAS:",R` loads

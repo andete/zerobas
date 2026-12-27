@@ -3527,6 +3527,8 @@ evidence/getypr_run.out	ec85d2af8f14				unknown
 evidence/gicini_knives.py	445d3182b806				n/a	
 evidence/gicini_probe.py	445d3182b806				n/a	
 evidence/gicini_psg.py	445d3182b806				n/a	
+evidence/goneword_probe.out		evidence/goneword_probe.py			stated	file
+evidence/goneword_probe.py					n/a	
 evidence/gosub7_fremops.out	8f8b9f39ffbb				unknown	
 evidence/gosub7_knife.out	8f8b9f39ffbb	evidence/gosub7_knife.py			inferred	name
 evidence/gosub7_knife.py	8f8b9f39ffbb				n/a	
@@ -5160,6 +5162,8 @@ evidence/tapecorpus_sliceD.out	ab27657c00c8				unknown
 evidence/tapecorpus_sliceE.out	539f1a10d8de				unknown	
 evidence/tapecorpus_tapeloop.out	2f4700f040aa				unknown	
 evidence/tapefresh_falsify.py	0ce3cb839c97				n/a	
+evidence/tapegap_probe.out		evidence/tapegap_probe.py			stated	file
+evidence/tapegap_probe.py					n/a	
 evidence/tapeload_probe.out	d192b010f921	evidence/tapeload_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeload_probe.py	d192b010f921				n/a	
 evidence/tapeload_space_t300.out	bd907e899297				unknown	
@@ -5171,6 +5175,8 @@ evidence/tapes_xmachine_Sony_HB-75P.out	9b4cf1f6e40d				unknown
 evidence/tapes_xmachine_Toshiba_HX-10.out	9b4cf1f6e40d				unknown	
 evidence/tapeskip_probe.out	d192b010f921	evidence/tapeskip_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeskip_probe.py	d192b010f921				n/a	
+evidence/tapestart_probe.out		evidence/tapestart_probe.py			stated	file
+evidence/tapestart_probe.py					n/a	
 evidence/tapestop_probe.out	1466b9afdd3c	evidence/tapestop_probe.py			stated	file
 evidence/tapestop_probe.py	1466b9afdd3c				n/a	
 evidence/tapetail_after.out	5c620c87aa86				unknown	

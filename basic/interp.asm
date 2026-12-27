@@ -382,8 +382,10 @@ es_stmt:                                    ; HL is in front of a statement: on 
                 ld      (TEMPPT),de
                 ld      de,exec_stmt        ; where a statement's `ret` goes
                 push    de
-                call    H_GONE              ; HL on the statement's first character, A = it
-                ret     z                   ; an empty statement
+                ret     z                   ; an empty statement: no hook
+                call    H_GONE              ; HL on the statement's first character, A = it. The A that comes back is
+                                            ; the word that is done, whatever its flags: a handler may turn a
+                                            ; character into a token. Evidence: evidence/goneword_probe.out.
                 ; A statement is entered with HL on the first character behind its word, A = that character, CHRGTR's
                 ; flags (Z: the statement ends there, C: a digit) and C = its token. An assignment has no word: HL is on
                 ; its first letter. Evidence: evidence/subentry_probe.out.
