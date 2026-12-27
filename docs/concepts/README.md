@@ -55,7 +55,7 @@ page lists where zerobas still differs.
 |---|---|
 | [Files and devices](files-and-devices.md) | numbered channels to the disk, the tape, the screen and the printer |
 | [The cassette](cassette.md) | files on tape, and how BASIC finds them |
-| [Disk BASIC](disk.md) | files on a 720 KB floppy, one drive |
+| [Disk BASIC](disk.md) | files on a 720 KB floppy |
 | [MSX-DOS](msx-dos.md) | booting DOS, the BDOS, and the way back to BASIC |
 
 ## Inside zerobas

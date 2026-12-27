@@ -21,7 +21,7 @@ MSXDOS2.SYS and COMMAND2.COM.
 - **ROM**: 64 KB, 16 KB banks in page 1, switched at `$7FF0`.
 - **Machines**: a separate DOS 2 ROM without a floppy driver beside the present `disk.rom`, as a cartridge on MSX2 and MSX2+, built in on the turbo R.
 - **Memory**: our buffers and work area in page 3 lie where the reference has them.
-- **`disk.rom`** learns to be a second disk ROM on this branch. On `main` it stays a known limitation of the first release.
+- **`disk.rom`** is also a second disk ROM: behind an MSX-DOS 2 kernel, and behind another disk ROM of version 1.
 - **System Specification 2.00** is an allowed source ([allowed-sources.md](allowed-sources.md)).
 - **Full compatibility from the start**: ASCII's own MSXDOS2.SYS and COMMAND2.COM must run on our kernel, not only zerobas-dos's files.
 

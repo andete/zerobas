@@ -48,6 +48,8 @@ moments ahead or behind.
   please [report it](https://github.com/andete/zerobas/issues), with the machine you used and the program.
 - **Programs that jump into the middle of the original BASIC ROM** may not work. [This list](game-internal-addresses.md) has the ones we know.
 - **Two disk drives on the MSX2 machines, one on the others.** With one drive `B:` works as on the originals: it asks you to change the disk.
+  A second disk interface may be plugged in, C-BIOS's own (there is one with one drive and one with two) or another maker's: its drives
+  come after the first one's.
 
 ## How it was made
 

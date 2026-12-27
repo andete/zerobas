@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 <!-- example: reference=CF-3300 disk=yes -->
 
-# Disk BASIC — files on a 720 KB floppy, one drive
+# Disk BASIC — files on a 720 KB floppy
 
 > **Compared with the real machines:** the disk statements agree with the National CF-3300, the logical drive B:
 > included. The differences are listed [below](#differences-from-the-reference).
@@ -132,6 +132,14 @@ can share one drive; naming `A:` again prompts the same way, and naming the
 same drive twice does not. A name or drive argument without `B:` (or drive 2)
 means `A:`. zerobas does the same since 2026-10-27. Other letters (`C:`–`H:`,
 `Q:` measured) are `Bad drive name` (62) on both.
+
+**More drives.** A second disk interface in a cartridge slot gets the next letters:
+with two interfaces of one drive each, `A:` and `B:` are the first one's and `C:` and
+`D:` the second one's. The order is that of the slots. With CTRL held at power-on each
+drive has one letter, so `B:` is the second interface's. zerobas does this with its
+own interface and with another maker's, whichever comes first
+([measured](../../evidence/laterdrive_ref.out) on the VG-8020 with an NMS 1200 and an
+HBD-F1). The MSX2 machines here have two real drives, `A:` and `B:`.
 
 **Work-area cells the disk system fills.** From the Disk BASIC prompt on,
 `RAMAD0`–`RAMAD3` (`&HF341`–`&HF344`) hold the slot of the RAM in each of the

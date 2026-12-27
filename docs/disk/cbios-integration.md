@@ -382,7 +382,6 @@ Each measured against the CF-3300 (or both references) and gated; the item files
 | what | on the CF-3300 | here | item |
 |---|---|---|---|
 | the drive-A DPB with a foreign claim N > 0 | at $F195 − N | at $F195 ($F355 says so) | [D-CLAIM473](../../todo/done/D-CLAIM473.md), option 2 later; not gated (diskguard reads no DPB address) |
-| a second disk interface | supported | not handled | deferred |
 | the date's format at COMMAND.COM's prompt | `84-01-01` | `1984-01-01` | the main ROM's country setting, not the disk ROM's |
 
 The real-disk corpus (`probes/disk/diskcorpus_run.py`) is the broader check: 143 images, most of which run on both

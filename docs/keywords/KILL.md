@@ -79,7 +79,7 @@ None known.
 
 ## Related concepts
 
-- [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy, one drive
+- [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy
 
 ## What we found, and how
 

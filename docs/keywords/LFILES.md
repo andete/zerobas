@@ -85,7 +85,7 @@ The full set of errors `LFILES` can raise has not been measured on the reference
 
 ## Related concepts
 
-- [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy, one drive
+- [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy
 
 ## What we found, and how
 
