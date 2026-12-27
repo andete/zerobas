@@ -317,15 +317,13 @@ setdta_cache_body:                          ; $F23D := DE (runtime DTA pointer; 
 ; $4016 GETDPB, never a byte copy (oracle-artifacts.md "Cross-vendor disk-ROM set";
 ; spec-diskrom-kernel.md §1.3).
 
-; dta_init -- INIT: both DTA cells start at $0000, as both references' $F23D before any
-; SETDTA: BDOS_DTA (read by this ROM's sequential bodies) and DOS_DTAPTR (read by the
-; kernel's random and block bodies, which reseed BDOS_DTA from it). DSKRST sets $0080
+; dta_init -- INIT: the transfer address, DOS_DTAPTR, starts at $0000, as both references' $F23D before any
+; SETDTA. Every transfer takes its running address, BDOS_DTA, from it. DSKRST sets $0080
 ; (k_509F, bb_dskrst), as the CF-3300.
 ; Evidence: evidence/AE_dskrst_dta.out, evidence/bdosfcb_run1.out.
 dta_init:
                 ld      hl, 0
 dta_set:
-                ld      (BDOS_DTA), hl
                 ld      (DOS_DTAPTR), hl
                 ret
 ; g_io -- DSKIO: registers as dio_drv's.
@@ -354,6 +352,13 @@ fr_put:
                 ret
 FAR_PART        defl    3
                 include "far.asm"
+; dw_char -- one byte of a device write (dw_con, disk/kernel.asm): E to the screen when the device in
+; P1_DEST + 1 is CON (0), else to the printer. BC, DE, HL kept by both.
+dw_char:
+                ld      a, (P1_DEST + 1)
+                or      a
+                jp      z, conout_body
+                jp      lstout_body
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                                         ; $53A7: BDOS $02 CONOUT canonical entry

@@ -55,10 +55,8 @@ def run():
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     m.poke(DOS_DTAPTR, b"\0\0")
     m.call("bdos_entry", c=0x1A, de=0xD100)
-    dta = m.mem[m.addr("BDOS_DTA")] | m.mem[m.addr("BDOS_DTA") + 1] << 8
     cell = m.mem[DOS_DTAPTR] | m.mem[DOS_DTAPTR + 1] << 8
-    check(dta == 0xD100 and cell == 0xD100,
-          f"BDOS $1A DE=$D100: BDOS_DTA ${dta:04X}, $F23D ${cell:04X} (want both $D100)")
+    check(cell == 0xD100, f"BDOS $1A DE=$D100: $F23D ${cell:04X} (want $D100)")
 
     # --- slice 3a: the table at bdos_more2 ----------------------------------
     for fn, target in ((0x0B, "const_body"), (0x0E, "seldsk_set"), (0x18, "login_body"),

@@ -138,14 +138,11 @@ rdabs_body:
                 ; Evidence: evidence/bdosregs_probe.py.
                 or      a                   ; Cy=0 = read
                 jp      abs_go
-; dsm_bump -- BDOS_SRCHIDX += 1 (advance the persistent scan cursor). Preserves all
-; registers (HL is the live entry pointer at both call sites).
-dsm_bump:
-                push    hl
-                ld      hl, (BDOS_SRCHIDX)
-                inc     hl
-                ld      (BDOS_SRCHIDX), hl
-                pop     hl
+; name_set -- SRCH_NAME := the 11 bytes at HL. Clobbers BC, DE, HL.
+name_set:
+                ld      de, SRCH_NAME
+                ld      bc, 11
+                ldir
                 ret
                 ds      $46C8 - $, $00      ; pad up to the $46C8 entry
                 ret                         ; $46C8: a COMMAND.COM-load kernel entry, no body: returns at once

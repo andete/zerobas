@@ -470,7 +470,6 @@ cc_basic:
 ; the cell the CF-3300's own SETDTA writes from BASIC (evidence/bdos_dtacell.out: $D100), so SETDTA
 ; sets it too. STROUT is the resident '$'-string printer. Anything else: A = $FF.
 bdos_setdta_body:
-                ld      (BDOS_DTA), de
                 jp      setdta_cache_body   ; ($F23D) := DE; ret
 ; --- a disk's geometry comes from its media ID, not its BPB (oracle) ---
 ; Both references (the CF-3300; the VG-8020 + NMS 1200) read a disk whose boot
@@ -489,6 +488,7 @@ bdos_setdta_body:
 fat_geom_read:
                 ld      de, 1               ; logical sector 1: the FAT, media ID first
                 call    rs_mbuf             ; the mount's sectors go to FAT_MBUF, not over file data
+                call    dtag_clr            ; no directory sector (flags kept)
                 ret     c
                 ld      a, (FAT_MBUF)
                 cp      $F8
@@ -642,18 +642,18 @@ FAR_PART        defl    5
 sfirst:
                                         ; find the first matching dir entry
 sfirst_body:
-                call    sf_dev              ; scan cursor := entry 0; a device name is found there
+                call    sf_dev              ; from the start; a device name is found there
                 ; falls into snext_body
 
 ; snext_body: BDOS SNEXT ($12): resume from BDOS_SRCHIDX, find the NEXT match.
 ;   in:  DE -> search FCB (name pattern at DE+1) ; out: A=$00 found / $FF exhausted
 snext_body:
                 call    fcb_drv             ; the search's drive (SNEXT's DE is the search FCB, as SFIRST's)
-                inc     de                  ; DE -> the 11-byte 8.3 pattern (FCB+1)
-                ld      (FAT_NAMEPTR), de   ; dirscan_match compares against this
-                ld      hl, (BDOS_SRCHIDX)  ; 0: SFIRST (sf_dev), which mounts as any call: past the 1 s
-                ld      a, h                ; window the CF-3300 reads the media sector and the FAT again
-                or      l
+                ex      de, hl
+                inc     hl                  ; HL -> the 11-byte 8.3 pattern (FCB+1)
+                call    name_set            ; dirscan_match compares against this
+                ld      a, (BDOS_SRCHIDX)   ; $FF: SFIRST (sf_dev), which mounts as any call: past the 1 s
+                inc     a                   ; window the CF-3300 reads the media sector and the FAT again
                 jp      z, snx_full
                 call    dsel_img            ; SNEXT: the drive select first (the swap prompt, as fat_mount's);
                                             ; then a mount SFIRST left loaded is kept, however old: the CF-3300

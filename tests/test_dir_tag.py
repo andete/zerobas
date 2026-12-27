@@ -92,7 +92,7 @@ def run():
         cpu = call("rs_mbuf", de=sec)
         return cpu, list(log)
 
-    m.poke_w(s["DIR_TAG"], 7)                       # a stale tag from before power-on, as RAM might hold
+    m.poke(s["DIR_TAG"], 0)                         # a stale tag from before power-on, as RAM might hold
     m.poke(s["IMG_ST"], 0)
     cpu = call("fat_mount")
     check(not carry(cpu) and m.mem[s["IMG_ST"]] == 1 and log[:1] == [("R", 1)],
@@ -127,7 +127,7 @@ def run():
     m.poke(s["IMG_ST"], 1)
     cpu, lg = rs(9)
     check(lg == [("R", 9)], f"... 9 again: {lg} (want [R9]: no tag)")
-    m.poke_w(s["DIR_TAG"], 9)
+    m.poke(s["DIR_TAG"], 9 - 7)
     d["fail"] = ("R", 10, 2)
     rs(10)
     d["fail"] = None
@@ -152,9 +152,9 @@ def run():
 
     # 6. dtag_clr (every other writer of FAT_MBUF calls it) keeps every register and flag
     cpu = m.call("dtag_clr", a=0x5A, bc=0x1234, de=0x5678, hl=0x9ABC)
-    check((cpu.a, cpu.bc, cpu.de, cpu.hl) == (0x5A, 0x1234, 0x5678, 0x9ABC) and m.mem[s["DIR_TAG"] + 1] == 0xFF,
+    check((cpu.a, cpu.bc, cpu.de, cpu.hl) == (0x5A, 0x1234, 0x5678, 0x9ABC) and m.mem[s["DIR_TAG"]] == 0xFF,
           f"dtag_clr: A ${cpu.a:02X} BC ${cpu.bc:04X} DE ${cpu.de:04X} HL ${cpu.hl:04X}, "
-          f"tag high ${m.mem[s['DIR_TAG'] + 1]:02X} (want $FF)")
+          f"tag ${m.mem[s['DIR_TAG']]:02X} (want $FF)")
     cpu, lg = rs(11)
     check(lg == [("R", 11)], f"... then rs_mbuf 11: {lg} (want [R11])")
 

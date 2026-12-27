@@ -165,10 +165,10 @@ G_DRV_FOLLOWS_DRV_SEL: equ drv_find_clears_the_four_cells_from_DRV_SEL
     IF (BDOS_WRCLUS - RDBLK_RECSIZE) or (BDOS_WRBYTES + 4 - BDOS_DIRSEC)  ; S6e: the writer block over RDBLK's
                 db      DISK_WRITER_BLOCK_MUST_OVERLAY_THE_RDBLK_BLOCK
     ENDIF
-    IF (BDOS_DIRSEC - RDBLK_DONE) or (BDOS_DIROFF - RDBLK_DST)   ; S6e: never RECSIZE / CNT / BUFPOS (din_fill)
-                db      DISK_DIRSEC_DIROFF_MUST_ALIAS_DONE_DST_ONLY
+    IF (BDOS_DIRSEC - RDBLK_DONE)   ; S6e: never RECSIZE / CNT / BUFPOS (din_fill)
+                db      DISK_DIRSEC_MUST_ALIAS_DONE
     ENDIF
-    IF RDBLK_DST + 2 - WRBLK_REQ
+    IF (BDOS_DIROFF + 2 - WRBLK_RECSEC) or (RDBLK_DST - BDOS_DTA) or (RDBLK_REQ - WRBLK_REQ)
                 db      DISK_S6E_CELLS_OVERRUN_THEIR_NEIGHBOURS
     ENDIF
     IF INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl) > DOS_RESV_TOP    ; the page-3 bridges' reservation

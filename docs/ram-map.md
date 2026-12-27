@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
-* **disk** — 113 declared addresses in this project's own workspace `$E000..$F37F` (108 with a machine-readable width), plus **86** in the MSX standard work area at or above `$F380`.
+* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **86** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -106,46 +106,45 @@ second one is the question a per-component map cannot answer.
 | `$F23F` | 2 B | `disk` | `DBUF_TAG` | the logical sector SECTOR_BUF holds, set only by SEQREAD's |  |
 | `$F241` | 1 B | `disk` | `DBUF_DRV` | (1 B) the drive of the sector DBUF_TAG names |  |
 | `$F242` | 1 B | `disk` | `DBUF_HELD` | (1 B) 1 = held unwritten; $FF = WRSEQ asks ffds_haveclus to hold; else 0 |  |
+| `$F245` | 1 B | `disk` | `DIR_TAG` | (1 B) $FF = none |  |
 | `$F247` | 1 B | `disk` | `CURDRV_CELL` | current-drive index ($00=A:); read by $50C4 (M18) (1 B) |  |
 | `$F24E` |  | `disk` | `RES_STUBS` | no-op segment-hook stub table base (§8.29) |  |
 | `$F2B8` | 1 B | `disk` | `DIR_LAST/RES_STUBS_END` | one past the last stub ($F2B7); $F2B8+ = kernel data (§8.61) |  |
-| `$F2B9` | 2 B | `disk` | `FAT_FATSTART` | first FAT sector (= reserved sectors) (word) |  |
-| `$F2BB` | 2 B | `disk` | `FAT_FIRSTROOT` | first root-directory sector (word) |  |
-| `$F2BD` | 2 B | `disk` | `FAT_TOTCLUS` | total clusters + 2, from fat_mount (word) |  |
-| `$F2BF` | 2 B | `disk` | `FAT_FIRSTDATA` | first data sector (word) |  |
-| `$F2C1` | 1 B | `disk` | `FAT_NUMFATS` | number of FAT copies (byte; from BPB +16) (1 B) |  |
-| `$F2C2` | 2 B | `disk` | `FAT_SECPERFAT` | sectors per FAT copy (word; from BPB +22) |  |
-| `$F2C4` | 3 B | `disk` | `WRBLK_REC` | the 24-bit BYTE offset of the next write (3 bytes) |  |
-| `$F2C7` | 1 B | `disk` | `WRBLK_RECSEC` | wrblk_seek's sector-in-cluster (1 B) |  |
+| `$F2B9` | 11 B | `disk` | `SRCH_NAME` | the 8.3 name a directory search looks for (11 B) |  |
+| `$F2C4` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE); per call |  |
 | `$F2C8` | 2 B | `disk` | `WRBLK_RS` | resolved record size (FCB+14..15, 0 -> 128) (word) |  |
 | `$F2CA` | 1 B | `disk` | `WRBLK_CURVALID` | byte: 0 = iterator not yet positioned this call (1 B) |  |
-| `$F2CB` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
+| `$F2CB` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
 | `$F2CD` | 2 B | `disk` | `BDOS_WRCLUS/FWR_CLUS/RDBLK_RECSIZE` | chain-tail cluster currently being filled (word) |  |
 | `$F2CF` | 2 B | `disk` | `BDOS_WRFIRST/FWR_FIRST/RDBLK_CNT` | file's first cluster, 0 until first allocated (word) |  |
 | `$F2D1` | 1 B | `disk` | `BDOS_WRSECIDX/FWR_SECIDX` | sector index within the current cluster (byte) |  |
 | `$F2D2` | 2 B | `disk` | `BDOS_WRBUFLEN/FWR_BUFLEN` | bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already |  |
 | `$F2D4` | 4 B | `disk` | `BDOS_WRBYTES/FWR_BYTES/RDBLK_BUFPOS` | total bytes written so far = final file size, $F2D4..$F2D7 |  |
-| `$F2D6` | 2 B | `disk` | `RDBLK_REQ` | records requested (HL on entry) (word) |  |
 | `$F2D8` | 2 B | `disk` | `BDOS_DIRSEC/FWR_DIRSEC/RDBLK_DONE` | logical sector holding the open file's dir entry (word) |  |
-| `$F2DA` | 2 B | `disk` | `BDOS_DIROFF/FWR_DIROFF/RDBLK_DST` | byte offset of that dir entry within its sector (word) |  |
-| `$F2DC` | 2 B | `disk` | `WRBLK_REQ` | the ORIGINAL requested count (word; WRBLK returns HL = requested, |  |
+| `$F2DA` | 2 B | `disk` | `BDOS_DIROFF/FWR_DIROFF` | byte offset of that dir entry within its sector (word) |  |
+| `$F2DC` | 1 B | `disk` | `WRBLK_RECSEC` | wrblk_seek's sector-in-cluster (1 B) |  |
+| `$F2DD` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
 | `$F2DE` | 2 B | `disk` | `WRBLK_CNT` | BYTES still to write this call (word, counts down to 0) |  |
 | `$F2E0` | 2 B | `disk` | `WRBLK_PREVCLUS` | cluster before the current step's advance/allocate (word); |  |
-| `$F2E2` | 2 B | `disk` | `WRBLK_KEEPCNT` | shrink path: clusters-to-keep walk countdown (word) |  |
+| `$F2E2` | 2 B | `disk` | `BDOS_DTA/RDBLK_DST` | the running transfer address (word); BDOS_DTA, the writes', is the same cell |  |
 | `$F2E4` | 2 B | `disk` | `WRBLK_NEXTCLUS` | shrink path: next cluster to free, saved across the |  |
-| `$F2EC` | 1 B | `disk` | `FAT_PARITY` | nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B) |  |
-| `$F2ED` | 2 B | `disk` | `DIR_TAG` | (2 B, word) |  |
+| `$F2E6` | 2 B | `disk` | `WRBLK_KEEPCNT` | shrink path: clusters-to-keep walk countdown (word) |  |
+| `$F2E8` | 2 B | `disk` | `RDBLK_REQ/WRBLK_REQ` | records requested (HL on entry) (word); WRBLK_REQ, the writes', is the same cell |  |
+| `$F2EA` | 1 B | `disk` | `FAT_PARITY` | nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B) |  |
+| `$F2EC` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
+| `$F2EE` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
 | `$F2F0` | 1 B | `disk` | `DSK_MEDIA` | the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
-| `$F2F1` | 2 B | `disk` | `FAT_NAMEPTR` | -> 11-byte search name (word) |  |
-| `$F2F3` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
+| `$F2F1` | 2 B | `disk` | `FAT_TOTCLUS` | total clusters + 2, from fat_mount (word) |  |
+| `$F2F4` | 3 B | `disk` | `WRBLK_REC` | the 24-bit BYTE offset of the next write (3 bytes) |  |
 | `$F2F7` | 2 B | `disk` | `P1_DEST` | the sector's own buffer while dskio moves it (dskio_route); dta_put's byte (2 B) |  |
 | `$F2F9` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
 | `$F2FA` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
-| `$F2FB` | 2 B | `disk` | `BDOS_DTA` | current DTA pointer (word; default DTA_DEFAULT) |  |
-| `$F2FE` | 2 B | `disk` | `BDOS_SRCHIDX` | runtime dir-search cursor (word) |  |
-| `$F300` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
-| `$F302` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
-| `$F309` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE) -- the CF-3300's |  |
+| `$F2FB` | 2 B | `disk` | `FAT_FATSTART` | first FAT sector (= reserved sectors) (word) |  |
+| `$F2FD` | 2 B | `disk` | `FAT_FIRSTROOT` | first root-directory sector (word) |  |
+| `$F2FF` | 2 B | `disk` | `FAT_FIRSTDATA` | first data sector (word) |  |
+| `$F301` | 1 B | `disk` | `FAT_NUMFATS` | number of FAT copies (byte; from BPB +16) (1 B) |  |
+| `$F302` | 2 B | `disk` | `FAT_SECPERFAT` | sectors per FAT copy (word; from BPB +22) |  |
+| `$F30B` | 1 B | `disk` | `BDOS_SRCHIDX` | the directory index where SFIRST / SNEXT stopped; the next one goes on behind it ($FF: from the start) (1 B) |  |
 | `$F30D` | 1 B | `disk` | `VERIFY_F` | (1 B) BDOS VERIFY: 0 off, else on, where the references keep it (evidence/doscells.out) -- verify_body |  |
 | `$F313` | 1 B | `basic` | `DOSVER` | PUBLISHED, DISK-ONLY: the version of the MSX-DOS 2 kernel, 0 without one (1) |  |
 | `$F313` | 1 B | `disk` | `DOSVER` | PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B) |  |

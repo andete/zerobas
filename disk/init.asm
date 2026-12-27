@@ -132,16 +132,16 @@ BOOT_SV_SEC     equ     $F2FA   ; saved slot secondary ($FFFF) live value (1 B)
 ; buffers (which use the standard DSKIO path, not bdos_entry). (disk/PROVENANCE.md §BDOS interface)
 ; The RDBLK block is per call, so the sequential writer's block (BDOS_WR* / FWR_* + BDOS_DIRSEC /
 ; DIROFF, disk/equates.inc) overlays it: no call holds a writer cell and a reader cell live at once.
-; DIRSEC / DIROFF lie over DONE / DST, never RECSIZE / CNT / BUFPOS: OPEN FOR INPUT keeps the entry
+; DIRSEC lies over DONE, neither over RECSIZE / CNT / BUFPOS: OPEN FOR INPUT keeps the entry
 ; across din_fill, which writes those three (disk/disk.asm asserts).
 ; Evidence: evidence/copyslow_s6e_overlay.md.
 RDBLK_RECSIZE   equ     $F2CD   ; record size from FCB+14 (word)
 RDBLK_CNT       equ     $F2CF   ; bytes left in the current record (word)
 RDBLK_BUFPOS    equ     $F2D4   ; byte offset into SECTOR_BUF (word, 0..512)
-RDBLK_REQ       equ     $F2D6   ; records requested (HL on entry) (word)
+RDBLK_REQ       equ     $F2E8   ; records requested (HL on entry) (word); WRBLK_REQ, the writes', is the same cell
 RDBLK_DONE      equ     $F2D8   ; records delivered so far (word; = HL on return)
-RDBLK_DST       equ     $F2DA   ; current DTA write pointer (word; from BDOS_DTA)
-; page-1 transfer bounce scratch (a3 §8.35; free page-3 RAM after RDBLK_DST)
+RDBLK_DST       equ     $F2E2   ; the running transfer address (word); BDOS_DTA, the writes', is the same cell
+; page-1 transfer bounce scratch (a3 §8.35)
 P1_DEST         equ     $F2F7   ; the sector's own buffer while dskio moves it (dskio_route); dta_put's byte (2 B)
 ; XFER: where the transfer block (xb_blk, disk/kernel-dirsearch.asm) runs for a buffer in pages 0-1: the start of
 ; the 512 bytes both references rewrite per call with their own transfer code. Evidence: evidence/AE_pagecase_ram.out.

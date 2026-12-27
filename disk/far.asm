@@ -17,7 +17,7 @@ drv_aged:
                 ld      c, (hl)             ; the media ID
                 dec     hl
                 ld      b, 0
-                ld      (DIR_TAG), hl       ; no sector's number: that ROM may read into ($F34D) = FAT_MBUF
+                call    dtag_clr            ; that ROM may read into ($F34D) = FAT_MBUF
                 push    ix
                 ld      ix, $4013
                 scf
@@ -196,9 +196,9 @@ dskio_any:
     ENDIF
     IF FAR_PART = 8
 ; fio_regs -- DSKIO of the disk ROM the selected drive belongs to, its registers as they are. IX, IY kept. That ROM may use
-; ($F34D) = FAT_MBUF for itself: no sector number is as high as the stack, so the next use reads its sector again.
+; ($F34D) = FAT_MBUF for itself: the next use of the directory reads its sector again.
 fio_regs:
-                ld      (DIR_TAG), sp
+                call    dtag_clr
                 push    ix
                 ld      ix, $4010
                 call    far_call

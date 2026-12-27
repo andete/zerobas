@@ -117,7 +117,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $456F | `k_456F` | BDOS $10 FCLOSE: exercised | disk/driver.asm `k_456F` |
 | $461D | `k_461D` | BDOS $16 FMAKE: exercised | disk/driver.asm `k_461D` |
 | $46BA | `k_46BA` | BDOS $2F RDABS: exercised | disk/fat.asm `k_46BA` |
-| $46C8 | `(ret )` | no BDOS function named | disk/fat.asm `dsm_bump` |
+| $46C8 | `(ret )` | no BDOS function named | disk/fat.asm `name_set` |
 | $4720 | `k_4720` | BDOS $30 WRABS: exercised | disk/fat.asm `k_4720` |
 | $4775 | `k_4775` | BDOS $14 RDSEQ: exercised | disk/fat.asm `k_4775` |
 | $477D | `k_477D` | BDOS $15 WRSEQ: exercised | disk/fat.asm `k_477D` |
@@ -160,7 +160,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `db_fail` |
 | $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `nmc_lp` |
 | $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `mta_lp` |
-| $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `hkn_nf` |
+| $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `srch_entry` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
 | $7FD1 | `(IF ($ < FDC_WIN_HI))` | no BDOS function named | disk/runtime.asm `fw_hl0` |

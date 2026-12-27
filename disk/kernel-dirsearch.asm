@@ -45,37 +45,41 @@ ga_bc:
 
 ; sfirst_body: BDOS SFIRST ($11): find the first matching root-dir entry.
 ;   in:  DE -> search FCB (name pattern at DE+1) ; out: A=$00 found / $FF none
-; SFIRST is "cursor := 0, then SNEXT". The cursor is reset before the mount, so a SFIRST whose mount fails
-; leaves it at 0; fat_mount and the DTA copy do not read it.
+; SFIRST is "from the start, then SNEXT". The index is reset before the mount, so a SFIRST whose mount fails
+; leaves it reset; fat_mount and the DTA copy do not read it.
 snx_full:
                 call    fat_mount           ; no image: the full mount
                 jr      c, ds_none          ; disk error -> no entry
 snx_go:
-                ; fall through: BDOS_SRCHIDX already points at the next entry.
+                ; falls through
 
-; dirscan_match: walk the root dir from BDOS_SRCHIDX; on the first entry matching the pattern (name_cmp,
-; `?` = any) copy its drive byte + 32-byte image to the DTA, set BDOS_SRCHIDX := match-index + 1, return
+; dirscan_match: walk the root dir from the entry behind BDOS_SRCHIDX; on the first entry matching the pattern (name_cmp,
+; `?` = any) copy its drive byte + 32-byte image to the DTA, leave its index in BDOS_SRCHIDX, return
 ; A=$00. On a $00 end-mark, past the root, or a read error, return A=$FF. Each entry comes from fr_entry by
 ; its index, which reads a root sector only when it changes; FAT_DIRSEC is cleared first (snext_body); a
 ; sector held across calls is served by the read cache's tag (DIR_TAG), as the references read it once.
 dirscan_match:
+                ld      hl, BDOS_SRCHIDX
+                inc     (hl)
                 call    srch_entry          ; HL = the entry in FAT_MBUF; Cy: past the root, or the read failed
-                jr      c, ds_none
+                jr      c, dsm_past
                 ld      a, (hl)
                 or      a
                 jr      z, dsm_end          ; $00 = end of directory -> exhausted
                 cp      $E5
-                jr      z, dsm_skip         ; deleted entry -> skip
+                jr      z, dirscan_match    ; deleted entry -> skip
                 push    hl                  ; Z if the 8.3 name matches the pattern and attr_hl lets the entry
                 call    nc_ptr              ; by: the volume label is not a file (the CF-3300's SFIRST
                 pop     hl                  ; "????????.???" skips it), nor a hidden / system one unless the
-                jr      z, dsm_hit          ; FCB asked for them
-dsm_skip:
-                call    dsm_bump            ; BDOS_SRCHIDX += 1 (advance past this one)
-                jr      dirscan_match
+                jr      nz, dirscan_match   ; FCB asked for them
+                call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
+                jr      dsm_found           ; sf_dev's made-up device entry does not pass here
 dsm_end:
                 call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
                                             ; $00, evidence/MSTATE_cf.out)
+dsm_past:
+                ld      hl, BDOS_SRCHIDX
+                dec     (hl)                ; another SNEXT ends here again
 ; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
 ; answer (disk/docs/bdos/SFIRST.md, Errors); HL $00FF is the CF-3300's after an SFIRST that finds nothing.
 ; fren_miss is FOPEN's miss exit (clr_f306, scf, A $FF).
@@ -88,18 +92,15 @@ fren_miss:
 frm_ff:
                 ld      a, $FF
                 ret
-dsm_hit:
-                call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
-                jr      dsm_found           ; sf_dev's made-up device entry does not pass here
-; sf_dev -- SFIRST's first act: the scan cursor := entry 0. A device name (dev_name: CON, AUX, NUL, LST, PRN,
+; sf_dev -- SFIRST's first act: the scan starts at entry 0. A device name (dev_name: CON, AUX, NUL, LST, PRN,
 ; whatever the extension) is found here, as the CF-3300 finds it: A 0 and the DTA from a made-up entry -- the
 ; name, a blank extension, the device code where the attribute goes (the DTA's +13), today's date, zeros --
-; through dsm_found, which leaves the cursor at 1, so SNEXT goes on past it. The search FCB is not written.
+; through dsm_found, with the index 0, so SNEXT goes on past it. The search FCB is not written.
 ; Evidence: evidence/DEVNX3_run1.out (COMMAND.COM's COPY CON X searches its source first:
 ; evidence/COPYCON_bdoswatch.out).
 sf_dev:
-                ld      hl, 0
-                ld      (BDOS_SRCHIDX), hl
+                ld      a, $FF
+                ld      (BDOS_SRCHIDX), a
                 call    dev_name            ; Z: a device; HL = its row's end in dev_tab, C
                 ret     nz
                 pop     af                  ; the body's return: answered here
@@ -111,6 +112,7 @@ sf_dev:
                 ld      hl, FAT_MBUF
                 ld      bc, 31
                 xor     a
+                ld      (BDOS_SRCHIDX), a
                 call    fill                ; the entry := 32 zeros
                 ld      hl, FAT_MBUF + 3
                 ld      b, 8
@@ -198,7 +200,6 @@ dsm_fcb:
                 add     hl, bc
                 ld      (hl), a             ; +15 = the record count
 dsm_done:
-                call    dsm_bump            ; BDOS_SRCHIDX := match-index + 1
                 xor     a                   ; A = $00 = found
                 ret
 

@@ -937,6 +937,11 @@ hkn_nf:
                 jp      hkn_done
 FAR_PART        defl    14
                 include "far.asm"
+; srch_entry -- fr_entry (disk/fat.asm) for the search cursor's entry (SNEXT).
+srch_entry:
+                ld      hl,(BDOS_SRCHIDX)
+                ld      h,0
+                jp      fr_entry
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---
@@ -965,34 +970,31 @@ fcb_rs:
 ; Out: Cy = 0, A = 0 held or read; Cy = 1 the read failed (A = the DSKIO code), no tag.
 ; Evidence: evidence/AE_dirtag.out, evidence/AE_closedir.out.
 rs_mbuf:
-                ld      a, (IMG_ST)
-                rrca
-                jr      nc, rsm_rd          ; no kept mount: read
-                ld      hl, (DIR_TAG)
-                or      a
-                sbc     hl, de
+                ld      a, e
+                ld      hl, FAT_FIRSTROOT
+                sub     (hl)                ; A = the sector, counted from the directory's first
+                ld      hl, IMG_ST
+                bit     0, (hl)
+                jr      z, rsm_rd           ; no kept mount: read
+                ld      hl, DIR_TAG
+                cp      (hl)
                 jr      nz, rsm_rd
                 xor     a                   ; held: A = 0, Cy = 0, as a read's success
                 ret
 rsm_rd:
-                ld      (DIR_TAG), de
+                ld      (DIR_TAG), a
+                ld      a, (DSK_CURDRV)
+                ld      (DIR_TAG + 1), a    ; its drive
                 ld      hl, FAT_MBUF
                 call    read_sector
                 ret     nc
-; dtag_clr -- FAT_MBUF holds no disk sector any more (DIR_TAG := $FFxx). Keeps every register and flag.
+; dtag_clr -- FAT_MBUF holds no disk sector any more (DIR_TAG := $FF). Keeps every register and flag.
 dtag_clr:
                 push    hl
-                ld      hl, DIR_TAG + 1
+                ld      hl, DIR_TAG
                 ld      (hl), $FF
                 pop     hl
                 ret
-; dw_char -- one byte of a device write (dw_con, disk/kernel.asm): E to the screen when the device in
-; P1_DEST + 1 is CON (0), else to the printer. BC, DE, HL kept by both.
-dw_char:
-                ld      a, (P1_DEST + 1)
-                or      a
-                jp      z, conout_body
-                jp      lstout_body
 ; dskio_phy -- the $4010 DSKIO entry, and H.PHYD's through it: dskio_ext, then the registers the CF-3300's DSKIO
 ; leaves (the VG-8020's NMS 1200 the same but C $32 on a good transfer). DE = the entry A / F; a good transfer A 0,
 ; F $42, B 0, C $3C; a failure C 0, B the sectors not transferred, and F (and for a write past the disk B) by the

@@ -139,6 +139,8 @@ class Machine:
         if "DRVTBL_S" in self.sym:
             # Two drives of our own and their parameter blocks, as INIT leaves the published tables.
             self.poke(self.sym["DRVTBL_S"], 2)
+            if "DIR_TAG" in self.sym:
+                self.poke(self.sym["DIR_TAG"], 0xFF)    # no directory sector held, as after a mount
             self.poke_w(self.sym["DPBLIST"], 0xF195)
             self.poke_w(self.sym["DPBLIST"] + 2, 0xF195 + 21)
         if "TXTTAB" in self.sym and "TXTBASE" in self.sym:

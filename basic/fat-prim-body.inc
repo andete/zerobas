@@ -209,7 +209,7 @@ fat_mount_bad:
 ff_name:
                 ld      hl, DISK_FCB_NAME
 fat_find:
-                ld      (FAT_NAMEPTR), hl
+                call    name_set
                 ld      hl, 0               ; no free slot seen yet (sector 0 is never a root sector): ff_slot
                 ld      (FWR_DIRSEC), hl    ; keeps the first one the walk passes, for FMAKE (fmk_dir)
                 ld      de, (FAT_FIRSTROOT)
@@ -288,9 +288,9 @@ slot_rec:
 ; ask attr_hl whether the entry is one the operation sees.
 ;   in:  HL = directory entry name, DE = search name
 ;   out: Z set if equal and seen (then HL = the entry + 11, its attribute); trashes A, BC, DE, HL
-; nc_ptr: entry that takes the search name from FAT_NAMEPTR.
+; nc_ptr: entry for the name name_set stored.
 nc_ptr:
-                ld      de, (FAT_NAMEPTR)
+                ld      de, SRCH_NAME
 name_cmp:
                 ld      b, 11
 nc_loop:
@@ -752,12 +752,9 @@ ffds_inc:
 ; first write there is the FAT (a refused one asks once: evidence/AE_wpover.out).
 ; Evidence: evidence/AE_rowrite.out.
 fmk_dir:
-                push    hl
                 call    ff_free
                 call    nc, img_flush       ; something freed: the FAT out first
-                pop     hl
     IF DISK_BUILD
-                ld      (FAT_NAMEPTR), hl
                 ld      de, (FWR_DIRSEC)    ; the slot ff_free's walk found (the file's own, or the first free
                 ld      a, d                ; one, ff_slot): no second walk, as both references
                 or      e
@@ -775,7 +772,7 @@ fmk_dir:
                 ; Evidence: evidence/fcbcase_run.out.
                 push    hl
                 ex      de, hl              ; DE = dest slot
-                ld      hl, (FAT_NAMEPTR)
+                ld      hl, SRCH_NAME       ; (ff_free's search left it)
                 call    cpy_up11            ; name -> entry +0..10, upper-cased
                 ; +11 = attribute $00 (normal file; matches MSX-DOS Create).
                 ; zero +11 too, then +12..+31 (S1/S2, rec-count, alloc-map, date/time,

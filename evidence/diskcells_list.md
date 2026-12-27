@@ -20,38 +20,47 @@ HBD-F1, agree on every cell of the kernel. Only the driver's cells differ, for t
 | `$F23D` | the transfer address | doscells |
 | `$F23F`-`$F242` | the data buffer: its sector, its drive, not written yet | doscells |
 | `$F2B8` | the directory index | doscells |
+| `$F2B9`-`$F2C3` | the name that is looked for | doscells |
+| `$F2DD`, `$F2EC` | the sector in the cluster, the current cluster | doscells |
+| `$F2E2` | the running transfer address | doscells |
+| `$F2E8` | the number of records | doscells |
+| `$F2EE`, `$F2F4` | the sector of the file, the byte position in the file | doscells |
+| `$F245`, `$F246` | the directory sector in the buffer, counted from the directory's first (FFh: none), and its drive | doscells |
+| `$F30B` | the entry where SFIRST or SNEXT stopped | doscells |
 | `$F306` | a function runs that answers in HL | doscells |
 | `$F30D` | VERIFY: E as function 2Eh got it. The CF-3300 starts with 1, the HBD-F1 with 0, ours with 0 | doscells, [dos2k_writes_220.out](dos2k_writes_220.out) |
 | `$F336`, `$F338`, `$F33B`, `$F33F`, `$F341`-`$F348`, `$F34B`, `$F351`, `$F355`, `$F37D` | the published and the known ones | [work-area.md](../disk/docs/overview/work-area.md) |
 | the FAT images, the directory buffer, the data buffer, the FCBs | | [work-area.md](../disk/docs/overview/work-area.md) |
 
-## disk.rom: the references have it somewhere else
+## disk.rom: how these nine were recognised
 
-| What | Ours | Theirs | What the run shows |
-|---|---|---|---|
-| where SNEXT goes on | `$F2FE`-`$F2FF` | `$F30B` | 02 after the first match (entry 2), 0B after the second (entry 11). With 1 put there SNEXT finds entry 2 again; 1 in `$F2B8` changes nothing. `$F2FE` is something else: the free entry that FMAKE found, FFh for none |
-| the current cluster | `$F300` | `$F2EC` | 15Ah, 139h, 19Eh: the same numbers as in ours |
-| the sector in the cluster | `$F302` | `$F2DD` | record 155h: 1 |
-| the running transfer address | `$F2FB`, `$F2DA` | `$F2E2` | 98F6h, B0D3h: behind the last byte |
-| the number of records | `$F2D6`, `$F2DC` | `$F2E8` | 21h, 25h |
-| the byte position in the file | `$F2C4` | `$F2F4` | AA80h, 1F95h, 1776h |
-| the sector of the file | `$F2CB` | `$F2EE` | 55h, 0Fh at a read; at a write it is one more than ours |
-| the directory sector in the buffer | `$F2ED`, its number | `$F245`, counted from the directory's first, and its drive in `$F246` | 1 for entry 15h, 0 for entry 2 |
-| the name that is looked for | `$EF9C`, or a pointer in `$F2F1` | `$F2B9`-`$F2C3` | the name itself |
+Ours had them somewhere else until 2026-12-27. The same run on ours now gives the same values in the same cells ([doscells_ours.out](doscells_ours.out)).
+
+| What | Cell | What the run shows |
+|---|---|---|
+| where SNEXT goes on | `$F30B` | 02 after the first match (entry 2), 0B after the second (entry 11). With 1 put there SNEXT finds entry 2 again; 1 in `$F2B8` changes nothing. `$F2FE` is something else: the free entry that FMAKE found, FFh for none |
+| the current cluster | `$F2EC` | 15Ah, 139h, 19Eh |
+| the sector in the cluster | `$F2DD` | record 155h: 1. After a block of several records ours is one further |
+| the running transfer address | `$F2E2` | 98F6h, B0D3h: behind the last byte |
+| the number of records | `$F2E8` | 21h, 25h |
+| the byte position in the file | `$F2F4` | AA80h, 1F95h, 1776h |
+| the sector of the file | `$F2EE` | 55h, 0Fh at a read; at a write it is one more than ours, and a block read leaves ours alone |
+| the directory sector in the buffer | `$F245`, `$F246` | 1 for entry 15h, 0 for entry 2 |
+| the name that is looked for | `$F2B9`-`$F2C3` | the name itself |
 
 ## disk.rom: the references have no such cell
 
 | What | Ours | What the run shows |
 |---|---|---|
 | a transfer in progress: interrupts, count, sector, address, tries | `$F314`-`$F31A`, `$F2F7` | a DSKIO of three sectors writes no cell of the kernel on either reference: it is in registers or on the stack |
-| the disk's layout | `$F2B9`-`$F2C3` | they take it from the parameter block; the name is here |
+| the disk's layout | `$F2F1`-`$F2F2`, `$F2FB`-`$F303` | they take it from the parameter block |
 | the disk's media byte | `$F2F0` | approved by Joost. On the references this cell becomes 1 at a block write |
 
 ## disk.rom: not found
 
 No cell of the references shows these after a call, and a cell in the middle of a call was not looked at.
 
-- `$F2C7`-`$F2E5`, what is left of the block functions' work after the rows above; `$F2EC`; `$F2F3`-`$F2F6`; `$F2FD`; `$F309`-`$F30C`; `$F31D`-`$F322`.
+- `$F2C4`-`$F2DC`, `$F2DE`-`$F2E1`, `$F2E4`-`$F2E7`, `$F2EA`: what is left of the block functions' work after the rows above; `$F31D`-`$F322`, the file's first cluster and size.
 - `$F2F9`-`$F2FA`, the slots while a boot sector runs.
 - `$F33D`-`$F33E`, why BASIC starts again. The references write these two in BASIC's file statements; for what is not measured.
 - `$EF9B`-`$F09D`, Disk BASIC's statements. The references have a sector buffer there (D-FILECELLS).

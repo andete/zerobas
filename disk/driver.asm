@@ -433,10 +433,6 @@ dsm_last:
                 ld      (DIR_LAST), a
                 ret
                                             ; was before (disk/kernel-date.asm)
-; srch_entry -- fr_entry (disk/fat.asm) for the search cursor's entry (SNEXT).
-srch_entry:
-                ld      hl,(BDOS_SRCHIDX)
-                jp      fr_entry
 
 ; bdos_entry — BDOS dispatcher (written into the SYSTEM sysvar by INIT).
 ; CP/M-compatible calling convention (MSX2 TH, MSX-DOS BDOS conventions):
