@@ -164,8 +164,8 @@ ho_tpl_end:
                 jr      hrt_plain
 hrt_find:
                 call    auto_find           ; CF: no disk, a bad boot sector, or no AUTOEXEC.BAS; A = 0 when found
-                ld      hl, DSK_STAMP + 1   ; the look-up's reads set 256 interrupts back (CF kept): the first
-                dec     (hl)                ; DSKCHG after start-up reads the disk, as on the references
+                ld      hl, DSKCHG_CNT      ; the look-up's reads forgotten (CF kept): the first DSKCHG after
+                ld      (hl), 0             ; start-up reads the disk, as on the references
                 jr      nc, hrt_line
                 xor     a
 hrt_plain:
@@ -408,7 +408,7 @@ k5604_body:
                 ld      bc, $0802
                 ld      a, (hl)
                 cp      ' '
-                jr      z, k56_sp
+                jp      z, k56_sp
                 cp      $E5
                 jr      nz, k56_lp
                 ld      a, 5
@@ -429,10 +429,6 @@ k56_put:
                 ld      a, b
                 or      a                   ; NC, NZ
                 ld      a, (hl)
-                ret
-k56_sp:
-                ld      bc, 0
-                scf                         ; Z from the compare, Cy
                 ret
 ; fcb_ix / fcb_drv -- an FCB function follows the FCB's own drive, BASIC's open files (dop_fill) as MSX-DOS's: the CF-3300 asks
 ; "Insert diskette for drive B:" for `DIR B:MSX*.*`, then for `DIR A:..` (measured). The DOS
@@ -916,14 +912,20 @@ choice:
 
 
 ; ms_timi -- H.TIMI: the drive motor's switch-off. DSKIO's end loads MOTOR_CNT and the motor's start clears it
-; (fdc_prep); each interrupt counts it down, and the one that reaches 0 turns the motor off (mtoff), one write,
+; (fdc_prep); each interrupt counts it down (and DSKCHG's clock, DSKCHG_CNT, the cell above it), and the one that reaches 0 turns the motor off (mtoff), one write,
 ; as the CF-3300 does 2.0 s after its last command. Then what held H.TIMI before this ROM claimed it runs
 ; (DRVINT), with A, BC, DE and HL as the interrupt passed them.
 ; Evidence: evidence/AE_motorram.out.
 ms_timi:
                 push    af
                 push    hl
-                ld      hl, MOTOR_CNT
+                ld      hl, DSKCHG_CNT
+                ld      a, (hl)
+                or      a
+                jr      z, mt_motor
+                dec     (hl)
+mt_motor:
+                dec     hl                  ; MOTOR_CNT
                 ld      a, (hl)
                 or      a
                 jr      z, mt_chain         ; nothing counting
@@ -938,14 +940,6 @@ mt_chain:
                 ret     z                   ; there was none
                 ld      ix, (DRVINT + 1)
                 jp      CALSLT
-; clk_rd1 -- A := the clock chip's register C (four bits), C - 1. B kept.
-clk_rd1:
-                ld      a, c
-                dec     c
-                out     (CLK_REG), a
-                in      a, (CLK_DATA)
-                and     $0F
-                ret
 ; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
 hkn_nf:
                 xor     a                   ; 0 = old file not found -> ERR 53

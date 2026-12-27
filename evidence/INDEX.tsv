@@ -3040,6 +3040,7 @@ evidence/dos2k_vect.out	8c64c6ea4fab	probes/dos2/dos2vect.py	; repeated with --c
 evidence/dos2k_writes_220.out	5c65bafc5cc8	probes/dos2/dos2kwrites.py	; which addresses only, no values		stated	file
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
 evidence/doscells.out	dd10a9a9c3fb	probes/dos2/doscells.py	National_CF-3300 Philips_VG_8020,-ext,Sony_HBD-F1	National_CF-3300	stated	file
+evidence/doscells_ours.out		probes/dos2/doscells.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK	zerobas_MSX1_EU_DISK	stated	file
 evidence/dosctlc_probe.py	227888223244				n/a	
 evidence/doskinds_probe.py	d39fd5431955				n/a	
 evidence/dosl_d1_1.out	224cb5196f28				unknown	

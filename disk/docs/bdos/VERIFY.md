@@ -19,7 +19,8 @@ Turns read-after-write checking on or off.
 ## Behaviour
 
 With VERIFY on, every sector written is read back from the disk straight after it. The command `VERIFY ON`
-in COMMAND.COM calls this. The state is not in any RAM cell a program can read.
+in COMMAND.COM calls this. The state is in $F30D, E as given: on the CF-3300 and on the
+VG-8020 with the HBD-F1, and in ours.
 
 ## Errors
 
@@ -27,7 +28,7 @@ A sector that does not read back is reported as that write's disk error.
 
 ## Our implementation
 
-`verify_body` in [disk/kernel-date.asm](../../kernel-date.asm); the read-back in `dskio_verify`, [disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
+`verify_body` in [disk/kernel-date.asm](../../kernel-date.asm); the read-back in `dskio_verify`, [disk/kernel.asm](../../kernel.asm).
 
 **Kernel entry:** $55FF, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 

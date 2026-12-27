@@ -1316,10 +1316,9 @@ def selftest(lo, hi) -> int:
     # A cell's width may live on its continuation line, which is why joining
     # exists and why the purpose must not join. The arm reads a DISK-ONLY cell
     # with a multi-line comment that stays below $F380 for good, as FLD_END
-    # above: DSK_STAMP, whose declaration follows the retired cells' notes and
-    # so still carries a block to join.
+    # above: FLD_CUROFF, which has two more lines of comment to join.
     flat14 = Map("basic", lo, hi, joint=False)
-    a_src = b_all.vals["DSK_STAMP"]
+    a_src = b_all.vals["FLD_CUROFF"]
     ok["A14 the purpose is the DECLARATION line, not the joined block -- the "
        "first draft had a cell swallow the next section's paragraph"] = \
         len(purpose(b_all, a_src, flat14)) < len(purpose(b_all, a_src))

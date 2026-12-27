@@ -1118,7 +1118,6 @@ FWBUF           equ     $EB95   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB
 FAT_DBUF        equ     FSECTOR_BUF     ; the body's data/sector buffer
 FAT_MBUF        equ     FWBUF           ; the body's FAT/dir metadata buffer
 ; disk.rom keeps "the FAT image is dirty" in IMG_ST bit 7, inside its FAT image span.
-DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (fdc_prep; DSKCHG's clock) (2)
 ; FAT12 geometry, filled by fat_mount from the on-disk BPB.
 ; FAT12 working scratch (transient within a single call).
 ; Read and write byte-stream state (fat_io_*): nothing in main or sub uses the read

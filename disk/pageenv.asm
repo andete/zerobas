@@ -289,8 +289,8 @@ BC_FIELD        equ     INT_H_HIRAM + (bc_field_tmpl - int_h_hiram_tmpl)
 BC_JPIX         equ     INT_H_HIRAM + (bc_jpix_tmpl - int_h_hiram_tmpl)
 BC_TMP          equ     INT_H_HIRAM + (bc_tmp_tmpl - int_h_hiram_tmpl)
 ; --- dos_go — the DOS-only cells + the step-7 "load the system" call ---
-; Defaults the date-format cells $F30D=01 / $F30E=00 (as stock's disk ROM, observed
-; black-box): COMMAND.COM reads $F30E at PC $CDA7 to format the boot date, and left $FF the
+; Defaults the date-format cell $F30E to 0 (as stock's disk ROM, observed black-box; the cell
+; below it is VERIFY's): COMMAND.COM reads $F30E at PC $CDA7 to format the boot date, and left $FF the
 ; date prints malformed and the prompt loops. (tier2-gdate-spec.md)
 ; Also zeroes the printer-echo cell $F23B: the main-BIOS RAM scan leaves it $FF, and
 ; COMMAND.COM's DIR line-end code then treats it as "a list device is attached" and echoes
@@ -323,7 +323,7 @@ dos_go:
                 call    lay_page0_env
                 ld      ix,(DPBLIST)
 dos_handoff_keep:
-                ld      hl, ($F30D)         ; save host $F30D/$F30E (date-format config)
+                ld      hl, ($F30E)         ; save host $F30E (date format)
                 push    hl
                 ld      a, ($F23B)          ; save host $F23B (printer-echo state)
                 push    af
@@ -332,13 +332,13 @@ dos_handoff_keep:
                 ld      ($F237), a          ; DOS default: $F237 = 0 (logical console column;
                                             ;   seeded before any output so TAB expansion starts
                                             ;   clean; DOS-console scratch, no host save/restore)
-                ld      hl, $0001
-                ld      ($F30D), hl         ; DOS default: $F30D=01, $F30E=00 (date format)
+                ld      ($F30E), a          ; DOS default: $F30E = 0 (date format)
                 scf                         ; Cy = 1 -> step-7 "load the system" entry
                 ; the boot sector's step-7 call, as at hsy_boot
                 call    boot_callc          ; DOS disk JPs into MSXDOS.SYS (no return)
                 pop     af                  ; data disk returned: recover host $F23B
                 ld      ($F23B), a
-                pop     hl                  ; recover host values
-                ld      ($F30D), hl
+                pop     hl                  ; recover host $F30E
+                ld      a, l
+                ld      ($F30E), a
                 jp      page0_ram_out

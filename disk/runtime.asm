@@ -664,13 +664,6 @@ rrnd_sector:
                 dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
                 ld      hl, (FAT_CURCLUS)
                 jp      clus_sec            ; DE = the absolute sector
-; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
-; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
-; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
-; Evidence: evidence/dskiarg/ref.out.
-hkd_num:
-                ld      ix, $542F
-                jp      hkd_calbas
 ; dio_drv -- the DSKIO entry (dskio_phy): the drive, then dskio_ext with its registers.
 dio_drv:
                 call    gate

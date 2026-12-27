@@ -85,23 +85,27 @@ dos_clear_screen:
                 ld      hl, $0101           ; one word store
                 ld      ($F3DC), hl         ; CSRY := 1, CSRX := 1 (home row/col, 1-based)
                 ret
-; dsk_aged -- DSKCHG's rule: Cy = 1 when the last sector command (DSK_STAMP, fdc_prep) is 60
-; timer interrupts old or more, Cy = 0 within them. The CF-3300 answers B 1 at 56 and reads at 64
-; (black-box probes on the CF-3300), so 60 is inside its 57 .. 64. (The VG-8020's NMS 1200 reads at 56
-; already: 49 .. 56; one count cannot be both, and the disk ROM follows the CF-3300.) A 16-bit
-; difference: it wraps after 65536 interrupts, where the window recurs. Keeps HL, DE; trashes F.
-; Evidence: probes/bios/spec/xdent9.asm, evidence/XDENT9_cf3300.out.
+; dsk_aged -- DSKCHG's rule: Cy = 1 when the last sector command (fdc_prep) is 60 timer interrupts old or more, Cy = 0
+; within them: DSKCHG_CNT counted down to 0 (ms_timi). The CF-3300 answers B 1 at 56 and reads at 64 (black-box probes
+; on the CF-3300). (The VG-8020's NMS 1200 reads at 56 already: 49 .. 56; one count cannot be both, and the disk ROM
+; follows the CF-3300.) Clobbers A.
+; Evidence: probes/bios/spec/xdent9.asm, evidence/XDENT9_cf3300.out, evidence/doscells.out.
 dsk_aged:
-                push    hl
-                push    de
-                ld      hl, (JIFFY)
-                ld      de, (DSK_STAMP)
-                or      a
-                sbc     hl, de              ; HL = jiffies since the last sector command
-                ld      de, -60
-                add     hl, de              ; Cy = 1: 60 interrupts or more
-                pop     de
-                pop     hl
+                ld      a, (DSKCHG_CNT)
+                sub     1
+                ret
+; clk_rd1 -- A := the clock chip's register C (four bits), C - 1. B kept.
+clk_rd1:
+                ld      a, c
+                dec     c
+                out     (CLK_REG), a
+                in      a, (CLK_DATA)
+                and     $0F
+                ret
+; k56_sp -- k5604_body's answer for a name that starts with a space: B = C = 0, Cy, Z.
+k56_sp:
+                ld      bc, 0
+                scf                         ; Z from the compare, Cy
                 ret
 ; dirrem_z -- Z iff FAT_DIRREM = 0.
 dirrem_z:
@@ -466,7 +470,7 @@ ig_init:
                 ld      (CLAIM_D), hl       ; GETWRK_AREA - N (disk/equates.inc)
                 call    ig_dpb              ; DPBLIST := the drive-A DPB's address; HL kept
                 xor     a
-                ld      (VERIFY_F), a       ; VERIFY starts OFF (an own cell, nothing else clears it)
+                ld      (VERIFY_F), a       ; VERIFY starts OFF, as on the VG-8020 + NMS 1200 (the CF-3300 starts with it on)
                 jp      sltwrk_pub          ; publish SLTWRK, then init
 
 
