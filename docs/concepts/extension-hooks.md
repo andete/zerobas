@@ -98,6 +98,44 @@ that come back do not matter ([`goneword_probe.out`](../../evidence/goneword_pro
 for `ATTR$`: drop one word, put the value in `DAC` and its type in `VALTYP`, and
 return with `HL` on the next character that is not a blank.
 
+## Files on the screen and the printer
+
+H.GEND (`$FEC6`) is called before each action on a file on `GRP:`, `CRT:` or `LPT:`, not for `CAS:`, a disk file,
+`LPRINT` or `LLIST`. `HL` is the file's block and `A` says what is asked, with the numbers the
+[handler of a cartridge's device](slots.md) gets:
+
+| `A` | Action | Goes in | An extension that does it gives back |
+|---|---|---|---|
+| 0 | `OPEN`, `SAVE`, `LOAD`, `MERGE` | `D` = the device: `$FC` `GRP:`, `$FD` `CRT:`, `$FE` `LPT:`; `E` = the mode: 1 input, 2 output, 4 none given, 8 append | the mode in the first byte of the block, and `PTRFIL` (`$F864`) = `HL` |
+| 2 | close, by `NEW`, `END`, `RUN` and `MAXFILES=` too | | |
+| 4 | `GET`, `PUT` | `B` = 0 `GET`, `$80` `PUT`; `DE` = the text behind the file number | `HL` = the end of the statement |
+| 6 | write a byte | `C` = the byte | |
+| 8 | read a byte: `INPUT$`, `INPUT#`, `LINE INPUT#` | | `A` = the byte, `CF` = 0; `CF` = 1 at the end of the file |
+| `$0A` `$0C` `$0E` `$10` | `LOC`, `LOF`, `EOF`, `FPOS` | | the value in `DAC`, its type in `VALTYP` |
+
+To do the action itself the extension drops one word from the stack (`POP AF`) and returns. After a plain `RET` BASIC
+goes on as without one: reading, appending and the four functions are errors then. So an extension can add what these devices lack,
+such as `INPUT$` from the screen, or send what is written elsewhere:
+
+```
+; what is written to a file on GRP:, CRT: or LPT: goes to the screen
+gend:   CP   6
+        RET  NZ         ; only the writing of a byte
+        POP  AF         ; this one is ours
+        LD   A,C
+        JP   $00A2      ; CHPUT
+```
+
+## `RENUM`
+
+H.SCNE (`$FF98`) is called by `RENUM` for each item in the program's lines, one that `CHRGTR` would stop at: a word, a
+letter, a number as a whole. Blanks and the end of a line are left out; what stands in quotes or behind `REM` is not. `A` is
+the item's first byte, `HL` its place and `DE` the number of the line.
+
+The `A` that comes back decides: `$0E`, the token of a line number, is renumbered, anything else is passed over, and
+`RENUM` goes on behind `HL`. `BC` may change; `DE` may not, as `Undefined line … in` shows it. An
+extension that drops one word ends the renumbering of the references there and then.
+
 ## The screen
 
 | Hook | Address | Called |
@@ -126,13 +164,14 @@ the hooks of this page in the same order, but:
   only look, and return with a plain `RET`.
 - zerobas does not call H.ISFL and H.OUTD for the characters the line editor shows
   while you type.
-- zerobas does not call H.GEND (`$FEC6`), which the references call before each action on `GRP:`, `CRT:` and `LPT:`, nor H.SCNE
-  (`$FF98`), which they call for each item of a line that `RENUM` looks at.
+- At H.SCNE, for a number, `HL` is on its token in the line. On the references it is a fixed address in the ROM.
 - H.FRET (`$FF9D`), which the references call after nearly every expression, is only
   called for a string that is used up.
 
 ## Evidence
 
+[`devhook_probe.out`](../../evidence/devhook_probe.out) (H.GEND and H.SCNE: 49 cases on the VG-8020 and the
+NMS 8250, with extensions that do the work; all four generations of zerobas answer the same) ·
 [`hookadd_probe.out`](../../evidence/hookadd_probe.out) (an extension of our own on
 the VG-8020, NMS 8250, HB-F700P and FS-A1GT) ·
 [`hookregs_probe.out`](../../evidence/hookregs_probe.out) (the registers at each hook,

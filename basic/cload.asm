@@ -66,6 +66,10 @@ out_nofile:
                 ld      (PTRFIL),a
                 ld      (PTRFIL+1),a
                 ret
+dski_hook:
+                ld      a,DSKI_TOKEN        ; A = the token, as MS-BASIC's
+                call    H_DSKI              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      err_illegal          ; no disk ROM -> Illegal function call
                 ds      $67D0 - $, $00
 frestr_ent:     jp      zb_frestr           ; $67D0
 

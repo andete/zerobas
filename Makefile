@@ -3126,6 +3126,10 @@ tapestart-acceptance: machines
 goneword-acceptance: machines
 	python3 -u evidence/goneword_probe.py --check
 
+# --- devhook-acceptance: H.GEND (files on GRP:, CRT:, LPT:) and H.SCNE (RENUM): the calls, and an extension that takes them ---
+devhook-acceptance: machines
+	python3 -u evidence/devhook_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+
 # --- tapestop-acceptance: CTRL+STOP at 13 moments of a tape: in the silences, the leaders and the data ---
 tapestop-acceptance: machines
 	python3 -u evidence/tapestop_probe.py --check

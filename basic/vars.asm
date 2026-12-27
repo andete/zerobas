@@ -90,37 +90,15 @@ parse_lineno:
                 ld      l,c
                 ld      a,(AUTFLG)
                 cp      '*'
-                jr      nz,pl_blank
+                jp      nz,pl_blank
                 cp      (hl)
-                jr      nz,pl_blank
+                jp      nz,pl_blank
                 inc     hl
-pl_blank:
-                ld      a,(hl)
-                cp      ' '
-                ret     nz
-                ld      a,d
-                or      e
-                ret     z
-                inc     hl
-                ret
+                jp      pl_blank
 
                 include "basic/linerefs.asm"
 
                 include "basic/read.asm"
-; --- newstt ($4601): the next statement, for code outside BASIC -------------------
-; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement (its ':' or the line's end), `jp $4601`
-; (measured on the VG-8020). The address and contract are the MSX2 Technical Handbook's (ch.2); the code is our own.
-; Such code may have loaded a program first (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253). Then the statement
-; runs, and what follows it in memory, a typed line's too.
-; Evidence: evidence/AE_fbsavstk_vg.out.
-newstt_go:
-                push    hl
-                ld      hl,(ARYTAB)
-                ld      de,(VARTAB)
-                rst     $20
-                call    c,relink            ; one that left that out: the variables still begin inside its text
-                pop     hl
-                jp      exec_stmt
 CIRCLE_PART     defl    1
                 include "basic/circle.asm"
 ; DRAW and PLAY's parts here
@@ -129,8 +107,6 @@ MCL_PART        defl    3
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    26
-                include "basic/mcl.asm"
-MCL_PART        defl    38
                 include "basic/mcl.asm"
     ENDIF
 ; var_name_key's first instructions, for the room behind the pin

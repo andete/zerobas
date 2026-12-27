@@ -23,29 +23,53 @@ prg_refs:
                 push    bc
                 ld      c,a
                 ld      hl,(TXTTAB)
+                call    prf_line
+                pop     bc
+                pop     de
+                pop     hl
+                ret
 prf_line:
                 ld      a,(hl)
                 inc     hl
                 or      (hl)
-                jr      z,prf_done
+                ret     z
                 inc     hl
                 ld      e,(hl)
                 inc     hl
                 ld      d,(hl)              ; DE = the line it is in
                 inc     hl
 prf_text:
-                call    tok_skip_to
+                ld      a,(hl)
                 inc     hl
+                cp      ' '
+                jr      z,prf_text
                 or      a
                 jr      z,prf_line
+                dec     hl
+                bit     0,c                 ; only for RENUM: LINENO_TOKEN is even, LINEADDR_TOKEN odd
+                jr      nz,prf_item
+                call    H_SCNE              ; an extension that drops its return word ends the walk; with another A it is no line number
+                ld      c,LINENO_TOKEN
+prf_item:
+                cp      c
+                ld      a,(hl)
+                inc     hl
+                jr      nz,prf_over
+                cp      c
+                jr      z,prf_ref
+prf_over:
+                cp      ' '
+                call    c,tsk_low           ; past the bytes of a number
+                jr      prf_text
+prf_ref:
                 push    bc
                 ld      c,(hl)
                 inc     hl
                 ld      b,(hl)
                 push    hl                  ; [its high byte]
                 push    de
-                cp      LINEADDR_TOKEN
-                jr      z,prf_number
+                rrca                        ; LINEADDR_TOKEN is the odd one
+                jr      c,prf_number
                 call    find_line_bc
                 jr      c,prf_address
                 push    bc
@@ -89,8 +113,3 @@ prf_next:
                 inc     hl
                 pop     bc
                 jr      prf_text
-prf_done:
-                pop     bc
-                pop     de
-                pop     hl
-                ret

@@ -171,7 +171,7 @@ ms_todbl:
 __MEAS_LOW_END:
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    9
+MCL_PART        defl    30
                 include "basic/mcl.asm"
 MCL_PART        defl    25
                 include "basic/mcl.asm"
@@ -305,22 +305,22 @@ mem_set:
                 include "basic/errtext.asm"
 
 
-; --- sub_first ---------------------------------------------------------------
-; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
-; Evidence: probes/bios/biosl/b5sound.asm.
-sub_first:
-                ld      a,1                 ; key scan on from here
-                ld      (SCNCNT),a
-                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
-                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
-                                            ; boot has scanned by then; ours scans from
-                                            ; here; docs/bios/INITIO.md case XI 1)
-                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
-                out     ($A0),a             ; cartridge starts; its GICINI does not write
-                out     ($A1),a             ; R11, so it is set once, at boot. Register
-                                            ; and value are both 11. No PSG writer runs
-                                            ; from the interrupt yet.
-                ret
+; exc_hook -- ext_call's (basic/extdev.asm) for a file on GRP:, CRT: or LPT:
+exc_hook:
+                call    H_GEND
+                or      a
+                jp      z,exc_open
+                cp      4
+                ret     c                   ; CLOSE
+                jp      z,gp_dev            ; GET and PUT: 58
+                cp      6
+                jp      nz,err_illegal
+                call    blk_dev
+                dec     a
+                ld      a,c
+                jp      m,pch_grp           ; the graphics screen, the byte in C
+                jp      z,CHPUT
+                jp      bios_outdlp         ; the printer: a TAB as spaces, LPTPOS counted, a failure raised
 
 ; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------
 ; Reached from ev_optab; dsk_core is in the
@@ -338,10 +338,6 @@ str_dski:
                 ld      hl,STR_EMPTY
                 ld      (STRPTR),hl
                 jp      sfi_done
-dski_hook:
-                ld      a,DSKI_TOKEN        ; A = the token, as MS-BASIC's
-                call    H_DSKI              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
-                jp      err_illegal          ; no disk ROM -> Illegal function call
 
 
 ; --- overflow guard: the image must not overrun the $8000 ceiling ----------
@@ -367,11 +363,8 @@ __MEAS_PAGE1_END:
 ; The rest of page 1 is $00.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    30
+MCL_PART        defl    9
                 include "basic/mcl.asm"
-    ENDIF
-    IF DEFINED TURBOR_BASIC
-                slot0_page1_code            ; C-BIOS's, which has to be in page 1
     ENDIF
                 ds      $8000 - $, $00
 

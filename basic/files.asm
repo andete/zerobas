@@ -166,7 +166,6 @@ arl_file:                                   ; HL = the block
                 call    blk_dev
                 cp      3
                 jp      z,cas_get
-                jp      c,err_illegal        ; the screens and the printer have nothing to read
 ; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
 ; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
                 ld      a,8
@@ -673,6 +672,26 @@ CIRCLE_PART     defl    7
 MCL_PART        defl    47
                 include "basic/mcl.asm"
     ENDIF
+    IF DEFINED TURBOR_BASIC
+                slot0_page1_code            ; C-BIOS's, which has to be in page 1
+    ENDIF
+; --- sub_first ---------------------------------------------------------------
+; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
+; Evidence: probes/bios/biosl/b5sound.asm.
+sub_first:
+                ld      a,1                 ; key scan on from here
+                ld      (SCNCNT),a
+                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
+                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
+                                            ; boot has scanned by then; ours scans from
+                                            ; here; docs/bios/INITIO.md case XI 1)
+                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
+                out     ($A0),a             ; cartridge starts; its GICINI does not write
+                out     ($A1),a             ; R11, so it is set once, at boot. Register
+                                            ; and value are both 11. No PSG writer runs
+                                            ; from the interrupt yet.
+                ret
+
                 ds      $6E41 - $, $00
 ms_bakuback:                                ; $6E41: past MS-BASIC's H.BAKU call (basic/fileitem.asm)
                 jp      din_bk
@@ -804,11 +823,10 @@ fch_do_close_ch:
                 call    blk_dev
                 jr      nc,fdcc_disk
                 cp      3
-                jr      nz,fdcc_closed      ; GRP:, CRT:, LPT:
+                jr      nz,fdcc_disk        ; GRP:, CRT:, LPT:: H.GEND, in ext_call
                 dec     b
                 call    nz,cas_ascii_finish ; a tape written: Ctrl-Z and the last block
                 call    TAPIOF              ; motor off
-fdcc_closed:
                 ld      hl,(PTRFIL)
 fdcc_done:
                 ld      (hl),0              ; closed

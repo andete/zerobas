@@ -2619,8 +2619,8 @@ evidence/clearmode_ref.out	92d10708a83d	python3 -		National_CF-3300	stated	file
 evidence/clearopen_probe.py	9b8c0291e0d5				n/a	
 evidence/clearopen_run.out	9b8c0291e0d5				unknown	
 evidence/clearpool_off.py	c212f1fe015f				n/a	
-evidence/cleartop_probe.out		evidence/cleartop_probe.py			stated	file
-evidence/cleartop_probe.py					n/a	
+evidence/cleartop_probe.out	6849d7393cca	evidence/cleartop_probe.py			stated	file
+evidence/cleartop_probe.py	6849d7393cca				n/a	
 evidence/clearwrap_after.out	5604b869b497				unknown	
 evidence/clearwrap_run.out	5604b869b497				unknown	
 evidence/clicksw_probe.py	6566babcc4af				n/a	
@@ -2890,7 +2890,11 @@ evidence/devbare_knives.py	c3ea8b8f32ce				n/a
 evidence/devbare_probe.py	c3ea8b8f32ce				n/a	
 evidence/devcart_probe.out	39b43e9e3d52	evidence/devcart_probe.py			stated	file
 evidence/devcart_probe.py	39b43e9e3d52				n/a	
+evidence/devhook_probe.out		evidence/devhook_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/devhook_probe.py					n/a	
 evidence/devprn_run.py	c1ff590b9fcb				n/a	
+evidence/devtab_probe.out		evidence/devtab_probe.py	Philips_VG_8020 National_CF-3300 Canon_V-20_JP Sony_HB-F700P Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT zerobas_MSX1_EU zerobas_MSX2_EU		stated	file
+evidence/devtab_probe.py					n/a	
 evidence/dget_probe.py	57b4558a624a				n/a	
 evidence/dget_run.out	57b4558a624a				unknown	
 evidence/dget_run2.out	57b4558a624a				unknown	

@@ -131,10 +131,11 @@ gp_common:
                 ; the file must be open RANDOM: not open is 59, open but not RANDOM 61, a built-in device's 58.
                 push    hl                  ; the text at `,r` or the statement's end
                 call    fch_mode_class      ; HL = the block, A = the mode; CF = a device
-                jr      c,gp_dev
                 ld      c,a
                 call    blk_ext
                 jp      c,gp_ext
+                call    blk_dev
+                jr      c,gp_dev            ; a tape
                 ld      a,c
                 cp      4
                 jr      nz,gp_bfm           ; a disk channel must be RANDOM -> ERR 61
@@ -313,10 +314,8 @@ stmt_table:
 ; I/O error. The first two stand where the references have them: Demonia calls both, with its own pointer in HL.
 ; Evidence: evidence/basicint_tape_probe.py and .out.
 ; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    38
                 include "basic/mcl.asm"
-    ENDIF
                 ds      $72D4 - $, $00
 tap_in:
                 push    bc

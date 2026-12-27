@@ -56,3 +56,14 @@ zb_chget:
                 jp      nz,CHGET            ; a key is waiting: CHGET takes it
                 halt                        ; (CHSNS enabled interrupts)
                 jr      zb_chget
+
+; the end of parse_lineno, here for room: a blank behind the number, not behind line 0
+pl_blank:
+                ld      a,(hl)
+                cp      ' '
+                ret     nz
+                ld      a,d
+                or      e
+                ret     z
+                inc     hl
+                ret

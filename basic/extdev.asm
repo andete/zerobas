@@ -69,20 +69,26 @@ slt_word:
                 pop     iy
                 ret
 
-; blk_ext -- HL = a block: CF = 1 when its file is a cartridge's. All registers are kept.
+; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT: or LPT:. All
+; registers are kept.
 blk_ext:
                 push    bc
                 ld      b,a
                 call    blk_dev
+                cp      3
+                jr      c,bex_yes
                 cp      (16 + 1) * 4 + 4    ; page 1 of slot 1
                 ccf
+bex_yes:
                 ld      a,b
                 pop     bc
                 ret
 
 ; ext_call -- the handler of the file whose block is at HL: A = the function, C, B, DE as it wants them. Out: what
 ; it returns; IX and IY are lost. PTRFIL is the block while a byte goes or comes or the file is closed, as in MS-BASIC, and what
-; it was after that.
+; it was after that. For GRP:, CRT: and LPT: it is H.GEND that is called, with the same registers. An extension that drops one word has
+; done it; else BASIC does it: OPEN sets the mode, CLOSE has nothing to do, a byte is printed, and the rest is an error.
+; Evidence: evidence/devhook_probe.out.
 ext_call:
                 ld      ix,(PTRFIL)
                 push    ix                  ; [PTRFIL]
@@ -94,10 +100,12 @@ ext_call:
                 jr      c,exc_ptr           ; LOC .. FPOS
                 ld      (PTRFIL),hl
 exc_ptr:
+                call    blk_dev             ; its number + 4, so the same low two bits, and the rest one more
+                cp      3
+                jr      c,exc_own
                 push    bc
                 push    de
                 push    hl
-                call    blk_dev             ; its number + 4, so the same low two bits, and the rest one more
                 ld      b,a
                 and     3
                 ld      (DEVICE),a
@@ -129,10 +137,15 @@ exc_go:
                 pop     bc
                 pop     af
                 call    CALSLT
+exc_end:
                 ei
                 pop     ix
                 ld      (PTRFIL),ix
                 ret
+exc_own:
+                pop     af
+                call    exc_hook
+                jr      exc_end
 
 ; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
 ; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
@@ -176,27 +189,14 @@ fps_hook:
                 ld      a,51                ; Internal error
                 jp      raise_error
 
-; rnd_ext -- the file whose block is at HL is open for neither INPUT nor OUTPUT: Bad file mode for a disk's. A cartridge reads and
-; writes it, and so do the screens and the printer, as far as they can. Out: A = 0, Z.
-; Evidence: evidence/fileflow_probe.out, probes/basic/basic_probe_opengrp.py.
-rnd_ext:
-                call    blk_dev
-                jr      c,rnx_ok
-                call    blk_ext
-                jp      nc,gp_bfm
-rnx_ok:
-                xor     a
-                ret
 
 ; gp_ext -- GET / PUT on a cartridge's file: HL = the block, [the text] [the verb].
 gp_ext:
                 pop     de
                 pop     af
-                cp      GP_VERB_PUT
-                ld      b,$80
-                jr      z,gpx_go
-                ld      b,0
-gpx_go:
+                cpl                         ; GP_VERB_GET has bit 7, GP_VERB_PUT not
+                and     $80
+                ld      b,a
+                ld      (PTRFIL),hl         ; the file in use from here on, for a PRINT behind it too
                 ld      a,4
-                call    ext_call
-                ret                         ; HL = the text, as the handler leaves it
+                jp      ext_call            ; HL = the text, as the handler leaves it
