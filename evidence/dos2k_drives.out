@@ -102,3 +102,19 @@ our MSX2 + our disk ROM with two drives + our DOS 2
   | Disk BASIC version 1.0
   | Ok
   | color  auto   goto   list   run
+our MSX2 + slot expander: DOS 2.20 + our disk ROM with two drives + HBD-F1
+  DRVTBL 2:85 2:89 0:00 0:00 HIMEM E5A9
+  | C-BIOS BASIC version 2.0
+  | Free software, BSD licence
+  | 25252 Bytes free
+  | Disk BASIC version 2.01
+  | Ok
+  | color  auto   goto   list   run
+our MSX2 + slot expander: our DOS 2 + our disk ROM with two drives + HBD-F1
+  DRVTBL 2:85 2:89 0:00 0:00 HIMEM E5A9
+  | C-BIOS BASIC version 2.0
+  | Free software, BSD licence
+  | 25252 Bytes free
+  | Disk BASIC version 2.01
+  | Ok
+  | color  auto   goto   list   run

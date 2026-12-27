@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (112)
+## Open (113)
 
-### TIER 1 (11)
+### TIER 1 (12)
 
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
 - [ ] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300** -> [D-DISKRUN](todo/open/D-DISKRUN.md) <!-- item:open/D-DISKRUN -->
@@ -21,6 +21,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
+- [ ] **D-DOS2KDOS1SYS — MSX-DOS 1 does not start on our MSX-DOS 2 kernel** -> [D-DOS2KDOS1SYS](todo/open/D-DOS2KDOS1SYS.md) <!-- item:open/D-DOS2KDOS1SYS -->
 
 ### TIER 2 (6)
 

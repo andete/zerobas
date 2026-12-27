@@ -361,4 +361,4 @@ Evidence: [dos2k_boot_probe.out](../evidence/dos2k_boot_probe.out), [trbasiccpu.
 - With another maker's BASIC, `disk.rom` took PUT for GET from the MSX2 on, and gave a wrong number for `MKS$` and `MKD$` of an integer. Both are repaired; the DOS 2 ROM
   lost the sign of a negative integer there.
 - A boot sector that goes back to BASIC restarts the ROM scan with the old timer hook and the stack far down. INIT and DOS 1 mode allow for both.
-- **Later:** 71 bytes of BASIC's memory (D-DOS2KTXTMAX), the stack at a boot sector in `disk.rom` (D-DOS2KBOOTSP).
+- **Later:** 71 bytes of BASIC's memory (D-DOS2KTXTMAX), the stack at a boot sector in `disk.rom` (D-DOS2KBOOTSP), MSX-DOS 1 started on this kernel (D-DOS2KDOS1SYS).

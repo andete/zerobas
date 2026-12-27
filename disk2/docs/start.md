@@ -23,7 +23,7 @@ flowchart TD
 
 ## On a turbo R
 
-As kernels 2.30 and 2.31, ours has a DOS 1 mode there: it steps aside, and the disk ROM behind it starts as the only one, with Disk BASIC 1 or MSX-DOS 1.
+As kernels 2.30 and 2.31, ours has a DOS 1 mode there: it steps aside, and the disk ROM behind it starts as the only one, with Disk BASIC 1 or MSX-DOS 1. Without that mode MSX-DOS 1 does not start yet: 2.20 runs MSXDOS.SYS 1.03, ours hangs (todo D-DOS2KDOS1SYS).
 
 ```mermaid
 flowchart TD
