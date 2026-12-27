@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Quickstart — run zerobas in openMSX
 
-zerobas is a clean-room MSX-BASIC. It runs in the [openMSX](https://openmsx.org/)
+zerobas is a clean-room MSX BASIC for the MSX1, MSX2, MSX2+ and turbo R. It runs in the [openMSX](https://openmsx.org/)
 emulator, next to the free [C-BIOS](https://cbios.sourceforge.net/) — **no
 proprietary ROM is needed to try it.**
 
@@ -20,10 +20,10 @@ Windows.
 
 Download **`zerobas-openmsx.zip`** from the
 [nightly release](https://github.com/andete/zerobas/releases/tag/nightly) and
-unpack it. It holds one folder, `share`. Copy that folder into openMSX's user
-folder, merging it with the `share` folder already there.
+unpack it. Copy its folder `share` into openMSX's user folder, merging it with
+the `share` folder already there.
 
-That adds two machines and their ROMs, and changes nothing else.
+That adds 32 machines, two extensions and their ROMs, and changes nothing else.
 
 The nightly is rebuilt from every change to zerobas. It is checked by the unit
 tests on GitHub; the full comparison with real MSX machines runs on the
@@ -63,10 +63,20 @@ user folder. If openMSX keeps that folder somewhere else:
 
 Start openMSX and choose a zerobas machine in its **Machine** menu:
 
-- **zerobas_MSX1_EU** — BASIC
-- **zerobas_MSX1_EU_DISK** — BASIC with a disk drive; insert a disk image as
-  drive A from the **Media** menu (`test720.dsk`, in the download and in
-  `disk/` after a build, has a few files on it)
+| Machine | What it is |
+|---|---|
+| **zerobas_MSX1_EU** | an MSX1 |
+| **zerobas_MSX2_EU** | an MSX2 |
+| **zerobas_MSX2P_JP** | an MSX2+ |
+| **zerobas_MSXTR_JP** | an MSX turbo R |
+
+The end of the name is the country: `_EU` Europe, `_JP` Japan, `_BR` Brazil, and
+no country for the international machine. Every generation has all four.
+
+With `_DISK` behind it (`zerobas_MSX2_EU_DISK`) the machine has a disk drive:
+insert a disk image as drive A from the **Media** menu (`test720.dsk`, in the
+download and in `disk/` after a build, has a few files on it). An MSX1 with a
+drive asks for the date first: press Enter.
 
 From a terminal the same is:
 
@@ -92,14 +102,14 @@ and, on the disk machine, `FILES` to list the disk.
 ## 4. What to expect, and where to report
 
 zerobas aims to behave exactly like a real MSX1 (a Philips VG-8020 for BASIC, a
-National CF-3300 for Disk BASIC); its MSX2, MSX2+ and turbo R machines, which `make machines` builds, follow real ones of those generations. What already works, keyword by keyword, is in
+National CF-3300 for Disk BASIC); its MSX2, MSX2+ and turbo R machines follow real ones of those generations. What already works, keyword by keyword, is in
 [docs/keywords/](docs/keywords/README.md); how the machine works underneath is in
 [docs/concepts/](docs/concepts/README.md). What differs from a real MSX is in
 [Known differences](docs/known-differences.md).
 
 Found something that differs from a real MSX? Open an issue at
 <https://github.com/andete/zerobas/issues> with the BASIC you typed, what zerobas
-showed, and — if you know it — what a real MSX1 shows.
+showed, and — if you know it — what a real MSX shows.
 
 ## Going further
 

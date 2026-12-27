@@ -527,29 +527,31 @@ $(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD) $(MAIN_ROM)
 	@touch $@
 machines: $(BUILD)/machines.stamp
 $(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp tools/install_machines.py \
-                         tools/openmsx_paths.py
+                         tools/openmsx_paths.py $(wildcard cbios/configs/openMSX/*.xml cbios/configs/openMSX/extensions/*.xml)
 	python3 tools/install_machines.py
 	@touch $@
 
 # --- the openMSX download (Joost, 2026-10-13) -----------------------------------
-# "the primary use is with openMSX": a ready-to-unzip package with the
-# READY-MADE main ROM ("using the ready made Rom makes more sense") and the GATED
-# machine definitions (tools/install_machines.py), ROMs by relative path.
-# `dist` writes build/dist/ and build/zerobas-openmsx.zip (CI publishes the zip
-# on the rolling `nightly` release); `install-openmsx` also copies it into
-# openMSX's user folder -- QUICKSTART.md's build-it-yourself path.
-dist: all $(MAIN_ROM) $(DISK_TEST_DSK)
-	python3 tools/make_dist.py $(if $(LOGO),--logo $(LOGO),)
+# "the primary use is with openMSX": a package to unzip, with the ready-made ROMs and the machines the tests run
+# (tools/install_machines.py), ROMs by relative path. `dist` writes build/dist/ and build/zerobas-openmsx.zip (GitHub puts
+# the zip on the rolling `nightly` release); `install-openmsx` also copies it into openMSX's user folder.
+DISK_TEST_DSK := disk/test720.dsk
+DIST_ROMS = $(MAIN_ROM) $(DISK_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp $(DISK_TEST_DSK)
+dist: all $(DIST_ROMS)
+	python3 tools/make_dist.py
 
-install-openmsx: all $(MAIN_ROM) $(DISK_TEST_DSK)
-	python3 tools/make_dist.py --install $(if $(LOGO),--logo $(LOGO),)
+# The package unpacked into an empty openMSX folder: every machine in it starts.
+dist-acceptance: machines dist $(DISK_TEST_DSK)
+	python3 probes/basic/dist_probe.py
+
+install-openmsx: all $(DIST_ROMS)
+	python3 tools/make_dist.py --install
 
 # Build everything portable, then install the openMSX machine configs.
 install: all machines
 
 # A 720 KB FAT12 test image with deterministic content, for disk integration
 # tests (see disk/TODO.md). Reproducible from the Microsoft FAT spec generator.
-DISK_TEST_DSK := disk/test720.dsk
 
 $(DISK_TEST_DSK): tools/make_test_dsk.py
 	python3 tools/make_test_dsk.py $(DISK_TEST_DSK)

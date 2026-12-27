@@ -37,7 +37,7 @@ and the measurements behind each behaviour are committed and cited.
 > 🚀 **Want to try it?** **[QUICKSTART.md](QUICKSTART.md)** gets zerobas running
 > in openMSX in a few steps — download `zerobas-openmsx.zip` from the
 > [nightly release](https://github.com/andete/zerobas/releases/tag/nightly), unzip
-> it into openMSX's user folder, pick *zerobas_MSX1_EU* from the machine menu. No
+> it into openMSX's user folder, pick a machine from the menu, for example *zerobas_MSX2_EU*. No
 > proprietary ROM is needed.
 
 > 📖 **What does each BASIC keyword do, and how does zerobas compare with a real
@@ -233,11 +233,12 @@ one. [docs/variants.md](docs/variants.md) lists them.
 
 **The openMSX package** (2026-10-13) is what users get: `make install-openmsx`
 (or the `zerobas-openmsx.zip` the CI publishes on the
-[nightly release](https://github.com/andete/zerobas/releases/tag/nightly)) puts two
-machines, `zerobas_MSX1_EU` and `zerobas_MSX1_EU_DISK`, and their ROMs into openMSX's
-user folder. It ships the ready-made main ROM (C-BIOS's BSD-2 notice beside it), and
-the machines are the ones the test battery runs on, with ROMs by relative path, so
-nothing points back into this checkout. See [QUICKSTART.md](QUICKSTART.md).
+[nightly release](https://github.com/andete/zerobas/releases/tag/nightly)) puts the 32
+machines with BASIC, two extensions and their ROMs into openMSX's user folder: the four
+generations, each for four countries, without and with a disk drive. It ships the ready-made
+ROMs (C-BIOS's BSD-2 notice beside them), and the machines are the ones the tests run on,
+with ROMs by relative path, so nothing points back into this checkout. `make dist-acceptance`
+starts every one of them from an empty openMSX folder. See [QUICKSTART.md](QUICKSTART.md).
 
 `make machines` installs every machine, built from your working tree: `zerobas_MSX1_EU`, `zerobas_MSX2_EU`, `zerobas_MSX2P_JP`,
 `zerobas_MSXTR_JP` and so on, each also with a disk drive (`_DISK`):
@@ -306,7 +307,7 @@ VG-8020 and a National CF-3300 in openMSX next to zerobas, type the same BASIC i
 both, and compare what comes back — screen text, error code and line, RAM, VRAM.
 
 ```sh
-make machines   # build + install the two machines the probes use
+make machines         # build + install the machines the probes use
 make gates-fast       # the static tier: bookkeeping, generators, unit tests
 make morning          # the morning run: reference machines, local suites, knives
 make kwsweep          # every MSX1 keyword's forms, reference vs zerobas

@@ -42,7 +42,7 @@ Agreed with Joost on 2026-12-26. BASIC fits in the main ROM beside C-BIOS's BIOS
 | 6 | **The published addresses of the math routines** ([D-BASICPUB](../todo/open/D-BASICPUB.md), 67): count which we have as a routine already, and what the rest costs. **Counted 2026-12-27**: 8 are at their address; the other 59 cost about 300 bytes, and none of 843 cartridges and 130 disks calls one in its first minute. Advice: not in this release | Joost decides |
 | 7 | **Decisions looked at again**: every place where zerobas differs on purpose, everything put off, the rare edges. Started: six rare edges closed as kept (2026-12-27) | each one is kept, repaired or closed |
 | 8 | **Documentation** for its readers. Quick start: the right machine name, all generations. README: how to run it first, today's scope, speed and gaps. An index of `docs/` that leads to every set of pages and says which notes are only working notes. New pages: differences between generations, known differences, `CALL`, `ATTR$`, the screens of MSX2 and up. Texts about things that are gone corrected | read through as each kind of reader |
-| 9 | **The package**: the start-up text below, the prompt `Ok`; ROM names; release notes | agreed with Joost |
+| 9 | **The package**: the start-up text below and the prompt `Ok` (done 2026-12-27); ROM names: C-BIOS's own, and all 32 machines in the openMSX package (done 2026-12-27, `make dist-acceptance`); release notes ([draft](release-notes.md)) | agreed with Joost |
 | 10 | **Hand-over to C-BIOS**: the patches on its master, all machines tested in a clone | C-BIOS has it |
 
 Steps 1 and 2 come first because they tell how much work the rest is.

@@ -2949,8 +2949,8 @@ evidence/disklook.py	747c53d53c2a				n/a
 evidence/diskmount_machine_edit.py	99719bc97a0f				n/a	
 evidence/diskngram.py	adcfe8ae457b				n/a	
 evidence/diskreads_probe.py	3f4d9c7a71ab				n/a	
-evidence/diskstmtspeed_probe.out		evidence/diskstmtspeed_probe.py			stated	file
-evidence/diskstmtspeed_probe.py					n/a	
+evidence/diskstmtspeed_probe.out	f6c8f84227f1	evidence/diskstmtspeed_probe.py			stated	file
+evidence/diskstmtspeed_probe.py	f6c8f84227f1				n/a	
 evidence/diskswap.ses	142c792a83a7				unknown	
 evidence/diskswap_cf.out	142c792a83a7				unknown	
 evidence/diskswap_zb.out	142c792a83a7				unknown	
@@ -3613,8 +3613,8 @@ evidence/i2_frame.py	559e15dbfa52				n/a
 evidence/i2_input_notes.md	1fe02d277dc5				n/a	
 evidence/i2_pinmap.py	f25ad594722d				n/a	
 evidence/idioms.out	64dfc6bd5f15	probes/basic/basic_probe_idioms.py			stated	file
-evidence/idiv_probe.out		evidence/idiv_probe.py			stated	file
-evidence/idiv_probe.py					n/a	
+evidence/idiv_probe.out	f6c8f84227f1	evidence/idiv_probe.py			stated	file
+evidence/idiv_probe.py	f6c8f84227f1				n/a	
 evidence/iffread_journal_noseed.out	01503928f7c4				unknown	
 evidence/iffread_journal_seed.out	01503928f7c4				unknown	
 evidence/ifgoto_after.out	d43b2bd398d6				unknown	
@@ -4920,8 +4920,8 @@ evidence/space_place.py	98af2b723474				n/a
 evidence/space_profile.py	ac788b8eceb5				n/a	
 evidence/spclamp_probe.py	8bb16baed640				n/a	
 evidence/speedprof_rig.py	130e2803284c				n/a	
-evidence/speedrest_probe.out		evidence/speedrest_probe.py			stated	file
-evidence/speedrest_probe.py					n/a	
+evidence/speedrest_probe.out	f6c8f84227f1	evidence/speedrest_probe.py			stated	file
+evidence/speedrest_probe.py	f6c8f84227f1				n/a	
 evidence/spmerge_deffn_clean.out	55450e28c819	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/spmerge_deffn_patched.out	55450e28c819	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/spmerge_drain_after.out	03452ff4b846				unknown	

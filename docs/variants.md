@@ -38,13 +38,13 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 
 | Machine(s) | Content | Shipped | Used by |
 |---|---|---|---|
-| `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py), README) | every BASIC and Disk BASIC gate |
-| `zerobas_<GEN>[_<REGION>]`, `..._DISK`, with `MSX1`, `MSX2`, `MSX2P` (the MSX2+) or `MSXTR` (the turbo R); no region is the international one (30) | the same BASIC on each of C-BIOS's other machines, with the statements of its generation and the characters, colours and first screen of [its country](concepts/generations.md) | with the first release | `make country-acceptance`, `programs-*-acceptance`, D-BASICPAR |
+| `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py)) | every BASIC and Disk BASIC gate |
+| `zerobas_<GEN>[_<REGION>]`, `..._DISK`, with `MSX1`, `MSX2`, `MSX2P` (the MSX2+) or `MSXTR` (the turbo R); no region is the international one (30) | the same BASIC on each of C-BIOS's other machines, with the statements of its generation and the characters, colours and first screen of [its country](concepts/generations.md) | yes | `make country-acceptance`, `programs-*-acceptance`, D-BASICPAR |
 | `zerobas_CBIOS_<GEN>[_<REGION>]`, `..._DISK` (24) | C-BIOS staging: C-BIOS alone, each of its 12 main ROMs, without / with zerobas's disk ROM | no | the BIOS-call rows (D-MSX2STAGE, D-MSX2SPEC), the disk ROM on a host without zerobas's BASIC (`nobasic-*-acceptance`, `bdos-nobasic-acceptance`) |
 | `zerobas_CBIOS_MSXTR[_<REGION>]`, `..._DISK` (8) | C-BIOS staging for the turbo R: the MSX2+ machine of the same country with the S1990 and its R800, the turbo R's memory (in DRAM mode the last 64 KB of RAM take the place of the main ROM and sub-ROM), the E6 timer, the pause port, the PCM and the FS-A1GT's MSX-MIDI (the FS-A1ST has none). It and the MSX2+ JP machine have the auto-fire slider (Ren-Sha Turbo; openMSX: `set renshaturbo 0` to `100`). Its disk interface stays the WD2793 our disk ROM drives, where a real turbo R has a TC8566AF; no MSX-DOS 2 | no | `make msxtr-acceptance` |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
-| extension `zerobas-disk` | zerobas's disk ROM as a cartridge (`-ext zerobas-disk`) | no | any machine |
-| extension `zerobas-music` | the FM BIOS, its YM2413 and an FM-PAC's 8 KB of SRAM as a cartridge (`-ext zerobas-music`), with [FM music in BASIC](concepts/fm-music.md) | no | `make msxtr-acceptance` |
+| extension `zerobas-disk` | zerobas's disk ROM as a cartridge (`-ext zerobas-disk`) | yes | any machine |
+| extension `zerobas-music` | the FM BIOS, its YM2413 and an FM-PAC's 8 KB of SRAM as a cartridge (`-ext zerobas-music`), with [FM music in BASIC](concepts/fm-music.md) | yes | `make msxtr-acceptance` |
 
 Every MSX2+ and turbo R has the ROM for `CALL KANJI` ([cbios/src/kanji_driver.asm](../cbios/src/kanji_driver.asm)) in the sub-ROM's slot at `$4000`-`$BFFF`, as the
 references do: [the kanji text screen and the ten statements for Japanese strings](concepts/kanji.md).
@@ -57,7 +57,7 @@ Machine settings:
 
 - The product machines take the PSG model of the VG-8020 reference (`ignorePortDirections` false: R7's
   port-direction bits honoured), which also lets a probe press joystick triggers 1..4 the scriptable way.
-- The staging machines copy the hardware of openMSX's bundled C-BIOS config for the same ROM; only the ROM files
+- The staging machines copy the hardware of C-BIOS's own machine file for the same ROM (`cbios/configs/openMSX/`); only the ROM files
   and the disk subslot differ.
 
 References are not variants: openMSX's own configs of the Philips VG-8020 and National CF-3300 (MSX1),

@@ -12,13 +12,13 @@ One table, one tool (`make machines` runs it):
       the same BASIC on C-BIOS's other machines: MSX1, MSX2, MSX2P (the MSX2+) and MSXTR (the turbo R), each international (no
       region in the name), EU, JP and BR: the staging machine below with that main ROM, logo ROM and sub-ROM
   zerobas_CBIOS_<GEN>[_<REGION>], zerobas_CBIOS_<GEN>[_<REGION>]_DISK
-      C-BIOS staging: C-BIOS alone, built from cbios/, for each of C-BIOS's 12 main ROMs (openMSX's bundled
-      C-BIOS configs give the hardware); the _DISK one adds zerobas's disk ROM in the first free subslot of
+      C-BIOS staging: C-BIOS alone, built from cbios/, for each of C-BIOS's 12 main ROMs (its own machine files,
+      cbios/configs/openMSX/, give the hardware); the _DISK one adds zerobas's disk ROM in the first free subslot of
       slot 3 (MSX1 / MSX2: 3-1; MSX2+: 3-3). The one without a disk keeps that subslot empty, so the disk ROM
       can come in as `-ext zerobas-disk`.
   zerobas_CBIOS_MSXTR[_<REGION>], zerobas_CBIOS_MSXTR[_<REGION>]_DISK
       the same for the turbo R, a build only zerobas's copy of C-BIOS has: the MSX2+ machine of that country with the turbo R's
-      own chips added (openMSX bundles no C-BIOS turbo R).
+      own chips added.
   National_CF-3300_ZEROBASDISK
       a differential rig, not a variant: the CF-3300 reference with its disk ROM swapped for zerobas's.
   extensions/zerobas-disk
@@ -53,9 +53,10 @@ DISK_ROM = os.path.join(BUILD, "disk.rom")
 # the country whose main ROM is main.rom in build/<generation>/; the others are main_<country>.rom (tools/build_main.py --msx2)
 BUILT = {"MSX1": "EU", "MSX2": "EU", "MSX2+": "JP", "MSXTR": "JP"}
 CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
+CBIOS_CONFIGS = os.path.join(ROOT, "cbios", "configs", "openMSX")
 KANJI_ROM = os.path.join(CBIOS_BIN, "cbios_kanji.rom")
 
-# C-BIOS's main ROMs: (generation, region) -> openMSX's bundled config for it
+# C-BIOS's main ROMs: (generation, region) -> its machine file in CBIOS_CONFIGS
 STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
 # the ROM files the staging machines need from cbios/derived/bin (`make machines` builds them)
 CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
@@ -77,7 +78,26 @@ def basic_rom(gen: str, region: str) -> str:
     return os.path.join(BUILD, gen.lower(), ("msxtr" if gen == "MSXTR" else "main") + ("" if region == BUILT[gen] else "_" + (region.lower() or "int")) + ".rom")
 
 
-def bundled_name(gen: str, region: str) -> str:
+def shipped_name(path: str) -> str:
+    """the file name in the package of a ROM a machine names: C-BIOS's own name for the ROM in that place"""
+    for g in BUILT:
+        for r in ("", "EU", "JP", "BR"):
+            if path == (MAIN_ROM if (g, r) == ("MSX1", "EU") else basic_rom(g, r)):
+                return ("cbios_msxtr" if g == "MSXTR" else f"cbios_main_{g.lower()}") + (f"_{r.lower()}" if r else "") + ".rom"
+    for g in ("msx2", "msx2+"):
+        for f, name in (("logo.rom", "logo"), ("cbios-sub.rom", "sub")):
+            if path == os.path.join(BUILD, g, f):
+                return f"cbios_{name}_{g}.rom"
+    if path == LOGO_ROM:
+        return "cbios_logo_msx1.rom"
+    if path == DISK_ROM:
+        return "cbios_disk.rom"
+    if os.path.dirname(path) != CBIOS_BIN:
+        raise SystemExit(f"install_machines: no name for {path} in the package")
+    return os.path.basename(path)
+
+
+def config_name(gen: str, region: str) -> str:
     return "C-BIOS_" + gen + ("_" + region if region else "")
 
 
@@ -154,21 +174,20 @@ def retitle(xml: str, code: str, description: str) -> str:
     for tag, value in (("manufacturer", "zerobas"), ("code", code), ("description", description)):
         head, n = re.subn(rf"<{tag}>[^<]*</{tag}>", f"<{tag}>{value}</{tag}>", head, count=1)
         if n != 1:
-            raise SystemExit(f"install_machines: no <{tag}> in a bundled C-BIOS config's <info>")
+            raise SystemExit(f"install_machines: no <{tag}> in a C-BIOS machine file's <info>")
     return head + sep + rest
 
 
-def staging(bundled: str, gen: str, region: str) -> tuple[str, str, int]:
-    """(the machine without a disk, the one with it, the disk's subslot) from a bundled C-BIOS config"""
-    xml = open(bundled).read()
-    xml = re.sub(r"\s*<sha1>[0-9a-f]+</sha1>", "", xml)
+def staging(gen: str, region: str) -> tuple[str, str, int]:
+    """(the machine without a disk, the one with it, the disk's subslot) from C-BIOS's own machine file"""
+    config = config_name(gen, region) + ".xml"
+    xml = open(os.path.join(CBIOS_CONFIGS, config)).read()
+    xml = re.sub(r"\s*<!--sha1:[^>]*-->", "", xml)
 
     def repoint(m):
         f = os.path.basename(m.group(1))
-        if f == "cbios_sub.rom":        # openMSX's bundled configs name one sub-ROM for the MSX2 and the MSX2+
-            f = f"cbios_sub_{gen.lower()}.rom"
         if f not in CBIOS_ROMS:
-            raise SystemExit(f"install_machines: {os.path.basename(bundled)} wants {f}, which is not among "
+            raise SystemExit(f"install_machines: {config} wants {f}, which is not among "
                              f"the C-BIOS ROMs this tool installs (CBIOS_ROMS)")
         return f"<filename>{os.path.join(CBIOS_BIN, f)}</filename>"
     xml = re.sub(r"<filename>([^<]+)</filename>", repoint, xml)
@@ -212,40 +231,7 @@ def with_basic(xml: str, gen: str, region: str, disk: bool) -> str:
             raise SystemExit(f"install_machines: {xml.count(old)} x {rom} in the {gen} {region} staging machine, want 1")
         xml = xml.replace(old, new)
     return retitle(xml, f"zerobas {gen} {region}".rstrip() + (", disk" if disk else ""),
-                   f"a test machine: zerobas's BASIC on C-BIOS's {gen}" + (", with zerobas's disk ROM." if disk else "."))
-
-
-def kanji(xml: str, levels: int) -> str:
-    """a machine with our kanji font (cbios/tools/kanji_font.py): JIS level 1 at ports $D8-$D9, level 2 at $DA-$DB. The
-    HB-F900 has the first only, the MSX2+ and turbo R references both. How level 2 is reached is as on the FS-A1WSX"""
-    dev = f"""    <Kanji id="Kanji ROM">
-      <rom>
-        <filename>{KANJI_ROM}</filename>
-        <window base="0x0" size="0x{levels * 0x20000:X}"/>
-      </rom>
-      <io base="0xD8" num="2" type="O"/>
-      <io base="0xD9" num="1" type="I"/>
-""" + ("""      <io base="0xDA" num="2" type="O"/>
-      <io base="0xDB" num="1" type="I"/>
-      <level_2_via>interlocked_write_read</level_2_via>
-""" if levels == 2 else "") + "    </Kanji>\n\n  </devices>"
-    if xml.count("  </devices>") != 1 or "<Kanji" in xml:
-        raise SystemExit("install_machines: a Japanese staging machine with no place for the kanji font, or with one already")
-    return xml.replace("  </devices>", dev)
-
-
-def kanji_driver(xml: str) -> str:
-    """an MSX2+ with the ROM for CALL KANJI, behind the sub-ROM in the same slot, as on every MSX2+ and turbo R reference"""
-    xml, n = re.subn(r'( *)<ROM id="C-BIOS Sub ROM">.*?</ROM>\n', lambda m: m.group(0) + f"""{m.group(1)}<ROM id="C-BIOS Kanji Driver">
-{m.group(1)}  <mem base="0x4000" size="0x8000"/>
-{m.group(1)}  <rom>
-{m.group(1)}    <filename>{os.path.join(CBIOS_BIN, "cbios_kanji_driver.rom")}</filename>
-{m.group(1)}  </rom>
-{m.group(1)}</ROM>
-""", xml, flags=re.S)
-    if n != 1 or xml.count("Kanji Driver") != 1:
-        raise SystemExit(f"install_machines: {n} sub-ROMs in an MSX2+ staging machine, want 1, or a kanji driver already")
-    return xml
+                   f"zerobas's BASIC on C-BIOS's {gen}" + (", with zerobas's Disk BASIC and one disk drive." if disk else ", without a disk drive."))
 
 
 # What the RAM holds at power-on, repeated over all of it: as openMSX has it for the reference machine of the generation (VG-8020,
@@ -280,7 +266,7 @@ def rensha(xml: str) -> str:
 
 
 def turbor(xml: str, region: str) -> str:
-    """a turbo R from the MSX2+ staging machine of the same country (openMSX bundles no C-BIOS turbo R): the S1990 with the R800, the
+    """a turbo R from the MSX2+ staging machine of the same country: the S1990 with the R800, the
     engine chip T9769C (one more wait at the VDP's ports on the Z80), the R800's timer, the pause port, the PCM, the memory chip and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
     numbers are those of openMSX's own turbo R configs. The disk controller stays the WD2793 our disk ROM drives."""
     country = "_" + region.lower() if region else ""
@@ -405,33 +391,14 @@ STALE = ("C-BIOS_MSX1*_BASIC*.xml", "C-BIOS_MSX1*_REPACK_*.xml", "C-BIOS_MSX1*_T
          "ZEROBAS_MAIN_EU_PROBE.xml", "ZEROBAS_OVF_PROBE.xml")
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dry-run", action="store_true", help="list what would be written")
-    ap.add_argument("--only", help="comma-separated machine names (default: every one)")
-    a = ap.parse_args()
-    only = set(a.only.split(",")) if a.only else None
-
-    if not os.environ.get("OPENMSX_USER_DATA") and os.path.isfile(os.path.join(ROOT, ".git")):
-        sys.exit(f"install_machines: {ROOT} is a linked worktree and OPENMSX_USER_DATA is not set -- run it "
-                 "through tools/agent_wt.py NAME -- make machines, never into ~/.openMSX")
-    share_machines = os.path.join(openmsx_paths.find_share(), "machines")
-    user_share = openmsx_paths.find_user_share()
-    machines = os.path.join(user_share, "machines")
-
+def every_machine() -> tuple[dict[str, str], dict[str, str]]:
+    """(name -> machine file, name -> a remark) of every variant, from this repository alone"""
     out: dict[str, str] = {}
     notes: dict[str, str] = {}
     out["zerobas_MSX1_EU"] = product(False)
     out["zerobas_MSX1_EU_DISK"] = product(True)
     for gen, region in STAGING:
-        bare, with_disk, sub = staging(os.path.join(share_machines, bundled_name(gen, region) + ".xml"),
-                                       gen, region)
-        if gen == "MSX2+":
-            bare, with_disk = kanji_driver(bare), kanji_driver(with_disk)
-        if gen == "MSX2+" or (gen, region) == ("MSX2", "JP"):
-            bare, with_disk = (kanji(x, 1 if gen == "MSX2" else 2) for x in (bare, with_disk))
-        if (gen, region) == ("MSX2+", "JP"):
-            bare, with_disk = rensha(bare), rensha(with_disk)
+        bare, with_disk, sub = staging(gen, region)
         out[staging_name(gen, region, False)] = bare
         out[staging_name(gen, region, True)] = with_disk
         notes[staging_name(gen, region, True)] = f"disk in 3-{sub}"
@@ -447,6 +414,24 @@ def main() -> int:
     for name in out:
         gen = re.match(r"zerobas_(?:CBIOS_)?(MSXTR|MSX2\+|MSX2P|MSX2|MSX1)(?:_|$)", name).group(1).replace("2P", "2+")
         out[name] = ram_start(out[name], gen)
+    return out, notes
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dry-run", action="store_true", help="list what would be written")
+    ap.add_argument("--only", help="comma-separated machine names (default: every one)")
+    a = ap.parse_args()
+    only = set(a.only.split(",")) if a.only else None
+
+    if not os.environ.get("OPENMSX_USER_DATA") and os.path.isfile(os.path.join(ROOT, ".git")):
+        sys.exit(f"install_machines: {ROOT} is a linked worktree and OPENMSX_USER_DATA is not set -- run it "
+                 "through tools/agent_wt.py NAME -- make machines, never into ~/.openMSX")
+    share_machines = os.path.join(openmsx_paths.find_share(), "machines")
+    user_share = openmsx_paths.find_user_share()
+    machines = os.path.join(user_share, "machines")
+
+    out, notes = every_machine()
     out["National_CF-3300_ZEROBASDISK"] = cf3300_rig(share_machines)
     if only:
         unknown = only - set(out)
