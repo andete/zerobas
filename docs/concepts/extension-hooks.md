@@ -124,6 +124,8 @@ the hooks of this page in the same order, but:
   only look, and return with a plain `RET`.
 - zerobas does not call H.ISFL and H.OUTD for the characters the line editor shows
   while you type.
+- zerobas does not call H.GEND (`$FEC6`), which the references call before each action on `GRP:`, `CRT:` and `LPT:`, nor H.SCNE
+  (`$FF98`), which they call for each item of a line that `RENUM` looks at.
 - H.FRET (`$FF9D`), which the references call after nearly every expression, is only
   called for a string that is used up.
 
