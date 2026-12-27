@@ -18,4 +18,4 @@
         2. cells the references do not have: the transfer in progress (`$F314`-`$F31A`) and the disk's layout (`$F2B9`-`$F2C3`). These need room.
         3. the cells not found: measure in the middle of a call.
       ✅ dos2.rom (2026-12-27): `$F230`-`$F237` are free. Joost allowed a log of the addresses 2.20 writes in `$F1C9`-`$F37F` ([dos2k_writes_220.out](../../evidence/dos2k_writes_220.out)): after its INIT it
-        never writes those eight. What we had there follows from `$F34D` or is in the kernel's own memory. `$F200`-`$F20B` between INIT and the first H.RUNC stay ours: the addresses do not tell where 2.20 has them.
+        never writes those eight. What we had there follows from `$F34D` or is in the kernel's own memory. `$F200`-`$F20B` between INIT and the first H.RUNC stay ours, approved by Joost (2026-12-27): the addresses do not tell where 2.20 has them.
