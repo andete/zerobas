@@ -504,7 +504,7 @@ def search(m, smap, files):
             l2, h2 = run_of(qa, qa[-1])
             ev = qa[l2:h2 + 1]
             tail = trial[nb][2][-1] if trial[nb][2] else None
-            if any(i in fixed or i in run or i == a for i in ev) or tail is None or tail not in smap:
+            if any(i in fixed or i in in_span or i in run or i == a for i in ev) or tail is None or tail not in smap:
                 return "does not fit, even passing blocks on"
             del qa[l2:h2 + 1]
             carry(ev, fl[tail])
