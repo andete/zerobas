@@ -108,7 +108,7 @@ RESIDENT  equ KSTACK
 VARTOP    equ 0EFB2h - SHIFT    ; the end of the mapper variable table: the 0 behind its last entry
 DTA       equ 0EFB4h - SHIFT    ; the disk transfer address at the start; 512 bytes
 JUMPTAB   equ 0F200h
-OLDRUNC   equ JUMPTAB           ; between INIT and the start: H.RUNC as INIT found it
+OLDRUNC   equ JUMPTAB           ; between INIT and the start (approved by Joost): H.RUNC as INIT found it
 OLDTIMI   equ JUMPTAB + 5       ; and H.TIMI
 HIMEM0    equ JUMPTAB + 10      ; and HIMEM
 

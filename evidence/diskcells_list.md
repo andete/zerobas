@@ -80,7 +80,7 @@ No cell of the references shows these after a call, and a cell in the middle of 
 - BASIC's stack pointer, its HIMEM, the slot registers, and whether BASIC or MSX-DOS runs are in the kernel's own memory above HIMEM;
 - the rest is in registers and on the stack.
 
-**Still a place of our own: `$F200`-`$F20B`**, between INIT and the first `H.RUNC` only: the earlier `H.RUNC` and `H.TIMI`, and HIMEM as INIT found it. The mapper's jump table comes over them. 2.20 writes the whole range at that
+**A place of our own, approved by Joost (2026-12-27): `$F200`-`$F20B`**, between INIT and the first `H.RUNC` only: the earlier `H.RUNC` and `H.TIMI`, and HIMEM as INIT found it. The mapper's jump table comes over them. 2.20 writes the whole range at that
 time, so the addresses do not tell where it keeps these.
 
 The rest between `$E61A` and `$F1C9` is the kernel's own memory, on 2.20 as well. It is not published, and was not read there.
