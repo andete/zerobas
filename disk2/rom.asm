@@ -22,9 +22,11 @@
 ; INIT, from the ROM scan. The first disk ROM is the master, and counts in DEVICE that it is there; the disk ROMs after it see that, and
 ; only add their drives to DRVTBL (evidence/dos2k_slave_which.out). As kernel 2.20: it takes the memory from $F1C9, and claims H.RUNC. The
 ; kernel is put in place from there, when every ROM has had its turn: a turbo R has by then copied its ROMs to the RAM's highest segments.
+; Behind another disk ROM it does not count itself and takes no memory yet, but H.RUNC all the same: the kernel is the master then too, and the
+; other ROM a driver among the rest (evidence/dos2k_slave_late_220.out).
 init:   ld a,(DEVICE)
         or a
-        ret nz                  ; an earlier disk ROM is the master
+        ret m                   ; that ROM wants no others
         call dos1key
         ret z
         ld a,6
@@ -50,6 +52,9 @@ in_go:  di
         cp 8
         jp c,ram_off
         call ram_off
+        ld a,(DEVICE)
+        or a
+        jr nz,in_cells
         ld bc,NOTOP - INITTOP
         call stackdown          ; the disk ROMs after us move the stack too, and count on it being just below STKTOP
         call lower
@@ -64,12 +69,17 @@ in_go:  di
         ld (STKTOP),hl          ; BASIC sets it again after the scan
 in_stk: ld hl,DEVICE
         inc (hl)
-        ld hl,RAMAD0
-        ld b,MASTER + 1 - RAMAD0
-        call clear
         ld hl,DRVTBL
         ld b,20
         call clear
+        xor a
+in_cells:
+        push af                 ; Z: we are the first one
+        ld hl,RAMAD0
+        ld b,MASTER + 1 - RAMAD0
+        call clear
+        ld a,22h
+        ld (DOSVER),a           ; from here on already: a ROM after us can see it
         ld a,6                  ; CTRL held: no second drive on a single mechanism
         call SNSMAT
         and 2
@@ -85,6 +95,10 @@ in_stk: ld hl,DEVICE
         ld bc,3
         ldir
         ld hl,H_RUNC
+        pop af
+        jr z,in_runc
+        ld (hl),0C9h            ; the other disk ROM's start is not to run
+in_runc:
         ld de,OLDRUNC
         ld bc,5
         ldir
@@ -288,6 +302,20 @@ start:  push af
         ld de,H_RUNC
         ld bc,5
         ldir
+        ld hl,DRVTBL
+        ld bc,4 * 256
+st_cnt: ld a,(hl)
+        inc hl
+        inc hl
+        or a
+        jr z,st_none
+        inc c                   ; the disk ROMs with drives
+st_none:
+        djnz st_cnt
+        ld a,(DEVICE)
+        cp c
+        ld bc,0
+        jr z,st_dev             ; the first of them was before us
         ld hl,DRVINT + 3        ; the disk ROMs counted us as the first one; we have no drives, so the first of them is number 0 in DRVTBL,
         ld de,DRVINT            ; and it is by that number that they look here (evidence/dos2k_slave_two_220.out)
         ld c,9
@@ -299,6 +327,7 @@ start:  push af
         ld (hl),a
         inc hl
         ld (hl),a
+st_dev: xor a
         ld (DEVICE),a
         ld (TWODRV),a
         ld a,(MSXVER)

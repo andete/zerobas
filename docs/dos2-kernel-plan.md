@@ -120,8 +120,8 @@ Where a measurement differs from System 2.00:
 
 - **The boot sector is called twice**, on all three kernels: with carry clear, and, when no MSXDOS2.SYS was started, again with carry set. System 2.00 says
   never with carry set. That second call is how an MSX-DOS 1 disk gets started. At both calls DE = `$F368`, HL = `$F323`; SP = `$C1FC`, then `$C1FE`.
-- **MSXDOS2.SYS is looked for on A: only.** With the file on B: alone, a two-drive machine with 2.20 starts Disk BASIC, with an empty disk in A: and with
-  none; `FILES"B:"` shows the file. System 2.00 says every drive is tried.
+- **MSXDOS2.SYS is looked for on the first drive of each disk ROM only** ([dos2k_startdrive_220.out](../evidence/dos2k_startdrive_220.out)). With the file on B: alone, a
+  two-drive machine with 2.20 starts Disk BASIC, with an empty disk in A: and with none; `FILES"B:"` shows the file. System 2.00 says every drive is tried.
 - **`VOL_ID` counts at offset 20h**, not at 40h as in System 3.7 (section (e)).
 - A disk whose first byte is not `$EB` does not start MSXDOS2.SYS either; it starts Disk BASIC 2.01. (`$E9` was not tried.)
 - Keys: SHIFT leaves out all disk ROMs. CTRL starts normally, with 21 bytes more free on the turbo R.

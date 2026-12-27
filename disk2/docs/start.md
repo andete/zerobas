@@ -5,15 +5,15 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The start
 
-The ROM needs a memory mapper of 128 KB or more in the slot that holds page 3, and to be the first disk ROM. Otherwise it changes nothing. Mappers in other slots are used as well, for programs and the RAM disk.
+The ROM needs a memory mapper of 128 KB or more in the slot that holds page 3, and no disk ROM before it that wants to be alone. Otherwise it changes nothing. Mappers in other slots are used as well, for programs and the RAM disk.
 
 One difference: 2.20 makes the largest mapper the primary one and moves page 3 there. Ours stays with the one in page 3.
 
 ```mermaid
 flowchart TD
-    A["ROM scan: INIT ($4002)"] --> B{"DEVICE = 0 and<br>8 segments or more?"}
+    A["ROM scan: INIT ($4002)"] --> B{"DEVICE below 80h and<br>8 segments or more?"}
     B -- no --> C["return: no DOS 2"]
-    B -- yes --> D["HIMEM down to $F1C9, DEVICE = 1<br>EXTBIO valid (HOKVLD bit 0)<br>H.RUNC = ours"]
+    B -- yes --> D["DEVICE = 0: HIMEM down to $F1C9, DEVICE = 1<br>always: $F313 = 22h, EXTBIO valid (HOKVLD bit 0),<br>H.RUNC = ours"]
     D --> E["the other ROMs' INIT:<br>a disk ROM adds its drives to DRVTBL"]
     E --> F["BASIC's first H.RUNC"]
     F --> G["H.RUNC given back, DEVICE = 0, HIMEM down again<br>page-3 part, jump table and variable table written<br>kernel copied to its segment"]
@@ -58,7 +58,7 @@ Evidence: [dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out), [trbasicc
 
 ## Beside other disk ROMs
 
-The first disk ROM is the master. The others only lend their drivers. The cell DEVICE (`$FD99`) tells them apart, measured with a cartridge of our own that leaves
+The MSX-DOS 2 ROM is the master, wherever it is. The others only lend their drivers. Without it the first disk ROM is the master. The cell DEVICE (`$FD99`) tells them apart, measured with a cartridge of our own that leaves
 values behind ([dos2k_slave_which.out](../../evidence/dos2k_slave_which.out)):
 
 | DEVICE when a disk ROM starts | The disk ROMs of the NMS 8250 and the HB-F700P |
@@ -66,6 +66,16 @@ values behind ([dos2k_slave_which.out](../../evidence/dos2k_slave_which.out)):
 | 0 | the ROM is the master and claims `H.RUNC` |
 | 1-7Fh | it adds its drives and its slot to DRVTBL (`$FB21`), takes some memory below `HIMEM`, and adds 1 to DEVICE |
 | 80h-FFh | it does nothing |
+
+**Behind another disk ROM** kernel 2.20 takes over, and so does ours ([dos2k_slave_late_220.out](../../evidence/dos2k_slave_late_220.out)). At INIT it does not count
+itself, takes no memory and leaves DRVTBL as it is, but it claims `H.RUNC`: the first ROM's own start never runs. That ROM keeps A: and B:. It stays out only when DEVICE is 80h or
+more. That is what zerobas's `disk.rom` leaves there, so with that ROM in a lower slot the machine starts with Disk BASIC 1.0.
+
+DRVINT (`$FB29`) has three bytes per disk ROM: the slot and the address of the timer routine it found in `H.TIMI`. The ROMs count the kernel's as number 0 when it came first. At `H.RUNC`
+the kernel then moves the table one entry down, so that its numbers are those of DRVTBL.
+
+**The start drive** is the first drive of a disk ROM, in DRVTBL's order: the first of those with a readable disk whose boot sector begins with EBh or E9h, else A:
+([dos2k_startdrive_220.out](../../evidence/dos2k_startdrive_220.out)). On an NMS 8255 with one more interface in a lower slot these are A: and C:.
 
 What such a ROM expects from its master:
 
