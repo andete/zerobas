@@ -834,10 +834,9 @@ diskbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) machines
 	        --machine $(MACHINE_DISK) \
 	        $(if $(ONLY),--only '$(ONLY)',--skip '$(DISKBASIC_DOS_VERBS)')
 
-# The two Disk-BASIC verbs whose round trip boots the MSX-DOS disk (BDOS RDBLK / WRBLK), on both machines:
-# local until that disk can be public.
+# The two Disk-BASIC verbs whose round trip boots the MSX-DOS disk (BDOS RDBLK / WRBLK), on both machines.
 diskbasic-dos-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) machines
-	python3 probes/disk/diskbasic_acceptance.py \
+	ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 probes/disk/diskbasic_acceptance.py \
 	        --machine $(MACHINE_DISK) --only '$(DISKBASIC_DOS_VERBS)'
 
 # --- FAT-primitive ERROR-disposition gate (the half diskbasic-acceptance misses) --
