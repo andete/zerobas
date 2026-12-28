@@ -3079,6 +3079,7 @@ pad-acceptance: machines
 	python3 probes/bios/pad_replay.py
 zerobas-dos-acceptance: machines $(ZEROBAS_DOS_DSK) $(DISK_TEST_DSK)
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_dossession.py
+	python3 -u evidence/dosbasic_name_probe.py --check $(ZEROBAS_DOS_DSK) zerobas_MSX1_DISK zerobas_MSX2_EU_DISK zerobas_MSX1_DISK+zerobas-disk
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_bufinctl.py
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_ctlout.py
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/fmtdos_acceptance.py

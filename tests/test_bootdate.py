@@ -55,8 +55,8 @@ OWN_ROWS = [
 
 DOS_SIG = ord("D") | ord("S") << 8
 DOS_TRY = ord("D") | ord("T") << 8
-MARK_BA = ord("B") | ord("A") << 8
-MARK_BD = ord("B") | ord("D") << 8
+MARK_BS = ord("B") | ord("S") << 8     # $4022 from MSX-DOS
+MARK_BT = ord("B") | ord("T") << 8     # from a boot loader
 MARK_BB = ord("B") | ord("B") << 8     # D-BASENTRUN: $4022 from a running program
 
 
@@ -110,7 +110,7 @@ def run():
             check(ok, f"{tag}{text!r:12s} -> A={cpu.a:02X} {shown} (want {exp})")
 
     # --- the question: keys in, the screen bytes and the date out -----------
-    def ask(keys, start_mark=MARK_BD, autoexec=False):
+    def ask(keys, start_mark=MARK_BT, autoexec=False):
         m.poke_w(days_at, BOOT_DAYS)
         # AUTOEXEC.BAS's lookup (auto_find -> hk_srcfind): CF = 1 not found, 0 found
         def srcfind(mach):
@@ -138,33 +138,33 @@ def run():
     prompt = "\r\nEnter date (M-D-Y):"       # CR LF first: the VG-8020's top row stays blank
     scr, nini, left = ask("1-2-90\r")
     check(scr == cls + prompt and nini == 0 and days() == days_of((1990, 1, 2))
-          and mark() == 0 and not left,
-          f"BD + '1-2-90': screen {scr!r}, INITXT x{nini}, mark {mark():04X} "
+          and mark() & 255 == 0 and not left,
+          f"BT + '1-2-90': screen {scr!r}, INITXT x{nini}, mark {mark():04X} "
           "(want the prompt (the editor echoes), 1990-01-02, the mark cleared)")
     scr, nini, left = ask("\r")
-    check(scr == cls + prompt and nini == 0 and days() == BOOT_DAYS and mark() == 0,
-          f"BD + RETURN: screen {scr!r}, date kept {days() == BOOT_DAYS}")
+    check(scr == cls + prompt and nini == 0 and days() == BOOT_DAYS and mark() & 255 == 0,
+          f"BT + RETURN: screen {scr!r}, date kept {days() == BOOT_DAYS}")
     scr, nini, left = ask("13-2-90\r\r")
     check(scr == cls + prompt + "\nInvalid date" + prompt
           and days() == BOOT_DAYS and nini == 0,
-          f"BD + '13-2-90', RETURN: screen {scr!r} (want Invalid date right under the line -- the "
+          f"BT + '13-2-90', RETURN: screen {scr!r} (want Invalid date right under the line -- the "
           "editor ends it with a CR -- and the prompt again, the screen cleared once, no INITXT)")
     scr, nini, left = ask("1" * 30 + "\r\r")
     check(scr == cls + prompt + "\nInvalid date" + prompt and days() == BOOT_DAYS,
-          f"BD + 30 digits: screen {scr!r} (want Invalid date)")
+          f"BT + 30 digits: screen {scr!r} (want Invalid date)")
     m.poke(m.addr("DISK_FCB_NAME"), b"\0" * 11)
-    m.poke_w(req_at, MARK_BD)
+    m.poke_w(req_at, MARK_BT)
     scr, nini, left = ask("", autoexec=True)
     fcb = bytes(m.mem[m.addr("DISK_FCB_NAME"):m.addr("DISK_FCB_NAME") + 11])
-    check(scr == "" and nini == 0 and mark() == 0 and days() == BOOT_DAYS
+    check(scr == "" and nini == 0 and mark() & 255 == 0 and days() == BOOT_DAYS
           and fcb == b"AUTOEXECBAS",
-          f"BD + an AUTOEXEC.BAS on the disk: screen {scr!r}, INITXT x{nini}, mark "
+          f"BT + an AUTOEXEC.BAS on the disk: screen {scr!r}, INITXT x{nini}, mark "
           f"{mark():04X}, looked up {fcb!r} (want no question -- both references, any "
           "size -- and the mark cleared)")
-    m.poke_w(req_at, MARK_BA)
-    scr, nini, left = ask("", start_mark=MARK_BA)
+    m.poke_w(req_at, MARK_BS)
+    scr, nini, left = ask("", start_mark=MARK_BS)
     check(scr == "" and nini == 0 and mark() == DOS_SIG,
-          f"BA (MSX-DOS's BASIC): screen {scr!r}, mark {mark():04X} (want no question, "
+          f"BS (MSX-DOS's BASIC): screen {scr!r}, mark {mark():04X} (want no question, "
           "DOS_SIG)")
 
     # --- the marks -----------------------------------------------------------
@@ -174,7 +174,7 @@ def run():
           f"BB (a running program's $4022): screen {scr!r}, mark {mark():04X} (want no "
           "question, the mark kept for the AUTOEXEC.BAS check, which skips it once)")
 
-    for val, want_z in ((MARK_BA, True), (MARK_BD, True), (MARK_BB, True), (DOS_SIG, False),
+    for val, want_z in ((MARK_BS, True), (MARK_BT, True), (MARK_BB, True), (DOS_SIG, False),
                         (DOS_TRY, False), (0, False)):
         m.poke_w(req_at, val)
         cpu = m.call("basent_pending")
@@ -188,15 +188,28 @@ def run():
     entered = []
     m.trap(sb, lambda mach: entered.append("wipe"))
     m.trap(keep_at, lambda mach: entered.append("keep"))
-    for val, want, how in ((DOS_SIG, MARK_BA, "wipe"), (DOS_TRY, MARK_BD, "keep"),
+    for val, want, how in ((DOS_SIG, MARK_BS, "wipe"), (DOS_TRY, MARK_BT, "keep"),
                            (0, MARK_BB, "keep"), (0x1234, MARK_BB, "keep"),
-                           (ord("D") | ord("X") << 8, MARK_BB, "keep")):
+                           (DOS_SIG & 0xFF00, MARK_BB, "keep")):    # Disk BASIC's start leaves 0 in the first byte
         m.poke_w(req_at, val)
         entered.clear()
         m.call("basent_body")
         check(mark() == want and entered == [how],
               f"$4022 with mark {val:04X}: mark {mark():04X}, hooks {entered} "
               f"(want {want:04X}, {how})")
+    # what was typed behind MSX-DOS's BASIC goes along behind the copy, a 0 after it; a length byte of $FF
+    # (a boot loader's $0080 can hold anything) copies 256 bytes and no more
+    tail = sb + m.addr("basent_tramp_end") - m.addr("basent_tramp")
+    for start, text in ((DOS_SIG, b"\x0a HELLO.BAS"), (DOS_SIG, b"\x00"), (DOS_TRY, b"\xff" + bytes(range(1, 256)))):
+        for i in range(600):
+            m.mem[tail + i] = 0xEE
+        for i, b in enumerate(text + b"\r"):
+            m.mem[0x80 + i] = b
+        m.poke_w(req_at, start)
+        m.call("basent_body")
+        got = bytes(m.mem[tail + i] for i in range(600))
+        check(got == (text + b"\x00").ljust(600, b"\xee"),
+              f"the text behind BASIC, {len(text)} bytes: goes along with a 0 behind it and nothing after")
     # --- D-BASENTRUN's other half: the boot code's FIRST call (Cy = 0) runs under
     # DOS_TRY too, so a boot loader falling back to $4022 from it is asked the date
     # (facdemo5) -- and boot_back clears the mark when the code returned ------------

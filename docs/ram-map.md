@@ -162,7 +162,7 @@ second one is the question a per-component map cannot answer.
 | `$F337` | 1 B | `disk` | `HOLD_K` | the held key (CONST, or console output, took it from the BIOS buffer) (1 B) |  |
 | `$F338` | 1 B | `disk` | `CLK_FOUND` | $FF: the clock chip is there, 0: not (1 B). The references' cell and values; |  |
 | `$F33B` | 2 B | `disk` | `DATE_DAYS` | the DOS date: a day count since 1980-01-01, where the CF-3300 keeps it (1461 = 1984-01-01 from boot) (2 B) |  |
-| `$F33D` | 2 B | `disk` | `BASENT_REQ` | 'B','A' while BASENT restarts BASIC from MSX-DOS, 'B','D' from a boot loader's fallback: disk INIT then keeps the DOS date and skips the DOS boot; 'B… |  |
+| `$F33D` | 2 B | `disk` | `BASENT_REQ` | 'B','S' while BASENT restarts BASIC from MSX-DOS, 'B','T' from a boot loader's fallback, 'B','B' from a program: disk INIT then keeps the DOS date an… |  |
 | `$F33F` | 1 B | `disk` | `DSK_CURDRV` | the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B) |  |
 | `$F340` | 1 B | `disk` | `DOS_F340` | disk work-area flag the kernel reads at init (§8.33); $00 = ok (1 B) |  |
 | `$F341` | 4 B | `disk` | `RAMAD0` | RAM-slot id per page ($F341-$F344), MSX2 TH work area |  |

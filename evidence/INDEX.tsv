@@ -3046,8 +3046,9 @@ evidence/dos2k_undel_fib.out	c59c93bf3221	probes/dos2/dos2undel.py	; -machine Ph
 evidence/dos2k_vect.out	8c64c6ea4fab	probes/dos2/dos2vect.py	; repeated with --cells		stated	file
 evidence/dos2k_writes_220.out	5c65bafc5cc8	probes/dos2/dos2kwrites.py	; which addresses only, no values		stated	file
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
-evidence/dosbasic_name_probe.py					n/a	
-evidence/dosbasic_name_ref.out		evidence/dosbasic_name_probe.py	DOS-DISK National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Philips_VG_8020+Philips_NMS_1200		stated	file
+evidence/dosbasic_name_gt.out		evidence/dosbasic_name_probe.py	DOS-DISK Panasonic_FS-A1GT, one command per session (its start-up takes longer than the time between two commands)		stated	file
+evidence/dosbasic_name_probe.py	d7873ed2f0ec				n/a	
+evidence/dosbasic_name_ref.out	d7873ed2f0ec	evidence/dosbasic_name_probe.py	DOS-DISK National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Philips_VG_8020+Philips_NMS_1200		stated	file
 evidence/doscells.out	dd10a9a9c3fb	probes/dos2/doscells.py	National_CF-3300 Philips_VG_8020,-ext,Sony_HBD-F1	National_CF-3300	stated	file
 evidence/doscells_ours.out	17010e2044a6	probes/dos2/doscells.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK	zerobas_MSX1_EU_DISK	stated	file
 evidence/dosctlc_probe.py	227888223244				n/a	

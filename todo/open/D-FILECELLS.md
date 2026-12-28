@@ -16,4 +16,7 @@
         so DSKIO keeps a copy, DSK_MEDIA ($F2F0; it was at $F313, the published MSX-DOS version cell). As the references
         do it: the FAT layer passes the DPB's byte, and the 0 rule goes. DSKIO still needs a byte during a transfer;
         where theirs has it is not measured. It takes room in the disk ROM.
+      📏 **2026-12-28:** a program started with `RUN"HELLO.BAS` finds a drive number and the name in its 8.3 form in `BUF`, from `$F568`, on the CF-3300, the
+        VG-8020 + NMS 1200, the NMS 8250 and the FS-A1WSX ([dosbasic_name_ref.out](../../evidence/dosbasic_name_ref.out)). Ours makes that block in `DISK_FCB`, `$EF9B`.
+      🧭 **JOOST 2026-12-28:** "We probably still use some own inventions and it would be good to match the references where possible."
       📏 **2026-12-27:** the job of most of these reference cells is measured: [diskcells_list.md](../../evidence/diskcells_list.md) (D-DOS2KCELLS). Left here: Disk BASIC's own cells in `$EF9B`-`$F09D`.

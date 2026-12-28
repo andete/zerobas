@@ -1,0 +1,18 @@
+# command: python3 evidence/dosbasic_name_probe.py DOS-DISK Panasonic_FS-A1GT, one command per session (its start-up takes longer than the time between two commands)
+# DOS-DISK: a 720 KB disk with Microsoft's MSX-DOS 1.03 / COMMAND 1.08. The machine emulated in openMSX. BUF+9 on is hex.
+## Panasonic_FS-A1GT
+  BASIC                            Ok
+  BASIC HELLO.BAS                  0 0 C9 52 55 4E 22 48 45 4C 4 | C 4F 2E 42 41 53 | HELLO RAN | Ok
+  BASIC   HELLO.BAS                0 0 C9 52 55 4E 22 48 45 4C 4 | C 4F 2E 42 41 53 | HELLO RAN | Ok
+  basic hello.bas                  0 0 C9 52 55 4E 22 68 65 6C 6 | C 6F 2E 62 61 73 | HELLO RAN | Ok
+  BASIC HELLO                      File not found | Ok
+  BASIC NOPE.BAS                   File not found | Ok
+  BASIC A:HELLO.BAS                0 0 C9 52 55 4E 22 41 3A 48 4 | 5 4C 4C 4F 2E 42 41 53 | HELLO RAN | Ok
+  BASIC HELLO.BAS FOO              0 0 C9 52 55 4E 22 48 45 4C 4 | C 4F 2E 42 41 53 20 46 4F 4F | HELLO RAN | Ok
+  BASIC HELLO.BAS                  0 0 C9 52 55 4E 22 48 45 4C 4 | C 4F 2E 42 41 53 20 | HELLO RAN | Ok
+  BASIC "HELLO.BAS"                Bad file name | Ok
+  BASIC AB.BAS,R                   Bad file name | Ok
+  BASIC AB.BAS:PRINT 5             Bad file name | Ok
+  BASIC/HELLO.BAS                  Bad file name | Ok
+  BASIC 1234567890123456789012     Bad file name | Ok
+  BASIC AUTOEXEC.BAS               AUTO RAN | Ok

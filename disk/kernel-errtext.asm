@@ -142,36 +142,37 @@ hrunc_tail:
                 ret     z
                 call    cart_basic          ; a cartridge's BASIC program: the host runs it, without a banner and
                 ret     nz                  ; without AUTOEXEC.BAS (evidence/bootorder_probe.out)
-                ; BUF+9 := 0, RUN"AUTOEXEC.BAS, 0 and the trampoline behind it (BASIC reads to the 0), for either
-                ; host, as the references' hand-over; the quote zeroed (plain RUN) when there is no AUTOEXEC.BAS, and
-                ; once after a running program's restart ('B','B' -- the only mark INIT leaves standing -- cleared
-                ; here: the CF-3300 does not run it again then).
-                ; Evidence: evidence/AE_autoexec_ref.out, evidence/basent_autoexec.out.
+                ; BUF+9 := 0, RUN"AUTOEXEC.BAS, 0 (BASIC reads to the 0), for either host, as the references' hand-over;
+                ; the quote zeroed (plain RUN) when there is no AUTOEXEC.BAS, and after a running program's restart (the
+                ; mark 'B','B'). From MSX-DOS ('D','S') what was typed behind BASIC takes the name's place, its leading
+                ; spaces skipped, and without any it is a plain RUN. The mark counts once: it is cleared here.
+                ; Evidence: evidence/AE_autoexec_ref.out, evidence/basent_autoexec.out, evidence/dosbasic_name_ref.out.
                 call    put_block
                 dw      ho_tpl_end - ho_tpl, LINEBUF + 9
 ho_tpl:         db      0, "RUN", '"', "AUTOEXEC.BAS", 0
-ho_tramp:                                   ; runs in BUF (page 3): ENASLT takes page 1 from us
-                ld      a, (EXPTBL)         ; the main ROM's slot
-                ld      h, $40
-                call    ENASLT
-                ld      hl, LINEBUF + 9     ; the jump state both references leave:
-                ld      de, $000C           ; HL = BUF+9, DE = $000C, BC = $00F3, A = 0, Z, NC
-                ld      bc, $00F3
-                xor     a
-                jp      HO_RUNBUF
 ho_tpl_end:
-                call    basent_pending      ; Z: 'B','B'
+                call    basent_pending      ; Z: 'B','B'; else A = the mark's first byte
+                ld      hl, BASENT_REQ
+                ld      (hl), 0
+                jr      z, hrt_plain
+                cp      low DOS_SIG
                 jr      nz, hrt_find
+                ld      hl, SECTOR_BUF + (basent_tramp_end - basent_tramp) + 1  ; basent_body's copy, past the length
+                call    skip_sp
+                or      a
+                jr      z, hrt_plain
+                ld      de, LINEBUF + 9 + 5 ; behind the quote
+                ld      bc, 128
+                ldir
                 xor     a
-                ld      (BASENT_REQ + 1), a ; the mark, cleared
-                jr      hrt_plain
+                jr      hrt_line
 hrt_find:
                 call    auto_find           ; CF: no disk, a bad boot sector, or no AUTOEXEC.BAS; A = 0 when found
                 ld      hl, DSKCHG_CNT      ; the look-up's reads forgotten (CF kept): the first DSKCHG after
                 ld      (hl), 0             ; start-up reads the disk, as on the references
                 jr      nc, hrt_line
-                xor     a
 hrt_plain:
+                xor     a
                 ld      (LINEBUF + 9 + 4), a ; the quote: plain RUN
 hrt_line:
                 ld      hl, (TXTTAB)        ; the program area: both disk ROMs read the boot sector to $C000 -- on a
@@ -192,8 +193,7 @@ hrt_line:
                 ld      ix, HO_VERLINE
                 call    CALBAS              ; BASIC's version line (+ "Bytes free" on MSX1), and back
                 ld      hl, disk_banner     ; ours, under it, a CR LF first, as the references
-                call    hke_pr
-                jp      LINEBUF + 9 + (ho_tramp - ho_tpl)
+                jp      ho_run              ; printed, and BASIC runs the line
 ; hkd_ds -- `d,s` at HL (CHRGTR's state): the drive (0..2; 3.. Bad drive name, not a byte Illegal function call),
 ; selected, then `,`, then the sector. out DE = the sector, HL past it, A = (HL).
 hkd_ds:

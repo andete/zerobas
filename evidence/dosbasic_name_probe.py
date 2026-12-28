@@ -8,8 +8,10 @@ CLEAN-ROOM: typed commands and the text screen; the programs on the disk read BU
 python3 evidence/dosbasic_name_probe.py DOS-DISK MACHINE[+EXT]...   (a 720 KB MSX-DOS 1 boot disk; a copy of it is used)
 The disk gets AUTOEXEC.BAS (prints AUTO RAN), HELLO.BAS and AB.BAS: both print BUF+9 up to the 0 of the line, in hex, then their name.
 Each command line is typed at A> after a CALL SYSTEM. Output: per machine and command, the screen under the start-up lines.
+--check in front: which program ran, or the error, against the four machines in dosbasic_name_ref.out; exit 1 when one differs.
 """
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -40,6 +42,7 @@ def lister(name):
 def run(job):
     spec, disk, cmds = job
     m, *ext = spec.split("+")
+    two = ext and ("DISK" in m or m.startswith("Philips_NMS_8250"))  # two interfaces: the disk in both, whichever is A:
     with tempfile.TemporaryDirectory(prefix="dbn_") as d:
         img = bytearray(open(disk, "rb").read())
         fat12_add(img, "AUTOEXEC", "BAS", b'10 PRINT "AUTO RAN"\r\n\x1a')
@@ -62,7 +65,7 @@ def run(job):
             at += 12
         t += "after time %s { close $::o; exit }\n" % at
         open(d + "/t", "w").write(t)
-        cmd = [op.find_omsx(), "-machine", m] + [x for e in ext for x in ("-ext", e)] + ["-diska", d + "/a.dsk", "-script", d + "/t"]
+        cmd = [op.find_omsx(), "-machine", m] + [x for e in ext for x in ("-ext", e)] + ["-diska", d + "/a.dsk"] + (["-diskb", d + "/a.dsk"] if two else []) + ["-script", d + "/t"]
         try:
             subprocess.run(op.guarded(cmd), capture_output=True, timeout=110)
         except subprocess.TimeoutExpired:
@@ -76,7 +79,41 @@ def run(job):
         return spec, out
 
 
+def outcome(line):
+    """The program that ran or the error, from one line of the output; the bytes of BUF are left out."""
+    t = " ".join(line[35:].replace("|", " ").split())
+    m = re.search(r"^([0-9A-F ]*(?=HELLO RAN |AB RAN ))?(HELLO RAN |AB RAN |AUTO RAN |File not found |Bad file name )?Ok$", t)
+    return (m.group(2) or "") + "Ok" if m else "?? " + t
+
+
+def check(disk, machines):
+    want, name = {}, None
+    for l in open(os.path.join(R, "evidence/dosbasic_name_ref.out")):
+        if l.startswith("## "):
+            name = l[3:].strip()
+        elif l.startswith("  ") and name:
+            want.setdefault(name, []).append(outcome(l))
+    rows = list(want.values())
+    assert len(rows) == 4 and all(x == rows[0] and len(x) == len(CMDS) for x in rows), "the recorded machines disagree"
+    jobs = [(m, disk, CMDS[i:i + 5]) for m in machines for i in range(0, len(CMDS), 5)]
+    got = {}
+    with ThreadPoolExecutor(min(8, os.cpu_count() or 2)) as p:
+        for spec, out in p.map(run, jobs):
+            got.setdefault(spec, []).extend(out)
+    bad = 0
+    for m, out in got.items():
+        out += ["(nothing)"] * (len(CMDS) - len(out))
+        for c, l, w in zip(CMDS, out, rows[0]):
+            if outcome(l) != w:
+                bad += 1
+                print(f"FAIL {m}: {c!r}: {outcome(l)!r}, the originals {w!r}")
+    print(f"dosbasicname: {len(got) * len(CMDS) - bad} of {len(got) * len(CMDS)} commands as on the originals")
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--check":
+        sys.exit(check(sys.argv[2], sys.argv[3:]))
     jobs = [(m, sys.argv[1], CMDS[i:i + 5]) for m in sys.argv[2:] for i in range(0, len(CMDS), 5)]
     with ThreadPoolExecutor(8) as p:
         last = None

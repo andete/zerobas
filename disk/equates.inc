@@ -13,9 +13,9 @@ SYSTEM          equ     $F37D   ; SYSTEM sysvar: BDOS entry-point word
 ; page 0). MSX2 TH work area; that INIT populates them is confirmed by a
 ; black-box differential (provider-oracle-scope.md §8.8/§8.16). EXPTBL flags which
 ; primary slots are expanded (also declared in basic/sysvars.inc, same address).
-DOS_SIG         equ     'S'*256+'D' ; in BASENT_REQ, 'D','S' = MSX-DOS was booted (MSXDOS.SYS's $50A9 call sets it; the DOS -> BASIC restart keeps it); CALL SYSTEM refuses (5) without it
+DOS_SIG         equ     'S'*256+'D' ; in BASENT_REQ, 'D','S' = MSX-DOS was booted (MSXDOS.SYS's $50A9 call sets it)
 DOS_TRY         equ     'T'*256+'D' ; in BASENT_REQ, 'D','T' = a boot code is being run (dos_handoff), MSX-DOS not yet; a $4022 now is the boot loader's fallback, not A>BASIC
-BASENT_REQ      equ     $F33D   ; 'B','A' while BASENT restarts BASIC from MSX-DOS, 'B','D' from a boot loader's fallback: disk INIT then keeps the DOS date and skips the DOS boot; 'BA' leaves DOS_SIG in it, 'BD' asks the date and leaves 0 (2 B; a signature, so power-on RAM cannot match)
+BASENT_REQ      equ     $F33D   ; 'B','S' while BASENT restarts BASIC from MSX-DOS, 'B','T' from a boot loader's fallback, 'B','B' from a program: disk INIT then keeps the DOS date and skips the DOS boot; 'BT' asks the date and leaves 0 in the first byte, and so does hrunc_tail in the end (2 B; a signature, so power-on RAM cannot match)
 DATE_DAYS       equ     $F33B   ; the DOS date: a day count since 1980-01-01, where the CF-3300 keeps it (1461 = 1984-01-01 from boot) (2 B)
 DOS_F340        equ     $F340   ; disk work-area flag the kernel reads at init (§8.33); $00 = ok (1 B)
 DOS_F346        equ     $F346   ; disk work area: MSX-DOS has been booted -- CALL SYSTEM's gate (1 B)

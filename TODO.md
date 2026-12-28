@@ -21,14 +21,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 
-### TIER 2 (6)
+### TIER 2 (5)
 
 - [ ] **D-HOOKSET — About 40 hooks that both references call and our BASIC does not** -> [D-HOOKSET](todo/open/D-HOOKSET.md) <!-- item:open/D-HOOKSET -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R** -> [D-BASICPAR](todo/open/D-BASICPAR.md) <!-- item:open/D-BASICPAR -->
-- [ ] **D-DOSBASICNAME — `BASIC HELLO.BAS` in MSX-DOS doesn't start the program** -> [D-DOSBASICNAME](todo/open/D-DOSBASICNAME.md) <!-- item:open/D-DOSBASICNAME -->
 
 ### TIER 3 (1)
 
@@ -44,7 +43,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 - [ ] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing** -> [D-DOS2KCELLS](todo/open/D-DOS2KCELLS.md) <!-- item:open/D-DOS2KCELLS -->
 
-### TIER 5 (7)
+### TIER 5 (8)
 
 - [ ] **D-L5GAP — a disk program waits seven disk revolutions longer than before disk.rom could be a later interface** -> [D-L5GAP](todo/open/D-L5GAP.md) <!-- item:open/D-L5GAP -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
@@ -53,6 +52,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — SAVE ,A on a disk takes 5.7 s where the CF-3300 takes 1.5** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
+- [ ] **D-DOS2NAMEEND — with our MSX-DOS 2 ROM, `BASIC HELLO.BAS FOO` is `Bad file name`** -> [D-DOS2NAMEEND](todo/open/D-DOS2NAMEEND.md) <!-- item:open/D-DOS2NAMEEND -->
 
 ### TIER 6 (51)
 
@@ -143,8 +143,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (372)
+## Done (373)
 
+- [x] **D-DOSBASICNAME — `BASIC HELLO.BAS` in MSX-DOS doesn't start the program** -> [D-DOSBASICNAME](todo/done/D-DOSBASICNAME.md) <!-- item:done/D-DOSBASICNAME -->
 - [x] **D-FOURDRIVEERR — a letter past the last drive hangs our BASIC with a maker's disk ROM first and four drives** -> [D-FOURDRIVEERR](todo/done/D-FOURDRIVEERR.md) <!-- item:done/D-FOURDRIVEERR -->
 - [x] **D-DOS2KDRIVES — several disk interfaces in one machine, and two real drives** -> [D-DOS2KDRIVES](todo/done/D-DOS2KDRIVES.md) <!-- item:done/D-DOS2KDRIVES -->
 - [x] **D-DOS2KBOOTSP — `disk.rom` enters a boot sector on another stack than the references** -> [D-DOS2KBOOTSP](todo/done/D-DOS2KBOOTSP.md) <!-- item:done/D-DOS2KBOOTSP -->

@@ -609,23 +609,21 @@ BD_MON          equ     BD_DAY + 1          ; the month (1 B) -- MUST follow BD_
                                             ; bp_set loads both as one word (E, D)
 
 ; basent_resume -- init's BASENT branch (init.asm, just before boot_disk). In: HL = the mark (basent_pending).
-; 'B','A' (from MSX-DOS): the mark becomes DOS_SIG.
-; 'B','D' (a boot loader's fallback): MSX-DOS never ran, so the mark is cleared --
+; 'B','S' (from MSX-DOS): the mark becomes DOS_SIG again.
+; 'B','T' (a boot loader's fallback): MSX-DOS never ran, so the mark is cleared --
 ; first, so a reset during the question boots normally -- and the date is asked,
 ; unless the disk has an AUTOEXEC.BAS.
-; 'B','B' (a running program): no date; the mark stays until hk_auto
+; 'B','B' (a running program): no date; the mark stays until hrunc_tail
 ; skips AUTOEXEC.BAS and clears it.
 basent_resume:
                 ld      a, h
-                ld      hl, DOS_SIG
-                cp      'A'
-                jr      z, brs_mark
                 cp      'B'                 ; from a running program --
-                ret     z                   ; the mark stays for hk_auto; no date
-                ld      hl, 0
-brs_mark:
-                ld      (BASENT_REQ), hl
+                ret     z                   ; the mark stays for hrunc_tail; no date
+                ld      hl, BASENT_REQ
+                ld      (hl), low DOS_SIG
+                cp      high DOS_SIG
                 ret     z                   ; from MSX-DOS: on to BASIC
+                ld      (hl), 0
                 ; --- intentional fall-through to boot_date ---
 boot_date:
                 ; Not when the disk has an AUTOEXEC.BAS, of any size (a 0-byte one too):
