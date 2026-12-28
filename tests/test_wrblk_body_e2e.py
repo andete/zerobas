@@ -97,6 +97,8 @@ class Disk:
         struct.pack_into("<H", self.boot, 22, SECPERFAT)     # BPB_FATSZ16
 
         self.fat = bytearray(FAT_SECTORS * SECSIZE)
+        put_fat12(self.fat, 0, EOC)                 # the media byte and the end mark
+        put_fat12(self.fat, 1, EOC)
         for c, nxt in chain_links:
             put_fat12(self.fat, c, nxt)
 
