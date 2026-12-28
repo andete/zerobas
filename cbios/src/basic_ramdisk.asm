@@ -137,6 +137,8 @@ mem_memini_say:
                 pop     de
 mem_memini_text:
                 call    mem_text
+                ld      a,3                     ; a string has been printed
+                ld      (VALTYP),a
                 pop     hl
                 or      a
                 ret

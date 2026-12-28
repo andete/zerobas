@@ -85,7 +85,7 @@ ln_div_entry:
                 ex      de,hl
 list_num:
                 call    line_text
-                jp      print_string
+                jp      print_as_str
 
 ; --- list_body: the stored text at HL as it is listed, in BUF; out: HL = BUF, 0 at its end. No line lists longer than 255
 ; characters: the rest is left out, as on the references. Clobbers all.

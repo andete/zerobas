@@ -29,7 +29,7 @@ ex_circle:
                 ld      hl,gr_c_eighth
                 call    ld_arg
                 call    fp_mul
-                call    flt_to_int16
+                call    fac_to_int_strict
                 ld      (CNPNTS),de
                 ld      hl,0
                 ld      (CSTCNT),hl
@@ -386,5 +386,5 @@ gr_c_times:
                 ld      hl,ARG
                 call    dbl_int
                 call    fp_mul
-                jp      flt_to_int16
+                jp      fac_to_int_strict
     ENDIF

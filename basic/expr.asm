@@ -319,7 +319,7 @@ cl_red_str:
 ; AND OR XOR EQV IMP MOD \, C = the id
 cl_red_int:
                 push    bc
-                call    fac_to_int_strict_reset ; DE = the right operand; FACTYP := 2
+                call    fac_to_int_strict ; DE = the right operand; FACTYP := 2
                 pop     bc
                 ld      a,c
                 ld      b,0
@@ -388,7 +388,7 @@ cl_sh_int:
                 ; FACTYP reset, so a float does not leak into the rhs.
                 push    bc                  ; the conversion clobbers HL and C
                 call    H_NTPL
-                call    fac_to_int_strict_reset
+                call    fac_to_int_strict
                 pop     bc
                 push    de
                 ld      hl,cl_red_int
@@ -1188,7 +1188,7 @@ fix_real:
                 call    dac_dbl
                 jp      fp_trunc            ; FACTYP stays the argument's
 
-; CINT, CSNG and CDBL are the conversions themselves (ev_optab): fac_to_int_strict_reset, fac_to_sng, fac_to_dbl.
+; CINT, CSNG and CDBL are the conversions themselves (ev_optab): fac_to_int_strict, fac_to_sng, fac_to_dbl.
 ; CINT truncates toward 0 (CINT(2.9) = 2, CINT(-32768.6) = -32768), as \, MOD, AND and NOT take their operands.
 ; Evidence: docs/concepts/numbers.md (the strict int16 domain).
 

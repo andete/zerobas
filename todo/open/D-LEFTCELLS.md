@@ -6,9 +6,10 @@
       📏 **MEASURED 2026-12-28** (evidence/statesweep.py with the group "working memory while an expression or a name is read" compared too; 255
       statements on the MSX1): most cells of that group differ often (`TEMP3` 193 statements, `CONTXT` 166, `CONSAV` 130, `CONLO` 124: the
       crunched constant and the cursor, which ours has in registers). These differ in a few:
-      - `VALTYP` 14: 3 after a number was printed (its text is a string in hand), 2 after `ON n GOTO`, 8 after `FOR I=1 TO 2`.
       - `DORES` 5: the last operator's number; `$F7F5`, a byte of a product.
       - `DIMFLG` 4, `FLKINP` 1, `SWPTMP` 1 (the first value of a `SWAP`), `PRMFLG`, `PRMLN2`, `TEMP8`, `TEMP9` 1 each.
+      ✅ DONE 2026-12-28: `VALTYP`, 0 differences in 266 statements on the MSX1 and 313 on each later generation: 3 after a number or the prompt was
+      printed, 2 after a conversion to an integer, the loop variable's type after `FOR`. The integer conversion says so itself now, which saved its second entry.
       ✅ DONE 2026-12-28: `ENDFOR` (the place behind a `FOR`) and `TEMPPT` (a string's temporary goes at the assignment, and the format's at the end of a
       `PRINT USING`); both are compared now, on four generations.
       ⏸️ `SAVTXT` stays as it is: when an error handler begins, the originals still name the statement that failed and ours the handler's line. An

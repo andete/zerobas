@@ -265,7 +265,7 @@ asserted from memory — capture and match.
 of FAC below the decimal point, preserving lead byte / exponent / full range; built on the
 existing `dig15_*` helpers. Page-0 low region with the other `fp_*`. `INT` = `fp_trunc`
 then, if x<0 and a fraction was dropped, subtract 1 (via `fp_sub` of a 1); `FIX` = `fp_trunc`.
-`CINT` = the F2 strict int16 domain conversion directly (`fac_to_int_strict_reset`) —
+`CINT` = the F2 strict int16 domain conversion directly (`fac_to_int_strict`) —
 truncating, NOT rounding (oracle-confirmed; the earlier "half-up" text was an unverified
 assumption, corrected 2026-07-12); Overflow via that path's disposition. `CSNG`/`CDBL` reuse the F3 narrow/`widen_fac_to`
 layer. Audit each for hidden page-1 reverse-deps before finalizing.

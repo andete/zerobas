@@ -40,9 +40,11 @@ repl_ok:
     IF DEFINED MSX2_BASIC
                 ld      ix,$0181            ; the sub-ROM's PROMPT: SET PROMPT's text, else "Ok"
                 call    $015F
+                ld      a,3                 ; a string has been printed
+                ld      (FACTYP),a
     ELSE
                 ld      hl,prompt_text
-                call    print_string
+                call    print_as_str
     ENDIF
 repl_read:
                 call    H_MAIN              ; a line is about to be read -- also
@@ -84,6 +86,11 @@ repl_abort:
                 ld      (AUTFLG),a
                 jr      repl_read
 
+; --- print_as_str: print_string for a number's text and for the prompt: the type in hand is a string's then, as on the references.
+; Evidence: evidence/statesweep_ref.out.
+print_as_str:
+                ld      a,3
+                ld      (FACTYP),a
 ; --- print_string: CHPUT a 0-terminated string at (HL) --------------------
 print_string:
                 ld      a,(hl)

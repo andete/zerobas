@@ -94,7 +94,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 The operator-precedence loop in [basic/expr.asm](../../basic/expr.asm) looks
 the token up in `cl_lvtab` ([basic/island-0160.asm](../../basic/island-0160.asm)); the
 remainder is `signed_mod` and the integer conversion
-`fac_to_int_strict_reset`, both in
+`fac_to_int_strict`, both in
 [basic/float-arith.asm](../../basic/float-arith.asm).
 
 The tests are `make float-acceptance logicops-acceptance kwsweep kwram`.

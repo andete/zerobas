@@ -88,7 +88,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 
 ## In zerobas
 
-`fac_to_int_strict_reset` in [basic/float-arith.asm](../../basic/float-arith.asm): the evaluator's
+`fac_to_int_strict` in [basic/float-arith.asm](../../basic/float-arith.asm): the evaluator's
 function table (`ev_optab` ([basic/str-engine.asm](../../basic/str-engine.asm))) names it directly. It is shared with `\`, `MOD`
 and the logical operators.
 

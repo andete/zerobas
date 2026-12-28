@@ -366,7 +366,7 @@ ev_optab:
                 dw      fn_hex              ; $9B HEX$
                 dw      fn_lpos             ; $9C LPOS
                 dw      fn_bin              ; $9D BIN$
-                dw      fac_to_int_strict_reset ; $9E CINT
+                dw      fac_to_int_strict ; $9E CINT
                 dw      fac_to_sng          ; $9F CSNG
                 dw      fac_to_dbl          ; $A0 CDBL
                 dw      fn_fix              ; $A1 FIX

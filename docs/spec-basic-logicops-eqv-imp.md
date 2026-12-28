@@ -44,7 +44,7 @@ From the characterization; every clause has a measured row behind it.
 4. **Operand domain.** Signed 16-bit; floats **truncate toward zero** (not
    round); out-of-range → `Overflow`; string operand → `Type mismatch`.
    Identical to the existing `AND`/`OR`/`XOR`/`\`/`MOD` operand protocol
-   (`fac_to_int_strict_reset`), so no new conversion behaviour is introduced.
+   (`fac_to_int_strict`), so no new conversion behaviour is introduced.
 5. **Tokens.** `EQV` = `$F9`, `IMP` = `$FA` — oracle-measured from the VG-8020's
    own crunch emission, filling the hole between `XOR` `$F8` and `MOD` `$FB`.
 
@@ -105,7 +105,7 @@ The first build was green — assembler, `check_reloc`, `check_tenant_closure`,
 VRAM on every float operand**, including `2.7 AND 0`, which had worked for
 months.
 
-`fac_to_int_strict_reset` clobbers `HL`. The hand-rolled layers never noticed
+`fac_to_int_strict` clobbers `HL`. The hand-rolled layers never noticed
 because their level was implicit in the code position and `HL` was dead there;
 carrying the level **in a register** is exactly what makes the table-driven form
 need a guard the original never did. Integer operands kept working throughout,

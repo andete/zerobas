@@ -481,8 +481,7 @@ evnf_not:
 ; Evidence: evidence/KOP_run1.out.
                 inc     hl                  ; past NOT
                 call    evnf_rel            ; DE / FAC = the comparison-level operand
-                call    get_int16_checked   ; -> int16 (else Overflow)
-                call    set_factyp2
+                call    get_int16_checked   ; -> int16 (else Overflow), FACTYP 2
                 call    neg_de              ; NOT x = -x - 1
                 dec     de
                 ret

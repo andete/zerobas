@@ -197,7 +197,7 @@ dx_over:
 ; --- fac_to_int_addr (POKE, VPOKE, HEX$ int arguments) / fac_to_int_strict (\, MOD, AND, OR,
 ; XOR, NOT operands): two entry points (C = 1 / 0) sharing one body. FACTYP=2 ->
 ; pass-through (DE unchanged); else domain_convert_core in the caller's domain, out of
-; domain -> Overflow raised. Clobbers A, B, C, D, E, H, L.
+; domain -> Overflow raised. FACTYP is 2 then. Clobbers A, B, C, D, E, H, L.
 fac_to_int_addr:
     IF MODEL_MSX != MODEL_MSXTR
                 call    num_only
@@ -212,21 +212,13 @@ fac_to_int_go:
                 call    num_only
                 ret     m
                 call    domain_convert_core
-                ret     nc
+                jp      nc,set_factyp2
                 jp      err_overflow        ; raised at once: the error sees the operand's own VALTYP
 
 ; --- eval_addr: eval, then fac_to_int_addr. HL = cursor in, advanced on return; DE = checked
 ; address-domain value. The argument parse shared by POKE and VPOKE (basic/poke.asm,
 ; basic/vdpio.asm). Clobbers as eval + fac_to_int_addr.
                                             ; (eval_addr is defined in basic/input.asm in the shipping build)
-
-; --- fac_to_int_strict_reset: fac_to_int_strict, then FACTYP := 2. The shared tail for
-; expr.asm's logical, \ and MOD operand sites (ev_xor/ev_or/ev_and/ev_not/ev_mod/ev_idiv),
-; each of which needs the reset right after the conversion (spec §1 bullet 4). Clobbers as
-; fac_to_int_strict, +A.
-fac_to_int_strict_reset:
-                call    fac_to_int_strict
-                jp      set_factyp2
 
 ; =============================================================================
 ; Operands as doubles

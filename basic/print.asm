@@ -91,7 +91,7 @@ exp_num:
                 call    num_text
                 call    H_PRTF
                 call    pnum_fit            ; a new line first if it does not fit
-                call    print_string
+                call    print_as_str
                 ld      a,' '
                 rst     $18
                 pop     hl

@@ -87,6 +87,7 @@ ex_for:
 for_ends:
                 ld      c,a
                 call    for_type
+                ld      (FACTYP),a
                 ld      b,a
                 cp      2
                 jr      nz,for_real

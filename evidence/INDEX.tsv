@@ -3063,7 +3063,7 @@ evidence/dosbasic_name_probe.py	d7873ed2f0ec				n/a
 evidence/dosbasic_name_ref.out	d7873ed2f0ec	evidence/dosbasic_name_probe.py	DOS-DISK National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Philips_VG_8020+Philips_NMS_1200		stated	file
 evidence/doscells.out	dd10a9a9c3fb	probes/dos2/doscells.py	National_CF-3300 Philips_VG_8020,-ext,Sony_HBD-F1	National_CF-3300	stated	file
 evidence/doscells_ours.out	17010e2044a6	probes/dos2/doscells.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK	zerobas_MSX1_EU_DISK	stated	file
-evidence/doscells_writes.out		probes/dos2/doscells.py	--writes zerobas_MSX1_EU_DISK National_CF-3300 Philips_VG_8020,-ext,Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT	zerobas_MSX1_EU_DISK	stated	file
+evidence/doscells_writes.out	bef47113e65c	probes/dos2/doscells.py	--writes zerobas_MSX1_EU_DISK National_CF-3300 Philips_VG_8020,-ext,Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT	zerobas_MSX1_EU_DISK	stated	file
 evidence/dosctlc_probe.py	227888223244				n/a	
 evidence/doskinds_probe.py	d39fd5431955				n/a	
 evidence/dosl_d1_1.out	224cb5196f28				unknown	

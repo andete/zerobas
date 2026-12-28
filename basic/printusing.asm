@@ -235,7 +235,7 @@ pu_narrow:
                 or      a
                 jr      z,pu_strval
                 call    num_fmt
-                call    print_string
+                call    print_as_str
                 jr      pu_sep
 pu_strval:
                 call    str_only
