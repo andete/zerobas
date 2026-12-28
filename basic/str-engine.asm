@@ -542,6 +542,16 @@ MCL_PART        defl    13
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
 ; cartridge in page 1 can read it.
 STR_EMPTY:      db      0
+; --- neg_de: DE = -DE (two's complement). Clobbers A. ----------------------
+; Below $4000: IMULT and IDIV need it, which games call with their own memory in page 1.
+neg_de:
+                xor     a
+                sub     e
+                ld      e,a
+                sbc     a,a                 ; the borrow
+                sub     d
+                ld      d,a
+                ret
                 ds      $2EF3 - $, $00
 ms_vmove:                                   ; $2EF3: (DE) to (HL)
                 ld      a,(VALTYP_PUB)

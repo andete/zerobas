@@ -218,16 +218,6 @@ str_target_parse:
 
                 include "basic/math-consts.inc"
 
-; --- neg_de: DE = -DE (two's complement). Clobbers A. ----------------------
-neg_de:
-                xor     a
-                sub     e
-                ld      e,a
-                sbc     a,a                 ; the borrow
-                sub     d
-                ld      d,a
-                ret
-
 ; MS-BASIC's "unsigned HL to single precision" location ($46FF): DAC := HL (0..65535) as a single,
 ; VALTYP 4. A disk ROM's LOF / LOC (the NMS 1200's) builds a file's size through it (CALBAS).
 ; Measured on the reference: evidence/AE_nmscalbas_ref.out. IX and ARG are kept, as there: the NMS 1200 calls it

@@ -24,7 +24,7 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/loca
 - [check_disk_deps.py](../tools/check_disk_deps.py) -- Every make target that runs a probe needing the FAT12 test image declares `$(DISK_TEST_DSK)` as a prerequisite. *make `diskdep-check`, `diskdep-selftest`; called by `tools/check_selftests.py`*
 - [check_disk_mount.py](../tools/check_disk_mount.py) -- Scratch probes that type a drive verb must mount a disk. *make `disk-mount-check`*
 - [check_disk_walls.py](../tools/check_disk_walls.py) -- Measure disk.rom's free space — the wall readout the disk ROM never had. *make `basic-reloc`*
-- [check_diskrom_reach.py](../tools/check_diskrom_reach.py) -- Nothing the disk ROM calls in the main ROM may reach page 1. *make `diskrom-reach-check`*
+- [check_diskrom_reach.py](../tools/check_diskrom_reach.py) -- Nothing the disk ROM or a game calls in the main ROM below $4000 may reach page 1. *make `diskrom-reach-check`; called by `tools/precommit_bookkeeping.py`*
 - [check_doc_links.py](../tools/check_doc_links.py) -- Every relative markdown link in a tracked .md file resolves the way GitHub renders it. *make `doc-link-check`*
 - [check_file_sizes.py](../tools/check_file_sizes.py) -- D-FILESIZE (Joost, 2026-10-23: "set up 1 and 2 with a 1 MB limit") -- no file over 1 MiB goes into the repository unless tools/large-files-allow.txt names it. *make `size-check`; called by `tools/git-hooks/pre-commit`*
 - [check_filed_pins.py](../tools/check_filed_pins.py) -- Gate: every pin in `tools/filed-row-known.txt` must still be reachable by the sweep. *make `filed-pin-check`*

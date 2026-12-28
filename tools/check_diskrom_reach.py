@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""check_diskrom_reach.py -- nothing the disk ROM calls in the main ROM may reach page 1.
+"""check_diskrom_reach.py -- nothing the disk ROM or a game calls in the main ROM below $4000 may reach page 1.
 
 The disk ROM calls main-ROM entries below $4000 (the Math-Pack's) while it is in page 1 itself, so a `call` or `jp` to
 $4000-$7FFF from there runs the disk ROM's own bytes. This follows the code from each such entry in the built main ROMs and
-fails on a way into page 1. `rst $30` (CALLF) names its slot and is allowed; it is how an error gets out (raise_now).
+fails on a way into page 1. Games do the same with IMULT and IDIV, with their own memory at $4000. `rst $30` (CALLF) names its slot and is allowed; it is how an error gets out (raise_now).
 
     python3 tools/check_diskrom_reach.py          # after `make machines`
     python3 tools/check_diskrom_reach.py --selftest
@@ -24,10 +24,12 @@ from z80_decode import decode  # noqa: E402
 ROMS = (("build/zerobas-main-eu.rom", "build/basic-reloc.sym"), ("build/msx2/main.rom", "build/msx2/main.sym"),
         ("build/msx2+/main.rom", "build/msx2+/main.sym"), ("build/msxtr/main.rom", "build/msxtr/main.sym"))
 BASIC, PAGE1 = 0x2000, 0x4000           # below $2000 stand the BIOS's own entries
+GAMES = {0x3193: "IMULT, for games", 0x31E6: "IDIV, for games"}     # evidence/imult_probe.py, evidence/idiv_probe.py
+NOT_TAKEN = {"op_pow"}                  # op_dbl's branch for `^`: IMULT comes there with `*`
 
 
 def entries() -> dict[int, str]:
-    out = {}
+    out = dict(GAMES)
     for f in sorted(glob.glob(os.path.join(ROOT, "disk", "*.asm")) + glob.glob(os.path.join(ROOT, "disk", "*.inc"))):
         for m in re.finditer(r"(?m)^\s+(?:call|jp)\s+(?:n?[zc],\s*)?\$([0-3][0-9A-Fa-f]{3})\b", open(f).read()):
             if int(m[1], 16) >= BASIC:
@@ -101,8 +103,10 @@ def main() -> int:
         data, name = open(os.path.join(ROOT, rom), "rb").read(), names(os.path.join(ROOT, sym))
         for e, f in sorted(want.items()):
             for way in reach(data, e):
-                red += 1
                 path = list(dict.fromkeys(name[max(n for n in name if n <= a)] for a in way))
+                if e in GAMES and path[0] in NOT_TAKEN:
+                    continue
+                red += 1
                 print(f"RED  {rom}: ${e:04X} ({f}) reaches page 1: " + " < ".join(path[:8]))
     print(f"check_diskrom_reach: {len(want)} entries in {len(ROMS)} ROMs, {red} way(s) into page 1")
     return 1 if red else 0
