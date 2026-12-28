@@ -25,7 +25,8 @@
          The driver (`probes/lib/omsx_repl.py`) let every typed line of a stored program wait as long as the program may run: with `step=60` a minute a line. A
          program line waits 1 s at most now (`LINE_GAP`). Processor time here: `mclread` 277 -> 26 s, `paintorder` 272 -> 56 s, `paintmem` 481 -> 55 s, same answers.
          `closefail` waited 30 s after every step, now until BASIC's prompt is back: 79 s of processor time on GitHub -> 1.4 s in all here.
-         GitHub's jobs, before -> with the 2 s lines: recorded-a 11 -> 6.7 minutes, recorded-b 13.5 -> 8.7.
+         Compare processor time (`tools/launch_report.py`), not a job's minutes: those differ by a factor of two between GitHub's machines. recorded-a: 2,181 ->
+         1,437 s with the 2 s lines.
          Next, the driver itself: it types by a timetable (`after time`), whatever the machine is doing. On our own machines it can go on as soon as BASIC waits for
          a key: direct mode (`CURLIN` $FFFF), an empty key buffer and a call of `H.CHGE` ($FDC2) since the last key. The timetable stays as the upper limit, and stays
          as it is for the originals (their answers are recorded) and for cases that hold a key, count time or read their timings. A case must give the same answer both
