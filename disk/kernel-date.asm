@@ -346,8 +346,7 @@ fmg_next:
 ; --- hkc_body: COPY through the kernel, as the CF-3300's Disk BASIC ---------
 ; Entered by hk_copy's absolute `call` (disk/docs/hooks/H.COPY.md).
 ;
-;   in : COPY_SRC = the source pattern, DISK_FCB_NAME = the destination's (as typed); DK_FCB_DRV = the
-;        destination's drive, COPY_SRCDRV the source's
+;   in : DISK_FCB_NAME-1 = the source's drive and pattern, COPY_DST = the destination's (as typed)
 ;   out: A = 0 no match (ERR 53) / 1 copied / 2 the code pending in DISKOP_ERR / 3 a self-copy (ERR 5)
 ;
 ; The CF-3300's kernel calls, measured with their registers (evidence/AE_copyregs.out): SFIRST of the source
@@ -362,49 +361,36 @@ fmg_next:
 ; with an empty program). Ours keeps the array area's $0000 terminator at STREND (basic/sysvars.inc).
 ; The drives: each FCB carries its own (+0), and every call asks for its diskette (fcb_drv), in the CF-3300's
 ; order and number (evidence/AE_copyab2_twodisks.out); on one drive the selects are silent.
-; No new RAM: a frame on the stack for the statement: +0 the source's FCB (SFIRST's DTA), +37 the
-; destination's, +74 0 until a match, then 1; above it
-; the caller's DTA.
-HKC_FRAME       equ     75
+; The blocks are the references' (evidence/diskbasic_cells_ref.out): the pattern at DISK_FCB_NAME-1, the source's FCB in
+; FND_FCB (SFIRST's DTA), the destination's in COPY_DFCB. On the stack: 0 until a match, then 1; above it the
+; caller's DTA.
 hkc_body:
-                ld      a,(DK_FCB_DRV)
-                ld      (COPY_DSTDRV),a     ; (the calls below move DK_FCB_DRV)
                 ld      hl,(DOS_DTAPTR)
                 push    hl                  ; [DTA]
-                ld      hl,-HKC_FRAME
-                add     hl,sp
-                ld      sp,hl
+                ld      hl,FND_FCB
                 ld      (DOS_DTAPTR),hl     ; SFIRST / SNEXT fill the source's FCB
                 xor     a
                 ld      (DISKOP_ERR),a      ; a failed read leaves its code; the end of the root none
-                ld      hl,74
-                add     hl,sp
-                ld      (hl),a              ; nothing matched yet
-                ld      de,COPY_SRCDRV      ; the source as an FCB: drive, name
+                push    af                  ; [nothing matched yet][DTA]
+                ld      de,DISK_FCB_NAME-1  ; the source as an FCB: drive, name
                 call    sfirst_body
 hkc_lp:
                 or      a
                 jp      nz,hkc_done2        ; no more
-                ld      hl,74
-                add     hl,sp
-                ld      (hl),1              ; a match
-                ld      hl,37
-                add     hl,sp
-                ld      a,(COPY_DSTDRV)
-                ld      (hl),a              ; the destination's drive
-                inc     hl
-                push    hl                  ; [the destination's name]
-                ex      de,hl
-                ld      hl,DISK_FCB_NAME
-                call    ldir_11             ; the pattern as typed
+                pop     af
+                ld      a,1
+                push    af                  ; a match
+                ld      hl,COPY_DST
+                ld      de,COPY_DFCB
+                ld      bc,12
+                ldir                        ; the drive and the pattern as typed
                 ex      de,hl
                 ld      b,25
 hkc_z:          ld      (hl),c              ; +12..36 := 0 (C = 0: ldir's)
                 inc     hl
                 djnz    hkc_z
-                pop     de
-                ld      hl,1
-                add     hl,sp               ; the source's name, as found
+                ld      de,COPY_DFCB+1
+                ld      hl,FND_FCB+1        ; the source's name, as found
                 ld      b,11
 hkc_df:         ld      a,(de)              ; each '?' takes the source's character there, for a plain source too:
                 cp      '?'                 ; `COPY "A1.TXT" TO "H?.TXT"` makes H1.TXT
@@ -414,9 +400,9 @@ hkc_df:         ld      a,(de)              ; each '?' takes the source's charac
 hkc_dk:         inc     hl
                 inc     de
                 djnz    hkc_df
-                ld      a,(COPY_SRCDRV)     ; the same name on another drive is no self-copy (a drive
+                ld      a,(DISK_FCB_NAME-1) ; the same name on another drive is no self-copy (a drive
                 ld      c,a                 ; code: 0 and 1 = A:, 2 = B:, ..)
-                ld      a,(COPY_DSTDRV)
+                ld      a,(COPY_DST)
                 call    same_drv
                 jr      nz,hkc_open
                 ld      b,11                ; compare backwards from where hkc_df left HL / DE
@@ -429,12 +415,11 @@ hkc_same:       dec     hl
                 ld      a,3                 ; all 11 equal: a self-copy, refused -> ERR 5
                 jp      hkc_out
 hkc_open:
-                call    ix_sp               ; IX = the source's FCB
+                ld      ix,FND_FCB
                 call    msn_fopen           ; opened, record size 1; A = 0
                 jp      nz,hkc_fail
                 call    rr_set              ; from the first byte
-                ld      ix,37
-                add     ix,sp               ; the destination's FCB: made before the source is read, as on the
+                ld      ix,COPY_DFCB        ; the destination's FCB: made before the source is read, as on the
                 push    ix                  ; CF-3300 (its diskette is asked for first; evidence/copydrive_probe.py)
                 pop     de
                 call    bdos_create_body    ; FMAKE: an old file's chain freed, the entry made or truncated
@@ -442,7 +427,7 @@ hkc_open:
                 jp      nz,hkc_fail
                 call    rr_set
 hkc_pass:
-                call    ix_sp               ; IX = the source's FCB
+                ld      ix,FND_FCB
                 ld      hl,(STKTOP)
                 ld      de,-536
                 add     hl,de
@@ -453,8 +438,7 @@ hkc_pass:
                 call    rd_blk              ; HL = the bytes read
                 call    derr
                 jr      nz,hkc_fail
-                ld      ix,37
-                add     ix,sp               ; IX = the destination's FCB
+                ld      ix,COPY_DFCB
                 ld      a,l
                 or      h
                 jr      z,hkc_last          ; nothing more (a chain shorter than the size stamps what arrived)
@@ -462,7 +446,7 @@ hkc_pass:
                 inc     de
                 call    wr_blk0             ; from the buffer
                 jr      nz,hkc_fail
-                call    ix_sp               ; the source: read up to its size? (RR - size, 24 bits)
+                ld      ix,FND_FCB          ; the source: read up to its size? (RR - size, 24 bits)
                 ld      a,(ix+33)
                 sub     (ix+16)
                 ld      a,(ix+34)
@@ -471,36 +455,26 @@ hkc_pass:
                 sbc     a,(ix+18)
                 jr      c,hkc_pass
 hkc_last:
-                ld      hl,37+20
-                add     hl,sp
-                ex      de,hl
-                ld      hl,20
-                add     hl,sp
+                ld      de,COPY_DFCB+20
+                ld      hl,FND_FCB+20
                 call    copy4               ; the source's date and time (+20..23): FCLOSE writes them
-                ld      hl,37
-                add     hl,sp
-                ex      de,hl
+                ld      de,COPY_DFCB
                 call    bdos_close          ; the entry, then the FAT
                 or      a
                 jr      nz,hkc_fail
-                ld      hl,0
-                add     hl,sp
+                ld      hl,FND_FCB
                 ld      (DOS_DTAPTR),hl     ; (RDBLK and WRBLK moved it to the buffer)
-                ld      de,COPY_SRCDRV
+                ld      de,DISK_FCB_NAME-1
                 call    snext_body          ; the walk goes on from its cursor
                 jp      hkc_lp
 hkc_done2:
                 call    derr
                 jr      nz,hkc_fail
-                ld      hl,74
-                add     hl,sp
-                or      (hl)                ; 0: nothing matched -> 53
-                jr      z,hkc_out
-                ld      a,1                 ; copied
+                pop     af                  ; 0: nothing matched -> 53; 1: copied
+                jr      hkc_dta
 hkc_out:
-                ld      hl,HKC_FRAME
-                add     hl,sp
-                ld      sp,hl               ; (A kept)
+                pop     hl                  ; (A kept)
+hkc_dta:
                 pop     hl
                 ld      (DOS_DTAPTR),hl     ; the caller's DTA back
                 ret

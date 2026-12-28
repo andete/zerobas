@@ -76,7 +76,7 @@ ft_blk:
 ; blanks behind an optional `A:` / `B:` means every file, as on the CF-3300 and the NMS 1200 (`COPY "A.TXT" TO "B:"`,
 ; `FILES " "`). `""`, `"."` and a drive behind a blank stay Bad file name, `"Q:"` Bad drive name; KILL, NAME, LOAD and
 ; SAVE take fb_fname, which refuses the empty name.
-; out: DK_FCB_DRV, DISK_FCB_NAME; HL = the text past the expression.
+; out: the drive and DISK_FCB_NAME; HL = the text past the expression.
 ; Evidence: evidence/copydrive_probe.py, probes/disk/disk_probe_filesbare.py.
 hk_patarg:
                 call    fb_fstr             ; HL = the name in SECTOR_BUF, `"`-closed; DE = the text past it
@@ -353,7 +353,8 @@ msn_open:
                 ld      hl,FILNAM
                 ld      de,DISK_FCB_NAME - 1
                 ld      a,b
-                ld      (de),a              ; the drive, for fat_mount
+                ld      (de),a              ; the drive
+                ld      (DK_FCB_DRV),a      ; and the mount's
                 inc     de
                 call    ldir_11
                 call    msn_nowild          ; a wildcard or a malformed name is Bad file name, in every mode
@@ -382,7 +383,7 @@ msn_open:
 ; byte offset. f0_fill builds FCB #0 the same way. Clobbers A, B, DE, HL.
                 push    ix
                 pop     de
-                ld      hl, DK_FCB_DRV      ; +0: the file's drive from here on (fcb_drv), as both references,
+                ld      hl, DISK_FCB_NAME-1 ; +0: the file's drive from here on (fcb_drv), as both references,
                 ld      bc, 12              ; and the name behind it
                 ldir
                 ex      de, hl

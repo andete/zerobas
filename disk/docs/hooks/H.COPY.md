@@ -23,7 +23,8 @@ registers](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyr
 returns is opened in place ([FOPEN](../bdos/FOPEN.md)); [FMAKE](../bdos/FMAKE.md) makes the destination (an old one
 is made again); then [RDBLK](../bdos/RDBLK.md) of the buffer's size and [WRBLK](../bdos/WRBLK.md) of what it read,
 pass by pass; the source's date and time go into the destination's FCB, [FCLOSE](../bdos/FCLOSE.md) writes the
-entry; [SNEXT](../bdos/SNEXT.md) finds the next match. A 4 KB COPY takes 2.17 s, the CF-3300's 4.59 s; a 30 KB one
+entry; [SNEXT](../bdos/SNEXT.md) finds the next match. The names and both FCBs are [in BASIC's line
+buffer](../overview/ram-sharing.md#file-names-in-basics-line-buffer). A 4 KB COPY takes 2.17 s, the CF-3300's 4.59 s; a 30 KB one
 6.59 s (14.20 s) ([the times](https://github.com/andete/zerobas/blob/87bf68ca0f25/evidence/AE_copyspeed.out)).
 
 ```mermaid

@@ -12,7 +12,7 @@
 ZB_HOST equ 0FD0AH   ; ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B)
 ZB_HOST_SIG equ 00042H   ; NOT-A-CELL: "B"
 ONEFLG equ 0F6BBH   ; 1 B: $FF = currently inside a handler (no RESUME
-DISK_FCB_NAME equ 0EF9CH   ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
+DISK_FCB_NAME equ 0F569H   ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
 FILES_HIT equ 0F09DH   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1)
 FILES_OP equ 0EFEBH   ; DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1)
 FAC equ 0F7F6H   ; float accumulator = DAC: value bytes as tokenised (8)
@@ -23,7 +23,6 @@ DISKOP_ERR equ 0FC9AH   ; DISK-ONLY: ERR code of the last DSKIO failure, 0 = non
 TXTTAB equ 0F676H   ; sysvar: pointer to the BASIC text base
 TXTMAX_NODISK equ 0F380H   ; NOT-A-CELL: the diskless build's text ceiling
 DISKSLOT_OK equ 0FB21H   ; nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran)
-COPY_SRC equ 0EFD6H   ; DISK-ONLY: the source's 11-byte 8.3 name field
 LPTPOS equ 0F415H   ; printer head column, 0-based (1)
 FCH_RECLENS equ 0EFA7H   ; DISK-ONLY: 32 B ($EFA7..$EFC6)
 GP_RECNO equ 0EFCBH   ; DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number,

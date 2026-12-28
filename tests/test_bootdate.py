@@ -157,9 +157,9 @@ def run():
     scr, nini, left = ask("", autoexec=True)
     fcb = bytes(m.mem[m.addr("DISK_FCB_NAME"):m.addr("DISK_FCB_NAME") + 11])
     check(scr == "" and nini == 0 and mark() & 255 == 0 and days() == BOOT_DAYS
-          and fcb == b"AUTOEXECBAS",
+          and fcb == b"\0" * 11,
           f"BT + an AUTOEXEC.BAS on the disk: screen {scr!r}, INITXT x{nini}, mark "
-          f"{mark():04X}, looked up {fcb!r} (want no question -- both references, any "
+          f"{mark():04X}, line buffer {fcb!r} (want it left alone, and no question -- both references, any "
           "size -- and the mark cleared)")
     m.poke_w(req_at, MARK_BS)
     scr, nini, left = ask("", start_mark=MARK_BS)

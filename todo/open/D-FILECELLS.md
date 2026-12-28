@@ -1,6 +1,6 @@
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references**
       🎚️ TIER 4 — RAM usage: no program result differs; a PEEK of these cells after a file statement does.
-      🔭 **SCOUT-THEN-ASK** — Joost 12-20: whenever we can match the reference, RAM cells included, we should; the
+      🤖 **AUTONOMOUS** — for Disk BASIC's own cells (Joost 2026-12-28); the kernel's cells are measured first, then asked. Joost 12-20: whenever we can match the reference, RAM cells included, we should; the
         cells are many, so measure which are the same job before any move, then ask.
       (Filed 2026-12-20 from D-ATLASQUOTES: docs/ram-atlas.md's `basic` scenario, OPEN / PRINT# / CLOSE / FILES.)
 
@@ -23,4 +23,6 @@
       📋 **THE LIST FOR DISK BASIC (2026-12-28):** [diskbasic_cells.md](../../evidence/diskbasic_cells.md), from runs already recorded: the references keep the typed name at `$F568`, the found entry at
         `$F5B2` and COPY's destination file at `$F5D7`, all in `BUF`; the record length and the record number are in the file's own block when GET and PUT call the kernel. 15 names of ours that no code
         used are gone.         Measured the same day on six machines of four generations, as Joost asked ([diskbasic_cells_ref.out](../../evidence/diskbasic_cells_ref.out)): they agree in every statement above `$F39A`.
-        LEFT: Joost's word on the moves, the names and COPY first.
+        🧭 JOOST 2026-12-28: the moves go ahead, with the autonomous loop. Order: 1. names and COPY; 2. the record length and number; 3. FIELD, LSET, FILES, BSAVE / BLOAD.
+        ✅ Step 1 done 2026-12-28: names, COPY, NAME and FILES use the references' blocks in `BUF` (disk ROM 35 bytes smaller). Left of it: the drive byte 1 for "none typed", `$F574` / `$F576`.
+        A step that does not fit in the disk ROM goes back to Joost; nothing is given up for it.

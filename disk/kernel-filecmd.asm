@@ -58,31 +58,21 @@ hk_name:
                 call    ff_name             ; locate the old file: FWR_DIRSEC / DIROFF
                 jp      c,hkn_nf
                 ; The rename is the kernel's FREN, as the CF-3300's NAME enters SFIRST and then FREN
-                ; (evidence/AE_basdup.out). Its FCB is built on the stack: +0 the old name's drive,
-                ; +1 the old name, +17 the new one, both upper case as the entries are.
-                pop     bc                  ; BC = the new name's text
-                ld      hl,-28
-                add     hl,sp
-                ld      sp,hl               ; [FCB]
-                ex      de,hl               ; DE = the FCB
-                push    bc                  ; [text][FCB]
-                ld      hl,DK_FCB_DRV
-                ld      a,(hl)
-                ld      (de),a              ; +0
-                inc     de
-                inc     hl
-                call    cpy_up11            ; +1..11 the old name
+                ; (evidence/AE_basdup.out). Its FCB is the name's block, as there: the old name, and the new one 16
+                ; bytes on, in upper case as the entries are (evidence/diskbasic_cells_ref.out).
                 pop     hl                  ; the new name's text
+                ld      de,NAM_NEW
+                call    nm_swap
                 call    fb_fname            ; -> DISK_FCB_NAME (may raise); HL past it
-                push    hl                  ; [cursor][FCB]
-                ld      hl,2+17
-                add     hl,sp
-                ex      de,hl
-                ld      hl,DISK_FCB_NAME
-                call    cpy_up11            ; +17..27 the new name
-                ld      hl,2
-                add     hl,sp
-                ld      a,(DK_FCB_DRV)      ; the new name's drive: none typed (0), or the old one's
+                push    hl                  ; hkn_done's slot
+                ld      de,NAM_NEW
+                call    nm_swap             ; the old name back, the new one at NAM_NEW
+                ld      hl,NAM_NEW+1
+                ld      d,h
+                ld      e,l
+                call    cpy_up11
+                ld      hl,DISK_FCB_NAME-1
+                ld      a,(NAM_NEW)         ; the new name's drive: none typed (0), or the old one's
                 or      a
                 jr      z,hkn_same
                 ld      c,(hl)
@@ -95,11 +85,6 @@ hkn_same:
                 ld      b,a
                 sbc     a,a
                 ld      c,a                 ; C = $FF: Cy
-                pop     de                  ; the cursor
-                ld      hl,28
-                add     hl,sp
-                ld      sp,hl               ; the FCB let go
-                push    de                  ; hkn_done's slot
                 inc     b
                 ld      a,b                 ; 1 renamed, 3 an I/O error, 0 $FF
                 jr      nz,hkn_fcb
@@ -138,30 +123,29 @@ hkn_noas:
 ; Dispositions are KILL's 0/1/2 plus 3 = ERR 5. A missing `TO` folds into 3: the CF-3300
 ; parses the one-argument form and refuses it with ERR 5, not ERR 2 (evidence/AE_copynoto.out).
 ;
-; The one 8.3 buffer is reused, so the source is stashed first: DISK_FCB_NAME moves into
-; COPY_SRC so the destination can overwrite it. The other order copies a file onto itself.
+; Two names, one place to parse them: the source stays at DISK_FCB_NAME and the destination ends up at COPY_DST,
+; as on the references (evidence/diskbasic_cells_ref.out).
 hk_copy:
                 call    hk_patarg           ; the source; HL past it
                 push    hl                  ; hkn_done's slot (the cursor after the destination goes in)
-                ld      hl,DK_FCB_DRV       ; stash the source: its drive, then its name
-                ld      de,COPY_SRCDRV      ; owned by COPY alone
-                ld      bc,12
-                ldir
-                ex      (sp),hl             ; HL = the text past the source (the slot: stale until TO)
                 call    skip_sp             ; skip blanks before `TO`
 hkc_to:
                 cp      TO_TOKEN
                 jr      nz,hkc_noto         ; no `TO`: ERR 5 at the statement's end, else ERR 2
                 inc     hl
+                ld      de,COPY_DST
+                call    nm_swap             ; the source out of the way
                 call    hk_patarg           ; destination name -> DISK_FCB_NAME (may raise); HL past it
                 ex      (sp),hl             ; the slot := the cursor
-                ; An open source or destination is 64 (CF-3300). DISK_FCB_NAME holds the destination and COPY_SRC
-; the source; hoc_name takes the source's pattern at DE. No disk is read for this, so a machine with one drive does
+                ld      de,COPY_DST
+                call    nm_swap             ; the source back, the destination at COPY_DST
+                ; An open source or destination is 64 (CF-3300). hoc_name takes the
+; destination's pattern at DE. No disk is read for this, so a machine with one drive does
 ; not ask for a diskette first (evidence/copydrive_probe.py).
-                call    hkk_open_check      ; the destination
+                call    hkk_open_check      ; the source
                 jr      c,hkn_open          ; `File still open`: NAME's arm
-                ld      de,COPY_SRC
-                call    hoc_name            ; the source
+                ld      de,COPY_DST+1
+                call    hoc_name            ; the destination
                 jr      c,hkn_open
                 pop     hl
                 push    hl
@@ -174,7 +158,7 @@ hkc_noto:
                 ; Syntax error, the source not looked up (the CF-3300 and the NMS 1200,
                 ; evidence/AE_copynoto.out).
                 call    hkd_end
-                ld      hl,COPY_SRC
+                ld      hl,DISK_FCB_NAME
                 call    hk_srcfind          ; shared with NAME's no-AS
                 jr      c,hkc_done          ; A = 2 (I/O) or 0 (missing -> 53)
 hkc_ref:
@@ -209,13 +193,29 @@ hk_err_exit:
 
 
 
+; nm_swap -- the name block (drive and name, 12 bytes) at DISK_FCB_NAME-1 and the one at DE change places. HL kept.
+; Clobbers A, BC, DE.
+nm_swap:
+                push    hl
+                ld      hl,DISK_FCB_NAME-1
+                ld      b,12
+nms_lp:
+                ld      a,(de)
+                ld      c,(hl)
+                ld      (hl),a
+                ld      a,c
+                ld      (de),a
+                inc     hl
+                inc     de
+                djnz    nms_lp
+                pop     hl
+                ret
+
 ; auto_find -- is there an AUTOEXEC.BAS? CF = 1: no disk, a bad BPB, or not found;
 ; CF = 0: found (FAT_FILESIZE holds its size). Shared with boot_date (fat.asm), which asks
 ; no date when the file is there, whatever its size.
 auto_find:
-                ld      hl,ho_tpl + 5       ; "AUTOEXEC.BAS", 0 in the hand-over's line (disk/kernel-errtext.asm)
-                call    fb_83               ; -> DISK_FCB_NAME
-                ld      hl,DISK_FCB_NAME
+                ld      hl,af_name          ; (not through DISK_FCB_NAME: the hand-over's line is there)
 ; hk_srcfind -- mount, then look the 8.3 name at HL up. NAME's no-AS and COPY's no-TO paths need it:
 ; the CF-3300 looks the source up before refusing the missing connective.
 ;   out: CF=0 found; CF=1 with A = 2 (mount failed -> I/O) or 0 (missing -> 53)
@@ -230,6 +230,7 @@ hk_srcfind:
                 call    fat_find
                 ld      a,0                 ; (flags kept) 0 = not found -> 53
                 ret
+af_name:        db      "AUTOEXECBAS"
 
 
 
@@ -252,7 +253,7 @@ hk_files:
                 dec     a                   ; DISKOP_SEL_LFILES (0), or DISKOP_SEL_FILES (any other value)
                 push    af                  ; the selector, across the evaluator
                 xor     a
-                ld      (DK_FCB_DRV),a      ; the default drive (A:) and every file, until a name is typed
+                ld      (DISK_FCB_NAME-1),a ; the default drive (A:) and every file, until a name is typed
                 call    fcb_all
                 call    skip_sp             ; skip blanks before the filespec
 hkf_chk:
@@ -290,33 +291,27 @@ hkf_body:
                 ; The search is the kernel's SFIRST / SNEXT, as the CF-3300's FILES (evidence/AE_basdup.out): the
                 ; volume label, hidden and system files are not found, and a device name is (FILES "CON" lists
                 ; CON on both references; evidence/AE_filesdev.out). The search FCB is the parse's name block
-                ; (its drive byte is not read under BASIC); the DTA it fills (33 B) is a frame on the stack, and
+                ; (its drive byte is not read under BASIC); the DTA it fills (33 B) is FND_FCB, as there, and
                 ; the DTA pointer is put back after.
                 xor     a
                 ld      (FILES_HIT),a       ; nothing matched yet
                 ld      (DISKOP_ERR),a      ; a failed read leaves its code; the end of the root none
                 ld      hl,(DOS_DTAPTR)
                 push    hl                  ; [DTA]
-                ld      hl,-33
-                add     hl,sp
-                ld      sp,hl               ; [found 33][DTA]
-                ld      (DOS_DTAPTR),hl     ; the found FCB lands in the frame
+                ld      hl,FND_FCB
+                ld      (DOS_DTAPTR),hl     ; where the found entry lands
                 ld      de,DISK_FCB_NAME-1
                 call    sfirst_body
 hfb_lp:
                 or      a
                 jr      nz,hfb_end          ; no more
-                ld      hl,1
-                add     hl,sp               ; HL = the found name (the DTA's +1)
+                ld      hl,FND_FCB+1        ; the found name
                 call    df_first            ; the first entry starts a fresh row
                 call    df_emit
                 ld      de,DISK_FCB_NAME-1
                 call    snext_body
                 jr      hfb_lp
 hfb_end:
-                ld      hl,33
-                add     hl,sp
-                ld      sp,hl
                 pop     hl
                 ld      (DOS_DTAPTR),hl     ; the DTA as it was
                 call    derr

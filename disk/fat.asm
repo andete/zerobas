@@ -951,6 +951,7 @@ fb_parse:
                 xor     a                   ; no drive typed
 fbp_drv:
                 ld      (DISK_FCB_NAME - 1), a
+                ld      (DK_FCB_DRV), a     ; and the mount's
 ; fb_83 -- an 8.3 name: HL = the name, `"`- or NUL-ended -> DISK_FCB_NAME,
 ; 11 bytes, blank-padded, the typed case kept; `*` fills its field with `?`; an illegal character (bn_badchars),
 ; a blank before another character of its field, or a second `.` is CF; a name full at 8 goes on into the extension; an extension full at 3

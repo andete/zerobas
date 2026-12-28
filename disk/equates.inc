@@ -47,7 +47,6 @@ CALSLT          equ     $001C   ; inter-slot call: IX = target, IYh = slot id
 ; polices these).
 DISKOP_SEL_KILL equ     0       ; dirverb: KILL's fat_delete loop (sysvars.inc)
 DISKOP_SEL_NAME_STAMP equ 1     ; dirverb: NAME's read+overwrite+write (sysvars.inc)
-DISKOP_SEL_COPYSTASH equ 6      ; dirverb: COPY's DISK_FCB_NAME -> COPY_SRC (sysvars.inc)
 DISKOP_SEL_COPY equ     7       ; dirverb: COPY's body, sector by sector (sysvars.inc)
 ; TO_TOKEN is the crunched `TO`, which the VG-8020 produces inside a COPY line
 ; too. Read straight out of the program text here, as NAME reads `AS`.
@@ -197,6 +196,12 @@ PTRFIL          equ     $F864   ; PUBLISHED: -> the block of the file in use, 0 
 FILNAM          equ     $F866   ; PUBLISHED: the 11-byte name BASIC parsed (8.3, blank-padded)
 VARTAB          equ     $F6C2   ; PUBLISHED: the program text's end, the simple variables' start
 BUF             equ     $F55E   ; PUBLISHED: BASIC's line buffer
+; The file blocks of a disk statement in BUF, where six reference machines have them (evidence/diskbasic_cells_ref.out).
+; The typed name's own block is DISK_FCB_NAME - 1, $F568 (basic/sysvars.inc).
+NAM_NEW         equ     $F578   ; MEASURED: NAME's new name, drive first: +16 of the old name's block (12 B)
+COPY_DST        equ     $F58D   ; MEASURED: COPY's destination as typed, drive first (12 B)
+FND_FCB         equ     $F5B2   ; MEASURED: the entry a search found; COPY's source FCB (37 B)
+COPY_DFCB       equ     $F5D7   ; MEASURED: COPY's destination FCB (37 B)
 SLTWRK          equ     $FD09   ; PUBLISHED: 2 B per slot x page, a ROM's work-area pointer (MSX2 TH work area)
 ; Our slot's page-1 entry holds the work-area base the references publish
 ; there: the CF-3300 $F1BF (3-1), the HBD-F1 $F1C0 (1-0), each = its INIT
@@ -493,9 +498,6 @@ BSV_ARG         equ     $EFF4   ; over the spent stub: the addresses as given --
 ; Evidence: evidence/copyslow_overlay_plan.md.
 WRBLK_REC       equ     $F2F4   ; the 24-bit BYTE offset of the next write (3 bytes)
 WRBLK_RECSEC    equ     $F2DC   ; wrblk_seek's sector-in-cluster (1 B)
-; COPY_SRCDRV / COPY_DSTDRV -- Disk BASIC COPY: the drive codes as named, around the source's name (COPY_SRC).
-COPY_SRCDRV     equ     $EFD5   ; DISK-ONLY: the source's drive code (1 B)
-COPY_DSTDRV     equ     $EFE5   ; DISK-ONLY: the destination's drive code (1 B)
 WRBLK_RS        equ     $F2C8   ; resolved record size (FCB+14..15, 0 -> 128) (word)
 WRBLK_CNT       equ     $F2DE   ; BYTES still to write this call (word, counts down to 0)
 WRBLK_REQ       equ     $F2E8   ; the ORIGINAL requested count (word; WRBLK returns HL = requested,

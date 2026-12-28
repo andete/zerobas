@@ -33,12 +33,16 @@ The line buffer `BUF` (`$F55E`) holds the names and file blocks while a statemen
 
 ## Ours, cell by cell
 
+**Done:** the names, COPY and FILES. `DISK_FCB` is at `$F568`; `COPY_SRC`, `COPY_SRCDRV`, `COPY_DSTDRV` and the stack frames of COPY, NAME and FILES are gone. The first byte of the
+old block was also the kernel's drive for the running call; that byte stays at `$EF9B`, since every disk call writes it and `INPUT#` has its text in `BUF`. The disk ROM is 35 bytes smaller.
+Left there: with no drive typed the references write 1 (A:) in COPY, FILES, NAME and KILL where ours writes 0, and their search clears `$F574` and `$F576`.
+
 | Ours | Bytes | What | On the references | Move |
 |---|--:|---|---|---|
-| `DISK_FCB` `$EF9B` | 12 | drive and name | `$F568` | to `$F568` |
-| `COPY_SRCDRV`, `COPY_SRC` `$EFD5` | 12 | COPY's source | `$F568` | gone: the source stays at `$F568` |
-| `COPY_DSTDRV` `$EFE5` | 1 | COPY's destination drive | `$F58D` | gone: in the destination's pattern |
-| 75 bytes of stack | 75 | COPY's two file blocks | `$F5B2`, `$F5D7` | to those |
+| ✅ `DISK_FCB` `$EF9B` | 12 | drive and name | `$F568` | to `$F568` |
+| ✅ `COPY_SRCDRV`, `COPY_SRC` `$EFD5` | 12 | COPY's source | `$F568` | gone: the source stays at `$F568` |
+| ✅ `COPY_DSTDRV` `$EFE5` | 1 | COPY's destination drive | `$F58D` | gone: in the destination's pattern |
+| ✅ 75 bytes of stack | 75 | COPY's two file blocks | `$F5B2`, `$F5D7` | to those |
 | `FCH_RECLENS` `$EFA7` | 32 | the record length per file | the file block, +14 | to the file block |
 | `GP_RECLEN` `$F09A` | 2 | the same, of the file in use | the file block, +14 | gone |
 | `GP_RECNO` `$EFCB` | 4 | GET's and PUT's record number | the file block, +33 | to the file block |

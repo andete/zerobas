@@ -18,6 +18,22 @@ Under MS-BASIC the system variables belong to the host, so the disk ROM keeps it
 area: FILES's selector (`FILES_OP`) and its result (`FILES_HIT`) are there, not in $FCAC / $FCAE, which are
 KANAST and FLBMEM under Microsoft's BIOS (a Japanese MSX typed kana after FILES while the selector sat in $FCAC).
 
+## File names in BASIC's line buffer
+
+A statement such as COPY needs names and file blocks only while it runs, and BASIC's line buffer (`BUF`, $F55E) is
+free then. Six MSX machines, from MSX1 to turbo R, keep them there, all at the same addresses, and ours does too:
+
+| Address | What |
+|---|---|
+| $F568 | the name as typed: the drive, then the 8.3 name |
+| $F578 | NAME's new name, which makes $F568 the FCB that [FREN](../bdos/FREN.md) takes |
+| $F58D | COPY's destination as typed |
+| $F5B2 | the entry a search found; COPY reads the source file with it |
+| $F5D7 | COPY's destination file |
+
+The kernel's own drive byte is not in the buffer. Every disk call sets it, also in the middle of an `INPUT#`, whose
+text is in the buffer at that moment.
+
 ## The BDOS write cells
 
 The BDOS write cells (`BDOS_WRCLUS` and its neighbours) sit on the scratch cells of BDOS RDBLK ($27): a write and

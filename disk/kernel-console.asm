@@ -276,11 +276,6 @@ stamp_now:
                 call    date_fat_word
                 pop     hl
                 ret
-; ix_sp -- IX := the caller's SP.
-ix_sp:
-                ld      ix, 2
-                add     ix, sp
-                ret
 hkf_io:
                 ld      a,2
                 ld      (FILES_HIT),a       ; hkn_done raises the pending disk code

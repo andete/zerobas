@@ -129,11 +129,12 @@ def auto_row(label, entries, want_found, fail=()):
     d = Disk(entries, fail)
     m = machine(d)
     s = m.sym
+    m.poke(s["DISK_FCB_NAME"], b"\xa5" * 11)
     cpu = m.call("auto_find")
     check(carry(cpu) != want_found,
           f"auto {label}: CF={int(carry(cpu))} (want {'found' if want_found else 'not found'})")
-    check(bytes(m.peek(s["DISK_FCB_NAME"], 11)) == b"AUTOEXECBAS",
-          f"auto {label}: DISK_FCB_NAME holds the name looked up")
+    check(bytes(m.peek(s["DISK_FCB_NAME"], 11)) == b"\xa5" * 11,
+          f"auto {label}: the line buffer is left alone (the hand-over's line is there)")
     check(not d.writes, f"auto {label}: nothing written")
     return m
 

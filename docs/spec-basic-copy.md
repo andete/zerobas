@@ -30,7 +30,7 @@ nodisk gate's `h.copy` row measures it against the VG-8020.
   claimed by `hk_present`; `ex_copy` in the low region beside `DSKO$`.
 * Parse: gate → `fname_fcb` (= `fname_expr` + `pdfcb_resume`, now a helper
   shared with `KILL`/`NAME`) → dirverb op 6 stashes the 8.3 name into
-  `COPY_SRC` (`DISK_FCB_NAME` is the only 8.3 buffer) → `TO_TOKEN` or `ERR 5`
+  its own block (`DISK_FCB_NAME`, `$F568`, as on the references) → `TO_TOKEN` or `ERR 5`
   (the measured face for a missing clause) → `fname_fcb` for the destination
   → dirverb op 7.
 * Body (`tnt_copy`, sub page 1): mount; self-copy / wildcard (`?` after

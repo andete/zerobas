@@ -873,7 +873,7 @@ fren_ioerr:
 ; The relocated kernel CALLs this page-1 entry while processing BDOS DSKRST ($0D), to flush/reset the
 ; disk work area. k_509F sets the DTA to $0080 and runs into $50A9 (w50a9_stub), as the CF-3300's
 ; DSKRST does: $50A9's write-back and register answer are DSKRST's too.
-DK_FCB_DRV      equ     DISK_FCB_NAME - 1   ; DISK_FCB+0 (basic/sysvars.inc DISK_FCB_DRV) (1 B)
+DK_FCB_DRV      equ     $EF9B               ; the drive of the call that runs: 0 the default, 1 A:, 2 B: (1 B)
 
                 ds      $509F - $, $00  ; pinned: DSKRST entry
 ; BDOS $0D DSKRST: the DTA cells := $0080, then the warm start's $50A9, as the CF-3300 (its DSKRST enters $50A9

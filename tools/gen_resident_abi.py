@@ -37,7 +37,6 @@ NAMES = [
     "TXTTAB",
     "TXTMAX_NODISK",
     "DISKSLOT_OK",
-    "COPY_SRC",
     "LPTPOS",
     "FCH_RECLENS",
     "GP_RECNO",

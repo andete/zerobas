@@ -1008,7 +1008,7 @@ SPC_TOKEN       equ     $DF     ; SPC(n) — PRINT item, RELATIVE n spaces
 ; takes the 11-byte 8.3 NAME field directly (8 name + 3 ext, space-padded, upper
 ; case); the drive is in front of it.
 ; Evidence: basic/PROVENANCE.md §disk-BLOAD scratch FCB.
-DISK_FCB        equ     $EF9B   ; DISK-ONLY: scratch name block (12 bytes)
+DISK_FCB        equ     $F568   ; DISK-ONLY: scratch name block, in BUF where the references have it (12 bytes)
 DISK_FCB_DRV    equ     DISK_FCB        ; +0: the drive (0 = default, 1 = A, 2 = B)
 EXT_DRV         equ     9               ; a device's number from here on is no drive (basic/extdev.asm)
 DISK_FCB_NAME   equ     DISK_FCB + 1    ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
@@ -1310,9 +1310,6 @@ STK_ALLOC_RESERVE equ   110
 ; Evidence: evidence/storeedge_after.out, evidence/storeedge_probe.py.
 STK_STORE_RESERVE equ   135
 GOSUB_FRAME     equ     7       ; [GOSUB token][the trap's entry in ZTRAP, or 0:2][CURLIN:2][where to go on:2]
-; COPY "src" TO "dst" keeps the source's drive (disk/equates.inc COPY_SRCDRV, the byte before) and name while the
-; destination's take DISK_FCB: the head of the FCB its search reads.
-COPY_SRC        equ     $EFD6   ; DISK-ONLY: the source's 11-byte 8.3 name field
 ; The MSX ERR code of the LAST DSKIO failure, mapped by dskio_calslt (2 not ready -> 70,
 ; 0 write protected -> 68, else 69), cleared by every successful DSKIO and at every disk
 ; statement; the disk ROM raises it. (docs/spec-basic-diskerr.md)
