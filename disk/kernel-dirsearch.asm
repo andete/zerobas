@@ -329,7 +329,7 @@ drt_bnc:
 ; bdos_seqwrite_body: bdos_seqwrite (tier2-m26-spec.md); disk/fat.asm's bdos_seqwrite is a 3-byte `jp` thunk
 ; to here, so the body stays clear of the canonical $30 WRABS dispatch address $4720. No external code jumps
 ; into bsw_ok/bsw_full/bsw_err/wrbytes_add_recsize's middle.
-; Evidence: evidence/diskngram.py.
+; Evidence: evidence/diskngram.py@75c35e018.
 bdos_seqwrite_body:
                 ; The writer's state comes from this FCB, per call, as WRBLK's (mnt_if + wrblk_seek): a
                 ; mount if never mounted; then swr_pos

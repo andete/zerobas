@@ -1,7 +1,7 @@
 # D-PLAYCORNER — a wrapped MML number aliases into range, and `M`'s domain had two unmeasured edges
 
 *2026-08-31. `sub/playparse.asm` (`pt_number`, `pt_cmd_env_per`),
-`basic/sysvars.inc` (`PLY_NUMOVF`). Probe `evidence/playcorner_probe.py`,
+`basic/sysvars.inc` (`PLY_NUMOVF`). Probe `evidence/playcorner_probe.py@75c35e018`,
 10 rows × 3 machines: **5 DIFF → 0**. Follows [spec-basic-musicf.md](spec-basic-musicf.md) —
 these are the three corners that review filed as unmeasured.*
 

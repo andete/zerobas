@@ -40,7 +40,7 @@ raises before B is complete — ERR 2, no fill, and it AGREES on both references
 
 ## 3. The measurement — 3 DIFF → 0, references unanimous on 8 rows
 
-`evidence/paint4_probe.py`. ⚠️ **Timing is part of the measurement**: a PAINT
+`evidence/paint4_probe.py@75c35e018`. ⚠️ **Timing is part of the measurement**: a PAINT
 flood is slow in emulated time, so the fill is BOUNDED to a 10×10 box
 (`LINE(10,10)-(20,20),15,B`) and the seed (15,15) is read back; the proven
 `step=90` gives the reference fill enough emulated budget (a first pass at
@@ -65,7 +65,7 @@ references. `pa.nopnt` (`0 4`, same box, no PAINT) vs `pa.color` (`0 9`) pins th
 incomplete-arg cases still raise before any fill — the fix touched exactly the
 after-complete-args site.
 
-## 4. Knives — `evidence/paint4_knives.py`
+## 4. Knives — `evidence/paint4_knives.py@75c35e018`
 
 * **K-PA1** re-adds the deleted check (revert): the three subject rows go
   `2 9` → `2 4` (raise before fill) — they detect the fill-then-raise ordering.

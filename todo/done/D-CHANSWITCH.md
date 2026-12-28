@@ -2,7 +2,7 @@
       MINE (D-CHANSWITCH, found and fixed 2026-09-29).**
       🎚️ TIER 1 — happy path: writing two files at once (a report and a log, a
       merge) is ordinary.
-      [`chanloop_run4.out`](../../evidence/chanloop_run4.out) (`evidence/chanloop_probe.py`,
+      [`chanloop_run4.out`](../../evidence/chanloop_run4.out) (`evidence/chanloop_probe.py@75c35e018`,
       readable only since D-INPNUM): `PRINT #1,1:PRINT #2,10:PRINT #1,2:PRINT #2,20`
       reads back `1 2 | 10 20` on the CF-3300 and `1 0 2 0 || 55` here. With FOR
       or GOSUB frames standing it is worse (no reading at all). The `forloop`,

@@ -53,7 +53,7 @@ cannot say what it looked at is the shape this tree keeps paying for.
 
 ## 3. And two findings in the tree, one of them in my own fix
 
-* 🔴 **`evidence/runline_knives.py` still hardcoded `ROOT`** after the sweep
+* 🔴 **`evidence/runline_knives.py@75c35e018` still hardcoded `ROOT`** after the sweep
   that fixed the other 24 reported *zero remaining*. The sweep's regex required
   exactly one space before `=`; the file says `ROOT  = pathlib.Path(...)`. **The
   AST does not care about whitespace, and that is the whole argument for it.**

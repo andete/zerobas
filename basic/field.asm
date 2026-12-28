@@ -440,7 +440,7 @@ basicint_run:
                 include "basic/mschan-len.inc"
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
-; Evidence: evidence/basicint_73e5_probe.py.
+; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
 ; DRAW and PLAY's parts here
 MCL_PART        defl    41
                 include "basic/mcl.asm"

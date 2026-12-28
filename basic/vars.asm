@@ -352,7 +352,7 @@ clear_vars:
                 ; Disarm the event traps too: an armed ON INTERVAL trap does not
                 ; fire after CLEAR on the VG-8020. trap_init already runs on cold boot and RUN, so this adds NEW
                 ; and CLEAR and is idempotent on the others.
-                ; Evidence: evidence/clrarm_probe.py.
+                ; Evidence: evidence/clrarm_probe.py@75c35e018.
                 call    trap_init
                 ; Evidence: docs/spec-basic-direct-ctrl.md §4.
                 ; Empty the FOR and GOSUB frame stacks. There are exactly four

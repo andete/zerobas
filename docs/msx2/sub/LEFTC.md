@@ -36,7 +36,7 @@ On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, 
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [evidence/AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), decoded by `evidence/xsubmv_decode.py`).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [evidence/AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), decoded by `evidence/xsubmv_decode.py@75c35e018`).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 
@@ -65,7 +65,7 @@ Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bio
   are both REFUTED for this entry [M]: MAPXYC leaves CLOC = X and CMASK = Y's low byte in SCREEN 5-8 (the
   "before" column), and the step below is neither model's.
 
-**Measured** [M] -- the same on all three references except where a line names one. Records: `aN` = [xsubmv.asm](../../../probes/bios/spec/xsubmv.asm) record N, `bN` = [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm) record N, both counted from 0 ([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); decoded by `evidence/xsubmv_decode.py` and [xsubmv2_decode.py](../../../evidence/xsubmv2_decode.py)). The start is set by MAPXYC, or by hand where the row says "planted". SCREEN 6's X 511 rows were printed as (255, 20) in the first draft: the decoder keeps only X's low byte.
+**Measured** [M] -- the same on all three references except where a line names one. Records: `aN` = [xsubmv.asm](../../../probes/bios/spec/xsubmv.asm) record N, `bN` = [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm) record N, both counted from 0 ([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); decoded by `evidence/xsubmv_decode.py@75c35e018` and [xsubmv2_decode.py](../../../evidence/xsubmv2_decode.py)). The start is set by MAPXYC, or by hand where the row says "planted". SCREEN 6's X 511 rows were printed as (255, 20) in the first draft: the decoder keeps only X's low byte.
 
 | SCREEN | (X, Y) | CLOC / CMASK before | after | A | F | carry | record |
 |---|---|---|---|---|---|---|---|

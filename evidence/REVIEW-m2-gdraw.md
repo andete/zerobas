@@ -6,7 +6,7 @@
 - `scratchpad/AE_xsubscan_msx2.out`: all 5 records (header and line).
 - The `CAP ours` lines only where a page's "Differences" paragraph cites them.
 
-**What I did not read or decode.** `scratchpad/xsubbox_decode.py` and `xsubgpp_decode.py` (named but not linked). The concept page `graphics-cursor.md`, so the sets [PG]/[LG]/[LN]/[MD]/[SN]/[R9] are taken on trust. Nothing was run.
+**What I did not read or decode.** `scratchpad/xsubbox_decode.py` and `xsubgpp_decode.py@75c35e018` (named but not linked). The concept page `graphics-cursor.md`, so the sets [PG]/[LG]/[LN]/[MD]/[SN]/[R9] are taken on trust. Nothing was run.
 
 ## 1. Rules not pinned by any measured case
 

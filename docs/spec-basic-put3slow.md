@@ -2,7 +2,7 @@
 
 *2026-09-02. Corrects [`docs/spec-basic-put3.md`](spec-basic-put3.md) and the
 `TODO.md` item it backs. Probe:
-[`evidence/dskfslow_probe.py`](../evidence/dskfslow_probe.py).*
+[`evidence/dskfslow_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dskfslow_probe.py).*
 
 ## 1. What was filed
 

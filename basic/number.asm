@@ -11,7 +11,7 @@
 
 ; --- val_read: a number with its sign, or `&H`, `&O`, `&B`, at HL. It ends at the first character that cannot be in it.
 ; out: CF clear: FACTYP 2 and DE, or FACTYP 4 / 8 and DAC; HL behind it. CF set: A = the error, 6 or (a bare `&`) 2.
-; Clobbers A, B, C, DE. Evidence: evidence/inpnum_run2.out, evidence/val_probe.py.
+; Clobbers A, B, C, DE. Evidence: evidence/inpnum_run2.out, evidence/val_probe.py@75c35e018.
 val_read:
                 call    nr_char
                 cp      '&'

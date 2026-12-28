@@ -11,8 +11,8 @@ SPDX-License-Identifier: BSD-2-Clause
 residual. **No ROM change shipped.** `overflow.rom` is `ae796ccb` before and after,
 sub page 0 free 2464 B both sides.
 
-Instruments (all committed): `evidence/paintscan_scout.py` (hit-rate pricing),
-`evidence/paintscan_ramclaim.py` (the aliasing verification),
+Instruments (all committed): `evidence/paintscan_scout.py@75c35e018` (hit-rate pricing),
+`evidence/paintscan_ramclaim.py@75c35e018` (the aliasing verification),
 `probes/basic/paint_stopwatch.py` (the emulated-time stopwatch).
 
 ## 1. What was built
@@ -31,7 +31,7 @@ PHASE H-V 12/12, `vram_fidelity.py` 0 divergent cases.
 
 ## 2. The two things that were measured first, and were right
 
-🟢 **The hit rate.** `paintscan_scout.py`, against the real `gfx_paint_op` in the
+🟢 **The hit rate.** `paintscan_scout.py@75c35e018`, against the real `gfx_paint_op` in the
 host Z80 sim, over three box sizes, **modelling the invalidation the real thing
 would need** (so these are post-invalidation rates, not an upper bound):
 

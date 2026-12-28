@@ -45,7 +45,7 @@ SCREEN 12 to 10 or 11 it clears bit 3 of the bytes in lines 0-211 of the page in
 
 - **A mode call leaves them.** CHGMOD with A 0-8, CHGMDP with A 0-8, INITXT, INIT32, INIGRP and INIMLT, in the main ROM and in
   the sub-ROM, set RG25SAV := RG25SAV AND $E4 and send it to R#25: YJK, YAE, MSK and SP2 go off, the other bits stay.
-  They also set R#26 and R#27, the sideways scroll, and their copies to 0 ([yjkleave_probe.py](../../../evidence/yjkleave_probe.py), the
+  They also set R#26 and R#27, the sideways scroll, and their copies to 0 ([yjkleave_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/yjkleave_probe.py), the
   same on the FS-A1WX and the turbo R FS-A1GT). A mode above 8 leaves all three alone, and so do SETT32 and SETMLT.
   MODE is not changed. SETTXT, SETGRP and SETPAG keep all of R#25 ([xyjk.asm](../../../probes/bios/spec/xyjk.asm),
   [evidence/AE_xyjk_msx2.out](../../../evidence/AE_xyjk_msx2.out)).

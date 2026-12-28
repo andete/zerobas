@@ -81,7 +81,7 @@
             the VG-8020 leave INTFLG 0 after it too?
       - [x] FNKSB ($00C9): the function-key line shown or erased by CNSDFG -- a row that changes
             the cell behind its back.
-            ✅ **FIXED 2026-11-12.** Measured ([`fnksb_probe.py`](../../evidence/fnksb_probe.py) -> [`fnksb_run.out`](../../evidence/fnksb_run.out) .. [`fnksb_run4.out`](../../evidence/fnksb_run4.out)): KEY OFF +
+            ✅ **FIXED 2026-11-12.** Measured ([`fnksb_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fnksb_probe.py) -> [`fnksb_run.out`](../../evidence/fnksb_run.out) .. [`fnksb_run4.out`](../../evidence/fnksb_run4.out)): KEY OFF +
             CNSDFG := $FF -> the VG-8020 PAINTS the key row (a KILBUF call in its place leaves it
             blank, so FNKSB did it); KEY ON + CNSDFG := 0 -> nothing (🔮 "erases": MISSED), A = 0
             (CNSDFG's value). With the flag set its registers are DSPFNK's exactly (DE $FC40, BC 0,
@@ -148,7 +148,7 @@
             may mean "M changed", not "M named" -- one row (`M1000CM1000C`).
             ✅ **(b) SETTLED** ([`playq_run5.out`](../../evidence/playq_run5.out)): `M1000CM1000C` sends the period once; `M1000CM2000C`
             twice (`C8 07 D0`) -- M is sent when its VALUE CHANGES, not when it is named.
-            ✅ **(a) SETTLED** ([`psgenv_probe.py`](../../evidence/psgenv_probe.py) -> [`psgenv_run.out`](../../evidence/psgenv_run.out), an openMSX watch on $A0 / $A1): the
+            ✅ **(a) SETTLED** ([`psgenv_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/psgenv_probe.py) -> [`psgenv_run.out`](../../evidence/psgenv_run.out), an openMSX watch on $A0 / $A1): the
             VG-8020 writes **R13 on EVERY envelope note** (`S0M5000CCC`: three writes, the
             envelope restarted each time), and the value written is **the packet's whole vol
             byte** (`D0`, then `90` -- the PSG keeps the low nibble: the "upper bits shifted per
@@ -241,7 +241,7 @@
             raw) -> both RED ([`ODL_k5.out`](../../evidence/ODL_k5.out)). stub_scan 5 -> 4.
             - [x] OUTDLP's FAILURE face: the published "Device I/O error" -- a printer not ready
                   plus CTRL-STOP (or what ends LPTOUT's wait), measured; ours returns LPTOUT's CF.
-                  🔴 **FIRST TRY 2026-11-12, NO READING:** [`outdlp_fail_probe.py`](../../evidence/outdlp_fail_probe.py) -- no printer
+                  🔴 **FIRST TRY 2026-11-12, NO READING:** [`outdlp_fail_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/outdlp_fail_probe.py) -- no printer
                   plugged, OUTDLP and (the control) plain LPTOUT called directly, CTRL-STOP held
                   from RUN + ~3 s for 1 s and then 3 s: BOTH machines, BOTH entries, nothing after
                   `RUN` ([`outdlp_fail_run.out`](../../evidence/outdlp_fail_run.out), [`outdlp_fail_run2.out`](../../evidence/outdlp_fail_run2.out)). The control's blank says it is the
@@ -276,7 +276,7 @@
                   measure: INTFLG right after such a BREAKX, and whether the latch is set on the
                   press EDGE or every frame (intflg_isr_run6.out cannot tell: its loop ended with
                   the key down). 🎚️ TIER 1 -- a program the reference finishes stops here.
-                  📏 **MEASURED 2026-11-12 -- IT DIVERGES BOTH WAYS** ([`brkconsume_probe.py`](../../evidence/brkconsume_probe.py) ->
+                  📏 **MEASURED 2026-11-12 -- IT DIVERGES BOTH WAYS** ([`brkconsume_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/brkconsume_probe.py) ->
                   [`brkconsume_run.out`](../../evidence/brkconsume_run.out)): the USR loops on BREAKX, then waits with interrupts on
                   through the hold and the release, clearing nothing. VG-8020 **`Break in 20`**
                   (the USR line: the latch, set while the code waited, broke the program at the
@@ -293,12 +293,12 @@
                   ⚠️ First measure whether the latch is set on the press EDGE or every frame held
                   (zerobas: 0 right after BREAKX saw the key, 3 five frames later -- the scan
                   latency, not yet the edge question).
-                  📏 **EDGE, ON BOTH (2026-11-12, [`latchedge_probe.py`](../../evidence/latchedge_probe.py) -> [`latchedge_run.out`](../../evidence/latchedge_run.out)):** wait for the
+                  📏 **EDGE, ON BOTH (2026-11-12, [`latchedge_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/latchedge_probe.py) -> [`latchedge_run.out`](../../evidence/latchedge_run.out)):** wait for the
                   latch, clear it, five frames held, again after the release. CTRL-STOP `3 0 0`
                   -- latched ONCE, on the press; STOP `4 0 4` -- on the press and AGAIN after the
                   release (the STOP pause's second edge?). VG-8020 and zerobas identical: the
                   interrupt side needs nothing; the slice is the run loop's consumer only.
-                  🔴 **AND STOP DOES NOT PAUSE A PROGRAM HERE (2026-11-12, [`stoppause_probe.py`](../../evidence/stoppause_probe.py) ->
+                  🔴 **AND STOP DOES NOT PAUSE A PROGRAM HERE (2026-11-12, [`stoppause_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/stoppause_probe.py) ->
                   [`stoppause_run3.out`](../../evidence/stoppause_run3.out)):** a 4.5 s TIME loop, STOP held 1 s from RUN+3.5 s -- the
                   VG-8020 prints nothing (paused, waiting for the next STOP), zerobas runs on to
                   `DONE`. The everyday "freeze the listing / the game" key does nothing. (Two
@@ -334,7 +334,7 @@
                   / 1 / 2 s) and a SECOND press (two holds in one case -- run_cases takes one);
                   LPTOUT's CTRL-STOP face re-measured with byte-checked probes (assert len(DATA)
                   == the POKE count -- the bug that cost this); then the exec_stmt break exit.
-                  📏 **THE PAUSE AGAINST PRESS LENGTH (2026-11-12, [`pauselen_probe.py`](../../evidence/pauselen_probe.py) ->
+                  📏 **THE PAUSE AGAINST PRESS LENGTH (2026-11-12, [`pauselen_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/pauselen_probe.py) ->
                   [`pauselen_run.out`](../../evidence/pauselen_run.out)):** a 4 s loop, STOP from RUN+3.5 s, capture RUN+4.5+h:
                   | hold | VG-8020 | zerobas |
                   |---|---|---|
@@ -349,7 +349,7 @@
                   EVERY FRAME through a press on the VG-8020 while a BASIC loop runs (a POKEd
                   frame logger on the H.TIMI hook -- work-area RAM, readable), to see which
                   latches the interpreter consumes and when.
-                  📏 **FIRST FRAME LOG (2026-11-12, [`framelog_probe.py`](../../evidence/framelog_probe.py) -> [`framelog_run.out`](../../evidence/framelog_run.out)):** our
+                  📏 **FIRST FRAME LOG (2026-11-12, [`framelog_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/framelog_probe.py) -> [`framelog_run.out`](../../evidence/framelog_run.out)):** our
                   code on H.TIMI logs INTFLG + the BASIC loop's counter each frame (the dump's
                   tail -- `F255/F0` alternating -- is unwritten RAM past the log's end, ignore
                   it). VG-8020: the hook NEVER sees INTFLG non-zero -- the interpreter consumes
@@ -360,7 +360,7 @@
                   release frames up against the stall's start and end -- the 0.5 s row is the
                   one no rule yet explains. (The offset assert in the probe caught a `jr nc`
                   landing mid-instruction before it ran: the POKE-count lesson, applied.)
-                  📏 **ROUND 2, THE KEY ITSELF -- THE RULE (2026-11-12, `framelog_probe.py --key` ->
+                  📏 **ROUND 2, THE KEY ITSELF -- THE RULE (2026-11-12, `framelog_probe.py@75c35e018 --key` ->
                   [`framelog_key.out`](../../evidence/framelog_key.out)):** NEWKEY row 7 and the loop counter per frame, the pointer
                   captured (written frames only). 🔴 **APPARATUS FIRST: the "0.5 s" row never
                   pressed the key on EITHER machine, and the others were shorter than asked**
@@ -386,7 +386,7 @@
                   and a press that would end at or before it starts now RAISES instead of reading
                   as a plausible "no effect". (kwsweep's and ctrlstop_probe's "2 s Ctrl-STOP" is
                   1.5 s.)
-                  ✅ **THE REPEAT LATCH, ON ZEROBAS TOO (2026-11-12, [`repeatlatch_probe.py`](../../evidence/repeatlatch_probe.py) ->
+                  ✅ **THE REPEAT LATCH, ON ZEROBAS TOO (2026-11-12, [`repeatlatch_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/repeatlatch_probe.py) ->
                   [`repeatlatch_run.out`](../../evidence/repeatlatch_run.out)):** our code on H.TIMI logs INTFLG and clears it each frame
                   through a 75-frame STOP press: the press latch @158, then repeats from @194 --
                   **36 frames later, exactly the VG-8020's resume point** -- and every 3 frames to
@@ -436,8 +436,8 @@
                         read 0.139 there (BL3_programs.out). A per-statement call shifts
                         statement timing, and a disk wait under DI moved with it -- longer than
                         a revolution, so likely a missed sector. ➡️ Find the gap's PC (the
-                        asavedi_pc_probe.py way, `--min=` on the gap) before shipping.
-                        📏 **FOUND (2026-11-12, `asavedi_pc_probe.py L5_files --min=0.25` with the
+                        asavedi_pc_probe.py@75c35e018 way, `--min=` on the gap) before shipping.
+                        📏 **FOUND (2026-11-12, `asavedi_pc_probe.py@75c35e018 L5_files --min=0.25` with the
                         patch applied -> [`S2G_gap.out`](../../evidence/S2G_gap.out)):** 265 of the 285 ms in **disk.rom's
                         `fwd_wait`** -- the WRITE path's wait for its sector, IFF 0 throughout,
                         CURLIN 40 (L5_files' first OPEN FOR OUTPUT). Not step 2's own code: the
@@ -489,7 +489,7 @@
                         (disk/fat.asm fdc_io_done: `ei` when FDC_IFF != 0) -- so the interrupts go
                         off BETWEEN the read's return and the write's fdc_di_save, somewhere on
                         the write's path, not in DSKIO's exit. The stack sampler on HEAD
-                        (`asavedi_pc_probe.py L5_files --min=0.12 --stack` -> [`FW4_stack.out`](../../evidence/FW4_stack.out)) shows
+                        (`asavedi_pc_probe.py@75c35e018 L5_files --min=0.12 --stack` -> [`FW4_stack.out`](../../evidence/FW4_stack.out)) shows
                         DSKIO reached through **dskio_calslt** (an inter-slot call) on line 100's
                         OPEN -- a LEAD for where a write loses its EI, NOT a finding (two
                         symbol-name inferences on this thread were already wrong). And a
@@ -541,7 +541,7 @@
             ✅ **FIXED 2026-11-12.** 🔴 Worse than a stub: C-BIOS's printed `ERROR:CALLED NON
             EXISTING BASIC.` and never returned ([`calbas_run.out`](../../evidence/calbas_run.out) -- zerobas gave NO capture). The
             VG-8020 with IX = $004D (WRTVRM, the same entry in both ROMs), A = $5A, HL = $3F10:
-            the cell written, HL / DE / BC / A back, IY 0 ([`calbas_probe.py`](../../evidence/calbas_probe.py)). Built: bios_calbas
+            the cell written, HL / DE / BC / A back, IY 0 ([`calbas_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/calbas_probe.py)). Built: bios_calbas
             (basic/biosfnk.asm, page 0, 7 B): IYH := EXPTBL[0], `jp CALSLT`; $0159 points there.
             biosregs-acceptance `calbas` (prog() gained `ix=`); knife K4 (`jp CALSLT` -> `ret`) ->
             RED ([`CAL_k4.out`](../../evidence/CAL_k4.out)). stub_scan 6 -> 5.
@@ -657,7 +657,7 @@
             tenant called through CALSLT into sub page 1 keeps slot-0 page 0 mapped, so it can
             use the BIOS's own RDVRM / WRTVRM and the cursor family just fixed (READC, RIGHTC,
             LEFTC) instead of carrying its own.
-            ✅ **SETTLED -- AND A NEW DIVERGENCE (2026-11-12, [`mapxyc3_probe.py`](../../evidence/mapxyc3_probe.py) ->
+            ✅ **SETTLED -- AND A NEW DIVERGENCE (2026-11-12, [`mapxyc3_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/mapxyc3_probe.py) ->
             [`mapxyc3_run.out`](../../evidence/mapxyc3_run.out)):** MAPXYC alone, four points. SCREEN 2: identical on both. **SCREEN 3:
             the VG-8020's MAPXYC takes BLOCK coordinates (0..63 x 0..47), not pixels** -- (8,0) ->
             $20, (0,32) -> $400, (50,55) -> $6CF / F0 (byte (x/2)*8 + (y/8)*256 + y%8, the left
@@ -680,7 +680,7 @@
                   from the measured behaviour (C-BIOS's code is ideas only, BSD-2): MAPXYC first,
                   then FETCHC / STOREC / the moves, each measured in SCREEN 3 against the VG-8020
                   -- and re-read upstream 0.31's whole span for other arms ours lacks.
-                  ✅ **DONE (2026-11-12), the whole family:** [`scr3sweep_probe.py`](../../evidence/scr3sweep_probe.py) called each entry
+                  ✅ **DONE (2026-11-12), the whole family:** [`scr3sweep_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/scr3sweep_probe.py) called each entry
                   in SCREEN 3 on both machines ([`scr3sweep_run.out`](../../evidence/scr3sweep_run.out): 11 SAME, 15 not -- 🔮 predicted
                   set HIT except `dc_bot`: DOWNC has no bottom stop on the VG-8020 either, only
                   TDOWNC). The VG-8020's SCREEN 3: RIGHTC / LEFTC step one 4x4 block (CMASK $F0 <->
@@ -704,7 +704,7 @@
                   rows in block coordinates (x 12, y 13).
                   - [x] **GRPPRT in SCREEN 3 is unmeasured** (it follows MAPXYC's CLOC, which now
                         means blocks there) -- 🎚️ TIER 1, one row on both machines.
-                        ✅ **MEASURED AND FIXED (2026-11-12, [`grpprt3_probe.py`](../../evidence/grpprt3_probe.py)):** C-BIOS's
+                        ✅ **MEASURED AND FIXED (2026-11-12, [`grpprt3_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/grpprt3_probe.py)):** C-BIOS's
                         GRPPRT (upstream's too) draws in SCREEN 2 only; in SCREEN 3 zerobas drew
                         NOTHING, left GRPACX, and CR stepped 8 ([`grpprt3_run.out`](../../evidence/grpprt3_run.out)). The VG-8020's
                         BIOS entry draws in EVERY mode with the pitch from SCRMOD's bit 0 -- SCREEN 3

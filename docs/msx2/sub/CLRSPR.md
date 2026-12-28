@@ -34,7 +34,7 @@ the MSX1 call [CLRSPR $0069](../../bios/CLRSPR.md);
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [evidence/AE_xspr2_msx2.out](../../../evidence/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../evidence/xspr2_decode.py)).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [evidence/AE_xspr2_msx2.out](../../../evidence/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xspr2_decode.py)).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 
@@ -110,4 +110,4 @@ CS-11 (the cells, for the moved tables), CS-12 (FORCLR whole, in SCREEN 1 alone 
 
 The test is `make msx2stage-acceptance`.
 
-See also [xspr3_decode.py](../../../evidence/xspr3_decode.py), [xspr3.asm](../../../probes/bios/spec/xspr3.asm).
+See also [xspr3_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xspr3_decode.py), [xspr3.asm](../../../probes/bios/spec/xspr3.asm).

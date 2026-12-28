@@ -31,4 +31,4 @@
       ✅ **CLOSED 2026-12-02:** its purpose is met -- the room paid for D-BUFINCTL (done) and the filed disk fixes behind
         it, through to today's D-STKEDRV, D-WPFILE and D-EMPTYDRV. The reserve list above stays here for the next carve.
         Today's carves took another route that is worth knowing first: moving self-contained routines into pin pads
-        nobody enters (evidence/wps4_mover.py -- real rebuilds, refuses any jr / djnz; padwatch first), 13 moves.
+        nobody enters (evidence/wps4_mover.py@75c35e018 -- real rebuilds, refuses any jr / djnz; padwatch first), 13 moves.

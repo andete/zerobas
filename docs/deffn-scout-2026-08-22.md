@@ -1,7 +1,7 @@
 # SCOUT — `DEF FN`, the last missing MSX1 reserved word, measured instead of asserted
 
 Status: **MEASUREMENT ONLY. No code changed.** 2026-08-22, from `4b2c5a5`.
-Probe: [`evidence/deffn_scout.py`](../evidence/deffn_scout.py) + `.out`,
+Probe: [`evidence/deffn_scout.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deffn_scout.py) + `.out`,
 four rounds, VG-8020 + CF-3300 + zerobas, boot-per-case. **The two references
 agree on every row.**
 

@@ -1,7 +1,7 @@
 # G8 `VDP(n)` / `BASE(n)` — measured record (Philips VG-8020, 2026-07-22)
 
 Black-box only (KEYBUF-injection REPL, work-area reads). No ROM disassembly.
-Scripts: `g8_vdp_char1.py` … `g8_vdp_char7.py` in this directory.
+Scripts: `g8_vdp_char1.py@75c35e018` … `g8_vdp_char7.py@75c35e018` in this directory.
 
 ## Method notes (two traps hit, both worth remembering)
 

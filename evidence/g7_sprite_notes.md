@@ -1,6 +1,6 @@
 # G7 sprites — characterization notes (VG-8020 black box)
 
-Probes: `g7_sprite_char1.py` (tokens / `SPRITE$` writes / attribute writes /
+Probes: `g7_sprite_char1.py@75c35e018` (tokens / `SPRITE$` writes / attribute writes /
 errors), `char2.py` (16×16 mode, attribute edges, table state, `RG1SAV`),
 `char3.py` (omitted-arg defaults isolated, EC sweep, domains, coercion),
 `char4.py` (residuals). All read-only, no ROM disassembly.

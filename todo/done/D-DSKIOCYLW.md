@@ -14,6 +14,6 @@
         phydioerr-acceptance's write_far is SAME now and its pin is gone (18/18,
         [`AE_cylw_phydioerr-acceptance.out`](../../evidence/AE_cylw_phydioerr-acceptance.out); predicted "A 8 B 1, only that row moves": hit); read_far / read_1440 / read_1500
         stay A 2. Room (2 B in the $436C region, 1 free): the page-1 bounce's `call dskio_bump / jr dskio_next` was
-        dskio_rd's own tail -- a `jr` to it, 3 B (evidence/cylw_edit.py). The CF-3300's long wait before its 8 is
+        dskio_rd's own tail -- a `jr` to it, 3 B (evidence/cylw_edit.py@75c35e018). The CF-3300's long wait before its 8 is
         not modelled; a DISKVE handler sees the same code either way.
       ✅ **CLOSED (2026-12-03).**

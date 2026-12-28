@@ -7,9 +7,9 @@
       buckets an unmodelled result as *"nothing"* has this shape. The standing
       question: **what might the machine legitimately DO that this readout has
       no name for — and when you add one name, what is the next one?** No gate
-      covers it; `evidence/circmiss_sib2.py` carries the widened list.
+      covers it; `evidence/circmiss_sib2.py@75c35e018` carries the widened list.
       📏 **THE STANDING QUESTION NOW HAS A NUMBER — SWEPT 2026-08-26**
-      ([`evidence/unnamed_outcome_sweep.py`](../../evidence/unnamed_outcome_sweep.py),
+      ([`evidence/unnamed_outcome_sweep.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/unnamed_outcome_sweep.py),
       [`evidence/unnamed_outcome_sweep.out`](../../evidence/unnamed_outcome_sweep.out)).
       Denominator is the ROM's OWN table — every `db "…",0 ; ERR n` in
       `sub/errmsg.asm`, **30 messages** — so it cannot drift
@@ -70,7 +70,7 @@
       max 30.** The filed line above reads 82 / 34 / 68. ⚠️ The corpus is
       `git ls-files`, so it grows as probes are TRACKED — and **only 2 of the
       +21 were added today** (`errmsg_alphabet.py`, now excluded, and
-      `ntwall_sep.py`), measured with `git log --diff-filter=A`, not assumed.
+      `ntwall_sep.py@75c35e018`), measured with `git log --diff-filter=A`, not assumed.
       🔴 **AND THE SWEEP WAS COUNTING THE CANON ITSELF.**
       [`probes/lib/errmsg_alphabet.py`](../../probes/lib/errmsg_alphabet.py) **IS** the
       30-message table this sweep measures coverage against; its `<NO OUTPUT>`
@@ -86,7 +86,7 @@
       16 such classifiers in the tree now read **0 without the arm**. The
       remaining 84 are sentinels of OTHER shapes, which that gate does not
       claim. The file this item names as carrying the
-      widened list, `evidence/circmiss_sib2.py`, reaches **11/30**: genuinely
+      widened list, `evidence/circmiss_sib2.py@75c35e018`, reaches **11/30**: genuinely
       widened, still less than half.
       ➡️ **THE DURABLE FIX IS THE SELF-DESCRIBING SENTINEL, NOT A LONGER
       ALTERNATION** — emit the unrecognised screen text INSIDE the sentinel, so
@@ -101,7 +101,7 @@
       opportunistically, when touching a probe anyway — and the sweep above is
       the standing measure of how far that has got.
       🔴 **MY OWN FIRST DETECTOR MEASURED THE SPELLING, NOT THE LIST**: it looked
-      for quoted literals and scored `circmiss_sib2.py` at **1/30**, because that
+      for quoted literals and scored `circmiss_sib2.py@75c35e018` at **1/30**, because that
       file spells its list as a regex alternation. It was the anomaly — the item
       names that file as the remedy — that exposed it, not the tally.
       🎚️ APPARATUS — readout

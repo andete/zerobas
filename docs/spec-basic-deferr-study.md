@@ -65,7 +65,7 @@ would fire in tenant context.
 
 A pending error and an immediate one differ observably only when something with a
 visible effect happens between the fault and its realisation. Two such effects were
-counted on both machines ([`deferr_side_probe.py`](../evidence/deferr_side_probe.py),
+counted on both machines ([`deferr_side_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr_side_probe.py),
 [`deferr_side_run.out`](../evidence/deferr_side_run.out)): a USR routine that counts
 its calls (D-CATUSR's rig), placed after the faulting operand, and PRINT text after a
 faulting item.
@@ -102,7 +102,7 @@ missed `tm` and `fnarg`.
 ## 2b. Where does a type mismatch raise? (step 1b, black-box)
 
 Step 1a found the reference evaluating `USR(0)` after `1+"X"`. Ten variations
-([`tmorder_probe.py`](../evidence/tmorder_probe.py),
+([`tmorder_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/tmorder_probe.py),
 [`tmorder_run.out`](../evidence/tmorder_run.out)):
 
 | case | VG-8020 count | zerobas count |
@@ -155,7 +155,7 @@ that asserted the deferred tail's "result 0" are gone, with a note where they st
 
 ## 2d. Family 2, measured (2026-10-28): OVERFLOW
 
-[`deferr2_probe.py`](../evidence/deferr2_probe.py) ->
+[`deferr2_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr2_probe.py) ->
 [`deferr2_run.out`](../evidence/deferr2_run.out) (a USR counter after the fault):
 the VG-8020 raises an overflow INSIDE an expression at once -- `EXP(1000)`,
 `VAL("&H1FFFF")`, `&B` with 17 digits, `1E38*1E38`, `CINT(40000)` all leave the
@@ -220,7 +220,7 @@ missing-acceptance `ov-side2`; knife K-DF2C
 
 ## 2e. Family 3, syntax (2026-10-28)
 
-[`deferr3_probe.py`](../evidence/deferr3_probe.py) ->
+[`deferr3_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr3_probe.py) ->
 [`deferr3_run.out`](../evidence/deferr3_run.out): the VG-8020 raises a syntax
 fault inside an expression at once -- nine forms (`SQR()`, `LEN()`, `VARPTR(5)`,
 `INSTR("AB")`, a bare `USR`, `(1,2)`, `Q(1;2)`, `VAL("&")`, and `PRINT`'s
@@ -237,7 +237,7 @@ missing-acceptance `sx-side`; knife K-DF3
 
 ## 2f. Family 4, overflow inside a math tenant (2026-10-28)
 
-[`deferr4_probe.py`](../evidence/deferr4_probe.py) ->
+[`deferr4_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr4_probe.py) ->
 [`deferr4_run.out`](../evidence/deferr4_run.out): the VG-8020 raises `10^1000`,
 `.5^-2000` and `10^500.5` at once (counter 0); zerobas ran on. (`SIN(1E38)*...`
 does not overflow at all there -- SIN(1E38) is 0, D-TANBIG.) The overflow is found
@@ -252,7 +252,7 @@ that raises code 1 at once in main. After: 5/5, and families 2's rows unchanged
 
 ## 2g. Family 5, EOF on a device channel (2026-10-28)
 
-[`deferr5_probe.py`](../evidence/deferr5_probe.py) ->
+[`deferr5_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr5_probe.py) ->
 [`deferr5_run.out`](../evidence/deferr5_run.out): `EOF(1)` on a `CRT:` or
 `LPT:` channel is ERR 5 raised at once on the VG-8020 (counter 0); zerobas ran
 on. The seqio tenant defers it (FPERR 3, §1b UNSAFE (a)); `eof_dev` (expr.asm)

@@ -1,7 +1,7 @@
 # D-NGRAM3 — one `le_call` for five lineedit sub-ROM call sites
 
 *2026-08-28. `basic/program.asm` (helper), `basic/list.asm`. Probe
-`evidence/ngram3_probe.py`, arms `evidence/ngram3_knives.py`.*
+`evidence/ngram3_probe.py@75c35e018`, arms `evidence/ngram3_knives.py@75c35e018`.*
 
 **Cost: −49 B of main page 1 (226 → 275 B free).** Low region unchanged.
 **Rows: 9, DIFF 0/9** against both references.

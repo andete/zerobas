@@ -20,7 +20,7 @@
       would have been the wrong repair. Under the charter the reference wins.
       📏 **SCOUTED 2026-08-26 — D-KEYSTR,
       [`docs/spec-basic-keystr-scout.md`](../../docs/spec-basic-keystr-scout.md)**
-      (`evidence/keystr_probe.py`, 6 rows x 3 machines, measurement only).
+      (`evidence/keystr_probe.py@75c35e018`, 6 rows x 3 machines, measurement only).
       The storage is MEASURED, not assumed: a distinctive plant (`KEY n,"ZQX"`)
       reads back at **base `$F87F`, stride 16, NUL-terminated**, with two
       controls making it a reading rather than a coincidence — planting slot 1

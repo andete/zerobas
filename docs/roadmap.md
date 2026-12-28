@@ -65,7 +65,7 @@ PRODUCE — AND WHEN THAT IS UNMEASURED, IT IS SCOUTED, NOT PARKED** (Joost,
 like 'THE Z80 STACK IS IN THE WRONG PLACE'"*). The `DEF FN` cap is that item's
 only MEASURED symptom, but the same stack carries every expression's recursion;
 whether an ordinary nested formula hits the floor is one ramp probe away
-(`evidence/parennest_probe.py`), and the answer is the tag.
+(`evidence/parennest_probe.py@75c35e018`), and the answer is the tag.
 
 **What this supersedes:** the 2026-09-02 sequencing ruling
 ([X-STANDING-SEQUENCING-JOOST-2026-09-02](../todo/done/X-STANDING-SEQUENCING-JOOST-2026-09-02.md)), in part — see

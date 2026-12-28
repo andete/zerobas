@@ -49,7 +49,7 @@
       3-1, $F1C0 HBD-F1 slot 1-0) and nothing on ours; HIMEM at DOS's entry $DF93 / $DF94 on the references, $DE77
       on ours (the references' last step, to $DE77 / $DE78, comes only when Disk BASIC starts).
       STEP 2b DONE (2026-11-24, isolated instance; Joost: "do the two-step claim NOW, matching the reference
-      cartridges" + call the $7D2F routine): MEASURED FIRST (evidence/diskhost2_ref.py -> AE_diskhost2_ref.out):
+      cartridges" + call the $7D2F routine): MEASURED FIRST (evidence/diskhost2_ref.py@75c35e018 -> AE_diskhost2_ref.out):
       the CF-3300's INIT lowers HIMEM $F380 -> $F1BF -> $F195 (VG-8020 + HBD-F1: $F1C0 -> $F196), its H.RUNC handler
       in five steps to $DF93 ($DF94), and every step rewrites MEMSIZ / STKTOP / SAVSTK / FILTAB + its two table words /
       NULBUF by MS-BASIC's rule (MEMSIZ = HIMEM - $218, FILTAB = MEMSIZ + 2 -> [FCB #0 = HIMEM - $212, FCB #1 =
@@ -202,7 +202,7 @@
       (numbers fixed, no SLTWRK) turned 8 of 8 rows RED. OPEN: is 439 B enough (no real cartridge's claim measured;
       the owner: "dunno"); 440..473 would need HOOK_SLOT and CLAIM_D out of $F195-$F1C8.
       📏 SCHEME D's PREMISE CHECKED ON THE CF-3300 (Joost 2026-11-26: "the CF-3300 is the more interesting one";
-      [AE_claimconv.out](../../evidence/AE_claimconv.out), evidence/claimconv_probe.py): (1) a cartridge in external slot 1 AND in slot 2 is
+      [AE_claimconv.out](../../evidence/AE_claimconv.out), evidence/claimconv_probe.py@75c35e018): (1) a cartridge in external slot 1 AND in slot 2 is
       initialised BEFORE the internal disk ROM (3-1) -- its top claim lands (HIMEM $DF83 = $DF93 - 16, SLTWRK 3-1 $F1AF);
       (2) RECORDING that claim in the cartridge's own SLTWRK entry changes nothing: the CF-3300 still writes its fixed area
       over the claimed bytes (zerobas, scheme D, leaves all but the last 3 of them alone -- inside; the numbers match);

@@ -198,7 +198,7 @@ that was measured (the wraps, the scroll, the edges).
   the turbo R's is the Panasonic FS-A1GT. Every generation's calls are re-measured on EVERY later
   one, each machine its own reading: an MSX1 page's cases run there through
   `probes/bios/biosl_run.py --row msx2all` (evidence/m1on2_run.py runs them all,
-  evidence/m1on2_cmp.py sets them against the VG-8020). zerobas is an MSX1; these readings shape
+  evidence/m1on2_cmp.py@75c35e018 sets them against the VG-8020). zerobas is an MSX1; these readings shape
   the page and C-BIOS's MSX2 builds, not zerobas's Differences.
 
 ## 5. The loop for one call
@@ -296,7 +296,7 @@ The audit, once the call's core rule is FINAL:
    with no separating case in a gate is a TODO item, not a page footnote.
 3. **Prove the cut.** "This row is redundant" is a claim like any other, and is answered by
    measuring. Break the rule in OUR ROM and confirm that the REMAINING gate rows still go red
-   without the row to be retired (`evidence/gate_blindness_sweep.py`; the battery is the
+   without the row to be retired (`evidence/gate_blindness_sweep.py@75c35e018`; the battery is the
    denominator). Each retirement names its mutation and the row that caught it.
 4. **Retire** only proven-redundant rows, in a commit of their own: what went, which rule each
    pinned, and which row now catches it.

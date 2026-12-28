@@ -191,9 +191,9 @@ injector:
 |---|---|---|---:|
 | `evidence/g4_hang_probe.py` | `907d5b6`, 2026-07-22 | `COMPOSES` — emits `debug write memory` and names `GETPNT`, `PUTPNT` | **252** |
 | `evidence/i1_input_char2.py` | `8409408`, 2026-07-23 | `COMPOSES` | **237** |
-| `evidence/i2_frame.py` | `559e15d`, 2026-07-23 | `COMPOSES` | **229** |
+| `evidence/i2_frame.py@75c35e018` | `559e15d`, 2026-07-23 | `COMPOSES` | **229** |
 
-`i2_frame.py`'s `__key` is the pre-D-LATCH body **character-for-character** modulo
+`i2_frame.py@75c35e018`'s `__key` is the pre-D-LATCH body **character-for-character** modulo
 whitespace and symbolic-versus-decimal addresses — the same body
 `probes/lib/latch_check.py` freezes as `OLD_KEY` and `make latch-check` row A
 requires to MANGLE. The other two are the same body with `R.KEYBUF` / `R.GETPNT` /
@@ -237,7 +237,7 @@ All three are cited as the apparatus behind landed specs:
 * `basic/PROVENANCE.md "Phase 3: input devices, I1 — STICK(n) / STRIG(n) (basic/expr.asm, basic/kwtable.inc, basic/sysvars.inc)"` and `docs/spec-basic-input-devices.md "zerobas BASIC — input devices: STICK / STRIG / PAD / PDL"` cite
   `i1_input_char2.py`;
 * `docs/spec-basic-input-devices.md "9. I2 — PDL(n) / PAD(n), specified"` and `docs/archive/tape/PROVENANCE.md "Joystick-port analog inputs — GTPDL (paddle) and GTPAD (touch panel)"` cite
-  `i2_frame.py`;
+  `i2_frame.py@75c35e018`;
 * `docs/spec-basic-graphics-g4.md "5. Arcs — start/end angle + negative-angle spokes (measured §11.4) — crux 3"` and `tests/test_graphics.py run` cite
   `g4_hang_probe.py`.
 
@@ -390,7 +390,7 @@ to `6270177`.
 
 ⚠️ **One movement not predicted, and it is a consequence of the widening:** the
 generated frozen-body registry went **5 symbols / 2 modules → 6 / 3**. The new
-entry is `i2_frame.HEADER` — `evidence/i2_frame.py` binds its injector to a
+entry is `i2_frame.HEADER` — `evidence/i2_frame.py@75c35e018` binds its injector to a
 module-level name, so the derived denominator makes it a frozen body for rule (b)
 too. This is the eager direction and it is correct, but it was not foreseen. It
 also means the RECORD reachability check of §3.3 is **not** redundant with rule
@@ -428,7 +428,7 @@ so `REPO` still resolves), the real numbers are below.
 |---|---|---|---|
 | K1 | revert the denominator to three named dirs | rc 2 (stale entries) | **rc 2 — but via `MIN_FILES`**: 258 < 300, `APPARATUS FAILURE`. Right code, **wrong mechanism**, because the floor is checked before the list |
 | K2 | delete the RECORD list | rc **1** | **rc 2** — a missing control is `CANNOT JUDGE`, not a tree fault. **Mispredicted.** Same correction D-REVJUDGE's K1c made |
-| K3 | remove one RECORD entry | rc 1 | ✅ rc 1, `evidence/i2_frame.py` reported unacknowledged |
+| K3 | remove one RECORD entry | rc 1 | ✅ rc 1, `evidence/i2_frame.py@75c35e018` reported unacknowledged |
 | K4 | acknowledge a non-composer | rc 2 | ✅ rc 2, stale entry |
 | K5 | empty the self-test table | rc 2 | ✅ rc 2 — **rc 0 on the pre-slice tool**, printing `self-test PASS (rows A-D: …)` |
 | K6 | drop the `HANDLES` sense | rc 2 | ✅ rc 2, polarity bar |

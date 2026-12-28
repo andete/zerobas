@@ -16,7 +16,7 @@
 ; measured with IX = WRTVRM: HL / DE / BC / A come back, IY 0 -- an inter-slot call
 ; into the main ROM's slot (EXPTBL's byte, slot 0 here). IYH := that byte, then CALSLT.
 ; Evidence: evidence/biossweep_b5.out, evidence/biossweep_fnk.out, evidence/calbas_run.out,
-;   evidence/fnksb_probe.py.
+;   evidence/fnksb_probe.py@75c35e018.
 calbas:
                 ld      iy,(EXPTBL - 1)     ; IYH = EXPTBL[0]: the main ROM's slot
                 jp      CALSLT

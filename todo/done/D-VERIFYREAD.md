@@ -13,7 +13,7 @@
       written (to a scratch buffer, or with a read that only checks CRC) and turn a failed read into the write's error.
       The disk ROM has ~0 B usable (docs/disk/port-readiness.md row 5): carve first.
       ✅ **FIXED 2026-11-26.** No RAM cell holds the VERIFY state on either machine in $C000-$FFFF (evidence/
-      verifyflag_find.py, [AE_verifyflag.out](../../evidence/AE_verifyflag.out): only the typed line's bytes move), so zerobas keeps its own: VERIFY_F ($F1C5,
+      verifyflag_find.py@75c35e018, [AE_verifyflag.out](../../evidence/AE_verifyflag.out): only the typed line's bytes move), so zerobas keeps its own: VERIFY_F ($F1C5,
       the INIT-private block; INIT clears it, verify_body -- moved in front of $75A5 -- stores E). disk/kernel-dskfmt.asm
       dskio_verify, called by DSKIO's write loop after each sector: VERIFY on -> the sector read back into $4000..,
       this ROM's own page during DSKIO (the stores are dropped; no buffer touched), its error the write's. +~40 B.

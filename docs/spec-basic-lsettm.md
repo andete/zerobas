@@ -1,7 +1,7 @@
 # D-LSETTM — the `LSET`/`RSET` RHS decline has TWO causes, and zerobas gave both one answer
 
 *Fixed 2026-09-02. +4 B on main page 1 (331 → 327 B free). Six divergent rows closed.*
-*Probe: [`evidence/lsetref_probe.py`](../evidence/lsetref_probe.py); standing rows in
+*Probe: [`evidence/lsetref_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/lsetref_probe.py); standing rows in
 [`probes/basic/basic_probe_lrvar.py`](../probes/basic/basic_probe_lrvar.py) (`make lrvar-acceptance`).*
 
 ## 1. What was wrong
@@ -72,7 +72,7 @@ the cheap fix looks complete.
 
 ## 4. Knives — falsify by planting
 
-[`evidence/lsettm_knives.py`](../evidence/lsettm_knives.py). Three arms, each
+[`evidence/lsettm_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/lsettm_knives.py). Three arms, each
 reverting one half of the fix, rebuilt CLEAN, scored on the six `d.*` rows plus
 `n.ctl` as a positive control that must stay green in every arm.
 

@@ -1,6 +1,6 @@
 - [x] 🎯 **D-NMSHOST — ZEROBAS WITHOUT ITS DISK ROM HOSTS A DISK INTERFACE CARTRIDGE AND RUNS MSX-DOS (the host half of the disk contract)**
       🔁 **TARGET SWITCHED (Joost 2026-11-24: "lets just switch to the sony"): the cartridge is now the Sony HBD-F1
-      (`-ext Sony_HBD-F1`), the reference the VG-8020 with the same cartridge; probe evidence/dosref_probe.py.** The
+      (`-ext Sony_HBD-F1`), the reference the VG-8020 with the same cartridge; probe evidence/dosref_probe.py@75c35e018.** The
       NMS 1200 boots no MSX-DOS in openMSX on any host (step 16); the steps below that name it stand as history.
       🎚️ TIER 1 — Joost 2026-11-24: preparing zerobas for disk ROM support in C-BIOS; "plain C-BIOS won't work, no need
       to test that yet. We still need to port any kind of disk facilities to it." The host is zerobas's no-disk build
@@ -59,7 +59,7 @@
       $F380 - $1BF); then the INIT writes $FF to zerobas's SCAN_* cells $EF42-$EF47, which it never writes on the
       reference, and zerobas's scan ends up CALSLTing zerobas's OWN INIT ($4010) -> a restart loop. Joost: "a third
       option: investigate why we still have RAM variables that diverge from reference". Measured (evidence/
-      nmsram_probe.py, AE_nmsram_ref.out): every RAM address the NMS 1200 writes on the VG-8020 from power-on to the DOS
+      nmsram_probe.py@75c35e018, AE_nmsram_ref.out): every RAM address the NMS 1200 writes on the VG-8020 from power-on to the DOS
       boot -- its HIMEM claim, buffers, stack, the boot sector at $C000, and published system cells incl. $F672-$F675
       (MEMSIZ / STKTOP) and $F6AB / $F6B1 it evidently also READS. 22 zerobas variables below $F380 overlap it (mostly
       DISK-ONLY). ⛔ NEXT, ASKED: diff the PUBLISHED DATA cells (by name; never $F380-$F399's RAM-resident code or the
@@ -91,7 +91,7 @@
       a disk ROM rebuilt (stack from STKTOP, strings from MEMSIZ / FRETOP, files from FILTAB); (d) move the private
       cells; (e) our own disk ROM claims its RAM through HIMEM the reference's way. Each step: the NMS 1200 trace + the
       full gates; the NODISK and DISK targets both.
-      ✅ ITEM 3 FIXED 2026-11-24: WHEN the VG-8020 calls H.RUNC (evidence/hrunc_when.py, AE_hrunc_when.out -- our own
+      ✅ ITEM 3 FIXED 2026-11-24: WHEN the VG-8020 calls H.RUNC (evidence/hrunc_when.py@75c35e018, AE_hrunc_when.out -- our own
       counting handler in the hook): NEW +1, a typed program line +1, RUN +1; CLEAR / CLEAR n / MAXFILES / a direct
       statement / a direct error 0 (unlike H.STKE: CLEAR and an error fire that one). zerobas: 0 everywhere. basic/
       files.asm `hrunc` (shares hstke's register-saving body, `hook_call`) called from new_prog, store_line, the RUN
@@ -139,7 +139,7 @@
       left open, tied to the Disk BASIC side.
       ⚠️ STEP 11's reading is CORRECTED by step 12: the "branch" is a CALSLT into zerobas's ROM at the word the
       cartridge reads from main ROM $7D2F -- not a missing screen call by MS-BASIC after H.RUNC.
-      STEP 12 (2026-11-24) -- A REFERENCE DOS BOOT, AND HOST CONTRACT ITEM 4 (evidence/dosref_probe.py, black box:
+      STEP 12 (2026-11-24) -- A REFERENCE DOS BOOT, AND HOST CONTRACT ITEM 4 (evidence/dosref_probe.py@75c35e018, black box:
       the screen, RAM $0100 as a breakpoint, hook-address entries, published cells, VDP registers; zerobas's OWN PC values
       only). The VG-8020 + Sony HBD-F1 boots MSX-DOS 1.03 (msxdos103-cmd111.dsk) to COMMAND.COM's "Enter new date:";
       with the NMS 1200 the same machine and disk never reach $0100 (AE_dosref_ifaces.out) -- the reference problem is
@@ -161,7 +161,7 @@
       STEP 13 (2026-11-24; Joost: "Find a way to investigate") -- WHAT THE $7D2F ROUTINE DOES, black box: snapshots of
       the published cells $F39A-$FD99, VRAM and VDP R#0-7 at H.RUNC's entry (S0) and at the disk ROM's first H.PHYD
       (S1), every VDP register change and the VRAM write count between, on the VG-8020, zerobas NODISK and the patched
-      copy ($006C at $7D2F), all + HBD-F1 (dosref_probe.py DOSREF_SNAP; evidence/snapdiff.py, AE_dosref_snapdiff.out).
+      copy ($006C at $7D2F), all + HBD-F1 (dosref_probe.py@75c35e018 DOSREF_SNAP; evidence/snapdiff.py@75c35e018, AE_dosref_snapdiff.out).
       The reference and the patched copy: the SAME 30 published bytes change to the same values (screen mode, LINLEN,
       cursor, RG0SAV-RG7SAV, the disk ROM's rebuilt layout); beyond them only timer counters (JIFFY, INTCNT, SCNCNT)
       differ, and zerobas also sets LINTTB+0 (the reference's already held $18). Both: 3,008 VRAM writes (font 2,048 + a

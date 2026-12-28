@@ -1,7 +1,7 @@
 - [x] 💰 **D-PEEPHOLE: THE CLASSIC Z80 SIZE IDIOMS, COUNTED — SAFE CLASS TAKEN,
       FLAG-CHANGING CLASS STILL OPEN (20 B).** Pattern list from the WikiTI
       "Z80 Optimization" page (Joost, 2026-08-28);
-      `evidence/peephole_sweep.py --sites` counts each against basic/ + sub/
+      `evidence/peephole_sweep.py@75c35e018 --sites` counts each against basic/ + sub/
       (76 files, 20579 instructions). Two entries were ALREADY CLOSED and are
       reported rather than re-counted: ~~`jp`→`jr` (D-JRSLICE/2, banked
       2026-08-24)~~ and `call X`/`ld a,(hl)` (D-RETLN/D-EVSPDUP, gated).

@@ -580,7 +580,7 @@ own `scope_holds()`. Filed.
 The 5 B was funded by promoting `basic/title.asm` out of page 1. **Every probe
 program in this tree opens with `CLS`**, which wipes the startup header — so not
 one of the 34 gates above would notice if `show_title` stopped printing.
-`evidence/missop_circle.py`'s `banner` row runs a program with no `CLS` and
+`evidence/missop_circle.py@75c35e018`'s `banner` row runs a program with no `CLS` and
 asserts the header text is on screen: **PRESENT.** ⚠️ It is a one-off, not a
 gate. Filed.
 

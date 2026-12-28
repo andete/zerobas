@@ -1,7 +1,7 @@
 # D-NGRAM6 — seven sites open-coded a helper that already existed
 
-*2026-08-28. Seven files. Probe `evidence/ngram6_probe.py`, arms
-`evidence/ngram6_knives.py`.*
+*2026-08-28. Seven files. Probe `evidence/ngram6_probe.py@75c35e018`, arms
+`evidence/ngram6_knives.py@75c35e018`.*
 
 **Cost: −28 B, and no new body** — low 94 → 106 B free, page 1 299 → 315 B free
 (the sites live in both regions). **Rows: 13, DIFF 0/13.**

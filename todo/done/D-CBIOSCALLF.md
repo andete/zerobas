@@ -6,7 +6,7 @@
       📏 MEASURED (evidence/xfbhook.py `--frame`, D-FOREIGNBASIC): a hook cell := `jp` a RAM stub that records SP and
         does RST 30h itself; the called routine's SP minus the stub's: Philips VG-8020 (Microsoft BIOS) 6 bytes, C-BIOS
         (REPACK_NODISK, pin c0c0b31) 10 bytes (evidence/AE_fbframe_vg.out, AE_fbframe_zb.out).
-      📏 **CORRECTED THE SAME DAY: THE REFERENCES' FRAME DEPENDS ON THE TARGET SLOT** -- evidence/xcallf.py (a target of
+      📏 **CORRECTED THE SAME DAY: THE REFERENCES' FRAME DEPENDS ON THE TARGET SLOT** -- evidence/xcallf.py@75c35e018 (a target of
         ours called by CALSLT and by an inline RST 30h from a USR routine; [`AE_xcallf.out`](../../evidence/AE_xcallf.out)), the frame in bytes:
           | host | target NOT expanded | target EXPANDED |
           |---|---|---|
@@ -29,7 +29,7 @@
         WHEN SLTTBL moves during an inter-slot call, which other code reads (zerobas's disk ROM's wa_seg bodies read
         the mirror): measure SLTTBL during a CALSLT on the references first (RAM, black box), and keep C-BIOS's
         interrupt-state handling (calslt_iff). CALSLT's callers that are not CALLF get the same frame.
-      ✅ ACCEPTANCE: xcallf.py reads 6 bytes for a non-expanded target and 14 for an expanded one on the patched
+      ✅ ACCEPTANCE: xcallf.py@75c35e018 reads 6 bytes for a non-expanded target and 14 for an expanded one on the patched
         repack, as on the CF-3300; the BIOS-call spec pages
         (CALSLT / CALLF / ENASLT / RDSLT / WRSLT, docs/bios/) and the battery stay green; then D-FOREIGNBASIC's exits
         measured on zerobas give the VG-8020's counts.

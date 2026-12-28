@@ -5,7 +5,7 @@
       📋 Their report: COPY onto a write-protected disk, answered R, I, A: the references ask a fourth time, and a
         second A ends it. The second question is raised inside $50A9 at the warm boot (HL = $D606), which writes back
         the sector the Ignore left unwritten, and the disk refuses again. On ours the A returns to A> at once.
-      📏 **MEASURED (2026-12-18, [AE_wpabort.out](../../evidence/AE_wpabort.out), [wpabort_probe.py](../../evidence/wpabort_probe.py)):**
+      📏 **MEASURED (2026-12-18, [AE_wpabort.out](../../evidence/AE_wpabort.out), [wpabort_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/wpabort_probe.py)):**
         COPY SRC.TXT DST.TXT onto a write-protected disk (the session's image re-inserted read-only), answered R, I,
         A, A. The CF-3300 asks four times: (1) the directory sector write (sector 9), R; (2) the same again, I; (3)
         DST's data sector ($2B0), A; then at the warm start the MSX-DOS kernel calls $50A9 (HL $D606, return $D7CE)
@@ -22,7 +22,7 @@
       💰 PRICE: about 18 B (imf_w50) in a ROM with none free; the window then has room. Needs a carve.
       ✅ **DONE (2026-12-18), +4 B net, no carve:** placed by function (Joost: look for the synergy, not a carve).
         DSKRST is the same job as $50A9: measured ([AE_dskrst50.out](../../evidence/AE_dskrst50.out),
-        [dskrst50_probe.py](../../evidence/dskrst50_probe.py)), the CF-3300's $509F enters $50A9 with the same return
+        [dskrst50_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dskrst50_probe.py)), the CF-3300's $509F enters $50A9 with the same return
         address and HL = $0080, and $50A9 leaves the DTA alone (a program's SETDTA $9000 survives the warm start).
         So k_509F is `DTA := $0080` running into $50A9, and the write-back moved from DSKRST's own wrapper (dskrst_fl,
         13 B, deleted, with dta_80) into imf_clean, shared by $50A9 / $509F / $F37D's bb_dskrst (which keeps its own A = 0 tail).

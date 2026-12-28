@@ -17,12 +17,12 @@ shipping implementation. `make deffn-selftest` mutation-tests the *classifier*
 against planted face tables (18/18) — a claim about the instrument's
 arithmetic, not about whether the ROW SET would catch a defect in
 `basic/deffn.asm` or `sub/deffn.asm`. Exactly one knife existed: **K-DE1**
-(`evidence/deffn_de_knife.py`), 0 → 31 of 69 rows.
+(`evidence/deffn_de_knife.py@75c35e018`), 0 → 31 of 69 rows.
 
 That is this project's own most-repeated lesson
 ([[apparatus-is-part-of-the-measurement]]) pointed at its newest verb.
 
-**`evidence/deffn_knives.py`** is the answer: eight knives, every prediction
+**`evidence/deffn_knives.py@75c35e018`** is the answer: eight knives, every prediction
 written before the run, misses scored. Run 1:
 [`evidence/deffn_knives.out`](../evidence/deffn_knives.out). The two
 corrected knives: [`evidence/deffn_knives2.out`](../evidence/deffn_knives2.out).
@@ -229,7 +229,7 @@ was cut for it, and that is a finding, not an omission.
 ## 7. 💰 Second job: the build-switch class, closed by a gate — `make switch-build-check`
 
 D-DEFFNLAND §3.3 found `G8_RESIDENT equ 0` unbuildable and fixed the instance;
-`evidence/alias_gate_sweep.py` said it was 1 of 107 label aliases. **The class
+`evidence/alias_gate_sweep.py@75c35e018` said it was 1 of 107 label aliases. **The class
 was open, and the sweep was a scratch script, not a gate.**
 
 `tools/check_switch_builds.py` assembles the main image with each of

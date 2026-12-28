@@ -49,7 +49,7 @@ On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on b
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX (the same on all three;
 [xextrom.asm](../../../probes/bios/spec/xextrom.asm), [evidence/AE_xextrom_msx2.out](../../../evidence/AE_xextrom_msx2.out),
-decoded by `evidence/xextrom_decode.py`; EXBRSA $00: [xextrom0.asm](../../../probes/bios/spec/xextrom0.asm),
+decoded by `evidence/xextrom_decode.py@75c35e018`; EXBRSA $00: [xextrom0.asm](../../../probes/bios/spec/xextrom0.asm),
 [evidence/AE_xextrom0_msx2.out](../../../evidence/AE_xextrom0_msx2.out); a non-expanded EXBRSA slot:
 [xextromnx.asm](../../../probes/bios/spec/xextromnx.asm), [evidence/AE_xextromnx_msx2.out](../../../evidence/AE_xextromnx_msx2.out)).
 

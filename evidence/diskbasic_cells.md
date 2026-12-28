@@ -8,7 +8,7 @@ SPDX-License-Identifier: BSD-2-Clause
 Disk BASIC's statements keep their state in `$EF9B`-`$F09D`. The references have a sector buffer there. This page says per cell where they keep the
 same thing.
 
-**Measured on six machines** with [diskbasic_cells_probe.py](diskbasic_cells_probe.py), answers in [diskbasic_cells_ref.out](diskbasic_cells_ref.out): the National CF-3300, the
+**Measured on six machines** with [diskbasic_cells_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/diskbasic_cells_probe.py), answers in [diskbasic_cells_ref.out](diskbasic_cells_ref.out): the National CF-3300, the
 Philips VG-8020 with a Sony HBD-F1, the Philips NMS 8250 (BASIC 2.1), the Sony HB-F700P (BASIC 2.0), the Panasonic FS-A1WSX (MSX2+) and the FS-A1GT (turbo R), all emulated in
 openMSX. The script runs one statement at a time and logs which addresses the disk ROM writes. **In BASIC's work area (`$F39A` up) all six are the same, statement by statement.**
 

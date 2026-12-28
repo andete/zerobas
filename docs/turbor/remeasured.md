@@ -47,7 +47,7 @@ The two models give the same results in all but two cases: [CHKSLZ](../msx2/main
    [xtap4.out](../../evidence/AE_trall/xtap4.out), [xtap5.out](../../evidence/AE_trall/xtap5.out),
    [b7tape.out](../../evidence/AE_trall/b7tape.out); step by step beside the VG-8020 and the A1WSX:
    [AE_trtap_decoded.out](../../evidence/AE_trtap_decoded.out) by
-   [trtap_decode.py](../../evidence/trtap_decode.py)): STMOTR returns A / F as entered and never moves port C's
+   [trtap_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/trtap_decode.py)): STMOTR returns A / F as entered and never moves port C's
    motor bit; TAPOON / TAPOOF / TAPIOF return with the carry set, A / BC / DE / HL and port C kept, the interrupt state
    kept (the A1WSX enables them after TAPOOF / TAPIOF, disables them in TAPOON). The `@tape` probes (no cassette port,
    nothing played) add: **TAPION** returns with the carry set, A / BC / DE / HL as entered, port C as found (no motor,
@@ -124,7 +124,7 @@ XTAP1_run2.out's). The three probes were then re-run on the turbo R row (item 6)
 
 **Re-checked with the pages' own rules**: every MSX1 finding below was re-decoded by running the
 page's executable rules (`probes/bios/spec/*_rules.py`) on the turbo R capture in the reference's place, and on the
-FS-A1WSX's capture of the same probe source, by [evidence/trnew_recheck.py](../../evidence/trnew_recheck.py)
+FS-A1WSX's capture of the same probe source, by [evidence/trnew_recheck.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/trnew_recheck.py)
 ([AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out): per rule, the cases that fail on the A1GT, the A1ST and
 the A1WSX, then every decoded field that differs); the MSX2 findings were re-decoded from the run files by the probes'
 record layouts (xf4port, xrdres's 32-byte records, xsubpad_body.inc's 16-byte records, the CHKSLZ VRAM log). All 18
@@ -139,7 +139,7 @@ version 4.1" on the A1GT, "4.0" on the A1ST).
 What to keep in mind: 26 disk-probe VG-8020 baselines and several MSX1 ones are older than their probe source
 (`trall_cmp.py` flags "probe newer than baseline"); for those the A1WSX column (same source, run the same day) is the
 reliable one. xdent5 / xdent6 (drive A deliberately empty, no `; @disk`) are set against the diskless VG-8020 row by
-`m1on2_cmp.py`'s rule; their right baseline is the `disk` row of XDENT5_run1.out / XDENT6_run1.out (against which the
+`m1on2_cmp.py@75c35e018`'s rule; their right baseline is the `disk` row of XDENT5_run1.out / XDENT6_run1.out (against which the
 A1GT differs only where the A1WSX does). Times of day come from the host clock: a rule that pins a time must compare
 against GTIME.
 

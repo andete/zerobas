@@ -5,7 +5,7 @@
 ; (FREN's new name; blanks elsewhere). The last four rows: an entry with attribute 10h (a directory). The row's result is printed as hex;
 ; for SFIRST (11h) every name found is printed too (SNEXT until it answers FFh), then CR LF: a line holds the
 ; results of the rows since the last SFIRST, then that SFIRST's (so the whole table fits on one screen).
-; Our own code, run as a black box on both machines (evidence/fcbhid_probe.py).
+; Our own code, run as a black box on both machines (evidence/fcbhid_probe.py@75c35e018).
                 org     0100h
 start:          ld      hl, table
 row:            ld      a, (hl)

@@ -4,7 +4,7 @@
         cbios-repack patch written as the C-BIOS change itself (keyint's `TODO: Check sprite collision, Update
         INTCNT`), lifted into C-BIOS by Joost later, the way the KEY trap went (key-trap-bios.patch, D-KEYTRAPREF).
       📏 **MEASURED (2026-12-11)** on the VG-8020, work-area RAM only
-        ([`AE_trapref.out`](../../evidence/AE_trapref.out), evidence/trapref_probe.py):
+        ([`AE_trapref.out`](../../evidence/AE_trapref.out), evidence/trapref_probe.py@75c35e018):
         - H.KEYI and H.TIMI are `C9 C9 C9 C9 C9` after BASIC boots and in every case below: neither BIOS nor BASIC
           claims them.
         - INTCNT ($FCA2, 2 B) is counted down every frame, whatever INTERVAL's state (it runs from garbage when

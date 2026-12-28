@@ -1,7 +1,7 @@
 # D-ONERRGO — `ON ERROR GOTO`'s operand stage has THREE outcomes, not two
 
 *Fixed 2026-09-02. +26 B on main page 1 (327 → 301 B free). Nine divergent rows closed.*
-*Probes: [`evidence/onerrraw_probe.py`](../evidence/onerrraw_probe.py) (raw screens),
+*Probes: [`evidence/onerrraw_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/onerrraw_probe.py) (raw screens),
 [`evidence/onerrarm_probe.py`](../evidence/onerrarm_probe.py) (the D-ONERRARM matrix).
 Standing rows: [`probes/basic/basic_probe_onerr0.py`](../probes/basic/basic_probe_onerr0.py),
 `make onerr0-acceptance`.*
@@ -111,7 +111,7 @@ oe_badop:
 
 ## 6. Knives — falsify by planting
 
-[`evidence/onerrgo_knives.py`](../evidence/onerrgo_knives.py). Four arms,
+[`evidence/onerrgo_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/onerrgo_knives.py). Four arms,
 each rebuilt clean, scored on the eight `o.*` rows against `cf3300,zb`.
 
 | arm | plant | ROM sha1 | rows moved | expected | `o.gotoctl` |

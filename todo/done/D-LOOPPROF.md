@@ -22,7 +22,7 @@
       24 -> 22 -- 🔴 AND THE FULL BATTERY WENT RED TWICE ON IT: (1) S3_editclear -- a NEXT TYPED at
       the prompt continues a PROGRAM's loop, so DIRECTF must be re-derived (derive_directf, not
       curlin_pub); (2) C3_euler / C6_wordsort -- 372 frame-interrupt gaps up to 94 ms, PC in
-      ctl_reloc ([`nxdirect_gap_c3.out`](../../evidence/nxdirect_gap_c3.out), asavedi_pc_probe.py gained --min=): rp_lp's stack
+      ctl_reloc ([`nxdirect_gap_c3.out`](../../evidence/nxdirect_gap_c3.out), asavedi_pc_probe.py@75c35e018 gained --min=): rp_lp's stack
       RE-BASE (D-SPMERGE step 4) is what reclaims a freed inner FOR / GOSUB frame, and skipping it
       made every inner FOR relocate the stack under DI. The re-entry now re-bases too (the live
       block is checked to be exactly [loop return][SAVSTK anchor]; anything else takes the old
@@ -39,7 +39,7 @@
       CLEAR / RUN / NEW / a typed line drop every frame. Page 1 285 -> 290 B (the dropped
       call), the low region's pinned hole took ex_for's +12. 🔴 The first build edited only
       the ELSE copy: tests/test_forint.py's "int path taken" rows caught it (every NEXT bailed
-      to nx_fslow, the cache read 0). Model ([`loopprof_host.py`](../../evidence/loopprof_host.py) c) 3045 -> 2798 T/pass;
+      to nx_fslow, the cache read 0). Model ([`loopprof_host.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/loopprof_host.py) c) 3045 -> 2798 T/pass;
       **machine ([`loops4_time5.out`](../../evidence/loops4_time5.out), twice): 71 / 78 / 17 / 23 -> 69 / 75 / 13 / 21** (VG-8020 70 /
       98 / 7 / 24) -- 🔮 predicted `%` 16: MISSED, it is 13 (the machine's lookup costs more
       than the host model charges). tests/test_forfast / forint / control_flow / statements
@@ -75,7 +75,7 @@
       is not a benchmark special case.
       The D-CONCATLIT round-2 design (a combined first-append op) was weighed the same day
       and deferred: ~6 %, and the snapshot is load-bearing for array elements / RVDESC.
-      📏 [`loopprof_host.py`](../../evidence/loopprof_host.py) →
+      📏 [`loopprof_host.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/loopprof_host.py) →
       [`loopprof_host.out`](../../evidence/loopprof_host.out): per-routine T on the host Z80
       plus the costs the host skips (1063 T a sub-ROM crossing: `subrom_call` 152 +
       C-BIOS's CALSLT into expanded 3-2 911; BREAKX ~85) models the machine to ±3 %
@@ -140,7 +140,7 @@
       (basic/interp.asm): past the `:`, SAVTXT, back to the dispatch. es_trap (basic/traps.asm)
       had refused a `:` because the re-entry gave it a second chance; it fires AT the `:`
       now -- the handler's frame resumes there, and the `:` dispatches the same statement.
-      Model (evidence/loopprof_host.py, [`LP_base.out`](../../evidence/LP_base.out) -> [`LP_after.out`](../../evidence/LP_after.out)): exactly
+      Model (evidence/loopprof_host.py@75c35e018, [`LP_base.out`](../../evidence/LP_base.out) -> [`LP_after.out`](../../evidence/LP_after.out)): exactly
       **-183 T per `:`** in every case (🔮 ~180 HIT); the empty `%` loop 2382 -> 2199 T a
       pass. Machine ([`loops4_time8.out`](../../evidence/loops4_time8.out), x300 ticks, VG-8020 69 / 97 / 7 / 24): zerobas
       66 / 73 / 12 / 20 -> **64 / 70 / 10 / 19** (🔮 65 / 72 / 11 / 19: MISSED on the good
@@ -168,7 +168,7 @@
       default loop gained a tick, the `%` loop LOST one (9 -> 10) although its pass is 37 T
       shorter: 300 passes are ~10 ticks, so the loop's start against the 50 Hz interrupt moves
       a reading by one when layout shifts (🔮 "% 9, default 18": MISSED by that tick).
-      📏 **3000 PASSES (2026-11-14, `LOOPS4_N=3000 evidence/loops4_run.py`, [`loops4_n3000.out`](../../evidence/loops4_n3000.out)):** VG-8020
+      📏 **3000 PASSES (2026-11-14, `LOOPS4_N=3000 evidence/loops4_run.py@75c35e018`, [`loops4_n3000.out`](../../evidence/loops4_n3000.out)):** VG-8020
       715 / 986 / 73 / 240, zerobas 684 / 779 / **88** / 199 -- the reading without the tick:
       every loop but the empty `%` one is FASTER than the VG-8020; that one 1.21x.
       ✅ **D-ESINLINE (2026-11-14): exec_stmt's three per-statement calls inline.** The FPERR test
@@ -194,7 +194,7 @@
       black-box the references' FOR frame: the stack RAM a `FOR I%=1 TO N` pushes (size,
       what it holds: the variable's address? the limit / step pre-converted?), read through
       the debugger on the VG-8020 (and the CF-3300), RAM only -- never a ROM byte.
-      📏 **READ (2026-11-14, [`forframe_probe.py`](../../evidence/forframe_probe.py) -> [`forframe_run1.out`](../../evidence/forframe_run1.out); the CF-3300's run did not reach
+      📏 **READ (2026-11-14, [`forframe_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/forframe_probe.py) -> [`forframe_run1.out`](../../evidence/forframe_run1.out); the CF-3300's run did not reach
       its prompt by typed keys at 8 or 25 s -- unread, [`forframe_run2.out`](../../evidence/forframe_run2.out)):** the VG-8020's
       `FOR I%=1 TO 32000` frame, just below STKTOP $F0A0, stable across two samples: the FOR
       token ($82), **a POINTER to I%'s value** ($8019; I%'s entry is at VARTAB $8016), a step-

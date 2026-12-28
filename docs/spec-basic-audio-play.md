@@ -378,7 +378,7 @@ risk is staged behind a working core, consistent with the risk-staging norm.
 
 ⚠️ **PROVENANCE**: every behavioural statement below is this project's own
 black-box measurement of a Philips VG-8020 (13 rows,
-[`evidence/playx_probe.py`](../evidence/playx_probe.py)), each row carrying a
+[`evidence/playx_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/playx_probe.py)), each row carrying a
 control written WITHOUT `X`. No disassembly; §0's boundary is unchanged.
 
 ### 7.1 What it does (measured, not assumed)
@@ -456,8 +456,8 @@ names is not free space. `QUEBAK $F971-$F974` is already fully spent
 
 ### 7.5 The three open questions — ANSWERED (D-PLAYX2, 2026-09-16)
 
-[`evidence/playx2_probe.py`](../evidence/playx2_probe.py) (12 rows) and
-[`evidence/playxdepth_probe.py`](../evidence/playxdepth_probe.py) (chains to
+[`evidence/playx2_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/playx2_probe.py) (12 rows) and
+[`evidence/playxdepth_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/playxdepth_probe.py) (chains to
 24). Controls `O7 C` = 53/0 and `O4 C` = 172/1 read identically on both machines,
 and they are DIFFERENT from each other — which is what lets the inheritance row
 below say anything at all.
@@ -708,7 +708,7 @@ that keeps the tenant's chain walk and `scv_find` in step.
 
 ### 7.8 Which MECHANISM the reference uses — partly answered (D-PLAYXREC)
 
-[`evidence/playxrec_probe.py`](../evidence/playxrec_probe.py), VG-8020,
+[`evidence/playxrec_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/playxrec_probe.py), VG-8020,
 2026-09-16. ⚠️ **READ 7.8.1 BEFORE ANY ROW HERE**: this probe was wrong TWICE and
 one row is still not scoreable.
 
@@ -733,8 +733,8 @@ produced no reading, so the 80 `GOSUB`s themselves are not cleared of causing it
 **A subject that moves while its control is blind is not a measurement.**
 
 🟢 **THE SELF-REFERENCE ROW, RESOLVED 2026-09-24**
-([`evidence/playxrec_selfrec_probe.py`](../evidence/playxrec_selfrec_probe.py),
-[`evidence/playxstack_probe.py`](../evidence/playxstack_probe.py)): SP sampled on
+([`evidence/playxrec_selfrec_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/playxrec_selfrec_probe.py),
+[`evidence/playxstack_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/playxstack_probe.py)): SP sampled on
 every write drains at ~3.2 KB per emulated second from `$F09C` to near `$8BA0`,
 and the handler then reads **ERR 7 `Out of memory` at the PLAY's line**,
 trappable. The "no output in 25 s" above was the capture not waiting for it

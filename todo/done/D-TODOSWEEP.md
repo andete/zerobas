@@ -17,7 +17,7 @@
       🔴 **COUNTED A THIRD TIME 2026-08-26, AND 11 IS WRONG IN BOTH DIRECTIONS.**
       The real membership is **8**, and the list above names **ten** files for a
       count of eleven — it does not even agree with itself:
-      * **NOT MEMBERS:** `citepaths_falsify.py` and `patchfresh_falsify.py`
+      * **NOT MEMBERS:** `citepaths_falsify.py@75c35e018` and `patchfresh_falsify.py@75c35e018`
         **never import `omsx_repl` and never read a screen** — they falsify the
         two citation gates. They were swept in by name, not by property.
       * **NOT MEMBERS (weaker sense):** `editscout_{layout,reentry,reentry2}`
@@ -43,7 +43,7 @@
       instruments whose printed output IS the sweep's evidence; changing the code
       changes what that record is reproducible from. The open half is the durable
       fix — whatever stops the next scratch probe copying the last — and
-      today's `sweep_tranche65.py` is evidence it is still needed: it imports the
+      today's `sweep_tranche65.py@75c35e018` is evidence it is still needed: it imports the
       shared reader now, but **its first cut hand-rolled a finder and read its
       own echo**, at rc 0.
       ✅ **THE DURABLE FIX SHIPPED 2026-08-26 as rule READER of

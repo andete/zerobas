@@ -8,7 +8,7 @@
 ; first LD A,I (rdiff = $40CE, -> $A360 + 5n) and its second, which it runs only when the first read P/V = 0
 ; (rdiff2 = $40D3, -> $A3C0 + 5n). Each hit: IFF (openMSX `reg IFF`: 0 off, $07 on) and the emulated time (us,
 ; 32-bit LE). Only aftbd's list is clean: the boot runs other slots' code at $40CE / $40D3 too, which fills the other
-; two lists with hits before the cartridge's (read: aftbd only; evidence/xtrdsk_decode.py).
+; two lists with hits before the cartridge's (read: aftbd only; evidence/xtrdsk_decode.py@75c35e018).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xtrdsk2e.asm --row turbor
 ; @iffsnap 40AC A300
 ; @iffsnap 40CE A360

@@ -67,7 +67,7 @@ the language**, which is why a stale one is a silent wrong answer.
 
 ## 3. The measurement — three constructs, 27 of 27 readings agree
 
-`evidence/deferblind_probe.py`. Each row is a whole program run boot-per-case
+`evidence/deferblind_probe.py@75c35e018`. Each row is a whole program run boot-per-case
 on **both references and zerobas**, printing one fenced value; the fall-through
 prints nothing, so a row that produced no value reads `<NO OUTPUT>` and is
 scored NOT MEASURED rather than as agreement. Each construct is run three ways:
@@ -97,10 +97,10 @@ what makes `fre.imm`'s `4` a zero rather than a small number.
 
 ## 4. 🔴 …and nine green rows are worth nothing until the shape can go red
 
-`evidence/deferblind_calib.py` re-runs the **same** probe, zerobas only, with
+`evidence/deferblind_calib.py@75c35e018` re-runs the **same** probe, zerobas only, with
 **K-FE1 applied** — `raise_error`'s `ld (FN_FEND),a` turned into
 `ld (FN_TYP),a`, the one cut known to leave a liveness cell standing. The cut is
-imported from `evidence/deffn_knives.py`, not retyped, so there is one source
+imported from `evidence/deffn_knives.py@75c35e018`, not retyped, so there is one source
 of truth for what K-FE1 is. Three `fn.*` rows were added for this: the same
 program with an immediate fault inside the FN body, its deferred twin, and a
 no-fault control.

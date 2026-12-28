@@ -292,7 +292,7 @@ attr_hl:
 
 ; toupper — fold a..z to A..Z; all other bytes unchanged.   in: A, out: A
 ; An alias of disk/pageenv.asm's hkn_up (the same body).
-; Evidence: evidence/diskngram.py.
+; Evidence: evidence/diskngram.py@75c35e018.
 toupper         equ     hkn_up
 
 ; cpy_up11 -- copy the 11-byte 8.3 name (HL) to DE, upper-cased: what reaches the

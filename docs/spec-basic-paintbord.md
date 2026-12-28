@@ -27,7 +27,7 @@ Measured on the **VG-8020** and the **CF-3300**, which agree on every row.
 | 256 | **ERR 5** | **ERR 5** | floods | ✅ both |
 | −1 | **ERR 5** | **ERR 5** | floods | ✅ both |
 
-Rows `bd2.*` / `bd3.*` in [`evidence/paintmc_probe.py`](../evidence/paintmc_probe.py).
+Rows `bd2.*` / `bd3.*` in [`evidence/paintmc_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/paintmc_probe.py).
 
 `ep_parse_b` did `ld a,e / ld (GFX_B),a` and checked **nothing**.
 
@@ -173,7 +173,7 @@ are untouched.
 
 ---
 
-## 6. 🔬 Falsification — [`evidence/paintbord_knives.py`](../evidence/paintbord_knives.py)
+## 6. 🔬 Falsification — [`evidence/paintbord_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/paintbord_knives.py)
 
 Four knives, predictions written before the run, each cutting a **value**; the
 runner rebuilds from clean, hashes both images and refuses a knife whose cut did

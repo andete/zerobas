@@ -12,7 +12,7 @@
       after a window BLOAD (the s16sh program before its narrowing). NOT
       reproduced by five reductions -- MID$ alone, then FRE(""), with a copy
       before or after, a literal -- which all agree on AQCD
-      ([`midfre_probe.py`](../../evidence/midfre_probe.py)): a missed prediction
+      ([`midfre_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/midfre_probe.py)): a missed prediction
       (the shared body + GC). ➡️ Bisect the original program's statements.
       (2) **The ERL of a READ error after `RESTORE 40`**: `READ C` refusing `12X`
       in line 30 (ERL 30 on both), then `RESTORE 40:READ D` refusing `1E99` in line

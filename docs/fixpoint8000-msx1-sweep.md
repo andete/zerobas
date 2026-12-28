@@ -38,7 +38,7 @@ same is the open half of this sweep.
 
 ## §2 The denominator, machine-produced
 
-Scanner: `evidence/negscan.py` (kept — re-runnable). It normalises every
+Scanner: `evidence/negscan.py@75c35e018` (kept — re-runnable). It normalises every
 `.asm` line in the tree (strips comments and labels, lowercases, collapses
 whitespace), then matches consecutive-instruction patterns. Nothing is
 hand-listed.

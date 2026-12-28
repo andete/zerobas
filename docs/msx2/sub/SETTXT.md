@@ -39,7 +39,7 @@ On the FS-A1GT and FS-A1ST: every register, VRAM sum and work-area byte is the F
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
 
 Round 3 (2026-12-22): 170 cases over the sub-ROM's and the main ROM's entries, [xsubsm.asm](../../../probes/bios/spec/xsubsm.asm), [evidence/AE_xsubsm_msx2_decoded.out](../../../evidence/AE_xsubsm_msx2_decoded.out).
 
@@ -90,7 +90,7 @@ changes. The main ROM's entry does the same.
   $800 (not TXTCGP). F $44.
 
 **The display page**: $1000 in TEXT 1, $2000 in TEXT 2 * DPPAGE is added to every table address; ACPAGE is not used, and neither cell changes. The same
-from the main ROM's entry. [M] on the NMS 8250, FS-A1WX and FS-A1GT ([setpage_probe.py](../../../evidence/setpage_probe.py)).
+from the main ROM's entry. [M] on the NMS 8250, FS-A1WX and FS-A1GT ([setpage_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/setpage_probe.py)).
 
 ### Open (not measured)
 

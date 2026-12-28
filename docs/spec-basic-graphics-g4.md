@@ -203,7 +203,7 @@ distinguished from `π/2` — the reference distinguishes `1.57` from `1.58`, §
 angle→table-index is one bounded integer-range op (`brad = flt_to_int16(θ·256/2π)`, a
 single clean `fp_mul` from post-eval state — *not* the sincos series). **Host-fit
 reproduces every captured arc + boundary re-capture EXACTLY**
-([evidence/g4_trigfree_fit.py](../evidence/g4_trigfree_fit.py): all 4 arcs + both
+([evidence/g4_trigfree_fit.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g4_trigfree_fit.py): all 4 arcs + both
 boundary re-captures MATCH).
 
 > 🔴 **RETRACTED IN PART — D-ARCMASK, 2026-08-17**
@@ -360,8 +360,8 @@ errors) → verify G1/G2/G3 + `unit-test` green → rebuild+reinstall IPS → co
 Method as arc §11 (KEYBUF-injection via [omsx_repl.py](../probes/lib/omsx_repl.py) on
 `Philips_VG_8020`; pattern/colour planes read back mid-`GOTO`-self with `vram_segs`;
 behaviour via SCREEN-0-funnelled `ON ERROR`). Scripts (three rounds):
-[g4_circle_char1.py](../evidence/g4_circle_char1.py),
-[g4_circle_char2.py](../evidence/g4_circle_char2.py),
+[g4_circle_char1.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g4_circle_char1.py),
+[g4_circle_char2.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g4_circle_char2.py),
 [g4_circle_char3.py](../evidence/g4_circle_char3.py); fit
 [g4_circle_fit.py](../evidence/g4_circle_fit.py); point-set oracle
 [g4_pointsets.json](../evidence/g4_pointsets.json). No ROM disassembly.

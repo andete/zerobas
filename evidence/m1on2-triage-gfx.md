@@ -76,7 +76,7 @@ They also include PINLIN, INLIN and QINLIN, on the only MSX2 with a full reading
 - A1, xlin / xlin2a / xlin2b / xlin2c: `@type-at 4` types before the 8250, the WSX and C-BIOS MSX2 EU reach the program. Leading keys are lost, so the rest shifts into the wrong calls and the runs end early (+LEN). xlin2c has no reading at all on the 8250 / WSX.
   - Fix: a KEYREADY handshake as b4input uses (the program sets a cell, the harness then types), or a per-machine `@type-at` well after boot.
   - The F900, the one complete MSX2 reading, matches the VG-8020 exactly.
-- A2, m1on2_cmp.py for b8save, xdent5, xdent6: it compares against the VG-8020's NODISK row, which has no disk ROM (records skipped, 0 / $C9). For a disk probe it should take the DISK row.
+- A2, m1on2_cmp.py@75c35e018 for b8save, xdent5, xdent6: it compares against the VG-8020's NODISK row, which has no disk ROM (records skipped, 0 / $C9). For a disk probe it should take the DISK row.
 - A3 (optional), xgfx3 / 5 / 5b / 6: preset R#1 without bit 7, or mask bit 7 on V99x8, so C3 drops out.
 
 ### UNKNOWN

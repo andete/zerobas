@@ -3,7 +3,7 @@
 *Fixed 2026-09-02. **+27 B** on main page 1 (299 → 272 B free). 4 divergent rows
 closed, 16/16 agree. Probe: [`probes/basic/basic_probe_ifsem.py`](../probes/basic/basic_probe_ifsem.py),
 gated by `make ifsem-acceptance`. Knives:
-[`evidence/ifsem_knives.py`](../evidence/ifsem_knives.py).*
+[`evidence/ifsem_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/ifsem_knives.py).*
 
 ## 1. Why `IF` was reviewed at all
 

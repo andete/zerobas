@@ -204,7 +204,7 @@ one rule, and it explains both rows.
 
 A tree-wide scan of all **63** `cp COLON` sites (every file under `basic/` and
 `sub/`) for a non-error jump target found three other statement-grammar
-candidates with CIRCLE's shape. `evidence/circmiss_siblings.py`, 9 rows × 3
+candidates with CIRCLE's shape. `evidence/circmiss_siblings.py@75c35e018`, 9 rows × 3
 machines:
 
 | row | statement | refs | zb | |

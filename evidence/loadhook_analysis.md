@@ -85,9 +85,9 @@ H.LOC`, `$FE9E H.LOF`, `$FEA3 H.EOF`, `$FEAD H.BAKU`
 "unchanged" rows, **at least seven are uninformative by construction**. This is
 [[a-coverage-row-whose-geometry-cannot-reach-the-case]] exactly. The honest
 statement is: *no cell on LOAD's open path is LOAD-specific*; nothing is known
-about the data path. `hookid_chan.py` already says it in its own header: *"a
+about the data path. `hookid_chan.py@75c35e018` already says it in its own header: *"a
 cell that does not flip is not evidence of absence"*
-([hookid_chan.py:30-32](hookid_chan.py#L30)).
+([hookid_chan.py:30-32](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/hookid_chan.py#L30)).
 
 Why this matters for step 9 specifically: step 9 moves the **loop**, and the
 loop runs in the data phase. The one phase the instrument cannot see is the

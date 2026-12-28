@@ -28,7 +28,7 @@
         cell the CF-3300's ROM sets on the way to the break and ours doesn't. Code cost when it works: about 12 B over `jp $0000`, a carve.
         Note for breakpoint filters here: our ROM (3-1) and the RAM (3-0) share primary slot 3, so test the subslot.
       📏 **EVERY PATH MEASURED (2026-12-18):** [AE_breakctx.out](../../evidence/AE_breakctx.out),
-        [breakctx_probe.py](../../evidence/breakctx_probe.py). On the CF-3300 every Ctrl-C break under MSX-DOS enters the
+        [breakctx_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/breakctx_probe.py). On the CF-3300 every Ctrl-C break under MSX-DOS enters the
         handler the same way: at the A> prompt (BUFIN), at CONIN and INNOE, at PAUSE, and during 02h and 09h output.
         The two stack words on top are always F1DEh (its page-3 code) and then 5451h (from the key reader) or 53DAh
         (from console output). All pages are RAM and IFF = 0. The ROM prints `^C` first, and the handler then does the rest:

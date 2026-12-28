@@ -1,8 +1,8 @@
 # D-VALBASE — `VAL("&HFF")` is 255, and the rule was measured before a line was written
 
 *2026-08-30. `overflow/strheap.asm` (`sh_val_parse`), `basic/str-engine.asm`
-(`ev_ff_val` glue). Probe `evidence/val_probe.py`, arms
-`evidence/valbase_knives.py`.*
+(`ev_ff_val` glue). Probe `evidence/val_probe.py@75c35e018`, arms
+`evidence/valbase_knives.py@75c35e018`.*
 
 **Cost: 17 B of the low region** (119 → 102 B free) **+ 126 B of sub page 0**
 (2329 → 2203 B free). Page 1 unchanged. **Rows: 49, DIFF 20 → 14.**

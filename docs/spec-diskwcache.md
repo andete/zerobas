@@ -13,7 +13,7 @@ because the driver masks interrupts inside each sector command).
 
 ## 1. What was measured
 
-`evidence/fdcseq_probe.py` logs every WD2793 command with its track and sector
+`evidence/fdcseq_probe.py@75c35e018` logs every WD2793 command with its track and sector
 registers. These are I/O registers at `$7FB8..$7FBC` on both machines, the
 permitted side of the clean room. The workload is D-FDCDI's: `OPEN "X" FOR OUTPUT`,
 200 × `PRINT#1` of 19 characters (4200 B), `CLOSE`
@@ -206,7 +206,7 @@ zerobas does not do.
 
 ## 4. How each slice is witnessed
 
-- `fdcseq_probe.py` / `fdcdi_count.py`: the command sequence, before and after,
+- `fdcseq_probe.py@75c35e018` / `fdcdi_count.py@75c35e018`: the command sequence, before and after,
   each slice predicted by command kind.
 - `fdcdi_typeahead.py`: the share of 22 typed keys that arrive (D-FDCDI; the
   CF-3300 keeps ~77 %, zerobas ~42 %).

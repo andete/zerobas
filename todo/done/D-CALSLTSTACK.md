@@ -15,7 +15,7 @@
         tools/build_repacked_cbios.py; repack sha1 0ee80ff9): a target in a slot that is not expanded skips the
         secondary-slot state and calslt_restore -- clprim's own tail returns to the caller, as the target's AF / BC /
         DE / HL and interrupt state are already right -- 3 words; an expanded one keeps them and two pad words -- 7.
-        evidence/xcallf.py on the patched REPACK_NODISK: 6 bytes into our cartridge (slot 1), 14 into RAM 3-0, as
+        evidence/xcallf.py@75c35e018 on the patched REPACK_NODISK: 6 bytes into our cartridge (slot 1), 14 into RAM 3-0, as
         the CF-3300 ([`AE_xcallf_fix.out`](../../evidence/AE_xcallf_fix.out); predicted: hit on both). docs/bios/CALSLT.md R-CS-SP and CALLF.md R-CF-SP
         hold live (spec_live STALE PAGE until refreshed: the fix made them hold). To the C-BIOS inbox after the push.
       🔴 **REGRESSION FOUND AND FIXED (2026-12-03, later):** the fix's SCOPED gate (0e4731ec) did not run dimedge-acceptance,

@@ -41,7 +41,7 @@
       SNEXT FOPEN FSIZE SETRND RDRND FCLOSE FREN FDEL FMAKE WRRND WRZER CONST DIRIO CONOUT -- every A, the published
       register outputs, 5 FCBs, the DTA, root entries 0..3: all SAME but FCB S's +36 ([`F7_run1.out`](../../evidence/F7_run1.out)). Tracked per row
       ([`F7_run2.out`](../../evidence/F7_run2.out), [`F7_run3.out`](../../evidence/F7_run3.out)): SETRND set RR's top byte from a 16-bit RS / 2. D-BDOSFCB's rule (11-10) was
-      measured with RS = 128 and 1 only, where two rules COINCIDE; [`setrnd_rs_probe.py`](../../evidence/setrnd_rs_probe.py) (RS = $0080 $0181 $0200
+      measured with RS = 128 and 1 only, where two rules COINCIDE; [`setrnd_rs_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/setrnd_rs_probe.py) (RS = $0080 $0181 $0200
       $0400 $1234 $FFFF, [`F7_rs2.out`](../../evidence/F7_rs2.out)) separates them: the CF-3300 sets r2 = RS's LOW byte / 2, r3 = 0. setrnd_body
       (disk/kernel.asm, both $0005 and $F37D) fixed, 4 B shorter: 6 / 6 ([`F7_rs3.out`](../../evidence/F7_rs3.out)), bdosf37d PASS ([`F7_run4.out`](../../evidence/F7_run4.out)).
       ✅ **(5) THE CONSOLE'S SCREEN OUTPUT, 2026-11-17.** New exerciser BDOSXC (in bdos-acceptance): CLS, TAB, BS, BEL,
@@ -228,13 +228,13 @@
         ([`AE_stopkey.out`](../../evidence/AE_stopkey.out); the CTRL+STOP row shows the key reaches the machine, so the
         STOP rows do not agree for the wrong reason). stop / stopx / ctrlstop are rows of `ctlout-acceptance` now.
         ✅ **GAP 7 CLOSED (2026-12-10): STROUT per character.** LONGSTR.COM prints 200 lines as ONE `$`-string
-        through BDOS $09 (evidence/strout_probe.py): Ctrl-C, Ctrl-S then `x`, a letter, CTRL+STOP -- 4 / 4 SAME.
+        through BDOS $09 (evidence/strout_probe.py@75c35e018): Ctrl-C, Ctrl-S then `x`, a letter, CTRL+STOP -- 4 / 4 SAME.
         Both check the keys at every character: at four key times `^C` lands mid-line on both, the place moving
         with the time ([`AE_strout_ctl.out`](../../evidence/AE_strout_ctl.out); the first run's "DIVERGES" was the classifier missing a `^C`
         split by the 40-column wrap, and the CF-3300's line-start `^C` a coincidence of timing). Seen on the way:
         at the same key time ours had printed about twice as many lines as the CF-3300 (line 62 against 30).
-      ✅ **GAP 2, CRC / SEEK / RECORD NOT FOUND (2026-12-10) -- a real difference, FIXED.** evidence/dmk.py writes the
-        720 KB fixture as a DMK image (raw tracks, so a sector can carry a fault); evidence/dmkerr_probe.py runs
+      ✅ **GAP 2, CRC / SEEK / RECORD NOT FOUND (2026-12-10) -- a real difference, FIXED.** evidence/dmk.py@75c35e018 writes the
+        720 KB fixture as a DMK image (raw tracks, so a sector can carry a fault); evidence/dmkerr_probe.py@75c35e018 runs
         disk_probe_phydioerr's PHYDIO rows on it. Clean DMK reads and writes: SAME (the control). A data CRC error:
         A 4 on both. A sector missing from its track, and IDs naming another cylinder: the CF-3300 answers a READ
         with 2 (NOT READY) and a WRITE with 8; ours answered 8 to both. So D-DSKIOCYL's track >= 80 rule (2026-11-26)

@@ -73,7 +73,7 @@
       dshr_allzero became `jp` (the grown pad). STILL OPEN: try_text_slot (12 B;
       changes its island-1 caller -- its own small slice), PAINT's mode-mask
       arithmetic (behaviour change if a USR pokes SCRMOD mid-statement). The
-      scratchpad knives in paintmiss_knives.py anchor on the old PAINT text.
+      scratchpad knives in paintmiss_knives.py@75c35e018 anchor on the old PAINT text.
       ✅ **BATCH 5 (2026-10-31), measured 2026-10-31: low region free 214 -> 320 B, its
       pad 152 -> 191 B, page-1 pads +27 B -- ~172 B** (fp_mul ~105: state in
       registers, digit_mul inlined, its carry folded into the next cell -- a Python
@@ -165,7 +165,7 @@
       adds PRGEND + size + 680 in 16 bits with no carry test, so `CLEAR 32100` .. `CLEAR 32767`
       may be ACCEPTED where both references say Out of memory (D-CLEARFIT's hang class);
       (b) chan_gate_bare's return has no `ei`, so FIELD / LSET / RSET / CALL FORMAT may come
-      back with interrupts OFF. ❌ **(b) REFUTED 2026-11-01** ([`fieldei_probe.py`](../../evidence/fieldei_probe.py)
+      back with interrupts OFF. ❌ **(b) REFUTED 2026-11-01** ([`fieldei_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fieldei_probe.py)
       -> [`fieldei_run.out`](../../evidence/fieldei_run.out)): TIME advances across a fixed loop right
       after FIELD / LSET / RSET exactly as after a plain assignment, on the CF-3300 (58-59) and
       zerobas (68-70) alike -- interrupts are ON (something on the way back re-enables them; the
@@ -184,7 +184,7 @@
       (3 B). `make contract-diff BASE=HEAD`: 0 broken; ex_preset now reads A (the token the
       dispatcher supplies, asserted per token by test_stmt_dispatch) and no longer DE
       ([`b9_contract.out`](../../evidence/b9_contract.out)). Knife pins unchanged; tapes: every
-      class as before. 🧰 The ranking is now [`reread_rank.py`](../../evidence/reread_rank.py) with
+      class as before. 🧰 The ranking is now [`reread_rank.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/reread_rank.py) with
       the reviewed names in [`reread_reviewed.md`](../../evidence/reread_reviewed.md).
       HELD BACK (reviewers' counts, 2026-11-01): the merged DIM / ERASE loop (27 B low -- a
       one-item ERASE gets 20 T slower: needs a ruling against "no common path slower"), DIM
@@ -250,7 +250,7 @@
       tenants' callees, published BASIC entries, the low-region forced set). 🔴 z80flow is
       blind to stack depth and an edge change is where it bites (batch 10's dimedge, batch
       11's DIM crash): a cluster change runs the FULL battery. Feeds D-SUB2RETIRE.
-      🧰 **THE RANKING TOOL EXISTS (2026-11-01):** [`edges_rank.py`](../../evidence/edges_rank.py)
+      🧰 **THE RANKING TOOL EXISTS (2026-11-01):** [`edges_rank.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/edges_rank.py)
       -> [`edges_rank.out`](../../evidence/edges_rank.out) -- every ROM context through z80flow's
       loader; per call target the PRELUDE / POSTLUDE that k of its n call sites share (a
       prelude folds behind a new entry label at 0 B cost; a postlude needs the callee's exits

@@ -188,7 +188,7 @@ tier-5 speed regression and is rejected. (`k47b2_mid` already re-reads a mid-sec
 (k:8312); a small-record RDBLK loop pays the same. Not measured; a possible later beneficiary of option B.)
 
 **Option B, a data-buffer tag word at the CF's place, $F23F-$F240** (measured as the CF's data-buffer tag,
-buftag_probe.py). zerobas has no writer and no declared cell there ([ram-atlas.md:406](../docs/ram-atlas.md:406):
+buftag_probe.py@75c35e018). zerobas has no writer and no declared cell there ([ram-atlas.md:406](../docs/ram-atlas.md:406):
 the zerobas columns are empty). Recommended in its narrowest form:
 
 - **Set** only by SEQREAD's own load, to the logical sector, after a successful read.
@@ -268,7 +268,7 @@ gain to SEQREAD over option B. Defer it.
 ROM costs are estimates by hand-assembly. They were not assembled, and the fit per region was not checked. The disk
 ROM's holes: `python3 tools/check_disk_walls.py` on the existing build/disk.rom (built 11:31, earlier than HEAD's
 12:15 commit) reports 80 B in runs of >= 16 B. The largest is 23 B at $7FE9. Each step must re-measure its regions
-(georegions_probe.py-style). Regions touched:
+(georegions_probe.py@75c35e018-style). Regions touched:
 
 - wrseq_rd / rh_check: d, the $44F4 pin;
 - bsr_* / seq_load / bdos_close: the $456F / $461D pins;

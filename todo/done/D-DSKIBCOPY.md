@@ -7,7 +7,7 @@
       (it swaps per buffer); zerobas names one drive per operation, so it prompts
       once. The copy is the same. Measure how the count scales with the file's size
       before modelling it.
-      📏 **MEASURED BY SIZE (2026-12-18, [AE_copyab_swaps.out](../../evidence/AE_copyab_swaps.out), evidence/copyab_probe.py):**
+      📏 **MEASURED BY SIZE (2026-12-18, [AE_copyab_swaps.out](../../evidence/AE_copyab_swaps.out), evidence/copyab_probe.py@75c35e018):**
         the CF-3300 changes the logical drive 2 + 2 x chunks times: B:, A:, then B: / A: per buffer -- 4 swaps for
         254 B .. 16 KB, 6 for 25 KB and 30 KB (the buffer is about BASIC's free RAM). Ours: one swap, to B:, never
         back. 🔴 THE REAL DIFFERENCE: hkc_body (disk/kernel-date.asm) mounts once, the destination's drive (the last
@@ -22,14 +22,14 @@
 
       ✅ **DONE (2026-12-18):** hkc_body (disk/kernel-date.asm) copies in passes through BASIC's free RAM, from STREND
         up to 536 bytes under STKTOP, the CF-3300's bounds ([AE_copyram_cf.out](../../evidence/AE_copyram_cf.out),
-        evidence/copyram_probe.py: its buffer is $800E-$D65E for a 25 KB copy). Each pass reads on the source's drive
+        evidence/copyram_probe.py@75c35e018: its buffer is $800E-$D65E for a 25 KB copy). Each pass reads on the source's drive
         and writes on the destination's. The two drive codes trade places in DK_FCB_DRV at every select. The other
         one is kept in COPY_LEFT's unused top byte, so no new RAM cell is used. Every COPY takes this path; on one
         logical drive the selects are silent mounts.
         Swaps now match the CF-3300 at 254 B, 2 KB, 16 KB and 25 KB: 4, 4, 4 and 6
-        (evidence/copyab_probe.py). With two diskettes, each inserted at its own prompt, B2 on diskette B holds BIG's
+        (evidence/copyab_probe.py@75c35e018). With two diskettes, each inserted at its own prompt, B2 on diskette B holds BIG's
         bytes from diskette A on both machines. The ROM before the fix fails the same probe: one insert, then File
-        not found ([AE_copyab2_twodisks.out](../../evidence/AE_copyab2_twodisks.out), evidence/copyab2_probe.py).
+        not found ([AE_copyab2_twodisks.out](../../evidence/AE_copyab2_twodisks.out), evidence/copyab2_probe.py@75c35e018).
         The room came from a carve: fdl_free through hl_isdata, one end-of-chain helper (fnc_eoc) for three walks,
         COPY's source open check by pointer instead of a name swap, fac_mag32's impossible carries, and small helpers
         moved into the pads.

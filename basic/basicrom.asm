@@ -70,7 +70,7 @@ inp_brk:
 ; rest runs on a stack below what it now owns. The stack of before is where file buffers may come now, and clearing those would
 ; change a return address, so the stack is in the line buffer meanwhile (probes/basic/basic_probe_cartclaim.py).
 ; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower. mem_layout (basic/main.asm) keeps BASIC below the disk ROM's cells
-; when CLEAR raises HIMEM. Evidence: evidence/himem_probe.py.
+; when CLEAR raises HIMEM. Evidence: evidence/himem_probe.py@75c35e018.
 boot_lay:
                 ld      sp,BUF + 258
                 call    mem_boot

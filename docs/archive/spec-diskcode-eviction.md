@@ -66,7 +66,7 @@ That was HAND CLASSIFICATION of label spans — my reading, never a tool's — a
 was the last unmeasured quantity this plan rested on. Main's half was already
 derived (`carve_scout.py --census`: 2408 B total, 250 SHARED, 2158 PRIVATE).
 
-`evidence/subdisk_census.py` computes it as a closure DIFFERENTIAL over
+`evidence/subdisk_census.py@75c35e018` computes it as a closure DIFFERENTIAL over
 `check_dead_code.Spans`, which already resolves fall-through and shared-tail
 edges: seed the disk-only tenants, subtract what every other tenant reaches, and
 what remains is alive ONLY because of the disk.
@@ -383,7 +383,7 @@ five files**, not 25 in six.
 loops (`ascii_read_lines`, `read_into_strscr`, `sidr_lp`).
 
 **(c) 🔴 AND THE COUNT HAS NOW BEEN WRONG FOUR TIMES, SO IT IS A TOOL.**
-`evidence/fatdep_census.py` derives it from the transitive `include` closure of
+`evidence/fatdep_census.py@75c35e018` derives it from the transitive `include` closure of
 `basic/main.asm` — what the main ROM actually assembles — and carries a selftest
 proving the closure walks nested includes and excludes a sub-only file. Run it;
 do not quote this paragraph.
@@ -1735,7 +1735,7 @@ installed set untouched and sidesteps the whole question.
 🏗️ **JOOST, 2026-09-19:** *"as long as we don't fully know how e.g. `LOAD`
 works on the reference, we can't implement it properly."* That reframes step 9
 from a shape Joost has to RULE on into a shape that can be MEASURED, and this is
-the measurement. `evidence/loadproto_probe.py`, three identical runs.
+the measurement. `evidence/loadproto_probe.py@75c35e018`, three identical runs.
 
 🎯 **THE METHOD, AND IT IS ONE STEP PAST D-HOOKCOUNT.** At a breakpoint on a
 hook cell the Z80 has not yet executed the cell's first byte, so the word at
@@ -1838,7 +1838,7 @@ counts and deliberately never prints a reference-internal address.
 
 ### 6.6v 🔴 AN ENTERED CELL IS NOT A CROSSING — `$FE67` IS A BARE `RET`, AND JOOST'S `$FE5D` RULING WAS RIGHT AFTER ALL (D-CROSSABI, 2026-09-19)
 
-`evidence/crossabi_probe.py`, seven cases, two runs agreeing on every control
+`evidence/crossabi_probe.py@75c35e018`, seven cases, two runs agreeing on every control
 and every shape. It set out to measure the REGISTER CONTRACT at §6.6u's crossing
 and found there is no crossing at that cell.
 
@@ -1943,7 +1943,7 @@ to name a slot it did not sample.
 §6.6v left one question: the registers at `$FE5D` are invariant across four
 loads, so what tells the disk side which operation it is serving? Two
 measurements answer it — `evidence/selector_probe.py` (a RAM differential at
-the crossing) and an extension to `evidence/crossabi_probe.py` (the register
+the crossing) and an extension to `evidence/crossabi_probe.py@75c35e018` (the register
 comparison §6.6v never made).
 
 🔴 **FIRST, A CANDIDATE THAT LOOKED PERFECT AND IS NOT THE ANSWER.** Dumping
@@ -2160,7 +2160,7 @@ is never printed — only the region it falls in.
 ### 6.6z 🔑 THE RAM-RESIDENT CODE IS LOCATED, SIZED AND DATED — THE DISK ROM INSTALLS IT AT BOOT (D-RAMCODE, 2026-09-19)
 
 §6.6y found that part of the crossing executes from RAM and deliberately did not
-guess what it was. `evidence/ramcode_probe.py` locates it.
+guess what it was. `evidence/ramcode_probe.py@75c35e018` locates it.
 
 🎯 **AN EXECUTION DETECTOR, NOT A DATA-ACCESS ONE.** `openmsx-probing-toolbox.md`
 §1 records that a `read_mem` watchpoint fires on the Z80 OPCODE FETCH as well as
@@ -2238,13 +2238,13 @@ candidate explanations — a return into main by a non-public route, or a `jp` s
 the top-of-stack is a caller's caller. **Neither is needed. `$FE76` is not inside
 the window at all.**
 
-🔴 **WHERE THE CLAIM CAME FROM.** `evidence/crossabi_probe.py` printed its
+🔴 **WHERE THE CLAIM CAME FROM.** `evidence/crossabi_probe.py@75c35e018` printed its
 events as `ins + outs` — every ENTRY before every EXIT, whatever the machine
 actually did. I read a control-flow ordering out of a list I had myself
 concatenated by category. The probe never measured that ordering and never
 claimed to.
 
-🟢 **WHAT A TIMESTAMPED RUN SHOWS.** `evidence/slotswitch_probe.py` logs in
+🟢 **WHAT A TIMESTAMPED RUN SHOWS.** `evidence/slotswitch_probe.py@75c35e018` logs in
 true time order: the crossing opens, the crossing shuts, and **`$FE76` is entered
 at t=165.1181 with the window already SHUT**, page 1 selected to MAIN. An
 ordinary main-side step after the crossing returns — nothing to explain.
@@ -2283,7 +2283,7 @@ scoped as written, because visibility and execution are different claims.
 ### 6.6ab 🔑 `DE` IS THE MSX OPEN-MODE CODE, AND `$0080` BELONGS TO EXACTLY ONE VERB (D-MODECODE, 2026-09-19)
 
 §8.9 left open why `SAVE` passes `$0080` where `OPEN…FOR OUTPUT` passes `$0002` —
-two writes, two codes. Ten verbs through `evidence/crossabi_probe.py` settle the
+two writes, two codes. Ten verbs through `evidence/crossabi_probe.py@75c35e018` settle the
 first half and sharpen the second.
 
 🔴 **A PREDICTION WAS STATED BEFORE THE RUN AND SCORED 1 OF 3.** §8 had already
@@ -2339,7 +2339,7 @@ a failed case contributes a register row that looks exactly like data.
 ### 6.6ac 🔑 FOUR OF THE FIVE RAM CLUSTERS ARE THE DISK ROM'S; THE FIFTH IS THE BIOS'S (D-RAMCODE round 2, 2026-09-19)
 
 §6.6z traced the installer of the 79-byte block and left the other four
-unmeasured (§8.9). `evidence/ramcode_probe.py` phase 2 now watches **all five
+unmeasured (§8.9). `evidence/ramcode_probe.py@75c35e018` phase 2 now watches **all five
 ranges under ONE boot** — so the install times are directly comparable rather than
 read off five timelines that only happen to start alike — and the run is repeated.
 
@@ -3197,7 +3197,7 @@ an ARM, not an OPERATION. Subtracting the arm that performs only that load leave
 +1, and the probe now scores it that way. **Name the operation, not the run.**
 
 🔴 **A CONTROL WENT RED ON A FACT THAT HAD LEGITIMATELY MOVED.**
-`evidence/hookcensus_probe.py` asserted `$FE5D` is UNCLAIMED on zerobas, on the
+`evidence/hookcensus_probe.py@75c35e018` asserted `$FE5D` is UNCLAIMED on zerobas, on the
 strength of a sentence in `disk/kernel.asm`. Step 9 claimed it. The arm was
 re-pointed at `$FE67` — bare in `hook_tab` and bare on the National — and the
 lesson is the standing one: **an a-priori answer rots exactly like a wall
@@ -3494,7 +3494,7 @@ and step 13's bulk.
 
 §6.2's table describes step 13 as *"the `sub.rom` disk-only tenants (2178–3708 B,
 §0.2): `fatprim`, `dirverb`, `fcbname`, and BLOAD's / SAVE's disk arms"*, and
-`evidence/subdisk_census.py` brackets the cost at **1895 B LOW / 3689 B HIGH**.
+`evidence/subdisk_census.py@75c35e018` brackets the cost at **1895 B LOW / 3689 B HIGH**.
 Both are about SIZE. Reading the code first says the interesting quantity is
 somewhere else.
 
@@ -3853,7 +3853,7 @@ that body — a whole root-directory walk plus a `CHPUT` per character — and t
 ROM's `read_sector` is a plain local `call dskio` where the tenant's crossed by
 CALSLT, which hands interrupts back. **I predicted the clock would freeze and
 that an `ei` on entry would be needed.** Measured either side of the move with
-`evidence/filesei_probe.py`: a bare `FILES` over `disk/test720.dsk` advanced
+`evidence/filesei_probe.py@75c35e018`: a bare `FILES` over `disk/test720.dsk` advanced
 `TIME` by **4 frames BEFORE and 4 frames AFTER**. No `ei` is shipped, on the same
 rule `hk_kill` settled: a byte whose measured effect is zero should not be.
 
@@ -3967,7 +3967,7 @@ can drive a FOREIGN disk ROM. Step 9 is the proposal to invert it back.
 
 ### The hook census, measured on BOTH machines the same way
 
-`evidence/hookcensus_probe.py` reads the first byte of all 118 published slots
+`evidence/hookcensus_probe.py@75c35e018` reads the first byte of all 118 published slots
 after boot and classifies `F7` (claimed) against `C9` (bare). Run on the
 reference and on `C-BIOS_MSX1_EU_BASIC_DISK`, which wires our own `build/disk.rom`
 (verified by hash, not assumed).
@@ -4063,11 +4063,11 @@ re-importing the claim they overstate.
 
 §6.2's open list said the hook cells for `PRINT#` / `INPUT#` / `CLOSE` were never
 measured; only `$FE5D` was. Two probes now measure them.
-- **The counter.** [`evidence/chanhook_probe.py`](../../evidence/chanhook_probe.py)
+- **The counter.** [`evidence/chanhook_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/chanhook_probe.py)
   → [`chanhook_run.out`](../../evidence/chanhook_run.out) uses D-HOOKCOUNT's
   instrument: an entry counter on every published slot, nothing read, nothing
   followed. The `quiet` baseline fired and `FILES` moved `H_FILE` only.
-- **The classifier.** [`evidence/hookclaim_probe.py`](../../evidence/hookclaim_probe.py)
+- **The classifier.** [`evidence/hookclaim_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/hookclaim_probe.py)
   → [`hookclaim_run.out`](../../evidence/hookclaim_run.out) reads ONLY the first
   byte of each slot: `F7` claimed, `C9` a bare `ret`.
 - Every case paired a small (40 B, 1 sector) with a large (4000 B, 8 sectors)
@@ -4368,7 +4368,7 @@ RAM data only), for `OPEN FOR OUTPUT : PRINT#1,"AB" : CLOSE`:
    channels alternating, APPEND), and D-DISKFULL's two probes.
 
 📏 **S10.B DESIGN INPUT 2 (2026-10-03): LOF AND LOC ON AN OUTPUT CHANNEL**
-([`loflive_probe.py`](../../evidence/loflive_probe.py) →
+([`loflive_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/loflive_probe.py) →
 [`loflive_run.out`](../../evidence/loflive_run.out)). After 0, 10, 300 and
 600 bytes of `PRINT#`, then the file reopened for input:
 - CF-3300 `LOF`/`LOC`: **0/0, 0/0, 256/256, 512/512**, then 601. Both read
@@ -4385,7 +4385,7 @@ mode-2 channel anyway (point 3), copies the row FCB's +16..19 into
 record.
 
 📏 **S10.B DESIGN INPUT 3 (2026-10-06): `CLEAR` CLOSES EVERY FILE ON THE CF-3300**
-([`clearopen_probe.py`](../../evidence/clearopen_probe.py) →
+([`clearopen_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clearopen_probe.py) →
 [`clearopen_run.out`](../../evidence/clearopen_run.out)). An accepted CLEAR
 (`CLEAR 500`, `CLEAR 200,&HE000`, bare) closes the channel: the next `PRINT#`
 is 59 and the file holds its bytes plus Ctrl-Z; a rejected one (ERR 5/7)
@@ -4436,7 +4436,7 @@ says *"a capture taken too early looks like a defect, not like a timeout"*
 bisected a "stall" through string space and FOR loops. The loops only made
 the program slower than the 4 s window.
 
-📏 **S10.0, FIRST READING (2026-10-01, [`evidence/fcbblock_probe.py`](../../evidence/fcbblock_probe.py)
+📏 **S10.0, FIRST READING (2026-10-01, [`evidence/fcbblock_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fcbblock_probe.py)
 → [`fcbblock_run.out`](../../evidence/fcbblock_run.out)) — HALF ANSWERED.**
 - After OPEN and 0, 1 and 255 bytes of `PRINT#1,...;`, header **+6 reads 0, 1,
   255** (the buffer position, per byte).
@@ -4468,7 +4468,7 @@ Drafted in a worktree: build, pins and unit tests only; the emulator suites are
 the integrator's.
 
 **The measurement it rests on** (CF-3300, 2026-10-15,
-[`bsave_hook_probe.py`](../../evidence/bsave_hook_probe.py) ->
+[`bsave_hook_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bsave_hook_probe.py) ->
 [`bsave_hook_run.out`](../../evidence/bsave_hook_run.out)): `BSAVE` enters
 `$FE5D` exactly once, never `$FE71`, and no claimed cell per byte; the exec and
 `,S` forms enter like the plain one; a bad drive is 62 BEFORE `$FE5D`, no disk 70
@@ -4637,7 +4637,7 @@ working, TIER 2 reasonable time, TIER 4 on-par speed — and with the charter:
 faithful full MSX1 BASIC, which is what the reference's own architecture is.
 ### 7.2 🟢 THE BASELINE, TAKEN 2026-09-17 — AND IT OVERTURNS §7.1's FRAMING
 
-[`evidence/lrset_stopwatch.py`](../../evidence/lrset_stopwatch.py), N=200,
+[`evidence/lrset_stopwatch.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/lrset_stopwatch.py), N=200,
 empty loop subtracted, seconds of emulated time **per statement**:
 
 | | CF-3300 | zerobas | |
@@ -4729,7 +4729,7 @@ pair; (3) the field-table machinery, which by then has no main-side callers left
 `INPUT`, `LINE INPUT`, `MERGE` and `MAXFILES` **have no hook cell we have
 identified**, and the pattern is *point the verb's hook at a disk-ROM body*. With
 no cell to point there is nothing to do. That is an ORACLE measurement — the
-`hookid_chan.py` POKE sweep over the unidentified cells of the 35-cell census,
+`hookid_chan.py@75c35e018` POKE sweep over the unidentified cells of the 35-cell census,
 with its two controls — and it gates step 6, not steps 4 and 5.
 
 ## 7.4 🏗️ TWO RULES FOR WHERE A BODY BELONGS (Joost, 2026-09-17)
@@ -4900,7 +4900,7 @@ divergence — removing an entry from it is what fixing one looks like.
 ## 10. How each step is verified
 
 * the verb's own oracle probe **at the byte level** — `kwsweep`'s rows are often
-  `LEN`- or value-based and would pass a wrong byte ORDER (`mksd_probe.py` reads
+  `LEN`- or value-based and would pass a wrong byte ORDER (`mksd_probe.py@75c35e018` reads
   bytes back with `ASC`, which is what caught §5.1);
 * `make kwsweep` — SUPPORTED must not move for a behaviour-preserving change;
 * both knife arms re-stamped, ROM hash included;

@@ -141,7 +141,7 @@ correct.
 ## §5 🎯 The rule, solved — and it is parameter-free
 
 A first forward model of §4.2, folding the angle to the nearest axis, reached
-**22/51** ([`arcmask_refmodel.py`](../evidence/arcmask_refmodel.py)) — an order
+**22/51** ([`arcmask_refmodel.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/arcmask_refmodel.py)) — an order
 of magnitude better than the rule in the source, and not right enough to code.
 
 **Its residuals were not noise.** At r=190 they *alternate* between the two
@@ -348,8 +348,8 @@ do with the arc. Filed.
 compare directly. Every row runs N iterations inside a `FOR` loop with the
 **empty loop measured on the same machine at the same N and subtracted** —
 BASIC's own `FOR`/`NEXT` costs different ticks on two different ROMs.
-[`arcmask_time.py`](../evidence/arcmask_time.py) /
-[`arcmask_time2.py`](../evidence/arcmask_time2.py), per single call:
+[`arcmask_time.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/arcmask_time.py) /
+[`arcmask_time2.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/arcmask_time2.py), per single call:
 
 | row | reference | zerobas | zb/ref |
 |---|---|---|---|
@@ -397,6 +397,6 @@ low **5 B**, main p1 **67 B**, sub p0 **3539 B**, sub p1 **1483 B**;
 | [`arcmask_model.py`](../evidence/arcmask_model.py) | zerobas's arc mask offline; 56/56 whole planes |
 | [`arcmask_invert.py`](../evidence/arcmask_invert.py) | inverts a reference plane into a wedge |
 | [`arcmask_rays.py`](../evidence/arcmask_rays.py) | brackets both boundary rays of every measured row |
-| [`arcmask_refmodel.py`](../evidence/arcmask_refmodel.py) | first (axis-folded) reference model — 22/54, kept as the refuted control |
+| [`arcmask_refmodel.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/arcmask_refmodel.py) | first (axis-folded) reference model — 22/54, kept as the refuted control |
 | [`arcmask_refmodel2.py`](../evidence/arcmask_refmodel2.py) | **the solved rule — 52/54 whole planes**, with the falsification table |
 | [`arcmask_sweep.json`](../evidence/arcmask_sweep.json) / [`arcmask_fine.json`](../evidence/arcmask_fine.json) | 53 rows × 2 machines, whole planes, verbatim |

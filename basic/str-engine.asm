@@ -309,7 +309,7 @@ fn_chr:
                 jp      shx_fill            ; E = the character
 
 ; STR$(n): the decimal text of n as PRINT shows it, without the blank behind it.
-; Evidence: evidence/strflt_probe.py.
+; Evidence: evidence/strflt_probe.py@75c35e018.
 fn_strd:
                 call    num_text
 fn_text:                                    ; the text at HL, up to its 0, as a new string

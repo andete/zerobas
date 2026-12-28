@@ -5,7 +5,7 @@ The 85 are NOT 85 holes -- most are covered under ARC names. Grouping, with
 the crude signal refined by which arc/gate actually exercises the file:
 
 > ✅ **AND THAT CLAIM IS NOW MEASURED, NOT ASSERTED (2026-09-08, D-TIERSCOPE,
-> [`evidence/tierscope_sweep.py`](../evidence/tierscope_sweep.py) — has a
+> [`evidence/tierscope_sweep.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/tierscope_sweep.py) — has a
 > `--selftest`).** 24 entries against 133 handlers *looks* like a hole, and after a
 > night in which two entries that CLAIMED coverage hid six and two divergences
 > (D-RAWVAL, D-SAVETRAP), it was worth a measurement.
@@ -124,7 +124,7 @@ its refuting table varied ONE argument position for a two-argument verb — so t
 question asked of the others was *which axis did the cited coverage vary*, not
 whether the prose reads convincingly:
 
-* **Tail axis — COVERED.** `evidence/tailjunk_probe.py` sweeps a trailing `ZZ`
+* **Tail axis — COVERED.** `evidence/tailjunk_probe.py@75c35e018` sweeps a trailing `ZZ`
   across 20 verbs *including* `MOTOR OFF`, `LOCATE 0,0` and `KEY OFF`. `ex_motor`,
   `ex_locate` and `ex_key` survive this check, and the tail is the class four
   separate defects landed in (D-MAXFTAIL, D-DEFCORNER, D-FMTTAIL, D-OMITARG).
@@ -134,7 +134,7 @@ whether the prose reads convincingly:
   that hid the trio, since a negative is the cell that separates the address and
   byte domains (`OUT -1,0` continues, `OUT 0,-1` raises) while a large value like
   `SOUND 0,999` cannot, being out of range for both.
-  `evidence/argpos_probe.py` ([`.out`](../evidence/argpos_run.out)) sweeps
+  `evidence/argpos_probe.py@75c35e018` ([`.out`](../evidence/argpos_run.out)) sweeps
   those cells: **8 rows × 3 machines, 0 DIFF.**
   | row | vg8020 | cf3300 | zb |
   |---|---|---|---|
@@ -186,7 +186,7 @@ MECHANISM before trusting the name — and the filed suspicions.
   to confirm the depth question is the filed one. Recorded as covered, not as
   audited.
   🔴 **AUDITED 2026-09-08, AND THE SELF-FLAG WAS RIGHT: FOUR DIVERGENCES**
-  (D-FLOWTAIL, [`evidence/flowtail_probe.py`](../evidence/flowtail_probe.py),
+  (D-FLOWTAIL, [`evidence/flowtail_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/flowtail_probe.py),
   [`.out`](../evidence/flowtail_sep.out)). The audit found them not in
   `ex_gosub`'s body — which reads clean — but in what the tail sweep does not
   reach: **`tailjunk_probe` covers 20 verbs and NOT ONE of them branches.**
@@ -225,7 +225,7 @@ MECHANISM before trusting the name — and the filed suspicions.
   (refs 12, zb 8)" was fixed on 2026-09-04 by the control-frame pool (D-CTLPOOL /
   D-CTLLIM) — depth is now linear in `CLEAR`, measured 2868. Corrected here.
 - ✅ **print/lprint/llist — REVIEWED 2026-09-02, NO FINDING**
-  (`evidence/printzone_probe.py`, 25 rows x 3 machines).
+  (`evidence/printzone_probe.py@75c35e018`, 25 rows x 3 machines).
   🎯 **THE GAP WAS REAL BUT THE SURFACE IS CORRECT.** There is no general PRINT
   spec and no `print-acceptance`: only `spec-basic-print-unparen-compare.md`
   (one corner), `spec-print-hash-using.md` (`PRINT#` USING) and
@@ -307,7 +307,7 @@ MECHANISM before trusting the name — and the filed suspicions.
   themselves were not re-read line by line. Covered, not audited.
   🔴 **AUDITED 2026-09-08, AND THE SELF-FLAG WAS RIGHT AGAIN: TWO DIVERGENCES,
   FIXED BYTE-NEUTRALLY** (D-SAVETRAP,
-  [`evidence/savetrap_probe.py`](../evidence/savetrap_probe.py),
+  [`evidence/savetrap_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/savetrap_probe.py),
   [before](../evidence/savetrap_run.out), [after](../evidence/savetrap_after.out)).
   The read found two suspicious mechanisms and both were already owned —
   filename-as-expression by D-FNEXPR2, printed-vs-raised MISSING-FILE errors by
@@ -338,7 +338,7 @@ MECHANISM before trusting the name — and the filed suspicions.
 - ✅ **graphics.asm handlers — VERIFIED COVERED 2026-09-02, and this group's
   cover is the STRONGEST of the seven.** `graphics-acceptance` is a collected
   ~300 s tent-pole, but the load-bearing part is
-  `evidence/gate_blindness_sweep.py`: a MUTATION sweep that asks *"which
+  `evidence/gate_blindness_sweep.py@75c35e018`: a MUTATION sweep that asks *"which
   graphics-acceptance rows can anything redden?"*, mutating the graphics tenant
   one instruction at a time and recording which rows go red.
   🎯 **THAT IS THIS TIER'S OWN QUESTION, AUTOMATED.** "Does the arc read the

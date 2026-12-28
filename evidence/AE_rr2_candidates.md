@@ -75,7 +75,7 @@ or open. Region = the next `ds $XXXX - $` pin: freed bytes only help that region
 ## Spent (2026-12-02): D-FULLWRITE's wrblk_fits
 The rows above marked "D-FULLWRITE's room" and after (D 4-7, B 8, C 4-7: +36 B, the $75A5 pad 37 -> 73 B) paid for
 wrblk_fits (disk/kernel.asm) and its call (72 B); the pad is 1 B after it. wrblk_full answers HL 0 now (+3 B, the
-$46E6 pad 5 -> 2). scripts: scratchpad/carve_fw1.py .. carve_fw4.py, scratchpad/fullwrite_edit.py.
+$46E6 pad 5 -> 2). scripts: scratchpad/carve_fw1.py .. carve_fw4.py@75c35e018, scratchpad/fullwrite_edit.py.
 
 ## Spent (2026-12-02): D-FULLWRITE (3)'s frl_fits
 A second read-only reviewer pass over the $4C29..$4E4B and $46C8..$46E6 regions; applied (scratchpad/carve_fw5.py,

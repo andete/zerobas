@@ -1,7 +1,7 @@
 # D-NGRAM12 — one `load_commit_prog` for the tape and disk program loaders
 
 *2026-08-30. `basic/cload.asm` (body + alias + one widened jump). Arms
-`evidence/ngram12_knives.py`, scored on the STANDING batteries
+`evidence/ngram12_knives.py@75c35e018`, scored on the STANDING batteries
 `runtail-acceptance` (disk) and `castail-acceptance` (tape).*
 
 **Cost: −21 B** — main page 1 323 → **344 B** free. Low region, sub p0 and sub

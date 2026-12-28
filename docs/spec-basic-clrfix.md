@@ -99,8 +99,8 @@ line above the defect, as reassurance rather than as a lead.
 
 ## 3. The measurement — 26 rows × 3 machines, boot-per-case
 
-`evidence/clrfix_probe.py` (16 rows, `[ERR 0]` from an `ON ERROR` handler with
-a `<A>` pre-marker) and `evidence/clrfix_himem.py` (10 rows, HIMEM read in
+`evidence/clrfix_probe.py@75c35e018` (16 rows, `[ERR 0]` from an `ON ERROR` handler with
+a `<A>` pre-marker) and `evidence/clrfix_himem.py@75c35e018` (10 rows, HIMEM read in
 **direct mode** either side of the `RUN`).
 
 **ERR: 11 DIFF → 1. HIMEM: 7 DIFF → 1.** Both survivors are `z.neg` / `h.neg`,
@@ -170,7 +170,7 @@ that does not keep `h.set` at `->36864` is not a fix.**
 
 ## 6. 🔬 Knives — 4 of 4 EXACT, and the two that missed in round 1 missed together
 
-`evidence/clrfix_knives.py`, `evidence/clrfix_knives.out`; round 1 kept at
+`evidence/clrfix_knives.py@75c35e018`, `evidence/clrfix_knives.out`; round 1 kept at
 `evidence/clrfix_knives_round1.out`. Each knife runs BOTH probes, 26 rows.
 
 | knife | cut | moved |

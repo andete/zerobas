@@ -183,7 +183,7 @@
       - **`DEF FN`/`FN`** — ⚠️ **THE FILED PRICE IS PART MEASURED AND PART
         REFUTED, 2026-08-22**, by
         [`docs/deffn-scout-2026-08-22.md`](../../docs/deffn-scout-2026-08-22.md)
-        (`evidence/deffn_scout.py` + `.out`, four rounds, both references
+        (`evidence/deffn_scout.py@75c35e018` + `.out`, four rounds, both references
         agreeing on every row). It read *"an arc, not a slice (200–400 B): a
         definition table, argument binding, re-entrant evaluation"*.
         ❌ **NO DEFINITION TABLE EXISTS IN THE CRUNCH.** `FN` is ONE token,
@@ -358,7 +358,7 @@
       `GETPNT`/`PUTPNT` cursors, empty when equal — so the program stuffs one
       character, sets the cursors one apart, and `INKEY$` returns a REAL keystroke
       with no injector timing anywhere. Measured `[A 1 ]` on both machines
-      ([`evidence/kwdrain_inkeypoke.py`](../../evidence/kwdrain_inkeypoke.py)),
+      ([`evidence/kwdrain_inkeypoke.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/kwdrain_inkeypoke.py)),
       against the `[ 0 ]` an unstuffed buffer and a stub both give.
       ⚠️ **STORED, AND THAT IS LOAD-BEARING**: in direct mode the harness delivers
       the next line through that very buffer and would overwrite the stuffed

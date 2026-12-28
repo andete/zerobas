@@ -10,10 +10,10 @@ Probes (all in `scratchpad/`, re-runnable):
 
 | probe | what it measured |
 |---|---|
-| `g6_draw_char1.py` | token crunch; endpoints for every command; error surface |
-| `g6_draw_char2.py` | persistence/reset; colour; odd-value endpoints; `X` substrings; bitmap vs `LINE` |
-| `g6_draw_char3.py` | `S0`; the count wrap; bare letters; angle × `B`/`N`; separators |
-| `g6_draw_char4.py` | the scale-arithmetic model, falsified on fresh pairs; negative rounding |
+| `g6_draw_char1.py@75c35e018` | token crunch; endpoints for every command; error surface |
+| `g6_draw_char2.py@75c35e018` | persistence/reset; colour; odd-value endpoints; `X` substrings; bitmap vs `LINE` |
+| `g6_draw_char3.py@75c35e018` | `S0`; the count wrap; bare letters; angle × `B`/`N`; separators |
+| `g6_draw_char4.py@75c35e018` | the scale-arithmetic model, falsified on fresh pairs; negative rounding |
 | `g6_draw_char5/6/7.py` | disambiguating what owns the DRAW colour (3 rounds — see §6) |
 
 Measurement method note: every case prints its readout behind a **per-case tag**

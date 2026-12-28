@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; WRRNDX.COM -- when a random write reaches the disk, and what it leaves in the FCB. Each step sets the
-; phase byte first, so a trace of the FDC's commands (evidence/wrrnd_fdc_trace.py) can tell which call
+; phase byte first, so a trace of the FDC's commands (evidence/wrrnd_fdc_trace.py@75c35e018) can tell which call
 ; issued each one.
 ;   1  FMAKE RR.DAT, WRSEQ three records ("A", "B", "C" x 128), FCLOSE: a 384-byte file in one cluster
 ;   2  FOPEN

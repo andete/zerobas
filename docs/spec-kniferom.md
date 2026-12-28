@@ -65,13 +65,13 @@ one hashing on its own is green; **one with no evidence is RED**; a file that
 never builds is not policed; a file that builds but cuts nothing is not RED.
 
 And against the **live tree**: stripping the guard from one real runner
-(`strlong_knives.py`) turns the gate RED and names that file; restoring it
+(`strlong_knives.py@75c35e018`) turns the gate RED and names that file; restoring it
 returns rc=0. A gate only ever run on a clean tree has never been shown to fire.
 
 ## 5. An instrument fault found while measuring the denominator
 
 The first audit scored *"does it assert the ROM moved?"* with a regex over
-before/after word pairs. It reported `strlong_knives.py` at **5 assertions**
+before/after word pairs. It reported `strlong_knives.py@75c35e018` at **5 assertions**
 when that file had **none** — matching unrelated prose. A readout blind to its
 own subject, in the readout built to size this very slice. The factual column
 (does the file contain `hashlib`/`getsize` at all) is what the numbers above
@@ -81,7 +81,7 @@ rest on. [[readout-blind-to-its-own-subject]]
 
 §2 filed the sharper question — of the null verdicts already written into
 `docs/`, which rest on a knife that could not have detected an inert cut?
-`evidence/knife_verdict_audit.py` answers it, and the answer is **none**.
+`evidence/knife_verdict_audit.py@75c35e018` answers it, and the answer is **none**.
 
 | bucket | n | meaning |
 |---|---|---|

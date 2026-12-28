@@ -47,7 +47,7 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 | every rule | holds | holds |
 
 
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xinp1.out](../../evidence/AE_trall/xinp1.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xinp1.out](../../evidence/AE_trall/xinp1.out); this page's rules run on that capture by [trnew_recheck.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
 
 - A as on the FS-A1WSX in every case: R-GP-A holds. The working registers differ: DE $3500 / $2400 where the A1WSX leaves $3568 / $2468, HL $2400 where it leaves $FFFF, $2468, $0CEC or $03D3 (XI 54-59, 64, 65, 94); R-GP-KEEP fails as on the A1WSX (R14 $7F: the machine). A = 1 / 2 entered with interrupts off return with them ON (XI 55, 56): R-GP-EI fails there; the A1WSX and the VG-8020 keep them off. The numbers 8 and up, and 0-7 through the sub-ROM: [NEWPAD](../msx2/sub/NEWPAD.md)'s turbo R section (0-11 do nothing).
 

@@ -115,7 +115,7 @@ Sum ≈ 287 B (+4 B of S13's DB_MORE/DB_RESUME/DB_CUR, which S14b takes along).
 * `sh_hl_is_temp` on RVDESC=$F698: `sbc hl,TEMPBASE` = 0 → CF clear → "not a temp" — RVDESC's
   "excluded from GC roots by construction" survives the move.
 * Same job: DSCTMP is the reference's temporary string descriptor. **(unverified: C-BIOS writes
-  nothing there — an S10.0-style fill row, or pubfree_map.py, before shipping.)**
+  nothing there — an S10.0-style fill row, or pubfree_map.py@75c35e018, before shipping.)**
 
 ### 2.3 DAC-tail TK overlays ($F7FE-$F803)
 Current guests (S11): TKNZPOS $F7FE, TKDCOUNT $F7FF, TKSTORED $F800, TKFLAGS $F801, TKPC $F802,

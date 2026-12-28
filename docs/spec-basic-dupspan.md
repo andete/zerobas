@@ -163,7 +163,7 @@ made to it, and thirteen aliases are thirteen chances for a row set to have been
 blind all along. So the falsification here is not "does it still work" but
 **"can each collapsed site still be told apart from the others?"**
 
-[`evidence/dupspan_probe.py`](../evidence/dupspan_probe.py) is one row per
+[`evidence/dupspan_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dupspan_probe.py) is one row per
 site (18 rows, 13 named sites), read through `ON ERROR GOTO 900` +
 `PRINT ERR` — which is not decoration: `raise_error` is **trappable** and
 `stmt_error` is not, so a row that reached ERR 2 by the wrong mechanism would
@@ -198,7 +198,7 @@ static gate green, none of them moved by the carve:
 proves nothing. Every one of the thirteen `rc=` lines was read, and every log
 checked non-empty.
 
-[`evidence/dupspan_knives.py`](../evidence/dupspan_knives.py) — §5.
+[`evidence/dupspan_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dupspan_knives.py) — §5.
 
 
 ---
@@ -250,7 +250,7 @@ failure.
 ### 5.1 The predecessor knives, re-run as a regression
 
 This slice edits `basic/graphics.asm` (`gfx_err5`, `gfx_syntax`, `elg_syntax`,
-`pc_syntax`, `ep_syntax`), which is `paintbord_knives.py`'s own subject — so
+`pc_syntax`, `ep_syntax`), which is `paintbord_knives.py@75c35e018`'s own subject — so
 those four are a real regression test here, not a formality.
 
 **All ten re-run, 10/10 EXACT** against the moved baseline
@@ -259,9 +259,9 @@ byte-identical:
 
 | suite | cuts | rows |
 |---|---|---|
-| `paintbord_knives.py` | `basic/graphics.asm` — **this slice's own file** | **4/4 EXACT** |
-| `paintmc_knives.py` | `sub/graphics.asm` | **4/4 EXACT** |
-| `paints2seed_knives.py` | `sub/graphics.asm` | **2/2 EXACT** |
+| `paintbord_knives.py@75c35e018` | `basic/graphics.asm` — **this slice's own file** | **4/4 EXACT** |
+| `paintmc_knives.py@75c35e018` | `sub/graphics.asm` | **4/4 EXACT** |
+| `paints2seed_knives.py@75c35e018` | `sub/graphics.asm` | **2/2 EXACT** |
 
 ⚠️ **And the two-image guard earned its keep in both directions.** `paintbord`'s
 knives move `basic-reloc.rom` and leave `overflow.rom` at `b91622a9`; `paintmc`'s and

@@ -473,7 +473,7 @@ m32_skip:
 ; --- op_int: HL = the left operand, DE = the right one, both integers; FACTYP 2. C = the operator's id (3..7 + - * / ^,
 ; or $10 | the relation bits asked for). Out: the result in DE under FACTYP 2, or in DAC under 4 or 8.
 ; Clobbers A, B, C, DE, HL.
-; Evidence: evidence/loopprof_host.out, evidence/loopprof_host.py.
+; Evidence: evidence/loopprof_host.out, evidence/loopprof_host.py@75c35e018.
 op_int:
                 ld      a,c
                 sub     PLUS_TOKEN-GT_TOKEN

@@ -8,4 +8,4 @@
         disk's media byte, C as entered and B $FF when that byte differs from C, else B 0 (DE = the entry HL + 19 was
         dpb_copy's already). XDENT3 on the CF-3300 row: XE3 0 (C $F8 on the $F9 disk) A $F9, B $FF, C $F8, DE $A413 on
         both ([`XDENT3_cf3300_ff.out`](../../evidence/XDENT3_cf3300_ff.out); predicted: hit). Room: 38 B carved in the $782B..$7F7C region
-        (evidence/carve_782b.py), 18 B used here (evidence/dskchgff_edit.py). F and HL stay D-DSKCHGREGS's.
+        (evidence/carve_782b.py@75c35e018), 18 B used here (evidence/dskchgff_edit.py@75c35e018). F and HL stay D-DSKCHGREGS's.

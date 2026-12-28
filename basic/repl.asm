@@ -110,7 +110,7 @@ print_string:
 ; The rule is the published TOTEXT's ($00D2): nothing in SCREEN 0/1, else the
 ; mode OLDSCR names -- which C-BIOS's INITXT/INIT32 maintain.
 ; The BIOS puts the function-key line back.
-; Evidence: evidence/scr1prompt_probe.py.
+; Evidence: evidence/scr1prompt_probe.py@75c35e018.
 txt_mode        equ     TOTEXT
 
 ; `Ok` sits alone on its row and the typed line starts at column 0 of the next, as on the reference, so a typed line

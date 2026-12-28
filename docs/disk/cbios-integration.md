@@ -68,7 +68,7 @@ MSX2 restarted at MSX-DOS, MSX2+ never reached the BDOS.
 expanded (DRVTBL 02 01). Copies into page-1 RAM (a COPY's buffer past $4000) switched only page 3's expander, so
 page 1 stayed this ROM and the bytes were lost: a 32 KB COPY got its 16 KB in page 1 wrong. When the ROM's primary
 slot is not the RAM's, they now switch page 1's primary slot (port $A8) instead. Measured with
-`evidence/xp1nonexp.py`: C-BIOS MSX1 EU (the repack) and the Philips VG-8020, each with the extension, and the
+`evidence/xp1nonexp.py@75c35e018`: C-BIOS MSX1 EU (the repack) and the Philips VG-8020, each with the extension, and the
 3-1 layout above, all byte-identical. Under MSX-DOS the RAM's own subslot in page 1 is left as the host set it.
 
 **The interface in page 2 too** (since cbios-disk-rom-4): the WD2793's registers must also answer at $BFB8-$BFBF,

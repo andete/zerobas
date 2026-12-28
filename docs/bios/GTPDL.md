@@ -28,7 +28,7 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 | every rule | holds | holds |
 
 
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xinp1.out](../../evidence/AE_trall/xinp1.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xinp1.out](../../evidence/AE_trall/xinp1.out); this page's rules run on that capture by [trnew_recheck.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
 
 - GTPDL does nothing: A $00, F $44, BC / DE / HL as entered ($1357 / $9BDF / $2468), PSG R15 not written (the $CF preset stays), the interrupt state kept -- entered with interrupts off it returns with them off (XI 60-63). R-PD-A, R-PD-PORT and R-PD-EI fail; R-PD-KEEP holds except for R14, which reads $7F: bit 7, the cassette input, is 0 on a machine without a cassette port (the machine, not the call; the FS-A1WSX reads $FF).
 

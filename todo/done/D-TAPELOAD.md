@@ -4,7 +4,7 @@
       tapecorpus_run.py tallies RUNS? (both running, screens far apart): per title, a timing / phase
       difference or a real divergence -- fix ours, file the rest with their evidence. Queued right
       after D-DEFERRSTUDY's current families.
-      ✅ **TRIAGED 2026-10-28** ([`runsq_triage.py`](../../evidence/runsq_triage.py) -> [`runsq_triage.out`](../../evidence/runsq_triage.out): both machines every
+      ✅ **TRIAGED 2026-10-28** ([`runsq_triage.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/runsq_triage.py) -> [`runsq_triage.out`](../../evidence/runsq_triage.out): both machines every
       2 s T400..T420, bytes apart per VDP table, the BEST ref x zb frame pair, the bytes apart in
       EVERY pair; then side-by-side tile renders, kept in session scratch -- third-party screens):
       | class | titles | reading |
@@ -72,7 +72,7 @@
       ✅ **FOUND AND FIXED the same night -> D-PLAYIY (below): NOT the DEF FN layout.** Lines
       60-90 hold no POKE (🔮 MISSED). A pointer trace
       ([`blocker_trace.out`](../../evidence/blocker_trace.out),
-      [`tapetrace_probe.py`](../../evidence/tapetrace_probe.py)) showed VARTAB fixed and the
+      [`tapetrace_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/tapetrace_probe.py)) showed VARTAB fixed and the
       line chain cut at line 140's link ($8B03) between lines 25 and 65 -- the reference's
       546 lines stay whole. A write watchpoint on zerobas
       ([`blocker_watch.out`](../../evidence/blocker_watch.out)) caught `pl_voice` storing a
@@ -118,14 +118,14 @@
       RESET ([`demonia_A.out`](../../evidence/demonia_A.out), [`demonia_B.out`](../../evidence/demonia_B.out), [`demonia_C.out`](../../evidence/demonia_C.out)). And INITIO runs at boot, so every
       timing after it moves: the game's own INITIO calls (it calls it, from $A747, during its
       load) already arrive 0.09 s apart from the pre-patch run ([`demonia_trace3_head.out`](../../evidence/demonia_trace3_head.out) /
-      [`demonia_trace3_pre.out`](../../evidence/demonia_trace3_pre.out)). 📏 **The crash, traced (evidence/demonia_probe.py, registers / RAM
+      [`demonia_trace3_pre.out`](../../evidence/demonia_trace3_pre.out)). 📏 **The crash, traced (evidence/demonia_probe.py@75c35e018, registers / RAM
       only):** at 279.0973 s the game's OWN RAM code moves SP to $E1AC -- RAM it never wrote,
       $FF -- and returns to $FFFF; executing there pushes $0000 and the machine resets ([`demonia_trace5.out`](../../evidence/demonia_trace5.out),
       [`demonia_trace6.out`](../../evidence/demonia_trace6.out): the only writes to $E1A8.. are that push). The SP value is in no work-area
       cell ([`demonia_trace7.out`](../../evidence/demonia_trace7.out)); no data read of the moved ROM bytes ([`demonia_trace2.out`](../../evidence/demonia_trace2.out)). 🔴 A
       hypothesis RULED OUT: a BIOS call returning with interrupts enabled where the reference
       leaves them off (a game borrowing SP under DI) -- 14 entries the game calls in its last
-      60 ms, called under DI, return with the SAME IFF on the VG-8020 and here ([`bioseif_probe.py`](../../evidence/bioseif_probe.py)
+      60 ms, called under DI, return with the SAME IFF on the VG-8020 and here ([`bioseif_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bioseif_probe.py)
       -> [`bioseif_run1.out`](../../evidence/bioseif_run1.out)). Standing: a timing-selected path in the game's own code; the input that
       selects it is not found. D-INITIO stays (two references agree on it). ➡️ Which value the
       game's code turns into SP $E1AC -- a PC ring over its RAM code in the last 0.1 ms before
@@ -330,7 +330,7 @@
       VG-8020 and $36B2 on zerobas at line 50, against the SAME $AD06 on both for
       the first (direct) BLOAD, the control. So the program BUILDS a different
       name here; the search is not at fault: OUR tapes
-      ([`casname_probe.py`](../../evidence/casname_probe.py) ->
+      ([`casname_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/casname_probe.py) ->
       [`casname_run.out`](../../evidence/casname_run.out),
       [`casname_run2.out`](../../evidence/casname_run2.out),
       [`casname_run3.out`](../../evidence/casname_run3.out)) match alike on BOTH
@@ -493,7 +493,7 @@
       📏 Gate `tapionlead-acceptance` (our own two-file tape + our own routine:
       TAPION, A's header, TAPION, K bytes of A's 206-byte data, TAPION AGAIN,
       one TAPIN = B's header byte $D0): k190 / k200 / k204 / end SAME. 🔪
-      [`taplead_knife.py`](../../evidence/taplead_knife.py) ->
+      [`taplead_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/taplead_knife.py) ->
       [`taplead_knife.out`](../../evidence/taplead_knife.out): K-TL1 (the loop cut,
       byte-neutral -- the first cut added 2 B and overflowed the tape block's
       1-byte margin, NOT SCORED) -> k190 diverges, HIT.
@@ -541,7 +541,7 @@
       mains have content up to $09ED. Cost: main page 1 118 -> 72 B (2026-10-15).
       🔮 Scored: per-half bound "mid SAME, the rest stay": MISS (all five
       diverged); one-settle-half cycles: MISS (all five); settle cycle: HIT.
-      🔪 Knives ([`taplead_knife.py`](../../evidence/taplead_knife.py) ->
+      🔪 Knives ([`taplead_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/taplead_knife.py) ->
       [`taplead_knife2.out`](../../evidence/taplead_knife2.out)): K-TL1 (the whole
       verify cut) -> mid + k190 diverge, end SAME: HIT; K-TL2 (ONLY the lower
       bound cut, byte-neutral) -> ONLY `mid` diverges: HIT -- the gate sees the
@@ -589,7 +589,7 @@
       happened to return harmlessly; the $73AC pin shifted `lrset_rhs+6` under
       it. **The pins did not break a feature: they ended a coincidence.**
       📏 **CHARACTERISED (2026-10-15): $73E5 IS THE PLAY STATEMENT'S BODY**
-      ([`basicint_73e5_probe.py`](../../evidence/basicint_73e5_probe.py): OUR code,
+      ([`basicint_73e5_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/basicint_73e5_probe.py): OUR code,
       run by USR, calls $73E5 with HL at a tokenised text it POKEd; outputs on the
       screen, under ON ERROR). With a garbage buffer at HL: ERR 13 and our code
       after the `call` never runs ([`basicint_73e5.out`](../../evidence/basicint_73e5.out)).

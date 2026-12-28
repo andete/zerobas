@@ -190,7 +190,7 @@
       read only the MESSAGE cannot move. Only the rows that read the resulting
       PROGRAM see it.
       ✅ **AND THE CLASS IS NOW COUNTED (2026-09-01, D-LOADSHAPE,
-      `evidence/loadshape_audit.py` — the audit's answer is in its header):
+      `evidence/loadshape_audit.py@75c35e018` — the audit's answer is in its header):
       denominator 9, fully blind 0, partial 1.** Four candidates are genuinely
       guarded (NEW / POKE witnesses); four of the finder's own flags were FALSE
       POSITIVES (token vectors, error-surface rows, a VPOKE-sentinel the regex
@@ -293,7 +293,7 @@
       (`jr nc,ssk_target_oom` cut) moved nothing in array-acceptance (its OOM
       rows assign LITERALS, stored by reference —
       [`carve2_knife_arrays.out`](../../evidence/carve2_knife_arrays.out)) nor in a
-      new string-scalar OOM probe ([`sskoom_probe.py`](../../evidence/sskoom_probe.py),
+      new string-scalar OOM probe ([`sskoom_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/sskoom_probe.py),
       [`sskoom_run.out`](../../evidence/sskoom_run.out): zerobas `ERR 7 N 0` uncut and
       cut, [`carve2_knife.out`](../../evidence/carve2_knife.out)) — FPERR raises the
       error either way; the branch only keeps a descriptor from being written

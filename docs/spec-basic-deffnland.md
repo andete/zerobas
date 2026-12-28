@@ -14,7 +14,7 @@ Status: **LANDED.** 2026-08-23, branch `deffn-draft` on top of D-XREG
 
 ## 1. The numbers
 
-Every row read with `evidence/deffn_measure_over.py` (the shipping feature
+Every row read with `evidence/deffn_measure_over.py@75c35e018` (the shipping feature
 set, with only the `$8000` ceiling assert neutralised), except the last, which
 is `make basic-reloc` itself.
 
@@ -139,7 +139,7 @@ Fixed with `push de` / `pop de` around the bounce in `fn_lp`: **2 B**, in the
 resident half, whose stack is the one thing a tenant re-entry cannot disturb.
 
 🔬 **K-DE1 CUTS, AND IT CUTS WIDER THAN PREDICTED.**
-`evidence/deffn_de_knife.py` deletes the two bytes (main `031184d9` →
+`evidence/deffn_de_knife.py@75c35e018` deletes the two bytes (main `031184d9` →
 `0b2a239f`, `overflow.rom` unchanged as a page-1 edit should leave it) and
 `deffn-strict` goes from 0 to **31 of 69 rows divergent**; restoring by writing
 the bytes back returns main to `031184d9` exactly. **The prediction was "the
@@ -163,7 +163,7 @@ C-BIOS.**
 
 The verb still needed a scaffold to be RUN before it fit
 ([[a-scaffolded-build-is-a-different-machine]]), and
-`evidence/deffn_scaffold.py` could not set `G8_RESIDENT equ 0`:
+`evidence/deffn_scaffold.py@75c35e018` could not set `G8_RESIDENT equ 0`:
 
     ERROR: Symbol 'g8_missing' is undefined  on line 299 of file basic/missing.asm
 
@@ -175,7 +175,7 @@ independence and REGION and has no notion of conditional assembly, and the
 eleven emulator batteries all measure the enabled build. It was found by the one
 thing that ever flips a switch — a scaffold.
 
-`evidence/alias_gate_sweep.py` was then written to ask the question of the
+`evidence/alias_gate_sweep.py@75c35e018` was then written to ask the question of the
 whole family, and the answer is small and exact: **1 of the 107 label aliases in
 `basic/` crosses a build gate**, and it is that one. Fixed by gating the alias
 with an `ELSE` arm that costs the shipping build **zero bytes** (it is not
@@ -286,7 +286,7 @@ reachability: low-region code is visible whenever page 0 is mapped, which is
 always except inside a page-0 CALSLT, where no MAIN code runs at all. It is the
 other direction that has bitten this tree — leaving in page 1 something the ISR
 or a page-1 tenant needs, which is why `htimi_guard` exists.
-`evidence/region_sizes.py` is the instrument that picked the pair: per-include
+`evidence/region_sizes.py@75c35e018` is the instrument that picked the pair: per-include
 sizes split by region, from the sym.
 
 ---
@@ -332,9 +332,9 @@ also has, because those rows were written to score SAVE, not to score a carve.
 
 ## 8. The closing demo
 
-`evidence/deffn_demo.py` — real MSX BASIC on the shipping ROM against both
+`evidence/deffn_demo.py@75c35e018` — real MSX BASIC on the shipping ROM against both
 references, one row per rule the verb owes plus one per carve. Its readout shape
-is inherited from `evidence/dupspan2_demo.py` **and its two blind drafts**: the
+is inherited from `evidence/dupspan2_demo.py@75c35e018` **and its two blind drafts**: the
 value goes inside the brackets, the fall-through line prints nothing so a row
 that produced no value reads `<NO OUTPUT>`, and an error answers through the
 handler. Results: `evidence/deffn_demo.out` — **17 of 19 zerobas readings
@@ -389,8 +389,8 @@ exists to prevent:
   shadow slot not being a GC root, or `RESUME`/`CONT`/`TRON`/array actuals —
   the impl slice's own filed list, unchanged.
 * 📏 **"THE FOUR PREDECESSOR KNIFE SUITES' PINNED BASELINES ARE STALE" IS
-  REFUTED** — none of `dupspan_knives.py`, `paintbord_knives.py`,
-  `paintmc_knives.py` or `paints2seed_knives.py` contains a hardcoded ROM hash
+  REFUTED** — none of `dupspan_knives.py@75c35e018`, `paintbord_knives.py@75c35e018`,
+  `paintmc_knives.py@75c35e018` or `paints2seed_knives.py@75c35e018` contains a hardcoded ROM hash
   at all (`grep -E "'[0-9a-f]{8}'"`: zero hits in each). Every one of them
   computes `base_h = hashes()` from its own clean build BEFORE the baseline
   runs, and uses it only to assert that each knife MOVED the image. **The
@@ -398,7 +398,7 @@ exists to prevent:
   code** — so a ROM move does not stale them, and there was nothing to
   re-baseline. They are re-run in §9 as ordinary regressions.
 * **2 B of page 1 is not headroom.** The next slice that adds a byte to page 1
-  has to carve one first, or promote again — `evidence/region_sizes.py` is how
+  has to carve one first, or promote again — `evidence/region_sizes.py@75c35e018` is how
   to pick.
 
 ---
@@ -410,10 +410,10 @@ other's ROM), on the shipping DEF FN image — `evidence/knives1/`:
 
 | suite | rows | verdict |
 |---|---|---|
-| `dupspan_knives.py` | 5 | **5/5 EXACT**, all five sources byte-identical after restore |
-| `paintbord_knives.py` | 4 | **4/4 EXACT** |
-| `paintmc_knives.py` | 4 | **4/4 EXACT** |
-| `paints2seed_knives.py` | 2 | **2/2 EXACT** |
+| `dupspan_knives.py@75c35e018` | 5 | **5/5 EXACT**, all five sources byte-identical after restore |
+| `paintbord_knives.py@75c35e018` | 4 | **4/4 EXACT** |
+| `paintmc_knives.py@75c35e018` | 4 | **4/4 EXACT** |
+| `paints2seed_knives.py@75c35e018` | 2 | **2/2 EXACT** |
 
 📏 **AND THE HANDOFF'S "THEIR PINNED BASELINES ARE STALE" IS REFUTED** (§7):
 they carry no pinned hash. Each builds clean, takes `base_h = hashes()` itself,

@@ -6,7 +6,7 @@
       the CF-3300's DSKFMT returns A $00 Cy 1 (its codes block at the DSKRST return, [`AE_g8_fmtwp_cf.out`](../../evidence/AE_g8_fmtwp_cf.out)), then the
       program's DSKRST and FMAKE run and FMAKE raises `Write protect error writing drive A / Abort, Retry, Ignore?`
       ([`AE_g8_fmtwp_scr.out`](../../evidence/AE_g8_fmtwp_scr.out), [`AE_g8_fmtwp_calls.out`](../../evidence/AE_g8_fmtwp_calls.out): 2 BDOS calls); zerobas makes NO BDOS call and shows nothing -- its PC
-      cycles $721A..$721E for 40 s (evidence/fmtwp_pc.py), ftk_busy in fmt_track (disk/kernel.asm). Both images
+      cycles $721A..$721E for 40 s (evidence/fmtwp_pc.py@75c35e018), ftk_busy in fmt_track (disk/kernel.asm). Both images
       unchanged ([`AE_g8_fmtwp_img.out`](../../evidence/AE_g8_fmtwp_img.out)).
       🔬 **Why, from our source:** fdc_wp_chkrdy (its name notwithstanding) tests only NOT READY, so Write Track goes to
       the protected disk; the WD2793 refuses it at once, and ftk_busy waits for a BUSY that never comes -- no other

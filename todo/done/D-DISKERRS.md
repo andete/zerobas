@@ -20,7 +20,7 @@
         RETURNS from inside the parser, so the caller went on with drive A: and
         `OPEN "Q:F.TXT"` made the file on A:. It goes to `pdf_baddrive` (62,
         page 1, bound per build like D-FSPEC's `pdf_badname`; the BLOAD tenant
-        keeps its unmeasured answer). [`evidence/drvname_probe.py`](../../evidence/drvname_probe.py):
+        keeps its unmeasured answer). [`evidence/drvname_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/drvname_probe.py):
         before [`drvname_run.out`](../../evidence/drvname_run.out), after
         [`drvname_after_run.out`](../../evidence/drvname_after_run.out) — C: .. H:
         and Q: agree at 62. ⚠️ **B: still differs, and it is not an error:**
@@ -29,7 +29,7 @@
         ✅ **D-NAMEEXIST (2026-09-28):** `hk_name` (disk.rom) looks the NEW name
         up first and refuses with 65, saving and restoring FWR_DIRSEC/DIROFF
         around that lookup because they are exactly where the rename stamps.
-        [`evidence/nameexist_probe.py`](../../evidence/nameexist_probe.py) →
+        [`evidence/nameexist_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/nameexist_probe.py) →
         [`nameexist_run.out`](../../evidence/nameexist_run.out): exists 65, the
         ordinary rename still reads `HI` from the new name with the old one
         gone, and not-found 53 — all agree. Its message had never been needed:

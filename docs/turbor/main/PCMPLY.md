@@ -55,13 +55,13 @@ The R800 does the work: called on the Z80, the call switches to the R800 and bac
 Measured on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
 timing jitter). Probes and runs: [xpcmply.asm](../../../probes/bios/spec/xpcmply.asm),
 [evidence/AE_xpcmply_tr.out](../../../evidence/AE_xpcmply_tr.out) (decoded by
-[evidence/xpcmply_decode.py](../../../evidence/xpcmply_decode.py):
+[evidence/xpcmply_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xpcmply_decode.py):
 [evidence/AE_xpcmply_tr_decoded.out](../../../evidence/AE_xpcmply_tr_decoded.out)); the `$00` code:
 [xpcmcmp.asm](../../../probes/bios/spec/xpcmcmp.asm), [evidence/AE_xpcmcmp_tr.out](../../../evidence/AE_xpcmcmp_tr.out)
-(decoded by [evidence/xpcmcmp_decode.py](../../../evidence/xpcmcmp_decode.py)); STOP held and the inputs that
+(decoded by [evidence/xpcmcmp_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xpcmcmp_decode.py)); STOP held and the inputs that
 do not return: [xpcmstop.asm](../../../probes/bios/spec/xpcmstop.asm),
 [evidence/AE_xpcmstop_tr.out](../../../evidence/AE_xpcmstop_tr.out) (decoded by
-[evidence/xpcmrec_decode.py](../../../evidence/xpcmrec_decode.py):
+[evidence/xpcmrec_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xpcmrec_decode.py):
 [evidence/AE_xpcmstop_tr_decoded.out](../../../evidence/AE_xpcmstop_tr_decoded.out)); CTRL+STOP pressed during the
 sound: [xpcmmid.asm](../../../probes/bios/spec/xpcmmid.asm), [evidence/AE_xpcmmid_tr.out](../../../evidence/AE_xpcmmid_tr.out);
 the later cases: [xpcmply2.asm](../../../probes/bios/spec/xpcmply2.asm),

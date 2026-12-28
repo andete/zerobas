@@ -34,7 +34,7 @@ On the FS-A1GT and FS-A1ST: VDPSTA's results are the FS-A1WSX's, on both models,
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xwv.asm](../../../probes/bios/spec/xwv.asm), [evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out), decoded by [xwv_decode.py](../../../evidence/xwv_decode.py) into [evidence/AE_xwv_msx2_decoded.out](../../../evidence/AE_xwv_msx2_decoded.out)). The ten "VDPSTA" records (A 0-9) and the three "phase 4" records (added 2026-11-23: STATFL preset, port $99 logged, S#0's F flag left pending by a DI wait).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xwv.asm](../../../probes/bios/spec/xwv.asm), [evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out), decoded by [xwv_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xwv_decode.py) into [evidence/AE_xwv_msx2_decoded.out](../../../evidence/AE_xwv_msx2_decoded.out)). The ten "VDPSTA" records (A 0-9) and the three "phase 4" records (added 2026-11-23: STATFL preset, port $99 logged, S#0's F flag left pending by a DI wait).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 

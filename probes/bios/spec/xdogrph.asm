@@ -10,7 +10,7 @@
 ; The capture (CAP = C001): +0 $A5 when finished, +1 the case count; per case a 36-byte record from +2:
 ;   +0 the case, +1 A, +2 F, +3 IFF2 (read twice), +4 BC, +6 DE, +8 HL, +10 GXPOS GYPOS GRPACX GRPACY, +18 CLOC,
 ;   +20 CMASK, +21 0, +22 the $99 log's start and end, +26 the $9B log's, +30 the $98 log's, +34 0.
-; The logs run from $C400 ($99), $D400 ($98) and $DC00 ($9B), inside the capture. Decoder: evidence/xdogrph_decode.py.
+; The logs run from $C400 ($99), $D400 ($98) and $DC00 ($9B), inside the capture. Decoder: evidence/xdogrph_decode.py@75c35e018.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xdogrph.asm --row msx2all
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's published ports, the machine's

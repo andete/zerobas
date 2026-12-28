@@ -10,7 +10,7 @@ tools — `awk`/`fold`/`cut` to split the hex; no probe, rule module or `tools/s
 - NOT decoded: the remaining LR (L0, L1, L2, L255 N below 2) and MID records (775 of 900).
 - NOT read: `probes/lib/ramrec.py` (not cited by the pages), so the meaning of `ERRLINE`, `STR_DIGEST`, `HEAD`, `TAIL` comes from
   `kslice.py`'s docstring. Also not read: `sliceoom_run.out`, `argspace_run.out`, `argspace_after.out`,
-  `fnspace_after2.out`, `kwram_full.out`, `t6enum_b4.out`, `midextra_run.out`, `midextra_probe.py`, `midspace_after.out`,
+  `fnspace_after2.out`, `kwram_full.out`, `t6enum_b4.out`, `midextra_run.out`, `midextra_probe.py@75c35e018`, `midspace_after.out`,
   `kwdoc_examples.py`, and the linked `.md` docs. Read and matched to the pages: `kwdoc_left_s.out`, `kwdoc_right_s.out`,
   `kwdoc_mid_s.out`.
 

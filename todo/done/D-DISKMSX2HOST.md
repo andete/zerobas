@@ -14,10 +14,10 @@
       (diskport-02 lists the variants) and, when zerobas's, to items here.
       ACCEPTANCE: each variant boots MSX-DOS 1 to A> and the session reads as on the CF-3300 (or the difference is
       filed and pinned); the reach proof GREEN; the measured variants gated (battery, or daily sweeps if slow).
-      📏 **MEASURED 2026-11-27** (evidence/msx2host_run.py, [AE_msx2host1.out](../../evidence/AE_msx2host1.out)): MSX1 international /
+      📏 **MEASURED 2026-11-27** (evidence/msx2host_run.py@75c35e018, [AE_msx2host1.out](../../evidence/AE_msx2host1.out)): MSX1 international /
       EU / JP / BR: the session 21/21 and the reach proof GREEN on all four (🔮 "JP diverges": MISS). MSX2 (x4): the
       reach proof GREEN, the session 0/21; MSX2+ (x4): 0/21 and the reach proof an INSTRUMENT FAULT. Traced
-      ([AE_msx2host_boottrace.out](../../evidence/AE_msx2host_boottrace.out), evidence/m2boot_trace.py): on MSX2 the boot path is the MSX1's up to MSX-DOS at
+      ([AE_msx2host_boottrace.out](../../evidence/AE_msx2host_boottrace.out), evidence/m2boot_trace.py@75c35e018): on MSX2 the boot path is the MSX1's up to MSX-DOS at
       $0100, then the BIOS's $0000 is reached ~2.4 s later and the machine restarts every ~8.5 s. The same C-BIOS
       MSX2 with the Sony HBD-F1 instead boots MSX-DOS 1.03 -- so the fault is OURS.
       🔴 **ROOT CAUSE (read from our code, confirmed by the fix): the subslot register written without its SLTTBL mirror.** page0_ram_in

@@ -25,7 +25,7 @@ MCL_PART        defl    28
 ; byte and it continues as CHRGTR (spaces skipped after the compare, not before).
 ; Measured on the VG-8020 and the CF-3300, both alike: ",5" -> HL+1, A = '5',
 ; F = $23; ";" expected -> ERR 2; " ," -> ERR 2; ", 5" -> HL+2. Falls into chrgtr.
-; Evidence: evidence/synchr_probe.py.
+; Evidence: evidence/synchr_probe.py@75c35e018.
 synchr:
                 ld      a,(hl)
                 ex      (sp),hl             ; HL = the RST's return address

@@ -1,7 +1,7 @@
 # D-HALFIDX — IXH / IXL / IYH / IYL: a measured **no** on size, a live candidate on speed
 
 **Status:** FILED 2026-08-28, nothing taken. Asked by Joost. Sweep:
-[`evidence/halfindex_sweep.py`](../evidence/halfindex_sweep.py) (`--selftest`).
+[`evidence/halfindex_sweep.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/halfindex_sweep.py) (`--selftest`).
 
 ## 1. The question is not hardware
 

@@ -180,7 +180,7 @@ that silently failed to apply cannot score green.
 |---|---|
 | [`drawclamp_wa.py`](../evidence/drawclamp_wa.py) | round 1: the work-area readout, 14 rows, two instruments |
 | [`drawclamp_char.py`](../evidence/drawclamp_char.py) | the 16 whole-plane DRAW rows + the calibration |
-| [`drawclamp_wa2.py`](../evidence/drawclamp_wa2.py) | round 2: pinning the GXPOS residue, 4 + 3 hypotheses |
+| [`drawclamp_wa2.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/drawclamp_wa2.py) | round 2: pinning the GXPOS residue, 4 + 3 hypotheses |
 | [`drawclamp_bands.py`](../evidence/drawclamp_bands.py) | proves each proposed gate band can see the fix |
 
 The plane banks are **versioned** (`drawclamp_char.pre.json` /

@@ -98,7 +98,7 @@ sides through the new `call`.
 > `Missing operand in 10|Missing operand in 10|Illegal function call in 10`
 > against `Missing operand in 10` on both references. **A doubled message, which
 > is the symptom this paragraph advertises** — on a different row.
-> `evidence/locmech_knives.py`.
+> `evidence/locmech_knives.py@75c35e018`.
 
 ### 3.3 What the slice does NOT touch
 
@@ -594,7 +594,7 @@ sees the cut at all.
 is **true and much weaker than it sounds**: the battery detects the property, at
 one row, by a different symptom than the one it advertises.~~
 
-🔴 **RE-TAKEN 2026-09-05 (D-LOCMECH, `evidence/locmech_knives.py`) AND BOTH
+🔴 **RE-TAKEN 2026-09-05 (D-LOCMECH, `evidence/locmech_knives.py@75c35e018`) AND BOTH
 HALVES OF THAT SENTENCE ARE FALSE.** The row is **`u.trail`**, not `u.bare`, and
 what it reads is **a doubled message** — `Missing operand in 10|Missing operand
 in 10|Illegal function call in 10` — not an empty tail. Run as

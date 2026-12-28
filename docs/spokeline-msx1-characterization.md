@@ -119,4 +119,4 @@ nothing else moved. `overflow.rom` `e4fbf667` → `d85a67dc`.
 |---|---|
 | [`spokeline_char.py`](../evidence/spokeline_char.py) | round 1: endpoint hypotheses, 4 edges + LINE-vs-spoke |
 | [`spokeline_char2.py`](../evidence/spokeline_char2.py) | round 2: the calibrated `zline` + which-endpoint rows |
-| [`spokeline_char3.py`](../evidence/spokeline_char3.py) | round 3: box outlines |
+| [`spokeline_char3.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/spokeline_char3.py) | round 3: box outlines |

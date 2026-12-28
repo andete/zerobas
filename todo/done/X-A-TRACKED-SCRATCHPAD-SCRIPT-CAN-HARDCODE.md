@@ -35,7 +35,7 @@
       ([`docs/spec-chokepoint-gate.md`](../../docs/spec-chokepoint-gate.md)).
       Denominator **495 files**.
       🔴 **AND IT IMMEDIATELY FOUND ONE THE FIX HAD MISSED.** The sweep above
-      reported *zero remaining*; `evidence/runline_knives.py` still hardcoded
+      reported *zero remaining*; `evidence/runline_knives.py@75c35e018` still hardcoded
       it. The sweep's regex required exactly one space before `=` and the file
       says `ROOT  = pathlib.Path(...)`. **The AST does not care about
       whitespace, and that is the whole argument for it.** Now 0, checked.

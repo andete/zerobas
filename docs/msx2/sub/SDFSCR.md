@@ -36,7 +36,7 @@ On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, 
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscr.asm](../../../probes/bios/spec/xsubscr.asm), [evidence/AE_xsubscr_msx2.out](../../../evidence/AE_xsubscr_msx2.out), decoded by `evidence/xsubscr_decode.py`; run with `tools/agent_wt.py --fresh`).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscr.asm](../../../probes/bios/spec/xsubscr.asm), [evidence/AE_xsubscr_msx2.out](../../../evidence/AE_xsubscr_msx2.out), decoded by `evidence/xsubscr_decode.py@75c35e018`; run with `tools/agent_wt.py --fresh`).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 
@@ -119,14 +119,14 @@ Case numbers `[M xsubscr n]` are the probe's case table (`cases` in the probe, `
 | 10 beep / 11 title colour / 12 | 0 / 0 / 0 | 1 / 0 / 2 | 0 / 0 / 0 |
 
 So SDFSCR on a fresh machine gives SCREEN 1 width 29 on the two Japanese machines and SCREEN 0 width 37 on the
-NMS 8250 [M xsubscr 0]. **The start-up writes them** [M] ([xclkboot_run.py](../../../evidence/xclkboot_run.py),
+NMS 8250 [M xsubscr 0]. **The start-up writes them** [M] ([xclkboot_run.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xclkboot_run.py),
 [evidence/AE_xclkboot_msx2.out](../../../evidence/AE_xclkboot_msx2.out)): when register 0 is anything but $A (0, 5 and $F measured)
 all of block 2 gets the values above and block 3 becomes 0. The same happens with ID $A when the width does not fit the mode: it must be
 1-80, or 1-32 when bit 0 of register 3 (SCREEN 1) is set; the other bits of register 3 play no part [M]
-([clockvalid_probe.py](../../../evidence/clockvalid_probe.py), [evidence/clockvalid_probe.out](../../../evidence/clockvalid_probe.out);
+([clockvalid_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clockvalid_probe.py), [evidence/clockvalid_probe.out](../../../evidence/clockvalid_probe.out);
 NMS 8250, HB-F1XD and FS-A1WX). Otherwise nothing is written, whatever block 3 holds.
 
-**When the start-up applies them** ([xbootset_run.py](../../../evidence/xbootset_run.py),
+**When the start-up applies them** ([xbootset_run.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xbootset_run.py),
 [evidence/AE_xbootset_msx2.out](../../../evidence/AE_xbootset_msx2.out); four settings, the same on all three references) [M]:
 - a cartridge's INIT finds SCREEN 1, width 29, the region's default colours, CLIKSW 1 and no key line, whatever the chip holds. Only
   the screen adjust is applied by then: R#18 = register 2 · 16 + register 1;

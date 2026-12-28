@@ -35,7 +35,7 @@ where `r <= 255` is enforced. This slice re-derived it.
 
 ## §2 The denominator, machine-produced
 
-Scanner: [`evidence/circdom_scan.py`](../evidence/circdom_scan.py) (kept,
+Scanner: [`evidence/circdom_scan.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/circdom_scan.py) (kept,
 re-runnable). It walks every `.py` file in the tree and extracts every literal
 `CIRCLE` statement positionally, so an omitted field does not shift the aspect
 column. Nothing is hand-listed.
@@ -90,8 +90,8 @@ on VG-8020 *and* zerobas. The domain really is that wide on both sides.
 
 ## §4 What the references actually do
 
-Instrument: [`evidence/circdom_char.py`](../evidence/circdom_char.py) and
-[`evidence/circdom_char2.py`](../evidence/circdom_char2.py). Each case draws on
+Instrument: [`evidence/circdom_char.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/circdom_char.py) and
+[`evidence/circdom_char2.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/circdom_char2.py). Each case draws on
 a `COLOR15,4,7:SCREEN2` plane, holds it in a `GOTO`-self loop, and reads back
 **the entire 6144-byte pattern plane** — no hand-picked window, so the readout
 cannot be blind to its own subject — reduced to (popcount, bounding box, sha1).
@@ -197,7 +197,7 @@ The five rows above are **all `aspect < 1`**: the `cpt_asp_le1` branch, where
 `fp_div` — and the gate's two such rows were `,,,2` (1/2 → 128.0) and `,,,3`
 (1/3 → 85.33), **both `floor == round`**. So the fix went in at a caller where
 its rule had never been read. Filed as a residual, then measured
-([`evidence/circdom_char3.py`](../evidence/circdom_char3.py)) — with
+([`evidence/circdom_char3.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/circdom_char3.py)) — with
 `ASPMAJ=1` the scaled axis is **X**, so the half-axis read off the box is
 horizontal:
 

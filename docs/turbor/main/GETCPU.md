@@ -41,7 +41,7 @@ None in the result and the flags. The call takes longer: about 67 µs on the Z80
 Measured on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
 timing jitter; [xgetcpu.asm](../../../probes/bios/spec/xgetcpu.asm),
 [evidence/AE_xgetcpu_tr.out](../../../evidence/AE_xgetcpu_tr.out), decoded by
-[evidence/xgetcpu_decode.py](../../../evidence/xgetcpu_decode.py); GETCPU after every CHGCPU case:
+[evidence/xgetcpu_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xgetcpu_decode.py); GETCPU after every CHGCPU case:
 [xchgcpu.asm](../../../probes/bios/spec/xchgcpu.asm), [evidence/AE_xchgcpu_tr.out](../../../evidence/AE_xchgcpu_tr.out);
 at INIT: [xtrboot.asm](../../../probes/bios/spec/xtrboot.asm), [evidence/AE_xtrboot_tr.out](../../../evidence/AE_xtrboot_tr.out);
 A and F entered apart: [xgetcpu2.asm](../../../probes/bios/spec/xgetcpu2.asm),

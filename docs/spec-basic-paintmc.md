@@ -59,7 +59,7 @@ What was actually wrong was the walk's **PITCH**, and nothing else: at pitch 1 t
 next coordinate is inside the cell just painted, so the walk tests its own work.
 At pitch 4 every step lands on a cell the fill has not touched.
 
-## 4. ✅ The measurement — `evidence/paintmc_probe.py`, both references
+## 4. ✅ The measurement — `evidence/paintmc_probe.py@75c35e018`, both references
 
 ### 4.1 The decisive fixture
 
@@ -193,7 +193,7 @@ cell, on the one-statement-at-a-time argument `DEFT_PTR` / `RDV_*` / `TGT_ADDR` 
 `GFX_DBUF` / `GFX_CS_M1` / `GFX_VBUF` all rest on in that window, so it costs
 **0 B of RAM** and the guard is untouched.
 
-## 6. 🔬 Falsification — `evidence/paintmc_knives.py`
+## 6. 🔬 Falsification — `evidence/paintmc_knives.py@75c35e018`
 
 Five knives, five distinct predicted row sets, each MC knife carrying the two
 SCREEN-2 rows as green controls and K-PM5 the reverse. The parser is calibrated
@@ -214,7 +214,7 @@ because their regex matched nothing.
 [D-PAINTS2SEED](spec-basic-paints2seed.md) replaced that gate with one comparison
 whose comparand is chosen by mode, the anchor stopped existing, and the runner
 **aborted with `anchor matched 0x`** rather than scoring the other four and
-printing a tally. The claim is not lost: `paints2seed_knives.py`'s K-S2S2 swaps
+printing a tally. The claim is not lost: `paints2seed_knives.py@75c35e018`'s K-S2S2 swaps
 that comparand and predicts a **superset** of K-PM2's single row. The four
 survivors re-ran EXACT against the new build.
 

@@ -352,7 +352,7 @@
       (characterises the reference's MERGE), and
       [`evidence/mergewin_probe.py`](../../evidence/mergewin_probe.py) (its
       window question was retired by D-BUFMERGE). **1 left:**
-      [`evidence/clrtrapstk_stop_probe.py`](../../evidence/clrtrapstk_stop_probe.py)
+      [`evidence/clrtrapstk_stop_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clrtrapstk_stop_probe.py)
       already HAS a channel, but it refused its own run: its two-tap positive
       control read VG-8020 **2**, zerobas **11**, which it took for a tap that
       did not land. It was not the instrument — it was D-STOPTAP. **After

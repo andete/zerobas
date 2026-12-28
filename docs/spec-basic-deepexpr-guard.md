@@ -427,10 +427,10 @@ It is set from the probe, not from this table.
 ### 5.2 How R is measured
 
 1. Build §4 with R = 128 unchanged.
-2. Extend [`guardattr_probe.py`](../evidence/guardattr_probe.py) so that its
+2. Extend [`guardattr_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/guardattr_probe.py) so that its
    breakpoint keeps the last passing test of all three kinds. A test passes when
    `stk_room` returns CF set, or when `stk_guard` returns.
-3. Run its statement set together with `edgesafe_probe.py`'s `WORK` and the §8.1
+3. Run its statement set together with `edgesafe_probe.py@75c35e018`'s `WORK` and the §8.1
    rows, on both machines (`LP_DISK=1` and nodisk), with PLAY running.
 4. Set R, then run knife K-DX9 (§8.2).
 
@@ -612,7 +612,7 @@ callers live in `basic/str-engine.asm`, which is included in the low region.
 
 ### 8.1 Edge rows (zerobas, with the VG-8020 as oracle where it can express them)
 
-* **Add to [`edgesafe_probe.py`](../evidence/edgesafe_probe.py)'s `WORK`.** The
+* **Add to [`edgesafe_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/edgesafe_probe.py)'s `WORK`.** The
   watchpoint margin must be ≥ 0 at K 109…224, on both machines:
   * `deepprobe`: `B=` + 40×`(` + `1` + 40×`)` (LB1)
   * `uplus`: `B=` + 120×`+` + `1` (LB2)
@@ -622,7 +622,7 @@ callers live in `basic/str-engine.asm`, which is included in the low region.
   * `heapdeep`: `B$=(((((S$+S$)+S$)+S$)+S$)+S$)` in a loop under `CLEAR 30`, which
     forces the GC
   * `autodim`: `B=` + 15×`(` + `Z#(1,1)` + 15×`)` at the LB4 gap
-* **Add to [`stackcorrupt_probe.py`](../evidence/stackcorrupt_probe.py)'s
+* **Add to [`stackcorrupt_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/stackcorrupt_probe.py)'s
   `ROWS`, on both machines:**
   * `k200p40` and `k200u120`: §2's reproductions.
   * `k200s40`: the string-paren form.
@@ -704,7 +704,7 @@ One test per failure-publish rule:
 6. **Q6, FN near the edge.** `B=FNA(1)` and `B$=FNA$("X")` at K 110…300 on both
    machines. zerobas refuses with less than 256 B below SP (`fnf_save`); measure
    the reference's edge.
-7. **Q7, disk leaves (zerobas only).** `guardattr_probe.py` on the disk machine
+7. **Q7, disk leaves (zerobas only).** `guardattr_probe.py@75c35e018` on the disk machine
    for `A=LOF(1)`, `A=EOF(1)`, `A=LOC(1)`, `A$=INPUT$(1,#1)`, `A=DSKF(0)`,
    `A$=DSKI$(0,0)`, `A$=MKS$(1)`, `A=CVS(B$)`, `A=VARPTR(#1)`: the depth below the
    last passing test.
@@ -718,7 +718,7 @@ One test per failure-publish rule:
 10. **Q10, the arrays tenant's own depth (zerobas only).** A write watchpoint during
     `DIM Z#(10,10)` and an auto-DIM, from the `scv_ceil_try`/`aal` check to the
     tenant's return. This sets `STK_ALLOC_RESERVE`.
-11. **Q11, the relational and function-call slope on zerobas.** `stackhwref_probe.py`
+11. **Q11, the relational and function-call slope on zerobas.** `stackhwref_probe.py@75c35e018`
     rows: `A=1<(1<(1<…))` and `A=ABS(ABS(…))`, to fill §5.3's missing cells.
 
 ---
@@ -775,7 +775,7 @@ the data intact and the stack above the array; the tenant's deepest write there 
 
 **Q5 answered, and `STK_ALLOC_RESERVE` = 88 (D-EVALSLOPE, 2026-10-20).** Once a `(`
 cost 6 B here as on the VG-8020 (§5.3.1), row LB4 fitted here and refused there.
-Bisected with `evidence/autodim_edge_probe.py`: the VG-8020's auto-DIM edge is
+Bisected with `evidence/autodim_edge_probe.py@75c35e018`: the VG-8020's auto-DIM edge is
 K = 1106 + 6 B per paren (P = 0 / 5 / 15 / 30 → 1106 / 1136 / 1196 / 1286), so its
 array growth is bounded by the live stack at every depth. At 24, zerobas read
 1090 / 1132 for P = 0 / 15. At 88 all four depths match the VG-8020 exactly

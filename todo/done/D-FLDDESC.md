@@ -7,7 +7,7 @@
       🤖 **AUTONOMOUS** — 🏗️ Joost 2026-10-17: disk.rom owns the FIELD table (diskless
       it is ERR 5), and *"if reference has a location inside the non-disk region it
       uses, we should also use that"*.
-      📏 **MEASURED FIRST** ([`fieldram_probe.py`](../../evidence/fieldram_probe.py) ->
+      📏 **MEASURED FIRST** ([`fieldram_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fieldram_probe.py) ->
       [`fieldram_run.out`](../../evidence/fieldram_run.out); BASIC VARPTR / PEEK / FRE
       only; VARPTR is signed, so the readings show +65536): after
       `FIELD #1,2 AS A$,3 AS B$` on the CF-3300, A$'s descriptor is [2][VARPTR(#1)+9]
@@ -30,7 +30,7 @@
       ⚠️ Also seen: the channel block sits 265 B below HIMEM on the CF-3300 and 665 B
       on zerobas (MAXFILES=1) -- a TIER-4 RAM reading for the FCH block layout, not
       this item's.
-      📏 **ROUND 2, THE ROWS THE TWO MODELS READ DIFFERENTLY** ([`flddesc_probe.py`](../../evidence/flddesc_probe.py)
+      📏 **ROUND 2, THE ROWS THE TWO MODELS READ DIFFERENTLY** ([`flddesc_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/flddesc_probe.py)
       -> [`flddesc_run.out`](../../evidence/flddesc_run.out), LEN=8, A$ 2 B and B$ 3 B
       fielded): the CF-3300 reads r1 `XY  Z` (LSET / RSET), r2 `QY` (MID$ writes the
       record), r3 `XY` (GET re-reads it), r4 `XYMN` (a copy taken before LSET is its
@@ -78,5 +78,5 @@
       is padded before it is copied; (b) whether ERR 50 leaves the overflowing
       variable bound (ours: raised before the store); ~~(c) the row-21 crossing in
       fch_save_active is now a no-op that main still pays for~~ -- ✅ gone with S10.E
-      (2026-10-19); (d) evidence/wszero_s9_knife.py's K-WS22 / K-WS23 cut
+      (2026-10-19); (d) evidence/wszero_s9_knife.py@75c35e018's K-WS22 / K-WS23 cut
       code that is gone.

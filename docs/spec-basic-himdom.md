@@ -59,7 +59,7 @@ rows are byte-identical after this change.
 
 ## 3. The domain, characterized — 15 rows × 3 machines
 
-`evidence/himdom_probe.py`. Face `<ERR> SAME` / `<ERR> -><himem>` — the error
+`evidence/himdom_probe.py@75c35e018`. Face `<ERR> SAME` / `<ERR> -><himem>` — the error
 code **and** whether the ceiling actually moved, read in direct mode either side
 of the `RUN`. **Both references agree on every row.**
 
@@ -89,7 +89,7 @@ about the language where the accidental rejection was not.
 
 ## 4. 🔬 Knives — 2 of 2, and one of them has MEASURED predictions
 
-`evidence/himdom_knives.py`, `evidence/himdom_knives.out`.
+`evidence/himdom_knives.py@75c35e018`, `evidence/himdom_knives.out`.
 
 * **K-HD1** restores `eval_int16_checked` — **the exact build D-CLRFIX shipped**
   — so its predicted faces are read off `evidence/himdom_before.out`, a real
@@ -167,7 +167,7 @@ cost the guard.**
   every ERR code agreed on every row** — HIMEM boots at 62336 on one machine and
   56951 on the other, so *leaving it alone* reads differently on the two. This
   is exactly what [D-CLRFIX](spec-basic-clrfix.md) §3.1 fixed in
-  `clrfix_himem.py` hours earlier. 3 rows scored → 15.
+  `clrfix_himem.py@75c35e018` hours earlier. 3 rows scored → 15.
 * **The fence matched its own echo.** Round 2 read every ERR as the literal
   `";ERR;"`: the typed line `40 PRINT"<E";ERR;">"` contains `<E";ERR;">`, which
   satisfies `<E([^>]*)>` perfectly. The older probes survive the identical hazard

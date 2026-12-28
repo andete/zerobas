@@ -76,7 +76,7 @@ Findings worth a line each:
 - **`FLD_CHAN` and `LRSET_JUST` are stored before the refusal** ([field.asm:319](basic/field.asm:319), [field.asm:574](basic/field.asm:574)).
 - **`CSR_ON` is genuinely persistent** — [interp.asm:236](basic/interp.asm:236) records the failure when it held garbage ($FF written to VRAM $FFFF). Same for `RL_AUTO` (read by INPUT's `read_line`, [repl.asm:186](basic/repl.asm:186)) and `PRMWANT` (spans a whole RUN).
 - **The KEY-bar repaint (`keystr`) renders through the detok window** ([keystr.asm:241](sub/keystr.asm:241)) and is reachable from `INKEY$` and from `read_line` (`path.py main:read_line sub:db_begin`) — that single coupling is why `DB_WIN` (96 B) fits no published buffer.
-- **The idle published pool is larger than the 2026-10-14 estimate (~140 B, ≤34 B contiguous)**: `PARM1 $F71C-$F74B` is 48 B contiguous with no declared cell (`pubfree_map.py` counted PARM1 as busy because symbols' VALUES fall in it; byte-granular it is free) **(unverified at runtime — a `ramfree-acceptance`-style fill is the witness)**.
+- **The idle published pool is larger than the 2026-10-14 estimate (~140 B, ≤34 B contiguous)**: `PARM1 $F71C-$F74B` is 48 B contiguous with no declared cell (`pubfree_map.py@75c35e018` counted PARM1 as busy because symbols' VALUES fall in it; byte-granular it is free) **(unverified at runtime — a `ramfree-acceptance`-style fill is the witness)**.
 - **`$F195-$F37F`** (above the list) holds `DSKBUF_PTR` ($F351, DSKI$/DSKO$) and the disk ROM's area — disk-only by every reference found **(unverified for DSKI$/DSKO$ on a diskless machine)**.
 
 ## (ii) Ranked slice plan to "nothing diskless below `$F380`"

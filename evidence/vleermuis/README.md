@@ -4,7 +4,7 @@
 https://github.com/egonw/vleermuis (MIT, Copyright (c) 2021 Egon Willighagen): a
 1989 type-in game from the C.U.C. journal, retyped, for the SV-328 and MSX.
 
-Not a gate. `vleermuis_exp.py` builds an ASCII tape from the listing
+Not a gate. `vleermuis_exp.py@75c35e018` builds an ASCII tape from the listing
 (`probes/lib/cas_encode.py` `build_cas_ascii`), loads it with `LOAD"CAS:"` on
 the diskless VG-8020 and on zerobas's diskless machine, and compares what each
 machine made of it. The tapes and screen captures it writes here are generated.

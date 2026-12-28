@@ -1,9 +1,9 @@
 # D-PUDOLLAR — `PRINT USING`'s `$$` floating dollar
 
-**Status:** shipped 2026-09-09. **Measurement:** `evidence/dollar_probe.py`
+**Status:** shipped 2026-09-09. **Measurement:** `evidence/dollar_probe.py@75c35e018`
 (`evidence/dollar_run.out` before, `evidence/dollar_after.out` after).
 **Gate:** `probes/basic/basic_probe_pusing.py`, rows `d.*`.
-**Knives:** `evidence/pudollar_knives.py` — **3/3 exact, first round**
+**Knives:** `evidence/pudollar_knives.py@75c35e018` — **3/3 exact, first round**
 (`evidence/pudollar_knives.out`).
 
 D-USING swept `PRINT USING`'s whole format vocabulary — 14 rows — and found the

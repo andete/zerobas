@@ -9,7 +9,7 @@
       "write ~2x, read better": the read HIT (more than predicted), the write MISSED (2.6x). What is left is the WSEEK
       write: each WRBLK re-reads and writes its data sector -- the held-sector design WRSEQ got (DBUF_DIRTY) is the
       lever for WRBLK too. The headline below (3.1x / 8.7x) is the 11-08 state.
-      📏 **WHERE THE WSEEK WRITE'S COMMANDS GO (2026-12-02, evidence/fdcseq_wseek.py: phase 7, every FDC command with
+      📏 **WHERE THE WSEEK WRITE'S COMMANDS GO (2026-12-02, evidence/fdcseq_wseek.py@75c35e018: phase 7, every FDC command with
         its track / sector register):** the CF-3300 150 commands -- each data sector written ONCE with a read-back
         (66 W / 68 R), the FAT written once before the first data write (one sector) and both copies at the phase's end
         ([`AE_fdcseq_wseek_cf.out`](../../evidence/AE_fdcseq_wseek_cf.out)); zerobas 648 -- the FAT (both copies + read-backs, 12 commands) at the end of EVERY
@@ -21,7 +21,7 @@
         case first: WRBLK calls of 2-4 clusters each (BDOSXG-style, FDC sequence on both); then the per-call rule changes
         (D-COPYSLOW's rulings were "as the CF", so the measured rule decides) and the data sector's hold (one write per
         sector) follows.
-      📏 **THE SEPARATING CASE (2026-12-02, evidence/fdcseq_calls.py: BDOSXG `--op calls --count 4 --count2 8 --recsz 512`,
+      📏 **THE SEPARATING CASE (2026-12-02, evidence/fdcseq_calls.py@75c35e018: BDOSXG `--op calls --count 4 --count2 8 --recsz 512`,
         8 WRBLK calls of 2 clusters each; the FDC watched at $7FB8 AND its page-2 mirror $BFB8 -- the CF-3300's
         full-sector transfers go through page 2, and the first run saw none of them):** the CF-3300 issues 64 commands
         during the calls -- data writes and their read-backs, **NO FAT write**; zerobas wrote both FAT copies at every
@@ -77,8 +77,8 @@
         dbuf_flush keeping BC, a target-aware pre-flush helper ~17); 15 banked + 2 from R1-2 (fs_fat's `dec (hl)`). Banked for it: the reviewer's rows A1 / A2 / A3 (dskfmt_body's
         "MSX_0N" through IX, fren_wild's frame loop, wrblk_loop_done's carry by `jr nc` / `inc`) -- +11 B, the pad 15.
       🔨 **BUILD 3 (2026-12-03), KEPT: THE HELD SECTOR.** Room first: ten carves in the $607B..$75A5 region, 27 B
-        (evidence/carve_hold1.py, from a read-only reviewer's list, each re-read against its callers; e73a5bd1). Then
-        attempt 2's rule with its one moved row answered (evidence/hold3_edit.py): wrblk_body's loop holds a
+        (evidence/carve_hold1.py@75c35e018, from a read-only reviewer's list, each re-read against its callers; e73a5bd1). Then
+        attempt 2's rule with its one moved row answered (evidence/hold3_edit.py@75c35e018): wrblk_body's loop holds a
         part-written sector (DBUF_DIRTY := it) and writes a whole one in the call (`bit 1,b`: B = 2 iff the chunk is
         512); before a whole-sector copy wh_pre DROPS a held sector that is the target and writes any other first;
         dbuf_flush keeps BC. 33 B, the pad 1. After: **the 32 KB WSEEK write 19.65 s against the CF-3300's 30.95
@@ -139,7 +139,7 @@
       now written from ITS OWN FCB at close, not from the last-used file's globals.
       📏 **WHAT IS LEFT, LOGGED (2026-11-08, after D-WRBLKDIR):** [`fdccount_1108.out`](../../evidence/fdccount_1108.out): the 32 KB
       phase now issues **257 writes / 292 reads** here against the CF-3300's 72 / 78 (🔮 ~256 / ~355:
-      writes HIT, reads MISSED low). [`fdclog7_probe.py`](../../evidence/fdclog7_probe.py) logs each command's track / sector
+      writes HIT, reads MISSED low). [`fdclog7_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fdclog7_probe.py) logs each command's track / sector
       registers ([`fdclog7_1108.out`](../../evidence/fdclog7_1108.out)). Per 1 KB cluster (4 calls of 256 B): the **CF-3300** writes
       each data sector once and reads it once (2 W + 2 R), and touches NO FAT sector during the
       run; **ours** reads-modifies-writes the data sector EVERY call (4 R + 4 W) and, per
@@ -171,7 +171,7 @@
       call, M30, and a clean FAT_MBUF is not trusted -- WRBLK's multiply scratch WRBLK_MUL* is
       WBUF+500..511, INSIDE FAT_MBUF, so nothing FAT-shaped survives a call), and (a) the data
       sector's read-modify-write every call.
-      📏 **THE READ SIDE, LOGGED (2026-11-08):** `FDCLOG_PHASE=5` [`fdclog7_probe.py`](../../evidence/fdclog7_probe.py) ->
+      📏 **THE READ SIDE, LOGGED (2026-11-08):** `FDCLOG_PHASE=5` [`fdclog7_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fdclog7_probe.py) ->
       [`fdclog5_1108.out`](../../evidence/fdclog5_1108.out) (the 32 KB SEEK read, 256 B RDBLKs): the **CF-3300 reads each data
       sector ONCE** and no FAT sector; **ours reads every data sector TWICE** -- a call starting
       mid-sector goes through `k47b2_mid` (disk/kernel.asm), whose fat_read_file_sector re-reads
@@ -203,7 +203,7 @@
       LOAD's program area (D-LOADDIRECT) -- ~22 B over today's 3 B entry, and every channel /
       LOAD-buffer reader through it gains the hit too; dskio's clear keeping A / F / BC / DE /
       HL ~8 B; five explicit clears ~6-8 B each, each in its own region. Against D-DISKCARVE3's
-      32 + 24 B. ➡️ One more carve round first (diskngram.py: the de_name / de_ext loop pair ~4 B,
+      32 + 24 B. ➡️ One more carve round first (diskngram.py@75c35e018: the de_name / de_ext loop pair ~4 B,
       fat_find / fat_dir_create's head ~3 B are small; read the 9-14 B pairs), or a cheaper
       clear rule (e.g. the tag cleared at the sequential writer's and the channel writer's
       ENTRIES -- one per writer, not per byte).
@@ -241,7 +241,7 @@
       deferring it -- through the FDC's I/O registers or the image between calls,
       not by stepping its ROM. The read side (3.1x) is unchanged.
       📏 **MEASURED THE SAME NIGHT -- THE REFERENCE WRITES EACH SECTOR ONCE AND
-      DEFERS THE REST.** [`fdccount_probe.py`](../../evidence/fdccount_probe.py)
+      DEFERS THE REST.** [`fdccount_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fdccount_probe.py)
       counts WD2793 sector COMMANDS (a write watchpoint on the command register,
       `$7FB8` on both machines -- an I/O register, the permitted side) binned by
       the exerciser's phase byte ([`fdccount_run.out`](../../evidence/fdccount_run.out)).
@@ -264,7 +264,7 @@
       which is the faithful face, but bdos-acceptance and the roundtrip probe
       must be re-read for any mid-sequence image comparison before building.
       📐 **DESIGNED 2026-10-10 — [`docs/spec-diskwcache.md`](../../docs/spec-diskwcache.md),
-      for BASIC's sequential writer first.** [`fdcseq_probe.py`](../../evidence/fdcseq_probe.py)
+      for BASIC's sequential writer first.** [`fdcseq_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fdcseq_probe.py)
       logs each WD2793 command with its track / sector registers (I/O, both
       machines; [`fdcseq_run.out`](../../evidence/fdcseq_run.out)) on D-FDCDI's
       PRINT# + CLOSE workload. The CF-3300 writes each data sector ONCE (+ a

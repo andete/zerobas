@@ -193,9 +193,9 @@ bytes. ALL PASS.
 | `CLEAR [<strings>][,<himem>]` syntax — both args optional, comma-separated, bare `CLEAR` valid | — | public MSX-BASIC language reference | sourced |
 | `<string-space>` arg accepted + evaluated, then ignored (zerobas has no string heap to size) | — | own design (minimal memory model); documented in basic/clear.asm | sourced |
 | `<memory-top>` arg stored to HIMEM — **NOT record-only; see the correction below** | — | own design; HIMEM is the documented home of the value (language reference) | sourced |
-| `CLEAR ,himem` (string space omitted) is a **`Syntax error`** on the VG-8020 and the CF-3300 | ERR 2 | `evidence/clrfix_probe.py` rows `q.comma` / `z.hd000` (both references, boot-per-case) | oracle-locked |
-| `CLEAR <n>,<himem>` past int16 (`70000`) is **`Overflow`** on both references | ERR 6 | `evidence/clrfix_probe.py` row `q.ovf` | oracle-locked |
-| `CLEAR <n>,-1` is **`Illegal function call`** on both references (zerobas diverges — open) | ERR 5 | `evidence/clrfix_probe.py` row `z.neg` | oracle-locked |
+| `CLEAR ,himem` (string space omitted) is a **`Syntax error`** on the VG-8020 and the CF-3300 | ERR 2 | `evidence/clrfix_probe.py@75c35e018` rows `q.comma` / `z.hd000` (both references, boot-per-case) | oracle-locked |
+| `CLEAR <n>,<himem>` past int16 (`70000`) is **`Overflow`** on both references | ERR 6 | `evidence/clrfix_probe.py@75c35e018` row `q.ovf` | oracle-locked |
+| `CLEAR <n>,-1` is **`Illegal function call`** on both references (zerobas diverges — open) | ERR 5 | `evidence/clrfix_probe.py@75c35e018` row `z.neg` | oracle-locked |
 | CLEAR parse/dispatch algorithm | — | **own code** (mirrors the do_poke arg-parse pattern); not derived from any disassembly | sourced |
 
 > 🔴 **CORRECTION 2026-08-23 (D-CLRFIX): "record-only" was false.** HIMEM is
@@ -268,7 +268,7 @@ round-trip (`AB`/`AC` distinct) was verified functionally in openMSX.
 | Entry of a simple variable | type, name0, name1, value | BASIC programs `PEEK`ing their own `VARTAB`..`STREND` on the VG-8020 (`probes/basic/basic_probe_vartab.py`, `evidence/vartab_run.out`) | measured |
 | Entry of an array | type, name0, name1, length (2), number of dimensions, sizes (2 each, last dimension first), elements | as above | measured |
 | No end mark; `ARYTAB` and `STREND` bound the two parts | `$F6C4`, `$F6C6` | as above | measured |
-| `STK_ALLOC_RESERVE` | 110 bytes under SP | the largest `DIM` that fits, by typed BASIC (`evidence/dimedge2_probe.py`, `evidence/autodim_edge_probe.py`) | measured |
+| `STK_ALLOC_RESERVE` | 110 bytes under SP | the largest `DIM` that fits, by typed BASIC (`evidence/dimedge2_probe.py@75c35e018`, `evidence/autodim_edge_probe.py@75c35e018`) | measured |
 
 The slices below record how the area came to be; where they give another layout, the table above holds.
 
@@ -1934,7 +1934,7 @@ LEFT$/RIGHT$, `cpow_tail` for `evmc_dispatch`, `dl_loaded` for LOAD's tape arm).
 
 **BSAVE to disk is disk.rom's (D-ROMSIZE step 1, 2026-10-19).** Measured on the
 CF-3300 by entry counts on every hook cell and a guarded register log
-(`evidence/bsave_hook_probe.py` → `evidence/bsave_hook_run.out`, no ROM byte
+(`evidence/bsave_hook_probe.py@75c35e018` → `evidence/bsave_hook_run.out`, no ROM byte
 read): BSAVE enters `$FE5D` (H.NULO, our H_FOPEN) exactly once, never `$FE71`, no
 claimed cell per byte, the exec / `,S` forms like the plain one; a bad drive is 62
 BEFORE `$FE5D`, no disk 70 after it; junk after the arguments (`...,&HD0FF 5`,
@@ -2464,8 +2464,8 @@ before stamping (saving and restoring the `FWR_DIRSEC`/`FWR_DIROFF` cells that
 lookup overwrites) and raises 65 `File already exists`, which `overflow/errmsg.asm`
 now prints. D-DRVNAME: `pdfcb` refuses a drive letter past `B:` with 62 `Bad
 drive name`, as the CF-3300 does for every letter from `C:` on. Both were
-measured, not asserted: `evidence/nameexist_probe.py` and
-`evidence/drvname_probe.py`, CF-3300 against zerobas, one boot per case. `B:`
+measured, not asserted: `evidence/nameexist_probe.py@75c35e018` and
+`evidence/drvname_probe.py@75c35e018`, CF-3300 against zerobas, one boot per case. `B:`
 still differs — the CF-3300 prompts for the phantom drive's disk swap, which is
 filed under D-DISKERRS.
 
@@ -3262,7 +3262,7 @@ WAS THE DIVERGENCE, NOT THE DESIGN** — corrected 2026-08-28 (D-STRLONG,
 | `+` concatenation semantics: left-to-right, result length = sum of operand lengths | — | public MSX-BASIC language reference | sourced |
 | String-result **temp ring**: 3 slots (`STRNTMP=3`), round-robin `[len][bytes]` descriptors | `STRTMP`/`STRTMP_IDX`/`STRSCR` in free page-3 RAM (`$E240–$E55E`, below the `$E560` file/cassette buffers) | **own design** — the reference heap+GC is not reproduced; N=3 covers a binary op's ≤2 live operands + 1 result, a deeper nest reuses the oldest slot (documented depth-truncation) | quarantined |
 | ~~**STRMAX** length clamp: strings longer than STRMAX are truncated~~ | ~~`64` (repack) / `32` (lean)~~ | ~~**own design** — the 255-faithful clamp overflows page-3 RAM by ~2 KB (spec §5a), so a smaller cap is chosen; extra bytes are dropped, no error~~ | **RETIRED** |
-| **CONCATENATION over STRMAX raises ERR 15 `String too long`** | `STRMAX = 255` | public MSX-BASIC language reference, oracle-locked against BOTH references (`evidence/strlong_probe.py`) | **sourced** |
+| **CONCATENATION over STRMAX raises ERR 15 `String too long`** | `STRMAX = 255` | public MSX-BASIC language reference, oracle-locked against BOTH references (`evidence/strlong_probe.py@75c35e018`) | **sourced** |
 
 ⚠️ **THE ROW ABOVE IS STRUCK, NOT DELETED, BECAUSE ITS REASONING WAS SOUND AND
 ITS PREMISE EXPIRED.** The clamp was chosen when STRMAX was 64/32 and the
@@ -3482,7 +3482,7 @@ bare-token list).
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
 | `HEX$`/`OCT$` view `n` as **unsigned 16-bit** (integer-only engine; no float rendering) | — | own design (D-2), consistent with the integer-only core; also the reference behaviour for the integer domain | quarantined |
-| `SPACE$`/`STRING$` **RAISE** `Illegal function call` past 255; a **negative** count is a function error; `>32767` is `Overflow` | — | 🟢 **MEASURED 2026-08-29 (D-SPCLAMP), 14 rows, 0 DIFF on BOTH references** — `evidence/spclamp_probe.py`, `docs/spec-basic-spclamp.md`. **This cell was wrong twice over.** There is no clamp and no `STRMAX=64`: at `CLEAR 600` both verbs build a **255**-byte string on all three sides and refuse **256** with `Illegal function call`, because the count coerces to a BYTE and 256 is not representable. The clamp it described has not existed since slice-4a widened STRMAX, and the "identical to the concat/substring STRMAX-clamp philosophy" it used to cite lost its other half at D-STRLONG. **Agrees with the reference; nothing to fix** | **sourced** |
+| `SPACE$`/`STRING$` **RAISE** `Illegal function call` past 255; a **negative** count is a function error; `>32767` is `Overflow` | — | 🟢 **MEASURED 2026-08-29 (D-SPCLAMP), 14 rows, 0 DIFF on BOTH references** — `evidence/spclamp_probe.py@75c35e018`, `docs/spec-basic-spclamp.md`. **This cell was wrong twice over.** There is no clamp and no `STRMAX=64`: at `CLEAR 600` both verbs build a **255**-byte string on all three sides and refuse **256** with `Illegal function call`, because the count coerces to a BYTE and 256 is not representable. The clamp it described has not existed since slice-4a widened STRMAX, and the "identical to the concat/substring STRMAX-clamp philosophy" it used to cite lost its other half at D-STRLONG. **Agrees with the reference; nothing to fix** | **sourced** |
 | `INSTR` uses the **N=3 ring** for its two live snapshots (a deep `INSTR(a$+b$,c$+d$)` reuses the oldest slot) | — | own design (spec §3a ring bound) | quarantined |
 
 ### Two integration bugs the acceptance gate caught (both fixed before ship)
@@ -4169,7 +4169,7 @@ across the calls even though our C-BIOS target does not in fact touch it.
 
 **Sourced — this project's own black-box oracle** (Philips VG-8020; raw record
 [evidence/i1_input_notes.md](../evidence/i1_input_notes.md), scripts
-`i1_input_char1.py` / `i1_input_char2.py`). No reference-ROM disassembly. The
+`i1_input_char1.py@75c35e018` / `i1_input_char2.py`). No reference-ROM disassembly. The
 measured facts the implementation reproduces:
 
 - the crunch tokens `STICK` = `$FF $A2`, `STRIG` = `$FF $A3` — two-byte
@@ -4937,7 +4937,7 @@ supplies is the contract it has to meet.
 ## 2026-09-04 — where the reference's control stack IS, and what `CLEAR n,addr` really sets (D-CTLSTACK)
 
 **sourced** — black-box oracle observation on the Philips VG-8020 and the
-National CF-3300, `evidence/ctlstack_probe.py`, reading the **documented** MSX
+National CF-3300, `evidence/ctlstack_probe.py@75c35e018`, reading the **documented** MSX
 system variables `MEMSIZ` `$F672`, `STKTOP` `$F674`, `STREND` `$F6C6` and
 `FRETOP` `$F69B` (MSX2 Technical Handbook / MSX Assembly Page `map.grauw.nl`;
 already named in `basic/sysvars.inc TOKMAX_BODY` and `CAS_IN_MODE`) through `PEEK` from BASIC.
@@ -4969,7 +4969,7 @@ existing derivation already hits.
 ## 2026-09-04 — `FRE(0)` counts down 7 B per GOSUB level on the reference (D-CTLFRE)
 
 **sourced** — black-box oracle observation on the Philips VG-8020 and the
-National CF-3300, `evidence/ctlfre_probe.py`. Whole BASIC programs in, one
+National CF-3300, `evidence/ctlfre_probe.py@75c35e018`. Whole BASIC programs in, one
 fenced value out; no ROM code decoded.
 
 `FRE(0)` read at top level and again at nesting depth N differs by **7, 70 and
@@ -4991,7 +4991,7 @@ beside the delta.
 ## 2026-09-04 — the evaluator nests 25 B a level out of the reference's pool; ours caps at three (D-EVALDEPTH)
 
 **sourced** — black-box oracle observation on the Philips VG-8020 and the
-National CF-3300, `evidence/evaldepth_probe.py`. Whole BASIC programs in, one
+National CF-3300, `evidence/evaldepth_probe.py@75c35e018`. Whole BASIC programs in, one
 fenced value out; no ROM code decoded.
 
 A chain of `DEF FN`s whose innermost body is `FRE(0)` measures the interpreter's
@@ -5171,7 +5171,7 @@ Three changes, all in shared bodies:
 
 All thirteen divergent rows in `namspc-acceptance` now match the CF-3300 and are
 ordinary scored rows; `m.blank` stays deferred as a `do_files` question. Knives
-3/3 exact (`evidence/fspec_knives.py`), and K-FS3 leaves every truncation row
+3/3 exact (`evidence/fspec_knives.py@75c35e018`), and K-FS3 leaves every truncation row
 green — which is what establishes that the parse change and the reporting change
 are separable. `pdf_badname` binds per build: the tenant keeps the old shape,
 because BLOAD's answer to a malformed name is unmeasured.
@@ -5335,7 +5335,7 @@ garbage costs the same ([`gcwalk_probe.py`](../evidence/gcwalk_probe.py)). `TEMP
 [`kfor.py`](../probes/basic/spec/kfor.py), typed BASIC on the VG-8020. That start, limit and
 step are converted once, and that a loop is known by a pointer to its variable's value, is
 read from the frame in the VG-8020's stack RAM
-([`forframe_probe.py`](../evidence/forframe_probe.py), docs/reference-stack-frames.md §2). No
+([`forframe_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/forframe_probe.py), docs/reference-stack-frames.md §2). No
 reference ROM byte was read, hashed or disassembled.
 
 **Code: own design**, on the number routines of basic/dacmath.asm.
@@ -5356,7 +5356,7 @@ published `KBUF`, and the state kept in `DONUM` / `DORES`, the hooks called and 
 from [`crunchflow_probe.py`](../evidence/crunchflow_probe.py) on the VG-8020 and the NMS 8250;
 where a listed line is cut from [`listlong_probe.py`](../evidence/listlong_probe.py); the speeds
 from [`listspeed_probe.py`](../evidence/listspeed_probe.py); how `VAL`, `INPUT` and `READ` read a
-number from `inpnum_probe.py` and [`val_probe.py`](../evidence/val_probe.py). No reference ROM
+number from `inpnum_probe.py@75c35e018` and [`val_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/val_probe.py). No reference ROM
 byte was read, hashed or disassembled.
 
 **Code: own design.** The packed keyword table (basic/kwpack.inc) is made by

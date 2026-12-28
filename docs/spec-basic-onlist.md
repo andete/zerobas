@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # D-ONLIST — `ON n GOTO` with no target list, and the wide rule that would have broken three green rows
 
 Status: **✅ SHIPPED.** 2026-08-26, on `9644bf2`. **15 rows × 3 machines,
-references unanimous on all 15, 3 DIFF → 0.** `evidence/onlist_probe.py`
+references unanimous on all 15, 3 DIFF → 0.** `evidence/onlist_probe.py@75c35e018`
 (`onlist_base.out`, `onlist_sep.out`, `onlist_after.out`). Predictions pinned in
 `onlist_predictions.md` before each round.
 
@@ -124,7 +124,7 @@ and raised at handler depth instead.
 
 ## 5. 🔬 Knives — 4 of 4 EXACT, on the SECOND attempt, and the first attempt is the finding
 
-`evidence/onlist_knives.py`, `onlist_knives.out` (round 1) and
+`evidence/onlist_knives.py@75c35e018`, `onlist_knives.out` (round 1) and
 `onlist_knives2.out` (round 2). Three of the four exist to make the **refuted
 wide rule** falsifiable rather than merely regretted: each re-creates one
 specific regression it would have shipped, and each must redden rows that are

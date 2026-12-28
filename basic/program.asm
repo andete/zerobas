@@ -174,7 +174,7 @@ rp_end:
 ; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
 ; program that no longer exists. Sited immediately above `end_line_end` so the stop
 ; is a fall-through.
-; Evidence: evidence/kwdrain_newdefect.py.
+; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
                                             ; (ex_new and the end_line_end it falls
                                             ; into live in basic/files.asm in the
                                             ; shipping build)
@@ -202,7 +202,7 @@ rp_break:
                 ; re-raises TRAPPEND, so it fires exactly once afterwards; it never breaks
                 ; out of the handler.
                 ; Evidence: evidence/AE_trapref3.out (the interrupt only sets INTFLG),
-                ; evidence/trapref_probe.py stop_stopped (STOP after ON latches).
+                ; evidence/trapref_probe.py@75c35e018 stop_stopped (STOP after ON latches).
                 push    hl                  ; guard the resume stmt ptr across the entry test
                 ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
                 bit     0,(hl)              ; ON or SERVICING -> sampled, never breaks

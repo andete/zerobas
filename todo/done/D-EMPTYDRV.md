@@ -31,13 +31,13 @@
         re-ask on SFIRST as the CF-3300 (150th entry at 27.54 s, [`AE_g2e_n150_ours.out`](../../evidence/AE_g2e_n150_ours.out)), but broke BDOSXE / BDOSXE-R:
         RDABS past the last cylinder also answers code 2 (D-DSKIOCYL), and there the CF-3300's Ignore GOES ON
         ([`AE_edr_bdos-acceptance.out`](../../evidence/AE_edr_bdos-acceptance.out): ours never reached the anchor). Not committed.
-        📏 **THE RULE IS BY CALL, NOT BY CODE** ([`edr_scen.py`](../../evidence/edr_scen.py) -> [`AE_edr_scen_stock.out`](../../evidence/AE_edr_scen_stock.out); the drive emptied, Ignore, guard 200):
+        📏 **THE RULE IS BY CALL, NOT BY CODE** ([`edr_scen.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/edr_scen.py) -> [`AE_edr_scen_stock.out`](../../evidence/AE_edr_scen_stock.out); the drive emptied, Ignore, guard 200):
           SFIRST COMMAND.COM (directory)        the CF-3300 RE-ASKS for ever
           FOPEN COMMAND.COM (directory)         RE-ASKS for ever
           RDSEQ WPFILE.DAT (opened before)      returns A = $00, NO handler call
           RDABS sector 20 / sector 700          returns A = $FF, NO handler call (past the last cylinder, a disk in:
                                                 the handler IS called and Ignore goes on -- BDOSXE)
-        ➡️ NEXT: ours on the same five (scripted: `edr_scen.py ours`), then the rule to match -- a directory read
+        ➡️ NEXT: ours on the same five (scripted: `edr_scen.py@75c35e018 ours`), then the rule to match -- a directory read
         re-asks; RDABS on an EMPTY drive does not reach the handler at all (what tells "empty" from "past the end"?
         the FDC's not-ready vs a seek past the last track -- DSKIO's own code is 2 for both); RDSEQ's $00 (was the
         sector still in the buffer?).
@@ -50,7 +50,7 @@
         D-WPFILE S1 / S2 exactly the directory and mount reads, the CF-3300's own directory buffer) re-asks; RDABS (into
         the DTA) and data reads ($ED95) do not -- which keeps BDOSXE's past-the-end RDABS going on.
       🔴 **CORRECTION (2026-12-02): the "0 handler calls" in BOTH scenario tables above were read at the WRONG offset**
-        (edr_scen.py took the count at regs + 3*8 + 6*8; the record block is FOUR records: + 4*8 + 6*8). Two repeat runs of
+        (edr_scen.py@75c35e018 took the count at regs + 3*8 + 6*8; the record block is FOUR records: + 4*8 + 6*8). Two repeat runs of
         ours' SFIRST read 2 calls, as the first measurement ([`AE_edr_var1.out`](../../evidence/AE_edr_var1.out), [`AE_edr_var2.out`](../../evidence/AE_edr_var2.out)) -- the "timing" doubt
         above was the script. The RE-ASKS rows (no `done`: independent of the offset) and the record-2 A values stand.
         Re-run with the offset fixed: [`AE_edr_scen2.out`](../../evidence/AE_edr_scen2.out).

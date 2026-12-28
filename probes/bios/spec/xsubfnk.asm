@@ -14,7 +14,7 @@
 ; of VRAM := an address-dependent pattern before the call and compared after it; bit 1: entered with EI), the span.
 ; With bit 0 the record's +5..+7 hold the number of VRAM bytes that differ from the pattern after the call (24-bit),
 ; +8..+10 the first such address, +11..+13 the last (17-bit, low byte first), +14 LINLEN after; the pattern at
-; 17-bit address bank x $4000 + o is (o low) XOR (o high) XOR key[bank] (decoder: xsubfnk_decode.py). IFF is read
+; 17-bit address bank x $4000 + o is (o low) XOR (o high) XOR key[bank] (decoder: xsubfnk_decode.py@75c35e018). IFF is read
 ; twice (spec-method §3a).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubfnk.asm --row msx2all
 ;

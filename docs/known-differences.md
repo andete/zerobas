@@ -52,5 +52,5 @@ A difference that is not here and not on the page of its statement is a fault. P
 - **[The disk ROM](../disk/docs/overview/differences.md)** has its own page, entry by entry.
 - **[Tape routines](concepts/cassette.md#differences-from-the-reference)** called in the middle of a block.
 
-The cases of the second table that a short program can show are in [`knowndiff_probe.py`](../evidence/knowndiff_probe.py)
+The cases of the second table that a short program can show are in [`knowndiff_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/knowndiff_probe.py)
 ([`knowndiff_probe.out`](../evidence/knowndiff_probe.out)); the rest is measured on the pages it links to.

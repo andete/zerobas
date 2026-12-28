@@ -69,7 +69,7 @@ ex_clear:
                 ; differs between the machines, yet raising it back up works).
                 ; The low edge is a range, not a sign test: &H9000 has bit 15 set like
                 ; -1 yet is accepted.
-                ; Evidence: evidence/himdom_probe.py.
+                ; Evidence: evidence/himdom_probe.py@75c35e018.
 clr_himem:
                 call    eval_addr
 clr_chk:                                    ; both arms: [new] stacked, HL = cursor

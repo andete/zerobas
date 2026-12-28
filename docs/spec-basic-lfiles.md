@@ -282,7 +282,7 @@ mode branches, all of which cost **sub-ROM** bytes:
   here against **0** on the CF-3300, and R-LP16's flush then put two extra bytes
   on the printer (79 against 77) — so the choice was observable in both the
   returned value and the byte stream
-  ([`evidence/kwdrain_lfflush.py`](../evidence/kwdrain_lfflush.py),
+  ([`evidence/kwdrain_lfflush.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/kwdrain_lfflush.py),
   [readings](../evidence/kwdrain_lfflush.out), with the head-at-rest and the
   flush-alone arms agreeing on both machines).
   ⚠️ **"No row measures it" IS THE PART THAT MADE THIS SAFE TO WRITE, and it was

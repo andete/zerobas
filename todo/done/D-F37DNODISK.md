@@ -35,11 +35,11 @@
       a geometry table, the Write Track loop, our boot sector, FATs, root). Ten small
       routines (calbak, hkn_up, fill_rec, wrblk_full, wrblk_set_wrfirst, rnd_rec, rh_init,
       pg0_mainrom_out, hkds_run, hdl_oom; 4-9 B each, `call` / `jp`-entered,
-      evidence/movescout.py) moved OUT of the region in front of $75A5 into the 8-14 B pin
-      holes (evidence/move_routine.py: the routine and its comment, before the pin's
+      evidence/movescout.py@75c35e018) moved OUT of the region in front of $75A5 into the 8-14 B pin
+      holes (evidence/move_routine.py@75c35e018: the routine and its comment, before the pin's
       `ds`); two tail `jr`s became `jp` (out of reach after the move), and k47b2_nextbyte
       went back -- it falls into k47b2_nextbyte_get by a `jr nz`. **That region: 2 -> 72 B.**
-      Next steps: the duplicated spans inside it (evidence/diskngram.py), then more moves.
+      Next steps: the duplicated spans inside it (evidence/diskngram.py@75c35e018), then more moves.
       ✂️ **DEFRAG STEP 2 (2026-11-09):** clus_sec (disk/kernel.asm: HL = cluster, A = the sector in
       it -> DE = the absolute sector) stood a second and third time, inline, in frs_head and
       ffds_haveclus (basic/fat-prim-body.inc); both call it now. Their exit A / HL differ

@@ -199,7 +199,7 @@ f:424-427 -- fat_write_fat_entry_hot is split around it). Not determined until b
 
 ## 5. Steps (each one commit; FULL battery for RAM moves -- `make gates` collects 22 of 68 suites)
 
-**S0 -- measure (no code).** M1: the CF's 128 KB COPY, the full ordered FDC list (fatdest_probe.py on MSXBUDIC.ROM):
+**S0 -- measure (no code).** M1: the CF's 128 KB COPY, the full ordered FDC list (fatdest_probe.py@75c35e018 on MSXBUDIC.ROM):
 are the ~3 FAT write-backs each preceded by `E D` (an FCLOSE) or by a data run (end of a WRBLK)? plus zerobas's own
 count of COMMAND.COM's RDBLK / WRBLK / FCLOSE calls (our PCs). M2: Disk BASIC on the CF -- OPEN, PRINT# past a
 cluster, 5 s idle, PRINT# past another, CLOSE: FAT reads after the pause? the chain on disk afterwards? M3: CTRL

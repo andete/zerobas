@@ -27,7 +27,7 @@
         dossession 31/31, BDOS acceptance 53/53, Disk BASIC acceptance 35/35, dosbasic, BASIC's Ctrl-C rows, unit 111
         (test_fcbdev stubs conout_echo too).
         🔍 Not settled: where in a line the `^C` lands. Ours landed once between a CR and its LF ("^CNE"), the CF-3300
-        once after the LF. One sample each; the key's time decides. evidence/strout_probe.py no longer gets its keys
+        once after the LF. One sample each; the key's time decides. evidence/strout_probe.py@75c35e018 no longer gets its keys
         in during the string on either machine (every row FULL-CLEAN), so it cannot settle this as it stands.
         Not measured on the CF-3300: whether CONIN's echo, COPY X CON and $F37D's DIRIO output check. Ours keeps the
         first and last unchecked as before, and now checks COPY X CON.

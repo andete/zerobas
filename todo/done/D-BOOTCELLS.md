@@ -76,7 +76,7 @@
       FILES (diskless), PLAY, SCREEN 2 + LINE / CIRCLE / DRAW / PAINT, KEY / INTERVAL / STRIG traps, ON ERROR, NEW
       (twelve snapshots, controls moving: MEMSIZ, the PLAY cells, GRPACX, TRPTBL's head):
       [`AE_bootcells3_hosts.out`](../../evidence/AE_bootcells3_hosts.out) by
-      [`bootcells3_hosts_probe.py`](../../evidence/bootcells3_hosts_probe.py). zerobas already had DRAW's
+      [`bootcells3_hosts_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bootcells3_hosts_probe.py). zerobas already had DRAW's
       TRANSIENT cells in most of those bytes, so each group is a SWAP: the state cells take the reserved bytes,
       the transients take the PARM1 / PARM2 / CONLO / SUBFLG bytes the state cells left (where the reference itself
       keeps only residue) -- no byte gains a second user. GFX_DSP / GFX_DTMP took the two hosts inside the DEF FN

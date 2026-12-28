@@ -11,7 +11,7 @@ MEANING is the shape of the next slice, and each site needs its own reference
 reading before it is priced."*
 
 **26 rows × 3 machines, references unanimous on all 26. 11 DIFF → 1.**
-`evidence/evferr_probe.py`, `evferr_base.out` / `evferr_base2.out` (before),
+`evidence/evferr_probe.py@75c35e018`, `evferr_base.out` / `evferr_base2.out` (before),
 `evferr_after.out` (after).
 
 ---
@@ -75,7 +75,7 @@ right for the rows anyone thinks to type.
 
 ## 3. The instrument
 
-`evidence/evferr_probe.py` — D-TRAPSVC's shape (whole programs,
+`evidence/evferr_probe.py@75c35e018` — D-TRAPSVC's shape (whole programs,
 **boot-per-case**, both references and zerobas, one fenced value per row, a
 non-numeric fence rejected as the source echo, [[trapsvc-echo-fence]]), plus
 D-SNCAP capture-on-signal: **78 of 78 captures on the program's own signal, 0
@@ -238,7 +238,7 @@ the tail and re-supplied by the second — and that is precisely the accident
 
 ## 8. 🔬 Knives — 5 of 6 EXACT
 
-`evidence/evferr_knives.py` / `evferr_knives.out`. Predictions pinned in
+`evidence/evferr_knives.py@75c35e018` / `evferr_knives.out`. Predictions pinned in
 `evferr_predictions.md` before the runner ran.
 
 | knife | cut | predicted | moved | |

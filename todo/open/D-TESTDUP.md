@@ -14,3 +14,5 @@
          from a known state (`NEW`, `CLEAR`, `SCREEN 0`) or from a saved one. Alone stay: what tests the start itself, what may hang or damage memory, and what
          measures free memory or time. A case that fails is run again alone, so that its message is its own. GitHub counts the starts per script in every run.
       4. Scripts that nothing runs are removed (the recorded results stay). Joost: yes, after seeing the list.
+         Both lists seen 2026-12-28. A mention in a document or comment points to the last commit that has the script; there it runs with the code of its day.
+         A measurement that is needed again on the current code is made anew with the current tools (`basrun`, the shared launcher), not brought back (Joost).

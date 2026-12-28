@@ -5,7 +5,7 @@
 ;   boot 1 (no pattern found): fill $8000-$F37F with a pattern made from the address; JP $0000
 ;   boot 2 (the pattern stands in one of five places): compare, finish.
 ; The capture (CAP = C001): +0/+1 SP at INIT, +2 231 bytes: one bit per 16 bytes from $8000 up, bit 7 first,
-; 1 = at least one of the 16 changed. Decoder: evidence/xramkeep_decode.py.
+; 1 = at least one of the 16 changed. Decoder: evidence/xramkeep_decode.py@75c35e018.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xramkeep.asm --row msx2all
 ;
 ; CLEAN-ROOM: 100% own code; it compares RAM with what it wrote there itself. No ROM byte read, no BIOS call.

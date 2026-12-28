@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; dos2fns.com -- makes harmless MSX-DOS 2 calls at $0005, one per row, so that dos2entry.py sees MSXDOS2.SYS pass each to the kernel.
+; dos2fns.com -- makes harmless MSX-DOS 2 calls at $0005, one per row, so that dos2entry.py@75c35e018 sees MSXDOS2.SYS pass each to the kernel.
 
         org 0100h
         ld hl,rows

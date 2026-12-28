@@ -691,7 +691,7 @@ ev_f_float:                                 ; A = SNG_TOKEN ($1D) / DBL_TOKEN ($
 ; so the recursion is bounded by the line. It is the identity on a string too.
 ; Evidence: unary plus measured on both references, all ten rows agree.
 
-; Evidence: evidence/uplus_probe.py.
+; Evidence: evidence/uplus_probe.py@75c35e018.
 ev_f_neg:
                 inc     hl
                 call    ev_pw               ; DE = operand (`^` binds tighter
@@ -844,7 +844,7 @@ ev_ret_e:                                   ; the answer is A, 0..255
 ; reference's BIOS area and rely on its behaviour: one stack word taken, DE and HL
 ; swapped, A = NOT(A - C) with SUB-then-CPL flags, BC / IX / IY kept, no work-area
 ; cell written (measured black-box on the VG-8020).
-; Evidence: evidence/biosint2_probe.py.
+; Evidence: evidence/biosint2_probe.py@75c35e018.
 CIRCLE_PART     defl    9
                 include "basic/circle.asm"
     IF NOT DEFINED MSX2_BASIC
@@ -894,7 +894,7 @@ fn_lof:                                     ; LOF(n): length of open input file 
                 ; The result is a DOUBLE carrying the whole 32-bit size, not its low
                 ; 16 bits: a 65280-byte file must read 65280 rather than -256, and
                 ; LOF(1)/7 prints 14 significant digits. The handler leaves it in DAC.
-                ; Evidence: evidence/loftype_probe.py.
+                ; Evidence: evidence/loftype_probe.py@75c35e018.
                 call    fn_chan
                 ld      c,6                 ; din_len's op 6: LOF
 ev_ff_field:                                ; C = the din_len's op (6 LOF, 8 LOC)

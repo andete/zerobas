@@ -10,7 +10,7 @@
       all. PINNED in disk_probe_phydioerr.py's KNOWN.
       ➡️ Which media bytes the CF-3300 takes ($F8..$FF? $F0?) -- a row per byte -- then dskio's check in front of
       the drive test (disk/driver.asm), answering 12.
-      📏 **The rule (2026-12-02, evidence/media_sweep.py over disk_probe_phydioerr's read(), ZEROBAS_REFCACHE=0):**
+      📏 **The rule (2026-12-02, evidence/media_sweep.py@75c35e018 over disk_probe_phydioerr's read(), ZEROBAS_REFCACHE=0):**
         PHYDIO READ of sector 0 with C = $00, $EE, $F0..$FF: the CF-3300 refuses every byte BELOW $F8 -- [R F 1 A 12
         B 1], with B as asked -- and reads with each of $F8..$FF; zerobas reads with all 18 ([`AE_media_sweep.out`](../../evidence/AE_media_sweep.out);
         predicted "below $F8 refused": hit). 

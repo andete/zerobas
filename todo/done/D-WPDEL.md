@@ -2,7 +2,7 @@
       (Reported 2026-12-18 by the companion DOS project, cmd_open_wp steps 13-16, on 2803f6fb2.)
       🎚️ TIER 4 — an error path, and a latent FAT corruption.
       🤖 **AUTONOMOUS** — measure on the CF-3300, fix the order.
-      📏 **MEASURED (2026-12-18, [AE_wpdel.out](../../evidence/AE_wpdel.out), `wpabort_probe.py --del`):** after the
+      📏 **MEASURED (2026-12-18, [AE_wpdel.out](../../evidence/AE_wpdel.out), `wpabort_probe.py@75c35e018 --del`):** after the
         aborted COPY, `DEL SRC.TXT` on the write-protected disk: the CF-3300 reads the FAT and directory sectors 7-9,
         the write of sector 9 is refused, A, and its $50A9 at the warm start writes nothing: one question. Ours freed
         the chain in the RAM FAT image before the directory write, so $50A9 (since D-WPABORT2) wrote it: a second

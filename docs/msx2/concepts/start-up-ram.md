@@ -11,7 +11,7 @@ the start-up changes before the first cartridge's INIT runs.
 Measured by [xramkeep.asm](../../../probes/bios/spec/xramkeep.asm): a cartridge fills $8000-$F37F with a pattern, jumps to
 $0000 and compares at its next INIT, in steps of 16 bytes
 ([evidence/AE_xramkeep_msx2.out](../../../evidence/AE_xramkeep_msx2.out), decoded by
-[xramkeep_decode.py](../../../evidence/xramkeep_decode.py)).
+[xramkeep_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xramkeep_decode.py)).
 
 | machine | changed |
 |---|---|

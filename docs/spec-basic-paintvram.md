@@ -181,7 +181,7 @@ counts it instead of arguing it.
 
 ### 7.1 Counted, not argued
 
-`evidence/paint_callcount.py` drives the REAL `gfx_paint_op` in the host Z80
+`evidence/paint_callcount.py@75c35e018` drives the REAL `gfx_paint_op` in the host Z80
 sim (tests/msxtest) with the three VDP-touching leaves trapped and counted, over
 three box sizes so the SCALING is measured rather than assumed. `gfx_paint_read`
 = 2 VDP reads (pattern + colour, each with the fetch-window settle);

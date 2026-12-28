@@ -4,7 +4,7 @@
       Found 2026-12-23 by running the small BASIC's disk programs with other makers' disk ROMs in the place of ours (NMS 1200, CF-3300,
       NMS 8250, FS-A1F, HB-F500). The disk ROMs of all five machines measured call the same addresses with CALBAS
       ([`xdiskentries_calls.out`](../../evidence/xdiskentries_calls.out), registers in
-      [`xdiskentries_regs.out`](../../evidence/xdiskentries_regs.out), by [`xdiskentries.py`](../../evidence/xdiskentries.py)).
+      [`xdiskentries_regs.out`](../../evidence/xdiskentries_regs.out), by [`xdiskentries.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xdiskentries.py)).
       ✅ **LOAD and RUN**: the word under H.BINL's return address is an AF, and a disk ROM answers 61 when Z is set in it (MERGE). It
         then goes on at `$739A` to run the program. The full BASIC had both right by luck: a leftover word with Z clear, and zero
         bytes from `$739A` to `RUN` at `$73AC`. Both are there on purpose now, in both BASICs.

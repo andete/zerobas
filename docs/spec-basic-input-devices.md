@@ -13,7 +13,7 @@ rewritten **as built**. Corresponds to the `Input devices` checkbox in
 
 Every `[PIN]` below is a measured black-box fact from the Philips VG-8020, with the
 raw record in [`../evidence/i1_input_notes.md`](../evidence/i1_input_notes.md)
-and the scripts in [`../evidence/i1_input_char1.py`](../evidence/i1_input_char1.py)
+and the scripts in [`../evidence/i1_input_char1.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/i1_input_char1.py)
 (tokens / values / coercion / grammar) and
 [`../evidence/i1_input_char2.py`](../evidence/i1_input_char2.py) (live key
 matrix). No reference-ROM disassembly. The one
@@ -345,9 +345,9 @@ cure `CVI` already carried). Byte-neutral, repack-only.
 **Status: characterization round COMPLETE (2026-07-23, commits 1fe02d2 → 559e15d);
 this section is the spec, FOR SIGN-OFF. Nothing is implemented.** The raw record
 is [`../evidence/i2_input_notes.md`](../evidence/i2_input_notes.md), with
-probes [`i2_char.py`](../evidence/i2_char.py) (the value matrix),
-[`i2_pinmap.py`](../evidence/i2_pinmap.py) (BASIC-speed terminal identity) and
-[`i2_frame.py`](../evidence/i2_frame.py) (the Z80-speed bit-bang harness).
+probes [`i2_char.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/i2_char.py) (the value matrix),
+[`i2_pinmap.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/i2_pinmap.py) (BASIC-speed terminal identity) and
+[`i2_frame.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/i2_frame.py) (the Z80-speed bit-bang harness).
 
 Grammar (§3), coercion (§4) and the domains/idle values (§4, `PDL` 1..12 idle
 255; `PAD` 0..7 idle 0) were already pinned during I1 and are **unchanged** — I2

@@ -16,7 +16,7 @@
       COST: disk-ROM bytes (323 B free 2026-11-27) and RAM addresses move -> FULL gate, RAM atlas, ram-map.
       ACCEPTANCE: diskguard-acceptance SAME at every N the CF-3300 installs at (the 440 row KNOWN -> SAME), and at the
       first N it does not, both machines do the same thing.
-      📏 **STEP 1 MEASURED 2026-11-27** (evidence/claim473_probe.py, probes/disk/claimfill.asm -- a claim cartridge that
+      📏 **STEP 1 MEASURED 2026-11-27** (evidence/claim473_probe.py@75c35e018, probes/disk/claimfill.asm -- a claim cartridge that
       fills $A5 over its claim and over $D000-$EF7F; RAM diffs at the boot code's entry and at 25 s; no PC, no ROM byte;
       [AE_claim473_1.out](../../evidence/AE_claim473_1.out)). The CF-3300:
         N = 0:   installs, HIMEM $DF93, SLTWRK 3-1 $F1BF

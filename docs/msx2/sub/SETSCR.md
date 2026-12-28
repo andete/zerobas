@@ -37,7 +37,7 @@ On the FS-A1GT and FS-A1ST: SETSCR's results are the FS-A1WSX's, on both models,
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubset.asm](../../../probes/bios/spec/xsubset.asm), [evidence/AE_xsubset_msx2.out](../../../evidence/AE_xsubset_msx2.out), decoded by `evidence/xsubscr_decode.py --cases xsubset`; run with `tools/agent_wt.py --fresh`).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubset.asm](../../../probes/bios/spec/xsubset.asm), [evidence/AE_xsubset_msx2.out](../../../evidence/AE_xsubset_msx2.out), decoded by `evidence/xsubscr_decode.py@75c35e018 --cases xsubset`; run with `tools/agent_wt.py --fresh`).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 

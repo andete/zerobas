@@ -19,7 +19,7 @@
       before changing the skip set. The acceptance is the two rules and their controls in
       [`knum_controls.py`](../../probes/basic/spec/knum_controls.py) (zerobas's rules, FALSE on 11 and 6 of the
       reference's cases).
-      📏 SCOPE MEASURED BEFORE THE FIX (2026-11-25, evidence/readtab_probe.py; AE_readtab.out, AE_readtab_load.out,
+      📏 SCOPE MEASURED BEFORE THE FIX (2026-11-25, evidence/readtab_probe.py@75c35e018; AE_readtab.out, AE_readtab_load.out,
       AE_readtab_prefix.out): IT IS ONE SCANNER RULE ON THE REFERENCE, NOT VAL'S. (1) READ of a DATA item `1<TAB>2` /
       `1<LF>2` (the space POKEd to 9 / 10 in the stored line; a control POKEs 'X' -- Syntax error on both, so the POKE
       lands): 12 on the VG-8020, **Syntax error in 10 on zerobas**; `1E<TAB>2` 100 there, the error here. (2) A typed

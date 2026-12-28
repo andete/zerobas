@@ -2,7 +2,7 @@
       (Found 2026-12-18 while checking D-WPDEL's class: which operations leave the FAT changed after a refused write.)
       🎚️ TIER 4 — an error path.
       🤖 **AUTONOMOUS** — measure on the CF-3300.
-      📏 **MEASURED (2026-12-18, [AE_wpover.out](../../evidence/AE_wpover.out), `wpabort_probe.py --over`):** COPY SRC.TXT
+      📏 **MEASURED (2026-12-18, [AE_wpover.out](../../evidence/AE_wpover.out), `wpabort_probe.py@75c35e018 --over`):** COPY SRC.TXT
         OLD.TXT over an existing 3000-byte OLD.TXT on a write-protected disk, each question A. The CF-3300's first write
         is the FAT (3 sectors from sector 1, the old chain freed), refused, A; its $50A9 at the warm start writes
         nothing: one question. Ours freed the chain in RAM, wrote the directory first (refused, A), then $50A9 wrote the

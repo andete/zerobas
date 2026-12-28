@@ -1,7 +1,7 @@
 # D-CVITM — `CVI`'s three error dispositions, and the helper already written for one of them
 
-*2026-08-31. `basic/expr.asm` (`ev_ff_cvi`). Probe `evidence/cvitm_probe.py`,
-arms `evidence/cvitm_knives.py`.*
+*2026-08-31. `basic/expr.asm` (`ev_ff_cvi`). Probe `evidence/cvitm_probe.py@75c35e018`,
+arms `evidence/cvitm_knives.py@75c35e018`.*
 
 **Cost: +11 B** — main page 1 367 → 356 B free. **Rows: 14, DIFF 3 → 0.**
 

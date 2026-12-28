@@ -2,7 +2,7 @@
 
 *2026-08-30. `basic/float-arith.asm` (the body), `basic/expr.asm` (two reachers
 + the EXP fix), `overflow/fp_exp.asm` (the underflow alias). Probe
-`evidence/ngram14_probe.py`, arms `evidence/ngram14_knives.py`.*
+`evidence/ngram14_probe.py@75c35e018`, arms `evidence/ngram14_knives.py@75c35e018`.*
 
 **Cost: −15 B** — page-0 low 107 → **112**, main page 1 351 → **361**. Sub page 1
 unchanged. **Rows: 18, all pre-existing DIFFs unchanged.**

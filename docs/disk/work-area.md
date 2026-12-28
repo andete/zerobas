@@ -9,8 +9,8 @@ SPDX-License-Identifier: BSD-2-Clause
 > *"we want to try and match reference as much as possible concerning RAM Locations"*). Every row was **measured on
 > the National CF-3300** as addresses written and, where noted, work-area values read — never a byte of its ROM or
 > of its RAM-resident code. The measurements and every step's commit are in
-> [todo/done/D-COPYSLOW.md](../../todo/done/D-COPYSLOW.md); the probes are `evidence/fatdest_probe.py`,
-> `cfcells_probe.py`, `bfiles_probe.py` (its `MF*` variants) and `probes/disk/disk_probe_closefail.py` (the gate,
+> [todo/done/D-COPYSLOW.md](../../todo/done/D-COPYSLOW.md); the probes are `evidence/fatdest_probe.py@75c35e018`,
+> `cfcells_probe.py@75c35e018`, `bfiles_probe.py@75c35e018` (its `MF*` variants) and `probes/disk/disk_probe_closefail.py` (the gate,
 > `make closefail-acceptance`). This page is updated with each step.
 
 ## How the area is laid out

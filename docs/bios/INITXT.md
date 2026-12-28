@@ -40,8 +40,8 @@ tables overlap. In SCREEN 1 the sprite attributes come after it on the MSX1, and
 | MSX1 (VG-8020, CF-3300) | names, key line, font | colours, names, key line, font, sprite attributes |
 | MSX2 and up (NMS 8250, FS-A1WX, FS-A1GT) | names, key line, font | sprite attributes, colours, names, key line, font |
 
-The display stays off until all of it is written ([modeorder_probe.py](../../evidence/modeorder_probe.py),
-[fontorder_probe.py](../../evidence/fontorder_probe.py)).
+The display stays off until all of it is written ([modeorder_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/modeorder_probe.py),
+[fontorder_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fontorder_probe.py)).
 
 ## On later generations (MSX2, MSX2+)
 
@@ -64,7 +64,7 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 Machine differences, not the call's: the HB-F900 and FS-A1WSX carry the Japanese font (R-I-FONT's sum differs there; the NMS 8250 holds it); the HB-F900 and FS-A1WSX boot with BDRCLR 7 and LINL40 39 (the NMS 8250, like the VG-8020, 4 and 37) ([b1text](../../evidence/AE_m1on2/b1text.out)); the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM.
 
 
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xinit.out](../../evidence/AE_trall/xinit.out), [AE_trall/xinit3.out](../../evidence/AE_trall/xinit3.out), [AE_trall/xinit4.out](../../evidence/AE_trall/xinit4.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xinit.out](../../evidence/AE_trall/xinit.out), [AE_trall/xinit3.out](../../evidence/AE_trall/xinit3.out), [AE_trall/xinit4.out](../../evidence/AE_trall/xinit4.out); this page's rules run on that capture by [trnew_recheck.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
 
 - Every rule's cells as in the FS-A1WSX's column above, except the function-key line at out-of-range widths with the key line on:
   - INIT32 at width 255: row 13 holds "key0" at column 18 but not "key1" at column 34, which every earlier machine writes; the name table's sum is $5849, the A1WSX's $6AD1 (XI 39, XJ4 20).

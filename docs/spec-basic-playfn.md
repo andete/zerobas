@@ -21,7 +21,7 @@ more rounds to pin, because **two rules fit every row the first round produced**
 
 A single `PLAY"…"` string plays voice 1, so both rules predict `PLAY(0)=PLAY(1)=-1`
 and cannot be told apart. The separating rows play **only the second** and **only
-the third** voice ([`evidence/playfn_voice_probe.py`](../evidence/playfn_voice_probe.py)):
+the third** voice ([`evidence/playfn_voice_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/playfn_voice_probe.py)):
 
 | playing | `PLAY(0)` | `PLAY(1)` | `PLAY(2)` | `PLAY(3)` |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ oracle. Domain: `PLAY(4)` and `PLAY(-1)` are **ERR 5**.
 
 `PLAY(1.7) = -1` with voice 1 playing points at truncation — but `PLAY(0.9) = -1`
 fits truncation *and* rounding, so it separates nothing. The decisive pair plays
-voice 3 ([`evidence/playfn_coerce_probe.py`](../evidence/playfn_coerce_probe.py)):
+voice 3 ([`evidence/playfn_coerce_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/playfn_coerce_probe.py)):
 
 | row | truncate predicts | round predicts | measured (both refs) |
 |---|---|---|---|

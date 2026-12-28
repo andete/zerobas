@@ -108,7 +108,7 @@
       no exit path at all — it is one of the "prints divergences and exits 0"
       family the sweep flags. A drifted face now reaches an rc the sweep already
       prints.
-      🔬 **KNIFE 4/4** ([`evidence/facepin_knife.py`](../../evidence/facepin_knife.py),
+      🔬 **KNIFE 4/4** ([`evidence/facepin_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/facepin_knife.py),
       [`.out`](../../evidence/facepin_knife.out)): one pinned face corrupted per
       probe → **rc=2 and the row named**, every time; and each probe RE-RUN after
       restore returns to rc=0, so the red is the pin biting and not the probe
@@ -195,7 +195,7 @@
       📏 **FINAL TALLY**: 60 scored pinned rows → 10 already covered
       (`basic_probe_nodisk` 8, `asciidigit` via its gate twin 2) + **44 newly
       face-pinned across 9 probes** + **6 declined with a written reason**.
-      🔬 **KNIFE 10/10** ([`evidence/facepin_knife.py`](../../evidence/facepin_knife.py),
+      🔬 **KNIFE 10/10** ([`evidence/facepin_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/facepin_knife.py),
       [`.out`](../../evidence/facepin_knife.out)) — one arm per probe, each requiring
       **exactly rc=2** and the row NAMED, each followed by a restore control that
       requires the drift report to be GONE. The design question this entry opened

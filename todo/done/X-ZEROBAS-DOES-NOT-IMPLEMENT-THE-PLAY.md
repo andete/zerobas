@@ -1,6 +1,6 @@
 - [x] 🔴 **zerobas does NOT implement the `PLAY(n)` FUNCTION (background-queue
       status).** Found 2026-08-24 by the seam classifier
-      (`evidence/seam_classify.py`). `P=PLAY(0)` returns **-1** (voice 0
+      (`evidence/seam_classify.py@75c35e018`). `P=PLAY(0)` returns **-1** (voice 0
       playing) / **0** (idle) on both the VG-8020 and the CF-3300; on zerobas
       every `PLAY(0)` read raised **`Missing operand`** — the function form is
       unparsed. Separate from the `PLAY` STATEMENT surface. Unpriced; needs its

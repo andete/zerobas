@@ -134,7 +134,7 @@ the step the chip requires ([`BASE`](../keywords/BASE.md)).
 
 From `SCREEN 5` on the addresses count from the start of a page. The sizes, pages and addresses are measured on the
 HB-F700P, the NMS 8250, the FS-A1WSX and the FS-A1GT, and zerobas gives the same answers
-([`modes_probe.out`](../../evidence/modes_probe.out), from [`modes_probe.py`](../../evidence/modes_probe.py)); the
+([`modes_probe.out`](../../evidence/modes_probe.out), from [`modes_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/modes_probe.py)); the
 numbers of photograph colours are the chip's, as published.
 
 ### Colours

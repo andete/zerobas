@@ -22,4 +22,4 @@
         first build -- the $F37D table still named wrzer_body, and XBBLK4 calls through $F37D --, hit on the second).
         BLOCKS.md's runs refreshed live: R-BK-ROUND4 holds on zerobas ([`AE_wzhl_speclive.out`](../../evidence/AE_wzhl_speclive.out)); its rows trimmed (this one gone:
         what it still named, R-BK-WORK, is D-F37DREGS's register residue). Room: six carves in $50E0..$53A7, 20 B,
-        from a read-only reviewer's list, each re-read (evidence/wzhl_edit.py).
+        from a read-only reviewer's list, each re-read (evidence/wzhl_edit.py@75c35e018).

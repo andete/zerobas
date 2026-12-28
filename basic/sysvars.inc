@@ -408,7 +408,7 @@ CMD_TOKEN       equ     $D7
 ; `ev_f` (basic/expr.asm). `PRINT ATTR$`, `A$=ATTR$` and `A$=ATTR$(0)` raise ERR 5;
 ; `ATTR$="Z"` raises ERR 2 (a token is not an l-value), because the assignment
 ; reaches exec_stmt with a leading token that is in no stmt_table row. (measured on both references)
-; Evidence: evidence/attr_probe.py.
+; Evidence: evidence/attr_probe.py@75c35e018.
 ATTR_TOKEN      equ     $E9     ; ATTR$ — an extension's; without one Illegal function call
 DSKI_TOKEN      equ     $EA     ; DSKI$(d,s): read sector s into the buffer at (DSKBUF_PTR);
                                 ; the VALUE is the empty string
@@ -838,7 +838,7 @@ TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 ; (62336 vs 56951): CLEAR reads a fixed top, NOT live HIMEM, so the ceiling can be
 ; raised back up to $F380 after lowering it. $F380 is the documented top of
 ; BASIC-usable RAM (below the BIOS work area).
-; Evidence: evidence/himdom_probe.py.
+; Evidence: evidence/himdom_probe.py@75c35e018.
 CLR_HIMEM_TOP    equ    $F380   ; 62336: highest address CLEAR accepts
 ; The room CLEAR and MAXFILES ask for from the program's end to the new STKTOP; the
 ; VG-8020's to the byte, at every MAXFILES and string space tried. Variables do not count:
@@ -1083,7 +1083,7 @@ EOC             equ     $0FFF   ; end-of-chain marker we write (Microsoft FAT §
 ; FAT/dir metadata helpers (alloc / link / dir create/update) so a cluster scan or
 ; dir stamp never disturbs FSECTOR_BUF's in-flight data (as disk.asm's
 ; SECTOR_BUF/WBUF split).
-; Evidence: evidence/bufaudit.py.
+; Evidence: evidence/bufaudit.py@75c35e018.
 FSECTOR_BUF     equ     $ED95   ; DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's)
 ; The word a program reads to find DSKI$'s sector: the MSX idiom
 ; PEEK(&HF351)+256*PEEK(&HF352). It names FWBUF and is written once by the disk
@@ -1257,7 +1257,7 @@ FOR_INT         equ     12
 ; `A%(X)=12345` and `PRINT"[";"OK";"]"` fit exactly where the VG-8020 fits them (never
 ; refuse what the VG-8020 completes), and a PRINT of numeric items is the residual slope.
 ; Gated to the byte by dimedge-acceptance rows eval-p4-* / eval-p5-*. (docs/spec-basic-deepexpr-guard.md §4)
-; Evidence: evidence/deepctl_edge_probe.py, evidence/flatedge_probe.py, evidence/guardattr_probe.py,
+; Evidence: evidence/deepctl_edge_probe.py, evidence/flatedge_probe.py, evidence/guardattr_probe.py@75c35e018,
 ;   evidence/stackcorrupt_run.out.
 STK_EVAL_RESERVE equ   119    ; see stk_guard; checked by stackcorrupt's leaf rows
 ; What a FOR and a GOSUB (or a trap) want free between the variables and SAVSTK, their
@@ -1274,13 +1274,13 @@ GOSUB_ROOM      equ     132
 ; The value is the VG-8020's to the byte. One rule gives both of its edges: `DIM A%(X)` as a statement fits
 ; from FRE(0) - 108 / - 107 (the two parities), and an array made in the middle of an expression
 ; (`Z#(1,1)` in 0 / 5 / 15 / 30 parentheses) from 1106 / 1136 / 1196 / 1286. One less or one more moves the first.
-; Evidence: evidence/autodim_edge_probe.py, evidence/dimedge2_probe.py, evidence/dimedge2_run.out.
+; Evidence: evidence/autodim_edge_probe.py@75c35e018, evidence/dimedge2_probe.py@75c35e018, evidence/dimedge2_run.out.
 STK_ALLOC_RESERVE equ   110
 ; --- STK_STORE_RESERVE: what the LINE STORE leaves (D-DIMRESERVE S3) ----------
 ; Measured to the reference's own edge, which is safe because it is above
 ; STK_ALLOC_RESERVE: after lnblank's crf shrink (`CLEAR 300,TXTTAB+1000`, then
 ; `99 REM Z`) the VG-8020 stores `20 REM` + 13 B and refuses + 14.
-; Evidence: evidence/storeedge_after.out, evidence/storeedge_probe.py.
+; Evidence: evidence/storeedge_after.out, evidence/storeedge_probe.py@75c35e018.
 STK_STORE_RESERVE equ   135
 GOSUB_FRAME     equ     7       ; [GOSUB token][the trap's entry in ZTRAP, or 0:2][CURLIN:2][where to go on:2]
 ; The MSX ERR code of the LAST DSKIO failure, mapped by dskio_calslt (2 not ready -> 70,
@@ -1300,7 +1300,7 @@ FN_MAXP         equ     9
 ; Its whole state is the published pair (cbios/src/systemvars.asm), with the VG-8020's contents:
 ;   DATPTR  where READ goes on: the last item's end, or the zero in front of a line
 ;   DATLIN  the number of the line the last item was found in
-; Evidence: evidence/datlin_probe.py.
+; Evidence: evidence/datlin_probe.py@75c35e018.
 
 ; --- Math float pack, slice F1 RAM ----------------------
 ; Own-choice RAM for the float pack: transient scratch, dead between uses.

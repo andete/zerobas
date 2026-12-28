@@ -1,6 +1,6 @@
 - [x] **D-RAMDISK — MSX2 BASIC's RAM disk: CALL MEMINI, MFILES, MKILL, MNAME and files on MEM:**
       🎚️ TIER 1 — statements of the MSX2's BASIC that ours does not know (filed 2026-12-26).
-      🤖 **AUTONOMOUS** — [`ramdisk_probe.py`](../../evidence/ramdisk_probe.py), its answers in
+      🤖 **AUTONOMOUS** — [`ramdisk_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/ramdisk_probe.py), its answers in
       [`ramdisk_probe.out`](../../evidence/ramdisk_probe.out). Ours says `Syntax error`; a commercial MSX2 cartridge starts with `_MEMINI`, so
       it stops in its line 10.
       Follow the HB-F700P, the FS-A1WSX and the FS-A1GT, which agree. The NMS 8250 has BASIC 2.1 and another RAM disk: up to 96 KB, of which 6400 bytes are its own.

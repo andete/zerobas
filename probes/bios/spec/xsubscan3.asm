@@ -14,7 +14,7 @@
 ;   (SCREEN 2-4 only; in SCREEN 5-8 the logged commands say what was painted).
 ; A, F and B are scratch on the references and are not recorded. The R#15 selections are dropped from the $99 log: the
 ; busy-wait's polls are among them, and their number differs from machine to machine.
-; The logs run from $CF00 ($99), $E000 ($9B) and $E380 ($98), inside the capture. Decoder: evidence/xsubscan3_decode.py.
+; The logs run from $CF00 ($99), $E000 ($9B) and $E380 ($98), inside the capture. Decoder: evidence/xsubscan3_decode.py@75c35e018.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubscan3.asm --row msx2all
 ;
 ; CLEAN-ROOM: 100% own code; BIOS entries and work-area cells, the VDP's published ports, the machine's OUTs to the VDP

@@ -18,13 +18,13 @@
       writes FCLOSE makes; measure first what the CF-3300 does with Retry at each (BDOSXW --answers) before changing
       the flush rule -- the buffered sector must still reach the disk on a writable one (bdos-acceptance's other rows).
       📏 **WHICH CALL MAKES WHICH WRITE (2026-12-02).** BDOSXW gained `--steps` (build_bdosxw_disk.py: drop records);
-      [`wpfile_steps.py`](../../evidence/wpfile_steps.py) -> [`AE_wpfile_steps.out`](../../evidence/AE_wpfile_steps.out), handler calls by the BDOS function in progress:
+      [`wpfile_steps.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/wpfile_steps.py) -> [`AE_wpfile_steps.out`](../../evidence/AE_wpfile_steps.out), handler calls by the BDOS function in progress:
         FCLOSE alone (nothing written)   CF-3300 none                 zerobas none
         WRSEQ + FCLOSE                   CF-3300 FCLOSE x2            zerobas WRSEQ, FCLOSE x2
         WRBLK + FCLOSE                   CF-3300 WRBLK, FCLOSE        zerobas WRBLK, FCLOSE x2
       So TWO differences: (a) the CF-3300's WRSEQ only dirties its sector buffer -- FCLOSE writes it (the data,
       then the entry: 2) -- where ours writes through at WRSEQ; (b) after a WRBLK (written through on both, nothing
-      left dirty) the CF-3300's FCLOSE writes ONE sector, ours TWO. [`wpfile_fdc.py`](../../evidence/wpfile_fdc.py) (a write watchpoint on
+      left dirty) the CF-3300's FCLOSE writes ONE sector, ours TWO. [`wpfile_fdc.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/wpfile_fdc.py) (a write watchpoint on
       the WD2793 command register, each command with the program's `curfn`; [`AE_wpfile_fdc.out`](../../evidence/AE_wpfile_fdc.out),
       [`AE_wpfile_fdc_rw.out`](../../evidence/AE_wpfile_fdc_rw.out)): ours' FCLOSE writes the SAME sector twice, on a WRITABLE disk too -- it is not an
       error-path retry. ⚠️ The CF-3300's own data writes do not show at $7FB8 (WRBLK's data reached its image with no
@@ -60,7 +60,7 @@
         ➡️ (a) next: what the CF-3300 does on a sector CHANGE between WRSEQs (and with Retry) before designing a
         write-back buffer.
       📏 **(a) THE CF-3300's RULE, MEASURED (2026-12-02).** BDOSXW gained `--wrseq-n` (record 1 is N WRSEQs;
-        wpfile_steps.py takes STEPS:N): WRSEQ x N, then FCLOSE, write-protected, Ignore --
+        wpfile_steps.py@75c35e018 takes STEPS:N): WRSEQ x N, then FCLOSE, write-protected, Ignore --
         N = 2 and 4: the CF-3300's handler calls FCLOSE, FCLOSE (2) ([`AE_wpfile_wrseqn.out`](../../evidence/AE_wpfile_wrseqn.out));
         N = 5 (the 5th record crosses into the file's 2nd sector): WRSEQ, FCLOSE, FCLOSE (3)
         ([`AE_wpfile_wrseq5_stock.out`](../../evidence/AE_wpfile_wrseq5_stock.out), the stock alone -- ours, writing through, makes 6 calls and trips the program's
@@ -74,7 +74,7 @@
         ROM does not have (16 B usable), and flush points beyond FCLOSE (a read of the same file, another file, a disk
         swap, DSKIO direct, MSX-DOS's warm boot) that each need measuring.
       📏 **(a)'s FLUSH POINTS, MEASURED (2026-12-02)** -- BDOSXW's record 2 is now any BDOS call (`--op2 FN[:DE[:HL]]`;
-        wpfile_steps.py STEPS:N:OP2). WRSEQ x 1, then X, then FCLOSE, protected, Ignore -- does the CF-3300 write its
+        wpfile_steps.py@75c35e018 STEPS:N:OP2). WRSEQ x 1, then X, then FCLOSE, protected, Ignore -- does the CF-3300 write its
         dirty sector AT X? ([`AE_wpfile_flushpts.out`](../../evidence/AE_wpfile_flushpts.out)):
           RDSEQ, the same file                  no  (FCLOSE, FCLOSE)          🔮 no: HIT
           FOPEN another file (COMMAND.COM)      no                            🔮 yes: MISS
@@ -122,7 +122,7 @@
         🏗️ **Joost 2026-12-02: "Investigate what reference does"** -- measure the CF-3300's own buffer use first
         (black box: its buffers $EB95 / $ED95 / $EF95 are work-area RAM, readable): which buffer holds the dirty WRSEQ
         sector, and where FOPEN / SFIRST / RDABS / the mount put their sectors.
-      📏 **WHAT THE REFERENCE DOES (2026-12-02, as Joost asked):** [`wpfile_bufs.py`](../../evidence/wpfile_bufs.py) -> [`AE_wpfile_bufs.out`](../../evidence/AE_wpfile_bufs.out) --
+      📏 **WHAT THE REFERENCE DOES (2026-12-02, as Joost asked):** [`wpfile_bufs.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/wpfile_bufs.py) -> [`AE_wpfile_bufs.out`](../../evidence/AE_wpfile_bufs.out) --
         BDOSXW on a writable disk, no FCLOSE, the span $EB95..$F194 read at the anchor and each 512 B buffer
         classified (work-area RAM; CLEAN-ROOM: a buffer that is not a recognisable sector is reported as "other", no
         bytes -- a span may hold the reference's RAM-resident code):
@@ -135,7 +135,7 @@
         way: our directory reads (and the mount's sector, the FAT read-back, the other non-data users the audit lists)
         move to FAT_MBUF $EB95; $ED95 becomes the write-back data buffer; $EF95 is not needed (our cells there stay).
         ➡️ NEXT: the move, user by user, each measured against the CF-3300 with this probe; ROM room first.
-      🗺️ **(a)'s PLAN, step by step (2026-12-02; each step its own commit, ours re-measured with wpfile_bufs.py):**
+      🗺️ **(a)'s PLAN, step by step (2026-12-02; each step its own commit, ours re-measured with wpfile_bufs.py@75c35e018):**
         S1. DIRECTORY reads -> FAT_MBUF ($EB95), the CF-3300's place: fat_find (fat-prim-body ff_secloop / ff_found's
             slot_rec base), fcb_dirloc (kernel `ld de, SECTOR_BUF`), FOPEN's entry reads, fr_entry / fren_wild (FREN),
             fdel_relocate's write (wr_sbuf -> an MBUF write), dirscan_match + dsm_p1_pre's scratch halves (SFIRST /
@@ -211,12 +211,12 @@
         pad: they need either a contiguous block freed by relocating an existing routine across pads, or chunks
         chained with `jp` (3 B a link). ➡️ NEXT: pick that, then dbuf_flush + the read_sector hook (through
         rh_check's `call` -- the $44F4 region has 9 B), WRSEQ's deferral, the flush / clear points.
-      🔨 **S4 CARVE, IN THE WORKING TREE (2026-12-02, not yet tested -- the emulator was busy):** evidence/wps4_mover.py
+      🔨 **S4 CARVE, IN THE WORKING TREE (2026-12-02, not yet tested -- the emulator was busy):** evidence/wps4_mover.py@75c35e018
         (one move at a time, a REAL rebuild after each, undo on failure; refuses any block with a jr / djnz) moved
         fcb_setrec -> $4462, p1_patch -> $77B8, dta_put_cnt -> $43A4, dpb_mnt -> $50D5, bb_term -> $47D1, op_lfiles ->
         $461D, hr_rdmain -> $46E6, verify_body -> $553C: the pad before $75A5 is **88 B contiguous** (was 7)
         ([`AE_wps4_moves.out`](../../evidence/AE_wps4_moves.out)). Undone (did not fit): sltwrk_pub, seldsk_set, hk_format_gate, sv_load_error.
-        movescout.py accepts a block ENDING in `jr` (auto_find's `jr hk_srcfind` went out of reach) -- the mover refuses.
+        movescout.py@75c35e018 accepts a block ENDING in `jr` (auto_find's `jr hk_srcfind` went out of reach) -- the mover refuses.
         🧮 **S4's code, written out with its byte budget (read from the sites):**
           dbuf_chk (32 B) -- `call` at rh_check's head (+3 in the $44F4 pad's 9 B): HL = FAT_DBUF only; DBUF_DIRTY = DE
             -> a HIT: drop rh_check's and read_sector's returns, A = 0, ret; another -> dbuf_flush, go on.

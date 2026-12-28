@@ -55,7 +55,7 @@
         shares f83_chk's scan and table (reordered, +2 B), fcb_rs moved into the $782B pad.
       ✅ **(5) HOOKS DONE 2026-12-18:** the $F368 / F36Bh bodies switch page 1 through page-0 ENASLT ($0024) with the
         disk ROM's slot / RAMAD1 and H = $40, as the CF-3300's ([PG0SVC_run.out](../../evidence/PG0SVC_run.out),
-        probes/disk/pg0svc.asm + evidence/pg0svc_run.py: every phase's ENASLT calls match in order, A and H). The
+        probes/disk/pg0svc.asm + evidence/pg0svc_run.py@75c35e018: every phase's ENASLT calls match in order, A and H). The
         RAM template keeps its 27 B (AF BC DE HL IX kept around ENASLT), so no cell moves; the install-time patch
         code went (+25 B of ROM).
       ➡️ LEFT: (5b) the CF-3300's kernel calls DSKCHG ($4013) and DSKIO ($4010) through page-0 CALSLT (IY = its

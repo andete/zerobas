@@ -82,7 +82,7 @@
       battery). They go in as the fix lands, not before.
       🔴 **AND THE FIRST THING THE AUTHORISATION BOUGHT WAS A REFUTATION OF ITS
       OWN NUMBER (2026-09-09, D-FNNESTDEPTH,
-      [`evidence/deffn_nestdepth_probe.py`](../../evidence/deffn_nestdepth_probe.py),
+      [`evidence/deffn_nestdepth_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deffn_nestdepth_probe.py),
       [`.out`](../../evidence/deffn_nestdepth.out)).** *"Match the reference"* makes
       the reference's own ceiling the first question, and the ~198 B figure came
       from ONE row at depth 2. Nine formals at the innermost level, depth 1..4:

@@ -87,7 +87,7 @@ byte.
 mode this repo has hit before when a body lost its last real definition.
 
 🔴 **NOTHING IN `make gates` NAMES PRINT USING**, so the collapsed arm needed its
-own reading ([`evidence/puifc_probe.py`](../evidence/puifc_probe.py)). The
+own reading ([`evidence/puifc_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/puifc_probe.py)). The
 D-PUSING measurements it implements, re-run on all three machines:
 
 | row | vg8020 | cf3300 | zb |

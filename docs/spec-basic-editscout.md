@@ -1,8 +1,8 @@
 # Scout: where can the screen-editor REPL live?
 
 **D-EDITSCOUT, 2026-08-26.** A placement scout, not an implementation. Probes:
-`evidence/editscout_layout.py`, `evidence/editscout_reentry.py`,
-`evidence/editscout_reentry2.py`, `evidence/editscout_wrap.py`.
+`evidence/editscout_layout.py@75c35e018`, `evidence/editscout_reentry.py@75c35e018`,
+`evidence/editscout_reentry2.py@75c35e018`, `evidence/editscout_wrap.py@75c35e018`.
 Reference: `Philips_VG_8020`. ⚠️ `National_CF-3300` NOT run — one reference only.
 
 [`TODO.md`](../TODO.md) files the screen-editor REPL as open, and
@@ -28,7 +28,7 @@ screen. Every row here is cursor movement. **So each question carries its own
 control whose consequence is printable**, and the instrument was proven before
 the subject was asked anything.
 
-**The instrument control** (`editscout_layout.py`): `CLS`, cursor-down ×3,
+**The instrument control** (`editscout_layout.py@75c35e018`): `CLS`, cursor-down ×3,
 `PRINT"Z"`.
 
 | | typed line lands at |
@@ -59,7 +59,7 @@ control was written to rule out *"Enter just re-runs the last line"*; it ended u
 being the only row that could see anything at all.
 
 The fix is a payload whose re-execution CHANGES what it prints —
-`A=A+1:PRINT A` (`editscout_reentry2.py`):
+`A=A+1:PRINT A` (`editscout_reentry2.py@75c35e018`):
 
 | re-entries | VG-8020 prints | zerobas prints |
 |---|---|---|
@@ -86,7 +86,7 @@ throwing the byte away before `CHPUT` ever sees it.
 
 ## 5. The re-read unit is the LOGICAL LINE, not the row
 
-A 46-character payload wraps onto two rows (`editscout_wrap.py`). Entering from
+A 46-character payload wraps onto two rows (`editscout_wrap.py@75c35e018`). Entering from
 **either** row re-executes the whole statement:
 
 | cursor lands on | result |

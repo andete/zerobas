@@ -16,7 +16,7 @@ MEASURED and priced below, not taken.
 > than the bytes: `scratchpad/` has no sweep for "a pop that only exists to
 > satisfy a raise that unwinds anyway". **Unpriced.**
 
-[`evidence/popraise_sweep.py`](../evidence/popraise_sweep.py) is that sweep.
+[`evidence/popraise_sweep.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/popraise_sweep.py) is that sweep.
 
 ## 2. The denominator, and how it is derived rather than declared
 
@@ -90,8 +90,8 @@ already deleted *both* pops at `ems_typecheck` and moved **0 rows of 9**:
 "verified" by a pop-count knife is verified by an arm that never fires.
 
 So the four **entries** are witnessed instead, one knife each
-([`evidence/popmerge_knives.py`](../evidence/popmerge_knives.py) over
-[`evidence/popmerge_probe.py`](../evidence/popmerge_probe.py)), by
+([`evidence/popmerge_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/popmerge_knives.py) over
+[`evidence/popmerge_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/popmerge_probe.py)), by
 retargeting that tail's abort and watching the ERR code move:
 
 | knife | tail | rows moved |

@@ -28,7 +28,7 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 | every rule | holds | holds |
 
 
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xtap1.out](../../evidence/AE_trall/xtap1.out), [AE_trall/xtap2.out](../../evidence/AE_trall/xtap2.out), [AE_trall/xtap3.out](../../evidence/AE_trall/xtap3.out), [AE_trall/xtap4.out](../../evidence/AE_trall/xtap4.out), [AE_trall/xtap5.out](../../evidence/AE_trall/xtap5.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xtap1.out](../../evidence/AE_trall/xtap1.out), [AE_trall/xtap2.out](../../evidence/AE_trall/xtap2.out), [AE_trall/xtap3.out](../../evidence/AE_trall/xtap3.out), [AE_trall/xtap4.out](../../evidence/AE_trall/xtap4.out), [AE_trall/xtap5.out](../../evidence/AE_trall/xtap5.out); this page's rules run on that capture by [trnew_recheck.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
 
 - TAPOOF returns with the carry SET (F $00 gives $01, $FF gives $ED), A / BC / DE / HL as entered, port C as found (the motor is not stopped), the interrupt state kept (the VG-8020 and the A1WSX turn them on). R-TO-MOTOR, R-TO-KEEP and R-TO-EI fail. The turbo R has no cassette port: openMSX's turbo R machines have no cassette player (`@tape` reports "There is no cassetteplayer available." and acknowledges with 2), so what would reach a tape cannot be measured.
 

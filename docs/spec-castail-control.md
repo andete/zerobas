@@ -43,7 +43,7 @@ already in `scored` and already print a `[CONTROL]` note.
 | both fine | 0 | — |
 
 **The founding knife, for real.** K-FR3 is not tracked anywhere, so
-[`evidence/castail_knife.py`](../evidence/castail_knife.py) re-creates it.
+[`evidence/castail_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/castail_knife.py) re-creates it.
 With the cut in place:
 
 ```

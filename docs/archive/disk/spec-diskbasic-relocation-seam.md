@@ -16,7 +16,7 @@ stay closed; the architecture work has its own spec.
 
 **Status: 🛑 PARKED BY JOOST, 2026-09-15** — verbatim: *"Park it — carve
 somewhere else"*. He had approved it earlier the same day (*"D-VERBPART — option
-3 is priced -> approved"*) **against 256 B**; `evidence/verbclass.py` then
+3 is priced -> approved"*) **against 256 B**; `evidence/verbclass.py@75c35e018` then
 classified the 258 B span as **STAY 155 B / TENANT 67 B / MOVE 36 B**, and 36 B
 does not justify the slice plus its §8 verification. ⛔ **NO BYTES MOVE. RUNGS 3,
 3b AND 4 DO NOT RE-OPEN WITHOUT A NEW RULING.**
@@ -46,8 +46,8 @@ This is the spec [`spec-diskbasic-relocation.md`](spec-diskbasic-relocation.md)
 mandates ("the spec's first job is to **find the real seam**") and the
 measurement Joost asked for on 2026-09-15 ("re-decide after the seam is
 measured"). Every number below is measured, by
-[`evidence/regionscout.py`](../../../evidence/regionscout.py) and
-[`evidence/seamscout.py`](../../../evidence/seamscout.py), on the 2026-09-15
+[`evidence/regionscout.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/regionscout.py) and
+[`evidence/seamscout.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/seamscout.py), on the 2026-09-15
 build.
 
 ## 0. The one-line result
@@ -59,7 +59,7 @@ is an interpreter-coupling problem.
 
 ## 1. What is actually in main page 1
 
-`regionscout.py` maps every main-image symbol to its source file and splits by
+`regionscout.py@75c35e018` maps every main-image symbol to its source file and splits by
 region. It cross-checks exactly against `basic-reloc`: page 1 12443 + 3936 =
 16379, leaving the 5 B that tool reports; low region 6126 B, its string-engine
 figure.
@@ -144,13 +144,13 @@ to weigh.
 A branch-reachability closure from `ex_files`/`ex_kill`/`ex_name` reaches 16
 labels and **194 B** against `files.asm`'s measured 1600, because **control
 reaches most of these bodies by FALLTHROUGH**, which a branch walk cannot see —
-the same blind spot `dupspan` has. `seamscout.py` keeps that closure WITH the
+the same blind spot `dupspan` has. `seamscout.py@75c35e018` keeps that closure WITH the
 warning, because the negative result is what sent the measurement somewhere else.
 
-[`evidence/verbpartition.py`](../../../evidence/verbpartition.py) does it the way
+[`evidence/verbpartition.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/verbpartition.py) does it the way
 that works for a contiguous, address-ordered assembly file: sort the file's
 symbols by address, cut at each VERB ENTRY, attribute each span to the verb that
-opens it. **It sums to 1600 B — the same figure `regionscout.py` and
+opens it. **It sums to 1600 B — the same figure `regionscout.py@75c35e018` and
 `basic-reloc` give** for `files.asm` in main page 1 on 2026-09-15.
 
 | region opens at | group | bytes |

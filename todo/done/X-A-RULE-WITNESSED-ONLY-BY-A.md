@@ -41,8 +41,8 @@
       replaced it, and nothing but a knife could tell.
       🔴 **`TRAPSVC` MEASURED 2026-08-26 — AND IT IS A LIVE DIVERGENCE WITH A
       CEILING OF SIX.**
-      ([`evidence/trapsvc_depth.py`](../../evidence/trapsvc_depth.py),
-      [`evidence/trapsvc_depth_screen.py`](../../evidence/trapsvc_depth_screen.py)).
+      ([`evidence/trapsvc_depth.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/trapsvc_depth.py),
+      [`evidence/trapsvc_depth_screen.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/trapsvc_depth_screen.py)).
       Same program on both machines: an `ON INTERVAL` handler that re-arms and
       leaves by `GOTO` — the leak form, which needs no fault at all.
       ```

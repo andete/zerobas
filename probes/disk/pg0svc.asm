@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; PG0SVC.COM -- which page-0 services ($0024 ENASLT, $001C CALSLT) the disk system calls under MSX-DOS, phase by
-; phase. While a phase runs, $0300 holds 1 and $0301 the phase number; evidence/pg0svc_run.py breaks on $0024
+; phase. While a phase runs, $0300 holds 1 and $0301 the phase number; evidence/pg0svc_run.py@75c35e018 breaks on $0024
 ; and $001C and logs the registers and the return address of each call made inside a phase.
 ;   1 CALL $F368 (the disk ROM into page 1)   2 CALL $F36B (RAM into page 1)
 ;   3 BDOS FOPEN COMMAND.COM                  4 BDOS RDSEQ                  5 BDOS FCLOSE

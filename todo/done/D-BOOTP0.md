@@ -3,7 +3,7 @@
       (D-BOOTP0, found 2026-11-27 from D-DISKRUN's calculus.dsk lead).**
       🎚️ TIER 1 — a disk that boots and runs on the CF-3300 (calculus.dsk, ZB-ONLY in every corpus run).
       🤖 **AUTONOMOUS** — black box: page-0 RAM at the boot code's entry ($C01E, page 0 = RAM) and the program's reads.
-      MEASURED (evidence/calc_tpa_probe.py -- no PC recorded, page 0 read only while it is RAM 3-0;
+      MEASURED (evidence/calc_tpa_probe.py@75c35e018 -- no PC recorded, page 0 read only while it is RAM 3-0;
       [AE_calc_tpa2.out](../../evidence/AE_calc_tpa2.out), [AE_calc_tpa3.out](../../evidence/AE_calc_tpa3.out)): at the second $C01E entry (A8 = $FF) the CF-3300's $0000-$0007 =
       00 x 8 on calculus.dsk AND on test.dsk (an MSX-DOS disk); zerobas's = C3 05 00 FF FF C3 CD DE. CALCULUS reads
       $0006-$0007 at 11.566 s on the CF-3300 (word $0000) and at 9.9-10.0 s on zerobas (word $DECD, 12 reads).

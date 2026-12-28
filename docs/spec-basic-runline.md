@@ -138,7 +138,7 @@ of code, not the instrument.
 
 ## 6. Falsification — 4 rows, all EXACT, run twice
 
-`evidence/runline_knives.py`. Predictions written before the run; the probe is
+`evidence/runline_knives.py@75c35e018`. Predictions written before the run; the probe is
 invoked directly (never `make`), both ROM images are hashed per knife, and the
 restore writes the bytes back.
 

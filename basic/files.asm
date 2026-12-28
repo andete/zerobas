@@ -893,7 +893,7 @@ fcla_next:
 ; hook protocol as KILL. The disk ROM looks the OLD file up first, then evaluates
 ; the NEW name (`NAME"X.DAT"AS 5` is ERR 53 with the old file absent, ERR 13 with it
 ; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
-; Evidence: evidence/nameexist_probe.py, evidence/sweep_tranche65.py.
+; Evidence: evidence/nameexist_probe.py@75c35e018, evidence/sweep_tranche65.py@75c35e018.
 
 ; ex_new. The copy in basic/program.asm is the ELSE arm.
 ex_new:

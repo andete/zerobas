@@ -152,7 +152,7 @@ same either way. Coordinates are clamped before, so one byte each is enough. Gat
 This variant reproduces **all four** captured VG-8020 bitmaps exactly (§11.3):
 shallow `(0,0)-(20,7)`, steep `(0,0)-(7,20)`, diagonal `(0,0)-(15,15)`, negative
 `(0,15)-(15,0)`. The fit is scripted
-([evidence/g3_bresenham_fit.py](../evidence/g3_bresenham_fit.py)); the captured
+([evidence/g3_bresenham_fit.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g3_bresenham_fit.py)); the captured
 sets become the host-unit-test oracle (§8).
 
 **4.2 16-bit signed coordinates.** Because clipping is masking (§3.4/§4.4), the
@@ -257,7 +257,7 @@ coordinate parens is the ordinary minus token `$F2`, so the resident walk consum
   bitmaps as the oracle for the Bresenham point-set (both directions), the box edge/fill
   point-sets, and the STEP-chain arithmetic. Locks the math emulator-free — the crux-1
   de-risker, already prototyped in
-  [evidence/g3_bresenham_fit.py](../evidence/g3_bresenham_fit.py).
+  [evidence/g3_bresenham_fit.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g3_bresenham_fit.py).
 - **Teeth / anti-green-build:** confirm during bring-up that (a) perturbing the
   `2·err ≥ dx` threshold makes the shape cases fail, and (b) dropping the fetch-window
   settle in the LINE read path regresses the differential (the §2 G3-x race, the G2
@@ -300,10 +300,10 @@ the clip/teeth cases) → verify G1/G2 gates + `unit-test` still green → commi
 Method as arc §11 (KEYBUF-injection via [omsx_repl.py](../probes/lib/omsx_repl.py) on
 `Philips_VG_8020`; VRAM read back mid-`GOTO`-self with `vram_segs`; behavior via
 SCREEN-0-funnelled tags). Scripts:
-[g3_line_characterize.py](../evidence/g3_line_characterize.py),
-[g3_line_char2.py](../evidence/g3_line_char2.py),
-[g3_line_char4.py](../evidence/g3_line_char4.py),
-[g3_bresenham_fit.py](../evidence/g3_bresenham_fit.py). No ROM disassembly.
+[g3_line_characterize.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g3_line_characterize.py),
+[g3_line_char2.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g3_line_char2.py),
+[g3_line_char4.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g3_line_char4.py),
+[g3_bresenham_fit.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g3_bresenham_fit.py). No ROM disassembly.
 
 **11.1 Tokens / grammar** (stored-line crunch):
 - `LINE(0,0)-(10,10)` → `AF (28 …) F2 (28 …) 00` — `LINE`=`$AF`, `-`=`$F2`(minus).

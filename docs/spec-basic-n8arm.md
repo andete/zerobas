@@ -1,7 +1,7 @@
 # D-N8ARM — two knife files whose arms had stopped testing anything
 
-*2026-08-29. `evidence/ngram7_knives.py`, `ngram8_knives.py`,
-`ngram9_knives.py`, `ngram6_knives.py`, `ngram8_probe.py`, `knife_guard.py`,
+*2026-08-29. `evidence/ngram7_knives.py@75c35e018`, `ngram8_knives.py@75c35e018`,
+`ngram9_knives.py@75c35e018`, `ngram6_knives.py@75c35e018`, `ngram8_probe.py@75c35e018`, `knife_guard.py`,
 `tools/run_gates.py`. **No ROM change** — every finding here is about the
 apparatus, and two of them retired filed carve candidates.*
 
@@ -50,7 +50,7 @@ Three rows of the form `C$+"/"+A$` close it:
 
 ## 3. 🔴 K-N8A had been cutting a string that was not in the source
 
-`ngram8_knives.py`'s other arm looked for `jp nc,type_mismatch_error`. The
+`ngram8_knives.py@75c35e018`'s other arm looked for `jp nc,type_mismatch_error`. The
 shipped shape is `jp nc,sas_decline` — the `pop af` fix landed **after** the arm
 was written and the file was never re-run against the final source. It has
 printed `KNIFE BROKEN` ever since.

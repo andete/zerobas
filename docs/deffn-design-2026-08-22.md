@@ -1,7 +1,7 @@
 # DESIGN — `DEF FN` / `FN`: what the reference DOES, measured
 
 Status: **MEASUREMENT ONLY. No ROM byte changed.** 2026-08-22, from `84e080c`.
-Probe: [`evidence/deffn_scout.py`](../evidence/deffn_scout.py), rounds 5–10,
+Probe: [`evidence/deffn_scout.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deffn_scout.py), rounds 5–10,
 logs `evidence/deffn_round5.out` … `deffn_round10.out`. Boot-per-case, Philips
 VG-8020 + National CF-3300. **Both references agree on every scored row.**
 
@@ -449,9 +449,9 @@ restored to a byte-identical source and those same hashes afterwards.
 
 | suite | patches | knives |
 |---|---|---|
-| `paintbord_knives.py` | `basic/graphics.asm` | **4/4 EXACT** |
-| `paintmc_knives.py` | `sub/graphics.asm` | **4/4 EXACT** |
-| `paints2seed_knives.py` | `sub/graphics.asm` | **2/2 EXACT** |
+| `paintbord_knives.py@75c35e018` | `basic/graphics.asm` | **4/4 EXACT** |
+| `paintmc_knives.py@75c35e018` | `sub/graphics.asm` | **4/4 EXACT** |
+| `paints2seed_knives.py@75c35e018` | `sub/graphics.asm` | **2/2 EXACT** |
 
 **10 of 10, no knife going blind, no predicted set moving.** 🎯 And the two-ROM
 guard earned its place in passing: `paintmc`'s K-PM1 reports

@@ -7,7 +7,7 @@
       calbak, BASIC's STREND) and CRASHED there ([AE_biosformat_knife.out](../../evidence/AE_biosformat_knife.out)). Since 2026-11-27 hk_format_gate refuses
       (Cy = 1) unless zerobas BASIC's marker ZB_HOST is set ([AE_biosformat1.out](../../evidence/AE_biosformat1.out)). fmt_dos is no target: its work area is
       the TPA from $0100, which is the CALLER when a program calls $0147.
-      📏 **MEASURED FROM AN MSX-DOS PROGRAM (2026-12-04, D-FOREIGNBASIC step 2; evidence/xbiosfmt.py + biosfmt.asm,
+      📏 **MEASURED FROM AN MSX-DOS PROGRAM (2026-12-04, D-FOREIGNBASIC step 2; evidence/xbiosfmt.py@75c35e018 + biosfmt.asm,
         evidence/AE_biosfmt_cf.out, AE_biosfmt_nobasic.out):** FMTB.COM, run from AUTOEXEC.BAT, CALSLTs $0147 in the main
         ROM's slot. The CF-3300: the SAME dialogue as CALL FORMAT -- "Drive name? (A,B)", its four-line menu, "?", "Strike
         a key when ready", "Format complete" -- in MSX-DOS's SCREEN 1; it returns A = 0, carry clear, SP balanced

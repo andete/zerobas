@@ -133,7 +133,7 @@ future edit that an alias would silently apply to both sites).
 
 ## 5. And the dup-span family is now measured EMPTY at the cheap end
 
-[`evidence/nearspan_sweep.py`](../evidence/nearspan_sweep.py) asks the
+[`evidence/nearspan_sweep.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/nearspan_sweep.py) asks the
 question between `dupspan_indep` (byte-identical) and `clone_scout` (source-shape
 near-clones): **which spans are identical except at ONE byte?** That is the shape
 D-DUPSPAN's own carve had — fourteen `ld a,N / jp raise_error` tails differing
@@ -182,7 +182,7 @@ the run above is a single clean one from `rm -rf build`.
 ## 7. What the last 26 B is NOT
 
 `DEF FN` is **294 B against 268 B free** with this carve in
-(`evidence/deffn_measure_over.py` on `deffn-draft`: `__MEAS_PAGE1_END`
+(`evidence/deffn_measure_over.py@75c35e018` on `deffn-draft`: `__MEAS_PAGE1_END`
 `$8080`, 128 B past the ceiling, 102 B free low). **26 B**, from 350 B when the
 verb was written and 72 B when the eviction was built.
 

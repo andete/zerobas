@@ -56,11 +56,11 @@ Any other value of A does nothing. The program simply goes on after the call, on
 Measured on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
 timing jitter; [xchgcpu.asm](../../../probes/bios/spec/xchgcpu.asm),
 [evidence/AE_xchgcpu_tr.out](../../../evidence/AE_xchgcpu_tr.out), decoded by
-[evidence/xchgcpu_decode.py](../../../evidence/xchgcpu_decode.py); the boot:
+[evidence/xchgcpu_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xchgcpu_decode.py); the boot:
 [xtrboot.asm](../../../probes/bios/spec/xtrboot.asm), [evidence/AE_xtrboot_tr.out](../../../evidence/AE_xtrboot_tr.out);
 the memory side of DRAM mode: [xtrdram.asm](../../../probes/bios/spec/xtrdram.asm),
 [evidence/AE_xtrdram_tr.out](../../../evidence/AE_xtrdram_tr.out), decoded by
-[evidence/xtrdram_decode.py](../../../evidence/xtrdram_decode.py); the later cases:
+[evidence/xtrdram_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xtrdram_decode.py); the later cases:
 [xchgcpu2.asm](../../../probes/bios/spec/xchgcpu2.asm),
 [evidence/AE_xchgcpu2_tr.out](../../../evidence/AE_xchgcpu2_tr.out)
 ([decoded](../../../evidence/AE_xchgcpu2_tr_decoded.out), same decoder)).

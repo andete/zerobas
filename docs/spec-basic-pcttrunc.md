@@ -1,7 +1,7 @@
 # D-PCTTRUNC / D-VALUNDER — three defects in the float crunch, found by asking VAL's questions of the LITERAL
 
-*2026-08-30. `overflow/tkfloat.asm`. Probe `evidence/val_probe.py`; knives K-PT1 /
-K-PT2 / K-VU1 in `evidence/crunch_knives.py`.*
+*2026-08-30. `overflow/tkfloat.asm`. Probe `evidence/val_probe.py@75c35e018`; knives K-PT1 /
+K-PT2 / K-VU1 in `evidence/crunch_knives.py@75c35e018`.*
 
 ## 0. How they were found, which is the transferable part
 
@@ -114,10 +114,10 @@ the VAL activation. [[a-guard-witnessed-only-by-a-deferred-error]]
 
 ## 4. Verification
 
-`evidence/val_probe.py` — 93 rows over a VG-8020, a CF-3300 and zerobas.
+`evidence/val_probe.py@75c35e018` — 93 rows over a VG-8020, a CF-3300 and zerobas.
 Eleven rows moved to SAME here (five `%`, six exponent), with `0%`, `12%`,
 `0.07%` and `.007%` as the non-moving controls — the last two accidentally right
 before the fix and still right after it, which is what makes them controls for
 the clamp rather than for the truncation. Knife predictions and the measured sets are in
-`evidence/crunch_knives.py`; the full battery is `make gates` (under
+`evidence/crunch_knives.py@75c35e018`; the full battery is `make gates` (under
 `caffeinate`, D-NOSLEEP — the battery now holds its own assertion).

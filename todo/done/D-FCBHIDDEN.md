@@ -8,7 +8,7 @@
         entries with attribute 02h or 04h: TYPE HID.TXT, COPY HID.TXT C6.TXT, DEL HID.TXT / SYS.TXT all say "File not
         found" and the files stay. Ours types, copies and deletes them. With bit 7 set (DIR's search) every entry is
         returned, as on ours.
-      📏 **MEASURED (2026-12-18, [AE_fcbhid.out](../../evidence/AE_fcbhid.out), [fcbhid_probe.py](../../evidence/fcbhid_probe.py),
+      📏 **MEASURED (2026-12-18, [AE_fcbhid.out](../../evidence/AE_fcbhid.out), [fcbhid_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fcbhid_probe.py),
         [fcbhid.asm](../../evidence/fcbhid.asm)):** on the CF-3300, with the FCB's drive byte bit 7 CLEAR, an entry with
         attribute 02h (hidden) or 04h (system) is not there for FOPEN (FFh), SFIRST / SNEXT (skipped) or FDEL (FFh,
         the file stays); with bit 7 SET (80h, the default drive) all three find it. Read-only (01h) is no barrier: FOPEN
@@ -22,7 +22,7 @@
         over the hidden SYS.TXT: 00h, and the directory then holds TWO SYS.TXT entries (the hidden one untouched). A
         directory entry (10h) follows the same rule: SFIRST and FOPEN pass it by with 00h and find it with 80h (FOPEN
         opens it); COMMAND's DIR shows it as <DIR>, so DIR searches with 80h and drops 02h / 04h itself. Disk BASIC
-        ([AE_basfcbhid.out](../../evidence/AE_basfcbhid.out), [basfcbhid_probe.py](../../evidence/basfcbhid_probe.py)):
+        ([AE_basfcbhid.out](../../evidence/AE_basfcbhid.out), [basfcbhid_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/basfcbhid_probe.py)):
         FILES leaves them out; OPEN FOR INPUT, KILL and NAME give ERR 53.
       ✅ **FIXED (2026-12-18):** one rule for every search: a hidden, system or directory entry is seen only when the
         FCB's drive byte had bit 7; the volume label never. fcb_drv keeps bit 7 in DK_FCB_DRV under MSX-DOS (dsel_bdos

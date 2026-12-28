@@ -125,7 +125,7 @@
       ✅ **STEP 1 LANDED 2026-09-04 — THE ACCEPTANCE IS GATED.** All three probes
       are promoted, collected in `tools/run_gates.py`, pinned BY FACE
       (D-NAMEGATE) and **falsified by planting**
-      ([`evidence/ctlpool_knives.py`](../../evidence/ctlpool_knives.py), 9 cells,
+      ([`evidence/ctlpool_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/ctlpool_knives.py), 9 cells,
       9 as predicted):
 
           make stackpool-acceptance   probes/basic/basic_probe_stackpool.py   29 s

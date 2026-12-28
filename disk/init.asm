@@ -352,7 +352,7 @@ sr_store:
                 ; +1, the reserved top, follows a foreign claim of N bytes as +3 does ($DD0E - N on the CF-3300).
                 ; A program that restarts BASIC through $4022 keeps the top it left there: MemMan takes its memory by
                 ; lowering this word first, and the references build BASIC's memory below it.
-                ; Evidence: evidence/AE_wasize.md, evidence/basent_return_probe.py.
+                ; Evidence: evidence/AE_wasize.md, evidence/basent_return_probe.py@75c35e018.
                 call    basent_pending
                 cp      'B'
                 jr      z, sr_top_kept

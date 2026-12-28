@@ -44,7 +44,7 @@ statement taken from it gets a check on 2.20.
 
 ## First measurements
 
-[dos2k_start_probe.out](../evidence/dos2k_start_probe.out), made by [dos2k_start_probe.py](../evidence/dos2k_start_probe.py): typed lines in,
+[dos2k_start_probe.out](../evidence/dos2k_start_probe.out), made by [dos2k_start_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dos2k_start_probe.py): typed lines in,
 the text screen out; two runs were identical.
 
 | Kernel and machine | In the drive | What starts |
@@ -131,7 +131,7 @@ Where a measurement differs from System 2.00:
 `$F37D`, `EXTBIO`, `DISKVECT` (`$F323`) and `BREAKVECT` (`$F325`) only. The original MSXDOS2.SYS also calls the kernel at entries that no
 document names (`KDSK_VECT` and `KAB_VECT` are named, without an address). Ours must have them too, so their addresses and registers are needed before the
 kernel's memory layout is fixed. zerobas-dos did not need them; Joost let us measure them here ("Yes, measure it", 2026-12-26: the address and the registers of
-each entry). [dos2k_entry.out](../evidence/dos2k_entry.out), by [dos2entry.py](../probes/dos2/dos2entry.py): the original pairs 2.20 / 2.20, 2.30 / 2.30 and
+each entry). [dos2k_entry.out](../evidence/dos2k_entry.out), by [dos2entry.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/probes/dos2/dos2entry.py): the original pairs 2.20 / 2.20, 2.30 / 2.30 and
 2.30 / 2.31 (MSXDOS2.SYS / COMMAND2.COM) on each of the three kernels, two runs the same.
 
 | Address | When | Registers |
@@ -145,7 +145,7 @@ each entry). [dos2k_entry.out](../evidence/dos2k_entry.out), by [dos2entry.py](.
 - The addresses are the same on the three kernels and for all the pairs. MSXDOS2.SYS never writes page 0's mapper port itself: `$F37A` is where the paging happens.
 - `$F36B` and `$F37A` are in the table that ends at `$F37D`, of which our DOS 1 ROM already fills `$F368` and `$F36B`.
 - **The two vectors are words, at `$F300` and `$F302`.** MSXDOS2.SYS writes nine cells above HIMEM, and no others in these runs, the same on the three kernels
-  ([dos2k_vect.out](../evidence/dos2k_vect.out), by [dos2vect.py](../probes/dos2/dos2vect.py); Joost, 2026-12-26: "Yes, record them"):
+  ([dos2k_vect.out](../evidence/dos2k_vect.out), by [dos2vect.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/probes/dos2/dos2vect.py); Joost, 2026-12-26: "Yes, record them"):
 
   | Cells | MSXDOS2.SYS 2.20 | 2.30 | |
   |---|---|---|---|
@@ -283,7 +283,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 7 | The remaining calls: [file control blocks](../disk2/docs/fcb.md), [formatting, the RAM disk, drive letters](../disk2/docs/drives.md) (done) | all rows: `make dos2-check` |
 | 8 | [Disk BASIC 2](../disk2/docs/disk-basic.md) (done) | the typed sessions equal 2.20's on the same machine: `make dos2-check` |
 | 9 | [DOS 1 mode and the processor](../disk2/docs/start.md#on-a-turbo-r), the turbo R machines, double-byte names (done) | the start-up table above, on ours: `make dos2-check-turbor`, `dos2-check-kanji` |
-| 10 | Several disk interfaces together, two real drives on our MSX2 machines, and a disk cartridge with two drives (D-DOS2KDRIVES) | the combinations of [dos2drives.py](../probes/dos2/dos2drives.py) equal the real machines' |
+| 10 | Several disk interfaces together, two real drives on our MSX2 machines, and a disk cartridge with two drives (D-DOS2KDRIVES) | the combinations of [dos2drives.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/probes/dos2/dos2drives.py) equal the real machines' |
 
 Every step ends with its documentation pages, in the format of [disk/docs](../disk/docs/README.md).
 

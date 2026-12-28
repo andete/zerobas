@@ -18,7 +18,7 @@ The DRAW-clamp edit itself.
 * GREEN and UNMOVED: `dead_nodraw`, `ctl_draw_on`, `gate_clip_left` (the
   vacuous one — it CANNOT move, and if it does the rig is lying).
 * ALSO RED, as a knock-on: `draw_m_off` and `draw_left_down` in
-  `drawclamp_wa2.py`. With no clamp, GFX_X2/GFX_Y2 hold the raw target again,
+  `drawclamp_wa2.py@75c35e018`. With no clamp, GFX_X2/GFX_Y2 hold the raw target again,
   so `gdrw_gxpos` reports 300/250 and 65436/250 — the pre-fix values.
 * GREEN: `draw_up_off` (the START wins there and it is on screen either way).
 

@@ -9,7 +9,7 @@
 ; --- store_line: BC = the number, the text crunched in TOKBUF, DE behind its three zeros. The line of that number goes first;
 ; then, unless the text is empty, room is made and the new one written. An empty text for a line that is not there is ERR 8.
 ; Without room the old line is gone and the new one not there, as on the references.
-; Evidence: evidence/storeedge_probe.py.
+; Evidence: evidence/storeedge_probe.py@75c35e018.
 store_line:
                 ld      (DOT),bc
                 push    de                  ; [behind the text]

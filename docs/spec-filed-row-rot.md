@@ -23,7 +23,7 @@ have set up the fourth.
 ## 2. A stale entry and a mis-scored row kept each other alive
 
 The interesting part is not that the entry was stale. It is that
-`evidence/ngram15_probe.py` **went on printing `b.cvi … DIFF` after the fix
+`evidence/ngram15_probe.py@75c35e018` **went on printing `b.cvi … DIFF` after the fix
 landed**, for a completely different reason:
 
 | | VG-8020 | CF-3300 | zerobas |

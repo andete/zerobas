@@ -14,7 +14,7 @@
 ;
 ; No `ei`: measured on a real disk, KILL advances TIME the same with and without one; the verb
 ; takes ~33 ms and BASIC enables interrupts itself.
-; Evidence: evidence/xslot_kill_ei.py.
+; Evidence: evidence/xslot_kill_ei.py@75c35e018.
 hk_kill:
                 ; MS-BASIC's statement hook on any BASIC: HL = the text past KILL. fb_fname parses the
                 ; name (may raise 13 / 56 / 62); hkn_done ends the statement.
@@ -266,7 +266,7 @@ hkf_run:
 ; a plain local `call dskio`.
 ; Clean-room: own code; the FILES / LFILES measurements on the CF-3300 (oracle): disk/docs/hooks/H.FILE.md,
 ; Evidence.
-; Evidence: evidence/filesei_probe.py.
+; Evidence: evidence/filesei_probe.py@75c35e018.
                 ; The search is the kernel's SFIRST / SNEXT, as the CF-3300's FILES (evidence/AE_basdup.out): the
                 ; volume label, hidden and system files are not found, and a device name is (FILES "CON" lists
                 ; CON on both references; evidence/AE_filesdev.out). The search FCB is the parse's name block
@@ -461,5 +461,5 @@ clk_find:
                 ld      (CLK_FOUND), a
                 jr      clk_run
 ; Evidence: probes/disk/dskchg.asm, probes/disk/rndfcb.asm, evidence/bisect_A_inpquote.out,
-;   evidence/diskngram.py, evidence/dskchg_stock2.out, evidence/rndfcb_stock.out.
+;   evidence/diskngram.py@75c35e018, evidence/dskchg_stock2.out, evidence/rndfcb_stock.out.
 

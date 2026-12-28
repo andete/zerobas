@@ -256,7 +256,7 @@ can see everything that matters here — there is no excuse for a static-only pa
 mode-set init (`y=209`, pattern = plane, colour = **FORCLR**) — and differs in
 exactly one respect: it also **zeroes the x byte**, where the reference leaves it.
 So G7 brackets its `CHGMOD` with tenant ops 10/11, which snapshot the 32 x bytes
-and put them back (`evidence/g7_chgmod_init.py`).
+and put them back (`evidence/g7_chgmod_init.py@75c35e018`).
 
 **Two bugs survived to first run, both caught by the differential and invisible
 to host tests** — the arc's recurring lesson, again:

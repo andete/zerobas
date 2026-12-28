@@ -36,7 +36,7 @@ MSX1 [DSPFNK](../../bios/DSPFNK.md), [ERAFNK](../../bios/ERAFNK.md).
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubfnk.asm](../../../probes/bios/spec/xsubfnk.asm), [evidence/AE_xsubfnk_msx2.out](../../../evidence/AE_xsubfnk_msx2.out), decoded by [xsubfnk_decode.py](../../../evidence/xsubfnk_decode.py)). `[F n]` = that run's case n. Cases 4-11 and 13-19 fill ALL 128 KB of VRAM with an address-dependent pattern after CHGMOD and before the call, and count every byte that differs after it (a write of the byte the pattern already held is invisible). Every reading below is the same on all three references.
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubfnk.asm](../../../probes/bios/spec/xsubfnk.asm), [evidence/AE_xsubfnk_msx2.out](../../../evidence/AE_xsubfnk_msx2.out), decoded by [xsubfnk_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubfnk_decode.py)). `[F n]` = that run's case n. Cases 4-11 and 13-19 fill ALL 128 KB of VRAM with an address-dependent pattern after CHGMOD and before the call, and count every byte that differs after it (a write of the byte the pattern already held is invisible). Every reading below is the same on all three references.
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 

@@ -268,7 +268,7 @@ measure**; this row needed both fixes, and only the second one produced a number
 
 `evidence/trapsvc_probe.py` (7 rows × 3 machines, boot-per-case) →
 `evidence/trapsvc_probe.out`; `evidence/trapsvc_six.out` (the redesigned row,
-3 machines); `evidence/trapsvc_screen.py` → `evidence/trapsvc_six_zb.out`
+3 machines); `evidence/trapsvc_screen.py@75c35e018` → `evidence/trapsvc_six_zb.out`
 (the raw screen that read `Out of memory in 800`);
 `evidence/trapsvc_calib.py` → `evidence/trapsvc_calib.out` (2 knives × 7
 rows, 3 clean builds). Predictions written before the matrix:
@@ -297,7 +297,7 @@ the 2.
 
 §6 declined the fix and ranked three options on a premise nobody had measured:
 that the reference **reclaims** the abandoned dispatch, so zerobas's cap is a
-leak the reference does not have. `evidence/trapdepth_probe.py` measures it.
+leak the reference does not have. `evidence/trapdepth_probe.py@75c35e018` measures it.
 
 ### The reference leaks at the same rate we do
 
@@ -446,7 +446,7 @@ The frame layout follows from the rows rather than from taste:
 
 ### The same thing in a program a person would write
 
-[`evidence/ctlpool_demo.py`](../../evidence/ctlpool_demo.py) runs this on all
+[`evidence/ctlpool_demo.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/ctlpool_demo.py) runs this on all
 three machines — a `NEXT` that belongs to a `FOR` opened before the `GOSUB` it
 now sits inside:
 
@@ -510,7 +510,7 @@ is not a shared quantity — the same rule `basic_probe_clearpool.py` states for
 *between the two references, where it means something* — that pinning HIMEM makes
 them agree exactly.
 
-### The knives, `evidence/ctlpool_knives.py` — 9 cells, 9 as predicted
+### The knives, `evidence/ctlpool_knives.py@75c35e018` — 9 cells, 9 as predicted
 
 | knife | `stackpool` | `trapdepth` | `ctlcross` |
 |---|---|---|---|
@@ -540,7 +540,7 @@ before it.
 ~4080 frames, 7.0 B/frame, linear in `CLEAR`, the two machines agreeing once
 HIMEM is pinned. That is an inference from a behaviour, and it never asked the
 machine where the stack **is**. MSX publishes the answer, so on 2026-09-04
-(`evidence/ctlstack_probe.py`) the inference was replaced by a reading.
+(`evidence/ctlstack_probe.py@75c35e018`) the inference was replaced by a reading.
 
 The system variables are documented (MSX2 Technical Handbook / MSX Assembly Page
 `map.grauw.nl`; already named in `basic/sysvars.inc TOKMAX_BODY` and `CAS_IN_MODE`) and BASIC
@@ -627,7 +627,7 @@ A third independent route to the same 7.0, and the one that answers *"are we
 working the same way as the oracles?"* directly. §14 put the reference's control
 frames in the `STKTOP..STREND` gap — which is the memory `FRE(0)` reports. So
 nesting a `GOSUB` must visibly shrink `FRE(0)`. Measured 2026-09-04,
-`evidence/ctlfre_probe.py`; each row reads `[FRE(0)@top − FRE(0)@depth N, ERR]`.
+`evidence/ctlfre_probe.py@75c35e018`; each row reads `[FRE(0)@top − FRE(0)@depth N, ERR]`.
 
 | row | VG-8020 | CF-3300 | zerobas |
 |---|---|---|---|
@@ -685,7 +685,7 @@ not.** zerobas computes the reference's stack top and then puts nothing there.
 asks the same of the interpreter's **own** recursion, because on the reference
 both live on one Z80 stack — so if evaluator nesting also comes out of that pool,
 `CLEAR` bounds **both** depths with one number. Measured 2026-09-04,
-`evidence/evaldepth_probe.py`. Each row reads `[FRE(0)@shallow − FRE(0)@deep,
+`evidence/evaldepth_probe.py@75c35e018`. Each row reads `[FRE(0)@shallow − FRE(0)@deep,
 ERR]`; the instrument is a chain of `DEF FN`s (`FNE`→`FND`→…→`FNA`, whose body is
 `FRE(0)`), the one evaluator recursion whose depth is countable from BASIC.
 
@@ -890,7 +890,7 @@ leave the scalar one untested — which knife K-CL1 proves.
 
 ### 🔴 The knives scored 0/3 first, and found two defects in the gate
 
-`evidence/ctllim_knives.py` removes a refresh — the real failure, not a proxy.
+`evidence/ctllim_knives.py@75c35e018` removes a refresh — the real failure, not a proxy.
 The first matrix reddened **nothing**:
 
 1. **The hooks cover for each other.** `CTLLIM` is recomputed from scratch by

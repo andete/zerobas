@@ -31,7 +31,7 @@ Three published cells ([basic/sysvars.inc](../basic/sysvars.inc)) describe it:
 
 Every frame starts with a token: `$82` (`FOR`) or `$8D` (`GOSUB`). A search starts at `SAVSTK` and goes up by the size of each frame it passes; the zero word is neither token and ends it. Each statement starts with `SP` two below `SAVSTK`, its one word being the return to the run loop, at every depth. That, the frames' order and the tokens are the same on the VG-8020, the CF-3300 and the NMS 8250 ([evidence/frames_probe.out](../evidence/frames_probe.out)).
 
-`STKTOP` is the file-block table's base less the string space: `min(HIMEM, text ceiling) - (MAXFILES+1) * 267 - 2 - string space`. The references use the same arithmetic, measured on the VG-8020 and the CF-3300 ([evidence/ctlstack_probe.py](../evidence/ctlstack_probe.py)): `CLEAR n` lowers it by exactly the change in `n`, `CLEAR n,addr` puts it at `addr - 269 - MAXFILES * 267 - n`, and each `MAXFILES` channel moves it by 267.
+`STKTOP` is the file-block table's base less the string space: `min(HIMEM, text ceiling) - (MAXFILES+1) * 267 - 2 - string space`. The references use the same arithmetic, measured on the VG-8020 and the CF-3300 ([evidence/ctlstack_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/ctlstack_probe.py)): `CLEAR n` lowers it by exactly the change in `n`, `CLEAR n,addr` puts it at `addr - 269 - MAXFILES * 267 - n`, and each `MAXFILES` channel moves it by 267.
 
 `SAVSTK` is also the variables' ceiling, so a new variable or array cannot grow into live frames, and `FRE(0)` counts from it: every live frame lowers it by the frame's size, 7 bytes per `GOSUB` and 25 per `FOR`.
 
@@ -111,7 +111,7 @@ How deep it can go. Nothing counts abandoned dispatches; the leak ends when the 
 
 What clears it:
 
-- `RUN`, `NEW`, `CLEAR` and `MAXFILES = n`: `clear_vars` calls `ctl_reset` and then `trap_init`, which disarms every trap. A killed trap cannot come back through a stale frame ([evidence/clrarm_probe.py](../evidence/clrarm_probe.py), measured on the VG-8020: an armed `ON INTERVAL` fires 0 times after `CLEAR`).
+- `RUN`, `NEW`, `CLEAR` and `MAXFILES = n`: `clear_vars` calls `ctl_reset` and then `trap_init`, which disarms every trap. A killed trap cannot come back through a stale frame ([evidence/clrarm_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clrarm_probe.py), measured on the VG-8020: an armed `ON INTERVAL` fires 0 times after `CLEAR`).
 - Storing or deleting a program line drops the frames but not the trap table.
 - `Out of memory` drops the frames and leaves entries in service.
 
@@ -127,7 +127,7 @@ Errors:
 - **`NEXT without FOR` (ERR 1)** and **`RETURN without GOSUB` (ERR 3)**: section 3.
 - No separate "stack overflow" error exists.
 
-`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](../evidence/ctlfre_probe.py). Here `FRE(0)` is the stack pointer less `STREND`, as it is there, so each live frame lowers it by its size, and so does what an expression has waiting ([spec-basic-frelive.md](spec-basic-frelive.md)).
+`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/ctlfre_probe.py). Here `FRE(0)` is the stack pointer less `STREND`, as it is there, so each live frame lowers it by its size, and so does what an expression has waiting ([spec-basic-frelive.md](spec-basic-frelive.md)).
 
 Evaluator and `DEF FN` depth meet the frames only at the floor. Expression recursion runs on the same stack below them and is refused against `STREND + STK_EVAL_RESERVE` by `stk_guard`, as [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md) describes. A nested `DEF FN` call saves its block below `SP` (`ev_fn` in basic/deffn.asm) under the same reserve, and refuses with ERR 7. No separate nesting cap exists; unbounded `DEF FNA(X)=FNA(X)` ends in Out of memory.
 

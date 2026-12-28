@@ -90,14 +90,14 @@
       D-ALIASWCELL's write probe re-run
       ([`dsklocal_aliaswrite.out`](../../evidence/dsklocal_aliaswrite.out)): DSKI$ /
       DSKO$ with an OUTPUT file open CLEAN, as before. 🔪
-      [`dsklocal_knife.py`](../../evidence/dsklocal_knife.py) ->
+      [`dsklocal_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dsklocal_knife.py) ->
       [`dsklocal_knife.out`](../../evidence/dsklocal_knife.out): K-DL1 (hk_dsk's read
       cut, byte-neutral) -> dir, boot AND dsko diverge (🔮 "dir, boot": partial
       MISS -- `dsko` reads the sector with DSKI$ before writing it back, so it
       witnesses the read too). Keyword pages DSKI$ / DSKO$ and
       docs/spec-basic-dskio.md updated; examples re-run.
       📏 **S10.D's FIRST MEASUREMENT (2026-10-15): GET / PUT CROSS H.DGET, PER
-      RECORD** ([`getputhook_probe.py`](../../evidence/getputhook_probe.py) ->
+      RECORD** ([`getputhook_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/getputhook_probe.py) ->
       [`getputhook_run.out`](../../evidence/getputhook_run.out); the D-CHANHOOK
       entry counter on every published hook slot, CF-3300, 1 record against 40):
       GET and PUT enter the SAME three cells once per record -- `$FE80` H.DGET
@@ -110,7 +110,7 @@
       they share H.DGET, alongside H.GETP and the bare $FE53. zerobas claims none
       of $FE4E / $FE80.
       📏 **S10.D's SECOND MEASUREMENT (2026-10-15): WHAT H.DGET RECEIVES -- THE
-      RECORD NUMBER IS NOT EVALUATED YET** ([`dget_probe.py`](../../evidence/dget_probe.py)
+      RECORD NUMBER IS NOT EVALUATED YET** ([`dget_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dget_probe.py)
       -> [`dget_run.out`](../../evidence/dget_run.out), [`dget_run2.out`](../../evidence/dget_run2.out),
       [`dget_run3.out`](../../evidence/dget_run3.out); a breakpoint on the RAM hook
       cells $FE80 / $FE4E / $FE53 on the CF-3300, logging registers, 8 stack
@@ -195,7 +195,7 @@
       vestigial veneers and orphan `ret`s (bytes move: bdos-acceptance), the
       tool's pin classes; (b) BSAVE-to-disk, measured on the CF-3300 first (~130 B of
       disk.rom for ~312 B of sub page 1, estimated) -- 📏 its hook MEASURED
-      2026-10-15 ([`bsave_hook_probe.py`](../../evidence/bsave_hook_probe.py) ->
+      2026-10-15 ([`bsave_hook_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bsave_hook_probe.py) ->
       [`bsave_hook_run.out`](../../evidence/bsave_hook_run.out), CF-3300, entry
       counts on every hook slot + a guarded register log): BSAVE enters $FE5D
       exactly once (HIT), never $FE71 (HIT), no claimed cell per byte (HIT), the
@@ -210,7 +210,7 @@
       (c) S10.C into the pooled
       corridor; (d) S10.E. Also found: the sub tenant `t_fia_walked` (148 B, sub
       page 1) has no sender since S10.B moved APPEND.
-      📏 **S10.C STEP C0 MEASURED (2026-10-15)** ([`s10c_hook_probe.py`](../../evidence/s10c_hook_probe.py)
+      📏 **S10.C STEP C0 MEASURED (2026-10-15)** ([`s10c_hook_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/s10c_hook_probe.py)
       -> [`s10c_hook_run.out`](../../evidence/s10c_hook_run.out), CF-3300, entry
       counts per hook slot, deltas against a quiet baseline): OPEN FOR INPUT
       enters $FE4E $FE58 $FE5D $FEB2 $FEB7 (and $FE62 at its CLOSE); a missing
@@ -248,7 +248,7 @@
       + ctl_put at the first, ex_new / end_line_end + diskslot_test at the
       second, eval_addr into $3297's old 2 B pad, each original kept as the ELSE
       arm): `make pin-check` waste 6 -> 4 B, and its budget tightened to 4.
-      ⏱ SPEED, MEASURED ([`seqin_speed_probe.py`](../../evidence/seqin_speed_probe.py):
+      ⏱ SPEED, MEASURED ([`seqin_speed_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/seqin_speed_probe.py):
       LINE INPUT # over a 16 400 B file, TIME in frames): CF-3300 1694, C1 1677
       ([`seqin_speed_c1.out`](../../evidence/seqin_speed_c1.out)), the build before
       it 960 ([`seqin_speed_head.out`](../../evidence/seqin_speed_head.out)) -- the
@@ -285,7 +285,7 @@
           reclaims strings (descriptor cost, when space comes back), then a
           smaller design that matches it.
           📏 **MEASURED 2026-10-21: THE VG-8020's COLLECTOR IS QUADRATIC, OURS IS
-          ~FLAT.** [`gctime_probe.py`](../../evidence/gctime_probe.py) times one
+          ~FLAT.** [`gctime_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/gctime_probe.py) times one
           `FRE("")` (it compacts first) in TIME ticks over N live 8-byte strings
           ([`gctime_run.out`](../../evidence/gctime_run.out)):
           | N | VG-8020, garbage between | VG-8020, none | zerobas |

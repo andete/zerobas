@@ -90,12 +90,12 @@ boot_rd:
 ; Entry DE = the FCB (the kernel's copy). Exit as the CF-3300's at its return address, under both Microsoft's and
 ; zerobas-dos's MSXDOS.SYS: A as it came in (the $25 a program sees under Microsoft's is its dispatcher's A), F 0,
 ; BC 2, DE 0, HL 1, IX and IY kept; $F306 left as it is (a DOS that finds it still set returns HL := B, A).
-; Evidence: evidence/setrnd_probe.py, evidence/SETRND_exit.out.
+; Evidence: evidence/setrnd_probe.py@75c35e018, evidence/SETRND_exit.out.
 setrnd_body:
                 push    af                  ; the entry A
                 ; r2 = RS's low byte / 2 and r3 = 0, not the 16-bit RS / 2: on the CF-3300 RS = $0181 / $0200 / $0400 / $1234 / $FFFF give
                 ; r2 = $40 / 0 / 0 / $1A / $7F and r3 = 0 every time.
-                ; Evidence: evidence/setrnd_rs_probe.py.
+                ; Evidence: evidence/setrnd_rs_probe.py@75c35e018.
                 ld      hl, 14
                 add     hl, de
                 ld      a, (hl)
@@ -124,7 +124,7 @@ setrnd_body:
 ;
 ; The count is the kernel's GETALLOC (getalloc_body, fcf_count over the image the mount just loaded), so DSKF never
 ; leaves the slot.
-; Evidence: evidence/kwt3_dskfchk.py.
+; Evidence: evidence/kwt3_dskfchk.py@75c35e018.
 hk_dskf:
                 ; MS-BASIC's convention on any BASIC: the drive comes evaluated in DAC+2 (VALTYP 2; measured on the VG-8020), the
                 ; count goes back there, errors through ERROR.
@@ -438,7 +438,7 @@ rh_init:
                 ld      (DOSVER), a
                 ret
 ; dpb_boot_b: INIT, right after drive A's GETDPB: drive B's DPB at $F1AA from the same mount -- the
-; CF-3300 has both DPBs built at boot (dpbb_probe.py: B = A's fields, +0 = 1). One physical drive, so B
+; CF-3300 has both DPBs built at boot (dpbb_probe.py@75c35e018: B = A's fields, +0 = 1). One physical drive, so B
 ; starts as the disk A just read. Out: DSK_CURDRV = 0 again (A holds the drive).
 dpb_boot_b:
                 ld      a, 1

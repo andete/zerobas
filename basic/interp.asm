@@ -537,7 +537,7 @@ ms_linker:                                  ; $4253
 ; --- skip_spaces: advance HL past spaces, TABs and LFs ---------------------
 ; The VG-8020 skips all three between the words of a program: a listing written in an
 ; editor may be indented with TABs. A = the byte there, with `cp ' '`'s flags.
-; Evidence: evidence/rst_scout.py, evidence/tabs.out.
+; Evidence: evidence/rst_scout.py@75c35e018, evidence/tabs.out.
 skip_spaces:
                 ld      a,(hl)
                 cp      10+1
@@ -636,7 +636,7 @@ raise_error:
                 ; so a stale PRMLEN would leave later references to a formal's
                 ; name reading a dead slot. Free of register cost: record_errline
                 ; clobbers A anyway and rerr_msg below reloads it from (ERRFLG).
-                ; Evidence: evidence/deffn_knives.py.
+                ; Evidence: evidence/deffn_knives.py@75c35e018.
                 call    fn_none             ; (the saved ones went with the stack)
                 call    record_errline
 ; --- raise_again: the trap decision, ERRFLG and ERRLIN already set. `ON ERROR GOTO 0` inside a handler

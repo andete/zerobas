@@ -3,7 +3,7 @@
       🤖 **AUTONOMOUS** — the OUTPUT is a LIST for Joost to rule on (drop / merge / move to a
       daily sweep, as kwtime / kwram were); nothing is removed automatically.
       📏 **STEP 1, THE CENSUS (2026-11-01, zero emulator time):**
-      [`suite_census.py`](../../evidence/suite_census.py) ->
+      [`suite_census.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/suite_census.py) ->
       [`suite_census.out`](../../evidence/suite_census.out). Of 252 suites with >= 20 logged gate
       runs (1777 logs), 157 never went red in one (a red that came back green on its serial
       retry counts as a flake) -- 48% of the summed suite seconds. 27 of the most expensive
@@ -13,7 +13,7 @@
       saved logs are the runs someone kept; some knife scripts print their own red rows
       instead of failing through make; never red can mean "guards something nobody broke".
       📏 **STEP 2a, DONE 2026-11-01 -- EVERY MEASURED SUITE CATCHES A KNIFE IN ITS OWN
-      SUBJECT: 18 / 18** ([`suitesweep_knives.py`](../../evidence/suitesweep_knives.py) ->
+      SUBJECT: 18 / 18** ([`suitesweep_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/suitesweep_knives.py) ->
       [`suitesweep_knives.out`](../../evidence/suitesweep_knives.out); one same-length instruction
       per suite, designed by a read-only study, every anchor unique, every plant moved the
       ROM hashes, base restored byte-identical): math, ifsem, width, lineerr, arrdim, nodisk,
@@ -37,8 +37,8 @@
       committed -- it is per-machine state), which gates-plan reads for its "due"
       line. Step 2b (redundancy) stays open, for a quiet day / overnight.
       📏 **SIDE FINDING (same day): a docs-only commit is SCOPED, not STATIC, because every
-      TODO edit rewrites cited line numbers inside evidence/missop3_probe.py,
-      playop_probe.py and revertsweep.py** -- the planner then schedules their emulator
+      TODO edit rewrites cited line numbers inside evidence/missop3_probe.py@75c35e018,
+      playop_probe.py@75c35e018 and revertsweep.py@75c35e018** -- the planner then schedules their emulator
       suites (~9 min) for a comment change. Every TODO commit today paid it. ✅ **FIXED
       2026-11-01**: tools/pick_gates.py `drop_citation_only` -- a .py / .tcl whose diff
       against HEAD is only `TODO(-done).md:<n>` numbers (removed == added once normalised)

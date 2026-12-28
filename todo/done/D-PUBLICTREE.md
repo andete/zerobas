@@ -8,7 +8,7 @@
       (e.g. `evidence/`) and mark it generated in `.gitattributes`; and tidy the top level.
       📏 FOUND 2026-12-05: the top level tracks `zerobas-main-eu.ips` / `.bps` (66 references outside scratchpad/,
       Makefile and CI among them -> e.g. `dist/`); five untracked `scrbaud_*` build logs at the root came from
-      `evidence/scrbaud_knives.py` -> `knife_guard.build(tag)` writing into the current directory -- a temp-root
+      `evidence/scrbaud_knives.py@75c35e018` -> `knife_guard.build(tag)` writing into the current directory -- a temp-root
       leak `make temp-root-check` did not see (fix the writer, then extend the check).
       ➡️ STEPS: (1) the citation graph: which scratchpad/ files are referenced from anywhere tracked outside
         scratchpad/ (and transitively by those); (2) archive the rest (a tag or branch first, so history keeps them;
@@ -73,4 +73,4 @@
         knife_guard's logs under the temp root and a temp-root-check rule for that shape (33f47d012); evidence/
         marked generated in .gitattributes. All static gates GREEN.
         Not covered by the header: omsx_run.py --out, the tape and binary writers, probes that drive openMSX
-        without omsx_repl. evidence/filesguard_knife.py still names a relative scratchpad/ log path (frozen bytes).
+        without omsx_repl. evidence/filesguard_knife.py@75c35e018 still names a relative scratchpad/ log path (frozen bytes).

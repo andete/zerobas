@@ -47,7 +47,7 @@
       `SPRITE` was taken first because a sprite collision is reachable from pure
       BASIC, so it needed no device at all. ~~**1 of 4 converted.**~~
       🟢 **`STOP` CONVERTED 2026-09-05 — 2 of 4 — AND IT DOES NOT REPRODUCE**
-      ([`evidence/clrtrapstk_stop_probe.py`](../../evidence/clrtrapstk_stop_probe.py),
+      ([`evidence/clrtrapstk_stop_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clrtrapstk_stop_probe.py),
       [`.out`](../../evidence/clrtrapstk_stop.out)). Same 2×2, driven through
       `basic_probe_stop_trap.run()` (imported, not copied — a second copy would
       sit outside `make latch-check` and re-open the delivery race that gate
@@ -78,7 +78,7 @@
       that *"the index is a parameter, so all five behave alike"* is too strong:
       two verbs through the same routine gave different answers.
       🟢 **`STRIG` CONVERTED THE SAME DAY — 3 of 4 — AND IT AGREES TOO**
-      ([`evidence/clrtrapstk_strig_probe.py`](../../evidence/clrtrapstk_strig_probe.py),
+      ([`evidence/clrtrapstk_strig_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clrtrapstk_strig_probe.py),
       [`.out`](../../evidence/clrtrapstk_strig.out)). Same 2×2 plus the same positive
       control, through `basic_probe_strig_trap.run()` (imported; trigger 0 IS the
       SPACE key, matrix row 8 bit 0). All four cells **1/1**, `c.twofire` **2/2**.
@@ -95,7 +95,7 @@
       the SPRITE divergence is still NOT established and is deliberately not
       guessed at** [[a-mechanism-inferred-from-one-observation]].
       🟢 **`KEY` CONVERTED THE SAME DAY — 4 of 4, THE CONVERSION IS COMPLETE, AND
-      IT AGREES** ([`evidence/clrtrapstk_key_probe.py`](../../evidence/clrtrapstk_key_probe.py),
+      IT AGREES** ([`evidence/clrtrapstk_key_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clrtrapstk_key_probe.py),
       [`.out`](../../evidence/clrtrapstk_key.out)). Same 2×2, same positive control,
       through `basic_probe_key_trap.run()` (imported; F1 is matrix row 6 bit 5).
       All four cells **1/1**, `c.twofire` **2/2**. The windows are
@@ -250,7 +250,7 @@
       CORPUS.** `clrtrapstk_{sprite,key,stop,strig}.py` →
       `clrtrapstk_{…}_probe.py` via `git mv`, with all five reference sites
       updated (this file, `spritestate_probe.py`'s import,
-      `clrtrapstk_stop_probe.py`'s own header, `basic_probe_trapsvc.py`,
+      `clrtrapstk_stop_probe.py@75c35e018`'s own header, `basic_probe_trapsvc.py`,
       `basic_probe_sprite_trap.py`). **Sweep corpus 53 → 57**;
       `check_citation_paths` reads 611 cited paths, all resolving.
       🟢 **AND THE SWEEP THEN ADJUDICATED THEM: all four `clean`, 0 UNFILED, 0 NO

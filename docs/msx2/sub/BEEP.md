@@ -39,7 +39,7 @@ On the FS-A1GT and FS-A1ST: every case writes the same PSG sequence as on the FS
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbeep.asm](../../../probes/bios/spec/xsubbeep.asm), [evidence/AE_xsubbeep_msx2.out](../../../evidence/AE_xsubbeep_msx2.out), decoded by [xsubbeep_decode.py](../../../evidence/xsubbeep_decode.py)).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbeep.asm](../../../probes/bios/spec/xsubbeep.asm), [evidence/AE_xsubbeep_msx2.out](../../../evidence/AE_xsubbeep_msx2.out), decoded by [xsubbeep_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubbeep_decode.py)).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 
@@ -58,7 +58,7 @@ EI, MODE := $0B (as at boot) just before; 24: the same with MODE left as found (
 the VDP's 50 / 60 Hz bit (R#9 bit 1) flipped in the VDP only; 26: the same with RG9SAV flipped too (both restored
 after the call). Port C is recorded just before the call, at return and after the tail. Every OUT to $A1 except R15's is timed (`@psglog`;
 the timer interrupt writes R15 $8F / $CF every frame and nothing else, seen in an unfiltered first run).
-`xsubbeep_decode.py --cmp` compares the three references' write sequences.
+`xsubbeep_decode.py@75c35e018 --cmp` compares the three references' write sequences.
 
 **Interface.**
 - Called through EXTROM / SUBROM with IX = $017D [P A1]. No input, no output; all registers may
@@ -132,4 +132,4 @@ BP-9 (EXTROM and $00C0 only), BP-12, BP-15 (R7 preset $47, cases 18-21), BP-16 (
 | BP-13 | block 2 register 0 (the ID) other than $A | — | whether the call checks the block's ID before using register 10 |
 | BP-14 | sound 01 on the FS-A1WSX with its turbo (5.37 MHz) on | — | a CPU-cycle loop (the sound ~1/3 shorter) against a time base independent of the CPU clock (unchanged); BP-16 rules out the VDP's frames |
 
-The runs of C-BIOS: [AE_xsubbeep_c.out](../../../evidence/AE_xsubbeep_c.out), [xsubbeep_cmp.py](../../../evidence/xsubbeep_cmp.py).
+The runs of C-BIOS: [AE_xsubbeep_c.out](../../../evidence/AE_xsubbeep_c.out), [xsubbeep_cmp.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubbeep_cmp.py).

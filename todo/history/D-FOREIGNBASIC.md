@@ -334,7 +334,7 @@
         (SAVSTK, NEWSTT through hk_fn_exit's RDPRIM tail) 12 B = **252 B**; zerobas's ex_kill becomes `call zb_chrgtr /
         call H_KILL / jp gb_illegal` and hk_kill raises its own 53 / 64 / DISKOP_ERR. The disk ROM has **233 B** in runs
         (0x00 >= 8 B): $4BA5 132, $4692 40, $502E 32, $437E 20, $7598 13 (`toupper equ hkn_up`, the same 9 bytes --
-        evidence/diskngram.py), and fb_83 alone is bigger than the biggest run. ➡️ NEXT, as one slice: (1) defragment --
+        evidence/diskngram.py@75c35e018), and fb_83 alone is bigger than the biggest run. ➡️ NEXT, as one slice: (1) defragment --
         move dout_row_b + a0_ix -> $4692, dwr_secidx -> $502E, dout_slot0 -> $437E, fw_refuse -> $7598 (each checked for
         fall-through / jr reach first), which grows the $4C29 run to ~220 B; (2) fold fb_parse into fb_83's hole
         (fall-through, 56 raised once in fb_fname: ~8 B); (3) convert NAME, FILES and COPY to the same convention in the
@@ -454,7 +454,7 @@
         the RAM hook cells, a VRAM sample per step -- never a reference PC); then do exactly that, with the reference's
         TEXT (`Disk BASIC version 1.0`, replacing zerobas's own `zerobas Disk BASIC` -- D-DOSBASIC's choice yields to
         this ruling).
-      📏 **MEASURED: HOW THE REFERENCE PRINTS ITS LINE (2026-12-03, evidence/xbanner.py; the VG-8020 + NMS 1200 --
+      📏 **MEASURED: HOW THE REFERENCE PRINTS ITS LINE (2026-12-03, evidence/xbanner.py@75c35e018; the VG-8020 + NMS 1200 --
         evidence/AE_banner_nms_all.out, AE_banner_nms_ret12.37.out, AE_banner_nms_ret12.71.out):** a breakpoint on every
         hook CELL logs each entry with A (H.CHPU's A is the character), in a window around the banner. BASIC prints its
         banner one character at a time through $FEE4 / $FEDF then H.CHPU; after "Bytes free" and its line break come
@@ -475,7 +475,7 @@
         interrupt: TTYPOS, the cursor (CSRX / CSRY), JIFFY (low byte +20, high byte +1). So the reference's condition is
         stateless and tied to WHERE BASIC was interrupted -- a reference PC, which the clean room forbids. (A dump that
         reached into the NMS 1200's own claimed RAM printed what looks like its RAM-resident code: deleted, unused, and the
-        dump mode removed from evidence/xbanner.py.)
+        dump mode removed from evidence/xbanner.py@75c35e018.)
         🧭 **JOOST: use H.STKE** -- the published "run once BASIC is up" hook (MSX2 TH: a disk ROM's INIT sets H.STKE; the
         msx.org cartridge guide) -- which on the VG-8020 + NMS 1200 fires right AFTER the reference's line and before
         "Ok": the same screen order. 🔴 **BLOCKED ON A BOOT-ORDER DIVERGENCE (evidence/AE_banner_zbext.out):** with OUR
@@ -484,7 +484,7 @@
         banner would print before BASIC's own on a foreign BASIC. ➡️ FIRST measure and fix that order (our H.RUNC phase
         2 drives MS-BASIC's start-up differently -- docs/concepts/disk-rom-host.md), THEN the banner from H.STKE, once,
         the hook put back to RETs, text "ZB Disk BASIC 1.0"; zerobas's private $7F7C call from main goes.
-      📏 **THE BOOT ORDER, MEASURED (2026-12-03, Joost: "measure the boot order"; evidence/xbanner.py's hook sweep now
+      📏 **THE BOOT ORDER, MEASURED (2026-12-03, Joost: "measure the boot order"; evidence/xbanner.py@75c35e018's hook sweep now
         logs SP, FILTAB, both FCBs' first bytes and PPI port C -- a pointer below $8000 or one that wraps is NOT followed):**
         (1) 🟢 **THE 10 s GAP WAS OURS, AND IS FIXED.** After our last claim FCB #0 / #1 held $FF (the RAM's power-on fill)
         as their MODE byte; when H.RUNC returned, MS-BASIC's start-up closed both as open files -- H.GEND ($FEC6, A=2)
@@ -504,7 +504,7 @@
         (it prints before BASIC's INITXT + banner). 🧭 **JOOST 2026-12-03: "Defer banner till later."**
         ⚠️ Two clean-room slips by the probe, scrubbed and guarded: a stale FILTAB pointer led into the reference disk
         ROM's page 1 ($5FEA, 10 bytes printed) and one wrapped past $FFFF into page 0 (5 bytes); neither used.
-      📏 **THE HAND-OVER, MEASURED TO THE CLEAN-ROOM LINE (2026-12-03, Joost: "we're so close"; xbanner.py modes BUF /
+      📏 **THE HAND-OVER, MEASURED TO THE CLEAN-ROOM LINE (2026-12-03, Joost: "we're so close"; xbanner.py@75c35e018 modes BUF /
         BUFW / WAW / STKW / STKR -- stack watchpoints log address, time, SP, IFF ONLY, never the value, a PC):**
         (4) H.CHPU is not claimed by the reference (its cell stays $C9). (5) During its H.RUNC work (7.84 s, SP ~$C200,
         IFF 0) it writes `RUN"AUTOEXEC.BAS` to BUF+10 ($F568) -- cut to `RUN` when the file is missing -- and BASIC
@@ -573,7 +573,7 @@
         🎯 The 2026-12-03 commit's "in direct mode too" held then -- the hand-over came a day later. The step-1b
         commit's own readings typed no error: no row that could reach it -- the gap this suite closes.
       📏 **STEP 2, THE ONE MEASURING RUN (2026-12-04; Joost: "do step 2"; [`xstep2.py`](https://github.com/andete/zerobas/blob/0ff4c84aece7/scratchpad/xstep2.py), AE_step2_basic.out,
-        AE_step2_basic2.out, AE_step2_format.out; xbiosfmt.py, AE_biosfmt_*.out):** the VG-8020 + NMS 1200, the CF-3300
+        AE_step2_basic2.out, AE_step2_format.out; xbiosfmt.py@75c35e018, AE_biosfmt_*.out):** the VG-8020 + NMS 1200, the CF-3300
         and zerobas DISK, screens and work-area cells.
         DSKI$ / DSKO$ (slice B's contract): `DSKI$(d,s)` reads the sector into the buffer at (&HF351) and returns an
         EMPTY string (LEN 0) on all three; (&HF351) = EB97 / EB95 / EB95. `DSKO$ d,s` writes that buffer (a pattern

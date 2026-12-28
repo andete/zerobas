@@ -30,7 +30,7 @@ var_find_typed:
 ; --- var_alloc_or_find: the same, but a missing variable is made, with the value 0 ---
 ; out: CF and HL = the entry. No room raises Out of memory with nothing changed.
 ; Keeps BC, IX. Clobbers A, DE, HL.
-; Evidence: evidence/edges_rank.py.
+; Evidence: evidence/edges_rank.py@75c35e018.
 var_alloc_or_find:
                 call    var_find_typed
                 ret     c
@@ -141,7 +141,7 @@ ary_after:
 
 ; getypr -- RST 28h, the published MSX BIOS GETYPR: the type of the value in DAC (VALTYP,
 ; $F663 = FACTYP) in the FLAGS: integer M, string Z, single PO, double NC. Measured on the VG-8020 and CF-3300
-; alike through a USR routine (evidence/getypr_probe.py -> getypr_run.out): F = $AD / $01 / $04
+; alike through a USR routine (evidence/getypr_probe.py@75c35e018 -> getypr_run.out): F = $AD / $01 / $04
 ; for an integer / single / double, which the classic `cp 8 / sub 3 / or a / scf` below gives;
 ; C-BIOS's $0028 gave $42 / $02 / $02.
 getypr:

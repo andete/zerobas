@@ -7,7 +7,7 @@
 ;   R3.TXT: FREN to R5.TXT
 ;   R4.TXT: FOPEN, WRRND at record 0, FCLOSE
 ; then every R?.TXT (SFIRST / SNEXT, drive byte 80h) with its attribute byte. `ROWR L` prints only that listing.
-; Our own code, run as a black box on both machines (evidence/rowrite_probe.py).
+; Our own code, run as a black box on both machines (evidence/rowrite_probe.py@75c35e018).
                 org     0100h
 start:          ld      de, data
                 ld      c, 1Ah              ; SETDTA

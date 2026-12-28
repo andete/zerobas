@@ -4,7 +4,7 @@ Joost 2026-12-16 ("go ahead with carving room for D-FCBDEVNAMES"): the device na
 an estimated 180-200 B in the disk ROM, where the pads held 164 B, the largest usable run under 30 B. Four
 READ-ONLY reviewers re-read the disk ROM in slices; their rows are summarised here so the unapplied ones
 survive. Each row was re-checked against the source, then applied alone with a REAL rebuild
-(evidence/carve_apply.py: the edit is kept only when the image builds and a pad grows). Region = the next
+(evidence/carve_apply.py@75c35e018: the edit is kept only when the image builds and a pad grows). Region = the next
 `ds $XXXX - $` pin: freed bytes only help that region.
 
 Result: 118 B, the pads 164 -> 282 B (`python3 tools/disk_rom_map.py`): $7FC0 76 (64 of it the FDC window),

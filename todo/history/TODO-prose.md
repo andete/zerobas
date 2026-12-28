@@ -3094,7 +3094,7 @@ uses for that machine. The real machine now reads
 `PROG2   .BAS PROG3   .BAS` on the third line, byte-identical to what this tree
 produces.
 🔎 **D-REGIONSCOUT — THE CARVE'S FIRST MEASUREMENT, AND IT RUNS INTO A
-DOCUMENTED CHARTER PROPERTY.** `evidence/regionscout.py` maps every main-image
+DOCUMENTED CHARTER PROPERTY.** `evidence/regionscout.py@75c35e018` maps every main-image
 symbol back to its source file and splits the bytes by region. It cross-checks
 exactly against `basic-reloc` on 2026-09-15 (page 1: 12443 + 3936 = 16379,
 leaving the 5 B free it reported that day; low region 6126 B, its string-engine
@@ -3170,7 +3170,7 @@ Full write-up: [`docs/archive/disk/spec-diskbasic-relocation-seam.md`](../../doc
 * **Option 3 is UNPRICED, and that is the next measurement.** A branch-reachability
   closure reaches 16 labels / 194 B against `files.asm`'s 1600, because control
   reaches most of these bodies by **FALLTHROUGH** — the blind spot `dupspan`
-  already has. `seamscout.py` keeps the closure WITH that warning, because the
+  already has. `seamscout.py@75c35e018` keeps the closure WITH that warning, because the
   negative result is the finding.
 
 <!-- TODO.md@12f23e9d:4120-4149 -->
@@ -3179,9 +3179,9 @@ lists the host-direction test as an acknowledged *"Gap (small)"*, so nothing wou
 go red if it broke — the property is documented and spike-proven, not asserted by
 any suite.
 💰 **OPTION 3 IS PRICED: 256 B, MEASURED 2026-09-15.**
-[`evidence/verbpartition.py`](../../evidence/verbpartition.py) sorts `files.asm`'s
+[`evidence/verbpartition.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/verbpartition.py) sorts `files.asm`'s
 symbols by address, cuts at each VERB ENTRY and attributes each span to the verb
-that opens it — **and it sums to 1600 B, the same figure `regionscout.py` and
+that opens it — **and it sums to 1600 B, the same figure `regionscout.py@75c35e018` and
 `basic-reloc` give.**
 | group | verbs | bytes |
 |---|---|---|
@@ -3355,7 +3355,7 @@ which this tree already uses and already claims — so the move needs **no consu
 slot-walk and no new interpreter code at all**, which deletes the riskiest step
 the plan had.
 🔴 **BUT THE FIRST LOOK AT WHAT *STAYS* IS DISCOURAGING, AND IT HAS TO BE COUNTED
-BEFORE ANY BYTE MOVES.** `evidence/verbpartition.py` on the 2026-09-15 build
+BEFORE ANY BYTE MOVES.** `evidence/verbpartition.py@75c35e018` on the 2026-09-15 build
 puts the FAT-light group at **258 B** (`ex_copy` 24, `ex_files` 95, `ex_kill` 44,
 `ex_name` 95 — up 2 B from 256 because of D-NODISKGAP's `LFILES` gate). Reading
 `ex_kill`, the smallest of them, the 44 B breaks down as: the hook gate (8 B,
@@ -3378,10 +3378,10 @@ same way the seam measurement refuted the parent spec's ~3 KB.
 <!-- TODO.md@12f23e9d:4316-4348 (not carried into docs/roadmap.md) -->
 🔴 **D-VERBCLASS (2026-09-15) — THE CLASSIFICATION IS DONE AND IT REFUTES THE
 RUNG'S PRICE. 258 B OF SPAN IS 36 B OF DEPARTURE.**
-[`evidence/verbclass.py`](../../evidence/verbclass.py) splits every label inside the
+[`evidence/verbclass.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/verbclass.py) splits every label inside the
 four verb spans by what its own source text DOES (comments stripped, so a label
 that merely NAMES a helper is not misfiled), with sizes from
-`build/basic-reloc.sym` exactly as `verbpartition.py` takes them — the buckets
+`build/basic-reloc.sym` exactly as `verbpartition.py@75c35e018` takes them — the buckets
 reconcile to 258 B:
 | bucket | bytes | what it is |
 |---|---:|---|
@@ -3408,7 +3408,7 @@ STAY **on the strength of their last instruction**.
 by the next FAT-LIGHT verb let its span run through `ex_open`, `ex_line`,
 `ex_close` and `init_filechan`: **1190 B where the verb is 95**, and a 258 B
 question answered with 1578 B. A span is only a verb's if the NEXT REGION HEAD
-closes it, which is the rule `verbpartition.py` already used.
+closes it, which is the rule `verbpartition.py@75c35e018` already used.
 
 <!-- TODO.md@12f23e9d:4355-4359 (not carried into docs/roadmap.md) -->
 🎯 **WHAT STILL NEEDS THE BYTES**, and it is small enough to be worth finding

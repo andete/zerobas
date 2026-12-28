@@ -258,7 +258,7 @@ DOSVER          equ     $F313   ; PUBLISHED: the version of an MSX-DOS 2 kernel,
 ; Sector buffer (512 bytes), the data sector. It is main's FSECTOR_BUF, and WBUF below is main's
 ; FWBUF; why sharing them is safe: disk/docs/overview/ram-sharing.md. disk.asm asserts both
 ; equalities at build time. Placed at the CF-3300's file-data buffer (its DRVTBL +7).
-; Evidence: evidence/bufaudit.py.
+; Evidence: evidence/bufaudit.py@75c35e018.
 SECTOR_BUF      equ     $ED95   ; 512-byte sector buffer ($ED95..$EF94) = main FSECTOR_BUF
 
 ; --- FAT12 geometry + iterator state (disk/PROVENANCE.md §Scratch RAM) ------

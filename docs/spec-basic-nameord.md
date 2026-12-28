@@ -107,12 +107,12 @@ A fix sited *there* is a decision about all of them, which is the trap
   changed underneath it. I had checked that convention earlier in the session and
   then broke it an hour later. Promoted to `probes/basic/`; S6 green.
 * ⚠️ **The cf3300 side is still in no gate.** `name.as5` / `name.ex5` live only in
-  `evidence/sweep_tranche65.py`, a sweep instrument. The row this slice fixed is
+  `evidence/sweep_tranche65.py@75c35e018`, a sweep instrument. The row this slice fixed is
   therefore unguarded against regression on the disk build.
 
 ## D-NAMEGATE — the rows are gated now, and the pins are FACES
 
-The cf3300 rows lived only in `evidence/sweep_tranche65.py`, a sweep
+The cf3300 rows lived only in `evidence/sweep_tranche65.py@75c35e018`, a sweep
 instrument, so the row this slice fixed was unguarded against regression on the
 disk build. `make namegate-acceptance` runs all seven.
 

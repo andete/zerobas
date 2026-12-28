@@ -109,7 +109,7 @@ init:
 ; operation (a re-stage may re-read the FAT through FWBUF), as the reference's raw buffer is across directory work.
 install_basic_hooks:
                 ; The claim is in two steps, as the stock disk ROMs make it, and each step rebuilds MS-BASIC's layout under the new HIMEM
-                ; (lr_abs). Measured black box (evidence/diskhost2_ref.py -> AE_diskhost2_ref.out): the CF-3300's INIT
+                ; (lr_abs). Measured black box (evidence/diskhost2_ref.py@75c35e018 -> AE_diskhost2_ref.out): the CF-3300's INIT
                 ; lowers HIMEM $F380 -> $F195 (the VG-8020 + HBD-F1's $F196) and its H.RUNC handler to $DF93 (/ $DF94), and both rewrite
                 ; MEMSIZ / STKTOP / SAVSTK / FILTAB + its table / NULBUF by MS-BASIC's rule at each step. This INIT step reserves our
                 ; cells from INIT_HIMEM up (DRVA_DPB $F195 is the lowest); hrunc_h makes the second, to the CF-3300's $DE77 (CTRL held:

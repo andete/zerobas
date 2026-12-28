@@ -115,7 +115,7 @@ path, but the *stop-the-bleeding* option is the gate).
 
 ## 6. ✅ The MC VRAM layout — DERIVED 2026-08-22, both references
 
-`evidence/mc_layout_probe.py`. Black-box throughout: the machine is asked with
+`evidence/mc_layout_probe.py@75c35e018`. Black-box throughout: the machine is asked with
 `BASE()` and `VPEEK`, and no reference ROM is decoded.
 
 ### 6.1 The tables, from `BASE()` — asked, not guessed

@@ -2,7 +2,7 @@
 
 **D-CITEPATH, 2026-08-26.** Gate: `tools/check_citation_paths.py`, a step of
 `make basic-reloc` (standalone alias `make citation-check`). Falsification:
-`evidence/citepaths_falsify.py`, 12 arms. Battery **39/39 green, wall 438 s**
+`evidence/citepaths_falsify.py@75c35e018`, 12 arms. Battery **39/39 green, wall 438 s**
 against a normal ~420 s (so uncontended — a contended battery calls a unit REAL
 on a non-semantic double failure): `evidence/citepath_gates.out`.
 
@@ -85,7 +85,7 @@ The 27, remediated:
   subdirectory, so a per-run artifact looked trackable. `.gitignore` now covers
   it and the doc quotes the text instead of pointing at the file.
 
-## 4. Falsification — `evidence/citepaths_falsify.py`, 12/12
+## 4. Falsification — `evidence/citepaths_falsify.py@75c35e018`, 12/12
 
 Plants land in a real committed doc and are restored from an `atexit` hook
 registered **beside the read**, so an arm that dies mid-run cannot leave the tree

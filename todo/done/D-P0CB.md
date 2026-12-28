@@ -63,7 +63,7 @@
       $6CF3, 496 B at $72D4; no `jr` spans either); sub2 page 0 15619 -> 14526 B.
       Witness: unit tests 78/78; sub2 / stop-trap / key-trap / nodisk / opengrp /
       clearclose / badfnum / diskascii (MERGE) / casdirect / fcbhdr / nodiskopen /
-      lptverb acceptance green; the new [`filestmt_probe.py`](../../evidence/filestmt_probe.py)
+      lptverb acceptance green; the new [`filestmt_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/filestmt_probe.py)
       against the CF-3300 with a disk copy per case, 29/29 SAME
       ([`filestmt_run.out`](../../evidence/filestmt_run.out)) -- `o.same` reads no output
       on BOTH sides (its MAXFILES=2 clears ON ERROR, so the 54 goes untrapped): no
@@ -125,8 +125,8 @@
       an inert knife until then): K-SB1..4 each reach sub2.rom and move exactly their rows,
       restore BYTE-IDENTICAL ([`slicED_scrbaud_knives.out`](../../evidence/slicED_scrbaud_knives.out)).
       📏 **THE TAPIN TIMING STUDY (2026-10-24), the tape loop's precondition:**
-      [`tapin_margin.py`](../../evidence/tapin_margin.py) CLOADs a 40-line tokenised program
-      from a CSAVE-shaped .cas on zerobas diskless and RUNs it; [`tapin_margin_knives.py`](../../evidence/tapin_margin_knives.py)
+      [`tapin_margin.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/tapin_margin.py) CLOADs a 40-line tokenised program
+      from a CSAVE-shaped .cas on zerobas diskless and RUNs it; [`tapin_margin_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/tapin_margin_knives.py)
       plants N `djnz` passes (13 T each, + 21 T) at the top of ctp_body -- once per program
       byte -- each build ROM-hashed, the restore BYTE-IDENTICAL. Baseline OK; **96 passes
       (~1270 T) OK, 128 (~1680 T) BROKEN**, and 255 / 510 / 1020 broken
@@ -136,7 +136,7 @@
       for TAPIN and another for cas_put: ~300 T, about a fifth of the slack. 🔮 "OK up to
       ~6600 T, the two stop bits" MISSED -- the margin is a quarter of that.
       📏 **AND ON A REAL 2400-BAUD TAPE (2026-10-24):** the VG-8020 itself wrote it
-      ([`tapin_wav2400.py`](../../evidence/tapin_wav2400.py): CLOAD the .cas, then `CSAVE"PROG",2`
+      ([`tapin_wav2400.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/tapin_wav2400.py): CLOAD the .cas, then `CSAVE"PROG",2`
       into a fresh recording; cas_decode reads 4822 Hz short half-periods = 2400 baud, 1297
       bytes, the program). zerobas CLOADs it with 0 / 32 / 48 / 64 / 96 / 112 / 128 / 160
       passes -- ALL OK ([`tapin_margin_run3.out`](../../evidence/tapin_margin_run3.out),
@@ -177,7 +177,7 @@
       ✅ **STUDY CONCLUSION: the move is timing-safe** -- ~300 T of p0cb against >= ~1270 T
       of slack on the worst tape measured, 4x headroom. ➡️ NEXT: move the tape loop
       (do_tape_prog's ctp_* body, ~230 B) into the sub2 tenant, TAPIN / cas_put through p0cb;
-      witness: the tape gates, the tape collection, and tapin_margin.py's d64 row (~850 T
+      witness: the tape gates, the tape collection, and tapin_margin.py@75c35e018's d64 row (~850 T
       more on top of the move) as the margin check after it.
       ⏱ THE SPEED COST, measured by the FULL battery's kwtime (2026-10-24, T5 is paused --
       Joost 10-20: ROM space first, "it'll also have speed impact"): COLOR's border form 2x ->

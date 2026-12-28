@@ -13,9 +13,9 @@
         wanted sector comes up quickly; kept spinning, each call waits for the sector to come round (about 0.2 s a
         revolution: ~130 calls x ~0.18 s fits the 23 s). Then rom-2's speed was an emulator effect (a real drive
         would spin up each call), and the cost is the per-sector calls, which is what D-COPYSLOW's step 2 is about.
-      ➡️ Measure first: (1) the same COPY on the CF-3300 and on both tags (evidence/copytime_probe.py); (2) the FDC
+      ➡️ Measure first: (1) the same COPY on the CF-3300 and on both tags (evidence/copytime_probe.py@75c35e018); (2) the FDC
         command times against the index pulse on rom-3, which would show the rotational wait per sector.
-      📏 **MEASURED (2026-12-11)** ([`AE_copymotor.out`](../../evidence/AE_copymotor.out); copytime_probe.py on the C-BIOS
+      📏 **MEASURED (2026-12-11)** ([`AE_copymotor.out`](../../evidence/AE_copymotor.out); copytime_probe.py@75c35e018 on the C-BIOS
         host with only the disk ROM swapped; the FDC commands and the drive latch, with machine time): COPY of 32 KB
         CF-3300 21.8 s, cbios-disk-rom-2 10.0 s, cbios-disk-rom-3 33.5 s. Both tags issue the SAME commands
         (83 reads, 72 writes, 11 seeks); only the time between them differs:

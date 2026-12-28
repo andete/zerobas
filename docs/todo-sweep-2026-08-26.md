@@ -124,7 +124,7 @@ reframed-unresolvable.**
 
 ## 2c. Findings — tranche 4: the rows that could not share a batch
 
-Probe: `evidence/sweep_tranche4.py`, plus the item's **own** probe re-run
+Probe: `evidence/sweep_tranche4.py@75c35e018`, plus the item's **own** probe re-run
 (`evidence/trapsvc_probe.py --only int.six,gos.leak`).
 
 ### The `TRAPSVC` six-event cap — LIVE, exact
@@ -186,7 +186,7 @@ reframed-unresolvable, 1 split (half live, half false).**
 These assert facts about the tree and the battery, so the instrument is a
 targeted static check plus today's walls and the 39/39 battery. Every check
 prints its evidence — *0 hits* and *I looked in the wrong place* read identically
-otherwise. Probe: `evidence/sweep_tranche5.py`.
+otherwise. Probe: `evidence/sweep_tranche5.py@75c35e018`.
 
 | item | verdict | reading |
 |---|---|---|
@@ -216,7 +216,7 @@ Running total across five tranches: **16 LIVE (3 with a stale figure inside),
 
 ## 2e. Findings — tranche 6
 
-Probe: `evidence/sweep_tranche6.py`.
+Probe: `evidence/sweep_tranche6.py@75c35e018`.
 
 | item | verdict | reading |
 |---|---|---|
@@ -809,7 +809,7 @@ to a file.
 Tranche 25 refused to score the *"unnamed outcome"* item because `face()` exists
 in two probes and `UNTRAPPED` naming in two others, and the item named none of
 them. Reading `docs/spec-basic-clrtrap.md@193ed1d:150-156` identifies the subject in one
-line: **`evidence/circmiss_sib2.py`**.
+line: **`evidence/circmiss_sib2.py@75c35e018`**.
 
 **Verdict: LIVE structurally.** The `UNTRAPPED` branch shipped — and the probe's
 own comment narrates the item verbatim:
@@ -1662,7 +1662,7 @@ has been running emulator batteries on this host all evening**.
 Re-measuring now would produce a number contaminated in exactly the way it warns
 about — and that number would then sit on the list *looking like a measurement*.
 **This item is better written than most on this list precisely because it makes
-its own falsification refusable.** `evidence/harness_walltime.py` is present and
+its own falsification refusable.** `evidence/harness_walltime.py@75c35e018` is present and
 ready; it needs a quiet host, not new code.
 
 ## 2bc. Tranche 58 — every OPEN item now carries a verdict
@@ -1844,7 +1844,7 @@ grows has probably only re-read its own index.
 `T-B42E11` closed *"the face for a non-string filename"* on 2026-08-21 with six
 verbs measured. **Its own plan named three — `OPEN`, `KILL` and `NAME` — and
 `NAME` is not among the six.** Measured now
-([`evidence/sweep_tranche65.py`](../evidence/sweep_tranche65.py)):
+([`evidence/sweep_tranche65.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/sweep_tranche65.py)):
 
 | row | cf3300 | zb | |
 |---|---|---|---|

@@ -60,7 +60,7 @@ peak = L + 4 + L + 2L  =  4L + 4
 
 The threshold must **move with L**. A "both operands are snapshotted" story
 predicts a fixed 2L overhead and cannot produce this.
-[`evidence/concatpeak_probe.py`](../evidence/concatpeak_probe.py):
+[`evidence/concatpeak_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/concatpeak_probe.py):
 
 | L | predicted `4L+4` | measured |
 |---|---|---|
@@ -128,7 +128,7 @@ nothing** — the fix could have regressed silently.
   every side), so a future failure that took it too would be a different defect;
 * **reported, never gated** — `topen-70` / `topen-80`, the still-divergent half.
 
-They existed only in `evidence/leftkeep_probe.py`. The battery now shows the
+They existed only in `evidence/leftkeep_probe.py@75c35e018`. The battery now shows the
 open half on every run: **65/65 gated rows agree, 7 reported.**
 
 

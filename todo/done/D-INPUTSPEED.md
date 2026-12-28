@@ -6,7 +6,7 @@
         33.3 s, the CF-3300 26.8 s. The only row of the four where ours is slower (write16k 27.6 / 35.4, put100
         4.4 / 8.0, get100 2.7 / 3.9). FDC reads are one per sector on both since D-BLKSECCACHE's GET fix, so the
         gap is per byte (BASIC's INPUT$ loop through the channel's byte reader) or revolutions lost between reads.
-      ➡️ NEXT: time the FDC reads on both (evidence/blkseccache_fdc_probe.py's machine_info time log): equal gaps
+      ➡️ NEXT: time the FDC reads on both (evidence/blkseccache_fdc_probe.py@75c35e018's machine_info time log): equal gaps
         between reads -> per-byte CPU; longer gaps on ours -> missed revolutions.
       📏 **PLACED (2026-12-19):** not the disk. Ours was faster than the CF-3300 one byte per call (2000 x
         INPUT$(1): 13.3-14.4 s against 17.9 s) and slower inside INPUT$(100): about 2.0 ms a byte against 1.7.

@@ -325,7 +325,7 @@ cells this project's analysis had been built on are bare `RET`s: `$FE67`, `$FE6C
 and both per-sector cells. Read a cell's five bytes before calling it an entry,
 a boundary or a crossing.
 
-*Measured: §6.6v, `evidence/crossabi_probe.py`. Control: the claim state is
+*Measured: §6.6v, `evidence/crossabi_probe.py@75c35e018`. Control: the claim state is
 read directly, and independently corroborated by an entry/exit asymmetry — an
 unclaimed cell shows entries and no exits, because its `C9` at offset 0 returns
 before offset 4 is reached.*
@@ -363,7 +363,7 @@ typed.
 `MERGE`, `$BA` `SAVE`, `$B0` `OPEN`) and is **not** the selector — 13 reads, all
 from main, none inside the crossing. It is main's own bookkeeping.
 
-*Measured: §6.6v, §6.6w, `evidence/crossabi_probe.py` and
+*Measured: §6.6v, §6.6w, `evidence/crossabi_probe.py@75c35e018` and
 `evidence/selector_probe.py`. Controls: a timing arm proving the capture
 happens before the crossing runs; a read watchpoint proving who consumes
 `$F41F`; a determinism arm proving two runs of one case are byte-identical.*
@@ -385,8 +385,8 @@ exactly three times — `0-0` → `3-1` → `0-0` — with **zero**
 ⚠️ That is a claim about which ROM is *visible*; an inter-slot trampoline
 switches slots too, so visibility and execution are different statements.
 
-*Measured: §6.6u (`evidence/loadproto_probe.py`) and §6.6aa
-(`evidence/slotswitch_probe.py`). Controls: a caller whose region is known a
+*Measured: §6.6u (`evidence/loadproto_probe.py@75c35e018`) and §6.6aa
+(`evidence/slotswitch_probe.py@75c35e018`). Controls: a caller whose region is known a
 priori (`H.TIMI`'s is main page 0, 2244/2244); and a known-answer pair — page 1
 must read MAIN at the crossing's entry and DISK somewhere inside it.*
 
@@ -460,7 +460,7 @@ t≈3.798**; the crossing itself is at t≈164.03. Every write precedes the cros
 by ~160 emulated seconds, so the block is installed once and is **not** rebuilt
 per call.
 
-*Measured: §6.6z (`evidence/ramcode_probe.py`). Control: an execution detector
+*Measured: §6.6z (`evidence/ramcode_probe.py@75c35e018`). Control: an execution detector
 (`wp_last_address == PC` selects opcode fetches) validated by a known-answer pair
 — `$FE5D` holds `F7` and must appear; the read-only name block at `$F864..$F870`
 must not.*

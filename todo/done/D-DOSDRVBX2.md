@@ -36,7 +36,7 @@
         (every FCB body's head under MSX-DOS) now ends in dsel_keep (in front of $75A5): DK_FCB_DRV := the FCB's drive
         AND dsel_bdos (the prompt), HL / DE / BC kept. After: both prompt B then A, the three records 0 bytes different
         ([`AE_xd_rdseq_fix.out`](../../evidence/AE_xd_rdseq_fix.out); predicted: hit). tests/test_dosdrvbx.py's section 3 checks the select (it stopped at fcb_drv's RET).
-        Room: hcc_stamp's `jp c, dwr_fail` a `jr c` again (jr_mapper_disk.py) and fcb_drv 1 B shorter, before $5C11.
+        Room: hcc_stamp's `jp c, dwr_fail` a `jr c` again (jr_mapper_disk.py@75c35e018) and fcb_drv 1 B shorter, before $5C11.
       ➡️ LEFT: (1) SNEXT keeping SFIRST's drive (sized above).
       🔨 **(1) FIXED (2026-12-02), 0 B:** sfirst_body's `call fcb_drv` moved to snext_body's head (sfirst falls into
         it): SNEXT's DE is the search FCB the DOS kernel kept from SFIRST, its drive byte SFIRST's -- no cell needed

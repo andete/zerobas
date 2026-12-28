@@ -50,7 +50,7 @@ The same cases on the FS-A1GT and FS-A1ST; overview: [turbor/remeasured.md](../.
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX with nothing, and with openMSX's (still) mouse / track ball, in the joystick ports ([xsubpad_body.inc](../../../probes/bios/spec/xsubpad_body.inc); runs [AE_xsubpad](../../../evidence/AE_xsubpad_msx2.out), [AE_xsubpadm](../../../evidence/AE_xsubpadm_msx2.out), [AE_xsubpadb](../../../evidence/AE_xsubpadb_msx2.out), [AE_xsubpadx](../../../evidence/AE_xsubpadx_msx2.out), [AE_xsubpads](../../../evidence/AE_xsubpads_msx2.out), [AE_xsubpadg](../../../evidence/AE_xsubpadg_msx2.out); decoded by [xsubpad_decode.py](../../../evidence/xsubpad_decode.py)). No movement and no light pen could be measured (below).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX with nothing, and with openMSX's (still) mouse / track ball, in the joystick ports ([xsubpad_body.inc](../../../probes/bios/spec/xsubpad_body.inc); runs [AE_xsubpad](../../../evidence/AE_xsubpad_msx2.out), [AE_xsubpadm](../../../evidence/AE_xsubpadm_msx2.out), [AE_xsubpadb](../../../evidence/AE_xsubpadb_msx2.out), [AE_xsubpadx](../../../evidence/AE_xsubpadx_msx2.out), [AE_xsubpads](../../../evidence/AE_xsubpads_msx2.out), [AE_xsubpadg](../../../evidence/AE_xsubpadg_msx2.out); decoded by [xsubpad_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubpad_decode.py)). No movement and no light pen could be measured (below).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 
@@ -64,7 +64,7 @@ port 2) and [xsubpadx.asm](../../../probes/bios/spec/xsubpadx.asm) (out-of-range
 `--fresh`. **[M PADS n]**, **[M PADG n]** : call n of
 [xsubpads.asm](../../../probes/bios/spec/xsubpads.asm) -- call 0 a fetch of the empty port 1 ($01 / $01), then call
 f + 1 = function f for every f = 0-255 -- and of [xsubpadg.asm](../../../probes/bios/spec/xsubpadg.asm) -- GTPAD 12,
-then GTPAD 20, 21, 22, 23, 24, 31, $80, $FF -- nothing plugged in either. `xsubpad_decode.py --classes` groups their
+then GTPAD 20, 21, 22, 23, 24, 31, $80, $FF -- nothing plugged in either. `xsubpad_decode.py@75c35e018 --classes` groups their
 calls by result. Each call: interrupts off, PSG R15 := $8F, BC $1357, DE $2468, HL $369C, A = the function; the calls
 follow each other with no wait. The devices are openMSX's `mouse` / `trackball`, plugged before boot (`@plug`); no
 host input reaches a run, so they never move. "Empty" means nothing plugged: every input pin reads 1.

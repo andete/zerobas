@@ -17,7 +17,7 @@ member of the generic error-layer seam (after D-SWAP3, D-PAINT4, D-SPRITE5).
 ## 0. The headline: the filed characterization was wrong
 
 Every prior filing — D-CIRCMISS §6, D-DUPSPAN §6.1, and the one-pass classifier
-(`evidence/seam_classify.py`) that ended *"CIRCLE trailing comma → RESTRUCTURE,
+(`evidence/seam_classify.py@75c35e018`) that ended *"CIRCLE trailing comma → RESTRUCTURE,
 confirmed … a second flag, NOT a delete"* — said this case could not be a clean
 delete because the parse lives in a sub-ROM tenant that reports through `GFX_RES`,
 and the resident's `cp_done` tests that result **before** the `GFX_OP=4` draw, so
@@ -109,7 +109,7 @@ D-CIRCMISS.
 
 ## 4. Knives — 2 of 2 EXACT
 
-`evidence/circtc_knives.py`. Each cut is a size-neutral jp-retarget to a label
+`evidence/circtc_knives.py@75c35e018`. Each cut is a size-neutral jp-retarget to a label
 that keeps other incoming edges, preceded by `rm -rf build`, restored by writing
 the bytes, and asserts `overflow.rom` moved while `basic-reloc.rom` + merged did not.
 

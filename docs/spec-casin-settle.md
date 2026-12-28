@@ -13,7 +13,7 @@ is no longer re-provable. The sweep answers that per probe.
 
 ## 2. The first batch asked the wrong question — twice
 
-`archive_batch.py probes/tape 300` returned **10 of 12 non-zero in 0.1 s each**.
+`archive_batch.py@75c35e018 probes/tape 300` returned **10 of 12 non-zero in 0.1 s each**.
 Read, not counted: every one was `argparse` refusing a **required argument**
 (`--out`, `--corpus`, `--analyze`). That is the probe working, not rot.
 

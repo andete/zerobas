@@ -32,7 +32,7 @@
         writing H.TIMI at all (D-TRAPSISR, the traps into the BIOS interrupt), and the disk ROM's claim then chains
         to the `C9` it saved. Before the disk side: measure the NMS 1200's count cell and where it keeps the H.TIMI
         copy (RAM only), for Joost's RAM placement call.
-      ✅ **Measured 2026-12-11** ([`AE_motorram.out`](../../evidence/AE_motorram.out), evidence/motorram_probe.py:
+      ✅ **Measured 2026-12-11** ([`AE_motorram.out`](../../evidence/AE_motorram.out), evidence/motorram_probe.py@75c35e018:
         RAM snapshots every 20 ms plus the drive latch writes; no ROM byte, no PC). D-TRAPSISR is in (a5b211e84), so
         H.TIMI is `C9` when the disk ROM initialises.
         - Count: one byte in the disk ROM's own work area, $FF while the drive works, loaded when the operation
@@ -52,7 +52,7 @@
         - INIT copies H.TIMI to TIMI_SAVE and claims it (hook_tab's first row; HOOK_LO := H_TIMI). ms_timi counts
           MOTOR_CNT down, calls mtoff at 0, then jumps to TIMI_SAVE. fdc_prep clears the count, DSKIO's end loads
           100 (2.0 s at 50 Hz) instead of calling mtoff. FORMAT's error exit still turns the motor off at once.
-        - Measured (evidence/motorram_probe.py): one motor-off write per FILES on the repack machine and on the
+        - Measured (evidence/motorram_probe.py@75c35e018): one motor-off write per FILES on the repack machine and on the
           foreign VG-8020, ~1.98 s after the count is loaded; the CF-3300's 2.00 s. Before: three off/on cycles.
         - The claim census now matches the NMS 1200's (36 cells, AE_ifacecensus3.out's one "reference only" cell).
         - Room, 48 B in a ROM with none: the five console bodies share `bios_in` (17 B); three reviews of the

@@ -37,7 +37,7 @@ How to read the offsets: `+N` is the byte offset in the capture, and the record 
   - The working registers are the interface's own: MTOFF A=3 (WSX 4); C after a read is VG $32, F900 $01, 8250/WSX $3C; the 8250 also leaves D/E (`$400A`) after a read.
 
 **APPARATUS fixes:**
-- **(a) The summary is computed against the wrong reference.** `m1on2_cmp.py` `vg8020()` prefers the `nodisk` row ("nodisk before disk"). So **18 of these probes are compared against the DISKLESS VG-8020**: xchoice1-2, xdent1-4, xdent7, xdfmt1, xdrvtbl, xdsk1-6, xdskio1, xdskio2, xdskio2p. Their `gen=` counts are meaningless.
+- **(a) The summary is computed against the wrong reference.** `m1on2_cmp.py@75c35e018` `vg8020()` prefers the `nodisk` row ("nodisk before disk"). So **18 of these probes are compared against the DISKLESS VG-8020**: xchoice1-2, xdent1-4, xdent7, xdfmt1, xdrvtbl, xdsk1-6, xdskio1, xdskio2, xdskio2p. Their `gen=` counts are meaningless.
   - Fix: for a probe with `@disk`, prefer the `disk` row.
   - This triage used the `disk` row.
 - (b) **xdfmt2 and xdfmt3 have no MSX2 reading.** Their `AE_m1on2` files (07:14) predate the biosl_run patch that prints the finished side's `CAP`. Delete them and re-run `m1on2_run.py xdfmt2 xdfmt3`. They also have NO committed VG reference, only CF-3300 rows, so a `--row disk` run is needed too.

@@ -135,7 +135,7 @@ k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical en
 rdabs_body:
                 ; RDABS and WRABS share abs_go, which goes through bdos_dskio (DISKVE's
                 ; handler on an error).
-                ; Evidence: evidence/bdosregs_probe.py.
+                ; Evidence: evidence/bdosregs_probe.py@75c35e018.
                 or      a                   ; Cy=0 = read
                 jp      abs_go
 ; name_set -- SRCH_NAME := the 11 bytes at HL. Clobbers BC, DE, HL.
@@ -579,7 +579,7 @@ din_fill:
                 ret
 
 ; --- the boot-time date question ---
-; Measured black box on both disk references (evidence/bootdate_probe.py,
+; Measured black box on both disk references (evidence/bootdate_probe.py@75c35e018,
 ; bootdate_run.out): booting a disk whose boot code cannot open MSXDOS.SYS (it
 ; then jumps to $4022) asks the date before BASIC starts; MSX-DOS's own `BASIC`
 ; (also $4022) does not. The VG-8020 + NMS 1200's form is followed: a cleared
@@ -621,7 +621,7 @@ basent_resume:
 boot_date:
                 ; Not when the disk has an AUTOEXEC.BAS, of any size (a 0-byte one too):
                 ; both references then start BASIC without asking (and run it).
-                ; Evidence: evidence/disklook.py.
+                ; Evidence: evidence/disklook.py@75c35e018.
                 call    auto_find           ; CF = 0: found
                 ret     nc
 bd_ask_date:                                ; an empty drive enters here (no AUTOEXEC.BAS to look for)

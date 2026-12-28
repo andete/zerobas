@@ -2449,7 +2449,7 @@ bas_paint_done:
 ; row behind it. Then the row it came from, where the run sticks out: first left, then right.
 ; The published cells: CSAVEA, the end of the run painted last; SKPCNT, MOVCNT and RTPROG, what SCANR gave (DE, HL, C),
 ; and LFPROG, SCANL (C); LOHADR, LOHMSK (the row) and LOHCNT, the last part that stuck out to the left, LOHDIR not 0 while it waits.
-; Evidence: evidence/paintorder2_probe.py.
+; Evidence: evidence/paintorder2_probe.py@75c35e018.
 bas_paint_next:
                 ld      hl,(STREND)
                 inc     h                       ; 256 bytes stay free

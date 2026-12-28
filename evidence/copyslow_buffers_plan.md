@@ -161,7 +161,7 @@ there at H (ZBD `H:D`), so DK_FCB_DRV (DOS) cannot go there. Not recommended wit
 
 ## 4. Steps (each one commit; DOS-path first per Joost 2026-12-01)
 
-Step 0 (no commit): re-measure the 32 KB / 128 KB COPY (copytime_probe.py) -- the ruling's first item; the baseline
+Step 0 (no commit): re-measure the 32 KB / 128 KB COPY (copytime_probe.py@75c35e018) -- the ruling's first item; the baseline
 every step after is scored against.
 
 | # | commit | files | ROM bytes | DOS? |

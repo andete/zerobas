@@ -85,7 +85,7 @@ The two general-I/O ports (PSG registers 14 read / 15 write) carry the joystick
 connectors' terminals. GTPDL times a paddle's one-shot; GTPAD clocks a touch
 panel's NEC µPD7001 serial ADC. The full characterization record is
 [`../evidence/i2_input_notes.md`](../../../evidence/i2_input_notes.md); the probes
-are `i2_char.py` / `i2_pinmap.py` / `i2_frame.py`.
+are `i2_char.py@75c35e018` / `i2_pinmap.py@75c35e018` / `i2_frame.py@75c35e018`.
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|

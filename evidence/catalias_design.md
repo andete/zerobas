@@ -123,7 +123,7 @@ neutralise (the MID$-under-OOM row).
 
 Suites: string, clearpool, concat3, catusr, catcopy, deepexpr, litref, stackpool, instr128,
 strparen, prstrfn, switch-build-check; probes tempst_probe.py (slot counts unchanged: 1 R +
-Tk), strtemp_probe.py, sliceoom_probe.py. Gate in a worktree.
+Tk), strtemp_probe.py, sliceoom_probe.py@75c35e018. Gate in a worktree.
 
 ## 6. Unsure / measure on the VG-8020 before building
 1. Tk-live vs Tk-freed (the CLEAR 201 row). 2. V$'s CONTENT, not just LEN, after the error.

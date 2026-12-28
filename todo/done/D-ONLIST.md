@@ -19,7 +19,7 @@
       shared entry with the exit selected somehow, which is likely to cost more
       than it saves. Filed for the SWEEP, not for the carve.
       🟢 **THE SWEEP IS BUILT, 2026-09-09 (D-NGRAMCARVE,
-      [](../../evidence/pair_carve_scout.py),
+      [](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/pair_carve_scout.py),
       [](../../evidence/ngram_carve.out)) — AND THIS ITEM WAS RIGHT THAT THE
       TOOLING QUESTION WAS WORTH MORE THAN THE FOUR BYTES.** The pair scout was
       2-instruction-only, so a THREE-instruction shared run was invisible to it
@@ -52,4 +52,4 @@
       🎚️ BUDGET — 4 B dup-span
       🤖 AUTONOMOUS — the sweep is the deliverable and the 4 B this item filed
       stays not-worth-taking. The candidates it found are the follow-on.
-      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** its deliverable, the widened pair-carve sweep, is built (evidence/pair_carve_scout.py); its own 4 B stays not worth taking, as the item says.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** its deliverable, the widened pair-carve sweep, is built (evidence/pair_carve_scout.py@75c35e018); its own 4 B stays not worth taking, as the item says.

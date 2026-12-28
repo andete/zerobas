@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **📏 SCOUT. Measurement only — no source file changed, no ROM byte
 moved** (`24d8e393` / `ae796ccb` / `5bf17dee`). 2026-08-26, on `53fe29e`.
-`evidence/keystr_probe.py`, `keystr_scout2.out`.
+`evidence/keystr_probe.py@75c35e018`, `keystr_scout2.out`.
 
 `TODO.md` files `KEY n,"str"` / `KEY LIST` as unimplemented, on an **error-code**
 reading: `KEY1,"X"` is 0 / 0 / 2. That says nothing about what the statement is

@@ -33,7 +33,7 @@
         against what leaves the disk ROM (zerobas's own LOAD hooks, by the ONE MECHANISM ruling); building waits for
         Joost's call on the price.
       📏 **WHICH HOOKS A DISK ROM CLAIMS (2026-12-08)** -- each cell's first byte after boot, $F7 claimed / $C9 empty
-        ([`AE_hookclaim.out`](../../evidence/AE_hookclaim.out), evidence/xhookclaim.py): the NMS 1200 claims GETP NOFO NULO NTFL BINS BINL FILE DGET
+        ([`AE_hookclaim.out`](../../evidence/AE_hookclaim.out), evidence/xhookclaim.py@75c35e018): the NMS 1200 claims GETP NOFO NULO NTFL BINS BINL FILE DGET
         FILO INDS LOC LOF EOF BAKU PARD NODE; SETF, MERG, SAVE, RSLF, SAVD, FPOS, DEVN, GEND stay BASIC's. Ours claims
         NULO NTFL FILE DGET FILO INDS. (Predicted GETP unclaimed -- MISS: the device answers it.)
       📏 **TODAY'S SIDE (2026-12-08, a Sonnet read of disk/ and basic/, spot-checked here):** zerobas uses four of these
@@ -431,7 +431,7 @@
         the disk ROM; for a foreign BASIC they get MS-convention bodies there later, replacing today's calbak glue in
         place. What moves back: move 1 (the INPUT # item parsers -> main, getchar + putback design first) and move 4
         (the post-LOAD line walk -> sub). Moves 2, 3, 5 are withdrawn.
-      📏 **ONE INPUT # PARSER ON THE REFERENCE, TWO HERE (2026-12-03)** -- evidence/xcasnum.py (an ASCII tape per row,
+      📏 **ONE INPUT # PARSER ON THE REFERENCE, TWO HERE (2026-12-03)** -- evidence/xcasnum.py@75c35e018 (an ASCII tape per row,
         `INPUT #1,X` then `LINE INPUT #1,R$`; [`AE_casnum.out`](../../evidence/AE_casnum.out)): the VG-8020's TAPE ends a number at a blank, as the disk
         does (D-CHANSWITCH, the CF-3300): ` 1  2 ` -> 1 then "2 ", `12 34` -> 12 then "34", `- 5` -> 0 then "5". zerobas's
         tape reads 12, 1234 and -5 (its "field rule": a blank does not split). `1   ,2`, `5,6`, `   7` agree. (Predicted:
@@ -449,7 +449,7 @@
       ✅ **MOVE 1 STEP 1 DONE (2026-12-03):** a TAPE numeric INPUT # item goes through main's `ni_numitem`
         (basic/vars.asm, before the $475A pin; helpers `ni_peek` / `ni_put` / `dev_cas_item` in the $6CF3 pad) --
         din_num's rules over `arl_getbyte`, the peek through cal_getbyte's own held byte (CAL_SAVE + CAL_NEEDFILL bit 7):
-        no RAM added. evidence/xcasnum.py: all six rows SAME against the VG-8020 (evidence/AE_casnum_fix.out; before:
+        no RAM added. evidence/xcasnum.py@75c35e018: all six rows SAME against the VG-8020 (evidence/AE_casnum_fix.out; before:
         evidence/AE_casnum.out). Subject suites green: unit, casquote, castype, cas-ascii, eofcas, castail, casrbrk,
         casbrk, input, inputary, inpquote, programs. The disk channel keeps H_CHIN op 4 until step 2.
       ✅ **MOVE 1 STEP 2 DONE (2026-12-03):** the DISK channel's numeric item is ni_numitem too. disk.rom answers
@@ -458,8 +458,8 @@
         and body are out of the disk ROM (a 93 B run, 88 B after op 1's fix); dnm_tail / dnm_delim / dnm_eat stay for
         din_str (step 3). 🔴 **THE EMULATOR SUITES WERE GREEN ON A BROKEN op 1** (it tested C after din_peek, which
         clobbers BC, so a CR's LF was swallowed): tests/test_seqin.py's new op-1 row caught it, and its numeric rows
-        now run the REAL ni_numitem in a main-ROM Machine trapped into the disk rig (evidence/seqin_test_edit.py).
-        End to end, evidence/xdisknum.py (CF-3300 vs zerobas DISK, the LF lead-in rows): 8 of 9 SAME
+        now run the REAL ni_numitem in a main-ROM Machine trapped into the disk rig (evidence/seqin_test_edit.py@75c35e018).
+        End to end, evidence/xdisknum.py@75c35e018 (CF-3300 vs zerobas DISK, the LF lead-in rows): 8 of 9 SAME
         (evidence/AE_disknum.out). 🔍 **The 9th, `bl_sp` (" " CR LF " "), is a PRE-EXISTING divergence** -- the same
         on 7d5922cd, before step 2 (evidence/AE_disknum_head.out): when only blanks are left, the CF-3300's next
         numeric INPUT # is 55 Input past end, zerobas's an empty item (0). " " CR LF then the end reads 0 on both, so

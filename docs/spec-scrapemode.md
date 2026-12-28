@@ -1,7 +1,7 @@
 # D-SCRAPEMODE — the harness diagnosed the fault three times and threw the diagnosis away
 
 *2026-09-02. Guard in [`probes/lib/omsx_repl.py`](../probes/lib/omsx_repl.py); arms in
-[`evidence/scrapemode_knives.py`](../evidence/scrapemode_knives.py).*
+[`evidence/scrapemode_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/scrapemode_knives.py).*
 
 ## 1. What happened
 

@@ -94,7 +94,7 @@ tool's disagreements in §1 worth believing.**
 
 > 🔴 **THIS HEADING SAID 28 UNTIL 2026-08-26, AND §6 BELOW ALREADY DISAGREED
 > WITH IT.** The tree carries **27** `D-DUPSPAN2: an ALIAS` markers in 16 files
-> (`evidence/dupspan2_roster.py`, taken from the source, not from here). The
+> (`evidence/dupspan2_roster.py@75c35e018`, taken from the source, not from here). The
 > 28th is `dr_stored equ dl_run`, which §6 records as **DECLINED** — the heading
 > was written before that decision and never re-counted
 > [[two-sections-of-one-doc-disagreed]]. The FILE count was right all along.
@@ -171,8 +171,8 @@ pipe and no `&&` chain, because `make` exits 2 for any failed recipe.
 
 **ROM identities after the carve:** `basic-reloc.rom` **`c2f7bba6`**,
 `overflow.rom` **`e7ca18e8`** (from `834c45b5` / `b91622a9`). 🔴 **The four knife
-suites' pinned baselines move with them** — `evidence/dupspan_knives.py`,
-`paintbord_knives.py`, `paintmc_knives.py`, `paints2seed_knives.py` are pinned
+suites' pinned baselines move with them** — `evidence/dupspan_knives.py@75c35e018`,
+`paintbord_knives.py@75c35e018`, `paintmc_knives.py@75c35e018`, `paints2seed_knives.py@75c35e018` are pinned
 against `('834c45b5','b91622a9')` and must be re-baselined deliberately, not
 edited into agreement.
 

@@ -43,7 +43,7 @@
       classes compared): every row SAME ([AE_ctlout_gate1.out](../../evidence/AE_ctlout_gate1.out)); 🔪 KNIFED -- the `call co_ctl` removed (disk ROM
       hash moved): ctrlc and ctrlsx DIVERGE, letter (the control) SAME ([AE_ctlout_knife.out](../../evidence/AE_ctlout_knife.out)).
       docs/bdos/CONOUT.md §3 written. LEFT: (2) BASIC's $F37D path, the STOP key, STROUT per character.
-      📏 **(2) MEASURED (2026-12-02; [f37dbufin_probe.py](../../evidence/f37dbufin_probe.py) -- an AUTOEXEC.BAS calls $F37D's BUFIN ($0A) through USR with a
+      📏 **(2) MEASURED (2026-12-02; [f37dbufin_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/f37dbufin_probe.py) -- an AUTOEXEC.BAS calls $F37D's BUFIN ($0A) through USR with a
       10-character buffer; at 30 s `AB`, the key, `CD`, Enter; [AE_f37dbufin1.out](../../evidence/AE_f37dbufin1.out), [AE_f37dbufin2.out](../../evidence/AE_f37dbufin2.out)):** under Disk BASIC the
       CF-3300 applies the SAME line-editing keys as under MSX-DOS (D-BUFINCTL's table); zerobas stores every one as a
       character (cinl_ctl's "BASIC: stored, as before") and echoes none of them:

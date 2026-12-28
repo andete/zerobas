@@ -38,7 +38,7 @@ both models; WSX $7852).
 
 **APPARATUS notes:**
 - (a) **xdent5 / xdent6 have no `; @disk` line** (drive A is deliberately empty), so `trall_cmp.py` (and
-  `m1on2_cmp.py`'s `pick`) compares them with the **diskless** VG-8020 row, whose records are all 0: their "vs VG"
+  `m1on2_cmp.py@75c35e018`'s `pick`) compares them with the **diskless** VG-8020 row, whose records are all 0: their "vs VG"
   counts are meaningless. The right baseline is the `disk` row of `XDENT5_run1.out` / `XDENT6_run1.out` (VG + NMS 1200,
   drive empty). Against it the GT differs only as the WSX does (A, F, iff, HL).
 - (b) **Stale baselines:** 26 of the 48 probes were committed after their VG run file (xbabs1-2, xbblk4, 6-11,

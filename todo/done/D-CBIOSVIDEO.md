@@ -8,7 +8,7 @@
       The MSX1 main ROMs have no sub-ROM: their calls stay in the main ROM's file. Small code comes first.
       C-BIOS moves parts already, where the two ROMs differ: the sub-ROM's graphics cursor calls are in sub.asm, 25's mode setup follows.
       🧭 **JOOST 2026-12-23**: "the most important of all, follow the references! We can trace the slot changes and see what actually happens."
-      ✅ **MEASURED**: evidence/subrom_use_probe.py and evidence/subrom_use_probe.out. Four MSX2 and MSX2+ machines agree on which main-ROM calls go to the sub-ROM.
+      ✅ **MEASURED**: evidence/subrom_use_probe.py@75c35e018 and evidence/subrom_use_probe.out. Four MSX2 and MSX2+ machines agree on which main-ROM calls go to the sub-ROM.
       ✅ **DONE HERE**: step 1, a file per ROM (video_msx1.asm, video_msx2.asm, video_sub.asm): every ROM the same byte for byte.
       ✅ **DONE HERE**: step 3, the calls that go to the sub-ROM are those of the four machines, in every SCREEN 0-8, and SETC in SCREEN 10.
         evidence/subrom_same_probe.out compares what the 15 moved calls do: the screen, the cells and HL as on the machines; scratch registers differ.

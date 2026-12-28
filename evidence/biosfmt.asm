@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ; FMTB.COM -- BIOS FORMAT ($0147, MSX2 TH) called from an MSX-DOS program, through
 ; CALSLT ($001C, which MSX-DOS keeps in page 0) into the main ROM's slot (EXPTBL). Our own code only: marks the
-; call's start and end by writing $A1 / $A2 to MARK (xbiosfmt.py gates its write log on them), keeps the registers that
+; call's start and end by writing $A1 / $A2 to MARK (xbiosfmt.py@75c35e018 gates its write log on them), keeps the registers that
 ; come back at REGS, prints "FMTRET" and returns to MSX-DOS.
 BDOS    equ     $0005
 CALSLT  equ     $001C

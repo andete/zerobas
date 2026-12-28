@@ -143,8 +143,8 @@ keyed by `(phase, label, occurrence)`. No emulator time was re-spent.
 
 | file | what it does |
 |---|---|
-| [`gate_blindness_sweep.py`](../evidence/gate_blindness_sweep.py) | the five mutations, build/install/gate/restore, ROM-hash guarded |
-| [`gate_blindness_report.py`](../evidence/gate_blindness_report.py) | the phase-aware aggregate that keeps all 355 rows |
+| [`gate_blindness_sweep.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/gate_blindness_sweep.py) | the five mutations, build/install/gate/restore, ROM-hash guarded |
+| [`gate_blindness_report.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/gate_blindness_report.py) | the phase-aware aggregate that keeps all 355 rows |
 | [`clipnoop_proof.py`](../evidence/clipnoop_proof.py) | the arithmetic proof, and the bands that *can* see each failure |
 
 ---

@@ -117,7 +117,7 @@ Every slice ran the FULL battery green before its commit.
 | A1 C3 | 173 → 173 | 175 | |
 | A2 DT-3 | 124 → 124 | 299 | |
 | A3 DT-2 + C2-GAP1 | 63 + 53 → 63 | 362 | DT-3 + DT-2 did NOT both fit islands 1/2 (a miscount here); A3 became C2-GAP1's islands 3/4 holding DT-2's tables, so A4 folded into A3. |
-| B-1 GA-CROSS-ROMSCAN | 41 → 41 | 403 | K-PL4 (`evidence/playop_knives.py`) re-aimed: its anchor was a rewritten line. |
+| B-1 GA-CROSS-ROMSCAN | 41 → 41 | 403 | K-PL4 (`evidence/playop_knives.py@75c35e018`) re-aimed: its anchor was a rewritten line. |
 | B-2 GA-LHSTYP2 | 19 → 19 | 422 | `tools/ngram_sweep.py`'s declined key for the removed run retired (selftest D6 went red on it). |
 | B-3 C4 | 68 → 68 | 490 | Two knives re-anchored (K-N4A, K-DS1). |
 | B-4 B4 | 32 → 23 | 513 | B-1/B-3 had already made three of its hunks; SPRITE ON/OFF sits in an unassembled IF arm; +2 from two `jr`s it opened. |

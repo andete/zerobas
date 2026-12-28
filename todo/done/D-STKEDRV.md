@@ -4,7 +4,7 @@
       🎚️ TIER 1 — happy path: a cartridge that waits for the disk system the published way (its INIT points H.STKE,
       $FEDA, at its own code) finds no disk on the machine the disk ROM is being ported to.
       🤖 **AUTONOMOUS** — reference-faithful: the stock disk ROM's black-box behaviour on the same host is the target.
-      📏 [`stkedrv_before.out`](../../evidence/stkedrv_before.out) ([`stkedrv_probe.py`](../../evidence/stkedrv_probe.py): the XDSKIO1 rung as the cartridge -- its
+      📏 [`stkedrv_before.out`](../../evidence/stkedrv_before.out) ([`stkedrv_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/stkedrv_probe.py): the XDSKIO1 rung as the cartridge -- its
       H.STKE body CALSLTs DSKIO in the slot $FB22 names, or skips the call when it is 0; DRVINF / H.STKE / the first
       record read at 5, 15, 30 s; work-area cells and VRAM only):
         nb-ours   (CBIOS2_CUR_MSX1_EU_NOBASIC_DISK)          DRVINF $0000 at every reading; the body ran at once and

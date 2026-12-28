@@ -84,7 +84,7 @@
       THE INSTRUCTION THAT TOUCHES THE CELL**, not from its name or its
       neighbours. A Z80 absolute access states its own width — `ld (N),hl` is
       two bytes, `ld a,(N)` is one, `ld (N+3),a` proves at least four — so
-      `evidence/widthscout.py` reads the access set per cell and REFUSES
+      `evidence/widthscout.py@75c35e018` reads the access set per cell and REFUSES
       wherever the code does not speak with one voice.
       🔬 **95 `undeclared` pins → 74 UNAMBIGUOUS / 4 AMBIGUOUS / 17 UNSEEN.**
       Only the unambiguous set was written, and the built ROMs came out
@@ -119,7 +119,7 @@
       `STRSCR` is declared as an explicit `$E26D..$E36C` RANGE rather than a byte
       count, because it deliberately hosts disk's FDC cells and a range is the
       one form NOT demoted for overrunning.
-      🔎 **AND THE CLASS CANNOT RECUR SILENTLY:** `widthscout.py` gained an
+      🔎 **AND THE CLASS CANNOT RECUR SILENTLY:** `widthscout.py@75c35e018` gained an
       ABI WIDTH AUDIT naming every published cell whose width lives only below
       its `equ` line. ⚠️ **ADVISORY, NOT A GATE** — a hit is EITHER a lost width
       OR a false joined read, and TXTBASE is the standing example of the second,
@@ -234,7 +234,7 @@
       ONE** — its arm asserts `None`, not 2, because the cell's own `(2)` is no
       longer final once the claim is gone. The width still had to be declared on
       the line. ⚠️ And the strip changed NOTHING on the corpus by itself: the
-      same block also holds a NARRATIVE range (*"ramfree_e058.py fills
+      same block also holds a NARRATIVE range (*"ramfree_e058.py@75c35e018 fills
       $E058..$E07F with $AA"*) which matched first. Predicted 1–3 cells would
       move; **0 did**.
       🟢 **CLOSING STATE: 356 AGREE, 0 DISAGREE, 138 not settleable by code
@@ -390,7 +390,7 @@
       was MY ARTEFACT.** Watching `$A8` inside the window, page 1 changes exactly
       three times — `0-0` → `3-1` → `0-0` — with ZERO `DISK → elsewhere → DISK`
       excursions: the disk ROM is paged in once and stays. The apparent puzzle
-      came from `crossabi_probe.py` printing `ins + outs`, every entry before
+      came from `crossabi_probe.py@75c35e018` printing `ins + outs`, every entry before
       every exit BY CATEGORY, which I read as a time order; a timestamped run
       puts `$FE76` AFTER the crossing closes. The probe now prints in time order.
       ⚠️ Still open, none blocking: why `SAVE` uses `$80` where

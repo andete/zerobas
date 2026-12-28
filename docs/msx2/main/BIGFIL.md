@@ -39,7 +39,7 @@ On the FS-A1GT and FS-A1ST: xva14 gives the same bytes as on the FS-A1WSX, on bo
 > **Spec:** DRAFT 1
 
 BF-1 - BF-6 and five VA states: measured on the HB-F900, NMS 8250 and FS-A1WSX
-(identical on all three; [xbf.asm](../../../probes/bios/spec/xbf.asm), [evidence/AE_xbf_msx2.out](../../../evidence/AE_xbf_msx2.out), decoded by [xbf_decode.py](../../../evidence/xbf_decode.py));
+(identical on all three; [xbf.asm](../../../probes/bios/spec/xbf.asm), [evidence/AE_xbf_msx2.out](../../../evidence/AE_xbf_msx2.out), decoded by [xbf_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xbf_decode.py));
 VA-13, VA-14 (FS-A1WSX only) and VA-16 with the other four calls ([README.md](README.md#the-shared-vram-address-matrix) "Measured");
 entry A / F, the alternate registers, ports, save cells and VRAM sums with BC 1 in [xva3.asm](../../../probes/bios/spec/xva3.asm), [evidence/AE_xva3_msx2.out](../../../evidence/AE_xva3_msx2.out).
 

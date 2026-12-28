@@ -3,7 +3,7 @@
       TWO independent knives that each move 0 of 360 rows, with the code's own
       justification corrected rather than deleted. The text below the verdict
       is the ORIGINAL FILING, kept for the record; nothing in it is open.
-      🔴 **AND IT WAS INVISIBLE TO `closesweep.py` UNTIL TODAY**: its `DONE`
+      🔴 **AND IT WAS INVISIBLE TO `closesweep.py@75c35e018` UNTIL TODAY**: its `DONE`
       vocabulary had no `ANSWERED`, so this block was never even shortlisted.
       A false NEGATIVE there is worse than a false positive, because nothing
       prints it [[readout-blind-to-its-own-subject]].

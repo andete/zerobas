@@ -1,6 +1,6 @@
 # G5 PAINT — characterization notes (VG-8020 black box)
 
-## Round 1 (g5_paint_char1.py) — SOLID PINS
+## Round 1 (g5_paint_char1.py@75c35e018) — SOLID PINS
 
 ### Grammar (C1, crunch is permissive; runtime enforces)
 - `PAINT` = token `$BF`, `STEP` = `$DC` (matches G1 pins).
@@ -44,7 +44,7 @@ default `step=2.5` (emulated s) fired the VRAM/screen capture MID-FILL, before
 PAINT finished. Signature: "no-done" cases returned in ~0s WALL (throttle-off
 runs emulated time fast) — a real wall hang would show ~timeout seconds.
 FIX: give small fills `step>=30` (emulated s). Then every fill COMPLETES in ~1s
-wall (`g5_budget.py`: arena+smallbox fill4 -> DONE). Colours 1 (=BAKCLR, clash
+wall (`g5_budget.py@75c35e018`: arena+smallbox fill4 -> DONE). Colours 1 (=BAKCLR, clash
 CLEARS -> ~no writes) and 15 (=border, self-terminates) completed even at
 step=2.5 because they do ~zero work; 4/9/14 (actually set bits) needed the budget.
 POINT() is the reliable pixel oracle (query IN SCREEN 2, stash to vars, PRINT in
@@ -93,7 +93,7 @@ tight) does `PAINT(126,170),15,15` raise **"Out of memory in 60" = ERR 7**.
 (CLEAR resets ON ERROR, so it surfaced as the direct message.)
 ⇒ D3 PIN: **PAINT stack overflow → ERR 7 (Out of memory)**. Realistic fills never
 overflow → size our fixed span stack generously (target >=128 spans); overflow →
-ERR 7. `g5_overflow3.py`.
+ERR 7. `g5_overflow3.py@75c35e018`.
 
 ## Implementation shape (implied)
 - Tenant GFX_OP=5: scanline flood fill, segment stack in own-design PAINT scratch

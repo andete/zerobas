@@ -7,7 +7,7 @@
       window ($7F7F-$7FD0), which code cannot use; the pads D-FATRES used were filled since
       (D-COPYALL, D-LOADRUN, D-LOADFAT). The main ROM's carve tools (jr_mapper, dupspan_indep,
       carve_scout) read only the main image.
-      ✅ **FIRST CUT (2026-11-07): 23 B for D-SDSBOOT's bridge.** [`jr_mapper_disk.py`](../../evidence/jr_mapper_disk.py) (the main
+      ✅ **FIRST CUT (2026-11-07): 23 B for D-SDSBOOT's bridge.** [`jr_mapper_disk.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/jr_mapper_disk.py) (the main
       mapper pointed at disk.rom: [`diskcarve_jr.out`](../../evidence/diskcarve_jr.out), 9 sites, 1 in the region needed) and the
       pad roster (57 pads, 478 B, the largest 15): cpmver / stime / gtime (15 B) into the
       $4ECF pad and verify (2 B) into the $55F4 pad, both empty and never entered
@@ -15,7 +15,7 @@
       dskrst `jp` veneers removed (their one caller each jumps to the target). The $782B..$7F7C
       region took the bridge fix with 1 B to spare (2026-11-07).
       ✅ **SECOND CUT (2026-11-07, after Joost: "if we still need more room in the disk rom, that
-      might be worth spending time on?"): 57 B from duplicate spans.** [`dupspan_disk.py`](../../evidence/dupspan_disk.py) (the main
+      might be worth spending time on?"): 57 B from duplicate spans.** [`dupspan_disk.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dupspan_disk.py) (the main
       tool pointed at disk.rom: [`diskcarve_dupspan.out`](../../evidence/diskcarve_dupspan.out), 30 byte-identical groups, a measured safe
       net of 96 B on 2026-11-07, all page 1). (1) disk/kernel-wrblk.asm's wroe_have_valid was a 47-byte PARALLEL
       COPY of the shared body's sector computation (basic/fat-prim-body.inc, now labelled
@@ -63,14 +63,14 @@
         usable holes: one, 16 B before $47D1 (`check_disk_walls.py`; re-read it, never quote).
       ✅ **THE SECOND RE-READ PASS (2026-12-02, Joost: "probably a few more fixes are going to need space ... I prefer
         both"):** four read-only reviewers re-read the ROM in slices -- ~300 B proposed, every row kept in
-        [`AE_rr2_candidates.md`](../../evidence/AE_rr2_candidates.md) with its status. Applied one at a time with a REAL rebuild (evidence/carve_apply.py,
+        [`AE_rr2_candidates.md`](../../evidence/AE_rr2_candidates.md) with its status. Applied one at a time with a REAL rebuild (evidence/carve_apply.py@75c35e018,
         [`AE_rr2_apply1.out`](../../evidence/AE_rr2_apply1.out)), each re-checked against the source first: wrblk_full's reserve 3 B, slice D #2 #3 #8 #9 #10
         #11 #13 #14, slice B #13, slice C #1 #9 #12 -- the $75A5 region's pad 7 -> 37 B. The D-DISKREREAD reserve's
         "three inline fat_locate copies" were already gone (D-COPYSLOW's RAM FAT image). Spent at once: D-CTLOUTPUT's
         ^C (cc_basic, 11 B). Open rows: the list; slice A #3 (br_mainin_tmpl) moves RAM addresses -- its own slice.
       ✅ **THE THIRD RE-READ PASS (2026-12-16, Joost: "go ahead with carving room for D-FCBDEVNAMES"): 118 B.**
         Four read-only reviewers again; each row re-checked against the source and applied alone with a real rebuild
-        (evidence/carve_apply.py). Rows and status: [`FCBDEV_carve_candidates.md`](../../evidence/FCBDEV_carve_candidates.md).
+        (evidence/carve_apply.py@75c35e018). Rows and status: [`FCBDEV_carve_candidates.md`](../../evidence/FCBDEV_carve_candidates.md).
         The pads 164 -> 282 B: $7FC0 76 (64 of it the FDC window), $75A5 35, $5FE5 24, $4E4B 21, $5C11 18, $53A7 17.
         Unit tests, the disk and no-disk acceptance suites, the BDOS and DOS-session suites green. Open rows: slice A #7,
         B #14 / #14b, C #5, D #4 (about 10 B).

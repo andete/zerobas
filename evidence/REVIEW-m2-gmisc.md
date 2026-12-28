@@ -7,7 +7,7 @@
 - `scratchpad/AE_xva2_msx2.out`: cases 0, 2–8, 15–24 × calls 0–3. Cases 9–14 were only skimmed (they look the same as case 8).
 
 **Not read:**
-- The decoders (`xclk_decode.py`, `xsubblt_decode.py`, `xva_decode.py`): the pages name them, but they are not links.
+- The decoders (`xclk_decode.py@75c35e018`, `xsubblt_decode.py@75c35e018`, `xva_decode.py@75c35e018`): the pages name them, but they are not links.
 - The main-ROM VRAM address matrix ([main/README.md](../docs/msx2/main/README.md)): it is not an evidence file, so I could not check the "17-bit rule" claims against it.
 
 ## 1. Rules not pinned by any measured case

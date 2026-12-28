@@ -102,7 +102,7 @@ slice below starts before a carve has priced its bytes.
 ## 7. S1+S2 as one design — where the disk-engine table lives (2026-09-29)
 
 **Measured first** ([`evidence/clearmax_run.out`](../evidence/clearmax_run.out),
-`evidence/clearmax_probe.py`; `HIMEM` `$FC4A` and `FRE(0)` at boot, then
+`evidence/clearmax_probe.py@75c35e018`; `HIMEM` `$FC4A` and `FRE(0)` at boot, then
 `CLEAR 200,<addr>` on a ladder up to `$F380`, one boot per case):
 
 | machine | boot `HIMEM` | boot `FRE(0)` | `CLEAR 200,&HF380` |

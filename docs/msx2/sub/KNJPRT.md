@@ -42,7 +42,7 @@ On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, 
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX, in every screen mode with a test font
 ([xknj2.asm](../../../probes/bios/spec/xknj2.asm), [xknj2.py](../../../evidence/xknj2.py),
-[evidence/AE_xknj2_msx2.out](../../../evidence/AE_xknj2_msx2.out)), and in SCREEN 5 with the machines' own fonts ([xsubknj.asm](../../../probes/bios/spec/xsubknj.asm), [evidence/AE_xsubknj_msx2.out](../../../evidence/AE_xsubknj_msx2.out), decoded by [xsubknj_decode.py](../../../evidence/xsubknj_decode.py)).
+[evidence/AE_xknj2_msx2.out](../../../evidence/AE_xknj2_msx2.out)), and in SCREEN 5 with the machines' own fonts ([xsubknj.asm](../../../probes/bios/spec/xsubknj.asm), [evidence/AE_xsubknj_msx2.out](../../../evidence/AE_xsubknj_msx2.out), decoded by [xsubknj_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubknj_decode.py)).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 

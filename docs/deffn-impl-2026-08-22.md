@@ -185,7 +185,7 @@ was 2 returned a leftover stack address:
 identical answer — a value that does not depend on the body is not the body's.
 A float result lives in FAC, which is RAM, so it survived: the defect was
 reachable ONLY through `DEFINT A-Z` or a `%` on the function's own name, and it
-read as a wrong number rather than as a crash. `evidence/deffn_int_probe.py`
+read as a wrong number rather than as a crash. `evidence/deffn_int_probe.py@75c35e018`
 is the nine-row split that separated "the coercion" from "the body" in one run:
 `DEFINT A-Z : DEF FNA(X)=7` → `-3392` while the identical program without
 `DEFINT` → `7`.
@@ -214,7 +214,7 @@ prefix must be **contiguous from a fixed base**. The draft put the cells ABOVE
 the area, so the copy ran from `FN_PAREA` for `used + 3` bytes and took the first
 three bytes of **slot 0** instead: `FN_FEND`/`FN_SLOTP`/`FN_RTYPE` were never
 restored at all. Cells first, area second, one base address. ⚠️ It was still
-worth measuring: `evidence/deffn_int_probe.py`'s `i.after` row read
+worth measuring: `evidence/deffn_int_probe.py@75c35e018`'s `i.after` row read
 `PEEK(&HEAF5)` = 157 = `$9D` after a completed call — the un-restored cell, in a
 byte.
 

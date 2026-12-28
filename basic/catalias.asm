@@ -15,7 +15,7 @@
 ; ERRFLG directly. The editor rejects that print a fixed message (line too large,
 ; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
 ; Out: A = the (possibly rewritten) code. Clobbers DE.
-; Evidence: evidence/catalias_design.md, evidence/herro_probe.py, evidence/strspace_run5.out.
+; Evidence: evidence/catalias_design.md, evidence/herro_probe.py@75c35e018, evidence/strspace_run5.out.
 set_errflg:
                 ld      e,a
                 call    H_ERRO              ; RET unless something hooked it

@@ -208,7 +208,7 @@ around it were tried on paper and all fail on the same wall:
 
 ### 8.2 The site list is MEASURED, not guessed
 
-[`evidence/execexit_scout.py`](../evidence/execexit_scout.py) walks the source
+[`evidence/execexit_scout.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/execexit_scout.py) walks the source
 from all 90 `stmt_table` handlers, following jumps, not descending into calls, and
 reports every `ret` reachable at the handler's own depth.
 
@@ -384,7 +384,7 @@ back. The gap `CSP - SP` grows monotonically for the life of the program, and
 the FRONTIER, which returns to the same address every time.
 
 🎯 **MEASURED, and it is not a trap corner — it is `FOR`/`GOSUB`/`RETURN`/`NEXT`**
-([`evidence/spmerge_gosubdrain.py`](../evidence/spmerge_gosubdrain.py),
+([`evidence/spmerge_gosubdrain.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/spmerge_gosubdrain.py),
 [readings](../evidence/spmerge_gosubdrain.out)). No traps, no errors, no `FN`:
 
 | iterations | zb + step3k patch | VG-8020 |

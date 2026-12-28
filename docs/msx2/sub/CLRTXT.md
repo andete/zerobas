@@ -37,7 +37,7 @@ On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on b
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubctx.asm](../../../probes/bios/spec/xsubctx.asm), [evidence/AE_xsubctx_msx2.out](../../../evidence/AE_xsubctx_msx2.out), decoded by `evidence/xsubctx_decode.py`).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubctx.asm](../../../probes/bios/spec/xsubctx.asm), [evidence/AE_xsubctx_msx2.out](../../../evidence/AE_xsubctx_msx2.out), decoded by `evidence/xsubctx_decode.py@75c35e018`).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 

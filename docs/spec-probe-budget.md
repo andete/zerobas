@@ -35,7 +35,7 @@ silent abort, a dead screen, a slow `OPEN` — because a probe passed
 3.0 seconds its `step` was worth. The capture landed between two `PRINT`s and a
 half-drawn screen read as a defect. **Both places that carried the fact are
 places a CALLER never looks**, so it is now also on `_run_cases_impl`'s
-docstring, and [`evidence/gapscan.py`](../evidence/gapscan.py) ranks the
+docstring, and [`evidence/gapscan.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/gapscan.py) ranks the
 sites that tuned the wrong knob. ⚠️ Its hits are an **advisory**: a wide
 `cap_gap` is legitimate as inter-case spacing, and only `settle_n` below can
 say whether a case was still drawing when its capture fired.

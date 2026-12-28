@@ -583,7 +583,7 @@ install an 18th hook" (§6.6af) — that claim rested entirely on this row.
 WAS WRONG.** The table above attributes the reference's 122 fires to the re-arm: *"a
 transition into `ON` does not seed the shadow"*. Measured, **the re-arm is irrelevant.**
 Three programs, three key-down phases each, held key throughout
-([`evidence/stoprelatch_probe.py`](../evidence/stoprelatch_probe.py)):
+([`evidence/stoprelatch_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/stoprelatch_probe.py)):
 
 | handler's line 102 | VG-8020 | zerobas BEFORE | zerobas AFTER |
 |---|---|---|---|
@@ -641,7 +641,7 @@ load-bearing one: *"the case a seed would protect (key held across the enable) i
 unreachable for STOP anyway — with the entry `OFF` or suspended, a held Ctrl-STOP breaks
 the program at the line boundary before `STOP ON` runs."* That is a REACHABILITY claim
 about our own ROM, so it needs no seeded variant to test — which is why
-[`evidence/stopseed_probe.py`](../evidence/stopseed_probe.py) is a reachability probe
+[`evidence/stopseed_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/stopseed_probe.py) is a reachability probe
 and not an A/B build.
 
 🎯 **THE SEPARATING CASE IS THE WORD "LINE".** If the break were checked only at a LINE

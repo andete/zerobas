@@ -374,7 +374,7 @@ cinl_ctl:
                 ; Under Disk BASIC the CF-3300's $F37D BUFIN takes the same keys; ^C leaves the
                 ; program to BASIC's prompt (`Ok`, no `^C` echo) through READYR, the main ROM's
                 ; published warm start at $409B: cc_basic. cc_break's warm boot ($0000) is MSX-DOS's.
-                ; Evidence: evidence/f37dbufin_probe.py.
+                ; Evidence: evidence/f37dbufin_probe.py@75c35e018.
 cc_dos:
                 cp      $0A
                 jr      z, cc_lf

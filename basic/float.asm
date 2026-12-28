@@ -104,7 +104,7 @@ vars_reset:
                 ld      (ONELIN),hl
                 ; The DATA position obeys the same rule: CLEAR and a program edit put it in
                 ; front of the first line, as RESTORE does.
-                ; Evidence: evidence/kwt3_datareset.py.
+                ; Evidence: evidence/kwt3_datareset.py@75c35e018.
                 ld      hl,(TXTTAB)
                 dec     hl
                 ld      (DATPTR),hl

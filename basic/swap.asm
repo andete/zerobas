@@ -60,7 +60,7 @@ ex_swap:
                 push    hl
                 ; A new operand 2 is Illegal function call, as on the VG-8020: it has been created
                 ; by then, holding 0 or "", so the same SWAP works the second time. The arrays moved for it.
-                ; Evidence: evidence/swapnew_probe.py.
+                ; Evidence: evidence/swapnew_probe.py@75c35e018.
                 push    ix
                 pop     hl
                 ld      bc,(ARYTAB)

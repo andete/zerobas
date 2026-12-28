@@ -7,5 +7,5 @@
       🔨 **FIXED -- CLOSED (2026-12-03):** dskio_ext (the $4010 entry) ends in dxe_wrap: a transfer whose last sector
         DE + B - 1 (B 0: 256) does not fit 16 bits answers A 2, Cy, B as asked, before any sector. XDSK6 re-run
         ([`XDSK6_wrap.out`](../../evidence/XDSK6_wrap.out), docs/bios/PHYDIO.md re-rendered from it): D73 (2 from $FFFF) A 2, B 2, the buffer untouched on
-        both; D69-D72 unchanged (predicted: hit). 20 B in front of $5C11 (evidence/wrap16_edit.py; carve_55ff.py's
+        both; D69-D72 unchanged (predicted: hit). 20 B in front of $5C11 (evidence/wrap16_edit.py@75c35e018; carve_55ff.py@75c35e018's
         room). F is D-PHYDIOREGS's. The internal dskio (the FAT engine's) is not checked: it never asks past $FFFF.

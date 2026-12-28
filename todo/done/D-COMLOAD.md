@@ -2,7 +2,7 @@
       PER-RECORD BOOKKEEPING RUNS FOR EVERY BYTE (D-COMLOAD, found 2026-12-02 under D-DISKRUN's YOUMAKOR row).**
       🎚️ TIER 5 — on-par speed: inside T2's 10x. Every program COMMAND.COM starts is loaded this way.
       🤖 **AUTONOMOUS** — black box: emulated seconds from the typed name to the next prompt, the CF-3300 the reference.
-      MEASURED ([comload_probe.py](../../evidence/comload_probe.py), [AE_comload.out](../../evidence/AE_comload.out); a
+      MEASURED ([comload_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/comload_probe.py), [AE_comload.out](../../evidence/AE_comload.out); a
       53376 B BIG.COM -- YOUMAKOR's M.COM's size -- whose first byte is RET, typed at A>): **CF-3300 7.75 s, zerobas
       19.26 s (2.5x)**; the FDC reads are the same in number (the CF-3300 107 across its two windows, zerobas 107).
       WHERE (zerobas only, YOUMAKOR's own load, evidence/AE_fray_s3race.out's method): COMMAND.COM issues ONE random
@@ -29,7 +29,7 @@
       trapped to "nothing moved", identical in DTA / A / HL / BC / FCB / cells / sector reads, runs counted.
       Residuals: the 256 bytes before each 16 KB page boundary still go a byte at a time (a .COM from $0100
       crosses three -- ~3 revolutions); a DTA overlapping SECTOR_BUF or the RDBLK cells is the one input where
-      the run and the byte path can differ. ➡️ NEXT: the witness -- comload_probe.py's BIG.COM time, and the
+      the run and the byte path can differ. ➡️ NEXT: the witness -- comload_probe.py@75c35e018's BIG.COM time, and the
       gap between sector reads.
       ✅ **MEASURED AND CLOSED (2026-12-02):** the run copy (b79a4e813) on the machine -- the 53376 B BIG.COM loads in
       **6.01 s** (was 19.26 s; the CF-3300 7.75 s), the same 107 sector reads ([AE_comload_fix1.out](../../evidence/AE_comload_fix1.out)). 🔮 "~8.4 s":

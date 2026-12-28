@@ -2,7 +2,7 @@
       The 5 B fix was funded by PROMOTING `basic/title.asm` from page 1 into the
       low region. Every probe program in this tree opens with `CLS`, which wipes
       the startup header, so **not one of the 34 gates would notice if
-      `show_title` stopped printing.** `evidence/missop_circle.py`'s `banner`
+      `show_title` stopped printing.** `evidence/missop_circle.py@75c35e018`'s `banner`
       row is a one-off check (run without `CLS`, assert the header text is on
       screen); it is NOT a gate. Making it one is cheap and unclaimed.
       ✅ **GATED 2026-08-26 — `make banner-acceptance`, a unit of `make gates`**

@@ -1,7 +1,7 @@
 - [x] **D-LINEPTR — GOTO and GOSUB search for their line every time; the reference searches once**
       🎚️ TIER 1 — speed of ordinary programs (the charter), found while timing the program flow rewrite (filed 2026-12-23).
       🤖 **AUTONOMOUS** — a measured design to match; BASIC is picked up again (Joost 2026-12-23).
-      MEASURED ([`flowspeed_probe.py`](../../evidence/flowspeed_probe.py), ticks): 300 times GOSUB over 32 lines, VG-8020 22, ours 45; next to each
+      MEASURED ([`flowspeed_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/flowspeed_probe.py), ticks): 300 times GOSUB over 32 lines, VG-8020 22, ours 45; next to each
       other (400 times) 29 and 35. The reference's time does not grow with the distance, ours does, so a long program with its
       subroutines at the end suffers most. READ after RESTORE is behind too (89 and 122).
       HOW THE REFERENCE DOES IT ([`lineptr_probe.out`](../../evidence/lineptr_probe.out)): the first time a jump runs, the number in the program text,

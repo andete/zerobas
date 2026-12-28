@@ -3,9 +3,9 @@
 **Status:** fixed; since 2026-12-25 through the beep that an error, `STOP` and a break
 make on the references ([`errbeep_probe.out`](../evidence/errbeep_probe.out)): C-BIOS's `BEEP` ends in `GICINI`.
 The rest of this page is the investigation before that.
-**Probes:** `evidence/gicini_probe.py` (BASIC-visible), `evidence/gicini_psg.py`
+**Probes:** `evidence/gicini_probe.py` (BASIC-visible), `evidence/gicini_psg.py@75c35e018`
 (PSG register trace).
-**Found by:** `evidence/deferral_sweep.py` — the instrument built by D-DEFERSWEEP
+**Found by:** `evidence/deferral_sweep.py@75c35e018` — the instrument built by D-DEFERSWEEP
 for exactly this class.
 
 ## 0. How this was found, and why that matters
@@ -72,7 +72,7 @@ last amplitude would **sustain** — a note that never ends. That is physically
 absurd, which is exactly why it was measured rather than argued: an obvious
 inference is the shape of the justification parenthesis that produced this slice.
 
-`evidence/gicini_psg.py` samples the 14 PSG registers every VBLANK
+`evidence/gicini_psg.py@75c35e018` samples the 14 PSG registers every VBLANK
 (`probes/lib/psgtrace.py`, the Slice-3 drain instrument). Two stimuli per side:
 a control that never aborts, and the `e.stop` program.
 
@@ -180,7 +180,7 @@ closed by construction rather than measured away.
 ## 7. Result
 
 `evidence/gicini_probe.py`: **0 DIFF / 36 rows**, three machines.
-`evidence/gicini_psg.py`: zb `stop` now reads amplitude **0 sustained**,
+`evidence/gicini_psg.py@75c35e018`: zb `stop` now reads amplitude **0 sustained**,
 matching both references, while its control still reads 8 sustained.
 
 🎯 **`e.replay` / `e.replayfn` are the rows that say the fix did not merely paper
@@ -277,5 +277,5 @@ collision was checked before writing.
 
 ## Closing demo
 
-`evidence/session_demo.py` runs this as ordinary MSX BASIC on all three
+`evidence/session_demo.py@75c35e018` runs this as ordinary MSX BASIC on all three
 machines, with the pre-fix zerobas reading quoted beside it (`demo.gicini`).

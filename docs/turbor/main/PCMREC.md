@@ -41,7 +41,7 @@ timing jitter), in openMSX with NOTHING plugged into the PCM's input — every r
 idle input gives. Probes and runs: [xpcmrec.asm](../../../probes/bios/spec/xpcmrec.asm),
 [evidence/AE_xpcmrec_tr.out](../../../evidence/AE_xpcmrec_tr.out); a threshold with no key:
 [xpcmthr.asm](../../../probes/bios/spec/xpcmthr.asm), [evidence/AE_xpcmthr_tr.out](../../../evidence/AE_xpcmthr_tr.out);
-both decoded by [evidence/xpcmrec_decode.py](../../../evidence/xpcmrec_decode.py)
+both decoded by [evidence/xpcmrec_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xpcmrec_decode.py)
 ([evidence/AE_xpcmrec_tr_decoded.out](../../../evidence/AE_xpcmrec_tr_decoded.out)); the later cases:
 [xpcmrec2.asm](../../../probes/bios/spec/xpcmrec2.asm), [evidence/AE_xpcmrec2_tr.out](../../../evidence/AE_xpcmrec2_tr.out)
 ([decoded](../../../evidence/AE_xpcmrec2_tr_decoded.out) with `--entryf`). All timing is openMSX's model.
@@ -192,4 +192,4 @@ After a run of silence no sample of the sound is lost.
 
 The test is `make msxtr-acceptance`.
 
-See also [AE_xpcmwav_decoded.out](../../../evidence/AE_xpcmwav_decoded.out), [xpcmwav_decode.py](../../../evidence/xpcmwav_decode.py), [xpcmwav_mk.py](../../../evidence/xpcmwav_mk.py), [xpcmwav.inc](../../../probes/bios/spec/xpcmwav.inc).
+See also [AE_xpcmwav_decoded.out](../../../evidence/AE_xpcmwav_decoded.out), [xpcmwav_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xpcmwav_decode.py), [xpcmwav_mk.py](../../../evidence/xpcmwav_mk.py), [xpcmwav.inc](../../../probes/bios/spec/xpcmwav.inc).

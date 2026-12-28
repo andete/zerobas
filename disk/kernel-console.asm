@@ -19,7 +19,7 @@
 ; sector, so without the `ei` every disk verb that called back would run masked to its end (TIME
 ; stands still, typed keys are lost). Every caller is a BASIC-facing hook handler; the one that hands
 ; over to MSX-DOS masks again itself (hsy_ok).
-; Evidence: evidence/verbclock_run.out, evidence/xslot_abi.py.
+; Evidence: evidence/verbclock_run.out, evidence/xslot_abi.py@75c35e018.
 calbak:
                 ld      iy,(EXPTBL-1)   ; IYh = main-ROM slot id (MSX2 TH idiom)
                 call    CALSLT

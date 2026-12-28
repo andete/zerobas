@@ -68,8 +68,8 @@ hook at all and the existence check failed exactly as the `C9` case does. **They
 measured nothing new.**
 ⚠️ **AN EXPERIMENT THAT BREAKS THE SIGNATURE CANNOT TEST THE HANDLER** — which
 is what made the second one worthless, and what the third one fixes.
-🔬 **THE EXPERIMENT THAT DISCRIMINATES** ([`evidence/whoevals3.py`](../../evidence/whoevals3.py),
-control in [`whoevals4.py`](../../evidence/whoevals4.py)): keep byte 0's `F7` CALLF
+🔬 **THE EXPERIMENT THAT DISCRIMINATES** ([`evidence/whoevals3.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/whoevals3.py),
+control in [`whoevals4.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/whoevals4.py)): keep byte 0's `F7` CALLF
 signature and redirect ONLY the slot and address, so the cell still LOOKS claimed
 while the TARGET is a `RET` we control. Two measured facts make it buildable
 without touching the reference's code — the page-3 RAM slot in CALLF encoding is

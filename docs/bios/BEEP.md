@@ -29,7 +29,7 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 | every other rule | holds | holds |
 
 
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xsnd1.out](../../evidence/AE_trall/xsnd1.out), [AE_trall/xsnd1b.out](../../evidence/AE_trall/xsnd1b.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xsnd1.out](../../evidence/AE_trall/xsnd1.out), [AE_trall/xsnd1b.out](../../evidence/AE_trall/xsnd1b.out); this page's rules run on that capture by [trnew_recheck.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
 
 - The same PSG writes, A $0B, F $18, B $0E, E $04, D / HL / IX / IY and the interrupt state as on the FS-A1WSX, but **C := $29** (the A1WSX and the VG-8020: $D0) (XS 73-74, 118-121): R-BP-REGS and R-BP-EI read as the A1WSX's column except C. PSG R14 reads $7F (bit 7, the cassette input: the machine).
 

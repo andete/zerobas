@@ -7,7 +7,7 @@
       stack collision (docs/TODO-done.md). Measure first: where SP runs during the
       load on both builds against the region the game loads into, and which cells in
       $FC00-$FDFF zerobas writes after the load that the reference does not.
-      📏 **FIRST MEASUREMENTS (2026-10-31, [`bd2_probe.py`](../../evidence/bd2_probe.py);
+      📏 **FIRST MEASUREMENTS (2026-10-31, [`bd2_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bd2_probe.py);
       zerobas HEAD vs HEAD + batch 6's fp_trunc, the same tape; RAM images kept OUTSIDE
       the repo, only addresses compared):**
       (1) **Not a wrong value**: 800 INT / FIX cases identical in value and RAM.
@@ -40,7 +40,7 @@
       zerobas's TAPION locks on a block the VG-8020's would skip, or the game's
       loader asks at a different tape position, is the split.
       📏 **SECOND MEASUREMENTS (2026-10-31, the cassette position instead of the call log:
-      [`bd2_probe.py`](../../evidence/bd2_probe.py) `--plain` samples openMSX's own `cassetteplayer
+      [`bd2_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bd2_probe.py) `--plain` samples openMSX's own `cassetteplayer
       getpos` -- emulator state -- with PC / SP / CURLIN every 0.25 s; `tapepos A B` compares
       two runs, [`bd2_tapepos.out`](../../evidence/bd2_tapepos.out),
       [`bd2_tapepos_bad.out`](../../evidence/bd2_tapepos_bad.out)):**
@@ -75,7 +75,7 @@
       machine code depends on an address in that stretch -- a BASIC ROM entry the reference has there and zerobas
       matches only by position. Next: log the page-1 addresses its RAM code calls (zerobas's own PCs) and pin the one
       inside $6289-$6CF3, as D-BASICINT2 pinned Demonia's $72D4.
-      📏 2026-11-25, CHUCKIE EGG NARROWED TO ONE ADDRESS: $68C3. A layout bisection (evidence/chuckie_bisect.py ->
+      📏 2026-11-25, CHUCKIE EGG NARROWED TO ONE ADDRESS: $68C3. A layout bisection (evidence/chuckie_bisect.py@75c35e018 ->
       AE_chuckie_bisect.out: three NOPs before a code label, rebuild, run the tape; 8 rounds over $6289-$6BCC) put the
       dependence in [$68AD caw_id, $68C5 cas_ascii_finish); breakpoints on those 24 bytes during the tape run hit ONCE:
       zerobas executes $68C3 at t=58.0 s (top of stack $0001 -- reached by a jump, not a call; HL $0023, A 0). On zerobas

@@ -2,7 +2,7 @@
       REFERENCE SPLITS, AND ZEROBAS FOLLOWS A DIFFERENT REFERENCE ON DIFFERENT
       ROWS — CLOSED 2026-09-09 (D-PUDOLLAR): THE VERB HAS ONE ORACLE, AND ALL
       THREE SPLITS ARE NOW GATED — 14 rows × 3 machines, 0 DIFF but 3 REFS-SPLIT**
-      ([`evidence/using_probe.py`](../../evidence/using_probe.py),
+      ([`evidence/using_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/using_probe.py),
       [`.out`](../../evidence/using_run.out),
       [codes](../../evidence/using_err.out)).
       `ex_print_using` is the largest thinly-commented handler in the tree — 251
@@ -69,7 +69,7 @@
       so it is NOT inside the 20 B standing budget until it is priced.
       ✅ **BUILT 2026-09-09 — D-PUDOLLAR, [`docs/spec-basic-pudollar.md`](../../docs/spec-basic-pudollar.md).
       8 of 8 in-scope rows now read the VG-8020's answer exactly**
-      ([`evidence/dollar_probe.py`](../../evidence/dollar_probe.py),
+      ([`evidence/dollar_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dollar_probe.py),
       [before](../../evidence/dollar_run.out), [after](../../evidence/dollar_after.out)).
       💰 **PRICED AND IT DISSOLVED: main page 1 130 → 129 B — ONE byte**, well
       inside the standing 20 B budget. The whole specifier is a sub-ROM change
@@ -96,7 +96,7 @@
       the `$` prefix too. **This is why the witness is bracketed text and not a
       code** [[an-unnamed-outcome-reads-as-no-outcome]].
       🔬 **KNIVES 3/3 EXACT, FIRST ROUND**
-      ([`evidence/pudollar_knives.py`](../../evidence/pudollar_knives.py),
+      ([`evidence/pudollar_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/pudollar_knives.py),
       [`.out`](../../evidence/pudollar_knives.out)) — and the asymmetry is what makes
       the three claims separable. K-PD1 (the pair stops counting toward the
       width) moves 7 rows and **NOT `s.full`, NOT `s.ovf`**; K-PD2 (the emitted

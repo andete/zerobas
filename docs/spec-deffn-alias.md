@@ -70,7 +70,7 @@ FN_MAXP equ FN_AREA/FN_SLOTSZ                             ; the ceiling IS this 
 ```
 
 So the design only works if a nested call may have fewer than nine formals. It
-may not — [`evidence/deffn_nestcap_probe.py`](../evidence/deffn_nestcap_probe.py):
+may not — [`evidence/deffn_nestcap_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deffn_nestcap_probe.py):
 
 | row | vg8020 | cf3300 | zb |
 |---|---|---|---|
@@ -89,7 +89,7 @@ The 198 B was derived from **one row at depth 2**. Joost authorised
 *"we need to match the reference"*, so the first thing to do with that
 authorisation was ask what the reference's ceiling actually is, rather than build
 to a number taken from a single measurement
-([`evidence/deffn_nestdepth_probe.py`](../evidence/deffn_nestdepth_probe.py),
+([`evidence/deffn_nestdepth_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deffn_nestdepth_probe.py),
 [`.out`](../evidence/deffn_nestdepth.out)). Nine formals at the innermost
 level, at nesting depths 1 to 4:
 

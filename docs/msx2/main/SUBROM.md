@@ -47,7 +47,7 @@ On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on b
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX (the same on all three;
 [xextrom.asm](../../../probes/bios/spec/xextrom.asm) cases 7-11 and 15,
-[evidence/AE_xextrom_msx2.out](../../../evidence/AE_xextrom_msx2.out), decoded by `evidence/xextrom_decode.py`).
+[evidence/AE_xextrom_msx2.out](../../../evidence/AE_xextrom_msx2.out), decoded by `evidence/xextrom_decode.py@75c35e018`).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](README.md#citation-tags)) and `[A]` an assumption.
 

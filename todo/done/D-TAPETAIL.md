@@ -26,7 +26,7 @@
       ([`tapetail_after.out`](../../evidence/tapetail_after.out)); the two disk exec
       rows witness the FILE (F/N), not only the error
       ([`tapetail_witness.out`](../../evidence/tapetail_witness.out)). Knives
-      ([`tapetail_knives.py`](../../evidence/tapetail_knives.py),
+      ([`tapetail_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/tapetail_knives.py),
       [`tapetail_knives.out`](../../evidence/tapetail_knives.out)): K-TT1 (the tape
       arm back on the disk parser) moves exactly bsavesx/bsavesbig/dbsavesbig,
       K-TT2 (the exec's type check cut) dbsavebig/dbsavestr/bsavesbig/dbsavesbig

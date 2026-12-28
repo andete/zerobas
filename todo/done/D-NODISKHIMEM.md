@@ -2,7 +2,7 @@
       cartridge survey).**
       🎚️ TIER 1 — happy path (Joost 2026-12-02, was 4): a disk machine switched on with no disk -- its date prompt.
       🤖 **AUTONOMOUS** — measured; the guard gate covers the data-disk and DOS boots, not this one.
-      MEASURED (evidence/cartsurvey.py, [AE_cartsurvey2.out](../../evidence/AE_cartsurvey2.out), sampled at 25 and 40 s): with NO disk the CF-3300 reads
+      MEASURED (evidence/cartsurvey.py@75c35e018, [AE_cartsurvey2.out](../../evidence/AE_cartsurvey2.out), sampled at 25 and 40 s): with NO disk the CF-3300 reads
       HIMEM $DF93, MEMSIZ $DD7B, STKTOP $DCB3 at the prompt; zerobas $DE77 / $DC5F / $DB97 -- the CF-3300 does not take
       the last piece ($DF93 -> $DE77, which it takes when Disk BASIC starts with a disk -- D-DISKROMHOST step 4) when
       the drive is empty; zerobas always does. With a data disk both read $DE77 (diskguard-acceptance's rows).
