@@ -84,7 +84,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_int.out))
 ## Differences from the reference
 
 - **The type of the result, for a negative number with a fraction.** The VG-8020 gives an integer between -1 and 0 and a double below -1; zerobas keeps the
-  type of the argument. The value is the same, and stored in a variable nothing differs.
+  type of the argument. The value is the same, and stored in a variable nothing differs (rules R-INT-NEGFRAC, R-INT-ODD, R-INT-NEST, R-INT-FORMS).
 
 It takes as much memory as on the original machine.
 

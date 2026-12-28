@@ -1,11 +1,12 @@
 C-BIOS source, a plain copy held and edited by zerobas (BSD-2-Clause, see doc/ and ../LICENSE.C-BIOS).
 
-base: 46be003  (C-BIOS 0.36, "Release 0.36 on 2026-12-24", tag v0.36)
+base: 71f6d90  (C-BIOS 0.37 and one commit after it, "Build the MSX-DOS 2 ROM in make.bat")
 
-Not copied: src/disk/ -- C-BIOS's copy of zerobas's own disk ROM; zerobas builds it from ../disk/.
+Not copied: src/basic/, src/disk/ and src/disk2/ -- C-BIOS's copies of zerobas's own BASIC and disk ROMs; zerobas builds them from ../basic/,
+../disk/ and ../disk2/.
 
-Following C-BIOS: in a C-BIOS checkout, `git diff <base>..<new> -- . ':!src/disk'`, applied here with
-`git apply -3 --directory=cbios`, then this base line moves to <new>.
+Following C-BIOS: in a C-BIOS checkout, `git diff <base>..<new> -- . ':!src/basic' ':!src/disk' ':!src/disk2'`,
+applied here with `git apply -3 --directory=cbios`, then this base line moves to <new>.
 Giving back: `git diff` of this directory against the base commit's tree is the change set C-BIOS takes,
 each edit explained to C-BIOS on its own. BASIC is ../basic/, which src/main.asm includes; in C-BIOS it goes to src/basic/
 (tools/cbios_handover.py).

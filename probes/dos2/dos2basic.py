@@ -204,7 +204,7 @@ def run(lines, args, limit=70):
 def as_ms(got, typed):
     out, skip = [], False
     for x in (y.replace("<cls>", "") for y in got):
-        if x.endswith("  C-BIOS 0.36   cbios.github.io") or "C-BIOS BASIC version" in x:
+        if re.search(r"  C-BIOS [\d.]+ +cbios\.github\.io$", x) or "C-BIOS BASIC version" in x:
             skip = True
             if "BASIC version" in x:
                 out += ["  " + ("<07>" if x.startswith("  <07>") else "") + "MSX BASIC version 2.1", "  Copyright 1986 by Microsoft"]

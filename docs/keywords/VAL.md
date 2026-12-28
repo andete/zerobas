@@ -95,10 +95,10 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_val.out))
 ## Differences from the reference
 
 - **192 digits and more.** The VG-8020 counts the digits in 8 bits: 192 ones give 0, 193 ones 1.1111111111111E-63 and 255 ones .011111111111111.
-  zerobas says `Overflow`. 64 to 191 digits are `Overflow` on both.
+  zerobas says `Overflow`. 64 to 191 digits are `Overflow` on both (rule R-VAL-RANGE).
 - **A number just too small to keep.** `VAL("1E-65")` is 0 on both, but the VG-8020 leaves the digits in the variable's bytes and zerobas stores zeros. Only
   `VARPTR` with `PEEK`, or `MKD$`, can see it.
-- **`"-32768%"`** and `"-32768.5%"` are −32768 on the VG-8020 and `Overflow` on zerobas.
+- **`"-32768%"`** and `"-32768.5%"` are −32768 on the VG-8020 and `Overflow` on zerobas (rule R-VAL-SUFFIX).
 
 ## On MSX2, MSX2+ and turbo R
 
