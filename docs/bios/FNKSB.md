@@ -5,9 +5,15 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `FNKSB` ($00C9) — show the function-key line if it is on
 
-> **Spec:** FINAL (2026-11-18), the core rule, with DSPFNK. Stated on [DSPFNK's page](DSPFNK.md), together with DSPFNK and
-> the other key-line call: the three share the key line.
+`FNKSB` draws the function keys on the last row again when they are on, and does nothing when they are off. A program can use it after changing one of the texts.
+[DSPFNK's page](DSPFNK.md) has the rest.
 
 ## Differences from the reference
 
-As DSPFNK's (its page's Differences): **D-TEXTAF** (D-KEYGRAPH and D-INITEDGES closed with the rebase on C-BIOS d23d87b, 2026-11-22).
+The values left in A and F, as on [DSPFNK's page](DSPFNK.md#differences-from-the-reference). They are not documented.
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Together with DSPFNK: the rules and the runs are on [its page](DSPFNK.md#how-it-was-measured).

@@ -5,32 +5,88 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INIGRP` ($0072) — set up the high-resolution graphics screen
 
-> **Spec:** FINAL (2026-11-18), the core rules: the third test-writer review found no new behaviour; its
-> items are combinations, open below (§7's small-call stop). Measured on the VG-8020, alone and with a disk
-> interface, with the VDP's registers read back by the emulator's debugger after every call.
+`INIGRP` sets up SCREEN 2, the graphics screen of 256 x 192 dots, and clears it.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Kept** | IX, IY |
+| **Uses** | `GRPNAM` to `GRPPAT` (`$F3C7`-`$F3CF`): where the tables go in VRAM; `FORCLR`, `BAKCLR`, `BDRCLR`: the colours |
 
-`INIGRP` switches to the high-resolution graphics screen (SCREEN 2):
-- the VDP is set up as [SETGRP](SETGRP.md) sets it from the GRP cells, with the display turned on
-  (RG1SAV's bit 6), and the border colour R#7 / RG7SAV := BDRCLR;
-- the name table counts 0-255 three times, then the colour table is filled with BAKCLR, then the
-  pattern table is cleared (where tables overlap, the later write stays);
-- the 32 sprite attribute entries are reset (Y 209, pattern numbers, FORCLR) -- the sprite patterns
-  are left as they are;
-- SCRMOD := 2, PATBAS / ATRBAS := GRPPAT / GRPATR.
+It programs the video chip as [SETGRP](SETGRP.md) does, switches the picture on, fills the screen with `BAKCLR`, and takes the 32 sprites off the screen. The sprite shapes stay
+as they are; [CLRSPR](CLRSPR.md) clears those.
 
-It returns with interrupts **on**.
+## Differences from the reference
 
-zerobas writes the same VRAM, overlapping tables included (D-INIGRPORDER, 2026-11-20, setregs-order, now in C-BIOS), programs the VDP and stores RG0SAV and
-the shadow bytes the same (D-SETSHADOW, 2026-11-20, vdp-calls, now in C-BIOS); it returns other DE and HL (below).
+The screen is the same. DE and HL return other values (rule R-IG-REGS, D-INIREGS). They are not documented.
 
-## The specification
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xinig.out](../../evidence/AE_m1on2/xinig.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| **R-IG-VDP** | RG0SAV := (RG0SAV AND $F1) OR 2 ($A5 gives A3, not A7); RG1SAV's bit 7 cleared ($E0 becomes 60) | the same |
+| **R-IG-CELLS** | FORCLR and BAKCLR are stored AND 15 ($1A becomes 0A, $25 05, $F4 04); BDRCLR is not ($3C kept) | the same |
+| **R-IG-VRAM** | the colour table gets BAKCLR AND 15 and the sprites' colour FORCLR AND 15; the cells are not taken AND $3FFF and do not wrap (every cell $3FFF, every cell $FFFF): the probe's 16 KB differs, where those bytes went is not read | the same |
+| **R-IG-REGS** | A $00, F $40, BC = RG1SAV·256 + 1, DE = FORCLR, HL = GRPATR + $80 | the same |
+| **R-IG-EI** | the interrupt state is the entry's: off stays off | the same |
+
+Machine differences, not the call's: the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM.
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xinig.out](../../evidence/AE_trall/xinig.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- An interrupt arriving during the call once it has set R#1's interrupt bit (the status is
+  read just before the call).
+- RAM other than the cells recorded; VRAM outside the three windows beyond the block sums;
+  cell, colour, RG1SAV and entry A values other than those measured; RG0SAV and RG2SAV-RG7SAV preset
+  only to $A5 or $00, and the VDP registers only to the probe's one preset (display off).
+- The VDP status register after the call.
+- A name table (or colour table) that wraps past $3FFF with nothing written over it: in cases
+  28 and 36 the wrapped tables are overwritten, so only the pattern and sprite tables' wrap is seen.
+- RG1SAV with bit 7 clear, or (INIGRP) bit 3 set, at entry.
+- The alternate registers and SP; the time it takes.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+[INIGRP](INIGRP.md), [INIMLT](INIMLT.md) and [CHGMOD](CHGMOD.md), measured by the same probe;
+[SETGRP](SETGRP.md) / [SETMLT](SETMLT.md), which they go on as; [CLRSPR](CLRSPR.md);
+[INITXT](INITXT.md); [screen modes](../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xinigrp_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xinigrp_rules.py --write` -->
+
+**5 rules; 5 hold on the reference. Of the 520 recorded outputs (each case's cursor, cells, A, table entries ...): 520 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. INIGRP ($0072): set up the high-resolution graphics screen
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-IG-VRAM** VRAM, from the cells AND $3FFF, wrapping past $3FFF (every cell $3FFF in case 28, $FFFF in 36): first the name table, 768 bytes from GRPNAM ($F3C7), := 0, 1, ... 255 three times; then the colour table, 6144 bytes from GRPCOL, := BAKCLR as it is (a byte over 15 too: $25, $F4) -- over the name table where they overlap (case 37, GRPNAM = GRPCOL); then the pattern table, 6144 bytes from GRPCGP, := 0 -- the zeros stay where it overlaps either; last, the 32 sprite attribute entries from GRPATR get Y $D1, the pattern number (times 4 when RG1SAV's bit 1 is set) and FORCLR, X not written -- the sprite patterns are not cleared. Nothing else in VRAM changes. | 26 | ✓ | ✓ |
+| **R-IG-VDP** The VDP is set up as SETGRP sets it from the GRP cells (RG0SAV-RG6SAV and R#0-R#6 as on that page -- the shadows are the unmasked cells shifted: $FFFF gives RG2SAV $3F where R#2 holds $0F), with RG1SAV's bit 6 set besides -- the display on (RG1SAV $80 gives $C0, $A0 $E0) -- and R#7 / RG7SAV := BDRCLR. The VDP registers hold those values as the VDP keeps them. | 26 | ✓ | ✓ |
+| **R-IG-CELLS** SCRMOD := 2; PATBAS ($F926) := GRPPAT and ATRBAS ($F928) := GRPATR, as the cells hold them ($FFFF stays $FFFF). OLDSCR, GRPACX / GRPACY and FORCLR / BAKCLR / BDRCLR are not changed. | 26 | ✓ | ✓ |
+| **R-IG-REGS** On return A = the new RG1SAV, F = $A4, BC = $0001, DE = $7F03, HL = $F3D1; IX and IY are kept -- whatever A and F were on entry. F is $A4 whatever the shadows held ($A5, or $00). | 26 | ✓ | ✗ 26: XG N00, XG N01, XG N02, XG N03, XG N04, XG N05 … (+20) |
+| **R-IG-EI** Interrupts are on after the call, whether they were on or off before it. | 26 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
 
 References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-**Evidence.** **[XG rNN]**: case `NN` of the XINIG probe, run 3, on row `r`, both rows in
+**[XG rNN]**: case `NN` of the XINIG probe, run 3, on row `r`, both rows in
 [`evidence/XINIG_run3.out`](../../evidence/XINIG_run3.out) (the two rows recorded the same bytes).
 `probes/bios/spec/xinig.asm` documents the presets, the case table and the 128-byte record:
 - Before each case the probe sets, by hand: the 20 screen-table cells to the published defaults
@@ -56,68 +112,3 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
   marker set from their partners. Colours 15 / 4 / 7, $1A / $25 /
   $3C, 0 / 0 / 0, 5 / 6 / 8, $F0 / $0F / 0, 15 / $55 / 7, 15 / $F4 / 7, 15 / $25 / 7; RG1SAV $E0-$E3, $F0, $80, $A0;
   entry A $A7, $00, $FF; SCRMOD before 0-3, $77.
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xinigrp_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xinigrp_rules.py --write` -->
-
-**5 rules; 5 hold on the reference. Of the 520 recorded outputs (each case's cursor, cells, A, table entries ...): 520 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. INIGRP ($0072): set up the high-resolution graphics screen
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-IG-VRAM** VRAM, from the cells AND $3FFF, wrapping past $3FFF (every cell $3FFF in case 28, $FFFF in 36): first the name table, 768 bytes from GRPNAM ($F3C7), := 0, 1, ... 255 three times; then the colour table, 6144 bytes from GRPCOL, := BAKCLR as it is (a byte over 15 too: $25, $F4) -- over the name table where they overlap (case 37, GRPNAM = GRPCOL); then the pattern table, 6144 bytes from GRPCGP, := 0 -- the zeros stay where it overlaps either; last, the 32 sprite attribute entries from GRPATR get Y $D1, the pattern number (times 4 when RG1SAV's bit 1 is set) and FORCLR, X not written -- the sprite patterns are not cleared. Nothing else in VRAM changes. | 26 | ✓ | ✓ |
-| **R-IG-VDP** The VDP is set up as SETGRP sets it from the GRP cells (RG0SAV-RG6SAV and R#0-R#6 as on that page -- the shadows are the unmasked cells shifted: $FFFF gives RG2SAV $3F where R#2 holds $0F), with RG1SAV's bit 6 set besides -- the display on (RG1SAV $80 gives $C0, $A0 $E0) -- and R#7 / RG7SAV := BDRCLR. The VDP registers hold those values as the VDP keeps them. | 26 | ✓ | ✓ |
-| **R-IG-CELLS** SCRMOD := 2; PATBAS ($F926) := GRPPAT and ATRBAS ($F928) := GRPATR, as the cells hold them ($FFFF stays $FFFF). OLDSCR, GRPACX / GRPACY and FORCLR / BAKCLR / BDRCLR are not changed. | 26 | ✓ | ✓ |
-| **R-IG-REGS** On return A = the new RG1SAV, F = $A4, BC = $0001, DE = $7F03, HL = $F3D1; IX and IY are kept -- whatever A and F were on entry. F is $A4 whatever the shadows held ($A5, or $00). | 26 | ✓ | ✗ 26: XG N00, XG N01, XG N02, XG N03, XG N04, XG N05 … (+20) |
-| **R-IG-EI** Interrupts are on after the call, whether they were on or off before it. | 26 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Differences from the reference
-
-| TODO item | rules zerobas fails |
-|---|---|
-| **D-INIREGS** (zerobas returns DE $88D1 and HL $F3E7 where the VG-8020 returns $7F03 and $F3D1) | R-IG-REGS |
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xinig.out](../../evidence/AE_m1on2/xinig.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| **R-IG-VDP** | RG0SAV := (RG0SAV AND $F1) OR 2 ($A5 gives A3, not A7); RG1SAV's bit 7 cleared ($E0 becomes 60) [M] | the same [M] |
-| **R-IG-CELLS** | FORCLR and BAKCLR are stored AND 15 ($1A becomes 0A, $25 05, $F4 04); BDRCLR is not ($3C kept) [M] | the same [M] |
-| **R-IG-VRAM** | the colour table gets BAKCLR AND 15 and the sprites' colour FORCLR AND 15; the cells are not taken AND $3FFF and do not wrap (every cell $3FFF, every cell $FFFF): the probe's 16 KB differs, where those bytes went is not read [M] | the same [M] |
-| **R-IG-REGS** | A $00, F $40, BC = RG1SAV·256 + 1, DE = FORCLR, HL = GRPATR + $80 [M] | the same [M] |
-| **R-IG-EI** | the interrupt state is the entry's: off stays off [M] | the same [M] |
-
-Machine differences, not the call's: the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM.
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xinig.out](../../evidence/AE_trall/xinig.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** An interrupt arriving during the call once it has set R#1's interrupt bit (the status is
-  read just before the call).
-- **[A]** RAM other than the cells recorded; VRAM outside the three windows beyond the block sums;
-  cell, colour, RG1SAV and entry A values other than those measured; RG0SAV and RG2SAV-RG7SAV preset
-  only to $A5 or $00, and the VDP registers only to the probe's one preset (display off).
-- **[A]** The VDP status register after the call.
-- **[A]** A name table (or colour table) that wraps past $3FFF with nothing written over it: in cases
-  28 and 36 the wrapped tables are overwritten, so only the pattern and sprite tables' wrap is seen.
-- **[A]** RG1SAV with bit 7 clear, or (INIGRP) bit 3 set, at entry.
-- **[A]** The alternate registers and SP; the time it takes.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-[INIGRP](INIGRP.md), [INIMLT](INIMLT.md) and [CHGMOD](CHGMOD.md), measured by the same probe;
-[SETGRP](SETGRP.md) / [SETMLT](SETMLT.md), which they go on as; [CLRSPR](CLRSPR.md);
-[INITXT](INITXT.md); [screen modes](../concepts/screen-modes.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0072.

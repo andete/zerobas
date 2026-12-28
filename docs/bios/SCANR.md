@@ -5,30 +5,85 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SCANR` ($012C) — scan right for the PAINT border
 
-> **Spec:** FINAL (2026-11-19), the core rules: the second test-writer review found no new behaviour; the
-> separating cases it asked for (run 10) all confirmed the rules. Measured on the VG-8020, alone and with a disk
-> interface.
+`SCANR` does the right half of one row of a `PAINT`: it looks for the border to the right of the current dot, and paints up to it.
+[SCANL](SCANL.md) then does the left half.
 
-## Summary
+| | |
+|---|---|
+| **In** | DE: how many dots of the border colour it may skip first; B: 0 to only count, in SCREEN 2 |
+| **Out** | HL: how many dots there are up to the border; DE: what is left of the skip count. Interrupts are on |
+| **Changed** | AF, BC |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`), the current dot: its address in VRAM and its bits in that byte; `BDRATR` (`$FCB2`), the border colour; `ATRBYT` (`$F3F2`), the colour to paint with |
 
-`SCANR` is PAINT's right-hand scan along one pixel row (SCREEN 3: block row). From the current
-position (CLOC, CMASK) it first skips pixels of the border colour (BDRATR), counting DE down for each
--- and if DE reaches 0 on a border pixel it ends there with HL 0, nothing painted --, then counts the run of non-border pixels to the next border pixel or the row's end. HL returns the
-run's length, DE the counted-down skip, CLOC / CMASK the stopping pixel; CSAVEA / CSAVEM ($F942 /
-$F944) keep the run's start, and in SCREEN 2 FILNAM+1 ($F867) its length, the K SCANL paints on top of its
-own count. In SCREEN 2 it paints the run in ATRBYT when B is not 0; in SCREEN 3 it
-always does. A, F and BC are left with working values; interrupts are **on** after.
+It first skips dots that have the border colour. When the skip count runs out, it stops with HL 0 and has painted nothing. Then it counts dots until the next one of the
+border colour or the end of the row, and paints them. In SCREEN 3 it always paints.
 
-zerobas does the same (D-SCANSTOP, 2026-11-19: the run counted first, then painted; D-SCANRSAVE,
-2026-11-20: the run's start in CSAVEA / CSAVEM -- the RAM interrupt trampoline that sat there went; D-SCANLPAINT,
-2026-11-20: SCREEN 2's run length at FILNAM+1).
+Afterwards the current dot is the one where it stopped. The first dot of the painted part is in `CSAVEA` and `CSAVEM` (`$F942`, `$F944`).
 
-## The specification
+## Differences from the reference
+
+None: every rule holds on zerobas.
+
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): ([evidence/AE_m1on2/xgfx6.out](../../evidence/AE_m1on2/xgfx6.out), [evidence/AE_m1on2/xscank.out](../../evidence/AE_m1on2/xscank.out); xscank's bytes in [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| every rule | holds | holds |
+
+Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the probe's R#1 preset $80 reads back $00 after every case; the rule's "VDP registers kept" holds for the bits the VDP has.
+
+**On the turbo R** (FS-A1GT, FS-A1ST): xgfx6 gives the same bytes as on the FS-A1WSX, on both models, and SCANR's HL in xscank is the A1WSX's in all 3 cases; xscank's work-area dump differs only in machine cells -- BUF's boot leftover ("512" on the A1GT, "256" on the A1ST), JIFFY / SCNCNT, $FCB1, SLTTBL's slot-0 entry, $FFF8 and CHGCPU's stack cell $FFFD-$FFFE ([AE_trall/xgfx6.out](../../evidence/AE_trall/xgfx6.out), [AE_trall/xscank.out](../../evidence/AE_trall/xscank.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- DE's high byte only $00 / $01; B
+  only 0, 1, $02, $80; ATRBYT only $0C, $0E, $03 (the NSETCX step for a byte whose other bits are all
+  set never ran in a SCANR); a skip ended by DE in SCREEN 3.
+- SCRMOD other than 2 and 3; moved tables (only the published defaults); rows other than Y
+  50 (SCREEN 2) and block row 20 (SCREEN 3).
+- Entry with a VDP interrupt pending; the alternate registers and SP;
+  the time it takes.
+- VRAM beyond the block sums and two windows; RAM other than the cells recorded.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+[PNTINI](PNTINI.md), which sets BDRATR; [SCANR](SCANR.md) / [SCANL](SCANL.md); [NSETCX](NSETCX.md),
+whose per-byte rule the painting follows; the other graphics calls in [the index](index.md);
+[screen modes](../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-19)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xscanr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xscanr_rules.py --write` -->
+
+**5 rules; 5 hold on the reference. Of the 790 recorded outputs (each case's cursor, cells, A, table entries ...): 790 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. SCANR ($012C): scan right for the PAINT border
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-SR-SCAN** From the pixel at CLOC / CMASK (SCREEN 3: the block), first a skip: while the pixel is BDRATR's colour, count DE down; when that makes it 0 the call ends there -- CLOC / CMASK on that pixel, HL 0, nothing painted or saved (DE 1 stops on the first border pixel, DE 2 on the second) -- otherwise step right (from DE 0 it goes on below 0: 4 border pixels give $FFFC). Then the run: count the pixels that are not BDRATR's, rightwards, to the first that is or to the row's last (X 255 / block 63). HL := that count; DE := the counted-down skip; CLOC / CMASK := the stopping pixel (the row's last if none stopped it). | 56 | ✓ | ✓ |
+| **R-SR-PAINT** The run is painted in ATRBYT -- in SCREEN 2 when B is not 0, as NSETCX sets pixels (a whole byte to pattern $00, colour ATRBYT); in SCREEN 3 whatever B is. Nothing else in VRAM changes. | 56 | ✓ | ✓ |
+| **R-SR-SAVE** CSAVEA / CSAVEM ($F942 / $F944) := the run's first pixel (kept when the skip ended the call); the rest of the work area recorded ($F92D-$F933, $F945-$F954), ATRBYT and BDRATR are kept. | 56 | ✓ | ✓ |
+| **R-SR-K** In SCREEN 2 it keeps the run's length -- HL, 16-bit -- at FILNAM+1 ($F867-$F868), the K that SCANL paints on top of its own count (docs/bios/SCANL.md); runs of 8, 2 and 5 pixels measured. | 3 | ✓ | ✓ |
+| **R-SR-KEEP** IX and IY are kept; RG0SAV-RG7SAV, SCRMOD and the VDP registers are kept; interrupts are on after. (A, F and BC are left holding working values: not compared, the group `XR`.) | 56 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
 
 References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-**Evidence.** **[XQ rNN]**: case `NN` of the XGFX6 probe, run 10, on row `r`, both rows in
+**[XQ rNN]**: case `NN` of the XGFX6 probe, run 10, on row `r`, both rows in
 [`evidence/XGFX6_run10.out`](../../evidence/XGFX6_run10.out) (the two rows recorded the same bytes).
 **[XK n]**: case `n` of the XSCANK probe (`probes/bios/spec/xscank.asm`), run 3,
 [`evidence/XSCANK_run3.out`](../../evidence/XSCANK_run3.out), row `N` only: SCREEN 2 set by CHGMOD, one border
@@ -65,61 +120,3 @@ pixel in pixel row 0 at X 8 / 2 / 5, SCANR from X 0 with B 0 and DE 1, then the 
 - SCANL: 20-30 (as SCANR's 09-19), 31-38 (X 96-103, BDRATR 6), 39-43 (X 110, 105, 112, 103, 104 with
   BDRATR 6, $E, 3), 44-47 (DE 1, 8, $FFFF, 0), 48-52 (A 0 / $FF, HL 0 / $FFFF / 3), 53-55 (X 254 and
   248 with BDRATR $D -- runs to X 0 -- and X 0), 56-57 (SCREEN 3, blocks 24 / 25).
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xscanr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xscanr_rules.py --write` -->
-
-**5 rules; 5 hold on the reference. Of the 790 recorded outputs (each case's cursor, cells, A, table entries ...): 790 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. SCANR ($012C): scan right for the PAINT border
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-SR-SCAN** From the pixel at CLOC / CMASK (SCREEN 3: the block), first a skip: while the pixel is BDRATR's colour, count DE down; when that makes it 0 the call ends there -- CLOC / CMASK on that pixel, HL 0, nothing painted or saved (DE 1 stops on the first border pixel, DE 2 on the second) -- otherwise step right (from DE 0 it goes on below 0: 4 border pixels give $FFFC). Then the run: count the pixels that are not BDRATR's, rightwards, to the first that is or to the row's last (X 255 / block 63). HL := that count; DE := the counted-down skip; CLOC / CMASK := the stopping pixel (the row's last if none stopped it). | 56 | ✓ | ✓ |
-| **R-SR-PAINT** The run is painted in ATRBYT -- in SCREEN 2 when B is not 0, as NSETCX sets pixels (a whole byte to pattern $00, colour ATRBYT); in SCREEN 3 whatever B is. Nothing else in VRAM changes. | 56 | ✓ | ✓ |
-| **R-SR-SAVE** CSAVEA / CSAVEM ($F942 / $F944) := the run's first pixel (kept when the skip ended the call); the rest of the work area recorded ($F92D-$F933, $F945-$F954), ATRBYT and BDRATR are kept. | 56 | ✓ | ✓ |
-| **R-SR-K** In SCREEN 2 it keeps the run's length -- HL, 16-bit -- at FILNAM+1 ($F867-$F868), the K that SCANL paints on top of its own count (docs/bios/SCANL.md); runs of 8, 2 and 5 pixels measured. | 3 | ✓ | ✓ |
-| **R-SR-KEEP** IX and IY are kept; RG0SAV-RG7SAV, SCRMOD and the VDP registers are kept; interrupts are on after. (A, F and BC are left holding working values: not compared, the group `XR`.) | 56 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Differences from the reference
-
-None measured: every rule holds on zerobas.
-
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xgfx6.out](../../evidence/AE_m1on2/xgfx6.out), [evidence/AE_m1on2/xscank.out](../../evidence/AE_m1on2/xscank.out); xscank's bytes in [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] | holds [M] |
-
-Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the probe's R#1 preset $80 reads back $00 after every case [M]; the rule's "VDP registers kept" holds for the bits the VDP has.
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): xgfx6 gives the same bytes as on the FS-A1WSX, on both models, and SCANR's HL in xscank is the A1WSX's in all 3 cases; xscank's work-area dump differs only in machine cells -- BUF's boot leftover ("512" on the A1GT, "256" on the A1ST), JIFFY / SCNCNT, $FCB1, SLTTBL's slot-0 entry, $FFF8 and CHGCPU's stack cell $FFFD-$FFFE [M] ([AE_trall/xgfx6.out](../../evidence/AE_trall/xgfx6.out), [AE_trall/xscank.out](../../evidence/AE_trall/xscank.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** DE's high byte only $00 / $01; B
-  only 0, 1, $02, $80; ATRBYT only $0C, $0E, $03 (the NSETCX step for a byte whose other bits are all
-  set never ran in a SCANR); a skip ended by DE in SCREEN 3.
-- **[A]** SCRMOD other than 2 and 3; moved tables (only the published defaults); rows other than Y
-  50 (SCREEN 2) and block row 20 (SCREEN 3).
-- **[A]** Entry with a VDP interrupt pending; the alternate registers and SP;
-  the time it takes.
-- **[A]** VRAM beyond the block sums and two windows; RAM other than the cells recorded.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-[PNTINI](PNTINI.md), which sets BDRATR; [SCANR](SCANR.md) / [SCANL](SCANL.md); [NSETCX](NSETCX.md),
-whose per-byte rule the painting follows; the other graphics calls in [the index](index.md);
-[screen modes](../concepts/screen-modes.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $012C.

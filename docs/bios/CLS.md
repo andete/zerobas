@@ -5,82 +5,64 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLS` ($00C3) — clear the screen
 
-> **Spec:** FINAL (2026-11-17), the core rule: the third review's pass was CLEAN (docs/spec-method.md §7).
-> The open items below stay [A] and do not hold up the fixes. After two earlier test-writer reviews. Measured on the Philips VG-8020 by
-> calling the call directly, the inputs written by the probe to several values. The page states POSIT
-> ($00C6, place the cursor) too, as the two are measured together; [POSIT's page](POSIT.md) points
-> here.
+`CLS` clears the screen, in every screen mode. It only works when the Z flag is set:
 
-## Summary
+```
+        XOR  A          ; sets Z
+        CALL $00C3
+```
 
-`CLS` acts exactly when the Z flag is set (A and the carry do not matter).
-- In SCREEN 0 / 1 it fills the whole name table with spaces, homes the cursor (without scrolling,
-  also from the key line's row), resets LINTTB, and redraws the function-key line on row CRTCNT when
-  CNSDFG is non-zero. The table is the one the mode's call set up: a TXTNAM changed afterwards is
-  ignored.
-- In SCREEN 2 it zeroes the pattern table and fills the colour table with BAKCLR as it is.
-- In SCREEN 3 it fills the multicolour pattern table with BAKCLR in both nibbles.
+| | |
+|---|---|
+| **In** | Z set. With Z clear nothing happens |
+| **Out** | nothing |
 
-`POSIT` places the cursor at column H, row L, whatever the Z flag. It CLAMPS a column of 0 or above
-LINLEN to LINLEN. It clamps a row of 0 or above (CRTCNT + CNSDFG) mod 256 to that limit, which is
-CRTCNT − 1 while the key line shows with the usual CNSDFG $FF. In SCREEN 2 and 3 it does nothing.
+| Mode | What it does |
+|---|---|
+| SCREEN 0, 1 | fills the text with spaces, puts the cursor at the top left, and draws the function keys again when they are shown |
+| SCREEN 2 | clears all dots, and gives the whole screen the background colour, `BAKCLR` |
+| SCREEN 3 | fills the screen with `BAKCLR` |
 
-zerobas does all of it the same, apart from:
-- the key line's row (D-INITEDGES);
-- A / F on return (D-TEXTAF).
+In the text modes it clears the table that the screen mode was set up with: changing `TXTNAM` or `T32NAM` afterwards has no effect.
 
-## The specification
+## Differences from the reference
 
-Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack. The screen and its cells are on
-[the screen editor page](../concepts/screen-editor.md); what the calls touch is on
-[the shared-state map](shared-state.md).
+The values left in A and F, by `CLS` and by [POSIT](POSIT.md) (rule R-CP-AF, D-TEXTAF). They are not documented.
 
-**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XCLS_fix4.out`](../../evidence/XCLS_fix4.out), [`XSCR_fix6.out`](../../evidence/XSCR_fix6.out), [`XSCR3_fix6.out`](../../evidence/XSCR3_fix6.out), [`XSCR4_fix6.out`](../../evidence/XSCR4_fix6.out), [`XSCR5_fix6.out`](../../evidence/XSCR5_fix6.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
+## On later generations (MSX2, MSX2+)
 
-**Evidence.** **[XC n]**: case `n` of the XCLS matrix, run 2,
-[`evidence/XCLS_run2.out`](../../evidence/XCLS_run2.out). The case list, the setup and the record
-are in `probes/bios/spec/xcls_cases.py`, which also generates `probes/bios/spec/xcls.asm` and decodes
-the run.
-- The matrix: CLS with Z set and clear in SCREEN 0 (widths 40, 37, 39), 1 (32, 29) and 2. The key
-  line is on or off, CRTCNT 24 or 13, and there are two colour sets.
-- POSIT with in-range, edge (0, LINLEN + 1, 255) and out-of-range H / L, under CRTCNT 24 and 13 and
-  in SCREEN 2.
-- **A separating setup:**
-  - the screen is set up by INITXT / INIT32 / INIGRP, then LINL40 := LINL32 := 77;
-  - FNKSTR holds "key0".."key9", and the colours are 11 / 6 / 13 or $3A / $C5 / $F9;
-  - ALL of VRAM is filled with $5A garbage, LINTTB with $55, and the cursor is put at (7, 5);
-  - the call goes through a RAM `JP`, with H / L and the Z flag set just before.
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xcls.out](../../evidence/AE_m1on2/xcls.out), [evidence/AE_m1on2/xscr.out](../../evidence/AE_m1on2/xscr.out), [evidence/AE_m1on2/xscr3.out](../../evidence/AE_m1on2/xscr3.out), [evidence/AE_m1on2/xscr4.out](../../evidence/AE_m1on2/xscr4.out), [evidence/AE_m1on2/xscr5.out](../../evidence/AE_m1on2/xscr5.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
 
-  Run 1 ([`XCLS_run1.out`](../../evidence/XCLS_run1.out)) is run 2's first 27 cases. In it,
-  POSIT's row clamp to 24 could not be told from CRTCNT's 24, and the SCREEN 2 case's L equalled the
-  garbage CSRY. Run 2 adds the cases that separate them.
-- Each record ends in a sentinel byte, and a whole-VRAM sum checks that nothing else was written.
-- **[XS n]**: case `n` of the XSCR supplement, run 2,
-  [`evidence/XSCR_run2.out`](../../evidence/XSCR_run2.out), shared with [DSPFNK's page](DSPFNK.md). The cases, the
-  setup and the record are in `probes/bios/spec/xscr_cases.py`. The expected outputs are computed per
-  case by `probes/bios/spec/xscr_model.py`, from the case's inputs alone.
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| **R-C-SEVERAL** | in SCREEN 2 the colour table's bytes read BAKCLR AND 15 ($16 gives 06, $C5 05) | the same |
+| **R-CP-AF** | CLS that draws the key line returns A = the last label character drawn ($41, $43, $59 measured), not 00; F $42 in SCREEN 2 and 3 | the same |
+| ACPAGE not 0 | clears in the active page, in every mode (xacpg; [the MSX1 calls with ACPAGE not 0](../msx2/main/README.md#the-shared-vram-address-matrix)) | the same |
+| every other rule | holds | holds |
 
-  XSCR followed this page's first review, which found inputs with ONE value and outputs read only
-  as sums that alias. It gives the inputs several values:
-  - two garbage sets, with an address-dependent name table that no write of a space or a label
-    reproduces;
-  - the cursor on and off the key line's row;
-  - moved name tables, and several CNSDFG values and widths;
-  - more label bytes, and A / F set independently on entry.
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds (xcls also as on the VG-8020) ([AE_trall/xcls.out](../../evidence/AE_trall/xcls.out), [AE_trall/xscr.out](../../evidence/AE_trall/xscr.out), [AE_trall/xscr3.out](../../evidence/AE_trall/xscr3.out), [AE_trall/xscr4.out](../../evidence/AE_trall/xscr4.out), [AE_trall/xscr5.out](../../evidence/AE_trall/xscr5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
-  It reads LINTTB's entries, and the SCREEN 2 / 3 tables byte for byte. Run 1
-  ([`XSCR_run1.out`](../../evidence/XSCR_run1.out), its first 50 cases) kept LINTTB only as a sum.
-  A first try at run 2 with a longer record crashed the VG-8020 (the capture reached its stack).
+## Not measured
 
-- **[XS3 n]**: case `n` of the XSCR3 supplement,
-  [`evidence/XSCR3_run1.out`](../../evidence/XSCR3_run1.out); the cases are in
-  `probes/bios/spec/xscr3_cases.py`, the model is the same. It answers the second reviews:
-  - LINTTB's garbage address-dependent, so a scroll's shift shows;
-  - FNKSB off, with the cursor on and off the key row;
-  - ERAFNK at widths 37 / 32 and with CNSDFG 0;
-  - CLS with the cursor on the key line's row;
-  - POSIT with CNSDFG 2 / $80, and CRTCNT 13 with $FF;
-  - TXTNAM / T32NAM changed AFTER INITXT / INIT32.
+- CLS with the cursor display on (CSRSW); POSIT with it on (is the cursor redrawn?).
+- CLS in SCREEN 3 with another BAKCLR (only 6 measured: "both nibbles" vs a constant).
+- CLS in SCREEN 2 / 3 with moved GRPCGP / GRPCOL / MLTCGP cells.
+- The key line's labels with SHIFT held (needs a keyed probe).
+- The registers other than A / F on return.
+- CLS's gate with S / P/V / H / N set on entry (only $00 / $40 / $41 and `cp 1`'s flags
+  measured); A other than 0 / 1.
+- POSIT in range with Z clear; POSIT's limit above 24 being accepted for every row up to it
+  (152 measured at one row).
+- SCREEN 3 with Z clear or CNSDFG on; CLS's key line on a moved table or with
+  control-character labels.
+- VRAM byte by byte outside the rows read: the rest is checked by sums (XCLS: uniform $5A).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-17)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xcls_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xcls_rules.py --write` -->
@@ -121,43 +103,55 @@ Declared NOT evidence (5 cases: XS 36, XS 37, XS 43, XS 47 … (+1)): linlen —
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-| TODO item | rules zerobas fails |
-|---|---|
-| **D-TEXTAF** (A / F on return) | R-CP-AF |
+Reference: the Philips VG-8020's main BIOS. Ours: zerobas. The screen and its cells are on
+[the screen editor page](../concepts/screen-editor.md); what the calls touch is on
+[the shared-state map](shared-state.md).
 
-## On later generations (MSX2, MSX2+)
+**[XC n]**: case `n` of the XCLS matrix, run 2,
+[`evidence/XCLS_run2.out`](../../evidence/XCLS_run2.out). The case list, the setup and the record
+are in `probes/bios/spec/xcls_cases.py`, which also generates `probes/bios/spec/xcls.asm` and decodes
+the run.
+- The matrix: CLS with Z set and clear in SCREEN 0 (widths 40, 37, 39), 1 (32, 29) and 2. The key
+  line is on or off, CRTCNT 24 or 13, and there are two colour sets.
+- POSIT with in-range, edge (0, LINLEN + 1, 255) and out-of-range H / L, under CRTCNT 24 and 13 and
+  in SCREEN 2.
+- **A separating setup:**
+  - the screen is set up by INITXT / INIT32 / INIGRP, then LINL40 := LINL32 := 77;
+  - FNKSTR holds "key0".."key9", and the colours are 11 / 6 / 13 or $3A / $C5 / $F9;
+  - ALL of VRAM is filled with $5A garbage, LINTTB with $55, and the cursor is put at (7, 5);
+  - the call goes through a RAM `JP`, with H / L and the Z flag set just before.
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xcls.out](../../evidence/AE_m1on2/xcls.out), [evidence/AE_m1on2/xscr.out](../../evidence/AE_m1on2/xscr.out), [evidence/AE_m1on2/xscr3.out](../../evidence/AE_m1on2/xscr3.out), [evidence/AE_m1on2/xscr4.out](../../evidence/AE_m1on2/xscr4.out), [evidence/AE_m1on2/xscr5.out](../../evidence/AE_m1on2/xscr5.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
+  Run 1 ([`XCLS_run1.out`](../../evidence/XCLS_run1.out)) is run 2's first 27 cases. In it,
+  POSIT's row clamp to 24 could not be told from CRTCNT's 24, and the SCREEN 2 case's L equalled the
+  garbage CSRY. Run 2 adds the cases that separate them.
+- Each record ends in a sentinel byte, and a whole-VRAM sum checks that nothing else was written.
+- **[XS n]**: case `n` of the XSCR supplement, run 2,
+  [`evidence/XSCR_run2.out`](../../evidence/XSCR_run2.out), shared with [DSPFNK's page](DSPFNK.md). The cases, the
+  setup and the record are in `probes/bios/spec/xscr_cases.py`. The expected outputs are computed per
+  case by `probes/bios/spec/xscr_model.py`, from the case's inputs alone.
 
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| **R-C-SEVERAL** | in SCREEN 2 the colour table's bytes read BAKCLR AND 15 ($16 gives 06, $C5 05) [M] | the same [M] |
-| **R-CP-AF** | CLS that draws the key line returns A = the last label character drawn ($41, $43, $59 measured), not 00; F $42 in SCREEN 2 and 3 [M] | the same [M] |
-| ACPAGE not 0 | clears in the active page, in every mode [M] (xacpg; [the MSX1 calls with ACPAGE not 0](../msx2/main/README.md#the-shared-vram-address-matrix)) | the same [M] |
-| every other rule | holds [M] | holds [M] |
+  XSCR followed this page's first review, which found inputs with ONE value and outputs read only
+  as sums that alias. It gives the inputs several values:
+  - two garbage sets, with an address-dependent name table that no write of a space or a label
+    reproduces;
+  - the cursor on and off the key line's row;
+  - moved name tables, and several CNSDFG values and widths;
+  - more label bytes, and A / F set independently on entry.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds (xcls also as on the VG-8020) [M] ([AE_trall/xcls.out](../../evidence/AE_trall/xcls.out), [AE_trall/xscr.out](../../evidence/AE_trall/xscr.out), [AE_trall/xscr3.out](../../evidence/AE_trall/xscr3.out), [AE_trall/xscr4.out](../../evidence/AE_trall/xscr4.out), [AE_trall/xscr5.out](../../evidence/AE_trall/xscr5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+  It reads LINTTB's entries, and the SCREEN 2 / 3 tables byte for byte. Run 1
+  ([`XSCR_run1.out`](../../evidence/XSCR_run1.out), its first 50 cases) kept LINTTB only as a sum.
+  A first try at run 2 with a longer record crashed the VG-8020 (the capture reached its stack).
 
-## Open (not measured)
+- **[XS3 n]**: case `n` of the XSCR3 supplement,
+  [`evidence/XSCR3_run1.out`](../../evidence/XSCR3_run1.out); the cases are in
+  `probes/bios/spec/xscr3_cases.py`, the model is the same. It adds:
+  - LINTTB's garbage address-dependent, so a scroll's shift shows;
+  - FNKSB off, with the cursor on and off the key row;
+  - ERAFNK at widths 37 / 32 and with CNSDFG 0;
+  - CLS with the cursor on the key line's row;
+  - POSIT with CNSDFG 2 / $80, and CRTCNT 13 with $FF;
+  - TXTNAM / T32NAM changed AFTER INITXT / INIT32.
 
-- **[A]** CLS with the cursor display on (CSRSW); POSIT with it on (is the cursor redrawn?).
-- **[A]** CLS in SCREEN 3 with another BAKCLR (only 6 measured: "both nibbles" vs a constant).
-- **[A]** CLS in SCREEN 2 / 3 with moved GRPCGP / GRPCOL / MLTCGP cells.
-- **[A]** The key line's labels with SHIFT held (needs a keyed probe).
-- **[A]** The registers other than A / F on return.
-- **[A]** CLS's gate with S / P/V / H / N set on entry (only $00 / $40 / $41 and `cp 1`'s flags
-  measured); A other than 0 / 1.
-- **[A]** POSIT in range with Z clear; POSIT's limit above 24 being accepted for every row up to it
-  (152 measured at one row).
-- **[A]** SCREEN 3 with Z clear or CNSDFG on; CLS's key line on a moved table or with
-  control-character labels.
-- **[A]** VRAM byte by byte outside the rows read: the rest is checked by sums (XCLS: uniform $5A).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also `biosl-acceptance` rung b1text (L3 in tools/bios_levels.py) and the suites `tools/entry_table.py --bios` lists. Which of those older rows the matrix makes redundant is the audit's next step: a row is retired only with mutation evidence.
-
+The tests are `make biosl-acceptance`.

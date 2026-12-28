@@ -5,28 +5,100 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `WRTVDP` ($0047) — write a VDP register
 
-> **Spec:** FINAL (2026-11-18), the core rules: the second test-writer review found no unpinned rule and no new
-> behaviour; its other items are open (§7's small-call stop). Measured on the VG-8020, alone and with a disk
-> interface, with the VDP's registers read back by the emulator's debugger after every call.
+`WRTVDP` writes a register of the video chip and keeps a copy in the work area.
 
-## Summary
+```
+        LD   B,$F4      ; white on blue
+        LD   C,7
+        CALL $0047
+```
 
-`WRTVDP` writes B to VDP register C AND 7, and to the work area at RG0SAV + C ($F3DF + C): the
-register's shadow for C 0-7, and further bytes of the work area for any higher C. The VDP keeps only
-the bits each register has (R#2's low four, for example).
+| | |
+|---|---|
+| **In** | B: the value; C: the register, 0-7 on an MSX1 |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, B |
+| **Kept** | C, DE, HL, IX, IY |
+| **Uses** | `RG0SAV` to `RG7SAV` (`$F3DF`-`$F3E6`), the copies |
 
-It returns with A = B, B = 0, C kept and F $A0 or $A4 (P/V set when C OR $80 has an even number of 1
-bits), and with interrupts **on**, whatever they were before. DE, HL, IX and IY are kept.
+The registers can't be read back, so the copies are the way to know what is in them. On an MSX1 a register number above 7 is not checked: the value goes to
+register C AND 7, and the copy to `$F3DF` + C, which is another cell of the work area.
 
-zerobas does all of it the same, C $80 and $FF included (D-WRTVDPC, 2026-11-20, vdp-calls, now in C-BIOS: C kept, B stored at
-RG0SAV + C).
+## Differences from the reference
 
-## The specification
+None: every rule holds on zerobas.
+
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xvdpreg.out](../../evidence/AE_m1on2/xvdpreg.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md) (xvdpreg was read after it, R#8-R#23 restored after each case on the MSX2s).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| **R-WV-REG** | C 0-7 holds, at the V9938's widths (below); C 8-15, $10, $28 and $FF write none of R#0-R#7; C $80 writes R#0 | the same |
+| **R-WV-SAV** | C 8 and above do not store B at RG0SAV + C: $F3E7-$F3EE keep their bytes, and $F3EF / $F407 / $F45F / $F4DE do not read B | the same |
+| **R-WV-ABC** | C 8 and above, and C 0 with B $FF / $A5: A $00, B kept | the same |
+| **R-WV-F** | the same cases return F $44 | F $00, $0C or $44 in every case, never $A0 / $A4 |
+| R#0's bit 0 | when it changes, R#9 and the AV control port change too: [the sub-ROM's page](../msx2/sub/WRTVDP.md) | the same |
+| every other rule | holds | holds |
+
+Machine differences, not the call's: the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM, so R#0-R#7 read back masked to those bits; the HB-F900's and FS-A1WSX's BDRCLR ($F3EB) is 7.
+
+**On the turbo R** (FS-A1GT, FS-A1ST): the call's results are the FS-A1WSX's, on both models; the one field that differs is TRGFLG ($F3E8) as the boot leaves it, $89 (the A1WSX $9F), which the probe restores in every record -- the machine's input state, not the call ([AE_trall/xvdpreg.out](../../evidence/AE_trall/xvdpreg.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- C above 15 other than $10, $28, $80, $FF, and with more than one B each.
+- B values other than $00, $FF, $5A and $A5 for C 0-7 (each B meets one entry F and one
+  interrupt state), and other than $5A / $A5 for C 8-15.
+- What WRTVDP sends to port $99 (the TMS9918 decodes three register bits, so "C OR $80"
+  and "(C AND 7) OR $80" leave the same registers; a port trace would separate them).
+- Entry with a VDP interrupt pending and R#1's interrupt bit set: whether the interrupt is
+  taken between the two port writes or after the call (the probe clears the status first and keeps
+  R#1's bit 5 clear at entry), and what the handler then leaves in STATFL.
+- The VDP's address latch and VRAM address after the call.
+- Whether WRTVDP masks B itself or the VDP keeps only the register's bits (the snapshot reads
+  the registers back, so both look the same; a port trace would tell). Case 25 (R#6 := $FF) cannot
+  show the write: $FF masked to R#6's bits is $07, the preset.
+- Where zerobas writes for C = $FF (the probe records $F4DE only).
+- The alternate registers and SP; RAM other than $F3DF-$F3EE and RG0SAV + C; the time it takes.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+[DISSCR](DISSCR.md), [ENASCR](ENASCR.md) and [RDVDP](RDVDP.md), measured by the same probe; the
+other VDP calls in [the index](index.md); [screen modes](../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xwrtvdp_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xwrtvdp_rules.py --write` -->
+
+**6 rules; 6 hold on the reference. Of the 1040 recorded outputs (each case's cursor, cells, A, table entries ...): 1040 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. WRTVDP ($0047): write B to VDP register C
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-WV-REG** VDP register C AND 7 := B, as the VDP holds it (its unused bits read 0: R#0 keeps bits 1-0, R#1 all but bit 2, R#2 bits 3-0, R#4 and R#6 bits 2-0, R#5 bits 6-0); the other seven registers keep their values. C 0-7, each with B $00, $FF, $5A and $A5; C 8-15 with $5A and $A5; C $10, $28, $80, $FF. | 104 | ✓ | ✓ |
+| **R-WV-SAV** The byte at RG0SAV + C ($F3DF + C, for every C) := B: for C 0-7 the register's own shadow RG0SAV-RG7SAV; for C 8-15 a cell past RG7SAV ($F3E7-$F3EE); for C $10, $28, $80, $FF further on ($F3EF, $F407, $F45F, $F4DE). Every other byte of $F3DF-$F3EE keeps its value. One exception: the call returns with interrupts on, and when the timer interrupt lands inside it, its handler stores the VDP status at $F3E7 (STATFL; bit 7 set, bits 6-5 clear here). | 104 | ✓ | ✓ |
+| **R-WV-ABC** A = B on return, B = 0, and C is kept. | 104 | ✓ | ✓ |
+| **R-WV-F** F is $A0 (S and bit 5 set), with P/V set when C OR $80 has an even number of 1 bits ($A4) -- whatever F was on entry ($00 or $FF). | 104 | ✓ | ✓ |
+| **R-WV-EI** Interrupts are on after the call, whether they were on or off before it. | 104 | ✓ | ✓ |
+| **R-WV-KEEP** DE, HL, IX and IY are kept (two sets of values). | 104 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
 
 References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-**Evidence.** **[XV rNN]**: case `NN` of the XVDPREG probe, run 4, on row `r`, both rows in
+**[XV rNN]**: case `NN` of the XVDPREG probe, run 4, on row `r`, both rows in
 [`evidence/XVDPREG_run4.out`](../../evidence/XVDPREG_run4.out); a second run,
 [`evidence/XVDPREG_run4_repeat.out`](../../evidence/XVDPREG_run4_repeat.out), recorded the same bytes.
 `probes/bios/spec/xvdpreg.asm` documents the case table and the 32-byte record:
@@ -53,72 +125,3 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
   and the rules compare with each machine's own boot copy. The harness reports them as differences.
 - the timer interrupt can land inside a call and store the VDP status at $F3E7 (STATFL): on the VG-8020 in case 51,
   on zerobas in case 53 of `evidence/XVDPREG_run5.out`.
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xwrtvdp_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xwrtvdp_rules.py --write` -->
-
-**6 rules; 6 hold on the reference. Of the 1040 recorded outputs (each case's cursor, cells, A, table entries ...): 1040 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. WRTVDP ($0047): write B to VDP register C
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-WV-REG** VDP register C AND 7 := B, as the VDP holds it (its unused bits read 0: R#0 keeps bits 1-0, R#1 all but bit 2, R#2 bits 3-0, R#4 and R#6 bits 2-0, R#5 bits 6-0); the other seven registers keep their values. C 0-7, each with B $00, $FF, $5A and $A5; C 8-15 with $5A and $A5; C $10, $28, $80, $FF. | 104 | ✓ | ✓ |
-| **R-WV-SAV** The byte at RG0SAV + C ($F3DF + C, for every C) := B: for C 0-7 the register's own shadow RG0SAV-RG7SAV; for C 8-15 a cell past RG7SAV ($F3E7-$F3EE); for C $10, $28, $80, $FF further on ($F3EF, $F407, $F45F, $F4DE). Every other byte of $F3DF-$F3EE keeps its value. One exception: the call returns with interrupts on, and when the timer interrupt lands inside it, its handler stores the VDP status at $F3E7 (STATFL; bit 7 set, bits 6-5 clear here). | 104 | ✓ | ✓ |
-| **R-WV-ABC** A = B on return, B = 0, and C is kept. | 104 | ✓ | ✓ |
-| **R-WV-F** F is $A0 (S and bit 5 set), with P/V set when C OR $80 has an even number of 1 bits ($A4) -- whatever F was on entry ($00 or $FF). | 104 | ✓ | ✓ |
-| **R-WV-EI** Interrupts are on after the call, whether they were on or off before it. | 104 | ✓ | ✓ |
-| **R-WV-KEEP** DE, HL, IX and IY are kept (two sets of values). | 104 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Differences from the reference
-
-None measured: every rule holds on zerobas.
-
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xvdpreg.out](../../evidence/AE_m1on2/xvdpreg.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md) (xvdpreg was read after it, R#8-R#23 restored after each case on the MSX2s).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| **R-WV-REG** | C 0-7 holds, at the V9938's widths (below); C 8-15, $10, $28 and $FF write none of R#0-R#7; C $80 writes R#0 [M] | the same [M] |
-| **R-WV-SAV** | C 8 and above do not store B at RG0SAV + C: $F3E7-$F3EE keep their bytes, and $F3EF / $F407 / $F45F / $F4DE do not read B [M] | the same [M] |
-| **R-WV-ABC** | C 8 and above, and C 0 with B $FF / $A5: A $00, B kept [M] | the same [M] |
-| **R-WV-F** | the same cases return F $44 [M] | F $00, $0C or $44 in every case, never $A0 / $A4 [M] |
-| R#0's bit 0 | when it changes, R#9 and the AV control port change too: [the sub-ROM's page](../msx2/sub/WRTVDP.md) [M] | the same [M] |
-| every other rule | holds [M] | holds [M] |
-
-Machine differences, not the call's: the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM, so R#0-R#7 read back masked to those bits; the HB-F900's and FS-A1WSX's BDRCLR ($F3EB) is 7.
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): the call's results are the FS-A1WSX's, on both models; the one field that differs is TRGFLG ($F3E8) as the boot leaves it, $89 (the A1WSX $9F), which the probe restores in every record -- the machine's input state, not the call [M] ([AE_trall/xvdpreg.out](../../evidence/AE_trall/xvdpreg.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** C above 15 other than $10, $28, $80, $FF, and with more than one B each.
-- **[A]** B values other than $00, $FF, $5A and $A5 for C 0-7 (each B meets one entry F and one
-  interrupt state), and other than $5A / $A5 for C 8-15.
-- **[A]** What WRTVDP sends to port $99 (the TMS9918 decodes three register bits, so "C OR $80"
-  and "(C AND 7) OR $80" leave the same registers; a port trace would separate them).
-- **[A]** Entry with a VDP interrupt pending and R#1's interrupt bit set: whether the interrupt is
-  taken between the two port writes or after the call (the probe clears the status first and keeps
-  R#1's bit 5 clear at entry), and what the handler then leaves in STATFL.
-- **[A]** The VDP's address latch and VRAM address after the call.
-- **[A]** Whether WRTVDP masks B itself or the VDP keeps only the register's bits (the snapshot reads
-  the registers back, so both look the same; a port trace would tell). Case 25 (R#6 := $FF) cannot
-  show the write: $FF masked to R#6's bits is $07, the preset.
-- **[A]** Where zerobas writes for C = $FF (the probe records $F4DE only).
-- **[A]** The alternate registers and SP; RAM other than $F3DF-$F3EE and RG0SAV + C; the time it takes.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-[DISSCR](DISSCR.md), [ENASCR](ENASCR.md) and [RDVDP](RDVDP.md), measured by the same probe; the
-other VDP calls in [the index](index.md); [screen modes](../concepts/screen-modes.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0047.

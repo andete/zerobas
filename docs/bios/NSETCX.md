@@ -5,34 +5,93 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `NSETCX` ($0123) — set pixels to the right
 
-> **Spec:** FINAL (2026-11-19), the core rules: the fourth test-writer review found no new behaviour --
-> only combinations of measured rules (now open items) and citations, fixed. Measured on the VG-8020, alone and with a disk
-> interface.
+`NSETCX` colours a row of dots, from the current dot to the right. `PAINT` and filled boxes are drawn with it.
 
-## Summary
+| | |
+|---|---|
+| **In** | HL: how many dots. In SCREEN 3 only L counts, and 0 is 256 |
+| **Out** | nothing. Interrupts are on |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`), the current dot: its address in VRAM and its bits in that byte; `ATRBYT` (`$F3F2`), the colour that [SETATR](SETATR.md) sets |
 
-`NSETCX` sets pixels from the current graphics position rightwards, from cell to cell, to the colour
-in ATRBYT: HL of them in SCREEN 2, L of them in SCREEN 3 (H is not used there, and L = 0 gives 256).
-In SCREEN 2 it treats each pattern byte (colour byte at its address XOR $2000) as [SETC](SETC.md) does
-one pixel, with all the byte's new bits at once (ATRBYT ORed in whole into a background nibble);
-a byte with all 8 pixels to set becomes pattern $00
-with colour byte ATRBYT -- the same pixels, drawn in the background colour. HL = 0 in SCREEN 2 sets
-no pixel but still takes the byte at CLOC through those steps with no bits: unless ATRBYT matches a
-colour already there, it goes into the background nibble when the pattern byte is $FF, the
-foreground nibble otherwise. In SCREEN 3 each pixel's nibble takes ATRBYT as SETC's does, and CLOC / CMASK end
-on the pixel after the last; in SCREEN 2 they are kept. The VDP registers are kept; interrupts are
-**on** after.
+In SCREEN 2 the dots of one byte are coloured together, by the rules on [SETC's page](SETC.md). A byte of which all eight dots are to be coloured becomes eight cleared dots with the
+colour as background. The current dot stays where it is.
 
-zerobas writes the same bytes (a byte decided whole, a full byte as $00 / ATRBYT, L alone in SCREEN 3,
-HL = 0, the pattern table at $2000 and ATRBYT over 15 since D-SETCLAST, D-NSETCXFULL, D-NSETCXL,
-D-NSETCX0, D-SETCCOL and D-SETCATR, 2026-11-19).
+In SCREEN 3 the current dot ends behind the last one.
 
-## The specification
+The end of the row is not checked. With HL 0 in SCREEN 2 no dot is drawn, but the colour is still put with the eight dots at the current place, when it is not there
+already.
+
+## Differences from the reference
+
+None on an MSX1.
+
+On MSX2 and MSX2+, a `CMASK` with no bit set or with more than one draws other dots in SCREEN 2 and 4 than on the NMS 8250 and FS-A1WX, here and in
+[SCANR](SCANR.md) and [SCANL](SCANL.md) ([measured](../../evidence/cursorcalls_probe.out)). Only a program that sets such a mask itself with [STOREC](STOREC.md) can see it.
+
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): ([evidence/AE_m1on2/xgfx3.out](../../evidence/AE_m1on2/xgfx3.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| every rule | holds | holds |
+
+Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the probe's R#1 preset $80 reads back $00 after every case; the rule's "VDP registers kept" holds for the bits the VDP has.
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xgfx3.out](../../evidence/AE_trall/xgfx3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- A, F, BC, DE and HL after the call: working values, not compared (the group `XN`).
+- SCREEN 2 HL above $0100; ATRBYT over 15 only as $1A (cases 32, 67, 81, 82), never against
+  a background nibble of $A nor into a SCREEN 3 low nibble where the whole-byte OR shows (SETC's 65, 83 do); a colour byte
+  with equal nibbles measured once (76: the bits cleared, the background test first).
+- SCRMOD other than 2 and 3; CMASK values that are not one pixel's mask.
+- SCREEN 3 CLOC $2000-$3FFF not measured for NSETCX (SETC's case 88 shows the byte at CLOC).
+- CLOC $4000 and above: whether the colour byte is at CLOC XOR $2000 or (CLOC + $2000) AND
+  $3FFF (the same below $4000).
+- Entry with a VDP interrupt pending (the probe reads the status first); the interrupt state
+  is read only after the call; the alternate registers and SP; the time it takes.
+- VRAM outside the three windows beyond the block sums; VRAM writes that keep a block's sum.
+- RAM other than the cells recorded.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+the other pixel calls ([READC](READC.md), [SETC](SETC.md), [NSETCX](NSETCX.md)), measured by the same
+probe; [SETATR](SETATR.md), which sets ATRBYT; [MAPXYC](MAPXYC.md), [FETCHC](FETCHC.md) /
+[STOREC](STOREC.md); [screen modes](../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-19)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xnsetcx_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xnsetcx_rules.py --write` -->
+
+**5 rules; 5 hold on the reference. Of the 814 recorded outputs (each case's cursor, cells, A, table entries ...): 814 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. NSETCX ($0123): set pixels to the right
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-NX-VRAM** VRAM: pixels from the current position rightwards, from cell to cell (into the next row's cells past the right edge; a run past $17FF goes on into $18xx, no wrap) -- in SCREEN 2 HL of them, in SCREEN 3 L of them (H not used; L = 0 gives 256). SCREEN 2, per pattern byte with the bits m it gets (its colour byte at its address XOR $2000; GRPCOL / GRPCGP not used), the first that applies: all 8 bits -- pattern $00 and colour byte ATRBYT (the same pixels, drawn as background); ATRBYT (whole) equal to the background nibble -- the bits cleared; ATRBYT's low nibble equal to the foreground nibble -- the bits set; pattern OR m = $FF -- the bits cleared and colour byte := (colour AND $F0) OR ATRBYT (ATRBYT ORed in whole: $1A over $E_ gives $FA); otherwise the bits set and (ATRBYT x 16) AND $F0 into the foreground nibble. HL = 0 in SCREEN 2 takes the byte at CLOC through the same steps with no bits (m = 0). SCREEN 3: a high-nibble pixel := (old AND $0F) OR ((ATRBYT x 16) AND $F0), a low-nibble one := (old AND $F0) OR ATRBYT (ORed in whole: $1A over $A4 gives $BA). Nothing else changes. | 74 | ✓ | ✓ |
+| **R-NX-POS** CLOC and CMASK: kept in SCREEN 2; in SCREEN 3 moved to the pixel after the last one set. ATRBYT is kept. | 74 | ✓ | ✓ |
+| **R-NX-KEEP** IX and IY are kept. (A, F, BC, DE and HL are left holding working values: not compared, the group `XN`.) | 74 | ✓ | ✓ |
+| **R-NX-REGS** RG0SAV-RG7SAV ($A5 preset), SCRMOD and the VDP registers R#0-R#7 are kept: the call writes no VDP register. (FORCLR / BAKCLR / BDRCLR, recorded too, are not preset by the probe: not compared.) | 74 | ✓ | ✓ |
+| **R-NX-EI** Interrupts are on after the call, whether they were on or off before it. | 74 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
 
 References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-**Evidence.** **[XP rNN]**: case `NN` of the XGFX3 probe, run 6, on row `r`, both rows in
+**[XP rNN]**: case `NN` of the XGFX3 probe, run 6, on row `r`, both rows in
 [`evidence/XGFX3_run6.out`](../../evidence/XGFX3_run6.out) (the two rows recorded the same bytes).
 `probes/bios/spec/xgfx3.asm` documents the presets, the case table and the 128-byte record:
 - Before each case the probe sets, by hand: the screen-table cells to one of four sets -- set 0 the
@@ -74,66 +133,3 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
   READC / SETC in SCREEN 3 at CLOC $2164 (87, 88).
 - The record's RG0SAV-RG7SAV, SCRMOD and VDP registers are compared (R-xx-REGS); FORCLR / BAKCLR /
   BDRCLR, recorded too, are not preset by the probe and not compared.
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xnsetcx_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xnsetcx_rules.py --write` -->
-
-**5 rules; 5 hold on the reference. Of the 814 recorded outputs (each case's cursor, cells, A, table entries ...): 814 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. NSETCX ($0123): set pixels to the right
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-NX-VRAM** VRAM: pixels from the current position rightwards, from cell to cell (into the next row's cells past the right edge; a run past $17FF goes on into $18xx, no wrap) -- in SCREEN 2 HL of them, in SCREEN 3 L of them (H not used; L = 0 gives 256). SCREEN 2, per pattern byte with the bits m it gets (its colour byte at its address XOR $2000; GRPCOL / GRPCGP not used), the first that applies: all 8 bits -- pattern $00 and colour byte ATRBYT (the same pixels, drawn as background); ATRBYT (whole) equal to the background nibble -- the bits cleared; ATRBYT's low nibble equal to the foreground nibble -- the bits set; pattern OR m = $FF -- the bits cleared and colour byte := (colour AND $F0) OR ATRBYT (ATRBYT ORed in whole: $1A over $E_ gives $FA); otherwise the bits set and (ATRBYT x 16) AND $F0 into the foreground nibble. HL = 0 in SCREEN 2 takes the byte at CLOC through the same steps with no bits (m = 0). SCREEN 3: a high-nibble pixel := (old AND $0F) OR ((ATRBYT x 16) AND $F0), a low-nibble one := (old AND $F0) OR ATRBYT (ORed in whole: $1A over $A4 gives $BA). Nothing else changes. | 74 | ✓ | ✓ |
-| **R-NX-POS** CLOC and CMASK: kept in SCREEN 2; in SCREEN 3 moved to the pixel after the last one set. ATRBYT is kept. | 74 | ✓ | ✓ |
-| **R-NX-KEEP** IX and IY are kept. (A, F, BC, DE and HL are left holding working values: not compared, the group `XN`.) | 74 | ✓ | ✓ |
-| **R-NX-REGS** RG0SAV-RG7SAV ($A5 preset), SCRMOD and the VDP registers R#0-R#7 are kept: the call writes no VDP register. (FORCLR / BAKCLR / BDRCLR, recorded too, are not preset by the probe: not compared.) | 74 | ✓ | ✓ |
-| **R-NX-EI** Interrupts are on after the call, whether they were on or off before it. | 74 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Differences from the reference
-
-Every rule above holds on zerobas. On the MSX2 and MSX2+ builds, a CMASK of several bits or none in SCREEN 2 and 4 sets other pixels
-than on the NMS 8250 and FS-A1WX, in SCANR and SCANL too ([evidence/cursorcalls_probe.out](../../evidence/cursorcalls_probe.out)).
-MAPXYC and the cursor moves never make such a mask; a program can with STOREC.
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xgfx3.out](../../evidence/AE_m1on2/xgfx3.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] | holds [M] |
-
-Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the probe's R#1 preset $80 reads back $00 after every case [M]; the rule's "VDP registers kept" holds for the bits the VDP has.
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xgfx3.out](../../evidence/AE_trall/xgfx3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** A, F, BC, DE and HL after the call: working values, not compared (the group `XN`).
-- **[A]** SCREEN 2 HL above $0100; ATRBYT over 15 only as $1A (cases 32, 67, 81, 82), never against
-  a background nibble of $A nor into a SCREEN 3 low nibble where the whole-byte OR shows (SETC's 65, 83 do); a colour byte
-  with equal nibbles measured once (76: the bits cleared, the background test first).
-- **[A]** SCRMOD other than 2 and 3; CMASK values that are not one pixel's mask.
-- **[A]** SCREEN 3 CLOC $2000-$3FFF not measured for NSETCX (SETC's case 88 shows the byte at CLOC).
-- **[A]** CLOC $4000 and above: whether the colour byte is at CLOC XOR $2000 or (CLOC + $2000) AND
-  $3FFF (the same below $4000).
-- **[A]** Entry with a VDP interrupt pending (the probe reads the status first); the interrupt state
-  is read only after the call; the alternate registers and SP; the time it takes.
-- **[A]** VRAM outside the three windows beyond the block sums; VRAM writes that keep a block's sum.
-- **[A]** RAM other than the cells recorded.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-the other pixel calls ([READC](READC.md), [SETC](SETC.md), [NSETCX](NSETCX.md)), measured by the same
-probe; [SETATR](SETATR.md), which sets ATRBYT; [MAPXYC](MAPXYC.md), [FETCHC](FETCHC.md) /
-[STOREC](STOREC.md); [screen modes](../concepts/screen-modes.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0123.

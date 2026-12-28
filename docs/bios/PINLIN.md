@@ -5,114 +5,83 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PINLIN` ($00AE) — read a line from the screen editor
 
-> **Spec:** FINAL (2026-11-18) for sections 1-2, the core rule: the confirming pass's one CORE finding was a
-> stale sentence (R-L-QIN), fixed (docs/spec-method.md §7); the open items stay [A]. After earlier
-> test-writer reviews. Section 3 (CTRL+STOP / CTRL+C, round 3, 2026-11-21) is DRAFT: measured, no review
-> yet; so are section 4 (DEL / BS, round 4), section 5 (insert mode, round 5) and section 6 (the CTRL editing
-> keys, round 6, 2026-11-22). Measured on the Philips VG-8020 with typed keys.
-> The page states QINLIN ($00B4) and INLIN ($00B1) too: the three read a line the same way and
-> differ in where it starts. [QINLIN's](QINLIN.md) and [INLIN's](INLIN.md) pages point here.
+`PINLIN` lets the user type and edit a line on the screen, as BASIC's own prompt does, until Enter. [INLIN](INLIN.md) and [QINLIN](QINLIN.md) do
+the same with another starting column, and this page describes all three.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | HL: the address before the line, `BUF` - 1 (`BUF` is `$F55E`). The line ends with a 0. Carry clear: Enter; carry set: CTRL+STOP or CTRL+C |
 
-The three read a line typed with the screen editor (BS editing included) until Enter. Each returns
-the line in BUF ($F55E), terminated by 0, with HL = BUF − 1 and the carry clear.
-All three read the SCREEN row, not the keys typed (QINLIN included: over "ABCDEF" it returns "CDEF"),
-and drop trailing spaces.
-- `PINLIN` returns the WHOLE row from column 1, including text that was on it before the call, and
-  its leading and inner spaces.
-- `INLIN` returns the row from the column the cursor was at when it was called, including the text
-  right of the cursor. With AUTFLG set it reads from column 1, like PINLIN.
-- `QINLIN` prints "? " at the cursor and returns what follows it.
+| Call | Returns |
+|---|---|
+| `PINLIN` | the whole line from column 1, with whatever was on it already |
+| `INLIN` | the line from the column where the cursor was. When `AUTFLG` is set, from column 1 |
+| `QINLIN` | prints `? ` first, and returns the line behind it |
 
-On row 24, Enter scrolls the screen and the cursor stays on row 24.
+The calls read the line from the screen, not from the keys: over a row that shows `ABCDEF`, `QINLIN` puts `? ` over `AB` and returns `CDEF` when the user only
+presses Enter. Spaces at the end are dropped. When the user moves to another line and presses Enter there, that line is returned from column 1.
 
-CTRL+STOP (pressed while the call waits) or CTRL+C ends the call with the carry set: BUF's first
-byte 0, the cursor at column 1 of the row after the logical line, that line's last row LINTTB $AF,
-the text left on the screen, insert mode off, INTFLG 3 after CTRL+STOP and 0 after CTRL+C. The
-call returns while CTRL+STOP is still held.
+## Editing keys
 
-DEL and BS pull the rest of the LOGICAL line in across row ends. BS at column 1 stays and deletes on
-a line's first row, and goes to the row above's last column on a row that continues it. INLIN and
-QINLIN mark the row above their start row as ending a line, and Enter marks the line's last row
-(LINTTB $AF). The line is read from the start column only when Enter is pressed on the line input
-started on; on another line, from column 1.
+A line can be longer than a row; these keys work on the whole of it.
 
-INS starts insert mode (Enter ends it): a typed character pushes the rest of the logical line right,
-across row ends; a one-row line whose last cell is not a space first gets a new row below it (the
-rows below move down; on the bottom row the screen scrolls instead). TAB inserts spaces to the next
-stop. ESC, BS and DEL keep insert mode; every other control key ends it.
+| Key | What it does |
+|---|---|
+| BS, DEL | take out the character to the left, or under the cursor. The rest of the line moves up, also from the next row. BS on the first column of the line's first row deletes there and stays |
+| INS | turns insert mode on: what is typed pushes the rest of the line to the right, and a row is added below when it no longer fits. Enter and every control key but ESC, BS and DEL end it |
+| TAB | in insert mode, puts spaces up to the next stop |
+| CTRL+U | clears the line, from the column where it starts |
+| CTRL+E | clears from the cursor to the end of the line |
+| CTRL+N | goes behind the last character of the line |
+| CTRL+F, CTRL+B | go to the next or the previous word, over the whole screen |
+| CTRL+STOP, CTRL+C | stop: `BUF` starts with a 0, the text stays on the screen and the cursor goes to the row below it |
 
-CTRL+U goes back to where the line is read from and clears the rest of the logical line; CTRL+E
-clears from the cursor to its end (the rows it clears get LINTTB $AF); CTRL+N goes past the line's
-last non-space; CTRL+F / CTRL+B go to the next / previous word (letters and digits) over the whole
-screen.
+Enter on the last row scrolls the screen.
 
-zerobas reads the same keys, echoes the same screen and returns the same line, and ends on CTRL+STOP
-and CTRL+C the same way (since D-EDITSTOP, 2026-11-21), and edits with DEL and BS the same way (since
-D-EDITDELBS, same date), in insert mode (since D-EDITINS, same date) and with the CTRL editing keys (since D-EDITKEYS,
-2026-11-22). It differs in the unpublished bits of F (D-TEXTAF). (It returned from CTRL+STOP only
-once the keys were up again until zerobas took C-BIOS's own INLIN, since the rebase on C-BIOS d23d87b, 2026-11-22: D-EDITSTOPHELD.)
+## Differences from the reference
 
-## The specification
+| | Rules |
+|---|---|
+| Bits 3 and 5 of F on return, which are not documented, are set on the VG-8020 and clear on zerobas | R-L-F, R-L-F2, R-L-F3, R-L-F4, R-L-F5, R-L-F6 |
 
-Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack. The screen editor is on
-[the screen editor page](../concepts/screen-editor.md).
+## On later generations (MSX2, MSX2+)
 
-**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XLIN_fix1.out`](../../evidence/XLIN_fix1.out), [`XLIN2A_fix2.out`](../../evidence/XLIN2A_fix2.out), [`XLIN2B_fix1.out`](../../evidence/XLIN2B_fix1.out), [`XLIN2C_fix1.out`](../../evidence/XLIN2C_fix1.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): ([evidence/AE_m1on2/xlin.out](../../evidence/AE_m1on2/xlin.out), [evidence/AE_m1on2/xlin2a.out](../../evidence/AE_m1on2/xlin2a.out), [evidence/AE_m1on2/xlin2b.out](../../evidence/AE_m1on2/xlin2b.out), [evidence/AE_m1on2/xlin2c.out](../../evidence/AE_m1on2/xlin2c.out), [evidence/AE_m1on2/xlin3.out](../../evidence/AE_m1on2/xlin3.out), [evidence/AE_m1on2/xlin4.out](../../evidence/AE_m1on2/xlin4.out), [evidence/AE_m1on2/xlin5.out](../../evidence/AE_m1on2/xlin5.out), [evidence/AE_m1on2/xlin6.out](../../evidence/AE_m1on2/xlin6.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
 
-**Evidence.** **[XL n]**: call `n` of the keyed XLIN probe,
-[`evidence/XLIN_run1.out`](../../evidence/XLIN_run1.out). `probes/bios/spec/xlin.asm`
-documents it.
-- One burst of keys is typed at 4 emulated seconds and waits in the key buffer. Six calls in a row
-  consume it, each on its own row of a cleared 40-column screen:
-  1. PINLIN, typed "AB";
-  2. QINLIN, typed "CD";
-  3. PINLIN, typed "Q" after "XYZ" written before the cursor;
-  4. INLIN, the same;
-  5. PINLIN, typed "AB" BS "C";
-  6. PINLIN, Enter alone over "XYZ".
-- A STAGE byte and a sentinel show that all six returned.
-- **[XL2A n] / [XL2B n]**: the round-2 keyed probes, generated by `probes/bios/spec/xlin2_gen.py`,
-  [`XLIN2A_run1.out`](../../evidence/XLIN2A_run1.out) and
-  [`XLIN2B_run1.out`](../../evidence/XLIN2B_run1.out). They answer the first review:
-  - INLIN at column 1 over "XYZ" with Enter alone (screen text against typed keys), over "XYZWV",
-    and with a gap before the cursor;
-  - QINLIN at column 4;
-  - PINLIN and INLIN with AUTFLG $FF;
-  - PINLIN with leading, inner and trailing spaces, text at column 18, an empty row, and row 24.
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| every rule | holds | holds |
 
-  BUF is filled with $FF before each call, and each call records its own STAGE byte.
-- **[XL3 n]**: round 3 (2026-11-21, D-EDITSTOP), `probes/bios/spec/xlin3.asm`,
-  [`XLIN3_run4.out`](../../evidence/XLIN3_run4.out) (the rules read
-  [`run5`](../../evidence/XLIN3_run5.out), the same reference, zerobas after D-EDITDELBS). Each case clears the screen, prints its text through
-  CHPUT (so LINTTB is the editor's own), fills the key buffer and calls the entry with interrupts on; CTRL+STOP
-  is pressed through the key matrix 10 timer interrupts into the wait and released 25 later. Cases: CTRL+STOP
-  in PINLIN / INLIN / QINLIN on row 5, in a two-row line (the cursor on either row), on row 24; CTRL+C ($03
-  queued) in PINLIN and INLIN; a STOP pause pending (INTFLG 4) with 'C' Enter queued. The record: F, HL, the
-  cursor, INTFLG, INSFLG, CSTYLE, the key buffer's pointers, BUF, LINTTB, two rows, SNSMAT rows 6 / 7 right
-  after the return. (Run 1 pressed CTRL+STOP before the call, and runs 1-2 never released it: zerobas's
-  editor waits for a key held at its start, and for the release after a break, so it never returned.)
-- **[XL4 n]**: round 4 (2026-11-21, D-EDITDELBS), `probes/bios/spec/xlin4.asm`: round 3's frame and record, the
-  keys queued (none held). DEL and BS across a row end, BS at column 1 of a line's first row and of a
-  continued row, BS into INLIN's start column and QINLIN's prompt, Enter on another line than the one input
-  started on, and a plain INLIN read. [`XLIN4_run1.out`](../../evidence/XLIN4_run1.out) (zerobas before
-  the fix), [`run2`](../../evidence/XLIN4_run2.out) (after; the rules read it).
-- **[XL5 n]**: round 5 (2026-11-21, D-EDITINS), `probes/bios/spec/xlin5.asm`: round 3's frame and record, all
-  PINLIN, the keys queued with INS first; a case may fill a row with 40 characters through WRTVRM first (a
-  one-row line whose last cell is not a space). The push across a row end, the new row a full line gets, the
-  bottom row, TAB, and which keys keep or end insert mode -- seen in the 'X' typed after them, inserted or
-  overwritten. [`XLIN5_run1.out`](../../evidence/XLIN5_run1.out) (zerobas before the fixes),
-  [`run3`](../../evidence/XLIN5_run3.out) (after; the rules read it).
-- **[XL6 n]**: round 6 (2026-11-22, D-EDITKEYS), `probes/bios/spec/xlin6.asm`: round 5's frame and record. CTRL+U
-  in PINLIN, in INLIN on its start row and on another line, on a two-row line; CTRL+E across a row end;
-  CTRL+N after text, after a full row, on an empty row; CTRL+F / CTRL+B within a row, across rows and with no
-  word left; CTRL+F in insert mode. Where each key leaves the cursor shows in the character typed after it.
-  [`XLIN6_run1.out`](../../evidence/XLIN6_run1.out) (zerobas before the fix),
-  [`run2`](../../evidence/XLIN6_run2.out) (after; the rules read it).
-- **[XL2C n]**: the confirming pass's keyed probe (`xlin2_gen.py` probe c,
-  [`XLIN2C_run1.out`](../../evidence/XLIN2C_run1.out)). QINLIN at column 1 over "ABCDEF" with Enter
-  alone, then PINLIN on row 24; rows 4, 23 and 24 are read after each call, so the scroll shows.
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above ([AE_trall/xlin.out](../../evidence/AE_trall/xlin.out), [AE_trall/xlin2a.out](../../evidence/AE_trall/xlin2a.out), [AE_trall/xlin2b.out](../../evidence/AE_trall/xlin2b.out), [AE_trall/xlin2c.out](../../evidence/AE_trall/xlin2c.out), [AE_trall/xlin3.out](../../evidence/AE_trall/xlin3.out), [AE_trall/xlin4.out](../../evidence/AE_trall/xlin4.out), [AE_trall/xlin5.out](../../evidence/AE_trall/xlin5.out), [AE_trall/xlin6.out](../../evidence/AE_trall/xlin6.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- A on return after Enter: the cases do not capture it. The VG-8020 returns A = $0D (`make biosregs-acceptance`). biosregs pins it, not this page.
+
+- CTRL+STOP pressed at the very start of the call (round 3 presses it 10 frames into the wait); STOP
+  pressed between typed keys (round 3 sets INTFLG 4 by hand); a line of three rows or more; CTRL+STOP in
+  INLIN / QINLIN on a line that continues from the row above.
+- Other AUTFLG values than $FF; widths other than 40, SCREEN 1, the key line on.
+- INSFLG and CSTYLE while insert mode is on (each case records them after Enter, 0); insert
+  mode in INLIN and QINLIN; HOME, CLS, CTRL+U / E / F / N / J and CTRL+R in insert mode (round 5: RIGHT,
+  CTRL+B, SELECT, CTRL+G).
+- Characters of $80 and above on the line; a key arriving while the call already waits.
+- INLIN / QINLIN on row 24; QINLIN with AUTFLG set; leading blanks at INLIN's / QINLIN's
+  entry column; QINLIN's prompt at columns 39 / 40.
+- Cursor keys in PINLIN; Enter on another row of a line that STARTS on the entry row (rounds
+  3-4 pressed it on the entry line or a separate line).
+- Work-area cells after the call other than LINTTB, INTFLG, INSFLG, CSTYLE (AUTFLG); how far BUF is written past the 0 (16 /
+  24 bytes read).
+- The registers other than HL and F. The hooks were seen only as BASIC calls them, on the VG-8020 and the NMS 8250: PINLIN calls
+  H.PINL, and with AUTFLG set H.INLI too; QINLIN calls H.QINL and H.INLI ([linein_probe.out](../../evidence/linein_probe.out)).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xlin_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xlin_rules.py --write` -->
@@ -200,46 +169,62 @@ documents it.
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-| TODO item | rules zerobas fails |
-|---|---|
-| **D-TEXTAF** (the unpublished bits of F: 18 against 00) | R-L-F, R-L-F2, R-L-F3, R-L-F4, R-L-F5, R-L-F6 |
+Reference: the Philips VG-8020's main BIOS. Ours: zerobas. The screen editor is on
+[the screen editor page](../concepts/screen-editor.md).
 
-## On later generations (MSX2, MSX2+)
+**[XL n]**: call `n` of the keyed XLIN probe,
+[`evidence/XLIN_run1.out`](../../evidence/XLIN_run1.out). `probes/bios/spec/xlin.asm`
+documents it.
+- One burst of keys is typed at 4 emulated seconds and waits in the key buffer. Six calls in a row
+  consume it, each on its own row of a cleared 40-column screen:
+  1. PINLIN, typed "AB";
+  2. QINLIN, typed "CD";
+  3. PINLIN, typed "Q" after "XYZ" written before the cursor;
+  4. INLIN, the same;
+  5. PINLIN, typed "AB" BS "C";
+  6. PINLIN, Enter alone over "XYZ".
+- A STAGE byte and a sentinel show that all six returned.
+- **[XL2A n] / [XL2B n]**: the round-2 keyed probes, generated by `probes/bios/spec/xlin2_gen.py`,
+  [`XLIN2A_run1.out`](../../evidence/XLIN2A_run1.out) and
+  [`XLIN2B_run1.out`](../../evidence/XLIN2B_run1.out). They add:
+  - INLIN at column 1 over "XYZ" with Enter alone (screen text against typed keys), over "XYZWV",
+    and with a gap before the cursor;
+  - QINLIN at column 4;
+  - PINLIN and INLIN with AUTFLG $FF;
+  - PINLIN with leading, inner and trailing spaces, text at column 18, an empty row, and row 24.
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xlin.out](../../evidence/AE_m1on2/xlin.out), [evidence/AE_m1on2/xlin2a.out](../../evidence/AE_m1on2/xlin2a.out), [evidence/AE_m1on2/xlin2b.out](../../evidence/AE_m1on2/xlin2b.out), [evidence/AE_m1on2/xlin2c.out](../../evidence/AE_m1on2/xlin2c.out), [evidence/AE_m1on2/xlin3.out](../../evidence/AE_m1on2/xlin3.out), [evidence/AE_m1on2/xlin4.out](../../evidence/AE_m1on2/xlin4.out), [evidence/AE_m1on2/xlin5.out](../../evidence/AE_m1on2/xlin5.out), [evidence/AE_m1on2/xlin6.out](../../evidence/AE_m1on2/xlin6.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
+  BUF is filled with $FF before each call, and each call records its own STAGE byte.
+- **[XL3 n]**: round 3, `probes/bios/spec/xlin3.asm`,
+  [`XLIN3_run4.out`](../../evidence/XLIN3_run4.out) (the rules read
+  [`run5`](../../evidence/XLIN3_run5.out), the same reference). Each case clears the screen, prints its text through
+  CHPUT (so LINTTB is the editor's own), fills the key buffer and calls the entry with interrupts on; CTRL+STOP
+  is pressed through the key matrix 10 timer interrupts into the wait and released 25 later. Cases: CTRL+STOP
+  in PINLIN / INLIN / QINLIN on row 5, in a two-row line (the cursor on either row), on row 24; CTRL+C ($03
+  queued) in PINLIN and INLIN; a STOP pause pending (INTFLG 4) with 'C' Enter queued. The record: F, HL, the
+  cursor, INTFLG, INSFLG, CSTYLE, the key buffer's pointers, BUF, LINTTB, two rows, SNSMAT rows 6 / 7 right
+  after the return. (Run 1 pressed CTRL+STOP before the call, and runs 1-2 never released it: zerobas's
+  editor waits for a key held at its start, and for the release after a break, so it never returned.)
+- **[XL4 n]**: round 4, `probes/bios/spec/xlin4.asm`: round 3's frame and record, the
+  keys queued (none held). DEL and BS across a row end, BS at column 1 of a line's first row and of a
+  continued row, BS into INLIN's start column and QINLIN's prompt, Enter on another line than the one input
+  started on, and a plain INLIN read. [`XLIN4_run1.out`](../../evidence/XLIN4_run1.out) (zerobas before
+  the fix), [`run2`](../../evidence/XLIN4_run2.out) (after; the rules read it).
+- **[XL5 n]**: round 5, `probes/bios/spec/xlin5.asm`: round 3's frame and record, all
+  PINLIN, the keys queued with INS first; a case may fill a row with 40 characters through WRTVRM first (a
+  one-row line whose last cell is not a space). The push across a row end, the new row a full line gets, the
+  bottom row, TAB, and which keys keep or end insert mode -- seen in the 'X' typed after them, inserted or
+  overwritten. [`XLIN5_run1.out`](../../evidence/XLIN5_run1.out) (zerobas before the fixes),
+  [`run3`](../../evidence/XLIN5_run3.out) (after; the rules read it).
+- **[XL6 n]**: round 6, `probes/bios/spec/xlin6.asm`: round 5's frame and record. CTRL+U
+  in PINLIN, in INLIN on its start row and on another line, on a two-row line; CTRL+E across a row end;
+  CTRL+N after text, after a full row, on an empty row; CTRL+F / CTRL+B within a row, across rows and with no
+  word left; CTRL+F in insert mode. Where each key leaves the cursor shows in the character typed after it.
+  [`XLIN6_run1.out`](../../evidence/XLIN6_run1.out) (zerobas before the fix),
+  [`run2`](../../evidence/XLIN6_run2.out) (after; the rules read it).
+- **[XL2C n]**: the confirming pass's keyed probe (`xlin2_gen.py` probe c,
+  [`XLIN2C_run1.out`](../../evidence/XLIN2C_run1.out)). QINLIN at column 1 over "ABCDEF" with Enter
+  alone, then PINLIN on row 24; rows 4, 23 and 24 are read after each call, so the scroll shows.
 
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] | holds [M] |
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xlin.out](../../evidence/AE_trall/xlin.out), [AE_trall/xlin2a.out](../../evidence/AE_trall/xlin2a.out), [AE_trall/xlin2b.out](../../evidence/AE_trall/xlin2b.out), [AE_trall/xlin2c.out](../../evidence/AE_trall/xlin2c.out), [AE_trall/xlin3.out](../../evidence/AE_trall/xlin3.out), [AE_trall/xlin4.out](../../evidence/AE_trall/xlin4.out), [AE_trall/xlin5.out](../../evidence/AE_trall/xlin5.out), [AE_trall/xlin6.out](../../evidence/AE_trall/xlin6.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** A on return after Enter: the cases do not capture it. The VG-8020 returns A = $0D (biosregs-acceptance rows pinlin / inlin / qinlin, which caught C-BIOS's A = 0 during the D-CBIOS032 rebase; fixed by regs-leftovers, now in C-BIOS). biosregs pins it, not this page.
-
-- **[A]** CTRL+STOP pressed at the very start of the call (round 3 presses it 10 frames into the wait); STOP
-  pressed between typed keys (round 3 sets INTFLG 4 by hand); a line of three rows or more; CTRL+STOP in
-  INLIN / QINLIN on a line that continues from the row above.
-- **[A]** Other AUTFLG values than $FF; widths other than 40, SCREEN 1, the key line on.
-- **[A]** INSFLG and CSTYLE while insert mode is on (each case records them after Enter, 0); insert
-  mode in INLIN and QINLIN; HOME, CLS, CTRL+U / E / F / N / J and CTRL+R in insert mode (round 5: RIGHT,
-  CTRL+B, SELECT, CTRL+G).
-- **[A]** Characters of $80 and above on the line; a key arriving while the call already waits.
-- **[A]** INLIN / QINLIN on row 24; QINLIN with AUTFLG set; leading blanks at INLIN's / QINLIN's
-  entry column; QINLIN's prompt at columns 39 / 40.
-- **[A]** Cursor keys in PINLIN; Enter on another row of a line that STARTS on the entry row (rounds
-  3-4 pressed it on the entry line or a separate line).
-- **[A]** Work-area cells after the call other than LINTTB, INTFLG, INSFLG, CSTYLE (AUTFLG); how far BUF is written past the 0 (16 /
-  24 bytes read).
-- **[A]** The registers other than HL and F. The hooks were seen only as BASIC calls them, on the VG-8020 and the NMS 8250: PINLIN calls
-  H.PINL, and with AUTFLG set H.INLI too; QINLIN calls H.QINL and H.INLI ([linein_probe.out](../../evidence/linein_probe.out)).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also `biosl-acceptance` (L3 in tools/bios_levels.py) and the suites `tools/entry_table.py --bios` lists. Which of those older rows the matrix makes redundant is the audit's next step: a row is retired only with mutation evidence.
-
+The tests are `make biosl-acceptance`.

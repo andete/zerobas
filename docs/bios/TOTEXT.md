@@ -5,46 +5,49 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `TOTEXT` ($00D2) — back to a text screen
 
-> **Spec:** FINAL (2026-11-17), the core rule: the second review's pass was CLEAN (docs/spec-method.md §7).
-> The open items below stay [A] and do not hold up the fixes. After one earlier test-writer review. Measured on the Philips VG-8020 by
-> calling the call directly from each screen mode, with OLDSCR, SCRMOD, the register copies, CRTCNT,
-> CNSDFG, the colours and the widths written by the probe at several values.
+`TOTEXT` goes back to the text screen after a graphics one. BASIC does this before it prints `Ok`.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Uses** | `SCRMOD` (`$FCAF`): the screen mode now; `OLDSCR` (`$FCB0`): the last text mode |
 
-`TOTEXT` does nothing when SCRMOD is 0 or 1, whatever the register copies say. When SCRMOD is 2 or
-3, it sets up the screen OLDSCR names, as a dispatch:
-- 0 runs INITXT, 1 runs INIT32 ([INITXT.md](INITXT.md), with CRTCNT, CNSDFG, the colours and the
-  copies' kept bits flowing through);
-- 2 goes back to SCREEN 2;
-- 3, $5A, $7F and $80 give SCREEN 3;
-- $81 and $FF give SCREEN 0 and reset OLDSCR to 0.
+In SCREEN 0 and 1 nothing happens. In SCREEN 2 and 3 it calls [INITXT](INITXT.md) when `OLDSCR` is 0, or [INIT32](INIT32.md) when it is 1.
 
-The graphics outcomes leave LINLEN and the cursor alone.
+## Differences from the reference
 
-zerobas dispatches the same way. It differs only where INITXT / INIT32 themselves do: the key line's
-row (D-INITEDGES) and the font (ruled).
+Only the font: zerobas has C-BIOS's own, so the pattern table holds other shapes (rules R-T-OLD0, R-T-OLD1, R-T-VRAM2).
 
-## The specification
+## On later generations (MSX2, MSX2+)
 
-Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack.
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xtot.out](../../evidence/AE_m1on2/xtot.out), [evidence/AE_m1on2/xtot2.out](../../evidence/AE_m1on2/xtot2.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
 
-**Evidence.** **[XT n]**: case `n` of the XTOT matrix, zerobas's side re-run on the 2026-11-18 build,
-[`evidence/XTOT_fix2.out`](../../evidence/XTOT_fix2.out) (XTOT2's: [`evidence/XTOT2_fix1.out`](../../evidence/XTOT2_fix1.out)) (the run the rules were written from:
-[`evidence/XTOT_run1.out`](../../evidence/XTOT_run1.out)). The case list, the setup and the record
-are in `probes/bios/spec/xtot_cases.py`, which also generates `probes/bios/spec/xtot.asm` and decodes
-the run.
-- The matrix: SCREEN 0–3 on entry × OLDSCR 0 / 1 / $5A × CNSDFG 0 / 1.
-- **Separating:** LINL40 37 and LINL32 29 show which screen was set up. All of VRAM is filled with
-  $5A garbage and the cursor is put at (7, 5).
-- Each record ends in a sentinel byte that the decoder requires.
-- **[XT2 n]**: case `n` of the XTOT2 supplement,
-  [`evidence/XTOT2_run1.out`](../../evidence/XTOT2_run1.out). The case list, the setup and the
-  record are in `probes/bios/spec/xtot2_cases.py`. It answers the first review:
-  - OLDSCR 2, 3, $7F, $80, $81, $FF and $5A, ordered last so that a crash would cost only them;
-  - SCRMOD disagreeing with the register copies, both ways round;
-  - entry copies with bits set, CRTCNT 13, CNSDFG $80 / $FF, a second colour set;
-  - LINLEN preset to 50, and row CRTCNT's cells.
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| **R-T-OLDX**, **R-T-DISPATCH** | OLDSCR 0-3 dispatch as stated; OLDSCR $5A, $7F, $80, $81 and $FF do nothing: SCRMOD, OLDSCR, the register copies, LINLEN, the cursor and VRAM stay as found | the same |
+| **R-T-TEXT**, **R-T-OLD0**, **R-T-OLD1**, **R-T-SCRMOD**, **R-T-THRU**, **R-T-REGS2** | the outcomes hold; the register copies are the later machines' own INITXT / INIT32 / INIGRP / INIMLT values (RG1SAV bit 7 clear, INITXT leaving R3 / R5 / R6): [INITXT](INITXT.md), [INIGRP](INIGRP.md), [INIMLT](INIMLT.md) | the same |
+| **R-T-VRAM2** | not decided: every whole-VRAM sum after a screen is set up from SCREEN 2 / 3 differs -- on the NMS 8250, whose font is the VG-8020's, by the same $0721 each time -- not separated from the SCREEN 2 / 3 setup's own differences | the same |
+| every other rule | holds | holds |
+
+Machine differences, not the call's: the HB-F900 and FS-A1WSX carry the Japanese font; the HB-F900 and FS-A1WSX boot with BDRCLR 7 and LINL40 39 (the NMS 8250, like the VG-8020, 4 and 37) (R7 $07 through INIT32); the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM.
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xtot.out](../../evidence/AE_trall/xtot.out), [AE_trall/xtot2.out](../../evidence/AE_trall/xtot2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- OLDSCR values not measured ($04-$59, $5B-$7E, $82-$FE): the sweep is 0, 1, 2, 3, $5A, $7F,
+  $80, $81, $FF.
+- SCRMOD above 3; the VDP's real registers; the interrupt state on return; LINTTB.
+- The entry register copies INIGRP / INIMLT leave (they keep bits from earlier copies); VRAM
+  byte by byte (only the whole sum and one row are read).
+- The hook H.TOTE; the registers on return.
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-17)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xtot_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xtot_rules.py --write` -->
@@ -75,40 +78,25 @@ Declared NOT evidence (4 cases: XT 16, XT 17, XT 22, XT 23): linlen — garbage-
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-| TODO item | rules zerobas fails |
-|---|---|
-| ruled font (D-BIOSINT) | R-T-OLD0, R-T-OLD1, R-T-VRAM2 |
-| **D-INITEDGES** (CRTCNT 13: zerobas's key line on row 24 and CRTCNT := 24) | R-T-VRAM2 (its two CRTCNT 13 cases) |
+Reference: the Philips VG-8020's main BIOS. Ours: zerobas.
 
-## On later generations (MSX2, MSX2+)
+**[XT n]**: case `n` of the XTOT matrix,
+[`evidence/XTOT_fix2.out`](../../evidence/XTOT_fix2.out) (XTOT2's: [`evidence/XTOT2_fix1.out`](../../evidence/XTOT2_fix1.out)) (the run the rules were written from:
+[`evidence/XTOT_run1.out`](../../evidence/XTOT_run1.out)). The case list, the setup and the record
+are in `probes/bios/spec/xtot_cases.py`, which also generates `probes/bios/spec/xtot.asm` and decodes
+the run.
+- The matrix: SCREEN 0–3 on entry × OLDSCR 0 / 1 / $5A × CNSDFG 0 / 1.
+- **Separating:** LINL40 37 and LINL32 29 show which screen was set up. All of VRAM is filled with
+  $5A garbage and the cursor is put at (7, 5).
+- Each record ends in a sentinel byte that the decoder requires.
+- **[XT2 n]**: case `n` of the XTOT2 supplement,
+  [`evidence/XTOT2_run1.out`](../../evidence/XTOT2_run1.out). The case list, the setup and the
+  record are in `probes/bios/spec/xtot2_cases.py`. It adds:
+  - OLDSCR 2, 3, $7F, $80, $81, $FF and $5A, ordered last so that a crash would cost only them;
+  - SCRMOD disagreeing with the register copies, both ways round;
+  - entry copies with bits set, CRTCNT 13, CNSDFG $80 / $FF, a second colour set;
+  - LINLEN preset to 50, and row CRTCNT's cells.
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xtot.out](../../evidence/AE_m1on2/xtot.out), [evidence/AE_m1on2/xtot2.out](../../evidence/AE_m1on2/xtot2.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| **R-T-OLDX**, **R-T-DISPATCH** | OLDSCR 0-3 dispatch as stated; OLDSCR $5A, $7F, $80, $81 and $FF do nothing: SCRMOD, OLDSCR, the register copies, LINLEN, the cursor and VRAM stay as found [M] | the same [M] |
-| **R-T-TEXT**, **R-T-OLD0**, **R-T-OLD1**, **R-T-SCRMOD**, **R-T-THRU**, **R-T-REGS2** | the outcomes hold; the register copies are the later machines' own INITXT / INIT32 / INIGRP / INIMLT values (RG1SAV bit 7 clear, INITXT leaving R3 / R5 / R6): [INITXT](INITXT.md), [INIGRP](INIGRP.md), [INIMLT](INIMLT.md) [M] | the same [M] |
-| **R-T-VRAM2** | not decided: every whole-VRAM sum after a screen is set up from SCREEN 2 / 3 differs -- on the NMS 8250, whose font is the VG-8020's, by the same $0721 each time -- not separated from the SCREEN 2 / 3 setup's own differences [M] | the same [M] |
-| every other rule | holds [M] | holds [M] |
-
-Machine differences, not the call's: the HB-F900 and FS-A1WSX carry the Japanese font; the HB-F900 and FS-A1WSX boot with BDRCLR 7 and LINL40 39 (the NMS 8250, like the VG-8020, 4 and 37) (R7 $07 through INIT32); the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM.
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xtot.out](../../evidence/AE_trall/xtot.out), [AE_trall/xtot2.out](../../evidence/AE_trall/xtot2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** OLDSCR values not measured ($04-$59, $5B-$7E, $82-$FE): the sweep is 0, 1, 2, 3, $5A, $7F,
-  $80, $81, $FF.
-- **[A]** SCRMOD above 3; the VDP's real registers; the interrupt state on return; LINTTB.
-- **[A]** The entry register copies INIGRP / INIMLT leave (they keep bits from earlier copies); VRAM
-  byte by byte (only the whole sum and one row are read).
-- **[A]** The hook H.TOTE; the registers on return.
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also `biosl-acceptance` (L3 in tools/bios_levels.py) and the suites `tools/entry_table.py --bios` lists. Which of those older rows the matrix makes redundant is the audit's next step: a row is retired only with mutation evidence.
-
+The tests are `make biosl-acceptance`.

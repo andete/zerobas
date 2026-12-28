@@ -14,9 +14,9 @@ One page per BIOS call: what it does, its contract as measured against the refer
 |---|---|---|---|---|---|---|
 | $0000 | CHKRAM | [system](../concepts/interrupts-and-traps.md) | L1 · ruled indirect | — | — | — |
 | $0008 | SYNCHR | [interpreter](../concepts/interpreter-entries.md) | L4 | [FINAL](SYNCHR.md) | 9 | — |
-| $000C | RDSLT | [slots](../concepts/slots.md) | L3 | [FINAL](RDSLT.md) | 13 | — |
+| $000C | RDSLT | [slots](../concepts/slots.md) | L3 | [FINAL](RDSLT.md) | 12 | — |
 | $0010 | CHRGTR | [interpreter](../concepts/interpreter-entries.md) | L3 | [FINAL](CHRGTR.md) | 11 | D-CHRGTRTOK |
-| $0014 | WRSLT | [slots](../concepts/slots.md) | L3 | [FINAL](WRSLT.md) | 14 | — |
+| $0014 | WRSLT | [slots](../concepts/slots.md) | L3 | [FINAL](WRSLT.md) | 13 | — |
 | $0018 | OUTDO | [devices](../concepts/files-and-devices.md) | L3 | [FINAL](OUTDO.md) | 4 | — |
 | $001C | CALSLT | [slots](../concepts/slots.md) | L3 | [FINAL](CALSLT.md) | 5 | D-CALSLTIY |
 | $0020 | DCOMPR | [interpreter](../concepts/interpreter-entries.md) | L3 | [FINAL](DCOMPR.md) | 8 | — |
@@ -25,7 +25,7 @@ One page per BIOS call: what it does, its contract as measured against the refer
 | $0030 | CALLF | [slots](../concepts/slots.md) | L3 | [FINAL](CALLF.md) | 5 | D-CALSLTIY |
 | $0038 | KEYINT | [system](../concepts/interrupts-and-traps.md) | — · ruled indirect | — | — | — |
 | $003B | INITIO | [system](../concepts/interrupts-and-traps.md) | L3 | [FINAL](INITIO.md) | 26 | — |
-| $003E | INIFNK | [text](../concepts/screen-editor.md) | L3 | [FINAL](INIFNK.md) | 4 | D-TEXTAF |
+| $003E | INIFNK | [text](../concepts/screen-editor.md) | L3 | [FINAL](INIFNK.md) | 3 | D-TEXTAF |
 | $0041 | DISSCR | [vdp](../concepts/screen-modes.md) | L3 | [FINAL](DISSCR.md) | 6 | — |
 | $0044 | ENASCR | [vdp](../concepts/screen-modes.md) | L3 | [FINAL](ENASCR.md) | 6 | — |
 | $0047 | WRTVDP | [vdp](../concepts/screen-modes.md) | L3 | [FINAL](WRTVDP.md) | 9 | — |
@@ -40,7 +40,7 @@ One page per BIOS call: what it does, its contract as measured against the refer
 | $0062 | CHGCLR | [vdp](../concepts/screen-modes.md) | L3 | [FINAL](CHGCLR.md) | 7 | D-CLRREGS |
 | $0066 | NMI | [system](../concepts/interrupts-and-traps.md) | — · ruled indirect | — | — | — |
 | $0069 | CLRSPR | [vdp](../concepts/screen-modes.md) | L3 | [FINAL](CLRSPR.md) | 8 | — |
-| $006C | INITXT | [text](../concepts/screen-editor.md) | L3 | [FINAL](INITXT.md) | 15 | D-INITEDGES, D-BIOSINT |
+| $006C | INITXT | [text](../concepts/screen-editor.md) | L3 | [FINAL](INITXT.md) | 14 | D-INITEDGES |
 | $006F | INIT32 | [text](../concepts/screen-editor.md) | L3 | [FINAL](INIT32.md) | 0 | D-INITEDGES |
 | $0072 | INIGRP | [vdp](../concepts/screen-modes.md) | L3 | [FINAL](INIGRP.md) | 7 | D-INIREGS |
 | $0075 | INIMLT | [vdp](../concepts/screen-modes.md) | L3 | [FINAL](INIMLT.md) | 8 | D-INIREGS |
@@ -59,22 +59,22 @@ One page per BIOS call: what it does, its contract as measured against the refer
 | $009C | CHSNS | [text](../concepts/screen-editor.md) | L3 | [FINAL](CHSNS.md) | 0 | — |
 | $009F | CHGET | [text](../concepts/screen-editor.md) | L3 | [FINAL](CHGET.md) | 7 | — |
 | $00A2 | CHPUT | [text](../concepts/screen-editor.md) | L3 | [FINAL](CHPUT.md) | 4 | — |
-| $00A5 | LPTOUT | [devices](../concepts/files-and-devices.md) | L4 | [FINAL](LPTOUT.md) | 5 | — |
-| $00A8 | LPTSTT | [devices](../concepts/files-and-devices.md) | L3 | [FINAL](LPTSTT.md) | 5 | — |
-| $00AB | CNVCHR | [text](../concepts/screen-editor.md) | L3 | [FINAL](CNVCHR.md) | 5 | — |
-| $00AE | PINLIN | [text](../concepts/screen-editor.md) | L4 | [FINAL](PINLIN.md) | 10 | D-TEXTAF |
-| $00B1 | INLIN | [text](../concepts/screen-editor.md) | L4 | [FINAL](INLIN.md) | 0 | D-TEXTAF, D-EDITSTOPHELD |
-| $00B4 | QINLIN | [text](../concepts/screen-editor.md) | L4 | [FINAL](QINLIN.md) | 0 | D-TEXTAF, D-EDITSTOPHELD |
+| $00A5 | LPTOUT | [devices](../concepts/files-and-devices.md) | L4 | [FINAL](LPTOUT.md) | 4 | — |
+| $00A8 | LPTSTT | [devices](../concepts/files-and-devices.md) | L3 | [FINAL](LPTSTT.md) | 4 | — |
+| $00AB | CNVCHR | [text](../concepts/screen-editor.md) | L3 | [FINAL](CNVCHR.md) | 4 | — |
+| $00AE | PINLIN | [text](../concepts/screen-editor.md) | L4 | [FINAL](PINLIN.md) | 9 | — |
+| $00B1 | INLIN | [text](../concepts/screen-editor.md) | L4 | [FINAL](INLIN.md) | 0 | — |
+| $00B4 | QINLIN | [text](../concepts/screen-editor.md) | L4 | [FINAL](QINLIN.md) | 0 | — |
 | $00B7 | BREAKX | [input](../concepts/input-calls.md) | L3 | [FINAL](BREAKX.md) | 4 | — |
 | $00BA | ISCNTC | [input](../concepts/input-calls.md) | L3 | [FINAL](ISCNTC.md) | 5 | — |
 | $00BD | CKCNTC | [input](../concepts/input-calls.md) | L3 | [FINAL](CKCNTC.md) | 5 | — |
-| $00C0 | BEEP | [sound](../concepts/sound-calls.md) | L3 | [FINAL](BEEP.md) | 5 | — |
-| $00C3 | CLS | [text](../concepts/screen-editor.md) | L3 | [FINAL](CLS.md) | 10 | D-TEXTAF |
-| $00C6 | POSIT | [text](../concepts/screen-editor.md) | L3 | [FINAL](POSIT.md) | 0 | D-TEXTAF |
-| $00C9 | FNKSB | [text](../concepts/screen-editor.md) | L3 | [FINAL](FNKSB.md) | 0 | D-TEXTAF, D-KEYGRAPH, D-INITEDGES |
-| $00CC | ERAFNK | [text](../concepts/screen-editor.md) | L3 | [FINAL](ERAFNK.md) | 0 | D-INITEDGES, D-TEXTAF |
-| $00CF | DSPFNK | [text](../concepts/screen-editor.md) | L3 | [FINAL](DSPFNK.md) | 15 | D-TEXTAF |
-| $00D2 | TOTEXT | [text](../concepts/screen-editor.md) | L3 | [FINAL](TOTEXT.md) | 5 | D-BIOSINT, D-INITEDGES |
+| $00C0 | BEEP | [sound](../concepts/sound-calls.md) | L3 | [FINAL](BEEP.md) | 4 | — |
+| $00C3 | CLS | [text](../concepts/screen-editor.md) | L3 | [FINAL](CLS.md) | 9 | D-TEXTAF |
+| $00C6 | POSIT | [text](../concepts/screen-editor.md) | L3 | [FINAL](POSIT.md) | 0 | — |
+| $00C9 | FNKSB | [text](../concepts/screen-editor.md) | L3 | [FINAL](FNKSB.md) | 0 | — |
+| $00CC | ERAFNK | [text](../concepts/screen-editor.md) | L3 | [FINAL](ERAFNK.md) | 0 | — |
+| $00CF | DSPFNK | [text](../concepts/screen-editor.md) | L3 | [FINAL](DSPFNK.md) | 14 | D-TEXTAF |
+| $00D2 | TOTEXT | [text](../concepts/screen-editor.md) | L3 | [FINAL](TOTEXT.md) | 4 | — |
 | $00D5 | GTSTCK | [input](../concepts/input-calls.md) | L3 | [FINAL](GTSTCK.md) | 6 | — |
 | $00D8 | GTTRIG | [input](../concepts/input-calls.md) | L3 | [FINAL](GTTRIG.md) | 6 | — |
 | $00DB | GTPAD | [input](../concepts/input-calls.md) | L3 | [FINAL](GTPAD.md) | 5 | — |
@@ -93,9 +93,9 @@ One page per BIOS call: what it does, its contract as measured against the refer
 | $0102 | UPC | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](UPC.md) | 6 | — |
 | $0105 | TUPC | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](TUPC.md) | 6 | — |
 | $0108 | DOWNC | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](DOWNC.md) | 6 | — |
-| $010B | TDOWNC | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](TDOWNC.md) | 7 | — |
+| $010B | TDOWNC | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](TDOWNC.md) | 6 | — |
 | $010E | SCALXY | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](SCALXY.md) | 3 | — |
-| $0111 | MAPXYC | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](MAPXYC.md) | 6 | — |
+| $0111 | MAPXYC | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](MAPXYC.md) | 5 | — |
 | $0114 | FETCHC | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](FETCHC.md) | 3 | — |
 | $0117 | STOREC | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](STOREC.md) | 3 | — |
 | $011A | SETATR | [graphics](../concepts/graphics-calls.md) | L3 | [FINAL](SETATR.md) | 4 | — |

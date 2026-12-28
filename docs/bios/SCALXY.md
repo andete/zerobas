@@ -5,42 +5,52 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SCALXY` ($010E) — clip a graphics coordinate
 
-> **Spec:** FINAL (2026-11-19), the core rules: the first test-writer review found no new behaviour; the
-> separating cases it asked for (run 2) all confirmed the rules. Measured on the VG-8020, alone and with a disk
-> interface.
+`SCALXY` brings a coordinate back onto the screen, and in SCREEN 3 turns it into a block number.
 
-## Summary
+| | |
+|---|---|
+| **In** | BC: X; DE: Y, both with a sign |
+| **Out** | BC and DE: the coordinate on the screen. Carry: set when nothing had to change, clear when it was outside |
+| **Changed** | AF |
+| **Kept** | HL, IX, IY, and the interrupt state |
 
-`SCALXY` clips the graphics coordinate in BC (X) and DE (Y) to the screen: a negative value (bit 15
-set) becomes 0, X above 255 becomes 255, Y above 191 becomes 191. In any mode but SCREEN 2 it then
-divides both by 4, giving SCREEN 3's block numbers. The carry is set, and A = $80, when nothing was
-clipped; the carry is clear and A = 0 when either was. HL, IX, IY, the interrupt state and the work
-area are kept.
+A negative value becomes 0, X above 255 becomes 255, and Y above 191 becomes 191. In SCREEN 3 both are then divided by 4, as a block is 4 x 4 dots. An MSX1 divides in
+SCREEN 0 and 1 too. [MAPXYC](MAPXYC.md) takes the result.
 
-zerobas does all of it the same (since D-SCALXYMODE / D-SCALXYF, 2026-11-19: its SCALXY is
-basic/biosfnk.asm bios_scalxy).
+## Differences from the reference
 
-## The specification
+None: every rule holds on zerobas.
 
-References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+## On later generations (MSX2, MSX2+)
 
-**Evidence.** **[XS rNN]**: case `NN` of the XGFX4 probe, run 2, on row `r`, both rows in
-[`evidence/XGFX4_run2.out`](../../evidence/XGFX4_run2.out) (the two rows recorded the same bytes).
-`probes/bios/spec/xgfx4.asm` documents the presets, the case table and the 28-byte record:
-- Before each case the probe sets, by hand: CLOC ($F92A) $5A5A, CMASK ($F92C) $A5, GRPCGP ($F3CB)
-  $2000, MLTCGP ($F3D5) $1000 (cases 65-68: $A5A5, $5A, $DFFF, $EFFF), ATRBYT ($F3F2) $77, ASPCT1 / ASPCT2 ($F40B / $F40D) $1234 / $5678,
-  SCRMOD to the case's.
-- IX $4321 and IY $8765 (complemented when bit 2 of the case number is set); A ($00 / $A7), F ($00 /
-  $FF), BC, DE, HL ($2468 / $FFFF) and the interrupt state as the case lists them. After the call it
-  records every register, the interrupt state (read twice), and the cells above.
-- X, Y: (100, 50), (0, 0), (255, 191), (256, 191), (255, 192), (256, 192), ($FFFF, 50), (100,
-  $FFFF), ($8000, $8000), ($7FFF, $7FFF), (300, 300), ($FF00, 50), (511, 0), (128, 192): cases 00-13
-  in SCREEN 2, 14-27 in SCREEN 3; (100, 50) and (300, 300) in SCREEN 0 (28, 29) and 1 (30, 31).
-- Run 2: SCREEN 3 Y 1-3 (32-34) and Y 4-188 in steps of 8 with X 1-93 (35-58, entry A / F / interrupts
-  alternating); ($FFFF, $FFFF), (0, 0), (255, 191) in SCREEN 0 (59-61) and 1 (62-64) with F $FF and
-  interrupts on; (300, $FFFF) and (77, 133) in SCREEN 2 and 3 with the second presets (65-68).
-- The probe does not look at the VDP.
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): ([evidence/AE_m1on2/xgfx4.out](../../evidence/AE_m1on2/xgfx4.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| R-SX-CLIP | The clip holds; only SCREEN 3 then divides by 4. SCREEN 0 and 1 keep the clipped values: X 100 / Y 50 stay $64 / $32, clipped ones $FF / $BF (cases 28-31 59-64). | as MSX2 |
+| R-SX-AF | The carry and A hold. F := $81 when nothing was clipped, $80 when something was, in SCREEN 2, 0 and 1 (cases 0-13 28-31 59-66); SCREEN 3 as the rule says. | as MSX2 |
+| every other rule | holds | holds |
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xgfx4.out](../../evidence/AE_trall/xgfx4.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- SCRMOD 4 and above (whether "not 2" or another split of the modes divides); entry values other than those measured; the alternate registers and
+  SP; the time it takes. The interrupt state is read only after the call.
+- Whether the call touches the VDP or RAM other than the cells recorded.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+[MAPXYC](MAPXYC.md), which takes the clipped coordinate to a position; the other graphics calls in
+[the index](index.md); [screen modes](../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-19)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xscalxy_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xscalxy_rules.py --write` -->
@@ -57,36 +67,24 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-None measured: every rule holds on zerobas.
+References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xgfx4.out](../../evidence/AE_m1on2/xgfx4.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| R-SX-CLIP | The clip holds; only SCREEN 3 then divides by 4 [M]. SCREEN 0 and 1 keep the clipped values: X 100 / Y 50 stay $64 / $32, clipped ones $FF / $BF (cases 28-31 59-64) [M]. | as MSX2 [M] |
-| R-SX-AF | The carry and A hold [M]. F := $81 when nothing was clipped, $80 when something was, in SCREEN 2, 0 and 1 (cases 0-13 28-31 59-66) [M]; SCREEN 3 as the rule says [M]. | as MSX2 [M] |
-| every other rule | holds [M] | holds [M] |
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xgfx4.out](../../evidence/AE_trall/xgfx4.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** SCRMOD 4 and above (whether "not 2" or another split of the modes divides); entry values other than those measured; the alternate registers and
-  SP; the time it takes. The interrupt state is read only after the call.
-- **[A]** Whether the call touches the VDP or RAM other than the cells recorded.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-[MAPXYC](MAPXYC.md), which takes the clipped coordinate to a position; the other graphics calls in
-[the index](index.md); [screen modes](../concepts/screen-modes.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $010E.
+**[XS rNN]**: case `NN` of the XGFX4 probe, run 2, on row `r`, both rows in
+[`evidence/XGFX4_run2.out`](../../evidence/XGFX4_run2.out) (the two rows recorded the same bytes).
+`probes/bios/spec/xgfx4.asm` documents the presets, the case table and the 28-byte record:
+- Before each case the probe sets, by hand: CLOC ($F92A) $5A5A, CMASK ($F92C) $A5, GRPCGP ($F3CB)
+  $2000, MLTCGP ($F3D5) $1000 (cases 65-68: $A5A5, $5A, $DFFF, $EFFF), ATRBYT ($F3F2) $77, ASPCT1 / ASPCT2 ($F40B / $F40D) $1234 / $5678,
+  SCRMOD to the case's.
+- IX $4321 and IY $8765 (complemented when bit 2 of the case number is set); A ($00 / $A7), F ($00 /
+  $FF), BC, DE, HL ($2468 / $FFFF) and the interrupt state as the case lists them. After the call it
+  records every register, the interrupt state (read twice), and the cells above.
+- X, Y: (100, 50), (0, 0), (255, 191), (256, 191), (255, 192), (256, 192), ($FFFF, 50), (100,
+  $FFFF), ($8000, $8000), ($7FFF, $7FFF), (300, 300), ($FF00, 50), (511, 0), (128, 192): cases 00-13
+  in SCREEN 2, 14-27 in SCREEN 3; (100, 50) and (300, 300) in SCREEN 0 (28, 29) and 1 (30, 31).
+- Run 2: SCREEN 3 Y 1-3 (32-34) and Y 4-188 in steps of 8 with X 1-93 (35-58, entry A / F / interrupts
+  alternating); ($FFFF, $FFFF), (0, 0), (255, 191) in SCREEN 0 (59-61) and 1 (62-64) with F $FF and
+  interrupts on; (300, $FFFF) and (77, 133) in SCREEN 2 and 3 with the second presets (65-68).
+- The probe does not look at the VDP.

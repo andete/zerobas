@@ -5,54 +5,71 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CALSLT` ($001C) — call a routine in another slot
 
-> **Spec:** FINAL (2026-11-18), after the second reviews (two): round 4 measured what they found unseparated; the
-> rest is open. Measured on the VG-8020, alone and with a disk interface, and on
-> the CF-3300, with the probe's own routine as the target.
+`CALSLT` calls a routine in another slot and comes back to the caller.
 
-## Summary
+```
+        LD   IY,$8300   ; slot 3-0, in the high byte
+        LD   IX,$4010
+        CALL $001C
+```
 
-`CALSLT` calls the routine at IX in the slot whose ID is in IY's high byte (bits 0-1 the primary
-slot, bits 2-3 the secondary, bit 7 set when expanded), and returns to the caller. The target runs
-with its page switched to that slot -- for the expanded RAM slot 3-0, the page's secondary selection
-too -- and interrupts off. AF, BC, DE and HL pass to the target as set; IX holds the address, and IY
-the caller's (for the expanded slot, $0314). AF, BC, DE, HL, IX and IY come back as the target left
-them. After the call the slot register and the secondary selection are as before it, and
-interrupts are off.
+| | |
+|---|---|
+| **In** | IX: the address; the high byte of IY: the slot ID. AF, BC, DE and HL go to the routine as they are |
+| **Out** | AF, BC, DE, HL, IX and IY as the routine left them. Interrupts are off |
+| **Kept** | every slot selection |
 
-zerobas does all of the measured behaviour the same, apart from the stack depth and IY in the
-target (below).
+A slot ID has the primary slot in bits 0-1. For an expanded slot, bits 2-3 hold the secondary slot and bit 7 is set.
 
-## The specification
+The routine starts with interrupts off and with only its own page switched. In an expanded slot it has 14 bytes less stack than the caller had,
+otherwise 6, the return address of the `CALL` included.
 
-References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`), and the National CF-3300's (row `C`), whose RAM is the expanded slot 3-0 as zerobas's is.
-Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D` and `C`.
+## Differences from the reference
 
-**Evidence.** **[XC rNN]**: case `NN` of the XCALSLT probe, run 4, on row `r`:
-[`evidence/XCALSLT_run4.out`](../../evidence/XCALSLT_run4.out) (`N`),
-[`evidence/XCALSLT_run4d.out`](../../evidence/XCALSLT_run4d.out) (`D`),
-[`evidence/XCALSLT_run4c.out`](../../evidence/XCALSLT_run4c.out) (`C`).
-`probes/bios/spec/xcalslt.asm` documents the cases and the 40-byte record:
-- The probe runs from RAM in page 3. Its target is its own routine at $4010, run in the cartridge's
-  slot (page 1, or page 2 where the 16 KB image is mirrored) or, copied there by hand, in the RAM
-  slot's page 1. Before each call page 1 is set by hand to another slot than the target's.
-- In the target the routine records the slot register, the interrupt state, slot 3's secondary
-  selection, the stack depth below the caller's SP and every register it was handed, then returns
-  AF $C3D7, BC $1122, DE $3344, HL $5566.
-- The target also sets IX $A55A and IY $5AA5 before returning, so what comes back shows whose
-  values they are.
-- Inputs: A $A5, F $00, $5A or $FF; CALSLT's IY low byte $65 or $C3; interrupts on or off.
-- Cases 00, 01, 04, 06, 10, 12, 15, 17, 19 are CALSLT; 02, 03, 05, 07, 11, 13, 16, 18 CALLF; 08 and 09 CALBAS (its target
-  is RSLREG, $0138, in page 0, which is the main ROM before the call). Case 14 is a CONTROL: the
-  target called directly with interrupts on, to show the readout reading them on.
-- RAM targets are in page 1 (06, 07, 10, 11, 19) and page 2 (12, 13, 17, 18). Where slot 3 is
-  expanded, cases 10, 11 and 15 first set page 1's secondary selection to 3-1 by hand, and 16, 17,
-  18 page 2's. Cases 15 and 16 are cartridge targets under such a preset; 15 also has IY low $C3.
-- The RAM is slot 3 on the VG-8020 and the expanded 3-0 on the CF-3300 and zerobas's machine: on rows
-  `N` and `D` the RAM cases' stack depth, IY in the target and secondary selection come from
-  different paths (and the secondary preset runs on zerobas only), so they are not compared there:
-  those cases are a group without those outputs (the reference's own values -- a depth of 6, IY the
-  slot over the caller's low byte -- are not counted).
+In a routine in an expanded slot, IY has another value: `$0314` on the National CF-3300, the caller's own on zerobas (rule R-CS-IY, D-CALSLTIY).
+
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xcalslt.out](../../evidence/AE_m1on2/xcalslt.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| every rule | holds -- R-CS-SEC, R-CS-IY ($0314) and R-CS-SP (14 bytes) for the RAM's own sub-slot (3-1 / 3-2), from a selection of the next sub-slot set by hand | holds (RAM 3-0, as on the CF-3300) |
+
+Machine differences, not the call's: RAM is the expanded slot 3-1 on the HB-F900 ($87), 3-2 on the NMS 8250 ($8B) and 3-0 on the FS-A1WSX ($83); the FS-A1WSX's slot 0 is expanded too (the main ROM is 0-0, ID $80).
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xcalslt.out](../../evidence/AE_trall/xcalslt.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+**Page 0 of slot 0's other subslots** (0-1, 0-2 and 0-3, where the main ROM is 0-0; measured with a ROM of our own
+there, address $0138, [xcals0.asm](../../evidence/xcals0.asm), [AE_xcals0.out](../../evidence/AE_xcals0.out)):
+- FS-A1GT and FS-A1ST: nothing is switched. The main ROM's routine at that address runs, whatever subslot the slot ID names
+  ($84, $88, $8C and $F4 tried), with the registers as set and interrupts off, and returns to the caller. CALLF is the same.
+- FS-A1WSX: the machine crashes at the first such call; the target is not reached.
+- C-BIOS's turbo R build does as the turbo R. The other builds have a main ROM in a slot 0 that is not expanded.
+
+## Not measured
+
+- A target that is not the probe's own: another ROM's routine (clean room), and, for
+  CALBAS, any main-ROM address but RSLREG.
+- A sub-slot other than 3-0 as the target (the disk ROM / sub-ROM's real use): only 3-0
+  holds RAM, and "the ID's secondary written" coincides with "cleared" at 3-0. An expanded slot that
+  is not page 3's own; page 0 or page 3 as the target's page.
+- IY's $0314 for the expanded slot with another slot ID or slot-register value (one of each
+  measured); entry F values beyond $00 / $5A / $FF.
+- A target that enables interrupts, changes the slot register or calls back.
+- The alternate registers; RAM; the time it takes.
+
+## Related pages
+
+[CALSLT](CALSLT.md), [CALLF](CALLF.md) and [CALBAS](CALBAS.md), measured by the same probe; the other
+slot calls in [the index](index.md); the slots ([docs/concepts/rom-layout.md](../concepts/rom-layout.md)).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xcalslt_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xcalslt_rules.py --write` -->
@@ -77,50 +94,34 @@ Declared NOT evidence (8 cases: XC N00, XC N01, XC N04, XC N14 … (+4)): secin,
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-| TODO item | rules zerobas fails |
-|---|---|
-| **D-CALSLTIY** (in a target in the expanded RAM 3-0, the CF-3300's IY is $0314; zerobas passes the caller's) | R-CS-IY |
+References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
+(row `D`), and the National CF-3300's (row `C`), whose RAM is the expanded slot 3-0 as zerobas's is.
+Ours: zerobas, diskless on row `N`, the disk build on `D` and `C`.
 
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xcalslt.out](../../evidence/AE_m1on2/xcalslt.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] -- R-CS-SEC, R-CS-IY ($0314) and R-CS-SP (14 bytes) for the RAM's own sub-slot (3-1 / 3-2), from a selection of the next sub-slot set by hand | holds [M] (RAM 3-0, as on the CF-3300) |
-
-Machine differences, not the call's: RAM is the expanded slot 3-1 on the HB-F900 ($87), 3-2 on the NMS 8250 ($8B) and 3-0 on the FS-A1WSX ($83); the FS-A1WSX's slot 0 is expanded too (the main ROM is 0-0, ID $80).
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xcalslt.out](../../evidence/AE_trall/xcalslt.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-**Page 0 of slot 0's other subslots** (0-1, 0-2 and 0-3, where the main ROM is 0-0; measured 2026-12-23 with a ROM of our own
-there, address $0138, [xcals0.asm](../../evidence/xcals0.asm), [AE_xcals0.out](../../evidence/AE_xcals0.out)):
-- FS-A1GT and FS-A1ST: nothing is switched. The main ROM's routine at that address runs, whatever subslot the slot ID names
-  ($84, $88, $8C and $F4 tried), with the registers as set and interrupts off, and returns to the caller. CALLF is the same.
-- FS-A1WSX: the machine crashes at the first such call; the target is not reached.
-- C-BIOS's turbo R build does as the turbo R. The other builds have a main ROM in a slot 0 that is not expanded.
-
-## Open (not measured)
-
-- **[A]** A target that is not the probe's own: another ROM's routine (clean room), and, for
-  CALBAS, any main-ROM address but RSLREG.
-- **[A]** A sub-slot other than 3-0 as the target (the disk ROM / sub-ROM's real use): only 3-0
-  holds RAM, and "the ID's secondary written" coincides with "cleared" at 3-0. An expanded slot that
-  is not page 3's own; page 0 or page 3 as the target's page.
-- **[A]** IY's $0314 for the expanded slot with another slot ID or slot-register value (one of each
-  measured); entry F values beyond $00 / $5A / $FF.
-- **[A]** A target that enables interrupts, changes the slot register or calls back.
-- **[A]** The alternate registers; RAM; the time it takes.
-
-## Related pages
-
-[CALSLT](CALSLT.md), [CALLF](CALLF.md) and [CALBAS](CALBAS.md), measured by the same probe; the other
-slot calls in [the index](index.md); the slots ([docs/concepts/rom-layout.md](../concepts/rom-layout.md)).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $001C.
+**[XC rNN]**: case `NN` of the XCALSLT probe, run 4, on row `r`:
+[`evidence/XCALSLT_run4.out`](../../evidence/XCALSLT_run4.out) (`N`),
+[`evidence/XCALSLT_run4d.out`](../../evidence/XCALSLT_run4d.out) (`D`),
+[`evidence/XCALSLT_run4c.out`](../../evidence/XCALSLT_run4c.out) (`C`).
+`probes/bios/spec/xcalslt.asm` documents the cases and the 40-byte record:
+- The probe runs from RAM in page 3. Its target is its own routine at $4010, run in the cartridge's
+  slot (page 1, or page 2 where the 16 KB image is mirrored) or, copied there by hand, in the RAM
+  slot's page 1. Before each call page 1 is set by hand to another slot than the target's.
+- In the target the routine records the slot register, the interrupt state, slot 3's secondary
+  selection, the stack depth below the caller's SP and every register it was handed, then returns
+  AF $C3D7, BC $1122, DE $3344, HL $5566.
+- The target also sets IX $A55A and IY $5AA5 before returning, so what comes back shows whose
+  values they are.
+- Inputs: A $A5, F $00, $5A or $FF; CALSLT's IY low byte $65 or $C3; interrupts on or off.
+- Cases 00, 01, 04, 06, 10, 12, 15, 17, 19 are CALSLT; 02, 03, 05, 07, 11, 13, 16, 18 CALLF; 08 and 09 CALBAS (its target
+  is RSLREG, $0138, in page 0, which is the main ROM before the call). Case 14 is a CONTROL: the
+  target called directly with interrupts on, to show the readout reading them on.
+- RAM targets are in page 1 (06, 07, 10, 11, 19) and page 2 (12, 13, 17, 18). Where slot 3 is
+  expanded, cases 10, 11 and 15 first set page 1's secondary selection to 3-1 by hand, and 16, 17,
+  18 page 2's. Cases 15 and 16 are cartridge targets under such a preset; 15 also has IY low $C3.
+- The RAM is slot 3 on the VG-8020 and the expanded 3-0 on the CF-3300 and zerobas's machine: on rows
+  `N` and `D` the RAM cases' stack depth, IY in the target and secondary selection come from
+  different paths (and the secondary preset runs on zerobas only), so they are not compared there:
+  those cases are a group without those outputs (the reference's own values -- a depth of 6, IY the
+  slot over the caller's low byte -- are not counted).

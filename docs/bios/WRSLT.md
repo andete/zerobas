@@ -5,31 +5,108 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `WRSLT` ($0014) — write a byte to a slot
 
-> **Spec:** FINAL (2026-11-18), after the fifth reviews (two) and round 6, which reads 3-1's "AB" header (Joost's ruling) to pin the ID's secondary slot, with the CF-3300 row (Joost: "Add a CF-3300 row"). Measured on the
-> VG-8020, alone and with a disk interface, and on the CF-3300: writes to the machine's RAM slot in
-> all four pages, with interrupts on and off and three values of the slot register (two on each machine).
+`WRSLT` writes one byte to any slot, whatever is switched in at the moment.
 
-## Summary
+```
+        LD   A,$83      ; slot 3-0
+        LD   HL,$4000
+        LD   E,$C9
+        CALL $0014      ; writes $C9 to $4000 there
+```
 
-`WRSLT` writes E to the address HL in the slot that A names. A is a slot ID: bits 0-1 the primary
-slot, bits 2-3 the secondary, bit 7 set when the slot is expanded. It returns with the slot register
-put back as it was and interrupts off. For the expanded slot 3-0 it reaches 3-0's RAM from a page whose
-secondary selection is 3-1, and leaves that selection (a write to another sub-slot is not
-measured).
+| | |
+|---|---|
+| **In** | A: the slot ID; HL: the address; E: the byte |
+| **Out** | nothing. Interrupts are off |
+| **Changed** | AF, BC, D. A and D hold the slot register |
+| **Kept** | E, HL, IX, IY, and every slot selection |
 
-A and D hold the slot register on return. Its F is a logical result's on the slot register as it was
-while the page was switched; for the expanded RAM slot B and C hold the slot register and $C0. E, HL,
-IX and IY are kept.
+A slot ID has the primary slot in bits 0-1. For an expanded slot, bits 2-3 hold the secondary slot and bit 7 is set.
 
-zerobas does all of the measured behaviour the same.
+Because the call leaves interrupts off, a program that needs them has to use `EI` itself afterwards.
 
-## The specification
+## Differences from the reference
+
+None: every rule holds on zerobas.
+
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xrdslt.out](../../evidence/AE_m1on2/xrdslt.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| R-WR-SUB | not run, by design (WRSLT there: see xrdslt) | the same |
+| every other rule | holds -- R-WR-SEC and R-WR-BCX for the RAM's own sub-slot | holds |
+
+On the HB-F900 the probe's secondary preset, 3-1, IS the RAM: R-WR-SEC's switch and put-back is read on the NMS 8250 and the FS-A1WSX only.
+
+Machine differences, not the call's: RAM is the expanded slot 3-1 on the HB-F900 ($87), 3-2 on the NMS 8250 ($8B) and 3-0 on the FS-A1WSX ($83); the FS-A1WSX's slot 0 is expanded too (the main ROM is 0-0, ID $80).
+
+**On the turbo R** (FS-A1GT, FS-A1ST): RDSLT's and WRSLT's results are the FS-A1WSX's, on both models, and xrdslt2 reads byte for byte as on the A1WSX; what differs is SLTTBL's slot-0 entry ($00, the A1WSX $F0: the machine's slot-0 secondary register) and the RAM byte read before WRSLT writes it (power-on RAM) ([AE_trall/xrdslt.out](../../evidence/AE_trall/xrdslt.out), [AE_trall/xrdslt2.out](../../evidence/AE_trall/xrdslt2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- Sub-slots 3-2 and 3-3 as the target; a target sub-slot in pages 0, 2 and 3 (round 6 reads
+  page 1, where 3-1's header is). An expanded slot that is not page 3's own (the call must switch
+  page 3 to reach its secondary register): the disk row's reference has one, slot 1.
+- Pages 2 and 3 with a secondary selection other than 3-0 before the call.
+- A slot ID with bit 7 set for a slot that is not expanded; bit 7 clear naming an expanded
+  slot ($03 on the CF-3300 or zerobas), with or without bits 2-3 set.
+- Bits 4-6 of the slot ID other than all three at once ($70), and on the cartridge's ID.
+- Page 3 in a slot other than the one mapped there; page 0 or 1 holding a slot whose number
+  is not a subset of the target's.
+- B and C for a slot that is not expanded, compared on the two machines: the VG-8020 has them
+  for its RAM, but zerobas's RAM is expanded, so they are not comparable.
+- A third slot-register value on zerobas ($F4 and $F0 measured): S, bit 5 and Z of F come
+  out alike for those.
+- IX and IY with a second set of markers.
+- A secondary preset on a page other than the target's.
+- SLTTBL after the call (not recorded).
+- Writing to a slot that holds ROM, or to nothing.
+- That a write leaves other slots alone (3-1, or the slot mapped at HL before the call): no
+  case reads them after a write.
+- The alternate registers and SP; other RAM; the time it takes.
+
+## Related pages
+
+[RDSLT](RDSLT.md), measured by the same probe; the other slot calls (CALSLT, ENASLT, CALLF, RSLREG, WSLREG,
+CALBAS) in [the index](index.md); the slots ([docs/concepts/rom-layout.md](../concepts/rom-layout.md)).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xwrslt_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xwrslt_rules.py --write` -->
+
+**9 rules; 9 hold on the reference. Of the 486 recorded outputs (each case's cursor, cells, A, table entries ...): 486 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. WRSLT ($0014): write a byte to an address in a slot
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-WR-W** E lands at HL in the slot A names: a read by switching the slot register by hand finds another byte there before the call and E after -- in pages 0 and 1 a slot other than the one mapped there ($0000 to $7FFF), in pages 2 and 3 the slot already mapped ($8ABC to $EE40). | 48 | ✓ | ✓ |
+| **R-WR-IGN** Bits 4-6 of the slot ID are ignored (a RAM ID with $70 added writes the same RAM). | 3 | ✓ | ✓ |
+| **R-WR-SLOT** The slot register ($A8) is as before the call -- its boot value, or with page 1 set to slot 0 by hand ($F0): a second value on every machine. | 48 | ✓ | ✓ |
+| **R-WR-SEC** Where slot 3 is expanded (the cf3300 row), a write naming 3-0 reaches 3-0's RAM from a page whose secondary selection is 3-1 (set by hand before the call), and leaves that selection 3-1 after it; the other pages keep 3-0. Only 3-0 holds RAM: whether 3-1 there differs from 3-0 is not read (clean room). | 16 | ✓ | ✓ |
+| **R-WR-DI** Interrupts are off on return, whether they were on or off on entry. | 48 | ✓ | ✓ |
+| **R-WR-A** A and D are the slot register as restored; E, HL, IX and IY are kept. | 48 | ✓ | ✓ |
+| **R-WR-F** F is a logical result's on the slot register with the written page switched to the slot (S, Z, bits 5 / 3 from it, P/V its parity; H, N, C clear) -- whatever F was on entry ($00 / $FF). Page 1 carries it: $F4 with page 1 set to slot 3 is $FC, F $AC, where the restored $F4 would give $A0. | 48 | ✓ | ✓ |
+| **R-WR-SUB** Round 6 (the cf3300 row): WRSLT naming 3-0 ($83) at $4000 -- where 3-1 holds its header -- returns with the slot register and the secondary selection as before, A the slot register, F a logical result's on the switched one ($AC); RDSLT then reads the $18 back from 3-0 (RDSLT's page). | 1 | ✓ | ✓ |
+| **R-WR-BCX** For the expanded RAM slot 3-0 (the cf3300 row), B is the slot register's value as it was before the call ($F4, or $F0 with page 1 set to slot 0 -- not the switched value: page 0 gives $F0, not $F3) and C $C0, in every page. | 17 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
 
 References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
 (row `D`), and the National CF-3300's (row `C`), a Japanese MSX1 whose RAM is the expanded slot 3-0,
-the same kind as zerobas's. Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D` and `C`.
+the same kind as zerobas's. Ours: zerobas, diskless on row `N`, the disk build on `D` and `C`.
 
-**Evidence.** **[XR rNN]**: case `NN` of the XRDSLT probe, run 5, on row `r`:
+**[XR rNN]**: case `NN` of the XRDSLT probe, run 5, on row `r`:
 [`evidence/XRDSLT_run5.out`](../../evidence/XRDSLT_run5.out) (`N`),
 [`evidence/XRDSLT_run5d.out`](../../evidence/XRDSLT_run5d.out) (`D`),
 [`evidence/XRDSLT_run5c.out`](../../evidence/XRDSLT_run5c.out) (`C`).
@@ -64,7 +141,7 @@ the same kind as zerobas's. Ours: the C-BIOS repack, diskless on row `N`, the di
 
 **[XR2 n]**: case `n` of the XRDSLT2 probe, run 1, on row `C` only,
 [`evidence/XRDSLT2_run1c.out`](../../evidence/XRDSLT2_run1c.out)
-(`probes/bios/spec/xrdslt2.asm`). Under Joost's ruling of 2026-11-18 it reads 3-1's two header bytes
+(`probes/bios/spec/xrdslt2.asm`). It reads 3-1's two header bytes
 at $4000 / $4001 ("AB", the ID the BIOS's slot scan reads), by hand and through RDSLT, and no other
 byte of a ROM. It writes $18 into 3-0 at $4000, then reads $4000 / $4001 naming 3-1 and 3-0, plain
 and from a page-1 selection of 3-1 or 3-2 set by hand.
@@ -72,77 +149,3 @@ and from a page-1 selection of 3-1 or 3-2 set by hand.
 On rows `N` and `D` the two machines' RAM slots differ in kind, so B, C and slot 3's secondary
 selection after a RAM access come from different paths there and are not compared; row `C` compares
 them, slot kind for slot kind.
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xwrslt_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xwrslt_rules.py --write` -->
-
-**9 rules; 9 hold on the reference. Of the 486 recorded outputs (each case's cursor, cells, A, table entries ...): 486 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. WRSLT ($0014): write a byte to an address in a slot
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-WR-W** E lands at HL in the slot A names: a read by switching the slot register by hand finds another byte there before the call and E after -- in pages 0 and 1 a slot other than the one mapped there ($0000 to $7FFF), in pages 2 and 3 the slot already mapped ($8ABC to $EE40). | 48 | ✓ | ✓ |
-| **R-WR-IGN** Bits 4-6 of the slot ID are ignored (a RAM ID with $70 added writes the same RAM). | 3 | ✓ | ✓ |
-| **R-WR-SLOT** The slot register ($A8) is as before the call -- its boot value, or with page 1 set to slot 0 by hand ($F0): a second value on every machine. | 48 | ✓ | ✓ |
-| **R-WR-SEC** Where slot 3 is expanded (the cf3300 row), a write naming 3-0 reaches 3-0's RAM from a page whose secondary selection is 3-1 (set by hand before the call), and leaves that selection 3-1 after it; the other pages keep 3-0. Only 3-0 holds RAM: whether 3-1 there differs from 3-0 is not read (clean room). | 16 | ✓ | ✓ |
-| **R-WR-DI** Interrupts are off on return, whether they were on or off on entry. | 48 | ✓ | ✓ |
-| **R-WR-A** A and D are the slot register as restored; E, HL, IX and IY are kept. | 48 | ✓ | ✓ |
-| **R-WR-F** F is a logical result's on the slot register with the written page switched to the slot (S, Z, bits 5 / 3 from it, P/V its parity; H, N, C clear) -- whatever F was on entry ($00 / $FF). Page 1 carries it: $F4 with page 1 set to slot 3 is $FC, F $AC, where the restored $F4 would give $A0. | 48 | ✓ | ✓ |
-| **R-WR-SUB** Round 6 (the cf3300 row): WRSLT naming 3-0 ($83) at $4000 -- where 3-1 holds its header -- returns with the slot register and the secondary selection as before, A the slot register, F a logical result's on the switched one ($AC); RDSLT then reads the $18 back from 3-0 (RDSLT's page). | 1 | ✓ | ✓ |
-| **R-WR-BCX** For the expanded RAM slot 3-0 (the cf3300 row), B is the slot register's value as it was before the call ($F4, or $F0 with page 1 set to slot 0 -- not the switched value: page 0 gives $F0, not $F3) and C $C0, in every page. | 17 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Differences from the reference
-
-None measured: every rule holds on zerobas.
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xrdslt.out](../../evidence/AE_m1on2/xrdslt.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| R-WR-SUB | not run, by design (WRSLT there: see xrdslt) | the same |
-| every other rule | holds [M] -- R-WR-SEC and R-WR-BCX for the RAM's own sub-slot | holds [M] |
-
-**[A]** On the HB-F900 the probe's secondary preset, 3-1, IS the RAM: R-WR-SEC's switch and put-back is read on the NMS 8250 and the FS-A1WSX only.
-
-Machine differences, not the call's: RAM is the expanded slot 3-1 on the HB-F900 ($87), 3-2 on the NMS 8250 ($8B) and 3-0 on the FS-A1WSX ($83); the FS-A1WSX's slot 0 is expanded too (the main ROM is 0-0, ID $80).
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): RDSLT's and WRSLT's results are the FS-A1WSX's, on both models, and xrdslt2 reads byte for byte as on the A1WSX; what differs is SLTTBL's slot-0 entry ($00, the A1WSX $F0: the machine's slot-0 secondary register) and the RAM byte read before WRSLT writes it (power-on RAM) [M] ([AE_trall/xrdslt.out](../../evidence/AE_trall/xrdslt.out), [AE_trall/xrdslt2.out](../../evidence/AE_trall/xrdslt2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** Sub-slots 3-2 and 3-3 as the target; a target sub-slot in pages 0, 2 and 3 (round 6 reads
-  page 1, where 3-1's header is). An expanded slot that is not page 3's own (the call must switch
-  page 3 to reach its secondary register): the disk row's reference has one, slot 1.
-- **[A]** Pages 2 and 3 with a secondary selection other than 3-0 before the call.
-- **[A]** A slot ID with bit 7 set for a slot that is not expanded; bit 7 clear naming an expanded
-  slot ($03 on the CF-3300 or zerobas), with or without bits 2-3 set.
-- **[A]** Bits 4-6 of the slot ID other than all three at once ($70), and on the cartridge's ID.
-- **[A]** Page 3 in a slot other than the one mapped there; page 0 or 1 holding a slot whose number
-  is not a subset of the target's.
-- **[A]** B and C for a slot that is not expanded, compared on both machines: the VG-8020 has them
-  for its RAM, but zerobas's RAM is expanded, so they are not comparable.
-- **[A]** A third slot-register value on zerobas ($F4 and $F0 measured): S, bit 5 and Z of F come
-  out alike for those.
-- **[A]** IX and IY with a second set of markers.
-- **[A]** A secondary preset on a page other than the target's.
-- **[A]** SLTTBL after the call (not recorded).
-- **[A]** Writing to a slot that holds ROM, or to nothing.
-- **[A]** That a write leaves other slots alone (3-1, or the slot mapped at HL before the call): no
-  case reads them after a write.
-- **[A]** The alternate registers and SP; other RAM; the time it takes.
-
-## Related pages
-
-[RDSLT](RDSLT.md), measured by the same probe; the other slot calls (CALSLT, ENASLT, CALLF, RSLREG, WSLREG,
-CALBAS) in [the index](index.md); the slots ([docs/concepts/rom-layout.md](../concepts/rom-layout.md)).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0014.

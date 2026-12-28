@@ -5,29 +5,90 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `TAPOON` ($00EA) — start writing the tape
 
-> **Spec:** FINAL (2026-11-19), the core rules: the fifth test-writer review found no new behaviour; the
-> separating cases the earlier ones asked for (XTAP2-XTAP5) all landed in the rules. Measured on the VG-8020,
-> alone and with a disk interface.
+`TAPOON` starts the cassette motor and writes the tone that a block starts with. [TAPOUT](TAPOUT.md) then writes the bytes, and [TAPOOF](TAPOOF.md) ends the block.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: 0 for a short tone, anything else for a long one, as before the first block of a file |
+| **Out** | Carry: set when CTRL+STOP was pressed. Interrupts are off |
+| **Changed** | AF, BC, HL |
+| **Kept** | DE |
 
-`TAPOON` starts the motor, writes the leader and returns with the carry clear (set on entry or not)
-and interrupts **off**,
-port C bits 4 and 5 := 0 (motor on, cassette output low), its low nibble := 7 (keyboard row 7
-selected), bits 6 and 7 kept. DE is kept; A, BC and HL are left with working
-values (the VG-8020: A $10, BC $0000, HL $0000).
+The motor runs for 0.55 seconds before the tone starts, with interrupts as they were ([measured](../../evidence/tapewave_probe.out)).
 
-zerobas does all of it the same (DE and port C's low nibble since D-TAPOONDE / D-TAPOONPORT, 2026-11-19).
+A turbo R has no cassette port. There the call does nothing and returns with the carry set.
 
-The motor first runs for 0.549 seconds without a tone. If interrupts were on they stay on until that silence is over, so `TIME` and the
-keys go on; then they are turned off ([`tapewave_probe.out`](../../evidence/tapewave_probe.out)).
+## Differences from the reference
 
-## The specification
+None: every rule holds on zerobas.
+
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): ([evidence/AE_m1on2/xtap1.out](../../evidence/AE_m1on2/xtap1.out), [evidence/AE_m1on2/xtap2.out](../../evidence/AE_m1on2/xtap2.out), [evidence/AE_m1on2/xtap3.out](../../evidence/AE_m1on2/xtap3.out), [evidence/AE_m1on2/xtap4.out](../../evidence/AE_m1on2/xtap4.out), [evidence/AE_m1on2/xtap5.out](../../evidence/AE_m1on2/xtap5.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| every rule | holds | holds |
+
+
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xtap1.out](../../evidence/AE_trall/xtap1.out), [AE_trall/xtap2.out](../../evidence/AE_trall/xtap2.out), [AE_trall/xtap3.out](../../evidence/AE_trall/xtap3.out), [AE_trall/xtap4.out](../../evidence/AE_trall/xtap4.out), [AE_trall/xtap5.out](../../evidence/AE_trall/xtap5.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+
+- TAPOON returns with the carry SET and changes nothing else visible: A, BC, DE and HL as entered, port C as found (the motor not started, the low nibble not set to 7), the interrupt state kept (entered with interrupts on, still on; the VG-8020 and the A1WSX return with them off). F: $00 gives $01 with A $00 (XV) and $09 with A $FF (XT 13), $FF gives $ED (XX). R-TN-OK, R-TN-MOTOR and R-TN-PORT fail; R-TN-DE holds. The turbo R has no cassette port: openMSX's turbo R machines have no cassette player (`@tape` reports "There is no cassetteplayer available." and acknowledges with 2), so what would reach a tape cannot be measured.
+
+## Not measured
+
+- F beyond the carry: the VG-8020 returns $10, zerobas $44; no rule reads it.
+- That the leader is written is shown only by TAPION locking on to it, on the same machine,
+  and TAPION's own lock-on is not pinned (see TAPION); the time TAPOON takes (A $00 against $FF) is
+  not recorded.
+- The carry set on entry with A $00 (only A $FF was); a stopped motor with interrupts off on
+  entry.
+- STOP alone or CTRL alone held during the call: whether the low nibble stays 7 (or is the
+  last keyboard row the STOP check selected), and the carry.
+- Reading a short (A = 0) leader back: the round trip wrote the long one ($FF).
+- Tapes across machines: each machine read its own recording, so a writer and a reader that
+  agree on a wrong format (bit order, polarity, speed) pass. The tape corpus (real recordings, which
+  zerobas loads) covers zerobas's reader, not its writer.
+- Entry values other than those measured; the alternate registers and SP; the time it takes.
+- RAM other than the registers and port C: the cells the calls keep (LOWLIM, WINWID, ...).
+- CTRL+STOP during a call (the carry-set path); a recorder with no signal.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+the other tape calls measured by the same probe ([STMOTR](STMOTR.md), [TAPOON](TAPOON.md),
+[TAPOUT](TAPOUT.md), [TAPOOF](TAPOOF.md), [TAPION](TAPION.md), [TAPIN](TAPIN.md), [TAPIOF](TAPIOF.md));
+[the cassette concept page](../concepts/cassette.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-19)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xtapoon_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xtapoon_rules.py --write` -->
+
+**4 rules; 4 hold on the reference. Of the 48 recorded outputs (each case's cursor, cells, A, table entries ...): 48 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. TAPOON ($00EA): start writing the tape
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-TN-OK** With a recorder ready, the carry is clear -- set on entry too (no CTRL+STOP): the leader is written (A $FF and $00). (A, BC and HL are left holding working values: not compared, the group `XTW`.) | 12 | ✓ | ✓ |
+| **R-TN-MOTOR** The motor runs (port C bit 4 := 0, from stopped or running); interrupts are off after the call, whether they were on or off before it. | 12 | ✓ | ✓ |
+| **R-TN-PORT** Port C: bits 6 and 7 kept, bits 4 and 5 := 0 (motor on, cassette output low), the low nibble (the keyboard row select) := 7 -- $40, $45, $4A, $50 give $47; $E0 $C7; $A5 $87. | 12 | ✓ | ✓ |
+| **R-TN-DE** DE is kept ($1234, $5678 measured). | 12 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
 
 References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-**Evidence.** **[XT rNN]** / **[XU rNN]**: step `NN` of the XTAP1 probe, run 2, or of the XTAP2 probe, run 1,
+**[XT rNN]** / **[XU rNN]**: step `NN` of the XTAP1 probe, run 2, or of the XTAP2 probe, run 1,
 on row `r`, both rows in [`evidence/XTAP1_run2.out`](../../evidence/XTAP1_run2.out) and
 [`evidence/XTAP2_run1.out`](../../evidence/XTAP2_run1.out). The two rows recorded the same bytes but for
 port C's low nibble after a call that turns interrupts on (the timer interrupt's key row, never compared).
@@ -62,67 +123,3 @@ port C's low nibble after a call that turns interrupts on (the timer interrupt's
   trip with interrupts off: TAPOON (A $FF, F $FF, port C $4A, DE $1234), TAPOUT of $00, $55, $AA, $FF
   (an SCF before each), TAPOOF; TAPION (F $FF, port C $F8, DE $4321), TAPIN x 4 (an SCF before each),
   TAPIOF.
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xtapoon_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xtapoon_rules.py --write` -->
-
-**4 rules; 4 hold on the reference. Of the 48 recorded outputs (each case's cursor, cells, A, table entries ...): 48 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. TAPOON ($00EA): start writing the tape
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-TN-OK** With a recorder ready, the carry is clear -- set on entry too (no CTRL+STOP): the leader is written (A $FF and $00). (A, BC and HL are left holding working values: not compared, the group `XTW`.) | 12 | ✓ | ✓ |
-| **R-TN-MOTOR** The motor runs (port C bit 4 := 0, from stopped or running); interrupts are off after the call, whether they were on or off before it. | 12 | ✓ | ✓ |
-| **R-TN-PORT** Port C: bits 6 and 7 kept, bits 4 and 5 := 0 (motor on, cassette output low), the low nibble (the keyboard row select) := 7 -- $40, $45, $4A, $50 give $47; $E0 $C7; $A5 $87. | 12 | ✓ | ✓ |
-| **R-TN-DE** DE is kept ($1234, $5678 measured). | 12 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Differences from the reference
-
-None measured: every rule holds on zerobas.
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xtap1.out](../../evidence/AE_m1on2/xtap1.out), [evidence/AE_m1on2/xtap2.out](../../evidence/AE_m1on2/xtap2.out), [evidence/AE_m1on2/xtap3.out](../../evidence/AE_m1on2/xtap3.out), [evidence/AE_m1on2/xtap4.out](../../evidence/AE_m1on2/xtap4.out), [evidence/AE_m1on2/xtap5.out](../../evidence/AE_m1on2/xtap5.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] | holds [M] |
-
-
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree; measured 2026-11-23, D-TRSPEC: [AE_trall/xtap1.out](../../evidence/AE_trall/xtap1.out), [AE_trall/xtap2.out](../../evidence/AE_trall/xtap2.out), [AE_trall/xtap3.out](../../evidence/AE_trall/xtap3.out), [AE_trall/xtap4.out](../../evidence/AE_trall/xtap4.out), [AE_trall/xtap5.out](../../evidence/AE_trall/xtap5.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
-
-- TAPOON returns with the carry SET and changes nothing else visible: A, BC, DE and HL as entered, port C as found (the motor not started, the low nibble not set to 7), the interrupt state kept (entered with interrupts on, still on; the VG-8020 and the A1WSX return with them off) [M]. F: $00 gives $01 with A $00 (XV) and $09 with A $FF (XT 13), $FF gives $ED (XX) [M]. R-TN-OK, R-TN-MOTOR and R-TN-PORT fail; R-TN-DE holds [M]. The turbo R has no cassette port: openMSX's turbo R machines have no cassette player (`@tape` reports "There is no cassetteplayer available." and acknowledges with 2), so what would reach a tape cannot be measured.
-
-## Open (not measured)
-
-- **[A]** F beyond the carry: the VG-8020 returns $10, zerobas $44; no rule reads it.
-- **[A]** That the leader is written is shown only by TAPION locking on to it, on the same machine,
-  and TAPION's own lock-on is not pinned (see TAPION); the time TAPOON takes (A $00 against $FF) is
-  not recorded.
-- **[A]** The carry set on entry with A $00 (only A $FF was); a stopped motor with interrupts off on
-  entry.
-- **[A]** STOP alone or CTRL alone held during the call: whether the low nibble stays 7 (or is the
-  last keyboard row the STOP check selected), and the carry.
-- **[A]** Reading a short (A = 0) leader back: the round trip wrote the long one ($FF).
-- **[A]** Tapes across machines: each machine read its own recording, so a writer and a reader that
-  agree on a wrong format (bit order, polarity, speed) pass. The tape corpus (real recordings, which
-  zerobas loads) covers zerobas's reader, not its writer.
-- **[A]** Entry values other than those measured; the alternate registers and SP; the time it takes.
-- **[A]** RAM other than the registers and port C: the cells the calls keep (LOWLIM, WINWID, ...).
-- **[A]** CTRL+STOP during a call (the carry-set path); a recorder with no signal.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-the other tape calls measured by the same probe ([STMOTR](STMOTR.md), [TAPOON](TAPOON.md),
-[TAPOUT](TAPOUT.md), [TAPOOF](TAPOOF.md), [TAPION](TAPION.md), [TAPIN](TAPIN.md), [TAPIOF](TAPIOF.md));
-[the cassette concept page](../concepts/cassette.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $00EA.

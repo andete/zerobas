@@ -5,44 +5,57 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CALPAT` ($0084) — the address of a sprite pattern
 
-> **Spec:** FINAL (2026-11-18), the core rules: the third test-writer review found no unpinned rule and no new
-> behaviour; its other items are open (§7's small-call stop). Measured on the VG-8020, alone and with a disk
-> interface.
+`CALPAT` returns where the shape of a sprite is in video memory, for example to write a new one there with [LDIRVM](LDIRVM.md).
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the number of the shape |
+| **Out** | HL: the address; A: its size, 8 or 32 bytes |
+| **Changed** | F, DE |
+| **Kept** | BC, IX, IY, and the interrupt state |
+| **Uses** | `PATBAS` (`$F926`), the start of the shapes; bit 1 of `RG1SAV`, which is set for 16 x 16 sprites |
 
-`CALPAT` returns in HL the VRAM address of sprite pattern A: PATBAS ($F926) plus A times the pattern
-size, 8 bytes for 8 x 8 sprites and 32 for 16 x 16 (RG1SAV's bit 1, as [GSPSIZ](GSPSIZ.md) reads it).
-It returns the size in A and the offset in DE. BC, IX, IY and the interrupt state are kept.
+## Differences from the reference
 
-Its F: H, C and bits 5 / 3 from the addition; Z set exactly for 8 x 8 sprites; S and P/V clear,
-whatever F was on entry.
+None: every rule holds on zerobas.
 
-zerobas does the same, F included (D-CALPATF, 2026-11-20, vdp-calls, now in C-BIOS).
+## On later generations (MSX2, MSX2+)
 
-## The specification
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xspr.out](../../evidence/AE_m1on2/xspr.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
-References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| every rule | holds | holds |
 
-**Evidence.** **[XP rNN]**: case `NN` of the XSPR probe, run 3, on row `r`, both rows in
-[`evidence/XSPR_run3.out`](../../evidence/XSPR_run3.out) (the two rows recorded the same bytes).
-`probes/bios/spec/xspr.asm` documents the case table and the 20-byte record:
-- Per case the probe sets RG1SAV ($F3E0), PATBAS ($F926) and ATRBAS ($F928) by hand, then BC $1357,
-  DE $9BDF, HL $2468, IX $4321 and IY $8765 (all complemented in odd cases), the case's A, entry F
-  and interrupt state, and calls. In cases 00-33 entry F is $00 in even cases and $FF in odd ones;
-  cases 34-49 pair them the other way round and add $80, $40, $04, $A5 and $5A; cases 50-56
-  pair them as 00-33 do, 57-59 the other way round.
-- It records every register, the interrupt state, RG1SAV, PATBAS and ATRBAS after the call. It does
-  not look at the VDP or at other RAM.
-- CALPAT: cases 00-17 and 34-39 -- A 0, 1, 7, $1F, $20, $7F, $FF with RG1SAV $E0 and $E2; A 1, 2, 3,
-  5 with PATBAS $FFF8, $1234, $FFF0 and RG1SAV $E0-$E3; A 3 and 9 with RG1SAV $00, $02, $FD, $FF,
-  A 5 with $E1 and $E3 (PATBAS $1234); and 50-56: PATBAS $8000 and $7FF8 (sums with bit 15 set, and
-  a signed overflow), $F000 with A $80 at 16 x 16 (a wrap to $0000: carry, no half-carry), RG1SAV $1E,
-  $82, $22. CALATR: 18-25 and 40-43 -- A 0, 1, 3, 5, 7, $1F, $20, $40, $80, $FF; ATRBAS $1B00, $FFFE,
-  $ABCD, $1234, $0F00 (a sum with the half-carry and no carry), $3F00. GSPSIZ: 26-33 and 44-49 --
-  RG1SAV $E0-$E3, $00, $FF, $FD, $02, $80, $20, $40, $A2, and in 57-59 $04, $08, $10; A $A7, $00,
-  $FF, $5A, $A5.
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above ([AE_trall/xspr.out](../../evidence/AE_trall/xspr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- A values other than those measured (ten for 8 x 8 sprites, twelve for 16 x 16); PATBAS and RG1SAV
+  values other than those measured.
+- A sum whose high byte has bits 5 and 3 apart ($20.. or $08..): every measured one has them
+  equal, so which bit feeds which flag is not separated.
+- Entry F with P/V alone ($04), and S alone at 16 x 16.
+- Whether the call touches the VDP (its address latch, VRAM) or RAM other than the three
+  cells recorded.
+- Whether PATBAS / ATRBAS are what the screen-mode calls set (the probe sets them by hand).
+- Whether the call writes back the cells it reads (a write of the same value).
+- Whether the call turns interrupts off and on again inside (the probe reads the state
+  only after it returns).
+- The alternate registers and SP; the time it takes.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+the other sprite table calls ([CALPAT](CALPAT.md), [CALATR](CALATR.md), [GSPSIZ](GSPSIZ.md)), measured by
+the same probe; [WRTVDP](WRTVDP.md), which keeps RG1SAV; [screen modes](../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xcalpat_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xcalpat_rules.py --write` -->
@@ -61,44 +74,26 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-None measured: every rule holds on zerobas.
+References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xspr.out](../../evidence/AE_m1on2/xspr.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] | holds [M] |
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xspr.out](../../evidence/AE_trall/xspr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** A values other than those measured (ten for 8 x 8 sprites, twelve for 16 x 16); PATBAS and RG1SAV
-  values other than those measured.
-- **[A]** A sum whose high byte has bits 5 and 3 apart ($20.. or $08..): every measured one has them
-  equal, so which bit feeds which flag is not separated.
-- **[A]** Entry F with P/V alone ($04), and S alone at 16 x 16.
-- **[A]** Whether the call touches the VDP (its address latch, VRAM) or RAM other than the three
-  cells recorded.
-- **[A]** Whether PATBAS / ATRBAS are what the screen-mode calls set (the probe sets them by hand).
-- **[A]** Whether the call writes back the cells it reads (a write of the same value).
-- **[A]** Whether the call turns interrupts off and on again inside (the probe reads the state
-  only after it returns).
-- **[A]** The alternate registers and SP; the time it takes.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-the other sprite table calls ([CALPAT](CALPAT.md), [CALATR](CALATR.md), [GSPSIZ](GSPSIZ.md)), measured by
-the same probe; [WRTVDP](WRTVDP.md), which keeps RG1SAV; [screen modes](../concepts/screen-modes.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0084.
+**[XP rNN]**: case `NN` of the XSPR probe, run 3, on row `r`, both rows in
+[`evidence/XSPR_run3.out`](../../evidence/XSPR_run3.out) (the two rows recorded the same bytes).
+`probes/bios/spec/xspr.asm` documents the case table and the 20-byte record:
+- Per case the probe sets RG1SAV ($F3E0), PATBAS ($F926) and ATRBAS ($F928) by hand, then BC $1357,
+  DE $9BDF, HL $2468, IX $4321 and IY $8765 (all complemented in odd cases), the case's A, entry F
+  and interrupt state, and calls. In cases 00-33 entry F is $00 in even cases and $FF in odd ones;
+  cases 34-49 pair them the other way round and add $80, $40, $04, $A5 and $5A; cases 50-56
+  pair them as 00-33 do, 57-59 the other way round.
+- It records every register, the interrupt state, RG1SAV, PATBAS and ATRBAS after the call. It does
+  not look at the VDP or at other RAM.
+- CALPAT: cases 00-17 and 34-39 -- A 0, 1, 7, $1F, $20, $7F, $FF with RG1SAV $E0 and $E2; A 1, 2, 3,
+  5 with PATBAS $FFF8, $1234, $FFF0 and RG1SAV $E0-$E3; A 3 and 9 with RG1SAV $00, $02, $FD, $FF,
+  A 5 with $E1 and $E3 (PATBAS $1234); and 50-56: PATBAS $8000 and $7FF8 (sums with bit 15 set, and
+  a signed overflow), $F000 with A $80 at 16 x 16 (a wrap to $0000: carry, no half-carry), RG1SAV $1E,
+  $82, $22. CALATR: 18-25 and 40-43 -- A 0, 1, 3, 5, 7, $1F, $20, $40, $80, $FF; ATRBAS $1B00, $FFFE,
+  $ABCD, $1234, $0F00 (a sum with the half-carry and no carry), $3F00. GSPSIZ: 26-33 and 44-49 --
+  RG1SAV $E0-$E3, $00, $FF, $FD, $02, $80, $20, $40, $A2, and in 57-59 $04, $08, $10; A $A7, $00,
+  $FF, $5A, $A5.

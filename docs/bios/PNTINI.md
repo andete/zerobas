@@ -5,43 +5,55 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PNTINI` ($0129) — set the PAINT border colour
 
-> **Spec:** FINAL (2026-11-19), the core rules: the second test-writer review found no new behaviour; the
-> separating cases it asked for (run 10) all confirmed the rules. Measured on the VG-8020, alone and with a disk
-> interface.
+`PNTINI` sets the colour at which a `PAINT` stops. [SCANR](SCANR.md) and [SCANL](SCANL.md) then do the painting.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the colour of the border, 0-15. In SCREEN 2 it is not used |
+| **Out** | Carry: set when the colour is 16 or more. It is set all the same |
+| **Changed** | F, and A in SCREEN 2 |
+| **Kept** | the other registers and the interrupt state |
+| **Uses** | `BDRATR` (`$FCB2`), the border colour |
 
-`PNTINI` sets the colour PAINT stops at, BDRATR ($FCB2). In SCREEN 2 it ignores A and takes ATRBYT
-(SCREEN 2's PAINT stops at the paint colour itself), returning A = ATRBYT with an AND's flags; in the
-other modes it takes A, keeps it, and returns the flags of CP $10 then CCF -- the carry set for a
-colour of 16 or more, which it stores all the same. Everything else is kept, the interrupt state
-included.
+In SCREEN 2 painting always stops at the colour it paints with, so the call takes that one, `ATRBYT`.
 
-zerobas does the same (D-PNTINIREGS, 2026-11-19: PNTINI is answered in the main ROM, not by the
-sub-ROM paint tenant).
+## Differences from the reference
 
-## The specification
+None: every rule holds on zerobas.
 
-References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+## On later generations (MSX2, MSX2+)
 
-**Evidence.** **[XQ rNN]**: case `NN` of the XGFX6 probe, run 10, on row `r`, both rows in
-[`evidence/XGFX6_run10.out`](../../evidence/XGFX6_run10.out) (the two rows recorded the same bytes).
-`probes/bios/spec/xgfx6.asm` documents the presets, the case table and the 128-byte record:
-- Before each case the probe sets, by hand: the screen-table cells to the published defaults; SCRMOD,
-  CLOC ($0662), CMASK, ATRBYT ($07) and BDRATR ($33) to the case's; the 41 bytes $F92D-$F955 (the
-  graphics work area) to a known pattern; every VRAM byte to ((address low) XOR (address high) XOR
-  $5A) OR (address high AND $3C); the VDP registers to a preset with the display off. It reads the
-  VDP status last.
-- B $00, C $57, DE $9BDF, HL $2468 (RG0SAV-RG7SAV preset $A5), IX $4321, IY $8765 (C, IX, IY complemented when bit 2 of the case
-  number is set), A, F and the interrupt state as the case lists them. After the call it records
-  every register, the interrupt state (read twice), RG0SAV-RG7SAV, SCRMOD, the VDP registers, VRAM's
-  1 KB block sums and two windows, CLOC, CMASK, ATRBYT, BDRATR and the work-area bytes $F92D-$F933,
-  $F942-$F954.
-- SCREEN 2 with A $05, $0F, $10, $FF (00-03); SCREEN 3 with A $05, $10, $FF (04-06); SCREEN 2 A $05
-  and SCREEN 3 A $09 with F $FF and interrupts on (07, 08); SCREEN 2 with ATRBYT $00, $0A, $1A
-  (67-69); SCRMOD 0 and 1 with A $05 (72, 73); SCREEN 3 with A $80 (76). FORCLR / BAKCLR / BDRCLR,
-  recorded too, are not preset and not compared.
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): ([evidence/AE_m1on2/xgfx6.out](../../evidence/AE_m1on2/xgfx6.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| R-PI-AF | holds | Other modes: F bit 5 is clear even when A's bit 5 is set: SCREEN 3, A $FF gives $89 (case 6; VG-8020 $A9). SCREEN 2 as the rule says. |
+| every other rule | holds | holds |
+
+Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the probe's R#1 preset $80 reads back $00 after every case; the rule's "VDP registers kept" holds for the bits the VDP has.
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xgfx6.out](../../evidence/AE_trall/xgfx6.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- ATRBYT of $20 and up in SCREEN 2 (only $00-$1A: whether the whole byte is taken); B, DE and
+  HL measured with one entry value each ($00, $9BDF, $2468); the alternate registers and SP; the time
+  it takes.
+- RAM other than the cells recorded; VRAM beyond the block sums and two windows.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+[SCANR](SCANR.md) and [SCANL](SCANL.md), the PAINT scans that stop at BDRATR; [SETATR](SETATR.md),
+whose flags these are; the other graphics calls in [the index](index.md);
+[screen modes](../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-19)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xpntini_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xpntini_rules.py --write` -->
@@ -58,39 +70,25 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-None measured: every rule holds on zerobas.
+References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xgfx6.out](../../evidence/AE_m1on2/xgfx6.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| R-PI-AF | holds [M] | Other modes: F bit 5 is clear even when A's bit 5 is set: SCREEN 3, A $FF gives $89 (case 6; VG-8020 $A9) [M]. SCREEN 2 as the rule says [M]. |
-| every other rule | holds [M] | holds [M] |
-
-Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the probe's R#1 preset $80 reads back $00 after every case [M]; the rule's "VDP registers kept" holds for the bits the VDP has.
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xgfx6.out](../../evidence/AE_trall/xgfx6.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** ATRBYT of $20 and up in SCREEN 2 (only $00-$1A: whether the whole byte is taken); B, DE and
-  HL measured with one entry value each ($00, $9BDF, $2468); the alternate registers and SP; the time
-  it takes.
-- **[A]** RAM other than the cells recorded; VRAM beyond the block sums and two windows.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-[SCANR](SCANR.md) and [SCANL](SCANL.md), the PAINT scans that stop at BDRATR; [SETATR](SETATR.md),
-whose flags these are; the other graphics calls in [the index](index.md);
-[screen modes](../concepts/screen-modes.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0129.
+**[XQ rNN]**: case `NN` of the XGFX6 probe, run 10, on row `r`, both rows in
+[`evidence/XGFX6_run10.out`](../../evidence/XGFX6_run10.out) (the two rows recorded the same bytes).
+`probes/bios/spec/xgfx6.asm` documents the presets, the case table and the 128-byte record:
+- Before each case the probe sets, by hand: the screen-table cells to the published defaults; SCRMOD,
+  CLOC ($0662), CMASK, ATRBYT ($07) and BDRATR ($33) to the case's; the 41 bytes $F92D-$F955 (the
+  graphics work area) to a known pattern; every VRAM byte to ((address low) XOR (address high) XOR
+  $5A) OR (address high AND $3C); the VDP registers to a preset with the display off. It reads the
+  VDP status last.
+- B $00, C $57, DE $9BDF, HL $2468 (RG0SAV-RG7SAV preset $A5), IX $4321, IY $8765 (C, IX, IY complemented when bit 2 of the case
+  number is set), A, F and the interrupt state as the case lists them. After the call it records
+  every register, the interrupt state (read twice), RG0SAV-RG7SAV, SCRMOD, the VDP registers, VRAM's
+  1 KB block sums and two windows, CLOC, CMASK, ATRBYT, BDRATR and the work-area bytes $F92D-$F933,
+  $F942-$F954.
+- SCREEN 2 with A $05, $0F, $10, $FF (00-03); SCREEN 3 with A $05, $10, $FF (04-06); SCREEN 2 A $05
+  and SCREEN 3 A $09 with F $FF and interrupts on (07, 08); SCREEN 2 with ATRBYT $00, $0A, $1A
+  (67-69); SCRMOD 0 and 1 with A $05 (72, 73); SCREEN 3 with A $80 (76). FORCLR / BAKCLR / BDRCLR,
+  recorded too, are not preset and not compared.

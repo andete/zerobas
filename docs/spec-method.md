@@ -42,22 +42,23 @@ The keyword pages' skeleton ([docs/keywords/LOCATE.md](keywords/LOCATE.md)), wit
 sections the specification needs:
 
 1. **Title:** `` `NAME` ($addr) — what it does``.
-2. **`> **Spec:** <state>` line** — `DRAFT n`, `REVIEWED n` or `FINAL`, plus a dated note naming
-   the reference(s) measured. The index reads this line; a page without it fails
-   `bios-spec-index-check`.
-3. **Summary** — plain prose for a reader, no evidence tags.
-4. **The specification** — Interface (registers in / out, flags), Behaviour (the rules), each
-   sentence carrying an evidence tag (§3).
-5. **Differences from the reference** — zerobas against the reference, with the TODO item that
-   fixes each.
-6. **On later generations (MSX2, MSX2+)** — the same cases measured on the MSX2 / MSX2+ references
+2. **What it does** — a sentence or two, an example where it helps, and a table of what goes in, what comes out and
+   which registers change. Plain prose for a reader, no evidence tags.
+3. **Differences from the reference** — zerobas against the reference: what a program would notice, with the rules it
+   fails named in brackets, "(rule R-X-Y)" or "(rules R-X-Y, R-X-Z)", and the TODO item that fixes it, if there is one.
+   `spec-live` compares these names with the rules that fail.
+4. **On later generations (MSX2, MSX2+)** — the same cases measured on the MSX2 / MSX2+ references
    (§4): per rule, whether it still holds, and the later machines' reading where it does not, each
    with its run file. A rule that holds on one generation only NAMES that generation; nothing is
    inherited (Joost, 2026-11-23: "we cannot assume that e.g. msx1 bios calls behave exactly the same
    on an msx2"). A machine difference that is not the call's behaviour (slot map, RAM size, keyboard,
    the VDP's own register widths) is said once, as such, not as a rule.
-7. **Open (not measured)** — every `[A]`.
-8. **Related pages, Tests that cover it.**
+5. **Not measured** — one bullet for each open point. The index counts them.
+6. **Related pages.**
+7. **How it was measured** — the `> **Spec:** <state>` line (`DRAFT n`, `REVIEWED n` or `FINAL`; a page without it fails
+   `bios-spec-index-check`), the rules with their results, and the runs they were read from.
+
+The pages of the MSX2 and turbo R calls still have the older order, with evidence tags in the text (§3).
 
 **The page describes behaviour, not history (Joost, 2026-11-18).** A spec page states what the
 reference does, and lists what zerobas does differently NOW. It never says what zerobas used to do:
@@ -312,7 +313,7 @@ cases. A new failure is a REGRESSION, and a listed rule that now holds is a STAL
 STALE PAGE for every listed rule. Steps 3-4 (retiring the older suites' rows) still need mutation
 evidence per row.
 
-The page's open list (`[A]`) is then exactly where tests are missing, so "how many tests do we
+The page's list of what is not measured is then exactly where tests are missing, so "how many tests do we
 need" becomes a count rather than a feeling.
 
 Why it matters: the FULL gate's hour is mostly emulator boots, scenario after scenario. A call

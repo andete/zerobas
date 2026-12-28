@@ -5,46 +5,63 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SYNCHR` ($0008) — check the next character of a BASIC text
 
-> **Spec:** FINAL (2026-11-18), the core rule: one test-writer review found no unpinned rule and no new
-> behaviour; its other items are open (§7's small-call stop). Measured on the Philips VG-8020: the match
-> path for every byte value in two passes, and the mismatch path for every byte value, caught at the
-> error hook.
+`SYNCHR` checks that the next character of a BASIC text is the one that has to be there, and goes to the one after it. It is made for BASIC statements in a cartridge.
+`RST 08h` is the same entry in one byte, and the character stands behind it in the program.
 
-## Summary
+```
+        RST  08h
+        DB   '('        ; Syntax error if there is no (
+```
 
-`SYNCHR` (also `RST 08h`) checks that the byte at HL is the byte that follows the `RST 08h` in the
-caller's code. On a match it returns past that byte and goes on as [`CHRGTR`](CHRGTR.md): HL on the
-next character, spaces skipped, A that character and CHRGTR's flags (measured with a digit and a
-letter next). On a mismatch -- measured as every byte against itself with bit 0 flipped, and a space
-or a TAB against `,` -- it raises Syntax error and does not return.
+| | |
+|---|---|
+| **In** | HL: the place in the BASIC text; behind the call: the character |
+| **Out** | HL: the next character that is not a space; A and the flags as after [CHRGTR](CHRGTR.md) |
 
-It compares the byte at HL as it stands: a space in front of the expected byte is a mismatch.
+If the character is another one, BASIC reports `Syntax error` and the call does not return. A space before the character counts as another one.
 
-zerobas's diskless build does all of the measured behaviour the same. Where CHRGTR differs (a TAB or an
-LF after the matched byte, D-CHRGTRSKIP), SYNCHR inherits it.
+## Differences from the reference
 
-## The specification
+None: every rule holds on zerobas.
 
-Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack.
+## On later generations (MSX2, MSX2+)
 
-**Evidence.** **[XS p.n]**: pass `p`, byte value `n` (in hex), of the XSYNCHR probe, run 1,
-[`evidence/XSYNCHR_run1.out`](../../evidence/XSYNCHR_run1.out)
-(`probes/bios/spec/xsynchr.asm` documents the set-up and the record):
-- The text at $E900 is the byte `n` and then `1`, `2`, 00 (pass 0) or a space, `A`, 00 (pass 1). HL
-  points at `n`, and the byte after the `RST 08h` is `n` too.
-- Pass 0: entry A $A7, F $00. Pass 1: entry A $00, F $FF, every register marker complemented.
-- BC, DE, IX and IY carry markers and are compared after the call.
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xsynchr.out](../../evidence/AE_m1on2/xsynchr.out), [evidence/AE_m1on2/xsynchr2.out](../../evidence/AE_m1on2/xsynchr2.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
-**[XS2 i]**: case `i` of the XSYNCHR2 probe, run 1,
-[`evidence/XSYNCHR2_run1.out`](../../evidence/XSYNCHR2_run1.out)
-(`probes/bios/spec/xsynchr2.asm`). The probe points the error hook H.ERRO ($FFB1) at its own code,
-which records E and goes back to the probe; BASIC's error handler never runs past the hook.
-- Cases 0-255: the byte `i` at HL against `i` XOR 1.
-- Cases 256 and 257: a space and a TAB in front of `,`, expecting `,`.
-- Case 258: `,` expecting `,`, a match with the hook in place.
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| every rule | holds | holds |
 
-Both probes run from RAM with the main ROM in page 1: on the VG-8020 the interpreter entries continue
-into the BASIC ROM there.
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above ([AE_trall/xsynchr.out](../../evidence/AE_trall/xsynchr.out), [AE_trall/xsynchr2.out](../../evidence/AE_trall/xsynchr2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- A mismatch in a bit other than bit 0 alone (c against c XOR 2^k, k = 1-7: a compare that
+  masked bit 7 or folded case would fit every case measured).
+- 00, `:` or a digit with entry F $FF after the matched byte (Z / the carry on this path; entry
+  A / F change together with the text after the byte in the two passes).
+- E and the other registers going into a mismatch: XSYNCHR2 leaves them as the loop left them.
+- What the error does past the hook: the message, the line, ON ERROR (the hook stops it).
+- A TAB or an LF after the matched byte (CHRGTR skips them on the VG-8020, not on zerobas:
+  D-CHRGTRSKIP), and a numeric-constant token after it.
+- The registers kept on the mismatch path; the registers on the match path with a third
+  set of values.
+- The hook H.CHRG ($FF48) on the way through CHRGTR.
+- The alternate registers and SP; RAM outside the text and the stack; the time it takes;
+  interrupts on.
+- zerobas's disk build (only the diskless row was run); the CF-3300 (the second reference).
+
+## Related pages
+
+[CHRGTR](CHRGTR.md), which SYNCHR goes on as; the other interpreter entries (DCOMPR $0020, GETYPR
+$0028) in [the index](index.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xsynchr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xsynchr_rules.py --write` -->
@@ -66,44 +83,25 @@ Declared NOT evidence (258 cases: XS2 000, XS2 001, XS2 002, XS2 003 … (+254))
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-None measured: every rule holds on zerobas.
+Reference: the Philips VG-8020's main BIOS. Ours: zerobas.
 
-## On later generations (MSX2, MSX2+)
+**[XS p.n]**: pass `p`, byte value `n` (in hex), of the XSYNCHR probe, run 1,
+[`evidence/XSYNCHR_run1.out`](../../evidence/XSYNCHR_run1.out)
+(`probes/bios/spec/xsynchr.asm` documents the set-up and the record):
+- The text at $E900 is the byte `n` and then `1`, `2`, 00 (pass 0) or a space, `A`, 00 (pass 1). HL
+  points at `n`, and the byte after the `RST 08h` is `n` too.
+- Pass 0: entry A $A7, F $00. Pass 1: entry A $00, F $FF, every register marker complemented.
+- BC, DE, IX and IY carry markers and are compared after the call.
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xsynchr.out](../../evidence/AE_m1on2/xsynchr.out), [evidence/AE_m1on2/xsynchr2.out](../../evidence/AE_m1on2/xsynchr2.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
+**[XS2 i]**: case `i` of the XSYNCHR2 probe, run 1,
+[`evidence/XSYNCHR2_run1.out`](../../evidence/XSYNCHR2_run1.out)
+(`probes/bios/spec/xsynchr2.asm`). The probe points the error hook H.ERRO ($FFB1) at its own code,
+which records E and goes back to the probe; BASIC's error handler never runs past the hook.
+- Cases 0-255: the byte `i` at HL against `i` XOR 1.
+- Cases 256 and 257: a space and a TAB in front of `,`, expecting `,`.
+- Case 258: `,` expecting `,`, a match with the hook in place.
 
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] | holds [M] |
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xsynchr.out](../../evidence/AE_trall/xsynchr.out), [AE_trall/xsynchr2.out](../../evidence/AE_trall/xsynchr2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** A mismatch in a bit other than bit 0 alone (c against c XOR 2^k, k = 1-7: a compare that
-  masked bit 7 or folded case would fit every case measured).
-- **[A]** 00, `:` or a digit with entry F $FF after the matched byte (Z / the carry on this path; entry
-  A / F change together with the text after the byte in the two passes).
-- **[A]** E and the other registers going into a mismatch: XSYNCHR2 leaves them as the loop left them.
-- **[A]** What the error does past the hook: the message, the line, ON ERROR (the hook stops it).
-- **[A]** A TAB or an LF after the matched byte (CHRGTR skips them on the VG-8020, not on zerobas:
-  D-CHRGTRSKIP), and a numeric-constant token after it.
-- **[A]** The registers kept on the mismatch path; the registers on the match path with a third
-  set of values.
-- **[A]** The hook H.CHRG ($FF48) on the way through CHRGTR.
-- **[A]** The alternate registers and SP; RAM outside the text and the stack; the time it takes;
-  interrupts on.
-- **[A]** zerobas's disk build (only the diskless row was run); the CF-3300 (the second reference).
-
-## Related pages
-
-[CHRGTR](CHRGTR.md), which SYNCHR goes on as; the other interpreter entries (DCOMPR $0020, GETYPR
-$0028) in [the index](index.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0008.
+Both probes run from RAM with the main ROM in page 1: on the VG-8020 the interpreter entries continue
+into the BASIC ROM there.

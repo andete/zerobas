@@ -5,32 +5,93 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `MAPXYC` ($0111) — turn coordinates into a graphics position
 
-> **Spec:** FINAL (2026-11-18), the core rules: the third test-writer review found no new behaviour; its
-> separating cases were measured (run 5) and every rule held (§7's small-call stop). Measured on the VG-8020, alone and with a disk
-> interface.
+`MAPXYC` makes a coordinate the current dot of the graphics screen, for the calls that draw.
 
-## Summary
+```
+        LD   BC,100     ; X
+        LD   DE,50      ; Y
+        CALL $010E      ; SCALXY: keep it on the screen
+        CALL $0111      ; MAPXYC
+        LD   A,8
+        CALL $011A      ; SETATR: red
+        CALL $0120      ; SETC: draw the dot
+```
 
-`MAPXYC` turns the coordinates X (in C) and Y (in E) into the current graphics position, CLOC and
-CMASK:
-- in SCREEN 2, CLOC := GRPCGP + (Y AND $F8) x 32 + (X AND $F8) + (Y AND 7) and CMASK := $80 >> (X AND
-  7): the pattern-table byte and bit of pixel (X, Y);
-- in any other SCRMOD (SCREEN 3, and 0, 1, 4, 6, $82, $FF too), X and Y are multicolour block
-  numbers, counted modulo 64: CLOC := MLTCGP + ((Y >> 3) AND 7) x 256 + ((X >> 1) AND 31) x 8 + (Y AND 7), CMASK := $F0
-  for even X, $0F for odd.
+| | |
+|---|---|
+| **In** | BC: X; DE: Y. In SCREEN 3 these are block numbers, 0-63 and 0-47 |
+| **Out** | HL: the address of the dot in VRAM |
+| **Changed** | AF, D |
+| **Kept** | BC, IX, IY. On an MSX1 also the interrupt state; on an MSX2 and up interrupts are on after a call in SCREEN 3 |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`), the current dot: its address in VRAM and its bits in that byte |
 
-HL ends equal to CLOC; A and F, and in SCREEN 2 D, carry intermediate values (the rules list them).
-BC, IX, IY and the interrupt state are kept.
+It does not check the coordinate; [SCALXY](SCALXY.md) does.
 
-zerobas does all of it the same (since D-MAPXYCBASE / D-MAPXYCWRAP / D-MAPXYCMODE / D-MAPXYCF,
-2026-11-19: its MAPXYC is basic/biosfnk.asm bios_mapxyc).
+## Differences from the reference
 
-## The specification
+None: every rule holds on zerobas.
+
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): ([evidence/AE_m1on2/xgfx1.out](../../evidence/AE_m1on2/xgfx1.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| R-MX-MLT | The test is not SCRMOD = 2: only SCREEN 3 uses the multicolour mapping. SCREEN 0, 1 and 4 use R-MX-GRP's SCREEN 2 mapping (X 100 / Y 50: CLOC $2662, CMASK $08; cases 30 31 56). SCRMOD 6, $0A, $42, $82 and $FF use a bitmap one: CLOC := X ($0064), CMASK := Y ($32) (cases 57 59 60 75 76). | as MSX2 |
+| R-MX-AF | SCREEN 0, 1, 4: as in SCREEN 2 (A $62, F $20). The bitmap modes: A := Y ($32); F $82 (case 57), $02 (59, 75), $16 (60), $12 (76), not decoded. | as MSX2 |
+| R-MX-REGS | In SCREEN 3, a call entered with interrupts off returns with them ON (14 cases). SCREEN 0, 1, 4: D := X's low byte, as in SCREEN 2. HL := the CLOC above. | as MSX2 |
+| every other rule | holds | holds |
+
+Not a rule: in SCREEN 2 with X above 255 (cases 20 22 79 80) CMASK reads $FB / $4B on all three, $D5 / $C5 on the VG-8020; how it is formed is not known -- a sweep of X $0100-$0107 under two CMASK presets would tell.
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xgfx1.out](../../evidence/AE_trall/xgfx1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- In SCREEN 2 with X above 255 the reference's CMASK is not $80 >> (X AND 7) ($D5 for X
+  $0100, $C5 for $FFFF), so B takes part there; what it depends on is not separated. Those two
+  cases' CMASK is not compared: the group `XGX` leaves it out, so the tally above does not count it.
+- GRPCGP / MLTCGP values other than the measured ones.
+- Entry HL other than $2468 / $0506; ATRBYT and ASPCT1 / ASPCT2 presets other than the probe's;
+  the alternate registers and SP; the time it takes. The interrupt state is read only after the call.
+- Whether the call touches the VDP or RAM other than the cells recorded.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+the other graphics position calls ([FETCHC](FETCHC.md), [STOREC](STOREC.md), [SETATR](SETATR.md),
+[GTASPC](GTASPC.md), [MAPXYC](MAPXYC.md)), measured by the same probe; the graphics calls in
+[the index](index.md); [screen modes](../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xmapxyc_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xmapxyc_rules.py --write` -->
+
+**4 rules; 4 hold on the reference. Of the 1784 recorded outputs (each case's cursor, cells, A, table entries ...): 1784 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. MAPXYC ($0111): turn coordinates into a graphics position
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-MX-GRP** In SCREEN 2 (SCRMOD 2), with X in C and Y in E (Y's high byte plays no part): CLOC := GRPCGP + (Y AND $F8) x 32 + (X AND $F8) + (Y AND 7), with GRPCGP ($F3CB) as it holds -- a 16-bit addition, not kept inside VRAM ($20F8 carries into the high byte, $F000 wraps, $3800 + $0800 gives $4000; GRPCGP $0000, $0800, $1804, $2000, $20F8, $3800, $F000 measured) -- and CMASK := $80 >> (X AND 7) for X 0-255. | 56 | ✓ | ✓ |
+| **R-MX-MLT** In any other SCRMOD (3; and 0, 1, 4, 6, $0A, $42, $82, $FF too: the test is SCRMOD = 2), X and Y are multicolour block numbers, their high bytes playing no part (case 58: B $11, D $22): CLOC := MLTCGP + ((Y >> 3) AND 7) x 256 + ((X >> 1) AND 31) x 8 + (Y AND 7), with MLTCGP ($F3D5) as it holds -- a 16-bit addition ($0B00 + $0190 gives $0C90, not $0B90; MLTCGP's low byte too: $10F8 + $0008 gives $1100; $F900 + $0700 wraps to $0000; $0000, $0300, $0B00, $1000, $10F8, $1100, $2800, $3C00 measured) -- and CMASK := $F0 for even X, $0F for odd: X and Y count modulo 64. | 72 | ✓ | ✓ |
+| **R-MX-AF** A := in SCREEN 2 the offset's low byte, before GRPCGP is added (GRPCGP $1804 / $20F8 tell); in other SCRMOD (Y >> 3) AND 7. F: S, Z and P/V from that A (as an OR leaves them), bits 5 / 3 from CLOC's high byte (GRPCGP $0000 / $1804, MLTCGP $0B00 / $2800 tell), H and C as the base addition leaves them (H the carry out of bit 11, C out of bit 15: GRPCGP $0800 / $3800 / $F000 with Y 64 / 192 tell), N clear -- whatever A and F were on entry ($A7, $00, $FF, $5A). The expected values come from the model, not from the CLOC returned. | 128 | ✓ | ✓ |
+| **R-MX-REGS** BC is kept; DE is kept but for D := X's low byte in SCREEN 2 (X 7, Y $0100 gives DE $0700); HL := the modelled CLOC; IX, IY, the interrupt state, ATRBYT, ASPCT1 / ASPCT2, SCRMOD and GRPCGP / MLTCGP are kept. | 128 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
 
 References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-**Evidence.** **[XG rNN]**: case `NN` of the XGFX1 probe, run 5, on row `r`, both rows in
+**[XG rNN]**: case `NN` of the XGFX1 probe, run 5, on row `r`, both rows in
 [`evidence/XGFX1_run5.out`](../../evidence/XGFX1_run5.out) (the two rows recorded the same bytes).
 `probes/bios/spec/xgfx1.asm` documents the presets, the case table and the 28-byte record:
 - Before each case the probe sets, by hand: CLOC ($F92A), CMASK ($F92C), GRPCGP ($F3CB) and MLTCGP
@@ -53,61 +114,3 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
   and A 0 with CLOC's low byte $04); X 8 with D $01; SCRMOD $0A and $42; CLOC $0000 with CMASK $00 /
   $FF preset; X $0100 with CMASK $00 / $FF preset and A $00.
 - The probe does not look at the VDP.
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xmapxyc_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xmapxyc_rules.py --write` -->
-
-**4 rules; 4 hold on the reference. Of the 1784 recorded outputs (each case's cursor, cells, A, table entries ...): 1784 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. MAPXYC ($0111): turn coordinates into a graphics position
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-MX-GRP** In SCREEN 2 (SCRMOD 2), with X in C and Y in E (Y's high byte plays no part): CLOC := GRPCGP + (Y AND $F8) x 32 + (X AND $F8) + (Y AND 7), with GRPCGP ($F3CB) as it holds -- a 16-bit addition, not kept inside VRAM ($20F8 carries into the high byte, $F000 wraps, $3800 + $0800 gives $4000; GRPCGP $0000, $0800, $1804, $2000, $20F8, $3800, $F000 measured) -- and CMASK := $80 >> (X AND 7) for X 0-255. | 56 | ✓ | ✓ |
-| **R-MX-MLT** In any other SCRMOD (3; and 0, 1, 4, 6, $0A, $42, $82, $FF too: the test is SCRMOD = 2), X and Y are multicolour block numbers, their high bytes playing no part (case 58: B $11, D $22): CLOC := MLTCGP + ((Y >> 3) AND 7) x 256 + ((X >> 1) AND 31) x 8 + (Y AND 7), with MLTCGP ($F3D5) as it holds -- a 16-bit addition ($0B00 + $0190 gives $0C90, not $0B90; MLTCGP's low byte too: $10F8 + $0008 gives $1100; $F900 + $0700 wraps to $0000; $0000, $0300, $0B00, $1000, $10F8, $1100, $2800, $3C00 measured) -- and CMASK := $F0 for even X, $0F for odd: X and Y count modulo 64. | 72 | ✓ | ✓ |
-| **R-MX-AF** A := in SCREEN 2 the offset's low byte, before GRPCGP is added (GRPCGP $1804 / $20F8 tell); in other SCRMOD (Y >> 3) AND 7. F: S, Z and P/V from that A (as an OR leaves them), bits 5 / 3 from CLOC's high byte (GRPCGP $0000 / $1804, MLTCGP $0B00 / $2800 tell), H and C as the base addition leaves them (H the carry out of bit 11, C out of bit 15: GRPCGP $0800 / $3800 / $F000 with Y 64 / 192 tell), N clear -- whatever A and F were on entry ($A7, $00, $FF, $5A). The expected values come from the model, not from the CLOC returned. | 128 | ✓ | ✓ |
-| **R-MX-REGS** BC is kept; DE is kept but for D := X's low byte in SCREEN 2 (X 7, Y $0100 gives DE $0700); HL := the modelled CLOC; IX, IY, the interrupt state, ATRBYT, ASPCT1 / ASPCT2, SCRMOD and GRPCGP / MLTCGP are kept. | 128 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Differences from the reference
-
-None measured: every rule holds on zerobas.
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xgfx1.out](../../evidence/AE_m1on2/xgfx1.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| R-MX-MLT | The test is not SCRMOD = 2: only SCREEN 3 uses the multicolour mapping [M]. SCREEN 0, 1 and 4 use R-MX-GRP's SCREEN 2 mapping (X 100 / Y 50: CLOC $2662, CMASK $08; cases 30 31 56) [M]. SCRMOD 6, $0A, $42, $82 and $FF use a bitmap one: CLOC := X ($0064), CMASK := Y ($32) (cases 57 59 60 75 76) [M]. | as MSX2 [M] |
-| R-MX-AF | SCREEN 0, 1, 4: as in SCREEN 2 (A $62, F $20) [M]. The bitmap modes: A := Y ($32); F $82 (case 57), $02 (59, 75), $16 (60), $12 (76), not decoded [M]. | as MSX2 [M] |
-| R-MX-REGS | In SCREEN 3, a call entered with interrupts off returns with them ON (14 cases) [M]. SCREEN 0, 1, 4: D := X's low byte, as in SCREEN 2 [M]. HL := the CLOC above [M]. | as MSX2 [M] |
-| every other rule | holds [M] | holds [M] |
-
-Not a rule: in SCREEN 2 with X above 255 (cases 20 22 79 80) CMASK reads $FB / $4B on all three, $D5 / $C5 on the VG-8020 [M]; how it is formed is [A] -- a sweep of X $0100-$0107 under two CMASK presets would tell.
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xgfx1.out](../../evidence/AE_trall/xgfx1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** In SCREEN 2 with X above 255 the reference's CMASK is not $80 >> (X AND 7) ($D5 for X
-  $0100, $C5 for $FFFF), so B takes part there; what it depends on is not separated. Those two
-  cases' CMASK is not compared: the group `XGX` leaves it out, so the tally above does not count it.
-- **[A]** GRPCGP / MLTCGP values other than the measured ones.
-- **[A]** Entry HL other than $2468 / $0506; ATRBYT and ASPCT1 / ASPCT2 presets other than the probe's;
-  the alternate registers and SP; the time it takes. The interrupt state is read only after the call.
-- **[A]** Whether the call touches the VDP or RAM other than the cells recorded.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-the other graphics position calls ([FETCHC](FETCHC.md), [STOREC](STOREC.md), [SETATR](SETATR.md),
-[GTASPC](GTASPC.md), [MAPXYC](MAPXYC.md)), measured by the same probe; the graphics calls in
-[the index](index.md); [screen modes](../concepts/screen-modes.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0111.

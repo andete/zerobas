@@ -5,52 +5,47 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CNVCHR` ($00AB) — convert a graphic character
 
-> **Spec:** FINAL (2026-11-18), the core rule: the confirming pass was CLEAN (docs/spec-method.md
-> §7); the open items stay [A] and do not hold up the fixes. After one earlier test-writer review. Measured on the Philips VG-8020:
-> every value of A (exhaustive in A only) at three GRPHED values and two sets of entry flags; then
-> four more GRPHED values ($80, $FF, $20, $04), eight entry flags, every register as garbage, and the natural two-call
-> sequence.
+`CNVCHR` turns the two codes of a graphic character into one. Those characters are sent as 1 and then the character's code plus 64, because their own codes,
+0 to 31, are control codes. Call it for every character of a text:
 
-## Summary
+| A before | A after | Carry | Z | |
+|---|---|---|---|---|
+| 1, not behind another 1 | 1 | clear | set | nothing to show yet; the next character may be a graphic one |
+| `$40`-`$5F`, behind a 1 | 0-31 | set | clear | a graphic character |
+| anything else | unchanged | set | set | an ordinary character or a control code |
 
-`CNVCHR` turns the two-byte graphic-character sequence `$01, c` into one code.
-- With GRPHED ($FCA6) clear, `$01` sets GRPHED to 1 and returns with the carry clear: "a header,
-  nothing to show".
-- With GRPHED set (any non-zero value), a code from $40 to $5F becomes code − $40 with the carry set
-  and Z clear: "a converted character".
-- Anything else comes back unchanged with the carry and Z set.
+BC, DE, HL, IX and IY are kept. `GRPHED` (`$FCA6`) remembers the 1 between two calls: any value but 0 means that it came.
 
-Every call except the header leaves GRPHED clear. The flags on entry never matter. BC, DE, HL, IX
-and IY are kept, and nothing else in the work area changes.
+## Differences from the reference
 
-zerobas does all of it the same, C and Z included. Only the unpublished bits of F differ after a
-conversion: 3B, or 2B for a $0F / $1F result, against the reference's A3 (D-TEXTAF).
+None: every rule holds on zerobas.
 
-## The specification
+## On later generations (MSX2, MSX2+)
 
-Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack. GRPHED is on
-[the shared-state map](shared-state.md); the same graphic-header rule shows on DSPFNK's key line
-([DSPFNK.md](DSPFNK.md) R-K-LABELS2).
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xcnv.out](../../evidence/AE_m1on2/xcnv.out), [evidence/AE_m1on2/xcnv2.out](../../evidence/AE_m1on2/xcnv2.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
-**Evidence.** **[XV n]**: case `n` of the XCNV run,
-[`evidence/XCNV_run1.out`](../../evidence/XCNV_run1.out). `probes/bios/spec/xcnv.asm`
-documents the order: the entry flags $00 / $FF, then GRPHED 0 / 1 / $5A, then A 0..255. A / F are
-loaded by `POP AF`. The record holds A, F and GRPHED after the call, and the block ends in a sentinel.
-The harness's DIFF listing shows only the first differing bytes; the rules decode the whole capture.
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| every rule | holds | holds |
 
-**[XV2 n]**: case `n` of XCNV2, run 2, [`evidence/XCNV2_run2.out`](../../evidence/XCNV2_run2.out)
-(run 1, [`XCNV2_run1.out`](../../evidence/XCNV2_run1.out), is its first 49 cases; run 2 adds the
-plain-character path, GRPHED 0 with A $00 / $3F / $40 / $5F / $60 / $FF, which the confirming pass
-found unrecorded). The
-case list, the setup and the record are in `probes/bios/spec/xcnv2_cases.py`. It answers the first
-review:
-- in XCNV, HL pointed at a copy of the GRPHED value and D equalled A in every case;
-- GRPHED never had bits 2, 5 or 7 set;
-- the entry flags were only $00 / $FF;
-- the natural sequence was never run.
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above ([AE_trall/xcnv.out](../../evidence/AE_trall/xcnv.out), [AE_trall/xcnv2.out](../../evidence/AE_trall/xcnv2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
-XCNV2 points HL at a byte holding the OPPOSITE of GRPHED's zero-ness, makes every register garbage,
-records them all, and compares the whole work area.
+## Not measured
+
+- The alternate registers on return; the hook (none is published for CNVCHR).
+- F's undocumented bits 5 / 3 on another CPU variant (R-V-F copies A's on the emulated Z80).
+- GRPHED with only bit 1, 3, 4 or 6 set; all 256 values of A at the new GRPHED values;
+  CNVCHR entered with interrupts enabled; RAM below $F380 and the stack; HL's byte at a value
+  other than 0 / 1 (on the header / conversion paths it already held GRPHED's new value).
+- Registers and the work area recorded only for seven A values (XCNV2), never at GRPHED
+  $5A; entry flags other than $00 / $FF on the plain path and at GRPHED values other than 0 / 1.
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xcnv_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xcnv_rules.py --write` -->
@@ -76,34 +71,30 @@ records them all, and compares the whole work area.
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-| TODO item | rules zerobas fails |
-|---|---|
+Reference: the Philips VG-8020's main BIOS. Ours: zerobas. GRPHED is on
+[the shared-state map](shared-state.md); the same graphic-header rule shows on DSPFNK's key line
+([DSPFNK.md](DSPFNK.md) R-K-LABELS2).
 
-## On later generations (MSX2, MSX2+)
+**[XV n]**: case `n` of the XCNV run,
+[`evidence/XCNV_run1.out`](../../evidence/XCNV_run1.out). `probes/bios/spec/xcnv.asm`
+documents the order: the entry flags $00 / $FF, then GRPHED 0 / 1 / $5A, then A 0..255. A / F are
+loaded by `POP AF`. The record holds A, F and GRPHED after the call, and the block ends in a sentinel.
+The harness's DIFF listing shows only the first differing bytes; the rules decode the whole capture.
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xcnv.out](../../evidence/AE_m1on2/xcnv.out), [evidence/AE_m1on2/xcnv2.out](../../evidence/AE_m1on2/xcnv2.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
+**[XV2 n]**: case `n` of XCNV2, run 2, [`evidence/XCNV2_run2.out`](../../evidence/XCNV2_run2.out)
+(run 1, [`XCNV2_run1.out`](../../evidence/XCNV2_run1.out), is its first 49 cases; run 2 adds the
+plain-character path, GRPHED 0 with A $00 / $3F / $40 / $5F / $60 / $FF, which the confirming pass
+found unrecorded). The
+case list, the setup and the record are in `probes/bios/spec/xcnv2_cases.py`. It answers the first
+review:
+- in XCNV, HL pointed at a copy of the GRPHED value and D equalled A in every case;
+- GRPHED never had bits 2, 5 or 7 set;
+- the entry flags were only $00 / $FF;
+- the natural sequence was never run.
 
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] | holds [M] |
+XCNV2 points HL at a byte holding the OPPOSITE of GRPHED's zero-ness, makes every register garbage,
+records them all, and compares the whole work area.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xcnv.out](../../evidence/AE_trall/xcnv.out), [AE_trall/xcnv2.out](../../evidence/AE_trall/xcnv2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** The alternate registers on return; the hook (none is published for CNVCHR).
-- **[A]** F's undocumented bits 5 / 3 on another CPU variant (R-V-F copies A's on the emulated Z80).
-- **[A]** GRPHED with only bit 1, 3, 4 or 6 set; all 256 values of A at the new GRPHED values;
-  CNVCHR entered with interrupts enabled; RAM below $F380 and the stack; HL's byte at a value
-  other than 0 / 1 (on the header / conversion paths it already held GRPHED's new value).
-- **[A]** Registers and the work area recorded only for seven A values (XCNV2), never at GRPHED
-  $5A; entry flags other than $00 / $FF on the plain path and at GRPHED values other than 0 / 1.
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also `biosl-acceptance` (L3 in tools/bios_levels.py) and the suites `tools/entry_table.py --bios` lists. Which of those older rows the matrix makes redundant is the audit's next step: a row is retired only with mutation evidence.
-
+The tests are `make biosl-acceptance`.

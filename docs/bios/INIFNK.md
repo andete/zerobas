@@ -5,44 +5,49 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INIFNK` ($003E) — set the default function-key strings
 
-> **Spec:** FINAL (2026-11-18), the core rule: the confirming pass was CLEAN (docs/spec-method.md
-> §7); the open items stay [A] and do not hold up the fixes. After one earlier test-writer review. Measured on the Philips VG-8020 from
-> garbage, from several starting states, with every register and the whole work area read.
+`INIFNK` puts the ten function-key texts back to what they are after a start (`color `, `auto `, `goto ` and so on). It writes `FNKSTR` (`$F87F`, ten times
+16 bytes) and nothing else. The keys on the screen do not change until [FNKSB](FNKSB.md) draws them.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Changed** | F, BC, DE, HL |
+| **Kept** | A, IX, IY, and the interrupt state |
 
-`INIFNK` writes the ten default function-key strings into FNKSTR ($F87F, 10 × 16 bytes), every byte
-of every slot, whatever was there. It does not redraw the key line, and changes no other cell of
-the work area. It keeps A, IX and IY, and returns with interrupts disabled
-when entered so.
+## Differences from the reference
 
-zerobas writes the same strings, on the diskless and the disk machine alike. Its registers on return
-differ, and it returns with interrupts enabled (D-TEXTAF). Separately, at cartridge INIT FNKSTR
-already holds the defaults on both machines (R-F-BOOT): that is the boot's job, not INIFNK's.
+The texts are the same. On zerobas A is not kept, F, BC, DE and HL return other values, and interrupts are on afterwards, also when they were off
+before (rules R-F-AF, R-F-REGS, D-TEXTAF).
 
-## The specification
+## On later generations (MSX2, MSX2+)
 
-Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack. The strings are what the key
-line shows ([DSPFNK.md](DSPFNK.md)).
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xfnk.out](../../evidence/AE_m1on2/xfnk.out), [evidence/AE_m1on2/xfnk2.out](../../evidence/AE_m1on2/xfnk2.out), [evidence/AE_m1on2/xfnk3.out](../../evidence/AE_m1on2/xfnk3.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
 
-**Evidence.** **[XF 1]**: the XFNK2 probe, [`evidence/XFNK2_run1.out`](../../evidence/XFNK2_run1.out):
-- FNKSTR is filled with $5A garbage, and the bytes either side of it with $A5;
-- A / F are $5A / $FF on entry.
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| **R-F-DEFAULTS**, **R-F-ALL** | FNKSTR's last byte ($F91E) is not written: from garbage it keeps $5A | the same |
+| **R-F-AF**, **R-F-REGS** | A $00, F $6C, BC $000A, DE $140B, HL $F91F, whatever went in | the same, but DE $140A |
+| every other rule | holds | holds |
 
-**[XF3 row n]**: case `n` of XFNK3 on the diskless and the disk row,
-[`evidence/XFNK3_run2.out`](../../evidence/XFNK3_run2.out). `probes/bios/spec/xfnk3.asm`
-documents it. It answers the first review's findings:
-- three starting states: all $00; a per-key mix of $00, $5A, 16 letters with no 0, and the default
-  "list " with $5A padding; all $5A;
-- three entry A / F values, every other register loaded with garbage, interrupts off;
-- the key line on in one case, with its row overwritten so a redraw would show;
-- the whole work area $F380–$FFFF compared before and after. Run 2 compares right after the call:
-  run 1 compared after its own VRAM reads, which let an interrupt run on the reference (the
-  confirming pass found this).
+Machine differences, not the call's: key 6 is 'color 15,4,7' on the Japanese machines (HB-F1XD, HB-F900, FS-A1WSX, FS-A1GT: their BDRCLR 7); key 7 is 'load"' on the MSX2+ and turbo R (FS-A1WSX, FS-A1GT), 'cload"' on MSX1 and MSX2. Ours follow both.
 
-**[XB 1]**: the earlier XFNK ([`XFNK_run1.out`](../../evidence/XFNK_run1.out)), FNKSTR as a
-cartridge's INIT finds it. It called INIFNK on that boot-time FNKSTR, which on the reference
-already held the defaults, so it is evidence only for the boot state.
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xfnk.out](../../evidence/AE_trall/xfnk.out), [AE_trall/xfnk2.out](../../evidence/AE_trall/xfnk2.out), [AE_trall/xfnk3.out](../../evidence/AE_trall/xfnk3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- The alternate registers on return; F's bits 5 / 3 for other entry values.
+- INIFNK entered with interrupts ENABLED (only entry with them disabled measured); IX / IY
+  with one value each; RAM below $F380 and the stack.
+- S / Z / C passing through one at a time (entry F only $00 / $FF); the boot-time FNKSTR on
+  the disk row (XFNK ran diskless only); a work area with a second background pattern (a write of
+  an unchanged value is invisible to the snapshot).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xfnk2_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xfnk2_rules.py --write` -->
@@ -75,38 +80,28 @@ already held the defaults, so it is evidence only for the boot state.
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-| TODO item | rules zerobas fails |
-|---|---|
-| **D-TEXTAF** (registers on return; interrupts enabled on return; work-area cells it changes: the interrupt's $F3F6 / $F3F7 / $FC9E, and $F5F5 / $F856, whose source is not shown) | R-F-AF, R-F-REGS |
+Reference: the Philips VG-8020's main BIOS. Ours: zerobas. The strings are what the key
+line shows ([DSPFNK.md](DSPFNK.md)).
 
-## On later generations (MSX2, MSX2+)
+**[XF 1]**: the XFNK2 probe, [`evidence/XFNK2_run1.out`](../../evidence/XFNK2_run1.out):
+- FNKSTR is filled with $5A garbage, and the bytes either side of it with $A5;
+- A / F are $5A / $FF on entry.
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xfnk.out](../../evidence/AE_m1on2/xfnk.out), [evidence/AE_m1on2/xfnk2.out](../../evidence/AE_m1on2/xfnk2.out), [evidence/AE_m1on2/xfnk3.out](../../evidence/AE_m1on2/xfnk3.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
+**[XF3 row n]**: case `n` of XFNK3 on the diskless and the disk row,
+[`evidence/XFNK3_run2.out`](../../evidence/XFNK3_run2.out). `probes/bios/spec/xfnk3.asm`
+documents it. It adds:
+- three starting states: all $00; a per-key mix of $00, $5A, 16 letters with no 0, and the default
+  "list " with $5A padding; all $5A;
+- three entry A / F values, every other register loaded with garbage, interrupts off;
+- the key line on in one case, with its row overwritten so a redraw would show;
+- the whole work area $F380–$FFFF compared before and after. Run 2 compares right after the call:
+  run 1 compared after its own VRAM reads, which let an interrupt run on the reference (the
+  confirming pass found this).
 
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| **R-F-DEFAULTS**, **R-F-ALL** | FNKSTR's last byte ($F91E) is not written: from garbage it keeps $5A [M] | the same [M] |
-| **R-F-AF**, **R-F-REGS** | A $00, F $6C, BC $000A, DE $140B, HL $F91F, whatever went in [M] | the same, but DE $140A [M] |
-| every other rule | holds [M] | holds [M] |
+**[XB 1]**: the earlier XFNK ([`XFNK_run1.out`](../../evidence/XFNK_run1.out)), FNKSTR as a
+cartridge's INIT finds it. It called INIFNK on that boot-time FNKSTR, which on the reference
+already held the defaults, so it is evidence only for the boot state.
 
-Machine differences, not the call's: key 6 is 'color 15,4,7' on the Japanese machines (HB-F1XD, HB-F900, FS-A1WSX, FS-A1GT: their BDRCLR 7); key 7 is 'load"' on the MSX2+ and turbo R (FS-A1WSX, FS-A1GT), 'cload"' on MSX1 and MSX2. Ours follow both.
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xfnk.out](../../evidence/AE_trall/xfnk.out), [AE_trall/xfnk2.out](../../evidence/AE_trall/xfnk2.out), [AE_trall/xfnk3.out](../../evidence/AE_trall/xfnk3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** The alternate registers on return; F's bits 5 / 3 for other entry values.
-- **[A]** INIFNK entered with interrupts ENABLED (only entry with them disabled measured); IX / IY
-  with one value each; RAM below $F380 and the stack.
-- **[A]** S / Z / C passing through one at a time (entry F only $00 / $FF); the boot-time FNKSTR on
-  the disk row (XFNK ran diskless only); a work area with a second background pattern (a write of
-  an unchanged value is invisible to the snapshot).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also `biosl-acceptance` (L3 in tools/bios_levels.py) and the suites `tools/entry_table.py --bios` lists. Which of those older rows the matrix makes redundant is the audit's next step: a row is retired only with mutation evidence.
-
+The tests are `make biosl-acceptance`.

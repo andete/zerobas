@@ -5,92 +5,110 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INITXT` ($006C) — set up the 40-column text screen (SCREEN 0)
 
-> **Spec:** FINAL (2026-11-18), the core rule: the seventh review's two CORE findings were evidence
-> bookkeeping (a stale run citation; width 0's colour bytes copy the probe's own RAM, a reason, not a
-> behaviour), fixed (docs/spec-method.md §7); the open items stay [A] and do not hold up the fixes. Measured on the
-> Philips VG-8020 by calling the call directly, every input written by the probe to SEVERAL separating
-> values.
-> The page states INIT32 ($006F, the 32-column screen) too, as it differs from INITXT only in values.
-> [INIT32's page](INIT32.md) points here.
+`INITXT` sets up SCREEN 0, the text screen of up to 40 columns.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Uses** | `LINL40` (`$F3AE`): the width; `TXTNAM` to `TXTPAT` (`$F3B3`-`$F3BB`): where the tables go in VRAM; `FORCLR`, `BAKCLR`: the colours; `CGPNT` (`$F91F`): the font; `CNSDFG`: whether the function keys are shown |
 
-`INITXT` switches the screen to 40-column text. It:
-- programs the VDP from the screen-table cells TXTNAM .. TXTPAT, keeping some bits of the R0 / R1
-  copies (R0 bit 0; R1 bits 7, 5, 2, 1, 0);
-- sets the width from LINL40, as it is;
-- copies the font CGPNT points at to the pattern table;
-- clears the screen and homes the cursor;
-- draws the function-key line when CNSDFG is on, on row CRTCNT, which it does not change.
+It programs the video chip, copies the font to VRAM, clears the screen, puts the cursor at the top left and draws the function keys when they are on, on row
+`CRTCNT`. [INIT32](INIT32.md) does the same for SCREEN 1. Its rules are on this page too: it also fills the colour table and takes the 32 sprites off the screen.
 
-`INIT32` does the same for the 32-column screen, and also fills the colour table and parks the 32 sprites
-(their pattern numbers stepping by 4 when 16 × 16 sprites are on). In the measured cases neither
-writes anything else in VRAM (the whole-VRAM sum, XINIT3), or changes any of its input cells. The
-key-line edges stay inside the name table at widths 80 and 255 (the whole-VRAM sum moves exactly as
-the name table's); width 0 writes outside it, and so does a key line drawn off the screen's rows
-(CRTCNT 0 / 30).
+Neither checks the width or `CRTCNT`. A width of 0, or function keys on a row that is not on the screen, writes in other parts of VRAM.
 
-zerobas does all of this the same, apart from:
-- the font CGPNT points at after a start is C-BIOS's own (ruled);
-- the key line's row (row 24, and CRTCNT := 24, where the VG-8020 uses row CRTCNT and keeps it) and the
-  odd widths' key-line edges (D-INITEDGES).
+## Differences from the reference
 
-## The specification
+- The font is C-BIOS's own, so the shapes of the characters differ (rule R-I-FONT).
+- With the function keys on, unusual settings give another picture: `CRTCNT` 30 (rule R-I-KEYS) and the widths 0, 1, 80 and 255 (rules R-I-W0, R-I-KEYEDGE, R-I-EDGE4)
+  (D-INITEDGES).
 
-Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack. What the two calls touch is on
-[the shared-state map](shared-state.md); the screen and its cells are on
-[the screen editor page](../concepts/screen-editor.md).
+## The font
 
-**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XINIT_fix1.out`](../../evidence/XINIT_fix1.out), [`XINIT3_fix1.out`](../../evidence/XINIT3_fix1.out), [`XINIT4_fix2.out`](../../evidence/XINIT4_fix2.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
+INITXT, INIT32 and CHGMOD 0 and 1 copy **2048 bytes from the font at CGPNT** ($F91F the slot, $F920 the address) to the pattern
+table. CGPNT may point into any slot and page: a cartridge and RAM in page 3 were measured, at $4400, $4481 and $D000. So a
+program can install its own font once, and it stays through mode changes. CHGMOD 2 loads no font (VG-8020, NMS 8250,
+HB-F900 and FS-A1WSX: [xfont.asm](../../probes/bios/spec/xfont.asm),
+[evidence/AE_xfont_msx1.out](../../evidence/AE_xfont_msx1.out), [evidence/AE_xfont_msx2.out](../../evidence/AE_xfont_msx2.out)).
+zerobas gives the same results in every case.
 
-**Evidence.** **[XI n]**: case `n` of the XINIT matrix, run 4,
-[`evidence/XINIT_run4.out`](../../evidence/XINIT_run4.out); **[XJ n]**: case `n` of its
-supplement XINIT3, run 1, [`evidence/XINIT3_run1.out`](../../evidence/XINIT3_run1.out). The case
-lists, setups and records are in `probes/bios/spec/xinit_cases.py` / `xinit3_cases.py`, which also
-generate the probes and decode the runs.
-- The matrix: INITXT with LINL40 = 0, 1, 32, 36–41, 80, 255 and INIT32 with LINL32 = 0, 1, 28–33,
-  255, each with the key line off and on. Then CNSDFG 2 / $80 / $FF, colours above 15, moved
-  screen-table cells, entries from SCREEN 2 and with the display off.
-- **A separating setup:**
-  - the other call's width cell holds 77;
-  - CRTCNT is set to 13;
-  - the register copies RG0SAV..RG7SAV hold $A5;
-  - the cursor, LINTTB and LINLEN hold garbage, and VRAM is filled with $5A.
+The font goes in **after the names are cleared and the function-key line is drawn**, so it stays whole when a program lets the
+tables overlap. In SCREEN 1 the sprite attributes come after it on the MSX1, and first of all on the MSX2 and up:
 
-  So an output that is a constant cannot pass as one computed from its input.
-- **XINIT3 gives those inputs SEVERAL values** (the second review: one garbage value is itself a
-  constant):
-  - the register copies $A5, $5A and $A7;
-  - CRTCNT 13, 24, 20, 0 and 30;
-  - TXTCOL / TXTATR outside every other table;
-  - the widths INITXT 33–35 and INIT32 2 / 10 / 20 / 27.
+| | SCREEN 0 | SCREEN 1 |
+|---|---|---|
+| MSX1 (VG-8020, CF-3300) | names, key line, font | colours, names, key line, font, sprite attributes |
+| MSX2 and up (NMS 8250, FS-A1WX, FS-A1GT) | names, key line, font | sprite attributes, colours, names, key line, font |
 
-  It also reads the input cells back after the call, the colour table byte for byte, and the whole
-  16 KB of VRAM's sum.
-- **[XJ4 n]**: case `n` of XINIT4, run 4, [`evidence/XINIT4_run4.out`](../../evidence/XINIT4_run4.out)
-(run 4 adds widths 5n + 4 with binding labels: INITXT 39, INIT32 24 / 19; run 3,
-[`XINIT4_run3.out`](../../evidence/XINIT4_run3.out), is its first 38 cases)
-(run 3 adds 10-character labels at INITXT widths 40 and 33, where the cut to slot − 1 binds, and
-FORCLR $CA; run 2, [`XINIT4_run2.out`](../../evidence/XINIT4_run2.out), is its first 35 cases,
-identical but for the width-0 cases' whole-VRAM sum, which differs in every run)
-(run 1, [`XINIT4_run1.out`](../../evidence/XINIT4_run1.out), is its first 27 cases, identical but for
-the width-0 cases' whole-VRAM sum; run 2 adds bit 1 walked alone and RG0SAV / RG1SAV told apart, the
-confirming pass's findings).
-  It is XINIT3's probe with two more case fields, generated by `probes/bios/spec/xinit4_cases.py`,
-  and answers the third review:
-  - walking-bit register copies ($01, $04, $20, $80 and their complements), since $A5 / $5A / $A7
-    moved bits 7, 5, 2 and 0 together;
-  - the key line at widths 0, 80 and 255, and INIT32 with moved tables, with the whole-VRAM sum;
-  - a second VRAM garbage ($A3);
-  - 7-character labels (the cut binds at INIT32 32), and in run 3 10-character labels (it binds at
-    INITXT 40 and 33), and in run 4 widths of the form 5n + 4 (INITXT 39, INIT32 24 / 19), where
-    "slot − 1" and "width ÷ 5 − 1" differ.
-- The function-key strings are written too ("key0".."key9"); at cartridge INIT both machines already
-  hold the ten defaults there ([`XFNK_fix1.out`](../../evidence/XFNK_fix1.out)).
-- Each record ends in a sentinel byte that the decoder requires.
-- Runs 1 and 2 ([`XINIT_run1.out`](../../evidence/XINIT_run1.out),
-  [`XINIT_run2.out`](../../evidence/XINIT_run2.out)) used round 1's setup, which separated less. Run
-  2 is cited only for CRTCNT = 24 as found: the key line was then on the last row.
+The display stays off until all of it is written ([modeorder_probe.py](../../evidence/modeorder_probe.py),
+[fontorder_probe.py](../../evidence/fontorder_probe.py)).
+
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xinit.out](../../evidence/AE_m1on2/xinit.out), [evidence/AE_m1on2/xinit3.out](../../evidence/AE_m1on2/xinit3.out), [evidence/AE_m1on2/xinit4.out](../../evidence/AE_m1on2/xinit4.out), [evidence/AE_m1on2/b1text.out](../../evidence/AE_m1on2/b1text.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md) (xinit3 and xinit4 were read after it, with an H.KEYI guard in the probe: see R-I-R0).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| **R-I-R0** | R0 = the copy AND $F1 -- bits 7-4 and 0 kept ($A5 gives A1, $5A 50, $FE F0, $20 20); a copy with bit 4 set turns the line interrupt on and nothing acknowledges it: RG0SAV $1A hangs the NMS 8250, $4A does not | the same |
+| **R-I-REGS-TXT** | R1 = (the copy AND $07) OR $70 -- bit 7 cleared, bit 5 set ($A5 gives 75, $5A 72); R3, R5 and R6 are not written (the copies stay as found); R2 / R4 as stated; R7 from FORCLR AND 15 and BAKCLR AND 15 ($3A / $C5 give A5) | the same |
+| **R-I-REGS-32** | R1 = (the copy AND $07) OR $60 ($A5 gives 65, $5A 62); R2-R7 as stated | the same |
+| **R-I-COL32** | the colour bytes are (FORCLR AND 15)·16 OR (BAKCLR AND 15): $3A / $C5 give $A5, not $E5 | the same |
+| **R-I-READBACK** | INITXT writes TXTCOL := $0800 (from $0000 and from $2000); INIT32 stores FORCLR AND 15 ($CA becomes $0A) | the same |
+| **R-I-CLEAR**, **R-I-KEYEDGE**, **R-I-EDGE4** | INITXT with LINL40 41, 80 or 255 sets up 80-column text (R0 bit 2 set, R2 $03, R3 $27, R4 $02), so the 40-column rows and sums read differ; INIT32 at width 255: row 13 as stated, the name table's sum $6820, not $5F05 | the same |
+| **R-I-W0** | width 0 with the key line on: the two rows read are spaces, not 0 / $FF pairs, and the name-table sums differ (INITXT $6552, INIT32 $57BB) | the same |
+| **R-I-KEYS** | the key line's cells hold; INITXT's colour / attribute sums are R-I-NOCOL-TXT's reading, INIT32's with FORCLR $3A R-I-COL32's, width 41 R-I-CLEAR's | the same |
+| **R-I-ATR-TXT**, **R-I-NOCOL-TXT** | not decided: the probe reads at R3's / R5's base, which this INITXT does not write | the same |
+| **R-I-VRAM** | holds, except with the copies $5A (XJ 00-01): the whole-VRAM sum is 7521 lower; not separated | the same |
+| every other rule | holds | holds |
+
+Machine differences, not the call's: the HB-F900 and FS-A1WSX carry the Japanese font (R-I-FONT's sum differs there; the NMS 8250 holds it); the HB-F900 and FS-A1WSX boot with BDRCLR 7 and LINL40 39 (the NMS 8250, like the VG-8020, 4 and 37) ([b1text](../../evidence/AE_m1on2/b1text.out)); the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM.
+
+
+**On the turbo R** (FS-A1GT and FS-A1ST, which agree: [AE_trall/xinit.out](../../evidence/AE_trall/xinit.out), [AE_trall/xinit3.out](../../evidence/AE_trall/xinit3.out), [AE_trall/xinit4.out](../../evidence/AE_trall/xinit4.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
+
+- Every rule's cells as in the FS-A1WSX's column above, except the function-key line at out-of-range widths with the key line on:
+  - INIT32 at width 255: row 13 holds "key0" at column 18 but not "key1" at column 34, which every earlier machine writes; the name table's sum is $5849, the A1WSX's $6AD1 (XI 39, XJ4 20).
+  - INITXT at width 255 (80-column text): the cells read agree, but the whole-VRAM sum is $2CF1, the A1WSX's $3F79 -- the same deficit, $1288, as INIT32's, so most likely the same missing labels; not separated (XJ4 18) for the sum, [P] for the cause.
+  - Width 0: the name table's sum differs -- INITXT $6595 (A1WSX $6683), INIT32 $5290 ($59BC) -- while the rows read agree (XI 01, 23, XJ4 16, 19). The pattern-table sums agree everywhere.
+
+## Not measured
+
+- The real VDP registers. They are write-only from the Z80, so only their RAM copies are
+  recorded; reading them needs an emulator-side dump.
+- The registers and flags on return; the interrupt state; whether a hook is called.
+- The key line with a key HELD (SHIFT: the VG-8020 should then show keys 6–10).
+- Key labels holding control characters (DSPFNK's page measures them for DSPFNK:
+  [DSPFNK.md](DSPFNK.md) R-K-LABELS); a label exactly as long as the slot.
+- Width 0 with the key line on: its whole-VRAM sum, and INIT32's colour table, are not
+  reproducible on the reference (declared UNSTABLE); where the off-screen writes land; the name
+  table's rows other than 13 and 24 (only those two are read).
+- Widths 80 and 255 with the key line on: where the cells land and what they hold (only
+  sums and row 13 are read); width 255 read as the formula mod 256 (row 14 would separate it); other
+  key-on widths past the columns (INITXT 42–79, 81–254; INIT32 34–254).
+- The edge widths and CRTCNT 0 / 30 with a second VRAM garbage value (only $5A); entries from
+  SCREEN 2 / display off reach the call with the case's register copies, not SCREEN 2's (the
+  probe overwrites RG0SAV..RG7SAV after the mode switch).
+- FNKSTR read back
+  only as a sum; a label with a 0 inside it ("ab\0cd"); INIT32 one width past the screen (33) as a
+  formula case; VRAM "as found" checked by 16-bit sums.
+- The low byte of TXTCOL / TXTATR for INITXT ($1234 / $3456 do not separate it); screen-table
+  cells at $4000 and above; FORCLR with bit 6 / 7 set for INITXT's R7; OLDSCR's entry value; CRTCNT
+  1–12 and above 30; VRAM garbage other than $5A outside the key-line cases.
+- Where exactly the off-screen key line lands for CRTCNT 0 / 30 (the whole-VRAM sum shows one
+  key line outside the name table; its address is not read).
+- Entering from SCREEN 3, and from a table layout that overlaps itself.
+- INIT32's sprite pattern table: not read.
+- The work-area cells NAMBAS / CGPBAS / PATBAS / ATRBAS ($F922–$F929) and STATFL: not
+  recorded (CLS and DSPFNK use the base the call set up, docs/bios/CLS.md).
+- Where width 41's extra 0 cell lands; CRTCNT 25–29 (rows on the tail / sprite table);
+  where the width-0 key line's cells go (only sums and three rows are read).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xinit_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xinit_rules.py --write` -->
@@ -148,96 +166,59 @@ Declared UNSTABLE on the reference itself (1 cases: XJ4 19): vsum, colsum, col �
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-| TODO item | rules zerobas fails |
-|---|---|
-| **D-INITEDGES** (the key line's row and CRTCNT, the odd widths) | R-I-KEYS (CRTCNT 30), R-I-KEYEDGE, R-I-EDGE4, R-I-W0 |
-| ruled, not a TODO: C-BIOS's own font (D-BIOSINT, Joost 2026-11-05) | R-I-FONT |
+Reference: the Philips VG-8020's main BIOS. Ours: zerobas. What the two calls touch is on
+[the shared-state map](shared-state.md); the screen and its cells are on
+[the screen editor page](../concepts/screen-editor.md).
 
-## The font
+**[XI n]**: case `n` of the XINIT matrix, run 4,
+[`evidence/XINIT_run4.out`](../../evidence/XINIT_run4.out); **[XJ n]**: case `n` of its
+supplement XINIT3, run 1, [`evidence/XINIT3_run1.out`](../../evidence/XINIT3_run1.out). The case
+lists, setups and records are in `probes/bios/spec/xinit_cases.py` / `xinit3_cases.py`, which also
+generate the probes and decode the runs.
+- The matrix: INITXT with LINL40 = 0, 1, 32, 36–41, 80, 255 and INIT32 with LINL32 = 0, 1, 28–33,
+  255, each with the key line off and on. Then CNSDFG 2 / $80 / $FF, colours above 15, moved
+  screen-table cells, entries from SCREEN 2 and with the display off.
+- **A separating setup:**
+  - the other call's width cell holds 77;
+  - CRTCNT is set to 13;
+  - the register copies RG0SAV..RG7SAV hold $A5;
+  - the cursor, LINTTB and LINLEN hold garbage, and VRAM is filled with $5A.
 
-INITXT, INIT32 and CHGMOD 0 and 1 copy **2048 bytes from the font at CGPNT** ($F91F the slot, $F920 the address) to the pattern
-table. CGPNT may point into any slot and page: a cartridge and RAM in page 3 were measured, at $4400, $4481 and $D000. So a
-program can install its own font once, and it stays through mode changes. CHGMOD 2 loads no font [M] (VG-8020, NMS 8250,
-HB-F900 and FS-A1WSX: [xfont.asm](../../probes/bios/spec/xfont.asm),
-[evidence/AE_xfont_msx1.out](../../evidence/AE_xfont_msx1.out), [evidence/AE_xfont_msx2.out](../../evidence/AE_xfont_msx2.out)).
-zerobas gives the same results in every case.
+  So an output that is a constant cannot pass as one computed from its input.
+- **XINIT3 gives those inputs SEVERAL values** (the second review: one garbage value is itself a
+  constant):
+  - the register copies $A5, $5A and $A7;
+  - CRTCNT 13, 24, 20, 0 and 30;
+  - TXTCOL / TXTATR outside every other table;
+  - the widths INITXT 33–35 and INIT32 2 / 10 / 20 / 27.
 
-The font goes in **after the names are cleared and the function-key line is drawn**, so it stays whole when a program lets the
-tables overlap [M]. In SCREEN 1 the sprite attributes come after it on the MSX1, and first of all on the MSX2 and up:
+  It also reads the input cells back after the call, the colour table byte for byte, and the whole
+  16 KB of VRAM's sum.
+- **[XJ4 n]**: case `n` of XINIT4, run 4, [`evidence/XINIT4_run4.out`](../../evidence/XINIT4_run4.out)
+(run 4 adds widths 5n + 4 with binding labels: INITXT 39, INIT32 24 / 19; run 3,
+[`XINIT4_run3.out`](../../evidence/XINIT4_run3.out), is its first 38 cases)
+(run 3 adds 10-character labels at INITXT widths 40 and 33, where the cut to slot − 1 binds, and
+FORCLR $CA; run 2, [`XINIT4_run2.out`](../../evidence/XINIT4_run2.out), is its first 35 cases,
+identical but for the width-0 cases' whole-VRAM sum, which differs in every run)
+(run 1, [`XINIT4_run1.out`](../../evidence/XINIT4_run1.out), is its first 27 cases, identical but for
+the width-0 cases' whole-VRAM sum; run 2 adds bit 1 walked alone and RG0SAV / RG1SAV told apart, the
+confirming pass's findings).
+  It is XINIT3's probe with two more case fields, generated by `probes/bios/spec/xinit4_cases.py`,
+  and answers the third review:
+  - walking-bit register copies ($01, $04, $20, $80 and their complements), since $A5 / $5A / $A7
+    moved bits 7, 5, 2 and 0 together;
+  - the key line at widths 0, 80 and 255, and INIT32 with moved tables, with the whole-VRAM sum;
+  - a second VRAM garbage ($A3);
+  - 7-character labels (the cut binds at INIT32 32), and in run 3 10-character labels (it binds at
+    INITXT 40 and 33), and in run 4 widths of the form 5n + 4 (INITXT 39, INIT32 24 / 19), where
+    "slot − 1" and "width ÷ 5 − 1" differ.
+- The function-key strings are written too ("key0".."key9"); at cartridge INIT the two machines already
+  hold the ten defaults there ([`XFNK_fix1.out`](../../evidence/XFNK_fix1.out)).
+- Each record ends in a sentinel byte that the decoder requires.
+- Runs 1 and 2 ([`XINIT_run1.out`](../../evidence/XINIT_run1.out),
+  [`XINIT_run2.out`](../../evidence/XINIT_run2.out)) used round 1's setup, which separated less. Run
+  2 is cited only for CRTCNT = 24 as found: the key line was then on the last row.
 
-| | SCREEN 0 | SCREEN 1 |
-|---|---|---|
-| MSX1 (VG-8020, CF-3300) | names, key line, font | colours, names, key line, font, sprite attributes |
-| MSX2 and up (NMS 8250, FS-A1WX, FS-A1GT) | names, key line, font | sprite attributes, colours, names, key line, font |
-
-The display stays off until all of it is written ([modeorder_probe.py](../../evidence/modeorder_probe.py),
-[fontorder_probe.py](../../evidence/fontorder_probe.py)).
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xinit.out](../../evidence/AE_m1on2/xinit.out), [evidence/AE_m1on2/xinit3.out](../../evidence/AE_m1on2/xinit3.out), [evidence/AE_m1on2/xinit4.out](../../evidence/AE_m1on2/xinit4.out), [evidence/AE_m1on2/b1text.out](../../evidence/AE_m1on2/b1text.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md) (xinit3 and xinit4 were read after it, with an H.KEYI guard in the probe: see R-I-R0).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| **R-I-R0** | R0 = the copy AND $F1 -- bits 7-4 and 0 kept ($A5 gives A1, $5A 50, $FE F0, $20 20); a copy with bit 4 set turns the line interrupt on and nothing acknowledges it: RG0SAV $1A hangs the NMS 8250, $4A does not [M] | the same [M] |
-| **R-I-REGS-TXT** | R1 = (the copy AND $07) OR $70 -- bit 7 cleared, bit 5 set ($A5 gives 75, $5A 72); R3, R5 and R6 are not written (the copies stay as found); R2 / R4 as stated; R7 from FORCLR AND 15 and BAKCLR AND 15 ($3A / $C5 give A5) [M] | the same [M] |
-| **R-I-REGS-32** | R1 = (the copy AND $07) OR $60 ($A5 gives 65, $5A 62); R2-R7 as stated [M] | the same [M] |
-| **R-I-COL32** | the colour bytes are (FORCLR AND 15)·16 OR (BAKCLR AND 15): $3A / $C5 give $A5, not $E5 [M] | the same [M] |
-| **R-I-READBACK** | INITXT writes TXTCOL := $0800 (from $0000 and from $2000); INIT32 stores FORCLR AND 15 ($CA becomes $0A) [M] | the same [M] |
-| **R-I-CLEAR**, **R-I-KEYEDGE**, **R-I-EDGE4** | INITXT with LINL40 41, 80 or 255 sets up 80-column text (R0 bit 2 set, R2 $03, R3 $27, R4 $02), so the 40-column rows and sums read differ; INIT32 at width 255: row 13 as stated, the name table's sum $6820, not $5F05 [M] | the same [M] |
-| **R-I-W0** | width 0 with the key line on: the two rows read are spaces, not 0 / $FF pairs, and the name-table sums differ (INITXT $6552, INIT32 $57BB) [M] | the same [M] |
-| **R-I-KEYS** | the key line's cells hold; INITXT's colour / attribute sums are R-I-NOCOL-TXT's reading, INIT32's with FORCLR $3A R-I-COL32's, width 41 R-I-CLEAR's [M] | the same [M] |
-| **R-I-ATR-TXT**, **R-I-NOCOL-TXT** | not decided: the probe reads at R3's / R5's base, which this INITXT does not write [M] | the same [M] |
-| **R-I-VRAM** | holds, except with the copies $5A (XJ 00-01): the whole-VRAM sum is 7521 lower; not separated [M] | the same [M] |
-| every other rule | holds [M] | holds [M] |
-
-Machine differences, not the call's: the HB-F900 and FS-A1WSX carry the Japanese font (R-I-FONT's sum differs there; the NMS 8250 holds it); the HB-F900 and FS-A1WSX boot with BDRCLR 7 and LINL40 39 (the NMS 8250, like the VG-8020, 4 and 37) ([b1text](../../evidence/AE_m1on2/b1text.out)); the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM.
-
-
-**On the turbo R** (FS-A1GT and FS-A1ST, which agree; measured 2026-11-23, D-TRSPEC: [AE_trall/xinit.out](../../evidence/AE_trall/xinit.out), [AE_trall/xinit3.out](../../evidence/AE_trall/xinit3.out), [AE_trall/xinit4.out](../../evidence/AE_trall/xinit4.out); this page's rules run on that capture by [trnew_recheck.py](../../evidence/trnew_recheck.py): [AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)):
-
-- Every rule's cells as in the FS-A1WSX's column above, except the function-key line at out-of-range widths with the key line on [M]:
-  - INIT32 at width 255: row 13 holds "key0" at column 18 but not "key1" at column 34, which every earlier machine writes; the name table's sum is $5849, the A1WSX's $6AD1 (XI 39, XJ4 20) [M].
-  - INITXT at width 255 (80-column text): the cells read agree, but the whole-VRAM sum is $2CF1, the A1WSX's $3F79 -- the same deficit, $1288, as INIT32's, so most likely the same missing labels; not separated (XJ4 18) [M] for the sum, [P] for the cause.
-  - Width 0: the name table's sum differs -- INITXT $6595 (A1WSX $6683), INIT32 $5290 ($59BC) -- while the rows read agree (XI 01, 23, XJ4 16, 19) [M]. The pattern-table sums agree everywhere [M].
-
-## Open (not measured)
-
-- **[A]** The real VDP registers. They are write-only from the Z80, so only their RAM copies are
-  recorded; reading them needs an emulator-side dump.
-- **[A]** The registers and flags on return; the interrupt state; whether a hook is called.
-- **[A]** The key line with a key HELD (SHIFT: the VG-8020 should then show keys 6–10).
-- **[A]** Key labels holding control characters (DSPFNK's page measures them for DSPFNK:
-  [DSPFNK.md](DSPFNK.md) R-K-LABELS); a label exactly as long as the slot.
-- **[A]** Width 0 with the key line on: its whole-VRAM sum, and INIT32's colour table, are not
-  reproducible on the reference (declared UNSTABLE); where the off-screen writes land; the name
-  table's rows other than 13 and 24 (only those two are read).
-- **[A]** Widths 80 and 255 with the key line on: where the cells land and what they hold (only
-  sums and row 13 are read); width 255 read as the formula mod 256 (row 14 would separate it); other
-  key-on widths past the columns (INITXT 42–79, 81–254; INIT32 34–254).
-- **[A]** The edge widths and CRTCNT 0 / 30 with a second VRAM garbage value (only $5A); entries from
-  SCREEN 2 / display off reach the call with the case's register copies, not SCREEN 2's (the
-  probe overwrites RG0SAV..RG7SAV after the mode switch).
-- **[A]** FNKSTR read back
-  only as a sum; a label with a 0 inside it ("ab\0cd"); INIT32 one width past the screen (33) as a
-  formula case; VRAM "as found" checked by 16-bit sums.
-- **[A]** The low byte of TXTCOL / TXTATR for INITXT ($1234 / $3456 do not separate it); screen-table
-  cells at $4000 and above; FORCLR with bit 6 / 7 set for INITXT's R7; OLDSCR's entry value; CRTCNT
-  1–12 and above 30; VRAM garbage other than $5A outside the key-line cases.
-- **[A]** Where exactly the off-screen key line lands for CRTCNT 0 / 30 (the whole-VRAM sum shows one
-  key line outside the name table; its address is not read).
-- **[A]** Entering from SCREEN 3, and from a table layout that overlaps itself.
-- **[A]** INIT32's sprite pattern table: not read.
-- **[A]** The work-area cells NAMBAS / CGPBAS / PATBAS / ATRBAS ($F922–$F929) and STATFL: not
-  recorded (CLS and DSPFNK use the base the call set up, docs/bios/CLS.md).
-- **[A]** Where width 41's extra 0 cell lands; CRTCNT 25–29 (rows on the tail / sprite table);
-  where the width-0 key line's cells go (only sums and three rows are read).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also `biosl-acceptance` rung b1text (L3 in tools/bios_levels.py) and the suites `tools/entry_table.py --bios` lists. Which of those older rows the matrix makes redundant is the audit's next step: a row is retired only with mutation evidence.
-
+The tests are `make biosl-acceptance`.

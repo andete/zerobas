@@ -5,62 +5,54 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CHGET` ($009F) — take a character from the keyboard
 
-> **Spec:** FINAL (2026-11-18), the core rule: the confirming pass was CLEAN (docs/spec-method.md
-> §7); the open items stay [A] and do not hold up the fixes. After one earlier test-writer review. Measured on the Philips VG-8020 by
-> calling the call directly. The page states CHSNS ($009C, is a character waiting?) too: both read the key buffer.
-> [CHSNS's page](CHSNS.md) points here. What puts codes INTO the buffer (the key scan) belongs to
-> KEYINT's page.
+`CHGET` takes the next character from the keyboard, and waits when there is none.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | A: the character. Interrupts are on, also when they were off before |
+| **Changed** | F |
+| **Kept** | BC, DE, HL, IX, IY |
+| **Uses** | `GETPNT` and `PUTPNT`, where the 40-byte key buffer is read and filled |
 
-`CHGET` takes the next code from the key buffer and returns it in A. It advances GETPNT, wrapping
-round the 40-byte buffer, and returns with interrupts enabled, whatever the flags or interrupt state
-on entry. With a code waiting it changes nothing else:
-- BC, DE, HL, IX and IY are kept;
-- no cursor is drawn, also on the key line's row;
-- of the work area, only the interrupt's cells change.
+It does not show the character. [CHSNS](CHSNS.md) looks without waiting.
 
-With the buffer empty it waits for a key, with interrupts enabled even if they were disabled on
-entry. Its F on return is that of comparing GETPNT's advanced low byte (before the wrap) with $18.
+## Differences from the reference
 
-`CHSNS` returns PUTPNT − GETPNT (low bytes) in A, with Z set exactly when the buffer is empty. It
-moves nothing, and also returns with interrupts enabled.
+None: every rule holds on zerobas.
 
-zerobas does all of it the same.
+## On later generations (MSX2, MSX2+)
 
-## The specification
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xchg.out](../../evidence/AE_m1on2/xchg.out), [evidence/AE_m1on2/xchg2.out](../../evidence/AE_m1on2/xchg2.out), [evidence/AE_m1on2/xchgw.out](../../evidence/AE_m1on2/xchgw.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
-Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack. The key buffer's cells are on
-[the shared-state map](shared-state.md).
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| every rule | holds | holds |
 
-**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XCHG_fix1.out`](../../evidence/XCHG_fix1.out), [`XCHGW_fix1.out`](../../evidence/XCHGW_fix1.out), [`XCHG2_fix1.out`](../../evidence/XCHG2_fix1.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
+**On the turbo R** (FS-A1GT, FS-A1ST): xchg and xchgw give the same bytes as on the VG-8020 and the FS-A1WSX, on both models; in xchg2 CHGET's and CHSNS's own outputs are the A1WSX's, and what differs is NEWKEY's row 10 ($FBEF) and the work-area change count that follows it -- whether a key scan ran inside the case (timing) ([AE_trall/xchg.out](../../evidence/AE_trall/xchg.out), [AE_trall/xchgw.out](../../evidence/AE_trall/xchgw.out), [AE_trall/xchg2.out](../../evidence/AE_trall/xchg2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
-**Evidence.** **[XG n]**: case `n` of the XCHG matrix, run 1,
-[`evidence/XCHG_run1.out`](../../evidence/XCHG_run1.out). The case list, the setup and the record
-are in `probes/bios/spec/xchg_cases.py`, which also generates `probes/bios/spec/xchg.asm` and decodes
-the run.
-- **The key buffer is filled by the probe, not the keyboard.** With interrupts off, it writes KEYBUF
-  ($FBF0, 40 B; garbage $66 elsewhere) and sets GETPNT / PUTPNT. There are 0–3 codes, at offsets 0,
-  10, 38 and 39, so they wrap round the buffer's end.
-- The codes: 00, 01, 20, 7F, FF and letters.
-- CSRSW 0 / 1, SCREEN 0 / 2, interrupts off or on for the call.
-- **Garbage:** all of VRAM is filled with $5A, the cursor is put at (7, 5), and A holds $5A on entry.
-- Each record ends in a sentinel byte that the decoder requires.
-- **[XG2 n]**: case `n` of the XCHG2 supplement,
-  [`evidence/XCHG2_run1.out`](../../evidence/XCHG2_run1.out). The case list, the setup and the
-  record are in `probes/bios/spec/xchg2_cases.py`. It answers the first review:
-  - (offset, count) pairs on which "codes waiting" and "a compare of GETPNT's low byte with $18"
-    disagree; both are refuted;
-  - entry F independent of the interrupt choice, A unlike the VRAM garbage, every register garbage;
-  - CNSDFG on, the cursor at (1, 24), the buffer read byte by byte, the whole work area compared.
+## Not measured
 
-  The byte the probe wrote below KEYBUF ($FBEF) is NEWKEY's last row, a key-scan cell. That was the
-  probe's own mistake, and the rules treat it as the scan's.
-- **[XW 1 / 2]:** the keyed probe `probes/bios/spec/xchgw.asm`,
-  [`evidence/XCHGW_run1.out`](../../evidence/XCHGW_run1.out). CHGET is called on an empty buffer
-  (KILBUF, CSRSW 1, the cursor on $5A garbage), entered with interrupts on and then off. 'Q' is typed
-  when the probe is ready, and 'R' at 15 emulated seconds. A STAGE byte records how far each machine
-  got, so a hang would show.
+- What CHGET shows WHILE it waits (the cursor drawn with CSRSW 1 or 0), and the cursor's
+  cell after the wait: XCHGW read cells 166 / 167, which at the boot width 37 are not the cursor's.
+  Also whether XW 1 truly waited (its key was typed as the call began).
+- CHGET's F at GETPNT positions not measured (the compare with $18 fits all 25 measured).
+- A full buffer (39 codes); CHSNS with a result whose bit 5 is set (F's bit 5 from the
+  result vs always 0).
+- Writes to SCNCNT / REPCNT / JIFFY / INTVAL / INTCNT: the work-area compare skips them, and
+  runs after the probe's own VRAM reads (an interrupt can hide a write). XCHG's cells 166 / 167 are
+  not the cursor's either (the boot width 37); the whole-VRAM sum is the witness there.
+- The hook H.CHGE; the other registers on return.
+- CHSNS updates the function-key line when SHIFT changed since it was drawn: with CNSDFG not 0 and SCRMOD 0 or 1 only, and FNKSWI follows.
+  Measured on four machines ([`chsnskey_probe.out`](../../evidence/chsnskey_probe.out)); zerobas does the same.
+- GETPNT / PUTPNT outside the buffer (garbage pointers).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xchg_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xchg_rules.py --write` -->
@@ -99,39 +91,36 @@ the run.
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-None measured: every rule holds on zerobas.
+Reference: the Philips VG-8020's main BIOS. Ours: zerobas. The key buffer's cells are on
+[the shared-state map](shared-state.md).
 
-## On later generations (MSX2, MSX2+)
+**[XG n]**: case `n` of the XCHG matrix, run 1,
+[`evidence/XCHG_run1.out`](../../evidence/XCHG_run1.out). The case list, the setup and the record
+are in `probes/bios/spec/xchg_cases.py`, which also generates `probes/bios/spec/xchg.asm` and decodes
+the run.
+- **The key buffer is filled by the probe, not the keyboard.** With interrupts off, it writes KEYBUF
+  ($FBF0, 40 B; garbage $66 elsewhere) and sets GETPNT / PUTPNT. There are 0–3 codes, at offsets 0,
+  10, 38 and 39, so they wrap round the buffer's end.
+- The codes: 00, 01, 20, 7F, FF and letters.
+- CSRSW 0 / 1, SCREEN 0 / 2, interrupts off or on for the call.
+- **Garbage:** all of VRAM is filled with $5A, the cursor is put at (7, 5), and A holds $5A on entry.
+- Each record ends in a sentinel byte that the decoder requires.
+- **[XG2 n]**: case `n` of the XCHG2 supplement,
+  [`evidence/XCHG2_run1.out`](../../evidence/XCHG2_run1.out). The case list, the setup and the
+  record are in `probes/bios/spec/xchg2_cases.py`. It adds:
+  - (offset, count) pairs on which "codes waiting" and "a compare of GETPNT's low byte with $18"
+    disagree; both are refuted;
+  - entry F independent of the interrupt choice, A unlike the VRAM garbage, every register garbage;
+  - CNSDFG on, the cursor at (1, 24), the buffer read byte by byte, the whole work area compared.
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xchg.out](../../evidence/AE_m1on2/xchg.out), [evidence/AE_m1on2/xchg2.out](../../evidence/AE_m1on2/xchg2.out), [evidence/AE_m1on2/xchgw.out](../../evidence/AE_m1on2/xchgw.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
+  The byte the probe wrote below KEYBUF ($FBEF) is NEWKEY's last row, a key-scan cell. That was the
+  probe's own mistake, and the rules treat it as the scan's.
+- **[XW 1 / 2]:** the keyed probe `probes/bios/spec/xchgw.asm`,
+  [`evidence/XCHGW_run1.out`](../../evidence/XCHGW_run1.out). CHGET is called on an empty buffer
+  (KILBUF, CSRSW 1, the cursor on $5A garbage), entered with interrupts on and then off. 'Q' is typed
+  when the probe is ready, and 'R' at 15 emulated seconds. A STAGE byte records how far each machine
+  got, so a hang would show.
 
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] | holds [M] |
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): xchg and xchgw give the same bytes as on the VG-8020 and the FS-A1WSX, on both models; in xchg2 CHGET's and CHSNS's own outputs are the A1WSX's, and what differs is NEWKEY's row 10 ($FBEF) and the work-area change count that follows it -- whether a key scan ran inside the case (timing) [M] ([AE_trall/xchg.out](../../evidence/AE_trall/xchg.out), [AE_trall/xchgw.out](../../evidence/AE_trall/xchgw.out), [AE_trall/xchg2.out](../../evidence/AE_trall/xchg2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** What CHGET shows WHILE it waits (the cursor drawn with CSRSW 1 or 0), and the cursor's
-  cell after the wait: XCHGW read cells 166 / 167, which at the boot width 37 are not the cursor's.
-  Also whether XW 1 truly waited (its key was typed as the call began).
-- **[A]** CHGET's F at GETPNT positions not measured (the compare with $18 fits all 25 measured).
-- **[A]** A full buffer (39 codes); CHSNS with a result whose bit 5 is set (F's bit 5 from the
-  result vs always 0).
-- **[A]** Writes to SCNCNT / REPCNT / JIFFY / INTVAL / INTCNT: the work-area compare skips them, and
-  runs after the probe's own VRAM reads (an interrupt can hide a write). XCHG's cells 166 / 167 are
-  not the cursor's either (the boot width 37); the whole-VRAM sum is the witness there.
-- **[A]** The hook H.CHGE; the other registers on return.
-- CHSNS updates the function-key line when SHIFT changed since it was drawn: with CNSDFG not 0 and SCRMOD 0 or 1 only, and FNKSWI follows.
-  Measured on four machines ([`chsnskey_probe.out`](../../evidence/chsnskey_probe.out)); zerobas does the same.
-- **[A]** GETPNT / PUTPNT outside the buffer (garbage pointers).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also `biosl-acceptance` rung b1text (L3 in tools/bios_levels.py) and the suites `tools/entry_table.py --bios` lists. Which of those older rows the matrix makes redundant is the audit's next step: a row is retired only with mutation evidence.
-
+The tests are `make biosl-acceptance`.

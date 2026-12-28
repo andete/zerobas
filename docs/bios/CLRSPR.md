@@ -5,34 +5,90 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLRSPR` ($0069) — clear all sprites
 
-> **Spec:** FINAL (2026-11-18), the core rules: the fourth test-writer review found no new behaviour; its
-> items are combinations, open below (§7's small-call stop). Measured on the VG-8020, alone and with a disk
-> interface, with the VDP's registers read back by the emulator's debugger after every call.
+`CLRSPR` clears all sprites: the shapes become empty, and the 32 sprites go off the screen.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Uses** | `PATBAS` (`$F926`) and `ATRBAS` (`$F928`): where the shapes and the positions are in VRAM; `FORCLR`: the colour the sprites get; bit 1 of `RG1SAV`: 16 x 16 sprites |
 
-`CLRSPR` clears every sprite:
-- the sprite pattern table, 2048 bytes from PATBAS ($F926), := 0;
-- in the attribute table from ATRBAS ($F928), each of the 32 entries gets Y := 209 ($D1, off the
-  screen), its pattern number := its plane number (times 4 for 16 x 16 sprites, RG1SAV's bit 1),
-  and its colour := FORCLR; X is not written;
-- the VDP register R#1 := RG1SAV.
+Each sprite gets row 209, which is below the screen, its own shape number and the text colour. The column is not changed. With 16 x 16 sprites the shape numbers go up
+in steps of 4.
 
-It writes R#1 before at least one of its VRAM writes (case 55), clears the patterns, then writes the
-attributes. It does this in every SCRMOD
-measured (0-4, $77, $81), takes
-the places from ATRBAS / PATBAS (AND $3FFF) rather than the screen-table cells, and returns with
-interrupts **on**.
+## Differences from the reference
 
-zerobas does all of it the same (since D-CLRSPRR1 / D-CLRSPRMODE / D-CLRSPRORDER / D-CLRREGS, 2026-11-19:
-its CLRSPR is basic/biosfnk.asm bios_clrspr).
+None: every rule holds on zerobas.
 
-## The specification
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xclr.out](../../evidence/AE_m1on2/xclr.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| **R-CS-VRAM** | SCRMOD 4, $77, $81: the tables are written for sprite mode 2 (BC $0000, HL = ATRBAS − $200 on return); the bases are not taken AND $3FFF and do not wrap (ATRBAS $5B00 / $9B00, PATBAS $B800; ATRBAS $3FC0 with PATBAS $3C00) | the same; and in SCREEN 0 nothing is written: BC = RG1SAV·256 + 1, DE and HL as they went in |
+| **R-CS-REGS** | A $40, F $00; BC, DE, HL as stated (SCRMOD 0-3) | the same |
+| ACPAGE not 0 | clears in the active page, in every mode (xacpg; [the MSX1 calls with ACPAGE not 0](../msx2/main/README.md#the-shared-vram-address-matrix)) | the same |
+| every other rule | holds | holds |
+
+Machine differences, not the call's: the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM (R-CS-R1's register reads without bit 7).
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xclr.out](../../evidence/AE_trall/xclr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- An interrupt arriving during the call once it has set R#1's interrupt bit (the status is
+  read just before the call, so none is pending at entry).
+- Whether the call turns interrupts off and on again inside (the state is read after it).
+- RG1SAV with bit 7 clear: case 55 ($60) shows R#1 written before the VRAM writes -- its VRAM
+  no longer matches the 16 KB model -- so they go through the TMS9918's 4 KB addressing, whose
+  mapping the model does not reproduce; that case's VRAM is not compared (the group `XC4`). Where
+  among the VRAM writes R#1 is written (a VDP R#1 preset with bit 7 clear and RG1SAV $E0 would
+  tell); every case enters with VDP R#1 $80. SCRMOD values other than those measured; SCRMOD 4 and
+  $81 only with the default tables and 8 x 8 sprites.
+- For 8 x 8 sprites, where F's S, Z and P/V come from: no case has RG1SAV bits 7 and 5 both
+  clear.
+- RAM other than the cells recorded; VRAM writes that keep every block's sum outside the
+  three windows (the read-back compares sums there).
+- A write that leaves VRAM block 1 ($0400-$07FF) all zero: the probe's fill sums to $0000
+  there, as a cleared block would, so the block sums cannot show it.
+- The alternate registers and SP; the time it takes.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+[CLRSPR](CLRSPR.md) and [CHGCLR](CHGCLR.md), measured by the same probe; [CALPAT](CALPAT.md) /
+[CALATR](CALATR.md), which compute from the same cells; [screen modes](../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xclrspr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xclrspr_rules.py --write` -->
+
+**4 rules; 4 hold on the reference. Of the 984 recorded outputs (each case's cursor, cells, A, table entries ...): 984 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. CLRSPR ($0069): clear all sprites
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-CS-VRAM** With RG1SAV's bit 7 set (16 KB addressing): the sprite pattern table -- 2048 bytes from PATBAS ($F926) -- := 0. In the attribute table from ATRBAS ($F928), sprite k's entry gets Y := $D1 (209), its pattern number := k, or 4 x k when RG1SAV's bit 1 is set (16 x 16 sprites -- bit 0, magnification, plays no part: RG1SAV $E1), and its colour := FORCLR as it is (a byte over 15 too: $FF); its X is not written. The pattern table is cleared first and the attributes written after it: where the two overlap, the attributes stay. The bases are taken AND $3FFF (ATRBAS $5B00, $9B00 and PATBAS $B800 write where $1B00 and $3800 would) and the addresses wrap from $3FFF to $0000. Nothing else in VRAM changes. Whatever SCRMOD holds (0, 1, 2, 3, $77 with either sprite size; 4, $81); ATRBAS / PATBAS, not the screen-table cells, give the places in every mode measured. | 60 | ✓ | ✓ |
+| **R-CS-R1** VDP register R#1 := RG1SAV, as the VDP holds it (bit 2 reads 0: RG1SAV $A4; bits 7-5 as they are: $82, $A4, $88; bit 7 clear: $60); the other registers keep their values, and RG0SAV-RG7SAV, SCRMOD and FORCLR / BAKCLR / BDRCLR are not changed. | 62 | ✓ | ✓ |
+| **R-CS-REGS** On return A = FORCLR, E = FORCLR, D kept; BC = $0020 (8 x 8) or $0080 (16 x 16); HL = ATRBAS + $80, just past the table; F: for 16 x 16 sprites $95, one value; for 8 x 8 bits 5 and 3 are RG1SAV's bits 7 and 5 (as GSPSIZ leaves them: $E0 gives $28, $88 $20) and the rest clear -- whatever F was on entry. IX and IY are kept. | 62 | ✓ | ✓ |
+| **R-CS-EI** Interrupts are on after the call, whether they were on or off before it. | 62 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
 
 References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-**Evidence.** **[XC rNN]**: case `NN` of the XCLR probe, run 5, on row `r`, both rows in
+**[XC rNN]**: case `NN` of the XCLR probe, run 5, on row `r`, both rows in
 [`evidence/XCLR_run5.out`](../../evidence/XCLR_run5.out) (the two rows recorded the same bytes).
 `probes/bios/spec/xclr.asm` documents the presets, the case table and the 128-byte record:
 - Before each case the probe sets, by hand: the 20 screen-table cells to the published defaults
@@ -60,69 +116,3 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
   T32COL $FFFF, wrapping; SCRMOD 2 / 3 with the markers apart from entry F); round 5 adds CLRSPR
   53-55 (SCRMOD 4 and $81; RG1SAV $60, bit 7 clear) and CHGCLR 56-57 (FORCLR $1F, BAKCLR 0, in
   SCREEN 0 and 1).
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xclrspr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xclrspr_rules.py --write` -->
-
-**4 rules; 4 hold on the reference. Of the 984 recorded outputs (each case's cursor, cells, A, table entries ...): 984 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. CLRSPR ($0069): clear all sprites
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-CS-VRAM** With RG1SAV's bit 7 set (16 KB addressing): the sprite pattern table -- 2048 bytes from PATBAS ($F926) -- := 0. In the attribute table from ATRBAS ($F928), sprite k's entry gets Y := $D1 (209), its pattern number := k, or 4 x k when RG1SAV's bit 1 is set (16 x 16 sprites -- bit 0, magnification, plays no part: RG1SAV $E1), and its colour := FORCLR as it is (a byte over 15 too: $FF); its X is not written. The pattern table is cleared first and the attributes written after it: where the two overlap, the attributes stay. The bases are taken AND $3FFF (ATRBAS $5B00, $9B00 and PATBAS $B800 write where $1B00 and $3800 would) and the addresses wrap from $3FFF to $0000. Nothing else in VRAM changes. Whatever SCRMOD holds (0, 1, 2, 3, $77 with either sprite size; 4, $81); ATRBAS / PATBAS, not the screen-table cells, give the places in every mode measured. | 60 | ✓ | ✓ |
-| **R-CS-R1** VDP register R#1 := RG1SAV, as the VDP holds it (bit 2 reads 0: RG1SAV $A4; bits 7-5 as they are: $82, $A4, $88; bit 7 clear: $60); the other registers keep their values, and RG0SAV-RG7SAV, SCRMOD and FORCLR / BAKCLR / BDRCLR are not changed. | 62 | ✓ | ✓ |
-| **R-CS-REGS** On return A = FORCLR, E = FORCLR, D kept; BC = $0020 (8 x 8) or $0080 (16 x 16); HL = ATRBAS + $80, just past the table; F: for 16 x 16 sprites $95, one value; for 8 x 8 bits 5 and 3 are RG1SAV's bits 7 and 5 (as GSPSIZ leaves them: $E0 gives $28, $88 $20) and the rest clear -- whatever F was on entry. IX and IY are kept. | 62 | ✓ | ✓ |
-| **R-CS-EI** Interrupts are on after the call, whether they were on or off before it. | 62 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Differences from the reference
-
-None measured: every rule holds on zerobas.
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xclr.out](../../evidence/AE_m1on2/xclr.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| **R-CS-VRAM** | SCRMOD 4, $77, $81: the tables are written for sprite mode 2 (BC $0000, HL = ATRBAS − $200 on return); the bases are not taken AND $3FFF and do not wrap (ATRBAS $5B00 / $9B00, PATBAS $B800; ATRBAS $3FC0 with PATBAS $3C00) [M] | the same; and in SCREEN 0 nothing is written: BC = RG1SAV·256 + 1, DE and HL as they went in [M] |
-| **R-CS-REGS** | A $40, F $00; BC, DE, HL as stated (SCRMOD 0-3) [M] | the same [M] |
-| ACPAGE not 0 | clears in the active page, in every mode [M] (xacpg; [the MSX1 calls with ACPAGE not 0](../msx2/main/README.md#the-shared-vram-address-matrix)) | the same [M] |
-| every other rule | holds [M] | holds [M] |
-
-Machine differences, not the call's: the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM (R-CS-R1's register reads without bit 7).
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xclr.out](../../evidence/AE_trall/xclr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** An interrupt arriving during the call once it has set R#1's interrupt bit (the status is
-  read just before the call, so none is pending at entry).
-- **[A]** Whether the call turns interrupts off and on again inside (the state is read after it).
-- **[A]** RG1SAV with bit 7 clear: case 55 ($60) shows R#1 written before the VRAM writes -- its VRAM
-  no longer matches the 16 KB model -- so they go through the TMS9918's 4 KB addressing, whose
-  mapping the model does not reproduce; that case's VRAM is not compared (the group `XC4`). Where
-  among the VRAM writes R#1 is written (a VDP R#1 preset with bit 7 clear and RG1SAV $E0 would
-  tell); every case enters with VDP R#1 $80. SCRMOD values other than those measured; SCRMOD 4 and
-  $81 only with the default tables and 8 x 8 sprites.
-- **[A]** For 8 x 8 sprites, where F's S, Z and P/V come from: no case has RG1SAV bits 7 and 5 both
-  clear.
-- **[A]** RAM other than the cells recorded; VRAM writes that keep every block's sum outside the
-  three windows (the read-back compares sums there).
-- **[A]** A write that leaves VRAM block 1 ($0400-$07FF) all zero: the probe's fill sums to $0000
-  there, as a cleared block would, so the block sums cannot show it.
-- **[A]** The alternate registers and SP; the time it takes.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-[CLRSPR](CLRSPR.md) and [CHGCLR](CHGCLR.md), measured by the same probe; [CALPAT](CALPAT.md) /
-[CALATR](CALATR.md), which compute from the same cells; [screen modes](../concepts/screen-modes.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0069.

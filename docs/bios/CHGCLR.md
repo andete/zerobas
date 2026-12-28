@@ -5,33 +5,99 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CHGCLR` ($0062) — set the screen colours
 
-> **Spec:** FINAL (2026-11-18), the core rules: the fourth test-writer review found no new behaviour; its
-> items are combinations, open below (§7's small-call stop). Measured on the VG-8020, alone and with a disk
-> interface, with the VDP's registers read back by the emulator's debugger after every call.
+`CHGCLR` shows the colours that are in the work area. BASIC's `COLOR` puts them there and then calls it.
 
-## Summary
+```
+        LD   HL,$F3E9
+        LD   (HL),15    ; FORCLR: white
+        INC  HL
+        LD   (HL),4     ; BAKCLR: dark blue
+        INC  HL
+        LD   (HL),4     ; BDRCLR
+        CALL $0062
+```
 
-`CHGCLR` puts the colour cells on the screen:
-- in SCREEN 0 -- when SCRMOD - 1 is negative as a signed byte: SCRMOD 0, and $81-$FF ($81 and $FF
-  measured) -- VDP register R#7 and RG7SAV := (FORCLR x 16) OR BAKCLR, the text and background
-  colours;
-- for any other SCRMOD (1, 2, 3, 4, $10, $77, $80 measured) they := BDRCLR, the border colour;
-- in SCREEN 1 it also fills the 32-byte colour table at T32COL ($F3BF, AND $3FFF, wrapping) with
-  (FORCLR x 16) OR BAKCLR.
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Uses** | `FORCLR`, `BAKCLR` and `BDRCLR` (`$F3E9`-`$F3EB`): the colours of the text, its background and the border; `SCRMOD`: the screen mode |
 
-Colours over 15 are used as they are, and FORCLR is shifted, not rotated ($1F with BAKCLR 0 gives
-$F0). It writes nothing else and returns with interrupts **on**.
+| Mode | What changes |
+|---|---|
+| SCREEN 0 | the colours of the text and the background, which is also the border |
+| SCREEN 1 | the border, and the text and background colour of all characters |
+| SCREEN 2, 3 | only the border |
 
-zerobas sets the same registers and VRAM, SCRMOD $81 and $FF included (D-CHGCLRMODE, 2026-11-20, vdp-calls, now in C-BIOS). It
-returns other registers: DE on every path, F on the SCREEN 0 / 1 paths and where the entry
-carry is set, A and HL outside SCREEN 0 / 1 (below).
+The colours are not checked: a value above 15 changes the neighbouring colour too.
 
-## The specification
+## Differences from the reference
+
+The screen is the same. DE, F and, outside SCREEN 0 and 1, A and HL return other values (rule R-CC-REGS, D-CLRREGS). They are not documented.
+
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xclr.out](../../evidence/AE_m1on2/xclr.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| **R-CC-REGS** | the SCREEN 1 path returns F $42; A, BC, HL as stated | the same; and the SCREEN 0 path returns F $00, not $A4 |
+| **R-CC-VRAM** | holds, but T32COL $FFFF is not decided: after it the probe's 16 KB reads see none of its own fill | the same |
+| every other rule | holds -- colours over 15 used as they are ($1A / $25 give $A5) | holds |
+
+Machine differences, not the call's: the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM (R-CC-R7's R#1 reads without bit 7).
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xclr.out](../../evidence/AE_trall/xclr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- A call made with R#1's interrupt bit set (the probe's preset has it clear; CHGCLR does not
+  write R#1), and the SCREEN 1 fill with R#1's bit 7 clear (4 KB addressing).
+- Whether the call turns interrupts off and on again inside (the state is read after it).
+- SCRMOD values other than those measured. For SCRMOD $81 / $FF the colour byte equals the
+  probe's R#7 preset ($F4), so R#7 is seen only through RG7SAV there; in SCRMOD 4, $10, $77 and $80
+  BDRCLR is 7, the same as the R#6 preset, so a stray R#6 write would not show.
+- RAM other than the cells recorded; VRAM writes that keep every block's sum outside the
+  three windows (the read-back compares sums there).
+- A write that leaves VRAM block 1 ($0400-$07FF) all zero: the probe's fill sums to $0000
+  there, as a cleared block would, so the block sums cannot show it.
+- The alternate registers and SP; the time it takes.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+[CLRSPR](CLRSPR.md) and [CHGCLR](CHGCLR.md), measured by the same probe; [CALPAT](CALPAT.md) /
+[CALATR](CALATR.md), which compute from the same cells; [screen modes](../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xchgclr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xchgclr_rules.py --write` -->
+
+**4 rules; 4 hold on the reference. Of the 864 recorded outputs (each case's cursor, cells, A, table entries ...): 864 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. CHGCLR ($0062): set the screen colours
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-CC-R7** VDP register R#7 and RG7SAV := (FORCLR x 16) OR BAKCLR, as a byte, when SCRMOD - 1 is negative as a signed byte -- SCRMOD 0, $81, $FF; BDRCLR otherwise -- SCRMOD 1, 2, 3, 4, $10, $77, $80. Colours over 15 are used as they are (FORCLR $10, BAKCLR $25 give $25, not $05; FORCLR $1F, BAKCLR 0 give $F0 -- a shift, not a rotate; BDRCLR $3C). The other registers, RG0SAV-RG6SAV, SCRMOD and the colour cells are not changed. | 54 | ✓ | ✓ |
+| **R-CC-VRAM** In SCREEN 1 (SCRMOD 1) the 32-byte colour table at T32COL ($F3BF) := (FORCLR x 16) OR BAKCLR, T32COL taken AND $3FFF and the 32 bytes wrapping from $3FFF to $0000 (T32COL $FFFF); in the other modes VRAM is not written. T32COL, not RG3SAV, gives the place. | 54 | ✓ | ✓ |
+| **R-CC-REGS** On return, on the SCREEN 0 path: A = R#7's new value, F = $A4 (whatever the colour byte: $F4, $A5, $FF, $25, $12), BC = $0007, HL = $F3EA, DE kept; in SCREEN 1: A = the colour byte, F its flags as an OR leaves them, BC = 0, HL = T32COL, DE kept; in the other modes A = SCRMOD - 1 with F as DEC A leaves it (the half-borrow at $10, the overflow at $80) and the entry carry kept, BC = $0007, DE and HL kept. IX and IY are kept. | 54 | ✓ | ✗ 54: XC N12, XC N13, XC N14, XC N15, XC N16, XC N17 … (+48) |
+| **R-CC-EI** Interrupts are on after the call, whether they were on or off before it. | 54 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
 
 References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-**Evidence.** **[XC rNN]**: case `NN` of the XCLR probe, run 5, on row `r`, both rows in
+**[XC rNN]**: case `NN` of the XCLR probe, run 5, on row `r`, both rows in
 [`evidence/XCLR_run5.out`](../../evidence/XCLR_run5.out) (the two rows recorded the same bytes).
 `probes/bios/spec/xclr.asm` documents the presets, the case table and the 128-byte record:
 - Before each case the probe sets, by hand: the 20 screen-table cells to the published defaults
@@ -59,65 +125,3 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
   T32COL $FFFF, wrapping; SCRMOD 2 / 3 with the markers apart from entry F); round 5 adds CLRSPR
   53-55 (SCRMOD 4 and $81; RG1SAV $60, bit 7 clear) and CHGCLR 56-57 (FORCLR $1F, BAKCLR 0, in
   SCREEN 0 and 1).
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xchgclr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xchgclr_rules.py --write` -->
-
-**4 rules; 4 hold on the reference. Of the 864 recorded outputs (each case's cursor, cells, A, table entries ...): 864 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. CHGCLR ($0062): set the screen colours
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-CC-R7** VDP register R#7 and RG7SAV := (FORCLR x 16) OR BAKCLR, as a byte, when SCRMOD - 1 is negative as a signed byte -- SCRMOD 0, $81, $FF; BDRCLR otherwise -- SCRMOD 1, 2, 3, 4, $10, $77, $80. Colours over 15 are used as they are (FORCLR $10, BAKCLR $25 give $25, not $05; FORCLR $1F, BAKCLR 0 give $F0 -- a shift, not a rotate; BDRCLR $3C). The other registers, RG0SAV-RG6SAV, SCRMOD and the colour cells are not changed. | 54 | ✓ | ✓ |
-| **R-CC-VRAM** In SCREEN 1 (SCRMOD 1) the 32-byte colour table at T32COL ($F3BF) := (FORCLR x 16) OR BAKCLR, T32COL taken AND $3FFF and the 32 bytes wrapping from $3FFF to $0000 (T32COL $FFFF); in the other modes VRAM is not written. T32COL, not RG3SAV, gives the place. | 54 | ✓ | ✓ |
-| **R-CC-REGS** On return, on the SCREEN 0 path: A = R#7's new value, F = $A4 (whatever the colour byte: $F4, $A5, $FF, $25, $12), BC = $0007, HL = $F3EA, DE kept; in SCREEN 1: A = the colour byte, F its flags as an OR leaves them, BC = 0, HL = T32COL, DE kept; in the other modes A = SCRMOD - 1 with F as DEC A leaves it (the half-borrow at $10, the overflow at $80) and the entry carry kept, BC = $0007, DE and HL kept. IX and IY are kept. | 54 | ✓ | ✗ 54: XC N12, XC N13, XC N14, XC N15, XC N16, XC N17 … (+48) |
-| **R-CC-EI** Interrupts are on after the call, whether they were on or off before it. | 54 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Differences from the reference
-
-| TODO item | rules zerobas fails |
-|---|---|
-| **D-CLRREGS** (zerobas returns another DE everywhere -- D = SCRMOD - 1, E the colour byte; another F on the SCREEN 0 / 1 paths and, in the other modes, where the entry carry is set; and outside SCREEN 0 / 1 A = BDRCLR and HL $F3EB) | R-CC-REGS |
-
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xclr.out](../../evidence/AE_m1on2/xclr.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| **R-CC-REGS** | the SCREEN 1 path returns F $42; A, BC, HL as stated [M] | the same; and the SCREEN 0 path returns F $00, not $A4 [M] |
-| **R-CC-VRAM** | holds, but T32COL $FFFF is not decided: after it the probe's 16 KB reads see none of its own fill [M] | the same [M] |
-| every other rule | holds [M] -- colours over 15 used as they are ($1A / $25 give $A5) | holds [M] |
-
-Machine differences, not the call's: the V9938 holds other register bits than the TMS9918 (R#1 has no bit 7, the 4 / 16 KB bit: the preset $C0 reads $40; R#0 keeps $7E, R#2 $7F, R#4 and R#6 $3F, R#5 all 8) and has 128 KB of VRAM (R-CC-R7's R#1 reads without bit 7).
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xclr.out](../../evidence/AE_trall/xclr.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** A call made with R#1's interrupt bit set (the probe's preset has it clear; CHGCLR does not
-  write R#1), and the SCREEN 1 fill with R#1's bit 7 clear (4 KB addressing).
-- **[A]** Whether the call turns interrupts off and on again inside (the state is read after it).
-- **[A]** SCRMOD values other than those measured. For SCRMOD $81 / $FF the colour byte equals the
-  probe's R#7 preset ($F4), so R#7 is seen only through RG7SAV there; in SCRMOD 4, $10, $77 and $80
-  BDRCLR is 7, the same as the R#6 preset, so a stray R#6 write would not show.
-- **[A]** RAM other than the cells recorded; VRAM writes that keep every block's sum outside the
-  three windows (the read-back compares sums there).
-- **[A]** A write that leaves VRAM block 1 ($0400-$07FF) all zero: the probe's fill sums to $0000
-  there, as a cleared block would, so the block sums cannot show it.
-- **[A]** The alternate registers and SP; the time it takes.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-[CLRSPR](CLRSPR.md) and [CHGCLR](CHGCLR.md), measured by the same probe; [CALPAT](CALPAT.md) /
-[CALATR](CALATR.md), which compute from the same cells; [screen modes](../concepts/screen-modes.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0062.

@@ -531,11 +531,11 @@ evidence/AE_loadr_files_ref.out	79d936670f05				unknown
 evidence/AE_loadregs.out	5379f3899cd6	evidence/loadregs_probe.py		National_CF-3300	stated	file
 evidence/AE_loadspeed.out	5379f3899cd6	evidence/loadspeed_probe.py		National_CF-3300	stated	file
 evidence/AE_m1_fatwb.out	4e5edb136fc9	copytime_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
-evidence/AE_m1on2/b1text.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITXT.md
+evidence/AE_m1on2/b1text.out	a074f8638142				unknown	
 evidence/AE_m1on2/b2vdp.out	a074f8638142				unknown	
 evidence/AE_m1on2/b3int.out	a074f8638142				unknown	
 evidence/AE_m1on2/b4input.out	a074f8638142				unknown	
-evidence/AE_m1on2/b5sound.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/WRTPSG.md
+evidence/AE_m1on2/b5sound.out	a074f8638142				unknown	
 evidence/AE_m1on2/b6slots.out	a074f8638142				unknown	
 evidence/AE_m1on2/b7tape.out	a074f8638142				unknown	
 evidence/AE_m1on2/b8save.out	a074f8638142				unknown	
@@ -565,10 +565,10 @@ evidence/AE_m1on2/xbrec3.out	a074f8638142	probes/bios/biosl_run.py			inferred	ci
 evidence/AE_m1on2/xbsys1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bdos/SYSTEM.md
 evidence/AE_m1on2/xbsys2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bdos/SYSTEM.md
 evidence/AE_m1on2/xbsys3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bdos/SYSTEM.md
-evidence/AE_m1on2/xcalslt.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CALBAS.md
-evidence/AE_m1on2/xchg.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CHGET.md
-evidence/AE_m1on2/xchg2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CHGET.md
-evidence/AE_m1on2/xchgw.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CHGET.md
+evidence/AE_m1on2/xcalslt.out	a074f8638142				unknown	
+evidence/AE_m1on2/xchg.out	a074f8638142				unknown	
+evidence/AE_m1on2/xchg2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xchgw.out	a074f8638142				unknown	
 evidence/AE_m1on2/xchoice1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/CHOICE.md
 evidence/AE_m1on2/xchoice2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/CHOICE.md
 evidence/AE_m1on2/xchput.out	a074f8638142				unknown	
@@ -576,13 +576,13 @@ evidence/AE_m1on2/xchput2.out	a074f8638142				unknown
 evidence/AE_m1on2/xchput3.out	a074f8638142				unknown	
 evidence/AE_m1on2/xchput4.out	a074f8638142				unknown	
 evidence/AE_m1on2/xchput5.out	a074f8638142				unknown	
-evidence/AE_m1on2/xchrgtr.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CHRGTR.md
-evidence/AE_m1on2/xchrgtr2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CHRGTR.md
-evidence/AE_m1on2/xclr.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CHGCLR.md
-evidence/AE_m1on2/xcls.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CLS.md
-evidence/AE_m1on2/xcnv.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CNVCHR.md
-evidence/AE_m1on2/xcnv2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CNVCHR.md
-evidence/AE_m1on2/xdcompr.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/DCOMPR.md
+evidence/AE_m1on2/xchrgtr.out	a074f8638142				unknown	
+evidence/AE_m1on2/xchrgtr2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xclr.out	a074f8638142				unknown	
+evidence/AE_m1on2/xcls.out	a074f8638142				unknown	
+evidence/AE_m1on2/xcnv.out	a074f8638142				unknown	
+evidence/AE_m1on2/xcnv2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xdcompr.out	a074f8638142				unknown	
 evidence/AE_m1on2/xdent1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKCHG.md
 evidence/AE_m1on2/xdent2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKCHG.md
 evidence/AE_m1on2/xdent3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKCHG.md
@@ -594,80 +594,80 @@ evidence/AE_m1on2/xdfmt1.out	a074f8638142	probes/bios/biosl_run.py			inferred	ci
 evidence/AE_m1on2/xdfmt2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKFMT.md
 evidence/AE_m1on2/xdfmt3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKFMT.md
 evidence/AE_m1on2/xdrvtbl.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKIO.md
-evidence/AE_m1on2/xdsk1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PHYDIO.md
-evidence/AE_m1on2/xdsk2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PHYDIO.md
-evidence/AE_m1on2/xdsk3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PHYDIO.md
-evidence/AE_m1on2/xdsk4.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PHYDIO.md
-evidence/AE_m1on2/xdsk5.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PHYDIO.md
-evidence/AE_m1on2/xdsk6.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PHYDIO.md
+evidence/AE_m1on2/xdsk1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKIO.md
+evidence/AE_m1on2/xdsk2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xdsk3.out	a074f8638142				unknown	
+evidence/AE_m1on2/xdsk4.out	a074f8638142				unknown	
+evidence/AE_m1on2/xdsk5.out	a074f8638142				unknown	
+evidence/AE_m1on2/xdsk6.out	a074f8638142				unknown	
 evidence/AE_m1on2/xdskio1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKIO.md
 evidence/AE_m1on2/xdskio2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKIO.md
 evidence/AE_m1on2/xdskio2p.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKIO.md
-evidence/AE_m1on2/xenaslt.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/ENASLT.md
+evidence/AE_m1on2/xenaslt.out	a074f8638142				unknown	
 evidence/AE_m1on2/xenaslt2.out	a074f8638142				unknown	
-evidence/AE_m1on2/xfnk.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INIFNK.md
-evidence/AE_m1on2/xfnk2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INIFNK.md
-evidence/AE_m1on2/xfnk3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INIFNK.md
-evidence/AE_m1on2/xfsw.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/DSPFNK.md
-evidence/AE_m1on2/xgetypr.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/GETYPR.md
-evidence/AE_m1on2/xgfx1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/FETCHC.md
-evidence/AE_m1on2/xgfx2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/DOWNC.md
-evidence/AE_m1on2/xgfx3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/NSETCX.md
-evidence/AE_m1on2/xgfx4.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/SCALXY.md
-evidence/AE_m1on2/xgfx5.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/GRPPRT.md
-evidence/AE_m1on2/xgfx5b.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/GRPPRT.md
-evidence/AE_m1on2/xgfx6.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PNTINI.md
-evidence/AE_m1on2/xinig.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CHGMOD.md
-evidence/AE_m1on2/xinit.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITXT.md
-evidence/AE_m1on2/xinit3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITXT.md
-evidence/AE_m1on2/xinit4.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITXT.md
-evidence/AE_m1on2/xinitio.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITIO.md
-evidence/AE_m1on2/xinitio2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITIO.md
-evidence/AE_m1on2/xinitio3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITIO.md
-evidence/AE_m1on2/xinitio4.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITIO.md
-evidence/AE_m1on2/xinitio5.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITIO.md
-evidence/AE_m1on2/xinitio6.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITIO.md
-evidence/AE_m1on2/xinitio7.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/INITIO.md
-evidence/AE_m1on2/xinp1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/BREAKX.md
-evidence/AE_m1on2/xkey.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/DSPFNK.md
-evidence/AE_m1on2/xlin.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PINLIN.md
-evidence/AE_m1on2/xlin2a.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PINLIN.md
-evidence/AE_m1on2/xlin2b.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PINLIN.md
-evidence/AE_m1on2/xlin2c.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PINLIN.md
-evidence/AE_m1on2/xlin3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PINLIN.md
-evidence/AE_m1on2/xlin4.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PINLIN.md
-evidence/AE_m1on2/xlin5.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PINLIN.md
-evidence/AE_m1on2/xlin6.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/PINLIN.md
-evidence/AE_m1on2/xlpt.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/LPTOUT.md
-evidence/AE_m1on2/xlpt2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/LPTSTT.md
-evidence/AE_m1on2/xlpt3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/LPTOUT.md
-evidence/AE_m1on2/xoutdlp.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/OUTDLP.md
-evidence/AE_m1on2/xoutdo.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/ISFLIO.md
-evidence/AE_m1on2/xrdslt.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/RDSLT.md
+evidence/AE_m1on2/xfnk.out	a074f8638142				unknown	
+evidence/AE_m1on2/xfnk2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xfnk3.out	a074f8638142				unknown	
+evidence/AE_m1on2/xfsw.out	a074f8638142				unknown	
+evidence/AE_m1on2/xgetypr.out	a074f8638142				unknown	
+evidence/AE_m1on2/xgfx1.out	a074f8638142				unknown	
+evidence/AE_m1on2/xgfx2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xgfx3.out	a074f8638142				unknown	
+evidence/AE_m1on2/xgfx4.out	a074f8638142				unknown	
+evidence/AE_m1on2/xgfx5.out	a074f8638142				unknown	
+evidence/AE_m1on2/xgfx5b.out	a074f8638142				unknown	
+evidence/AE_m1on2/xgfx6.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinig.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinit.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinit3.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinit4.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinitio.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinitio2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinitio3.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinitio4.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinitio5.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinitio6.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinitio7.out	a074f8638142				unknown	
+evidence/AE_m1on2/xinp1.out	a074f8638142				unknown	
+evidence/AE_m1on2/xkey.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlin.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlin2a.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlin2b.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlin2c.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlin3.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlin4.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlin5.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlin6.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlpt.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlpt2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xlpt3.out	a074f8638142				unknown	
+evidence/AE_m1on2/xoutdlp.out	a074f8638142				unknown	
+evidence/AE_m1on2/xoutdo.out	a074f8638142				unknown	
+evidence/AE_m1on2/xrdslt.out	a074f8638142				unknown	
 evidence/AE_m1on2/xrdslt2.out	a074f8638142				unknown	
 evidence/AE_m1on2/xrrnd1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bdos/BLOCKS.md
-evidence/AE_m1on2/xrslreg.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/RSLREG.md
-evidence/AE_m1on2/xscank.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/SCANR.md
-evidence/AE_m1on2/xscr.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CLS.md
-evidence/AE_m1on2/xscr3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CLS.md
-evidence/AE_m1on2/xscr4.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CLS.md
-evidence/AE_m1on2/xscr5.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CLS.md
-evidence/AE_m1on2/xset.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/SETGRP.md
-evidence/AE_m1on2/xsetw.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/SETWRT.md
-evidence/AE_m1on2/xsnd1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/BEEP.md
-evidence/AE_m1on2/xsnd1b.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/BEEP.md
-evidence/AE_m1on2/xspr.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/CALATR.md
-evidence/AE_m1on2/xsynchr.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/SYNCHR.md
-evidence/AE_m1on2/xsynchr2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/SYNCHR.md
-evidence/AE_m1on2/xtap1.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/STMOTR.md
-evidence/AE_m1on2/xtap2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/STMOTR.md
-evidence/AE_m1on2/xtap3.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/STMOTR.md
-evidence/AE_m1on2/xtap4.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/STMOTR.md
-evidence/AE_m1on2/xtap5.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/STMOTR.md
-evidence/AE_m1on2/xtot.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/TOTEXT.md
-evidence/AE_m1on2/xtot2.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/TOTEXT.md
-evidence/AE_m1on2/xvdpreg.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/DISSCR.md
-evidence/AE_m1on2/xvram.out	a074f8638142	probes/bios/biosl_run.py			inferred	cite:docs/bios/FILVRM.md
+evidence/AE_m1on2/xrslreg.out	a074f8638142				unknown	
+evidence/AE_m1on2/xscank.out	a074f8638142				unknown	
+evidence/AE_m1on2/xscr.out	a074f8638142				unknown	
+evidence/AE_m1on2/xscr3.out	a074f8638142				unknown	
+evidence/AE_m1on2/xscr4.out	a074f8638142				unknown	
+evidence/AE_m1on2/xscr5.out	a074f8638142				unknown	
+evidence/AE_m1on2/xset.out	a074f8638142				unknown	
+evidence/AE_m1on2/xsetw.out	a074f8638142				unknown	
+evidence/AE_m1on2/xsnd1.out	a074f8638142				unknown	
+evidence/AE_m1on2/xsnd1b.out	a074f8638142				unknown	
+evidence/AE_m1on2/xspr.out	a074f8638142				unknown	
+evidence/AE_m1on2/xsynchr.out	a074f8638142				unknown	
+evidence/AE_m1on2/xsynchr2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xtap1.out	a074f8638142				unknown	
+evidence/AE_m1on2/xtap2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xtap3.out	a074f8638142				unknown	
+evidence/AE_m1on2/xtap4.out	a074f8638142				unknown	
+evidence/AE_m1on2/xtap5.out	a074f8638142				unknown	
+evidence/AE_m1on2/xtot.out	a074f8638142				unknown	
+evidence/AE_m1on2/xtot2.out	a074f8638142				unknown	
+evidence/AE_m1on2/xvdpreg.out	a074f8638142				unknown	
+evidence/AE_m1on2/xvram.out	a074f8638142				unknown	
 evidence/AE_m1on2_vgdisk_xdfmt.out	d6472ae1c8c8	probes/bios/biosl_run.py			inferred	cite:docs/disk/DSKFMT.md
 evidence/AE_m2_dirty.out	4e5edb136fc9	m2dirty_probe.py			inferred	cite:todo/done/D-COPYSLOW.md
 evidence/AE_m2h_diskcorpus.out	742324436ba2				unknown	
@@ -1575,7 +1575,7 @@ evidence/CR_knife.out	634bab2230b1				unknown
 evidence/CR_run1.out	634bab2230b1				unknown	
 evidence/CSL_run1.out	c02b01fcf77e				unknown	
 evidence/CV_grphed2.out	2ea04302bfe3				unknown	
-evidence/CV_grphed3.out	fc3534508b66	make grphed-acceptance			inferred	cite:docs/bios/DSPFNK.md
+evidence/CV_grphed3.out	fc3534508b66				unknown	
 evidence/CV_grphed_dspfnk.out	fc3534508b66				unknown	
 evidence/CV_grphed_keyoff.out	fc3534508b66				unknown	
 evidence/CV_run3.out	2ea04302bfe3				unknown	

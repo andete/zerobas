@@ -5,90 +5,97 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PHYDIO` ($0144) — read or write physical disk sectors
 
-> **Spec:** FINAL (2026-11-22), the core rule: review pass 5 found no new behaviour and no unpinned core
-> rule, only combinations of measured rules (now [A] below) and three citations, fixed (docs/spec-method.md
-> §7, the small-call stop). Six measured rounds; rounds 3-6 answer passes 1-4 (evidence/PHYDIO_review1.md
-> to review5.md: the geometry model, the 8-bit side-and-track count, the 16-bit refusal). Measured on the VG-8020, alone and with an NMS 1200 disk interface.
+`PHYDIO` reads or writes sectors of a disk directly, without looking at files. The BIOS passes the call to the disk ROM; on a machine without one it does nothing.
 
-## Summary
+```
+        XOR  A          ; drive A:, and carry clear: read
+        LD   BC,$01F9   ; one sector, a double-sided 720 KB disk
+        LD   DE,0       ; sector 0
+        LD   HL,$C000
+        CALL $0144
+```
 
-`PHYDIO` is the BIOS's door to the disk interface: it passes the call on through the hook H.PHYD
-($FFA7), which a disk interface fills at start-up. With no interface the hook is a bare `RET`, and the
-call changes nothing. With one, it reads (carry clear) or writes (carry set) B physical sectors of
-drive A, starting at sector DE, from or to memory at HL; C is the media byte, and it names the
-disk's geometry: $F9 2 sides x 9 sectors x 80 tracks, $F8 1 x 9 x 80, $FA 1 x 8 x 80, $FF 2 x 8 x 40
-(the standard formats). A sector number is a place on that disk -- track = sector / (sides x sectors
-per track), then side, then sector -- and a track number at or past the media's count is past the
-end. The side-and-track count (sector / sectors per track) is kept in 8 bits, so some sector numbers
-far past the end wrap back onto the disk ($0900 and $1200 read the boot sector with $F9); a transfer
-whose last sector does not fit in 16 bits is refused before any sector. Sectors go in order across sides and tracks, and a write
-takes its data from HL. B 0 starts the sector count at 0, counting down in 8 bits (after one sector it
-reads $FF); how far it runs is not measured.
+| | |
+|---|---|
+| **In** | Carry: clear to read, set to write. A: the drive, 0 for A:. B: how many sectors. C: the kind of disk. DE: the first sector. HL: the address in RAM |
+| **Out** | Carry: clear when all went well; set after an error, with the code in A and in B how many sectors are left. Whether interrupts are on afterwards depends on the drive |
+| **Kept** | HL |
 
-A good transfer returns A 0, F $42 and B 0, C $3C ($32 on the NMS 1200), D 0 and E the entry F (D is the
-entry A or a constant: A was 0 throughout); HL is kept. A
-failure returns an error code in A with the carry set and B the sectors not transferred: 2 for a read
-past the disk's last sector, 8 for a write past it (the sectors before the end are transferred first;
-the CF-3300 then leaves B the count as entered), 12 for a media byte the interface does not take ($00,
-$32, $80, $F0, $F7: checked before the sector, on a read and on a write). Interrupts are off after the
-call. The CF-3300 gives a $FF disk 80 tracks where the NMS 1200 gives 40.
+| C | Disk |
+|---|---|
+| `$F8` | one side, 80 tracks of 9 sectors (360 KB) |
+| `$F9` | two sides, 80 tracks of 9 sectors (720 KB) |
+| `$FA` | one side, 80 tracks of 8 sectors |
+| `$FF` | two sides, 40 tracks of 8 sectors |
 
-zerobas does the same: its diskless build as the VG-8020 alone, its disk build as the CF-3300 in all 73
-cases (row C).
+| Error in A | |
+|---|---|
+| 2 | read past the end of the disk |
+| 8 | write past the end of the disk |
+| 12 | a kind of disk that the drive does not know |
 
-**A third interface.** The NMS 8250's built-in drive (MSX2; rows E, evidence/XDSK1_nms8250.out to XDSK6_nms8250.out) moves the
-same bytes and answers the same A, F and B in every case but two kinds: it refuses media byte $FF (A 12, as an
-unknown byte), and the first call after start-up, a track-1 read, got track 0's sector (R-PD-FIRSTE). Its C,
-DE and interrupt state after the call (ON) are its own.
+The sectors before the end are transferred first. The machines do not agree on everything here. The CF-3300 gives a `$FF` disk 80 tracks, the NMS 1200 disk interface gives it 40, and
+the NMS 8250 refuses it. The FS-A1WSX reports 12 for a read or a write past the end. Sector numbers far past the end can come out on the disk again, so check them first.
 
-## The specification
+## Differences from the reference
 
-References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`), and the National CF-3300 with its own drive (row `C`). Ours: the C-BIOS repack, diskless on
-row `N`, the disk build on `C` -- the interface the disk build follows where they part (C $3C, B after a
-write past the disk, the $FF geometry). Rows `D` and `E` are reference-only: each rule is checked on them,
-zerobas is not judged there.
+None from the CF-3300, in all 73 cases. Without a drive zerobas does as the VG-8020 without one.
 
-**Evidence.** **[XP rNN]**: case `NN` on row `r` -- cases 00-10 from the XDSK1 probe, run 2
-([`evidence/XDSK1_run2.out`](../../evidence/XDSK1_run2.out)), cases 11-19 from XDSK2, run 1
-([`evidence/XDSK2_run1.out`](../../evidence/XDSK2_run1.out)), cases 20-36 from XDSK3, run 2
-([`evidence/XDSK3_run2.out`](../../evidence/XDSK3_run2.out)), cases 38-53 from XDSK4, run 1
-([`evidence/XDSK4_run1.out`](../../evidence/XDSK4_run1.out)), cases 54-68 from XDSK5, run 2
-([`evidence/XDSK5_run2.out`](../../evidence/XDSK5_run2.out); run 1,
-[`XDSK5_run1.out`](../../evidence/XDSK5_run1.out), lacked case 68), cases 69-73 from XDSK6, run 1
-([`evidence/XDSK6_run1.out`](../../evidence/XDSK6_run1.out)). `probes/bios/spec/xdsk1.asm` to
-`xdsk6.asm` document the frame, the case tables and the 14-byte record. **Re-run 2026-12-03** on the then current
-build, both rows (`XDSK1_run1203.out` .. `XDSK6_run1203.out` in `evidence/`): the tables below are rendered from
-those (round 6 from `XDSK6_wrap.out`, re-run after D-PHYDIOWRAP16's fix); the reference's readings are the same as the
-runs above, zerobas's moved (D-PHYDIOPAST, D-PHYDIOWRAP16 fixed). **Re-run 2026-12-21** after D-PHYDIOREGS,
-D-PHYDIOB0 and D-PHYDIOGEOM: rows N and D in `XDSK1_run1221.out` .. `XDSK6_run1221.out`, row C in
-`XDSK1_cf3300.out` .. `XDSK6_cf3300.out` (`biosl_run.py --row cf3300`, all six ALL SAME); the tables below are
-rendered from those:
-- The probe is a 16 KB "AB" cartridge whose INIT only hooks H.STKE: a disk interface in a later slot is
-  initialised after it, and H.STKE runs once every ROM has been. Drive A holds a fresh copy of the
-  generated empty 720 KB disk (`disk/empty720.dsk`), the same image on both machines.
-- Each case fills the 1 KB buffer with $E5 (or, for a write, 256 pairs `$77 + n, -n` then $E5), sets A
-  (always 0, drive A: another drive would ask for a disk), F (bit 0, the carry: write), B, C, DE, HL
-  and the interrupt state, calls PHYDIO, and records A, F, B, C, D, E, H, L, the interrupt state
-  (read twice), the buffer's 16-bit sum and its bytes +0 and +512.
-- Round 1 (00-10) runs on one disk in order: case 06 writes sector 1439, so 07 and 10 read the pattern
-  back from there (08 and 09 read sector 0). Round 2 (11-19) starts from a fresh copy. Case 04 (B 0) started at sector 0 in run 1, and the
-  VG-8020 + NMS 1200 never returned (256 sectors read over the probe); run 2 starts it at 1439.
-- Round 3 (20-36) starts from a fresh copy; case 23 (2 sectors from 1439) writes 1439 and stops at 1440,
-  so 24-36 find the pattern there. Its run 1 ([`XDSK3_run1.out`](../../evidence/XDSK3_run1.out)) had a
-  case 37, a WRITE of B 0 (256 sectors) from 1184: the VG-8020 + NMS 1200 had not returned when the 60 s
-  limit ended the run (never returning and still writing look the same), so it is out.
-- Round 4 (38-53) starts from a fresh copy: case 38 writes sector 9 from $A400 (the pattern) and case 39
-  sector 8 from $A500 (the buffer's bytes +256 to +767: pairs 128-255, then 256 bytes $E5 -- another
-  content), sector 18 stays zero -- so which IMAGE
-  sector a read with $F8 / $FF / $FA reaches shows in the buffer. A case's buffer can differ from its HL
-  (case 39); the record's sum is the buffer's.
-- Round 5 (54-68) starts from a fresh copy and writes three different contents first: sector 9 from $A400,
-  8 from $A500, 18 from $A480, so each later read names the image sector it reached (its sum and two bytes
-  differ for each).
-- Round 6 (69-73) starts from a fresh copy: case 69 writes sector 18 from $A480, then $FF sector 16
-  (track 1) and $F8 sector 1152 (track 128 of a one-sided disk), a refused-media write past the end, and
-  2 sectors from $FFFF.
+## On later generations (MSX2, MSX2+)
+
+The same cases on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM ([evidence/AE_m1on2/xdsk1.out](../../evidence/AE_m1on2/xdsk1.out), [evidence/AE_m1on2/xdsk2.out](../../evidence/AE_m1on2/xdsk2.out), [evidence/AE_m1on2/xdsk3.out](../../evidence/AE_m1on2/xdsk3.out), [evidence/AE_m1on2/xdsk4.out](../../evidence/AE_m1on2/xdsk4.out), [evidence/AE_m1on2/xdsk5.out](../../evidence/AE_m1on2/xdsk5.out), [evidence/AE_m1on2/xdsk6.out](../../evidence/AE_m1on2/xdsk6.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row E (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
+
+| rule | HB-F900 | NMS 8250 | FS-A1WSX |
+|---|---|---|---|
+| R-PD-READ, R-PD-WRITE, R-PD-FFFF | C $01, the interface's working value | holds (row E) | C $3C, as row E's |
+| R-PD-PAST | media $FF sector 700 (case 49) is READ: A 0, a zero sector | holds (row E) | error **$0C**, F $55, for every read past the end (cases 03, 04, 10, 14, 15, 21, 22, 27, 31, 51, 68, 71); case 49 read, A 0; 2 from $FFFF (case 73) A 0, B 0, 1 KB of zeros |
+| R-PD-WPAST | holds | holds (row E) | error $0C, F $55; B the whole count (2 in case 23, 3 in case 64) |
+| R-PD-DI | interrupts ON after every call | holds (row E: ON) | interrupts ON after every call |
+| every other rule | holds | holds | holds |
+
+R-PD-FIRSTE reproduces on the NMS 8250 (xdsk3 case 20 reads the boot sector again; its 17 records are byte for byte XDSK3_nms8250.out's); the HB-F900 and FS-A1WSX read track 1 there.
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds -- interrupts on after every case, C $3C after a read, $0C / F $55 past the end of the disk; xdsk3 completes on both (it hung on the HB-F900 / NMS 8250) ([AE_trall/xdsk1.out](../../evidence/AE_trall/xdsk1.out), [AE_trall/xdsk2.out](../../evidence/AE_trall/xdsk2.out), [AE_trall/xdsk3.out](../../evidence/AE_trall/xdsk3.out), [AE_trall/xdsk4.out](../../evidence/AE_trall/xdsk4.out), [AE_trall/xdsk5.out](../../evidence/AE_trall/xdsk5.out), [AE_trall/xdsk6.out](../../evidence/AE_trall/xdsk6.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- **** Drive 1 (B:) on a one-drive machine asks for the disk swap when drive A was used last, and waits for a key
+  ([phydrv.out](../../evidence/phydrv.out)). With drive 2 (none) both references end the BASIC program with an error
+  and write nothing; ours returns carry and code 12, as DSKIO does.
+- The media bytes other than
+  those measured ($00 $32 $80 $F0 $F7 refused; $F8 $F9 $FA $FF taken); each geometry's last track
+  exactly ($F8's 79 in / 80 past is measured; $FF tracks 0 and 1 in, 43 / 89 past; $FA sectors 0, 8, 9
+  -- the 40 / 80 tracks for $FF / $FA rest on the formats); a write-protected disk; a disk that is not
+  there; a read error.
+- The geometry for WRITES with a media byte other than $F9; writes to wrapped sector numbers;
+  which zero sector $FFFE / $FFFF reach, and which side / track a wrapped count other than 0 selects
+  ($0909, $0912); the 8-bit wrap with $F8 / $FF / $FA (measured wrapping with $F9; with $F8 only that
+  count 128 does NOT wrap -- 8 bits or more); where
+  a write refused for its media byte might have gone under another geometry (only its own sector was read
+  back); memory just below HL on a read (HL was always the buffer's start).
+- A write of B 0 (256 sectors) -- not finished within 60 s (round 3 run 1): the one case that
+  would show how far B 0's count runs (256, or on until the end); good transfers of 3 or more sectors;
+  writes of more than one sector within the disk; writes with F other than $01 / $FF.
+- Memory at HL other than $A400, $A500 and $8000 (page 1, where the disk ROM itself sits, and
+  page 0); transfers longer than 1 KB (case 15 reads 2 sectors, the whole buffer); memory past HL + 1 KB.
+- Whether D (and C, B on return) depend on the entry A or are constants (A was 0 in every case;
+  A 1 is drive B); A on row N with A other than 0.
+- The 16-bit up-front refusal, measured on one read (2 from $FFFF): on a WRITE (its error code,
+  and whether $FFFF is written); its scope (2 from $FFFE: the last sector $FFFF fits -- read, or refused
+  as "starting past the end"); with B 0 (does the check count 256); its order against the media check.
+- IX, IY, the alternate registers and SP; the work area; the time it takes.
+- The CF-3300 (the second reference).
+
+## Related pages
+
+[The disk concept page](../concepts/disk.md); the BIOS calls in [the index](index.md).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-22)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xphydio_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xphydio_rules.py --write` -->
@@ -111,63 +118,51 @@ rendered from those:
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-| TODO item | rules zerobas fails |
-|---|---|
-| none: the disk build is the CF-3300 in every case (row C); where the NMS 1200 parts from it (C $32, B after a write past the disk, $FF as 40 tracks) row D records it | -- |
+References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
+(row `D`), and the National CF-3300 with its own drive (row `C`). Ours: zerobas, diskless on
+row `N`, the disk build on `C` -- the interface the disk build follows where they part (C $3C, B after a
+write past the disk, the $FF geometry). Rows `D` and `E` are reference-only: each rule is checked on them,
+zerobas is not judged there.
 
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xdsk1.out](../../evidence/AE_m1on2/xdsk1.out), [evidence/AE_m1on2/xdsk2.out](../../evidence/AE_m1on2/xdsk2.out), [evidence/AE_m1on2/xdsk3.out](../../evidence/AE_m1on2/xdsk3.out), [evidence/AE_m1on2/xdsk4.out](../../evidence/AE_m1on2/xdsk4.out), [evidence/AE_m1on2/xdsk5.out](../../evidence/AE_m1on2/xdsk5.out), [evidence/AE_m1on2/xdsk6.out](../../evidence/AE_m1on2/xdsk6.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row E (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
-
-| rule | HB-F900 | NMS 8250 | FS-A1WSX |
-|---|---|---|---|
-| R-PD-READ, R-PD-WRITE, R-PD-FFFF | C $01, the interface's working value [M] | holds (row E) [M] | C $3C, as row E's [M] |
-| R-PD-PAST | media $FF sector 700 (case 49) is READ: A 0, a zero sector [M] | holds (row E) [M] | error **$0C**, F $55, for every read past the end (cases 03, 04, 10, 14, 15, 21, 22, 27, 31, 51, 68, 71); case 49 read, A 0; 2 from $FFFF (case 73) A 0, B 0, 1 KB of zeros [M] |
-| R-PD-WPAST | holds [M] | holds (row E) [M] | error $0C, F $55; B the whole count (2 in case 23, 3 in case 64) [M] |
-| R-PD-DI | interrupts ON after every call [M] | holds (row E: ON) [M] | interrupts ON after every call [M] |
-| every other rule | holds [M] | holds [M] | holds [M] |
-
-R-PD-FIRSTE reproduces on the NMS 8250 (xdsk3 case 20 reads the boot sector again; its 17 records are byte for byte XDSK3_nms8250.out's); the HB-F900 and FS-A1WSX read track 1 there [M].
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds -- interrupts on after every case, C $3C after a read, $0C / F $55 past the end of the disk; xdsk3 completes on both (it hung on the HB-F900 / NMS 8250) [M] ([AE_trall/xdsk1.out](../../evidence/AE_trall/xdsk1.out), [AE_trall/xdsk2.out](../../evidence/AE_trall/xdsk2.out), [AE_trall/xdsk3.out](../../evidence/AE_trall/xdsk3.out), [AE_trall/xdsk4.out](../../evidence/AE_trall/xdsk4.out), [AE_trall/xdsk5.out](../../evidence/AE_trall/xdsk5.out), [AE_trall/xdsk6.out](../../evidence/AE_trall/xdsk6.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[M]** Drive 1 (B:) on a one-drive machine asks for the disk swap when drive A was used last, and waits for a key
-  ([phydrv.out](../../evidence/phydrv.out)). With drive 2 (none) both references end the BASIC program with an error
-  and write nothing; ours returns carry and code 12, as DSKIO does.
-- **[A]** The media bytes other than
-  those measured ($00 $32 $80 $F0 $F7 refused; $F8 $F9 $FA $FF taken); each geometry's last track
-  exactly ($F8's 79 in / 80 past is measured; $FF tracks 0 and 1 in, 43 / 89 past; $FA sectors 0, 8, 9
-  -- the 40 / 80 tracks for $FF / $FA rest on the formats); a write-protected disk; a disk that is not
-  there; a read error.
-- **[A]** The geometry for WRITES with a media byte other than $F9; writes to wrapped sector numbers;
-  which zero sector $FFFE / $FFFF reach, and which side / track a wrapped count other than 0 selects
-  ($0909, $0912); the 8-bit wrap with $F8 / $FF / $FA (measured wrapping with $F9; with $F8 only that
-  count 128 does NOT wrap -- 8 bits or more); where
-  a write refused for its media byte might have gone under another geometry (only its own sector was read
-  back); memory just below HL on a read (HL was always the buffer's start).
-- **[A]** A write of B 0 (256 sectors) -- not finished within 60 s (round 3 run 1): the one case that
-  would show how far B 0's count runs (256, or on until the end); good transfers of 3 or more sectors;
-  writes of more than one sector within the disk; writes with F other than $01 / $FF.
-- **[A]** Memory at HL other than $A400, $A500 and $8000 (page 1, where the disk ROM itself sits, and
-  page 0); transfers longer than 1 KB (case 15 reads 2 sectors, the whole buffer); memory past HL + 1 KB.
-- **[A]** Whether D (and C, B on return) depend on the entry A or are constants (A was 0 in every case;
-  A 1 is drive B); A on row N with A other than 0.
-- **[A]** The 16-bit up-front refusal, measured on one read (2 from $FFFF): on a WRITE (its error code,
-  and whether $FFFF is written); its scope (2 from $FFFE: the last sector $FFFF fits -- read, or refused
-  as "starting past the end"); with B 0 (does the check count 256); its order against the media check.
-- **[A]** IX, IY, the alternate registers and SP; the work area; the time it takes.
-- **[A]** The CF-3300 (the second reference).
-
-## Related pages
-
-[The disk concept page](../concepts/disk.md); the BIOS calls in [the index](index.md).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0144.
+**[XP rNN]**: case `NN` on row `r` -- cases 00-10 from the XDSK1 probe, run 2
+([`evidence/XDSK1_run2.out`](../../evidence/XDSK1_run2.out)), cases 11-19 from XDSK2, run 1
+([`evidence/XDSK2_run1.out`](../../evidence/XDSK2_run1.out)), cases 20-36 from XDSK3, run 2
+([`evidence/XDSK3_run2.out`](../../evidence/XDSK3_run2.out)), cases 38-53 from XDSK4, run 1
+([`evidence/XDSK4_run1.out`](../../evidence/XDSK4_run1.out)), cases 54-68 from XDSK5, run 2
+([`evidence/XDSK5_run2.out`](../../evidence/XDSK5_run2.out); run 1,
+[`XDSK5_run1.out`](../../evidence/XDSK5_run1.out), lacked case 68), cases 69-73 from XDSK6, run 1
+([`evidence/XDSK6_run1.out`](../../evidence/XDSK6_run1.out)). `probes/bios/spec/xdsk1.asm` to
+`xdsk6.asm` document the frame, the case tables and the 14-byte record. **Re-run 2026-12-03** on the then current
+build, both rows (`XDSK1_run1203.out` .. `XDSK6_run1203.out` in `evidence/`): the tables below are rendered from
+those (round 6 from `XDSK6_wrap.out`, re-run after D-PHYDIOWRAP16's fix); the reference's readings are the same as the
+runs above, zerobas's moved (D-PHYDIOPAST, D-PHYDIOWRAP16 fixed). **Re-run 2026-12-21** after D-PHYDIOREGS,
+D-PHYDIOB0 and D-PHYDIOGEOM: rows N and D in `XDSK1_run1221.out` .. `XDSK6_run1221.out`, row C in
+`XDSK1_cf3300.out` .. `XDSK6_cf3300.out` (`biosl_run.py --row cf3300`, all six ALL SAME); the tables below are
+rendered from those:
+- The probe is a 16 KB "AB" cartridge whose INIT only hooks H.STKE: a disk interface in a later slot is
+  initialised after it, and H.STKE runs once every ROM has been. Drive A holds a fresh copy of the
+  generated empty 720 KB disk (`disk/empty720.dsk`), the same image on the two machines.
+- Each case fills the 1 KB buffer with $E5 (or, for a write, 256 pairs `$77 + n, -n` then $E5), sets A
+  (always 0, drive A: another drive would ask for a disk), F (bit 0, the carry: write), B, C, DE, HL
+  and the interrupt state, calls PHYDIO, and records A, F, B, C, D, E, H, L, the interrupt state
+  (read twice), the buffer's 16-bit sum and its bytes +0 and +512.
+- Round 1 (00-10) runs on one disk in order: case 06 writes sector 1439, so 07 and 10 read the pattern
+  back from there (08 and 09 read sector 0). Round 2 (11-19) starts from a fresh copy. Case 04 (B 0) started at sector 0 in run 1, and the
+  VG-8020 + NMS 1200 never returned (256 sectors read over the probe); run 2 starts it at 1439.
+- Round 3 (20-36) starts from a fresh copy; case 23 (2 sectors from 1439) writes 1439 and stops at 1440,
+  so 24-36 find the pattern there. Its run 1 ([`XDSK3_run1.out`](../../evidence/XDSK3_run1.out)) had a
+  case 37, a WRITE of B 0 (256 sectors) from 1184: the VG-8020 + NMS 1200 had not returned when the 60 s
+  limit ended the run (never returning and still writing look the same), so it is out.
+- Round 4 (38-53) starts from a fresh copy: case 38 writes sector 9 from $A400 (the pattern) and case 39
+  sector 8 from $A500 (the buffer's bytes +256 to +767: pairs 128-255, then 256 bytes $E5 -- another
+  content), sector 18 stays zero -- so which IMAGE
+  sector a read with $F8 / $FF / $FA reaches shows in the buffer. A case's buffer can differ from its HL
+  (case 39); the record's sum is the buffer's.
+- Round 5 (54-68) starts from a fresh copy and writes three different contents first: sector 9 from $A400,
+  8 from $A500, 18 from $A480, so each later read names the image sector it reached (its sum and two bytes
+  differ for each).
+- Round 6 (69-73) starts from a fresh copy: case 69 writes sector 18 from $A480, then $FF sector 16
+  (track 1) and $F8 sector 1152 (track 128 of a one-sided disk), a refused-media write past the end, and
+  2 sectors from $FFFF.

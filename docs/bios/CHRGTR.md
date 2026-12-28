@@ -5,47 +5,59 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CHRGTR` ($0010) — the next character of a BASIC text
 
-> **Spec:** FINAL (2026-11-18), the core rule: the second test-writer review found no unpinned rule and
-> no new behaviour; its other items are open (§7's small-call stop). Measured on the Philips VG-8020:
-> every byte value 0-255 after the text pointer in two passes (entry A / F, register markers and the
-> constant-token cells' seeds all differ); then three calls in a row from each numeric token.
+`CHRGTR` goes to the next character of a BASIC text. It is made for BASIC statements in a cartridge. `RST 10h` is the same entry in one byte.
 
-## Summary
+| | |
+|---|---|
+| **In** | HL: the place in the BASIC text |
+| **Out** | HL: the next character that is not a space, TAB or line feed; A: that character. Z: set at the end of the statement (0 or `:`). Carry: set for a digit |
+| **Kept** | BC, DE, IX, IY |
 
-`CHRGTR` (also `RST 10h`) steps HL to the next character of a BASIC text and returns it in A. Z is
-set at the end of a statement (00 or `:`) and the carry on a digit `0`-`9`.
+In a BASIC program numbers are not stored as digits but as a code and the value ([how](../concepts/program-text.md)). On the reference `CHRGTR` takes such a number as one
+character. It puts the code in `CONSAV` (`$F668`), the type in `CONTYP` (`$F669`), the value in `CONLO` (`$F66A`) and the place behind it in `CONTXT` (`$F666`). HL then points
+into the BASIC ROM, and the next `CHRGTR` goes on behind the number.
 
-It skips a space, a TAB and an LF. A numeric-constant token ($0B-$1F) is decoded into the
-work area: the text address after the constant, the token, the type and the value. HL then holds
-$46E6, not a text pointer; the next call from there returns the text after the constant, so a caller
-stepping through the text goes on as if the constant were one character. Token $10 resumes at the
-saved text address, and $1E returns the saved token.
+## Differences from the reference
 
-zerobas's diskless build does the plain characters, the skipped ones and the end of the line the same. It treats the tokens as plain
-characters.
+zerobas does not know numbers here: it returns their code as an ordinary character, leaves the four cells alone, and goes on with the bytes of the value (rules R-C-NUM, R-C-CONST,
+R-C-10, R-C-1E, R-C-CHAIN, D-CHRGTRTOK). A BASIC statement in a cartridge that reads a number itself with this call goes wrong. One that uses the evaluator at `$4C64` does not.
 
-## The specification
+## On later generations (MSX2, MSX2+)
 
-Reference: the Philips VG-8020's main BIOS. Ours: the C-BIOS repack.
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xchrgtr.out](../../evidence/AE_m1on2/xchrgtr.out), [evidence/AE_m1on2/xchrgtr2.out](../../evidence/AE_m1on2/xchrgtr2.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
-**Evidence.** **[XC p.n]**: pass `p`, byte value `n` (in hex), of the XCHRGTR probe, run 4,
-[`evidence/XCHRGTR_run4.out`](../../evidence/XCHRGTR_run4.out).
-`probes/bios/spec/xchrgtr.asm` documents the set-up and the 20-byte record:
-- The text at $E900 is `X`, the byte `n`, `1`-`9`, then 00. HL points at the `X` on entry.
-- Pass 0: entry A $A7, F $00; CONTXT ($F666) holds $E920, where the text is a space, `A`, 00; CONSAV
-  and the cells after it ($F668-$F671) hold $61-$6A, one value per cell.
-- Pass 1: entry A $00, F $FF, every register marker complemented; CONTXT $E930 → `B`, `A`, 00; the
-  cells $71-$7A.
-- BC, DE, IX and IY carry markers and are compared after the call.
-- The probe runs from RAM with the main ROM in page 1: on the VG-8020 the interpreter entries
-  continue into the BASIC ROM there.
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| every rule | holds | holds |
 
-**[XC2 p.t]**: token `t` of the XCHRGTR2 probe, run 1,
-[`evidence/XCHRGTR2_run1.out`](../../evidence/XCHRGTR2_run1.out)
-(`probes/bios/spec/xchrgtr2.asm`): the text `X`, `t`, `1`-`9`, `:`, 00, the cells as pass 0, then
-CHRGTR three times, each from the HL the one before returned; pass 1 with entry F $FF on every call.
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above ([AE_trall/xchrgtr.out](../../evidence/AE_trall/xchrgtr.out), [AE_trall/xchrgtr2.out](../../evidence/AE_trall/xchrgtr2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
-Run 1 is discarded: it left CONTXT at $5A5A, inside the ROM, so token $10 read from there.
+## Not measured
+
+- More than one byte to skip in a row, and a skip in front of a token or 00.
+- A token $10 whose CONTXT text is itself a token; $1E with CONSAV a token.
+- A CONTXT text that starts with a TAB or an LF, 00, ':' or a digit (only 'A' and 'B' were measured).
+- A space or 00 right after a numeric constant (the chain's second call meeting a skip or the end).
+- Which saved pointer the call after a numeric token reads: CONTXT, or another copy (every case leaves both
+  the same; overwriting CONTXT between the calls would tell).
+- Other bytes after a constant than `1`-`9` (one value pattern), and an entry HL other than $E900.
+- The registers across the chain's calls (XCHRGTR2 neither seeds nor compares them).
+- The hook H.CHRG ($FF48): the probe leaves it as the boot left it.
+- The alternate registers and SP: not seeded with markers nor compared.
+- RAM outside $F666-$F671 and the stack; the time it takes; interrupts on.
+- zerobas's disk build (only the diskless row was run); the CF-3300 (the second reference).
+
+## Related pages
+
+The other interpreter entries (SYNCHR $0008, DCOMPR $0020, GETYPR $0028) in [the index](index.md);
+program text and its constant tokens ([docs/concepts/program-text.md](../concepts/program-text.md)).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xchrgtr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xchrgtr_rules.py --write` -->
@@ -76,44 +88,25 @@ Run 1 is discarded: it left CONTXT at $5A5A, inside the ROM, so token $10 read f
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-| TODO item | rules zerobas fails |
-|---|---|
-| **D-CHRGTRTOK** (zerobas treats $0B-$1F as plain characters: A the token, HL + 1, a plain character's F, and $F666-$F671 not written; a caller going on reads the constant's own bytes as text) | R-C-NUM, R-C-CONST, R-C-10, R-C-1E, R-C-CHAIN |
+Reference: the Philips VG-8020's main BIOS. Ours: zerobas.
 
-## On later generations (MSX2, MSX2+)
+**[XC p.n]**: pass `p`, byte value `n` (in hex), of the XCHRGTR probe, run 4,
+[`evidence/XCHRGTR_run4.out`](../../evidence/XCHRGTR_run4.out).
+`probes/bios/spec/xchrgtr.asm` documents the set-up and the 20-byte record:
+- The text at $E900 is `X`, the byte `n`, `1`-`9`, then 00. HL points at the `X` on entry.
+- Pass 0: entry A $A7, F $00; CONTXT ($F666) holds $E920, where the text is a space, `A`, 00; CONSAV
+  and the cells after it ($F668-$F671) hold $61-$6A, one value per cell.
+- Pass 1: entry A $00, F $FF, every register marker complemented; CONTXT $E930 → `B`, `A`, 00; the
+  cells $71-$7A.
+- BC, DE, IX and IY carry markers and are compared after the call.
+- The probe runs from RAM with the main ROM in page 1: on the VG-8020 the interpreter entries
+  continue into the BASIC ROM there.
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xchrgtr.out](../../evidence/AE_m1on2/xchrgtr.out), [evidence/AE_m1on2/xchrgtr2.out](../../evidence/AE_m1on2/xchrgtr2.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
+**[XC2 p.t]**: token `t` of the XCHRGTR2 probe, run 1,
+[`evidence/XCHRGTR2_run1.out`](../../evidence/XCHRGTR2_run1.out)
+(`probes/bios/spec/xchrgtr2.asm`): the text `X`, `t`, `1`-`9`, `:`, 00, the cells as pass 0, then
+CHRGTR three times, each from the HL the one before returned; pass 1 with entry F $FF on every call.
 
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] | holds [M] |
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xchrgtr.out](../../evidence/AE_trall/xchrgtr.out), [AE_trall/xchrgtr2.out](../../evidence/AE_trall/xchrgtr2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** More than one byte to skip in a row, and a skip in front of a token or 00.
-- **[A]** A token $10 whose CONTXT text is itself a token; $1E with CONSAV a token.
-- **[A]** A CONTXT text that starts with a TAB or an LF, 00, ':' or a digit (only 'A' and 'B' were measured).
-- **[A]** A space or 00 right after a numeric constant (the chain's second call meeting a skip or the end).
-- **[A]** Which saved pointer the call after a numeric token reads: CONTXT, or another copy (every case leaves both
-  the same; overwriting CONTXT between the calls would tell).
-- **[A]** Other bytes after a constant than `1`-`9` (one value pattern), and an entry HL other than $E900.
-- **[A]** The registers across the chain's calls (XCHRGTR2 neither seeds nor compares them).
-- **[A]** The hook H.CHRG ($FF48): the probe leaves it as the boot left it.
-- **[A]** The alternate registers and SP: not seeded with markers nor compared.
-- **[A]** RAM outside $F666-$F671 and the stack; the time it takes; interrupts on.
-- **[A]** zerobas's disk build (only the diskless row was run); the CF-3300 (the second reference).
-
-## Related pages
-
-The other interpreter entries (SYNCHR $0008, DCOMPR $0020, GETYPR $0028) in [the index](index.md);
-program text and its constant tokens ([docs/concepts/program-text.md](../concepts/program-text.md)).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $0010.
+Run 1 is discarded: it left CONTXT at $5A5A, inside the ROM, so token $10 read from there.

@@ -5,41 +5,65 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `OUTDLP` ($014D) — print a character as BASIC's printer output does
 
-> **Spec:** FINAL (2026-11-18): the review's two unpinned rules (one graphic code, one NTMSXP value) measured in
-> round 2; the rest open (§7's small-call stop). Measured on the VG-8020, alone and with a disk interface, with
-> the emulator's printer logger plugged into the printer port, NTMSXP set to 0, $FF and $01.
+`OUTDLP` sends a character to the printer as `LPRINT` does.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the character |
+| **Out** | nothing |
+| **Changed** | F. A holds what went to the printer last |
+| **Kept** | the other registers |
+| **Uses** | `LPTPOS` (`$F415`): the column of the print head; `NTMSXP` (`$F417`): 0 for an MSX printer |
 
-`OUTDLP` sends A to the printer the way `LPRINT` does, keeping the print head's column in LPTPOS
-($F415). A TAB becomes spaces up to the next column that is a multiple of 8; CR sets the column to
-0. A graphic character -- $01 followed by its code -- goes out as it is on an MSX printer (NTMSXP,
-$F417, 0). On a printer that is not one (NTMSXP $FF or $01) the $01 is dropped and the code goes out
-as one space ($41, $5F) or as it is ($7E). The $01 never counts as a column. A and the other
-registers are kept (A is $20 for a code sent as a space).
+- A TAB becomes spaces up to the next column that is a multiple of 8.
+- Code 13 sets the column back to 0.
+- A graphic character comes as 1 and a second code. An MSX printer gets both; another printer gets a space instead, as it does not have those characters
+  ([measured](../../evidence/OUTDLPHOLD_run1.out)).
 
-zerobas does the same (D-OUTDLPGRAPH / D-OUTDLPF, 2026-11-19). The held $01 for a printer that is
-not an MSX one is GRPHED ($FCA6) := 1 on both references and on zerobas (D-PAINTRAMCLASH,
-[`evidence/OUTDLPHOLD_run1.out`](../../evidence/OUTDLPHOLD_run1.out)): the published graphic-header
-flag, which CNVCHR and a GRP: channel's pending CHR$(1) share.
+[LPTOUT](LPTOUT.md) sends a byte without all this.
 
-## The specification
+## Differences from the reference
 
-References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
-(row `D`). Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D`.
+None: every rule holds on zerobas.
 
-**Evidence.** The XOUTDLP probe, run 2:
-[`evidence/XOUTDLP_run2.out`](../../evidence/XOUTDLP_run2.out) (`N`),
-[`evidence/XOUTDLP_run2d.out`](../../evidence/XOUTDLP_run2d.out) (`D`).
-`probes/bios/spec/xoutdlp.asm` documents the sequences and the record. **[XO rP.NN]** is call `NN` of
-pass `P`; **[XP r]** what the printer received on row `r`.
-- The emulator's printer logger is plugged into the printer port and records every byte.
-- One sequence, sent twice: `41 42 09 43 0D 0A 09 44 45 46 47 48 49 4A 09 78 01 41 85 FF 20 0D 0A`.
-  Pass 0 with NTMSXP := 0 and entry F $00, pass 1 with NTMSXP := $FF and entry F $FF.
-- A second sequence, `41 01 5F 09 42 01 7E 0D 0A` (two other graphic codes, a TAB right after a
-  graphic character): pass 2 with NTMSXP := $01 and entry F $5A, pass 3 with NTMSXP := 0 and entry F
-  $00. LPTPOS := 0 before each pass; interrupts off.
-- BC, DE, HL, IX and IY carry markers. After each call the probe records LPTPOS, A and F.
+## On later generations (MSX2, MSX2+)
+
+The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): ([evidence/AE_m1on2/xoutdlp.out](../../evidence/AE_m1on2/xoutdlp.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
+
+| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
+|---|---|---|
+| R-OD-PRN | NMS 8250: holds. HB-F900: on a printer that is not an MSX one (NTMSXP $FF, pass 1), $85 goes out as $20 and $FF as $DF; the rest holds. | as the HB-F900 |
+| R-OD-A | NMS 8250: holds. HB-F900: A $20 after that $85, $DF after that $FF. | as the HB-F900 |
+| R-OD-F | NMS 8250: holds. HB-F900: F $30 after that $85, $98 after that $FF. | as the HB-F900 |
+| every other rule | holds | holds |
+
+Machine differences, not the call's: the conversion of $85 / $FF follows the machine's character set -- the two Japanese machines convert, the EU NMS 8250 does not; and the Japanese MSX1 does the same: the CF-3300 gives exactly the HB-F900's four bytes ($85 -> $20 with A $20 / F $30, $FF -> $DF with A $DF / F $98) ([evidence/AE_xoutdlp_cf3300.out](../../evidence/AE_xoutdlp_cf3300.out)). So the three rows above are the Japanese machines', not the MSX2's: on an EU MSX2 every rule holds.
+
+**On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xoutdlp.out](../../evidence/AE_trall/xoutdlp.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+## Not measured
+
+- A busy printer, and CTRL + STOP while OUTDLP waits (LPTOUT's abort: [LPTOUT](LPTOUT.md)).
+- Other control bytes ($00-$1F but TAB, CR, LF, $01), the graphic header before CR / TAB or
+  at the end; a TAB past column 255.
+- Which codes after $01 become a space (only $41, $5F yes and $7E no measured); NTMSXP values
+  other than 0, $01, $FF.
+- The register markers with a second set of values.
+- Entry F separated from NTMSXP (they change together per pass, though four pairs); LPTPOS
+  other than 0 at the start.
+- The hooks; interrupts on; the alternate registers and SP; the CF-3300.
+
+## Related pages
+
+[LPTOUT](LPTOUT.md), the raw output; the other device calls in [the index](index.md); printing
+([docs/concepts/files-and-devices.md](../concepts/files-and-devices.md)).
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-18)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
+all of them. The results are the reference's first, then zerobas's.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xoutdlp_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xoutdlp_rules.py --write` -->
@@ -57,44 +81,20 @@ pass `P`; **[XP r]** what the printer received on row `r`.
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-None measured: every rule holds on zerobas.
+References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 1200 disk interface
+(row `D`). Ours: zerobas, diskless on row `N`, the disk build on `D`.
 
-## On later generations (MSX2, MSX2+)
-
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probe through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xoutdlp.out](../../evidence/AE_m1on2/xoutdlp.out)); every byte that differs from the VG-8020 is triaged in [evidence/m1on2-triage-gfx.md](../../evidence/m1on2-triage-gfx.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| R-OD-PRN | NMS 8250: holds [M]. HB-F900: on a printer that is not an MSX one (NTMSXP $FF, pass 1), $85 goes out as $20 and $FF as $DF [M]; the rest holds [M]. | as the HB-F900 [M] |
-| R-OD-A | NMS 8250: holds [M]. HB-F900: A $20 after that $85, $DF after that $FF [M]. | as the HB-F900 [M] |
-| R-OD-F | NMS 8250: holds [M]. HB-F900: F $30 after that $85, $98 after that $FF [M]. | as the HB-F900 [M] |
-| every other rule | holds [M] | holds [M] |
-
-Machine differences, not the call's: the conversion of $85 / $FF follows the machine's character set -- the two Japanese machines convert, the EU NMS 8250 does not [M]; and the Japanese MSX1 does the same: the CF-3300 gives exactly the HB-F900's four bytes ($85 -> $20 with A $20 / F $30, $FF -> $DF with A $DF / F $98) [M] ([evidence/AE_xoutdlp_cf3300.out](../../evidence/AE_xoutdlp_cf3300.out)). So the three rows above are the Japanese machines', not the MSX2's: on an EU MSX2 every rule holds.
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xoutdlp.out](../../evidence/AE_trall/xoutdlp.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** A busy printer, and CTRL + STOP while OUTDLP waits (LPTOUT's abort: [LPTOUT](LPTOUT.md)).
-- **[A]** Other control bytes ($00-$1F but TAB, CR, LF, $01), the graphic header before CR / TAB or
-  at the end; a TAB past column 255.
-- **[A]** Which codes after $01 become a space (only $41, $5F yes and $7E no measured); NTMSXP values
-  other than 0, $01, $FF.
-- **[A]** The register markers with a second set of values.
-- **[A]** Entry F separated from NTMSXP (they change together per pass, though four pairs); LPTPOS
-  other than 0 at the start.
-- **[A]** The hooks; interrupts on; the alternate registers and SP; the CF-3300.
-
-## Related pages
-
-[LPTOUT](LPTOUT.md), the raw output; the other device calls in [the index](index.md); printing
-([docs/concepts/files-and-devices.md](../concepts/files-and-devices.md)).
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also the suites `tools/entry_table.py --bios` lists for $014D.
+The XOUTDLP probe, run 2:
+[`evidence/XOUTDLP_run2.out`](../../evidence/XOUTDLP_run2.out) (`N`),
+[`evidence/XOUTDLP_run2d.out`](../../evidence/XOUTDLP_run2d.out) (`D`).
+`probes/bios/spec/xoutdlp.asm` documents the sequences and the record. **[XO rP.NN]** is call `NN` of
+pass `P`; **[XP r]** what the printer received on row `r`.
+- The emulator's printer logger is plugged into the printer port and records every byte.
+- One sequence, sent twice: `41 42 09 43 0D 0A 09 44 45 46 47 48 49 4A 09 78 01 41 85 FF 20 0D 0A`.
+  Pass 0 with NTMSXP := 0 and entry F $00, pass 1 with NTMSXP := $FF and entry F $FF.
+- A second sequence, `41 01 5F 09 42 01 7E 0D 0A` (two other graphic codes, a TAB right after a
+  graphic character): pass 2 with NTMSXP := $01 and entry F $5A, pass 3 with NTMSXP := 0 and entry F
+  $00. LPTPOS := 0 before each pass; interrupts off.
+- BC, DE, HL, IX and IY carry markers. After each call the probe records LPTPOS, A and F.
