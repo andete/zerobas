@@ -566,18 +566,16 @@ fcf_loop:
                 jr      nz, fcf_loop
                 ret                         ; the caller's limit is reached
 
-; fat_flush_data_sector — write FAT_DBUF (the current 512-byte data buffer) to
-; the file's current data sector, allocating/extending the cluster chain first.
+; fat_flush_data_sector — the current 512-byte data buffer becomes the file's current data sector: the cluster chain
+; is extended when it must be, and the sector is held (dbuf_hold), not yet written.
+;   in:  HL = where the buffer's unused tail starts (0..512), zeroed; IX = the FCB
 ;   out: Cy = 0 ok, Cy = 1 = disk full / write error
 ; (Microsoft FAT spec §3.3 data-sector math.)
 
 fat_flush_data_sector:
-                ; zero-pad the unused tail of the buffer (bytes WRBUFLEN..511) so a
-                ; partial final sector writes 512 well-defined bytes.
-                ld      hl, (FWR_BUFLEN)
                 call    hl_plus_dbuf        ; (disk/pageenv.asm)
 ffds_padloop:                               ; counts UP to the buffer's end, a
-                push    hl                  ; carry test: no pad when WRBUFLEN >= 512,
+                push    hl                  ; carry test: no pad from 512 on,
                 ld      de, -(FAT_DBUF + 512)   ; all 512 when it is 0
                 add     hl, de
                 pop     hl
@@ -615,21 +613,8 @@ ffds_haveclus:
                 ; absolute sector = firstData + (cluster-2)*secPerClus + WRSECIDX: clus_sec
                 ; (disk/kernel.asm)
                 call    fwr_sec             ; DE = sector (disk/kernel.asm)
-                ; WRSEQ (wrseq_flush) sets DBUF_HELD $FF: HOLD the sector instead of writing it
-                ; (as the CF-3300 does); the buffer's header names it (srd_load serves it from there)
-                ld      a, (DBUF_HELD)
-                inc     a
-                jr      nz, ffds_wr
-                call    dbuf_hold           ; (disk/driver.asm; Cy = 0)
-                jr      ffds_inc
-ffds_wr:
-                ld      hl, FAT_DBUF
-                call    fatprim_write_sector
-                ret     c
-ffds_inc:
-                ld      hl, FAT_CLUSSEC      ; `inc (hl)`: Cy = 0
-                inc     (hl)                ; still (the `ret c` above; `inc` keeps it); A / HL
-                ret                         ; differ, and all 6 callers test Cy only
+                call    dbuf_hold           ; (disk/driver.asm; Cy = 0) the buffer's header names it (srd_load serves it from there)
+                jp      frs_inc             ; FAT_CLUSSEC + 1; Cy = 0 still
 ; (A failure leaves the image dirty; the operation's end, or the next, writes it.)
 
 ; fmk_dir -- find/make a root-directory slot for an 8.3 name and write a

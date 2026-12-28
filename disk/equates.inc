@@ -399,25 +399,6 @@ BDOS_BYTESLEFT  equ     $F2C4   ; bytes of the open file not yet delivered (4-by
 ; ruling (b), disk/docs/overview/fat-engine.md); the bases are bound per ROM by
 ; equate (FAT_DBUF / FAT_MBUF below), not held in a RAM pointer.
 
-; --- BDOS / FAT12 WRITE-back scratch (disk/PROVENANCE.md §Scratch RAM) -------
-; The write side mirrors the read side's "single open file" model: at most one
-; file is open for write at a time, and its position lives in these vars. The
-; FCB bookkeeping POSITION fields (+12 EX, +28/29 current cluster, +30 cluster
-; index, +32 CR) are a maintained mirror (tier2-m33-m32-fcb-position-
-; spec.md §0/§2): wrseq_body's read branch writes them back after every
-; delivered RDSEQ record so the user FCB tracks true file position byte-for-
-; byte (bar +25 dirloc, out of scope); the other FCB fields
-; (+14/15/16/17/24/25/26/27/31) remain untouched.
-; Own-choice free page-3 RAM, clear of SECTOR_BUF / FAT_* / every basic-core
-; region. See disk/PROVENANCE.md §Scratch RAM.
-; Every one of these is per call: each entry seeds them before it reads them, and
-; SAVE ,A reloads its cursor from FCB #0 at every crossing. So they overlay the
-; per-call RDBLK block $F2CD-$F2DB (disk/init.asm, reordered for it), the 11 B run kept
-; contiguous. No call holds both live (disk/disk.asm asserts).
-; Evidence: evidence/copyslow_s6e_overlay.md.
-BDOS_WRBUFLEN   equ     $F2D2   ; bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already
-BDOS_WRBYTES    equ     $F2D4   ; total bytes written so far = final file size, $F2D4..$F2D7
-
 ; --- the shared FAT body's names, bound to THIS ROM's cells -
 ; disk/docs/overview/fat-engine.md. The FAT bodies under basic/ spell their
 ; buffers and write state in neutral names; this ROM, the only one that
@@ -430,8 +411,6 @@ BDOS_WRBYTES    equ     $F2D4   ; total bytes written so far = final file size, 
 ; FAT_DBUF / FAT_MBUF, and each ROM binds those to its own cells.
 FAT_DBUF        equ     SECTOR_BUF      ; the body's data/sector buffer
 FAT_MBUF        equ     WBUF            ; the body's FAT/dir metadata buffer
-FWR_BUFLEN      equ     BDOS_WRBUFLEN   ; bytes buffered
-FWR_BYTES       equ     BDOS_WRBYTES    ; total bytes written
 
 ; A SECOND 512-byte sector buffer used by the WRITE-BACK FAT/dir helpers. The
 ; data being accumulated for a Sequential Write lives in SECTOR_BUF; allocating a
@@ -453,7 +432,7 @@ WBUF            equ     $EB95   ; write-back FAT/dir sector buffer ($EB95..$ED94
 ; and $50A9 clear DBUF_HELD.
 ; Evidence: evidence/AE_wpfile_flushpts.out.
 DBUF_DRV        equ     $F241   ; (1 B) the drive of the sector DBUF_TAG names
-DBUF_HELD       equ     $F242   ; (1 B) 1 = held unwritten; $FF = WRSEQ asks ffds_haveclus to hold; else 0
+DBUF_HELD       equ     $F242   ; (1 B) 1 = held unwritten, else 0
 ; BSAVE / BLOAD (disk/kernel-binio.asm): H.PARD sends the statement back to this ROM after the name.
 ; Both cells are spent when the statement's own work begins: its addresses go on the stack and into SAVEND / SAVENT.
 BSV_STUB        equ     $F5B2   ; the CALLF stub to bsv_go the name's parse returns through (5 B), in BUF

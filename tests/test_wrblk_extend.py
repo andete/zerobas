@@ -221,8 +221,8 @@ def run():
     check(get_fat12(fat, 6) >= 0x0FF8, "  cluster 6 (last KEPT) now EOC")
     check(get_fat12(fat, 7) == 0, "  cluster 7 (freed tail) marked free ($000)")
     check(get_fat12(fat, 8) == 0, "  cluster 8 (freed tail) marked free ($000)")
-    got_size = struct.unpack("<I", m.peek(m.addr("BDOS_WRBYTES"), 4))[0]
-    check(got_size == 700, f"  BDOS_WRBYTES = {got_size} (want 700, the target size)")
+    got_size = struct.unpack("<I", m.peek(FCB + 16, 4))[0]
+    check(got_size == 700, f"  the FCB's size = {got_size} (want 700, the target size)")
 
     # exact cluster-boundary target: 512 bytes needs exactly 1 sector -> keep only 5
     m, fat, cpu = do_shrink(512, [5, 6, 7, 8])
@@ -240,8 +240,8 @@ def run():
     check(get_fat12(fat, 7) == 0, "  cluster 7 freed")
     firstclus = m.mem[FCB + 26] | (m.mem[FCB + 27] << 8)
     check(firstclus == 0, f"  the FCB's first cluster -> {firstclus} (want 0, clusterless)")
-    got_size = struct.unpack("<I", m.peek(m.addr("BDOS_WRBYTES"), 4))[0]
-    check(got_size == 0, f"  BDOS_WRBYTES = {got_size} (want 0)")
+    got_size = struct.unpack("<I", m.peek(FCB + 16, 4))[0]
+    check(got_size == 0, f"  the FCB's size = {got_size} (want 0)")
 
     print()
     print("ALL PASS — wrblk_read_or_extend_sector + wrblk_shrink"

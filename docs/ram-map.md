@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **183** in the MSX standard work area at or above `$F380`.
-* **disk** — 75 declared addresses in this project's own workspace `$E000..$F37F` (70 with a machine-readable width), plus **93** in the MSX standard work area at or above `$F380`.
+* **disk** — 71 declared addresses in this project's own workspace `$E000..$F37F` (66 with a machine-readable width), plus **93** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -66,7 +66,7 @@ second one is the question a per-component map cannot answer.
 | `$F23D` | 2 B | `disk` | `DOS_DTAPTR` | disk work-area current-DTA cache (word, LE) |  |
 | `$F23F` | 2 B | `disk` | `DBUF_TAG` | the logical sector SECTOR_BUF holds, set only by SEQREAD's |  |
 | `$F241` | 1 B | `disk` | `DBUF_DRV` | (1 B) the drive of the sector DBUF_TAG names |  |
-| `$F242` | 1 B | `disk` | `DBUF_HELD` | (1 B) 1 = held unwritten; $FF = WRSEQ asks ffds_haveclus to hold; else 0 |  |
+| `$F242` | 1 B | `disk` | `DBUF_HELD` | (1 B) 1 = held unwritten, else 0 |  |
 | `$F245` | 1 B | `disk` | `DIR_TAG` | (1 B) $FF = none |  |
 | `$F247` | 1 B | `disk` | `CURDRV_CELL` | current-drive index ($00=A:); read by $50C4 (M18) (1 B) |  |
 | `$F24E` |  | `disk` | `RES_STUBS` | no-op segment-hook stub table base (§8.29) |  |
@@ -74,17 +74,13 @@ second one is the question a per-component map cannot answer.
 | `$F2B9` | 11 B | `disk` | `SRCH_NAME` | the 8.3 name a directory search looks for (11 B) |  |
 | `$F2C4` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE); per call |  |
 | `$F2CD` | 2 B | `disk` | `BLK_RS` | resolved record size (FCB+14..15, 0 -> 128) of a block read or write (word) |  |
-| `$F2CF` | 2 B | `disk` | `RDBLK_CNT` | bytes left in the current record (word) |  |
-| `$F2D2` | 2 B | `disk` | `BDOS_WRBUFLEN/FWR_BUFLEN` | bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already |  |
-| `$F2D4` | 4 B | `disk` | `BDOS_WRBYTES/FWR_BYTES/RDBLK_BUFPOS` | total bytes written so far = final file size, $F2D4..$F2D7 |  |
-| `$F2D8` | 2 B | `disk` | `RDBLK_DONE` | records delivered so far (word; = HL on return) |  |
 | `$F2DC` | 1 B | `disk` | `WRBLK_RECSEC` | wrblk_seek's sector-in-cluster (1 B) |  |
 | `$F2DD` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
-| `$F2DE` | 2 B | `disk` | `WRBLK_CNT` | BYTES still to write this call (word, counts down to 0) |  |
-| `$F2E0` | 2 B | `disk` | `WRBLK_PREVCLUS` | cluster before the current step's advance/allocate (word); |  |
-| `$F2E2` | 2 B | `disk` | `BDOS_DTA/RDBLK_DST` | the running transfer address (word); BDOS_DTA, the writes', is the same cell |  |
-| `$F2E6` | 2 B | `disk` | `WRBLK_KEEPCNT` | shrink path: clusters-to-keep walk countdown (word) |  |
-| `$F2E8` | 2 B | `disk` | `RDBLK_REQ/WRBLK_REQ` | records requested (HL on entry) (word); WRBLK_REQ, the writes', is the same cell |  |
+| `$F2DE` | 2 B | `disk` | `RDBLK_DONE/WRBLK_CNT` | BYTES still to write this call (word, counts down to 0) |  |
+| `$F2E0` | 2 B | `disk` | `RDBLK_CNT/WRBLK_PREVCLUS` | cluster before the current step's advance/allocate (word); |  |
+| `$F2E2` | 2 B | `disk` | `BDOS_DTA/RDBLK_DST` | the running transfer address, from DOS_DTAPTR at each transfer (word) |  |
+| `$F2E6` | 2 B | `disk` | `RDBLK_BUFPOS/WRBLK_KEEPCNT` | byte offset into SECTOR_BUF (word, 0..512); WRRND's too |  |
+| `$F2E8` | 2 B | `disk` | `RDBLK_REQ/WRBLK_REQ` | the ORIGINAL requested count (word; WRBLK returns HL = requested, |  |
 | `$F2EC` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$F2EE` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
 | `$F2F4` | 3 B | `disk` | `WRBLK_REC` | the 24-bit BYTE offset of the next write (3 bytes) |  |

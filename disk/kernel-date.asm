@@ -176,17 +176,6 @@ choice_txt:
                 db      13, 10, "3 - 1 side, double track"
                 db      13, 10, "4 - 2 sides,double track"
                 db      13, 10, 13, 10, 0
-; dta_rec_w -- WRSEQ's record copy. A record that starts a new sector (no bytes of it buffered:
-; BDOS_WRBUFLEN 0, so bsw read nothing) writes the held sector first, as the CF-3300 does at that
-; WRSEQ. HL kept.
-dta_rec_w:
-                push    hl
-                ld      hl, (BDOS_WRBUFLEN)
-                ld      a, h
-                or      l
-                call    z, dbuf_flush
-                pop     hl
-                jp      dta_rec
 ; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (its index in DIR_LAST). $E5, the sector
 ; written at once, then the entry's chain freed in the FAT image (fat_free_chain). HL kept. Cy: the write or the
 ; free failed.

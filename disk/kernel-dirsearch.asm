@@ -342,11 +342,9 @@ bdos_seqwrite_body:
                 call    mnt_if              ; IX = the FCB (wrseq_body)
                 jp      c, bsw_err          ; the mount failed
                 call    swr_pos
-                ; HL = BDOS_WRBUFLEN := the file's bytes in sector n
-; swr_have -- BDOS_WRBUFLEN := HL := the file's bytes in sector n (WRBLK_CURSEC, swr_pos's):
-; 512 before the size's sector, size AND 511 in it, 0 past it. bdos_seqwrite_body reads the
-; sector first when it is not 0 (the record may land among file bytes: SEQWRITE writes at the
-; FCB's record). Clobbers A, DE.
+; HL := the file's bytes in sector n (WRBLK_CURSEC, swr_pos's): 512 before the size's sector, size AND 511 in it, 0
+; past it. The sector is read first when it is not 0 (the record may land among file bytes: SEQWRITE writes at the
+; FCB's record).
                 ld      l, (ix+17)
                 ld      h, (ix+18)
                 call    hl_shr1             ; HL = size >> 9
@@ -362,12 +360,12 @@ bdos_seqwrite_body:
                 and     1
                 ld      h, a                ; in it: size AND 511
 sh_set:
-                ld      (BDOS_WRBUFLEN), hl
+                push    hl                  ; [the file's bytes in it]
                 ; Eager disk-full onset (tier2-m34-wrseq-diskfull-spec.md §3.1): at a sector start that would
                 ; need a NEW cluster, confirm one is available before buffering/counting this record, as
                 ; ffds_nopad_body's own needs-a-new-cluster test does, so the real allocation (at flush time)
                 ; never fails after we have answered A=$00.
-                ld      a, h                ; HL = BDOS_WRBUFLEN (just stored)
+                ld      a, h
                 or      l
                 jr      nz, bsw_mid         ; mid-sector: cluster already validated
                 ld      hl, (FAT_CURCLUS)
@@ -383,6 +381,7 @@ bsw_m34_needclus:
                 call    fat_have_free_cluster ; Cy=0 a $000 cluster exists; Cy=1 none
                 jr      nc, bsw_m34_buffer
 bsw_full:                                   ; disk full before any buffering: A = 1, Cy = 1 on every way in
+                pop     hl
                 ld      a, $01
                 ret
                 ; The FIRST cluster is claimed at record 0, not at the first sector flush: the CF-3300's FCB has
@@ -399,12 +398,15 @@ bsw_first:
                 ; The writer keeps nothing in the shared buffer between calls: a record buffered here would be
                 ; overwritten by another file's RDBLK (SECTOR_BUF is everyone's). Every record is written
                 ; through; a mid-sector record re-reads the sector as far as it is written (dout_write's
-                ; pattern); BDOS_WRBUFLEN is "bytes of this sector on disk".
+                ; pattern).
                 ; Evidence: evidence/seqmix_run1.out.
 bsw_mid:
                 call    dout_secread        ; (FAT_CURCLUS, FAT_CLUSSEC) -> FAT_DBUF
                 jr      c, bsw_full
+                jr      bsw_copy
 bsw_m34_buffer:
+                call    dbuf_flush          ; a new sector: the held one is written first, as the CF-3300 does at this call
+bsw_copy:
                 ; copy RECSIZE bytes DTA -> SECTOR_BUF + (R AND 3) * 128 (the record's place in sector n, not
                 ; the size's)
                 call    swr_r               ; HL = R
@@ -415,21 +417,29 @@ bsw_m34_buffer:
                 ld      a, 0
                 rra
                 ld      l, a                ; HL = (R AND 3) * 128
-                call    dta_rec_w           ; DE = SECTOR_BUF + the record's end (a new sector first writes the held one)
-                ex      de, hl
-                ld      de, -SECTOR_BUF
-                add     hl, de              ; HL = the record's end in the sector
-                ld      de, (BDOS_WRBUFLEN)
-                ex      de, hl
+                call    dta_rec             ; DE = SECTOR_BUF + the record's end
+                ld      hl, -SECTOR_BUF
+                add     hl, de
+                ex      de, hl              ; DE = the record's end in the sector
+                pop     hl
+                push    hl                  ; HL = the file's bytes in it
                 or      a
-                sbc     hl, de              ; CF: the record ends past the file's bytes in
-                ex      de, hl              ; sector n -- exactly when the file grows
-                call    c, swr_grow         ; (HL = the record's end in the sector)
+                sbc     hl, de
+                add     hl, de              ; Cy: the record ends past them, exactly when the file grows
+                jr      nc, bsw_hold
+                ex      de, hl
+bsw_hold:                                   ; HL = where the rest of the sector is zeroed from
+                push    af
                 ; the sector is held, not written: the CF-3300 writes it when the writes leave it, at FCLOSE,
-                ; DSKRST or WRBLK. Full or not (the pad zeros the rest).
+                ; DSKRST or WRBLK.
                 call    wrseq_flush
-                jr      c, bsw_full         ; disk full / write error
-                ; (no post-write fix-up: the next call re-derives BDOS_WRBUFLEN and FAT_CLUSSEC)
+                pop     de                  ; D's Cy in E
+                jr      c, bsw_full         ; disk full / write error: the size stands
+                pop     hl
+                push    de
+                pop     af
+                call    c, swr_grow
+                ; (no post-write fix-up: the next call re-derives FAT_CLUSSEC)
 bsw_ok:
                 xor     a                   ; A = $00 success
                 ret

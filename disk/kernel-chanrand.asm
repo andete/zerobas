@@ -94,8 +94,6 @@ kr_clip:
 ; on the CF-3300. In: IX = the FCB. Clobbers all but IX.
 ; Evidence: evidence/AE_s4wrmode.out.
 swr_pos:
-                call    fcb_16
-                call    to_wrbytes          ; BDOS_WRBYTES := FCB +16..19
                 call    swr_r               ; HL = R (or the end)
                 call    hl_shr1
                 call    hl_shr1             ; HL = n = R >> 2
@@ -280,17 +278,15 @@ dsl_say:
                 call    fmt_echo            ; the drive letter
                 ld      hl,dsl_text_2
                 jp      fmt_pr              ; ":" CR LF "and strike a key when ready"
-; wrblk_size_max -- BDOS_WRBYTES(32) := max(the FCB's size, WRBLK_MULACC): a 32-bit unsigned
-; compare (MSB byte first); copies the winner into BDOS_WRBYTES.
+; wrblk_size_max -- the FCB's size := max(it, WRBLK_MULACC): a 32-bit unsigned compare (MSB byte first).
+; wrblk_size_set -- the FCB's size := WRBLK_MULACC; HL = past WRBLK_MULACC. Both clobber BC, DE, HL.
 wrblk_size_max:
                 call    mulacc_cmp
-                ld      hl, WRBLK_MULACC
-                jr      nc, to_wrbytes      ; MULACC >= the FCB's size: the new size
-                call    fcb_16              ; MULACC below the FCB's size: the old size wins
-; to_wrbytes -- BDOS_WRBYTES := the 4 bytes at HL; copy4 -- (DE) := the 4 bytes at HL.
-; Clobber BC; HL / DE end past the copy.
-to_wrbytes:
-                ld      de, BDOS_WRBYTES
+                ret     c                   ; below the FCB's size: that stands
+wrblk_size_set:
+                ld      de, WRBLK_MULACC
+                jp      fcb16_de
+; copy4 -- (DE) := the 4 bytes at HL. Clobbers BC; HL / DE end past the copy.
 copy4:
                 ld      bc, 4
                 ldir

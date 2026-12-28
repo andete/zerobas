@@ -81,10 +81,11 @@ def run():
         m.poke(FCB + 12, bytes([(k - 1) // 128]))               # EX of this record
         m.poke_w(m.addr("FAT_CURCLUS"), CUR_CLUS)
         m.poke_w(FCB + 26, FIRST_CLUS)            # bsw_first's, at the first record
-        m.poke(m.addr("BDOS_WRBYTES"), struct.pack("<I", wrbytes))
+        m.poke(FCB + 16, struct.pack("<I", wrbytes - RECSIZE))  # the size before this record
         m.seed_spc(SECPERCLUS)
         m.poke_w(m.addr("WRBLK_CURSEC"), (k - 1) // RECPERSEC)
 
+        m.call("swr_grow", ix=FCB)              # the record ended past the file: the FCB's size
         # register-transparency sentinels (the property BDOSX3/BDOSX4 rely on)
         # IX = the FCB: wrseq_body hands it over (DE at its entry, $DA40 under
         # MSX-DOS) since D-BDOSFCB stage B -- it was the fixed $DA40 before.

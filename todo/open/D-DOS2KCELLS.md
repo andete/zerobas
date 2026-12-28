@@ -30,6 +30,8 @@
               ([dirfull.out](../../evidence/dirfull.out): a full directory, freed places and files made again, the same on six originals and ours);
            ✅ the directory sector a search is in (`$F2CB`), done 2026-12-28: the search counts entries on the stack and leaves the number in `$F2B8` where it stops, as the
               originals do; the sector follows from it. Deleting and renaming over three directory sectors is the same on the CF-3300, the NMS 8250 and ours, and on a Sony drive as C:;
-           ➡️ the rest of the block functions' work in `$F2C5`-`$F2DB`, as far as the room allows.
+           ✅ the sequential write's two cells (`$F2D2`, `$F2D4`-`$F2D7`), done 2026-12-28: the size goes straight into the FCB, the bytes in the sector are on the stack. The block read's
+              three counters (`$F2CF`, `$F2D4`, `$F2D8`) are the block write's cells `$F2E0`, `$F2E6`, `$F2DE`, which the originals write in every read too;
+           ➡️ what is left to read (`$F2C4`-`$F2C7`) and the record size (`$F2CD`-`$F2CE`), as far as the room allows. `$F2C8`-`$F2CC` and `$F2CF`-`$F2DB` are free.
       ✅ dos2.rom (2026-12-27): `$F230`-`$F237` are free. Joost allowed a log of the addresses 2.20 writes in `$F1C9`-`$F37F` ([dos2k_writes_220.out](../../evidence/dos2k_writes_220.out)): after its INIT it
         never writes those eight. What we had there follows from `$F34D` or is in the kernel's own memory. `$F200`-`$F20B` between INIT and the first H.RUNC stay ours, approved by Joost (2026-12-27): the addresses do not tell where 2.20 has them.

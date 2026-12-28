@@ -172,12 +172,11 @@ wrblk_zero_path:
                 call    mulacc_cmp          ; WRBLK_MULACC vs the FCB's size (Cy = below)
 wzp_decided:
                 jr      c, wzp_shrink       ; below the old size -> shrink path
-                call    wrblk_size_max      ; MULACC >= old size: BDOS_WRBYTES := it; Z = equal (its ldir keeps Z and Cy = 0)
-                call    nz, wzp_grow        ; grown: the chain to ceil(size / cluster) clusters
+                call    nz, wzp_grow        ; past it: the size, and the chain to ceil(size / cluster) clusters (Z, equal: Cy = 0)
                 jp      c, wrblk_full       ; disk full mid-grow: A = 1, as the record path
                 jr      wzp_keep
 wzp_shrink:
-                call    wrblk_shrink        ; frees the tail chain + EOF-marks; sets BDOS_WRBYTES itself (not via wrblk_size_max)
+                call    wrblk_shrink        ; frees the tail chain + EOF-marks; sets the size too
                 jp      c, wrblk_ioerr2
 wzp_keep:
                 call    wzp_seed            ; +28..+31 := first cluster / 0
@@ -613,13 +612,11 @@ fw_next:
 
 ; wrblk_shrink: HL requested = 0 and the target size (WRBLK_MULACC, already RR*RS) is before the file's current end:
 ; frees the tail chain and EOF-marks the new last cluster so FCLOSE keeps succeeding (stock corrupts the FAT here; a
-; deliberate divergence, disk/docs/bdos/WRBLK.md, Differences). Sets BDOS_WRBYTES itself (the target size), not via
-; wrblk_size_max, which would keep the larger old size.
+; deliberate divergence, disk/docs/bdos/WRBLK.md, Differences). The FCB's size becomes the target size.
 ;   out: Cy = 0 ok, Cy = 1 I/O error
 wrblk_shrink:
-                ld      hl, WRBLK_MULACC
-                call    to_wrbytes          ; BDOS_WRBYTES := target size; HL = WRBLK_MULACC + 4
-                dec     hl                  ; walks down from where to_wrbytes left HL
+                call    wrblk_size_set      ; HL = WRBLK_MULACC + 4
+                dec     hl
                 ld      a, (hl)
                 dec     hl
                 or      (hl)

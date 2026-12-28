@@ -159,12 +159,6 @@ G_DRV_FOLLOWS_DRV_SEL: equ drv_find_clears_the_four_cells_from_DRV_SEL
                 db      DISK_XFER_BLOCK_PAST_F118
     ENDIF
     ; (FAT_B1 - FAT_B0 = 1, fnc_combine's: gone with both cells, D-COPYSLOW step 3 S1.)
-    IF (BDOS_WRBUFLEN - RDBLK_CNT - 3)  ; the writer block over RDBLK's
-                db      DISK_WRITER_BLOCK_MUST_OVERLAY_THE_RDBLK_BLOCK
-    ENDIF
-    IF (RDBLK_DST - BDOS_DTA) or (RDBLK_REQ - WRBLK_REQ)
-                db      DISK_S6E_CELLS_OVERRUN_THEIR_NEIGHBOURS
-    ENDIF
     IF INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl) > DOS_RESV_TOP    ; the page-3 bridges' reservation
                 db      DISK_SLOT_BRIDGES_OVERRUN_DOS_RESV_TOP
     ENDIF

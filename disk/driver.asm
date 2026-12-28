@@ -343,12 +343,10 @@ f83_tab:
 f83_out:
                 pop     hl
                 ret
-; wrseq_flush -- WRSEQ's fat_flush_data_sector, held: DBUF_HELD $FF asks ffds_haveclus to keep the sector.
-; Cy = 1 comes only from before that point (no cluster: disk full / the FAT entry), with $FF left -- then
-; nothing is held and the tag is stale. Cy kept; A is bsw_full's to set.
+; wrseq_flush -- WRSEQ's fat_flush_data_sector (HL = where its zero fill starts). Cy = 1 comes only from before the
+; sector is held (no cluster: disk full / the FAT entry): then nothing is held and the tag is stale. Cy kept; A is
+; bsw_full's to set.
 wrseq_flush:
-                ld      hl, DBUF_HELD
-                ld      (hl), $FF
                 call    fat_flush_data_sector
                 ret     nc
                 push    af
@@ -401,10 +399,6 @@ fcb_setrec:
                 rla
                 ld      (ix+12), a
                 ret
-; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers BC, DE, HL, F.
-fcb_size_keep:
-                ld      de, BDOS_WRBYTES
-                jp      fcb16_de
 ; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
 dsm_last:
                 ld      a, (BDOS_SRCHIDX)
@@ -763,19 +757,17 @@ ed_save:
                 pop     bc
 esv_0:          ex      de, hl
                 ret
-; swr_grow -- the record (FCB record R) ended past the file's bytes in its sector: the pad
-; starts at its end (HL, BDOS_WRBUFLEN), and the size becomes (R + 1) * 128 (BDOS_WRBYTES,
-; 3 bytes: a 720 KB disk; byte 3 stays the FCB's 0). Never called for a record inside the
-; file, whose size stands. Clobbers A, DE, HL.
+; swr_grow -- the record (FCB record R) ended past the file's bytes: the FCB's size becomes (R + 1) * 128 (3 bytes: a
+; 720 KB disk; byte 3 stays 0). Never called for a record inside the file, whose size stands. Clobbers A, DE, HL.
 swr_grow:
-                ld      (BDOS_WRBUFLEN), hl
                 call    swr_r
                 inc     hl
                 xor     a
                 call    hl_shr1
                 rra                         ; H:L:A = (R + 1) * 128
-                ld      (BDOS_WRBYTES), a
-                ld      (BDOS_WRBYTES + 1), hl
+                ld      (ix+16), a
+                ld      (ix+17), l
+                ld      (ix+18), h
                 ret
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry

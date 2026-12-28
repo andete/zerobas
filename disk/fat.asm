@@ -824,6 +824,9 @@ wzg_nb:
                 call    wf_sec              ; checked BEFORE the walk extends -- the CF-3300 claims none when they
                 pop     bc                  ; do not all fit (evidence/AE_fw_grow_img.out); Cy -> wrblk_full
                 ret     c
+                push    bc
+                call    wrblk_size_set      ; they fit: the FCB's size
+                pop     bc
 ; wzg_pos -- wzp_grow's tail. In BC = the sector-in-file of the new
 ; size's last byte. The walk to it is the record path's own (wrblk_position_sec -> wrblk_seek /
 ; the empty file's head walk -> wrblk_read_or_extend_sector -> wroe_ext): it allocates the

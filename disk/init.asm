@@ -130,14 +130,12 @@ BOOT_SV_SEC     equ     $F2FA   ; saved slot secondary ($FFFF) live value (1 B)
 ; BDOS $27 (Random Block Read) scratch, transient within one RDBLK call, in free page-3 RAM. Only the
 ; DOS-boot path (on a real-BIOS host) calls $27, so this never collides with the zerobas-BASIC host
 ; buffers (which use the standard DSKIO path, not bdos_entry). (disk/PROVENANCE.md §BDOS interface)
-; The RDBLK block is per call, so the sequential writer's block (BDOS_WR* / FWR_*, disk/equates.inc) overlays it:
-; no call holds a writer cell and a reader cell live at once.
-; Evidence: evidence/copyslow_s6e_overlay.md.
-RDBLK_CNT       equ     $F2CF   ; bytes left in the current record (word)
-RDBLK_BUFPOS    equ     $F2D4   ; byte offset into SECTOR_BUF (word, 0..512)
-RDBLK_REQ       equ     $F2E8   ; records requested (HL on entry) (word); WRBLK_REQ, the writes', is the same cell
-RDBLK_DONE      equ     $F2D8   ; records delivered so far (word; = HL on return)
-RDBLK_DST       equ     $F2E2   ; the running transfer address (word); BDOS_DTA, the writes', is the same cell
+; The block read's cells are the block write's (disk/equates.inc): both are per call, and no call does both.
+RDBLK_DONE      equ     WRBLK_CNT       ; records delivered so far (word; = HL on return)
+RDBLK_CNT       equ     WRBLK_PREVCLUS  ; bytes left in the current record (word)
+RDBLK_BUFPOS    equ     WRBLK_KEEPCNT   ; byte offset into SECTOR_BUF (word, 0..512); WRRND's too
+RDBLK_REQ       equ     WRBLK_REQ       ; records requested (HL on entry) (word)
+RDBLK_DST       equ     BDOS_DTA        ; the running transfer address (word)
 ; page-1 transfer bounce scratch (a3 §8.35)
 ; XFER: where the transfer block (xb_blk, disk/kernel-dirsearch.asm) runs for a buffer in pages 0-1: the start of
 ; the 512 bytes both references rewrite per call with their own transfer code. Evidence: evidence/AE_pagecase_ram.out.

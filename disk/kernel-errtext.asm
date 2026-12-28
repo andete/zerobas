@@ -712,12 +712,10 @@ ws_tail:
                 ld      c, l
                 ret
 
-; wrblk_fcb_keep -- after a WRBLK, the FCB carries what the CF-3300's does: +16..19 the size, +26 the first
-; cluster, +28/+30 the cluster last written and its index in the chain.
-;   in:  IX = the FCB, its +26 set; BDOS_WRBYTES = the new size; and, when the
-;        call positioned (WRBLK_CURSEC not $FFFF), FAT_CURCLUS / WRBLK_CURSEC
+; wrblk_fcb_keep -- after a WRBLK, the FCB carries what the CF-3300's does: +28/+30 the cluster last written and its
+; index in the chain, the date and time (+16..19, the size, and +26, the first cluster, are set where they change).
+;   in:  IX = the FCB; and, when the call positioned (WRBLK_CURSEC not $FFFF), FAT_CURCLUS / WRBLK_CURSEC
 wrblk_fcb_keep:
-                call    fcb_size_keep       ; +16..19
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared
                 ld      hl, (WRBLK_CURSEC)
                 inc     hl
