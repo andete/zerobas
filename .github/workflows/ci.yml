@@ -234,7 +234,7 @@ jobs:
           wrblkalt-acceptance dosdate-acceptance strout-acceptance lstout-acceptance dosbasic-acceptance \
           p1dta-acceptance p1vec-acceptance bootenv-acceptance callsystem-acceptance diskguard-acceptance \
           verifyread-acceptance dosctl-acceptance dosmode-acceptance bdosunop-acceptance bdosf37d-acceptance \
-          seqwmode-acceptance dosdrvbx-acceptance allocorder-acceptance dosall-acceptance diskbasic-dos-acceptance \
+          msxrun-check seqwmode-acceptance dosdrvbx-acceptance allocorder-acceptance dosall-acceptance diskbasic-dos-acceptance \
           speedrest-acceptance dist-acceptance
 
       # Every start costs a boot: the scripts that start the emulator most are the ones to combine.

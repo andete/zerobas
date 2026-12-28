@@ -15,17 +15,12 @@ is the CF's, 1 it differs, 2 no reading.
     python3 -u probes/disk/allocorder_acceptance.py [MACHINE ...]
 """
 import os
-import shutil
 import struct
-import subprocess
 import sys
-import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path[:0] = [os.path.join(REPO, "probes", "lib"), os.path.join(REPO, "probes", "disk")]
-import omsx_preflight  # noqa: E402
-import probe_tmp  # noqa: E402
-from disk_probe_bdos import fat12_add  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
+import msxrun  # noqa: E402
 
 machines = sys.argv[1:] or [os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")]
 PIN = [11, 12, 13]
@@ -63,40 +58,15 @@ def chain(img, fat, c):
     return out
 
 
-def esc(s):
-    return s.replace('"', '\\"').replace("$", "\\$").replace("[", "\\[").replace("]", "\\]")
-
-
 for m in machines:
-    td = tempfile.mkdtemp(prefix="m5alloc_", dir=probe_tmp.tmp(""))
-    dsk = os.path.join(td, "d.dsk")
-    shutil.copyfile(os.path.join(REPO, "disk", "test720.dsk"), dsk)
-    img = bytearray(open(dsk, "rb").read())
-    for n in (b"A", b"B", b"C"):
-        fat12_add(img, n.decode(), "DAT", n * 1000)       # one cluster each (1024 B clusters)
-    open(dsk, "wb").write(img)
+    img = msxrun.disk({n + ".DAT": n.encode() * 1000 for n in "ABC"}, base=os.path.join(REPO, "disk", "test720.dsk"))    # one cluster of 1,024 bytes each
     bps, spc, fat, root, data = geom(img)
     before = {n: chain(img, fat, first_clus(img, root, n.ljust(8).encode() + b"DAT")) for n in ("A", "B", "C")}
-    typed = "".join(esc(ln) + "\\r" for ln in LINES)
-    fl = os.path.join(td, "out.txt")
-    tcl = "\n".join(["set throttle off", 'after time 14 { type "\\r" }', f'after time 22 {{ type "{typed}" }}',
-                     f"after time 200 {{ set f [open {{{fl}}} w]; "
-                     "if {[debug read memory 0xFCAF] == 0} {set b [expr {[debug read memory 0xF3B3] + 256*[debug read memory 0xF3B4]}]; set w 40} "
-                     "else {set b [expr {[debug read memory 0xF3BD] + 256*[debug read memory 0xF3BE]}]; set w 32}; "
-                     "binary scan [debug read_block VRAM $b [expr {$w*24}]] H* h; puts $f \"SCREEN $w $h\"; close $f; exit }"])
-    sf = os.path.join(td, "s.tcl")
-    open(sf, "w").write(tcl)
-    subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", m, "-diska", dsk, "-command",
-                   "set renderer none", "-script", sf]),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900)
-    img2 = open(dsk, "rb").read()
+    got = msxrun.session(m, LINES, disks={"a": img}, silent=60)
+    img2 = got.disks["a"]
     after = chain(img2, fat, first_clus(img2, root, b"C       DAT"))
     bgone = first_clus(img2, root, b"B       DAT")
-    for ln in open(fl).read().splitlines():
-        if ln.startswith("SCREEN "):
-            w, b = int(ln.split()[1]), bytes.fromhex(ln.split()[2])
-            txt = "".join(chr(c) if 32 <= c < 127 else " " for c in b)
-            print("   screen: " + " / ".join(r.strip() for r in (txt[i:i + w] for i in range(0, len(txt), w)) if r.strip()))
+    print("   screen: " + " / ".join(r.strip() for r in (got.screens or [[got.messages]])[-1] if r.strip()))
     print(f"== {m}: before A={before['A']} B={before['B']} C={before['C']}  after: B "
           f"{'gone' if bgone is None else 'STILL THERE'}, C={after}")
     ok = after == PIN and bgone is None

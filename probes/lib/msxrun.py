@@ -6,11 +6,11 @@
     start(machine, script, disks={"a": disk({"T.BAS": text})}, ...)    -> Run(out, messages, disks, printer)
     session(machine, ["FILES", 'RUN"T.BAS"'], disks=..., ...)          -> Session(screens, messages, disks, printer)
 
-MACHINE may name extensions: "Philips_VG_8020+Sony_HBD-F1". A disk is given as its bytes or as the path of an image; every run works on a copy, and
+MACHINE may name extensions: "Philips_VG_8020+Sony_HBD-F1", or as a list when the machine's own name has a "+". A disk is given as its bytes or as the path of an image; every run works on a copy, and
 `disks` gives it back as the machine left it. disk(files) makes one of 720 KB. `printer` is what the machine printed, as bytes.
 
 A session answers the question for the date and types a line as soon as the prompt is back: `Ok`, `A>` or `A:\\>` at the bottom of a screen that has
-stopped changing, with nothing left in the keyboard buffer; after a program line (a number and a word) it doesn't wait for a prompt. A line that ends in a question gets no prompt: the next one is typed when the screen has
+stopped changing, with nothing left in the keyboard buffer; a line that doesn't show on the screen is typed once more; after a program line (a number and a word) it doesn't wait for a prompt. A line that ends in a question gets no prompt: the next one is typed when the screen has
 not changed for `silent` seconds, which must be longer than any line works without showing anything. "~" in front of a line: these keys, without Enter. "!" in front: a command for openMSX, such as "!diska eject".
 
 CLEAN-ROOM: it reads the text screen, and the two pointers of the keyboard buffer; no breakpoint, no register, no ROM.
@@ -33,9 +33,9 @@ Session = collections.namedtuple("Session", "screens messages disks printer")
 SETTINGS = "set save_settings_on_exit false\nset renderer none\nset throttle off\n"
 SESSION = r"""
 set ::lines [list %(lines)s]
-set ::n -1; set ::rest ""; set ::last ""; set ::since 0; set ::typed 0; set ::dated 0
-proc screen {} { if {[catch {get_screen} s]} { set s "" }; return $s }
-proc prompt {s} {
+set ::n -1; set ::rest ""; set ::last ""; set ::since 0; set ::typed 0; set ::dated 0; set ::again 0
+proc mr_screen {} { if {[catch {get_screen} s]} { set s "" }; return $s }
+proc mr_prompt {s} {
   set row ""
   foreach x [split $s "\n"] {
     set x [string trim [regsub -all {[^ -~]} $x " "]]
@@ -43,31 +43,38 @@ proc prompt {s} {
   }
   return [regexp {^(Ok|[A-H](:[^ ]*)?>_?)$} $row]
 }
-proc taken {} { expr {[peek16 0xF3F8] == [peek16 0xF3FA]} }
-proc look {} {
+proc mr_taken {} { expr {[debug read_block memory 0xF3F8 2] eq [debug read_block memory 0xF3FA 2]} }
+# nothing on the screen changed since the line was typed
+proc mr_unseen {} { expr {$::n >= 0 && $::since < $::typed && [string match "?*\r" [lindex $::lines $::n]] && ![string match "!*" [lindex $::lines $::n]]} }
+proc mr_look {} { if {[catch mr_step e]} { puts stderr "the script failed: $e"; close $::out; exit } }
+proc mr_step {} {
   set t [machine_info time]
-  set s [screen]
+  set s [mr_screen]
   if {$s ne $::last} { set ::last $s; set ::since $t }
   set quiet [expr {$t - max($::since, $::typed)}]
-  if {$::n < 0 && !$::dated && [regexp -nocase {enter date|current date|日付} $s]} { set ::dated 1; __key "\r"; set ::typed $t }
+  if {$::n < 0 && !$::dated && [regexp -nocase {enter date|current date|\u65e5\u4ed8} $s]} { set ::dated 1; __key "\r"; set ::typed $t }
   if {$t > %(limit)s} { puts $::out "=== limit"; puts $::out $s; close $::out; exit }
-  if {$::rest ne "" && [taken]} {
+  if {$::rest ne "" && [mr_taken]} {
     # the keyboard buffer holds 39 keys
     __key [string range $::rest 0 37]
     set ::rest [string range $::rest 38 end]
     set ::typed $t
-  } elseif {[taken] && (($quiet >= 0.4 && ([prompt $s] || ($::n >= 0 && [regexp {^[0-9]+ *[A-Za-z?']} [lindex $::lines $::n]]))) || ($::n >= 0 && $quiet >= %(silent)s))} {
+  } elseif {[mr_taken] && $quiet >= 1 && !$::again && [mr_unseen]} {
+    # a machine with many interfaces shows its prompt before it is ready, and drops the keys
+    set ::again 1
+    set ::rest [lindex $::lines $::n]
+  } elseif {[mr_taken] && (($quiet >= 0.4 && ![mr_unseen] && ([mr_prompt $s] || ($::n >= 0 && [regexp {^[0-9]+ *[A-Za-z?']} [lindex $::lines $::n]]))) || ($::n >= 0 && $quiet >= %(silent)s))} {
     if {$::n >= 0} { puts $::out "=== $::n"; puts $::out $s }
-    incr ::n
+    incr ::n; set ::again 0
     if {$::n == [llength $::lines]} { close $::out; exit }
     set line [lindex $::lines $::n]
-    if {[string index $line 0] eq "!"} { eval [string range $line 1 end] } else { set ::rest $line }
+    if {[string index $line 0] eq "!"} { uplevel #0 [string range $line 1 end] } else { set ::rest $line }
     set ::typed $t
   }
   # a line that runs for minutes is looked at less often
-  after time [expr {min(2, max(0.1, ($t - $::typed) / 20))}] look
+  after time [expr {min(2, max(0.1, ($t - $::typed) / 20))}] mr_look
 }
-after time 1 look
+after time 1 mr_look
 """
 
 
@@ -86,7 +93,7 @@ def disk(files, base=None):
 
 def start(machine, script, disks=None, tape=None, args=(), timeout=120):
     """One run. The script writes to the open channel $::out and ends openMSX itself with `exit`."""
-    name, *extensions = machine.split("+")
+    name, *extensions = machine.split("+") if isinstance(machine, str) else machine
     with tempfile.TemporaryDirectory(prefix="msxrun_") as d:
         head = SETTINGS + f"set ::out [open {{{d}/out}} w]\nfconfigure $::out -encoding utf-8\n" + omsx_repl.key_proc()
         head += f"catch {{ set printerlogfilename {{{d}/printer}}; plug printerport logger }}\n"
@@ -107,8 +114,8 @@ def start(machine, script, disks=None, tape=None, args=(), timeout=120):
         try:
             messages = subprocess.run(omsx_preflight.guarded([*cmd, "-script", d + "/script"]), stdin=subprocess.DEVNULL, capture_output=True,
                                       timeout=timeout).stderr.decode(errors="replace")
-        except subprocess.TimeoutExpired:
-            messages = f"openMSX did not finish in {timeout} seconds"
+        except subprocess.TimeoutExpired as e:
+            messages = f"openMSX did not finish in {timeout} seconds; it said: {(e.stderr or b'').decode(errors='replace')[-1500:]}\n"
         out = ""
         if os.path.exists(d + "/out"):
             with open(d + "/out", encoding="utf-8", errors="replace") as f:

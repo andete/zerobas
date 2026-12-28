@@ -2950,6 +2950,11 @@ seqmix-acceptance: machines disk/empty720.dsk
 allocorder-acceptance: machines $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/allocorder_acceptance.py
 
+# --- msxrun-check: the launcher the tests share types what it is given, waits as long as it should and says what went wrong ---
+.PHONY: msxrun-check
+msxrun-check: machines
+	python3 probes/lib/msxrun_check.py
+
 # --- seqwmode-acceptance: SEQWRITE on an FOPEN'd FCB, at the FCB's record (D-COPYSLOW 2.4b-2 S4) ---
 # Through BASIC's $F37D BDOS: the CF-3300 writes with no FMAKE, at EX * 128 + CR, keeping the size for a
 # record inside the file. Pinned to its lines (evidence/AE_s4wrmode.out, 2026-11-30).

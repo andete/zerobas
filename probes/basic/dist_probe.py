@@ -12,7 +12,6 @@ CLEAN-ROOM: only our own ROMs run.
 """
 import glob
 import os
-import subprocess
 import sys
 import tempfile
 import zipfile
@@ -20,29 +19,20 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
+import msxrun  # noqa: E402
 import probe_tmp  # noqa: E402,F401
-import omsx_preflight  # noqa: E402
 
 VERSION = {"MSX1": "1.0", "MSX2": "2.0", "MSX2P": "3.0", "MSX2+": "3.0", "MSXTR": "4.0", "MSXturboR": "4.0"}
 
 
 def one(home, machine, ext=""):
-    out = os.path.join(home, f"{machine}{ext}.txt")
-    with open(out + ".tcl", "w") as f:      # an MSX1 with a drive asks for the date first
-        f.write("set save_settings_on_exit false; set renderer none; set throttle off\n"
-                'after time 12 {type "\\r"}\nafter time 17 {type "PRINT 6*7\\r"}\n'
-                f"after time 20 {{set f [open {{{out}}} w]; puts $f [get_screen]; close $f; exit}}\n")
-    cmd = [omsx_preflight.find_omsx(), "-machine", machine, "-script", out + ".tcl"]
-    if ext:
-        cmd += ["-ext", ext]
     drive = machine.endswith("_DISK") or "turboR" in machine       # C-BIOS's turbo R always has one
-    if drive:
-        cmd += ["-diska", os.path.join(ROOT, "disk", "test720.dsk") if "C-BIOS" in machine else os.path.join(home, "test720.dsk")]
-    r = subprocess.run(omsx_preflight.guarded(cmd), env=dict(os.environ, HOME=home), capture_output=True, text=True, timeout=200)
-    rows = [x.strip() for x in open(out).read().split("\n") if x.strip()] if os.path.exists(out) else []
+    image = os.path.join(ROOT if "C-BIOS" in machine else home, "disk" if "C-BIOS" in machine else "", "test720.dsk")
+    got = msxrun.session([machine, ext] if ext else [machine], ["PRINT 6*7"], disks={"a": image} if drive else {}, limit=60, timeout=200)
+    rows = [x.strip() for s in got.screens for x in s if x.strip()]
     disk = drive or ext in ("zerobas-disk", "C-BIOS_Disk", "C-BIOS_Disk_2drives")
     ok = ("42" in rows and "C-BIOS BASIC version " + VERSION[machine.split("_")[1]] in rows and any("Disk BASIC" in x for x in rows) == disk)
-    return ok, " | ".join(rows[:5]) or r.stderr[-300:]
+    return ok, " | ".join(rows[:5]) or got.messages[-300:]
 
 
 def cbios_folders(home):
@@ -60,7 +50,7 @@ def main():
         z.extractall(home)
     if cbios:
         cbios_folders(home)
-    os.environ.update(OPENMSX_HOME=home, OPENMSX_USER_DATA=os.path.join(home, "share"))        # the guard looks there too
+    os.environ.update(HOME=home, OPENMSX_HOME=home, OPENMSX_USER_DATA=os.path.join(home, "share"))        # the guard looks there too
     cases = [(os.path.basename(p)[:-4], "") for p in sorted(glob.glob(os.path.join(home, "share", "machines", "*.xml")))]
     machines = len(cases)
     cases += ([("C-BIOS_MSX1_EU", "C-BIOS_Disk"), ("C-BIOS_MSX1_EU", "C-BIOS_Disk_2drives"), ("C-BIOS_MSX2_EU", "C-BIOS_MSX-MUSIC"),
