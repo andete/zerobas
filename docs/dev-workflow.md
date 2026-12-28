@@ -179,8 +179,8 @@ The recurring jobs and the library each one uses (all in `probes/lib/`):
 
 | Job | Use |
 |---|---|
-| Run a BASIC program on the references and zerobas, compare | `basrun`: `python3 probes/lib/basrun.py PROGRAM.BAS [refs\|ours\|all]` |
-| Run typed BASIC lines (direct mode, the line editor, machines without a drive), compare | `omsx_repl`, `probe_sides`, `probe_report` |
+| Run a BASIC program on the references and zerobas, compare | `basrun`: `python3 probes/lib/basrun.py PROGRAM.BAS [refs\|ours\|all\|tape]` |
+| Run typed BASIC lines (direct mode, the line editor), compare | `omsx_repl`, `probe_sides`, `probe_report` |
 | Time a program in emulated time | `omsx_repl`'s `sentinel=` stopwatch and `probe_signal` ([spec-probe-mark.md](spec-probe-mark.md)) |
 | Boot headless and capture machine state or work-area RAM | `omsx_run`, `omsx_repl` |
 | Knife a ROM site and prove the build changed | `knife_guard` |
@@ -375,7 +375,7 @@ probes/
 
 Use this for any test that is more than a few typed lines. The program is put on a disk and `AUTOEXEC.BAS` starts it, on as many machines as you
 name, side by side; the answers are grouped, so a difference shows at once. Lines may have up to 254 characters. What may be longer than a screen
-goes to the printer with `LPRINT`. A `PEEK` that could read an original machine's ROM is refused.
+goes to the printer with `LPRINT`. A machine without a drive loads the program from a tape image instead (`tape` names three of them). A `PEEK` that could read an original machine's ROM is refused.
 
 ### omsx_repl.py — the typing-free REPL driver (use for VRAM-scraping probes)
 

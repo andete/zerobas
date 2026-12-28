@@ -7,10 +7,11 @@
     python3 probes/lib/basrun.py - refs ours < PROGRAM.BAS
 
 The program is on a disk as text, and the disk's AUTOEXEC.BAS starts it, so nothing is typed: lines may be as long as BASIC allows (255
-characters) and the program's text is not mixed into its output. The screen is SCREEN 0, WIDTH 40, KEY OFF on every machine when it starts.
+characters) and the program's text is not mixed into its output. A machine without a drive gets it
+on tape, and RUN"CAS:" is typed. The screen is SCREEN 0, WIDTH 40, KEY OFF on every machine when it starts.
 The answer is the text on the screen when BASIC is back at `Ok`, and everything the program sent to the printer: print what may be longer than a
 screen with LPRINT. Machines with the same answer are shown together; the exit code is 0 when all agree, 1 when they differ or one failed.
---file puts another file on the disk; a program may write to the disk as well, every machine has its own copy.
+--file puts another file on the disk (not on a tape); a program may write to the disk as well, every machine has its own copy.
 
 From Python: run(program, machines, files={}, limit=120) gives {machine: Answer(screen, printer, error)}.
 
@@ -29,16 +30,19 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, os.path.join(ROOT, "probes", "disk")]
+import cas_encode  # noqa: E402
 import omsx_preflight  # noqa: E402
 import omsx_repl  # noqa: E402
 from disk_probe_bdos import fat12_add  # noqa: E402
 
 REFS = ["Philips_VG_8020+Sony_HBD-F1", "National_CF-3300", "Philips_NMS_8250", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"]
 OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]
-GROUPS = {"refs": REFS, "ours": OURS, "all": REFS + OURS}
+TAPE = ["Philips_VG_8020", "zerobas_MSX1_EU", "zerobas_MSX2_EU"]
+GROUPS = {"refs": REFS, "ours": OURS, "all": REFS + OURS, "tape": TAPE}
 Answer = collections.namedtuple("Answer", "screen printer error")
 MARK = "=END="
 START = '1 SCREEN0:WIDTH40:KEYOFF:CLS:RUN"PROGRAM.BAS"'
+TAPE_START = 'SCREEN0:WIDTH40:KEYOFF:CLS:RUN"CAS:"'
 TCL = r"""
 set save_settings_on_exit false
 set renderer none
@@ -46,6 +50,7 @@ set throttle off
 catch { set printerlogfilename {%(dir)s/printer}; plug printerport logger }
 %(key)s
 set ::dated 0; set ::last ""; set ::since 0; set ::asked 0
+set ::typed {%(typed)s}
 proc finish {how} {
   set f [open {%(dir)s/screen} w]; fconfigure $f -encoding utf-8
   puts $f $how; puts $f $::last; close $f; exit
@@ -55,6 +60,7 @@ proc look {} {
   if {[catch {get_screen} s]} { set s "" }
   if {$s ne $::last} { set ::last $s; set ::since $t }
   if {!$::dated && [regexp -nocase {enter date|日付} $s]} { set ::dated 1; __key "\r" }
+  if {$::typed ne "" && [regexp -nocase {bytes free *\n *Ok *\n} $s]} { __key "$::typed\r"; set ::typed "" }
   # only BASIC's prompt answers this line; a program that printed `Ok` goes on
   if {!$::asked && $t - $::since > 1 && [regexp {(^|\n) *Ok *$} [string trimright $s]] && ![regexp -nocase {bytes free|enter date} $s]} {
     set ::asked 1; __key "?\"%(mark)s\"\r"
@@ -71,24 +77,37 @@ def text(lines):
     return ("\r\n".join(lines) + "\r\n\x1a").encode("latin-1")
 
 
+def has_drive(machine):
+    """by its name: ours say DISK, of the originals only the Philips VG-8020 has no drive of its own"""
+    name, *extensions = machine.split("+")
+    return bool(extensions) or (name.endswith("_DISK") if name.startswith("zerobas_") else name != "Philips_VG_8020")
+
+
 def one(machine, program, files, limit):
     name, *extensions = machine.split("+")
+    drive = has_drive(machine)
     with tempfile.TemporaryDirectory(prefix="basrun_") as d:
-        with open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb") as f:
-            disk = bytearray(f.read())
-        fat12_add(disk, "AUTOEXEC", "BAS", text([START]))
-        fat12_add(disk, "PROGRAM", "BAS", text(program))
-        for k, v in files.items():
-            stem, _, ext = k.upper().partition(".")
-            fat12_add(disk, stem, ext, v)
-        with open(d + "/a.dsk", "wb") as f:
-            f.write(disk)
+        if drive:
+            with open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb") as f:
+                medium = bytearray(f.read())
+            fat12_add(medium, "AUTOEXEC", "BAS", text([START]))
+            fat12_add(medium, "PROGRAM", "BAS", text(program))
+            for k, v in files.items():
+                stem, _, ext = k.upper().partition(".")
+                fat12_add(medium, stem, ext, v)
+        else:
+            medium = cas_encode.build_cas_ascii("PROGRA", "\r\n".join(program) + "\r\n")
+            limit += len(medium) / 80       # the tape's own time
+        with open(d + "/medium", "wb") as f:
+            f.write(medium)
         with open(d + "/t.tcl", "w", encoding="utf-8") as f:
-            f.write(TCL % {"dir": d, "key": omsx_repl.key_proc(), "limit": limit, "mark": MARK})
+            f.write(TCL % {"dir": d, "key": omsx_repl.key_proc(), "limit": limit, "mark": MARK, "typed": "" if drive else TAPE_START})
         cmd = [omsx_preflight.find_omsx(), "-machine", name]
         for e in extensions:
             cmd += ["-ext", e]
-        cmd += ["-diska", d + "/a.dsk", "-script", d + "/t.tcl"]
+        os.rename(d + "/medium", d + ("/a.dsk" if drive else "/a.cas"))
+        cmd += ["-diska", d + "/a.dsk"] if drive else ["-cassetteplayer", d + "/a.cas"]
+        cmd += ["-script", d + "/t.tcl"]
         try:
             r = subprocess.run(omsx_preflight.guarded(cmd), capture_output=True, timeout=max(60, limit))
         except subprocess.TimeoutExpired:
@@ -109,6 +128,8 @@ def one(machine, program, files, limit):
         end = max(i for i, x in enumerate(screen) if x.strip() == f'?"{MARK}"')
         error = "the screen is full, its top may be gone: use LPRINT" if end >= 20 else ""
         screen = screen[:end - 1]       # without the Ok
+        if not drive and screen and screen[0].startswith("Found:"):
+            del screen[0]
     while screen and not screen[-1]:
         screen.pop()
     return Answer(screen, printer, error)
@@ -126,6 +147,8 @@ def peeks_rom(line):
 def run(program, machines, files=None, limit=120):
     lines = program.replace("\r", "").split("\n") if isinstance(program, str) else list(program)
     lines = [x for x in lines if x.strip()]
+    if files and not all(map(has_drive, machines)):
+        raise ValueError("a file needs a drive on every machine")
     for x in lines:
         if not re.match(r"\d", x):
             raise ValueError("a line without a number: " + x)

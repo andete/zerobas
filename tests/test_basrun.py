@@ -28,6 +28,14 @@ for program, machine in (("PRINT 1", "zerobas_MSX1_EU_DISK"), ("10 " + "A" * 252
         bad.append("not refused: " + program[:20])
     except ValueError:
         pass
+for machine, drive in (("Philips_VG_8020", False), ("Philips_VG_8020+Sony_HBD-F1", True), ("National_CF-3300", True), ("zerobas_MSX1_EU", False),
+                       ("zerobas_MSX1_EU_DISK", True), ("zerobas_MSX2_EU+zerobas-disk", True)):
+    check(machine, basrun.has_drive(machine), drive)
+try:
+    basrun.run("10 PRINT 1", ["zerobas_MSX1_EU"], {"A.TXT": b""})
+    bad.append("not refused: a file for a machine without a drive")
+except ValueError:
+    pass
 A = basrun.Answer
 for name, answers, rc, last in (("same", {"a": A(["1"], [], ""), "b": A(["1"], [], "")}, 0, "SAME on all"),
                                 ("other", {"a": A(["1"], [], ""), "b": A(["2"], [], "")}, 1, "2 DIFFERENT answers"),
