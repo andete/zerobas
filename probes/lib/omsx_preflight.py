@@ -199,13 +199,28 @@ def xml_filenames(path: str) -> list[str]:
 
 # --- the checks ------------------------------------------------------------
 
+def _all_fresh(paths: list[str]) -> None:
+    """One question for several build products: a `make` costs the same 70 ms for one file as for ten. When it calls them
+    all up to date, `_make_q` knows it; otherwise it asks per file, for the report."""
+    rels = [os.path.relpath(os.path.realpath(p), REPO) for p in paths
+            if os.path.isfile(p) and _under(p, [os.path.realpath(BUILD)])]
+    rels = [r for r in dict.fromkeys(rels) if r not in _mkq]
+    if len(rels) < 2:
+        return
+    try:
+        rc = subprocess.run(["make", "-rq", *rels], cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode
+    except BaseException:                   # as in _make_q, which then says so for each file
+        return
+    if rc == 0:
+        _mkq.update(dict.fromkeys(rels, 0))
+
+
 def _make_q(rel: str) -> int:
     """`make -q <rel>` in the repo root: 0 = up to date, 1 = out of date, 2 = make
-    cannot judge it, -1 = make could not be run. Runs no recipe (measured at
-    11-17 ms). Memoised per process."""
+    cannot judge it, -1 = make could not be run. Runs no recipe. Memoised per process."""
     if rel not in _mkq:
         try:
-            p = subprocess.run(["make", "-q", rel], cwd=REPO,
+            p = subprocess.run(["make", "-rq", rel], cwd=REPO,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             _mkq[rel] = p.returncode
         except BaseException:
@@ -302,11 +317,10 @@ def preflight(machine: str, *, files: list[str] = ()) -> None:
               [("NO-MACHINE", machine,
                 "no such machine config in any openMSX user or share dir")])
     omsx_dirs = _omsx_dirs()
-    for fn in xml_filenames(xml):
-        if not os.path.isabs(fn):
-            continue                    # resolved by openMSX via systemroms/sha1
-        if _under(fn, omsx_dirs):
-            continue                    # user's own ROM set
+    # not: a name openMSX resolves through systemroms or its sha1, and the user's own ROM set
+    ours = [fn for fn in xml_filenames(xml) if os.path.isabs(fn) and not _under(fn, omsx_dirs)]
+    _all_fresh(ours)
+    for fn in ours:
         verdict = check_file(fn)
         if verdict:
             reason, detail = verdict

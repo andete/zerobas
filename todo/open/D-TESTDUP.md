@@ -32,4 +32,7 @@
          cases that hold a key, read their timings or have a clock of their own; `ZEROBAS_EARLY=0` gives it back everywhere. `idioms`: 219 -> 142 s, five small cases in
          one start 0.52 -> 0.14 s, the same answers.
          Compared on GitHub's own output, every suite, before and after: the same answers but for the sweep's `PLAY` rows, which were typed into the music of the row
-         before; that is why `MUSICF` counts. The keyword sweep, four generations: 593 -> 95 s of processor time.
+         before; that is why `MUSICF` counts. The keyword sweep, four generations: 361 -> about 110 s
+         of processor time on GitHub.
+         Before its first start every script asks `make` whether each ROM of the machine is up to date, 95 ms a file. It asks once for all of them now
+         (`omsx_preflight._all_fresh`), 73 ms a machine: the 190 BIOS tests 397 -> 306 s here, and every other script the same gain.
