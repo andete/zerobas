@@ -1,0 +1,36 @@
+# command: python3 evidence/binform_probe.py 
+# Machines emulated in openMSX: National_CF-3300, Philips_VG_8020+Sony_HBD-F1, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX
+form                       error, SAVENT, ran, loaded; = the same as the first machine
+BSAVE"K",S,E,R             0 CA/5 0 0     = = = =
+BSAVE"K1",S,E              0 CA/0 0 0     = = = =
+BSAVE"K2",ST,EN            0 CA/0 0 0     = = = =
+BSAVE"K3",S,E,S            0 0/10 0 0     = = = =
+BSAVE"K4",S,E,S,1          2 CA/0 0 0     = = = =
+BSAVE"K5",S,E,R,S          2 CA/5 0 0     = = = =
+BSAVE"K6",S,E,RX           0 CA/6 0 0     = = = =
+BSAVE"K7",S,E,SX           2 CA/0 0 0     = = = =
+BSAVE"K8",S,E,             24 CA/0 0 0    = = = =
+BSAVE"K9",S,,E             2 CA/0 0 0     = = = =
+BSAVE"KA",S                2 CA/0 0 0     = = = =
+BSAVE"KB"                  2 11/11 0 0    = = = =
+BLOAD"K",R                 0 CA/5 1 0     = = = =
+BLOAD"K",S                 0 0/10 0 0     = = = =
+BLOAD"K",S,R               0 0/10 0 0     = = = =
+BLOAD"K",R,S               0 94/5 1 0     = = = =
+BLOAD"K",O                 0 DA/25 0 1    = = = =
+BLOAD"K",O,R               2 11/11 0 0    = = = =
+BLOAD"K",R,O               0 DA/25 1 1    = = = =
+BLOAD"K",S,O               0 0/10 0 2     = = = =
+BLOAD"K",S,O,R             2 11/11 0 0    = = = =
+BLOAD"K",S,R,O             2 11/11 0 0    = = = =
+BLOAD"K",R,S,O             2 11/11 0 0    = = = =
+BLOAD"K",RX                2 11/11 0 0    = = = =
+BLOAD"K",SX                2 11/11 0 0    = = = =
+BLOAD"K",R,R               0 94/A 1 0     = = = =
+BLOAD"K",S,S               0 0/10 0 0     = = = =
+BLOAD"K",                  24 11/11 0 0   = = = =
+BLOAD"K",R,                24 11/11 0 0   = = = =
+BSAVE"KC",0,O,S            0 10/21 0 0    = = = =
+BSAVE"KD",-13824,-13809    0 CA/0 0 0     = = = =
+BSAVE"KE",E,S,S            5 CA/F 0 0     = = = =
+all machines agree

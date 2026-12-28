@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (109)
+## Open (113)
 
-### TIER 1 (10)
+### TIER 1 (12)
 
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
 - [ ] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300** -> [D-DISKRUN](todo/open/D-DISKRUN.md) <!-- item:open/D-DISKRUN -->
@@ -20,9 +20,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
+- [ ] **D-DISKSWEEP — The disk after every disk statement, byte for byte against the originals** -> [D-DISKSWEEP](todo/open/D-DISKSWEEP.md) <!-- item:open/D-DISKSWEEP -->
+- [ ] **D-SCREENSWEEP — Screen memory and video registers after each graphics statement, ours against the originals** -> [D-SCREENSWEEP](todo/open/D-SCREENSWEEP.md) <!-- item:open/D-SCREENSWEEP -->
 
-### TIER 2 (5)
+### TIER 2 (6)
 
+- [ ] **D-BIOSSWEEP — Every BIOS call: registers and cells after it, ours against the originals** -> [D-BIOSSWEEP](todo/open/D-BIOSSWEEP.md) <!-- item:open/D-BIOSSWEEP -->
 - [ ] **D-HOOKSET — About 40 hooks that both references call and our BASIC does not** -> [D-HOOKSET](todo/open/D-HOOKSET.md) <!-- item:open/D-HOOKSET -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
@@ -33,13 +36,14 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (7)
+### TIER 4 (8)
 
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
+- [ ] **D-STATESWEEP — BASIC's work area after every statement and function, ours against six originals** -> [D-STATESWEEP](todo/open/D-STATESWEEP.md) <!-- item:open/D-STATESWEEP -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 - [ ] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing** -> [D-DOS2KCELLS](todo/open/D-DOS2KCELLS.md) <!-- item:open/D-DOS2KCELLS -->
 

@@ -16,69 +16,56 @@
 ; Evidence: disk/docs/hooks/H.PARD.md (only BSAVE and BLOAD have slot 3 changed by H.PARD),
 ; evidence/AE_bsload_ref.out, evidence/AE_pardtarget_ref.out, evidence/AE_nulodepth_ref.out.
 
-; bsv_go -- the second entry, through BSV_STUB: HL = the text past the name (measured: on its `,`). BSAVE name, start, end [, exec] [, S] or
-; BLOAD name [, R] [, S] [, offset]: `R` and `S` set BSV_FL's bits, each address goes to the next BSV_ARG
-; word (FRMQNT: -32768..65535), through a pointer kept on the stack. The statement ends through fb_stmt_end.
+; bsv_go -- the second entry, through BSV_STUB: HL = the text past the name (measured: on its `,`).
+;   BSAVE name, start, end [, exec | , S]
+;   BLOAD name [, R | , S] [, offset]
+; A letter is an option in that one place only: `BSAVE "A",S,E` has two variables. An address is FRMQNT's (-32768..65535).
+; The statement ends through fb_stmt_end. Evidence: evidence/binform_probe.out (every form on five reference machines).
 bsv_go:
                 ei
-                ld      de,BSV_ARG
-                push    de                  ; [the next address's word]
-                xor     a
-                ld      (de),a
-                inc     de
-                ld      (de),a              ; BSV_ARG := 0, BLOAD's offset unless given (the stub is spent)
-bsv_opt:
-                call    skip_sp
-                cp      ','
-                jr      nz,bsv_args
-                inc     hl
-                call    skip_sp
-                and     $DF
-                ld      c,1
-                cp      'R'
-                jr      z,bsv_fl
-                inc     c
-                cp      'S'
-                jr      z,bsv_fl
-                call    hkd_num             ; DE = the address
-                ex      (sp),hl
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                inc     hl
-                ex      (sp),hl
-                jr      bsv_opt
-bsv_fl:
-                inc     hl
-                ld      a,(BSV_FL)
-                or      c
-                ld      (BSV_FL),a
-                jr      bsv_opt
-bsv_args:
-                or      a                   ; the statement must end here, before any file is touched:
-                jr      z,bsv_end           ; `BSAVE "T.BIN",&HC000,&HC00F,SX` is Syntax error with no T.BIN made
-                cp      ':'                 ; (the CF-3300: probes/disk/disk_probe_bsavevar.py, row svar)
-                jp      nz,hkd_syn
-bsv_end:
-                pop     de                  ; past the last address's word
-                push    hl                  ; the text, for the statement's end
-                ld      a,(BSV_FL)
+                ld      a,(BSV_VERB)
                 rla
                 jp      nc,bld_go
-                ld      a,e
-                sub     low BSV_ARG         ; 2 x the addresses given
-                cp      4
-                jp      c,hkd_syn           ; BSAVE needs a start and an end
-                jr      nz,bsv_open
-                ld      hl,(BSV_ARG)
-                ld      (BSV_ARG+4),hl      ; the execution address is the start unless given
-bsv_open:
+                call    bsv_num
+                ld      (SAVENT),de         ; the execution address is the start unless given
+                push    de                  ; [the start]
+                call    bsv_num
+                ld      (SAVEND),de
+                call    bsv_arg
+                ld      c,0
+                jr      nz,bsv_rng          ; no third argument
+                ld      c,a
+                cp      'S'
+                inc     hl
+                jr      z,bsv_rng
+                dec     hl
+                call    hkd_num
+                ld      (SAVENT),de
+                ld      c,0
+bsv_rng:
+                pop     de
+                push    de
+                push    hl
+                ld      hl,(SAVEND)
                 call    bsv_chk             ; may raise 5, before the file is made
+                pop     hl
+                call    bsv_end
+                pop     de
+                push    hl                  ; [the text] for the statement's end
+                push    bc                  ; [the letter] C = `S` or 0
+                push    de                  ; [the start]
                 ld      a,2
                 call    bin_open
                 ld      a,$FE               ; the binary file's marker
                 call    dout_put
-                ld      hl,BSV_ARG
+                pop     de
+                ld      hl,(SAVENT)
+                push    hl
+                ld      hl,(SAVEND)
+                push    hl
+                push    de                  ; the header's three words, as the file has them
+                ld      hl,0
+                add     hl,sp
                 ld      b,6
 bsv_hdr:
                 ld      a,(hl)
@@ -93,27 +80,43 @@ bsv_hdr:
                 call    wr_head             ; the marker and the header, one WRBLK
                 ld      a,$1A
                 call    dout_put            ; kept in the record: written only when the disk is full (dwr_fail)
-                call    bsv_len             ; HL = the bytes, DE = the start
+                pop     de                  ; the start
+                pop     hl                  ; the end
+                pop     bc
+                pop     bc                  ; the letter
+                ld      a,c
+                call    bin_len             ; HL = the bytes, DE = the start
                 jp      nz,bld_vram         ; ,S: through the free RAM, as BLOAD ,S
+                xor     a
+                ld      (FLBMEM),a
                 call    wr_blk              ; the RAM, one WRBLK straight from the start (the CF-3300's last)
-bin_end:
-                ld      a,(BSV_FL)
-                rla
-                call    c,msc_ent           ; BSAVE: FCLOSE
-                call    ms_close
-                ld      hl,$C9E1            ; `pop hl / ret` for ,R (the addresses are spent)
-                ld      (BSV_STUB),hl
-                pop     hl
-                ld      a,(BSV_FL)
-                and     $81
-                dec     a
-                jp      nz,fb_stmt_end      ; all but BLOAD ,R
-                ld      sp,(SAVSTK)         ; ,R: the program runs with BASIC in page 1, then the statement ends
-                ld      de,$4601            ; NEWSTT
-                push    de
-                push    hl
-                ld      de,BSV_STUB
-                push    de
-                ld      de,(SAVENT)
-                push    de
-                jp      hfx_page
+                jp      bin_end
+; BLOAD's arguments; the rest is in disk/kernel-hooks.asm.
+bld_go:
+                ld      de,0                ; the offset, unless given
+                ld      c,e
+                call    bsv_arg
+                jp      nz,bld_ofs
+                cp      'R'
+                jr      z,bld_ltr
+                cp      'S'
+                jr      nz,bld_num
+bld_ltr:
+                inc     hl
+                ld      c,a
+                call    bsv_arg
+                jp      nz,bld_ofs
+bld_num:
+                push    bc
+                call    hkd_num
+                pop     bc
+                jp      bld_ofs
+; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
+bsv_arg:
+                call    skip_sp
+                cp      ','
+                ret     nz
+                inc     hl
+                call    skip_sp
+                cp      a
+                ret

@@ -607,7 +607,6 @@ MAXF            equ     $F85F   ; = MAXFIL: current MAXFILES ceiling (0..FCH_CEI
 FLD_CUROFF      equ     $F568   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
                                 ; An ADDRESS, which FIELD writes into each variable's
                                 ; descriptor. FIELD bounds the list by FLD_END.
-LRSET_JUST      equ     $EFD1   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
 ; --- The line buffers (D-LINEMAX, docs/spec-basic-linemax.md) ---------------
 ; LINEBUF is the reference's own BUF ($F55E, 258 B), where a typed line is read: up to 254 characters plus the 0 end
 ; at $F65C. A longer line has its tail dropped and is stored, with no error (as the VG-8020). A
@@ -1026,7 +1025,6 @@ SCAN_K          equ     FILNAM+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867
 ; Disk BASIC FILES scratch; dead outside a FILES listing. The disk ROM's own cell, inside
 ; its claim: under MS-BASIC the selector must not sit in a system variable ($FCAC is
 ; KANAST under Microsoft's BIOS, and a Japanese MSX typed kana after FILES).
-FILES_OP        equ     $EFEB   ; DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1)
 ; An open file's state is in its block (FILTAB).
 ; Disk BSAVE on-disk binary-file header (MSX-BASIC file formats): 7 bytes, then raw
 ; data: [$FE][start:2 LE][end:2 LE][exec:2 LE]. Different from the cassette header
@@ -1230,7 +1228,6 @@ FCH_CTXSZ       equ     FCH_BLKSZ + 2               ; 267: what MAXFILES charges
 ; needed; only FLD_END remains. (PROVENANCE.md §random-access records)
 ; Evidence: evidence/clearmax_run.out, evidence/fieldram_run.out.
 FLD_END         equ     $F56A   ; DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2)
-FILES_HIT       equ     $F09D   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1)
 ; --- Tier-3 cassette name-matching (CLOAD"name" / LOAD"CAS:name" / RUN"CAS:" /
 ; MERGE"CAS:"): docs/archive/tape/docs/spec-cas-tier3-cload.md Item A.
 ; The control stack is one descending pool; frames are GOSUB_FRAME and FOR_FRAME bytes.

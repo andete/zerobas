@@ -318,9 +318,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EFAF-$EFB3` | 5 |   | H:D | H:D | H:D D:D B:D | B:D |   |   |   |  |
 | `$EFB4-$EFB4` | 1 |   | H:D | H:D | I:D H:D D:D B:D | I:D B:D |   |   |   |  |
 | `$EFB5-$EFB5` | 1 |   | I:D H:D | I:D H:D | H:D D:D B:D | B:D |   |   |   |  |
-| `$EFB6-$EFF1` | 60 |   | H:D | H:D | H:D D:D B:D | B:D |   |   |   | LRSET_JUST, FILES_OP |
-| `$EFF2-$EFF2` | 1 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:D | B:D | BSV_DRV |
-| `$EFF3-$F021` | 47 |   | H:D | H:D | H:D D:D B:D | B:D |   |   |   | BSV_FL, BSV_ARG/BSV_STUB, SLOT6_CTRL |
+| `$EFB6-$EFF1` | 60 |   | H:D | H:D | H:D D:D B:D | B:D |   |   |   |  |
+| `$EFF2-$EFF2` | 1 |   | H:D | H:D | H:D D:D B:D | B:D |   | B:D | B:D |  |
+| `$EFF3-$F021` | 47 |   | H:D | H:D | H:D D:D B:D | B:D |   |   |   | SLOT6_CTRL |
 | `$F022-$F025` | 4 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:D B:D | H:D | (in SLOT6_CTRL) |
 | `$F026-$F033` | 14 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:D B:D | H:D B:D | (in SLOT6_CTRL) |
 | `$F034-$F035` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:DR B:DR | H:DR B:D | (in SLOT6_CTRL) |
@@ -363,7 +363,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F092-$F092` | 1 | B:M | H:D | H:D | H:D D:D B:D | B:D | b:R | b:R H:D B:MD | b:R H:D |  |
 | `$F093-$F093` | 1 | B:M | H:D | H:D | I:D H:D D:D B:D | I:D B:D | b:R | b:R H:D B:MD | b:R H:D |  |
 | `$F094-$F094` | 1 |   | I:D H:D | I:D H:D | H:D D:D B:D | B:D | b:R | b:R H:D B:MD | b:R H:D |  |
-| `$F095-$F09D` | 9 |   | H:D | H:D | H:D D:D B:D | B:D | b:R | b:R H:D B:MD | b:R H:D | FILES_HIT |
+| `$F095-$F09D` | 9 |   | H:D | H:D | H:D D:D B:D | B:D | b:R | b:R H:D B:MD | b:R H:D |  |
 | `$F09E-$F09F` | 2 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:D B:MD | H:D |  |
 | `$F0A0-$F0B5` | 22 |   | H:D | H:D | H:D D:D B:D | B:D |   | H:D D:D |   | BOOT_STKTOP/XFER |
 | `$F0B6-$F0B6` | 1 |   | H:D | H:D | I:D H:D D:D B:D | I:D B:D |   | H:D D:D |   | (in BOOT_STKTOP/XFER) |
@@ -561,13 +561,13 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F59E-$F59F` | 2 |   | B:MD | B:MD | B:D | B:D |   | B:M | B:M |  |
 | `$F5A0-$F5A7` | 8 |   | B:M | B:M |   |   |   | B:M | B:M |  |
 | `$F5A8-$F5B1` | 10 |   |   |   |   |   |   |   |   |  |
-| `$F5B2-$F5B2` | 1 |   |   |   | B:D | B:D |   |   |   | FND_FCB |
-| `$F5B3-$F5BD` | 11 |   |   |   | B:R | B:R |   |   |   | (in FND_FCB) |
-| `$F5BE-$F5BF` | 2 |   |   |   | B:DR | B:DR |   |   |   | (in FND_FCB) |
-| `$F5C0-$F5C1` | 2 |   |   | H:D | B:DR | H:D B:DR |   |   |   | (in FND_FCB) |
-| `$F5C2-$F5C2` | 1 |   |   | H:D | B:R | H:D B:R |   |   |   | (in FND_FCB) |
-| `$F5C3-$F5C4` | 2 |   |   | B:D | B:R | B:DR |   |   |   | (in FND_FCB) |
-| `$F5C5-$F5D2` | 14 |   |   |   | B:R | B:R |   |   |   | (in FND_FCB) |
+| `$F5B2-$F5B2` | 1 |   |   |   | B:D | B:D |   |   |   | BSV_STUB/FND_FCB |
+| `$F5B3-$F5BD` | 11 |   |   |   | B:R | B:R |   |   |   | BSV_VERB |
+| `$F5BE-$F5BF` | 2 |   |   |   | B:DR | B:DR |   |   |   |  |
+| `$F5C0-$F5C1` | 2 |   |   | H:D | B:DR | H:D B:DR |   |   |   |  |
+| `$F5C2-$F5C2` | 1 |   |   | H:D | B:R | H:D B:R |   |   |   |  |
+| `$F5C3-$F5C4` | 2 |   |   | B:D | B:R | B:DR |   |   |   |  |
+| `$F5C5-$F5D2` | 14 |   |   |   | B:R | B:R |   |   |   |  |
 | `$F5D3-$F660` | 142 |   |   |   |   |   |   |   |   | COPY_DFCB |
 | `$F661-$F661` | 1 |   | I:M D:M B:M | I:M H:M B:M | I:M D:M B:M | I:M H:M B:M |   | D:M B:M | H:M B:M | TTYPOS |
 | `$F662-$F662` | 1 |   |   |   |   |   |   |   |   |  |
@@ -686,9 +686,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FCAA-$FCAA` | 1 |   | B:M | B:M | B:M | B:M |   | B:M | B:M |  |
 | `$FCAB-$FCAC` | 2 |   | D:M B:M | B:M |   |   |   |   |   |  |
 | `$FCAD-$FCAD` | 1 |   |   |   |   |   |   |   |   |  |
-| `$FCAE-$FCAE` | 1 |   | B:D | B:D | B:D | B:D |   |   |   |  |
+| `$FCAE-$FCAE` | 1 |   | B:D | B:D | B:D | B:D |   |   |   | FLBMEM |
 | `$FCAF-$FCB0` | 2 |   | H:M | H:M | H:M | H:M |   | H:M B:M | H:M | SCRMOD |
-| `$FCB1-$FCC7` | 23 |   |   |   |   |   |   |   |   | GXPOS, GYPOS, GRPACX, GRPACY, EXPTBL, SAVENT, SLTTBL |
+| `$FCB1-$FCC7` | 23 |   |   |   |   |   |   |   |   | GXPOS, GYPOS, GRPACX, GRPACY, EXPTBL, RUNBNF, SAVENT, SLTTBL |
 | `$FCC8-$FCC8` | 1 |   |   |   | I:M H:MDR D:MR B:MR | I:M H:MDR B:MR |   | I:M H:MDR D:MR B:MR | I:M H:MD B:M |  |
 | `$FCC9-$FCD9` | 17 |   |   |   |   |   |   |   |   | SLTATR |
 | `$FCDA-$FCDB` | 2 |   | I:M | I:M |   |   |   |   |   |  |

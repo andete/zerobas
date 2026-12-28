@@ -74,6 +74,7 @@ ex_lfiles:
                 ld      bc,err_illegal
                 push    bc
                 ld      a,1                 ; (`ld` keeps CHRGTR's flags)
+                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
                 jp      H_FILE
 ; ===========================================================================
 ; Sequential file channel. Verbs:

@@ -16,6 +16,12 @@ was &HC005. Registers and RAM only.
                                         VRAM flag, the X is junk -- 2 in 14 on the
                                         CF-3300, and T.BIN must NOT be created
                                         (read as `E 2 14 N`)
+  names   S=&HC000 : E=&HC00F : BSAVE "T.BIN",S,E,Q : variables; an S is the VRAM flag
+          in the third place only
+  rofs    BLOAD "T.BIN",R,S with S=&H100: after one letter comes the offset, a
+          variable here; the marker runs at &HC105
+  execs   exec AND ,S: 2, no T.BIN
+  four    a fourth address: 2, no T.BIN
   cas     BSAVE "CAS:T",&HC000,&HC00F,Q on the DISKLESS VG-8020 (no tape:
           the save completes -- OPEN "X" FOR OUTPUT did) -> [OK]
 
@@ -38,6 +44,10 @@ CODE = ["11 FOR I=0 TO 15:POKE &HC000+I,201:NEXT",
 LOAD = ["15 FOR I=0 TO 15:POKE &HC000+I,0:NEXT:POKE &HD100,0",
         '16 BLOAD "T.BIN",R',
         '40 PRINT"[V";PEEK(&HD100);"]":END']
+# after an error: F = T.BIN was made all the same, N = it was not
+MADE = ['40 END', "90 E=ERR:L=ERL:RESUME 91",
+        '91 ON ERROR GOTO 95:OPEN "T.BIN" FOR INPUT AS #1:PRINT"[E";E;L;"F]":END',
+        '95 PRINT"[E";E;L;"N]":END']
 CASES = {
     "lit": CODE + ['14 BSAVE "T.BIN",&HC000,&HC00F,&HC005'] + LOAD,
     "var": CODE + ['14 BSAVE "T.BIN",&HC000,&HC00F,Q'] + LOAD,
@@ -45,10 +55,11 @@ CASES = {
     # as the flag, the VRAM save RUNS, and the statement then meets the X and is
     # 2 in 14 anyway (knife K-BV1's first run: bsavevar_knives_miss.out). The
     # witness is whether T.BIN was CREATED: F = it exists, N = it does not.
-    "svar": CODE + ['14 BSAVE "T.BIN",&HC000,&HC00F,SX', '40 END',
-                    "90 E=ERR:L=ERL:RESUME 91",
-                    '91 ON ERROR GOTO 95:OPEN "T.BIN" FOR INPUT AS #1:PRINT"[E";E;L;"F]":END',
-                    '95 PRINT"[E";E;L;"N]":END'],
+    "svar": CODE + ['14 BSAVE "T.BIN",&HC000,&HC00F,SX'] + MADE,
+    "names": CODE + ["14 S=&HC000:E=&HC00F:BSAVE \"T.BIN\",S,E,Q"] + LOAD,
+    "rofs": CODE + ["14 S=&H100:BSAVE \"T.BIN\",&HC000,&HC00F,Q", LOAD[0], '16 BLOAD "T.BIN",R,S', LOAD[2]],
+    "execs": CODE + ['14 BSAVE "T.BIN",&HC000,&HC00F,Q,S'] + MADE,
+    "four": CODE + ['14 BSAVE "T.BIN",&HC000,&HC00F,Q,Q'] + MADE,
     "cas": ["13 Q=&HC005", '14 BSAVE "CAS:T",&HC000,&HC00F,Q', '40 PRINT"[OK]":END'],
 }
 NODISK = {"cas"}

@@ -33,8 +33,8 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 7 declared addresses in this project's own workspace `$E000..$F37F` (7 with a machine-readable width), plus **187** in the MSX standard work area at or above `$F380`.
-* **disk** — 102 declared addresses in this project's own workspace `$E000..$F37F` (97 with a machine-readable width), plus **94** in the MSX standard work area at or above `$F380`.
+* **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **187** in the MSX standard work area at or above `$F380`.
+* **disk** — 96 declared addresses in this project's own workspace `$E000..$F37F` (91 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -50,16 +50,7 @@ second one is the question a per-component map cannot answer.
 | `$ED95` | 512 B | `disk` | `BD_DAY/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
 | `$ED96` | 1 B | `disk` | `BD_MON` | the month (1 B) -- MUST follow BD_DAY: | `basic` FAT_DBUF/FSECTOR_BUF |
 | `$EF9B` | 2 B | `disk` | `DK_FCB_DRV` | the drive of the call that runs: 0 the default, 1 A:, 2 B: (1 B) |  |
-| `$EFD1` | 1 B | `basic` | `LRSET_JUST` | DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1) |  |
-| `$EFD1` | 1 B | `disk` | `LRSET_JUST` | DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1) |  |
-| `$EFEB` | 1 B | `basic` | `FILES_OP` | DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1) |  |
-| `$EFEB` | 1 B | `disk` | `FILES_OP` | DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1) |  |
-| `$EFF2` | 1 B | `disk` | `BSV_DRV` | the drive, 0 = the default (1 B) |  |
-| `$EFF3` | 1 B | `disk` | `BSV_FL` | bit 0 = ,R; bit 1 = ,S; bit 7 = BSAVE, else BLOAD (1 B) |  |
-| `$EFF4` | 6 B | `disk` | `BSV_ARG/BSV_STUB` | over the spent stub: the addresses as given -- BSAVE start, end, exec; |  |
 | `$F01B` | 37 B | `disk` | `SLOT6_CTRL` | CTRL boot: disk file #6's FCB, $F01B..$F03F |  |
-| `$F09D` | 1 B | `basic` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
-| `$F09D` | 1 B | `disk` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
 | `$F0A0` | 121 B | `disk` | `BOOT_STKTOP/XFER` | $F0A0..$F118, the transfer block's copy (xb_inst), per call: in the per-call transfer area |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
@@ -210,6 +201,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F415` | 1 B | `basic` | `LPTPOS` | printer head column, 0-based (1) |  |
 | `$F415` | 1 B | `disk` | `LPTPOS` | printer head column, 0-based (1) |  |
 | `$F416` | 1 B | `basic` | `PRTFLG` | PUBLISHED: 1 while LPRINT or LLIST writes to the printer, else 0 (1) |  |
+| `$F416` |  | `disk` | `PRTFLG` | PUBLISHED: OUTDO prints on the printer (not 0) or the screen |  |
 | `$F417` |  | `basic` | `NTMSXP` |  |  |
 | `$F41C` |  | `basic` | `CURLIN` | the number of the line that runs, $FFFF for a typed one and at the prompt |  |
 | `$F41C` |  | `disk` | `CURLIN` | PUBLISHED (MSX2 TH): the line being run, $FFFF in direct mode |  |
@@ -228,7 +220,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$F576` | 2 B | `disk` | `REC_NEW` | OPEN's LEN=, from H.NOFO to H.NULO: +14, the record size, of the name's block (2 B) |  |
 | `$F578` | 12 B | `disk` | `NAM_NEW` | MEASURED: NAME's new name, drive first: +16 of the old name's block (12 B) |  |
 | `$F58D` | 12 B | `disk` | `COPY_DST` | MEASURED: COPY's destination as typed, drive first (12 B) |  |
-| `$F5B2` | 37 B | `disk` | `FND_FCB` | MEASURED: the entry a search found; COPY's source FCB (37 B) |  |
+| `$F5B2` |  | `disk` | `BSV_STUB/FND_FCB` | the CALLF stub to bsv_go the name's parse returns through (5 B), in BUF |  |
+| `$F5B7` | 1 B | `disk` | `BSV_VERB` | bit 7 = BSAVE, else BLOAD (1 B), in BUF |  |
 | `$F5D7` | 37 B | `disk` | `COPY_DFCB` | MEASURED: COPY's destination FCB (37 B) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
 | `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | published value type: 2 int / 4 single / 8 double (1) |  |
@@ -297,7 +290,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F864` |  | `disk` | `PTRFIL` | PUBLISHED: -> the block of the file in use, 0 = none |  |
 | `$F866` |  | `basic` | `FILNAM` | MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
 | `$F866` | 11 B | `disk` | `FILNAM` | PUBLISHED: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
-| `$F867` |  | `basic` | `SCAN_K` | SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it | `disk` FILNAM |
+| `$F867` | 7 B | `basic` | `SCAN_K` | SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it | `disk` FILNAM |
 | `$F87C` | 1 B | `basic` | `VARTYPE` | var_name_key: the resolved type (2/4/8) of the just-parsed name's suffix |  |
 | `$F87D` |  | `disk` | `SAVEND` | PUBLISHED: BSAVE / BLOAD's end address |  |
 | `$F91F` | 1 B | `basic` | `CGPNT` | published: the font's slot (1 B) then address (2 B) |  |
@@ -346,11 +339,13 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCA6` | 1 B | `basic` | `GRPHED/GRP_HDR` | 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws |  |
 | `$FCA8` | 1 B | `basic` | `INSFLG` | published insert-mode flag: $FF on, 0 off (1 B) |  |
 | `$FCA9` |  | `basic` | `CSRSW` | cursor display: 0 = off, 1 = on |  |
+| `$FCAE` |  | `disk` | `FLBMEM` | PUBLISHED: 0 at a BLOAD, and at a BSAVE from RAM |  |
 | `$FCAF` |  | `basic` | `SCRMOD` | current screen mode (0..3) |  |
 | `$FCB3` | 2 B | `basic` | `GXPOS` | pending plot X (int16 LE) |  |
 | `$FCB5` | 2 B | `basic` | `GYPOS` | pending plot Y (int16 LE) |  |
 | `$FCB7` | 2 B | `basic` | `GRPACX` | last-referenced point X (int16 LE) |  |
 | `$FCB9` | 2 B | `basic` | `GRPACY` | last-referenced point Y (int16 LE) |  |
+| `$FCBE` |  | `disk` | `RUNBNF` | PUBLISHED: BLOAD's ,R: its letter, else 0 |  |
 | `$FCBF` |  | `disk` | `SAVENT` | PUBLISHED: BSAVE / BLOAD's execution address |  |
 | `$FCC1` | 1 B | `basic` | `EXPTBL` | expanded-slot flags, 1 byte/primary, bit7 = expanded |  |
 | `$FCC1` | 1 B | `disk` | `EXPTBL` | expanded-slot flags, 1 byte/primary, bit 7 = expanded |  |

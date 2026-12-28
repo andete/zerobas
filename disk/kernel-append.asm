@@ -106,6 +106,20 @@ cf_frame:
                 and     8
                 add     a,6
                 ret
+; bsv_num -- `,` and an address: DE. Syntax error without the `,`.
+bsv_num:
+                call    bsv_arg
+                jp      nz,hkd_syn
+                jp      hkd_num
+; bsv_end -- the statement must end here, before any file is touched: `BSAVE "T.BIN",&HC000,&HC00F,SX` is Syntax error
+; with no T.BIN made (the CF-3300: probes/disk/disk_probe_bsavevar.py, row svar). BC, DE kept.
+bsv_end:
+                call    skip_sp
+                or      a
+                ret     z
+                cp      ':'
+                ret     z
+                jp      hkd_syn
                 ds      $5183 - $, $00  ; entry at $5183
 ; k_5183 -- the kernel's CR LF entry: prints CR, then LF, through CONOUT. MSX-DOS's disk-error handler
 ; calls it straight after the answer key's echo, so the answer ends its row. Out: A = 10, F = $44

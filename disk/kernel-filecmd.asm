@@ -240,18 +240,12 @@ af_name:        db      "AUTOEXECBAS"
 ;
 ;   in   HL = the statement cursor, just past the FILES/LFILES token
 ;
-; The selector rides the stack across the evaluator: the filespec is a string expression, and
-; `FILES INPUT$(5,#1)` reads a file before the listing starts. An abort inside the evaluator
-; cannot leak the pushed word: raise_error resets SP from SAVSTK. The selector and the result
-; live in the disk ROM's own cells (FILES_OP, FILES_HIT), never in a system variable the host
-; owns.
+; BASIC's LFILES puts PRTFLG at 1 before the hook, as LPRINT does; the names go through OUTDO, which reads it, on every BASIC.
 ;
-;   out  A = FILES_HIT 0/1/2, decoded by hkn_done; CF = 1 (claimed)
+;   out  A = 0 nothing matched / 1 ok / 2 mount or DSKIO error, decoded by hkn_done
 hk_files:
-                ; Evidence: evidence/AE_fbfiles_entry.out.
+                ; Evidence: evidence/AE_fbfiles_entry.out, evidence/diskbasic_bin_ref.out.
                 ei                          ; the hook arrives DI (CALSLT)
-                dec     a                   ; DISKOP_SEL_LFILES (0), or DISKOP_SEL_FILES (any other value)
-                push    af                  ; the selector, across the evaluator
                 xor     a
                 ld      (DISK_FCB_NAME-1),a ; the default drive (A:) and every file, until a name is typed
                 call    fcb_all
@@ -263,38 +257,21 @@ hkf_chk:
                 jr      z,hkf_run           ; `FILES:...` -> ditto
                 call    hk_patarg           ; HL = the text past the pattern
 hkf_run:
-                pop     af                  ; the selector, asserted only now
                 push    hl                  ; hkn_done's slot: the cursor
-                ld      (FILES_OP),a        ; op, sink and layout
-                call    hkf_body            ; writes FILES_HIT itself
-                ld      a,(FILES_HIT)
-                jr      hkc_done            ; (-> hkn_done) 0 none -> 53 / 1 -> the next statement / 2 -> the pending code
 
-; --- hkf_body: the directory search and the 8.3 emit (disk/docs/hooks/H.FILE.md) ---
-;
-;   in   FILES_OP = DISKOP_SEL_FILES | DISKOP_SEL_LFILES (op AND sink AND
-;        layout); DISK_FCB_NAME = the 8.3 pattern
-;   out  FILES_HIT = 0 nothing matched / 1 ok / 2 mount or DSKIO error
-;
-; FILES_HIT is working state here. The end reads it
-; back to know whether anything was emitted.
+; --- the directory search and the 8.3 emit (disk/docs/hooks/H.FILE.md) ---
 ;
 ; Interrupts: the hook is entered with them off and nothing here turns them on; read_sector is
 ; a plain local `call dskio`.
 ; Clean-room: own code; the FILES / LFILES measurements on the CF-3300 (oracle): disk/docs/hooks/H.FILE.md,
 ; Evidence.
 ; Evidence: evidence/filesei_probe.py.
-hkf_body:
-                ; Seed the matched-any flag at "nothing matched": df_first sets it to 1 at the first emit, so a
-; listing that emits nothing raises ERR 53 with or without a filespec (the CF-3300 answers
-; `File not found` to a bare FILES over an empty volume too).
                 ; The search is the kernel's SFIRST / SNEXT, as the CF-3300's FILES (evidence/AE_basdup.out): the
                 ; volume label, hidden and system files are not found, and a device name is (FILES "CON" lists
                 ; CON on both references; evidence/AE_filesdev.out). The search FCB is the parse's name block
                 ; (its drive byte is not read under BASIC); the DTA it fills (33 B) is FND_FCB, as there, and
                 ; the DTA pointer is put back after.
                 xor     a
-                ld      (FILES_HIT),a       ; nothing matched yet
                 ld      (DISKOP_ERR),a      ; a failed read leaves its code; the end of the root none
                 ld      hl,(DOS_DTAPTR)
                 push    hl                  ; [DTA]
@@ -302,29 +279,44 @@ hkf_body:
                 ld      (DOS_DTAPTR),hl     ; where the found entry lands
                 ld      de,DISK_FCB_NAME-1
                 call    sfirst_body
-hfb_lp:
                 or      a
-                jr      nz,hfb_end          ; no more
+                push    af                  ; [0 = found]
+                jr      nz,hfb_end
+                ; The screen's listing starts on a fresh row: after `PRINT "AB";` the CF-3300 puts the first name
+                ; under AB, not beside it. The printer's goes on where the head is.
+                ; Evidence: probes/disk/disk_probe_filesnl.py.
+                call    hkf_prt
+                jr      nz,hfb_lp
+                ld      a,(CSRX)
+                dec     a                   ; 0-based column
+                call    nz,df_crlf          ; mid-row -> a new line first
+hfb_lp:
                 ld      hl,FND_FCB+1        ; the found name
-                call    df_first            ; the first entry starts a fresh row
                 call    df_emit
                 ld      de,DISK_FCB_NAME-1
                 call    snext_body
-                jr      hfb_lp
+                or      a
+                jr      z,hfb_lp
 hfb_end:
+                xor     a
+                ld      (PRTFLG),a          ; the screen again
+                call    derr
+                pop     bc                  ; B = 0: at least one name
                 pop     hl
                 ld      (DOS_DTAPTR),hl     ; the DTA as it was
-                call    derr
-                jp      nz,hkf_io
-                ; The screen form leaves the cursor where the last entry ended (CF-3300, measured); the printer form
-; puts the head column back to 0, but only when something was emitted: on no match both machines
-; print `File not found`, send nothing, and leave the head parked.
-                call    op_lfiles
-                ret     nz                  ; screen: leave the cursor put
-                ld      a,(FILES_HIT)
-                dec     a                   ; 1 = at least one entry emitted
-                ret     nz                  ; nothing emitted -> head never moved
-                ld      (LPTPOS),a          ; A is 0 here
+                ld      a,2                 ; hkn_done raises the pending disk code
+                jr      nz,hkf_x
+                dec     a                   ; 1: listed
+                inc     b
+                dec     b
+                jr      z,hkf_x
+                xor     a                   ; File not found
+hkf_x:
+                jp      hkc_done            ; (-> hkn_done)
+; hkf_prt -- NZ: the listing goes to the printer.
+hkf_prt:
+                ld      a,(PRTFLG)
+                or      a
                 ret
 ; df_emit -- print one directory entry's 8.3 name field. HL -> the 32-byte
 ; directory entry (name at +0..10). Clobbers regs; the entry index lives in RAM
@@ -332,8 +324,8 @@ hfb_end:
 ; The printer form has no separator and no wrap: the wrap decision reads CSRX and LINLEN, the screen
 ; cursor and width, which would be an unrelated device there.
 df_emit:
-                call    op_lfiles
-                jr      z,de_field
+                call    hkf_prt
+                jr      nz,de_field
                 ld      a,(CSRX)
                 dec     a                   ; 0-based column (0 = line start): Z = first
                 ; The space is a trailing one shared with the printer, not a separator emitted
@@ -345,7 +337,7 @@ de_field:
                 ld      b,8                 ; 8 name chars, raw off the disk
 de_name:
                 ld      a,(hl)
-                call    df_out              ; keeps HL / DE / BC
+                rst     $18                 ; keeps HL / DE / BC
                 inc     hl
                 djnz    de_name
                 push    hl                  ; '.' between name and extension -- or a
@@ -359,19 +351,19 @@ de_name:
                 jr      z,de_dot
                 ld      a,'.'
 de_dot:
-                call    df_out
+                rst     $18
                 pop     hl
                 ld      b,3                 ; 3 extension chars
 de_ext:
                 ld      a,(hl)
-                call    df_out
+                rst     $18
                 inc     hl
                 djnz    de_ext
                 ; The trailing space goes to both sinks; only the CR/LF after it is printer-only.
                 ld      a,' '
-                call    df_out
-                call    op_lfiles
-                jr      z,df_crlf           ; the printer: CR/LF after every entry
+                rst     $18
+                call    hkf_prt
+                jr      nz,df_crlf          ; the printer: CR/LF after every entry
                 ; The screen form ends a full row at once: after a row with no room for another field (3 at WIDTH
 ; 40, 2 at WIDTH 37) the CF-3300 starts a new line, so a PRINT after FILES begins on its own row; a
 ; partly filled row leaves the cursor on it. Same `cp 13` as the pre-check.
@@ -389,24 +381,10 @@ df_room:                                    ; df_emit's pre-check calls here
 ; df_crlf -- end the current line on the active sink.
 df_crlf:
                 ld      a,13
-                call    df_out
+                rst     $18
                 ld      a,10
-                ; fall through -> df_out (its `ret` is this routine's)
-
-; df_out -- emit the byte in A to the active sink: CHPUT for FILES, LPTOUT for LFILES. Preserves
-; HL/DE/BC as main's `pchar` does. A plain `call` reaches both: page 0 holds the main ROM while BASIC
-; runs (calbak's `jp CALSLT` ($001C) depends on it). The MSX-DOS side pages the BIOS in by hand
-; because page 0 is RAM there.
-df_out:
-                push    hl
-                push    de
-                push    bc
-                ld      c,a                 ; C survives the FILES_OP load
-                call    op_lfiles
-                ld      a,c
-                jp      z,dfo_lpt
-                call    CHPUT
-                jp      dbf_out             ; pop bc / de / hl, ret
+                rst     $18                 ; OUTDO (published): the screen, or the printer by PRTFLG; all registers kept
+                ret
 
 ; wrseq_wr_writeback -- the FCB (IX) after a WRITTEN sequential record (wrseq_body calls this
 ; only on A=$00; spec-diskbasic-option-closure.md item 5). Fully register-transparent:

@@ -3,7 +3,7 @@
 """Unit test: BSAVE and tokenised SAVE to disk (bsv_go and ms_bins) -- no emulator.
 
 BSAVE: bsv_go entered as the name's parse returns into it (HL on `,start,end[,exec][,S]`,
-FILNAM the name, BSV_FL bit 7 set as H.PARD leaves it for BSAVE), FRMQNT modelled through
+FILNAM the name, BSV_VERB bit 7 set as H.PARD leaves it for BSAVE), FRMQNT modelled through
 CALBAS. SAVE: msn_open as NULO opens file 0 in mode $80, then ms_bins in BASIC's frame
 (hook_frame of test_hk_dpbload). The disk is the FAT12 model of test_hk_dpbload with its
 writes served; fat_mount, fat_dir_create, the allocator, the FAT patching and the close
@@ -51,12 +51,12 @@ def bsave(m, name, start, end, exec_=None, vram=False, data=None, tail=None):
         tail = f",{start},{end}" + (f",{exec_}" if exec_ is not None else "") + (",S" if vram else "")
     m.poke(s["FILNAM"], D.name83(name))
     m.poke(TEXT, tail.encode() + b"\x00")
-    m.poke(s["BSV_DRV"], 0)
-    m.poke(s["BSV_FL"], 0x80)                   # H.PARD's: BSAVE
+    m.poke(s["DISK_FCB_NAME"] - 1, 0)           # H.PARD's: the drive
+    m.poke(s["BSV_VERB"], 0x80)                 # H.PARD's: BSAVE
     m.poke(s["DISKOP_ERR"], 0x55)               # stale: the open must clear it
     if data is not None and not vram:
         m.poke(start, data)
-    return D.hook(m, "bsv_go", hl=TEXT), len(tail)
+    return D.hook_frame(m, "bsv_go", hl=TEXT), len(tail)   # the stack in free RAM, as BASIC's
 
 
 def ok_row(label, start, end, exec_=None, vram=False):
@@ -105,6 +105,13 @@ def main():
     out, _ = bsave(m, "T.BIN", 0xC000, 0xC00F, tail=",49152")
     check(out == {"end": "err", "a": 2} and not d.writes and d.dir_entry("T.BIN") is None,
           f"one address: exit {out}, nothing written")
+
+    # four addresses, or an exec and ,S: Syntax error, nothing created
+    for tail in (",49152,49167,1,2", ",49152,49167,1,S", ",49152,49167,S,1"):
+        d = D.Disk(writable=True)
+        m = machine(d)
+        out, _ = bsave(m, "T.BIN", 0xC000, 0xC00F, tail=tail)
+        check(out == {"end": "err", "a": 2} and not d.writes, f"{tail}: exit {out}, nothing written")
 
     # no disk: nothing can be read -- 70 pending, nothing written
     d = D.Disk(writable=True, fail_read={0, 1})   # sector 1 (the media ID) and the boot sector

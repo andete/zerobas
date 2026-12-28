@@ -123,11 +123,6 @@ k47b2_init:
                 ld      hl, 0
                 ld      (RDBLK_DONE), hl
                 ret
-; op_lfiles -- A := FILES_OP; Z when it is DISKOP_SEL_LFILES.
-op_lfiles:
-                ld      a,(FILES_OP)
-                or      a
-                ret
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published

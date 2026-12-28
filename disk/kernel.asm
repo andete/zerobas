@@ -355,6 +355,24 @@ fnc_eoc:
                 ld      a, h
                 adc     a, $F0
                 ret
+; bv_wr -- bld_vram's pass for BSAVE ,S: HL bytes of VRAM into the buffer at DE, then to the file.
+bv_wr:
+                ld      b,h
+                ld      c,l
+                pop     hl                  ; the VRAM address
+                push    hl
+                push    bc
+                call    $0059               ; LDIRMV: BC bytes VRAM HL -> DE
+                pop     hl
+                push    hl
+                ld      de,(SAVEND)
+                call    wr_blk              ; raises on a failed write
+                jp      bv_adv
+; bin_wr -- NZ: the file in use is written (BSAVE), Z: read (BLOAD). HL := its block.
+bin_wr:
+                ld      hl,(PTRFIL)
+                bit     1,(hl)
+                ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
@@ -625,7 +643,7 @@ bget_w:
                 ld      d,(hl)
                 inc     hl
                 push    hl
-                ld      hl,(BSV_ARG)
+                ld      hl,(SAVENT)         ; the offset
                 add     hl,de
                 ex      de,hl
                 pop     hl

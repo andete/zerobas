@@ -26,4 +26,6 @@
         🧭 JOOST 2026-12-28: the moves go ahead, with the autonomous loop. Order: 1. names and COPY; 2. the record length and number; 3. FIELD, LSET, FILES, BSAVE / BLOAD.
         ✅ Step 1 done 2026-12-28: names, COPY, NAME and FILES use the references' blocks in `BUF` (disk ROM 35 bytes smaller). Left of it: the drive byte 1 for "none typed", `$F574` / `$F576`.
         ✅ Step 2 done 2026-12-28: record length and number in the file's block, FIELD's bytes at `$F568`; GET, PUT and FIELD answer as the CF-3300 and the HBD-F1 in 20 cases.
+        ✅ Step 3 done 2026-12-28: LSET, RSET, FILES, BSAVE and BLOAD have no cells of their own; BSAVE / BLOAD fill `SAVEND`, `SAVENT`, `FLBMEM` and `RUNBNF` as the references. Found on the way and
+        repaired: `BSAVE "F",S,E` with variables was a Syntax error, and too many addresses were taken. Left: `$EF9B`, the drive byte of a name without a drive, `$F574` / `$F576`, the media ID.
         A step that does not fit in the disk ROM goes back to Joost; nothing is given up for it.

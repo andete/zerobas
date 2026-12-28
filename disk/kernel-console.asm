@@ -176,7 +176,8 @@ ms_rset:
 ms_lset:
                 xor     a
                 ei
-                ld      (LRSET_JUST),a
+                or      a
+                push    af                  ; [NZ = RSET]
                 call    ms_strvar           ; DE = the target
                 jr      nz,mls_tm
                 push    de                  ; [the target's descriptor]
@@ -186,8 +187,10 @@ ms_lset:
                 inc     hl
                 call    ms_strfrm
                 jr      nz,mls_tm
-                ex      (sp),hl             ; [the text]; HL = the target's descriptor
-                push    hl
+                pop     de                  ; the target's descriptor
+                ex      (sp),hl
+                push    hl                  ; [the text] [NZ = RSET]
+                push    de
                 call    hkd_frestr          ; HL = the source's descriptor, its temporary freed
                 pop     de                  ; DE = the target's descriptor
                 ld      c,(hl)              ; C = the source's length
@@ -204,8 +207,7 @@ mls_short:
                 ld      a,b
                 sub     c
                 ld      b,a                 ; B = the blanks
-                ld      a,(LRSET_JUST)
-                or      a
+                pop     af
                 call    nz,mls_bl           ; RSET: the blanks first (B := 0)
                 inc     c
 mls_copy:
@@ -276,10 +278,6 @@ stamp_now:
                 push    hl
                 call    date_fat_word
                 pop     hl
-                ret
-hkf_io:
-                ld      a,2
-                ld      (FILES_HIT),a       ; hkn_done raises the pending disk code
                 ret
 FAR_PART        defl    2
                 include "far.asm"
@@ -506,11 +504,6 @@ dirio54:
                 jp      z, c54_in
                 push    hl
                 jp      conout_dirio_out    ; (disk/kernel-dskfmt.asm) pops HL, then AF
-bv_done:
-                pop     hl
-bld_end:
-                jp      bin_end
-
 ; --- MSX-DOS-1 kernel DIRIN entry: $5462 (disk/docs/bdos/DIRIN.md, Kernel entry) ---
 ; The relocated kernel calls this page-1 entry for BDOS DIRIN ($07); the entry jumps to innoe_body (§4.6).
                 ds      $5462 - $, $00  ; entry at $5462
@@ -532,9 +525,6 @@ k_5465:
 ; block with interrupts off (no Ctrl-STOP escape); not reachable on our targets.
 ; Clean-room: E = char is the BDOS LSTOUT ($05) ABI; $00A5 LPTOUT is the published BIOS entry (the
 ; same documented class as CHPUT $00A2 in conout_body); no oracle bytes decoded.
-dfo_lpt:
-                call    LPTOUT
-                jp      dbf_out             ; pop bc / de / hl, ret
                 ds      $546E - $, $00
 ; $546E is BDOS $03 AUXIN's canonical entry. No AUX device on either target; the CF-3300 answers
 ; A = $1A, CP/M's end of file (black-box probe).

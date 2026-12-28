@@ -35,6 +35,8 @@ as `&HC800` is the usual way to write them.
   exec's high byte) reads 201; without it, 200.
 - **The exec address can be a variable**: `BSAVE "F",&HC000,&HC00F,Q` saves
   with exec = Q.
+- **The letter `S` is the flag in the third place only.** `BSAVE "F",S,E` saves from the variable `S` to the variable `E`.
+  An exec address and `,S` together are `Syntax error`, and no file is made ([32 forms on five machines](../../evidence/binform_probe.out)).
 - **`,S` saves video memory — on disk only.** On a disk `,S` is the VRAM flag,
   and `,SX` is `Syntax error`. On cassette there is no flag: in
   `BSAVE "CAS:X",&HC000,&HC010,S` the `S` is a variable used as the exec
@@ -56,7 +58,8 @@ as `&HC800` is the usual way to write them.
 | situation | error |
 |---|---|
 | the end address left out (`BSAVE "X.BIN",&HC000`) | 2 `Syntax error` |
-| a fifth argument | 2 `Syntax error` |
+| a fifth argument, `,S` after an exec address too | 2 `Syntax error` |
+| the end address below the start; a start below `&H8000` without `,S` | 5 `Illegal function call` |
 | a string as an address (`BSAVE "X.BIN","A",1`) | 13 `Type mismatch` |
 | a number instead of a name (`BSAVE 5,1,2`) | 13 `Type mismatch` |
 | an exec past 65535 | 6 `Overflow` |

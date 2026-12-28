@@ -471,7 +471,7 @@ dsel_keep:
 mpd_div:
                 push    hl
                 push    de
-                ld      (BSV_DRV),a
+                ld      (DISK_FCB_NAME-1),a ; the drive, where the references' block for the name has it
                 call    cf_frame
                 add     a,8+6+1             ; the handler's entry SP, the inter-slot frame, slots 0..2, high byte
                 ld      l,a
@@ -487,7 +487,7 @@ mpd_div:
                 cp      (HO_BSAVE_RET - HO_BLOAD_RET) & $FF
                 jr      nz,mdv_out          ; BSAVE: $CC, bit 7 set and bits 0, 1 (,R ,S) clear
 mdv_ok:
-                ld      (BSV_FL),a
+                ld      (BSV_VERB),a
                 ld      de,BSV_STUB
                 ld      (hl),e
                 inc     hl

@@ -57,8 +57,6 @@ TO_TOKEN        equ     $D9     ; basic/sysvars.inc
 FILES_TOKEN     equ     $B7
 LFILES_TOKEN    equ     $BB
 COLON           equ     $3A     ; ':' statement separator (basic/sysvars.inc)
-DISKOP_SEL_FILES equ    $FF     ; dirverb: FILES  -> screen, packed rows (sysvars.inc)
-DISKOP_SEL_LFILES equ   0       ; dirverb: LFILES -> printer, one per line (sysvars.inc)
 
 ; --- Standard hook + entry addresses (disk/PROVENANCE.md §INIT) -------------
 ; HPHYD is the standard PHYDIO hook a disk ROM installs so a host's physical disk
@@ -159,6 +157,8 @@ H_FILO          equ     $FE85   ; MS-BASIC: one byte to an output file (the byte
 H_NOFO          equ     $FE58   ; MS-BASIC: OPEN's mode known (C), the text after `AS n` at HL
 SAVEND          equ     $F87D   ; PUBLISHED: BSAVE / BLOAD's end address
 SAVENT          equ     $FCBF   ; PUBLISHED: BSAVE / BLOAD's execution address
+FLBMEM          equ     $FCAE   ; PUBLISHED: 0 at a BLOAD, and at a BSAVE from RAM
+RUNBNF          equ     $FCBE   ; PUBLISHED: BLOAD's ,R: its letter, else 0
 H_PARD          equ     $FEB2   ; MS-BASIC: a file name's device prefix
 H_BINS          equ     $FE71   ; MS-BASIC: SAVE of the program, tokenised
 H_LOC           equ     $FE99   ; MS-BASIC: LOC(n), the block at HL
@@ -192,6 +192,7 @@ SAVSTK          equ     $F6B1   ; PUBLISHED: BASIC's saved stack pointer
 FILTAB          equ     $F860   ; PUBLISHED: -> the file pointer table (its next word: NULBUF)
 MAXFIL          equ     $F85F   ; PUBLISHED: the highest file number (MAXFILES)
 NULBUF          equ     $F862   ; PUBLISHED: -> file #0's buffer
+PRTFLG          equ     $F416   ; PUBLISHED: OUTDO prints on the printer (not 0) or the screen
 PTRFIL          equ     $F864   ; PUBLISHED: -> the block of the file in use, 0 = none
 FILNAM          equ     $F866   ; PUBLISHED: the 11-byte name BASIC parsed (8.3, blank-padded)
 VARTAB          equ     $F6C2   ; PUBLISHED: the program text's end, the simple variables' start
@@ -474,12 +475,9 @@ WBUF            equ     $EB95   ; write-back FAT/dir sector buffer ($EB95..$ED94
 DBUF_DRV        equ     $F241   ; (1 B) the drive of the sector DBUF_TAG names
 DBUF_HELD       equ     $F242   ; (1 B) 1 = held unwritten; $FF = WRSEQ asks ffds_haveclus to hold; else 0
 ; BSAVE / BLOAD (disk/kernel-binio.asm): H.PARD sends the statement back to this ROM after the name.
-BSV_DRV         equ     $EFF2   ; the drive, 0 = the default (1 B)
-BSV_FL          equ     $EFF3   ; bit 0 = ,R; bit 1 = ,S; bit 7 = BSAVE, else BLOAD (1 B)
-BSV_STUB        equ     $EFF4   ; the CALLF stub to bsv_go the name's parse returns through, later BLOAD
-                                ; ,R's `pop hl / ret` back to the statement's end; BSV_ARG's cells (6 B)
-BSV_ARG         equ     $EFF4   ; over the spent stub: the addresses as given -- BSAVE start, end, exec;
-                                ; BLOAD offset (6 B)
+; Both cells are spent when the statement's own work begins: its addresses go on the stack and into SAVEND / SAVENT.
+BSV_STUB        equ     $F5B2   ; the CALLF stub to bsv_go the name's parse returns through (5 B), in BUF
+BSV_VERB        equ     $F5B7   ; bit 7 = BSAVE, else BLOAD (1 B), in BUF
 
 ; Random-record ($21/$22) positioning scratch — transient within a single
 ; rrnd_position / rrnd_sector call (no cross-call lifetime, no init needed).

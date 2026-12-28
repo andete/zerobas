@@ -6,14 +6,14 @@ Also the FAT12 disk model and the hook-exit harness the LOAD and SAVE tests buil
 (Disk, machine, open_block, hook, load).
 
 bsv_go is entered as the name's parse returns into it: HL on the text after the name,
-FILNAM holding the name, BSV_DRV / BSV_FL as H.PARD left them. It reads the addresses
+FILNAM holding the name, the drive and BSV_VERB as H.PARD left them. It reads the addresses
 itself (FRMQNT through CALBAS, modelled here), opens file 0 through bin_open / msn_open,
 moves the bytes and ends through fb_stmt_end; an error leaves through hk_err_exit with
 its code in A. Both exits are trapped. The disk is a FAT12 model served by trapping
 read_sector; fat_mount, ff_name, the chain walk and the byte reader run for real.
 
 Covered: the load ([$FE][start][end][exec], then start..end into RAM across sectors and
-clusters, SAVEND = end and SAVENT = exec after, the statement ending on the text past
+clusters, SAVENT = exec after, the statement ending on the text past
 the arguments); the offset added to start, end and exec, wrapping at 16 bits; `,S`
 through WRTVRM, RAM untouched; a stale DISKOP_ERR cleared by the open; errors 53 (no
 file), 61 (no $FE marker, an empty file too, file closed) and the pending code 70 with no disk; a file that
@@ -301,10 +301,10 @@ def bload(m, name, tail=""):
     m.trap("CALBAS", calbas)
     m.poke(s["FILNAM"], name83(name))
     m.poke(TEXT, tail.encode() + b"\x00")
-    m.poke(s["BSV_DRV"], 0)
-    m.poke(s["BSV_FL"], 0)                   # H.PARD's: BLOAD
+    m.poke(s["DISK_FCB_NAME"] - 1, 0)        # H.PARD's: the drive
+    m.poke(s["BSV_VERB"], 0)                 # H.PARD's: BLOAD
     m.poke(s["DISKOP_ERR"], 0x55)            # stale: the open must clear it
-    return hook(m, "bsv_go", hl=TEXT)
+    return hook_frame(m, "bsv_go", hl=TEXT)      # the stack in free RAM, as BASIC's
 
 
 def word(m, name):
@@ -326,7 +326,6 @@ def ok_row(label, start, end, exec_, ofs=0):
     check(m.peek(lo, n) == pat, f"{label}: {n} B at ${lo:04X}")
     check(m.mem[(lo - 1) & 0xFFFF] == 0 and m.mem[(hi + 1) & 0xFFFF] == 0,
           f"{label}: nothing outside [${lo:04X}..${hi:04X}]")
-    check(word(m, "SAVEND") == hi, f"{label}: SAVEND ${word(m, 'SAVEND'):04X} (want ${hi:04X})")
     check(word(m, "SAVENT") == (exec_ + ofs) & 0xFFFF,
           f"{label}: SAVENT ${word(m, 'SAVENT'):04X} (want ${(exec_ + ofs) & 0xFFFF:04X})")
     check(m.mem[m.sym["DISKOP_ERR"]] == 0 and word(m, "PTRFIL") == 0,

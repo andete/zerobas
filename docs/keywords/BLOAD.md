@@ -16,7 +16,8 @@ SPDX-License-Identifier: BSD-2-Clause
 ## Syntax
 
 ```
-BLOAD <file name>[,R][,S][,<offset>]
+BLOAD <file name>[,R][,<offset>]
+BLOAD <file name>,S[,<offset>]             (disk only: load video memory)
 ```
 
 The file name is a string expression (`BLOAD A$` works) and may carry a device:
@@ -34,6 +35,8 @@ The file name is a string expression (`BLOAD A$` works) and may carry a device:
 - **`,S` loads into video memory**: the header's addresses are taken as VRAM
   addresses (`&HC800` wraps to 2048 in the 16 KB VRAM), and `VPEEK` reads the
   bytes back.
+- **One letter at most.** What follows `,R` or `,S` is the offset, so in `BLOAD "F",R,S` the `S` is a variable, and a letter after the
+  offset is `Syntax error` ([32 forms on five machines](../../evidence/binform_probe.out)).
 - **The offset** is added to the start, end and exec address alike:
   `BLOAD "X.BIN",&H1000` loads 4096 bytes higher, and with `,R` runs the code
   at its moved exec address. The offset is an address (−32768 to 65535), and

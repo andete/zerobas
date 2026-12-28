@@ -28,7 +28,9 @@ The line buffer `BUF` (`$F55E`) holds the names and file blocks while a statemen
 - **The record length** is in the file's own block (+14) as soon as OPEN is done. GET and PUT put the record number there too (+33).
 - **LSET and RSET** write no cell. **GET and PUT** write only the kernel's cells, below `$F380`.
 - **FILES** makes the name it prints in `FILNAM` (`$F866`).
-- **BSAVE and BLOAD** also write `SAVEND` (`$F87D`), `SAVENT` (`$FCBF`) and two bytes at `$FCAE` and `$FCBE`.
+- **BSAVE and BLOAD** fill BASIC's own four cells, the same on all six ([diskbasic_bin_ref.out](diskbasic_bin_ref.out)): `SAVEND` (`$F87D`) the end, `SAVENT` (`$FCBF`) the execution
+  address, `FLBMEM` (`$FCAE`) 0, `RUNBNF` (`$FCBE`) BLOAD's `R` or 0. With `,S`, `SAVEND` is the buffer in free RAM and `SAVENT` the number of bytes. A plain BLOAD leaves `SAVEND` alone.
+- **LFILES**: BASIC sets `PRTFLG` (`$F416`) before the statement, as LPRINT does.
 - Not explained: one byte at `$F576`, written with every name.
 
 ## Ours, cell by cell
@@ -37,6 +39,8 @@ The line buffer `BUF` (`$F55E`) holds the names and file blocks while a statemen
 old block was also the kernel's drive for the running call; that byte stays at `$EF9B`, since every disk call writes it and `INPUT#` has its text in `BUF`. The disk ROM is 35 bytes smaller.
 Also done: the record length and number are in the file's own block, GET or PUT is on the stack, and FIELD's four bytes are at `$F568`. `LEN` waits in `$F576`-`$F577`, the record size of
 the name's block, between OPEN's two hooks; where the references have it in that moment is not measured. The disk ROM has 119 bytes free in runs of 16 and more (0 before the first step).
+Also done: LSET, RSET, FILES, BSAVE and BLOAD have no cells of their own. BSAVE and BLOAD leave the same values in the four cells above as the references do. `H.PARD` still needs six
+bytes for the way back into the disk ROM, until the name is read: they are in `BUF`, at `$F5B2`. Only the kernel's drive byte `$EF9B` is left of the old area.
 Left there: with no drive typed the references write 1 (A:) in COPY, FILES, NAME and KILL where ours writes 0, and their search clears `$F574` and `$F576`.
 
 | Ours | Bytes | What | On the references | Move |
@@ -50,9 +54,9 @@ Left there: with no drive typed the references write 1 (A:) in COPY, FILES, NAME
 | ✅ `GP_RECNO` `$EFCB` | 4 | GET's and PUT's record number | the file block, +33 | to the file block |
 | ✅ `GP_FLAGS` `$F088` | 1 | GET or PUT | no cell | stack or register |
 | ✅ `FLD_CUROFF` `$EFCF`, `FLD_END` `$F019` | 4 | FIELD's place and limit | four bytes at `$F568` | to `$F568` |
-| `LRSET_JUST` `$EFD1` | 1 | LSET or RSET | no cell | stack or register |
-| `FILES_OP` `$EFEB`, `FILES_HIT` `$F09D` | 2 | FILES or LFILES; found one | no cell | stack or register |
-| `BSV_DRV`, `BSV_FL`, `BSV_STUB` / `BSV_ARG` `$EFF2` | 14 at most | BSAVE's and BLOAD's drive, options, addresses | `SAVEND`, `SAVENT` for the addresses; no cell for the rest | those cells, stack |
+| ✅ `LRSET_JUST` `$EFD1` | 1 | LSET or RSET | no cell | stack or register |
+| ✅ `FILES_OP` `$EFEB`, `FILES_HIT` `$F09D` | 2 | FILES or LFILES; found one | `PRTFLG` `$F416`, set by BASIC; no cell | `PRTFLG`; stack |
+| ✅ `BSV_DRV`, `BSV_FL`, `BSV_STUB` / `BSV_ARG` `$EFF2` | 14 at most | BSAVE's and BLOAD's drive, options, addresses | `SAVEND`, `SAVENT` for the addresses; no cell for the rest | those cells, stack |
 
 What FIELD keeps in its four bytes is not measured, only that it writes them.
 

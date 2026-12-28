@@ -291,15 +291,15 @@ ho_run:
 ; bld_vram -- BLOAD ,S and BSAVE ,S: HL bytes between VRAM at DE and the file. As the CF-3300 (evidence/
 ; AE_loadregs.out: BLOAD ,S is one RDBLK of the whole length into the free RAM, then the copy; evidence/
 ; AE_savespeed.out: its BSAVE ,S writes 4 KB in 5 sector commands), each pass moves as much as ram_room holds: one
-; RDBLK then LDIRVM, or LDIRMV then one WRBLK; with under 256 B free, through the record's 256 B. SAVEND, spent
-; after the header, keeps the VRAM address.
+; RDBLK then LDIRVM, or LDIRMV then one WRBLK; with under 256 B free, through the record's 256 B. SAVEND is the
+; buffer and SAVENT the bytes of the pass, as on six reference machines (evidence/diskbasic_bin_ref.out).
 bld_vram:
-                ld      (SAVEND),de
 bv_lp:
                 ld      a,h
                 or      l
-                jp      z,bld_end
+                jp      z,bin_end
                 push    hl                  ; [the bytes left]
+                push    de                  ; [the VRAM address]
                 call    ram_room            ; HL = the room, DE = the buffer
                 inc     h
                 dec     h
@@ -308,9 +308,11 @@ bv_lp:
                 ex      de,hl               ; DE = the record
                 ld      hl,256
 bv_buf:
+                ld      (SAVEND),de
+                pop     de
                 pop     bc
                 push    bc
-                push    de                  ; [left] [buffer]
+                push    de
                 or      a
                 sbc     hl,bc
                 add     hl,bc               ; CF: the room is under the bytes left
@@ -318,41 +320,32 @@ bv_buf:
                 ld      h,b
                 ld      l,c                 ; HL = the bytes left, all of them
 bv_n:
-                ld      a,(BSV_FL)
-                rla
-                jr      c,bv_wr             ; BSAVE
+                ld      (SAVENT),hl
+                call    bin_wr
+                ld      hl,(SAVENT)
+                ld      de,(SAVEND)
+                jp      nz,bv_wr            ; BSAVE
                 call    rd_blk              ; HL = the bytes read
                 call    rd_chk
+                ld      a,h
+                or      l
+                jp      z,bv_done           ; the file ended
                 ld      b,h
                 ld      c,l
-                pop     hl                  ; HL = the buffer
-                ld      a,b
-                or      c
-                jp      z,bv_done           ; the file ended
-                ld      de,(SAVEND)
+                pop     de                  ; the VRAM address
+                push    de
+                ld      hl,(SAVEND)
                 push    bc
                 call    $005C               ; LDIRVM: BC bytes HL -> VRAM DE
-                pop     bc
 bv_adv:
-                ld      hl,(SAVEND)
-                add     hl,bc
-                ld      (SAVEND),hl
+                pop     bc
                 pop     hl
+                add     hl,bc               ; the next VRAM address
+                ex      (sp),hl
                 or      a
                 sbc     hl,bc               ; the bytes left
-                jr      bv_lp
-bv_wr:
-                ld      b,h
-                ld      c,l
-                push    bc                  ; [left] [buffer] [count]
-                ld      hl,(SAVEND)
-                call    $0059               ; LDIRMV: BC bytes VRAM HL -> DE
-                pop     hl
                 pop     de
-                push    hl                  ; [left] [count]
-                call    wr_blk              ; raises on a failed write
-                pop     bc
-                jr      bv_adv
+                jr      bv_lp
 
 ; --- CALL SYSTEM / _SYSTEM (sys_stmt) -- back to MSX-DOS (oracle: CF-3300) ---
 ; Measured on the CF-3300 as a black box:

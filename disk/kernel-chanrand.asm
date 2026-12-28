@@ -106,7 +106,7 @@ swr_pos:
                 ld      c, l
                 ld      (WRBLK_CURSEC), hl  ; for the write-back's +30 (no WRBLK runs between)
                 jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
-; bin_open -- file 0 (BASIC's own for LOAD / SAVE) opened in mode A on BSV_DRV: msn_open. IX = its row.
+; bin_open -- file 0 (BASIC's own for LOAD / SAVE) opened in mode A on the drive H.PARD left in DISK_FCB: msn_open. IX = its row.
 bin_open:
                 ld      hl,(FILTAB)
                 ld      e,(hl)
@@ -114,7 +114,7 @@ bin_open:
                 ld      d,(hl)
                 ex      de,hl
                 ld      e,a                 ; the mode asked: the mode it gets
-                ld      bc,(BSV_DRV-1)      ; B = the drive
+                ld      bc,(DISK_FCB_NAME-2) ; B = the drive
                 call    msn_open
 ; ms_rowp -- ms_row for the block PTRFIL names.
 ms_rowp:
@@ -132,14 +132,15 @@ ms_row:
 ; below $8000 (a ,S save of VRAM may start anywhere), is Illegal function call, as the CF-3300 and the NMS 1200
 ; answer (evidence/AE_namescout.out). Returns when the range is good.
 bsv_chk:
-                call    bsv_len
-                jr      c,bsv_fc            ; end < start
-                ret     nz                  ; ,S
+                ld      a,c
+                call    bin_len
+                jr      c,bsc_x             ; end < start
+                jr      nz,bsc_x            ; ,S (Cy = 0)
                 ld      a,d
                 cp      $80
+bsc_x:
                 ret     nc
-bsv_fc:
-                jp      fc_if_cy            ; CF = 1 on both ways in: Illegal function call
+                jp      fc_if_cy            ; Illegal function call
 ; dnb_z -- a ^Z from CON (dnb, disk/runtime.asm): first on its line it is the last byte delivered, the line's
 ; LF echoed (not delivered), and +24 := $BF; after other keys it is an ordinary key. E = its index.
 dnb_z:
@@ -300,6 +301,46 @@ copy4:
 bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
                 ld      a, $FF
                 ret
+; bin_end -- the end of BSAVE and BLOAD: the file closed, then the next statement; the text on the stack. bv_done: ,S's file
+; ended before its count, two words above the text.
+bv_done:
+                pop     hl
+                pop     hl
+bin_end:
+                call    bin_wr
+                jr      z,bin_ld
+                call    msc_ent             ; BSAVE: FCLOSE
+                call    ms_close
+                jr      bin_x
+bin_ld:
+                call    ms_close
+                ld      a,(RUNBNF)
+                or      a
+                jr      nz,bin_run
+bin_x:
+                pop     hl
+                jp      fb_stmt_end         ; all but BLOAD ,R
+; ,R: the program runs with BASIC in page 1 and returns to eight bytes on the stack, `di`, five times `pop hl` (four
+; for the bytes themselves, one for the text), `ei`, `ret` to the statement's end: no cell that the loaded bytes can cover.
+bin_run:
+                pop     hl
+                ld      sp,(SAVSTK)
+                ld      de,$4601            ; NEWSTT
+                push    de
+                push    hl
+                ld      de,$C9FB
+                push    de
+                ld      de,$E1E1
+                push    de
+                push    de
+                ld      e,$F3
+                push    de
+                ld      hl,0
+                add     hl,sp
+                push    hl
+                ld      de,(SAVENT)
+                push    de
+                jp      hfx_page
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

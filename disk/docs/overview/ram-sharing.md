@@ -14,9 +14,18 @@ is safe. Where the cells are is [The work area](work-area.md).
 ROM; the disk ROM imports them. Every other main-ROM cell the disk code touches is generated into
 [disk/basic-resident-abi.inc](../../basic-resident-abi.inc), so none is declared twice by hand.
 
-Under MS-BASIC the system variables belong to the host, so the disk ROM keeps its own state in its own work
-area: FILES's selector (`FILES_OP`) and its result (`FILES_HIT`) are there, not in $FCAC / $FCAE, which are
-KANAST and FLBMEM under Microsoft's BIOS (a Japanese MSX typed kana after FILES while the selector sat in $FCAC).
+A statement that ends before the next one starts needs no cells of its own: LSET, FILES, BSAVE and BLOAD keep what
+they need on the stack, or in the cell BASIC publishes for it:
+
+| Cell | Address | What |
+|---|---|---|
+| `PRTFLG` | $F416 | not 0: FILES prints on the printer; BASIC sets it for LFILES |
+| `SAVEND` | $F87D | BSAVE's end address; with `,S` the buffer in free RAM |
+| `SAVENT` | $FCBF | the execution address of BSAVE and BLOAD; with `,S` the number of bytes |
+| `FLBMEM` | $FCAE | 0 at a BLOAD, and at a BSAVE from RAM |
+| `RUNBNF` | $FCBE | `R` at a BLOAD with `,R`, else 0 |
+
+Six MSX machines, from MSX1 to turbo R, leave the same in these cells ([the measurement](../../../evidence/diskbasic_bin_ref.out)).
 
 ## File names in BASIC's line buffer
 
@@ -30,7 +39,7 @@ free then. Six MSX machines, from MSX1 to turbo R, keep them there, all at the s
 | $F576 | OPEN's `LEN`, until the file has its own block (ours; not known for the original machines) |
 | $F578 | NAME's new name, which makes $F568 the FCB that [FREN](../bdos/FREN.md) takes |
 | $F58D | COPY's destination as typed |
-| $F5B2 | the entry a search found; COPY reads the source file with it |
+| $F5B2 | the entry a search found; COPY reads the source file with it; the way back from BSAVE's and BLOAD's name (ours) |
 | $F5D7 | COPY's destination file |
 
 The kernel's own drive byte is not in the buffer. Every disk call sets it, also in the middle of an `INPUT#`, whose

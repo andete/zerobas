@@ -343,17 +343,13 @@ rd_chk:
                 ret     z
 msn_fail_x:
                 jp      msn_fail
-; bsv_len -- BSAVE's arguments: DE = the start, HL = the length; bin_len: HL := HL - DE + 1. Out: Cy = the end is
-; below the start, NZ = ,S (video memory).
-bsv_len:
-                ld      de,(BSV_ARG)
-                ld      hl,(BSV_ARG+2)
+; bin_len -- HL := HL - DE + 1, the length of DE..HL. A = the letter, `R`, `S` or 0. Out: Cy = the end is below
+; the start, NZ = `S` (video memory), its bit 0.
 bin_len:
-                ld      a,(BSV_FL)
-                and     2
+                and     1
                 sbc     hl,de               ; (Cy = 0 from the and)
                 inc     hl
-                bit     1,a
+                bit     0,a
                 ret
 ; rr_set -- the row's random record := A: the byte the next RDBLK reads first.
 rr_set:
@@ -379,7 +375,19 @@ ram_room:
 ; straight to the start address; RDBLK reads its whole sectors in place. The header comes from the record the open
 ; read ahead (the file's first 256 bytes). A first byte other than $FE closes the file and is Bad file mode (61),
 ; as on the reference (evidence/AE_binio_ref.out). ,S goes to VRAM 256 bytes at a time through the record.
-bld_go:
+bld_ofs:
+                call    bsv_end
+                ld      (SAVENT),de         ; until the header is read
+                push    hl                  ; the text, for the statement's end
+                ld      a,c
+                rra
+                sbc     a,a
+                cpl
+                and     c                   ; the letter, 0 for `S`
+                ld      (RUNBNF),a
+                xor     a
+                ld      (FLBMEM),a
+                push    bc                  ; [the letter]
                 ld      a,1
                 call    bin_open            ; IX = the row: the first 256 bytes in its record, the first held
                 call    din_held
@@ -392,13 +400,15 @@ bld_go:
                 call    bget_w              ; the start
                 push    de
                 call    bget_w
-                ld      (SAVEND),de
+                push    de                  ; [the letter] [the start] [the end]
                 call    bget_w
                 ld      (SAVENT),de
                 ld      a,7
                 call    rr_set              ; the body: from byte 7
-                ld      hl,(SAVEND)
+                pop     hl
                 pop     de
+                pop     bc
+                ld      a,c
                 call    bin_len             ; HL = the length, DE = the start
                 jp      nz,bld_vram
                 call    rd_blk
