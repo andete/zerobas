@@ -43,6 +43,7 @@ def check(label, got, want):
 
 CASES = [("c", ["10 PRINT 1", "RUN"])]
 BOOT, STEP = 8.0, 3.0
+RUN_AT = BOOT + omsx_repl.LINE_GAP        # the case has one program line
 
 
 def cap_time(**kw):
@@ -70,11 +71,11 @@ print("R2  the budget a case actually gets is `step`")
 # Two typed lines, so RUN is injected at BOOT + 1*STEP and the capture one
 # STEP later. Spelled as the arithmetic rather than a literal so a change to
 # the injection schedule fails this row instead of silently redefining it.
-check("capture = RUN + step", round(base - (BOOT + STEP), 6), STEP)
+check("capture = RUN + step", round(base - RUN_AT, 6), STEP)
 
 print("R3  run_gap IS the knob, and it only ever pushes the capture LATER")
 check("run_gap=60 moves the capture to RUN + 60",
-      round(cap_time(cap_gap=2.5, run_gap=60.0) - (BOOT + STEP), 6), 60.0)
+      round(cap_time(cap_gap=2.5, run_gap=60.0) - RUN_AT, 6), 60.0)
 check("run_gap raises the capture above the cap_gap-only schedule",
       cap_time(cap_gap=2.5, run_gap=60.0) > base, True)
 # A case may end in an explicit @WAIT that advances the clock on purpose; the
@@ -103,9 +104,9 @@ def cap_with_env(val, **kw):
 
 
 check("the env var raises a case with no run_gap of its own",
-      round(cap_with_env("45", cap_gap=2.5) - (BOOT + STEP), 6), 45.0)
+      round(cap_with_env("45", cap_gap=2.5) - RUN_AT, 6), 45.0)
 check("it does NOT lower a call site that already asks for more",
-      round(cap_with_env("10", cap_gap=2.5, run_gap=60.0) - (BOOT + STEP), 6),
+      round(cap_with_env("10", cap_gap=2.5, run_gap=60.0) - RUN_AT, 6),
       60.0)
 # NEGATIVE: with the variable unset the schedule must be exactly what it was,
 # or every suite in the tree would be silently re-timed by importing this.

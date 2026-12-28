@@ -32,6 +32,8 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "probes", "disk"))
@@ -117,10 +119,11 @@ def inject(path, name11, data):
     open(path, "wb").write(img)
 BLK0 = 0xDD6E   # channel #1's block +0 at MAXFILES=1, the same address on both (measured)
 
+SESSION_LOCK = threading.Lock()                      # D.tcl reads D.SESSION
+
 
 def run(machine, case):
     steps = CASES[case]
-    D.SESSION = [("boot", None, 14), ("date", "", 5)] + [(t, x, 30) for t, x in steps]
     dsk = probe_tmp.tmp(f"closefail_{case}_{machine}.dsk")
     shutil.copyfile(SRC, dsk)
     if case in ("full", "rfail"):
@@ -144,7 +147,9 @@ def run(machine, case):
     out = probe_tmp.tmp(f"closefail_{case}_{machine}.txt")
     if os.path.exists(out):
         os.remove(out)
-    tcl = D.tcl(out)
+    with SESSION_LOCK:
+        D.SESSION = [("boot", None, 14), ("date", "", 5)] + [(t, x, 1) for t, x in steps]
+        tcl = D.tcl(out)
     a = "  close $f }"
     assert tcl.count(a) == 1
     hook = f"  puts $f \"B0 $tag [rd {BLK0}] [rd {BLK0 + 3}] [rd {BLK0 + 6}]\"\n"
@@ -152,9 +157,11 @@ def run(machine, case):
         hook += f"  if {{$tag eq \"p1\"}} {{diska {{{ro}}}}}\n"
     tcl = tcl.replace(a, hook + a)
     tcl = tcl.replace("$::tries > 240", "$::tries > 12000")
-    b = "{" + " ".join(D.NO_PROMPT) + "}"
+    # BASIC's prompt, not MSX-DOS's: the cursor (character 255) in column 1 of an empty row, and `Ok` on the row above it
+    b = '  return [expr {$x == 3 && $row eq \"413e\"}] }'
     assert tcl.count(b) == 1
-    tcl = tcl.replace(b, "{" + " ".join(D.NO_PROMPT + tuple(t for t, _ in steps)) + "}")
+    tcl = tcl.replace(b, "  set up [string range $h [expr {($y-2)*$w*2}] [expr {($y-1)*$w*2-1}]]; set at [string range $h [expr {($y-1)*$w*2}] [expr {$y*$w*2-1}]]\n"
+                      "  return [expr {$x == 1 && [regexp {^(20|00)*4f6b(20|00)*$} $up] && [regexp {^(20|00|ff)*$} $at]}] }")
     sf = probe_tmp.tmp(f"closefail_{case}_{machine}.tcl")
     open(sf, "w").write(tcl)
     cmd = ["openmsx", "-machine", machine, "-diska", dsk, "-command",
@@ -210,8 +217,11 @@ def step_msg(snap, x):
 
 def main():
     bad = blind = 0
+    jobs = [(m, case) for case in CASES for m in ("National_CF-3300", OURS)]
+    with ThreadPoolExecutor(4) as pool:
+        got = dict(zip(jobs, pool.map(lambda j: run(*j), jobs), strict=True))
     for case in CASES:
-        ref, ours = run("National_CF-3300", case), run(OURS, case)
+        ref, ours = got["National_CF-3300", case], got[OURS, case]
         if ref is None:
             print(f"  NO-REFERENCE {case}")
             blind += 1

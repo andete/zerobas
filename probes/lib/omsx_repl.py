@@ -197,9 +197,9 @@ SCR_LEN = COLS * ROWS
 # which is why it is not done.
 ECHO_GAP = 0.8
 
-# The most emulated seconds a program line of a stored case waits for the next one. `step` is also the time a case
+# The most emulated seconds a program line (one with a number) waits for the next one. `step` is also the time a case
 # gets after RUN, so a case with step=60 waited a minute after each of its lines.
-LINE_GAP = 2.0
+LINE_GAP = 1.0
 
 
 def echo_guard_on() -> bool:
@@ -665,8 +665,9 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
                         f'{{ puts $__f "prog.{idx}=[__lines {TXTTAB}]"; flush $__f }}')
             t = emit(t, "RUN")
         else:
-            for ln in lines:
-                t = emit(t, ln)
+            for k, ln in enumerate(lines):      # a numbered line is only stored; the last one may be what is tested
+                stored = ln[:1].isdigit() and k < len(lines) - 1
+                t = emit(t, ln, min(step, LINE_GAP) if stored else step)
         # Budget instrument (docs/spec-probe-budget.md): sample the capture region
         # `settle_n` times across the gap between the last injected line (`RUN`, in
         # stored mode) and the capture, so the host can say when the machine actually
