@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""The morning run: everything the author's Mac can check that GitHub cannot, in one command.
+"""The local run: everything the author's Mac can check that GitHub cannot, in one command.
 
-    python3 tools/morning.py [--only SUITE,...] [--verify] [--no-knives] [--no-sweeps] [--no-static] [--dry-run] [--jobs N]
-    python3 tools/morning.py --local [--only SUITE,...]      # step 3 alone (after a push: tools/ship.py --local)
-    make morning [MORNING_ARGS="--only prec-acceptance --no-knives"]
+    python3 tools/local_run.py [--only SUITE,...] [--verify] [--no-knives] [--no-sweeps] [--no-static] [--dry-run] [--jobs N]
+    python3 tools/local_run.py --suites [--only SUITE,...]      # step 3 alone (after a push: tools/ship.py --local)
+    make local [LOCAL_ARGS="--only prec-acceptance --no-knives"]
 
+It has no fixed time: step 3 after a push that changes a ROM or a probe, all of it before a hand-over.
 Nothing is pushed or committed; the run reports. The three runs of the test apparatus are the commit hook, the
 GitHub CI of every push (builds, the static tier, and the recorded suites replayed from tests/recorded/), and this
 one, which has what GitHub lacks: the reference machines, the tape corpus and an MSX-DOS disk.
@@ -17,19 +18,19 @@ What it does, in order:
      .github/workflows/ci.yml's recorded-a / recorded-b steps with ZEROBAS_RECORDED=verify: each reference machine is
      booted for real and its answer compared with the recorded one (probes/lib/recorded.py). A DIFFERS is red; a
      NOT RECORDED is listed. The answers are constants of the reference ROMs, so more often tells nothing;
-  3. the suites of tests/morning-local.txt (those that cannot run on GitHub), live;
+  3. the suites of tests/local-suites.txt (those that cannot run on GitHub), live;
   3b. the static checks GitHub's `static` job leaves out (its --exclude and SPEC_LIVE_SKIP), and no others;
      2 and 3 share one pool of --jobs (default 4) make runs, each with a log of its own;
   4. the knives (kwknife --all, --allfn), the tape corpus ($TAPECORPUS_DIR) and the tier sheet, when the built
      ROMs differ from the last knifed ones (the key and stamp tools/gate_wt.py keeps);
   5. the slow sweeps kwtime / kwram, when their pins are older than a day;
-  6. scratch/morning/<date>/summary.txt, printed. Exit 0 when all is green and nothing DIFFERS.
+  6. scratch/local/<date>/summary.txt, printed. Exit 0 when all is green and nothing DIFFERS.
 
-A linked git worktree gets an openMSX home of its own under scratch/morning/<date>/ (seeded as tools/gate_wt.py
+A linked git worktree gets an openMSX home of its own under scratch/local/<date>/ (seeded as tools/gate_wt.py
 seeds a gate's), so it never rewrites the machines the main checkout's runs boot; the main checkout uses the
 normal share. Every file this tool writes lies under scratch/ or the probe temp root.
 
-    python3 tools/morning.py --check       # the suite lists: every name has a Makefile target, none in both, and
+    python3 tools/local_run.py --check       # the suite lists: every name has a Makefile target, none in both, and
                                            # every *-acceptance / *-check target is in one run or tests/manual-suites.txt
 """
 from __future__ import annotations
@@ -54,7 +55,7 @@ import omsx_preflight  # noqa: E402
 import probe_tmp       # noqa: E402
 
 CI_YML = os.path.join(ROOT, ".github", "workflows", "ci.yml")
-LOCAL_LIST = os.path.join(ROOT, "tests", "morning-local.txt")
+LOCAL_LIST = os.path.join(ROOT, "tests", "local-suites.txt")
 CI_JOBS = ("recorded-a", "recorded-b")
 SLOW_DAYS = 1.0
 SLOW_SWEEPS = ("kwtime", "kwram")          # make targets, run when their pins are older than SLOW_DAYS
@@ -89,7 +90,7 @@ def ci_suites(text: str | None = None) -> list[str]:
 
 
 def local_suites(text: str | None = None) -> list[tuple[str, list[str], str]]:
-    """tests/morning-local.txt -> (name, make words, reason): `name [VAR=value ...]  # reason` per line."""
+    """tests/local-suites.txt -> (name, make words, reason): `name [VAR=value ...]  # reason` per line."""
     if text is None:
         with open(LOCAL_LIST, encoding="utf-8") as fh:
             text = fh.read()
@@ -121,15 +122,15 @@ def list_problems(ci=None, local=None, targets=None) -> list[str]:
     if not ci:
         bad.append("no suite parsed from the recorded jobs of ci.yml")
     if not local:
-        bad.append("tests/morning-local.txt names no suite")
-    for label, names in (("ci.yml", ci), ("tests/morning-local.txt", local)):
+        bad.append("tests/local-suites.txt names no suite")
+    for label, names in (("ci.yml", ci), ("tests/local-suites.txt", local)):
         for n in sorted(set(names)):
             if n not in targets:
                 bad.append(f"{label}: {n} has no Makefile target")
         for n in sorted({x for x in names if names.count(x) > 1}):
             bad.append(f"{label}: {n} is listed twice")
     for n in sorted(set(ci) & set(local)):
-        bad.append(f"{n} is in ci.yml and in tests/morning-local.txt")
+        bad.append(f"{n} is in ci.yml and in tests/local-suites.txt")
     return bad
 
 
@@ -192,7 +193,7 @@ def policed_targets(mk: str | None = None) -> set[str]:
 
 def membership_problems(ci=None, local=None, manual=None, static=None, policed=None) -> list[str]:
     """What is wrong with the membership rule: every *-acceptance and *-check target of the Makefile is in ci.yml,
-    in tests/morning-local.txt, in the static tier or in tests/manual-suites.txt, and the manual list says why."""
+    in tests/local-suites.txt, in the static tier or in tests/manual-suites.txt, and the manual list says why."""
     ci = ci_suites() if ci is None else ci
     local = [n for n, _w, _r in (local_suites() if local is None else local)]
     manual = manual_suites() if manual is None else manual
@@ -203,7 +204,7 @@ def membership_problems(ci=None, local=None, manual=None, static=None, policed=N
     bad = []
     runs = set(ci) | set(local) | set(static)
     for t in sorted(policed - runs - set(manual)):
-        bad.append(f"{t} is in no run: add it to ci.yml, tests/morning-local.txt or tests/manual-suites.txt (with a reason)")
+        bad.append(f"{t} is in no run: add it to ci.yml, tests/local-suites.txt or tests/manual-suites.txt (with a reason)")
     for t, why in sorted(manual.items()):
         if not why:
             bad.append(f"tests/manual-suites.txt: {t} has no reason")
@@ -239,7 +240,7 @@ def private_share(day_dir: str) -> dict:
     import gate_wt
     home = os.path.join(day_dir, "omsx-home")
     if os.path.islink(home):
-        sys.exit(f"morning: {home} is a symlink; refusing to write through it")
+        sys.exit(f"local run: {home} is a symlink; refusing to write through it")
     shutil.rmtree(home, ignore_errors=True)
     os.makedirs(os.path.join(home, "persistent"))
     gate_wt.ROOT, gate_wt.WT = main_checkout(), ROOT      # seed_share rewrites ROOT + "/" to WT + "/"
@@ -260,7 +261,7 @@ def run_logged(argv, env, log, timeout=None) -> tuple[int, float]:
         except subprocess.TimeoutExpired:
             os.killpg(proc.pid, signal.SIGKILL)
             proc.wait()
-            fh.write(f"\nmorning: killed after {timeout} s\n")
+            fh.write(f"\nlocal run: killed after {timeout} s\n")
             rc = 124
     return rc, time.time() - t0
 
@@ -334,14 +335,14 @@ def plan(a) -> dict:
     known = set(ci) | {n for n, _w, _r in local}
     unknown = [x for x in only if x not in known]
     if unknown:
-        sys.exit(f"morning: --only names no suite of ci.yml or tests/morning-local.txt: {' '.join(unknown)}")
+        sys.exit(f"local run: --only names no suite of ci.yml or tests/local-suites.txt: {' '.join(unknown)}")
     pick = (lambda n: n in only) if only else (lambda n: True)
     why = ("named" if only else "asked for" if a.verify else
-           "" if a.local else verify_due(verify_state(), openmsx_build(), time.time()))
-    p = {"ci": [n for n in ci if pick(n)] if why and not a.local else [], "verify_why": why,
+           "" if a.suites else verify_due(verify_state(), openmsx_build(), time.time()))
+    p = {"ci": [n for n in ci if pick(n)] if why and not a.suites else [], "verify_why": why,
          "local": [(n, w, r) for n, w, r in local if pick(n)],
-         "knives": not a.no_knives and not a.local, "sweeps": not a.no_sweeps and not a.local,
-         "static": not a.no_static and not a.local}
+         "knives": not a.no_knives and not a.suites, "sweeps": not a.no_sweeps and not a.suites,
+         "static": not a.no_static and not a.suites}
     p["knife_key"], p["knife_last"] = knife_state() if p["knives"] else ("", {})
     p["pins"] = {n: read_pin_age(n) for n in SLOW_SWEEPS} if p["sweeps"] else {}
     return p
@@ -365,11 +366,11 @@ def sweeps_due(p) -> list[str]:
 
 def describe(p, a) -> list[str]:
     nci, nloc = len(p["ci"]), len(p["local"])
-    out = [f"morning plan ({'linked worktree: private openMSX home' if is_linked_worktree() else 'main checkout: normal share'})",
+    out = [f"local run, the plan ({'linked worktree: private openMSX home' if is_linked_worktree() else 'main checkout: normal share'})",
            "  1. build: make -s machines basic-reloc test-dsk",
            f"  2. {nci} CI suite(s) verified against tests/recorded (ZEROBAS_RECORDED=verify), {a.jobs} at a time"
-           + (f": {p['verify_why']}" if nci else " (compared under 30 days ago, with this openMSX)" if not a.local else ""),
-           f"  3. {nloc} local suite(s) live (tests/morning-local.txt), in the same pool"]
+           + (f": {p['verify_why']}" if nci else " (compared under 30 days ago, with this openMSX)" if not a.suites else ""),
+           f"  3. {nloc} local suite(s) live (tests/local-suites.txt), in the same pool"]
     if nci <= 8:
         out.append(f"     CI: {' '.join(p['ci']) or '-'}")
     if nloc <= 8:
@@ -390,7 +391,7 @@ def describe(p, a) -> list[str]:
         due = sweeps_due(p)
         ages = ", ".join(f"{n} {'no pin' if v is None else f'{v:.1f} d'}" for n, v in p["pins"].items())
         out.append(f"  5. slow sweeps: {'RUN ' + ' '.join(due) if due else 'SKIPPED, pins are under a day old'} ({ages})")
-    out.append(f"  6. scratch/morning/{datetime.date.today()}/summary.txt")
+    out.append(f"  6. scratch/local/{datetime.date.today()}/summary.txt")
     runs = nci + nloc + (3 if run_k else 0) + len(sweeps_due(p) if p["sweeps"] else [])
     out.append(f"  estimated: {runs} run(s): {nci} verify + {nloc} local suites"
                + (", knives/corpus/tier sheet" if run_k else "")
@@ -402,11 +403,11 @@ def describe(p, a) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--only", default="", help="comma-separated suites (ci.yml or tests/morning-local.txt names)")
+    ap.add_argument("--only", default="", help="comma-separated suites (ci.yml or tests/local-suites.txt names)")
     ap.add_argument("--no-knives", action="store_true")
     ap.add_argument("--no-sweeps", action="store_true")
     ap.add_argument("--no-static", action="store_true", help="leave out the static checks")
-    ap.add_argument("--local", action="store_true", help="only the suites of tests/morning-local.txt")
+    ap.add_argument("--suites", action="store_true", help="only the suites of tests/local-suites.txt")
     ap.add_argument("--verify", action="store_true", help="compare every recorded answer with the real machine, due or not")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and stop")
     ap.add_argument("--jobs", type=int, default=4)
@@ -415,12 +416,12 @@ def main() -> int:
     a = ap.parse_args()
     if a.check:
         bad = list_problems() + membership_problems()
-        print("\n".join(bad) if bad else f"morning lists OK: {len(ci_suites())} CI, {len(local_suites())} local, "
+        print("\n".join(bad) if bad else f"suite lists OK: {len(ci_suites())} CI, {len(local_suites())} local, "
               f"{len(manual_suites())} manual; every -acceptance / -check target is in a run")
         return 1 if bad else 0
     bad = list_problems()
     if bad:
-        sys.exit("morning: the suite lists are wrong:\n  " + "\n  ".join(bad))
+        sys.exit("local run: the suite lists are wrong:\n  " + "\n  ".join(bad))
     p = plan(a)
     if a.dry_run:
         print("\n".join(describe(p, a)))
@@ -428,14 +429,14 @@ def main() -> int:
 
     t_start = time.time()
     day = datetime.date.today().isoformat()
-    day_dir = os.path.join(ROOT, "scratch", "morning", day)
+    day_dir = os.path.join(ROOT, "scratch", "local", day)
     if os.path.islink(day_dir) or os.path.islink(os.path.dirname(day_dir)):
-        sys.exit(f"morning: {day_dir} is behind a symlink; refusing to write there")
+        sys.exit(f"local run: {day_dir} is behind a symlink; refusing to write there")
     for sub in ("logs", "reports"):
         shutil.rmtree(os.path.join(day_dir, sub), ignore_errors=True)
         os.makedirs(os.path.join(day_dir, sub))
     env = dict(os.environ, PYTHONUNBUFFERED="1",
-               ZEROBAS_TMP=os.path.join(probe_tmp.ROOT, "morning"),
+               ZEROBAS_TMP=os.path.join(probe_tmp.ROOT, "local"),
                # as the battery runs: a reference reading may come from the store, zerobas is always measured
                ZEROBAS_REFCACHE=os.environ.get("ZEROBAS_REFCACHE") or "refs")
     os.makedirs(env["ZEROBAS_TMP"], exist_ok=True)
@@ -447,7 +448,7 @@ def main() -> int:
     def say(s=""):
         print(s, flush=True)
 
-    head = (f"MORNING {day} {time.strftime('%H:%M')}  tree "
+    head = (f"LOCAL RUN {day} {time.strftime('%H:%M')}  tree "
             f"{subprocess.run(['git', '-C', ROOT, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()}"
             f"  {'private share (linked worktree)' if env.get('OPENMSX_USER_DATA') else 'normal share'}")
     say(head)
@@ -613,7 +614,7 @@ def finish(day_dir, head, build, ci_rows, local_rows, report, extra, red, t_star
     out += extra
     out.append("")
     out.append(f"wall {time.time() - t_start:.0f} s")
-    out.append("MORNING GREEN" if not red else "MORNING RED: " + ", ".join(red))
+    out.append("LOCAL RUN GREEN" if not red else "LOCAL RUN RED: " + ", ".join(red))
     text = "\n".join(out) + "\n"
     os.makedirs(day_dir, exist_ok=True)
     with open(os.path.join(day_dir, "summary.txt"), "w") as fh:

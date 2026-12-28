@@ -113,28 +113,14 @@ Then audit what it lands (`make audit-citations` on the diff, then a paper trail
 
 ## Running the overnight loop — pacing (Joost, 2026-09-09)
 
-**The wakeup is a safety net, not a pacemaker.** The autonomous `/loop` is driven
-by `ScheduleWakeup`, and the temptation is to do ONE todo item per tick and then
-sleep until the next. That sets the night's throughput by a timer rather than by
-the work: a 20-minute battery followed by a 25-minute idle wakeup is roughly half
-the wall clock spent on nothing.
+**The wakeup is a safety net, not a pacemaker.** The autonomous `/loop` is driven by `ScheduleWakeup`; doing one item per tick
+and then sleeping until the next sets the pace by a timer rather than by the work.
 
-**The only real gate is a run finishing, and it is not a timer.** The test
-apparatus is three runs (the pre-commit hook, GitHub CI on every push, and
-`make morning` on the author's Mac; [`spec-gateskip.md`](spec-gateskip.md)). A backgrounded
-`make gates-fast` (the static tier) or `make morning` re-invokes the session when it finishes, so the loop
-should be driven by that completion, not by a clock. The shape is:
-
-* finish an item, `make gates-fast`, commit, push — then **start the next item in the
-  same turn**; do not end the turn to "wait";
-* while a battery runs, do the next item's READING and DESIGN (this is the
-  pipeline rule the statement-review tier already states: *battery time is the
-  next verb's reading time*) — but **never write a tracked file while a battery
-  is running**, because four gate units plant defects in tracked files and
-  restore them on exit;
-* end the turn only when genuinely blocked: a long battery with nothing left to
-  read, a question only Joost can answer, or context getting long;
-* when you do end it, set `ScheduleWakeup` **long** (3600 s). It catches a turn
+* Finish an item, `python3 tools/ship.py -F message.txt FILE...`, and **start the next item in the same turn**. GitHub tests the push
+  ([`spec-gateskip.md`](spec-gateskip.md)); `ship.py` prints the previous run's result, and a red one is repaired first.
+* After a change of a ROM or a probe, `python3 tools/ship.py --local` runs in the background, in a copy of its own; the work goes on.
+* End the turn only when genuinely blocked: a question only Joost can answer, or context getting long;
+* When you do end it, set `ScheduleWakeup` **long** (3600 s). It catches a turn
   that ended unexpectedly; it does not drive the loop.
 
 🎯 **A short wakeup is a symptom.** If a 20-minute delay feels necessary, the

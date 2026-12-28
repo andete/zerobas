@@ -123,15 +123,15 @@ costs a question.
 - *(from TODO.md@12f23e9d:1951-1968)* **When a slice lands, grep `todo/open/` for what it just shipped.** A residual gets
   closed by a slice aiming at something else, and nothing re-reads the list.
 - *(Joost 2026-12-13)* **The test apparatus is three runs.** The pre-commit hook; GitHub CI on every push (build,
-  unit tests, citations, the static tier, the recorded suites replayed); and `make morning` on the author's Mac on
-  work-day mornings (`tests/morning-local.txt`, the knives, the tape corpus and the tier sheet when the ROM moved, `kwtime` /
-  `kwram` daily). The scoped and full tiers, the planner and the gate worktree are retired. [`spec-gateskip.md`](spec-gateskip.md).
+  unit tests, citations, the static tier, the recorded suites replayed); and `make local` on the author's Mac
+  (`tests/local-suites.txt` after a push that changes a ROM or a probe; also the knives, the tape corpus, the tier sheet, `kwtime` and
+  `kwram` before a hand-over; no fixed time since 2026-12-28). The scoped and full tiers, the planner and the gate worktree are retired. [`spec-gateskip.md`](spec-gateskip.md).
 - *(Joost 2026-12-28)* **What GitHub runs isn't run here**, not before a push either: that a mistake sometimes reaches GitHub *"is the
-  whole purpose of a CI"*. `tools/ship.py` commits and pushes; the morning run has only what GitHub can't run.
+  whole purpose of a CI"*. `tools/ship.py` commits and pushes; the local run has only what GitHub can't run.
 - *(Joost 2026-10-09)* **Only Joost reverses a ruling.** When work points at reversing one, put it to him and change
   nothing meanwhile (D-CASTYPE once reversed a 2026-09-27 ruling unasked).
 - *(Joost 2026-12-07)* **A byte-identical ROM needs no gate** (*"if we get a byte-identical rom, why run any gate
-  at all?"*). The morning run applies it to the knives and the tape corpus: they run only when the built ROMs
+  at all?"*). The local run applies it to the knives and the tape corpus: they run only when the built ROMs
   differ from the last knifed ones.
 - *(Joost 2026-12-07)* **Stay on pasmo; build our own placer** (*"yes, go with the recommendation"*, of
   [decision-assembler-linker.md](decision-assembler-linker.md)). No switch to another assembler; topic-ordered source

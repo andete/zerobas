@@ -20,7 +20,7 @@
 #
 # MSX-DOS: the suites that boot MSX-DOS run here on zerobas-dos's boot disk (an open-source MSXDOS.SYS and
 # COMMAND.COM, fetched from its pinned release: tools/zerobas-dos.pin), against recorded CF-3300 answers. A few
-# also run on Microsoft's MSX-DOS, locally (tests/morning-local.txt).
+# also run on Microsoft's MSX-DOS, locally (tests/local-suites.txt).
 #
 # Scope: Linux + Windows on every push; macOS only when started by hand. GitHub often has no macOS
 # runner free within its 15 minutes, and then marks the whole run as failed.
@@ -152,8 +152,8 @@ jobs:
           PASMOFLAGS: --no-overwrite
 
       # The static tier: every check that reads only the repository and zerobas's own builds. Left out here,
-      # run by the morning run instead (tools/morning.py): the tier sheet check (it reads the keyword sweeps'
-      # pins, which only the morning run measures); refcache-check (it boots a reference); and the RDPSG / WRTPSG
+      # run by the local run instead (tools/local_run.py): the tier sheet check (it reads the keyword sweeps'
+      # pins, which only the local run measures); refcache-check (it boots a reference); and the RDPSG / WRTPSG
       # spec pages,
       # whose port A reading differs on this runner's older openMSX.
       - name: static tier

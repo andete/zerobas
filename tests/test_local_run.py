@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""tools/morning.py: the two suite lists the morning run reads are sound, and the three runs between them cover the
-Makefile. Every suite of ci.yml's recorded jobs and every suite of tests/morning-local.txt is a Makefile target, none
+"""tools/local_run.py: the two suite lists the local run reads are sound, and the three runs between them cover the
+Makefile. Every suite of ci.yml's recorded jobs and every suite of tests/local-suites.txt is a Makefile target, none
 is in both, the parsers read what they should, and every `*-acceptance` / `*-check` target is in ci.yml, in
-tests/morning-local.txt, in the static tier (tools/run_gates.py) or in tests/manual-suites.txt with a reason."""
+tests/local-suites.txt, in the static tier (tools/run_gates.py) or in tests/manual-suites.txt with a reason."""
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
-import morning as M  # noqa: E402
+import local_run as M  # noqa: E402
 
 fails = []
 

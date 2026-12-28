@@ -296,8 +296,8 @@ def main(argv):
     sdirs = [KW_SPEC] if keywords else [os.path.join(ROOT, "probes", "bios", "spec"), KW_SPEC]
     mods = argv or [os.path.join(d, f) for d in sdirs for f in sorted(os.listdir(d)) if f.endswith("_rules.py")]
     # SPEC_LIVE_SKIP: rules modules (basenames, comma-separated) left out of this run, for a host whose
-    # emulator build reads a page's subject differently (the GitHub runner's older openMSX); the morning
-    # run on the author's machine runs every page.
+    # emulator build reads a page's subject differently (the GitHub runner's older openMSX); the local
+    # run (tools/local_run.py) runs them.
     skip = {s for s in os.environ.get("SPEC_LIVE_SKIP", "").split(",") if s}
     for m in [m for m in mods if os.path.basename(m) in skip]:
         print(f"SKIP {os.path.basename(m)}: listed in SPEC_LIVE_SKIP")

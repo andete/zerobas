@@ -11,7 +11,7 @@ AUTOEXEC.BAS, and its screen has to be the one of the VG-8020 with an NMS 1200 (
 
 The programs are those of `make startprogs-acceptance` that use a disk, and the statements below.
 --disk NAME ... picks disk ROMs. One whose ROM is not installed is named and left out; none at all is a failure.
-It needs reference ROMs, so it runs on the author's machine and not in CI (tests/morning-local.txt).
+It needs reference ROMs, so it runs on the author's machine and not in CI (tests/local-suites.txt).
 """
 import argparse
 import concurrent.futures

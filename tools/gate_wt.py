@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """A private openMSX share for a worktree, and the key that says when the knives must run again.
 
-What the morning run (tools/morning.py) and the agent worktrees (tools/agent_wt.py) share. A library; it has no
+What the local run (tools/local_run.py) and the agent worktrees (tools/agent_wt.py) share. A library; it has no
 command line.
 
 Why a worktree gets a private share: the installed openMSX machines name one checkout's build/*.rom by absolute
@@ -14,7 +14,7 @@ settings.xml, systemroms), so such a worktree gets machines of its own under the
 
   seed_share(dst)   the user share's `machines/` and `extensions/` copied with ROOT's path rewritten to WT's,
                     `settings.xml` copied (the user's own is never written), everything else linked
-  knife_key(wt)     sha256 over the built ROMs, their .sym files and the knife / corpus harness; the morning run
+  knife_key(wt)     sha256 over the built ROMs, their .sym files and the knife / corpus harness; the local run
                     skips the knives and the tape corpus while it matches the last passing run (KNIFE_STAMP)
   stamp_only(a, b)  two JSON texts that differ in nothing but a top-level "written" stamp
 """

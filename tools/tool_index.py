@@ -14,7 +14,7 @@ it must exist and be at most DESC_MAX characters. Who runs a tool is read from c
     a path to <tool>.py, plus the git hooks that name it; files under tests/ are listed as "tested by" and do not
     count as running the tool.
 Each tool goes in the first group that claims it: gate units (a make target that one of the runs executes: the
-static tier of tools/run_gates.py, the suites of ci.yml and tests/morning-local.txt, or the pre-commit hook), build
+static tier of tools/run_gates.py, the suites of ci.yml and tests/local-suites.txt, or the pre-commit hook), build
 and other make targets, helpers (called only by other code), by hand (nothing runs it).
 """
 import ast
@@ -30,7 +30,7 @@ DESC_MAX = 160
 SHOW = 4                    # targets / callers listed per row before "+N more"
 
 GROUPS = [("gates", "Gate units", "Run by a gate unit (a make target in the static tier, in ci.yml or in "
-                                  "tests/morning-local.txt) or by the pre-commit hook."),
+                                  "tests/local-suites.txt) or by the pre-commit hook."),
           ("make", "Build and other make targets", "Run by a make target that is not a gate unit."),
           ("helper", "Helpers", "Imported or run only by other tools, probes or tests."),
           ("hand", "By hand", "Nothing in the tree runs these; the usage is in each tool's docstring.")]
@@ -132,8 +132,8 @@ def survey(read=None):
 
 def gate_units():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import morning
-    return morning.all_units()
+    import local_run
+    return local_run.all_units()
 
 
 def group(row, gates):

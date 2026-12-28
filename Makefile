@@ -743,7 +743,7 @@ bdosunop-acceptance: machines $(DISK_TEST_DSK)
 # ours; MSX-DOS's `format` runs the $4025 dialogue and leaves the SAME image on
 # both (outside the boot code): the BPB, FATs, root, logical 0..13 zeroed and
 # every data sector $40. Needs the DOS disk (as bdos-acceptance); CHOICES=1,4
-# by default. It is in tests/morning-local.txt: the morning run runs it live.
+# by default. It is in tests/local-suites.txt: the local run runs it live.
 fmtdos-acceptance: machines $(DISK_TEST_DSK)
 	ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/fmtdos_acceptance.py $(if $(CHOICES),--choices '$(CHOICES)',)
 
@@ -898,13 +898,13 @@ probe-reach-check:
 	python3 tools/check_probe_reach.py
 
 # --- battery-membership-check: every suite is in a run --------------------------
-# The three runs of the test apparatus are the pre-commit hook, GitHub CI (ci.yml) and the morning run
-# (tools/morning.py: tests/morning-local.txt and the CI suites in verify mode). Every `*-acceptance` and `*-check`
-# target is in one of them -- ci.yml, tests/morning-local.txt, the static tier of tools/run_gates.py -- or in
-# tests/manual-suites.txt with a reason, so a suite nobody runs cannot go unnoticed. tests/test_morning.py plants
+# The three runs of the test apparatus are the pre-commit hook, GitHub CI (ci.yml) and the local run
+# (tools/local_run.py: tests/local-suites.txt and the CI suites in verify mode). Every `*-acceptance` and `*-check`
+# target is in one of them -- ci.yml, tests/local-suites.txt, the static tier of tools/run_gates.py -- or in
+# tests/manual-suites.txt with a reason, so a suite nobody runs cannot go unnoticed. tests/test_local_run.py plants
 # the gaps this must find.
 battery-membership-check:
-	python3 tools/morning.py --check
+	python3 tools/local_run.py --check
 
 # --- hostkill-check: no unit of a run kills what it did not start (D-PKILLGATE) --
 # 🔴 2026-09-30: a gate built from a scratchpad rig ran `pkill -9 openmsx` and
@@ -2997,7 +2997,7 @@ command111-acceptance: machines $(DISK_TEST_DSK)
 # build/zerobas-dos-720k.dsk is its release image, fetched and hash-checked against tools/zerobas-dos.pin. The six
 # suites (the BDOS exercisers last) boot it on the CF-3300 and on zerobas; their CF-3300 answers on this disk are
 # recorded in tests/recorded/, so
-# CI runs them with ZEROBAS_RECORDED=replay. The same suites on Microsoft's MSX-DOS stay in tests/morning-local.txt.
+# CI runs them with ZEROBAS_RECORDED=replay. The same suites on Microsoft's MSX-DOS stay in tests/local-suites.txt.
 # Re-record (CF-3300 needed): ZEROBAS_RECORDED=record make zerobas-dos-acceptance
 .PHONY: zerobas-dos-disk zerobas-dos-acceptance
 ZEROBAS_DOS_DSK := build/zerobas-dos-720k.dsk
@@ -4679,7 +4679,7 @@ spec-rules-check:
 tiers-md-check:
 	@if ! python3 tools/tier_table.py --keywords --markdown > build/tier-status.check.md 2> build/tier-status.check.err; then \
 	  if grep -q "REFUSING the knife pin" build/tier-status.check.err && grep -q "no longer exists" build/tier-status.check.err; then \
-	    echo "⚠️ tiers-md-check: SKIPPED -- the knife pin describes other ROMs (the morning run re-pins it when the ROMs change):"; \
+	    echo "⚠️ tiers-md-check: SKIPPED -- the knife pin describes other ROMs (the local run re-pins it when the ROMs change):"; \
 	    cat build/tier-status.check.err; exit 0; \
 	  fi; cat build/tier-status.check.err; exit 1; \
 	fi; \
@@ -4694,12 +4694,12 @@ tiers-md-check:
 # The capture rides on a normal battery run -- `omsx_repl.run_cases` appends every
 # typed line, tagged with its suite -- and the report refuses without one, because
 # three scans of the probe sources each returned a plausible wrong answer first.
-# The capture rides on the morning run's suites (it names each suite in ZEROBAS_KWCOVER_TAG), without the
+# The capture rides on the local run's suites (it names each suite in ZEROBAS_KWCOVER_TAG), without the
 # static tier, the knives and the slow sweeps. The CI suites run in verify mode there, which boots every
 # machine for real, so they type every line. A run of only a few suites collects little and the report
 # refuses it (tools/kwcover.py).
 kwcover:
-	ZEROBAS_KWCOVER=$(PWD)/build/kwcover.tsv python3 tools/morning.py --no-static --no-knives --no-sweeps
+	ZEROBAS_KWCOVER=$(PWD)/build/kwcover.tsv python3 tools/local_run.py --no-static --no-knives --no-sweeps
 	python3 tools/kwcover.py
 
 kwcover-report:
@@ -4888,18 +4888,17 @@ clean:
 # 1. the pre-commit hook (tools/precommit_bookkeeping.py), on every commit;
 # 2. GitHub CI (.github/workflows/ci.yml), on every push: builds, unit tests, citations, the static tier and the
 #    recorded suites replayed from tests/recorded/;
-# 3. the morning run (`make morning`, below), on the author's Mac.
+# 3. the local run (`make local`, below), on the author's Mac.
 #
-# `gates-fast` is the static tier of tools/run_gates.py, all of it, in parallel (~5 min): the loop to run
-# after an edit when CI is too slow to wait for. It runs no emulator suite. A single suite is `make <name>`.
+# `gates-fast` is the static tier of tools/run_gates.py, which GitHub runs on every push. A single suite is `make <name>`.
 gates-fast:
 	python3 tools/run_gates.py $(GATE_ARGS)
 
-# The morning run (tools/morning.py): the author's Mac checks what GitHub cannot -- the recorded reference
+# The local run (tools/local_run.py), before a hand-over: the author's Mac checks what GitHub cannot -- the recorded reference
 # answers against the reference machines, the MSX-DOS and other local suites, the knives and tape corpus when the
 # ROM changed, kwtime / kwram when their pins are a day old. Report only; nothing is pushed.
-#   make morning MORNING_ARGS="--only prec-acceptance --no-knives --no-sweeps"
-morning:
-	python3 tools/morning.py $(MORNING_ARGS)
+#   make local LOCAL_ARGS="--only prec-acceptance --no-knives --no-sweeps"
+local:
+	python3 tools/local_run.py $(LOCAL_ARGS)
 
-.PHONY: morning
+.PHONY: local

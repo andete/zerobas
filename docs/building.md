@@ -80,7 +80,7 @@ both, and compare the screen, the error and its line, the memory and the video m
 
 ```sh
 make machines         # build + install the machines the probes use
-make morning          # what GitHub can't run: the original machines, the local suites, the knives
+make local          # what GitHub can't run: the original machines, the local suites, the knives
 make kwsweep          # every MSX1 keyword's forms, reference vs zerobas
 make tiers-md         # regenerate docs/tier-status.md from the measurements
 ```

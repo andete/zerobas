@@ -6,7 +6,7 @@
 
 ## Gate units (67)
 
-Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morning-local.txt) or by the pre-commit hook.
+Run by a gate unit (a make target in the static tier, in ci.yml or in tests/local-suites.txt) or by the pre-commit hook.
 
 - [asm_warnings.py](../tools/asm_warnings.py) -- A build prints only the assembler warnings nobody has accepted, and a gate keeps it so. *make `$(DISK_ROM)`, `$(RELOC_SYM)`, `asm-warn-check`*
 - [audit_citations.py](../tools/audit_citations.py) -- The mechanical half of the clean-room paper-trail audit. *make `audit-citations`, `basic-reloc`; called by `tools/precommit_bookkeeping.py`*
@@ -31,7 +31,7 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morn
 - [check_filed_pins.py](../tools/check_filed_pins.py) -- Gate: every pin in `tools/filed-row-known.txt` must still be reachable by the sweep. *make `filed-pin-check`*
 - [check_fixture_integrity.py](../tools/check_fixture_integrity.py) -- Fixture-integrity-check — the generated disk images must still be what the generator produces. *make `fixture-integrity-check`*
 - [check_hook_equates.py](../tools/check_hook_equates.py) -- The MSX hook equates are defined TWICE and the two copies must agree. *make `hook-equate-check`*
-- [check_inputs_unchanged.py](../tools/check_inputs_unchanged.py) -- Gate: the disk and tape images a run mounts are byte-identical after it. *make `inputs-unchanged-check`; called by `tools/morning.py`*
+- [check_inputs_unchanged.py](../tools/check_inputs_unchanged.py) -- Gate: the disk and tape images a run mounts are byte-identical after it. *make `inputs-unchanged-check`; called by `tools/local_run.py`*
 - [check_knife_guard.py](../tools/check_knife_guard.py) -- A knife runner must be able to prove its cut reached the ROM. *make `knife-guard-check`*
 - [check_knife_rom_guard.py](../tools/check_knife_rom_guard.py) -- Gate: every knife runner must act on its ROM hash, not just print it. *make `knife-rom-guard-check`*
 - [check_line_citations.py](../tools/check_line_citations.py) -- Gate: no tracked file cites another file BY LINE NUMBER. *make `line-citation-check`*
@@ -61,15 +61,15 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morn
 - [gen_resident_abi.py](../tools/gen_resident_abi.py) -- The RAM cells and constants of BASIC that the disk ROM uses, from the main ROM's symbol file -> disk/basic-resident-abi.inc. *make `$(BUILD)/msx2/main.rom`, `basic-reloc`, `disk/basic-resident-abi.inc`, `diskrom-abi-check`; called by `tools/build_main.py`, `tools/check_dead_code.py`*
 - [install-foreign-machines.py](../tools/install-foreign-machines.py) -- Install the FOREIGN-BASIC machines (D-FOREIGNBASIC's acceptance; the third for D-IFACEVALID's check 4). *make `foreignbasic-acceptance`*
 - [kw_spec_index.py](../tools/kw_spec_index.py) -- Generate docs/keywords/spec-index.md: every keyword page, its region and its spec state. *make `kw-spec-index`, `kw-spec-index-check`; called by `tools/precommit_generated.py`*
-- [morning.py](../tools/morning.py) -- The morning run: everything the author's Mac can check that GitHub cannot, in one command. *make `battery-membership-check`, `kwcover`, `morning`; called by `tools/check_no_hostkill.py`, `tools/ship.py`, `tools/tool_index.py`; tested by `tests/test_morning.py`, `tests/test_ship.py`*
+- [local_run.py](../tools/local_run.py) -- The local run: everything the author's Mac can check that GitHub cannot, in one command. *make `battery-membership-check`, `kwcover`, `local`; called by `tools/check_no_hostkill.py`, `tools/ship.py`, `tools/tool_index.py`; tested by `tests/test_local_run.py`, `tests/test_ship.py`*
 - [pin_plan.py](../tools/pin_plan.py) -- Plan and gate the code bytes pinned at fixed addresses in the main BASIC image. *make `basic-reloc`, `pin-check`*
 - [precommit_bookkeeping.py](../tools/precommit_bookkeeping.py) -- The gate's FAST bookkeeping units, at commit time (tools/git-hooks/pre-commit). *called by `tools/tool_index.py`, `tools/git-hooks/pre-commit`*
 - [precommit_generated.py](../tools/precommit_generated.py) -- Keep the GENERATED docs pages in step with their inputs AT COMMIT TIME (tools/git-hooks/pre-commit). *called by `tools/tool_index.py`, `tools/git-hooks/pre-commit`*
 - [ram_map.py](../tools/ram_map.py) -- RAM map: where is the BASIC workspace actually free? *make `ram-map-check`, `ram-map-doc`; called by `tools/gen_resident_abi.py`, `tools/precommit_generated.py`, `tools/ram_atlas_render.py`, `tools/ws_shift.py`*
 - [redundant_load_sweep.py](../tools/redundant_load_sweep.py) -- Redundant-load sweep — the gate D-RETLN asked for on 2026-08-02 and did not get. *make `redundant-load-check`*
-- [run_gates.py](../tools/run_gates.py) -- Run the static tier in parallel: build the shared artifacts once, then fan the static checks out across worker slots. *make `gates-fast`; called by `tools/check_no_hostkill.py`, `tools/morning.py`, `tools/precommit_bookkeeping.py`; tested by `tests/test_docs_tier.py`*
+- [run_gates.py](../tools/run_gates.py) -- Run the static tier in parallel: build the shared artifacts once, then fan the static checks out across worker slots. *make `gates-fast`; called by `tools/check_no_hostkill.py`, `tools/local_run.py`, `tools/precommit_bookkeeping.py`; tested by `tests/test_docs_tier.py`*
 - [scratch_leftovers.py](../tools/scratch_leftovers.py) -- List run output nobody decided about, in evidence/ and in scratch/. *called by `tools/precommit_bookkeeping.py`*
-- [spec_live.py](../tools/spec_live.py) -- A BIOS or keyword spec page AS a gate (docs/spec-method.md §8 step 2: "spec and test are one table"). *make `spec-live`; called by `tools/cbios_review.py`, `tools/morning.py`; tested by `tests/test_spec_live.py`*
+- [spec_live.py](../tools/spec_live.py) -- A BIOS or keyword spec page AS a gate (docs/spec-method.md §8 step 2: "spec and test are one table"). *make `spec-live`; called by `tools/cbios_review.py`, `tools/local_run.py`; tested by `tests/test_spec_live.py`*
 - [spec_rules.py](../tools/spec_rules.py) -- Executable page rules: each rule a spec page states is checked against the page's own measured cases. *make `spec-rules-check`; called by `probes/basic/spec/kconv_model.py`, `probes/basic/spec/kdeftype_model.py`, `probes/basic/spec/kfor_model.py`, `probes/basic/spec/kgosub_model.py` +121 more; tested by `tests/test_spec_rules.py`*
 - [tier_table.py](../tools/tier_table.py) -- The priority-tier table, compactly. *make `tiers`, `tiers-md`, `tiers-md-check`; called by `probes/basic/basic_probe_kwtime.py`, `probes/basic/kwknife.py`, `tools/gate_wt.py`, `tools/kwcover.py` +2 more*
 - [todo_items.py](../tools/todo_items.py) -- The roadmap as ONE FILE PER ITEM (Joost 2026-11-23: "do the one-file-per-item switch"). *make `todo-items-check`; called by `probes/basic/filed_row_sweep.py`, `tools/check_todo_markers.py`, `tools/precommit_generated.py`, `tools/split_todo_archive.py` +4 more*
@@ -86,7 +86,7 @@ Run by a make target that is not a gate unit.
 - [fetch_zerobas_dos.py](../tools/fetch_zerobas_dos.py) -- Fetch the pinned zerobas-dos boot disk (tools/zerobas-dos.pin) to build/zerobas-dos-720k.dsk. *make `$(ZEROBAS_DOS_DSK)`*
 - [gen_math_coeffs.py](../tools/gen_math_coeffs.py) -- The constants of the math functions (basic/math-steps.asm), worked out here. *make `basic/math-consts.inc`*
 - [install_machines.py](../tools/install_machines.py) -- Write every zerobas variant (docs/variants.md) as an openMSX machine. *make `$(BUILD)/machines.stamp`; called by `probes/basic/kwknife.py`, `tools/cbios_handover.py`, `tools/make_dist.py`*
-- [kwcover.py](../tools/kwcover.py) -- Which of the 159 keywords do the morning run's suites actually type? *make `kwcover`, `kwcover-report`*
+- [kwcover.py](../tools/kwcover.py) -- Which of the 159 keywords do the local run's suites actually type? *make `kwcover`, `kwcover-report`*
 - [make_disk_extension.py](../tools/make_disk_extension.py) -- The disk ROM as an openMSX extension cartridge, for any MSX1 BIOS (C-BIOS included). *make `disk-ext`*
 - [make_dist.py](../tools/make_dist.py) -- Zerobas for openMSX: the download (`make dist`) and the install (`make install-openmsx`). *make `dist`, `install-openmsx`*
 - [make_test_dsk.py](../tools/make_test_dsk.py) -- Generate a minimal 720 KB FAT12 .dsk for zerobas-disk integration testing. *make `$(DISK_EMPTY_DSK)`, `$(DISK_TEST_DSK)`; called by `probes/basic/basic_probe_cas_match_cf3300.py`, `probes/basic/basic_probe_casdirect.py`, `probes/basic/basic_probe_eofcas.py`, `probes/basic/basic_probe_listflt.py` +14 more; tested by `tests/test_save_fathold.py`*
@@ -105,7 +105,7 @@ Imported or run only by other tools, probes or tests.
 - [bios_levels.py](../tools/bios_levels.py) -- The main BIOS calls' CONTRACT LEVEL (Joost 2026-11-14: "yes add the level column"). *called by `tools/bios_spec_index.py`, `tools/entry_table.py`; tested by `tests/test_entry_table.py`*
 - [docs_tier.py](../tools/docs_tier.py) -- The DOCS gate tier (D-GATEKNIFESKIP part 2): which units it runs, and the proof a change may use it. *called by `tools/run_gates.py`; tested by `tests/test_docs_tier.py`*
 - [entry_table.py](../tools/entry_table.py) -- One row per entry point in the tier sheet, BDOS functions first. *called by `tools/bios_levels.py`, `tools/bios_spec_index.py`, `tools/stub_scan.py`, `tools/tier_table.py`; tested by `tests/test_entry_table.py`, `tests/test_stub_scan.py`*
-- [gate_wt.py](../tools/gate_wt.py) -- A private openMSX share for a worktree, and the key that says when the knives must run again. *called by `tools/agent_wt.py`, `tools/morning.py`; tested by `tests/test_docs_tier.py`, `tests/test_gate_wt_knife_key.py`*
+- [gate_wt.py](../tools/gate_wt.py) -- A private openMSX share for a worktree, and the key that says when the knives must run again. *called by `tools/agent_wt.py`, `tools/local_run.py`; tested by `tests/test_docs_tier.py`, `tests/test_gate_wt_knife_key.py`*
 - [kwerrset.py](../tools/kwerrset.py) -- The T6 denominator: which errors the reference raises, per keyword form. *called by `tools/tier_table.py`*
 - [kwforms.py](../tools/kwforms.py) -- How many forms a keyword must be shown to handle, per keyword. *called by `tools/tier_table.py`*
 - [ngram_sweep.py](../tools/ngram_sweep.py) -- Repeated instruction SEQUENCES, exact operands, priced as routines. *called by `tools/check_layout_invariant.py`*

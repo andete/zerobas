@@ -96,7 +96,7 @@ def find_user_share(explicit: str | None = None) -> str:
     """The user share dir openMSX itself reads: machines, settings.xml, systemroms.
 
     `$OPENMSX_USER_DATA` when set -- openMSX honours that variable, and
-    tools/agent_wt.py and tools/morning.py set it so a worktree has machines of its OWN under the
+    tools/agent_wt.py and tools/local_run.py set it so a worktree has machines of its OWN under the
     same names; otherwise `<user dir>/share`."""
     env = os.environ.get("OPENMSX_USER_DATA")
     if env:

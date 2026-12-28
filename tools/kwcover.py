@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-KWCOVER — which of the 159 keywords do the morning run's suites actually type?
+r"""D-KWCOVER — which of the 159 keywords do the local run's suites actually type?
 
 `make tiers --keywords` reports most keywords as "no known gap (no item, no
 kwsweep row -- unverified)", and says in its own words that this is not a tier.
@@ -20,7 +20,7 @@ HOW THE INPUT IS OBTAINED, and why it is not a scan.
   chokepoint every probe types through -- appends each typed line, tagged with
   its suite, when $ZEROBAS_KWCOVER is set. Run:
 
-      make kwcover                                           # the morning run's suites, then this report
+      make kwcover                                           # the local run's suites, then this report
       python3 tools/kwcover.py                               # this report alone
 
 WHAT THE OUTPUT CLAIMS
@@ -91,7 +91,7 @@ def main() -> int:
               file=sys.stderr)
         print("  Too few suites ran; the capture "
               "exists only while the suites run.", file=sys.stderr)
-        print("  Re-run with `make kwcover` (which runs every suite of the morning run). NOTHING WAS "
+        print("  Re-run with `make kwcover` (which runs every suite of the local run). NOTHING WAS "
               "MEASURED -- do not read a keyword list from this run.", file=sys.stderr)
         return 2
     print(f"D-KWCOVER: {lines} typed line(s) captured from {len(suites)} suite(s); "

@@ -19,14 +19,14 @@
         is mounted as it is) and `probes/disk/omsx_session.py`; step 2 is `tools/check_inputs_unchanged.py`
         (`make inputs-unchanged-check`; wrap a run with `--run -- <command>`). Measurement and what remains (own command
         lines, Tcl-prologue mounts, the `omsx_run.py` CLI): `evidence/readonlyinputs_inventory.md`.
-      ✅ **2026-12-15: the check runs every morning.** `tools/morning.py` hashes the watched inputs (tracked images,
+      ✅ **2026-12-15: the check runs in every local run.** `tools/local_run.py` hashes the watched inputs (tracked images,
         disk/*.dsk, `$TAPECORPUS_DIR`, `$ZB_WATCH_DIRS`; 1098 files, 3 s) after its build and again at the end; a
         changed, vanished or new file is a red `inputs` line. Mutation: watching the run's own log directory turned
-        the morning RED (`APPEARED .../logs/cloadverr-acceptance.log`).
+        the run RED (`APPEARED .../logs/cloadverr-acceptance.log`).
       ➡️ Left: the per-file look at the 24 "no copy seen" launchers, the Tcl-prologue mounts and `omsx_run.py`'s CLI
-        (evidence/readonlyinputs_inventory.md); the morning check now catches any of them that writes an input.
+        (evidence/readonlyinputs_inventory.md); the local run's check now catches any of them that writes an input.
       ⚖️ **A central copy in `omsx_preflight.guarded` was weighed 2026-12-15 and not taken yet:** it would cover every
         own-command-line launcher at once, but guarded cannot see a launch end, so its copies stay until the process
         exits (a 400-launch probe on a 720 KB image holds ~290 MB), and a probe that reads its image back by the
-        original path would silently read the untouched source. The morning check above catches any launcher that
+        original path would silently read the untouched source. The check above catches any launcher that
         writes an input; take the central copy if it ever does.

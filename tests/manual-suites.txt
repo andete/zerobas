@@ -1,6 +1,6 @@
-# Make targets that none of the three runs executes (the pre-commit hook, GitHub CI, the morning run), each with why.
+# Make targets that none of the three runs executes (the pre-commit hook, GitHub CI, the local run), each with why.
 # One per line: `name  # reason`. A reason is required. Every `*-acceptance` and `*-check` target of the Makefile is in
-# ci.yml, in tests/morning-local.txt, in the static tier (tools/run_gates.py) or here; tests/test_morning.py and
+# ci.yml, in tests/local-suites.txt, in the static tier (tools/run_gates.py) or here; tests/test_local_run.py and
 # `make battery-membership-check` check it. The list may shrink; it grows only with a reason.
 citation-check                 # an alias: tools/check_citation_paths.py already runs as a step of basic-reloc, which the static tier builds
 dos2-check                     # the DOS 2 kernel (disk2/) is in development on its own branch, where CI does not run; it moves to ci.yml when the kernel is merged

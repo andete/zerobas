@@ -47,6 +47,6 @@
         the other non-DOS ones in scratch/suite_triage.tsv), then the gate simplification to commit / push / nightly.
       🧭 **JOOST 2026-12-13 — three runs:** commit hook; push = GitHub CI is the gate ("Yes" to GitHub replacing the
         local static gate); morning run: "Nightly can run when I look at the session in the morning on work days"
-        (`make morning`). The scoped, FULL and daily tiers, pick_gates.py, the hand-kept emulator list and the
-        battery-membership exclusions are retired; membership is now ci.yml + tests/morning-local.txt + the static tier
-        + tests/manual-suites.txt (tools/morning.py --check).
+        (`make local`). The scoped, FULL and daily tiers, pick_gates.py, the hand-kept emulator list and the
+        battery-membership exclusions are retired; membership is now ci.yml + tests/local-suites.txt + the static tier
+        + tests/manual-suites.txt (tools/local_run.py --check).

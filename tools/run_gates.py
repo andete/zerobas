@@ -7,8 +7,8 @@ slots.
 The static tier is the checks that read tracked files and the built ROMs: the citation and wall checks, the
 generators' freshness, the unit tests, the spec pages' live rules. It is one of the three runs of the test
 apparatus (docs/dev-workflow.md): GitHub CI runs it on every push (minus the checks that need a reference ROM,
-named by --exclude in .github/workflows/ci.yml), and tools/morning.py runs those few on the author's Mac. The
-emulator suites are not here: ci.yml replays the recorded ones, tests/morning-local.txt lists the rest.
+named by --exclude in .github/workflows/ci.yml), and tools/local_run.py runs those few on the author's Mac. The
+emulator suites are not here: ci.yml replays the recorded ones, tests/local-suites.txt lists the rest.
 
 Parallel running is safe because the harness is (the emulated-time watchdog in probes/lib/omsx_repl.py and the
 temp-path isolation in tests/_tmp.py -- docs/spec-probe-emutime-watchdog.md). The warm-up builds every shared
@@ -64,7 +64,7 @@ selftest-check
 deffn-selftest
 probe-sides-selftest""".split()
 
-# The keyword sweeps are the morning run's (tools/morning.py runs kwsweep as one of its suites and kwtime / kwram
+# The keyword sweeps are the local run's (tools/local_run.py runs kwsweep as one of its suites and kwtime / kwram
 # when their pins are a day old). tiers-md-check reads their pins, so a run keeps them across the build wipe
 # below; with none on record the check is left out instead of refusing.
 SWEEP_PINS = ("build/kwsweep-verdicts.json", "build/kwtime.json", "build/kwram.json")
@@ -518,7 +518,7 @@ def main():
     # rather than made to refuse.
     if SWEEP_PINS[0] not in kept_pins:
         excl.add("tiers-md-check")
-        print("=== no keyword sweep pin is on record (the morning run measures it): "
+        print("=== no keyword sweep pin is on record (the local run measures it): "
               "tiers-md-check NOT RUN ===", flush=True)
         if a.docs:
             # tiers-md-check reads the TODO items and docs/tier-status.md: a docs run without it gates nothing

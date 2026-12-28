@@ -1426,7 +1426,7 @@ def _selftest() -> int:
         sys.path.insert(0, os.path.join(REPO, "tools"))
         import openmsx_paths
         # A host with no system ROMs at all (the GitHub runner: openMSX ships the machine definitions but
-        # none of the ROMs) cannot boot the reference; the morning run, on a machine that has them, covers K9.
+        # none of the ROMs) cannot boot the reference; the local run, on a machine that has them, covers K9.
         romdirs = {os.path.join(openmsx_paths.find_user_share(), "systemroms"),
                    os.path.join(openmsx_paths.find_user(), "share", "systemroms")}
         if not any(os.path.isdir(d) and os.listdir(d) for d in romdirs):

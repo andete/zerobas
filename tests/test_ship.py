@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import check_private_words as W  # noqa: E402
-import morning                   # noqa: E402
+import local_run                   # noqa: E402
 import ship                      # noqa: E402
 
 fails = 0
@@ -30,9 +30,9 @@ def refusal(name):
         return "started"
 
 
-check("runs on GitHub" in refusal(morning.ci_suites()[0]), "a suite of ci.yml is refused")
+check("runs on GitHub" in refusal(local_run.ci_suites()[0]), "a suite of ci.yml is refused")
 check("is not in" in refusal("no-such-acceptance"), "an unknown suite is refused")
-check(refusal(morning.local_suites()[0][0]) == "started", "a suite of tests/morning-local.txt is started")
+check(refusal(local_run.local_suites()[0][0]) == "started", "a suite of tests/local-suites.txt is started")
 DIFF = "+++ b/one.md\n+a secret line\n+++ b/two.md\n-a secret line\n+an open line\n"
 check(W.hits(DIFF, re.compile("secret")) == ["one.md"], "a private word counts in an added line only, and names its file")
 sys.exit(1 if fails else 0)
