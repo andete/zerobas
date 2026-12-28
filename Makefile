@@ -3077,6 +3077,13 @@ twodrives-acceptance: machines
 # --- pad-acceptance: GTPAD with a scripted pen in an openMSX replay: no window, no mouse ---
 pad-acceptance: machines
 	python3 probes/bios/pad_replay.py
+# --- these suites boot MSX-DOS from zerobas-dos's disk, on which the original machines' answers are recorded ---
+DOS_SUITES := wrblkalt-acceptance dosdate-acceptance strout-acceptance lstout-acceptance \
+              dosbasic-acceptance p1dta-acceptance p1vec-acceptance bootenv-acceptance \
+              callsystem-acceptance diskguard-acceptance verifyread-acceptance dosctl-acceptance \
+              dosmode-acceptance dosdrvbx-acceptance dosall-acceptance diskbasic-dos-acceptance
+$(DOS_SUITES): $(ZEROBAS_DOS_DSK)
+$(DOS_SUITES): export ZEROBAS_DOS_DISK := $(abspath $(ZEROBAS_DOS_DSK))
 zerobas-dos-acceptance: machines $(ZEROBAS_DOS_DSK) $(DISK_TEST_DSK)
 	ZEROBAS_DOS_DISK=$(abspath $(ZEROBAS_DOS_DSK)) python3 -u probes/disk/disk_probe_dossession.py
 	python3 -u evidence/dosbasic_name_probe.py --check $(ZEROBAS_DOS_DSK) zerobas_MSX1_DISK zerobas_MSX2_EU_DISK zerobas_MSX1_DISK+zerobas-disk

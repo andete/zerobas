@@ -27,7 +27,8 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "lib")]
 import disk_probe_dossession as D  # noqa: E402
-import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
+import probe_tmp  # noqa: E402,F401  (temp files under the probes' own root)
 
 STEPS = [("dira", "DIR MSX*.*"), ("dirb", "DIR B:MSX*.*"), ("keyb", ""), ("dira2", "DIR A:MSX*.*"), ("keya", "")]
 STABLE = ["dirb", "dira2"]          # steps that end at the swap prompt, not at A>: the screen still is enough
@@ -47,9 +48,8 @@ def run(machine):
     tcl = tcl.replace(b, "{" + " ".join(D.NO_PROMPT + tuple(STABLE)) + "}")
     sf = os.path.join(td, "s.tcl")
     open(sf, "w").write(tcl)
-    subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-diska", dsk, "-command",
-                                           "set renderer none; set sound_driver null", "-script", sf]),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900)
+    probe_refcache.launch(["openmsx", "-machine", machine, "-diska", dsk, "-command",
+                           "set renderer none; set sound_driver null", "-script", sf], [out], timeout=900)
     lines = open(out).read().splitlines() if os.path.exists(out) else []
     return D.render(lines)
 

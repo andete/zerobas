@@ -46,7 +46,7 @@ for tag, machine in (("STOCK", RT.REF_MACHINE), ("OURS", RT.OUR_MACHINE)):
            "binary scan [debug read_block {Main RAM} 0xC100 34] H* e; "
            "binary scan [debug read_block {Main RAM} 0xC200 34] H* g; "
            "puts $f \"$a $b $c $d $e $g\"; close $f }\n")
-    W.run_once(machine, dsk, 14, 42, 300, cmd="P1DTA", extra_tcl=tcl, type_cmd=False)
+    W.run_once(machine, dsk, 14, 42, 300, cmd="P1DTA", extra_tcl=tcl, type_cmd=False, outs=[dump])
     a, b, c, d, e, g = open(dump).read().split() if os.path.exists(dump) else ("",) * 6
     got[tag] = (bytes.fromhex(a), bytes.fromhex(b), bytes.fromhex(c), bytes.fromhex(d),
                 bytes.fromhex(e), bytes.fromhex(g))

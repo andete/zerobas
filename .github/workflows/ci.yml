@@ -19,8 +19,8 @@
 # your own reference ROMs). Those are validated locally.
 #
 # MSX-DOS: the suites that boot MSX-DOS run here on zerobas-dos's boot disk (an open-source MSXDOS.SYS and
-# COMMAND.COM, fetched from its pinned release: tools/zerobas-dos.pin), against recorded CF-3300 answers. On
-# Microsoft's MSX-DOS they run locally only (tests/morning-local.txt).
+# COMMAND.COM, fetched from its pinned release: tools/zerobas-dos.pin), against recorded CF-3300 answers. A few
+# also run on Microsoft's MSX-DOS, locally (tests/morning-local.txt).
 #
 # Scope: Linux + Windows on every push; macOS only when started by hand. GitHub often has no macOS
 # runner free within its 15 minutes, and then marks the whole run as failed.
@@ -230,7 +230,12 @@ jobs:
           basicint-acceptance loaddi-acceptance caswbrk-acceptance opengrp-acceptance instr128-acceptance \
           phydioerr-acceptance \
           gicini-acceptance sound-acceptance beep-acceptance input-acceptance biosl-acceptance msx2stage-acceptance msxtr-acceptance pad-acceptance fmcart-acceptance clock-acceptance \
-          initslot-acceptance
+          initslot-acceptance \
+          wrblkalt-acceptance dosdate-acceptance strout-acceptance lstout-acceptance dosbasic-acceptance \
+          p1dta-acceptance p1vec-acceptance bootenv-acceptance callsystem-acceptance diskguard-acceptance \
+          verifyread-acceptance dosctl-acceptance dosmode-acceptance bdosunop-acceptance bdosf37d-acceptance \
+          seqwmode-acceptance dosdrvbx-acceptance allocorder-acceptance dosall-acceptance diskbasic-dos-acceptance \
+          speedrest-acceptance dist-acceptance
 
   recorded-b:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}

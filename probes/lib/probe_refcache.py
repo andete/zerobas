@@ -88,6 +88,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -1059,6 +1060,23 @@ def _hit_preflight(cmd) -> None:
     of its own so the selftest can drive a planted machine."""
     import omsx_preflight
     omsx_preflight.guard_cmd(list(cmd))
+
+
+def launch(cmd, outs, *, inouts=(), optional=(), timeout=300):
+    """Run one openMSX launch, output thrown away, through cached_run: a reference machine's run can be recorded into
+    tests/recorded/ and replayed from there. A run past `timeout` host seconds is killed and raises TimeoutError."""
+    import omsx_preflight
+
+    def spawn():
+        proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                start_new_session=True)
+        try:
+            proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)       # our own child only
+            proc.wait()
+            raise TimeoutError(f"no end after {timeout} s: {cmd[cmd.index('-machine') + 1]}")
+    cached_run(cmd, outs, spawn, inouts=inouts, optional=optional)
 
 
 def cached_run(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):

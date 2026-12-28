@@ -39,11 +39,14 @@ import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import omsx_session  # noqa: E402
+import probe_refcache  # noqa: E402
+import probe_tmp  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASM = os.path.join(HERE, "wrblk_rt.asm")
 OMSX = omsx_preflight.find_omsx()
-DEFAULT_DOS = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+DEFAULT_DOS = omsx_session.dos_disk()      # $ZEROBAS_DOS_DISK, or Microsoft's
 OUR_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE")
 REF_MACHINE = "National_CF-3300"
 TARGET = ("WRTEST", "BIN")
@@ -153,14 +156,7 @@ after time {end_s} {{ exit }}
     open(tcl_path, "w").write(tcl)
     cmd = [OMSX, "-machine", machine, "-diska", dsk,
            "-command", "set renderer none; set sound_driver null", "-script", tcl_path]
-    proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, start_new_session=True)
-    deadline = time.time() + timeout
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(0.2)
-    if proc.poll() is None:
-        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
-        raise TimeoutError(f"TIMEOUT running {machine}")
+    probe_refcache.launch(cmd, [], inouts=[dsk], timeout=timeout)
 
 
 def build_disk(dos: str, out: str, com: bytes, binsize: int, binfill: int,
@@ -252,14 +248,15 @@ def main():
 
     com0 = assemble_com()
     cases = list(CASES) if args.case == "all" else [args.case]
+    bad = []
     for name in cases:
         c = CASES[name]
         print(f"\n===== CASE {name} (recnum={c['recnum']} rs={c['rs']} "
               f"cnt={c['cnt']} file={c['binsize']}B) =====")
         com = patch_params(com0, c["recnum"], c["rs"], c["cnt"], c["fillb"],
                            c.get("delflag", 0))
-        ours = f"/tmp/wrblk_rt_ours_{name}.dsk"
-        stock = f"/tmp/wrblk_rt_stock_{name}.dsk"
+        ours = probe_tmp.tmp(f"wrblk_rt_ours_{name}.dsk")
+        stock = probe_tmp.tmp(f"wrblk_rt_stock_{name}.dsk")
         del_size = c.get("del_size", 0)
         build_disk(args.dos_disk, ours, com, c["binsize"], c["binfill"], del_size)
         build_disk(args.dos_disk, stock, com, c["binsize"], c["binfill"], del_size)
@@ -276,32 +273,30 @@ def main():
         checkrec = c.get("checkrec", c["recnum"])
         o = summarise("OURS ", ours, checkrec, c["rs"])
         s = summarise("STOCK", stock, checkrec, c["rs"])
+        ok = bool(o and s)
         if o and s:
             if c["kind"] == "eq":
                 same = (o["size"] == s["size"] and o["chain"] == s["chain"]
                         and o["rec"] == s["rec"])
+                ok = same
                 print(f"  => {'MATCH' if same else 'DIFFER'} (size/chain/rec)")
             elif c["kind"] == "divergence":
-                # Pre-existing allocator-ORDER divergence (NOT M30): ours is
-                # lowest-free-first (reuses the freed low clusters), the CF-3300
-                # skips higher. size / chain length / EOC / written record all
-                # agree -- only the cluster NUMBERS differ. Assert ours is
-                # self-consistent + that ours reuses a lower (freed) cluster;
-                # document, do NOT require ours == stock.
+                # the file is the same but for which free clusters it gets
                 shape_ok = (o["size"] == s["size"] and o["term"] >= 0xFF8
                             and len(o["chain"]) == len(s["chain"])
                             and o["rec"] == s["rec"])
-                reuses_low = min(o["chain"]) < min(s["chain"])
-                print(f"  => divergence(alloc-order, PRE-EXISTING not M30): "
-                      f"ours self-consistent={shape_ok}, ours reuses freed-low "
-                      f"cluster={reuses_low}")
-                print(f"     ours chain={o['chain']} vs stock chain={s['chain']} "
-                      f"(same size/len/rec; only cluster numbers differ) -- spec §6.2")
+                ok = shape_ok
+                print(f"  => {'MATCH' if shape_ok else 'DIFFER'} but for the cluster numbers: ours {o['chain']}, CF-3300 {s['chain']}")
             else:
+                ok = o["term"] >= 0xFF8 and o["size"] == s["size"] and o["rec"] == s["rec"]
                 print("  => shrink: ours self-consistency below; stock expected broken")
                 print(f"     ours term={o['term']:#05x} (EOC>=0xff8 good); "
                       f"ours size={o['size']}")
+        if not ok:
+            bad.append(name)
+    print(f"\n{'FAIL: ' + ', '.join(bad) if bad else 'PASS'}: a WRBLK's file on the disk ({len(cases) - len(bad)}/{len(cases)})")
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

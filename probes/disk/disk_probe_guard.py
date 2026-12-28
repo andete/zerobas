@@ -7,7 +7,7 @@ install and move every published number by N exactly as the CF-3300 does?
 probes/disk/claimonce.asm is a test cartridge whose INIT sets HIMEM := $F380 - N once (the word at $4010, patched
 here per row); N = 0 boots with no cartridge. In an external slot it is scanned before the disk ROM. Per N and per
 machine, two boots:
-    DOS   MSX-DOS 1 (~/Documents/msx/msx/disks/test.dsk): HIMEM at the disk ROM's H.RUNC entry (= after INIT), at
+    DOS   MSX-DOS 1 (omsx_session.DOS_DISK): HIMEM at the disk ROM's H.RUNC entry (= after INIT), at
           MSX-DOS's start ($0100 in RAM), at A> together with MSX-DOS's $0006; then `BASIC` typed at A>, and in
           Disk BASIC HIMEM, FRE(0), DSKF(0), MEMSIZ, STKTOP
     DATA  a blank 720 KB disk (disk/test720.dsk): HIMEM at the H.RUNC entry, then at the prompt HIMEM, FRE(0),
@@ -49,13 +49,14 @@ os.environ.setdefault("ZEROBAS_REFCACHE", "refs")   # zerobas measured every run
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
+sys.path[:0] = [HERE, os.path.join(ROOT, "probes", "lib")]
 import omsx_preflight  # noqa: E402
+import omsx_session  # noqa: E402
 import probe_refcache  # noqa: E402
 import probe_tmp  # noqa: E402
 
 OMSX = omsx_preflight.find_omsx()
-DOS = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+DOS = omsx_session.dos_disk()      # $ZEROBAS_DOS_DISK, or Microsoft's
 DATA = os.path.join(ROOT, "disk", "test720.dsk")
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DISKGUARD_ZB_MACHINE")
                                          or "zerobas_MSX1_EU_DISK"))
@@ -67,6 +68,7 @@ POKES = ("POKE &HA000,255:POKE &HA001,255:POKE &HA002,255:POKE &HA003,255\r"
          "POKE &HA002,DSKF(0) MOD 256:POKE &HA003,DSKF(0)\\256\r")
 
 TCL = r"""
+set throttle off
 set f [open {@LOG@} w]
 proc w16 {a} { format %04X [peek16 $a] }
 proc ram8 {a} {

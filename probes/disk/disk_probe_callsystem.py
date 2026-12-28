@@ -28,11 +28,12 @@ disk_bdos_acceptance.py uses (--dos-disk to override; refused if absent).
 """
 import argparse, os, shutil, sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
+sys.path[:0] = [os.path.join(REPO, "probes", "disk"), os.path.join(REPO, "probes", "lib")]
 import omsx_repl                                    # noqa: E402
+import omsx_session                                 # noqa: E402
 import probe_tmp                                    # noqa: E402
 
-DEFAULT_DOS_DISK = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+DEFAULT_DOS_DISK = omsx_session.dos_disk()
 TO_BASIC = ["", "", "BASIC", "SCREEN 0:WIDTH 40"]   # date prompt, time, then BASIC
 ROWS = {
     "nosys":    ("data", ["CALL SYSTEM", 'PRINT "[OK]"']),

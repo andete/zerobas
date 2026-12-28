@@ -25,7 +25,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "disk"))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import disk_probe_wrblk_roundtrip as RT             # noqa: E402
-import omsx_preflight                               # noqa: E402
+import probe_refcache                               # noqa: E402
 import probe_tmp                                    # noqa: E402
 
 CODE = bytes([0xD0,                                   # RET NC
@@ -55,9 +55,8 @@ for tag, machine in (("STOCK", RT.REF_MACHINE), ("OURS", RT.OUR_MACHINE)):
            "binary scan [debug read_block {Main RAM} 0xC800 7] H* b; puts $f $b; close $f; exit }\n")
     s = probe_tmp.tmp(f"bootenv_{tag}.tcl")
     open(s, "w").write(tcl)
-    subprocess.run(omsx_preflight.guarded([RT.OMSX, "-machine", machine, "-diska", dsk,
-                    "-command", "set renderer none; set sound_driver null", "-script", s]),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
+    probe_refcache.launch([RT.OMSX, "-machine", machine, "-diska", dsk,
+                           "-command", "set renderer none; set sound_driver null", "-script", s], [out])
     b = bytes.fromhex(open(out).read().split()[0]) if os.path.exists(out) else b""
     got[tag] = b
     if len(b) == 7:

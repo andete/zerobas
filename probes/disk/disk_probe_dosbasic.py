@@ -41,7 +41,7 @@ for tag, machine in (("STOCK", RT.REF_MACHINE), ("OURS", RT.OUR_MACHINE)):
             "lappend l $w; for {set i 0} {$i < 960} {incr i} { lappend l [debug read VRAM [expr {$nb + $i}]] }; "
             "puts $f \"$t $l\"; close $f }\n"
             "after time 38 { dumpv 38 }\nafter time 58 { dumpv 58 }\n")
-    W.run_once(machine, dsk, 14, 60, 300, cmd="SDATEX", extra_tcl=tcl, type_cmd=False)
+    W.run_once(machine, dsk, 14, 60, 300, cmd="SDATEX", extra_tcl=tcl, type_cmd=False, outs=[scr])
     if os.path.exists(scr):
         for ln in open(scr):
             t, w, *v = ln.split()

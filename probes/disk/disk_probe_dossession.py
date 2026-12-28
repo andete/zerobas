@@ -256,7 +256,8 @@ def _date(img, name11, date):
     raise SystemExit(f"dossession: {name11!r} not in the root directory")
 
 
-def run(machine):
+def run(machine, extra=()):
+    """One session. `extra`: other files the caller's Tcl makes the machine write."""
     name = re.sub(r"[^\w-]+", "_", machine)
     out = probe_tmp.tmp(f"dossession_{name}.txt")
     dsk = probe_tmp.tmp(f"dossession_{name}.dsk")
@@ -286,7 +287,7 @@ def run(machine):
             return "TIMEOUT"
         return None
     # A reference machine's session can be recorded into tests/recorded/ and replayed from there (probes/lib/recorded.py)
-    probe_refcache.cached_run(cmd, [out], spawn, inouts=[dsk], ok=lambda v: v is None)
+    probe_refcache.cached_run(cmd, [out, *extra], spawn, inouts=[dsk], ok=lambda v: v is None, optional=list(extra))
     lines = open(out).read().splitlines() if os.path.exists(out) else []
     return lines, disk_listing(bytearray(open(dsk, "rb").read()))
 

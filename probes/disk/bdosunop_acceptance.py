@@ -27,6 +27,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
 import omsx_preflight  # noqa: E402
+import probe_refcache  # noqa: E402
 import probe_tmp  # noqa: E402
 from disk_probe_bdos import fat12_add  # noqa: E402
 
@@ -97,10 +98,9 @@ def run(machine, img):
                f"  binary scan [debug read_block memory {DUMP} {37 * len(FCBS)}] H* d\n"
                '  puts $f "$flag $v $d"\n  close $f\n  exit\n}\n')
         open(os.path.join(td, "s.tcl"), "w").write(tcl)
-        subprocess.run(omsx_preflight.guarded([OMSX, "-machine", machine, "-diska", dsk,
-                       "-command", "set renderer none; set sound_driver null",
-                       "-script", os.path.join(td, "s.tcl")]),
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
+        probe_refcache.launch([OMSX, "-machine", machine, "-diska", dsk,
+                               "-command", "set renderer none; set sound_driver null",
+                               "-script", os.path.join(td, "s.tcl")], [out], inouts=[dsk], timeout=300)
         root = open(dsk, "rb").read()[7 * 512:7 * 512 + 64]
         if not os.path.exists(out):
             return None

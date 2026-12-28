@@ -1,5 +1,5 @@
 # The suites the morning run (tools/morning.py, `make morning`) runs on the author's Mac and GitHub cannot:
-# the suites that need a reference ROM, the MSX-DOS disk or a reading not yet recorded.
+# the suites that need a reference ROM itself, or Microsoft's MSX-DOS disk (GitHub runs them on zerobas-dos's).
 # One suite per line, a Makefile target (arguments after it are passed to make), then `#` and why it stays local.
 # A suite moves to ci.yml once its reference answers are recorded in tests/recorded/, and leaves this file then.
 # kwtime and kwram are not listed: they are slow sweeps, run on their own schedule by the morning run.
@@ -8,38 +8,16 @@
 # MSX-DOS and disk suites
 realdisk-acceptance      # our BASIC with five makers' own disk ROMs, which GitHub does not have
 foreignbasic-acceptance  # foreign BASIC machines installed from the user's own reference ROMs
-wrblkalt-acceptance      # MSX-DOS disk image, not recorded
-dosdate-acceptance       # MSX-DOS on the CF-3300, not recorded
-strout-acceptance        # MSX-DOS program on the CF-3300, not recorded
-lstout-acceptance        # MSX-DOS on a C-BIOS machine, printer log
-dosbasic-acceptance      # MSX-DOS disk, not recorded
-p1dta-acceptance         # MSX-DOS program on a disk, not recorded
-p1vec-acceptance         # MSX-DOS program on a disk, not recorded
-bootenv-acceptance       # own boot code written into a copy of the MSX-DOS boot disk, which GitHub does not have
-callsystem-acceptance    # MSX-DOS CALL SYSTEM, test disk
-diskguard-acceptance     # disk ROM guard probe on the test disk
-verifyread-acceptance    # MSX-DOS VERIFY, FDC command trace
-dosctl-acceptance        # MSX-DOS console control keys on the CF-3300
 bufinctl-acceptance      # MSX-DOS buffered input, needs an MSX-DOS disk
-dosmode-acceptance       # MSX-DOS session on the CF-3300
 dossession-acceptance    # MSX-DOS commands typed at A>
 command111-acceptance    # the MSX-DOS session suites with COMMAND.COM 1.11 (Microsoft's, local only), not recordable
-bdosunop-acceptance      # MSX-DOS BDOS on the test disk
-bdosf37d-acceptance      # MSX-DOS BDOS entry on a disk, two geometries
-seqwmode-acceptance      # MSX-DOS sequential write on the test disk
 ctlout-acceptance        # MSX-DOS console output control keys
-dosdrvbx-acceptance      # MSX-DOS drive letters on a one-drive machine
-allocorder-acceptance    # MSX-DOS cluster allocation on the test disk
-dosall-acceptance        # MSX-DOS on all 16 machines with a drive, about 5 minutes
 #
-# Audio, input and timing suites
+# Timing
 perf-pin-check           # the zerobas timing pins hold on this Mac's openMSX; another openMSX build moves them
 #
-# Slow disk batteries, not yet recorded
+# The same on Microsoft's MSX-DOS boot disk; GitHub runs them on zerobas-dos's (zerobas-dos-acceptance)
 bdos-acceptance                  # BDOS calls against the CF-3300's disk ROM, on the MSX-DOS boot disk
 bdos-cfhost-acceptance           # the same on a CF-3300 host, on the MSX-DOS boot disk
-diskbasic-dos-acceptance         # Disk BASIC's GET(RDBLK) and PUT(WRBLK): the round trip boots the MSX-DOS disk
 dskfmt-acceptance CHOICES=1,4    # FORMAT at its two extremes (1 side x 40, 2 x 80), on the MSX-DOS boot disk, slow
 fmtdos-acceptance CHOICES=1,4    # FORMAT under MSX-DOS at the same two extremes, slow
-speedrest-acceptance     # times the reference machines themselves, not recorded
-dist-acceptance          # the openMSX package, unpacked into an empty folder: every machine starts

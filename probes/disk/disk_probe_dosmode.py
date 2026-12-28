@@ -17,11 +17,13 @@ usage: disk_probe_dosmode.py [DOSDISK]
 """
 import os, re, shutil, signal, subprocess, sys, time
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
+sys.path[:0] = [os.path.join(REPO, "probes", "disk"), os.path.join(REPO, "probes", "lib")]
 import omsx_preflight                               # noqa: E402
+import omsx_session                                 # noqa: E402
+import probe_refcache                               # noqa: E402
 import probe_tmp                                    # noqa: E402
 OMSX = omsx_preflight.find_omsx()
-DOS = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+DOS = sys.argv[1] if len(sys.argv) > 1 else omsx_session.dos_disk()
 STEPS = [("boot", None, 16), ("date", "", 5), ("mode40", "MODE 40", 5), ("dir", "DIR MSXDOS.SYS", 6),
          ("mode32", "MODE 32", 5), ("dir32", "DIR MSXDOS.SYS", 6)]
 
@@ -56,15 +58,8 @@ def run(machine, ext=None):
         os.unlink(out)
     script = probe_tmp.tmp(f"dosmode_{machine}.tcl")
     open(script, "w").write(tcl(out))
-    proc = subprocess.Popen(omsx_preflight.guarded(
-        [OMSX, "-machine", machine] + (["-ext", ext] if ext else []) + ["-diska", dsk, "-command",
-         "set renderer none; set sound_driver null", "-script", script]),
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    deadline = time.time() + 150
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(0.2)
-    if proc.poll() is None:
-        os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+    probe_refcache.launch([OMSX, "-machine", machine] + (["-ext", ext] if ext else []) + ["-diska", dsk, "-command",
+                           "set renderer none; set sound_driver null", "-script", script], [out], timeout=150)
     return open(out).read().splitlines() if os.path.exists(out) else ["<NO OUTPUT>"]
 
 

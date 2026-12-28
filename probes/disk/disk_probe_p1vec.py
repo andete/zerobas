@@ -42,7 +42,7 @@ for tag, machine in (("STOCK", RT.REF_MACHINE), ("OURS", RT.OUR_MACHINE)):
     tcl = (f"after time 40 {{ set f [open {{{dump}}} w]; "
            "binary scan [debug read_block {Main RAM} 0xC000 12] H* b; "
            "puts $f $b; close $f }\n")
-    W.run_once(machine, dsk, 14, 42, 300, cmd="P1VEC", extra_tcl=tcl, type_cmd=False)
+    W.run_once(machine, dsk, 14, 42, 300, cmd="P1VEC", extra_tcl=tcl, type_cmd=False, outs=[dump])
     got[tag] = bytes.fromhex(open(dump).read().split()[0]) if os.path.exists(dump) else b""
     print(f"{tag}: " + ("<NO OUTPUT>" if not got[tag] else
           "  ".join(f"{n}={v:02X}" for n, v in zip(NAMES, got[tag]))))

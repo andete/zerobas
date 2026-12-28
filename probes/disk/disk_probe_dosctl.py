@@ -93,7 +93,7 @@ def run(machine):
         return (f"set printerlogfilename {{{log}}}\nplug printerport logger\n" + TYPEKEYS + t)
     DS.tcl = tcl
     try:
-        lines, _ = DS.run(machine)
+        lines, _ = DS.run(machine, [log])
     finally:
         DS.tcl = orig
     prn = open(log, "rb").read() if os.path.exists(log) else None

@@ -100,7 +100,7 @@ def run(machine):
         return watch + orig(out)
     DS.tcl = tcl
     try:
-        lines, _ = DS.run(machine)
+        lines, _ = DS.run(machine, [log])
     finally:
         DS.tcl = orig
     screens = DS.render(lines)

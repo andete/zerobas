@@ -37,12 +37,13 @@ import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import omsx_session  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ASM = os.path.join(HERE, "rdblk_rt.asm")
 DIFF = os.path.join(HERE, "disk_probe_diff.py")
-DEFAULT_DOS = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+DEFAULT_DOS = omsx_session.dos_disk()      # $ZEROBAS_DOS_DISK, or Microsoft's
 
 # Position-varying file content: byte i = (i*5 + 7) & 0xFF. Any read that lands at
 # the WRONG file offset copies different bytes -> the ours/stock diff catches it.

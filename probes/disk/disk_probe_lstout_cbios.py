@@ -61,13 +61,14 @@ import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import omsx_session  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OMSX = omsx_preflight.find_omsx()
 LSTOUTX_ASM = os.path.join(HERE, "lstoutx.asm")
 DEFAULT_MACHINE = "zerobas_MSX1_EU_DISK"
-DEFAULT_DOS_DISK = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+DEFAULT_DOS_DISK = omsx_session.DOS_DISK
 
 # LSTOUTX sends 'L' 'P' '!' CR LF to the list device, each via its own BDOS $05
 # call, then self-loops at `done`. That exact 5-byte stream is the assertion target.

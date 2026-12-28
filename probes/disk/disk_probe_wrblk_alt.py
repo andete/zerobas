@@ -36,6 +36,7 @@ sys.path.insert(0, HERE_)
 from disk_probe_bdos import fat12_add  # noqa: E402
 import disk_probe_wrblk_roundtrip as RT  # noqa: E402  -- Fat12, the DOS disk
 sys.path.insert(0, os.path.join(os.path.dirname(HERE_), "lib"))
+import probe_refcache  # noqa: E402
 import probe_tmp  # noqa: E402  -- the one temp root (temp-root-check)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,7 +75,7 @@ def build(dos: str, out: str, com: bytes, big: bool = False, wseek: bool = False
 
 def run_once(machine: str, dsk: str, boot_s: int, end_s: int, timeout: float,
              phase_log: str | None = None, cmd: str = "WRBLK", extra_tcl: str = "",
-             type_cmd: bool = True) -> None:
+             type_cmd: bool = True, outs=()) -> None:
     """Run WRBLK.COM exactly ONCE per machine.
 
     🔴 NOT RT.run, AND WHY: RT.run types `WRBLK` every 6 s on top of AUTOEXEC,
@@ -89,7 +90,6 @@ def run_once(machine: str, dsk: str, boot_s: int, end_s: int, timeout: float,
     AUTOEXEC.BAT now (evidence/dosbasic_autoexec.out), so with a typed command
     ours ran it TWICE -- the very re-run this docstring warns about. Every
     caller passes type_cmd=False; the typing arm stays for a disk without one."""
-    import signal, subprocess as sp, time
     # type_cmd=False (D-P1RDBLK, 2026-10-22): zerobas's DOS boot DOES run
     # AUTOEXEC.BAT now (basent_body reached from AUTOEXEC's own `BASIC` at T14.4,
     # evidence/dosbasic_autoexec.out), so a probe whose AUTOEXEC.BAT already
@@ -116,14 +116,7 @@ def run_once(machine: str, dsk: str, boot_s: int, end_s: int, timeout: float,
     open(tcl_path, "w").write(tcl)
     cmd = [RT.OMSX, "-machine", machine, "-diska", dsk,
            "-command", "set renderer none; set sound_driver null", "-script", tcl_path]
-    proc = sp.Popen(RT.omsx_preflight.guarded(cmd), stdout=sp.DEVNULL,
-                    stderr=sp.DEVNULL, start_new_session=True)
-    deadline = time.time() + timeout
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(0.2)
-    if proc.poll() is None:
-        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)   # our own child only
-        raise TimeoutError(f"TIMEOUT running {machine}")
+    probe_refcache.launch(cmd, list(outs) + ([phase_log] if phase_log else []), inouts=[dsk], timeout=timeout)
 
 
 SEEK: dict = {}   # tag -> (seconds or None, wrong blocks or None), from phase_times
@@ -139,8 +132,11 @@ def phase_times(plog: str, tag: str = "") -> str:
     t, errs = {}, None
     for v, at, e in ev:
         if v in (1, 2, 3, 4, 5, 6, 7, 8):
+            # 4 and 6 only mark an end; a short one falls between two polls, and the next mark is that end
+            if v in (5, 7) and t.get(v - 1, -1) < t.get(v - 2, 0):
+                t[v - 1] = at
             t[v] = at
-        if v == 6:
+        if v == 6 or v == 7 and errs is None:
             errs = e
     if not all(k in t for k in (1, 2, 3, 4)) or not t[1] < t[2] < t[3] < t[4]:
         return f"INCOMPLETE {ev[-6:]}"

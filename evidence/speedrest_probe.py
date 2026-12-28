@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "probes", "lib"))
 import probe_tmp  # noqa: E402,F401
 import omsx_preflight  # noqa: E402
 import omsx_repl  # noqa: E402
+import probe_refcache  # noqa: E402
 
 PAIRS = [("Philips_VG_8020", "zerobas_MSX1_EU"), ("Philips_NMS_8250", "zerobas_MSX2_EU_DISK"), ("Panasonic_FS-A1WSX", "zerobas_MSX2P_JP_DISK"),
          ("Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK")]
@@ -54,7 +55,7 @@ def run(m):
     s.append("after time %g exit" % (t + 90))
     with open(tcl, "w") as f:
         f.write("\n".join(s))
-    subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", m, "-script", tcl]), capture_output=True, timeout=200)
+    probe_refcache.launch([omsx_preflight.find_omsx(), "-machine", m, "-script", tcl], [out], timeout=200)
     ev = [(int(v), float(x)) for v, x in re.findall(r"(\d+) (\d+\.\d+)", open(out).read())]
     return {v: b - a for (v, a), (w, b) in zip(ev, ev[1:]) if w == v + 1}
 

@@ -1,0 +1,23 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "argv":[
+     "-machine",
+     "National_CF-3300",
+     "-diska",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"ab79ea6ec7dcd35129f6b0ed32dac88be64563ac01b0939969a57fe890ad629f",
+    "outs":[
+     "eNrtmU1uwjAQhfc9BQdgYc/YM/GCVW/QLroOxJGqqkKq2PT2nTF/RSqbFloKT59IHGy/2ETi8Yb5crmaPM2YJvePD7OoU51Q+DlpyJw7GlJKY2YKKpKVlKXIKJUCR6ocmI/N197H21iSqEyDJBntvDBlypwSDUymzrKw/my6+RSr/rR+TmMajJiq3e3r9Uc7Hp2vPp4kS1Wbb+uPmnyVUmwfIVt/0+nY9+J66+N2fpvn97QZ1c661+Cewjiedr8AAODcDf2q7j2BpwWW8A8s4dykyBW2A8ANWsLrcnBLSGFjCXGCrwMAAADgL1La81v/2ZJTs2RLVyXTLm31VOnb2WCtsc1rjl2XvEtoTJZ3lLvWEksr0ROYtb3P2txbfgl6RN2TjYilp8U2qZmWK5a1gpCWlnfYx7XclJFIAAAAXKYlz/eWTN1Ub9KTd/u1u51izyetYhapXhtW2tRgi13N7TptarEiY6uwJttd8Rrveh/H9CRKFa8Gs7YZruXv2stVi/WodNIqu+3ziqZc8KsFAADO7skv9X1+ULkO8GR48heejDoIAAD8SumaDoJyZLgyXPnqXHn3fOOVPN+ISggA15qUD/5QjgJPhifDk2/Ok1EJAeAiPPkDo6dZow=="
+    ]
+   }
+  ]
+ }
+}

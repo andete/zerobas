@@ -1,0 +1,23 @@
+{
+ "format":1,
+ "machines":{
+  "National_CF-3300":[
+   {
+    "argv":[
+     "-machine",
+     "National_CF-3300",
+     "-diska",
+     "<MEDIA0>",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"0314070cf50e37799c44edcd30a52b9b3431bac556bb8c60b62591e26165f2c3",
+    "outs":[
+     "eNpLNE1LM000s0gzNjJOM+YCACO1BAg="
+    ]
+   }
+  ]
+ }
+}
