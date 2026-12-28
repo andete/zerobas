@@ -317,6 +317,28 @@ def preflight(machine: str, *, files: list[str] = ()) -> None:
     _checked[machine] = None
 
 
+_STARTED = []
+
+
+def _log_start(path: str) -> None:
+    """For ZEROBAS_LAUNCH_LOG: a line `start SCRIPT` for each emulator, and when the script ends `end SCRIPT wall user system` in seconds."""
+    name = os.path.basename(sys.argv[0] or "-")
+
+    def write(line: str) -> None:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+
+    def end(t0: float = time.time()) -> None:
+        import resource
+        u = [resource.getrusage(x) for x in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
+        write(f"end {name} {time.time() - t0:.1f} {sum(x.ru_utime for x in u):.1f} {sum(x.ru_stime for x in u):.1f}")
+
+    if not _STARTED:
+        _STARTED.append(True)
+        atexit.register(end)
+    write(f"start {name}")
+
+
 def guarded(cmd):
     """`subprocess.Popen(omsx_preflight.guarded(cmd), ...)` -- preflight the argv
     and hand it straight back. Every launch site in this tree calls it.
@@ -353,9 +375,8 @@ def guarded(cmd):
     slots = os.environ.get("ZEROBAS_EMU_SLOTS") and cmd and any("openmsx" in os.path.basename(str(c)).lower() for c in cmd[:3])
     if is_emu:
         cmd = known_state(cmd)
-        if os.environ.get("ZEROBAS_LAUNCH_LOG"):    # one line per start: which script starts the emulator how often
-            with open(os.environ["ZEROBAS_LAUNCH_LOG"], "a", encoding="utf-8") as f:
-                f.write(os.path.basename(sys.argv[0] or "-") + "\n")
+        if os.environ.get("ZEROBAS_LAUNCH_LOG"):
+            _log_start(os.environ["ZEROBAS_LAUNCH_LOG"])
     # With ZEROBAS_EMU_SLOTS=N every emulator holds one of N host-wide slots while
     # it runs (probes/lib/emu_slot.py: flock + exec, same pid). Unset: argv unchanged.
     if slots:

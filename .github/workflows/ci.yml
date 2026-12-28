@@ -238,11 +238,10 @@ jobs:
           speedrest-acceptance dist-acceptance
 
       # Every start costs a boot: the scripts that start the emulator most are the ones to combine.
-      - name: emulator starts per script
+      - name: time and emulator starts per script
         if: always()
         run: |
-          wc -l < $RUNNER_TEMP/launches
-          sort $RUNNER_TEMP/launches | uniq -c | sort -rn | head -60
+          python3 tools/launch_report.py $RUNNER_TEMP/launches 80
 
   recorded-b:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
@@ -314,11 +313,10 @@ jobs:
           boot5e10-acceptance fat-error-acceptance diskbasic-acceptance zerobas-dos-acceptance
 
       # Every start costs a boot: the scripts that start the emulator most are the ones to combine.
-      - name: emulator starts per script
+      - name: time and emulator starts per script
         if: always()
         run: |
-          wc -l < $RUNNER_TEMP/launches
-          sort $RUNNER_TEMP/launches | uniq -c | sort -rn | head -60
+          python3 tools/launch_report.py $RUNNER_TEMP/launches 80
 
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
   # and `recorded-a` / `recorded-b` jobs), so a push does not pay for the same tests three times.
