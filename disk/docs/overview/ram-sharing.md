@@ -25,7 +25,7 @@ they need on the stack, or in the cell BASIC publishes for it:
 | `FLBMEM` | $FCAE | 0 at a BLOAD, and at a BSAVE from RAM |
 | `RUNBNF` | $FCBE | `R` at a BLOAD with `,R`, else 0 |
 
-Six MSX machines, from MSX1 to turbo R, leave the same in these cells ([the measurement](../../../evidence/diskbasic_bin_ref.out)).
+Six MSX machines, from MSX1 to turbo R, leave the same in these cells ([the measurement](https://github.com/andete/zerobas/blob/4c9e5ec1bd15/evidence/diskbasic_bin_ref.out)).
 
 ## File names in BASIC's line buffer
 
