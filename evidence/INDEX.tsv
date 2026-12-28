@@ -2922,8 +2922,8 @@ evidence/dimedge_scan.py	14428e411109				n/a
 evidence/dimedge_scan_131e.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dimedge_scan_131o.out	14428e411109	evidence/dimedge_scan.py			inferred	name
 evidence/dimedge_scan_pre.out	14428e411109	evidence/dimedge_scan.py			inferred	name
-evidence/dirfull.bas					n/a	
-evidence/dirfull.out		probes/lib/basrun.py	evidence/dirfull.bas all --limit 900		stated	file
+evidence/dirfull.bas	d680bbd56d09				n/a	
+evidence/dirfull.out	d680bbd56d09	probes/lib/basrun.py	evidence/dirfull.bas all --limit 900		stated	file
 evidence/dirkeepdos_eject_probe.py	d2e7d98fbf65				n/a	
 evidence/dirkeepdos_probe.py	d2e7d98fbf65				n/a	
 evidence/dirsnext_probe.py	df285ffaec19				n/a	
