@@ -44,3 +44,6 @@
       evidence/tapecells_probe.out); OPEN's mode waits on the stack.
       ✅ DONE 2026-12-28: `VARTYPE` (`$F87C`, the published `NLONLY`). Reading a name puts its type in `VALTYP`, as on the originals; the type of a value in hand waits
       on the stack where a name follows it (`READ`, `INPUT`, the arguments of a `DEF FN`). statesweep compares `NLONLY` now.
+      ✅ DONE 2026-12-28: `STRPTR` (`$FD0E`). The string in hand is `DAC+2` with `VALTYP` 3, as the originals hand it to `USR`, to the disk ROM's
+      functions and to extensions, so ours no longer copies it there and back.
+      LEFT now: `TGT_ADDR` (`$F667`, in `CONTXT`/`CONSAV`), `DISKOP_ERR` (`$FC9A`), `ZB_HOST` (`$FD0A`), `FPD_N` (`$F7DE`, in `FBUFFR`).

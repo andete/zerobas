@@ -94,16 +94,11 @@ usr_ret:
                 call    usr_value
                 pop     hl                  ; the text
                 ret
-; usr_value: the operand in hand := the value in DAC, of the type VALTYP. Clobbers A, DE, HL.
+; usr_value: the operand in hand := the value in DAC, of the type VALTYP. Clobbers A, DE.
 usr_value:
                 rst     $28
-                jr      z,ur_str
-                ret     p                   ; a float result is where it belongs already
-                ld      de,(DAC+2)          ; an integer result
-                ret
-ur_str:                                     ; a string result: DAC+2 = its descriptor
-                ld      hl,(DAC+2)
-                ld      (STRPTR),hl
+                ret     p                   ; a float or a string is where it belongs already
+                ld      de,(DAC+2)          ; an integer
                 ret
 
                 include "basic/data.asm"
@@ -142,14 +137,9 @@ ev_usr:
                 rst     $10
                 call    ev_f_paren          ; the argument, of either type; `USR` or `USR1` alone: Syntax error
                 ; The argument's type travels to the routine; usr_ret decides the result's
-                ; type from VALTYP. A string goes as DAC+2 = its [len][ptr] descriptor (for a
+                ; type from VALTYP. A string has the address of its descriptor in DAC+2 (for a
                 ; variable its own one), as on the VG-8020.
                 ; Evidence: evidence/usrstr_measure.out.
-                rst     $28
-                jr      nz,evu_go
-                ld      de,(STRPTR)
-                ld      (DAC+2),de
-evu_go:
                 pop     af                  ; A = index
 
 ; --- call USRTAB[A] with the argument in DAC; the result is DAC ---

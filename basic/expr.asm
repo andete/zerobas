@@ -982,7 +982,6 @@ fn_cv:                                      ; C = the bytes wanted: a shorter st
                 ld      a,(de)
                 cp      c
                 jr      c,dsk_none
-                ld      (DAC+2),de
                 jr      dsk_call
 dsk_cell:                                   ; HL = the hook's cell, L its low byte
                 ld      h,high H_MKI

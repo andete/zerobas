@@ -734,14 +734,12 @@ TRACEFLAG       equ     $F7C4   ; = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (
 ; Evidence: docs/spec-basic-arrays-slice4c-string-scalar-unification.md §5.
 STRMAX          equ     255     ; string heap
 
-; There is no stored expression value-type cell: the reference's VALTYP ($F663) reads a constant $03 at every point a
-; PEEK can run, and USR passes its integer argument in HL and leaves DAC/VALTYP untouched (the reference passes it
-; in DAC+2..3 with VALTYP=$02), a deliberate divergence (basic/usr.asm).
-; Evidence: measured on both references; docs/sysvar-rehoming-decisions.md §3; docs/valtyp-coldram-notes.md.
-STRPTR          equ     $FD0E   ; pointer to the [len][bytes] descriptor (2 bytes)
-                                ; Lives in SLTWRK, our own slot 0's page-2 entry (the reference never writes $FCC9-$FFFE). The references point
-                                ; at the current string result's descriptor from DAC+2, inside the numeric accumulator, not in the VG-8020's PAINT
-                                ; scratch ($F94A-$F955); zerobas's FAC is DAC with a different STRPTR lifetime, so that is not adopted.
+; The string in hand: DAC+2 holds the address of its descriptor and VALTYP is 3, as MS-BASIC has it for USR, the disk ROM's
+; functions and extensions. A number worked out next overwrites it, so a string that has to wait goes on the stack (str_hold).
+STRPTR          equ     $F7F8   ; DAC+2: the descriptor [len:1][ptr:2] of the string in hand (2 bytes)
+    IF STRPTR != DAC+2
+                db      STRPTR_MUST_BE_DAC_PLUS_2
+    ENDIF
 ; Where PRINT goes is PRTFLG (the printer) and PTRFIL (the block of the file in use), MS-BASIC's own cells: `pchar`.
 ; --- string HEAP RAM (arrays slice-4a, spec-basic-arrays- -----
 ; The string heap occupies [FRETOP,C) and grows down from the ceiling C. FRETOP is its own literal cell and the

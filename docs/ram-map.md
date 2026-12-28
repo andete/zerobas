@@ -257,8 +257,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7EA` | 2 B | `basic` | `MATH_N` | ^'s exponent (int16); the sign of ATN's argument (2) |  |
 | `$F7EC` | 1 B | `basic` | `MATH_J` | a polynomial's coefficients left, ^'s mode (1) |  |
 | `$F7F4` |  | `basic` | `NF_END` | where the text ends (its 0). It has room down to FBUFFR; the longest one is 46 |  |
-| `$F7F6` | 8 B | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
+| `$F7F6` |  | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |
+| `$F7F8` | 2 B | `basic` | `STRPTR` | DAC+2: the descriptor [len:1][ptr:2] of the string in hand (2 bytes) | `disk` FAC |
 | `$F7FE` |  | `basic` | `DACG` | the guard digits of each |  |
 | `$F806` |  | `basic` | `FO_DIG/MP_T` | basic/numtext.asm: the digits, one a byte (14), the format byte and the exponent |  |
 | `$F814` |  | `basic` | `NF_FORM` | the format byte |  |
@@ -340,7 +341,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FD09` |  | `disk` | `SLTWRK` | PUBLISHED: 2 B per slot x page, a ROM's work-area pointer (MSX2 TH work area) |  |
 | `$FD0A` | 1 B | `basic` | `ZB_HOST` | ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B) |  |
 | `$FD0A` | 1 B | `disk` | `ZB_HOST` | ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B) |  |
-| `$FD0E` | 2 B | `basic` | `STRPTR` | pointer to the [len][bytes] descriptor (2 bytes) |  |
 | `$FD89` | 16 B | `basic` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated, for an expansion ROM (16) |  |
 | `$FD89` |  | `disk` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler) |  |
 | `$FD99` |  | `disk` | `DEVICE` | PUBLISHED: the disk ROMs started so far in the ROM scan |  |
