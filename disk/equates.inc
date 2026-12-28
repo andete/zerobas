@@ -242,21 +242,18 @@ CLK_HOUR        equ     5       ; NOT-A-CELL: hour 5 / 4, minute 3 / 2, second 1
 DSK_CURDRV      equ     $F33F   ; the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B)
                                 ; the CF-3300's own current-drive cell -- 00 -> 01 -> 00
                                 ; with its A: / B: prompts
-; The FDC block sits in $F314-$F31A -- in 16 B the CF-3300 clears at INIT and never writes in any measured scenario,
-; zero at every step (the CF's RET-stub table is $F24E-$F2B7, not here)
-; Evidence: evidence/drvswap_probe.py.
+; A transfer's state (dskio, disk/driver.asm) has no cells, as on the references: it is in a frame on the stack, at IX. FORMAT,
+; whose IX is its work area, has DF_IFF there.
+DF_MEDIA        equ     0       ; NOT-A-CELL: the media ID it seats sectors by (bit 0 two sides, bit 1 8 a track) (byte)
+DF_CNT          equ     1       ; NOT-A-CELL: the sectors left (byte)
+DF_LSEC         equ     2       ; NOT-A-CELL: the logical sector (word)
+DF_DEST         equ     4       ; NOT-A-CELL: its buffer (word)
+DF_DIR          equ     6       ; NOT-A-CELL: bit 0 set: a write (byte)
+DF_IFF          equ     7       ; NOT-A-CELL: 0 the caller had interrupts off, 1 on, more: windows spent (fdc_xfer) (byte)
 DBUF_TAG        equ     $F23F   ; the logical sector SECTOR_BUF holds, set only by SEQREAD's
                                 ; own load; $FFxx = nothing -- the CF-3300's data-buffer tag cell (2 B)
-DSK_MEDIA       equ     $F2F0   ; the media ID the running transfer seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B)
-                                ; the references keep the ID in the DPB (+1) and pass it in C; both write this
-                                ; byte, a kernel working cell, while files are used
 DOSVER          equ     $F313   ; PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B)
                                 ; programs read it to know whether they have MSX-DOS 2. Evidence: evidence/filecells_probe.py.
-FDC_IFF         equ     $F314   ; saved caller IFF2 across a sector op (1 = was EI) (1 B)
-FDC_CNT         equ     $F315   ; remaining sector count (1 B)
-FDC_LSEC        equ     $F316   ; current logical sector (word)
-FDC_DEST        equ     $F318   ; current transfer address (word)
-FDC_TRY         equ     $F31A   ; read attempt counter (1 B)
 
 ; Sector buffer (512 bytes), the data sector. It is main's FSECTOR_BUF, and WBUF below is main's
 ; FWBUF; why sharing them is safe: disk/docs/overview/ram-sharing.md. disk.asm asserts both
@@ -490,7 +487,7 @@ BSV_VERB        equ     $F5B7   ; bit 7 = BSAVE, else BLOAD (1 B), in BUF
 ; CONIN's own buffer state is dead whenever a BDOS FCB call (WRBLK included) is
 ; running, the same lifetime-disjoint reuse as RRND_RECSEC/RRND_CLUSSEC above.
 ; The disk ROM's per-call cells (WRBLK_* / RDBLK_* here and in disk/init.asm, the FAT
-; engine's transients, P1_DEST, BOOT_SV_*, BDOS_DTA) sit in
+; engine's transients, BOOT_SV_*, BDOS_DTA) sit in
 ; the CF-3300's kernel working cells $F2C4-$F2FC; the DPSAVE_SP alias is kept.
 ; $F2C4-$F2EB is below INIT's SP ($F2EC): none of these is live during INIT.
 ; Evidence: evidence/copyslow_overlay_plan.md.
@@ -566,7 +563,7 @@ ST_LOST         equ     $04     ; lost data (Type II)
 ST_TRACK0       equ     $04     ; the head is at track 0 (Type I)
 ; Type II attempts that may wait for their FIRST DRQ with interrupt
 ; windows (when the caller had interrupts on); the attempt after them waits masked.
-; FDC_IFF counts them: 1 + 2 x windowed retries used.
+; DF_IFF counts them: 1 + 2 x windowed retries used.
 FDC_WINMAX      equ     1
 ST_CRC          equ     $08     ; CRC error
 ST_RNF          equ     $10     ; record not found (Type II)

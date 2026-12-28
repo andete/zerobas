@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **187** in the MSX standard work area at or above `$F380`.
-* **disk** — 90 declared addresses in this project's own workspace `$E000..$F37F` (85 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
+* **disk** — 83 declared addresses in this project's own workspace `$E000..$F37F` (78 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -94,8 +94,6 @@ second one is the question a per-component map cannot answer.
 | `$F2EA` | 1 B | `disk` | `FAT_PARITY` | nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B) |  |
 | `$F2EC` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$F2EE` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
-| `$F2F0` | 1 B | `disk` | `DSK_MEDIA` | the media ID the running transfer seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
-| `$F2F1` | 2 B | `disk` | `P1_DEST` | the sector's own buffer while dskio moves it (dskio_route); dta_put's byte (2 B) |  |
 | `$F2F4` | 3 B | `disk` | `WRBLK_REC` | the 24-bit BYTE offset of the next write (3 bytes) |  |
 | `$F2F9` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
 | `$F2FA` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
@@ -103,11 +101,6 @@ second one is the question a per-component map cannot answer.
 | `$F30D` | 1 B | `disk` | `VERIFY_F` | (1 B) BDOS VERIFY: 0 off, else on, where the references keep it (evidence/doscells.out) -- verify_body |  |
 | `$F313` | 1 B | `basic` | `DOSVER` | PUBLISHED, DISK-ONLY: the version of the MSX-DOS 2 kernel, 0 without one (1) |  |
 | `$F313` | 1 B | `disk` | `DOSVER` | PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B) |  |
-| `$F314` | 1 B | `disk` | `FDC_IFF` | saved caller IFF2 across a sector op (1 = was EI) (1 B) |  |
-| `$F315` | 1 B | `disk` | `FDC_CNT` | remaining sector count (1 B) |  |
-| `$F316` | 2 B | `disk` | `FDC_LSEC` | current logical sector (word) |  |
-| `$F318` | 2 B | `disk` | `FDC_DEST` | current transfer address (word) |  |
-| `$F31A` | 1 B | `disk` | `FDC_TRY` | read attempt counter (1 B) |  |
 | `$F31B` | 2 B | `disk` | `BOOT_SP` | the caller's stack pointer while a boot sector runs on the one below it (2 B) |  |
 | `$F31D` | 2 B | `disk` | `FAT_FIRSTCLUS` | first cluster of the found file (word) |  |
 | `$F31F` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |

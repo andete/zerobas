@@ -379,10 +379,7 @@ dwb_mul:
                 pop     hl
 dw_out:                                     ; BC = the bytes to send, HL = the answer
                 push    hl
-                ld      a, (ix+24)
-                inc     a
-                and     $3F                 ; CON 0 ($FF, or $BF after its read's ^Z), PRN $3C, LST $3D
-                ld      (P1_DEST + 1), a    ; the device, for dw_char (the bounce word is idle here)
+                call    dw_dev
                 cp      $3E                 ; C: CON, PRN or LST; AUX and NUL print nothing
                 call    c, dw_con
                 pop     hl

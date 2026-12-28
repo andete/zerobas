@@ -354,13 +354,6 @@ fr_put:
                 ret
 FAR_PART        defl    3
                 include "far.asm"
-; dw_char -- one byte of a device write (dw_con, disk/kernel.asm): E to the screen when the device in
-; P1_DEST + 1 is CON (0), else to the printer. BC, DE, HL kept by both.
-dw_char:
-                ld      a, (P1_DEST + 1)
-                or      a
-                jr      z, conout_body
-                jp      lstout_body
 ; ms_cvs -- H.CVS: ms_cv with C = 4 (disk/kernel-rdblk.asm).
 ms_cvs:
                 ld      c,4

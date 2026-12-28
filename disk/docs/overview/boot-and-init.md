@@ -95,8 +95,8 @@ says so: it is 0 for the first disk ROM and counts the ones that started. A late
   prompt at $F24F with the letter in A. That call must sit in a routine of its own: 2.20 drops its return address and goes back one level up. It finds the driver's slot through [$402D](../fixed/402D.md).
 - **During that prompt IX and IY have to be the ones the kernel called with.** With another value in IY the read after 2.20's prompt finds no file; with another one in IX the prompt comes back.
 - **Ours keeps its cells where they are, for the time of a call.** Its memory below HIMEM is two drive parameter blocks and, at the top, ten bytes: the drives' cells, which
-  change places with $F1BF-$F1C8 while the driver works. SLTWRK's word for the ROM's slot points to them. A transfer's own state ($F314-$F31A, $F2F0-$F2F2) means nothing between two
-  calls, so what the master has there waits on the stack. The timer routine counts in the ten bytes themselves.
+  change places with $F1BF-$F1C8 while the driver works. SLTWRK's word for the ROM's slot points to them. A transfer's own state is on the
+  stack. The timer routine counts in the ten bytes themselves.
 - A transfer to or from page 1 goes through the kernel's sector buffer (the word at $F34D) with its block copy at $F36E. Under Disk BASIC 2.20 leaves a RET there, so such a
   transfer moves nothing, with the HB-F700P's driver as with ours.
 

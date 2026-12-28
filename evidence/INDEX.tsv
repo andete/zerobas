@@ -5375,7 +5375,7 @@ evidence/ttypos_probe.py	47c0c6125c10				n/a
 evidence/turbo537.py	b78350f2adc5				n/a	
 evidence/twochan_probe.py	0da01618e2fd				n/a	
 evidence/twodrives_ref.out	ee82447c3de3	probes/disk/twodrives_acceptance.py	--record		stated	file
-evidence/twoformats_probe.py					n/a	
+evidence/twoformats_probe.py	794bc8821ae9				n/a	
 evidence/txttab_move.out	d1dcaf994dc1				unknown	
 evidence/txttab_move_zb.out	a971728c7bde				unknown	
 evidence/txttab_saveload.out	6b2d783be7e6				unknown	

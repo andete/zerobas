@@ -271,12 +271,6 @@ rec_cnt:
 drc_max:
                 ld      a, 128
                 ret
-; dskio_next_hl -- HL := P1_DEST + 512, the next sector's buffer; on to dskio_bump.
-dskio_next_hl:
-                ld      hl, (P1_DEST)     ; + 512
-                inc     h
-                inc     h
-                jp      dskio_bump
 FAR_PART        defl    4
                 include "far.asm"
 ; set_first -- the row's DOUT_FIRST := FAT_FIRSTCLUS (HL = it on return). Shared by hk_frnd and hk_fapp.
@@ -286,6 +280,12 @@ set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
                 ld      (ix+DOUT_FIRST), l
                 ld      (ix+DOUT_FIRST+1), h
                 ret
+; fmt_basic -- the dialogue from BASIC: the work area is ram_room's.
+fmt_basic:
+                call    ram_room            ; none: DSKFMT answers 14
+                ld      b,h
+                ld      c,l
+                jp      fmt_dlg
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured)
 ; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
@@ -383,7 +383,7 @@ wrz_ent:
 ; --- FDC: Type II transfers wait for their first DRQ with interrupt windows ---
 ; (WD2793 DS: DRQ per byte, a Lost Data status bit when a byte is not taken in time;
 ; disk/PROVENANCE.md §FDC.) The rotational wait before a sector's first byte is most of a
-; disk command's time. When the caller had interrupts on (FDC_IFF != 0) and windowed tries
+; disk command's time. When the caller had interrupts on (DF_IFF not 0) and windowed tries
 ; remain, the wait lets a pending interrupt in, first after 4.4 ms (xb_go): the next sector of a run has come by then.
 ; An interrupt landing as the first DRQ arrives can cost a byte (Lost Data); that attempt is re-issued
 ; (fdc_xfer), still windowed, up to FDC_WINMAX times; the attempt after them waits masked.
@@ -395,7 +395,7 @@ wrz_ent:
 ; block: run here (IY = FDC_STATUS, the registers in page 1) or as its copy at XFER (IY = FDC_STATUS + $4000;
 ; dskio_route chose). Then the command's end and its status: a write-protected disk answers A = 0 first; Lost Data
 ; under a window re-issues; else fwd_nowin's code. Out Cy = 0, A = 0 clean; Cy = 1, A = the DSKIO
-; code. Keeps BC, DE (the sector and track a retry needs). Windows only from this ROM: with the slots switched an
+; code. Keeps BC, DE and HL (the sector, the track and the buffer a retry needs). Windows only from this ROM: with the slots switched an
 ; interrupt's slot restore would undo them.
 fdc_xfer:
                 push    bc
@@ -404,13 +404,13 @@ fdc_xfer:
                 ld      a, c
                 ld      (FDC_SECTOR), a     ; C = the sector
                 ld      a, b
-                ld      hl, (FDC_DEST)
 fx_issue:
                 ld      (FDC_STATUS), a     ; the command
+                push    hl
                 push    af
                 ld      b, a                ; xb_go's direction
                 ld      c, 0                ; C <> 0: windows
-                ld      a, (FDC_IFF)
+                ld      a, (ix+DF_IFF)
                 or      a
                 jr      z, fx_go            ; a masked caller
                 cp      1 + 2 * FDC_WINMAX
@@ -431,6 +431,7 @@ fx_ram:
 fx_end:
                 call    fdc_wr_loop         ; the command's end
                 pop     af
+                pop     hl                  ; the buffer again
                 ld      c, a                ; C = the command
                 ld      a, (FDC_STATUS)
                 bit     5, c                ; a write: write protect / write fault first
@@ -447,13 +448,12 @@ fx_errs:
                 ; the buffer again; anything else decodes below.
                 and     ST_LOST
                 jr      z, fwd_nowin
-                ld      a, (FDC_IFF)
-                dec     a                   ; FDC_IFF 1 .. 2 * FDC_WINMAX -> 0 .. (0 wraps high)
+                ld      a, (ix+DF_IFF)
+                dec     a                   ; DF_IFF 1 .. 2 * FDC_WINMAX -> 0 .. (0 wraps high)
                 cp      2 * FDC_WINMAX
                 jr      nc, fwd_nowin
-                add     a, 3                ; FDC_IFF += 2 net
-                ld      (FDC_IFF), a
-                ld      hl, (FDC_DEST)
+                add     a, 3                ; DF_IFF += 2 net
+                ld      (ix+DF_IFF), a
                 ld      a, c
                 jr      fx_issue
 
@@ -1082,12 +1082,12 @@ dta_from_dos:
 ;   in:  HL = logical sector
 ;   out: C = sector (1..), D = track, E = side
 lsec_chs:
-                ; Geometry from DSK_MEDIA: bit 1 set = 8 sectors a track (else 9), bit 0 set =
+                ; Geometry from the frame's media ID: bit 1 set = 8 sectors a track (else 9), bit 0 set =
                 ; two sides (track = q / 2, side = q & 1), clear = one side (track = q, side 0).
                 ; A 16-bit `sbc hl,de` loop with the divisor in DE (free on entry: the tail
                 ; below rewrites D and E). `inc b` keeps the carry, and after a looping `sbc`
                 ; it is 0, so the one `or a` serves every pass; the overshoot is added back.
-                ld      a, (DSK_MEDIA)
+                ld      a, (ix+DF_MEDIA)
                 ld      de, 9
                 bit     1, a
                 jr      z, lc_div
@@ -1104,7 +1104,7 @@ fdc_div_done:                               ; B = q, L = sector - 1
                 inc     l
                 ld      c, l                ; C = sector
                 ld      e, 0
-                rra                         ; bit 0: two sides? (A = DSK_MEDIA still: nothing above writes A)
+                rra                         ; bit 0: two sides? (A = the media ID still: nothing above writes A)
                 jr      nc, lc_one
                 srl     b                   ; track = q / 2 ...
                 rl      e                   ; ... side = q & 1

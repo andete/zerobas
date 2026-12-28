@@ -63,13 +63,11 @@ National's driver has it, measured on the FS-5500F2 (two drives) and the FS-5500
 | $F1C8 | how many drives there are: 1 or 2, counted at INIT |
 
 The rest of our driver's state sits at fixed cells in the kernel's area, places the CF-3300 clears at INIT and never writes in any measured case.
+What belongs to one transfer (the sectors left, the sector, the buffer, the media ID, the interrupt state) has no cells: it is on the stack, as on the references.
 
 | Cells | Our driver's state |
 |---|---|
-| $F2F0 | the media ID of the running transfer, how logical sectors map to tracks and sides: DSKIO's C, or the one in the drive's DPB when C is below $F8 |
-| $F314–$F31A | the operation in progress: the saved interrupt state, sectors left, the current sector, the transfer address, the retry count |
 | $F33F | the drive last used; with one drive, the letter it stands for |
-| $F2F1–$F2F2 | the real destination of a sector read into page 1 through the buffer |
 | $F1D9–$F208 | the routine that copies between that buffer and page 1, and the two page-1 switches it, $F368 and $F36B use |
 
 ## Cells programs read

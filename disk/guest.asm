@@ -10,12 +10,9 @@
 ; The RAM of a later disk ROM, taken below HIMEM: a parameter block for each of two drives, and at the top, where SLTWRK
 ; points, the cells $F1BF - $F1C8. The first disk ROM has cells of its own at these addresses, so g_x exchanges them for
 ; the time this ROM works. Behind a kernel of MSX-DOS 2, HIMEM is $F1C9 and they are $F1BF - $F1C8 themselves; so they are
-; when a kernel in a later slot took over from this ROM. A transfer's own state, the seven cells from FDC_IFF on and
-; DSK_MEDIA with P1_DEST, means nothing between two calls: the first ROM's ten bytes there wait on the stack (g_ten).
+; when a kernel in a later slot took over from this ROM. A transfer's own state is on the stack.
 G_DPBS          equ     2 * 21              ; NOT-A-CELL
 G_CELLS         equ     DRV_NUM + 1 - MOTOR_CNT ; NOT-A-CELL
-G_FDC           equ     FDC_TRY + 1 - FDC_IFF ; NOT-A-CELL
-G_TEN           equ     G_FDC + 3           ; NOT-A-CELL
 G_SIZE          equ     G_DPBS + G_CELLS    ; NOT-A-CELL
 ; g_init -- INIT behind another disk ROM: the RAM, our drives behind those already in DRVTBL and DPBLIST, and H.TIMI for
 ; the motor. One drive counts as two letters unless $F33F is 0, which the first disk ROM leaves with CTRL held at power-on.
@@ -101,11 +98,6 @@ g_sel:
                 ex      af, af'
                 call    di_get              ; P/V: interrupts were on
                 push    af
-                push    af                  ; G_TEN bytes for g_ten
-                push    af
-                push    af
-                push    af
-                push    af
                 ex      af, af'
                 push    af
                 push    bc
@@ -129,7 +121,7 @@ g_sel:
                 di
                 call    g_x
 gsl_go:
-                ld      hl, 8 + G_TEN + 4   ; past the four registers, the ten bytes, the flags and IY
+                ld      hl, 8 + 4           ; past the four registers, the flags and IY
                 add     hl, sp
                 call    hl_at
                 push    hl
@@ -138,13 +130,10 @@ gsl_go:
                 pop     de
                 pop     bc
                 pop     af
-                call    g_ten
-                exx
-                ex      af, af'
                 call    jp_iy               ; the caller, up to its RET
 ; and what g_sel did is undone
-                call    g_ten
-                ld      sp, hl
+                ex      af, af'
+                exx
                 call    g_x
                 pop     af
                 jp      po, gbk_di
@@ -155,19 +144,6 @@ gbk_di:
                 exx
                 ex      af, af'
                 ret
-; g_ten -- the shadow registers, then a transfer's ten cells and the G_TEN bytes behind the return address change
-; places. HL past those. Clobbers AF, BC, DE of the shadow set.
-g_ten:
-                ex      af, af'
-                exx
-                ld      hl, 2
-                add     hl, sp
-                ld      de, FDC_IFF
-                ld      b, G_FDC
-                call    gx_lp
-                ld      de, DSK_MEDIA       ; and P1_DEST behind it
-                ld      b, G_TEN - G_FDC
-                jr      gx_lp
 ; g_x -- the driver's cells and our RAM's copy of them change places. Clobbers AF, BC, DE, HL.
 g_x:
                 call    g_adr

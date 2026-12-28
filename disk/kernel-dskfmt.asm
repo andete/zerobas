@@ -15,7 +15,7 @@
 ; in the work area and written by one DSKIO call.
 ; CLEAN-ROOM: the WD2793 data sheet's Write Track bytes, the MSX2 TH DSKFMT contract, the
 ; measured BPBs; no reference ROM byte, and the reference's own boot code is not copied.
-FMT_BUF         equ     8                   ; work area: +0 the choice (0..3), +1..7 its row
+FMT_BUF         equ     8                   ; work area: +0 the choice (0..3), +7 DF_IFF
 FMT_SYS         equ     14 * 512            ; the largest system area (1 + 2 x 3 + 7)
 FMT_NEED        equ     FMT_BUF + FMT_SYS   ; exceeds the track image's 6782 B
 dskfmt_body:
@@ -140,6 +140,7 @@ ftk_wp:
                 scf
 ftk_done:
                 pop     de
+                ld      h, (ix+DF_IFF)
                 jp      fdc_io_done
 ftk_byte:
                 ld      a, (hl)
@@ -181,7 +182,7 @@ fb_sec:
                 ld      d, b                ; B = 0: track 0
 ft_trk:
                 xor     a
-                ld      (FDC_IFF), a        ; as dio_set: 0 until fdc_di_save finds interrupts on
+                ld      (ix+DF_IFF), a      ; 0 until fdc_di_save finds interrupts on
                 ld      e, a                ; side 0
 ft_side:
                 call    fmt_track
@@ -612,14 +613,13 @@ dbf_out:
 dck_go:
                 pop     hl
                 ret
-; dskio_bump: FDC_DEST := HL; FDC_LSEC += 1; FDC_CNT -= 1, the per-sector advance for both
-; directions. Both read arms must store the destination: the page-1 arm's FDC_DEST is
-; SECTOR_BUF until this puts the real one back.
+; dskio_bump -- the frame moved on by one sector: its buffer, its number, the count left.
 dskio_bump:
-                ld      (FDC_DEST), hl
-                ld      hl, (FDC_LSEC)
-                inc     hl
-                ld      (FDC_LSEC), hl
-                ld      hl, FDC_CNT
-                dec     (hl)
+                inc     (ix+DF_DEST+1)
+                inc     (ix+DF_DEST+1)      ; + 512
+                inc     (ix+DF_LSEC)
+                jr      nz, dbp_cnt
+                inc     (ix+DF_LSEC+1)
+dbp_cnt:
+                dec     (ix+DF_CNT)
                 ret

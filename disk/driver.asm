@@ -17,31 +17,37 @@
 ; physical drive: the drive number is not looked at; the media byte sets the seating (below).
 dskio:
                 push    iy                  ; the transfer's register base (dskio_route); the caller's back at the end
+                push    ix
+                push    af                  ; the frame: DF_DIR, and DF_IFF in A's place
                 ; The media byte (C) decides the seating -- bit 0 two sides, bit 1 eight
                 ; sectors a track -- as on both references, which read a single-sided disk
                 ; past its first tracks. A C below $F8 is not a media ID: our own FAT layer
                 ; passes 0 for the one in the selected drive's DPB (med_c), so two drives
                 ; may hold disks of different formats.
-                push    af                  ; Cy = the direction
                 call    med_c
-                ld      a, c
-                ld      (DSK_MEDIA), a
-                ; One setup for both directions (no `ld` touches the flags); a zero count
+                push    hl                  ; DF_DEST
+                push    de                  ; DF_LSEC
+                push    bc                  ; DF_CNT, DF_MEDIA
+                ld      ix, 0
+                add     ix, sp
+                ld      (ix+DF_IFF), 0      ; no interrupts to give back until fdc_di_save finds them on
+                ; One setup for both directions; a zero count
                 ; leaves by the loop head's own test.
-                call    dio_set
-                call    gate            ; (A is dead until the pop)
+                call    gate
                 call    z, dio_own
-                pop     af              ; Cy = the direction
-                jr      c, dskio_write
+                bit     0, (ix+DF_DIR)      ; the entry's Cy: the direction
+                jr      nz, dskio_write
                 ; --- read path ---
 dskio_next:
                 call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest
                 call    dskio_route     ; IY; Cy: through FAT_MBUF
                 jr      nc, dskio_rd
+                ld      hl, (SECBUF)
                 call    fdc_read_phys   ; into FAT_MBUF
                 jr      c, dr_err
                 ld      hl, (SECBUF)
-                ld      de, (P1_DEST)
+                ld      e, (ix+DF_DEST)
+                ld      d, (ix+DF_DEST+1)
                 ld      bc, 512
                 call    WA_BLOCK        ; to the buffer, page 1 RAM
                 jr      dr_bump
@@ -49,7 +55,7 @@ dskio_rd:
                 call    fdc_read_phys
                 jr      c, dr_err
 dr_bump:
-                call    dskio_next_hl   ; HL = the buffer + 512; advance for the next sector
+                call    dskio_bump      ; advance for the next sector
                 jr      dskio_next
 ; dio_own -- the file system is in this ROM too: any transfer invalidates the sequential-read data buffer's tag, and the
 ; transfer block goes to XFER for a buffer HL that starts below $8000 (the page-2 window opens).
@@ -59,26 +65,18 @@ dio_own:
                 add     a, a
                 jp      nc, xb_inst
                 ret
-; dio_set -- the transfer's count B, first sector DE and buffer HL in the driver's cells, and no interrupts to give
-; back yet: FDC_IFF, the byte below FDC_CNT, is 0 until fdc_di_save finds them on. Flags kept; clobbers DE.
-dio_set:
-                ld      (FDC_LSEC), de
-                ld      (FDC_DEST), hl
-                ld      d, b
-                ld      e, 0
-                ld      (FDC_IFF), de
-                ret
 ; dskio_head -- the loop head for both directions. Count left: C = sector, D = track,
-; E = side (lsec_chs), HL = FDC_DEST, return. Count 0: drops the loop's return and leaves
-; DSKIO through dskio_err with A = 0 and F from `or a` on 0 (Z, NC, PE); FDC_CNT = 0
-; gives B = 0.
+; E = side (lsec_chs), HL = the sector's buffer, return. Count 0: drops the loop's return and leaves
+; DSKIO through dskio_err with A = 0 and F from `or a` on 0 (Z, NC, PE), B = 0.
 dskio_head:
-                ld      a, (FDC_CNT)
+                ld      a, (ix+DF_CNT)
                 or      a
                 jr      z, dh_none
-                ld      hl, (FDC_LSEC)
+                ld      l, (ix+DF_LSEC)
+                ld      h, (ix+DF_LSEC+1)
                 call    lsec_chs        ; C = sector, D = track, E = side
-                ld      hl, (FDC_DEST)  ; (the track >= 80 test is the read path's)
+                ld      l, (ix+DF_DEST) ; (the track >= 80 test is the read path's)
+                ld      h, (ix+DF_DEST+1)
                 ret
 ; dr_err -- a failed READ: record not found (8) answers 2 (NOT READY), as the CF-3300's DSKIO does for a sector
 ; missing from its track, IDs of another cylinder and a cylinder past the disk (sectors 1440 / 2000 of a 720 KB
@@ -97,14 +95,18 @@ dskio_err:
                 push    af              ; save error code + carry
                 ld      a, MOTOR_FRAMES ; the motor goes off MOTOR_FRAMES interrupts on (ms_timi)
                 ld      (MOTOR_CNT), a
-                ld      a, (FDC_CNT)
-                ld      b, a            ; B = sectors not transferred
+                ld      b, (ix+DF_CNT)  ; B = sectors not transferred
                 pop     af
+                pop     hl              ; the frame
+                pop     hl
+                pop     hl
+                pop     hl              ; H = DF_IFF
+                pop     ix
                 pop     iy
-; fdc_io_done -- the end of a transfer: interrupts back on when they were on at its first sector. A, F kept.
+; fdc_io_done -- the end of a transfer: interrupts back on when they were on at its first sector (H not 0). A, F kept.
 fdc_io_done:
                 push    af
-                ld      a, (FDC_IFF)
+                ld      a, h
                 or      a
                 jr      z, fdc_iod_x    ; the caller had them off
                 ei
@@ -113,7 +115,7 @@ fdc_iod_x:
                 ret                     ; Cy still set, A = error code (dh_none: A = 0, NC)
 ; --- write path -------------------------------------------------------------
 ; Mirrors the read loop: each logical sector -> CHS via lsec_chs, then fdc_write_phys.
-; Entered from dskio's shared setup, Cy = 1.
+; Entered from dskio's shared setup.
 dskio_write:
                 call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest
                 call    dskio_route     ; IY; Cy: through FAT_MBUF
@@ -121,19 +123,20 @@ dskio_write:
                 ld      de, (SECBUF)
                 ld      bc, 512
                 call    WA_BLOCK        ; the source to FAT_MBUF, page 1 RAM
-                call    dskio_head      ; C / D / E again; HL = FAT_MBUF
+                call    dskio_head      ; C / D / E again
+                ld      hl, (SECBUF)
 dw_go:
                 call    fdc_write_phys
                 jr      c, dskio_err
                 call    dskio_verify    ; VERIFY on: the sector is read back; Cy its error
                 jr      c, dskio_err
-                call    dskio_next_hl   ; HL = the source + 512; advance for the next sector
+                call    dskio_bump      ; advance for the next sector
                 jr      dskio_write
 
-; fdc_read_phys / fdc_write_phys -- one physical sector to / from the buffer at FDC_DEST; fdc_phys the same with the
-; WD2793 command in B (CMD_READ / CMD_WRITE, single record).
-;   in:  D = track, E = side (0/1), C = sector (1..9), IY = the register base (dskio_route)
-;   out: Cy = 0 ok, HL = the buffer + 512; Cy = 1 error, A = DSKIO error code
+; fdc_read_phys / fdc_write_phys -- one physical sector to / from the buffer HL; fdc_phys the same with the
+; WD2793 command in B (CMD_READ / CMD_WRITE, single record), whose bit 0 is the mark of the second attempt.
+;   in:  D = track, E = side (0/1), C = sector (1..9), IY = the register base (dskio_route), IX = the frame
+;   out: Cy = 0 ok; Cy = 1 error, A = DSKIO error code. HL kept
 ; Selects drive A + side + motor, seeks and moves the sector, retrying once via a restore if the first attempt fails
 ; (a stale Track register). A drive that is not ready ends a write at once; a read finds out from its own command.
 fdc_write_phys:
@@ -150,8 +153,9 @@ fdc_try:
                 ret     nz              ; a write
 fdc_go:
                 ld      a, b
+                res     0, a
                 call    fdc_xfer
-                ret     nc              ; success: Cy = 0, HL = buffer + 512
+                ret     nc              ; success: Cy = 0
                 ; failure: A = error code, Cy = 1
                 ; A = 0 is write-protect. `inc a / dec a` tests A = 0 and leaves Cy alone
                 ; (`cp 0` would clear the carry and report a failed write as success).
@@ -163,7 +167,7 @@ fdc_go:
                 jr      fdc_try
 
 ; fdc_prep: interrupts masked (fdc_di_save), drive A + side (E bit 0) + motor, no settle
-; wait (the drive reports ready itself; a wait here costs the next sector's slot), FDC_TRY = 2, DSKCHG_CNT := DSKCHG_FRAMES. fdc_seek: seek to track D, wait. fdc_again: A / Cy =
+; wait (the drive reports ready itself; a wait here costs the next sector's slot), DSKCHG_CNT := DSKCHG_FRAMES. Keeps HL. fdc_seek: seek to track D, wait. fdc_again: A / Cy =
 ; a failed attempt's result; with a try left, recalibrate and return (the caller
 ; re-attempts); on the last, drop the caller's return and end the transfer through
 ; fdc_io_done with that result.
@@ -185,29 +189,25 @@ fdc_prep:
 fdc_di_save:
                 call    di_get
                 jp      po, fdc_dis_st  ; masked: by the caller, or since this transfer's first sector
-                ld      a, 1
-                ld      (FDC_IFF), a
+                ld      (ix+DF_IFF), 1
 fdc_dis_st:
                 xor     a
                 ld      (MOTOR_CNT), a  ; no switch-off while the drive works
-                ld      a, e                ; the side, 0 or 1
-                add     a, a
-                add     a, a                ; CTRL_SIDE
-                ld      hl, DRV_SEL
-                add     a, (hl)             ; CTRL_DRIVE_A, or CTRL_DRIVE_B one higher
+                ld      a, (DRV_SEL)        ; CTRL_DRIVE_A, or CTRL_DRIVE_B one higher
+                add     a, e                ; the side, 0 or 1, times CTRL_SIDE
+                add     a, e
+                add     a, e
+                add     a, e
                 add     a, CTRL_DRIVE_A + CTRL_MOTOR
                 ld      (FDC_CTRL), a
-                ld      a, 2
-                ld      (FDC_TRY), a    ; up to two attempts
                 ld      a, DSKCHG_FRAMES
                 ld      (DSKCHG_CNT), a ; DSKCHG's clock: every sector command starts here
                 ret
 fdc_again:
                 push    af
-                ld      a, (FDC_TRY)
-                dec     a
-                ld      (FDC_TRY), a
-                jr      z, fdc_ag_last
+                bit     0, b
+                set     0, b
+                jr      nz, fdc_ag_last ; that was the second
                 pop     af
                                             ; falls into fdc_restore: recalibrate; the caller retries
 ; fdc_restore — recalibrate the head to track 0 (Type I restore).
@@ -254,12 +254,6 @@ fdx_del:
                 call    nc, ffr_first       ; then the chain, in the image
                 pop     hl
                 ret
-; fmt_basic -- the dialogue from BASIC: the work area is ram_room's.
-fmt_basic:
-                call    ram_room            ; none: DSKFMT answers 14
-                ld      b,h
-                ld      c,l
-                jp      fmt_dlg
 ; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
 fmt_ask:
                 call    fmt_pr
@@ -447,14 +441,17 @@ wr_full:                                    ; the chain could not be extended: t
                 ds      $4462 - $, $00      ; pad up to the pinned FOPEN dir-fill entry
                 jp      fopen_fill_body     ; real FOPEN dir-fill (fat.asm)
 ; dta_put -- store A at (RDBLK_DST) and advance it, for CON's bytes and a record's padding: a run of one (kr_copy), so
-; a page-1 DTA goes to the RAM there too. P1_DEST is dskio's bounce word, idle while a block read copies.
+; a page-1 DTA goes to the RAM there too. The byte is taken from the stack.
 ;   in: A = the byte   clobbers A, BC, DE, HL
 ; Evidence: evidence/p1dta_run.out, evidence/starsh2_p1.out.
 dta_put:
-                ld      hl, P1_DEST
-                ld      (hl), a
+                push    af
+                ld      hl, 1
+                add     hl, sp
                 ld      bc, 1
-                jp      kr_copy
+                call    kr_copy
+                pop     af
+                ret
 ; install_p1blit -- put P1_BLIT in the fixed area, every host.
 install_p1blit:
                 call    put_block

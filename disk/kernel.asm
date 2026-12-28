@@ -158,10 +158,14 @@ dw_con:
                 ld      hl, (DOS_DTAPTR)
 dwc_lp:
                 push    bc
-                ld      de, P1_DEST
+                push    af                  ; a place for the byte
+                ex      de, hl
+                ld      hl, 1
+                add     hl, sp
+                ex      de, hl              ; DE = its high half
                 ld      bc, 1
-                call    P1_BLIT             ; P1_DEST := (HL), HL + 1
-                ld      a, (P1_DEST)
+                call    P1_BLIT             ; := (HL), HL + 1
+                pop     af
                 cp      $1A
                 jr      z, dwc_end          ; ^Z: the end of the text
                 push    hl
@@ -178,6 +182,18 @@ dwc_end:
                 pop     bc
                 ret
 
+; dw_dev -- A := the device of the FCB IX: CON 0 (its +24 $FF, or $BF after its read's ^Z), PRN $3C, LST $3D; Z = CON.
+dw_dev:
+                ld      a, (ix+24)
+                inc     a
+                and     $3F
+                ret
+; dw_char -- one byte of a device write (dw_con, disk/kernel.asm): E to the screen when the device of the FCB IX is CON,
+; else to the printer. BC, DE, HL, IX kept by both.
+dw_char:
+                call    dw_dev
+                jp      z, conout_body
+                jp      lstout_body
 ; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from
 ; TXTTAB up to VARTAB (its $0000 end link included): two WRBLKs, as the CF-3300's. On a full disk the marker's
 ; write has stamped a 1-byte file, as the CF-3300's (evidence/AE_diskfullstamp.out). HL kept.
@@ -202,24 +218,15 @@ ms_bins:
 ; matters, not the order). The data lands in this ROM's own page, so the stores are dropped.
 ; Unmeasured: the CF-3300's answer when the read-back fails (here: that read's error).
 ; CLEAN-ROOM: the published VERIFY function, the FDC's command register watched; no stock routine read.
-; in: HL = the buffer + 512 (fdc_write_phys's). out: Cy / A = the read's result; HL kept.
+; out: Cy / A = the read's result.
 dskio_verify:
                 ld      a, (VERIFY_F)
                 or      a
                 ret     z               ; off: Cy = 0
-                push    hl
-                ld      hl, (FDC_DEST)
-                push    hl
-                ld      hl, $4000           ; into this ROM: the bytes are dropped
-                ld      (FDC_DEST), hl
                 ld      iy, FDC_STATUS      ; from this ROM, whatever the write used
-                ld      hl, (FDC_LSEC)
-                call    lsec_chs        ; C / D / E for this sector again
-                call    fdc_read_phys
-                pop     hl
-                ld      (FDC_DEST), hl
-                pop     hl
-                ret
+                call    dskio_head          ; C / D / E for this sector again
+                ld      hl, $4000           ; into this ROM: the bytes are dropped
+                jp      fdc_read_phys
 
 ; ff_slot -- fat_find's free-slot note: the first $E5 or $00 entry its walk passes goes to FWR_DIRSEC /
 ; FWR_DIROFF (slot_rec), so FMAKE writes its entry there without a second walk, as both references

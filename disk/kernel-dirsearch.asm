@@ -295,13 +295,12 @@ xbw_byte:
                 ret
 xb_end:
 
-; dskio_route -- where this sector's 512 bytes at HL go. Keeps BC, DE, HL; P1_DEST := HL.
+; dskio_route -- where this sector's 512 bytes at HL go. Keeps BC, DE, HL.
 ;   pages 2-3: IY = FDC_STATUS (from this ROM), Cy = 0;
 ;   wholly in pages 0-1: IY = FDC_STATUS + $4000 (through XFER), Cy = 0;
-;   across $8000: IY = FDC_STATUS, FDC_DEST := FAT_MBUF, Cy = 1 (the caller moves the
+;   across $8000: IY = FDC_STATUS, Cy = 1: through FAT_MBUF (the caller moves the
 ;   bytes with P1_BLIT).
 dskio_route:
-                ld      (P1_DEST), hl
                 ld      iy, FDC_STATUS
                 ld      a, h
                 add     a, a
@@ -325,11 +324,7 @@ drt_g:
                 ccf
                 ret     nc                  ; wholly in page 0
 drt_bnc:
-                push    hl
-                ld      hl, (SECBUF)        ; = FAT_MBUF; the first disk ROM's own buffer
-                ld      (FDC_DEST), hl
-                pop     hl
-                scf
+                scf                         ; (SECBUF) = FAT_MBUF; the first disk ROM's own buffer
                 ret
 ; bdos_seqwrite_body: bdos_seqwrite (tier2-m26-spec.md); disk/fat.asm's bdos_seqwrite is a 3-byte `jp` thunk
 ; to here, so the body stays clear of the canonical $30 WRABS dispatch address $4720. No external code jumps
