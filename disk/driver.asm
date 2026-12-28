@@ -633,6 +633,15 @@ g_prm:
                 jp      dsl_ask
 FAR_PART        defl    9
                 include "far.asm"
+; fat_total_clusters: DE = total clusters, Cy = 0 (fat_mount's).
+fat_total_clusters:
+                ; from the mounted drive's DPB; no boot-sector read, so no failure (Cy = 0, which every
+                ; caller's `ret c` expects).
+                ld      e, DPB_MAXCLUS
+                call    dpb_w
+                inc     de                  ; clusters + 1 -> + 2
+                or      a
+                ret
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.

@@ -534,7 +534,7 @@ rrnd_finish:                                ; shared tail: dispatcher-flag rule,
                 call     clr_f306
                 pop     af
                 ret
-; wz_out (`pop hl / ret`) is the tail of iw_fail.
+; wz_out is in disk/kernel-basent.asm.
 
 ; fren_wild: BDOS $17 FREN. Contract: disk/docs/bdos/FREN.md (oracle). Entries match through name_cmp, volume
 ; labels and directories skipped; an I/O error answers 2. One pass by entry index (fr_entry), so a renamed entry that still matches is not

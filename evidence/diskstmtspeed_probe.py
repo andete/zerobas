@@ -4,6 +4,7 @@
 """diskstmtspeed_probe.py -- how long Disk BASIC's statements take, on a real machine's ROMs and on ours.
 
     python3 evidence/diskstmtspeed_probe.py [MACHINE...]
+    python3 evidence/diskstmtspeed_probe.py --check         zerobas against the recorded times, diskstmtspeed_probe.out
 
 Statements are typed or run from a program, on a scratch copy of disk/test720.dsk. A POKE to $A000 marks each step and the time of the emulated
 machine at that write is kept; for a typed statement the end is the next call of the hook H.CHGE ($FDC2), where the prompt waits for a key. The
@@ -49,13 +50,25 @@ def run(mk):
     open(d+"/t.tcl","w").write("\n".join(s))
     subprocess.run(op.guarded([op.find_omsx(),"-machine",m,"-diska",img,"-script",d+"/t.tcl"]),capture_output=True,timeout=200)
     x=open(o).read(); return [(int(v),float(y)) for v,y in re.findall(r"^(\d+) (\d+\.\d+)$",x,re.M)],x[-400:]
-ms=sys.argv[1:] or ["National_CF-3300","zerobas_MSX1_EU_DISK","Philips_NMS_8250","zerobas_MSX2_EU_DISK"]; K=8
-print("# command: python3 evidence/diskstmtspeed_probe.py "+" ".join(sys.argv[1:]))
-print("# seconds, mean (least-most): "+", ".join(ms))
+ALL=["National_CF-3300","zerobas_MSX1_EU_DISK","Philips_NMS_8250","zerobas_MSX2_EU_DISK"]
+CHECK=sys.argv[1:]==["--check"]
+ms=[m for m in ALL if m.startswith("zerobas")] if CHECK else sys.argv[1:] or ALL; K=8
+if not CHECK:
+    print("# command: python3 evidence/diskstmtspeed_probe.py "+" ".join(sys.argv[1:]))
+    print("# seconds, mean (least-most): "+", ".join(ms))
 with ThreadPoolExecutor(6) as ex: got=dict(zip([(m,k) for m in ms for k in range(K)],ex.map(run,[(m,k) for m in ms for k in range(K)])))
+def mean(m,k):
+    v=[next((b-a for (q,a),(w,b) in zip(got[m,j][0],got[m,j][0][1:]) if q==k),None) for j in range(K)]; return [x for x in v if x is not None]
+if CHECK:       # slower is a turn of the disk in every other statement: 0.1 seconds, and 6 %
+    bad=0; rec={l[:20].strip():re.findall(r"([\d.]+) \(",l[20:]) for l in open(os.path.join(HERE,"diskstmtspeed_probe.out")) if l[0]!="#"}
+    for m in ms:
+        for k,n in N.items():
+            v=mean(m,k); want=float(rec[n][ALL.index(m)]); ok=len(v)==K and sum(v)/K<=want*1.06+.1; bad+=not ok
+            if not ok: print(f"SLOWER  {m}: {n} {sum(v)/max(len(v),1):.2f} s, recorded {want:.2f}")
+    print(f"{len(ms)*len(N)-bad} of {len(ms)*len(N)} times as recorded, or faster"); sys.exit(1 if bad else 0)
 for k,n in N.items():
     c=[]
     for m in ms:
-        v=[next((b-a for (q,a),(w,b) in zip(got[m,j][0],got[m,j][0][1:]) if q==k),None) for j in range(K)]; v=[x for x in v if x is not None]
+        v=mean(m,k)
         c.append("%6.2f (%5.2f-%5.2f)"%(sum(v)/len(v),min(v),max(v)) if v else "none")
     print(f"{n:20s}"," ".join(c))

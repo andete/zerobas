@@ -497,11 +497,10 @@ img_flush:
                 ld      de, 0               ; from the FAT's first sector
                 ; falls into img_wr: Cy = 0 written (its `or a`), Cy = 1 failed
 ; img_wr -- B image sectors from HL to FAT sector DE (0-based within a copy) of every FAT
-; copy, one sector command each (fatprim_write_sector). Used by img_flush (the whole image) and drive B's
-; write-through (fwe_b: an entry's one or two sectors).
+; copy, one DSKIO call each: single sectors come too late for the next one on the track and cost a turn of the disk each. Used
+; by img_flush (the whole image) and drive B's write-through (fwe_b: an entry's one or two sectors).
 ;   out: Cy = 0 done; Cy = 1 a transfer failed (A = the code, dc_result). Trashes AF, BC, DE, HL.
 img_wr:
-                push    af                  ; (iw_fail's frame)
                 push    hl
                 ex      de, hl
                 ld      e, DPB_FATCNT
@@ -515,23 +514,15 @@ img_wr:
 iw_copy:
                 push    bc
                 push    de
-                push    hl                  ; [AF] [BC] [DE] [HL]: this copy's start
-iw_w:
-                push    bc
-                push    de
                 push    hl
-                call    fatprim_write_sector    ; HL -> sector DE
+                ld      c, 0                ; no media ID: the one in the drive's DPB
+                xor     a
+                scf                         ; write
+                call    dskio_calslt        ; B sectors from HL to sector DE
                 pop     hl
                 pop     de
                 pop     bc
-                jp      c, iw_fail
-                inc     h
-                inc     h                   ; the next image sector
-                inc     de
-                djnz    iw_w
-                pop     hl
-                pop     de
-                pop     bc
+                ret     c
                 push    hl
                 ex      de, hl
                 ld      e, DPB_FATSIZ
@@ -542,9 +533,7 @@ iw_w:
                 pop     hl
                 dec     c
                 jr      nz, iw_copy
-                pop     af
-                or      a                   ; Cy = 0
-                ret
+                ret                         ; Cy = 0, the `add`'s
 ; mnt_if -- the mount test of FCLOSE, SEQWRITE, WRBLK and k47b2_at. Drive A: mount when its image is not valid
 ; (IMG_ST bit 0) -- so a swap, FORMAT, WRABS, DSKO$, an outside write or a failed transfer between two RDBLK /
 ; WRBLK calls costs a mount (which then loads in full) instead of a write-back from a FAT image that is not the

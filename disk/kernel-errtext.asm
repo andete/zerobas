@@ -571,15 +571,6 @@ di_get:
 dig_x:
                 di
                 ret
-; fat_total_clusters: DE = total clusters, Cy = 0 (fat_mount's).
-fat_total_clusters:
-                ; from the mounted drive's DPB; no boot-sector read, so no failure (Cy = 0, which every
-                ; caller's `ret c` expects).
-                ld      e, DPB_MAXCLUS
-                call    dpb_w
-                inc     de                  ; clusters + 1 -> + 2
-                or      a
-                ret
 ; g_adr -- HL = our RAM: the copy of the driver's cells. Clobbers AF, BC.
 g_adr:
                 call    k402d_body          ; A = our slot

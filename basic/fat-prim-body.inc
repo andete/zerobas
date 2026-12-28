@@ -439,26 +439,10 @@ fac_full:
                 ret
 
 ; fat_have_free_cluster -- is there ANY free ($000) cluster? Cy = 0 yes, Cy = 1 none (disk
-; full), nothing claimed; always from cluster 2. FAT_CURCLUS / CLUSSEC untouched (bdos_seqwrite_body
-; calls it mid-write). Falls into fat_free_from.
-; fat_free_from -- HL = the first free ($000) cluster at or after HL and below
-; the total, Cy = 0; Cy = 1 none. Reads the image only. Clobbers A, DE; BC kept.
+; full), nothing claimed. FAT_CURCLUS / CLUSSEC untouched (bdos_seqwrite_body calls it mid-write). Clobbers A, BC, DE, HL.
 fat_have_free_cluster:
-                ld      hl, 2
-fat_free_from:
-                call    fat_total_clusters  ; DE = total clusters (fat_mount's), Cy = 0
-                sbc     hl, de
-                add     hl, de              ; Cy = HL < total
-                ccf
-                ret     c                   ; past the last cluster: none free
-                push    hl
-                call    fat_next_cluster    ; HL = the entry
-                ld      a, h
-                or      l
-                pop     hl
-                ret     z                   ; $000: free (Cy = 0 from `or`)
-                inc     hl
-                jr      fat_free_from
+                ld      bc, 1
+                jp      wf_count            ; Cy = fewer than one
 
 ; fat_write_fat_entry — set a cluster's 12-bit value in the FAT (drive A: the image, written
 ; back later; drive B: every FAT copy on disk at once).
@@ -551,30 +535,55 @@ fwe_b:
 
 ; fat_total_clusters — total cluster count of the volume (2 + data clusters).
 ;   out: DE = total clusters; preserves HL (Microsoft FAT spec §3.3).
-; (the body is in disk/kernel.asm.)
+; (the body is in disk/driver.asm.)
 
 
 ; Sources: Microsoft FAT spec (a 0 entry is free; the 12-bit even/odd nibble packing).
-; The count walks the image the mount just loaded (fat_free_from), registers only.
-; fcf_count -- BC = a limit -> DE = the free clusters in [2, total), counted
-; up to that limit, from the image (GETALLOC's, so DSKF's, and WRBLK's count). Clobbers A, HL; BC kept.
+; fcf_count -- BC = a limit -> DE = the free clusters in [2, total), counted up to that limit, from the FAT's image, which
+; the mount has loaded (GETALLOC's, so DSKF's, and WRBLK's count). Two entries take three bytes: the walk goes over them by
+; pointer, an even and an odd one a turn. Clobbers A, HL; BC kept.
 fcf_count:
-                ld      de, 0
+                push    bc
                 ld      hl, 2
+                call    fat_entaddr         ; HL = entry 2
+                call    fat_total_clusters
+                dec     de
+                dec     de                  ; DE = the clusters left, BC = the free ones still wanted
 fcf_loop:
-                push    de
-                call    fat_free_from       ; HL = the next free cluster; Cy = none left
-                pop     de
-                ret     c                   ; (no caller reads the flag)
-                inc     de                  ; free++
                 inc     hl
-                ld      a, e
-                cp      c
+                ld      a, (hl)
+                and     $0F
+                dec     hl
+                or      (hl)                ; an even entry: byte 0 and the low half of byte 1
+                inc     hl
+                call    fcf_entry
+                jr      z, fcf_done
+                ld      a, (hl)
+                and     $F0
+                inc     hl
+                or      (hl)                ; the odd one: the high half of byte 1 and byte 2
+                inc     hl
+                call    fcf_entry
                 jr      nz, fcf_loop
+fcf_done:                                   ; Cy = 0
+                pop     hl
+                push    hl
+                sbc     hl, bc
+                ex      de, hl              ; DE = the limit - what is still wanted
+                pop     bc
+                ret
+; fcf_entry -- counts an entry, Z: a free one. Out Z: done, the limit or the last cluster is reached; Cy = 0.
+fcf_entry:
+                jr      nz, fcf_used
+                dec     bc
+                ld      a, b
+                or      c
+                ret     z
+fcf_used:
+                dec     de
                 ld      a, d
-                cp      b
-                jr      nz, fcf_loop
-                ret                         ; the caller's limit is reached
+                or      e
+                ret
 
 ; fat_flush_data_sector — the current 512-byte data buffer becomes the file's current data sector: the cluster chain
 ; is extended when it must be, and the sector is held (dbuf_hold), not yet written.

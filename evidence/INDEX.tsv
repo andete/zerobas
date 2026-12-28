@@ -2758,7 +2758,7 @@ evidence/diskfre_probe.py	a072b1662df6				n/a
 evidence/diskfre_run.out	a072b1662df6	diskfre_probe.py			inferred	cite:docs/TODO-done.md
 evidence/diskmount_machine_edit.py	99719bc97a0f				n/a	
 evidence/diskreads_probe.py	3f4d9c7a71ab				n/a	
-evidence/diskstmtspeed_probe.out	f6c8f84227f1	evidence/diskstmtspeed_probe.py	National_CF-3300 zerobas_MSX1_EU_DISK Philips_NMS_8250 zerobas_MSX2_EU_DISK		stated	file
+evidence/diskstmtspeed_probe.out	f6c8f84227f1	evidence/diskstmtspeed_probe.py			stated	file
 evidence/diskstmtspeed_probe.py	f6c8f84227f1				n/a	
 evidence/diskswap.ses	142c792a83a7				unknown	
 evidence/diskswap_cf.out	142c792a83a7				unknown	
@@ -4653,8 +4653,8 @@ evidence/txttab_move_zb.out	a971728c7bde				unknown
 evidence/txttab_saveload.out	6b2d783be7e6				unknown	
 evidence/txttab_saveload2.out	6b2d783be7e6				unknown	
 evidence/unnamed_outcome_sweep.out	5d1878c290b8	scratchpad/circmiss_probe.py			stated	file
-evidence/unwritten_probe.out		evidence/unwritten_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
-evidence/unwritten_probe.py					n/a	
+evidence/unwritten_probe.out	c73a9543cd36	evidence/unwritten_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
+evidence/unwritten_probe.py	c73a9543cd36				n/a	
 evidence/upcase_cell_new.out	de3a0e508ef6				unknown	
 evidence/upcase_cell_probe.py	de3a0e508ef6				n/a	
 evidence/upframes_rerun.out	0fe98ec681e6	evidence/upframes_rerun.py	(and the variants below, by editing its DATA line)		stated	file

@@ -85,7 +85,8 @@ and `::` is Bad file name.
 ## When the FAT is written
 
 The disk ROM keeps the FAT in RAM ([the work area](work-area.md)) and writes it back at CLOSE, FCLOSE, KILL, the
-end of a SAVE and once per WRBLK: the directory sector first, then each FAT copy, each read back. A remount
+end of a SAVE and once per WRBLK: the directory sector first, then each FAT copy in one disk call, read back when
+VERIFY is on. A remount
 within [DSKCHG's](../bios/DSKCHG.md) window reads nothing.
 
 ## Evidence

@@ -602,13 +602,7 @@ f83_end:
                 or      a
                 ld      a, (hl)
                 ret
-; iw_fail -- the image writer's failure exit (img_wr): the copy's frame and the read-back flag
-; dropped; A and Cy = 1 are the failed transfer's.
-iw_fail:
-                pop     hl
-                pop     hl
-                pop     hl
-wz_out:                                     ; wrrnd's zero-fill exit shares it: `pop hl / ret`
+wz_out:                                     ; WRZER's zero fill failed
                 pop     hl
                 ret
 ; ldir_11 -- LDIR of 11 bytes.
