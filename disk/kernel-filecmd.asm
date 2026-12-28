@@ -409,7 +409,6 @@ wrseq_wr_writeback:
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared (BDOSX8)
                 call    fcb_size_keep       ; +16..19
                 call    wfk_cache           ; +28/29 := it, +30/31 := spc_div(WRBLK_CURSEC)
-wfk_pops:                                   ; (the disk banner's exit too)
                 pop     hl
                 pop     de
                 pop     bc
