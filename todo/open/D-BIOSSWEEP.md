@@ -5,3 +5,5 @@
         Per generation its own list of entries. docs/bios has per page what is measured already: the sweep starts with what those pages leave open.
       Machines: the six of evidence/diskbasic_cells_probe.py (CF-3300, VG-8020 + HBD-F1, NMS 8250, HB-F700P, FS-A1WSX, FS-A1GT) and ours of the same generation. The originals' answers are
         recorded, so GitHub repeats the check. All originals agree and ours differs: repair it, or list it with the reason. They differ from each other: a list for Joost.
+      ➡️ SEEN 2026-12-28 (statesweep): `PAD(0)` leaves a value in `$F866`-`$F867` and PAINT a 0 in `$F866` on all six originals, not on ours (GTPAD, SCANR); the FS-A1WSX and FS-A1GT hold
+        `$40` in `KANAMD` (`$FCAD`) and in `MODE`: the keyboard's kana layout pin, which ours never reads.

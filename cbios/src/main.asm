@@ -1433,7 +1433,7 @@ init_cells:
                 db      0,0,0,0,0,0     ; MAXUPD, MINUPD
                 db      0               ; ATRBYT
                 dw      QUETAB          ; QUEUES: queues 0-2 are set up by GICINI, through INITIO
-                db      0               ; FRCNEW
+                db      $FF             ; FRCNEW
                 db      1,0             ; SCNCNT: the keyboard is read at the first interrupt; REPCNT
                 dw      KEYBUF,KEYBUF   ; PUTPNT, GETPNT
                 db      83,92,38,45,15  ; the tape: CS120 (1200 baud)

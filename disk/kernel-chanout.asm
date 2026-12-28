@@ -76,14 +76,14 @@ ft_blk:
 ; blanks behind an optional `A:` / `B:` means every file, as on the CF-3300 and the NMS 1200 (`COPY "A.TXT" TO "B:"`,
 ; `FILES " "`). `""`, `"."` and a drive behind a blank stay Bad file name, `"Q:"` Bad drive name; KILL, NAME, LOAD and
 ; SAVE take fb_fname, which refuses the empty name.
-; out: the drive and DISK_FCB_NAME; HL = the text past the expression.
+; out: the drive and DISK_FCB_NAME, FILNAM = the name; HL = the text past the expression.
 ; Evidence: evidence/copydrive_probe.py, probes/disk/disk_probe_filesbare.py.
 hk_patarg:
                 call    fb_fstr             ; HL = the name in SECTOR_BUF, `"`-closed; DE = the text past it
                 push    de
                 call    hkp_name
                 pop     hl
-                ret
+                jp      fb_keep             ; FILNAM too
 hkp_name:
                 push    hl
                 call    fb_parse

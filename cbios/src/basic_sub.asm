@@ -2115,7 +2115,7 @@ bas_copy_files:
                 scf
                 ret
 
-; "(x,y)[,[page][,operation]]" at HL: DX, DY and L_OP
+; "(x,y)[,[page][,operation]]" at HL: DX, DY, L_OP, and LOGOPR as the original machines
 bas_copy_to_screen:
                 call    bas_copy_mode
                 call    bas_point
@@ -2124,7 +2124,7 @@ bas_copy_to_screen:
                 ld      d,a
                 ld      (DY),de
                 xor     a
-                ld      (L_OP),a
+                call    bas_copy_set
                 call    bas_copy_more
                 call    bas_argument
                 jr      z,bas_copy_operation
@@ -2133,7 +2133,9 @@ bas_copy_to_screen:
                 call    bas_copy_more
 bas_copy_operation:
                 call    bas_next_operation
+bas_copy_set:
                 ld      (L_OP),a
+                ld      (LOGOPR),a
                 ret
 
 ; Back only for a comma at HL: at the statement's end the caller is done, and anything else is refused before the copy begins

@@ -5080,6 +5080,9 @@ evidence/stackpool_probe.py	8c72e4ad709c				n/a
 evidence/stallrate_falsify.py	da7d00383acc				n/a	
 evidence/stallslow_falsify.py	789fd5ba98cd				n/a	
 evidence/starsh2_p1.out	c5ff1966fb23				unknown	
+evidence/statesweep.py					n/a	
+evidence/statesweep_cases.py					n/a	
+evidence/statesweep_ref.out		evidence/statesweep.py	--record		stated	file
 evidence/staticemu_fast.out	9d14b650e9ed	tools/run_gates.py	--static		stated	file
 evidence/step7b_scncnt.out	84137e8cbf2d				unknown	
 evidence/step7c_keyrep.out	84137e8cbf2d				unknown	

@@ -198,6 +198,20 @@ get_rr:
                 ld      l, (ix+33)
                 ld      h, (ix+34)
                 ret
+; fb_keep -- fb_fname's end: the name to FILNAM as well, and +12 and +14 of its block zero, as the original machines
+; leave them. HL (the text) kept, CF clear.
+fb_keep:
+                push    hl
+                ld      hl,DISK_FCB_NAME
+                ld      de,FILNAM
+                call    ldir_11
+                xor     a
+                ld      (hl),a              ; $F574
+                inc     l
+                inc     l
+                ld      (hl),a              ; $F576
+                pop     hl
+                ret
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,

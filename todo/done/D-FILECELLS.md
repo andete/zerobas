@@ -1,4 +1,4 @@
-- [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references**
+- [x] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references**
       🎚️ TIER 4 — RAM usage: no program result differs; a PEEK of these cells after a file statement does.
       🤖 **AUTONOMOUS** — for Disk BASIC's own cells (Joost 2026-12-28); the kernel's cells are measured first, then asked. Joost 12-20: whenever we can match the reference, RAM cells included, we should; the
         cells are many, so measure which are the same job before any move, then ask.
@@ -29,3 +29,5 @@
         ✅ Step 3 done 2026-12-28: LSET, RSET, FILES, BSAVE and BLOAD have no cells of their own; BSAVE / BLOAD fill `SAVEND`, `SAVENT`, `FLBMEM` and `RUNBNF` as the references. Found on the way and
         repaired: `BSAVE "F",S,E` with variables was a Syntax error, and too many addresses were taken. Left: `$EF9B`, the drive byte of a name without a drive, `$F574` / `$F576`, the media ID.
         A step that does not fit in the disk ROM goes back to Joost; nothing is given up for it.
+      ✅ **CLOSED 2026-12-28**: every per-call cell is where the references have it, or gone (evidence/diskbasic_cells.md). Left as it is: the drive byte 0 for "none typed"
+        (NAME's Rename across disk reads it), and two bytes of the kernel's own (`DK_FCB_DRV`, `DSK_MEDIA`), whose place in the references is not known.

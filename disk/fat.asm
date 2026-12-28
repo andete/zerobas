@@ -835,7 +835,7 @@ wzg_pos:
 ; --- fb_fname: a statement's file-name argument, MS-BASIC style ---------------------------------------------------
 ; in   HL = the text at the expression (a statement hook's entry). FRMEVL ($4C64) evaluates it, FRESTR ($67D0)
 ;      frees the temporary and gives its descriptor [len][addr] (MSX2 TH); FRESTR raises 13 for a number.
-; out  DISK_FCB_DRV / DISK_FCB_NAME; HL = the text past the expression.
+; out  DISK_FCB_DRV / DISK_FCB_NAME, FILNAM = the name; HL = the text past the expression.
 ;      56 / 62 raised. The string is copied to SECTOR_BUF and closed with a `"`: one
 ;      inside the string ends the name.
 ; Evidence: disk/docs/overview/basic-hooks.md.
@@ -844,7 +844,7 @@ fb_fname:
                 push    de
                 call    fb_parse
                 pop     hl
-                ret     nc
+                jp      nc, fb_keep         ; a name: FILNAM too
 ; fbf_dev -- the name fb_fstr left in SECTOR_BUF is none: Bad drive name when it is on another device (`CAS:`, `LPT:`, a cartridge's),
 ; which BASIC's own name routine tells, else 56. Evidence: evidence/diskdevname_probe.out.
 fbf_dev:

@@ -41,7 +41,7 @@ Also done: the record length and number are in the file's own block, GET or PUT 
 the name's block, between OPEN's two hooks; where the references have it in that moment is not measured. The disk ROM has 119 bytes free in runs of 16 and more (0 before the first step).
 Also done: LSET, RSET, FILES, BSAVE and BLOAD have no cells of their own. BSAVE and BLOAD leave the same values in the four cells above as the references do. `H.PARD` still needs six
 bytes for the way back into the disk ROM, until the name is read: they are in `BUF`, at `$F5B2`. Only the kernel's drive byte `$EF9B` is left of the old area.
-Left there: with no drive typed the references write 1 (A:) in COPY, FILES, NAME and KILL where ours writes 0, and their search clears `$F574` and `$F576`.
+Every statement's name is in `FILNAM` afterwards, and `$F574` and `$F576` are cleared, as there (`make statesweep-acceptance` compares `FILNAM`). Left: with no drive typed the references write 1 (A:) in COPY, FILES, NAME and KILL where ours writes 0; `DK_FCB_DRV` (`$EF9B`) and the disk's media byte (`$F2F0`) stay the kernel's own.
 
 | Ours | Bytes | What | On the references | Move |
 |---|--:|---|---|---|

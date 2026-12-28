@@ -2638,6 +2638,11 @@ basicrom-acceptance: machines
 filecells-acceptance: machines
 	python3 -u evidence/filecells_probe.py --check $(MACHINE_DISK)
 
+# --- statesweep-acceptance: BASIC's work area after each of 300 statements and functions, on the test machines of the four generations, as six
+# original machines leave it (evidence/statesweep_ref.out); the cells left out and why: evidence/statesweep_cases.py -------
+statesweep-acceptance: machines
+	python3 -u evidence/statesweep.py --check
+
 # --- scrstmt2-acceptance: COLOR, SCREEN and WIDTH of the MSX2 and MSX2+ test machines, whose BASIC has them in C-BIOS's sub-ROM: the error, the
 # work area, the VDP's registers and the palette after 227 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
 scrstmt2-acceptance: machines

@@ -249,6 +249,7 @@ hk_files:
                 xor     a
                 ld      (DISK_FCB_NAME-1),a ; the default drive (A:) and every file, until a name is typed
                 call    fcb_all
+                call    fb_keep
                 call    skip_sp             ; skip blanks before the filespec
 hkf_chk:
                 or      a
