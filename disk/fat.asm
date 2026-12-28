@@ -160,8 +160,8 @@ choice:
 ; is Overflow; 1E9 is a record, and Disk full); -32767..-1 WRAP to n + 65536 (-1 -> 65535);
 ; -32768 and below are Overflow; 0 is ms_dget's 5.
 ;   in   FRMEVL's result: DAC / VALTYP
-;   out  GP_RECNO (4 B) = the record 0 .. 2^32-1
-;   raises 13 (a string), 6 out of the domain. Clobbers A, BC, DE, HL, IX and the alternate set.
+;   out  DE:HL = the record 0 .. 2^32-1
+;   raises 13 (a string), 6 out of the domain. Clobbers A, BC and the alternate set; IX kept.
 rnd_parse:
                 ld      de, (FAC+2)         ; an int's value
                 ld      a, (FACTYP)
@@ -175,9 +175,6 @@ rnd_parse:
                 jr      z, rnp_ovf          ; -32768 falls into Overflow
                 sbc     hl, hl              ; HL = 0 (Cy = 0: the `or e`)
                 ex      de, hl              ; HL = the value, DE = 0
-rnp_store:
-                ld      (GP_RECNO), hl
-                ld      (GP_RECNO+2), de
                 ret
 rnp_tm:
                 ld      a, 13               ; Type mismatch
@@ -233,7 +230,7 @@ rnp_flt:
                 jr      c, rnp_ovf
                 ld      a, (FAC)
                 rla
-                jr      nc, rnp_store       ; positive: as is
+                ret     nc                  ; positive: as is
                 ld      a, d
                 or      e
                 jr      nz, rnp_ovf
@@ -244,7 +241,7 @@ rnp_flt:
                 sbc     a, a
                 sub     h
                 ld      h, a                ; HL = 65536 - |x| (DE = 0)
-                jr      rnp_store
+                ret
 
 ; --- FAT12 layer (disk/PROVENANCE.md §FAT12 layer) -------------------------
 ; FAT12 on top of the DSKIO sector reader (Microsoft FAT specification, BPB/FAT/directory;
@@ -1030,14 +1027,14 @@ f83_rej:
                 pop     de                  ; CF is f83_char's
                 ret
 ; ms_dget -- H.DGET, GET / PUT. Contract: disk/docs/hooks/H.DGET.md. The verb, bit 7 of slot 2 (set for PUT), is
-; kept in GP_FLAGS until the transfer. `,n` is read with FRMEVL, then rnd_parse's domain; none is the next record, LOC + 1; record 0
+; kept on the stack until the transfer. `,n` is read with FRMEVL, then rnd_parse's domain; none is the next record, LOC + 1; record 0
 ; is Illegal function call. DE = slot 4 on the way out.
 ms_dget:
                 ei
                 ld      iy,6
                 call    chd_top             ; IX = past slot 2
                 ld      a,(ix-1)
-                ld      (GP_FLAGS),a        ; the verb, for mdg_xfer
+                push    af                  ; [the verb], for mdg_xfer
                 ld      e,(ix+2)
                 ld      d,(ix+3)
                 push    de                  ; [slot 4]
@@ -1052,49 +1049,29 @@ ms_dget:
 mdg_num:
                 inc     hl
                 call    hkd_frm             ; FRMEVL
-                push    hl
-                call    rnd_parse           ; GP_RECNO
-                pop     hl
                 or      h                   ; NZ: the text is not in page 0
 mdg_nonum:
                 ex      (sp),hl             ; [the text]; HL = the block
                 push    af                  ; [NZ = a record number given]
-                call    ms_rlen             ; GP_RECLEN := the file's LEN
                 call    ms_row              ; IX = the row
                 pop     af
-                jr      nz,mdg_have
-                push    ix                  ; the next record: LOC + 1, the row's +33..36
-                pop     hl
-                ld      de,33
-                add     hl,de
-                ld      de,GP_RECNO
-                call    copy4
-                ld      hl,GP_RECNO         ; at most $FFFFFFFE, for a failed transfer leaves n - 1: no carry past the 4th byte
-mdg_inc:
-                inc     (hl)
-                jr      nz,mdg_have
-                inc     hl
-                jr      mdg_inc
-mdg_have:
-                ld      hl,GP_RECNO
-                ld      a,(hl)
-                inc     hl
-                or      (hl)
-                inc     hl
-                or      (hl)
-                inc     hl
-                or      (hl)
+                jr      z,mdg_go            ; none: the next record, LOC + 1, is where the row stands
+                call    rnd_parse           ; DE:HL = the record number, 1 on
+                ld      a,h
+                or      l
+                jr      nz,mdg_dec
+                or      d
+                or      e
                 ld      a,5
                 jp      z,hdg_raise         ; record 0: Illegal function call
-                call    rnd_loc             ; LOC := n - 1 now: a GET / PUT that fails leaves it there
-                scf
-                ld      b,4
+                dec     de
 mdg_dec:
-                ld      a,(de)
-                sbc     a,0
-                ld      (de),a
-                inc     de
-                djnz    mdg_dec
+                dec     hl
+                ld      (ix+33),l           ; LOC := n - 1 now: a GET / PUT that fails leaves it there
+                ld      (ix+34),h
+                ld      (ix+35),e
+                ld      (ix+36),d
+mdg_go:
                 jp      mdg_xfer            ; (disk/kernel-chanrand.asm)
 ; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
 dta_from_dos:

@@ -168,14 +168,6 @@ f365_iord_end:
                 ds      $5552 - $, $00
 k_5552:         jr      sdate_body
 
-; rnd_tab -- HL = DE + 2*A. Clobbers A.
-rnd_tab:
-                add     a, a
-                ld      l, a
-                ld      h, 0
-                add     hl, de
-                ret
-
 ; choice_txt -- CHOICE's menu (disk/driver.asm `choice`): the CF-3300's text, with the $00
 ; (evidence/AE_sliceC_fmtrow.out).
 choice_txt:
@@ -336,7 +328,7 @@ fmg_nib:
                 inc     de
                 ld      a,d
                 or      e
-                jr      z,fmg_ovf           ; a carry out of the top
+                jp      z,fmg_ovf           ; a carry out of the top
 fmg_next:
                 exx
                 djnz    fmg_dig

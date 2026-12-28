@@ -422,17 +422,12 @@ dlk_z:                                      ; open clears all four in every mode
                 jr      z,msn_ap
                 cp      4-1
                 jr      nz,msn_out          ; 2 or $80
-                ld      hl,(PTRFIL)         ; random: the file's LEN (NOFO's) kept by file number
-                call    ms_chn
-                ld      de,FCH_RECLENS
-                call    rnd_tab
-                ld      de,(GP_RECLEN)
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                call    msn_fopen
-                ret     z                   ; an old file (or a device) is kept
-                ; a new file: made as an output one
+                call    msn_fopen           ; random: an old file (or a device) is kept,
+                call    nz,msn_out          ; a new one made as an output one
+                ld      hl,(REC_NEW)        ; the record size := LEN (NOFO's)
+                ld      (ix+14),l
+                ld      (ix+15),h
+                ret
 msn_out:
                 push    ix
                 pop     de

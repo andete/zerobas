@@ -199,6 +199,7 @@ BUF             equ     $F55E   ; PUBLISHED: BASIC's line buffer
 ; The file blocks of a disk statement in BUF, where six reference machines have them (evidence/diskbasic_cells_ref.out).
 ; The typed name's own block is DISK_FCB_NAME - 1, $F568 (basic/sysvars.inc).
 NAM_NEW         equ     $F578   ; MEASURED: NAME's new name, drive first: +16 of the old name's block (12 B)
+REC_NEW         equ     $F576   ; OPEN's LEN=, from H.NOFO to H.NULO: +14, the record size, of the name's block (2 B)
 COPY_DST        equ     $F58D   ; MEASURED: COPY's destination as typed, drive first (12 B)
 FND_FCB         equ     $F5B2   ; MEASURED: the entry a search found; COPY's source FCB (37 B)
 COPY_DFCB       equ     $F5D7   ; MEASURED: COPY's destination FCB (37 B)

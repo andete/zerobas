@@ -604,7 +604,7 @@ MAXF            equ     $F85F   ; = MAXFIL: current MAXFILES ceiling (0..FCH_CEI
 ; Random-access (FIELD/LSET/RSET) transient parse/store scratch, dead outside a
 ; single FIELD or LSET/RSET statement. See basic/field.asm + PROVENANCE.md §random-access
 ; records.
-FLD_CUROFF      equ     $EFCF   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
+FLD_CUROFF      equ     $F568   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
                                 ; An ADDRESS, which FIELD writes into each variable's
                                 ; descriptor. FIELD bounds the list by FLD_END.
 LRSET_JUST      equ     $EFD1   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
@@ -1229,22 +1229,7 @@ FCH_CTXSZ       equ     FCH_BLKSZ + 2               ; 267: what MAXFILES charges
 ; read, and LSET / RSET write through it in place. No side table or read scratch is
 ; needed; only FLD_END remains. (PROVENANCE.md §random-access records)
 ; Evidence: evidence/clearmax_run.out, evidence/fieldram_run.out.
-FLD_END         equ     $F019   ; DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2)
-; --- Phase 2c slice 2: GET/PUT random-record I/O scratch -------------------
-; Transient scratch for one GET/PUT statement (one runs at a time, so it is not per-channel). Only disk.rom's
-; record engine (ms_dget) uses it, through the generated disk/basic-resident-abi.inc; declared here so the RAM map
-; has one owner.
-GP_FLAGS        equ     $F088   ; DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1)
-; --- Phase 2c: random-record LEN= (OPEN..AS #n LEN=r) ----------------------
-; The random record length, per channel. FCH_RECLENS is a per-channel word array
-; [0..FCH_CEIL] (a channel opened without LEN= defaults to 256); GP_RECLEN is the active
-; channel's value, loaded from FCH_RECLENS[the file] at the start of each GET/PUT
-; record calc. The length is parsed and validated at OPEN (basic/files.asm).
-FCH_RECLENS     equ     $EFA7   ; DISK-ONLY: 32 B ($EFA7..$EFC6)
-GP_RECNO        equ     $EFCB   ; DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number,
-                                ; 1-based, 32 bits (the CF-3300's record is 1 .. 2^32-1).
-                                ; Written by disk.rom's rnd_parse / hk_dget, read nowhere else.
-GP_RECLEN       equ     $F09A   ; DISK-ONLY: active channel's record length (word), loaded per calc
+FLD_END         equ     $F56A   ; DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2)
 FILES_HIT       equ     $F09D   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1)
 ; --- Tier-3 cassette name-matching (CLOAD"name" / LOAD"CAS:name" / RUN"CAS:" /
 ; MERGE"CAS:"): docs/archive/tape/docs/spec-cas-tier3-cload.md Item A.

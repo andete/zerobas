@@ -26,6 +26,8 @@ free then. Six MSX machines, from MSX1 to turbo R, keep them there, all at the s
 | Address | What |
 |---|---|
 | $F568 | the name as typed: the drive, then the 8.3 name |
+| $F568-$F56B | FIELD's four bytes: where the next field starts, and where the record ends |
+| $F576 | OPEN's `LEN`, until the file has its own block (ours; not known for the original machines) |
 | $F578 | NAME's new name, which makes $F568 the FCB that [FREN](../bdos/FREN.md) takes |
 | $F58D | COPY's destination as typed |
 | $F5B2 | the entry a search found; COPY reads the source file with it |

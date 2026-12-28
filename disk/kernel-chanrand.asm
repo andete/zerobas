@@ -162,21 +162,21 @@ dnb_ok_x:
                 jp      dnb_ok
 dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-errtext.asm)
 ; mdg_xfer -- ms_dget's transfer (disk/fat.asm), through the kernel's block I/O as the CF-3300's Disk BASIC
-; does it: the FCB's record size := the file's LEN, its random record already n - 1 (mdg_have), the DTA :=
-; the record (block+9), then one record by WRBLK (PUT, bit 7 of GP_FLAGS set) or RDBLK (GET). A refusal raises the pending disk error, else Disk full (PUT) or Input past end (GET: nothing
+; does it: the FCB's record size is the file's LEN since OPEN, its random record already n - 1 (ms_dget), the DTA :=
+; the record (block+9), then one record by WRBLK (PUT, bit 7 of the verb set) or RDBLK (GET), which
+; moves the random record to n: LOC. A refusal raises the pending disk error, else Disk full (PUT) or Input past end (GET: nothing
 ; at the record; a record that runs past the end comes back padded, as RDBLK pads it).
 ; Evidence: evidence/AE_basbdos_regs.out (record size 32, RR = n - 1, HL = 1).
 mdg_xfer:
                 call    dc_ok               ; nothing pending
-                ld      hl,(GP_RECLEN)
-                ld      (ix+14),l
-                ld      (ix+15),h           ; the record size := LEN
                 call    rnd_rec             ; HL = the record
                 ld      (DOS_DTAPTR),hl
                 push    ix
                 pop     de
+                ld      hl,5
+                add     hl,sp
+                ld      a,(hl)              ; the verb: [the text][slot 4][AF]
                 ld      hl,1
-                ld      a,(GP_FLAGS)
                 push    ix
                 rla                         ; CF = PUT
                 jr      nc,mdg_get
@@ -309,13 +309,14 @@ bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-di
 k_5C11:         ret
 
 mdg_ok:
-                call    rnd_loc             ; done: LOC := n
-                xor     a
-                ld      h,a
-                ld      l,a
+                ld      hl,0
                 ld      (PTRFIL),hl         ; PTRFIL := 0, A = 0, as the reference leaves them
                 pop     hl                  ; the text past the record
                 pop     de                  ; slot 4
+                pop     af                  ; the verb
+                xor     a
+                ld      b,a
+                ld      c,a
                 ld      iy,6
 ; ch_drop -- a channel hook's return: IY = the bytes of BASIC's stack to drop under the inter-slot
 ; call's frame (3 words, 7 when this ROM's slot is expanded): BASIC's return word and the registers it
@@ -346,18 +347,6 @@ ch_drop:
                 ld      sp,hl
                 pop     af
                 exx
-                ret
-; ms_rlen -- GP_RECLEN := the record length of the block at HL (FCH_RECLENS, by file number). HL kept.
-ms_rlen:
-                push    hl
-                call    ms_chn
-                ld      de,FCH_RECLENS
-                call    rnd_tab
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ld      (GP_RECLEN),de
-                pop     hl
                 ret
 ; ms_chn -- A = the file number of the block at HL, Z for file 0. Clobbers BC, DE, HL.
 ms_chn:

@@ -35,6 +35,8 @@ The line buffer `BUF` (`$F55E`) holds the names and file blocks while a statemen
 
 **Done:** the names, COPY and FILES. `DISK_FCB` is at `$F568`; `COPY_SRC`, `COPY_SRCDRV`, `COPY_DSTDRV` and the stack frames of COPY, NAME and FILES are gone. The first byte of the
 old block was also the kernel's drive for the running call; that byte stays at `$EF9B`, since every disk call writes it and `INPUT#` has its text in `BUF`. The disk ROM is 35 bytes smaller.
+Also done: the record length and number are in the file's own block, GET or PUT is on the stack, and FIELD's four bytes are at `$F568`. `LEN` waits in `$F576`-`$F577`, the record size of
+the name's block, between OPEN's two hooks; where the references have it in that moment is not measured. The disk ROM has 119 bytes free in runs of 16 and more (0 before the first step).
 Left there: with no drive typed the references write 1 (A:) in COPY, FILES, NAME and KILL where ours writes 0, and their search clears `$F574` and `$F576`.
 
 | Ours | Bytes | What | On the references | Move |
@@ -43,11 +45,11 @@ Left there: with no drive typed the references write 1 (A:) in COPY, FILES, NAME
 | ✅ `COPY_SRCDRV`, `COPY_SRC` `$EFD5` | 12 | COPY's source | `$F568` | gone: the source stays at `$F568` |
 | ✅ `COPY_DSTDRV` `$EFE5` | 1 | COPY's destination drive | `$F58D` | gone: in the destination's pattern |
 | ✅ 75 bytes of stack | 75 | COPY's two file blocks | `$F5B2`, `$F5D7` | to those |
-| `FCH_RECLENS` `$EFA7` | 32 | the record length per file | the file block, +14 | to the file block |
-| `GP_RECLEN` `$F09A` | 2 | the same, of the file in use | the file block, +14 | gone |
-| `GP_RECNO` `$EFCB` | 4 | GET's and PUT's record number | the file block, +33 | to the file block |
-| `GP_FLAGS` `$F088` | 1 | GET or PUT | no cell | stack or register |
-| `FLD_CUROFF` `$EFCF`, `FLD_END` `$F019` | 4 | FIELD's place and limit | four bytes at `$F568` | to `$F568` |
+| ✅ `FCH_RECLENS` `$EFA7` | 32 | the record length per file | the file block, +14 | to the file block |
+| ✅ `GP_RECLEN` `$F09A` | 2 | the same, of the file in use | the file block, +14 | gone |
+| ✅ `GP_RECNO` `$EFCB` | 4 | GET's and PUT's record number | the file block, +33 | to the file block |
+| ✅ `GP_FLAGS` `$F088` | 1 | GET or PUT | no cell | stack or register |
+| ✅ `FLD_CUROFF` `$EFCF`, `FLD_END` `$F019` | 4 | FIELD's place and limit | four bytes at `$F568` | to `$F568` |
 | `LRSET_JUST` `$EFD1` | 1 | LSET or RSET | no cell | stack or register |
 | `FILES_OP` `$EFEB`, `FILES_HIT` `$F09D` | 2 | FILES or LFILES; found one | no cell | stack or register |
 | `BSV_DRV`, `BSV_FL`, `BSV_STUB` / `BSV_ARG` `$EFF2` | 14 at most | BSAVE's and BLOAD's drive, options, addresses | `SAVEND`, `SAVENT` for the addresses; no cell for the rest | those cells, stack |

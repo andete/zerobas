@@ -24,11 +24,7 @@ TXTTAB equ 0F676H   ; sysvar: pointer to the BASIC text base
 TXTMAX_NODISK equ 0F380H   ; NOT-A-CELL: the diskless build's text ceiling
 DISKSLOT_OK equ 0FB21H   ; nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran)
 LPTPOS equ 0F415H   ; printer head column, 0-based (1)
-FCH_RECLENS equ 0EFA7H   ; DISK-ONLY: 32 B ($EFA7..$EFC6)
-GP_RECNO equ 0EFCBH   ; DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number,
-GP_FLAGS equ 0F088H   ; DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1)
-GP_RECLEN equ 0F09AH   ; DISK-ONLY: active channel's record length (word), loaded per calc
 LRSET_JUST equ 0EFD1H   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
-FLD_CUROFF equ 0EFCFH   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
-FLD_END equ 0F019H   ; DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2)
+FLD_CUROFF equ 0F568H   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
+FLD_END equ 0F56AH   ; DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2)
 LINEBUF equ 0F55EH   ; ASCII input line = the reference's BUF (LINEMAX B) (1 B)

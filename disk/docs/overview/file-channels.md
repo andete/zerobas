@@ -66,7 +66,8 @@ The drop is made under the inter-slot call's own frame, so the handler still lea
 
 ## How a channel writes and reads
 
-The disk ROM keeps each disk channel as an MSX-DOS FCB with a record size of 1, and moves its data 256 bytes at a
+The disk ROM keeps each disk channel as an MSX-DOS FCB with a record size of 1 (a random file's is its `LEN`, from OPEN on, and its
+record number is the FCB's random record), and moves its data 256 bytes at a
 time, as the CF-3300 does: the block's +9 onward is a 256-byte **record**, +6 the position in it. PRINT #'s bytes
 ([H.FILO](../hooks/H.FILO.md)) go into the record; when it is full it is written. The file's size (LOF) therefore
 moves at byte 256, 512, ..., and a disk that runs out fails at the record that does not fit.
@@ -79,7 +80,7 @@ BASIC and MSX-DOS programs share the one writer.
 
 OPEN and CLOSE are the kernel's too: OPEN makes the file with [FMAKE](../bdos/FMAKE.md) (output, SAVE, a new random
 file) or opens it with [FOPEN](../bdos/FOPEN.md) (input, append, an existing random file), then sets the record size to
-1; CLOSE ends with [FCLOSE](../bdos/FCLOSE.md). A device name (CON, NUL, ...) therefore opens the device, as on
+1, or to `LEN` for a random file; CLOSE ends with [FCLOSE](../bdos/FCLOSE.md). A device name (CON, NUL, ...) therefore opens the device, as on
 both references.
 
 ```mermaid

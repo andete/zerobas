@@ -1307,20 +1307,15 @@ def selftest(lo, hi) -> int:
     ok["A14 a disk cell INSIDE basic's FWBUF names that buffer"] = \
         any("FWBUF" in n for _c, n, _o
             in byaddr14[d_all.vals["WRBLK_MULACC"]][1])
-    # (FLD_END: a DISK-ONLY cell that stays below $F380 for good, FLD_TAB's
-    # first two bytes. A cell that leaves [$E000,$F380) makes the arm read a
-    # KeyError, not a verdict.)
+    # (DRV_NUM: a cell of the disk ROM's own, at the published SLTWRK place, in no buffer.)
     ok["A14 NEGATIVE: an address outside every foreign buffer names none"] = \
-        byaddr14[b_all.vals["FLD_END"]][1] == []
+        byaddr14[d_all.vals["DRV_NUM"]][1] == []
     # A cell's width may live on its continuation line, which is why joining
-    # exists and why the purpose must not join. The arm reads a DISK-ONLY cell
-    # with a multi-line comment that stays below $F380 for good, as FLD_END
-    # above: FLD_CUROFF, which has two more lines of comment to join.
-    flat14 = Map("basic", lo, hi, joint=False)
-    a_src = b_all.vals["FLD_CUROFF"]
+    # exists and why the purpose must not join: read on every cell that has one.
+    flat14 = {c: Map(c, lo, hi, joint=False) for c in maps14}
     ok["A14 the purpose is the DECLARATION line, not the joined block -- the "
        "first draft had a cell swallow the next section's paragraph"] = \
-        len(purpose(b_all, a_src, flat14)) < len(purpose(b_all, a_src))
+        any(len(purpose(m, a, flat14[c])) < len(purpose(m, a)) for c, m in maps14.items() for a in m.byaddr)
     ok["A14 a pipe in a comment is escaped, so one cell cannot split a row"] = \
         all("|" not in p.replace("\\|", "")
             for _a, cells, _cv in rows14 for p in [c[4] for c in cells])

@@ -33,8 +33,8 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 13 declared addresses in this project's own workspace `$E000..$F37F` (13 with a machine-readable width), plus **186** in the MSX standard work area at or above `$F380`.
-* **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **91** in the MSX standard work area at or above `$F380`.
+* **basic** — 7 declared addresses in this project's own workspace `$E000..$F37F` (7 with a machine-readable width), plus **187** in the MSX standard work area at or above `$F380`.
+* **disk** — 102 declared addresses in this project's own workspace `$E000..$F37F` (97 with a machine-readable width), plus **94** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -50,12 +50,6 @@ second one is the question a per-component map cannot answer.
 | `$ED95` | 512 B | `disk` | `BD_DAY/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
 | `$ED96` | 1 B | `disk` | `BD_MON` | the month (1 B) -- MUST follow BD_DAY: | `basic` FAT_DBUF/FSECTOR_BUF |
 | `$EF9B` | 2 B | `disk` | `DK_FCB_DRV` | the drive of the call that runs: 0 the default, 1 A:, 2 B: (1 B) |  |
-| `$EFA7` | 32 B | `basic` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EFA7..$EFC6) |  |
-| `$EFA7` | 32 B | `disk` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EFA7..$EFC6) |  |
-| `$EFCB` | 4 B | `basic` | `GP_RECNO` | DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number, |  |
-| `$EFCB` | 4 B | `disk` | `GP_RECNO` | DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number, |  |
-| `$EFCF` | 2 B | `basic` | `FLD_CUROFF` | DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2) |  |
-| `$EFCF` | 2 B | `disk` | `FLD_CUROFF` | DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2) |  |
 | `$EFD1` | 1 B | `basic` | `LRSET_JUST` | DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1) |  |
 | `$EFD1` | 1 B | `disk` | `LRSET_JUST` | DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1) |  |
 | `$EFEB` | 1 B | `basic` | `FILES_OP` | DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1) |  |
@@ -63,13 +57,7 @@ second one is the question a per-component map cannot answer.
 | `$EFF2` | 1 B | `disk` | `BSV_DRV` | the drive, 0 = the default (1 B) |  |
 | `$EFF3` | 1 B | `disk` | `BSV_FL` | bit 0 = ,R; bit 1 = ,S; bit 7 = BSAVE, else BLOAD (1 B) |  |
 | `$EFF4` | 6 B | `disk` | `BSV_ARG/BSV_STUB` | over the spent stub: the addresses as given -- BSAVE start, end, exec; |  |
-| `$F019` | 2 B | `basic` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
-| `$F019` | 2 B | `disk` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
 | `$F01B` | 37 B | `disk` | `SLOT6_CTRL` | CTRL boot: disk file #6's FCB, $F01B..$F03F |  |
-| `$F088` | 1 B | `basic` | `GP_FLAGS` | DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1) |  |
-| `$F088` | 1 B | `disk` | `GP_FLAGS` | DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1) |  |
-| `$F09A` | 2 B | `basic` | `GP_RECLEN` | DISK-ONLY: active channel's record length (word), loaded per calc |  |
-| `$F09A` | 2 B | `disk` | `GP_RECLEN` | DISK-ONLY: active channel's record length (word), loaded per calc |  |
 | `$F09D` | 1 B | `basic` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
 | `$F09D` | 1 B | `disk` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
 | `$F0A0` | 121 B | `disk` | `BOOT_STKTOP/XFER` | $F0A0..$F118, the transfer block's copy (xb_inst), per call: in the per-call transfer area |  |
@@ -231,9 +219,13 @@ extents the standard already fixes would be noise, not rigour.
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F55E` | 1 B | `disk` | `BUF/LINEBUF` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F567` |  | `basic` | `GFX_DEXP` | $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B) |  |
-| `$F568` |  | `basic` | `DISK_FCB/DISK_FCB_DRV` | DISK-ONLY: scratch name block, in BUF where the references have it (12 bytes) |  |
-| `$F569` | 11 B | `basic` | `DISK_FCB_NAME` | DISK-ONLY: +1..+11: 8.3 name field (11 bytes) |  |
-| `$F569` | 11 B | `disk` | `DISK_FCB_NAME` | DISK-ONLY: +1..+11: 8.3 name field (11 bytes) |  |
+| `$F568` |  | `basic` | `DISK_FCB/DISK_FCB_DRV/FLD_CUROFF` | DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2) |  |
+| `$F568` |  | `disk` | `FLD_CUROFF` | DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2) |  |
+| `$F569` |  | `basic` | `DISK_FCB_NAME` | DISK-ONLY: +1..+11: 8.3 name field (11 bytes) |  |
+| `$F569` |  | `disk` | `DISK_FCB_NAME` | DISK-ONLY: +1..+11: 8.3 name field (11 bytes) |  |
+| `$F56A` | 2 B | `basic` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
+| `$F56A` | 2 B | `disk` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
+| `$F576` | 2 B | `disk` | `REC_NEW` | OPEN's LEN=, from H.NOFO to H.NULO: +14, the record size, of the name's block (2 B) |  |
 | `$F578` | 12 B | `disk` | `NAM_NEW` | MEASURED: NAME's new name, drive first: +16 of the old name's block (12 B) |  |
 | `$F58D` | 12 B | `disk` | `COPY_DST` | MEASURED: COPY's destination as typed, drive first (12 B) |  |
 | `$F5B2` | 37 B | `disk` | `FND_FCB` | MEASURED: the entry a search found; COPY's source FCB (37 B) |  |

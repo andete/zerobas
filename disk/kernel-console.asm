@@ -112,10 +112,11 @@ mfl_n:
 filo_mode:
                 ld      a,61                ; Bad file mode
                 jp      nz,hk_err_exit
-                call    ms_rlen             ; GP_RECLEN := the record length
+                call    ms_row              ; IX = its FCB: +14 is the record length
                 pop     hl
                 ld      (FLD_CUROFF),hl     ; the record: where the first field starts
-                ld      de,(GP_RECLEN)
+                ld      e,(ix+14)
+                ld      d,(ix+15)
                 add     hl,de
                 ld      (FLD_END),hl        ; the overflow bound
                 pop     hl
