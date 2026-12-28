@@ -49,11 +49,23 @@ bsr_have:
                 ld      de, RECSIZE
                 jr      k47b2_xfer
 ; k47b2_xfer_fcb -- the transfer loop with the record size of the FCB at IX (+14..15, 0 -> 128).
-; k47b2_xfer -- DE = the record size; for k47b2_init's cells and a position (BDOS_BYTESLEFT, RDBLK_BUFPOS, FAT_CURCLUS).
+; k47b2_xfer -- DE = the record size; for k47b2_init's cells and a position (WRBLK_REC, RDBLK_BUFPOS, FAT_CURCLUS); IX = the FCB, kept.
+; WRBLK_REC moves along with the read and is the first record's place again after it, as the references leave it.
 ; Out: A = 0 every record delivered / 1 the end came first; RDBLK_DONE = the count.
 k47b2_xfer_fcb:
                 call    fcb_rs              ; (Cy = 0)
 k47b2_xfer:
+                ld      hl, (WRBLK_REC)
+                push    hl
+                ld      hl, (WRBLK_REC + 1)
+                push    hl
+                call    k47b2_loop
+                pop     hl
+                ld      (WRBLK_REC + 1), hl
+                pop     hl
+                ld      (WRBLK_REC), hl
+                ret
+k47b2_loop:
                 push    de                  ; [the record size] until the loop ends
                 ; A partial record (>= 1 byte already copied) is recovered by comparing RDBLK_CNT (bytes still owed) against
                 ; the record size: CNT < RECSIZE iff a byte already landed, so no flag cell is needed.
@@ -72,19 +84,24 @@ k47b2_xfer_byteloop:
                 jr      z, k47b2_xfer_recdone       ; whole record copied -> next record
                 call    k47b2_run           ; Cy = 0: a run of buffered bytes went in
                 jr      nc, k47b2_xfer_byteloop     ; (every counter moved); Cy = 1: none left, or CON's next byte
-                ; nothing left for a run: the end, a file's next sector (dnb goes on in the loop with it), or CON's next byte
-                ld      hl, BDOS_BYTESLEFT
-                ld      a, (hl)
-                inc     hl
-                or      (hl)
-                inc     hl
-                or      (hl)
-                inc     hl
-                or      (hl)
-                jr      z, k47b2_xfer_eofcheck
+                ; nothing left for a run: CON's next byte, the end, or a file's next sector
+                ld      a, (ix+24)
+                inc     a
+                jr      nz, k47b2_xfer_file
                 call    dnb                 ; A = the byte
                 call    dta_put_cnt
                                             ; Evidence: evidence/p1dta_run.out.
+                jr      k47b2_xfer_byteloop
+k47b2_xfer_file:
+                call    fcb_left
+                jr      c, k47b2_xfer_eofcheck ; (CON after its ^Z)
+                or      h
+                or      l
+                jr      z, k47b2_xfer_eofcheck
+                call    fat_read_file_sector
+                jr      c, k47b2_xfer_eofcheck ; the chain ended
+                ld      hl, 0
+                ld      (RDBLK_BUFPOS), hl
                 jr      k47b2_xfer_byteloop
 k47b2_xfer_eofcheck:
                 ; EOF or chain end, treated alike. A partial record (CNT < RECSIZE: a byte already copied) is zero-padded and counted
@@ -123,11 +140,11 @@ k47b2_eof:
 
 ; k47b2_run: the transfer loop's run copy. A byte at a time would cost ~750 T a byte, ~110 ms of CPU a sector, so every next
 ; sector's slot is missed and waits a revolution; COMMAND.COM loads a .COM with one $27 at RS = 1 (count = the size,
-; DTA $0100), so the run path is what matters. It copies n = min(255, BDOS_BYTESLEFT, the bytes still in SECTOR_BUF,
+; DTA $0100), so the run path is what matters. It copies n = min(255, what the file has left, the bytes still in SECTOR_BUF,
 ; the bytes owed) in one LDIR, owed being this record's RDBLK_CNT or, at RS = 1, the records still asked for (REQ -
-; DONE), each one byte. It moves every counter the byte path moves: BYTESLEFT (bl_sub_a), CNT and DONE (at RS = 1:
+; DONE), each one byte. It moves every counter the byte path moves: the position (rec_add), CNT and DONE (at RS = 1:
 ; DONE += n - 1 and CNT := 0, so k47b2_xfer_recdone counts the last), RDBLK_BUFPOS and RDBLK_DST. n = 0 leaves
-; it to the loop: the buffer used up (dnb reads the next sector), or BYTESLEFT = 0 (the EOF and zero-pad tail).
+; it to the loop: the buffer used up (dnb reads the next sector), or nothing left in the file (the EOF and zero-pad tail).
 ; No run crosses a 16 KB page. A page-1 DTA goes through P1_BLIT
 ; (dta_put's rule); any other is a plain LDIR.
 ;   in  (the byte loop, RDBLK_CNT <> 0)   out  Cy = 0 a run went in / Cy = 1 nothing moved
@@ -143,7 +160,7 @@ k47b2_run:
                 jr      z, kr_lim
                 ld      b, a
 kr_lim:
-                call    kr_avail            ; n <= BYTESLEFT, n <= 512 - RDBLK_BUFPOS
+                call    kr_avail            ; n <= what is left, n <= 512 - RDBLK_BUFPOS
                 pop     de
                 pop     hl                  ; the record size, under this routine's return
                 push    hl
@@ -164,7 +181,10 @@ kr_rec:
                 ld      a, b
                 cp      1
                 ret     c                   ; n = 0
-                call    bl_sub_a            ; BYTESLEFT -= n; BC = n, Cy = 0
+                ld      c, b
+                ld      b, 0                ; BC = n
+                call    rec_add             ; the position += n
+                or      a
                 ld      hl, (RDBLK_CNT)
                 sbc     hl, bc
                 jr      nc, kr_cnt          ; within the record: CNT -= n
@@ -204,10 +224,10 @@ kr_whole:
                 ret     c                   ; under 512 owed
                 rra                         ; (Cy = 0) A = the whole sectors owed
                 ld      c, a
-                ld      a, (BDOS_BYTESLEFT + 2)
-                or      a
+                call    fcb_left
+                ret     c                   ; CON
                 jr      nz, kw_left         ; 64 KB or more left: more than the 127 sectors owed at most
-                ld      a, (BDOS_BYTESLEFT + 1)
+                ld      a, h
                 srl     a                   ; A = the whole sectors left in the file
                 cp      c
                 jr      nc, kw_left
@@ -258,10 +278,10 @@ kw_adv:
                 push    bc
                 call    frs_head            ; the next cluster when this one is used up
                 call    frs_inc
-                ld      hl, (BDOS_BYTESLEFT + 1)
-                dec     hl
-                dec     hl
-                ld      (BDOS_BYTESLEFT + 1), hl ; BYTESLEFT -= 512
+                ld      hl, (WRBLK_REC + 1)
+                inc     hl
+                inc     hl
+                ld      (WRBLK_REC + 1), hl ; the position += 512
                 ld      hl, RDBLK_DST + 1
                 inc     (hl)
                 inc     (hl)                ; DST += 512

@@ -622,14 +622,6 @@ g_prm:
                 jp      dsl_ask
 FAR_PART        defl    9
                 include "far.asm"
-; dnb_file -- dnb's (disk/kernel-basent.asm) next sector of a file, back into RDBLK's transfer loop.
-dnb_file:
-                pop     hl                  ; the loop's return
-                call    fat_read_file_sector
-                jp      c, k47b2_xfer_eofcheck ; the chain ended
-                ld      hl, 0
-                ld      (RDBLK_BUFPOS), hl
-                jp      k47b2_xfer_byteloop
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.

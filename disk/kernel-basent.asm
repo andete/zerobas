@@ -160,17 +160,14 @@ ed_cr:
                 pop     hl
                 pop     bc
                 ret
-; dnb -- the transfer loop's fetch (HL = BDOS_BYTESLEFT + 3): CON's next typed byte (dev_seek), a new line read when the
-; held one is used up. Out: A = the byte, Cy = 0. A file's sector is used up when the transfer loop comes here: the next
-; one is read, and the loop goes on with it.
+; dnb -- CON's next typed byte for the transfer loop (dev_seek), a new line read when the held one is used up.
+; IX = the FCB, kept. Out: A = the byte, Cy = 0.
 dnb:
-                ld      a, (hl)
-                sub     $80
-                jp      c, dnb_file
-                ld      e, a                ; E = the index in the line
+                ld      hl, WRBLK_REC
+                ld      e, (hl)             ; E = the index in the line
                 ld      a, (FAT_MBUF + 1)
                 cp      e
-                call    z, dnb_line         ; used up: the next line (E = 0, HL = BYTESLEFT + 3 = $80)
+                call    z, dnb_line         ; used up: the next line (E = 0, HL = WRBLK_REC)
                 inc     (hl)
                 ld      d, 0
                 ld      hl, FAT_MBUF + 2
@@ -561,8 +558,8 @@ fdc_seek:
                 ld      a, CMD_SEEK
                 jp      fdc_cmd         ; fdc_restore's store
 ; dev_seek -- RDBLK's positioning (k47b2_body): a file goes to k47b2_seek. CON reads typed lines: the
-; transfer loop's byte source becomes dnb, through BDOS_BYTESLEFT +3 = $80 + the index in the
-; line held in FAT_MBUF (+1 its length, 0: none yet); no whole-sector run (RDBLK_BUFPOS 512, BYTESLEFT +2 0).
+; transfer loop's byte source is dnb (+24 $FF), its position WRBLK_REC the index in the
+; line held in FAT_MBUF (+1 its length, 0: none yet); no run of buffered bytes (RDBLK_BUFPOS 512).
 ; Another device, or CON after its ^Z (+24 $BF), is at its end: Cy.
 ;   in: IX = the FCB. out: Cy = nothing to deliver
 dev_seek:
@@ -579,9 +576,7 @@ dsk_con:
                 ld      (RDBLK_BUFPOS), hl
                 ld      h, a
                 ld      l, a
-                ld      (BDOS_BYTESLEFT), hl
-                ld      h, $80
-                ld      (BDOS_BYTESLEFT + 2), hl
+                ld      (WRBLK_REC), hl
                 or      a                   ; Cy = 0
                 ret
 ; img_base -- DE = the current drive's FAT image: A's at FAT_IMG, B's at FAT_IMG_B (the CF-3300's places,

@@ -15,3 +15,5 @@
         $4E / $62 for 08h / 07h, $A7 CONOUT), L = A, C = the function, and F as each function's last instruction
         left it (CONST: $42 with A 0, $AC with A $FF). Undefined working registers, no program found that reads them;
         matching F would mean copying each function's final instructions.
+      📏 2026-12-28, at the kernel's own entries ([doscells.out](../../evidence/doscells.out), [doscells_ours.out](../../evidence/doscells_ours.out)): after a record read or written (sequential or random) the CF-3300
+      and the VG-8020 with the HBD-F1 have BC 1, DE 0, HL 0 and AF 0044; ours has BC 0, DE 80h or 0, HL what is left over. After a block call they have AF 0042, BC = HL = the count; ours AF 0044, and BC 0 after a write.

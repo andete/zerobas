@@ -386,13 +386,6 @@ RECSIZE         equ     128     ; sequential-read record size (MSX2 TH, FCB seq 
 ; compatibility. Where the references keep the running address (evidence/diskcells_list.md).
 ; See disk/PROVENANCE.md §BDOS interface.
 BDOS_DTA        equ     $F2E2   ; the running transfer address, from DOS_DTAPTR at each transfer (word)
-; Bytes of the open file still undelivered, seeded from the file's size by Open and
-; decremented one record (up to RECSIZE) per Sequential Read. Bounds the partial
-; final record and the EOF point by the true file size (own choice for the
-; variable location: free page-3 RAM clear of basic-core's DISK_DTA buffer
-; $E4C2..$E541 and of every other disk and basic region). 4-byte LE.
-; See disk/PROVENANCE.md §BDOS interface + §Scratch RAM.
-BDOS_BYTESLEFT  equ     $F2C4   ; bytes of the open file not yet delivered (4-byte LE); per call
 
 ; --- D-FATENG: the FAT engine's BUFFER BASES, held in RAM ---------------------
 ; One FAT12 engine serves BDOS and Disk BASIC with different buffers (the owner's

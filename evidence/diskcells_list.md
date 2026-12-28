@@ -67,12 +67,11 @@ agree on every cell of ours below. The FS-A1GT has the MSX-DOS 2 kernel, with a 
 
 | Ours | What | On the five |
 |---|---|---|
-| `$F2C4` | the first byte of what is left to read | written by the calls that look for a name |
-| `$F2C5`-`$F2C7` | what is left to read | written by none of these calls; in Disk BASIC only by `NAME` ([diskbasic_cells_ref.out](diskbasic_cells_ref.out)) |
 | `$F2DC` | the sector in the cluster | written by the calls that look for a name |
 | `$F2DE`-`$F2E1`, `$F2E6`-`$F2E7` | a block write: what is left to write, the cluster before, the clusters to keep; a block read: the records delivered, the bytes left in the record, the place in the sector | written by every read and write of a file |
 
-So the originals have no cell for the work in `$F2C5`-`$F2DB`: nothing of theirs can be found there after a call.
+The originals have no cell for a block function's work in `$F2C5`-`$F2DB`; only `NAME` in Disk BASIC writes there ([diskbasic_cells_ref.out](diskbasic_cells_ref.out)). Ours writes
+nothing in `$F2C4`-`$F2DB` any more: it is on the stack, in the FCB, or follows from the position in the file (`$F2F4`), which is the first record's place again after the call.
 `$F2EA`, `$F2E4` and `$F31D`-`$F322` are free in ours too: the file's first cluster and size are read where they are, in the FCB (+26, +16) and in the directory entry.
 
 - `$F33D`-`$F33E`, why BASIC starts again: all six write these two in `OPEN`, `BSAVE` and `BLOAD`, and in none of the calls above. What for is not measured.

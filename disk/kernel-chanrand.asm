@@ -142,17 +142,7 @@ dnb_z:
                 inc     e
                 dec     e
                 jr      nz, dnb_ok_x
-                ld      hl, BDOS_BYTESLEFT + 3
-                ld      (hl), e             ; BYTESLEFT 0: the next fetch is the end
-                pop     de
-                pop     hl
-                pop     bc
-                pop     ix                  ; IX = k47b2_body's FCB (the stack under the loop's two returns and the record size)
-                push    ix
-                push    bc
-                push    hl
-                push    de
-                res     6, (ix+24)
+                res     6, (ix+24)          ; the next fetch is the end (fcb_left: the FCB's size is 0)
                 ld      e, 10
                 call    conout_echo         ; the ^Z line ends with its LF echoed, as the CF-3300
                 ld      a, $1A

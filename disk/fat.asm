@@ -321,13 +321,9 @@ skip_sp:
                 ret     nz
                 inc     hl
                 jr      skip_sp
-; kr_avail -- k47b2_run's (disk/kernel.asm) first two limits:
-; B := min(B, BDOS_BYTESLEFT, 512 - RDBLK_BUFPOS).
+; kr_avail -- k47b2_run's (disk/kernel.asm) first two limits: B := min(B, what the file has left, 512 - RDBLK_BUFPOS).
 kr_avail:
-                ld      hl, (BDOS_BYTESLEFT + 2)
-                ld      a, h
-                or      l
-                ld      hl, (BDOS_BYTESLEFT)
+                call    fcb_left
                 call    z, kr_clip          ; under 64 KB left: n <= it
                 ld      hl, 512
                 ld      de, (RDBLK_BUFPOS)

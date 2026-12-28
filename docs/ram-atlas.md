@@ -421,9 +421,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F277-$F277` | 1 |   | I:D | I:D | I:D | I:D |   | b:D H:D B:MD | b:D H:D |  |
 | `$F278-$F2B7` | 64 |   | I:D | I:D | I:D | I:D |   | b:D H:D B:D | b:D H:D |  |
 | `$F2B8-$F2C3` | 12 |   | I:D H:D D:D B:D | I:D H:D B:D | I:D H:D D:D B:D | I:D H:D B:D |   | H:D D:D B:D | H:D B:D | DIR_LAST/RES_STUBS_END, SRCH_NAME |
-| `$F2C4-$F2C4` | 1 |   | I:D H:D D:D B:D | I:D H:D B:D | I:D H:D D:D B:D | I:D H:D B:D |   | H:D D:D |   | BDOS_BYTESLEFT |
-| `$F2C5-$F2C6` | 2 |   | I:D | I:D | I:D | I:D |   | H:D D:D |   | (in BDOS_BYTESLEFT) |
-| `$F2C7-$F2C7` | 1 |   | I:D | I:D | I:D | I:D |   | H:D D:D | B:D | (in BDOS_BYTESLEFT) |
+| `$F2C4-$F2C4` | 1 |   | I:D H:D D:D B:D | I:D H:D B:D | I:D H:D D:D B:D | I:D H:D B:D |   | H:D D:D |   |  |
+| `$F2C5-$F2C6` | 2 |   | I:D | I:D | I:D | I:D |   | H:D D:D |   |  |
+| `$F2C7-$F2C7` | 1 |   | I:D | I:D | I:D | I:D |   | H:D D:D | B:D |  |
 | `$F2C8-$F2CA` | 3 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:D | B:D |  |
 | `$F2CB-$F2CC` | 2 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:D | H:D B:D |  |
 | `$F2CD-$F2CE` | 2 |   | I:D | I:D | I:D | I:D |   | H:D D:D |   |  |

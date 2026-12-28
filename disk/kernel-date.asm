@@ -32,27 +32,15 @@ boot_back:
 
 ; --- random record multiply for hk_dget (own code) ---
 
-; bl_sub_a -- BDOS_BYTESLEFT -= A (1..255); also used by k47b2_run's run copy (disk/kernel.asm).
-; Out: A = 0, Cy = 0, B = 0, C = the A given (BC = n).
-bl_sub_a:
-                ld      hl, BDOS_BYTESLEFT
-                ld      c, a
-                ld      a, (hl)
-                sub     c
-                ld      (hl), a
-                inc     hl
-                ld      b, 3            ; propagate borrow through the upper 3 bytes
-bsr_borrow:
-                ld      a, (hl)
-                sbc     a, 0
-                ld      (hl), a
-                inc     hl
-                djnz    bsr_borrow
-                xor     a
+; rec_add -- the position WRBLK_REC (24 bits) += BC. Clobbers HL; Cy undefined.
+rec_add:
+                ld      hl, (WRBLK_REC)
+                add     hl, bc
+                ld      (WRBLK_REC), hl
+                ret     nc
+                ld      hl, WRBLK_REC + 2
+                inc     (hl)
                 ret
-
-
-
 ; bb_setrnd -- SETRND from $F37D: the same RR; A = L = $12 there, on all three references
 bb_setrnd:
                 push    de

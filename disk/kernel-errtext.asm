@@ -768,7 +768,7 @@ ci_cache:
 ; k47b2_seek -- RDBLK's positioning.
 ;   in:  IX = the FCB
 ;   out: Cy = 1 nothing to deliver (unreadable disk, or RR x RS past the end);
-;        Cy = 0 positioned -- BDOS_BYTESLEFT, FAT_CURCLUS/FAT_CLUSSEC,
+;        Cy = 0 positioned -- FAT_CURCLUS/FAT_CLUSSEC,
 ;        RDBLK_BUFPOS primed, FCB +28..31 := the cluster holding O and its index
 ; RS and wrblk_off24 come first, then the "never mounted" test, so SEQREAD (srd_pos) can enter at k47b2_at with
 ; its own WRBLK_REC; the BUFPOS prime / k47b2_mid read is RDBLK's and INPUT#'s alone, so k47b2_at returns
@@ -796,27 +796,12 @@ k47b2_pos:
                 ld      (RDBLK_BUFPOS), hl
                 ret                         ; Cy = 0 (fat_read_file_sector's)
 ; k47b2_at -- in WRBLK_REC = O; out as k47b2_seek, less the BUFPOS prime: Cy = 1
-; unreadable or O > size; Cy = 0 with BDOS_BYTESLEFT, FAT_CURCLUS / FAT_CLUSSEC and
+; unreadable or O > size; Cy = 0 with FAT_CURCLUS / FAT_CLUSSEC and
 ; +28..31 set.
 k47b2_at:
                 call    mnt_if              ; "never mounted", or A's image invalidated
                 ret     c                   ; unreadable disk -> EOF, nothing delivered
-                ; BDOS_BYTESLEFT := size (FCB+16..19) - O; past the end -> EOF
-                ld      a, (ix+16)
-                ld      hl, WRBLK_REC
-                sub     (hl)
-                ld      (BDOS_BYTESLEFT), a
-                ld      a, (ix+17)
-                inc     hl
-                sbc     a, (hl)
-                ld      (BDOS_BYTESLEFT + 1), a
-                ld      a, (ix+18)
-                inc     hl
-                sbc     a, (hl)
-                ld      (BDOS_BYTESLEFT + 2), a
-                ld      a, (ix+19)
-                sbc     a, 0
-                ld      (BDOS_BYTESLEFT + 3), a
+                call    fcb_left
                 ret     c                   ; O > size: nothing to deliver
                 ; HL := O >> 9 (the sector index in the file; O is 24-bit)
                 ld      hl, (WRBLK_REC + 1)
@@ -830,7 +815,7 @@ k47b2_at:
 ; srd_pos -- SEQREAD's first act (wrseq_rd, IX = the FCB). The CF-3300 reads the record the FCB names,
 ; EX * 128 + CR: after RDRND RR 6 (CR 6) it reads record 6 and leaves CR 7.
 ; Positioned per call from the FCB, as RDBLK: O = R x 128; O at or past the size is end of file with nothing
-; changed (Cy = 1); otherwise k47b2_at positions (BYTESLEFT, FAT_CURCLUS / CLUSSEC, +28 / +30 -- a walk from
+; changed (Cy = 1); otherwise k47b2_at positions (FAT_CURCLUS / CLUSSEC, +28 / +30 -- a walk from
 ; the FCB's own running cluster, FAT sectors only), and srd_load fetches the sector unless
 ; DBUF_TAG names it. Out: Cy = 1 nothing to deliver; Cy = 0 ready for bsr_have.
 ; Evidence: evidence/bdosfcb_run4.out.
@@ -898,13 +883,15 @@ wrblk_finish:                              ; shared tail: dispatcher-flag rule, 
                 jp      rrnd_finish         ; clr_f306 touches only A / F / $F306, so HL needs no push / pop
 ; dnb_line -- CON's next line into FAT_MBUF, as BUFIN reads it (conin_line_body: echo, BS, ^U, ^C), at most 125
 ; keys, then an LF stored after the CR (dnb echoes it when it is delivered): +1 = keys + 2. Out: E = 0,
-; HL = BDOS_BYTESLEFT + 3 := $80.
+; HL = WRBLK_REC, its low byte 0 (the index in the line).
 dnb_line:
                 call    dtag_clr            ; the line goes over FAT_MBUF
                 ld      de, FAT_MBUF
                 ld      a, 125
                 ld      (de), a
+                push    ix
                 call    conin_line_body
+                pop     ix
                 ld      hl, FAT_MBUF + 1
                 ld      a, (hl)
                 add     a, 2
@@ -913,8 +900,8 @@ dnb_line:
                 ld      d, 0
                 add     hl, de
                 ld      (hl), 10            ; FAT_MBUF + 3 + keys: LF after the CR
-                ld      hl, BDOS_BYTESLEFT + 3
-                ld      (hl), $80
+                ld      hl, WRBLK_REC
+                ld      (hl), d
                 ld      e, d
                 ret
 
@@ -971,6 +958,24 @@ ff_slot:
                 ret     nz                  ; noted already
                 ld      a, e
                 ld      (DIR_FREE), a
+                ret
+; fcb_left -- what the file of the FCB at IX has from the position WRBLK_REC on: Cy = 1 the position is past its end; else
+; HL = the low word, Z = there is no more than that. Clobbers A, DE.
+fcb_left:
+                ld      de, (WRBLK_REC)
+                ld      l, (ix+16)
+                ld      h, (ix+17)
+                or      a
+                sbc     hl, de
+                ld      a, (WRBLK_REC + 2)
+                ld      e, a
+                ld      a, (ix+18)
+                sbc     a, e
+                ld      d, a
+                ld      a, (ix+19)
+                sbc     a, 0
+                ret     c
+                or      d
                 ret
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once

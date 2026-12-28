@@ -138,13 +138,7 @@ wl_part:
                 call    dbuf_hold           ; held: a partly written sector waits (dbuf_chk writes it when another is read, FCLOSE's img_flush at the latest)
                 pop     bc
 wl_adv:
-                ld      hl, (WRBLK_REC)
-                add     hl, bc
-                ld      (WRBLK_REC), hl     ; offset += chunk (24-bit)
-                jr      nc, wrblk_off_nc
-                ld      hl, WRBLK_REC + 2
-                inc     (hl)
-wrblk_off_nc:
+                call    rec_add             ; offset += chunk
                 ld      hl, (WRBLK_CNT)
                 or      a
                 sbc     hl, bc

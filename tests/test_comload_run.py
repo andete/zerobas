@@ -7,7 +7,7 @@ k47b2_run copies a run of buffered bytes with one LDIR (P1_BLIT for a page-1 DTA
 go straight into the DTA (kr_whole). Every row here runs the same read TWICE on fresh machines: once as built, once with
 every run held to one byte and kr_whole refusing, and requires the two to agree on everything the call leaves behind: the
 DTA bytes (canary-filled around the transfer), A, HL, BC, IX, IY, the whole FCB (+28..31 the running cluster, +33..35 the
-random record), BDOS_BYTESLEFT and the RDBLK_* cells, and the number of sector reads. Each row also counts the runs
+random record), the position WRBLK_REC and the RDBLK_* cells, and the number of sector reads. Each row also counts the runs
 (entries into kr_copy) and the bytes they carried, so a copy that fell back to single bytes fails here.
 
 Rows: RS = 1 over several sectors (whole file asked for, more than the file asked
@@ -76,7 +76,7 @@ def run_one(data, rs, rr, count, dta, span, fast):
     m.cpu.step = counting_step
     cpu = m.call("k47b2_body", de=FCB, hl=count)
     cells = {n: m.peek(m.addr(n), w) for n, w in (
-        ("BDOS_BYTESLEFT", 4), ("RDBLK_BUFPOS", 2), ("RDBLK_DST", 2), ("RDBLK_CNT", 2),
+        ("WRBLK_REC", 3), ("RDBLK_BUFPOS", 2), ("RDBLK_DST", 2), ("RDBLK_CNT", 2),
         ("RDBLK_DONE", 2), ("RDBLK_REQ", 2))}
     # the page-1 range's ROM image is not RAM: compare what the blit model got instead
     mem = bytes(m.mem[lo:hi]) if not (lo < 0x8000 and hi > 0x4000) else \

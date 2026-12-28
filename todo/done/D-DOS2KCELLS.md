@@ -1,4 +1,4 @@
-- [ ] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing**
+- [x] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing**
       🎚️ TIER 4 — RAM usage: a program that reads or writes a reference's cell finds something else in ours.
       🤖 **AUTONOMOUS** — what is left is point 4 under LEFT. The list is made, dos2.rom is done, and so are nine cells of disk.rom. Joost, 2026-12-27: "have another look if we use any other made-up ram locations for our disk roms". The rule: only
       measured RAM locations, the same as the references'. Follow the list of D-OWNCELLS, which did this for BASIC.
@@ -33,7 +33,9 @@
            ✅ the sequential write's two cells (`$F2D2`, `$F2D4`-`$F2D7`), done 2026-12-28: the size goes straight into the FCB, the bytes in the sector are on the stack. The block read's
               three counters (`$F2CF`, `$F2D4`, `$F2D8`) are the block write's cells `$F2E0`, `$F2E6`, `$F2DE`, which the originals write in every read too;
            ✅ the record size (`$F2CD`-`$F2CE`), done 2026-12-28: a write reads it in the FCB, a read has it on the stack;
-           ➡️ what is left to read (`$F2C4`-`$F2C7`), the last one; `$F2C5`-`$F2DB` is free but for it. The file's size less the position (`$F2F4`) says the same, but the position must
-              then move along with the read and stand at the record's start again after it, as the originals leave it; a line typed at CON keeps its place in the fourth byte.
+           ✅ what is left to read (`$F2C4`-`$F2C7`), done 2026-12-28: it is the file's size less the position (`$F2F4`), which moves along with the read and is the first record's place again
+              after it, as the originals leave it.
       ✅ dos2.rom (2026-12-27): `$F230`-`$F237` are free. Joost allowed a log of the addresses 2.20 writes in `$F1C9`-`$F37F` ([dos2k_writes_220.out](../../evidence/dos2k_writes_220.out)): after its INIT it
         never writes those eight. What we had there follows from `$F34D` or is in the kernel's own memory. `$F200`-`$F20B` between INIT and the first H.RUNC stay ours, approved by Joost (2026-12-27): the addresses do not tell where 2.20 has them.
+      ✅ **CLOSED 2026-12-28**: disk.rom writes no address in `$F2C4`-`$F2DB` any more ([doscells_writes.out](../../evidence/doscells_writes.out)), dos2.rom has only what Joost approved, and every
+         cell in the list has a run or a decision. The disk ROM has more free room than before.
