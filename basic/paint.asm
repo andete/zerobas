@@ -84,9 +84,12 @@ paint_there:
                 xor     a
                 ld      (LOHDIR),a
                 call    paint_left
-                ld      hl,-2
-                add     hl,de
-                jr      nc,paint_row        ; one pixel to the left is behind the border's corner: not back for it
+                ld      a,c
+                or      a
+                jr      z,paint_row         ; nothing to the left, or it had the colour already: not back for it
+                ld      a,e
+                dec     a
+                jr      z,paint_row         ; one pixel is behind the border's corner
                 ld      (LOHCNT),de
                 ld      hl,(CSAVEA)
                 ld      (LOHADR),hl
@@ -147,7 +150,7 @@ paint_scanr:
                 or      e
                 ret
 
-; Behind SCANR: SCANL from the run's first pixel. CSAVEA, CSAVEM, MOVCNT := the whole stretch, DE = its pixels left of the run.
+; Behind SCANR: SCANL from the run's first pixel. CSAVEA, CSAVEM, MOVCNT := the whole stretch, DE = its pixels left of the run, C = LFPROG.
 paint_left:
                 call    GR_FETCHC
                 push    hl

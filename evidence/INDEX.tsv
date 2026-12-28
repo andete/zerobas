@@ -2326,13 +2326,13 @@ evidence/biosint_probe.out	cdaff14a4e2c	evidence/biosint_probe.py			inferred	nam
 evidence/biosint_probe.py	cdaff14a4e2c				n/a	
 evidence/biosl_b2_run1.out	5d295b775647				unknown	
 evidence/biosmode_run2.out	52c219052880				unknown	
-evidence/biossweep.py					n/a	
+evidence/biossweep.py	e3f336a72fea				n/a	
 evidence/biossweep_1108.out	48cf1433466a	evidence/biossweep.py			inferred	name
 evidence/biossweep_asp.out	36fb301afcd6	evidence/biossweep.py			inferred	name
 evidence/biossweep_b5.out	2b1d5a081652	evidence/biossweep.py			inferred	name
 evidence/biossweep_b5b.out	2b1d5a081652	evidence/biossweep.py			inferred	name
 evidence/biossweep_b6.out	6d42b784ebfe	evidence/biossweep.py			inferred	name
-evidence/biossweep_cases.py					n/a	
+evidence/biossweep_cases.py	e3f336a72fea				n/a	
 evidence/biossweep_cur2.out	4d2b4c246092	evidence/biossweep.py			inferred	name
 evidence/biossweep_fnk.out	ec5b0171f50c	evidence/biossweep.py			inferred	name
 evidence/biossweep_fnk2.out	ec5b0171f50c	evidence/biossweep.py			inferred	name
@@ -2341,7 +2341,7 @@ evidence/biossweep_inlin.out	6d42b784ebfe	evidence/biossweep.py			inferred	name
 evidence/biossweep_mxy.out	a6dcf99346a5	evidence/biossweep.py			inferred	name
 evidence/biossweep_nsx2.out	c83f315d73eb	evidence/biossweep.py			inferred	name
 evidence/biossweep_probe.py	48cf1433466a				n/a	
-evidence/biossweep_ref.out		evidence/biossweep.py	--record		stated	file
+evidence/biossweep_ref.out	e3f336a72fea	evidence/biossweep.py	--record		stated	file
 evidence/biossweep_sc3fix.out	6fcdeb78bb56	evidence/biossweep.py			inferred	name
 evidence/biossweep_setc.out	a6dcf99346a5	evidence/biossweep.py			inferred	name
 evidence/biossweep_tud2.out	399776bf0447	evidence/biossweep.py			inferred	name
@@ -4508,6 +4508,7 @@ evidence/paintmiss_knives.out	4db8010501e4	evidence/paintmiss_knives.py			inferr
 evidence/paintmiss_knives.py	4db8010501e4				n/a	
 evidence/paintmiss_predictions.md	4db8010501e4				n/a	
 evidence/paintmiss_todo_patch.py	4db8010501e4				n/a	
+evidence/paintorder2_probe.py					n/a	
 evidence/paintorder_probe.out	027f5f9361ec	evidence/paintorder_probe.py			stated	file
 evidence/paintorder_probe.py	027f5f9361ec				n/a	
 evidence/paintprof_probe.py	8af1762d7000				n/a	
@@ -4929,6 +4930,9 @@ evidence/screen3_knives.py	abeccc2c3a72				n/a
 evidence/screen_timeline.py	617cdb8d2c22				n/a	
 evidence/screencsr_measure.bas	fed975298dd5				n/a	
 evidence/screencsr_measure.out	fed975298dd5				unknown	
+evidence/screensweep.py					n/a	
+evidence/screensweep_cases.py					n/a	
+evidence/screensweep_ref.out		evidence/screensweep.py	--record		stated	file
 evidence/scrmod10_run.py	37d8f6448da1				n/a	
 evidence/scrstmt2_probe.out	22eeb53d6163	evidence/scrstmt2_probe.py			stated	file
 evidence/scrstmt2_probe.py	22eeb53d6163				n/a	

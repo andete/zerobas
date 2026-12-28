@@ -102,7 +102,7 @@ It takes as much memory as on the original machine.
 - **In `SCREEN 6` and `7` it is flattened to half its height**, because dots are half as wide there. The default comes from the work area:
   `ASPCT2` (`$F40D`) is the height out of 256, and from 256 on `ASPCT1` (`$F40B`) is the width out of 256.
 - **It takes no operation.** The dots replace what is there, whatever the operation of the statement before was. The radius lines of a negative angle
-  do use that one: after `PSET(1,1),1,XOR` they are drawn with `XOR`.
+  do use that one: after `PSET(1,1),1,XOR` they are drawn with `XOR`. In `SCREEN 10` and `11` a dot sets the operation back to the plain one.
 - **A radius line is drawn where the arc's end comes up, instead of that dot.** This shows with `XOR`, and in the last point: the centre in `SCREEN 5` and up.
 
 Measured on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas gives the same answers, to the byte in video memory
@@ -127,4 +127,4 @@ dot. It works in the published cells, `ASPECT` (`$F931`) to `CSCLXY` (`$F941`):
 After each statement these cells hold what the VG-8020 and the NMS 8250 have there
 ([`circcount_probe.out`](../../evidence/circcount_probe.out), 126 circles; [`circcells_probe.out`](../../evidence/circcells_probe.out)).
 
-The tests are `make circcount-acceptance circgrp1-acceptance graphics-acceptance lineerr-acceptance kwsweep kwram missing-acceptance`.
+The tests are `make screensweep-acceptance circcount-acceptance circgrp1-acceptance graphics-acceptance lineerr-acceptance kwsweep kwram missing-acceptance`.

@@ -1680,8 +1680,14 @@ yae_srch:
                 ld      a,(CMASK)
                 ld      h,a
                 call    wait_ce         ; a command may still be drawing
-                call    nsetrd          ; R#14 holds for the row
+                call    nsetrd
 yae_srch_pixel:
+                ld      a,l             ; a read near the end of row 63, 127 or 191
+                cp      $FD             ; moves R#14 on to the next 16 KB
+                jr      c,yae_srch_low
+                call    nsetrd
+                jr      yae_srch_read
+yae_srch_low:
                 di
                 ld      a,l
                 out     (VDP_ADDR),a
@@ -1689,6 +1695,7 @@ yae_srch_pixel:
                 and     $3F
                 out     (VDP_ADDR),a
                 ei
+yae_srch_read:
                 inc     hl              ; time for the VDP
                 dec     hl
                 in      a,(VDP_DATA)

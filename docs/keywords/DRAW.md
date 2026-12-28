@@ -107,6 +107,11 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_draw.out)
 
 None known.
 
+## Where colours meet
+
+In `SCREEN 2` and `4`, 8 dots next to each other share two colours, so the order in which a line's dots are set decides how the 8 are stored.
+`DRAW` sets a line from its upper end down, and a level line from the pen on. [`LINE`](LINE.md) sets a level line from its second point back.
+
 ## How the string is read
 
 `DRAW` and [`PLAY`](PLAY.md) read their strings the same way ([373 strings](../../evidence/mclread_probe.out)):

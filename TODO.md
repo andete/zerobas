@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (109)
+## Open (108)
 
-### TIER 1 (11)
+### TIER 1 (10)
 
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
 - [ ] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300** -> [D-DISKRUN](todo/open/D-DISKRUN.md) <!-- item:open/D-DISKRUN -->
@@ -20,7 +20,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-SCREENSWEEP — Screen memory and video registers after each graphics statement, ours against the originals** -> [D-SCREENSWEEP](todo/open/D-SCREENSWEEP.md) <!-- item:open/D-SCREENSWEEP -->
 
 ### TIER 2 (5)
 
@@ -144,8 +143,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (377)
+## Done (378)
 
+- [x] **D-SCREENSWEEP — Screen memory and video registers after each graphics statement, ours against the originals** -> [D-SCREENSWEEP](todo/done/D-SCREENSWEEP.md) <!-- item:done/D-SCREENSWEEP -->
 - [x] **D-BIOSSWEEP — Every BIOS call: registers and cells after it, ours against the originals** -> [D-BIOSSWEEP](todo/done/D-BIOSSWEEP.md) <!-- item:done/D-BIOSSWEEP -->
 - [x] **D-DISKSWEEP — The disk after every disk statement, byte for byte against the originals** -> [D-DISKSWEEP](todo/done/D-DISKSWEEP.md) <!-- item:done/D-DISKSWEEP -->
 - [x] **D-STATESWEEP — BASIC's work area after every statement and function, ours against six originals** -> [D-STATESWEEP](todo/done/D-STATESWEEP.md) <!-- item:done/D-STATESWEEP -->

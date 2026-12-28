@@ -50,7 +50,7 @@ PAINT [STEP](<x>,<y>)[,[<colour>][,<border>]]
 - **A pocket in the last column can stay unpainted.** Where a stretch reaches the
   right edge of the screen and sticks out beyond the row it came from, the way back
   starts one pixel too far to the left, so a dot at X 255 next to a line at X 254
-  may be left.
+  may be left. It is the same in every screen mode; in `SCREEN 6` and `7` the last column is X 511.
 - **SCREEN 0 or 1** is `Illegal function call`.
 
 | you write | you get |
@@ -116,8 +116,8 @@ drawing statements). The statement runs in the sub-ROM there ([basic_sub.asm](..
    the way down, and the fill goes up.
 2. One row further it looks at the pixels next to the stretch, from its left end.
    The run it finds may be longer than what it came from on either side.
-   - **It sticks out to the left** by two pixels or more: that part goes back the other
-     way, at once.
+   - **It sticks out to the left** by two pixels or more, and they did not all have the
+     paint's colour already: that part goes back the other way, at once.
    - **It sticks out to the right**: that part waits, to go back the other way too.
    - **It ends early**: the run waits, and the rest of the pixels are looked at first.
 3. A stretch in which nothing changed is not followed. At the edge of the screen, or with
@@ -125,7 +125,8 @@ drawing statements). The statement runs in the sub-ROM there ([basic_sub.asm](..
 
 ## In zerobas
 
-[basic/paint.asm](../../basic/paint.asm), for `SCREEN 2` to `4`; from `SCREEN 5` on it is the BIOS's sub-ROM's. It reads the
+[basic/paint.asm](../../basic/paint.asm), for `SCREEN 2` to `4`; from `SCREEN 5` on it is the BIOS's sub-ROM's, which goes through a
+picture in the same order. It reads the
 arguments, sets the border with `PNTINI`, puts the cursor with `SCALXY` and `MAPXYC`, and does the rest with the calls above, in
 [cbios/src/video_msx1.asm](../../cbios/src/video_msx1.asm). These tell in C whether they met another colour than the paint.
 
@@ -133,4 +134,4 @@ It has no memory of its own. What it keeps is in the published cells `LOHMSK` (`
 reference's meaning: the way it goes (`PDIREC`), the stretch's length (`MOVCNT`), what is left to look at (`SKPCNT`), the
 part to the left (`LOHADR`, `LOHMSK`, `LOHCNT`, `LOHDIR`), and whether something was painted (`LFPROG`, `RTPROG`).
 
-The tests are `make graphics-acceptance paintorder-acceptance paintbios-acceptance lineerr-acceptance kwsweep kwram`.
+The tests are `make screensweep-acceptance graphics-acceptance paintorder-acceptance paintbios-acceptance lineerr-acceptance kwsweep kwram`.

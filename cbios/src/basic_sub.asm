@@ -2427,16 +2427,29 @@ bas_paint_from:
                 call    mapxyc
                 ld      a,(CMASK)
                 ld      h,a
-                ld      l,0
+                ld      l,1
                 push    hl
                 pop     ix
+                ld      de,1
+                call    bas_paint_run
+                jr      nc,bas_paint_done
                 ld      de,0
                 push    de                      ; behind the last stretch: one of no pixels
-                inc     de
-                jr      bas_paint_row
+                call    bas_paint_ahead
+                call    c,bas_paint_push        ; down, after everything above
+                call    bas_paint_behind
+                call    c,bas_paint_push
+                jr      bas_paint_next
+bas_paint_done:
+                pop     hl
+                ret
 
-; Where to look is on the stack: how many pixels, from which X, and in which row (high byte), found going
-; which way (low byte: 1 down, -1 up; 0 for the start, which has no row behind it)
+; A stretch to look at waits on the stack: how many pixels, from which X, and in which row (high byte), found going
+; which way (low byte: 1 down, -1 up). A row is painted wholly before the next: each run in it is a stretch for the
+; row behind it. Then the row it came from, where the run sticks out: first left, then right.
+; The published cells: CSAVEA, the end of the run painted last; SKPCNT, MOVCNT and RTPROG, what SCANR gave (DE, HL, C),
+; and LFPROG, SCANL (C); LOHADR, LOHMSK (the row) and LOHCNT, the last part that stuck out to the left, LOHDIR not 0 while it waits.
+; Evidence: evidence/paintorder2_probe.py.
 bas_paint_next:
                 ld      hl,(STREND)
                 inc     h                       ; 256 bytes stay free
@@ -2454,94 +2467,158 @@ bas_paint_next:
                 push    af
                 pop     ix
                 ld      (CMASK),a
-bas_paint_row:
-                call    scanr_sub
-                ld      a,h
-                or      l
-                jr      z,bas_paint_next
-                push    hl
-                push    hl
-                pop     iy                      ; the run's length
-                push    ix
-                pop     hl
-                ld      a,l
-                pop     hl
-                ex      de,hl                   ; HL = what was left to look at
-                or      a
-                jr      nz,bas_paint_behind
-                ld      h,a
-                ld      l,a
-                inc     ix                      ; the start: down, and all of the row above is new
-bas_paint_behind:
-                or      a
-                sbc     hl,de
-                ex      de,hl
-                jr      c,bas_paint_left
-                jr      z,bas_paint_left
-                ld      hl,(CLOC)
-                push    ix
-                push    hl
-                push    de                      ; the rest, behind the run
-bas_paint_left:
-                push    bc
-                push    de
-                ld      hl,(CSAVEA)
-                ld      (CLOC),hl
-                call    scanl_sub               ; HL = the pixels left of it, CLOC = the first
-                pop     de
-                ld      a,c
-                pop     bc
+                call    bas_paint_run
+                jr      nc,bas_paint_next
+                push    af
+                ld      a,b
                 or      c
-                jp      z,bas_paint_next        ; the run had the colour already: not beyond it
-                push    ix
-                pop     bc
-                ld      a,b
-                add     a,c
-                ld      b,a
-                cp      212
-                jr      nc,bas_paint_back
-                push    bc                      ; the next row: the whole run
+                jr      z,bas_paint_first
+                ld      (LOHCNT),bc
                 ld      bc,(CLOC)
-                push    bc
-                push    iy
-                pop     bc
+                ld      (LOHADR),bc
+                ld      (LOHDIR),a
+                ld      a,(CMASK)
+                ld      (LOHMSK),a
+bas_paint_first:
+                pop     af
+bas_paint_keep:
+                or      a                       ; 0: the run had the colour already, not beyond it
+                jr      z,bas_paint_kept
                 push    hl
-                add     hl,bc
-                ex      (sp),hl
-bas_paint_back:
-                push    ix
-                pop     bc
-                ld      a,b
-                sub     c
-                cp      212
-                jp      nc,bas_paint_next
-                ld      b,a
-                xor     a
-                sub     c
-                ld      c,a
-                ld      a,h
-                or      l
-                jr      z,bas_paint_back_right
-                push    bc                      ; the row it came from: only where the run is wider, left
-                push    hl
-                ld      hl,(CLOC)
-                ex      (sp),hl
-                push    hl
-bas_paint_back_right:
+                push    de
+                call    bas_paint_ahead
+                pop     de
+                pop     hl
+                call    c,bas_paint_push
+bas_paint_kept:
+                ld      (CLOC),hl
                 bit     7,d
-                jp      z,bas_paint_next
-                push    bc                      ; and right
-                ld      hl,(CSAVEA)
+                jr      nz,bas_paint_wide
+                ld      a,d
+                or      e
+                jr      z,bas_paint_left
+                call    bas_paint_scan
+                jr      z,bas_paint_left
+                ld      a,c
+                jr      bas_paint_keep
+bas_paint_wide:
+                inc     de                      ; the pixel next to the end is behind the border's corner; at the
+                ld      a,d                     ; screen's edge, where HL is the last pixel, that leaves out the
+                or      e                       ; wrong one, as on the original machines
+                jr      z,bas_paint_left
                 add     hl,de
-                push    iy
-                pop     bc
-                add     hl,bc
-                push    hl
+                ld      (CLOC),hl
                 ld      hl,0
                 or      a
                 sbc     hl,de
                 push    hl
+                pop     iy
+                call    bas_paint_behind
+                call    c,bas_paint_push
+bas_paint_left:
+                ld      a,(LOHDIR)
+                or      a
+                jr      z,bas_paint_next
+                xor     a
+                ld      (LOHDIR),a
+                ld      iy,(LOHCNT)
+                ld      hl,(LOHADR)
+                ld      (CLOC),hl
+                call    bas_paint_behind
+                call    c,bas_paint_push
                 jp      bas_paint_next
+
+; The run at CLOC, of the DE pixels to look at, and what is left of it. C-flag clear: none. Else CLOC = the first pixel,
+; IY = the length, A = 0: it had the colour already, DE, HL = as BAS_PAINT_SCAN, and BC = the pixels to the left of the run,
+; or 0: not to go back from them, as they had the colour already or are a single one
+bas_paint_run:
+                call    bas_paint_scan
+                ret     z
+                push    de
+                push    hl
+                push    bc
+                call    scanl_sub
+                ex      de,hl
+                add     iy,de
+                ld      a,c
+                ld      (LFPROG),a
+                or      a
+                jr      z,bas_paint_old
+                ld      a,e
+                dec     a
+                or      d
+                jr      nz,bas_paint_count      ; a single one is behind the border's corner
+bas_paint_old:
+                ld      de,0
+bas_paint_count:
+                ld      a,c
+                pop     bc
+                or      c
+                ld      b,d
+                ld      c,e
+                pop     hl
+                pop     de
+                scf
+                ret
+
+; SCANR. Z: no run. Else CLOC = its first pixel, IY = the length, C = 0: it had the colour already, DE = the pixels left
+; to look at, below 0 when the run is longer, and HL = where they are
+bas_paint_scan:
+                call    scanr_sub
+                ld      (SKPCNT),de
+                ld      (MOVCNT),hl
+                ld      a,c
+                ld      (RTPROG),a
+                ld      a,h
+                or      l
+                ret     z
+                push    hl
+                pop     iy
+                ex      de,hl
+                or      a
+                sbc     hl,de
+                ex      de,hl
+                ld      hl,(CSAVEA)
+                push    hl
+                ld      hl,(CLOC)
+                ex      (sp),hl
+                ld      (CLOC),hl
+                pop     hl
+                ld      (CSAVEA),hl
+                or      1
+                ret
+
+; BC = the row ahead, or the one it came from, and the way there. C-flag clear: not on the screen
+bas_paint_ahead:
+                push    ix
+                pop     bc
+                jr      bas_paint_way
+bas_paint_behind:
+                push    ix
+                pop     bc
+                xor     a
+                sub     c
+                ld      c,a
+bas_paint_way:
+                ld      a,b
+                add     a,c
+                ld      b,a
+                cp      212
+                ret
+
+; The stretch CLOC, IY in row BC goes on the stack. HL and DE are kept; BC and the other HL are lost.
+bas_paint_push:
+                exx
+                pop     hl
+                exx
+                push    bc
+                ld      bc,(CLOC)
+                push    bc
+                push    iy
+                exx
+                push    hl
+                exx
+                ret
 
 ; [,[colour]] at HL: ATRBYT, from A when none is given; HL behind it
 bas_draw_colour:

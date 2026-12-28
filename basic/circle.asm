@@ -124,11 +124,6 @@ gr_c_draw:
 
     IF CIRCLE_PART = 4
 gr_c_step:
-                ld      h,b
-                ld      l,c
-                or      a
-                sbc     hl,de
-                jp      m,pop_exec       ; past the eighth
                 push    bc
                 push    de
                 ; x dots along from each of the four axes: (y,-x), counted x
@@ -149,9 +144,14 @@ gr_c_step:
                 call    gr_c_four
                 pop     de
                 pop     bc
-                ld      hl,(CRCSUM)
-                ld      a,h
                 inc     de                  ; the next x
+                ld      h,b
+                ld      l,c
+                or      a
+                sbc     hl,de
+                jp      m,pop_exec          ; past the eighth. Before y's step: the last x can be y + 1, and then a radius
+                ld      hl,(CRCSUM)         ; at its count is drawn a second time, a dot beside the first
+                ld      a,h
                 add     hl,de
                 add     hl,de
                 inc     hl
@@ -275,7 +275,7 @@ gr_c_pixels:
                 ex      de,hl
 gr_cl_low:
                 call    gr_pos              ; GXPOS, GYPOS: the lower end, at equal height the dot (evidence/circgrp1_probe.out)
-                jp      gr_seg
+                jp      gr_s_down           ; at equal height from the centre, or DRAW's last point
     ENDIF
 
     IF CIRCLE_PART = 8

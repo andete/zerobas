@@ -40,6 +40,8 @@ Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the 
 
 **On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xgfx3.out](../../evidence/AE_trall/xgfx3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
+In `SCREEN 10` and `11` of the MSX2+ the call sets the stored operation, `LOGOPR` (`$FB02`), to 0.
+
 ## Not measured
 
 - A colour byte whose two nibbles are equal measured once (case 66: the bit is cleared, so
