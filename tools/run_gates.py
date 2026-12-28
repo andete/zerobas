@@ -7,7 +7,7 @@ slots.
 The static tier is the checks that read tracked files and the built ROMs: the citation and wall checks, the
 generators' freshness, the unit tests, the spec pages' live rules. It is one of the three runs of the test
 apparatus (docs/dev-workflow.md): GitHub CI runs it on every push (minus the checks that need a reference ROM,
-named by --exclude in .github/workflows/ci.yml), and tools/morning.py runs all of it on the author's Mac. The
+named by --exclude in .github/workflows/ci.yml), and tools/morning.py runs those few on the author's Mac. The
 emulator suites are not here: ci.yml replays the recorded ones, tests/morning-local.txt lists the rest.
 
 Parallel running is safe because the harness is (the emulated-time watchdog in probes/lib/omsx_repl.py and the

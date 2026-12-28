@@ -49,6 +49,8 @@ GENERATORS = [
      "docs/ram-map.md", ("write", ["tools/ram_map.py", "--doc"])),
     ("tool-index", re.compile(r"^(Makefile|docs/tools\.md|tools/[^/]+\.py|tools/git-hooks/.+|(probes|tests)/.+\.py)$"),
      "docs/tools.md", ("write", ["tools/tool_index.py", "--write"])),
+    # last: it lists every tracked file that cites an evidence file, the pages above too
+    ("evidence-index", re.compile(r"."), "evidence/INDEX.tsv", ("write", ["tools/evidence_index.py", "--write"])),
 ]
 
 

@@ -82,6 +82,14 @@ check(any("no -acceptance" in x for x in mp(manual={"gone-acceptance": "x"})),
       "NEGATIVE: a manual entry naming no target is reported")
 check(any("parse broke" in x for x in mp(static=set())),
       "NEGATIVE: an empty parse refuses instead of reporting")
+check(M.static_left_out("  SPEC_LIVE_SKIP=a_rules.py,b_rules.py \\\n  run_gates.py --jobs 4 \\\n  --exclude x-check,y-check\n")
+      == (["x-check", "y-check"], ["a_rules.py", "b_rules.py"]), "static_left_out reads what GitHub's static job leaves out")
+units, rules = M.static_left_out()
+check(units and rules and set(units) <= M.static_units() and all(os.path.isfile(os.path.join(M.ROOT, "probes/bios/spec", r)) for r in rules),
+      f"every check ci.yml leaves out exists: {units + rules}")
+check([bool(M.verify_due(*x)) for x in (({}, "a", 0), ({"openmsx": "b", "time": 0}, "a", 0), ({"openmsx": "a", "time": 0}, "a", 86400 * 29),
+                                         ({"openmsx": "a", "time": 0}, "a", 86400 * 31))] == [True, True, False, True],
+      "the recorded answers are compared again for another openMSX and after 30 days, and not before")
 check(M.static_units('STATIC = """a-check b-check"""\nPOSTCHECKS = ["c-check"]\n') == {"a-check", "b-check", "c-check"},
       "static_units reads the STATIC blob and the POSTCHECKS list")
 check(M.manual_suites("# c\nx-acceptance  # why\n\ny-check\n") == {"x-acceptance": "why", "y-check": ""},

@@ -124,9 +124,10 @@ costs a question.
   closed by a slice aiming at something else, and nothing re-reads the list.
 - *(Joost 2026-12-13)* **The test apparatus is three runs.** The pre-commit hook; GitHub CI on every push (build,
   unit tests, citations, the static tier, the recorded suites replayed); and `make morning` on the author's Mac on
-  work-day mornings (the CI suites live in verify mode, `tests/morning-local.txt`, the whole static tier, the knives,
-  the tape corpus and the tier sheet when the ROM moved, `kwtime` / `kwram` daily). The scoped and full tiers, the
-  planner and the gate worktree are retired. [`spec-gateskip.md`](spec-gateskip.md).
+  work-day mornings (`tests/morning-local.txt`, the knives, the tape corpus and the tier sheet when the ROM moved, `kwtime` /
+  `kwram` daily). The scoped and full tiers, the planner and the gate worktree are retired. [`spec-gateskip.md`](spec-gateskip.md).
+- *(Joost 2026-12-28)* **What GitHub runs isn't run here**, not before a push either: that a mistake sometimes reaches GitHub *"is the
+  whole purpose of a CI"*. `tools/ship.py` commits and pushes; the morning run has only what GitHub can't run.
 - *(Joost 2026-10-09)* **Only Joost reverses a ruling.** When work points at reversing one, put it to him and change
   nothing meanwhile (D-CASTYPE once reversed a 2026-09-27 ruling unasked).
 - *(Joost 2026-12-07)* **A byte-identical ROM needs no gate** (*"if we get a byte-identical rom, why run any gate

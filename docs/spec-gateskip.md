@@ -6,9 +6,19 @@ The test apparatus is three runs. Each one has a command and a place it runs; no
 |---|---|---|
 | the pre-commit hook (`tools/precommit_bookkeeping.py`) | every commit | the bookkeeping checks that take seconds: citations, TODO markers, tool index, generated sheets |
 | GitHub CI (`.github/workflows/ci.yml`) | every push | `linux`: build, unit tests, citations. `static`: the static tier minus the checks that need a reference ROM (the `--exclude` list in the file). `recorded-a` and `recorded-b`: the emulator suites replayed from `tests/recorded/`, no reference ROM needed. `windows` and `macos`: build only. A nightly job packages. |
-| the morning run (`make morning`, `tools/morning.py`) | work-day mornings, on the author's Mac | the CI suites live in verify mode (each reference machine really booted, its answer compared with the recorded one); the suites of `tests/morning-local.txt` live; the whole static tier; the knives, the tape corpus and the tier sheet when the built ROMs moved; `kwtime` / `kwram` when their pins are a day old |
+| the morning run (`make morning`, `tools/morning.py`) | work-day mornings, on the author's Mac | what GitHub can't: the suites of `tests/morning-local.txt`; the static checks GitHub's job leaves out; the knives, the tape corpus and the tier sheet when the built ROMs moved; `kwtime` / `kwram` when their pins are a day old. The recorded answers are compared with the real machines when openMSX is another build, or after 30 days |
 
 A single suite is `make <name>-acceptance`. The morning run reports; it pushes and commits nothing.
+
+**What GitHub runs isn't run here.** A mistake that reaches GitHub turns its run red, and the next commit repairs it: that is what the run is for.
+Before a push there is only the hook, and the one test of the thing being changed.
+
+```sh
+python3 tools/ship.py -F message.txt FILE...   # commit, push
+python3 tools/ship.py --local [SUITE...]       # after the push: what GitHub can't run, on that commit, in a copy of its own
+```
+
+`ship.py --local` refuses a suite that is in `ci.yml`.
 
 ## The static tier (`tools/run_gates.py`)
 
@@ -54,4 +64,4 @@ tier is advice for a local run; the proof is not enforced by anything but this c
 The static tier and the morning run set `ZEROBAS_REFCACHE=refs`: a reference machine's reading may come from the
 cache (`docs/spec-refcache.md`), a zerobas machine is always measured. The recorded answers
 (`probes/lib/recorded.py`, `tests/recorded/`) are the permanent form of the reference readings: CI replays them,
-the morning run verifies them against the real machines.
+the morning run compares them with the real machines now and then.

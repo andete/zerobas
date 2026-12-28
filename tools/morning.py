@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The morning run: everything the author's Mac can check that GitHub cannot, in one command.
 
-    python3 tools/morning.py [--only SUITE,...] [--no-knives] [--no-sweeps] [--no-static] [--dry-run] [--jobs N]
+    python3 tools/morning.py [--only SUITE,...] [--verify] [--no-knives] [--no-sweeps] [--no-static] [--dry-run] [--jobs N]
+    python3 tools/morning.py --local [--only SUITE,...]      # step 3 alone (after a push: tools/ship.py --local)
     make morning [MORNING_ARGS="--only prec-acceptance --no-knives"]
 
 Nothing is pushed or committed; the run reports. The three runs of the test apparatus are the commit hook, the
@@ -12,12 +13,12 @@ one, which has what GitHub lacks: the reference machines, the tape corpus and an
 
 What it does, in order:
   1. builds the ROMs, installs the machines and builds the test disks;
-  2. the suites of .github/workflows/ci.yml's recorded-a / recorded-b steps with ZEROBAS_RECORDED=verify: each
-     reference machine is booted for real and its answer compared with the recorded one (probes/lib/recorded.py).
-     A DIFFERS is red; a NOT RECORDED is listed;
+  2. when openMSX is another build than at the last green time, or that is over 30 days ago: the suites of
+     .github/workflows/ci.yml's recorded-a / recorded-b steps with ZEROBAS_RECORDED=verify: each reference machine is
+     booted for real and its answer compared with the recorded one (probes/lib/recorded.py). A DIFFERS is red; a
+     NOT RECORDED is listed. The answers are constants of the reference ROMs, so more often tells nothing;
   3. the suites of tests/morning-local.txt (those that cannot run on GitHub), live;
-  3b. the static tier (tools/run_gates.py), all of it (GitHub's `static` job leaves out the checks that need a
-      reference ROM);
+  3b. the static checks GitHub's `static` job leaves out (its --exclude and SPEC_LIVE_SKIP), and no others;
      2 and 3 share one pool of --jobs (default 4) make runs, each with a log of its own;
   4. the knives (kwknife --all, --allfn), the tape corpus ($TAPECORPUS_DIR) and the tier sheet, when the built
      ROMs differ from the last knifed ones (the key and stamp tools/gate_wt.py keeps);
@@ -61,6 +62,8 @@ SLOW_PIN_KEEP = "scratch/gate_pins"       # the kept copy of the kwtime / kwram 
 MANUAL_LIST = os.path.join(ROOT, "tests", "manual-suites.txt")
 RUN_GATES = os.path.join(ROOT, "tools", "run_gates.py")
 SUITE_TIMEOUT = 3600
+VERIFY_STAMP = "scratch/gate_pins/verify.json"   # the last green verify: the openMSX build and the time
+VERIFY_DAYS = 30.0
 
 
 # --- the suite lists -------------------------------------------------------------------------------------------
@@ -157,6 +160,16 @@ def static_units(src: str | None = None) -> set[str]:
     if m:
         out |= {a or b for a, b in re.findall(r'"([^"]+)"|\'([^\']+)\'', m.group(1))}
     return out
+
+
+def static_left_out(text: str | None = None) -> tuple[list[str], list[str]]:
+    """What GitHub's static job leaves out: (the units of run_gates.py --exclude, the rule files of SPEC_LIVE_SKIP)."""
+    if text is None:
+        with open(CI_YML, encoding="utf-8") as fh:
+            text = fh.read()
+    units = re.search(r"--exclude\s+([\w,-]+)", text)
+    rules = re.search(r"SPEC_LIVE_SKIP=([\w.,-]+)", text)
+    return (units.group(1).split(",") if units else [], rules.group(1).split(",") if rules else [])
 
 
 POLICED = ("-acceptance", "-check")
@@ -274,6 +287,30 @@ def read_pin_age(name: str, now: float | None = None):
         return None
 
 
+def openmsx_build() -> str:
+    """The openMSX program's hash: another build can read a machine differently."""
+    with open(os.path.realpath(omsx_preflight.find_omsx()), "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def verify_due(last: dict, build: str, now: float) -> str:
+    """Why the recorded answers are compared with the real machines now, or ''."""
+    if not last:
+        return "no green comparison on record"
+    if last.get("openmsx") != build:
+        return "openMSX is another build"
+    age = (now - last.get("time", 0)) / 86400
+    return f"the last green one is {age:.0f} days old" if age >= VERIFY_DAYS else ""
+
+
+def verify_state() -> dict:
+    try:
+        with open(os.path.join(ROOT, VERIFY_STAMP)) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
 def knife_state() -> tuple[str, dict]:
     """(current knife key or '' when nothing is built, the last passing run's stamp)"""
     import gate_wt
@@ -299,9 +336,12 @@ def plan(a) -> dict:
     if unknown:
         sys.exit(f"morning: --only names no suite of ci.yml or tests/morning-local.txt: {' '.join(unknown)}")
     pick = (lambda n: n in only) if only else (lambda n: True)
-    p = {"ci": [n for n in ci if pick(n)],
+    why = ("named" if only else "asked for" if a.verify else
+           "" if a.local else verify_due(verify_state(), openmsx_build(), time.time()))
+    p = {"ci": [n for n in ci if pick(n)] if why and not a.local else [], "verify_why": why,
          "local": [(n, w, r) for n, w, r in local if pick(n)],
-         "knives": not a.no_knives, "sweeps": not a.no_sweeps, "static": not a.no_static}
+         "knives": not a.no_knives and not a.local, "sweeps": not a.no_sweeps and not a.local,
+         "static": not a.no_static and not a.local}
     p["knife_key"], p["knife_last"] = knife_state() if p["knives"] else ("", {})
     p["pins"] = {n: read_pin_age(n) for n in SLOW_SWEEPS} if p["sweeps"] else {}
     return p
@@ -327,14 +367,16 @@ def describe(p, a) -> list[str]:
     nci, nloc = len(p["ci"]), len(p["local"])
     out = [f"morning plan ({'linked worktree: private openMSX home' if is_linked_worktree() else 'main checkout: normal share'})",
            "  1. build: make -s machines basic-reloc test-dsk",
-           f"  2. {nci} CI suite(s) verified against tests/recorded (ZEROBAS_RECORDED=verify), {a.jobs} at a time",
+           f"  2. {nci} CI suite(s) verified against tests/recorded (ZEROBAS_RECORDED=verify), {a.jobs} at a time"
+           + (f": {p['verify_why']}" if nci else " (compared under 30 days ago, with this openMSX)" if not a.local else ""),
            f"  3. {nloc} local suite(s) live (tests/morning-local.txt), in the same pool"]
     if nci <= 8:
         out.append(f"     CI: {' '.join(p['ci']) or '-'}")
     if nloc <= 8:
         out.append(f"     local: {' '.join(n for n, _w, _r in p['local']) or '-'}")
-    out.append("  3b. the static tier (tools/run_gates.py), every check, including those GitHub leaves out"
-               if p["static"] else "  3b. static tier: SKIPPED (--no-static)")
+    units, rules = static_left_out()
+    out.append(f"  3b. the static checks GitHub leaves out: {' '.join(units + rules)}"
+               if p["static"] else "  3b. static checks: SKIPPED")
     run_k, why = knives_decision(p)
     out.append(f"  4. {why}")
     if run_k:
@@ -363,7 +405,9 @@ def main() -> int:
     ap.add_argument("--only", default="", help="comma-separated suites (ci.yml or tests/morning-local.txt names)")
     ap.add_argument("--no-knives", action="store_true")
     ap.add_argument("--no-sweeps", action="store_true")
-    ap.add_argument("--no-static", action="store_true", help="leave out the static tier")
+    ap.add_argument("--no-static", action="store_true", help="leave out the static checks")
+    ap.add_argument("--local", action="store_true", help="only the suites of tests/morning-local.txt")
+    ap.add_argument("--verify", action="store_true", help="compare every recorded answer with the real machine, due or not")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and stop")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=SUITE_TIMEOUT, help="seconds a single suite may take")
@@ -460,17 +504,22 @@ def main() -> int:
         red.append(f"{differs} DIFFERS")
 
     extra: list[str] = []
-    # 3b. the static tier, all of it: GitHub runs it too, but leaves out the checks that need a reference ROM
-    # or read differently on its older openMSX (the `static` job in ci.yml says which)
-    if p["static"]:
-        rc_, s_ = run_logged(["python3", "-u", "tools/run_gates.py"], env,
-                             os.path.join(log_dir, "static-tier.log"), None)
-        extra.append(f"static tier: rc={rc_} ({s_:.0f} s, log logs/static-tier.log)")
+    if len(p["ci"]) == len(ci_suites()) and not differs and not any(k == "ci" and r_ for r_, _s, k in results.values()):
+        os.makedirs(os.path.dirname(os.path.join(ROOT, VERIFY_STAMP)), exist_ok=True)
+        with open(os.path.join(ROOT, VERIFY_STAMP), "w") as fh:
+            json.dump({"openmsx": openmsx_build(), "time": time.time()}, fh)
+    # 3b. the static checks GitHub leaves out: they need a reference ROM or a pin of this Mac, or read differently on
+    # its older openMSX. The rest of the tier runs there on every push. tiers-md-check reads the knives' pins: after them.
+    units, rules = static_left_out() if p["static"] else ([], [])
+    for u in [u for u in units if u != "tiers-md-check"] + (["spec-live"] if rules else []):
+        argv = ["python3", "-u", "tools/spec_live.py", *[f"probes/bios/spec/{x}" for x in rules]] if u == "spec-live" else ["make", "-s", u]
+        rc_, s_ = run_logged(argv, env, os.path.join(log_dir, u + ".log"), None)
+        extra.append(f"{u}: rc={rc_} ({s_:.0f} s, log logs/{u}.log)")
         say(extra[-1])
         if rc_:
-            red.append("static tier")
-    else:
-        extra.append("static tier: SKIPPED (--no-static)")
+            red.append(u)
+    if not p["static"]:
+        extra.append("static checks: SKIPPED")
     # 4. knives, tape corpus, tier sheet
     run_k, why = knives_decision(p)
     extra.append(why)
