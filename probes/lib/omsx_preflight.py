@@ -317,26 +317,21 @@ def preflight(machine: str, *, files: list[str] = ()) -> None:
     _checked[machine] = None
 
 
-_STARTED = []
+def _log_line(line: str) -> None:
+    with open(os.environ["ZEROBAS_LAUNCH_LOG"], "a", encoding="utf-8") as f:
+        f.write(line + "\n")
 
 
-def _log_start(path: str) -> None:
-    """For ZEROBAS_LAUNCH_LOG: a line `start SCRIPT` for each emulator, and when the script ends `end SCRIPT wall user system` in seconds."""
-    name = os.path.basename(sys.argv[0] or "-")
+def _log_end(t0: float) -> None:
+    import resource
+    u = [resource.getrusage(x) for x in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
+    _log_line(f"end {os.path.basename(sys.argv[0] or '-')} {time.time() - t0:.1f} {sum(x.ru_utime for x in u):.1f} {sum(x.ru_stime for x in u):.1f}")
 
-    def write(line: str) -> None:
-        with open(path, "a", encoding="utf-8") as f:
-            f.write(line + "\n")
 
-    def end(t0: float = time.time()) -> None:
-        import resource
-        u = [resource.getrusage(x) for x in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
-        write(f"end {name} {time.time() - t0:.1f} {sum(x.ru_utime for x in u):.1f} {sum(x.ru_stime for x in u):.1f}")
-
-    if not _STARTED:
-        _STARTED.append(True)
-        atexit.register(end)
-    write(f"start {name}")
+# For tools/launch_report.py: a line `start SCRIPT` for each emulator, and at the script's end `end SCRIPT wall user system` in seconds.
+# Registered here and not at the first start: that may happen in a process of a pool, which ends without its exit handlers.
+if os.environ.get("ZEROBAS_LAUNCH_LOG"):
+    atexit.register(_log_end, time.time())
 
 
 def guarded(cmd):
@@ -376,7 +371,7 @@ def guarded(cmd):
     if is_emu:
         cmd = known_state(cmd)
         if os.environ.get("ZEROBAS_LAUNCH_LOG"):
-            _log_start(os.environ["ZEROBAS_LAUNCH_LOG"])
+            _log_line("start " + os.path.basename(sys.argv[0] or "-"))
     # With ZEROBAS_EMU_SLOTS=N every emulator holds one of N host-wide slots while
     # it runs (probes/lib/emu_slot.py: flock + exec, same pid). Unset: argv unchanged.
     if slots:

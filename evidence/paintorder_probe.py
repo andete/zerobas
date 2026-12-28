@@ -48,7 +48,7 @@ def run(machine, part, parts):
         pro += 'debug set_bp 0x%04X {[pc_in_slot 0]} { at %s }\n' % (a, n)
     mine = [i for i in range(len(T)) if i % parts == part]
     progs = [("stored", ["CLEAR200,&HDFFF:COLOR15,4,4", f"SCREEN{T[i][0]}:{T[i][1]}", f"POKE&HE002,{i}:POKE&HE000,1", T[i][2], 'POKE&HE000,2:SCREEN0:PRINT"T=1"']) for i in mine]
-    omsx_repl.run_cases(machine, progs, batch=False, step=40.0, prologue=(pro,))
+    omsx_repl.run_cases(machine, progs, batch=False, step=40.0, prologue=(pro,), sentinel=(0xE000, 2), sentinel_capture=True)
     got = {}
     for x in open(log):
         i, _, r = x.rstrip("\n").partition(" ")

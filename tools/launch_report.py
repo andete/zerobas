@@ -6,8 +6,8 @@
     ZEROBAS_LAUNCH_LOG=FILE make SUITE...
     python3 tools/launch_report.py FILE [HOW-MANY]
 
-A line per script: the seconds of processor time (its emulators included), how much of that was the system's, the seconds from its first start of
-an emulator to its end, and the number of starts. A script that runs several times is added up. probes/lib/omsx_preflight.py writes the log.
+A line per script: the seconds of processor time (its emulators included), how much of that was the system's, the seconds it ran
+(waiting included), and the number of starts. A script that runs several times is added up. probes/lib/omsx_preflight.py writes the log.
 """
 import collections
 import sys

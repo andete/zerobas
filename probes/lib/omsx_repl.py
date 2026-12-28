@@ -197,6 +197,10 @@ SCR_LEN = COLS * ROWS
 # which is why it is not done.
 ECHO_GAP = 0.8
 
+# The most emulated seconds a program line of a stored case waits for the next one. `step` is also the time a case
+# gets after RUN, so a case with step=60 waited a minute after each of its lines.
+LINE_GAP = 2.0
+
 
 def echo_guard_on() -> bool:
     """False when `ZEROBAS_ECHOGUARD=off`: emission and judgement are skipped and
@@ -563,7 +567,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
         # so a late fallback would overwrite the sentinel's reading.
         pre += [f"set ::__cap({i}) 0" for i in range(len(cases))]
 
-    def emit(t: float, s: str) -> float:
+    def emit(t: float, s: str, step: float = step) -> float:
         """Schedule injection of one CR-terminated line `s` at/after time `t`;
         return the next free time. A line longer than the 40-byte KEYBUF cap is
         chunked into <=MAX_DIRECT pieces written with no CR until the last; the
@@ -650,7 +654,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
             t = emit(t, r)
         if mode == "stored":
             for ln in [f"{10 * (i + 1)} {ln}" for i, ln in enumerate(lines)]:
-                t = emit(t, ln)
+                t = emit(t, ln, min(step, LINE_GAP))
             # Ask the machine what it actually stored, just before RUN
             # (docs/spec-probe-delivery.md §3.2). Before RUN, so a case whose own
             # program calls NEW/CLEAR cannot erase the evidence; before the capture, so
@@ -680,7 +684,8 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
         t_run = last_inj[0]
         # `step` is the inter-line injection spacing that guarantees the previous chunk
         # was consumed (the drained-buffer property the injection scheme rests on);
-        # `run_gap` is the separate RUN->capture completion budget. Keeping them apart
+        # `run_gap` is the separate RUN->capture completion budget, and the lines of a
+        # stored program wait LINE_GAP at most. Keeping them apart
         # stops a phase that needs a long completion budget paying it on every typed
         # line: a graphics PAINT case would otherwise buy 6 slots x 90 = 540 emulated
         # seconds to cover one 46-second fill. Measured on a bounded PAINT case, capture

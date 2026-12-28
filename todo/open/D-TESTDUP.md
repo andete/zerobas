@@ -22,3 +22,5 @@
          through 128 KB of video memory for every case. The emulator fills it now and skips what did not change (`@hostvram`): 695 -> 365 s of processor time here,
          23 of 31 recorded answers byte for byte the same; in the other 8 only a sum changed that `xsc10` and `xyjk` had counted one byte late. `xyjk` is still the
          most expensive one.
+         The driver (`probes/lib/omsx_repl.py`) let every typed line of a stored program wait as long as the program may run: with `step=60` a minute a line. A
+         program line waits 2 s at most now (`LINE_GAP`). Processor time here: `mclread` 277 -> 26 s, `paintorder` 272 -> 56 s, `paintmem` 481 -> 55 s, same answers.
