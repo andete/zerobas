@@ -203,8 +203,8 @@ LINE_GAP = 1.0
 
 # The timetable run early: the same events in the same order, each at its planned distance from the one before, or as soon
 # as BASIC has waited READY_FOR emulated seconds for a key. It waits when CHGET was called (its hook H.CHGE, $FDC2) with
-# an empty key buffer (GETPNT = PUTPNT) in direct mode (CURLIN $FFFF). Only on our own machines: the originals' answers
-# are recorded. ZEROBAS_EARLY=0 keeps the timetable everywhere.
+# an empty key buffer (GETPNT = PUTPNT) in direct mode (CURLIN $FFFF), and no PLAY music sounds on (MUSICF $FB3F). Only
+# on our own machines: the originals' answers are recorded. ZEROBAS_EARLY=0 keeps the timetable everywhere.
 READY_FOR = 0.1
 EARLY_TCL = r"""
 set ::__k 0; set ::__w 0; set ::__wt 0; set ::__hard 0
@@ -220,7 +220,7 @@ proc __next {} {
   __go }
 proc __go {} {
   set n [machine_info time]; set left [expr {$::__due - $n}]
-  if {$left < 0.001 || ($::__w && $n - $::__wt >= @READY@ && $n >= $::__hard && [__idle])} { __next; return }
+  if {$left < 0.001 || ($::__w && $n - $::__wt >= @READY@ && $n >= $::__hard && [debug read memory 0xFB3F] == 0 && [__idle])} { __next; return }
   after time [expr {$left < 0.05 ? $left : 0.05}] __go }
 set ::__due [lindex $::__evt 0]
 __go

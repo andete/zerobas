@@ -28,6 +28,8 @@
          Compare processor time (`tools/launch_report.py`), not a job's minutes: those differ by a factor of two between GitHub's machines. recorded-a: 2,181 ->
          1,437 s with the 2 s lines.
          The driver typed by a timetable, whatever the machine was doing. On our own machines it now goes on as soon as BASIC waits for a key: direct mode (`CURLIN`
-         $FFFF), an empty key buffer and a call of `H.CHGE` ($FDC2) since the last key (`EARLY_TCL`). The timetable stays as the upper limit, for the originals, and for
+         $FFFF), an empty key buffer, no `PLAY` music sounding on (`MUSICF` $FB3F) and a call of `H.CHGE` ($FDC2) since the last key (`EARLY_TCL`). The timetable stays as the upper limit, for the originals, and for
          cases that hold a key, read their timings or have a clock of their own; `ZEROBAS_EARLY=0` gives it back everywhere. `idioms`: 219 -> 142 s, five small cases in
          one start 0.52 -> 0.14 s, the same answers.
+         Compared on GitHub's own output, every suite, before and after: the same answers but for the sweep's `PLAY` rows, which were typed into the music of the row
+         before; that is why `MUSICF` counts. The keyword sweep, four generations: 593 -> 95 s of processor time.
