@@ -2950,6 +2950,11 @@ seqmix-acceptance: machines disk/empty720.dsk
 allocorder-acceptance: machines $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/allocorder_acceptance.py
 
+# --- station-check: cases that share one openMSX see nothing of each other, and one that goes wrong harms no other ---
+.PHONY: station-check
+station-check: machines
+	python3 probes/lib/station_check.py
+
 # --- msxrun-check: the launcher the tests share types what it is given, waits as long as it should and says what went wrong ---
 .PHONY: msxrun-check
 msxrun-check: machines

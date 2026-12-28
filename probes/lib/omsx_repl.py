@@ -97,6 +97,7 @@ from omsx_run import find_omsx  # reuse headless-binary discovery
 import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.dirname(_zbo.path.abspath(__file__)))
 import omsx_preflight  # noqa: E402
+import station  # noqa: E402  -- one openMSX for many cases
 import provenance  # noqa: E402  -- the header a probe's stdout starts with (stamped once per process)
 # Imported for its side effect: it establishes the project temp root (`/tmp/zerobas`),
 # see probes/lib/probe_tmp.py. It is imported here, at a chokepoint every probe reaches,
@@ -1218,10 +1219,11 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
         # Comparing raw screens will still differ by 2 characters, by construction, and
         # that is not a defect.
     binary = find_omsx(omsx)
-    out = tempfile.NamedTemporaryFile(suffix=".txt", prefix="repl_", delete=False).name
+    own = tempfile.mkdtemp(prefix="repl_")      # everything of this run; the temp root itself can hold thousands of names
+    out = own + "/out.txt"
     tcl = out + ".tcl"
     hb = out + ".hb"                     # emulated-time heartbeat (parallel-safety)
-    # Every temp name in this function is `out` or `out + <suffix>`, and all are swept
+    # Every temp name in this function is in the folder `own`, which goes
     # in the `finally` below, so a raise anywhere in between leaks nothing. One raises
     # by design: `omsx_preflight.guarded()` refuses a bad machine at the `Popen` call,
     # after the Tcl has been written. Sweep, do not enumerate: the same class as the
@@ -1230,6 +1232,13 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
         ready, first = START.get(machine, (boot, ()))
         boot = max(boot, ready)
         slots: list[tuple[int, str]] = []
+        early = settle_out is None and _may_be_early(machine, cases, prologue, holds, settle_n, sentinel, sentinel_capture, watch_values)
+        # one openMSX for many cases (station.py); from BASIC's first prompt when the machine's start has nothing to read
+        shared = (early and not (prologue or cart or cassette) and os.environ.get("ZEROBAS_STATION", "1") != "0"
+                  and not os.environ.get("ZEROBAS_EMU_SLOTS") and not omsx_preflight._wants_date_answer(machine, bool(diska)))
+        at_prompt = shared and "_DISK" not in machine
+        if at_prompt:
+            boot = 0.1
         with open(tcl, "w") as f:
             f.write(_tcl(out, cases, boot, step, cap_gap, reset, capture,
                          holds, hold_secs, prologue, slots,
@@ -1237,7 +1246,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
                          settle_n=settle_n, sentinel=sentinel, run_gap=run_gap,
                          sentinel_capture=sentinel_capture,
                          watch_values=watch_values,
-                         early=settle_out is None and _may_be_early(machine, cases, prologue, holds, settle_n, sentinel, sentinel_capture, watch_values),
+                         early=early,
                          boot_lines=(("",) if diska else ()) + first))
         for p in (out, hb):
             if os.path.exists(p):
@@ -1287,9 +1296,12 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
         # `tools/run_gates.py` turned every one green and printed "FLAKE"; a row that
         # wedges for a real reason is indistinguishable from that. See `_why_missing`.
         err = out + ".err"
-        with open(err, "w") as ef:
-            proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=ef,
-                                    stderr=subprocess.STDOUT, start_new_session=True)
+        if shared:
+            proc = station.start(binary, machine, settings, tcl, diska_mount, err, at_prompt)
+        else:
+            with open(err, "w") as ef:
+                proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=ef,
+                                        stderr=subprocess.STDOUT, start_new_session=True)
         # Emulated-time watchdog (docs/spec-probe-emutime-watchdog.md). openMSX runs
         # `throttle off`, so wall-time to reach a scheduled capture is
         # host-speed-dependent, and a fixed wall deadline SIGKILLs slow/contended (or
@@ -1458,10 +1470,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
         return ([caps.get(i) for i in range(len(cases))], delivered,
                 echo_verdicts(slots, echoes))
     finally:
-        # by glob, so a suffix added later is covered without editing this line.
-        for _p in glob.glob(out + "*"):
-            _rm(_p)
-        _rm(out)
+        shutil.rmtree(own, ignore_errors=True)
 
 
 # --- the stored-program delivery oracle --------------------------------------

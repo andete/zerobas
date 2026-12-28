@@ -56,6 +56,15 @@ Leave out `set sound_driver null`: it makes a long run about a third slower on a
 device, so `lib/psgtrace.py` and recording to a cassette don't need one. A test that is meant to be seen or heard sets `SDL_VIDEO_DRIVER` or
 `SDL_AUDIO_DRIVER` itself; ask first, it takes over somebody's screen.
 
+## One openMSX for many cases
+
+`omsx_repl.run_cases` gives every case a machine as it is just after switching on, but not an openMSX of its own: for zerobas machines it goes back
+to a saved state in one that is already running (`lib/station.py`), which costs 2 to 4 ms instead of 80. A case with a cartridge, a tape, held keys or
+its own Tcl still gets its own openMSX, and so do the original machines. `ZEROBAS_STATION=0` starts one for every case; use it when a case behaves
+strangely. `make station-check` tests that nothing of one case is left for the next.
+
+When you compare two runs of zerobas, set `ZEROBAS_REFCACHE=refs`. Without it the second run gets the stored answers of the first.
+
 ## Running
 
 ```sh

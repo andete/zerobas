@@ -49,3 +49,7 @@
          cases stay in memory) and `tier_table` (42 -> 10 s), which ran alone before everything else and don't need to any more. 6:03 -> 3:45.
          `screensweep` wrote 128 KB of video memory to a file after each of 4,378 statements, 17 of the 33 ms a statement took. The emulator compresses it first
          (`zlib compress`) and keeps one file: 2.9 -> 1.1 s a group.
+         One openMSX for many cases (`probes/lib/station.py`): going back to a saved state costs 2 to 4 ms, a start 80. `run_cases` uses it for our own machines, so
+         every case still gets a fresh machine and no rows have to be merged. `idioms`, 503 starts here: 101 -> 45 s of processor time, 17.8 -> 6.7 s, the same
+         answers. `make station-check` plants nothing itself; with the "go back" line taken out, four of its nine checks fail.
+         At the end of a case `omsx_repl` listed the whole temp folder, 16,000 names here, to find its own files; each run has a folder of its own now.
