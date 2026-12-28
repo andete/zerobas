@@ -68,8 +68,10 @@ proc look {} {
 after time 3 look
 after time 900 { puts $::o "X step $::n [get_screen]"; close $::o; exit }
 """
-# the clock chip, block 0: 1987-04-05 14:23:46
-CLOCKPROG = ["1 DATA6,4,3,2,4,1,5,5,0,6,0,7,0", "2 OUT180,13:OUT181,0:FORI=0TO12:READA", "3 OUT180,I:OUT181,A:NEXT"]
+# The clock chip, block 0: 1987-04-05 14:23:46, as register,value. The tens go first and the day before the month: the chip rolls over
+# at once at an hour 24 or a month 16, which the other order makes of some times of the day and the year.
+CLOCKPROG = ["1 DATA5,1,4,4,3,2,2,3,1,4,0,6", "2 DATA6,5,8,0,7,5,10,0,9,4,12,0,11,7", "3 OUT180,13:OUT181,0:FORI=0TO12",
+             "4 READR,A:OUT180,R:OUT181,A:NEXT"]
 
 
 class Slack:
