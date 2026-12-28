@@ -39,7 +39,7 @@ The file name is a string expression and may carry a device (`"A:X.BAS"`,
 - **The file gets the date and time** of the clock chip, on a machine that has one. Without it the date is 1984-01-01, or what was typed at the start.
 - **No wildcards**: a `*` or `?` in the name is `Bad file name` (56).
 - **Other devices.** `SAVE "LPT:"` prints the listing on the printer and `SAVE "CRT:"` lists it on the screen. `SAVE "GRP:"` is `Illegal function call`.
-- **Disk faults are reported**: a full disk is `Disk full` (66), a
+- **Disk faults are reported**: a full disk is `Disk full` (66), a disk with 112 files `Too many files` (67), a
   write-protected one `Disk write protected` (68).
 - **Open files are safe.** A `SAVE` with a data file open saves, and a
   `SAVE ,A` between two `PRINT #1`s leaves channel 1's file whole.
@@ -55,6 +55,7 @@ The file name is a string expression and may carry a device (`"A:X.BAS"`,
 | a drive that does not exist (`SAVE "Q:X.BAS"`) | 62 `Bad drive name` |
 | anything after the name but `,A` | 2 `Syntax error` |
 | the disk is full | 66 `Disk full` |
+| the disk holds 112 files already | 67 `Too many files` |
 | the disk is write-protected | 68 `Disk write protected` |
 | a drive name on a machine without a disk ROM | 56 `Bad file name` |
 

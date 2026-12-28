@@ -2638,6 +2638,11 @@ basicrom-acceptance: machines
 filecells-acceptance: machines
 	python3 -u evidence/filecells_probe.py --check $(MACHINE_DISK)
 
+# --- disksweep-acceptance: the disk image after each of 160 disk statements typed on an empty, a full, a fragmented disk and one with a full
+# directory, on the test machines of the four generations, as six original machines leave it (evidence/disksweep_ref.out) -------
+disksweep-acceptance: machines
+	python3 -u evidence/disksweep.py --check
+
 # --- statesweep-acceptance: BASIC's work area after each of 300 statements and functions, on the test machines of the four generations, as six
 # original machines leave it (evidence/statesweep_ref.out); the cells left out and why: evidence/statesweep_cases.py -------
 statesweep-acceptance: machines

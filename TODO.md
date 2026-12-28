@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (111)
+## Open (110)
 
-### TIER 1 (12)
+### TIER 1 (11)
 
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
 - [ ] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300** -> [D-DISKRUN](todo/open/D-DISKRUN.md) <!-- item:open/D-DISKRUN -->
@@ -20,7 +20,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-DISKSWEEP — The disk after every disk statement, byte for byte against the originals** -> [D-DISKSWEEP](todo/open/D-DISKSWEEP.md) <!-- item:open/D-DISKSWEEP -->
 - [ ] **D-SCREENSWEEP — Screen memory and video registers after each graphics statement, ours against the originals** -> [D-SCREENSWEEP](todo/open/D-SCREENSWEEP.md) <!-- item:open/D-SCREENSWEEP -->
 
 ### TIER 2 (6)
@@ -146,8 +145,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (375)
+## Done (376)
 
+- [x] **D-DISKSWEEP — The disk after every disk statement, byte for byte against the originals** -> [D-DISKSWEEP](todo/done/D-DISKSWEEP.md) <!-- item:done/D-DISKSWEEP -->
 - [x] **D-STATESWEEP — BASIC's work area after every statement and function, ours against six originals** -> [D-STATESWEEP](todo/done/D-STATESWEEP.md) <!-- item:done/D-STATESWEEP -->
 - [x] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/done/D-FILECELLS.md) <!-- item:done/D-FILECELLS -->
 - [x] **D-DOSBASICNAME — `BASIC HELLO.BAS` in MSX-DOS doesn't start the program** -> [D-DOSBASICNAME](todo/done/D-DOSBASICNAME.md) <!-- item:done/D-DOSBASICNAME -->

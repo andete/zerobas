@@ -2982,6 +2982,9 @@ evidence/diskswap.ses	142c792a83a7				unknown
 evidence/diskswap_cf.out	142c792a83a7				unknown	
 evidence/diskswap_zb.out	142c792a83a7				unknown	
 evidence/diskswap_zb_cache.out	3c2709ad8966				unknown	
+evidence/disksweep.py					n/a	
+evidence/disksweep_cases.py					n/a	
+evidence/disksweep_ref.out		evidence/disksweep.py	--record		stated	file
 evidence/diskveretry_trace.py	8c57c78bc91f				n/a	
 evidence/diskwait_probe.out	78ba40830142	evidence/diskwait_probe.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK National_CF-3300 Philips_NMS_8250		stated	file
 evidence/diskwait_probe.py	78ba40830142				n/a	
@@ -5080,9 +5083,9 @@ evidence/stackpool_probe.py	8c72e4ad709c				n/a
 evidence/stallrate_falsify.py	da7d00383acc				n/a	
 evidence/stallslow_falsify.py	789fd5ba98cd				n/a	
 evidence/starsh2_p1.out	c5ff1966fb23				unknown	
-evidence/statesweep.py					n/a	
-evidence/statesweep_cases.py					n/a	
-evidence/statesweep_ref.out		evidence/statesweep.py	--record		stated	file
+evidence/statesweep.py	e6a817f44966				n/a	
+evidence/statesweep_cases.py	e6a817f44966				n/a	
+evidence/statesweep_ref.out	e6a817f44966	evidence/statesweep.py	--record		stated	file
 evidence/staticemu_fast.out	9d14b650e9ed	tools/run_gates.py	--static		stated	file
 evidence/step7b_scncnt.out	84137e8cbf2d				unknown	
 evidence/step7c_keyrep.out	84137e8cbf2d				unknown	

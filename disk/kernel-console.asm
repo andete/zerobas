@@ -285,6 +285,14 @@ FAR_PART        defl    16
                 include "far.asm"
 FAR_PART        defl    12
                 include "far.asm"
+; fmk_full -- fmk_dir found no slot: Cy = 1, and 67 (Too many files) pending unless reading the directory failed.
+fmk_full:
+                call    derr
+                scf
+                ret     nz
+                ld      a,67
+                ld      (DISKOP_ERR),a
+                ret
                 ds      $535D - $, $00  ; entry at $535D
 k_535D:
 ; ctl_echo -- $535D: MSX-DOS's break handler echoes its `^C` here (A = 03): the control character A printed as caret

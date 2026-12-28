@@ -744,7 +744,7 @@ ffds_inc:
 ; fmk_dir -- find/make a root-directory slot for an 8.3 name and write a
 ; fresh entry; record the slot's sector + offset in FWR_DIRSEC/FWR_DIROFF.
 ;   in:  HL = 11-byte 8.3 name field
-;   out: Cy = 0 ok, Cy = 1 = directory full / I/O error
+;   out: Cy = 0 ok, Cy = 1 = directory full / I/O error, the code in DISKOP_ERR
 ; (Microsoft FAT spec §3.4. Date 0821h, time 0: as the CF-3300.)
 ; FMAKE's (disk/driver.asm): a file of the name is made again in its own slot, its old
 ; chain freed first (ff_free; none, or an I/O error there: made as a new file), as the CF-3300: the free space is
@@ -758,8 +758,7 @@ fmk_dir:
                 ld      de, (FWR_DIRSEC)    ; the slot ff_free's walk found (the file's own, or the first free
                 ld      a, d                ; one, ff_slot): no second walk, as both references
                 or      e
-                scf
-                ret     z                   ; none noted: the root is full, or a read error
+                jp      z, fmk_full         ; none noted: the root is full, or a read error
                 call    rs_mbuf             ; its sector (held when it was the walk's last)
                 ret     c
                 ld      hl, (FWR_DIROFF)
