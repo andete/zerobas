@@ -5,24 +5,47 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PUTVRM` (sub-ROM $0129) — put a byte at a text position (column H, row L) in the name table
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpvr.asm](../../../probes/bios/spec/xsubpvr.asm), [evidence/AE_xsubpvr_msx2.out](../../../evidence/AE_xsubpvr_msx2.out); round 2 [xsubpvr2.asm](../../../probes/bios/spec/xsubpvr2.asm), [evidence/AE_xsubpvr2_msx2.out](../../../evidence/AE_xsubpvr2_msx2.out); round 3 [xsubpvr3.asm](../../../probes/bios/spec/xsubpvr3.asm), [evidence/AE_xsubpvr3_msx2.out](../../../evidence/AE_xsubpvr3_msx2.out); decoded by [evidence/xsubpvr_decode.py](../../../evidence/xsubpvr_decode.py)).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 4 measured, 0 moved to open.
+`PUTVRM` puts a character on the text screen at a given place, without moving the cursor.
 
-## Summary
+| | |
+|---|---|
+| **In** | C: the character; H: the column, L: the row, both counted from 1 |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, DE |
+| **Kept** | BC, HL, IX, IY |
+| **Uses** | `NAMBAS` (`$F922`): the text screen's place in video memory; `LINLEN` (`$F3B0`): the width |
 
-A sub-ROM entry of the MSX2 (standard: MSX2; listed in MAP only — the Technical Handbook does not
-list it, so no published interface exists). By measurement it writes the byte in **C** to the name
-table at the text position **column H, row L** (both counted from 1): VRAM address NAMBAS +
-(L − 1) × the row width + (H − 1) + the left margin LINLEN leaves; the row width is 32 outside
-SCREEN 0, and in SCREEN 0 follows LINLEN (80 above 40, else 40), not the VDP's 40 / 80-column mode. The cursor, the work
-area and every other VRAM byte are left alone. The three references agree on every measured
-output.
+The place is not checked, so a row or column off the screen writes somewhere else in video memory. In SCREEN 5 and up it writes a byte in the picture. The handbook doesn't list this entry.
 
-Shared facts — the screen state and NAMBAS / LINLEN: [the screen-modes page](../concepts/screen-modes.md);
-VRAM and R#14: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
+This is a call in the sub-ROM: put its address, `$0129`, in IX and call [EXTROM](../main/EXTROM.md).
 
-## The specification
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except the VRAM-sum / counter pairs that move with JIFFY (one count apart), R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) -- timing ([AE_trall/xsubpvr.out](../../../evidence/AE_trall/xsubpvr.out), [AE_trall/xsubpvr2.out](../../../evidence/AE_trall/xsubpvr2.out), [AE_trall/xsubpvr3.out](../../../evidence/AE_trall/xsubpvr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Not measured
+
+- Whether the purpose is the screen editor's "put a character" step: what the entry is for cannot be
+  pinned down from its effects beyond the rule above.
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [NWRVRM](NWRVRM.md); [INITXT](INITXT.md);
+MSX1 [WRTVRM](../../bios/WRTVRM.md), [CHPUT](../../bios/CHPUT.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpvr.asm](../../../probes/bios/spec/xsubpvr.asm), [evidence/AE_xsubpvr_msx2.out](../../../evidence/AE_xsubpvr_msx2.out); round 2 [xsubpvr2.asm](../../../probes/bios/spec/xsubpvr2.asm), [evidence/AE_xsubpvr2_msx2.out](../../../evidence/AE_xsubpvr2_msx2.out); round 3 [xsubpvr3.asm](../../../probes/bios/spec/xsubpvr3.asm), [evidence/AE_xsubpvr3_msx2.out](../../../evidence/AE_xsubpvr3_msx2.out); decoded by [evidence/xsubpvr_decode.py](../../../evidence/xsubpvr_decode.py)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Evidence tags: **[PV1 k]** = case k of round 1 (xsubpvr.asm: SCREEN 0 at width 40 = cases 0-2, width
 80 = 3-5, SCREEN 1 = 6-8, SCREEN 5 = 9-11; LINLEN = LINL40 = LINL32 = the width, NAMBAS as CHGMOD set
@@ -39,7 +62,7 @@ VRAM byte in $0000-$7FFF, sums of VRAM $8000-$1FFFF, and the whole VDP state bef
 The three references give the same values in every case (only the VDP status registers, read at
 different moments, and the interrupt-counter cells differ) [PV1 0-11] [PV2 0-7] [PV3 0-11].
 
-### Interface
+#### Interface
 
 - **In:** C = the byte; H = the column, L = the row, both from 1 [M PV1 0-11]. A, B, DE and the cursor
   (CSRX / CSRY) are not inputs: the written byte is C in every case where A ≠ C, and the address does
@@ -55,7 +78,7 @@ different moments, and the interrupt-counter cells differ) [PV1 0-11] [PV2 0-7] 
   timer interrupt ran inside the call: JIFFY +1, INTCNT −1, SCNCNT −1) [M PV1 0-11, PV2 0-7, PV3 0-11]. Entered
   with interrupts on: round 4.
 
-### Behaviour
+#### Behaviour
 
 - **The address** is NAMBAS ($F922) + (L − 1) × W + (H − 1) + M, where
   - **NAMBAS**, not TXTNAM / T32NAM / R#2, is the base: with NAMBAS $0400, TXTNAM $0800, T32NAM
@@ -101,24 +124,4 @@ case):
 - F follows its rule at these addresses too: the AND $3F is there.
 - Entered with interrupts on, they are on afterwards.
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of round 4, on all three machines, registers included.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except the VRAM-sum / counter pairs that move with JIFFY (one count apart), R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) -- timing [M] ([AE_trall/xsubpvr.out](../../../evidence/AE_trall/xsubpvr.out), [AE_trall/xsubpvr2.out](../../../evidence/AE_trall/xsubpvr2.out), [AE_trall/xsubpvr3.out](../../../evidence/AE_trall/xsubpvr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- Whether the purpose is the screen editor's "put a character" step: what the entry is for cannot be
-  pinned down from its effects beyond the rule above.
-
-## Related pages
-
-[The screen-modes page](../concepts/screen-modes.md); [NWRVRM](NWRVRM.md); [INITXT](INITXT.md);
-MSX1 [WRTVRM](../../bios/WRTVRM.md), [CHPUT](../../bios/CHPUT.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubpvr, xsubpvr2, xsubpvr3, xputvr).
+The test is `make msx2stage-acceptance`.

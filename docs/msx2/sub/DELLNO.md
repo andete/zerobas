@@ -3,21 +3,55 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `DELLNO` (sub-ROM $0121) — delete a screen row (interface unpublished)
+# `DELLNO` (sub-ROM $0121) — delete a screen row
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubdln.asm](../../../probes/bios/spec/xsubdln.asm), [xsubdln2.asm](../../../probes/bios/spec/xsubdln2.asm), [xsubdln3.asm](../../../probes/bios/spec/xsubdln3.asm); [evidence/AE_xsubdln_msx2.out](../../../evidence/AE_xsubdln_msx2.out), [evidence/AE_xsubdln2_msx2.out](../../../evidence/AE_xsubdln2_msx2.out), [evidence/AE_xsubdln3_msx2.out](../../../evidence/AE_xsubdln3_msx2.out); round 4 [xsubdln4.asm](../../../probes/bios/spec/xsubdln4.asm), [evidence/AE_xsubdln4_msx2.out](../../../evidence/AE_xsubdln4_msx2.out); decoded by [evidence/xsubdln_decode.py](../../../evidence/xsubdln_decode.py)).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 5 measured, 0 moved to open.
+`DELLNO` removes a row of a text screen. The rows below it move up and the last one becomes empty, as with the control code ESC M.
 
-## Summary
+| | |
+|---|---|
+| **In** | L: the row, counted from 1 |
+| **Out** | nothing |
+| **Changed** | AF, BC, DE, HL, IX |
+| **Kept** | IY |
+| **Uses** | `CRTCNT` (`$F3B1`): the number of rows; `CNSDFG` (`$F3DE`): function keys on or off; `LINTTB` (`$FBB2`): which lines go on in the next row |
 
-An entry at sub-ROM $0121, named DELLNO by the MSX Assembly Page's list only; the MSX2 Technical
-Handbook does not list it. In the text modes it deletes one screen row: the row given in L (counted
-from 1) disappears, the rows below it up to the last text row move up one, and the last text row is
-cleared to spaces. LINTTB moves with the rows, and the byte at $FBCA goes down by one. The cursor is not
-moved. The three references behave the same, except for the interrupt state on return. Shared facts: [the screen-modes page](../concepts/screen-modes.md).
+The row with the function keys doesn't move. A row past the end of the screen does nothing. The cursor stays where it is.
 
-## The specification
+Entered with interrupts off, an MSX2 returns with them on; an MSX2+ leaves them off. The handbook doesn't list this entry. [INSLNO](INSLNO.md) is the opposite.
+
+This is a call in the sub-ROM: put its address, `$0121`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte (xsubdln, xsubdln4) or the RAM past the last record (xsubdln2, xsubdln3), which no case writes (power-on RAM) ([AE_trall/xsubdln.out](../../../evidence/AE_trall/xsubdln.out), [AE_trall/xsubdln2.out](../../../evidence/AE_trall/xsubdln2.out), [AE_trall/xsubdln3.out](../../../evidence/AE_trall/xsubdln3.out), [AE_trall/xsubdln4.out](../../../evidence/AE_trall/xsubdln4.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Not measured
+
+- What the early return's A is used for.
+- Whether the moved rows are copied cell by cell from the row below at every LINLEN (the full-row check reads whole
+  rows; only rows 4, 5 and 23 are dumped in full, at LINLEN 37, 30 and 29).
+- The FS-A1WSX's interrupt state: why the delete path ends with interrupts off there (EXTROM's own handling, or the
+  routine's) is not separable with these probes.
+- Stack depth and time.
+
+## Related pages
+
+[INSLNO](INSLNO.md); [EOL](../main/EOL.md); [CLRTXT](CLRTXT.md); [the screen-modes page](../concepts/screen-modes.md);
+the MSX1 [screen editor](../../concepts/screen-editor.md) and [CHPUT](../../bios/CHPUT.md) (`ESC M`, delete line).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubdln.asm](../../../probes/bios/spec/xsubdln.asm), [xsubdln2.asm](../../../probes/bios/spec/xsubdln2.asm), [xsubdln3.asm](../../../probes/bios/spec/xsubdln3.asm); [evidence/AE_xsubdln_msx2.out](../../../evidence/AE_xsubdln_msx2.out), [evidence/AE_xsubdln2_msx2.out](../../../evidence/AE_xsubdln2_msx2.out), [evidence/AE_xsubdln3_msx2.out](../../../evidence/AE_xsubdln3_msx2.out); round 4 [xsubdln4.asm](../../../probes/bios/spec/xsubdln4.asm), [evidence/AE_xsubdln4_msx2.out](../../../evidence/AE_xsubdln4_msx2.out); decoded by [evidence/xsubdln_decode.py](../../../evidence/xsubdln_decode.py)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers `[M r n]` are the decoder's: r = `xsubdln` (round 1, cases 0-16 are DELLNO), `xsubdln2` (round 2,
 cases 0-9), `xsubdln3` (round 3, cases 0-5), `xsubdln4` (round 4, cases 0-15 are DELLNO: other BC / DE, L 128 / 255,
@@ -107,28 +141,4 @@ $02 and $80 too.
   $FBCA and on.
 - L 0 copies row 0 to row 255 (offset 255 x W) and LINTTB[0] to $FBB1, then does what L 1 does.
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of the last round, on all three machines, registers included.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte (xsubdln, xsubdln4) or the RAM past the last record (xsubdln2, xsubdln3), which no case writes (power-on RAM) [M] ([AE_trall/xsubdln.out](../../../evidence/AE_trall/xsubdln.out), [AE_trall/xsubdln2.out](../../../evidence/AE_trall/xsubdln2.out), [AE_trall/xsubdln3.out](../../../evidence/AE_trall/xsubdln3.out), [AE_trall/xsubdln4.out](../../../evidence/AE_trall/xsubdln4.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- What the early return's A is used for.
-- Whether the moved rows are copied cell by cell from the row below at every LINLEN (the full-row check reads whole
-  rows; only rows 4, 5 and 23 are dumped in full, at LINLEN 37, 30 and 29).
-- The FS-A1WSX's interrupt state: why the delete path ends with interrupts off there (EXTROM's own handling, or the
-  routine's) is not separable with these probes.
-- Stack depth and time.
-
-## Related pages
-
-[INSLNO](INSLNO.md); [EOL](../main/EOL.md); [CLRTXT](CLRTXT.md); [the screen-modes page](../concepts/screen-modes.md);
-the MSX1 [screen editor](../../concepts/screen-editor.md) and [CHPUT](../../bios/CHPUT.md) (`ESC M`, delete line).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubdln, xsubdln2, xsubdln3, xsubdln4, xdlnm).
+The test is `make msx2stage-acceptance`.

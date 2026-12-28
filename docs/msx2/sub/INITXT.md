@@ -5,19 +5,45 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INITXT` (sub-ROM $00D5) — set up the text screen (SCREEN 0)
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
->
-> Round 3 (2026-12-22): 64 cases over the sub-ROM's and the main ROM's entries, [xsubini.asm](../../../probes/bios/spec/xsubini.asm), [evidence/AE_xsubini_msx2_decoded.out](../../../evidence/AE_xsubini_msx2_decoded.out).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 13 findings, 10 measured, 3 moved to open.
+`INITXT` switches to SCREEN 0, the text screen of 40 or 80 columns, and clears it.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are as they were |
+| **Changed** | AF, BC, DE, HL, IX |
+| **Kept** | IY and the other register set |
+| **Uses** | `LINL40` (`$F3AE`): the width; `TXTNAM` to `TXTPAT` (`$F3B3`-`$F3BB`): where the tables are in video memory; `FORCLR` and `BAKCLR`: the colours |
 
-`INITXT` switches to the SCREEN 0 text screen: it programs the VDP from the SCREEN 0 table cells,
-sets the width from LINL40, clears the screen and homes the cursor. The handbook describes it as
-TEXT 1, 40 × 24; LINL40 80 gives TEXT 2 (80 columns), measured. It does not touch the palette. Shared facts: [the screen-modes page](../concepts/screen-modes.md).
+With a width of 41 or more you get the 80-column mode. The palette stays as it is. [CHGMOD](CHGMOD.md) with A = 0 does the same, and is the usual way.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$00D5`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+One, on purpose: when the call is entered with interrupts off, C-BIOS keeps the VDP's interrupts off while it sets up the mode. The original machines let them in, and hang when
+the line interrupt is enabled.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [SETTXT](SETTXT.md) (VDP only);
+[CHGMOD](CHGMOD.md); [CLS](CLS.md); [DSPFNK](DSPFNK.md); MSX1 [INITXT](../../bios/INITXT.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
+
+Round 3 (2026-12-22): 64 cases over the sub-ROM's and the main ROM's entries, [xsubini.asm](../../../probes/bios/spec/xsubini.asm), [evidence/AE_xsubini_msx2_decoded.out](../../../evidence/AE_xsubini_msx2_decoded.out).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers as on [CHGMOD](CHGMOD.md#the-specification): `[M xmode r]` round 1 (every case after a main CHGMOD 0,
 copies RG0SAV-RG7SAV := $A5), `[M xmode2 n]` round 2 (entered from another mode with no CHGMOD 0 in between, the
@@ -72,17 +98,7 @@ $FF read back) [M xmode2 29]; the copies keep all 8.
 
 The font comes from CGPNT, from any slot, as on the MSX1, and is the last thing written ([INITXT](../../bios/INITXT.md#the-font)).
 
-## Differences from the reference
-
-C-BIOS agrees on every register, cell and VRAM sum of round 3 on all three machines. One difference is left on purpose:
-entered with interrupts disabled, C-BIOS keeps the VDP's interrupts off while it sets up the mode, where the references
-let them in, so the line interrupt cannot hang it.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 [M] ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured); still to record: LINTTB, the key line's row, the blink
 table byte for byte, and the name table to 2160 cells (27 rows of 80).
@@ -103,11 +119,4 @@ table byte for byte, and the name table to 2160 cells (27 rows of 80).
 | IT-MAIN | main-ROM $006C | same set-ups | the *3 claim by a breakpoint on the sub-ROM entry and on EXTROM ($015F) as a call trace | ? | ? | ? |
 | IT-HIGH | TXTNAM = $3C00, LINL40 = 80 | name table crossing $4000; MODE bit 3 set, then clear; R#14 garbage | masked to 16 KB by MODE bit 3 vs always vs never; R#14 written | ? | ? | ? |
 
-## Related pages
-
-[The screen-modes page](../concepts/screen-modes.md); [SETTXT](SETTXT.md) (VDP only);
-[CHGMOD](CHGMOD.md); [CLS](CLS.md); [DSPFNK](DSPFNK.md); MSX1 [INITXT](../../bios/INITXT.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xmode, xmode2, xsubini, xfont).
+The test is `make msx2stage-acceptance`.

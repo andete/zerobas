@@ -5,36 +5,58 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `NRDVRM` (sub-ROM $010D) — read a VRAM byte, 64 KB address
 
-> **Spec:** DRAFT 1 (2026-11-23): the VRAM address and the data MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xva2.asm](../../../probes/bios/spec/xva2.asm), [evidence/AE_xva2_msx2.out](../../../evidence/AE_xva2_msx2.out), decoded by [xva_decode.py](../../../evidence/xva_decode.py) (the address matrix) and [xva2_decode.py](../../../evidence/xva2_decode.py) (the data cases)).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 5 measured, 2 moved to open (the other two corrected in wording: the baseline call, the subject's Differences).
+`NRDVRM` reads one byte of video memory. The handbook calls this entry RDVRM.
 
-## Summary
+| | |
+|---|---|
+| **In** | HL: the address |
+| **Out** | A: the byte. Interrupts are on |
+| **Changed** | F |
+| **Kept** | BC, DE, HL |
+| **Uses** | `ACPAGE` (`$FAF6`): the page |
 
-`NRDVRM` returns in A the VRAM byte at HL, HL spanning 0-$FFFF. The handbook lists this entry
-under the name RDVRM; this page uses NRDVRM, the name of the main ROM's full-address version at
-$0174 [P A1 main NRDVRM, RDVRM], to keep it apart from the MSX1 [RDVRM](../../bios/RDVRM.md).
-Their register lists differ (sub-ROM: AF; main ROM: F, with A the result) [P A1 RDVRM (sub),
-NRDVRM]. They read the same byte with ACPAGE 0 and in SCREEN 5, but not in SCREEN 0-4 / 6 with ACPAGE
-not 0 (below).
+With `ACPAGE` 0 HL is the whole address. Otherwise it counts from the start of that page: 4 KB for each page in SCREEN 0 (8 KB with 80 columns), 16 KB in SCREEN 1 to 4, 32 KB in SCREEN 5 and 6, and 64 KB in SCREEN 7 and 8. The main ROM's
+[NRDVRM](../main/NRDVRM.md) goes to the same address in SCREEN 5 and 8, but not in SCREEN 0 to 4 when `ACPAGE` isn't 0.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$010D`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models (the A1GT and A1ST differ only in case 0's unused fifth port-$99 log slot: power-on RAM) ([AE_trall/xva2.out](../../../evidence/AE_trall/xva2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[NWRVRM](NWRVRM.md); the MSX1 calls [RDVRM](../../bios/RDVRM.md), [WRTVRM](../../bios/WRTVRM.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+The VRAM address and the data: measured on the HB-F900, NMS 8250 and FS-A1WSX ([xva2.asm](../../../probes/bios/spec/xva2.asm), [evidence/AE_xva2_msx2.out](../../../evidence/AE_xva2_msx2.out), decoded by [xva_decode.py](../../../evidence/xva_decode.py) (the address matrix) and [xva2_decode.py](../../../evidence/xva2_decode.py) (the data cases)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 
-### Interface
+#### Interface
 
 - **In:** HL, the VRAM address (0 to $FFFF) [P A1 RDVRM (sub)].
 - **Out:** A, the byte read. Only AF changes [P A1 RDVRM (sub)].
 
-### Behaviour
+#### Behaviour
 
 - Whether MODE's $3FFF mask applies, and the interrupt state, are [A] — the same questions as
   [NWRVRM](NWRVRM.md). The address, R#14 and the counter afterwards are measured below.
 
 **Measured** [M] (the same on all three references; through EXTROM). `[VA-n]` = the
 [main ROM's VRAM address matrix](../main/README.md#the-shared-vram-address-matrix) cases as xva2 runs them, `[X n]` =
-xva2's cases 25-35 (goldfish pass 1), `[VD n]` = its data cases. The in-run baseline of the matrix is the main ROM's
+xva2's cases 25-35, `[VD n]` = its data cases. The in-run baseline of the matrix is the main ROM's
 **NSETRD / NSETWR ($016E / $0171)**; the main ROM's NRDVRM $0174 / NWRVRM $0177 themselves ran only in VD 0-4,
 where they address the same bytes as NSETRD / NSETWR's rule.
 
@@ -74,22 +96,7 @@ all three references): the address rule above holds in SCREEN 0 (40 and 80 colum
 $FF. In SCREEN 0 P is $2000 when LINLEN is over 40. ACPAGE is not cut to the pages a mode has: 5 in SCREEN 5 is page 1,
 because the address keeps 17 bits. BC, DE and HL are kept, R#14's copy is not written, and interrupts are on afterwards.
 
-## Differences from the reference
-
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_shared.asm) go to the same address in all 240 cases on all
-three rows ([evidence/AE_xnvram_msx2.out](../../../evidence/AE_xnvram_msx2.out); gated by `make msx2stage-acceptance`).
-
-**The main ROM's NRDVRM ($0174)** is not the same call. With ACPAGE 0 and the pages a bitmap mode has, it goes to the same
-address. In SCREEN 0-4 with ACPAGE not 0 the references go to ACPAGE · $100 + E, whatever HL is; E is the caller's register, so
-this is an accident of their code. With an ACPAGE the mode does not have, HL is off by a multiple of $100
-([evidence/AE_xnvmain_msx2_decoded.out](../../../evidence/AE_xnvmain_msx2_decoded.out)). C-BIOS's main ROM
-does the same in both cases.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models (the A1GT and A1ST differ only in case 0's unused fifth port-$99 log slot: power-on RAM) [M] ([AE_trall/xva2.out](../../../evidence/AE_trall/xva2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-case-is-recorded).
 VRAM is preset by hand through the ports (never by NWRVRM, [spec-method §3a](../../spec-method.md)),
@@ -107,10 +114,12 @@ $1234 in SCREEN 5 ACPAGE 1 reads the byte of $09234 —, NR-04 in VA-1 / VA-7, t
 | NR-09 | — | interrupts on / off; the control call | the call's interrupt state vs the path's |
 | NR-10 | HL $1234 | a VDP command running (CE = 1) | read during the command vs waits |
 
-## Related pages
+**The main ROM's NRDVRM ($0174)** is not the same call. With ACPAGE 0 and the pages a bitmap mode has, it goes to the same
+address. In SCREEN 0-4 with ACPAGE not 0 the references go to ACPAGE · $100 + E, whatever HL is; E is the caller's register, so
+this is an accident of their code. With an ACPAGE the mode does not have, HL is off by a multiple of $100
+([evidence/AE_xnvmain_msx2_decoded.out](../../../evidence/AE_xnvmain_msx2_decoded.out)). C-BIOS's main ROM
+does the same in both cases.
 
-[NWRVRM](NWRVRM.md); the MSX1 calls [RDVRM](../../bios/RDVRM.md), [WRTVRM](../../bios/WRTVRM.md).
+The runs of C-BIOS: [AE_xnvram_msx2.out](../../../evidence/AE_xnvram_msx2.out).
 
-## Tests that cover it
-
-`make msx2stage-acceptance` (xva, xva2, xnvram; xnvmain for the main ROM's).
+The test is `make msx2stage-acceptance`.

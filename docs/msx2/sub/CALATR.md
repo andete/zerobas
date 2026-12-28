@@ -5,26 +5,52 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CALATR` (sub-ROM $00FD) — the address of a sprite's attributes
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [evidence/AE_xspr2_msx2.out](../../../evidence/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../evidence/xspr2_decode.py)).
-> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 4 measured, 0 moved to open ([xspr3.asm](../../../probes/bios/spec/xspr3.asm), [evidence/AE_xspr3_msx2.out](../../../evidence/AE_xspr3_msx2.out), decoded by [xspr3_decode.py](../../../evidence/xspr3_decode.py)).
+`CALATR` gives the place of a sprite's attributes in video memory.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the number of the sprite |
+| **Out** | HL: the address |
+| **Changed** | F, DE |
+| **Kept** | A, BC, IX, IY |
+| **Uses** | `ATRBAS` (`$F928`): the start of the attributes |
 
-`CALATR` returns in HL the VRAM address of sprite plane A's four attribute bytes. The handbook
-calls it the same routine as the main ROM's CALATR ($0087) ([CALATR](../../bios/CALATR.md)). It
-does not return the address of the sprite-mode-2 colour table.
+It is the same as the main ROM's [CALATR](../../bios/CALATR.md). In SCREEN 4 and up a sprite also has 16 bytes of colours; those are at `ATRBAS` - 512 + 16 times the number, and the call doesn't give that address.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$00FD`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xspr2.out](../../../evidence/AE_trall/xspr2.out), [AE_trall/xspr3.out](../../../evidence/AE_trall/xspr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[CALPAT](CALPAT.md), [GSPSIZ](GSPSIZ.md), [CLRSPR](CLRSPR.md); the MSX1 call
+[CALATR $0087](../../bios/CALATR.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [evidence/AE_xspr2_msx2.out](../../../evidence/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../evidence/xspr2_decode.py)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 
-### Interface
+#### Interface
 
 - **In:** A, the sprite number [P A1 CALATR]; ATRBAS ($F928) [M, below].
 - **Out:** HL, the address [P A1 CALATR]. AF, DE and HL may change [P A1 CALATR]; measured: A kept, DE = the
   offset 4 x A, BC / IX / IY kept [M].
 
-### Behaviour
+#### Behaviour
 
 - "The same as CALATR in MAIN-ROM" [P A1 CALATR]: ATRBAS + 4 x A, the MSX1 rule, holds [M, below].
 - In sprite mode 2 a plane's colour bytes lie at ATRBAS − 512 + 16 x A [P 4§5.3.2]; CALATR returns the
@@ -42,15 +68,7 @@ Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
   (never set in the cases), N clear, bits 5 and 3 = those of the result's high byte -- $48 ($1Bxx), $60 ($76xx),
   $68 ($79FC, $6E14, $FDFC) (AE_xspr2, AE_xspr3).
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds give the same HL, A, F, BC, DE, IX and IY in every case ([AE_xspr2](../../../evidence/AE_xspr2_msx2.out), [AE_xspr3](../../../evidence/AE_xspr3_msx2.out)).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xspr2.out](../../../evidence/AE_trall/xspr2.out), [AE_trall/xspr3.out](../../../evidence/AE_trall/xspr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-case-is-recorded).
 Measured and removed: CA-01 (the MSX1 rule at $1B00, $7600, $FA00), CA-02 (16-bit, unmasked), CA-03 (the colour
@@ -62,11 +80,4 @@ table never returned), CA-05 (the cell, not the mode's default).
 | CA-04 | A 5 | ACPAGE 1, DPPAGE 2, SCRMOD 5 | ACPAGE added vs not |
 | CA-06 | entry F $00 / $FF; AF' BC' DE' HL' garbage | interrupts on / off; the control call | whether entry F's S / P/V survive; alternate registers; the interrupt state |
 
-## Related pages
-
-[CALPAT](CALPAT.md), [GSPSIZ](GSPSIZ.md), [CLRSPR](CLRSPR.md); the MSX1 call
-[CALATR $0087](../../bios/CALATR.md).
-
-## Tests that cover it
-
-None yet.
+See also [xspr3_decode.py](../../../evidence/xspr3_decode.py), [xspr3.asm](../../../probes/bios/spec/xspr3.asm).

@@ -5,31 +5,53 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `BEEP` (sub-ROM $017D) — sound the beep set by SET BEEP
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbeep.asm](../../../probes/bios/spec/xsubbeep.asm), [evidence/AE_xsubbeep_msx2.out](../../../evidence/AE_xsubbeep_msx2.out), decoded by [xsubbeep_decode.py](../../../evidence/xsubbeep_decode.py)).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 8 findings, 6 measured (cases 18-26 added to the probe, run again), 1 moved to open (another CPU speed, BP-14); 1 figure corrected (the summary's 36 ms).
+`BEEP` sounds the beep that was chosen with `SET BEEP`: one of four sounds, at one of four volumes. The main ROM's [BEEP](../../bios/BEEP.md) does the same.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing |
+| **Changed** | AF, BC, DE, IX |
+| **Uses** | register 10 of block 2 in the [clock chip](../concepts/clock-and-misc.md): bits 3-2 the sound, bits 1-0 the volume |
 
-On the MSX2 the beep is a setting: `SET BEEP` chooses one of four sounds (high, low, two-tone,
-three-tone) and one of four volumes, kept in the clock IC's battery-backed memory. The sub-ROM's `BEEP`
-plays it; the main ROM's [BEEP ($00C0)](../../bios/BEEP.md) gives the same writes on all three references.
-Where the setting lives is on the [concept page](../concepts/clock-and-misc.md#block-2--the-basic-settings).
+It returns when the sound is over: after about 45 ms for the short ones, and up to 0.73 seconds. The clock chip is read each time, so a new setting counts at once. Afterwards the
+three channels are silent and the mixer (register 7) is `$B8`.
 
-Measured: the call reads block 2 register 10 from the clock IC at every call, plays the sound to the end
-before it returns (44-46 ms for the short beep, up to ~733 ms), timed by the CPU rather than the VDP's frames, and
-leaves R8-R10 at 0 and R7 at $B8 whatever R7 held. The three references write the same
-PSG sequence for each of the 16 settings. C-BIOS's MSX2 / MSX2+ sub-ROM BEEP writes nothing to the PSG.
+Interrupts are on after the call on an MSX2. An MSX2+ leaves them as they were.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$017D`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in the sound: the PSG gets the same 1376 writes in the same order, in all measured cases. A whole sound lasts within 2 % of the original's. AF, BC and DE return other values.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case writes the same PSG sequence as on the FS-A1WSX, with the same lengths, on both models; what differs is the microsecond timestamps (the turbo R reaches each case earlier), PSG R14 bit 7 (0: no cassette input), unwritten record bytes (power-on RAM), and C after the call: $29, not $D0 (an unpublished register, as the main ROM's [BEEP](../../bios/BEEP.md) leaves it) ([AE_trall/xsubbeep.out](../../../evidence/AE_trall/xsubbeep.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[BEEP $00C0](../../bios/BEEP.md) (the MSX1 call); [WRTCLK](WRTCLK.md), [REDCLK](REDCLK.md);
+[the clock concept page](../concepts/clock-and-misc.md); [the sound concept page](../../concepts/sound-calls.md);
+[the inventory](../index.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbeep.asm](../../../probes/bios/spec/xsubbeep.asm), [evidence/AE_xsubbeep_msx2.out](../../../evidence/AE_xsubbeep_msx2.out), decoded by [xsubbeep_decode.py](../../../evidence/xsubbeep_decode.py)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-citation-tags).
-**[M XB n]**: case n of [xsubbeep.asm](../../../probes/bios/spec/xsubbeep.asm), run 2026-11-23 on all three
+**[M XB n]**: case n of [xsubbeep.asm](../../../probes/bios/spec/xsubbeep.asm), run on all three
 references with `--fresh` (empty clock-chip state), [evidence/AE_xsubbeep_msx2.out](../../../evidence/AE_xsubbeep_msx2.out).
 Before each case: PSG R0-R13 := $A1 $02 $B3 $04 $C5 $06 $17 $B8 $09 $0A $0B $5C $1D $0E, block 2 register 10 := V
 through the clock IC's ports (no reset in between), BC $1357, DE $2468, HL $369C, IY $8765, A $C3. Cases 0-15:
 V = 0-15 through EXTROM, entered with DI; 16: V = $F through the main ROM's $00C0; 17: V = 6, entered with EI,
-MODE := $07 (block 3, TE 0, AE 1) just before the call. Added after the goldfish pass (the same run): 18-21:
+MODE := $07 (block 3, TE 0, AE 1) just before the call. Added in the same run: 18-21:
 V = 0, 4, 8, $C with PSG R7 preset to **$47** instead of $B8 (port directions 01, every tone and noise channel on;
 MODE still $07 from case 17); 22: V = $F with **PPI port C bit 7 := 1** before the call; 23: V = 6 entered with
 EI, MODE := $0B (as at boot) just before; 24: the same with MODE left as found ($0B, not written); 25: V = 4 with
@@ -94,19 +116,7 @@ the timer interrupt writes R15 $8F / $CF every frame and nothing else, seen in a
   the main ROM's entry and this one alike [M] ([xbeepq.asm](../../../probes/bios/spec/xbeepq.asm),
   [evidence/AE_xbeepq_msx2.out](../../../evidence/AE_xbeepq_msx2.out)).
 
-## Differences from the reference
-
-None in the sound: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) make the same 1376 PSG writes, in the same order,
-in the 27 cases on each of the three rows, the main ROM's BEEP included. A whole sound lasts within 2 % of the reference's
-([evidence/AE_xsubbeep_c.out](../../../evidence/AE_xsubbeep_c.out), compared by
-[xsubbeep_cmp.py](../../../evidence/xsubbeep_cmp.py)). Interrupts on return are as on the machine of the same generation, and PLAY's
-state is reset. The scratch registers differ. The compare is not gated: the probe's capture holds times.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case writes the same PSG sequence as on the FS-A1WSX, with the same lengths, on both models; what differs is the microsecond timestamps (the turbo R reaches each case earlier), PSG R14 bit 7 (0: no cassette input), unwritten record bytes (power-on RAM), and C after the call: $29, not $D0 (an unpublished register, as the main ROM's [BEEP](../../bios/BEEP.md) leaves it) [M] ([AE_trall/xsubbeep.out](../../../evidence/AE_trall/xsubbeep.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Measured so far: BP-1 (through the ports, without a reset: BP-3's question answered by it), BP-4 (MODE $0B and
 $07), BP-6 (port C bit 7 preset 1, case 22), BP-7, BP-8 (entry DI and EI, each with MODE $0B and $07; the tail),
@@ -114,7 +124,7 @@ BP-9 (EXTROM and $00C0 only), BP-12, BP-15 (R7 preset $47, cases 18-21), BP-16 (
 
 | case | inputs | desynced state | what it separates |
 |---|---|---|---|
-| BP-2 | `SET BEEP t, v` for t, v = 1-4, reset, then the call; block 2 reg 10 dumped | — | BASIC's encoding against BP-1's (the page assumes BASIC's `SET BEEP t, v` writes (t-1)*4 + (v-1)) [A] |
+| BP-2 | `SET BEEP t, v` for t, v = 1-4, reset, then the call; block 2 reg 10 dumped | — | BASIC's encoding against BP-1's (the page assumes BASIC's `SET BEEP t, v` writes (t-1)*4 + (v-1)) |
 | BP-4b | one BP-1 value | MODE: the other banks × TE / AE combinations | MODE restored in every combination (one measured) |
 | BP-9b | the BP-1 set through SUBROM ($015C) | — | equal results with EXTROM |
 | BP-10 | the sound-00 code, sampled against the VG-8020's MSX1 BEEP ([BEEP $00C0](../../bios/BEEP.md)) | — | "sound 1 is the MSX1's high beep" [P 2§2.10]: both use $0055 on tone A (the MSX1 page); the level and the length are not compared |
@@ -122,12 +132,4 @@ BP-9 (EXTROM and $00C0 only), BP-12, BP-15 (R7 preset $47, cases 18-21), BP-16 (
 | BP-13 | block 2 register 0 (the ID) other than $A | — | whether the call checks the block's ID before using register 10 |
 | BP-14 | sound 01 on the FS-A1WSX with its turbo (5.37 MHz) on | — | a CPU-cycle loop (the sound ~1/3 shorter) against a time base independent of the CPU clock (unchanged); BP-16 rules out the VDP's frames |
 
-## Related pages
-
-[BEEP $00C0](../../bios/BEEP.md) (the MSX1 call); [WRTCLK](WRTCLK.md), [REDCLK](REDCLK.md);
-[the clock concept page](../concepts/clock-and-misc.md); [the sound concept page](../../concepts/sound-calls.md);
-[the inventory](../index.md).
-
-## Tests that cover it
-
-none yet
+The runs of C-BIOS: [AE_xsubbeep_c.out](../../../evidence/AE_xsubbeep_c.out), [xsubbeep_cmp.py](../../../evidence/xsubbeep_cmp.py).

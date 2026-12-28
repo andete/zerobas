@@ -5,24 +5,57 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `EXTROM` ($015F) — call a sub-ROM routine
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX (the same on all three;
-> [xextrom.asm](../../../probes/bios/spec/xextrom.asm), [evidence/AE_xextrom_msx2.out](../../../evidence/AE_xextrom_msx2.out),
-> decoded by `evidence/xextrom_decode.py`; EXBRSA $00: [xextrom0.asm](../../../probes/bios/spec/xextrom0.asm),
-> [evidence/AE_xextrom0_msx2.out](../../../evidence/AE_xextrom0_msx2.out); a non-expanded EXBRSA slot:
-> [xextromnx.asm](../../../probes/bios/spec/xextromnx.asm), [evidence/AE_xextromnx_msx2.out](../../../evidence/AE_xextromnx_msx2.out)).
-> Goldfish pass 1 (test writer) 2026-11-23: 4 findings, 1 measured (EXBRSA a non-expanded slot), 1 rival pair shown
-> unobservable (EXBRSA $00), 1 wording corrected (the stack count), 1 open-list gap closed by the measurement.
+`EXTROM` calls a routine in the sub-ROM, the second BIOS ROM of an MSX2 and up:
 
-## Summary
+```asm
+        ld   ix,$0141       ; INIPLT, the start-up palette
+        call $015F          ; EXTROM
+```
 
-`EXTROM` calls the sub-ROM routine at the address in IX, in the slot EXBRSA names, and returns what
-that routine returns. It is the usual way to reach the sub-ROM: `LD IX,routine` / `CALL EXTROM`. The
-routine gets A, F, BC, DE, HL and IX as the caller set them, with interrupts off; on return the caller
-gets the routine's AF, BC, DE, HL and IX, but its own IY and alternate registers back, the slots as
-they were, and interrupts on if they were on at the call. The sub-ROM and EXBRSA are on the
-[region page](README.md#the-sub-rom).
+| | |
+|---|---|
+| **In** | IX: the address of the routine in the sub-ROM. A, F, BC, DE and HL go on to the routine |
+| **Out** | AF, BC, DE, HL and IX as the routine leaves them |
+| **Kept** | IY and the other register set. They don't reach the routine either |
+| **Uses** | `EXBRSA` (`$FAF8`): the slot of the sub-ROM, read at every call |
 
-## The specification
+The routine runs with interrupts off. After the call they are on if they were on before; if they were off, the routine decides. Only page 0 is switched, so a
+routine can read data at `$4000` and up. Don't use it from MSX-DOS: page 0 is RAM there.
+
+With `EXBRSA` 0, a machine without a sub-ROM, the call isn't refused: it runs whatever the main ROM has at that address.
+
+## Differences from the reference
+
+None that a program can see. The routine has 24 bytes of stack below the call, where the original machines use 28, or 20 when the sub-ROM's slot is not expanded.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) ([AE_trall/xextrom.out](../../../evidence/AE_trall/xextrom.out), [AE_trall/xextrom0.out](../../../evidence/AE_trall/xextrom0.out), [AE_trall/xextromnx.out](../../../evidence/AE_trall/xextromnx.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Not measured
+
+- The time it takes (EX-13): the harness has no T-state counter.
+- A routine that leaves the stack unbalanced, or a target in page 1-3 (IX >= $4000).
+- Whether interrupts are switched off INSIDE EXTROM before the slot switch (only the routine's view is measured).
+
+## Related pages
+
+[region page](README.md), [SUBROM](SUBROM.md), [CHKSLZ](CHKSLZ.md); [CALSLT](../../bios/CALSLT.md),
+[slots](../../concepts/slots.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX (the same on all three;
+[xextrom.asm](../../../probes/bios/spec/xextrom.asm), [evidence/AE_xextrom_msx2.out](../../../evidence/AE_xextrom_msx2.out),
+decoded by `evidence/xextrom_decode.py`; EXBRSA $00: [xextrom0.asm](../../../probes/bios/spec/xextrom0.asm),
+[evidence/AE_xextrom0_msx2.out](../../../evidence/AE_xextrom0_msx2.out); a non-expanded EXBRSA slot:
+[xextromnx.asm](../../../probes/bios/spec/xextromnx.asm), [evidence/AE_xextromnx_msx2.out](../../../evidence/AE_xextromnx_msx2.out)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - In: IX = the sub-ROM address to call [P A1]; the other registers as the routine takes them [A].
@@ -67,33 +100,3 @@ they were, and interrupts on if they were on at the call. The sub-ROM and EXBRSA
   bytes below it for a non-expanded one (xextromnx: SP $E800 at the CALL, the routine's $E7EC) [M]; a routine that
   pushes nothing makes the lowest stack byte written 28 below; SP after the return = SP before the CALL [M 0-14]. With
   the real SETPLT / GETPLT the stack went 44 / 40 bytes deep (46 / 40 on the FS-A1WSX) [M 12, 13].
-
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject) match every rule above: registers in and out, IY / alternates preserved,
-the interrupt rule, the slots, EXBRSA per call, EXBRSA $00, the non-expanded slot. The only measured difference is
-the stack: C-BIOS's routine runs 24 bytes below the SP at the CALL whether EXBRSA's slot is expanded or not (the
-references' 28 / 20), and SETPLT / GETPLT went 36 / 32 deep [M 0-14; xextromnx]. Not a contract a caller can see unless
-it measures the stack.
-
-(Seen on the way, not EXTROM's: the references' sub-ROM GETPLT returns D = the palette number, C-BIOS's leaves DE
-alone [M 13] -- [GETPLT](../sub/GETPLT.md)'s page.)
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xextrom.out](../../../evidence/AE_trall/xextrom.out), [AE_trall/xextrom0.out](../../../evidence/AE_trall/xextrom0.out), [AE_trall/xextromnx.out](../../../evidence/AE_trall/xextromnx.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- The time it takes (EX-13): the harness has no T-state counter.
-- A routine that leaves the stack unbalanced, or a target in page 1-3 (IX >= $4000).
-- Whether interrupts are switched off INSIDE EXTROM before the slot switch (only the routine's view is measured).
-
-## Related pages
-
-[region page](README.md), [SUBROM](SUBROM.md), [CHKSLZ](CHKSLZ.md); [CALSLT](../../bios/CALSLT.md),
-[slots](../../concepts/slots.md).
-
-## Tests that cover it
-
-None yet.

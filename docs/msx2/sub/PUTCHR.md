@@ -3,22 +3,51 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `PUTCHR` (sub-ROM $0139) — put a character into the key buffer (interface unpublished)
+# `PUTCHR` (sub-ROM $0139) — put a character into the key buffer
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpch.asm](../../../probes/bios/spec/xsubpch.asm), [xsubpch2.asm](../../../probes/bios/spec/xsubpch2.asm); [evidence/AE_xsubpch_msx2.out](../../../evidence/AE_xsubpch_msx2.out), [evidence/AE_xsubpch2_msx2.out](../../../evidence/AE_xsubpch2_msx2.out); round 3 [xsubpch3.asm](../../../probes/bios/spec/xsubpch3.asm), [evidence/AE_xsubpch3_msx2.out](../../../evidence/AE_xsubpch3_msx2.out); decoded by [evidence/xsubpch_decode.py](../../../evidence/xsubpch_decode.py)). **The references disagree:** the NMS 8250 does nothing.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 3 findings, 2 measured, 0 moved to open.
+`PUTCHR` puts a character in the keyboard buffer, as if it had been typed. [CHGET](../../bios/CHGET.md) then returns it. On the European Philips NMS 8250 it does nothing at all.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the character |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, HL |
+| **Kept** | BC, DE, IX, IY |
+| **Uses** | `KEYBUF` (`$FBF0`), `PUTPNT` (`$F3F8`), `GETPNT` (`$F3FA`) |
 
-An entry at sub-ROM $0139, named PUTCHR by the MSX Assembly Page's list only; the MSX2 Technical
-Handbook does not list it. Despite the name it draws nothing: on the HB-F900 and the FS-A1WSX it
-stores the character in A in the keyboard buffer (KEYBUF, $FBF0, 40 bytes) at PUTPNT ($F3F8) and
-advances PUTPNT, wrapping at the buffer's end and not advancing when the buffer is full, so that the
-next CHGET returns the character, as if it had been typed. On the NMS 8250 the call changes nothing
-at all.
+When the buffer is full the new character is lost. The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$0139`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None. C-BIOS has one sub-ROM for all countries, so it looks at the character set of the main ROM, and only works on a Japanese machine.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) ([AE_trall/xsubpch.out](../../../evidence/AE_trall/xsubpch.out), [AE_trall/xsubpch2.out](../../../evidence/AE_trall/xsubpch2.out), [AE_trall/xsubpch3.out](../../../evidence/AE_trall/xsubpch3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Not measured
+
+- Why the NMS 8250 differs (a different sub-ROM revision, or a condition its routine tests) — every input measured
+  gave no change there.
+- Hooks: whether the routine passes through a hook (none watched).
+- Stack depth and time.
+
+## Related pages
+
+The MSX1 [CHGET](../../bios/CHGET.md), [CHSNS](../../bios/CHSNS.md), [KILBUF](../../bios/KILBUF.md) (the key buffer's
+reader side).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpch.asm](../../../probes/bios/spec/xsubpch.asm), [xsubpch2.asm](../../../probes/bios/spec/xsubpch2.asm); [evidence/AE_xsubpch_msx2.out](../../../evidence/AE_xsubpch_msx2.out), [evidence/AE_xsubpch2_msx2.out](../../../evidence/AE_xsubpch2_msx2.out); round 3 [xsubpch3.asm](../../../probes/bios/spec/xsubpch3.asm), [evidence/AE_xsubpch3_msx2.out](../../../evidence/AE_xsubpch3_msx2.out); decoded by [evidence/xsubpch_decode.py](../../../evidence/xsubpch_decode.py)). **The references disagree:** the NMS 8250 does nothing.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers `[M r n]` are the decoders': r = `xsubpch` (round 1: the screen, cases 0-19), `xsubpch2` (round 2:
 the key buffer, cases 0-10) or `xsubpch3` (round 3: other BC / DE, pointers outside the buffer, cases 0-3). Rounds 2
@@ -70,28 +99,4 @@ above are unchanged [M xsubpch 0-19; xsubpch2 0-10; xsubpch3 0-3] — the captur
 
 - The NMS 8250 (European) does nothing for KYKLOK and for PUTCHR; the two Japanese machines do both.
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of the last round, on all three machines, registers included. It has one sub-ROM
-for all regions, so the routine looks at the main ROM's character set (the low nibble of $002B) and works only when that is
-the Japanese one.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xsubpch.out](../../../evidence/AE_trall/xsubpch.out), [AE_trall/xsubpch2.out](../../../evidence/AE_trall/xsubpch2.out), [AE_trall/xsubpch3.out](../../../evidence/AE_trall/xsubpch3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- Why the NMS 8250 differs (a different sub-ROM revision, or a condition its routine tests) — every input measured
-  gave no change there.
-- Hooks: whether the routine passes through a hook (none watched).
-- Stack depth and time.
-
-## Related pages
-
-The MSX1 [CHGET](../../bios/CHGET.md), [CHSNS](../../bios/CHSNS.md), [KILBUF](../../bios/KILBUF.md) (the key buffer's
-reader side).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubpch, xsubpch2, xsubpch3, xkana).
+The test is `make msx2stage-acceptance`.

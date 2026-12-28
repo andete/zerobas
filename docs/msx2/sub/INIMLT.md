@@ -5,19 +5,45 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INIMLT` (sub-ROM $00E1) — set up the multicolour screen (SCREEN 3)
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
->
-> Round 3 (2026-12-22): 64 cases over the sub-ROM's and the main ROM's entries, [xsubini.asm](../../../probes/bios/spec/xsubini.asm), [evidence/AE_xsubini_msx2_decoded.out](../../../evidence/AE_xsubini_msx2_decoded.out).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 7 measured, 2 moved to open.
+`INIMLT` switches to SCREEN 3, with blocks of 4 by 4 dots, and clears it.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are as they were |
+| **Changed** | AF, BC, DE, HL |
+| **Kept** | IY and the other register set |
+| **Uses** | `MLTNAM`, `MLTCGP`, `MLTATR` and `MLTPAT` (`$F3D1`-`$F3D9`): where the tables are in video memory; `FORCLR` and `BDRCLR`: the colours |
 
-`INIMLT` switches to MULTI COLOUR (SCREEN 3, 64 × 48 blocks), programming the VDP from the SCREEN 3
-table cells. It does not touch the palette. Shared facts:
-[the screen-modes page](../concepts/screen-modes.md).
+The palette stays as it is. [CHGMOD](CHGMOD.md) with A = 3 does the same, and is the usual way.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$00E1`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+One, on purpose: when the call is entered with interrupts off, C-BIOS keeps the VDP's interrupts off while it sets up the mode. The original machines let them in, and hang when
+the line interrupt is enabled.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [SETMLT](SETMLT.md); [CHGMOD](CHGMOD.md);
+MSX1 [INIMLT](../../bios/INIMLT.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
+
+Round 3 (2026-12-22): 64 cases over the sub-ROM's and the main ROM's entries, [xsubini.asm](../../../probes/bios/spec/xsubini.asm), [evidence/AE_xsubini_msx2_decoded.out](../../../evidence/AE_xsubini_msx2_decoded.out).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers as on [CHGMOD](CHGMOD.md#the-specification): `[M xmode r]` round 1 (every case after a main CHGMOD 0,
 copies RG0SAV-RG7SAV := $A5), `[M xmode2 n]` round 2 (entered from another mode with no CHGMOD 0 in between, the
@@ -55,17 +81,7 @@ SCREEN 0 with copies $A5 [M xmode 14]):
 - The main ROM's entry gives the same.
 - R#2, R#4, R#5, R#6, R#11 from the MLT cells; R#3 and R#10 := their copies, MLTCOL is not used.
 
-## Differences from the reference
-
-C-BIOS agrees on every register, cell and VRAM sum of round 3 on all three machines. One difference is left on purpose:
-entered with interrupts disabled, C-BIOS keeps the VDP's interrupts off while it sets up the mode, where the references
-let them in, so the line interrupt cannot hang it.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 [M] ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured).
 
@@ -78,11 +94,4 @@ Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured).
 | IM-PAL | — | palette non-default | untouched | untouched [M xmode2 22] | untouched | untouched |
 | IM-MAIN | main-ROM $0075 | same set-ups | the *3 claim by a breakpoint on the sub-ROM entry and on EXTROM ($015F) as a call trace | ? | ? | ? |
 
-## Related pages
-
-[The screen-modes page](../concepts/screen-modes.md); [SETMLT](SETMLT.md); [CHGMOD](CHGMOD.md);
-MSX1 [INIMLT](../../bios/INIMLT.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xmode, xmode2, xsubini).
+The test is `make msx2stage-acceptance`.

@@ -5,18 +5,42 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SETATR` (sub-ROM $0099) — set the graphics colour
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](../../../evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Ann]` = the second run's SETATR records.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 3 measured, 0 moved to open, 2 corrected (the probe header's ATRBYT label; stale cells).
+`SETATR` sets the colour for the calls that draw.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the colour |
+| **Out** | carry: set when the colour was refused |
+| **Changed** | F |
+| **Uses** | `ATRBYT` (`$F3F2`): the colour goes here |
 
-`SETATR` is assumed to be the sub-ROM's counterpart of the main ROM's [SETATR](../../bios/SETATR.md)
-($011A): it sets ATRBYT, the colour the graphics calls draw with, and refuses an out-of-range
-colour with the carry. The MSX1 range is 0-15; in SCREEN 6 a pixel holds 0-3 and in SCREEN 8 0-255,
-so the range test is the open question.
+0 to 15 is allowed in SCREEN 2, 5 and 7; anything else is refused and `ATRBYT` stays as it was. SCREEN 8 takes 0 to 255. SCREEN 6 takes everything and uses the low two bits; there `ATRBYT` becomes five times the
+colour (3 gives 15). The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$0099`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in `ATRBYT` and the carry. On the MSX2+, one undocumented flag is that of the MSX2 machines.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on both models; xsubgc2 too, except R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) in its state records ([AE_trall/xsubgc.out](../../../evidence/AE_trall/xsubgc.out), [AE_trall/xsubgc2.out](../../../evidence/AE_trall/xsubgc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [SETATR](../../bios/SETATR.md);
+[SETC](SETC.md), [NVBXLN](NVBXLN.md), [NVBXFL](NVBXFL.md) (ATRBYT's readers).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](../../../evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Ann]` = the second run's SETATR records.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - No published entry at $0099 [P TH A1 SUB-ROM, by absence]; a callable entry on all three references [M] (case SA-00).
@@ -39,18 +63,7 @@ then FORCLR := 7 and ATRBYT := 5 by hand, SETATR, ATRBYT and F read at once [G2 
 
 **SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds store the same ATRBYT and set the same carry in every case, the SCREEN 6 transform
-included. F: the MSX2+ build gives $A9 for A $FF in SCREEN 5 where the FS-A1WSX gives $89 (bit 5 only) [G2 A08]
-([evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out),
-[evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on both models; xsubgc2 too, except R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) in its state records [M] ([AE_trall/xsubgc.out](../../../evidence/AE_trall/xsubgc.out), [AE_trall/xsubgc2.out](../../../evidence/AE_trall/xsubgc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LG], [LN], [MD], [SN] and [R9] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -69,11 +82,4 @@ Every case runs on all three references; each machine's result is recorded on it
 | SA-08 | A 5; A 16 | SCREEN 5; [SN] | only ATRBYT changes in RAM; no VDP access | — | — | — |
 | SA-09 | A 16, $80 | SCREEN 6, 8, called at the main-ROM SETATR ($011A) | the main entry forwards in SCREEN 5-8 vs the MSX1 0-15 test | — | — | — |
 
-## Related pages
-
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [SETATR](../../bios/SETATR.md);
-[SETC](SETC.md), [NVBXLN](NVBXLN.md), [NVBXFL](NVBXFL.md) (ATRBYT's readers).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubgc, xsc10).
+The test is `make msx2stage-acceptance`.

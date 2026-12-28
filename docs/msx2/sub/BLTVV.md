@@ -5,28 +5,58 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `BLTVV` (sub-ROM $0191) — copy a VRAM rectangle within VRAM
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubblt.asm](../../../probes/bios/spec/xsubblt.asm), [evidence/AE_xsubblt_msx2.out](../../../evidence/AE_xsubblt_msx2.out), decoded by [xsubblt_decode.py](../../../evidence/xsubblt_decode.py)). `[B n]` = that run's case n (cases 6-13 added by goldfish pass 1; every case records S#2 as the debugger reads it right after the call returns, before the probe's own wait for the engine). Every reading below is the same on all three references.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 3 measured, 1 moved to open.
+`BLTVV` copies a rectangle from one place on the screen to another, as `COPY (x,y)-(x,y) TO (x,y)` in BASIC.
 
-## Summary
+| | |
+|---|---|
+| **In** | HL: `$F562`, where the parameters are |
+| **Out** | carry: clear |
+| **Changed** | all registers |
 
-`BLTVV` copies the NX x NY rectangle at (SX, SY) to (DX, DY), combining each dot with the
-destination by LOGOP — BASIC's `COPY` within VRAM. The coordinates are absolute over all pages;
-ARG gives the direction.
+| address | name | |
+|---|---|---|
+| `$F562`, `$F564` | SX, SY | the source |
+| `$F566`, `$F568` | DX, DY | the destination |
+| `$F56A`, `$F56C` | NX, NY | the width and height |
+| `$F56F` | ARG | the direction, as VDP register 45; 0 for right and down |
+| `$F570` | LOGOP | the logical operation, 0 for a plain copy |
 
-## The specification
+Each is a word, except ARG and LOGOP. Y counts through all pages: page 1 starts at 256. With ARG 0 a copy that overlaps can go wrong; let it start at another corner then, with SX, SY and DX, DY at that corner and bit 2 (left) or bit 3 (up) set. The call returns while the VDP may still be copying.
+
+This is a call in the sub-ROM: put its address, `$0191`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in the dots. In two cases in SCREEN 5 the VDP is already finished when the call returns. F returns another value.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2, which the probe reads at a random moment (timing) ([AE_trall/xsubblt.out](../../../evidence/AE_trall/xsubblt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[BLTVM](BLTVM.md), [BLTMV](BLTMV.md), [BLTVD](BLTVD.md); [block-transfer.md](../concepts/block-transfer.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubblt.asm](../../../probes/bios/spec/xsubblt.asm), [evidence/AE_xsubblt_msx2.out](../../../evidence/AE_xsubblt_msx2.out), decoded by [xsubblt_decode.py](../../../evidence/xsubblt_decode.py)). `[B n]` = that run's case n (cases 6-13 added by; every case records S#2 as the debugger reads it right after the call returns, before the probe's own wait for the engine). Every reading below is the same on all three references.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 The parameter block, coordinates, ARG, LOGOP and how every case is recorded:
 [block-transfer.md](../concepts/block-transfer.md).
 
-### Interface
+#### Interface
 
 - **In:** HL = $F562; SX, SY, DX, DY, NX, NY, CDUMMY (not required), ARG, LOGOP in the block
   [P A3 §1].
 - **Out:** carry reset [P A3 §1]. Any register may change [P A3 §1].
 
-### Behaviour
+#### Behaviour
 
 - The rectangle is copied with LOGOP, in ARG's direction [P A3 §1; 4§6.3; 4§6.4].
 - Which VDP command it issues is [A]: LMMM carries the operation, HMMM / YMMM do not and move
@@ -52,17 +82,7 @@ The parameter block, coordinates, ARG, LOGOP and how every case is recorded:
   EXTROM and through SUBROM [M B 0-2, 5-8, 12] — both are main-ROM paths, so whether the call itself or the path
   enables them is not separated [A].
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds copy the same dots in every case, including the overlapping ones; F after $84. Their
-CE on return is 0 in the two SCREEN 5 cases [B 5, 6] (1 in the others)
-([evidence/AE_xsubblt_msx2.out](../../../evidence/AE_xsubblt_msx2.out), `--side ours`).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2, which the probe reads at a random moment (timing) [M] ([AE_trall/xsubblt.out](../../../evidence/AE_trall/xsubblt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recording as in [block-transfer.md](../concepts/block-transfer.md#how-every-blt-case-is-recorded)
 (whole VRAM, the block, LOGOPR, R#32-R#46, time, the control call).
@@ -90,11 +110,3 @@ separates them there, only the time, which the probe does not record.
 | BV-15 | — | a command running at entry (CE = 1) | waits vs overrides |
 | BV-16 | — | entry F carry set; registers garbage; interrupts on; a call path that is not the main ROM's (CALSLT to the sub-ROM) | carry reset; the call's own interrupt state vs the path's (on after EXTROM and SUBROM, B 12) |
 | BV-17 | — | SCREEN 7, 8 | 512-wide / byte-per-dot coordinates |
-
-## Related pages
-
-[BLTVM](BLTVM.md), [BLTMV](BLTMV.md), [BLTVD](BLTVD.md); [block-transfer.md](../concepts/block-transfer.md).
-
-## Tests that cover it
-
-None yet.

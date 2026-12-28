@@ -3,25 +3,44 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `SDFSCR` (sub-ROM $0185) — restore the screen settings from the clock chip (interface unpublished)
+# `SDFSCR` (sub-ROM $0185) — restore the screen settings from the clock chip
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscr.asm](../../../probes/bios/spec/xsubscr.asm), [evidence/AE_xsubscr_msx2.out](../../../evidence/AE_xsubscr_msx2.out), decoded by `evidence/xsubscr_decode.py`; run with `tools/agent_wt.py --fresh`). Goldfish pass 1 adds [xsubsc2.asm](../../../probes/bios/spec/xsubsc2.asm),
-> [evidence/AE_xsubsc2_msx2.out](../../../evidence/AE_xsubsc2_msx2.out) (`evidence/xsubscr_decode.py --cases
-> xsubsc2`), cited `[M xsubsc2 n]`.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 8 findings, 7 measured (xsubsc2 cases 0-8), 1 corrected, 1 moved to open
-> (cells written with the value they already held).
+`SDFSCR` sets the screen as it was saved with `SET SCREEN`: the mode (0 or 1), the width, the colours, the key click, the kind of printer and the tape speed. The machine does this at start-up.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing |
+| **Changed** | AF, BC, DE, HL, IX |
+| **Uses** | block 2 of the [clock chip](../concepts/clock-and-misc.md) |
 
-An entry at sub-ROM $0185 named SDFSCR by other open implementations. It applies the `SET SCREEN`
-settings kept in the clock chip's block 2: it switches to SCREEN 0 or 1 with the stored width and
-colours, and sets the key click, the printer type and the cassette speed. It leaves the
-function-key line OFF whatever the stored key switch says. [SETSCR](SETSCR.md) does the same and
-then prints the banner and the key line. The MSX2 Technical Handbook does not list it. Shared facts:
-[the screen-modes page](../concepts/screen-modes.md#the-clock-chips-screen-settings).
+The function keys are off afterwards, also when they were saved as on: [SETSCR](SETSCR.md) shows them. The width isn't checked. Interrupts are on after a switch to 80 columns, and stay as they were
+otherwise. The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$0185`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in the settings, the screen and the interrupts. The registers return other values.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2 (read at a random moment), R#36 = $80 before case 0 (the boot's last VDP command) and JIFFY / INTCNT one count apart in xsubsc2 case 1 (timing) ([AE_trall/xsubscr.out](../../../evidence/AE_trall/xsubscr.out), [AE_trall/xsubsc2.out](../../../evidence/AE_trall/xsubsc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [SETSCR](SETSCR.md); [PROMPT](PROMPT.md);
+[INITXT](INITXT.md); [WRTCLK](WRTCLK.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscr.asm](../../../probes/bios/spec/xsubscr.asm), [evidence/AE_xsubscr_msx2.out](../../../evidence/AE_xsubscr_msx2.out), decoded by `evidence/xsubscr_decode.py`; run with `tools/agent_wt.py --fresh`).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers `[M xsubscr n]` are the probe's case table (`cases` in the probe, `NAMES` in the decoder).
 
@@ -116,18 +135,7 @@ NMS 8250, HB-F1XD and FS-A1WX). Otherwise nothing is written, whatever block 3 h
 C-BIOS does the same. Its cursor row differs, because it prints other texts, and its last screen has no key line, because it has no
 BASIC.
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject) agree in every case of xsubscr and xsubsc2 on all three rows: the settings applied, the
-cursor, CNSDFG, CLMLST, the VDP registers and the interrupt state ([evidence/AE_xsubscr_c.out](../../../evidence/AE_xsubscr_c.out),
-[evidence/AE_xsubsc2_c.out](../../../evidence/AE_xsubsc2_c.out)). The leftover values in AF, BC, DE, HL and IX differ, and so does what lies
-behind the name table's 960 bytes of a text screen.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2 (read at a random moment), R#36 = $80 before case 0 (the boot's last VDP command) and JIFFY / INTCNT one count apart in xsubsc2 case 1 (timing) [M] ([AE_trall/xsubscr.out](../../../evidence/AE_trall/xsubscr.out), [AE_trall/xsubsc2.out](../../../evidence/AE_trall/xsubsc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded per case: A F BC DE HL IX IY, IFF (read twice), SCRMOD OLDSCR LINL40 LINL32 LINLEN CRTCNT CLMLST CNSDFG
 CLIKSW FORCLR BAKCLR BDRCLR CSRY CSRX, RG0SAV-RG23SAV, clock-chip blocks 2 / 3 through ports $B4 / $B5 (and block 2
@@ -156,11 +164,6 @@ entry (4).
 | SD-W1 | — | SCREEN 1 width 36, 50; SCREEN 0 width 0 | clamped / mode switched vs stored as is | as is | same | same |
 | SD-SAME | — | work-area cells pre-set to junk (LINTTB, CLMLST, table bases) | cells written with the value they already held | ? | ? | ? |
 
-## Related pages
+The runs of C-BIOS: [AE_xsubscr_c.out](../../../evidence/AE_xsubscr_c.out), [AE_xsubsc2_c.out](../../../evidence/AE_xsubsc2_c.out).
 
-[The screen-modes page](../concepts/screen-modes.md); [SETSCR](SETSCR.md); [PROMPT](PROMPT.md);
-[INITXT](INITXT.md); [WRTCLK](WRTCLK.md).
-
-## Tests that cover it
-
-none yet
+See also [AE_xsubsc2_msx2.out](../../../evidence/AE_xsubsc2_msx2.out), [xsubsc2.asm](../../../probes/bios/spec/xsubsc2.asm).

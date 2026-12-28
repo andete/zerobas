@@ -5,20 +5,46 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CALPAT` (sub-ROM $00F9) — the address of a sprite pattern
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [evidence/AE_xspr2_msx2.out](../../../evidence/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../evidence/xspr2_decode.py)).
-> Goldfish pass 1 (test writer) 2026-11-23: 8 findings, 5 measured, 1 moved to open ([xspr3.asm](../../../probes/bios/spec/xspr3.asm), [evidence/AE_xspr3_msx2.out](../../../evidence/AE_xspr3_msx2.out), decoded by [xspr3_decode.py](../../../evidence/xspr3_decode.py)).
+`CALPAT` gives the place of a sprite pattern in video memory.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the number of the pattern |
+| **Out** | HL: the address |
+| **Changed** | AF, DE |
+| **Kept** | BC, IX, IY |
+| **Uses** | `PATBAS` (`$F926`): the start of the patterns; `RG1SAV` (`$F3E0`) bit 1: the size |
 
-`CALPAT` returns in HL the VRAM address of sprite pattern A. The handbook calls it the same
-routine as the main ROM's CALPAT ($0084), whose measured MSX1 behaviour is PATBAS plus A times 8
-or 32 bytes ([CALPAT](../../bios/CALPAT.md)).
+A pattern is 8 bytes, or 32 with sprites of 16 by 16. It is the same as the main ROM's [CALPAT](../../bios/CALPAT.md).
 
-## The specification
+This is a call in the sub-ROM: put its address, `$00F9`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xspr2.out](../../../evidence/AE_trall/xspr2.out), [AE_trall/xspr3.out](../../../evidence/AE_trall/xspr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[CALATR](CALATR.md), [GSPSIZ](GSPSIZ.md), [CLRSPR](CLRSPR.md); the MSX1 call
+[CALPAT $0084](../../bios/CALPAT.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [evidence/AE_xspr2_msx2.out](../../../evidence/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../evidence/xspr2_decode.py)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 
-### Interface
+#### Interface
 
 - **In:** A, the sprite (pattern) number [P A1 CALPAT]; RG1SAV bit 1, the size [M, below]; PATBAS ($F926) [M].
 - **Out:** HL, the address [P A1 CALPAT]. AF, DE and HL may change [P A1 CALPAT]; measured: A = the size in
@@ -26,7 +52,7 @@ Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 - "The same as CALPAT in MAIN-ROM" [P A1 CALPAT]: the MSX1 rule (PATBAS + A x size, size from RG1SAV bit 1,
   A := size, DE := offset) holds through the sub-ROM [M, below].
 
-### Behaviour
+#### Behaviour
 
 **Measured** [M] (the same on all three references; SCREEN 1, 5 and 7):
 
@@ -44,15 +70,7 @@ Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
   byte. E.g. $68 ($3800, 8 x 8), $28 ($3820, 16 x 16), $10 ($57E0: H set), $09 ($0FE0: C set) (AE_xspr2, AE_xspr3).
 - Whether ACPAGE enters the sum in SCREEN 7 / 8 is [A] (CP-03).
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds give the same HL, A, F, BC, DE, IX and IY in every case ([AE_xspr2](../../../evidence/AE_xspr2_msx2.out), [AE_xspr3](../../../evidence/AE_xspr3_msx2.out)).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xspr2.out](../../../evidence/AE_trall/xspr2.out), [AE_trall/xspr3.out](../../../evidence/AE_trall/xspr3.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-case-is-recorded)
 (the VDP snapshot and port log are not needed: a pure computation, but the whole-RAM diff is).
@@ -65,11 +83,4 @@ cell-vs-default question is answered separately in SCREEN 5), CP-04 (RG1SAV vs R
 | CP-04b | A 3 | RG1SAV's size bit and another RAM copy of R#1 (none is known; CHGMOD's own cache, if any) disagree | RG1SAV vs another RAM cell |
 | CP-06 | entry F $00 / $FF; AF' BC' DE' HL' garbage | interrupts on / off; the control call | whether entry F's S / P/V survive (all cases entered with the same F); alternate registers; interrupt state |
 
-## Related pages
-
-[CALATR](CALATR.md), [GSPSIZ](GSPSIZ.md), [CLRSPR](CLRSPR.md); the MSX1 call
-[CALPAT $0084](../../bios/CALPAT.md).
-
-## Tests that cover it
-
-None yet.
+See also [xspr3_decode.py](../../../evidence/xspr3_decode.py), [xspr3.asm](../../../probes/bios/spec/xspr3.asm).

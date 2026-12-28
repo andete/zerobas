@@ -5,18 +5,42 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `REDCLK` (sub-ROM $01F5) — read a clock-IC register
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xclk.asm](../../../probes/bios/spec/xclk.asm), [evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out), decoded by [xclk_decode.py](../../../evidence/xclk_decode.py)). `[R1]` = that run's first sweep (64 reads, MODE's bank set to the block after the case's, TE = 1, AE = 0, blocks as found); `[R2]` = its second (52 reads, blocks 2 / 3 preset so every address's named register differs from the preselected block's, MODE's bank = the case's block XOR 2, TE / AE = each of the four pairs, A $5C on entry). Every reading below is the same on all three references.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 4 measured, 0 moved to open.
+`REDCLK` reads one register of the clock chip: the time, the alarm, or a setting that BASIC keeps there.
 
-## Summary
+| | |
+|---|---|
+| **In** | C: the block (0-3) times 16, plus the register (0-15) |
+| **Out** | A: the value, 0 to 15 |
+| **Changed** | F |
+| **Kept** | BC, DE, HL |
 
-`REDCLK` reads one four-bit register of the clock IC: the time, the alarm, or the battery-backed
-settings BASIC keeps there. The caller names the block and the register in one byte, so it never
-touches the clock IC's MODE register itself. The clock IC, its blocks and what BASIC stores in them
-are on the [concept page](../concepts/clock-and-misc.md).
+For the seconds, `C` is 0 (units) and 1 (tens). What the blocks hold is on [the clock page](../concepts/clock-and-misc.md). The chip's mode register is left on the block that
+was read; the timer and the alarm go on as they were. Through `EXTROM` the call returns with interrupts on.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$01F5`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: the MODE register, every block 1-3 register and WRTCLK's results are the FS-A1WSX's, on both models; REDCLK's block-0 time registers (seconds, minutes, hours), with the A and F that carry them, read the time of day of the run (the clock chip follows the host clock; the A1GT and A1ST ran seconds apart) ([AE_trall/xclk.out](../../../evidence/AE_trall/xclk.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[WRTCLK](WRTCLK.md); [the clock concept page](../concepts/clock-and-misc.md);
+[EXTROM](../main/EXTROM.md), [SUBROM](../main/SUBROM.md); [the inventory](../index.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xclk.asm](../../../probes/bios/spec/xclk.asm), [evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out), decoded by [xclk_decode.py](../../../evidence/xclk_decode.py)). `[R1]` = that run's first sweep (64 reads, MODE's bank set to the block after the case's, TE = 1, AE = 0, blocks as found); `[R2]` = its second (52 reads, blocks 2 / 3 preset so every address's named register differs from the preselected block's, MODE's bank = the case's block XOR 2, TE / AE = each of the four pairs, A $5C on entry). Every reading below is the same on all three references.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-citation-tags).
 
@@ -44,17 +68,7 @@ Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-c
 `X n` = [xclk2.asm](../../../probes/bios/spec/xclk2.asm) case n, the same on all three references ([evidence/AE_xclk2_msx2_decoded.out](../../../evidence/AE_xclk2_msx2_decoded.out)): all 64 values of `00MMAAAA`,
 each entered with MODE on another block, A compared with the register read through the ports.
 
-## Differences from the reference
-
-None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) give the same record in all 102 cases of
-xclk2 on all three rows ([evidence/AE_xclk2_msx2.out](../../../evidence/AE_xclk2_msx2.out); gated by
-`make msx2stage-acceptance`).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: the MODE register, every block 1-3 register and WRTCLK's results are the FS-A1WSX's, on both models; REDCLK's block-0 time registers (seconds, minutes, hours), with the A and F that carry them, read the time of day of the run (the clock chip follows the host clock; the A1GT and A1ST ran seconds apart) [M] ([AE_trall/xclk.out](../../../evidence/AE_trall/xclk.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The measurement matrix. Fixtures — apparatus, the per-address RTC preset, the register frame, both
 call paths, all three references — as on the
@@ -74,11 +88,6 @@ above (R1, R2); RC-1's remaining part, a block-0 read with the clock stopped, is
 | RC-10 | C = each block × registers 0-12, through SUBROM ($015C) | — | equal to EXTROM's results |
 | RC-11 | C = each block × registers 0-12 | — | the time it takes, in emulated cycles, per block |
 
-## Related pages
+The runs of C-BIOS: [AE_xclk2_msx2.out](../../../evidence/AE_xclk2_msx2.out).
 
-[WRTCLK](WRTCLK.md); [the clock concept page](../concepts/clock-and-misc.md);
-[EXTROM](../main/EXTROM.md), [SUBROM](../main/SUBROM.md); [the inventory](../index.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xclk2; xclk runs there too, but its record holds the time of day).
+The test is `make msx2stage-acceptance`.

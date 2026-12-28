@@ -5,28 +5,55 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `GETCPU` ($0183) — which CPU mode is the turbo R in?
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
-> timing jitter; [xgetcpu.asm](../../../probes/bios/spec/xgetcpu.asm),
-> [evidence/AE_xgetcpu_tr.out](../../../evidence/AE_xgetcpu_tr.out), decoded by
-> [evidence/xgetcpu_decode.py](../../../evidence/xgetcpu_decode.py); GETCPU after every CHGCPU case:
-> [xchgcpu.asm](../../../probes/bios/spec/xchgcpu.asm), [evidence/AE_xchgcpu_tr.out](../../../evidence/AE_xchgcpu_tr.out);
-> at INIT: [xtrboot.asm](../../../probes/bios/spec/xtrboot.asm), [evidence/AE_xtrboot_tr.out](../../../evidence/AE_xtrboot_tr.out);
-> A and F entered apart: [xgetcpu2.asm](../../../probes/bios/spec/xgetcpu2.asm),
-> [evidence/AE_xgetcpu2_tr.out](../../../evidence/AE_xgetcpu2_tr.out)
-> ([decoded](../../../evidence/AE_xgetcpu2_tr_decoded.out), same decoder)).
-> Goldfish pass 1 (test writer) 2026-11-23: 3 findings, 1 measured, 1 moved to open.
+`GETCPU` tells which processor the turbo R runs on.
+
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | A: 0 for the Z80, 1 for the R800 with the BIOS in ROM, 2 for the R800 with the BIOS in RAM |
+| **Changed** | F |
+| **Kept** | all other registers, and whether interrupts are on |
+
+[CHGCPU](CHGCPU.md) changes it. The answer comes from the hardware, so it is right even when a program switched the processor by itself.
+
+## Differences from the reference
+
+None in the result and the flags. The call takes longer: about 67 µs on the Z80, where the original takes 38.
+
+## Not measured
+
+- R#6 values CHGCPU never writes ($20, $60 with other bits; a direct write to $00 bypassing CHGCPU was not run — it
+  would need the DRAM copy prepared).
+- Direct R#6 write vs CHGCPU, rules (1) and (2) above: a RAM pass counter incremented right after the direct OUT,
+  and a marker per pass, would show where each CPU resumes.
+- Where the R800's own I = $02 comes from (the boot, or a CHGCPU that uses I inside the call).
+- Stack depth; real-hardware timing.
+- The MSX Turbo-R Technical Handbook's text for GETCPU (not read; the interface line is MAP's).
+
+## Related pages
+
+[turbo R index](../index.md); [CHGCPU](CHGCPU.md); [spec method](../../spec-method.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
+timing jitter; [xgetcpu.asm](../../../probes/bios/spec/xgetcpu.asm),
+[evidence/AE_xgetcpu_tr.out](../../../evidence/AE_xgetcpu_tr.out), decoded by
+[evidence/xgetcpu_decode.py](../../../evidence/xgetcpu_decode.py); GETCPU after every CHGCPU case:
+[xchgcpu.asm](../../../probes/bios/spec/xchgcpu.asm), [evidence/AE_xchgcpu_tr.out](../../../evidence/AE_xchgcpu_tr.out);
+at INIT: [xtrboot.asm](../../../probes/bios/spec/xtrboot.asm), [evidence/AE_xtrboot_tr.out](../../../evidence/AE_xtrboot_tr.out);
+A and F entered apart: [xgetcpu2.asm](../../../probes/bios/spec/xgetcpu2.asm),
+[evidence/AE_xgetcpu2_tr.out](../../../evidence/AE_xgetcpu2_tr.out)
+([decoded](../../../evidence/AE_xgetcpu2_tr_decoded.out), same decoder)).
 
 Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
 C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
-## Summary
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../../msx2/main/README.md#citation-tags)) and `[A]` an assumption.
 
-`GETCPU` returns the current CPU mode in A: 0 = Z80, 1 = R800 ROM mode, 2 = R800 DRAM mode. The answer follows the
-S1990's CPU register (the hardware), not CHGCPU's RAM copy at $FCB1. It changes only A and F, keeps the interrupt
-state, and writes no RAM. Its flags differ by mode, and in the R800 modes the undocumented flag bits 5 and 3 are the
-entry F's own bits 5 and 3.
-
-## The specification
+### The specification
 
 **Interface** [P MAP]: output A = `0 0 0 0 0 0 x x`, 00 Z80 (ROM) mode, 01 R800 ROM mode, 10 R800 DRAM mode;
 registers: AF.
@@ -80,7 +107,7 @@ where it last stopped, and CHGCPU works because both CPUs stop inside it; [XG 16
 case 15's CHGCPU($80)) fits (2), not (1). [XG 17] (the Z80 resuming after case 16's identical OUT, or after case 17's)
 cannot tell them apart: the probe takes every input from RAM [M for the records; the rule A].
 
-## Differences
+### The two models, and C-BIOS
 
 **FS-A1GT vs FS-A1ST:** none in any output of the 19 records (A, F, every register, IFF, R#6, $FCB1, work area),
 the timing within 1-2 ticks [XG 0-18].
@@ -89,20 +116,4 @@ the timing within 1-2 ticks [XG 0-18].
 (`make msxtr-acceptance`); it takes longer (about 67 µs a call on the Z80 against 38 µs). After a direct write to the
 S1990 [XG 16, 18] the CPU that resumes has another I register.
 
-## Open (not measured)
-
-- R#6 values CHGCPU never writes ($20, $60 with other bits; a direct write to $00 bypassing CHGCPU was not run — it
-  would need the DRAM copy prepared).
-- Direct R#6 write vs CHGCPU, rules (1) and (2) above: a RAM pass counter incremented right after the direct OUT,
-  and a marker per pass, would show where each CPU resumes.
-- Where the R800's own I = $02 comes from (the boot, or a CHGCPU that uses I inside the call) [A].
-- Stack depth; real-hardware timing.
-- The MSX Turbo-R Technical Handbook's text for GETCPU (not read; the interface line is MAP's).
-
-## Related pages
-
-[turbo R index](../index.md); [CHGCPU](CHGCPU.md); [spec method](../../spec-method.md).
-
-## Tests that cover it
-
-`make msxtr-acceptance` (`probes/bios/msxtr_acceptance.py`), on every push.
+The test is `make msxtr-acceptance`.

@@ -3,19 +3,44 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `TDOWNC` (sub-ROM $00B1) — move the graphics position down, checking the edge
+# `TDOWNC` (sub-ROM $00B1) — move the graphics position one line down, down to the edge
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [evidence/AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), decoded by `evidence/xsubmv_decode.py`).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 18 findings, 11 measured, 2 moved to open (the separating cases in [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
+`TDOWNC` moves the current position one line down, unless it is at the bottom.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | carry: set when it was at the edge and didn't move. Interrupts are on |
+| **Changed** | AF |
+| **Kept** | BC, DE, HL |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it |
 
-`TDOWNC` (the C-BIOS peer's name; no published entry) is NOT "[DOWNC](DOWNC.md) with a stop" in the bitmap
-modes: in SCREEN 5-8 it steps CMASK (the Y) by + 1 and stops at Y >= 211, a fixed bound that ignores R#9 and
-ACPAGE; in SCREEN 2 it is DOWNC's step with a stop where a row step would reach CLOC $0600.
+In SCREEN 5 to 8 the edge is Y = 211, also when the VDP shows 192 lines. In SCREEN 2 the position is that of SCREEN 3. The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$00B1`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None, except for one undocumented flag at Y = 212 and up: the MSX2+ gives the value of the MSX2 machines.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xsubmv.out](../../../evidence/AE_trall/xsubmv.out), [AE_trall/xsubmv2.out](../../../evidence/AE_trall/xsubmv2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [TDOWNC](../../bios/TDOWNC.md); the other sub-ROM moves
+[RIGHTC](RIGHTC.md), [LEFTC](LEFTC.md), [UPC](UPC.md), [DOWNC](DOWNC.md), [TUPC](TUPC.md), [TRIGHT](TRIGHT.md), [TLEFTC](TLEFTC.md); [MAPXYC](MAPXYC.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [evidence/AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), decoded by `evidence/xsubmv_decode.py`).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - No published entry at $00B1 [P TH A1 SUB-ROM, by absence]; the name and address are the C-BIOS
@@ -107,17 +132,7 @@ ACPAGE; in SCREEN 2 it is DOWNC's step with a stop where a row step would reach 
 - The main ROM's TDOWNC ($010B) does the same step in SCREEN 0, 1, 3 and 5-8 and returns with interrupts on. In SCREEN 2
   and 4 it is the MSX1 [TDOWNC](../../bios/TDOWNC.md) and leaves the interrupt state as it was.
 
-## Differences from the reference
-
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same results in every case of this call on all three
-rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out), [AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); gated by `make msx2stage-acceptance`).
-F bit 5 at CMASK $D4 and up is the MSX2 machines' on the MSX2+ build too.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubmv.out](../../../evidence/AE_trall/xsubmv.out), [AE_trall/xsubmv2.out](../../../evidence/AE_trall/xsubmv2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LN], [MD], [SN] and [R9] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -130,11 +145,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | TD-93 | CLOC $8005 / CMASK $D2, $D3 planted by hand | [PG] in SCREEN 5 / 6, ACPAGE 0 and 1 | CLOC not read with a page bit set | — | — | — |
 | TD-94 | a step from MAPXYC (100, 50) | SCREEN 5; [SN] | RAM other than CLOC / CMASK, VRAM, the VDP registers and S#n unchanged | — | — | — |
 
-## Related pages
+The runs of C-BIOS: [AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out).
 
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [TDOWNC](../../bios/TDOWNC.md); the other sub-ROM moves
-[RIGHTC](RIGHTC.md), [LEFTC](LEFTC.md), [UPC](UPC.md), [DOWNC](DOWNC.md), [TUPC](TUPC.md), [TRIGHT](TRIGHT.md), [TLEFTC](TLEFTC.md); [MAPXYC](MAPXYC.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubmv, xsubmv2, xsubgc3).
+The test is `make msx2stage-acceptance`.

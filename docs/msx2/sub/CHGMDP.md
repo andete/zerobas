@@ -5,17 +5,40 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CHGMDP` (sub-ROM $01B5) — change the screen mode and reset the palette
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 5 measured, 1 moved to open.
+`CHGMDP` switches the screen to another mode, as [CHGMOD](CHGMOD.md), and resets the palette to the start-up colours, as [INIPLT](INIPLT.md).
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the mode, 0 to 8 |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, BC, DE, HL, IX |
+| **Kept** | IY and the other register set |
 
-`CHGMDP` is [CHGMOD](CHGMOD.md) plus a palette reset: it switches to the mode in A, sets the 16 palette entries to
-the default palette and saves them (32 bytes) at the new mode's palette table in VRAM. Shared facts:
-[the screen-modes page](../concepts/screen-modes.md).
+With a mode of 9 or more the screen stays as it is, but the palette is still reset.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$01B5`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [CHGMOD](CHGMOD.md); [INIPLT](INIPLT.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers as on [CHGMOD](CHGMOD.md#the-specification): `[M xmode r]` round 1, `[M xmode2 n]` round 2 (palette
 := 16 non-default entries and VRAM := $5A before the call). The three references agree on every output.
@@ -46,15 +69,7 @@ Case numbers as on [CHGMOD](CHGMOD.md#the-specification): `[M xmode r]` round 1,
 - A 9, $80 and $FF: the mode stays, the palette and its table are still reset.
 - Out: A $07, F $10, interrupts on. BC, DE and HL were not compared.
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of round 2, on all three machines.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 [M] ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured) (the palette and the palette table included).
 
@@ -63,10 +78,4 @@ Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured) (the palette and the
 | IE | A 0 | entered once with DI, once with EI | interrupt state on return | on / on [M xmode2 9, 10] | on / on | on / on |
 | CP-YJK | A = 10..12 on the MSX2+ | — | palette in YJK modes (CHGMOD ignores 10-12); A 0-8 from [SCREEN 10-12](../concepts/screen-modes.md#screen-10-12) ends them [M xyjk] | ? | ? | ? |
 
-## Related pages
-
-[The screen-modes page](../concepts/screen-modes.md); [CHGMOD](CHGMOD.md); [INIPLT](INIPLT.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xmode2, xplt2).
+The test is `make msx2stage-acceptance`.

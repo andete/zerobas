@@ -5,38 +5,77 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PCMPLY` ($0186) — play a memory area through the PCM
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
-> timing jitter). Probes and runs: [xpcmply.asm](../../../probes/bios/spec/xpcmply.asm),
-> [evidence/AE_xpcmply_tr.out](../../../evidence/AE_xpcmply_tr.out) (decoded by
-> [evidence/xpcmply_decode.py](../../../evidence/xpcmply_decode.py):
-> [evidence/AE_xpcmply_tr_decoded.out](../../../evidence/AE_xpcmply_tr_decoded.out)); the `$00` code:
-> [xpcmcmp.asm](../../../probes/bios/spec/xpcmcmp.asm), [evidence/AE_xpcmcmp_tr.out](../../../evidence/AE_xpcmcmp_tr.out)
-> (decoded by [evidence/xpcmcmp_decode.py](../../../evidence/xpcmcmp_decode.py)); STOP held and the inputs that
-> do not return: [xpcmstop.asm](../../../probes/bios/spec/xpcmstop.asm),
-> [evidence/AE_xpcmstop_tr.out](../../../evidence/AE_xpcmstop_tr.out) (decoded by
-> [evidence/xpcmrec_decode.py](../../../evidence/xpcmrec_decode.py):
-> [evidence/AE_xpcmstop_tr_decoded.out](../../../evidence/AE_xpcmstop_tr_decoded.out)); CTRL+STOP pressed during the
-> sound: [xpcmmid.asm](../../../probes/bios/spec/xpcmmid.asm), [evidence/AE_xpcmmid_tr.out](../../../evidence/AE_xpcmmid_tr.out);
-> the goldfish pass's cases: [xpcmply2.asm](../../../probes/bios/spec/xpcmply2.asm),
-> [evidence/AE_xpcmply2_tr.out](../../../evidence/AE_xpcmply2_tr.out)
-> ([decoded](../../../evidence/AE_xpcmply2_tr_decoded.out), xpcmply's decoder), and STOP alone during a `$00` run:
-> [xpcmmid2.asm](../../../probes/bios/spec/xpcmmid2.asm), [evidence/AE_xpcmmid2_tr.out](../../../evidence/AE_xpcmmid2_tr.out).
-> All timing is openMSX's model.
-> Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 6 measured, 1 moved to open.
+`PCMPLY` plays samples from memory through the turbo R's PCM, as `CALL PCMPLAY` in BASIC. It returns when the sound is over.
+
+| | |
+|---|---|
+| **In** | A: the speed, plus `$80` for data in video memory; BC: the length; HL: the address of the data. For video memory (bit 7 of A) bit 0 of D and of E are the seventeenth bits of the length and the address |
+| **Out** | carry: set when STOP was pressed. Then A is 2, HL is the next byte and BC what was left. Interrupts are on |
+| **Changed** | all registers |
+
+| speed | samples per second |
+|---|---|
+| 0 | about 15,700 |
+| 1 | about 7,850 |
+| 2 | about 5,230 |
+| 3 | about 3,920 |
+
+A sample is one byte: `$80` is silence. The byte 0 has a special meaning: the byte after it says how many samples of silence follow, 0 for 256. So a sample of 0 has to be stored as 1.
+
+The R800 does the work: called on the Z80, the call switches to the R800 and back.
+
+## Differences from the reference
+
+- IX, IY and the other register set return other values.
+- With A = `$08` the original machines never return. C-BIOS just plays.
+- Data in page 1 is read from the slot of the caller.
+
+## Not measured
+
+- A source in page 0 or page 1 (the clean room forbids reading what the call would play there).
+- RAM lengths above 128 and length 0 in RAM; a RAM area crossing $BFFF / $C000 (the probe's capture sits there) or
+  $FFFF (it would run into page 0); VRAM length 0 without a key.
+- Exactly how E's bits above bit 0 and D's bits form the VRAM address and length (E = $FE, D = 2 measured only).
+- Whether A = $10, $20, $40 hang without a key as $08 does (each needs a run of its own).
+- What the sound is: openMSX's audio output was not recorded, only the OUTs; the meaning of the $A5 bits.
+- What IN $A4 reads (it differs between the models and between cases with the same input, above).
+- Return F with entry F bit 5 or bit 3 alone ($20, $08); whether STOP can end a play inside a `$00` run (one case
+  [XM2] says no).
+- Real-hardware timing; stack depth.
+- The MSX Turbo-R Technical Handbook's text for PCMPLY (not read; the interface line is MAP's).
+
+## Related pages
+
+[turbo R index](../index.md); [PCMREC](PCMREC.md); [CHGCPU](CHGCPU.md); [GETCPU](GETCPU.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
+timing jitter). Probes and runs: [xpcmply.asm](../../../probes/bios/spec/xpcmply.asm),
+[evidence/AE_xpcmply_tr.out](../../../evidence/AE_xpcmply_tr.out) (decoded by
+[evidence/xpcmply_decode.py](../../../evidence/xpcmply_decode.py):
+[evidence/AE_xpcmply_tr_decoded.out](../../../evidence/AE_xpcmply_tr_decoded.out)); the `$00` code:
+[xpcmcmp.asm](../../../probes/bios/spec/xpcmcmp.asm), [evidence/AE_xpcmcmp_tr.out](../../../evidence/AE_xpcmcmp_tr.out)
+(decoded by [evidence/xpcmcmp_decode.py](../../../evidence/xpcmcmp_decode.py)); STOP held and the inputs that
+do not return: [xpcmstop.asm](../../../probes/bios/spec/xpcmstop.asm),
+[evidence/AE_xpcmstop_tr.out](../../../evidence/AE_xpcmstop_tr.out) (decoded by
+[evidence/xpcmrec_decode.py](../../../evidence/xpcmrec_decode.py):
+[evidence/AE_xpcmstop_tr_decoded.out](../../../evidence/AE_xpcmstop_tr_decoded.out)); CTRL+STOP pressed during the
+sound: [xpcmmid.asm](../../../probes/bios/spec/xpcmmid.asm), [evidence/AE_xpcmmid_tr.out](../../../evidence/AE_xpcmmid_tr.out);
+the later cases: [xpcmply2.asm](../../../probes/bios/spec/xpcmply2.asm),
+[evidence/AE_xpcmply2_tr.out](../../../evidence/AE_xpcmply2_tr.out)
+([decoded](../../../evidence/AE_xpcmply2_tr_decoded.out), xpcmply's decoder), and STOP alone during a `$00` run:
+[xpcmmid2.asm](../../../probes/bios/spec/xpcmmid2.asm), [evidence/AE_xpcmmid2_tr.out](../../../evidence/AE_xpcmmid2_tr.out).
+All timing is openMSX's model.
 
 Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
 C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
-## Summary
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../../msx2/main/README.md#citation-tags)) and `[A]` an assumption.
 
-`PCMPLY` writes a block of bytes from RAM or VRAM to the PCM's D/A port $A4, one byte per sample, at the rate A bits
-1-0 select: about 15.7, 7.85, 5.23 or 3.92 kHz. A data byte `$00` is a code: `$00 n` plays n samples of `$80`
-(silence; n = 0 means 256). The sound is always played by the R800 — called from the Z80 it switches to R800 ROM
-mode and back. STOP (with or without CTRL, held at entry or pressed during the sound) ends it with carry set and
-A = 2, HL / E at the next data byte and D:BC the data bytes left; a normal end returns A = 0, carry clear. Every
-register is changed, and it returns with interrupts enabled. With A = $08 and no key pressed the call never returns.
-
-## The specification
+### The specification
 
 **Interface** [P MAP]: input `A = v 0 0 0 0 0 x x` (v = the data is in VRAM; xx = "quality parameter (speed: 0 = fast)"), HL = start address in RAM or VRAM, BC = length, D bit 0 = bit 17 of the length and E bit 0 = bit 17 of the start address when in VRAM. Output: carry set when aborted with CTRL-STOP. Registers: all.
 
@@ -140,7 +179,7 @@ not come back within 115 s [XS 14]. With CTRL+STOP held, A = $08, $10, $20, $40 
   So an abort leaves HL / E at the next data byte and D:BC at the bytes left, and a second call with them would
   continue [M for the registers; the continuation A].
 
-## Differences
+### The two models, and C-BIOS
 
 **FS-A1GT vs FS-A1ST:** none in any output of any case — registers, flags, interrupt state, port writes, S1990,
 $FCB1, $FFFD, work-area changes — beyond up to 100 µs of timing jitter per call (the start phase) [XP, XK, XS, XM,
@@ -153,24 +192,4 @@ XP2, XM2], and IN $A4 after the call: it reads $00, $01, $02 or $03, and differs
 228 clocks of 3.58 MHz). What differs: IX, IY and the other register set hold other values on return; A = $08 plays, where the
 references never return [XS 14]; a source in page 1 is read from the caller's slot; E = $FE plays from $04000 [XP 33].
 
-## Open (not measured)
-
-- A source in page 0 or page 1 (the clean room forbids reading what the call would play there).
-- RAM lengths above 128 and length 0 in RAM; a RAM area crossing $BFFF / $C000 (the probe's capture sits there) or
-  $FFFF (it would run into page 0); VRAM length 0 without a key.
-- Exactly how E's bits above bit 0 and D's bits form the VRAM address and length (E = $FE, D = 2 measured only).
-- Whether A = $10, $20, $40 hang without a key as $08 does (each needs a run of its own).
-- What the sound is: openMSX's audio output was not recorded, only the OUTs; the meaning of the $A5 bits.
-- What IN $A4 reads (it differs between the models and between cases with the same input, above).
-- Return F with entry F bit 5 or bit 3 alone ($20, $08); whether STOP can end a play inside a `$00` run (one case
-  [XM2] says no).
-- Real-hardware timing; stack depth.
-- The MSX Turbo-R Technical Handbook's text for PCMPLY (not read; the interface line is MAP's).
-
-## Related pages
-
-[turbo R index](../index.md); [PCMREC](PCMREC.md); [CHGCPU](CHGCPU.md); [GETCPU](GETCPU.md).
-
-## Tests that cover it
-
-`make msxtr-acceptance` (`probes/bios/msxtr_acceptance.py`), on every push.
+The test is `make msxtr-acceptance`.

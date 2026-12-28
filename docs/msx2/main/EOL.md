@@ -5,20 +5,47 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `EOL` ($0168) — clear to the end of a line
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX (identical on all three;
-> [xeol.asm](../../../probes/bios/spec/xeol.asm), [evidence/AE_xeol_msx2.out](../../../evidence/AE_xeol_msx2.out),
-> decoded by `evidence/xeol_decode.py`).
-> Goldfish pass 1 (test writer) 2026-11-23: 6 findings, 4 measured (cases 21-30 and the cells around LINTTB: the
-> graphic-mode count and offset, the odd centring margin, H 42 / 255, the L 0 write), 2 citations corrected.
+`EOL` clears a line of a text screen from a given column to the end, as the control code ESC K does from the cursor.
 
-## Summary
+| | |
+|---|---|
+| **In** | H: the column, L: the row, both counted from 1 |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | all registers |
+| **Uses** | `LINLEN` (`$F3B0`): the width; `LINTTB` (`$FBB2`): the entry of the row becomes `$AF`, so the line doesn't go on in the next row |
 
-`EOL` clears one screen row of the text screen from a given position to the row's end, writing spaces
-into the name table. The position comes in HL, H the column and L the row, counted from 1 like CSRX /
-CSRY. The cursor does not move, a continued logical line's next rows are not cleared, and the row's
-LINTTB entry is rewritten. It ends with interrupts enabled.
+The cursor stays where it is. Only one row is cleared, also when the line goes on in the next. A column past the end of the line still clears one character. The row is not checked:
+25 clears the row below the screen.
 
-## The specification
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) ([AE_trall/xeol.out](../../../evidence/AE_trall/xeol.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Not measured
+
+- EL-13: the cursor shown (CSRSW) at the cleared position.
+- Stack depth and time.
+
+## Related pages
+
+[region page](README.md); [CHPUT](../../bios/CHPUT.md) (`ESC K`), [screen editor](../../concepts/screen-editor.md),
+[screen modes](../../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX (identical on all three;
+[xeol.asm](../../../probes/bios/spec/xeol.asm), [evidence/AE_xeol_msx2.out](../../../evidence/AE_xeol_msx2.out),
+decoded by `evidence/xeol_decode.py`).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - In: H = the X coordinate, L = the Y coordinate [P A1]. Out: none [P A1]. Changes: all registers [P A1].
@@ -70,24 +97,4 @@ pattern, puts the cursor at (20, 10), CRTCNT 24, LINTTB[i] := $C0 + i; identical
   writes from $3F82).
 - L 0 does write at row 255, offset 255 x W + margin.
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of the last round, on all three machines, registers included.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xeol.out](../../../evidence/AE_trall/xeol.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- EL-13: the cursor shown (CSRSW) at the cleared position.
-- Stack depth and time.
-
-## Related pages
-
-[region page](README.md); [CHPUT](../../bios/CHPUT.md) (`ESC K`), [screen editor](../../concepts/screen-editor.md),
-[screen modes](../../concepts/screen-modes.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xeol, xdlnm).
+The test is `make msx2stage-acceptance`.

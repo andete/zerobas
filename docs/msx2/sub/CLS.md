@@ -5,17 +5,44 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLS` (sub-ROM $0115) — clear the screen
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubcls.asm](../../../probes/bios/spec/xsubcls.asm), [evidence/AE_xsubcls_msx2.out](../../../evidence/AE_xsubcls_msx2.out), decoded by [xsubcls_decode.py](../../../evidence/xsubcls_decode.py) into [evidence/AE_xsubcls_msx2_decoded.out](../../../evidence/AE_xsubcls_msx2_decoded.out)). `[XC n]` = that run's case n (0-36; 21-36 added 2026-11-23).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 5 measured, 0 moved to open, 2 corrected in wording (cases XC 21-26, 33, 36 added for it).
+`CLS` clears the screen, in every mode. The handbook calls it CLSSUB. The main ROM's [CLS](../../bios/CLS.md) uses this call.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing |
+| **Changed** | all registers |
+| **Uses** | `BAKCLR` (`$F3EA`): the colour; `ACPAGE` (`$FAF6`): the page |
 
-The sub-ROM's screen clear; the handbook names it **CLSSUB**. It clears the screen of the current
-mode, including the bitmap modes 5-8. The main ROM's CLS ($00C3) always goes through the sub-ROM.
-Shared facts: [the screen-modes page](../concepts/screen-modes.md).
+In SCREEN 0 and 1 the cursor goes to the top left and the function keys are drawn again if they are on. In SCREEN 5 and up 212 lines of the active page are filled; a logical operation
+in `LOGOPR` doesn't count.
 
-## The specification
+SCREEN 0 and 1 leave interrupts as they were. In the other modes they are on after the call.
+
+This is a call in the sub-ROM: put its address, `$0115`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None on the screen. A and F return other values. Where the MSX2 and the MSX2+ differ, C-BIOS follows the MSX2.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xsubcls.out](../../../evidence/AE_trall/xsubcls.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [CLRTXT](CLRTXT.md); [SETPAG](SETPAG.md);
+[CHGMOD](CHGMOD.md); MSX1 [CLS](../../bios/CLS.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubcls.asm](../../../probes/bios/spec/xsubcls.asm), [evidence/AE_xsubcls_msx2.out](../../../evidence/AE_xsubcls_msx2.out), decoded by [xsubcls_decode.py](../../../evidence/xsubcls_decode.py) into [evidence/AE_xsubcls_msx2_decoded.out](../../../evidence/AE_xsubcls_msx2_decoded.out)). `[XC n]` = that run's case n (0-36; 21-36 added 2026-11-23).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - In: none [P App. 1, SUB-ROM CLSSUB] — unlike the main-ROM CLS, whose input is "set zero flag"
@@ -69,18 +96,7 @@ windows preset $5A -- the ones read are named below):
 NMS 8250, FS-A1, HB-F1XD and FS-A1WX): SCREEN 2, 3 and 4 also write BDRCLR to R#7; the other modes leave R#7 alone. The main ROM's CLS
 keeps HL in every mode and BC in SCREEN 5-8.
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm and video_sub.asm) give the same VRAM, cells and interrupt state in
-all 51 cases of xsubcls2 on all three rows ([evidence/AE_xsubcls2_msx2.out](../../../evidence/AE_xsubcls2_msx2.out); gated
-by `make msx2stage-acceptance`), following the MSX2s where the FS-A1WSX differs (case 42). A and F come back with other
-values; the call publishes all registers as changed.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubcls.out](../../../evidence/AE_trall/xsubcls.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded per case: registers, F set apart from A (§3a), interrupt state, CSRX / CSRY, LINTTB,
 R#0-R#46, S#2, all copies, the palette, VRAM over 128 KB (block sums plus each page's first and last
@@ -97,11 +113,6 @@ line and the lines 192-255 of each page).
 | CL-PAL | each | palette non-default | untouched | ? | ? | ? |
 | CL-MAIN | main-ROM $00C3, Z set | same | the *3 claim by a breakpoint on the sub-ROM entry and on EXTROM ($015F) as a call trace | ? | ? | ? |
 
-## Related pages
+The runs of C-BIOS: [AE_xsubcls2_msx2.out](../../../evidence/AE_xsubcls2_msx2.out).
 
-[The screen-modes page](../concepts/screen-modes.md); [CLRTXT](CLRTXT.md); [SETPAG](SETPAG.md);
-[CHGMOD](CHGMOD.md); MSX1 [CLS](../../bios/CLS.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubcls, xsubcls2, xsc10).
+The test is `make msx2stage-acceptance`.

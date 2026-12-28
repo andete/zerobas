@@ -5,36 +5,57 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `KNJPRT` (sub-ROM $01BD) — draw a kanji on a bitmap screen
 
-> **Spec:** DRAFT 2 (2026-12-22): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX, in every screen mode with a test font
-> ([xknj2.asm](../../../probes/bios/spec/xknj2.asm), [xknj2.py](../../../evidence/xknj2.py),
-> [evidence/AE_xknj2_msx2.out](../../../evidence/AE_xknj2_msx2.out)), and in SCREEN 5 with the machines' own fonts ([xsubknj.asm](../../../probes/bios/spec/xsubknj.asm), [evidence/AE_xsubknj_msx2.out](../../../evidence/AE_xsubknj_msx2.out), decoded by [xsubknj_decode.py](../../../evidence/xsubknj_decode.py)).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 9 measured (cases 8-16 added to the probe, run again; cases 0-7 reproduce), 0 moved to open.
+`KNJPRT` draws a kanji on a bitmap screen, as `PUT KANJI` in BASIC. It works in SCREEN 5 to 8, and in SCREEN 10 to 12 on an MSX2+.
 
-## Summary
+| | |
+|---|---|
+| **In** | BC: the JIS code; A: 0 for the whole character, 1 for the even rows, 2 for the odd ones |
+| **Out** | nothing. Interrupts are on, and the drawing is finished |
+| **Changed** | F |
+| **Kept** | A, BC, DE, HL |
+| **Uses** | `GRPACX` (`$FCB7`) and `GRPACY` (`$FCB9`): where; `ATRBYT` (`$F3F2`) and `BAKCLR` (`$F3EA`): the colours; `LOGOPR` (`$FB02`): the logical operation |
 
-`KNJPRT` draws one kanji, read from the kanji ROM by its JIS code, on a bitmap screen (SCREEN 5-8, on an MSX2+ also 10-12) —
-the machine-code side of BASIC's `PUT KANJI`. It draws the full 16 x 16 character, or only its even or
-odd dots. The kanji ROM and the cells it is assumed to use are on the
-[concept page](../concepts/clock-and-misc.md#other-devices-the-calls-in-this-region-reach).
+A character is 16 by 16 dots, or 16 by 8 with only the even or odd rows. The position then moves 16 dots to the right. The part that falls off the right edge is
+drawn at the start of the next line.
 
-The character is drawn at (GRPACX, GRPACY), foreground dots in the colour at $F3F2 and background dots in BAKCLR,
-through LOGOPR, at any dot position; then GRPACX moves 16 to the right. Mode 1 / 2 draw the even / odd ROWS only,
-packed into 8 lines; every mode other than 0 and 1 draws as 2. It is drawn as cells of 8 x 8, and a right-hand cell
-that starts past the right edge goes to the start of the next cell line. A code outside the character table is
-refused: nothing is drawn or moved. In SCREEN 0-4 only GRPACX moves. Without a kanji ROM (the NMS 8250) the character
-is a solid block in the foreground colour.
+It needs a kanji ROM. Without one, as in the NMS 8250, you get a solid block. A code that isn't in the character table draws nothing. Rows `$50` to `$74` are in
+a second kanji ROM; of the three original machines only the FS-A1WSX draws them. In SCREEN 0 to 4 only the position moves.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$01BD`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: with the same kanji ROM, C-BIOS gives the same results in all measured cases and for all codes.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2, which the probe reads at a random moment (timing) ([AE_trall/xsubknj.out](../../../evidence/AE_trall/xsubknj.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[the concept page](../concepts/clock-and-misc.md); the bitmap screens:
+[screen-modes concept page](../concepts/screen-modes.md); [the inventory](../index.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 2
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX, in every screen mode with a test font
+([xknj2.asm](../../../probes/bios/spec/xknj2.asm), [xknj2.py](../../../evidence/xknj2.py),
+[evidence/AE_xknj2_msx2.out](../../../evidence/AE_xknj2_msx2.out)), and in SCREEN 5 with the machines' own fonts ([xsubknj.asm](../../../probes/bios/spec/xsubknj.asm), [evidence/AE_xsubknj_msx2.out](../../../evidence/AE_xsubknj_msx2.out), decoded by [xsubknj_decode.py](../../../evidence/xsubknj_decode.py)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-citation-tags).
-**[M KJ n]**: case n of [xsubknj.asm](../../../probes/bios/spec/xsubknj.asm), run 2026-11-23 on all three references,
+**[M KJ n]**: case n of [xsubknj.asm](../../../probes/bios/spec/xsubknj.asm), run on all three references,
 `--fresh`. Every case: CHGMOD 5; the window X 12-35, Y 12-35 (the cell at (16, 16) and a 4-dot margin) := colour 3
 by hand; FORCLR ($F3E9) 15, BAKCLR ($F3EA) 4, $F3F2 5, $F3F3 10 (four different colours, so a dot's colour names
 its source cell); GRPACX / GRPACY := 16 / 16, GXPOS / GYPOS := 40 / 40; DE $2468, HL $369C, IY $8765; the call; the
 command engine waited for; then the registers, the four position cells and the window. Cases: 0 A 0 BC $3021;
 1 A 1 $3021; 2 A 2 $3021; 3 A 0 $2422 (a kana); 4 A 0 $4F53; 5 A 0 $3021 with LOGOPR 3 (XOR); 6 A 0 BC $0000;
-7 A 3 $3021. Added by the goldfish pass (the same run): 8 A 0 $3021 at **GRPACX / GRPACY 13 / 15** (an odd X:
+7 A 3 $3021. Added in the same run: 8 A 0 $3021 at **GRPACX / GRPACY 13 / 15** (an odd X:
 the cell starts inside a SCREEN 5 byte) with **GXPOS / GYPOS 20 / 19** (inside the window); 9 A 4, 10 A 5,
 16 A $FF, each $3021; 11 BC $0021, 12 $2100, 13 $2120, 15 $2220 (A 0); 14 A 0 $3021 with **$F3F2 $15 and BAKCLR
 $24** (upper nibbles set). Cases other than 8 use 16 / 16 and 40 / 40, and 14 aside the colours 5 / 4. Right
@@ -118,17 +139,7 @@ dot, also in the 512-dot modes. In SCREEN 8, 11 and 12 the colours are whole byt
   [M KJ 0-5, 7-10, 14, 16]; at (13, 15) the block covers X 13-28, Y 15-30 [M KJ 8]. The refused codes draw
   nothing there too [M KJ 6, 11-13, 15].
 
-## Differences from the reference
-
-None found: with the same kanji ROM, C-BIOS's MSX2 and MSX2+ builds give the references' results in all 102 cases and in the
-sweep of codes, flags included. Without a kanji ROM they draw the NMS 8250's solid block.
-`make msx2stage-acceptance` checks it.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2, which the probe reads at a random moment (timing) [M] ([AE_trall/xsubknj.out](../../../evidence/AE_trall/xsubknj.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 | case | inputs | desynced state | what it separates |
 |---|---|---|---|
@@ -136,11 +147,4 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the sa
 | KJ-4c | LOGOPR 8-12 with BAKCLR 0 | — | whether those dots keep the screen's colour |
 | KJ-16 | a level 2 code ($5021) on an MSX2+ without the second kanji ROM | — | refused, or a solid block |
 
-## Related pages
-
-[the concept page](../concepts/clock-and-misc.md); the bitmap screens:
-[screen-modes concept page](../concepts/screen-modes.md); [the inventory](../index.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance`: xknj2 (against the recording) and xsubknj.
+The test is `make msx2stage-acceptance`.

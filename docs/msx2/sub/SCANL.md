@@ -3,21 +3,42 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `SCANL` (sub-ROM $00C5) — scan left for the PAINT border, and paint
+# `SCANL` (sub-ROM $00C5) — colour a line to the left, for PAINT
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscan.asm](../../../probes/bios/spec/xsubscan.asm), [evidence/AE_xsubscan_msx2.out](../../../evidence/AE_xsubscan_msx2.out); [xsubscan2.asm](../../../probes/bios/spec/xsubscan2.asm), [evidence/AE_xsubscan2_msx2.out](../../../evidence/AE_xsubscan2_msx2.out), decoded by [xsubscan2_decode.py](../../../evidence/xsubscan2_decode.py) into [AE_xsubscan2_msx2_decoded.out](../../../evidence/AE_xsubscan2_msx2_decoded.out)).
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 4 measured, 0 moved to open.
+`SCANL` colours a line to the left, from the dot beside the current position up to the border colour. `PAINT` uses it after [SCANR](SCANR.md).
 
-## Summary
+| | |
+|---|---|
+| **In** | the current position |
+| **Out** | HL: the number of dots; C: 0 when they had the right colour already. Interrupts are on |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it; `BRDATR` (`$FCB2`): the border colour; `ATRBYT` (`$F3F2`): the colour to fill with |
 
-`SCANL` is the sub-ROM's counterpart of the main ROM's [SCANL](../../bios/SCANL.md) ($012F), PAINT's left-hand
-scan. In SCREEN 5-8, from the pixel left of the current position it finds the border to the left with the
-VDP's SRCH command, then fills from the pixel after the border rightwards up to (not including) the start in ATRBYT by
-one command, unless all of it has that colour already. C says whether it painted. SCREEN 2-4 follow the same rules
-pixel by pixel on the multicolour grid. The MSX1 call's join with the run the last [SCANR](SCANR.md) found is in none
-of these modes.
+The position ends on the leftmost dot that it coloured. In SCREEN 2 to 4 it works on the blocks of SCREEN 3. The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$00C5`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in the result and in what is sent to the VDP. A and F return other values.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xsubscan.out](../../../evidence/AE_trall/xsubscan.out), [AE_trall/xsubscan2.out](../../../evidence/AE_trall/xsubscan2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [SCANL](../../bios/SCANL.md);
+[SCANR](SCANR.md), [SETC](SETC.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscan.asm](../../../probes/bios/spec/xsubscan.asm), [evidence/AE_xsubscan_msx2.out](../../../evidence/AE_xsubscan_msx2.out); [xsubscan2.asm](../../../probes/bios/spec/xsubscan2.asm), [evidence/AE_xsubscan2_msx2.out](../../../evidence/AE_xsubscan2_msx2.out), decoded by [xsubscan2_decode.py](../../../evidence/xsubscan2_decode.py) into [AE_xsubscan2_msx2_decoded.out](../../../evidence/AE_xsubscan2_msx2_decoded.out)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - No published entry at $00C5 [P TH A1 SUB-ROM, by absence]; the entry is callable [M xsubscan, SCREEN 8].
@@ -66,22 +87,7 @@ C-BIOS's forwards to the sub-ROM and gives the same.
 
 **SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
 
-## Differences from the reference
-
-None measured beyond scratch registers: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the VDP the
-same bytes and return the same C, DE, HL and cells in all 58 cases of xsubscan3, on all three rows
-([evidence/AE_xsubscan3_msx2.out](../../../evidence/AE_xsubscan3_msx2.out); gated by `make msx2stage-acceptance`). In
-xsubscan and xsubscan2 A and F differ, and the number of busy-wait polls.
-
-**Unusual positions and pages** [M] ([evidence/cursorcalls_probe.out](../../../evidence/cursorcalls_probe.out), NMS 8250 and FS-A1WX): below SCREEN 5 the pixels are read and
-written as the sub-ROM's READC and SETC do it: on page ACPAGE, READC with the low 14 bits of CLOC and SETC with all 16, and any
-CMASK is taken as it is. C-BIOS gives the same in all of these cases.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubscan.out](../../../evidence/AE_trall/xsubscan.out), [AE_trall/xsubscan2.out](../../../evidence/AE_trall/xsubscan2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LG], [LN], [MD] and [SN] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -97,11 +103,10 @@ Every case runs on all three references; each machine's result is recorded on it
 | SL-13 | — | SCREEN 2 with R#25 CMD set and clear | SRCH outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 | SL-14 | — | a long LMMV running at entry; [SN] | waits for CE; S#2 on return; command residue and count; the paint direction (SCREEN 8: SRCH x 2 + HMMV rightwards from the border + 1) | S8: count, direction | S8: count, direction | S8: count, direction |
 
-## Related pages
+**Unusual positions and pages** [M] ([evidence/cursorcalls_probe.out](../../../evidence/cursorcalls_probe.out), NMS 8250 and FS-A1WX): below SCREEN 5 the pixels are read and
+written as the sub-ROM's READC and SETC do it: on page ACPAGE, READC with the low 14 bits of CLOC and SETC with all 16, and any
+CMASK is taken as it is. C-BIOS gives the same in all of these cases.
 
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [SCANL](../../bios/SCANL.md);
-[SCANR](SCANR.md), [SETC](SETC.md).
+The runs of C-BIOS: [AE_xsubscan3_msx2.out](../../../evidence/AE_xsubscan3_msx2.out).
 
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubscan, xsubscan2, xsubscan3, xmscan, xsc10).
+The test is `make msx2stage-acceptance`.

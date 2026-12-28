@@ -3,24 +3,49 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `BIGFIL` ($016B) — fill VRAM with a byte, without the 16 KB limit
+# `BIGFIL` ($016B) — fill a part of video memory (128 KB)
 
-> **Spec:** DRAFT 1 (2026-11-23): BF-1 - BF-6 and five VA states MEASURED on the HB-F900, NMS 8250 and FS-A1WSX
-> (identical on all three; [xbf.asm](../../../probes/bios/spec/xbf.asm), [evidence/AE_xbf_msx2.out](../../../evidence/AE_xbf_msx2.out), decoded by [xbf_decode.py](../../../evidence/xbf_decode.py));
-> VA-13, VA-14 (FS-A1WSX only) and VA-16 with the other four calls ([README.md](README.md#the-shared-vram-address-matrix) "Measured");
-> entry A / F, the alternate registers, ports, save cells and VRAM sums with BC 1 in [xva3.asm](../../../probes/bios/spec/xva3.asm), [evidence/AE_xva3_msx2.out](../../../evidence/AE_xva3_msx2.out).
-> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 2 measured, 0 moved to open.
+`BIGFIL` fills a part of video memory with one value. Unlike [FILVRM](../../bios/FILVRM.md) it can reach all 128 KB.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the value, HL: the start address, BC: the length |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | F; BC becomes 0 |
+| **Kept** | A, DE, HL, IX, IY |
 
-`BIGFIL` fills BC bytes of VRAM, from the address in HL, with A — as [FILVRM](../../bios/FILVRM.md),
-but without FILVRM's MSX2 test of the screen mode: FILVRM treats VRAM as 16 KB in SCREEN 0-3, BIGFIL
-takes its parameters as given in every mode. Where A16 comes from is not published.
+In SCREEN 5 and up HL counts from the start of the active page (`ACPAGE`, set by `SET PAGE`). In SCREEN 0 to 4 it is the whole address, as long as
+`ACPAGE` is 0; with another `ACPAGE` HL is not used at all. [The exact rule](README.md#the-shared-vram-address-matrix) is the same for the five calls that
+take a long address. A VDP interrupt can't come between the writes that set the address.
 
-An MSX1 has no such call. zerobas's MSX1 has a `ret` at $016B, because one MSX1 cartridge calls it there
-([the list](../../game-internal-addresses.md)).
+A length of 0 fills 64 KB. In SCREEN 5 and up the fill goes on into the next page; in SCREEN 0 to 4 it wraps at 16 KB.
 
-## The specification
+An MSX1 has no such call. zerobas's MSX1 has a `ret` at `$016B`, because one MSX1 cartridge calls it there ([the list](../../game-internal-addresses.md)).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: xva14 gives the same bytes as on the FS-A1WSX, on both models, as does xbf, and xva3 differs only in case 0's port-log slots that the call does not use (power-on RAM). xva16 is timing: the FS-A1GT's calibration counts one more loop per frame than the A1ST and the A1WSX ($2A, not $29), so each step's interrupt lands one NOP elsewhere and the marks, logged writes and SP depths move -- the same SP depths ($1C-$26) as on the MSX2s, no new outcome ([AE_trall/xbf.out](../../../evidence/AE_trall/xbf.out), [AE_trall/xva14.out](../../../evidence/AE_trall/xva14.out), [AE_trall/xva3.out](../../../evidence/AE_trall/xva3.out), [AE_trall/xva16.out](../../../evidence/AE_trall/xva16.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[region page](README.md), [NSETWR](NSETWR.md), [NWRVRM](NWRVRM.md); MSX1 [FILVRM](../../bios/FILVRM.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+BF-1 - BF-6 and five VA states: measured on the HB-F900, NMS 8250 and FS-A1WSX
+(identical on all three; [xbf.asm](../../../probes/bios/spec/xbf.asm), [evidence/AE_xbf_msx2.out](../../../evidence/AE_xbf_msx2.out), decoded by [xbf_decode.py](../../../evidence/xbf_decode.py));
+VA-13, VA-14 (FS-A1WSX only) and VA-16 with the other four calls ([README.md](README.md#the-shared-vram-address-matrix) "Measured");
+entry A / F, the alternate registers, ports, save cells and VRAM sums with BC 1 in [xva3.asm](../../../probes/bios/spec/xva3.asm), [evidence/AE_xva3_msx2.out](../../../evidence/AE_xva3_msx2.out).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - In: HL = the first VRAM address, BC = the length, A = the byte [P A1]. Out: none [P A1]. Changes:
@@ -52,24 +77,22 @@ An MSX1 has no such call. zerobas's MSX1 has a `ret` at $016B, because one MSX1 
 - Still open [A]: the stack depth and time (BF-9), a long fill across a frame with VDP interrupts enabled (BF-8), BF-7's
   other save cells, the display off.
 
-## Differences from the reference
-
-None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_shared.asm) address every case of the
-[shared matrix](README.md#the-shared-vram-address-matrix) as the references do, ACPAGE above 3, SCREEN 0-4 with ACPAGE not 0
-and SCRMOD 10 included, with the same registers and port writes. What still differs in the probes is the content of VRAM: each
-machine has its own font. Gated by `make msx2stage-acceptance`.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: xva14 gives the same bytes as on the FS-A1WSX, on both models, as does xbf, and xva3 differs only in case 0's port-log slots that the call does not use (power-on RAM). xva16 is timing: the FS-A1GT's calibration counts one more loop per frame than the A1ST and the A1WSX ($2A, not $29), so each step's interrupt lands one NOP elsewhere and the marks, logged writes and SP depths move -- the same SP depths ($1C-$26) as on the MSX2s, no new outcome [M] ([AE_trall/xbf.out](../../../evidence/AE_trall/xbf.out), [AE_trall/xva14.out](../../../evidence/AE_trall/xva14.out), [AE_trall/xva3.out](../../../evidence/AE_trall/xva3.out), [AE_trall/xva16.out](../../../evidence/AE_trall/xva16.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The [shared VA cases](README.md#the-shared-vram-address-matrix) VA-1 to VA-16 with HL lowered by 3,
 BC $0008 and A $C7: S-MARK marks each rival's 8-byte span and the byte beyond each end, so no marked
 byte is $C7 before the call; after it, the spans that read $C7 name the rule, the end bytes that
 the length is exact, the block sums that nothing else changed. VA-8 to VA-11 check the
 [P A1] statement that BIGFIL does not mask. Plus:
+
+| case | inputs | state | separates | F900 | 8250 | WSX |
+|---|---|---|---|---|---|---|
+| BF-8 | HL $8000, BC $4000 | S-BASE, interrupts on, VDP interrupts enabled | a fill that spans a frame: interrupts taken during it (the H.TIMI handler's count), the fill still exact | ? | ? | ? |
+| BF-9 | HL $8000, BC $0100 | S-BASE | stack depth and time (README methods) | ? | ? | ? |
+
+Also open: the display off.
+
+### Cases that were answered
 
 | case | inputs | state | separates | F900 | 8250 | WSX |
 |---|---|---|---|---|---|---|
@@ -80,15 +103,5 @@ the length is exact, the block sums that nothing else changed. VA-8 to VA-11 che
 | BF-5 | HL $8000, BC $0001 and $0100, A $C7 | S-BASE, $07FFF and $08001 / $08100 marked | the length is exact | exact ($08000; $08000-$080FF) [M] | exact ($08000; $08000-$080FF) [M] | exact ($08000; $08000-$080FF) [M] |
 | BF-6 | xbf: HL $1231, BC 8, A $C7, DE $A55A, IX $4321, IY $8765 (their low bytes recorded), entry F $44 (interrupts off) / $00 (on); xva3: HL $1234, BC 1, A $C7 / $00 / $FF, F $00 / $FF, S-REGS | interrupts off, then on (xbf); off (xva3) | AF and BC on return (BC 0? A kept?); DE / HL / IX / IY / alternates kept; the interrupt state | A kept, F $42 OR entry carry, BC 0, the rest kept, IFF 1 either way [M] | the same [M] | the same [M] |
 | BF-7 | HL $1234, BC $10 | as NSETRD's SR-3 | no other VDP register or save cell written | with BC 1 (xva3): four port $99 writes, no $9A / $9B, no save cell [M]; BC $10 not run | the same [M] | the same [M] |
-| BF-8 | HL $8000, BC $4000 | S-BASE, interrupts on, VDP interrupts enabled | a fill that spans a frame: interrupts taken during it (the H.TIMI handler's count), the fill still exact | ? | ? | ? |
-| BF-9 | HL $8000, BC $0100 | S-BASE | stack depth and time (README methods) | ? | ? | ? |
 
-Also open: the display off.
-
-## Related pages
-
-[region page](README.md), [NSETWR](NSETWR.md), [NWRVRM](NWRVRM.md); MSX1 [FILVRM](../../bios/FILVRM.md).
-
-## Tests that cover it
-
-None yet.
+The test is `make msx2stage-acceptance`.

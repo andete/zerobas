@@ -3,21 +3,72 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# Bit block transfer — shared facts for the BLT sub-ROM calls
+# Copying rectangles: the block transfer calls
 
-> **Concept page, DRAFT 1 (2026-11-23),** from the published interface [P], plus the disk calls' measured shared
-> facts ([M], in "The disk forms", each cited to the call page that measured it). The [A]s elsewhere on this page
-> are the published interface's open questions; where a call page has measured one, the answer is on that page.
-> Tags and references as in [vdp-and-palette.md](vdp-and-palette.md#sources-and-tags).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 4 findings, 1 measured, 0 moved to open, 3 corrected in wording.
+BASIC's `COPY` moves rectangles between the screen, an array in memory and a file on disk. Seven calls in the sub-ROM do the same for machine code. Their names say
+where to and where from: V is video memory, M is memory, D is disk, and the destination comes first.
 
-The seven calls [BLTVV](../sub/BLTVV.md), [BLTVM](../sub/BLTVM.md), [BLTMV](../sub/BLTMV.md),
-[BLTVD](../sub/BLTVD.md), [BLTDV](../sub/BLTDV.md), [BLTMD](../sub/BLTMD.md) and
-[BLTDM](../sub/BLTDM.md) are the machine-code side of BASIC's `COPY` [P A3]. The name reads
-destination first: BLT**V**M copies memory to VRAM, BLT**D**V VRAM to disk [P A3 §1-§3].
+| call | from | to |
+|---|---|---|
+| [BLTVV](../sub/BLTVV.md) | screen | screen |
+| [BLTVM](../sub/BLTVM.md) | memory | screen |
+| [BLTMV](../sub/BLTMV.md) | screen | memory |
+| [BLTVD](../sub/BLTVD.md) | file | screen |
+| [BLTDV](../sub/BLTDV.md) | screen | file |
+| [BLTMD](../sub/BLTMD.md) | file | memory |
+| [BLTDM](../sub/BLTDM.md) | memory | file |
+
+They are for SCREEN 5 to 8, and SCREEN 10 to 12 on an MSX2+.
 
 ## The parameter block
+
+The parameters are in memory from `$F562`, and HL points there. Each is a word, except the last three.
+
+| address | BLTVV | BLTVM | BLTMV | BLTVD | BLTDV | BLTMD | BLTDM |
+|---|---|---|---|---|---|---|---|
+| `$F562` | SX | array | SX | file name | SX | file name | first address |
+| `$F564` | SY | | SY | | SY | | last address |
+| `$F566` | DX | DX | array | DX | file name | first address | file name |
+| `$F568` | DY | DY | | DY | | last address | |
+| `$F56A` | width | (written) | width | (written) | width | | |
+| `$F56C` | height | (written) | height | (written) | height | | |
+| `$F56E` | | | | | | | |
+| `$F56F` | ARG | ARG | ARG | ARG | ARG | | |
+| `$F570` | LOGOP | LOGOP | | LOGOP | | | |
+
+- **SX, SY** and **DX, DY** are the corner to start at. Y counts through all pages: page 1 starts at 256.
+- **ARG** is the direction: bit 2 goes left, bit 3 goes up, 0 is right and down.
+- **LOGOP** is the logical operation: 0 a plain copy, 1 AND, 2 OR, 3 XOR, 4 NOT. Add 8 to skip dots of colour 0.
+- The block lies in BASIC's buffer for typed lines, so fill it just before the call.
+
+## The array
+
+An array, and also a file that was saved from the screen, starts with the width and the height, a word each. Then come the dots, without gaps, also between the
+rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, and 1 in SCREEN 8. So a picture of 32 by 16 dots takes 260 bytes in SCREEN 5 and 516 in SCREEN 8.
+(The handbook's formula for SCREEN 8 divides by 2; that is wrong.)
+
+## File names and errors
+
+A name is written as in BASIC: quotes round it and a 0 at the end, `"B:TEST.PIC"`, 0. Without the quotes you get error 13.
+
+After an error these calls don't return. BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`), with the number of the error in E; 53 for a file that isn't there.
+A program that wants to go on sets that hook. The calls can be used again afterwards.
+
+## Related pages
+
+[vdp-and-palette.md](vdp-and-palette.md); the MSX1 VRAM copies
+[LDIRVM](../../bios/LDIRVM.md) / [LDIRMV](../../bios/LDIRMV.md).
+
+## How it was measured
+
+Taken from the published interface [P], plus the disk calls' measured shared
+facts ([M], in "The disk forms", each cited to the call page that measured it). The [A]s elsewhere on this page
+are the published interface's open questions; where a call page has measured one, the answer is on that page.
+Tags and references as in [vdp-and-palette.md](vdp-and-palette.md#sources-and-tags).
+
+`[M …]` marks a measured fact, `[P …]` a statement of the published documents and `[A]` an assumption.
+
+### The parameter block in the handbook
 
 Every call is entered with HL = $F562, the block's start, and the fields set there [P A3]. Whether
 the calls read HL or the fixed address is [A]. The block lies inside BUF ($F55E, 258 bytes, the
@@ -42,7 +93,7 @@ same, its direction and expansion-RAM bits included [M, [BLTDV](../sub/BLTDV.md)
 CDUMMY are "not required to be set". Whether a call ever WRITES a field (BLTVM / BLTVD filling NX
 / NY from the data, a coordinate left advanced as the VDP leaves it) is [A].
 
-## Coordinates, ARG and LOGOP
+### Coordinates, ARG and LOGOP
 
 - Commands see VRAM as one coordinate space without page division: 256 or 512 dots wide; Y runs
   0-1023 in SCREEN 5 / 6 (four pages of 256 lines) and 0-511 in SCREEN 7 / 8 (two pages)
@@ -69,7 +120,7 @@ CDUMMY are "not required to be set". Whether a call ever WRITES a field (BLTVM /
   command registers unchanged [P 4§6.7, Table 4.7]. Whether a call returns before the command
   ends is [A].
 
-## The array format (RAM and disk)
+### The array format (RAM and disk)
 
 - An array begins with 4 bytes: NX (2 bytes), then NY (2 bytes); the dots follow [P A3 §2].
 - Its size, rounded up, is NX x NY / 4 + 4 in SCREEN 6 and NX x NY / 2 + 4 in SCREEN 5, 7 and
@@ -79,7 +130,7 @@ CDUMMY are "not required to be set". Whether a call ever WRITES a field (BLTVM /
 - "Rounded up" over the whole array, or per row, and how a row starting mid-byte is packed, are
   [A].
 
-## SCREEN 10-12
+### SCREEN 10-12
 
 In SCREEN 10 (YJK with palette colours) and SCREEN 12 (YJK) BLTVV, BLTVM and BLTMV move plain bytes, exactly as in SCREEN 8: six
 logical operations, an overlapping copy and one over the right edge give the same bytes in all three modes on the FS-A1WSX [M]
@@ -87,7 +138,7 @@ logical operations, an overlapping copy and one over the right edge give the sam
 [evidence/AE_xbltyjk_msx2.out](../../../evidence/AE_xbltyjk_msx2.out)). Unlike the calls that draw, they do not keep SCREEN 10's YJK
 bits. C-BIOS does the same.
 
-## The disk forms
+### The disk forms
 
 - FNPTR points at a file name written as BASIC writes it: a quoted string, then a 0 byte (the
   handbook's example: `"B:TEST.PIC"`) [P A3 §3].
@@ -97,7 +148,7 @@ bits. C-BIOS does the same.
   open (the file, the FCB) are [A].
 - The file's layout (a BSAVE-style header, or the 4-byte array header only) is not given [A].
   Calls made with no disk BASIC present (a diskless machine) are [A].
-- **Measured** (2026-11-23, the HB-F900, NMS 8250 and FS-A1WSX alike; the rules and citations are on the four
+- **Measured** (the HB-F900, NMS 8250 and FS-A1WSX alike; the rules and citations are on the four
   pages, [BLTDV](../sub/BLTDV.md) first): a BLTDV file is the array exactly (NX, NY, the dots, no $FE header) —
   SCREEN 8 one byte a dot, SCREEN 5 two dots a byte packed over the whole array, not per row — and BLTVD draws
   such a file whoever wrote it [M]. BLTDM / BLTMD move raw bytes with no header of their own [M]. A quoted name
@@ -107,7 +158,7 @@ bits. C-BIOS does the same.
   again at once [M]. All four write the two bytes after the block, $F571-$F572: SPTR after BLTDM / BLTMD moved
   data, $8003 after BLTVD / BLTDV [M]; and none uses or writes LOGOPR [M].
 
-## How every BLT case is recorded
+### How every BLT case is recorded
 
 This is the **target**: what a case must record before the claims below can be called checked. The probes do
 not all record all of it yet; what a probe actually records is stated per probe (for the disk calls, in the next
@@ -134,7 +185,7 @@ its own reading, never assumed from the MSX2 machines (see
 - for the disk calls, uses a disk image the probe made, reads the resulting file back byte for
   byte, and hooks H.ERRO to record E and return.
 
-## How the disk cases are recorded
+### How the disk cases are recorded
 
 What [xsubbltd.asm](../../../probes/bios/spec/xsubbltd.asm) records for each case of
 [BLTVD](../sub/BLTVD.md), [BLTDV](../sub/BLTDV.md), [BLTMD](../sub/BLTMD.md) and [BLTDM](../sub/BLTDM.md),
@@ -153,7 +204,7 @@ It does **not** record: the whole VRAM, ACPAGE / DPPAGE (never preset), R#46 (it
 ended, so the command the call issued is not seen), the emulated time of the call, a control call through the
 same path, or any call made with interrupts off. Each of those is an open row on the pages.
 
-## States the measurements must desync (shared)
+### States the measurements must desync (shared)
 
 - **HL ≠ $F562,** with a valid block at $F562 and one at HL that differs in EVERY byte, the
   dummies and CDUMMY included.
@@ -172,8 +223,3 @@ same path, or any call made with interrupts off. Each of those is an open row on
 - **Screen mode:** SCREEN 5, 6, 7, 8; SCREEN 1 and 4; on the FS-A1WSX also SCREEN 10-12.
 - **A command already running** (CE = 1) at entry.
 - **After a disk error,** a second, valid call (a leaked FCB or open file shows there).
-
-## Related pages
-
-[vdp-and-palette.md](vdp-and-palette.md); the MSX1 VRAM copies
-[LDIRVM](../../bios/LDIRVM.md) / [LDIRMV](../../bios/LDIRMV.md).

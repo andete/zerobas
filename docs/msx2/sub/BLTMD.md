@@ -5,18 +5,48 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `BLTMD` (sub-ROM $01A5) — load a disk file into RAM
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbltd.asm](../../../probes/bios/spec/xsubbltd.asm), [evidence/AE_xsubbltd_msx2.out](../../../evidence/AE_xsubbltd_msx2.out), decoded with the files read back from each machine's disk image by `evidence/xsubbltd.py` into [evidence/AE_xsubbltd_msx2_decoded.out](../../../evidence/AE_xsubbltd_msx2_decoded.out)). `[XD n]` = that run's case n.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 2 measured, 2 moved to open, 1 corrected in wording (cases XD 33, 34 added for it).
+`BLTMD` loads a file from disk in memory, as `COPY "PICTURE.PIC" TO A%` in BASIC.
 
-## Summary
+| | |
+|---|---|
+| **In** | HL: `$F562`, where the parameters are |
+| **Out** | carry: clear. Interrupts are on |
+| **Changed** | all registers |
 
-`BLTMD` copies the bytes of the file FNPTR names into RAM from SPTR, as they are in the file — a BSAVE header is
-loaded as data, not obeyed — and stops at the end of the file or after EPTR − SPTR + 1 bytes (mod 64 K),
-whichever comes first. A missing file goes to BASIC's error handler through H.ERRO with error 53, an unquoted
-name with error 13. It does not change the block; it writes SPTR to the two bytes after it.
+| address | name | |
+|---|---|---|
+| `$F562` | FNPTR | the address of the file name |
+| `$F566` | SPTR | the first address |
+| `$F568` | EPTR | the last address |
 
-## The specification
+Each is a word, except ARG and LOGOP. It stops at the end of the file, or when the last address is filled. The bytes come in memory as they are in the file: the header of a `BSAVE` file is loaded too.
+
+The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E. A program without BASIC has to set that hook.
+It needs a disk drive, and only works when the disk ROM has started, so not yet while the cartridges are started.
+
+This is a call in the sub-ROM: put its address, `$01A5`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in the data, the parameters and the errors. The other registers return other values. Without a disk ROM, C-BIOS gives error 5; that was not measured on an original machine. After the error for an empty file, C-BIOS leaves `$F571` as it was.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: A, F, the block and the files are the FS-A1WSX's, on both models; what differs is IX's low byte after the call (ROM-internal: it differs between every machine, the A1GT and A1ST included), VDP S#2 (read at a random moment) and case 16's unwritten window (power-on RAM) ([AE_trall/xsubbltd.out](../../../evidence/AE_trall/xsubbltd.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[BLTDM](BLTDM.md) (the inverse), [BLTVD](BLTVD.md); [block-transfer.md](../concepts/block-transfer.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbltd.asm](../../../probes/bios/spec/xsubbltd.asm), [evidence/AE_xsubbltd_msx2.out](../../../evidence/AE_xsubbltd_msx2.out), decoded with the files read back from each machine's disk image by `evidence/xsubbltd.py` into [evidence/AE_xsubbltd_msx2_decoded.out](../../../evidence/AE_xsubbltd_msx2_decoded.out)). `[XD n]` = that run's case n.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 The block, the array and the recording: [block-transfer.md](../concepts/block-transfer.md).
 
@@ -28,7 +58,7 @@ What each case records, and what it does not, is in [block-transfer.md](../conce
 the block and the two bytes either side of it, LOGOPR and a 96-byte RAM window round SPTR — not VRAM or the time
 taken.
 
-### Interface
+#### Interface
 
 - **In:** HL = $F562 [P A3 §3]; FNPTR at +0, a dummy at +2, SPTR (the start) at +4, EPTR (the end) at +6 [P A3
   §3; M XD 3]. FNPTR: a quoted name, then 0 [P A3 §3; M XD 3]. Whether HL or $F562 is read was measured for
@@ -42,7 +72,7 @@ taken.
   (`DM3.BIN`, 0) with E = 13 (Type mismatch) [M XD 33]; interrupts OFF, nothing loaded, $F571-$F572 not written
   [M XD 7, 33]; a call right after the missing file works normally — no file left open [M XD 8].
 
-### Behaviour
+#### Behaviour
 
 - **The file's bytes go to SPTR unchanged** [M]: DM1.BIN (64 bytes) to $9200 [M XD 3]; RAWDATA.BIN, a file with
   no header, to $9500 [M XD 6]; BSAVED.BIN, a BSAVE file ($FE, start $9420, end $942F, exec $9420, 16 bytes) to
@@ -60,25 +90,7 @@ taken.
 - **An empty file** calls H.ERRO with E = 55 (Input past end); nothing is loaded, and $F571-$F572 := SPTR [M XD 38].
 - **The name** follows the rules on [BLTVD's page](BLTVD.md): `"C:"` and `"1:"` give error 62 here too [M XD 47, 48].
 
-## Differences from the reference
-
-C-BIOS gives the references' results in all 49 cases, on its MSX2 and MSX2+ builds with zerobas's disk ROM: the data, the
-block, $F571-$F572, carry, the interrupt state, the error numbers and the files on the disk ([evidence/AE_xsubbltd_msx2_decoded.out](../../../evidence/AE_xsubbltd_msx2_decoded.out)).
-`make msx2stage-acceptance` checks it.
-
-- The other registers differ: A $00 and F $40 after a call on C-BIOS (F $54 on the references), and BC, DE, HL, IX and IY hold
-  other values.
-- After the error on an empty file C-BIOS leaves $F571-$F572 as they were.
-- Without a disk ROM, C-BIOS calls H.ERRO with error 5. No reference without a disk ROM was measured.
-- If H.ERRO returns, C-BIOS shows `File error` and stops, because it has no BASIC to report the error.
-- The disk functions exist from the disk ROM's start-up on (its H.RUNC handler). C-BIOS calls H.STKE before that, so a
-  cartridge cannot use this call from H.STKE there ([evidence/AE_xhookorder.out](../../../evidence/AE_xhookorder.out)).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: A, F, the block and the files are the FS-A1WSX's, on both models; what differs is IX's low byte after the call (ROM-internal: it differs between every machine, the A1GT and A1ST included), VDP S#2 (read at a random moment) and case 16's unwritten window (power-on RAM) [M] ([AE_trall/xsubbltd.out](../../../evidence/AE_trall/xsubbltd.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 | case | inputs | state | what it separates |
 |---|---|---|---|
@@ -95,10 +107,6 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: A, F, the block and the
 | MD-14 | — | the emulated time from just before to just after the call | the cost of the call (speed parity) |
 | MD-13 | — | whole VRAM diffed | "does not touch VRAM" |
 
-## Related pages
+The runs of C-BIOS: [AE_xhookorder.out](../../../evidence/AE_xhookorder.out).
 
-[BLTDM](BLTDM.md) (the inverse), [BLTVD](BLTVD.md); [block-transfer.md](../concepts/block-transfer.md).
-
-## Tests that cover it
-
-None yet.
+The test is `make msx2stage-acceptance`.

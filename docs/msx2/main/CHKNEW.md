@@ -3,22 +3,49 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `CHKNEW` ($0165) — is the screen in one of the MSX2's new modes?
+# `CHKNEW` ($0165) — is this SCREEN 5 or up?
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX (identical on all three;
-> [xchknew.asm](../../../probes/bios/spec/xchknew.asm), [evidence/AE_xchknew_msx2.out](../../../evidence/AE_xchknew_msx2.out),
-> decoded by `evidence/xchknew_decode.py`).
-> Goldfish pass 1 (test writer) 2026-11-23: 3 findings, 2 measured (SCRMOD $FF, entry A varied: cases 33-36), 1
-> citation corrected.
+`CHKNEW` tells whether the screen is in one of the bitmap modes that came with the MSX2.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | carry: set in SCREEN 0 to 4, clear in SCREEN 5 and up |
+| **Changed** | F |
+| **Kept** | all other registers, and whether interrupts are on |
+| **Uses** | `SCRMOD` (`$FCAF`) |
 
-`CHKNEW` is an MSX2 jump-table entry the handbook does not list. It answers "is the screen mode 5 or
-higher?" in the carry flag: it compares SCRMOD with 5, exactly as `CP 5` would with SCRMOD in A, and
-leaves A and every other register as they were. Carry set = SCREEN 0-4, carry clear = SCREEN 5 and up.
-It reads SCRMOD only, not the VDP or its register save cells.
+It compares `SCRMOD` with 5, and looks at nothing else. So the zero flag is set in SCREEN 5. The handbook doesn't list this entry.
 
-## The specification
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) ([AE_trall/xchknew.out](../../../evidence/AE_trall/xchknew.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Not measured
+
+- SCRMOD 10-12 set up for real on the FS-A1WSX (SCREEN 10-12 with the V9958's YJK bits): only the bare SCRMOD values
+  were measured, over a SCREEN 1 VDP (cases 26-28, $02); that a real SCREEN 10-12 answers the same.
+- Stack depth and time.
+
+## Related pages
+
+[region page](README.md); [screen modes](../../concepts/screen-modes.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX (identical on all three;
+[xchknew.asm](../../../probes/bios/spec/xchknew.asm), [evidence/AE_xchknew_msx2.out](../../../evidence/AE_xchknew_msx2.out),
+decoded by `evidence/xchknew_decode.py`).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.** None published (absent from App. 1's MSX2 entries) [A].
 
@@ -38,26 +65,4 @@ SCREEN 1 give $93, A $05 over SCREEN 5 gives $42, as A $A7 does); BC, DE, HL, IX
   set to the other mode's values change nothing (cases 21, 22) [M 19-22, 31].
 - SCRMOD is not written [M 0-36]. The interrupt state is kept: off stays off, on stays on (cases 29, 30) [M 0-36].
 
-## Differences from the reference
-
-None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_shared.asm) return the same A, F and other registers in all 37
-cases ([evidence/AE_xchknew_c.out](../../../evidence/AE_xchknew_c.out)). The recorded slot register differs, as the machines
-have their RAM in different slots.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xchknew.out](../../../evidence/AE_trall/xchknew.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- SCRMOD 10-12 set up for real on the FS-A1WSX (SCREEN 10-12 with the V9958's YJK bits): only the bare SCRMOD values
-  were measured, over a SCREEN 1 VDP (cases 26-28, $02); that a real SCREEN 10-12 answers the same [A].
-- Stack depth and time.
-
-## Related pages
-
-[region page](README.md); [screen modes](../../concepts/screen-modes.md).
-
-## Tests that cover it
-
-None yet.
+The runs of C-BIOS: [AE_xchknew_c.out](../../../evidence/AE_xchknew_c.out).

@@ -3,42 +3,68 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# The MSX2 / MSX2+ main-ROM entries — shared facts
+# The calls that the MSX2 adds to the main ROM
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX -- the shared VRAM address matrix,
-> all sixteen VA cases ("Measured" below) and the sub-ROM call's register / interrupt / slot rules ([EXTROM](EXTROM.md)); the rest of this
-> page is the published interface.
-> Goldfish pass 1 (test writer) 2026-11-23: 22 findings, 15 measured, 1 moved to open.
+The main ROM of an MSX2 has all calls of [the MSX1](../../bios/index.md), and ten more. The MSX2+ adds another two, and the turbo R [four](../../turbor/index.md).
 
-The concept page for the twelve entries the MSX2 and MSX2+ add to the main ROM's jump table. It
-holds what several of them share: the sub-ROM and its slot, the 128 KB VRAM addressing, the
-active / display page cells, and the starting states and rival rules the call pages' measurement
-matrices refer to. Each call's own state, differences and open items live on its page
-([spec method](../../spec-method.md) §1), never here.
+| address | call | |
+|---|---|---|
+| `$015C` | [SUBROM](SUBROM.md) | calls the sub-ROM, for a caller that keeps IX |
+| `$015F` | [EXTROM](EXTROM.md) | calls the sub-ROM |
+| `$0162` | [CHKSLZ](CHKSLZ.md) | don't use |
+| `$0165` | [CHKNEW](CHKNEW.md) | is this SCREEN 5 or up? |
+| `$0168` | [EOL](EOL.md) | clears the rest of a line |
+| `$016B` | [BIGFIL](BIGFIL.md) | fills video memory |
+| `$016E` | [NSETRD](NSETRD.md) | sets an address in video memory for reading |
+| `$0171` | [NSETWR](NSETWR.md) | the same for writing |
+| `$0174` | [NRDVRM](NRDVRM.md) | reads a byte of video memory |
+| `$0177` | [NWRVRM](NWRVRM.md) | writes a byte of video memory |
+| `$017A` | [RDRES](RDRES.md) | reads the reset register (MSX2+) |
+| `$017D` | [WRRES](WRRES.md) | writes the reset register (MSX2+) |
 
-| entry | addr | page | generation |
-|---|---|---|---|
-| SUBROM | $015C | [SUBROM](SUBROM.md) | MSX2 |
-| EXTROM | $015F | [EXTROM](EXTROM.md) | MSX2 |
-| CHKSLZ | $0162 | [CHKSLZ](CHKSLZ.md) | MSX2 |
-| CHKNEW | $0165 | [CHKNEW](CHKNEW.md) | MSX2 |
-| EOL | $0168 | [EOL](EOL.md) | MSX2 |
-| BIGFIL | $016B | [BIGFIL](BIGFIL.md) | MSX2 |
-| NSETRD | $016E | [NSETRD](NSETRD.md) | MSX2 |
-| NSETWR | $0171 | [NSETWR](NSETWR.md) | MSX2 |
-| NRDVRM | $0174 | [NRDVRM](NRDVRM.md) | MSX2 |
-| NWRVRM | $0177 | [NWRVRM](NWRVRM.md) | MSX2 |
-| RDRES | $017A | [RDRES](RDRES.md) | MSX2+ |
-| WRRES | $017D | [WRRES](WRRES.md) | MSX2+ |
+## The sub-ROM
 
-## References and subject
+The new calls for graphics, the palette, the clock and so on are in a second BIOS ROM, the sub-ROM. It sits in page 0 of a slot of its own; `EXBRSA` (`$FAF8`) holds that slot, and is 0 on a machine without
+one. A program reaches [its calls](../index.md) with EXTROM, which switches the ROM in, runs the routine with interrupts off, and switches back.
+
+## The shared VRAM address matrix
+
+`BIGFIL`, `NSETRD`, `NSETWR`, `NRDVRM` and `NWRVRM` take an address of 16 bits in HL, but there are 128 KB. The rest comes from the active page, `ACPAGE` (`$FAF6`):
+
+| | address |
+|---|---|
+| SCREEN 5 and 6 | HL, plus 32 KB for each page |
+| SCREEN 7 and up | HL, plus 64 KB for page 1 |
+| SCREEN 0 to 4, `ACPAGE` 0 | HL |
+| SCREEN 0 to 4, another `ACPAGE` | `ACPAGE` times 256 plus E. HL isn't used |
+
+- In SCREEN 5 and 6 HL can go past the end of a page. From page 0 and 2 it then goes on in the next page, but from page 1 and 3 it wraps to the page before.
+- The page that is shown, `DPPAGE`, plays no part.
+- On an MSX2+ the mode is that of `SCRMOD`. BASIC leaves it at 8 in SCREEN 10 to 12, so those have the pages of SCREEN 8. With 10 in `SCRMOD` a page is 32 KB.
+- The calls set VDP register 14 and leave it there, without a copy in the work area.
+- No interrupt comes between the writes to the VDP. Afterwards interrupts are on, also when they were off before.
+
+## Related pages
+
+[slots](../../concepts/slots.md), [screen modes](../../concepts/screen-modes.md), the MSX1 VRAM calls
+([SETRD](../../bios/SETRD.md), [SETWRT](../../bios/SETWRT.md), [RDVRM](../../bios/RDVRM.md),
+[WRTVRM](../../bios/WRTVRM.md), [FILVRM](../../bios/FILVRM.md)), [CALSLT](../../bios/CALSLT.md),
+[shared state](../../bios/shared-state.md).
+
+## How it was measured
+
+Measured on the Sony HB-F900, the Philips NMS 8250 and the Panasonic FS-A1WSX, and compared with C-BIOS's MSX2 and MSX2+ builds.
+
+`[M …]` marks a measured fact, `[P …]` a statement of the published documents and `[A]` an assumption.
+
+### References and subject
 
 - **References** (to be measured): Sony HB-F900 (openMSX `msx2`, a Japanese MSX2), Philips NMS
   8250 (`msx2_eu`, a European MSX2), Panasonic FS-A1WSX (`msx2plus`, an MSX2+). RDRES / WRRES are
   MSX2+ entries: only the FS-A1WSX is a reference for them.
 - **Subject:** C-BIOS's MSX2 and MSX2+ builds (`main_msx2*.asm`, `main_msx2+*.asm`).
 
-## Citation tags
+### Citation tags
 
 The published source is the MSX2 Technical Handbook, Konamiman's English translation
 ([github.com/Konamiman/MSX2-Technical-Handbook](https://github.com/Konamiman/MSX2-Technical-Handbook)),
@@ -59,13 +85,13 @@ The handbook covers the MSX2 only. It lists neither CHKSLZ, CHKNEW (both MSX2 en
 MSX2+ entries RDRES / WRRES. Their interfaces are [A]; their pages cite [P] only for neighbouring
 facts (the sub-ROM's header ID, the MSX2's I/O map).
 
-**No generation's behaviour carries over to another** (Joost, 2026-11-23). Every case runs on all
+**No generation's behaviour carries over to another**. Every case runs on all
 three references, and each machine's reading is its own: the matrices have one column per machine
 (**F900**, **8250**, **WSX**; `?` = to measure, `—` = not run, with the reason). A rule that holds
 on one generation only names it. Where the MSX2+ could differ (the V9958, SCREEN 10-12, its sub-ROM),
 a row's expected value is open per machine.
 
-## The sub-ROM
+### The sub-ROM in the handbook
 
 - The MSX2 has a 16 KB sub-ROM beside the 32 KB main ROM, holding the extended features' routines,
   in page 0 of its own slot [P 1] (Chapter 1's memory map). It has its own jump table [P 2§5].
@@ -82,7 +108,7 @@ a row's expected value is open per machine.
   the caller's again on return (preserved, not destroyed); on return interrupts are on if they were on at the call,
   else the routine's state; EXBRSA is read at every call.
 
-## 128 KB VRAM
+### 128 KB VRAM
 
 - The MSX2 has at least 64 KB of VRAM, many machines 128 KB [P 1]. MODE ($FAFC) bits 2-1 give the
   size: 00 16 KB (MSX1), 01 64 KB, 10 128 KB [P 2§5].
@@ -102,7 +128,7 @@ a row's expected value is open per machine.
   list them).
 - On the MSX2, FILVRM treats VRAM as 16 KB in SCREEN 0-3 and not otherwise [P A1, under BIGFIL].
 
-## The shared VRAM address matrix
+### The cases for the video memory address
 
 The 16-bit HL of NSETRD, NSETWR, NRDVRM, NWRVRM and BIGFIL cannot carry A16, and the handbook does
 not say where it comes from. These five calls' pages run the **VA cases** below, each followed by
@@ -165,7 +191,7 @@ by hand, R#14 set explicitly), and the bytes at the case's marked addresses.
 | VA-15 | $C123 | AC 2 (entry R14 $06: a bank only AR-R14\* yields, and it writes nothing) | after the call R#14 = $06 with a write of R#14 in the log: put back; = the call's bank: left; no write: never written | $1C123; R#14 left $07 [M] | $1C123; R#14 left $07 [M] | $1C123; R#14 left $07 [M] |
 | VA-16 | $1234 | VA-1, interrupts ON, a VDP interrupt made to arrive during the call (below) | the address is still right; whether the call disables interrupts across its port $99 writes | $01234 at every step; no interrupt taken between the 1st and the 4th port $99 write -- one arriving there waits until after the 4th; IFF on at return [M] | $01234 at every step; no interrupt taken between the 1st and the 4th port $99 write -- one arriving there waits until after the 4th; IFF on at return [M] | $01234 at every step; no interrupt taken between the 1st and the 4th port $99 write -- one arriving there waits until after the 4th; IFF on at return [M] |
 
-**Measured (2026-11-23)** [M] -- the three references give the same address and the same port $99 writes in
+**Measured** [M] -- the three references give the same address and the same port $99 writes in
 every case ([xva.asm](../../../probes/bios/spec/xva.asm); [evidence/AE_xva_msx2.out](../../../evidence/AE_xva_msx2.out),
 decoded by [xva_decode.py](../../../evidence/xva_decode.py)): the address read back from the VDP after the call (R#14 x $4000 + the
 pointer's 14 bits), not from marked VRAM.
@@ -238,7 +264,7 @@ pointer's 14 bits), not from marked VRAM.
   2-1 := 01 and no case puts it back, so xva cases 17-24 ran with MODE bits 01, and on the FS-A1WSX xva13 cases 17-21
   with MODE $42, not its boot $44. MODE changes no address (above), so no reading moves; xva3 puts MODE back to the
   boot value before every case. In xva13.asm / xva14.asm the record's call byte (+15) is 3 for BIGFIL and 4 for NWRVRM
-  (the dispatch's order; their headers said the reverse until 2026-11-23, no address claim depended on it).
+  (the dispatch's order; their headers said the reverse before, no address claim depended on it).
 - **An interrupt during the call (VA-16; [xva16.asm](../../../probes/bios/spec/xva16.asm),
   [evidence/AE_xva16_msx2.out](../../../evidence/AE_xva16_msx2.out), decoded by [xva16_decode.py](../../../evidence/xva16_decode.py)).**
   VA-1 with interrupts on, BIGFIL with BC 1 as a fifth call; per call 96 steps, the frame interrupt moved 5
@@ -247,7 +273,7 @@ pointer's 14 bits), not from marked VRAM.
   references and for all five calls, the interrupt landed **inside the call before its first write** (41-59 steps
   of 96) or **after its fourth** (4-32 steps), never between the first and the fourth: one arriving during the
   writes is held until after them. The address is right at every step; interrupts are on at the return.
-  **Where the window ends** (rerun 2026-11-23; the handler also records SP, and a port $98 log runs; the added
+  **Where the window ends** (rerun; the handler also records SP, and a port $98 log runs; the added
   instructions moved every step, so the step counts above are the first run's): SP below the probe's own level parts
   an interrupt taken in the probe's instructions round the call (the base depth, 24 on all three) from one inside the
   call (26-38). On all three references every interrupt after the fourth write came **inside** the call (depth
@@ -284,10 +310,3 @@ that reads VRAM would show it); the stack depth and time of each call (methods b
   the return, per machine.
 - *The stack it uses:* the 128 bytes below SP set to marker words before the call; the lowest one
   overwritten after it gives the depth.
-
-## Related pages
-
-[slots](../../concepts/slots.md), [screen modes](../../concepts/screen-modes.md), the MSX1 VRAM calls
-([SETRD](../../bios/SETRD.md), [SETWRT](../../bios/SETWRT.md), [RDVRM](../../bios/RDVRM.md),
-[WRTVRM](../../bios/WRTVRM.md), [FILVRM](../../bios/FILVRM.md)), [CALSLT](../../bios/CALSLT.md),
-[shared state](../../bios/shared-state.md).

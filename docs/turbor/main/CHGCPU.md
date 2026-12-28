@@ -5,35 +5,72 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CHGCPU` ($0180) — switch the turbo R between the Z80 and the R800
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
-> timing jitter; [xchgcpu.asm](../../../probes/bios/spec/xchgcpu.asm),
-> [evidence/AE_xchgcpu_tr.out](../../../evidence/AE_xchgcpu_tr.out), decoded by
-> [evidence/xchgcpu_decode.py](../../../evidence/xchgcpu_decode.py); the boot:
-> [xtrboot.asm](../../../probes/bios/spec/xtrboot.asm), [evidence/AE_xtrboot_tr.out](../../../evidence/AE_xtrboot_tr.out);
-> the memory side of DRAM mode: [xtrdram.asm](../../../probes/bios/spec/xtrdram.asm),
-> [evidence/AE_xtrdram_tr.out](../../../evidence/AE_xtrdram_tr.out), decoded by
-> [evidence/xtrdram_decode.py](../../../evidence/xtrdram_decode.py); the goldfish pass's cases:
-> [xchgcpu2.asm](../../../probes/bios/spec/xchgcpu2.asm),
-> [evidence/AE_xchgcpu2_tr.out](../../../evidence/AE_xchgcpu2_tr.out)
-> ([decoded](../../../evidence/AE_xchgcpu2_tr_decoded.out), same decoder)).
-> Goldfish pass 1 (test writer) 2026-11-23: 11 findings, 5 measured, 2 moved to open.
+`CHGCPU` switches the turbo R between the Z80 and the R800.
+
+```asm
+        ld   a,$81          ; the R800, with its lamp
+        call $0180          ; CHGCPU
+```
+
+| | |
+|---|---|
+| **In** | A: 0 for the Z80, 1 for the R800 with the BIOS in ROM, 2 for the R800 with the BIOS in RAM. Add `$80` to let the turbo lamp follow |
+| **Out** | nothing. Interrupts are on |
+| **Kept** | all registers |
+
+Mode 2 is the fastest: the BIOS and BASIC then run from RAM. The top 64 KB of the memory mapper hold that copy, so they can't be written in that mode. A machine without cartridges or an MSX-DOS 1 disk ends its start-up in mode 2.
+Cartridges are started on the Z80.
+
+Any other value of A does nothing. The program simply goes on after the call, on the other processor. On an MSX2 or lower there is no such call: look at the byte `$002D` in ROM first, which is 3 on a turbo R.
+
+## Differences from the reference
+
+- In mode 2 the BIOS stays in ROM, so no part of the memory mapper is protected.
+- While the cartridges are started, the word at `$FFFD` has another value.
+
+## Not measured
+
+- The DRAM copy's content and timing: which ROM pages it holds, whether CHGCPU($82) copies again, whether page 0 in
+  DRAM mode reads the protected segments (all forbidden or not observable without reading ROM bytes / the copy).
+- A values not run: 19 distinct values are measured (above); the remaining 237 are inferred from "A AND $7F in 0-2".
+- A stack in pages 0-1; CHGCPU called from code in page 0-2 or from another slot.
+- The interrupt mode across the switch (IM 1 / IM 2 set on one CPU, tested on the other after CHGCPU: needs a probe
+  that takes an interrupt in IM 2 with a vector table of its own).
+- Direct R#6 write vs CHGCPU — rules (1) and (2) above. Separating case: switch by a direct write, then count passes
+  in RAM (a counter incremented right after the OUT, and a marker per pass) to see where each CPU resumes after a later
+  CHGCPU.
+- CHGCPU's own duration and stack depth; whether interrupts are taken during the switch; the pause key and port $A7
+  bit 0.
+- The LED itself (openMSX's LED state was not read; only the OUT to $A7 and $FCB1).
+- Real-hardware timing (all timing above is openMSX's model).
+- The MSX Turbo-R Technical Handbook's text for CHGCPU (not read; the interface line is MAP's).
+
+## Related pages
+
+[turbo R index](../index.md); [GETCPU](GETCPU.md); [spec method](../../spec-method.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
+timing jitter; [xchgcpu.asm](../../../probes/bios/spec/xchgcpu.asm),
+[evidence/AE_xchgcpu_tr.out](../../../evidence/AE_xchgcpu_tr.out), decoded by
+[evidence/xchgcpu_decode.py](../../../evidence/xchgcpu_decode.py); the boot:
+[xtrboot.asm](../../../probes/bios/spec/xtrboot.asm), [evidence/AE_xtrboot_tr.out](../../../evidence/AE_xtrboot_tr.out);
+the memory side of DRAM mode: [xtrdram.asm](../../../probes/bios/spec/xtrdram.asm),
+[evidence/AE_xtrdram_tr.out](../../../evidence/AE_xtrdram_tr.out), decoded by
+[evidence/xtrdram_decode.py](../../../evidence/xtrdram_decode.py); the later cases:
+[xchgcpu2.asm](../../../probes/bios/spec/xchgcpu2.asm),
+[evidence/AE_xchgcpu2_tr.out](../../../evidence/AE_xchgcpu2_tr.out)
+([decoded](../../../evidence/AE_xchgcpu2_tr_decoded.out), same decoder)).
 
 Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
 C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
-## Summary
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../../msx2/main/README.md#citation-tags)) and `[A]` an assumption.
 
-`CHGCPU` selects the CPU: A bits 1-0 = 0 for the Z80, 1 for the R800 with the BIOS in ROM, 2 for the R800 with the
-BIOS copied to DRAM; bit 7 asks for the turbo LED to follow the CPU. Any other A — mode 3, or any of bits 6-2 set —
-is ignored without a trace: no register, flag, port or RAM changes, and the interrupt state stays. An accepted call
-writes the mode to the S1990's register 6 (every time, even when the mode is already current), writes port $A7 from a
-RAM copy at $FCB1, keeps every register — I included, carried from one CPU to the other — and returns with interrupts
-ENABLED whatever the entry state was. The machine boots in the Z80 — a cartridge's INIT runs in it — and the boot ends
-in R800 DRAM mode with $FCB1's bit 7 (the LED bit) set; the LED itself was not read. In DRAM
-mode the top 64 KB of the memory mapper refuse writes (segments 28-31 of the FS-A1GT's 512 KB, 12-15 of the
-FS-A1ST's 256 KB); in the other two modes they are ordinary RAM.
-
-## The specification
+### The specification
 
 **Interface** [P MAP]: A = `L 0 0 0 0 0 x x`, xx = 00 Z80 (ROM) mode, 01 R800 ROM mode, 10 R800 DRAM mode; L = "the
 Turbo LED is switched with the CPU". Output none; registers: none.
@@ -146,7 +183,7 @@ CPUs stop inside it. Rule (2) also explains xgetcpu's record 16 (a direct Z80 �
 last stopped inside a CHGCPU); rule (1) does not. The separating case is in Open; the hand-over itself is not
 observable without reading ROM [A].
 
-## Differences
+### The two models, and C-BIOS
 
 **FS-A1GT vs FS-A1ST:** the mapper size (512 KB vs 256 KB; the protected DRAM-mode segments are 28-31 vs 12-15,
 the top 64 KB on both) [XD]. Otherwise none in any measured output of the 40 + 15 cases [XC, XC2] — registers, flags, interrupt state, port writes,
@@ -157,27 +194,4 @@ S1990 registers, $FCB1, $FFFD, work-area changes, GETCPU, active CPU — beyond 
 every field above, case for case, and starts a disk on the Z80 (`make msxtr-acceptance`). Two things differ. DRAM mode does not copy the ROM to RAM: the
 machine's mapper is an ordinary one, so no segment refuses writes. And at cartridge INIT ($FFFD) holds $FF00, not $F054.
 
-## Open (not measured)
-
-- The DRAM copy's content and timing: which ROM pages it holds, whether CHGCPU($82) copies again, whether page 0 in
-  DRAM mode reads the protected segments (all forbidden or not observable without reading ROM bytes / the copy).
-- A values not run: 19 distinct values are measured (above); the remaining 237 are inferred from "A AND $7F in 0-2" [A].
-- A stack in pages 0-1; CHGCPU called from code in page 0-2 or from another slot.
-- The interrupt mode across the switch (IM 1 / IM 2 set on one CPU, tested on the other after CHGCPU: needs a probe
-  that takes an interrupt in IM 2 with a vector table of its own).
-- Direct R#6 write vs CHGCPU — rules (1) and (2) above. Separating case: switch by a direct write, then count passes
-  in RAM (a counter incremented right after the OUT, and a marker per pass) to see where each CPU resumes after a later
-  CHGCPU.
-- CHGCPU's own duration and stack depth; whether interrupts are taken during the switch; the pause key and port $A7
-  bit 0.
-- The LED itself (openMSX's LED state was not read; only the OUT to $A7 and $FCB1).
-- Real-hardware timing (all timing above is openMSX's model).
-- The MSX Turbo-R Technical Handbook's text for CHGCPU (not read; the interface line is MAP's).
-
-## Related pages
-
-[turbo R index](../index.md); [GETCPU](GETCPU.md); [spec method](../../spec-method.md).
-
-## Tests that cover it
-
-`make msxtr-acceptance` (`probes/bios/msxtr_acceptance.py`), on every push.
+The test is `make msxtr-acceptance`.

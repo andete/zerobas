@@ -5,16 +5,42 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `NVBXFL` (sub-ROM $00CD) — draw a filled box
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbox.asm](../../../probes/bios/spec/xsubbox.asm), [evidence/AE_xsubbox_msx2.out](../../../evidence/AE_xsubbox_msx2.out), decoded by [xsubbox_decode.py](../../../evidence/xsubbox_decode.py); [xsubbox2.asm](../../../probes/bios/spec/xsubbox2.asm), [evidence/AE_xsubbox2_msx2.out](../../../evidence/AE_xsubbox2_msx2.out), decoded by [xsubbox2_decode.py](../../../evidence/xsubbox2_decode.py) into [AE_xsubbox2_msx2_decoded.out](../../../evidence/AE_xsubbox2_msx2_decoded.out)).
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 4 measured, 0 moved to open.
+`NVBXFL` draws a filled box.
 
-## Summary
+| | |
+|---|---|
+| **In** | BC and DE: X and Y of one corner; `GXPOS` and `GYPOS` (`$FCB3`, `$FCB5`): the opposite corner |
+| **Out** | nothing. The box is finished, and interrupts are on |
+| **Changed** | all registers |
+| **Uses** | `ATRBYT` (`$F3F2`): the colour; `LOGOPR` (`$FB02`): the logical operation; `ACPAGE` (`$FAF6`): the page |
 
-`NVBXFL` fills the rectangle from (BC, DE) to (GXPOS, GYPOS) with ATRBYT, combined with what is there
-by LOGOPR. It clips both corners to the screen, fills with one logical LMMV command on the active page (per pixel, the
-logical operation honoured) and returns when the VDP has finished.
+It is for SCREEN 5 to 8. The corners can be given in any order. A point off the screen is brought back to the edge.
 
-## The specification
+The handbook puts the colour at `$F3F3`, but it is `$F3F2` that is read.
+
+This is a call in the sub-ROM: put its address, `$00CD`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None on the screen. After the box, the two MSX2 machines give the VDP a search command that draws nothing; the MSX2+ and C-BIOS don't. A and F return other values.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except A and F in xsubbox cases 3 and 6 and xsubbox2 cases 7-9: A is a VDP S#2 read there, as on the A1WSX, and its value depends on the moment (timing; the A1GT and A1ST differ the same way) ([AE_trall/xsubbox.out](../../../evidence/AE_trall/xsubbox.out), [AE_trall/xsubbox2.out](../../../evidence/AE_trall/xsubbox2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); [NVBXLN](NVBXLN.md); [SETATR](SETATR.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbox.asm](../../../probes/bios/spec/xsubbox.asm), [evidence/AE_xsubbox_msx2.out](../../../evidence/AE_xsubbox_msx2.out), decoded by [xsubbox_decode.py](../../../evidence/xsubbox_decode.py); [xsubbox2.asm](../../../probes/bios/spec/xsubbox2.asm), [evidence/AE_xsubbox2_msx2.out](../../../evidence/AE_xsubbox2_msx2.out), decoded by [xsubbox2_decode.py](../../../evidence/xsubbox2_decode.py) into [AE_xsubbox2_msx2_decoded.out](../../../evidence/AE_xsubbox2_msx2_decoded.out)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - Draws a painted box; in: start X in BC, Y in DE; end X in GXPOS ($FCB3), Y in GYPOS ($FCB5); the
@@ -63,18 +89,7 @@ xsubbox2):
 
 **SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the same fill command and leave the same cells in all
-28 cases of xsubfill on all three rows ([evidence/AE_xsubfill_msx2.out](../../../evidence/AE_xsubfill_msx2.out); gated by
-`make msx2stage-acceptance`). They do not send the HB-F900's and NMS 8250's second command (the SRCH, which paints
-nothing), as the FS-A1WSX does not; A and F, not defined outputs, differ too.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except A and F in xsubbox cases 3 and 6 and xsubbox2 cases 7-9: A is a VDP S#2 read there, as on the A1WSX, and its value depends on the moment (timing; the A1GT and A1ST differ the same way) [M] ([AE_trall/xsubbox.out](../../../evidence/AE_trall/xsubbox.out), [AE_trall/xsubbox2.out](../../../evidence/AE_trall/xsubbox2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LG], [LN], [MD] and [SN] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -88,10 +103,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | BF-13 | (10, 10)-(40, 30) | SCRMOD 2, 3, 4 with [MD]; 10-12 (FS-A1WSX only) | other modes | — | — | — |
 | BF-14 | (10, 10)-(40, 30) | SCREEN 2 / 4 with R#25 CMD set and clear | filled boxes outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 
-## Related pages
+The runs of C-BIOS: [AE_xsubfill_msx2.out](../../../evidence/AE_xsubfill_msx2.out).
 
-[The concept page](../concepts/graphics-cursor.md); [NVBXLN](NVBXLN.md); [SETATR](SETATR.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubbox, xsubbox2, xsubfill, xsc10).
+The test is `make msx2stage-acceptance`.

@@ -5,38 +5,53 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PCMREC` ($0189) — record through the PCM into a memory area
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
-> timing jitter), in openMSX with NOTHING plugged into the PCM's input — every recorded byte below is what openMSX's
-> idle input gives. Probes and runs: [xpcmrec.asm](../../../probes/bios/spec/xpcmrec.asm),
-> [evidence/AE_xpcmrec_tr.out](../../../evidence/AE_xpcmrec_tr.out); a threshold with no key:
-> [xpcmthr.asm](../../../probes/bios/spec/xpcmthr.asm), [evidence/AE_xpcmthr_tr.out](../../../evidence/AE_xpcmthr_tr.out);
-> both decoded by [evidence/xpcmrec_decode.py](../../../evidence/xpcmrec_decode.py)
-> ([evidence/AE_xpcmrec_tr_decoded.out](../../../evidence/AE_xpcmrec_tr_decoded.out)); the goldfish pass's cases:
-> [xpcmrec2.asm](../../../probes/bios/spec/xpcmrec2.asm), [evidence/AE_xpcmrec2_tr.out](../../../evidence/AE_xpcmrec2_tr.out)
-> ([decoded](../../../evidence/AE_xpcmrec2_tr_decoded.out) with `--entryf`). All timing is openMSX's model.
-> Goldfish pass 1 (test writer) 2026-11-23: 8 findings, 3 measured, 2 moved to open.
-> **With a known input** (2026-11-23, tr6): WAV files fed into the PCM input through openMSX's `wavinput`
-> (biosl_run's `@wavin`; the files built by [evidence/xpcmwav_mk.py](../../../evidence/xpcmwav_mk.py), never
-> committed): probes [xpcmwav.inc](../../../probes/bios/spec/xpcmwav.inc) + xpcmwavsq / st / bu / ru / rd / gp / ll,
-> all decoded in [evidence/AE_xpcmwav_decoded.out](../../../evidence/AE_xpcmwav_decoded.out) by
-> [xpcmwav_decode.py](../../../evidence/xpcmwav_decode.py) — the section "With a known input" below.
+`PCMREC` records samples from the turbo R's microphone or line input in memory, as `CALL PCMREC` in BASIC. It returns when the memory is full.
+
+| | |
+|---|---|
+| **In** | A: the speed (bits 0-1), `$04` to shorten silence, a threshold in bits 3-6, `$80` for video memory; BC: the length; HL: the address of the data. For video memory (bit 7 of A) bit 0 of D and of E are the seventeenth bits of the length and the address |
+| **Out** | carry: set when it ended early: A is 1 when the speed isn't possible, 2 when STOP was pressed. Interrupts are on |
+| **Changed** | all registers |
+
+The speeds are those of [PCMPLY](PCMPLY.md), and the samples can be played with it. Speed 0 needs the R800 with the BIOS in RAM ([CHGCPU](CHGCPU.md) mode 2); otherwise it is refused.
+
+With a threshold the recording starts at the first sample that is loud enough: 8 times the threshold away from silence. With `$04` a run of silence takes two bytes, 0 and the number of samples.
+
+## Differences from the reference
+
+- The speed is exactly that of `PCMPLY`, so a recording sounds as it was. In openMSX the original machines record at another speed than they play; whether a real machine does that is not known.
+- IX, IY and the other register set return other values.
+
+## Not measured
+
+See "What cannot be measured here" above, plus: STOP pressed during a recording; why rate code 0 needs DRAM mode
+(only that it does, in openMSX); which of the n + 1 storing conversions is not stored; what IN $A4 reads; the Z80's
+time per sample (two lengths at one rate code); why the first samples after a compressed run are lost.
+
+## Related pages
+
+[turbo R index](../index.md); [PCMPLY](PCMPLY.md); [CHGCPU](CHGCPU.md); [GETCPU](GETCPU.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
+timing jitter), in openMSX with NOTHING plugged into the PCM's input — every recorded byte below is what openMSX's
+idle input gives. Probes and runs: [xpcmrec.asm](../../../probes/bios/spec/xpcmrec.asm),
+[evidence/AE_xpcmrec_tr.out](../../../evidence/AE_xpcmrec_tr.out); a threshold with no key:
+[xpcmthr.asm](../../../probes/bios/spec/xpcmthr.asm), [evidence/AE_xpcmthr_tr.out](../../../evidence/AE_xpcmthr_tr.out);
+both decoded by [evidence/xpcmrec_decode.py](../../../evidence/xpcmrec_decode.py)
+([evidence/AE_xpcmrec_tr_decoded.out](../../../evidence/AE_xpcmrec_tr_decoded.out)); the later cases:
+[xpcmrec2.asm](../../../probes/bios/spec/xpcmrec2.asm), [evidence/AE_xpcmrec2_tr.out](../../../evidence/AE_xpcmrec2_tr.out)
+([decoded](../../../evidence/AE_xpcmrec2_tr_decoded.out) with `--entryf`). All timing is openMSX's model.
 
 Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
 C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
-## Summary
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../../msx2/main/README.md#citation-tags)) and `[A]` an assumption.
 
-`PCMREC` converts the PCM input one sample at a time — eight writes to port $A4 per sample, a successive
-approximation — and stores one byte per sample from HL on, in RAM or VRAM. With no input, every sample reads $80, so
-a recording fills the area with $80. Rate code 0 (A bits 1-0 = 0) is accepted only in R800 DRAM mode: in R800 ROM
-mode, and from the Z80 (which the call switches to R800 ROM mode), it is refused with A = 1 and carry set, nothing
-written. STOP (with or without CTRL) ends it with A = 2 and carry set, in every CPU mode, into RAM or VRAM. With a threshold (A bits 6-3) or the compression bit (A bit 2) and
-this silent input, the call never returns unless STOP is pressed. Every register is changed; it returns with
-interrupts enabled. With a real input (below): a sample is stored as offset binary (input / 256 + $80), $00 stored as $01; a
-threshold t starts the recording at the first sample with |sample − $80| ≥ 8t; compression stores a run of n
-samples of exactly $80 as the two bytes $00, n ($00, $00 = 256), a single one as $80.
-
-## The specification
+### The specification
 
 **Interface** [P MAP]: input `A = v t t t t c x x` (v = VRAM; tttt = "threshold"; c = "zero-data compression"; xx = "quality parameter (speed: 0 = fast)"), HL / BC / D / E as for PCMPLY. Output: carry set when aborted with CTRL-STOP. Registers: all.
 
@@ -111,7 +126,7 @@ from R800 DRAM mode and from the Z80 [XR2 4, 5]. From the Z80 the call still swi
 CTRL alone changes nothing (a full recording) [XR 20]. STOP pressed in the middle of a recording was not run (the
 harness's `@matrix` presses once per run; PCMPLY's run used it — [xpcmmid.asm](../../../probes/bios/spec/xpcmmid.asm)).
 
-## With a known input (openMSX `wavinput`)
+### With a known input (openMSX `wavinput`)
 
 **Set-up** [M]: biosl_run's `@wavin PATH` plugs openMSX's `wavinput` into the turbo R's `pcminput` connector with
 `audio-inputfilename` = PATH on both machines before boot; openMSX plays the file once from that moment. Every file:
@@ -149,7 +164,7 @@ marks. Both models give the same bytes in every case (up to where in the input a
 - **The area** is filled exactly: the byte after it keeps its $5A where no later case wrote there [Wsq 5, Wst 0,
   Wru 5, Wll 3].
 
-## What cannot be measured here
+### What cannot be measured here
 
 A real input is now fed through `@wavin` (above). Still open with it: which comparator results keep a bit of the
 approximation (the port log was not armed in the xpcmwav runs), which of the n + 1 storing conversions is not
@@ -158,7 +173,7 @@ multiples of 256, compression into VRAM, a run longer than the area, and STOP du
 lengths 0 and > 48, the work-area cells (not compared in this probe), real-hardware timing, and the MSX
 Turbo-R Technical Handbook's text (not read; the interface line is MAP's).
 
-## Differences
+### The two models, and C-BIOS
 
 **FS-A1GT vs FS-A1ST:** none in any output of any case — registers, flags, interrupt state, port writes, stored bytes
 — beyond timing (up to 500 µs per call in R800 ROM mode; 1.2 ms on [XR 11]) [XR, XT, XR2], and IN $A4 after the call,
@@ -175,16 +190,6 @@ port reads back to 0 and leaves its tick (every 63.5 µs) where it was [M]; a re
 so a wait on that counter would lose ticks [A]. Ours waits on the system timer (port $E6). IX, IY and the other register set hold other values on return.
 After a run of silence no sample of the sound is lost.
 
-## Open (not measured)
+The test is `make msxtr-acceptance`.
 
-See "What cannot be measured here" above, plus: STOP pressed during a recording; why rate code 0 needs DRAM mode
-(only that it does, in openMSX); which of the n + 1 storing conversions is not stored; what IN $A4 reads; the Z80's
-time per sample (two lengths at one rate code); why the first samples after a compressed run are lost.
-
-## Related pages
-
-[turbo R index](../index.md); [PCMPLY](PCMPLY.md); [CHGCPU](CHGCPU.md); [GETCPU](GETCPU.md).
-
-## Tests that cover it
-
-`make msxtr-acceptance` (`probes/bios/msxtr_acceptance.py`), on every push.
+See also [AE_xpcmwav_decoded.out](../../../evidence/AE_xpcmwav_decoded.out), [xpcmwav_decode.py](../../../evidence/xpcmwav_decode.py), [xpcmwav_mk.py](../../../evidence/xpcmwav_mk.py), [xpcmwav.inc](../../../probes/bios/spec/xpcmwav.inc).

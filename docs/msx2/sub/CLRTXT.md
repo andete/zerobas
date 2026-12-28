@@ -3,22 +3,45 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `CLRTXT` (sub-ROM $0119) — clear the text screen (interface unpublished)
+# `CLRTXT` (sub-ROM $0119) — clear the text screen
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubctx.asm](../../../probes/bios/spec/xsubctx.asm), [evidence/AE_xsubctx_msx2.out](../../../evidence/AE_xsubctx_msx2.out), decoded by `evidence/xsubctx_decode.py`).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 6 findings, 3 measured (cases 12-15 and the register copies before the
-> call added), 3 corrected, 0 moved to open.
+`CLRTXT` fills the text screen with spaces, puts the cursor at the top left and draws the function keys if they are on.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing |
+| **Changed** | AF, BC, DE, HL, IX |
+| **Uses** | `NAMBAS` (`$F922`): the text screen's place in video memory; `CNSDFG` (`$F3DE`): function keys on or off |
 
-An entry at sub-ROM $0119 named CLRTXT by other open implementations; the MSX2 Technical Handbook
-does not list it. It is the text half of a screen clear: it writes spaces over 24 rows of the name
-table, homes the cursor, resets LINTTB and redraws the function-key line when it is on. It does this
-in EVERY mode, graphic ones included, where it writes spaces over the start of the current pattern-name
-or bitmap area. Shared facts: [the screen-modes page](../concepts/screen-modes.md).
+It always clears 24 rows, whatever the number of rows on the screen, and does so in a graphics mode too, where the first rows of the picture then get the code of a space. [CLS](CLS.md) is the
+call that clears a screen in any mode.
 
-## The specification
+With the function keys off, interrupts stay as they were. The handbook doesn't list this entry.
+
+This is a call in the sub-ROM: put its address, `$0119`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None on the screen. With the function keys on, the registers return other values.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the RAM past the last record, which no case writes (power-on RAM) ([AE_trall/xsubctx.out](../../../evidence/AE_trall/xsubctx.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [CLS](CLS.md); [DSPFNK](DSPFNK.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubctx.asm](../../../probes/bios/spec/xsubctx.asm), [evidence/AE_xsubctx_msx2.out](../../../evidence/AE_xsubctx_msx2.out), decoded by `evidence/xsubctx_decode.py`).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers `[M xsubctx n]` are the probe's case table.
 
@@ -71,16 +94,7 @@ the interrupt state with the key line on):
 - With CNSDFG on, no key line is drawn in SCREEN 2-8. Interrupts are on afterwards on the two MSX2 machines, as entered on
   the FS-A1WSX, in every mode.
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of round 2, on all three machines. With the key line on, A, F, BC, DE and HL are
-scratch and were not compared.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the RAM past the last record, which no case writes (power-on RAM) [M] ([AE_trall/xsubctx.out](../../../evidence/AE_trall/xsubctx.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded per case: A F BC DE HL IX IY, IFF (read twice), CSRY CSRX CNSDFG SCRMOD LINLEN CRTCNT LINL40 LINL32, LINTTB,
 RG0SAV-RG7SAV after and before the call, per name-table row 0-26 the number of spaces and its first / last byte, rows 0 and 23 in full, three
@@ -100,10 +114,4 @@ RG0SAV-RG7SAV after and before the call, per name-table row 0-26 the number of s
 | CT-KEYGR | — | SCREEN 2 key line on | key line drawn in a graphic mode | no; CNSDFG kept | same | same |
 | CT-REG | registers distinct | SCREEN 0 | registers kept | DE only (key line off) | same | same |
 
-## Related pages
-
-[The screen-modes page](../concepts/screen-modes.md); [CLS](CLS.md); [DSPFNK](DSPFNK.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubctx, xclrtxt).
+The test is `make msx2stage-acceptance`.

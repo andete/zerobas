@@ -3,21 +3,47 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `SETPAG` (sub-ROM $013D) — switch the display page
+# `SETPAG` (sub-ROM $013D) — show a page
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
->
-> Round 3 (2026-12-22): every mode, [xsubpag.asm](../../../probes/bios/spec/xsubpag.asm).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 7 measured, 2 moved to open.
+`SETPAG` shows another page of video memory, as the first number of `SET PAGE` in BASIC. Put the page in `DPPAGE` first.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | A: the mode, from `SCRMOD`. Interrupts are on |
+| **Kept** | all other registers |
+| **Uses** | `DPPAGE` (`$FAF5`): the page; `SCRMOD`, and in SCREEN 0 `LINLEN`; the cells with the places of the tables |
 
-`SETPAG` makes DPPAGE the displayed page, in every screen mode. It works out the register copies that fit SCRMOD, the page and
-the table cells, then sends all the copies to the VDP: R#0-R#23, and on an MSX2+ R#25-R#27. ACPAGE is not used. Shared facts:
-[the screen-modes page](../concepts/screen-modes.md).
+It works in every mode, not only in SCREEN 5 and up: a page is 4 KB in SCREEN 0, 8 KB with 80 columns, and 16 KB in SCREEN 1 to 4.
 
-## The specification
+The call works out the VDP's table registers and then sends all registers from their copies in the work area. A register that you changed without its copy goes back to the copy.
+`ACPAGE`, the page that is drawn on, plays no part.
+
+This is a call in the sub-ROM: put its address, `$013D`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [CLS](CLS.md); [CHGMOD](CHGMOD.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
+
+Round 3 (2026-12-22): every mode, [xsubpag.asm](../../../probes/bios/spec/xsubpag.asm).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 `[M P n]` is [xsubpag.asm](../../../probes/bios/spec/xsubpag.asm) case n
 ([evidence/AE_xsubpag_msx2_decoded.out](../../../evidence/AE_xsubpag_msx2_decoded.out)); `[M xmode2 n]` as on
@@ -62,17 +88,7 @@ hold more bits than the VDP keeps [M P 40-45, 103-123].
 **SCRMOD over 8.** [SCREEN 10-12](../concepts/screen-modes.md#screen-10-12) keep SCRMOD 8, so this is not a value a program meets. With SCRMOD 9, 10 or 12 set by hand the
 FS-A1WSX sent nothing; other runs with 9 or 12 did not come back [M]. It is left out of the probe.
 
-## Differences from the reference
-
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) give the same registers, copies, A, F and interrupt
-state in all 162 cases of xsubpag on all three rows ([evidence/AE_xsubpag_msx2.out](../../../evidence/AE_xsubpag_msx2.out);
-gated by `make msx2stage-acceptance`). With SCRMOD over 8 it changes nothing and returns.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 [M] ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured); VRAM was not read in the SETPAG cases.
 
@@ -80,10 +96,6 @@ Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured); VRAM was not read i
 |---|---|---|---|---|---|---|
 | SP-VRAM | DPPAGE 1 | SCREEN 5, VRAM $5A | VRAM untouched | ? | ? | ? |
 
-## Related pages
+The runs of C-BIOS: [AE_xsubpag_msx2.out](../../../evidence/AE_xsubpag_msx2.out).
 
-[The screen-modes page](../concepts/screen-modes.md); [CLS](CLS.md); [CHGMOD](CHGMOD.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xmode, xmode2, xsubpag).
+The test is `make msx2stage-acceptance`.

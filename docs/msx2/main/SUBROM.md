@@ -5,21 +5,53 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SUBROM` ($015C) — call a sub-ROM routine, with IX on the stack
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX (the same on all three;
-> [xextrom.asm](../../../probes/bios/spec/xextrom.asm) cases 7-11 and 15,
-> [evidence/AE_xextrom_msx2.out](../../../evidence/AE_xextrom_msx2.out), decoded by `evidence/xextrom_decode.py`).
-> Goldfish pass 1 (test writer) 2026-11-23: 1 finding (the stack contrast with EXTROM was a counting convention),
-> wording corrected; nothing new measured, the rest is EXTROM's.
+`SUBROM` calls a routine in the sub-ROM as [EXTROM](EXTROM.md) does, for a program that wants to keep its own IX:
 
-## Summary
+```asm
+setpal: push ix
+        ld   ix,$0141       ; INIPLT
+        jp   $015C          ; SUBROM: returns to the caller of setpal, with IX as it was
+```
 
-`SUBROM` calls the sub-ROM routine at IX, like [EXTROM](EXTROM.md), for a caller that has also pushed
-IX: the handbook's pattern is `PUSH IX` / `LD IX,routine` / `JP SUBROM`, inside a routine the program
-CALLs. The pushed word comes back in IX and SUBROM returns to the caller's caller, so the pattern
-leaves the stack balanced. Everything else is EXTROM's behaviour. The sub-ROM and EXBRSA are on the
-[region page](README.md#the-sub-rom).
+It is a jump, not a call: `SUBROM` takes IX off the stack and returns to the caller of the routine that jumped to it.
 
-## The specification
+| | |
+|---|---|
+| **In** | IX: the address of the routine in the sub-ROM; on the stack: the IX to give back. The other registers go on to the routine |
+| **Out** | AF, BC, DE and HL as the routine leaves them; IX from the stack |
+| **Kept** | IY and the other register set |
+
+Interrupts and slots are as with [EXTROM](EXTROM.md).
+
+## Differences from the reference
+
+None that a program can see. C-BIOS uses 4 bytes of stack less.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) ([AE_trall/xextrom.out](../../../evidence/AE_trall/xextrom.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Not measured
+
+- SB-2: SUBROM entered without the pushed word (a CALL SUBROM, or JP with nothing pushed) -- documents misuse only.
+- The time it takes (the harness has no T-state counter).
+
+## Related pages
+
+[region page](README.md), [EXTROM](EXTROM.md), [CHKSLZ](CHKSLZ.md); [CALSLT](../../bios/CALSLT.md),
+[slots](../../concepts/slots.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX (the same on all three;
+[xextrom.asm](../../../probes/bios/spec/xextrom.asm) cases 7-11 and 15,
+[evidence/AE_xextrom_msx2.out](../../../evidence/AE_xextrom_msx2.out), decoded by `evidence/xextrom_decode.py`).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - In: IX = the sub-ROM address, with IX also pushed on the stack [P A1]; the worked example (INIPAL, in
@@ -39,27 +71,3 @@ leaves the stack balanced. Everything else is EXTROM's behaviour. The sub-ROM an
 - **Stack:** the routine's SP is 28 bytes below the SP at the `JP SUBROM` (the pushed IX already on it) [M 7-11] --
   the same 28 as EXTROM's below the SP at its `CALL` instruction (an expanded EXBRSA slot); counted from the last word
   the caller put on the stack (the pushed IX here, the CALL's return address there), the two are 28 and 26.
-
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject) match every rule above. The only measured difference is the stack depth:
-C-BIOS's routine runs 24 bytes below the SP at the `JP SUBROM` (the references' 28), and GETPLT through it went 32
-deep (the references' 40) [M 7-11, 15].
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the capture's last byte, which no case writes (power-on RAM) [M] ([AE_trall/xextrom.out](../../../evidence/AE_trall/xextrom.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- SB-2: SUBROM entered without the pushed word (a CALL SUBROM, or JP with nothing pushed) -- documents misuse only.
-- The time it takes (the harness has no T-state counter).
-
-## Related pages
-
-[region page](README.md), [EXTROM](EXTROM.md), [CHKSLZ](CHKSLZ.md); [CALSLT](../../bios/CALSLT.md),
-[slots](../../concepts/slots.md).
-
-## Tests that cover it
-
-None yet.

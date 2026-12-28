@@ -5,26 +5,49 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `VDPSTA` (sub-ROM $0131) — read a VDP status register
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xwv.asm](../../../probes/bios/spec/xwv.asm), [evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out), decoded by [xwv_decode.py](../../../evidence/xwv_decode.py) into [evidence/AE_xwv_msx2_decoded.out](../../../evidence/AE_xwv_msx2_decoded.out)). The ten "VDPSTA" records (A 0-9) and the three "phase 4" records (added 2026-11-23: STATFL preset, port $99 logged, S#0's F flag left pending by a DI wait).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 1 finding, 1 measured, 0 moved to open.
+`VDPSTA` reads a status register of the VDP.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the register, 0 to 9 |
+| **Out** | A: the value |
+| **Changed** | F |
 
-`VDPSTA` returns status register S#A (0-9) in A. Reading some status registers changes the VDP:
-S#5 resets S#3-S#6, and S#0 is what the interrupt handler reads. The handbook calls it "reads the
-VDP register", but its range 0-9 is the status registers'.
+Afterwards status register 0 is selected again, as the interrupt routine needs. Reading has the effects that the VDP gives it: status register 0 loses its flags, and register 5 resets the place of a sprite collision. `STATFL` isn't changed.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$0131`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in the value. F differs in one case, where the original machines don't agree with themselves either.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: VDPSTA's results are the FS-A1WSX's, on both models, except S#2, which is read at a random moment (timing); the probe's other differences are WRTVDP's machine cells ([WRTVDP](WRTVDP.md)) ([AE_trall/xwv.out](../../../evidence/AE_trall/xwv.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[WRTVDP](WRTVDP.md); the MSX1 call [RDVDP $013E](../../bios/RDVDP.md);
+[vdp-and-palette.md](../concepts/vdp-and-palette.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xwv.asm](../../../probes/bios/spec/xwv.asm), [evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out), decoded by [xwv_decode.py](../../../evidence/xwv_decode.py) into [evidence/AE_xwv_msx2_decoded.out](../../../evidence/AE_xwv_msx2_decoded.out)). The ten "VDPSTA" records (A 0-9) and the three "phase 4" records (added 2026-11-23: STATFL preset, port $99 logged, S#0's F flag left pending by a DI wait).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Shared facts — S#0-S#9, R#15, STATFL, the recording: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 
-### Interface
+#### Interface
 
 - **In:** A, the register number, 0 to 9 [P A1 VDPSTA].
 - **Out:** A, the data. Only F changes besides [P A1 VDPSTA].
 
-### Behaviour
+#### Behaviour
 
 - A := S#A, read by selecting it in R#15 [P 4§2.1.3; that the call does so is A].
 - R#15 back to 0 afterwards, and interrupts off during the read, are what the handbook asks of a
@@ -47,17 +70,7 @@ once, STATFL is still $A5 and A = $1F. With S#0's F flag pending (S#0 $9F before
 $9F: the timer interrupt ran during the call (the probe enters with DI) and its handler read S#0 (and cleared F)
 first. IFF = 0 on return in all three.
 
-## Differences from the reference
-
-None measured: C-BIOS's MSX2 / MSX2+ builds (the subject) return the same status registers, with the same R#15 port sequence,
-STATFL left alone and interrupts off ([evidence/AE_xwv_c.out](../../../evidence/AE_xwv_c.out)). F for A 1 differs ($40 against
-$60), which is not a constant of the call on the references either.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: VDPSTA's results are the FS-A1WSX's, on both models, except S#2, which is read at a random moment (timing); the probe's other differences are WRTVDP's machine cells ([WRTVDP](WRTVDP.md)) [M] ([AE_trall/xwv.out](../../../evidence/AE_trall/xwv.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-case-is-recorded);
 STATFL is preset to garbage and recorded in every case; R#15 by snapshot.
@@ -74,11 +87,4 @@ STATFL is preset to garbage and recorded in every case; R#15 by snapshot.
 | VS-08 | — | interrupts on / off; the control call | the call's interrupt state vs the path's |
 | VS-09 | — | entry F $00 / $FF; all registers incl. AF' BC' DE' HL' IX IY garbage | F's value; registers kept |
 
-## Related pages
-
-[WRTVDP](WRTVDP.md); the MSX1 call [RDVDP $013E](../../bios/RDVDP.md);
-[vdp-and-palette.md](../concepts/vdp-and-palette.md).
-
-## Tests that cover it
-
-None yet.
+The runs of C-BIOS: [AE_xwv_c.out](../../../evidence/AE_xwv_c.out).

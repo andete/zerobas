@@ -3,21 +3,46 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `MAPXYC` (sub-ROM $0091) — turn coordinates into a graphics position
+# `MAPXYC` (sub-ROM $0091) — set the graphics position
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](../../../evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Pnn]` / `[G2 STATE]` = the second run's records.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 4 measured, 1 moved to open (a hidden copy of Y: MX-13), 2 corrected in wording / stale cells.
+`MAPXYC` sets the current position for the calls that read and set dots, such as [SETC](SETC.md) and [READC](READC.md).
 
-## Summary
+| | |
+|---|---|
+| **In** | BC: X, DE: Y |
+| **Out** | nothing |
+| **Changed** | F |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position |
 
-`MAPXYC` is assumed to be the sub-ROM's counterpart of the main ROM's [MAPXYC](../../bios/MAPXYC.md)
-($0111): it turns X (BC) and Y (DE) into the current graphics position, CLOC and CMASK, for the
-mode in SCRMOD -- in SCREEN 5-8 by a cursor model the handbook does not publish. Measured: in SCREEN 5-8
-the position is the coordinates themselves (CLOC = X, CMASK = Y's low byte); in SCREEN 2-4 the multicolour
-byte and nibble.
+In SCREEN 5 to 8 the position is simply X in `CLOC` and Y in `CMASK`; a value off the screen isn't refused. In SCREEN 2 to 4 it is a byte in video memory and a mask, for the blocks of
+SCREEN 3. That is no use for SCREEN 2 and 4: use the main ROM's [MAPXYC](../../bios/MAPXYC.md) there. The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$0091`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on both models; xsubgc2 too, except R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) in its state records ([AE_trall/xsubgc.out](../../../evidence/AE_trall/xsubgc.out), [AE_trall/xsubgc2.out](../../../evidence/AE_trall/xsubgc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [MAPXYC](../../bios/MAPXYC.md); the
+sub-ROM cursor moves [RIGHTC](RIGHTC.md), [LEFTC](LEFTC.md), [UPC](UPC.md), [DOWNC](DOWNC.md),
+[TUPC](TUPC.md), [TDOWNC](TDOWNC.md), [TRIGHT](TRIGHT.md), [TLEFTC](TLEFTC.md); [SCALXY](SCALXY.md)
+(its usual predecessor); [READC](READC.md), [SETC](SETC.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](../../../evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Pnn]` / `[G2 STATE]` = the second run's records.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - No published entry: the handbook's sub-ROM listing has nothing at $0091 [P TH A1 SUB-ROM, by
@@ -55,17 +80,7 @@ byte and nibble.
   that compare is [A]). SCREEN 2-4: $44 when (Y >> 3) AND 7 is 0, $04 when it is 6, $00 when it is 1, 2 or 7: the
   Z and P/V of that row number, S / H / N / C clear [G1; G2 P12-P29].
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds give the same CLOC, CMASK and F in every case of both runs, the multicolour form in
-SCREEN 2 / 4 and MLTCGP as the base included ([evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out),
-[evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on both models; xsubgc2 too, except R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) in its state records [M] ([AE_trall/xsubgc.out](../../../evidence/AE_trall/xsubgc.out), [AE_trall/xsubgc2.out](../../../evidence/AE_trall/xsubgc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LG], [LN], [MD], [SN] and [R9] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -91,14 +106,3 @@ Every case runs on all three references; each machine's result is recorded on it
 | MX-15 | X 100, Y 50 | SCREEN 5, called at the main-ROM MAPXYC ($0111) | the main entry forwards to the sub-ROM in SCREEN 5-8 vs runs the MSX1 rule | — | — | — |
 | MX-16 | X 100, Y 50 | SCREEN 5 with R#25 / R#26 / R#27 non-zero (V9958 scroll) | whether the MSX2+ sub-ROM folds a scroll offset into CLOC -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 | MX-17 | X 0, 2, 64, 128; Y 1, 4, 8, 48, 64 | SCRMOD 2 with GRPCGP $0800, MLTCGP $1000 planted | the multicolour base (GRPCGP vs MLTCGP) and its wrap (X at 64, Y at 48 or 64) | [M] base MLTCGP; X wraps at 64, Y at 64 [G2 P16-P25] | [M] same | [M] same |
-
-## Related pages
-
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [MAPXYC](../../bios/MAPXYC.md); the
-sub-ROM cursor moves [RIGHTC](RIGHTC.md), [LEFTC](LEFTC.md), [UPC](UPC.md), [DOWNC](DOWNC.md),
-[TUPC](TUPC.md), [TDOWNC](TDOWNC.md), [TRIGHT](TRIGHT.md), [TLEFTC](TLEFTC.md); [SCALXY](SCALXY.md)
-(its usual predecessor); [READC](READC.md), [SETC](SETC.md).
-
-## Tests that cover it
-
-None yet.

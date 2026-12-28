@@ -5,19 +5,41 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PROMPT` (sub-ROM $0181) — display the prompt
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpmt.asm](../../../probes/bios/spec/xsubpmt.asm), [evidence/AE_xsubpmt_msx2.out](../../../evidence/AE_xsubpmt_msx2.out), decoded by `evidence/xsubpmt_decode.py`; run with `tools/agent_wt.py --fresh`).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 4 findings, 3 measured (cases 16-19, the clock chip's MODE register),
-> 1 corrected, 0 moved to open; the prompt wrapping at the right edge was not measured (it is CHPUT's rule, see below).
+`PROMPT` prints BASIC's prompt and goes to the next line. It is `Ok`, or the text of `SET PROMPT`.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | all registers |
+| **Uses** | block 3 of the [clock chip](../concepts/clock-and-misc.md): the text, when the block holds a prompt |
 
-`PROMPT` displays BASIC's prompt. On an MSX2 the prompt can be changed with `SET PROMPT`, stored in
-the clock chip's battery-backed memory. PROMPT prints that stored prompt when the clock chip's block 3
-holds one (ID 2), else "Ok", then a new line. It prints through CHPUT, at the cursor. Shared facts:
-[the screen-modes page](../concepts/screen-modes.md).
+It prints with [CHPUT](../../bios/CHPUT.md), from the cursor's place; it doesn't start a new line first. In a graphics mode nothing appears. The clock chip is left with block 3 selected.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$0181`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None on the screen. The registers return other values.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the H.CHPU log's unused slots, which no case writes (power-on RAM) ([AE_trall/xsubpmt.out](../../../evidence/AE_trall/xsubpmt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md) (the clock chip's settings); [SETSCR](SETSCR.md);
+[WRTCLK](WRTCLK.md); MSX1 [CHPUT](../../bios/CHPUT.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpmt.asm](../../../probes/bios/spec/xsubpmt.asm), [evidence/AE_xsubpmt_msx2.out](../../../evidence/AE_xsubpmt_msx2.out), decoded by `evidence/xsubpmt_decode.py`; run with `tools/agent_wt.py --fresh`).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers `[M xsubpmt n]` are the probe's case table. All three references gave identical records in every case
 [M xsubpmt 0-19].
@@ -57,16 +79,7 @@ Case numbers `[M xsubpmt n]` are the probe's case table. All three references ga
 - After a `--fresh` boot block 3 reads all 0 (ID 0, an empty title) on all three, so the fresh prompt is "Ok"
   [M xsubpmt 0].
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject) agree in every case of xsubpmt on all three rows, but for the leftover values in the
-registers ([evidence/AE_xsubpmt_c.out](../../../evidence/AE_xsubpmt_c.out)).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every byte a case writes is as on the FS-A1WSX, on both models; the only difference is the H.CHPU log's unused slots, which no case writes (power-on RAM) [M] ([AE_trall/xsubpmt.out](../../../evidence/AE_trall/xsubpmt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded per case: A F BC DE HL IX IY, IFF (read twice), CSRY CSRX CNSDFG SCRMOD LINLEN CRTCNT, every character
 passed to H.CHPU (48 at most) and their count, the number of bytes sent to port $98, clock-chip block 3 through ports
@@ -90,11 +103,4 @@ $B4 / $B5, MODE (register 13) before and after, four name-table rows from the cu
 | PR-ID4 | — | ID 4, 5, 7-9, $B-$E | the rest of the ID range ("Ok" expected from ID 6 / $A / $F) | ? | ? | ? |
 | PR-ESC | — | ESCCNT ≠ 0 at entry | the prompt eaten by a pending escape sequence | ? | ? | ? |
 
-## Related pages
-
-[The screen-modes page](../concepts/screen-modes.md) (the clock chip's settings); [SETSCR](SETSCR.md);
-[WRTCLK](WRTCLK.md); MSX1 [CHPUT](../../bios/CHPUT.md).
-
-## Tests that cover it
-
-none yet
+The runs of C-BIOS: [AE_xsubpmt_c.out](../../../evidence/AE_xsubpmt_c.out).

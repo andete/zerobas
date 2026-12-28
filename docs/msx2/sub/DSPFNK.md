@@ -5,17 +5,42 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DSPFNK` (sub-ROM $011D) — show the function-key line
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubfnk.asm](../../../probes/bios/spec/xsubfnk.asm), [evidence/AE_xsubfnk_msx2.out](../../../evidence/AE_xsubfnk_msx2.out), decoded by [xsubfnk_decode.py](../../../evidence/xsubfnk_decode.py)). `[F n]` = that run's case n. Cases 4-11 and 13-19 fill ALL 128 KB of VRAM with an address-dependent pattern after CHGMOD and before the call, and count every byte that differs after it (a write of the byte the pattern already held is invisible). Every reading below is the same on all three references.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 5 measured, 0 moved to open.
+`DSPFNK` shows the function keys on the bottom row, as `KEY ON`. The main ROM's [DSPFNK](../../bios/DSPFNK.md) uses this call in every mode ([measured](../../../evidence/subrom_use_probe.out)).
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | all registers |
+| **Uses** | `FNKSTR` (`$F87F`): the texts, 16 bytes for each key; `CNSDFG` (`$F3DE`) becomes `$FF` |
 
-The sub-ROM's function-key display. The main ROM's DSPFNK ($00CF) goes to the sub-ROM in every
-screen mode ([evidence/subrom_use_probe.out](../../../evidence/subrom_use_probe.out)); the handbook says SCREEN 5 to 8. What the sub-ROM version shows in a bitmap
-mode is the open question. Shared facts: [the screen-modes page](../concepts/screen-modes.md).
+The first five keys are shown. A text gets 7 characters on 40 columns, 15 on 80 and 5 in SCREEN 1. In a graphics mode nothing is drawn, but the keys
+come up when the screen goes back to text.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$011D`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None on the screen. A and F return other values.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xsubfnk.out](../../../evidence/AE_trall/xsubfnk.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [INITXT](INITXT.md); [CLS](CLS.md);
+MSX1 [DSPFNK](../../bios/DSPFNK.md), [ERAFNK](../../bios/ERAFNK.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubfnk.asm](../../../probes/bios/spec/xsubfnk.asm), [evidence/AE_xsubfnk_msx2.out](../../../evidence/AE_xsubfnk_msx2.out), decoded by [xsubfnk_decode.py](../../../evidence/xsubfnk_decode.py)). `[F n]` = that run's case n. Cases 4-11 and 13-19 fill ALL 128 KB of VRAM with an address-dependent pattern after CHGMOD and before the call, and count every byte that differs after it (a write of the byte the pattern already held is invisible). Every reading below is the same on all three references.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - In: none. Out: none. Registers: all [P App. 1, SUB-ROM DSPFNK].
@@ -43,18 +68,7 @@ mode is the open question. Shared facts: [the screen-modes page](../concepts/scr
 - Interrupts ON on return, entered with DI and with EI, through EXTROM [M F 4, 12]; whether the call or the
   EXTROM path enables them is not separated [A].
 
-## Differences from the reference
-
-None measured: C-BIOS's MSX2 / MSX2+ builds (the subject; cbios/src/sub.asm draws the line; the main ROM's DSPFNK passes the call on) agree with all three references on every case, VRAM, CNSDFG and IFF
-included ([evidence/AE_dspfnk_cbios.out](../../../evidence/AE_dspfnk_cbios.out); gated by `make
-msx2stage-acceptance`). A and F after the text-mode cases differ; the handbook publishes the registers as all
-destroyed, so biosl_run excuses them.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubfnk.out](../../../evidence/AE_trall/xsubfnk.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Measured above: IE (in part), DF-40, DF-80, DF-1, DF-GR, DF-BM, DF-ROW (CRTCNT 13), DF-STR, DF-ON. Cases F 0-3
 (the first run) are kept on file; F 1 and F 2 ran after a case that left CNSDFG $FF, so their CHGMOD may already
@@ -70,11 +84,4 @@ pattern-filled cases instead.
 | DF-OOR | — | SCRMOD 9, 10, 11, 12, $FF | out-of-range rule; 10-12 drawn as SCREEN 8 or not |
 | DF-MAIN | main-ROM $00CF | SCREEN 0..8 | the *2 claim (sub-ROM used in 5-8 only) by a breakpoint on the sub-ROM entry and on EXTROM ($015F) as a call trace |
 
-## Related pages
-
-[The screen-modes page](../concepts/screen-modes.md); [INITXT](INITXT.md); [CLS](CLS.md);
-MSX1 [DSPFNK](../../bios/DSPFNK.md), [ERAFNK](../../bios/ERAFNK.md).
-
-## Tests that cover it
-
-none yet
+The runs of C-BIOS: [AE_dspfnk_cbios.out](../../../evidence/AE_dspfnk_cbios.out).

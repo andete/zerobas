@@ -5,26 +5,50 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INIPLT` (sub-ROM $0141) — set the power-on palette
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xplt.asm](../../../probes/bios/spec/xplt.asm), [evidence/AE_xplt_msx2.out](../../../evidence/AE_xplt_msx2.out), decoded by [xplt_decode.py](../../../evidence/xplt_decode.py) into [evidence/AE_xplt_msx2_decoded.out](../../../evidence/AE_xplt_msx2_decoded.out)). `[XP n]` = that run's step n (0-59; 17-59 added 2026-11-23, with R#16 and the VDP's VRAM pointer recorded after every step). The three references agree on every step (the SCREEN 0 / 1 tables differ by font data only).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 4 measured, 0 moved to open, 3 corrected in wording (steps 41-52 added for it).
+`INIPLT` puts the 16 palette colours back to those of power-on, as `COLOR=NEW` in BASIC.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, B, DE |
+| **Kept** | C, HL |
 
-`INIPLT` puts the 16 palette registers back to the power-on colours and saves a palette in the
-VRAM palette table. The handbook's wording leaves open which palette is saved — the one before
-the call or the new one — and where the table is in each mode.
+The colours also go to the palette table, so that [GETPLT](GETPLT.md) can read them. The table is in video memory, at a place that depends on the mode ([the list](../concepts/vdp-and-palette.md#the-palette)), on the active page (`ACPAGE`).
 
-## The specification
+This is a call in the sub-ROM: put its address, `$0141`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xplt.out](../../../evidence/AE_trall/xplt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[RSTPLT](RSTPLT.md), [GETPLT](GETPLT.md), [SETPLT](SETPLT.md);
+[vdp-and-palette.md](../concepts/vdp-and-palette.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xplt.asm](../../../probes/bios/spec/xplt.asm), [evidence/AE_xplt_msx2.out](../../../evidence/AE_xplt_msx2.out), decoded by [xplt_decode.py](../../../evidence/xplt_decode.py) into [evidence/AE_xplt_msx2_decoded.out](../../../evidence/AE_xplt_msx2_decoded.out)). `[XP n]` = that run's step n (0-59; 17-59 added 2026-11-23, with R#16 and the VDP's VRAM pointer recorded after every step). The three references agree on every step (the SCREEN 0 / 1 tables differ by font data only).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Shared facts — the palette, the port, the power-on table, the six VRAM palette-table places:
 [vdp-and-palette.md](../concepts/vdp-and-palette.md#the-palette).
 
-### Interface
+#### Interface
 
 - **In:** none [P A1 INIPLT]. **Out:** none. AF, BC and DE may change [P A1 INIPLT].
 
-### Behaviour
+#### Behaviour
 
 - The palette is initialised and "the current palette is saved in VRAM" [P A1 INIPLT]. The initial
   values are Table 2.5's [P 2§2.2] (BASIC's `COLOR=NEW`) except entry 11 (Measured, below).
@@ -59,15 +83,7 @@ Shared facts — the palette, the port, the power-on table, the six VRAM palette
 - SCRMOD picks the table, not the mode the VDP is in. It is in the page **ACPAGE** names, in SCREEN 1 too; DPPAGE does not count.
 - Interrupts are on afterwards, also when entered with DI. HL is kept.
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of round 2, on all three machines.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xplt.out](../../../evidence/AE_trall/xplt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-case-is-recorded)
 (the palette by snapshot, port $9A writes logged, the whole of RAM diffed). Each case presets
@@ -76,11 +92,7 @@ each page's copy of the SCREEN 5-8 places), and VRAM round them with address-dep
 
 | case | inputs | state | what it separates |
 |---|---|---|---|
-| IP-02 | — | VDP palette ≠ VRAM table | **decided** [XP 9]: VRAM gets the power-on palette |
 | IP-04 | — | SCREEN 5, ACPAGE 1, DPPAGE 2, R#2's copy showing page 3 | the table in page 0 vs active vs DPPAGE vs the displayed page |
-| IP-05 | — | SCREEN 8 | **decided** [XP 15]: palette set and VRAM ($FA80) written |
-| IP-07 | — | 48-byte table area garbage | **decided** [XP 1, 47]: 32 bytes, the VDP's layout |
-| IP-08 | — | R#16 preset 7 | **decided** with R#16 $0F before [XP 0, 1]: from P#0, R#16 0 after |
 | IP-09 | — | R#8 bit 5 (colour 0 solid) set | R#8 untouched |
 | IP-10 | — | interrupts on / off; HL IX IY AF' BC' DE' HL' garbage; the control call | the call's interrupt state vs the path's; registers kept |
 | IP-11 | — | each machine, expected value open per machine | **decided** [XP 1]: the same on all three; Table 2.5 except entry 11's blue (4, not 3) |
@@ -88,11 +100,13 @@ each page's copy of the SCREEN 5-8 places), and VRAM round them with address-dep
 | IP-13 | — | a VDP command running (CE = 1) | VRAM written during it vs waits |
 | IP-14 | — | a palette RAM copy found by the diff in SETPLT's cases | INIPLT refreshes it vs not |
 
-## Related pages
+### Cases that were answered
 
-[RSTPLT](RSTPLT.md), [GETPLT](GETPLT.md), [SETPLT](SETPLT.md);
-[vdp-and-palette.md](../concepts/vdp-and-palette.md).
+| case | inputs | state | what it separates |
+|---|---|---|---|
+| IP-02 | — | VDP palette ≠ VRAM table | **decided** [XP 9]: VRAM gets the power-on palette |
+| IP-05 | — | SCREEN 8 | **decided** [XP 15]: palette set and VRAM ($FA80) written |
+| IP-07 | — | 48-byte table area garbage | **decided** [XP 1, 47]: 32 bytes, the VDP's layout |
+| IP-08 | — | R#16 preset 7 | **decided** with R#16 $0F before [XP 0, 1]: from P#0, R#16 0 after |
 
-## Tests that cover it
-
-`make msx2stage-acceptance` (xplt, xplt2).
+The test is `make msx2stage-acceptance`.

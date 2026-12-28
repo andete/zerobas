@@ -3,20 +3,43 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `SCALXY` (sub-ROM $008D) — clip a graphics coordinate
+# `SCALXY` (sub-ROM $008D) — bring a point back to the edge of the screen
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](../../../evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Xnn]` / `[G2 STATE]` = the second run's SCALXY / state records.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 6 measured, 0 moved to open, 3 corrected in wording / stale cells; one suggested separating case (X 254 for the SCREEN 2 order) does not separate (below).
+`SCALXY` brings a point back to the edge of the screen when it lies outside. Use it before [MAPXYC](MAPXYC.md), which checks nothing.
 
-## Summary
+| | |
+|---|---|
+| **In** | BC: X, DE: Y, with a sign |
+| **Out** | BC and DE: the point on the screen; carry: set when it was already on it (A is then `$80`, otherwise 0) |
 
-`SCALXY` is assumed to be the sub-ROM's counterpart of the main ROM's [SCALXY](../../bios/SCALXY.md)
-($010E): it clips X (BC) and Y (DE) to the screen and reports whether it had to. In the bitmap modes
-the screen is 256 or 512 pixels wide and 192 or 212 lines high, so the bounds depend on the mode
-and possibly on R#9's line count; none of that is published.
+The screen is 256 dots wide in SCREEN 5 and 8, 512 in SCREEN 6 and 7, and always 212 high there, also when the VDP shows 192 lines.
 
-## The specification
+In SCREEN 2 to 4 the call works in the blocks of SCREEN 3: it divides X and Y by 4. The handbook doesn't list this entry. Watch out: the main ROM has another call at this address, [GRPPRT](../../bios/GRPPRT.md).
+
+This is a call in the sub-ROM: put its address, `$008D`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in BC, DE, A and the carry. The other flags return other values in SCREEN 5 to 8.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on both models; xsubgc2 too, except R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) in its state records ([AE_trall/xsubgc.out](../../../evidence/AE_trall/xsubgc.out), [AE_trall/xsubgc2.out](../../../evidence/AE_trall/xsubgc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [SCALXY](../../bios/SCALXY.md);
+[MAPXYC](MAPXYC.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](../../../evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Xnn]` / `[G2 STATE]` = the second run's SCALXY / state records.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - No published entry: nothing at $008D in the handbook's sub-ROM listing [P TH A1 SUB-ROM, by
@@ -51,19 +74,7 @@ in SCREEN 5-8 [G2 STATE]):
   (-3 -> 0, unclipped) is excluded by X45-X47. (X 254, suggested to separate the orders, gives 63 unclipped under
   both.) F: $01 unclipped, $00 clipped, $44 when Y is negative [G1; G2 X32-X47].
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) give the same BC, DE, carry and A in every mode, and the
-same F in SCREEN 2, 3 and 4. In SCREEN 5-8 F's bits 7 and 6 are always clear: $01 unclipped and $00 clipped, where the
-references give $81 and $80 / $40 / $00 ([evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out),
-[evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out) for the references' values; the
-subject is measured by `make msx2stage-acceptance`, xsubgc and xsubgc2).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on both models; xsubgc2 too, except R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) in its state records [M] ([AE_trall/xsubgc.out](../../../evidence/AE_trall/xsubgc.out), [AE_trall/xsubgc2.out](../../../evidence/AE_trall/xsubgc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LG], [LN], [MD], [SN] and [R9] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -83,11 +94,4 @@ Every case runs on all three references; each machine's result is recorded on it
 | SX-09 | X 600, Y 300 | SCREEN 5; [SN] | RAM, VRAM, VDP registers unchanged | — | — | — |
 | SX-10 | the SX-01 / SX-04 inputs | SCREEN 5 / 6, called at the main-ROM SCALXY ($010E) | the main entry forwards in SCREEN 5-8 vs clips to the MSX1 255 / 191 | — | — | — |
 
-## Related pages
-
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [SCALXY](../../bios/SCALXY.md);
-[MAPXYC](MAPXYC.md).
-
-## Tests that cover it
-
-None yet.
+The test is `make msx2stage-acceptance`.

@@ -5,20 +5,47 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CHGMOD` (sub-ROM $00D1) — change the screen mode
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
->
-> Round 3 (2026-12-22): 64 cases over the sub-ROM's and the main ROM's entries, [xsubini.asm](../../../probes/bios/spec/xsubini.asm), [evidence/AE_xsubini_msx2_decoded.out](../../../evidence/AE_xsubini_msx2_decoded.out).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 23 findings, 15 measured, 4 moved to open.
+`CHGMOD` switches the screen to another mode and clears it. The main ROM's [CHGMOD](../../bios/CHGMOD.md) uses this call.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the mode, 0 to 8 |
+| **Out** | nothing. Interrupts are as they were |
+| **Changed** | AF, BC, DE, HL, IX |
+| **Kept** | IY and the other register set |
 
-`CHGMOD` switches the screen to the mode in A, 0 to 8. A = 9 and above -- 10 to 12 included, also on the MSX2+ --
-return at once and change nothing. It does not touch the palette; [CHGMDP](CHGMDP.md) is the variant that also
-resets it. The main ROM's CHGMOD ($005F) always goes through this entry. Mode table, registers and table addresses:
-[the screen-modes page](../concepts/screen-modes.md).
+It sets the VDP, the work area and the cursor, and makes page 0 both the active and the displayed page. The colours come from `FORCLR`, `BAKCLR` and `BDRCLR`, the
+width of SCREEN 0 and 1 from `LINL40` and `LINL32`. The palette stays as it is: [CHGMDP](CHGMDP.md) also resets that.
 
-## The specification
+A mode of 9 or more does nothing, also on an MSX2+. SCREEN 10 to 12 are SCREEN 8 with other bits in VDP register 25: see [screen modes](../concepts/screen-modes.md).
+
+This is a call in the sub-ROM: put its address, `$00D1`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+One, on purpose: when the call is entered with interrupts off, C-BIOS keeps the VDP's interrupts off while it sets up the mode. The original machines let them in, and hang when
+the line interrupt is enabled.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [CHGMDP](CHGMDP.md); [INITXT](INITXT.md),
+[INIT32](INIT32.md), [INIGRP](INIGRP.md), [INIMLT](INIMLT.md); MSX1 [CHGMOD](../../bios/CHGMOD.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
+
+Round 3 (2026-12-22): 64 cases over the sub-ROM's and the main ROM's entries, [xsubini.asm](../../../probes/bios/spec/xsubini.asm), [evidence/AE_xsubini_msx2_decoded.out](../../../evidence/AE_xsubini_msx2_decoded.out).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers: `[M xmode r]` is record r of round 1 (every case entered from SCREEN 0, the copies RG0SAV-RG7SAV :=
 $A5, interrupts off); `[M xmode2 n]` is case n of round 2, which enters from another mode (a main CHGMOD into it
@@ -105,17 +132,7 @@ held other values than the copies on entry.
   outside SCREEN 8, but A 1 writes the sprites' colour, A 2 and 4 the colour table and A 3 the patterns (BAKCLR * 16 OR
   BAKCLR) before that, with the cells as they were. A 5-7 write everything after it.
 
-## Differences from the reference
-
-C-BIOS agrees on every register, cell and VRAM sum of round 3 on all three machines. One difference is left on purpose:
-entered with interrupts disabled, C-BIOS keeps the VDP's interrupts off while it sets up the mode, where the references
-let them in, so the line interrupt cannot hang it.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 [M] ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded by round 2: A, F, both interrupt reads, BC, DE, HL, IX, IY and the alternates; the whole VDP (R#0-R#63,
 S#0-S#15, the 16 palette entries) before and after; the copies RG0SAV-RG7SAV and $FFE7-$FFFC; SCRMOD, OLDSCR, LINLEN,
@@ -144,11 +161,4 @@ name / pattern tables get), and a whole work-area diff $F380-$FFFF.
 | CM-IX | each A, through SUBROM (IX pushed) | IX, IY, alternates distinct | IX on return by SUBROM; through EXTROM: IX not kept, IY / alternates kept [M xmode2 0-8] | ? | ? | ? |
 | CM-MODE | A = 2, 5 | MODE ($FAFC) VRAM-size bits 01 / 11, mask bit set / clear | MODE read or written | ? | ? | ? |
 
-## Related pages
-
-[The screen-modes page](../concepts/screen-modes.md); [CHGMDP](CHGMDP.md); [INITXT](INITXT.md),
-[INIT32](INIT32.md), [INIGRP](INIGRP.md), [INIMLT](INIMLT.md); MSX1 [CHGMOD](../../bios/CHGMOD.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xmode, xmode2, xsubini, xfont, xyjk).
+The test is `make msx2stage-acceptance`.

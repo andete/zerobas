@@ -5,27 +5,52 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `WRTVDP` (sub-ROM $012D) — write a VDP register
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xwv.asm](../../../probes/bios/spec/xwv.asm), [evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out), decoded by [xwv_decode.py](../../../evidence/xwv_decode.py) into [evidence/AE_xwv_msx2_decoded.out](../../../evidence/AE_xwv_msx2_decoded.out)). "Phase 1" = the first 43 records (two RAM windows); "phase 3" = the 53 records added 2026-11-23 (every C 0-46 plus six C 0 variants, each with a diff of the whole work area $F380-$FFFE and the first eight port $99 bytes).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 6 findings, 4 measured, 1 moved to open, 1 corrected in wording (phase 3 added for it).
+`WRTVDP` writes a register of the VDP and its copy in the work area. The main ROM's [WRTVDP](../../bios/WRTVDP.md) does the same.
 
-## Summary
+| | |
+|---|---|
+| **In** | C: the register, B: the value |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF |
+| **Kept** | BC |
+| **Uses** | the copies: registers 0-7 at `$F3DF`, 8-23 at `$FFE7`, and on an MSX2+ 25-27 at `$FFFA` |
 
-`WRTVDP` writes B to VDP register C through port $99 and stores it in the register's RAM copy: R#0-R#7 in RG0SAV-RG7SAV,
-R#8-R#23 in $FFE7-$FFF6 and, on an MSX2+, R#25-R#27 in $FFFA-$FFFC. Other numbers have no copy. A write to R#0 that changes
-bit 0 (digitize) also changes R#9 and the AV control port.
+The other registers have no copy. Writing register 0 with another bit 0 than before also changes register 9 and the video switch at port `$F7`: that is the bit for digitizing.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$012D`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: WRTVDP's results are the FS-A1WSX's, on both models. What differs is the machine and the timing: $FFF8 = $FF, $FFFD-$FFFE = $F054 (CHGCPU's stack cell), VDP R#16 = $0F as the boot leaves it (so phase 3's case C $10 computes B = $00 and changes $FFEF), JIFFY / INTCNT / SCNCNT and power-on cells ([AE_trall/xwv.out](../../../evidence/AE_trall/xwv.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[VDPSTA](VDPSTA.md); the MSX1 call [WRTVDP $0047](../../bios/WRTVDP.md);
+[vdp-and-palette.md](../concepts/vdp-and-palette.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xwv.asm](../../../probes/bios/spec/xwv.asm), [evidence/AE_xwv_msx2.out](../../../evidence/AE_xwv_msx2.out), decoded by [xwv_decode.py](../../../evidence/xwv_decode.py) into [evidence/AE_xwv_msx2_decoded.out](../../../evidence/AE_xwv_msx2_decoded.out)). "Phase 1" = the first 43 records (two RAM windows); "phase 3" = the 53 records added 2026-11-23 (every C 0-46 plus six C 0 variants, each with a diff of the whole work area $F380-$FFFE and the first eight port $99 bytes).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Shared facts — the register set, the copies, the ports, the recording:
 [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 
-### Interface
+#### Interface
 
 - **In:** C, the register number; B, the data [P A1 WRTVDP (sub)].
 - **Out:** none. AF and BC may change [P A1 WRTVDP (sub)].
 
-### Behaviour
+#### Behaviour
 
 - VDP register C := B [P A1 WRTVDP (sub)], by a direct write: B, then $80 | C, to port $99.
 - The RAM copy := B: RG0SAV + C for C 0-7, $FFE7 + (C - 8) for C 8-23, on an MSX2+ $FFFA + (C - 25) for C 25-27; none for
@@ -60,17 +85,7 @@ R#25-R#27, which only the FS-A1WSX has. DE, HL, IX and IY are kept in every case
   C 0 when bit 0 stays, it returns as on MSX1: A = B, then B = 0. For C 8 and up, and C 0 when bit 0 changes, it returns as the
   sub-ROM's does [M W 97-193].
 
-## Differences from the reference
-
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same port writes, registers and cells in
-all 194 cases of xwv2, both entries, on all three rows ([evidence/AE_xwv2_msx2.out](../../../evidence/AE_xwv2_msx2.out);
-gated by `make msx2stage-acceptance`). The main ROM's F for C 0-7 varies on the references and is not compared.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: WRTVDP's results are the FS-A1WSX's, on both models. What differs is the machine and the timing: $FFF8 = $FF, $FFFD-$FFFE = $F054 (CHGCPU's stack cell), VDP R#16 = $0F as the boot leaves it (so phase 3's case C $10 computes B = $00 and changes $FFEF), JIFFY / INTCNT / SCNCNT and power-on cells [M] ([AE_trall/xwv.out](../../../evidence/AE_trall/xwv.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-case-is-recorded):
 R#0-R#46 by snapshot, every port $99 / $9B write logged, the whole of RAM diffed (RG0SAV + C
@@ -84,11 +99,6 @@ copy's; R#17 and R#15 are preset distinctive.
 | WV-08 | C 15, B 2 | DI throughout, S#0 non-zero | R#15 left at 2 vs reset to 0 by the call (no ISR can do it) |
 | WV-10 | C 32 | a VDP command running (CE = 1) | the register written mid-command vs waits |
 
-## Related pages
+The runs of C-BIOS: [AE_xwv2_msx2.out](../../../evidence/AE_xwv2_msx2.out).
 
-[VDPSTA](VDPSTA.md); the MSX1 call [WRTVDP $0047](../../bios/WRTVDP.md);
-[vdp-and-palette.md](../concepts/vdp-and-palette.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xwv, xwv2).
+The test is `make msx2stage-acceptance`.

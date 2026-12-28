@@ -3,19 +3,44 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `LEFTC` (sub-ROM $00AD) — move the graphics position one pixel left
+# `LEFTC` (sub-ROM $00AD) — move the graphics position one block of SCREEN 3 left
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [evidence/AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), decoded by `evidence/xsubmv_decode.py`).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 8 findings, 5 measured, 1 moved to open (the separating cases in [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
+`LEFTC` moves the current position one block of SCREEN 3 to the left. It doesn't look at the edge of the screen.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF |
+| **Kept** | BC, DE, HL |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it |
 
-`LEFTC` (the C-BIOS peer's name; no published entry) does NOT move one pixel left on the MSX2 / MSX2+
-references: in every mode measured (SCREEN 2, 5, 6, 8; SCRMOD not read) it does the multicolour cell step of the
-MSX1 [LEFTC](../../bios/LEFTC.md), the mirror of [RIGHTC](RIGHTC.md), with no edge check.
+In SCREEN 5 to 8 this is not one dot: X goes down by 8 and Y becomes 15, or Y becomes 240. The call treats the position as that of SCREEN 3 in every mode. To move in SCREEN 5 to 8, change X and Y yourself and call [MAPXYC](MAPXYC.md) again. The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$00AD`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xsubmv.out](../../../evidence/AE_trall/xsubmv.out), [AE_trall/xsubmv2.out](../../../evidence/AE_trall/xsubmv2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [LEFTC](../../bios/LEFTC.md); the other sub-ROM moves
+[RIGHTC](RIGHTC.md), [UPC](UPC.md), [DOWNC](DOWNC.md), [TUPC](TUPC.md), [TDOWNC](TDOWNC.md), [TRIGHT](TRIGHT.md), [TLEFTC](TLEFTC.md); [MAPXYC](MAPXYC.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [evidence/AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), decoded by `evidence/xsubmv_decode.py`).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - No published entry at $00AD [P TH A1 SUB-ROM, by absence]; the name and address are the C-BIOS
@@ -69,16 +94,7 @@ MSX1 [LEFTC](../../bios/LEFTC.md), the mirror of [RIGHTC](RIGHTC.md), with no ed
 - The main ROM's LEFTC ($00FF) does the same step in SCREEN 0, 1, 3 and 5-8 and returns with interrupts on. In SCREEN 2
   and 4 it is the MSX1 [LEFTC](../../bios/LEFTC.md) and leaves the interrupt state as it was.
 
-## Differences from the reference
-
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same results in every case of this call on all three
-rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out), [AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); gated by `make msx2stage-acceptance`).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubmv.out](../../../evidence/AE_trall/xsubmv.out), [AE_trall/xsubmv2.out](../../../evidence/AE_trall/xsubmv2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LN], [MD], [SN] and [R9] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -91,11 +107,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | LC-93 | CLOC $8004 / CMASK $F0 planted by hand | [PG] in SCREEN 5 / 6 | the 16-bit subtract across $8000 with ACPAGE set | — | — | — |
 | LC-94 | a step from MAPXYC (100, 50) | SCREEN 5; [SN] | RAM other than CLOC / CMASK, VRAM, the VDP registers and S#n unchanged | — | — | — |
 
-## Related pages
+The runs of C-BIOS: [AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out).
 
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [LEFTC](../../bios/LEFTC.md); the other sub-ROM moves
-[RIGHTC](RIGHTC.md), [UPC](UPC.md), [DOWNC](DOWNC.md), [TUPC](TUPC.md), [TDOWNC](TDOWNC.md), [TRIGHT](TRIGHT.md), [TLEFTC](TLEFTC.md); [MAPXYC](MAPXYC.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubmv, xsubmv2, xsubgc3).
+The test is `make msx2stage-acceptance`.

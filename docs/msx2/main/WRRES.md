@@ -3,26 +3,60 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `WRRES` ($017D) — write the reset-status register (MSX2+)
+# `WRRES` ($017D) — write the reset register (MSX2+)
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the FS-A1WSX (the only reference with the entry), the port also on the
-> HB-F900 and NMS 8250 ([xrdres.asm](../../../probes/bios/spec/xrdres.asm) on the FS-A1WSX row only,
-> [evidence/AE_xrdres_msx2p.out](../../../evidence/AE_xrdres_msx2p.out); the port by hand on all three:
-> [xf4port.asm](../../../probes/bios/spec/xf4port.asm), [evidence/AE_xf4port_msx2.out](../../../evidence/AE_xf4port_msx2.out);
-> across a soft reset: [xf4reset.asm](../../../probes/bios/spec/xf4reset.asm),
-> [evidence/AE_xf4reset_msx2.out](../../../evidence/AE_xf4reset_msx2.out)).
-> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 2 measured (the port write, the round trip: xrdres cases
-> 15-20), 2 moved to open, 1 wording corrected.
+`WRRES` writes the reset register of an MSX2+ and up.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the value; only bit 7 is kept |
+| **Out** | A: the value with all bits turned over; a turbo R keeps A |
+| **Changed** | F |
+| **Kept** | all other registers, and whether interrupts are on |
 
-`WRRES` is an MSX2+ entry; the MSX2 handbook does not list it. It writes the **complement** of A to I/O
-port $F4 and returns that complement in A. On the FS-A1WSX the port keeps only bit 7, so WRRES with
-bit 7 of A set leaves the port reading $7F, with it clear $FF, whatever it read before; [RDRES](RDRES.md)
-complements back. The MSX2 handbook does not list $017D, and on the MSX2 references port $F4 is not there; the
-address was not called on them.
+The register is I/O port `$F4`, and only its bit 7 counts. It is meant to tell a reset from power-on. An MSX2+ holds the bit the other way round: [WRRES](WRRES.md) and
+[RDRES](RDRES.md) both turn it over, so what goes in comes out. After a reset the start-up sets it to 0 again. The turbo R doesn't turn it over, and there the bit has to be 1 before
+a jump to `$0000`; otherwise the machine doesn't start again. An MSX2 doesn't have the port, nor this call.
 
-## The specification
+## Differences from the reference
+
+None on the MSX2+. As on the original machines, the MSX2 has no such call.
+
+## On the turbo R
+
+The same cases on the FS-A1GT and FS-A1ST; overview: [turbor/remeasured.md](../../turbor/remeasured.md).
+
+- **WRRES** ([AE_trall/xrdres.out](../../../evidence/AE_trall/xrdres.out) cases 5-11, 13, 15-18): port bit 7 := A's bit 7, NOT its complement -- A $00, $7F, $5A give $20, A $80, $FF, $A5 give $A0 (cases 5-11 and 13 start from the other reading, so they show the write; on the turbo R cases 15-18 start from the reading the call leaves and pin only the value). A and F come back as entered (the A1WSX: A := NOT A, a CPL's F); the other registers as on the A1WSX.
+- **The port and a soft reset**: [RDRES](RDRES.md)'s turbo R section -- with bit 7 = 1 (WRRES A $80 .. $FF) a JP $0000 boots again into the cartridge in 51 frames, VRAM kept; with bit 7 = 0 (WRRES A $00 .. $7F) it never comes back (both machines stop with interrupts off) ([AE_xtrreset1_tr.out](../../../evidence/AE_xtrreset1_tr.out), [AE_xtrreset0_tr.out](../../../evidence/AE_xtrreset0_tr.out); the port written by hand, as WRRES writes it).
+
+## Not measured
+
+- WR-3 / WR-4: which value of bit 7 (if any) skips the start-up screen -- the reset chain (port set by hand, the same
+  bit WRRES sets) showed no difference in the time to reach the cartridge, and the start-up resets bit 7 to 0.
+- WR-8: the power-on value; stack depth and time.
+- What a HARDWARE reset (the reset button) and a power cycle leave in bit 7 -- the events a reset-status register
+  exists to tell apart. Only a soft reset (JP $0000) was measured; the harness has no reset-button or power-cycle
+  step inside one run.
+- $017D on the MSX2 references: not called (it is not an entry there, and what the bytes do is unknown).
+
+## Related pages
+
+[region page](README.md), [RDRES](RDRES.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the FS-A1WSX (the only reference with the entry), the port also on the
+HB-F900 and NMS 8250 ([xrdres.asm](../../../probes/bios/spec/xrdres.asm) on the FS-A1WSX row only,
+[evidence/AE_xrdres_msx2p.out](../../../evidence/AE_xrdres_msx2p.out); the port by hand on all three:
+[xf4port.asm](../../../probes/bios/spec/xf4port.asm), [evidence/AE_xf4port_msx2.out](../../../evidence/AE_xf4port_msx2.out);
+across a soft reset: [xf4reset.asm](../../../probes/bios/spec/xf4reset.asm),
+[evidence/AE_xf4reset_msx2.out](../../../evidence/AE_xf4reset_msx2.out)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.** None published in the MSX2 handbook (an MSX2+ addition) [A]. On the MSX2 the handbook's
 I/O map lists $F4 as reserved [P A6].
@@ -51,36 +85,3 @@ and after the call):
   reads $7F at INIT after a reset entered with $7F and also after one entered with $FF (OUT $80): the start-up sets
   bit 7 to 0 either way; the boot took 55, 52 and 57 JIFFY ticks to reach the cartridge in the three boots -- no
   difference that bit 7 made. The MSX2s read $FF at every boot [M].
-
-## Differences from the reference
-
-C-BIOS's MSX2+ build (the subject) gives the same port value, A, F, registers and interrupt state in every case,
-cases 15-20 included [M]. Its MSX2 builds have no WRRES: C-BIOS's source assembles the $017D jump only for the V9958
-build [A, read in C-BIOS's `src/main.asm`, not run]. (The one byte that differs in every record is the probe's
-slot readout, ($FFFF) -- the machines' slot layouts, not WRRES.) The soft-reset chain gives the references'
-port values (see [RDRES](RDRES.md)).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT and FS-A1ST (`biosl_run.py --row turbor`); overview: [turbor/remeasured.md](../../turbor/remeasured.md).
-
-- **WRRES** [M] ([AE_trall/xrdres.out](../../../evidence/AE_trall/xrdres.out) cases 5-11, 13, 15-18): port bit 7 := A's bit 7, NOT its complement -- A $00, $7F, $5A give $20, A $80, $FF, $A5 give $A0 (cases 5-11 and 13 start from the other reading, so they show the write; on the turbo R cases 15-18 start from the reading the call leaves and pin only the value). A and F come back as entered (the A1WSX: A := NOT A, a CPL's F); the other registers as on the A1WSX.
-- **The port and a soft reset** [M]: [RDRES](RDRES.md)'s turbo R section -- with bit 7 = 1 (WRRES A $80 .. $FF) a JP $0000 boots again into the cartridge in 51 frames, VRAM kept; with bit 7 = 0 (WRRES A $00 .. $7F) it never comes back (both machines stop with interrupts off) ([AE_xtrreset1_tr.out](../../../evidence/AE_xtrreset1_tr.out), [AE_xtrreset0_tr.out](../../../evidence/AE_xtrreset0_tr.out); the port written by hand, as WRRES writes it).
-
-## Open (not measured)
-
-- WR-3 / WR-4: which value of bit 7 (if any) skips the start-up screen -- the reset chain (port set by hand, the same
-  bit WRRES sets) showed no difference in the time to reach the cartridge, and the start-up resets bit 7 to 0.
-- WR-8: the power-on value; stack depth and time.
-- What a HARDWARE reset (the reset button) and a power cycle leave in bit 7 -- the events a reset-status register
-  exists to tell apart. Only a soft reset (JP $0000) was measured; the harness has no reset-button or power-cycle
-  step inside one run.
-- $017D on the MSX2 references: not called (it is not an entry there, and what the bytes do is unknown).
-
-## Related pages
-
-[region page](README.md), [RDRES](RDRES.md).
-
-## Tests that cover it
-
-None yet.

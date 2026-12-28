@@ -5,31 +5,63 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `NEWPAD` (sub-ROM $01AD) — read the light pen, mouse or track ball
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX with nothing, and with openMSX's (still) mouse / track ball, in the joystick ports ([xsubpad_body.inc](../../../probes/bios/spec/xsubpad_body.inc); runs [AE_xsubpad](../../../evidence/AE_xsubpad_msx2.out), [AE_xsubpadm](../../../evidence/AE_xsubpadm_msx2.out), [AE_xsubpadb](../../../evidence/AE_xsubpadb_msx2.out), [AE_xsubpadx](../../../evidence/AE_xsubpadx_msx2.out), [AE_xsubpads](../../../evidence/AE_xsubpads_msx2.out), [AE_xsubpadg](../../../evidence/AE_xsubpadg_msx2.out); decoded by [xsubpad_decode.py](../../../evidence/xsubpad_decode.py)). No movement and no light pen could be measured (below).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 3 measured (two new runs: every number 0-255, and GTPAD 20-23 / out of range, each after a fetch), 3 citations or wordings corrected, 2 moved to open (the X / Y split, NP-13; a plain joystick, NP-14).
+`NEWPAD` reads a light pen, a mouse or a track ball. The main ROM's [GTPAD](../../bios/GTPAD.md) gives the same results for the functions 8 to 19.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the function |
+| **Out** | A: the result. Interrupts are on |
+| **Changed** | all registers |
 
-`NEWPAD` is the MSX2's handler for the pointing devices: a light pen, and a mouse or track ball in
-either joystick port. Like BASIC's `PAD()`, it works in pairs: one call fetches a device's data, the
-next calls return the parts (X, Y, a switch). Its function numbers are the device numbers 8 and up of the main ROM's
-[GTPAD](../../bios/GTPAD.md), which gives the same results for 8-19 on all three references. The devices' ports are on
-the [concept page](../concepts/clock-and-misc.md#other-devices-the-calls-in-this-region-reach).
+| function | result |
+|---|---|
+| 8 | fetches the light pen |
+| 9, 10, 11 | the pen's X, Y and switch |
+| 12 | fetches the mouse or track ball in port 1; always 255 |
+| 13, 14 | its X and Y |
+| 15 | always 0 |
+| 16 | the same for port 2; always 255 |
+| 17, 18, 19 | as 13, 14 and 15 |
 
-Measured: the three references agree on every call. The fetch (12 / 16) returns $FF whether or not anything is
-connected. The reads return the values of the LAST fetch, from either port; only functions 8, 11, 12 and 16 are
-special, and every other number 0-255 -- 9, 10, 20-23 and the out-of-range ones -- is a read chosen by its two low
-bits.
+Fetch first, then read. The reads give what was fetched last, from either port: 13 after 16 gives the X of port 2. With nothing connected X and Y are 1, so
+255 from function 12 doesn't mean that there is a mouse.
 
-## The specification
+A turbo R has no light pen: 0 to 11 always give 0 there.
+
+This is a call in the sub-ROM: put its address, `$01AD`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in the results: A and the interrupt state are the same in all 373 calls. F, BC, DE and HL return other values.
+
+## On the turbo R
+
+The same cases on the FS-A1GT and FS-A1ST; overview: [turbor/remeasured.md](../../turbor/remeasured.md).
+
+- **Functions 0-11 do nothing** ([AE_trall/xsubpad.out](../../../evidence/AE_trall/xsubpad.out), [AE_trall/xsubpadm.out](../../../evidence/AE_trall/xsubpadm.out), [AE_trall/xsubpadb.out](../../../evidence/AE_trall/xsubpadb.out), [AE_trall/xsubpadx.out](../../../evidence/AE_trall/xsubpadx.out), [AE_trall/xsubpads.out](../../../evidence/AE_trall/xsubpads.out)): A $00, F $44, BC / DE / HL as entered ($1357 / $2468 / $369C), through NEWPAD and through GTPAD alike, with nothing or a mouse plugged (PAD 0-3, 26-29; PADM the same; PADB 11, 12, 14, 16; PADX 0-7; PADS 0-11). The three references compute values there (e.g. 9 after a fetch: F $BB, BC $40FF, DE $240F, HL $20DF).
+- **Functions 12-255** ([AE_trall/xsubpads.out](../../../evidence/AE_trall/xsubpads.out), [AE_trall/xsubpad.out](../../../evidence/AE_trall/xsubpad.out) 4-25, 30-37): A, F and the registers as on the FS-A1WSX; only which joystick port PSG R15 bit 6 is left selecting differs after some calls ($8F vs $CF, either way; also FS-A1GT vs FS-A1ST on 71 / 72).
+
+## Related pages
+
+[GTPAD $00DB](../../bios/GTPAD.md) (the main-ROM entry); [the concept page](../concepts/clock-and-misc.md);
+[the inventory](../index.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX with nothing, and with openMSX's (still) mouse / track ball, in the joystick ports ([xsubpad_body.inc](../../../probes/bios/spec/xsubpad_body.inc); runs [AE_xsubpad](../../../evidence/AE_xsubpad_msx2.out), [AE_xsubpadm](../../../evidence/AE_xsubpadm_msx2.out), [AE_xsubpadb](../../../evidence/AE_xsubpadb_msx2.out), [AE_xsubpadx](../../../evidence/AE_xsubpadx_msx2.out), [AE_xsubpads](../../../evidence/AE_xsubpads_msx2.out), [AE_xsubpadg](../../../evidence/AE_xsubpadg_msx2.out); decoded by [xsubpad_decode.py](../../../evidence/xsubpad_decode.py)). No movement and no light pen could be measured (below).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Tags as on the [concept page](../concepts/clock-and-misc.md#references-subject-citation-tags).
 **[M PAD n]**, **[M PADM n]**, **[M PADB n]**, **[M PADX n]**: call n of the runs of
 [xsubpad.asm](../../../probes/bios/spec/xsubpad.asm) (nothing plugged), [xsubpadm.asm](../../../probes/bios/spec/xsubpadm.asm)
 (mouse in port 1, track ball in port 2), [xsubpadb.asm](../../../probes/bios/spec/xsubpadb.asm) (port 1 empty, mouse in
 port 2) and [xsubpadx.asm](../../../probes/bios/spec/xsubpadx.asm) (out-of-range numbers, nothing plugged), 2026-11-23,
-`--fresh`. **[M PADS n]**, **[M PADG n]** (added by the goldfish pass, the same day): call n of
+`--fresh`. **[M PADS n]**, **[M PADG n]** : call n of
 [xsubpads.asm](../../../probes/bios/spec/xsubpads.asm) -- call 0 a fetch of the empty port 1 ($01 / $01), then call
 f + 1 = function f for every f = 0-255 -- and of [xsubpadg.asm](../../../probes/bios/spec/xsubpadg.asm) -- GTPAD 12,
 then GTPAD 20, 21, 22, 23, 24, 31, $80, $FF -- nothing plugged in either. `xsubpad_decode.py --classes` groups their
@@ -86,21 +118,7 @@ host input reaches a run, so they never move. "Empty" means nothing plugged: eve
   [M PAD 26-37], [M PADM 26-37]; with A = 20-23, 24, 31, $80 and $FF too, after a GTPAD 12: 20, 21, 24, $80 read
   as 13, 22 as 14, 23, 31, $FF return 0 [M PADG 0-8]. That it calls this entry is [A].
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) return the same A and the same interrupt state in all 373 calls of
-the six probes, on all three rows ([evidence/AE_xsubpad_c.out](../../../evidence/AE_xsubpad_c.out); every number 0-255:
-[evidence/AE_xsubpads_c.out](../../../evidence/AE_xsubpads_c.out)). F and the scratch BC, DE and HL differ, which the interface
-allows to change. A device in motion is not measured on either side.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT and FS-A1ST (`biosl_run.py --row turbor`); overview: [turbor/remeasured.md](../../turbor/remeasured.md).
-
-- **Functions 0-11 do nothing** [M] ([AE_trall/xsubpad.out](../../../evidence/AE_trall/xsubpad.out), [AE_trall/xsubpadm.out](../../../evidence/AE_trall/xsubpadm.out), [AE_trall/xsubpadb.out](../../../evidence/AE_trall/xsubpadb.out), [AE_trall/xsubpadx.out](../../../evidence/AE_trall/xsubpadx.out), [AE_trall/xsubpads.out](../../../evidence/AE_trall/xsubpads.out)): A $00, F $44, BC / DE / HL as entered ($1357 / $2468 / $369C), through NEWPAD and through GTPAD alike, with nothing or a mouse plugged (PAD 0-3, 26-29; PADM the same; PADB 11, 12, 14, 16; PADX 0-7; PADS 0-11). The three references compute values there (e.g. 9 after a fetch: F $BB, BC $40FF, DE $240F, HL $20DF).
-- **Functions 12-255** [M] ([AE_trall/xsubpads.out](../../../evidence/AE_trall/xsubpads.out), [AE_trall/xsubpad.out](../../../evidence/AE_trall/xsubpad.out) 4-25, 30-37): A, F and the registers as on the FS-A1WSX; only which joystick port PSG R15 bit 6 is left selecting differs after some calls ($8F vs $CF, either way; also FS-A1GT vs FS-A1ST on 71 / 72).
-
-## Open (not measured)
+### Open (not measured)
 
 openMSX's mouse and track ball take their motion and buttons from the host's mouse only: no console command moves
 them, so with the current harness every device is still. Measured: NP-1 (8-23, 0-7, 24, 31, $80, $FF -- one boot
@@ -118,11 +136,4 @@ per run, not per value), NP-1b (every number 0-255 after a fetch, one boot), NP-
 | NP-13 | 12 with scripted motion giving X ≠ Y, then 13, 14, 9, 10, 0, 1, 2, 20-22 | — | (A) low bits 00 / 01 read X and 10 read Y, against (B) one cell read by both, only F differing -- every fetch so far gave X = Y; needs motion as NP-3 |
 | NP-14 | 12 / 16 then 13 / 14 with a plain joystick plugged, a direction / trigger held | — | what a fetch reads from a non-mouse device (a still joystick's pins read as an empty port's, so it needs a held input) |
 
-## Related pages
-
-[GTPAD $00DB](../../bios/GTPAD.md) (the main-ROM entry); [the concept page](../concepts/clock-and-misc.md);
-[the inventory](../index.md).
-
-## Tests that cover it
-
-none yet
+The runs of C-BIOS: [AE_xsubpad_c.out](../../../evidence/AE_xsubpad_c.out), [AE_xsubpads_c.out](../../../evidence/AE_xsubpads_c.out).

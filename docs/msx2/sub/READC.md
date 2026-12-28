@@ -5,18 +5,43 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `READC` (sub-ROM $0095) — read the colour of the current pixel
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](../../../evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Pnn]` / `[G2 STATE]` = the second run's records.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 5 findings, 4 measured, 0 moved to open, 1 corrected (stale cells).
+`READC` reads the colour of the dot at the current position.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | A: the colour. Interrupts are on |
+| **Changed** | F |
+| **Kept** | BC, DE, HL |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it; `ACPAGE` (`$FAF6`): the page |
 
-`READC` is assumed to be the sub-ROM's counterpart of the main ROM's [READC](../../bios/READC.md)
-($011D): it returns in A the colour of the pixel at the current graphics position. In SCREEN 5-8 that
-is a nibble, two bits or a byte of the pixel's byte, read either by the CPU or with the VDP's POINT
-command; which one, and how the position is held, is not published.
+The colour is 0 to 15 in SCREEN 5 and 7, 0 to 3 in SCREEN 6 and 0 to 255 in SCREEN 8. In SCREEN 2 to 4 it reads the blocks of SCREEN 3; for SCREEN 2 and 4 use the main ROM's
+[READC](../../bios/READC.md). The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$0095`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on both models; xsubgc2 too, except R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) in its state records ([AE_trall/xsubgc.out](../../../evidence/AE_trall/xsubgc.out), [AE_trall/xsubgc2.out](../../../evidence/AE_trall/xsubgc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [READC](../../bios/READC.md);
+[MAPXYC](MAPXYC.md), [SETC](SETC.md), [SCANR](SCANR.md) / [SCANL](SCANL.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](../../../evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Pnn]` / `[G2 STATE]` = the second run's records.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - No published entry at $0095 [P TH A1 SUB-ROM, by absence]; a callable entry on all three references [M] (case RD-00).
@@ -52,16 +77,7 @@ byte, although the main SETC sets a bit there in SCREEN 0 and 1. Interrupts are 
 
 **SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
 
-## Differences from the reference
-
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same results in every case of this call on all three
-rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out); gated by `make msx2stage-acceptance`).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on both models; xsubgc2 too, except R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) in its state records [M] ([AE_trall/xsubgc.out](../../../evidence/AE_trall/xsubgc.out), [AE_trall/xsubgc2.out](../../../evidence/AE_trall/xsubgc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LG], [LN], [MD], [SN] and [R9] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -81,11 +97,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | RD-11 | — | SCRMOD 10-12 (FS-A1WSX) | the value returned in the YJK modes | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M xsc10] |
 | RD-13 | MAPXYC (10, 10) | SCREEN 2 with R#25 CMD set and clear | POINT in a non-bitmap mode on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 
-## Related pages
+The runs of C-BIOS: [AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out).
 
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [READC](../../bios/READC.md);
-[MAPXYC](MAPXYC.md), [SETC](SETC.md), [SCANR](SCANR.md) / [SCANL](SCANL.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubgc, xsubgc2, xsubgc3, xsc10).
+The test is `make msx2stage-acceptance`.

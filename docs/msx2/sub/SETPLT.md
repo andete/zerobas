@@ -5,27 +5,59 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SETPLT` (sub-ROM $014D) — set a palette entry
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xplt.asm](../../../probes/bios/spec/xplt.asm), [evidence/AE_xplt_msx2.out](../../../evidence/AE_xplt_msx2.out), decoded by [xplt_decode.py](../../../evidence/xplt_decode.py) into [evidence/AE_xplt_msx2_decoded.out](../../../evidence/AE_xplt_msx2_decoded.out)). `[XP n]` = that run's step n (0-59; 17-59 added 2026-11-23, with R#16 and the VDP's VRAM pointer recorded after every step). The three references agree on every step (the SCREEN 0 / 1 tables differ by font data only).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 3 findings, 2 measured, 0 moved to open, 1 corrected in wording (steps 21, 26, 53-59 added for it).
+`SETPLT` changes one palette colour, as `COLOR=(n,r,g,b)` in BASIC:
 
-## Summary
+```asm
+        ld   d,4            ; colour 4
+        ld   a,$70          ; red 7, blue 0
+        ld   e,3            ; green 3
+        ld   ix,$014D       ; SETPLT
+        call $015F          ; EXTROM
+```
 
-`SETPLT` sets palette entry D to the colour given as red and blue in A and green in E. Whether it
-also updates the VRAM palette table or a RAM copy — so that GETPLT and RSTPLT see the change — is
-not published.
+| | |
+|---|---|
+| **In** | D: the colour, 0 to 15; A: red times 16 plus blue; E: green. Each is 0 to 7 |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | A |
+| **Kept** | F, BC, DE, HL |
 
-## The specification
+The colour also goes to the palette table, so that [GETPLT](GETPLT.md) and [RSTPLT](RSTPLT.md) know it. The table is in video memory, at a place that depends on the mode ([the list](../concepts/vdp-and-palette.md#the-palette)), on the active page (`ACPAGE`).
+
+A number above 15 is not refused: the VDP uses its low four bits, but the bytes in video memory end up past the table.
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xplt.out](../../../evidence/AE_trall/xplt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[GETPLT](GETPLT.md), [INIPLT](INIPLT.md), [RSTPLT](RSTPLT.md);
+[vdp-and-palette.md](../concepts/vdp-and-palette.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xplt.asm](../../../probes/bios/spec/xplt.asm), [evidence/AE_xplt_msx2.out](../../../evidence/AE_xplt_msx2.out), decoded by [xplt_decode.py](../../../evidence/xplt_decode.py) into [evidence/AE_xplt_msx2_decoded.out](../../../evidence/AE_xplt_msx2_decoded.out)). `[XP n]` = that run's step n (0-59; 17-59 added 2026-11-23, with R#16 and the VDP's VRAM pointer recorded after every step). The three references agree on every step (the SCREEN 0 / 1 tables differ by font data only).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md#the-palette).
 
-### Interface
+#### Interface
 
 - **In:** D, the palette number, 0 to 15; A's high nibble red, A's low nibble blue; E's low nibble
   green [P A1 SETPLT].
 - **Out:** none. Only AF changes [P A1 SETPLT].
 
-### Behaviour
+#### Behaviour
 
 - P#D := the colour [P A1 SETPLT]; through R#16 and port #2 [P 4§2.1.2 for the port; that the call
   uses it is A].
@@ -53,15 +85,7 @@ Shared facts: [vdp-and-palette.md](../concepts/vdp-and-palette.md#the-palette).
   R#16 is the next one after, 0 after register 15.
 - A and E go to VRAM as given ($FF / $FF stored as $FF / $FF). F is kept.
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of round 2, on all three machines.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xplt.out](../../../evidence/AE_trall/xplt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-case-is-recorded)
 (palette snapshot, port $99 / $9A log, the whole of RAM and the six table places diffed).
@@ -69,18 +93,16 @@ Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-ca
 | case | inputs | state | what it separates |
 |---|---|---|---|
 | SP-01 | D 0, 7, 15; A $5A, E $03 | — | the VDP gets red 5 / blue 2 / green 3 (A's nibble order); any RAM copy written (the diff) |
-| SP-03 | D 7, then VRAM entry 7 overwritten through the ports, then GETPLT 7 | — | **decided** for entry 5 [XP 2-5]: GETPLT reads VRAM live |
-| SP-06 | D 7 | SCREEN 8 | **decided** for D 5 [XP 16]: VDP and table both written |
 | SP-07 | D 7 | SCREEN 5, ACPAGE 1, DPPAGE 2, R#2's copy page 3; each page's table distinct | the page's table |
 | SP-08 | D 7; D 15 | R#16 preset 3 | R#16 left at D + 1 (measured for D 5, R#16 $00 before [XP 1-2, 15-16, 20-21, 25-26, 53-54]) vs restored; D 15's wrap still open |
 | SP-09 | — | BC, DE, HL, IX, IY, AF' BC' DE' HL', entry F garbage; interrupts on / off; the control call | registers kept; the call's interrupt state vs the path's |
 | SP-10 | D 7 | a VDP command running (CE = 1) | VRAM written during it vs waits |
 
-## Related pages
+### Cases that were answered
 
-[GETPLT](GETPLT.md), [INIPLT](INIPLT.md), [RSTPLT](RSTPLT.md);
-[vdp-and-palette.md](../concepts/vdp-and-palette.md).
+| case | inputs | state | what it separates |
+|---|---|---|---|
+| SP-03 | D 7, then VRAM entry 7 overwritten through the ports, then GETPLT 7 | — | **decided** for entry 5 [XP 2-5]: GETPLT reads VRAM live |
+| SP-06 | D 7 | SCREEN 8 | **decided** for D 5 [XP 16]: VDP and table both written |
 
-## Tests that cover it
-
-`make msx2stage-acceptance` (xplt, xplt2).
+The test is `make msx2stage-acceptance`.

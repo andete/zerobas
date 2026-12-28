@@ -5,29 +5,51 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLRSPR` (sub-ROM $00F5) — clear all sprites
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [evidence/AE_xspr2_msx2.out](../../../evidence/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../evidence/xspr2_decode.py)).
-> Goldfish pass 1 (test writer) 2026-11-23: 12 findings, 7 measured, 3 moved to open ([xspr3.asm](../../../probes/bios/spec/xspr3.asm), [evidence/AE_xspr3_msx2.out](../../../evidence/AE_xspr3_msx2.out), decoded by [xspr3_decode.py](../../../evidence/xspr3_decode.py)).
+`CLRSPR` clears all sprites: empty patterns, and all 32 sprites below the screen.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, BC, E, HL |
+| **Uses** | `SCRMOD` (`$FCAF`), `PATBAS` (`$F926`), `ATRBAS` (`$F928`); `FORCLR` (`$F3E9`): the colour the sprites get; `RG1SAV` (`$F3E0`) bit 1: the size |
 
-`CLRSPR` resets all 32 sprites: the 2048-byte sprite pattern table is zeroed, each plane shows the
-pattern of its own number in the foreground colour, and every sprite is moved off the screen --
-measured, to Y = 209 ($D1) in sprite mode 1 (SCREEN 1-3) and Y = 217 ($D9) in sprite mode 2 (SCREEN
-4-8; the handbook says 217 for both). It reads the screen mode from SCRMOD. In sprite mode 2 the
-colour lives in a separate colour table, 16 bytes per sprite, which the call fills with FORCLR.
+Sprite n gets pattern n. Y becomes 209 in SCREEN 1 to 3 and 217 in SCREEN 4 and up; X stays as it was. In SCREEN 4 and up the colour table of the sprites is filled too.
 
-## The specification
+In SCREEN 0, which has no sprites, the MSX2 machines still write to video memory. The MSX2+ doesn't.
+
+This is a call in the sub-ROM: put its address, `$00F5`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## Related pages
+
+[CALPAT](CALPAT.md), [CALATR](CALATR.md), [GSPSIZ](GSPSIZ.md), which compute from the same cells;
+the MSX1 call [CLRSPR $0069](../../bios/CLRSPR.md);
+[vdp-and-palette.md](../concepts/vdp-and-palette.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xspr2.asm](../../../probes/bios/spec/xspr2.asm), [evidence/AE_xspr2_msx2.out](../../../evidence/AE_xspr2_msx2.out), decoded by [xspr2_decode.py](../../../evidence/xspr2_decode.py)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Shared facts — sprite modes 1 and 2, the colour table, the cells, the sub-ROM calling convention,
 the recording: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 
-### Interface
+#### Interface
 
 - **In:** SCRMOD ($FCAF), the screen mode [P A1 CLRSPR]. Besides it the call reads RG1SAV bit 1 (the size),
   FORCLR, PATBAS and ATRBAS [M, below].
 - **Out:** none; any register may change [P A1 CLRSPR]; the measured values are below.
 
-### Behaviour
+#### Behaviour
 
 - The sprite patterns := null (zero bytes) [P A1 CLRSPR]; each plane's pattern number := its plane number
   [P A1 CLRSPR]; each sprite's colour := the foreground colour [P A1 CLRSPR]; Y := 217 [P A1 CLRSPR]. 217 is
@@ -66,11 +88,7 @@ the recording: [vdp-and-palette.md](../concepts/vdp-and-palette.md).
 - Interrupts on after a DI and after an EI entry. A $40, F $00 in every case.
 - The main ROM's entry gives the same.
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of round 4, on all three machines.
-
-## Open (not measured)
+### Open (not measured)
 
 Recording as in [vdp-and-palette.md](../concepts/vdp-and-palette.md#how-every-case-is-recorded).
 Every case presets the pattern area (2048 bytes from PATBAS and 256 bytes beyond), the attribute
@@ -90,12 +108,6 @@ CS-11 (the cells, for the moved tables), CS-12 (FORCLR whole, in SCREEN 1 alone 
 | CS-16 | — | a VDP command running (CE = 1) | waits vs writes VRAM during it |
 | CS-17 | all registers incl. AF' BC' DE' HL' IX IY garbage | interrupts on / off; the control call | registers kept; the call's interrupt state vs the path's |
 
-## Related pages
+The test is `make msx2stage-acceptance`.
 
-[CALPAT](CALPAT.md), [CALATR](CALATR.md), [GSPSIZ](GSPSIZ.md), which compute from the same cells;
-the MSX1 call [CLRSPR $0069](../../bios/CLRSPR.md);
-[vdp-and-palette.md](../concepts/vdp-and-palette.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xspr2, xspr3, xclrspr).
+See also [xspr3_decode.py](../../../evidence/xspr3_decode.py), [xspr3.asm](../../../probes/bios/spec/xspr3.asm).

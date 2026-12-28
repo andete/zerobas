@@ -5,18 +5,41 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SETC` (sub-ROM $009D) — set the current pixel
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](../../../evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Pnn]` / `[G2 STATE]` = the second run's records.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 7 measured (LOGOPR: cases P42-P49 added for it), 0 moved to open.
+`SETC` sets the dot at the current position to the colour in `ATRBYT`.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it; `ATRBYT` (`$F3F2`): the colour; `LOGOPR` (`$FB02`): the logical operation; `ACPAGE` (`$FAF6`): the page |
 
-`SETC` is assumed to be the sub-ROM's counterpart of the main ROM's [SETC](../../bios/SETC.md)
-($0120): it sets the pixel at the current graphics position to ATRBYT. In SCREEN 5-8 the pixel is
-a field of one byte, so the MSX1 colour-cell rules fall away; what is new is whether the logical
-operation in LOGOPR applies, whether the VDP's PSET command does the work, and which page it lands on.
+The logical operation counts in SCREEN 5 to 8: 0 for a plain dot, 1 AND, 2 OR, 3 XOR, 4 NOT, and 8 to 12 for the same without colour 0. In SCREEN 2 to 4 it doesn't count, and the call sets a block of SCREEN 3; for SCREEN 2 and 4 use the main ROM's
+[SETC](../../bios/SETC.md). The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$009D`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on both models; xsubgc2 too, except R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) in its state records ([AE_trall/xsubgc.out](../../../evidence/AE_trall/xsubgc.out), [AE_trall/xsubgc2.out](../../../evidence/AE_trall/xsubgc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [SETC](../../bios/SETC.md);
+[SETATR](SETATR.md), [READC](READC.md), [MAPXYC](MAPXYC.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](../../../evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Pnn]` / `[G2 STATE]` = the second run's records.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - No published entry at $009D [P TH A1 SUB-ROM, by absence]; a callable entry on all three references [M] (case SC-00).
@@ -65,17 +88,7 @@ the pattern byte, in SCREEN 3 the nibble; interrupts are on afterwards.
 
 **SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
 
-## Differences from the reference
-
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same results in every case of this call on all three
-rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out); gated by `make msx2stage-acceptance`).
-One thing is left in the main ROM's: when A is a pattern byte, F bits 3 and 5 are 0 on the references and follow A in C-BIOS.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on both models; xsubgc2 too, except R#36 = $80 (the boot's last VDP command) and VDP S#2 (read at a random moment) in its state records [M] ([AE_trall/xsubgc.out](../../../evidence/AE_trall/xsubgc.out), [AE_trall/xsubgc2.out](../../../evidence/AE_trall/xsubgc2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LG], [LN], [MD], [SN] and [R9] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -97,11 +110,8 @@ Every case runs on all three references; each machine's result is recorded on it
 | SC-14 | — | SCRMOD 10-12 (FS-A1WSX) | writing in the YJK modes | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M xsc10] |
 | SC-16 | MAPXYC (10, 10), ATRBYT 9 | SCREEN 2 with R#25 CMD set and clear (V9958 lets commands run outside the bitmap modes) | whether the MSX2+ sub-ROM uses a command in SCREEN 2 -- per machine, no generation assumed | — | — | — |
 
-## Related pages
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same results in every case of this call on all three
+rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out); gated by `make msx2stage-acceptance`).
+One thing is left in the main ROM's: when A is a pattern byte, F bits 3 and 5 are 0 on the references and follow A in C-BIOS.
 
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [SETC](../../bios/SETC.md);
-[SETATR](SETATR.md), [READC](READC.md), [MAPXYC](MAPXYC.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubgc, xsubgc2, xsubgc3, xsc10).
+The test is `make msx2stage-acceptance`.

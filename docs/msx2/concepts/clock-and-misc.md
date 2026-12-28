@@ -3,21 +3,71 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# The clock, the settings memory and the other sub-ROM calls — shared facts
+# The clock chip and the settings in it
 
-> **Spec:** DRAFT 0 (2026-11-23), from the published interface; the clock facts the call pages measured ([REDCLK](../sub/REDCLK.md), [WRTCLK](../sub/WRTCLK.md): [xclk.asm](../../../probes/bios/spec/xclk.asm), [evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out)) are cited here where they bear on a shared fact, as [M xclk]. References: HB-F900, NMS 8250, FS-A1WSX.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 2 findings, 1 measured, 0 moved to open.
+An MSX2 has a clock chip with a battery. Besides the time it holds 26 half bytes in which BASIC keeps its settings, such as those of `SET SCREEN` and `SET BEEP`. Two calls
+in the sub-ROM reach it: [REDCLK](../sub/REDCLK.md) reads a register and [WRTCLK](../sub/WRTCLK.md) writes one.
 
-The concept page for the sub-ROM calls outside the screen, graphics and VRAM regions:
-[REDCLK](../sub/REDCLK.md) and [WRTCLK](../sub/WRTCLK.md) (the clock IC),
-[BEEP](../sub/BEEP.md) (whose sound is a setting kept in the clock IC),
-[NEWPAD](../sub/NEWPAD.md) (mouse, track ball, light pen) and [KNJPRT](../sub/KNJPRT.md) (a kanji on
-a bitmap screen). It holds the facts several of them share. Each call's own state, differences and
-open items live on its page ([spec method](../../spec-method.md) §1), never here. The full list of
-entries is the [inventory](../index.md).
+The chip has four blocks of 13 registers of 4 bits. The calls take block times 16 plus register in C.
 
-## References, subject, citation tags
+## Block 0: the time
+
+| register | |
+|---|---|
+| 0, 1 | seconds, units and tens |
+| 2, 3 | minutes |
+| 4, 5 | hours |
+| 6 | day of the week |
+| 7, 8 | day |
+| 9, 10 | month |
+| 11, 12 | year, counted from 1980 |
+
+The time goes on while you read it. When the seconds go from 59 to 0 in the middle, the parts don't belong together, so read twice and compare.
+
+## Block 1: the alarm
+
+Registers 2 to 8 are the minutes, hours, day of the week and day of the alarm. A standard MSX2 doesn't use it. Register 10 is 1 for a 24-hour clock and 0 for a 12-hour one; register 11 counts to
+the leap year, which is 0.
+
+## Block 2: the settings
+
+| register | | set with |
+|---|---|---|
+| 0 | what is in block 3 | |
+| 1, 2 | the place of the picture, across and down | `SET ADJUST` |
+| 3 | bit 0: SCREEN 0 or 1, bit 1: interlace | `SET SCREEN` |
+| 4, 5 | the width, low half first | `SET SCREEN` |
+| 6, 7, 8 | text, background and border colour | `SET SCREEN` |
+| 9 | bit 0: function keys on, 1: key click, 2: kind of printer, 3: tape speed | `SET SCREEN` |
+| 10 | bits 3-2: the sound of the beep, bits 1-0: its volume | `SET BEEP` |
+| 11 | the colour of the title | `SET TITLE` |
+| 12 | the country | |
+
+The machine uses them at start-up; [SDFSCR](../sub/SDFSCR.md) does that for the screen. The beep is read each time that it sounds.
+
+## Block 3: a title, a password or a prompt
+
+`SET TITLE`, `SET PASSWORD` and `SET PROMPT` share this block, so only the last one is kept. Register 0 of block 2 says which it is: 0, 1 or 2. A title or prompt is six characters, the low
+half of each first.
+
+## The other calls in this group
+
+[BEEP](../sub/BEEP.md) sounds the beep that was set. [NEWPAD](../sub/NEWPAD.md) reads a mouse, track ball or light pen. [KNJPRT](../sub/KNJPRT.md) draws a kanji on a bitmap
+screen, from the kanji ROM.
+
+## Related pages
+
+[the inventory](../index.md); the main-ROM entries' concept page ([main/README.md](../main/README.md));
+the MSX1 pages [BEEP ($00C0)](../../bios/BEEP.md) and [GTPAD ($00DB)](../../bios/GTPAD.md); the sound
+concept page [sound-calls.md](../../concepts/sound-calls.md).
+
+## How it was measured
+
+Taken from the published interface; the clock facts the call pages measured ([REDCLK](../sub/REDCLK.md), [WRTCLK](../sub/WRTCLK.md): [xclk.asm](../../../probes/bios/spec/xclk.asm), [evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out)) are cited here where they bear on a shared fact, as [M xclk]. References: HB-F900, NMS 8250, FS-A1WSX.
+
+`[M …]` marks a measured fact, `[P …]` a statement of the published documents and `[A]` an assumption.
+
+### References, subject, citation tags
 
 - **References** (to be measured): Sony HB-F900 (openMSX `msx2`), Philips NMS 8250 (`msx2_eu`),
   Panasonic FS-A1WSX (`msx2plus`). **Subject:** C-BIOS's MSX2 / MSX2+ builds.
@@ -30,7 +80,7 @@ entries is the [inventory](../index.md).
 - Clean room: the RTC, PSG, VDP and work area are READ on the references (ports $B4 / $B5 included);
   a reference ROM's bytes never are.
 
-## The clock IC (RP-5C01)
+### The clock IC (RP-5C01)
 
 - The clock IC is an RP-5C01 on I/O ports **$B4** (address latch) and **$B5** (data) [P A6]. Bit 7 of
   the write-only system-control port $F5 enables it [P A6]; whether any reference lets software see
@@ -46,7 +96,7 @@ entries is the [inventory](../index.md).
   its figure disagree on the polarity of bit 2 (one says "1" turns it on, the other "0") [P 5§6.5].
 - Bits the handbook marks "." always read 0 and cannot be changed [P 5§6.6].
 
-### Block 0 — the clock; block 1 — the alarm
+#### Block 0 — the clock; block 1 — the alarm
 
 - Block 0 holds BCD digit pairs, low digit first: seconds (0-1), minutes (2-3), hours (4-5), day of the
   week (6), day (7-8), month (9-10), year (11-12) [P 5§6.6]. Writing a register sets the time; reading
@@ -59,7 +109,7 @@ entries is the [inventory](../index.md).
   register 10 bit 0 chooses the 24-hour clock (1) or the 12-hour clock (0); register 11 is a mod-4
   year counter, a leap year when its two bits are 00 [P 5§6.6].
 
-### Block 2 — the BASIC settings
+#### Block 2 — the BASIC settings
 
 | reg | content [P 5§6.7] |
 |---|---|
@@ -81,7 +131,7 @@ entries is the [inventory](../index.md).
 - The handbook gives SET ADJUST's range as -7 to 8 [P 2§2.10] and the register's as -8 to +7
   [P 5§6.7]; which one the references accept is [A].
 
-### Block 3 — title, password or prompt
+#### Block 3 — title, password or prompt
 
 - Block 2's ID chooses what block 3 holds; register 0 of block 3 repeats it [P 5§6.7]. On the references as
   openMSX starts them with empty persistent state (the probe's `--fresh`), block 2's register 0 reads **$A** and
@@ -96,7 +146,7 @@ entries is the [inventory](../index.md).
 - The handbook's example program writes the prompt with WRTCLK, low nibble of each character first
   (its comments call the nibbles the other way round) [P 5§6.8, List 5.10].
 
-### How the calls address it
+#### How the calls address it
 
 - REDCLK / WRTCLK take the address in C as `00MMAAAA`: MM the block, AAAA the register; the caller
   does not set the MODE register itself [P 5§6.8, A1]. What the calls leave in MODE afterwards is the
@@ -106,12 +156,12 @@ entries is the [inventory](../index.md).
 - Both calls select the block themselves and leave MODE's bank at MM, TE / AE kept; the details, and the subject's
   fault, are on their pages.
 
-### MSX2+
+#### MSX2+
 
 - No public source consulted describes a change to the clock IC's use on the MSX2+; whether the
   FS-A1WSX stores anything else in blocks 2 / 3 (e.g. for SCREEN 10-12) is [A].
 
-## Other devices the calls in this region reach
+### Other devices the calls in this region reach
 
 - **Light pen:** ports $B8-$BB (Sanyo specification) [P A6]; enabled by bit 6 of $F5 [P A6].
 - **Mouse / track ball:** on the joystick ports (PSG), told apart automatically [P 5§5.4 note 2].
@@ -124,7 +174,7 @@ entries is the [inventory](../index.md).
   sub-ROM" [P A1 main]; GTPAD handing its numbers 8 and up to NEWPAD is given only by [P MAP] — both
   are [A] until measured, and the pages require only equal results, not a hand-over.
 
-## Shared measurement fixtures (for the call pages' matrices)
+### Shared measurement fixtures (for the call pages' matrices)
 
 - **Apparatus.** Probes run under openMSX, on the references and on the subject (C-BIOS's MSX2 /
   MSX2+ configs, `tools/install_machines.py`). They may read the RTC, PSG and VDP registers through
@@ -156,7 +206,7 @@ entries is the [inventory](../index.md).
   and must give equal results. Equal results do not show a hand-over, and no page claims one.
 - **Machines:** every case runs on all three references; the FS-A1WSX row is not a single spot check.
 
-## Open (not measured) — this page's own [A]s
+### Open (not measured) — this page's own [A]s
 
 | item | case that settles it |
 |---|---|
@@ -165,9 +215,3 @@ entries is the [inventory](../index.md).
 | what the references show at reset for each CK-1 dump (cells FORCLR / BAKCLR / BDRCLR, LINL40 / LINLEN, CLIKSW, VDP R18 for ADJUST, the prompt) | **CK-2**: reset after each CK-1 row and record those cells and VDP registers — this pins the boot code's reading of the blocks, which WRTCLK's page does not |
 | MSX2+ use of blocks 2 / 3 (e.g. SCREEN 10-12) | CK-1 / CK-2 on the FS-A1WSX with SET SCREEN in SCREEN 10-12 |
 | RESET bit 2 / 3 polarity (text vs figure [P 5§6.5]) | not needed: the MSX2 does not use the pulse outputs [P 5§6.5], so nothing observable depends on it |
-
-## Related pages
-
-[the inventory](../index.md); the main-ROM entries' concept page ([main/README.md](../main/README.md));
-the MSX1 pages [BEEP ($00C0)](../../bios/BEEP.md) and [GTPAD ($00DB)](../../bios/GTPAD.md); the sound
-concept page [sound-calls.md](../../concepts/sound-calls.md).

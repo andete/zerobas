@@ -3,60 +3,12 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# The earlier generations' probes on the turbo R — first pass
+# The turbo R beside the MSX2+
 
-**Measured 2026-11-23** (D-TRSPEC; the rule: nothing is assumed unchanged from an earlier generation). Every existing
-BIOS probe — `probes/bios/spec/*.asm` (MSX1, MSX2 and MSX2+) and `probes/bios/biosl/*.asm`, 206 in all — was run on
-both turbo R references with [`biosl_run.py --row turbor`](../../probes/bios/biosl_run.py) ("ref" = FS-A1GT,
-"ours" = FS-A1ST), one file per probe in [evidence/AE_trall/](../../evidence/AE_trall/), by
-[evidence/trall_run.py](../../evidence/trall_run.py) (each run in an isolated instance with empty clock-chip state).
-[evidence/trall_cmp.py](../../evidence/trall_cmp.py) sets the A1GT's capture against the reading the page is based
-on — the VG-8020's committed run for an MSX1 probe (the `disk` row, VG-8020 + NMS 1200, for a `; @disk` probe), the
-FS-A1WSX's committed run for an MSX2 / MSX2+ probe — and, for an MSX1 probe, also against the FS-A1WSX's reading of
-the same probe source ([evidence/AE_m1on2/](../../evidence/AE_m1on2/), D-MSX1ON2), so a difference the MSX2+
-already has is told apart from one that is new on the turbo R. Each difference was then decoded by case and field from
-the probe's header, case table and decoder: [disk / BDOS](../../evidence/trall-triage-disk.md),
-[MSX1 non-disk](../../evidence/trall-triage-msx1.md), [MSX2 / MSX2+](../../evidence/trall-triage-msx2.md) — those
-files carry the per-byte evidence for every line below.
+All measuring programs for the BIOS and disk ROM of the MSX1, MSX2 and MSX2+, 206 of them, also ran on the two turbo R models, the FS-A1GT and the FS-A1ST. Nearly everything is as on the MSX2+. This page lists what isn't. What a
+program notices of it is on [the turbo R's page](index.md), and each call's own page has the details.
 
-Clean room: only captures (RAM the probes write, VRAM, I/O through the probes' own code) were read; no ROM byte.
-
-## Verdicts
-
-| class | n | meaning |
-|---|---|---|
-| SAME | 53 | byte-identical to the baseline (MSX1: the VG-8020 — and to the A1WSX; MSX2: the A1WSX). 3 of them (xva, xva2, xva14) have one A1GT-vs-A1ST byte, a log slot no case writes |
-| AS-MSX2+ | 44 | differs from the VG-8020 exactly as the FS-A1WSX does: the MSX1 page's "On later generations" MSX2+ column holds on the turbo R |
-| AS-MSX2+ + non-behaviour bytes | 30 | as the A1WSX in every call result; the rest is power-on RAM, the clock chip's time of day (FMAKE / FCLOSE stamps) or work-area addresses (the turbo R's disk work area sits elsewhere) |
-| CONFIG | 17 | the machine, not the call: PSG R14 bit 7 (no cassette input) reads 0, slot 0's secondary register $00, TRGFLG's boot value $89, $FFF8 / $FFFD-$FFFE, R#36, the BASIC banner |
-| TIMING / CLOCK | 21 | VDP S#2 read at a random moment, JIFFY / INTCNT / SCNCNT, a key scan inside the case or not, PSG-log timestamps, the RTC's time of day, a calibrated loop |
-| POWER-ON | 16 | only cells no case writes (the capture's last byte, unused log slots): the turbo R's power-on RAM pattern |
-| **NEW-TR** | 21 | the turbo R's BIOS / I/O behaves differently — listed below (18 in the first pass; xtap1, xtap5 and b7tape since `@tape` runs without a cassette port, below) |
-| APPARATUS | 1 | xva13 needs a 64 KB-VRAM machine config ([evidence/xva13_run.py](../../evidence/xva13_run.py)); run on the stock 128 KB turbo Rs it says nothing |
-| turbo R probe | 3 | xchgcpu / xgetcpu / xtrboot are this generation's own ([CHGCPU](main/CHGCPU.md), [GETCPU](main/GETCPU.md)) |
-
-**`@tape` without a cassette port** (2026-11-23, tr4): in the first pass xtap1 / xtap5 / b7tape gave no reading — the
-harness started the machine with `cassetteplayer new`, the turbo R has no cassette player, the Tcl script stopped there
-and openMSX ran into biosl_run.py's 600 s timeout. [biosl_run.py](../../probes/bios/biosl_run.py)'s `@tape` now catches
-that: nothing is recorded or played, TAPEREADY is acknowledged with 2 (the probes wait for non-zero), and the output
-says `TAPE ref/ours: no cassette port (There is no cassetteplayer available.)`. On a machine with a port nothing
-changes: xtap1 on the `nodisk` row gives a byte-identical output with the old and the new harness
-([AE_xtap1_tapefix_nodisk.out](../../evidence/AE_xtap1_tapefix_nodisk.out); its VG-8020 capture equals
-XTAP1_run2.out's). The three probes were then re-run on the turbo R row (item 6).
-
-**Re-checked with the pages' own rules** (2026-11-23, tr4): every MSX1 finding below was re-decoded by running the
-page's executable rules (`probes/bios/spec/*_rules.py`) on the turbo R capture in the reference's place, and on the
-FS-A1WSX's capture of the same probe source, by [evidence/trnew_recheck.py](../../evidence/trnew_recheck.py)
-([AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out): per rule, the cases that fail on the A1GT, the A1ST and
-the A1WSX, then every decoded field that differs); the MSX2 findings were re-decoded from the run files by the probes'
-record layouts (xf4port, xrdres's 32-byte records, xsubpad_body.inc's 16-byte records, the CHKSLZ VRAM log). All 18
-are confirmed; two first-pass details were corrected (items 5 and 7). Each finding is now on its call's page, in an
-"On the turbo R" bullet or section.
-
-**A1GT vs A1ST:** they agree on every behavioural byte except two: CHKSLZ (below) and one DSKRST case (below). Every
-other disagreement between the two is power-on RAM, timing, the clock's seconds, a boot leftover (BUF holds "512" on the
-A1GT, "256" on the A1ST), the disk work area's position (5 bytes lower on the A1GT) or the BASIC banner ("MSX BASIC
-version 4.1" on the A1GT, "4.0" on the A1ST).
+The two models give the same results in all but two cases: [CHKSLZ](../msx2/main/CHKSLZ.md), and one call of the disk ROM (number 9 below).
 
 ## What is new on the turbo R
 
@@ -67,7 +19,7 @@ version 4.1" on the A1GT, "4.0" on the A1ST).
    WRRES sets port bit 7 := A's bit 7 and keeps A / F (the A1WSX: bit 7 := NOT A's bit 7, A / F change). Both models.
 2. **A soft reset through $0000 never gets back to the cartridge** ([RDRES](../msx2/main/RDRES.md) RR-7,
    [WRRES](../msx2/main/WRRES.md) WR-3; [xf4reset.out](../../evidence/AE_trall/xf4reset.out)): no reading on either
-   model; the capture, JIFFY, SCNCNT and NEWKEY read $FF at the 120 s dump. **Explained (tr6, a VRAM-log probe:
+   model; the capture, JIFFY, SCNCNT and NEWKEY read $FF at the 120 s dump. **Explained (a VRAM-log probe:
    [xtrreset0](../../probes/bios/spec/xtrreset0.asm) / [xtrreset1](../../probes/bios/spec/xtrreset1.asm),
    [AE_xtrreset0_tr.out](../../evidence/AE_xtrreset0_tr.out), [AE_xtrreset1_tr.out](../../evidence/AE_xtrreset1_tr.out)):
    port $F4 bit 7 decides it.** With bit 7 = 1 JP $0000 boots again into the cartridge (51 frames), VRAM not cleared;
@@ -87,7 +39,7 @@ version 4.1" on the A1GT, "4.0" on the A1ST).
 5. **GTPDL does nothing** ([GTPDL](../bios/GTPDL.md); [xinp1.out](../../evidence/AE_trall/xinp1.out) cases 60-63):
    A $00, F $44, every register kept, PSG R15 not written, DI kept. The VG-8020 and the A1WSX return A $FF, write R15's
    port bit and enable interrupts: R-PD-A, R-PD-PORT and R-PD-EI fail on the turbo R; R-PD-KEEP holds except for
-   R14 ($7F: no cassette input — the machine; the A1WSX's $FF fails it the same way). (First pass: "R-PD-KEEP holds".)
+   R14 ($7F: no cassette input — the machine; the A1WSX's $FF fails it the same way).
 6. **The cassette entries are stubs** ([STMOTR](../bios/STMOTR.md), [TAPOON](../bios/TAPOON.md),
    [TAPOOF](../bios/TAPOOF.md), [TAPIOF](../bios/TAPIOF.md), [TAPION](../bios/TAPION.md), [TAPIN](../bios/TAPIN.md),
    [TAPOUT](../bios/TAPOUT.md); [xtap1.out](../../evidence/AE_trall/xtap1.out),
@@ -110,7 +62,7 @@ version 4.1" on the A1GT, "4.0" on the A1ST).
    every earlier machine also draws "key1" at column 34 (name-table sum $5849, A1WSX $6AD1); INITXT at width 255 keeps
    the cells read but its whole-VRAM sum is $1288 lower, the same deficit (XJ4 18; cause not separated); at width 0 with
    the key line on the **name-table** sum differs from the A1WSX's (INITXT $6595 / $6683, INIT32 $5290 / $59BC). The
-   pattern sums agree (first pass: "name / pattern sums differ" — a misread offset; the decoder reads patsum equal).
+   pattern sums agree.
    In-range widths are identical.
 8. **BEEP leaves C = $29** instead of $D0 ([BEEP](../bios/BEEP.md); [xsnd1.out](../../evidence/AE_trall/xsnd1.out),
    [xsnd1b.out](../../evidence/AE_trall/xsnd1b.out)). An unpublished register.
@@ -129,35 +81,62 @@ The turbo R's disk ROM matches the FS-A1WSX in every measured disk-ROM entry
 and BDOS call result, on both models — interrupts left on, IY $0314 after BDOS, MTOFF's A = 4, past-the-end answers
 $0C / F $55, FMAKE's date stamp — see [trall-triage-disk.md](../../evidence/trall-triage-disk.md).
 
-## Where each finding is on its call's page
+## How it was measured
 
-Done 2026-11-23 (tr4): an "On the turbo R" bullet (MSX1 pages: under "On later generations"; MSX2 pages: a section
-before "Open"), [M], citing the AE_trall run file and, for the MSX1 pages, the rules re-check:
-[GTPDL](../bios/GTPDL.md), [GTPAD](../bios/GTPAD.md), [STMOTR](../bios/STMOTR.md), [TAPOON](../bios/TAPOON.md),
-[TAPOOF](../bios/TAPOOF.md), [TAPIOF](../bios/TAPIOF.md), [TAPION](../bios/TAPION.md), [TAPIN](../bios/TAPIN.md),
-[TAPOUT](../bios/TAPOUT.md), [INITXT](../bios/INITXT.md), [INIT32](../bios/INIT32.md), [BEEP](../bios/BEEP.md),
-[SYSTEM](../bdos/SYSTEM.md), [RDRES](../msx2/main/RDRES.md), [WRRES](../msx2/main/WRRES.md),
-[CHKSLZ](../msx2/main/CHKSLZ.md), [NEWPAD](../msx2/sub/NEWPAD.md).
+The rule: nothing is assumed unchanged from an earlier generation. Every existing
+BIOS probe — `probes/bios/spec/*.asm` (MSX1, MSX2 and MSX2+) and `probes/bios/biosl/*.asm`, 206 in all — was run on
+both turbo R references with [`biosl_run.py --row turbor`](../../probes/bios/biosl_run.py) ("ref" = FS-A1GT,
+"ours" = FS-A1ST), one file per probe in [evidence/AE_trall/](../../evidence/AE_trall/), by
+[evidence/trall_run.py](../../evidence/trall_run.py) (each run in an isolated instance with empty clock-chip state).
+[evidence/trall_cmp.py](../../evidence/trall_cmp.py) sets the A1GT's capture against the reading the page is based
+on — the VG-8020's committed run for an MSX1 probe (the `disk` row, VG-8020 + NMS 1200, for a `; @disk` probe), the
+FS-A1WSX's committed run for an MSX2 / MSX2+ probe — and, for an MSX1 probe, also against the FS-A1WSX's reading of
+the same probe source ([evidence/AE_m1on2/](../../evidence/AE_m1on2/)), so a difference the MSX2+
+already has is told apart from one that is new on the turbo R. Each difference was then decoded by case and field from
+the probe's header, case table and decoder: [disk / BDOS](../../evidence/trall-triage-disk.md),
+[MSX1 non-disk](../../evidence/trall-triage-msx1.md), [MSX2 / MSX2+](../../evidence/trall-triage-msx2.md) — those
+files carry the per-byte evidence for every line below.
 
-Done 2026-11-23 (tr5), from the run files and the triage files above, nothing re-run: **every other verdict is now on
-its call's page** — one "On the turbo R" line, [M], citing the AE_trall files (MSX1 / disk / BDOS pages: a paragraph
-at the end of "On later generations"; MSX2 / MSX2+ pages: an "On the turbo R" section before "Open"), with the
-verdict's caveat where one applies (the machine's cells, timing, the clock's time of day, power-on RAM). 171 pages:
-96 under docs/bios, docs/bdos and docs/disk, 75 under docs/msx2. That includes the pages served by xinp1 (BREAKX,
-CHGCAP, CKCNTC, GTSTCK, GTTRIG, ISCNTC, KILBUF, SNSMAT) and xsnd1 (CHGSND, GETVC2, GETVCP, GICINI, LFTQ, PUTQ, RDPSG,
-STRTMS, WRTPSG): those probes are NEW-TR for GTPAD / GTPDL and for BEEP's C only, and the other calls they serve read as
-on the A1WSX apart from the machine's R14 bit 7 and the key-row timing. Not given a line: the overview pages
-([bios/shared-state.md](../bios/shared-state.md): b2vdp, b3int, b5sound, b6slots; [msx2/main/README.md](../msx2/main/README.md):
-xva; the docs/msx2/concepts pages); b4input and b8save, which no page cites; INITXT (b1text, xinit3), SYSTEM and
-NEWPAD (xsubpadg), whose pages already carry a turbo R section; xva13 (APPARATUS).
+Clean room: only captures (RAM the probes write, VRAM, I/O through the probes' own code) were read; no ROM byte.
 
-Still to do:
-- ~~SYSTEM (DSKRST)~~ narrowed down and recorded on [SYSTEM](../bdos/SYSTEM.md) (tr6); ~~xf4reset~~ answered by
-  xtrreset0 / 1 on [RDRES](../msx2/main/RDRES.md) / [WRRES](../msx2/main/WRRES.md) (tr6).
-- **Machine facts** for the pages that print them (CONFIG rows): PSG R14 bit 7 = 0, slot 0 expanded with secondary
-  register $00, TRGFLG $89 at boot, $FFFD-$FFFE = $F054 (CHGCPU's temporary SP), BUF's boot leftover.
+### Verdicts
 
-Comparison caveats: 26 disk-probe VG-8020 baselines and several MSX1 ones are older than their probe source
+| class | n | meaning |
+|---|---|---|
+| SAME | 53 | byte-identical to the baseline (MSX1: the VG-8020 — and to the A1WSX; MSX2: the A1WSX). 3 of them (xva, xva2, xva14) have one A1GT-vs-A1ST byte, a log slot no case writes |
+| AS-MSX2+ | 44 | differs from the VG-8020 exactly as the FS-A1WSX does: the MSX1 page's "On later generations" MSX2+ column holds on the turbo R |
+| AS-MSX2+ + non-behaviour bytes | 30 | as the A1WSX in every call result; the rest is power-on RAM, the clock chip's time of day (FMAKE / FCLOSE stamps) or work-area addresses (the turbo R's disk work area sits elsewhere) |
+| CONFIG | 17 | the machine, not the call: PSG R14 bit 7 (no cassette input) reads 0, slot 0's secondary register $00, TRGFLG's boot value $89, $FFF8 / $FFFD-$FFFE, R#36, the BASIC banner |
+| TIMING / CLOCK | 21 | VDP S#2 read at a random moment, JIFFY / INTCNT / SCNCNT, a key scan inside the case or not, PSG-log timestamps, the RTC's time of day, a calibrated loop |
+| POWER-ON | 16 | only cells no case writes (the capture's last byte, unused log slots): the turbo R's power-on RAM pattern |
+| **NEW-TR** | 21 | the turbo R's BIOS / I/O behaves differently — listed below (18 in the first pass; xtap1, xtap5 and b7tape since `@tape` runs without a cassette port, below) |
+| APPARATUS | 1 | xva13 needs a 64 KB-VRAM machine config ([evidence/xva13_run.py](../../evidence/xva13_run.py)); run on the stock 128 KB turbo Rs it says nothing |
+| turbo R probe | 3 | xchgcpu / xgetcpu / xtrboot are this generation's own ([CHGCPU](main/CHGCPU.md), [GETCPU](main/GETCPU.md)) |
+
+**`@tape` without a cassette port**: in the first pass xtap1 / xtap5 / b7tape gave no reading — the
+harness started the machine with `cassetteplayer new`, the turbo R has no cassette player, the Tcl script stopped there
+and openMSX ran into biosl_run.py's 600 s timeout. [biosl_run.py](../../probes/bios/biosl_run.py)'s `@tape` now catches
+that: nothing is recorded or played, TAPEREADY is acknowledged with 2 (the probes wait for non-zero), and the output
+says `TAPE ref/ours: no cassette port (There is no cassetteplayer available.)`. On a machine with a port nothing
+changes: xtap1 on the `nodisk` row gives a byte-identical output with the old and the new harness
+([AE_xtap1_tapefix_nodisk.out](../../evidence/AE_xtap1_tapefix_nodisk.out); its VG-8020 capture equals
+XTAP1_run2.out's). The three probes were then re-run on the turbo R row (item 6).
+
+**Re-checked with the pages' own rules**: every MSX1 finding below was re-decoded by running the
+page's executable rules (`probes/bios/spec/*_rules.py`) on the turbo R capture in the reference's place, and on the
+FS-A1WSX's capture of the same probe source, by [evidence/trnew_recheck.py](../../evidence/trnew_recheck.py)
+([AE_trnew_recheck.out](../../evidence/AE_trnew_recheck.out): per rule, the cases that fail on the A1GT, the A1ST and
+the A1WSX, then every decoded field that differs); the MSX2 findings were re-decoded from the run files by the probes'
+record layouts (xf4port, xrdres's 32-byte records, xsubpad_body.inc's 16-byte records, the CHKSLZ VRAM log). All 18
+are confirmed; two first-pass details were corrected (items 5 and 7). Each finding is now on its call's page, in an
+"On the turbo R" bullet or section.
+
+**A1GT vs A1ST:** they agree on every behavioural byte except two: CHKSLZ (below) and one DSKRST case (below). Every
+other disagreement between the two is power-on RAM, timing, the clock's seconds, a boot leftover (BUF holds "512" on the
+A1GT, "256" on the A1ST), the disk work area's position (5 bytes lower on the A1GT) or the BASIC banner ("MSX BASIC
+version 4.1" on the A1GT, "4.0" on the A1ST).
+
+What to keep in mind: 26 disk-probe VG-8020 baselines and several MSX1 ones are older than their probe source
 (`trall_cmp.py` flags "probe newer than baseline"); for those the A1WSX column (same source, run the same day) is the
 reliable one. xdent5 / xdent6 (drive A deliberately empty, no `; @disk`) are set against the diskless VG-8020 row by
 `m1on2_cmp.py`'s rule; their right baseline is the `disk` row of XDENT5_run1.out / XDENT6_run1.out (against which the

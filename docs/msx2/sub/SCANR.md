@@ -3,20 +3,45 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `SCANR` (sub-ROM $00C1) — scan right for the PAINT border
+# `SCANR` (sub-ROM $00C1) — colour a line to the right, for PAINT
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscan.asm](../../../probes/bios/spec/xsubscan.asm), [evidence/AE_xsubscan_msx2.out](../../../evidence/AE_xsubscan_msx2.out); [xsubscan2.asm](../../../probes/bios/spec/xsubscan2.asm), [evidence/AE_xsubscan2_msx2.out](../../../evidence/AE_xsubscan2_msx2.out), decoded by [xsubscan2_decode.py](../../../evidence/xsubscan2_decode.py) into [AE_xsubscan2_msx2_decoded.out](../../../evidence/AE_xsubscan2_msx2_decoded.out)).
-> Goldfish pass 1 (test writer) 2026-11-23: 7 findings, 5 measured, 1 moved to open.
+`SCANR` colours a line to the right, from the current position up to the border colour. `PAINT` uses it.
 
-## Summary
+| | |
+|---|---|
+| **In** | the current position; DE: how many dots of the border colour it may skip, plus one |
+| **Out** | HL: the number of dots; C: 0 when they had the right colour already. DE: what is left of the count. Interrupts are on |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it; `BRDATR` (`$FCB2`): the border colour; `ATRBYT` (`$F3F2`): the colour to fill with |
 
-`SCANR` is the sub-ROM's counterpart of the main ROM's [SCANR](../../bios/SCANR.md) ($012C), PAINT's right-hand
-scan. In SCREEN 5-8, from the current position (CLOC / CMASK) it skips border-colour pixels, counting DE down,
-then finds the next border pixel to the right with the VDP's SRCH command and fills the run between in ATRBYT by one
-command, unless all of it has that colour already. C says whether it painted. SCREEN 2-4 follow the same rules pixel by
-pixel on the multicolour grid. Unlike the MSX1 call it paints whatever B holds.
+It first skips dots of the border colour. If that uses up the count in DE, or there is nothing to fill, HL is 0. The position ends on the border, and the start of the line is in `CSAVEA` and
+`CSAVEM` (`$F942`, `$F944`).
 
-## The specification
+In SCREEN 2 to 4 it works on the blocks of SCREEN 3. The handbook doesn't list this entry.
+
+This is a call in the sub-ROM: put its address, `$00C1`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in the result and in what is sent to the VDP. A and F return other values.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xsubscan.out](../../../evidence/AE_trall/xsubscan.out), [AE_trall/xsubscan2.out](../../../evidence/AE_trall/xsubscan2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [SCANR](../../bios/SCANR.md) and
+[PNTINI](../../bios/PNTINI.md); [SCANL](SCANL.md), [READC](READC.md), [SETC](SETC.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscan.asm](../../../probes/bios/spec/xsubscan.asm), [evidence/AE_xsubscan_msx2.out](../../../evidence/AE_xsubscan_msx2.out); [xsubscan2.asm](../../../probes/bios/spec/xsubscan2.asm), [evidence/AE_xsubscan2_msx2.out](../../../evidence/AE_xsubscan2_msx2.out), decoded by [xsubscan2_decode.py](../../../evidence/xsubscan2_decode.py) into [AE_xsubscan2_msx2_decoded.out](../../../evidence/AE_xsubscan2_msx2_decoded.out)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - No published entry at $00C1 [P TH A1 SUB-ROM, by absence]; the entry is callable [M xsubscan, SCREEN 8].
@@ -76,23 +101,7 @@ C-BIOS's forwards to the sub-ROM and gives the same.
 
 **SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
 
-## Differences from the reference
-
-None measured beyond scratch registers: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) send the VDP the
-same bytes and return the same C, DE, HL and cells in all 58 cases of xsubscan3, on all three rows
-([evidence/AE_xsubscan3_msx2.out](../../../evidence/AE_xsubscan3_msx2.out); gated by `make msx2stage-acceptance`). In
-xsubscan and xsubscan2 A and F differ, and the number of busy-wait polls.
-
-**Unusual positions and pages** [M] ([evidence/cursorcalls_probe.out](../../../evidence/cursorcalls_probe.out), NMS 8250 and FS-A1WX): below SCREEN 5 the pixels are read and
-written as the sub-ROM's READC and SETC do it: on page ACPAGE, READC with the low 14 bits of CLOC and SETC with all 16, and any
-CMASK is taken as it is.
-A start past the right edge (SCREEN 5 to 8) with no border pixel after it gives a negative length in HL, and nothing is painted. C-BIOS gives the same in all of these cases.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubscan.out](../../../evidence/AE_trall/xsubscan.out), [AE_trall/xsubscan2.out](../../../evidence/AE_trall/xsubscan2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LG], [LN], [MD] and [SN] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -108,11 +117,11 @@ Every case runs on all three references; each machine's result is recorded on it
 | SR-14 | B 1 | a long LMMV running at entry; [SN] | waits for CE; S#2 on return; command residue and count (SCREEN 8: SRCH x 3 + HMMV, a CE wait before each) | S8: count | S8: count | S8: count |
 | SR-15 | B 1 | [SN] whole-RAM diff | every cell written: the run's start (CSAVEA / CSAVEM?) and length (the cell SCANL's join reads) | — | — | — |
 
-## Related pages
+**Unusual positions and pages** [M] ([evidence/cursorcalls_probe.out](../../../evidence/cursorcalls_probe.out), NMS 8250 and FS-A1WX): below SCREEN 5 the pixels are read and
+written as the sub-ROM's READC and SETC do it: on page ACPAGE, READC with the low 14 bits of CLOC and SETC with all 16, and any
+CMASK is taken as it is.
+A start past the right edge (SCREEN 5 to 8) with no border pixel after it gives a negative length in HL, and nothing is painted. C-BIOS gives the same in all of these cases.
 
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [SCANR](../../bios/SCANR.md) and
-[PNTINI](../../bios/PNTINI.md); [SCANL](SCANL.md), [READC](READC.md), [SETC](SETC.md).
+The runs of C-BIOS: [AE_xsubscan3_msx2.out](../../../evidence/AE_xsubscan3_msx2.out).
 
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubscan, xsubscan2, xsubscan3, xmscan, xsc10).
+The test is `make msx2stage-acceptance`.

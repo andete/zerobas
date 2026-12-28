@@ -3,23 +3,45 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `SETSCR` (sub-ROM $0189) — start-up screen from the clock chip (interface unpublished)
+# `SETSCR` (sub-ROM $0189) — start-up screen from the clock chip
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubset.asm](../../../probes/bios/spec/xsubset.asm), [evidence/AE_xsubset_msx2.out](../../../evidence/AE_xsubset_msx2.out), decoded by `evidence/xsubscr_decode.py --cases xsubset`; run with `tools/agent_wt.py --fresh`).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 4 findings, 3 measured (cases 14, 15 and the log's key-label positions
-> added), 1 corrected, 0 moved to open.
+`SETSCR` sets the screen as [SDFSCR](SDFSCR.md), prints the version of BASIC on the top line and shows the function keys if they were saved as on.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, BC, DE, HL, IX |
+| **Uses** | block 2 of the [clock chip](../concepts/clock-and-misc.md) |
 
-An entry at sub-ROM $0189 named SETSCR by other open implementations. It is
-[SDFSCR](SDFSCR.md) followed by the start-up text: the clock chip's screen settings are applied,
-the BASIC banner ("MSX BASIC version 2.0" / "2.1" / "3.0") is printed on the top line, and the
-function-key line is shown when the stored key switch is on. The `SET TITLE` title, the password
-and the prompt are NOT handled here. The MSX2 Technical Handbook does not list it. Shared facts:
-[the screen-modes page](../concepts/screen-modes.md#the-clock-chips-screen-settings).
+The title, the password and the prompt of `SET` are not handled here. The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$0189`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+- The text on the top line is `C-BIOS` and its version.
+- The function keys are drawn before that text, and the work area at `$FC18`-`$FC3E` is not used.
+- The registers return other values.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: SETSCR's results are the FS-A1WSX's, on both models, except the banner it prints: "MSX BASIC version 4.1" on the FS-A1GT, "4.0" on the FS-A1ST (the A1WSX "3.0"); also R#36 = $80 before case 0 (the boot's last VDP command), JIFFY / INTCNT in case 7's work-area list, and S#2 (timing) ([AE_trall/xsubset.out](../../../evidence/AE_trall/xsubset.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [SDFSCR](SDFSCR.md); [PROMPT](PROMPT.md);
+[DSPFNK](DSPFNK.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubset.asm](../../../probes/bios/spec/xsubset.asm), [evidence/AE_xsubset_msx2.out](../../../evidence/AE_xsubset_msx2.out), decoded by `evidence/xsubscr_decode.py --cases xsubset`; run with `tools/agent_wt.py --fresh`).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers `[M xsubset n]` are the probe's case table.
 
@@ -64,19 +86,7 @@ Case numbers `[M xsubset n]` are the probe's case table.
 - The ID (block 2 register 0) is not checked: ID 5 gives the same result [M xsubset 13].
 - The keyboard buffer is not cleared [M xsubset 0-13]; the clock chip is left as it was [M xsubset 0-13].
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject) apply the settings, print a banner and draw the key line as specified, on all three rows
-([evidence/AE_xsubset_c.out](../../../evidence/AE_xsubset_c.out)). What differs:
-- the banner is C-BIOS's own, "C-BIOS" and its version. It is shorter, so it does not wrap in an 18-column window [M xsubset 14];
-- the key line is drawn once, before the banner; its work area $FC18-$FC3E is not used;
-- the leftover values in the registers.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: SETSCR's results are the FS-A1WSX's, on both models, except the banner it prints: "MSX BASIC version 4.1" on the FS-A1GT, "4.0" on the FS-A1ST (the A1WSX "3.0"); also R#36 = $80 before case 0 (the boot's last VDP command), JIFFY / INTCNT in case 7's work-area list, and S#2 (timing) [M] ([AE_trall/xsubset.out](../../../evidence/AE_trall/xsubset.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded per case: as [SDFSCR](SDFSCR.md#open-not-measured), plus every byte written to port $98 during the call
 (`@portlog`; searched for "SXA" and "MSX", and the first / last run of "AAA" with the run count), keys taken from KEYBUF (H.TIMI queues one 'K' whenever the buffer is
@@ -97,11 +107,4 @@ empty, at most 4), and a $F380-$FFFF diff for case 7.
 | SS-CLR | — | name table := 'Z' before the call | cleared vs left | cleared | same | same |
 | SS-GR | — | the state the boot leaves (the title and password are shown at start-up [P Ch. 2 §2.10]) | which start-up code shows the title / asks the password | ? | ? | ? |
 
-## Related pages
-
-[The screen-modes page](../concepts/screen-modes.md); [SDFSCR](SDFSCR.md); [PROMPT](PROMPT.md);
-[DSPFNK](DSPFNK.md).
-
-## Tests that cover it
-
-none yet
+The runs of C-BIOS: [AE_xsubset_c.out](../../../evidence/AE_xsubset_c.out).

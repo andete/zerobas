@@ -58,7 +58,7 @@ sections the specification needs:
 7. **How it was measured** — the `> **Spec:** <state>` line (`DRAFT n`, `REVIEWED n` or `FINAL`; a page without it fails
    `bios-spec-index-check`), the rules with their results, and the runs they were read from.
 
-The pages of the MSX2 and turbo R calls still have the older order, with evidence tags in the text (§3).
+The pages of the MSX2 and turbo R calls have the same order. They have no table of rules; their specification, with evidence tags in the text (§3), stands under "How it was measured".
 
 **The page describes behaviour, not history (Joost, 2026-11-18).** A spec page states what the
 reference does, and lists what zerobas does differently NOW. It never says what zerobas used to do:

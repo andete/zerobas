@@ -3,19 +3,44 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `TLEFTC` (sub-ROM $00A9) — move the graphics position left, checking the edge
+# `TLEFTC` (sub-ROM $00A9) — move the graphics position one step left, up to the edge
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [evidence/AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), decoded by `evidence/xsubmv_decode.py`).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 12 findings, 7 measured, 1 moved to open (the separating cases in [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out)).
+`TLEFTC` moves the current position one step to the left, unless it is at the edge.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | carry: set when it was at the edge and didn't move. Interrupts are on |
+| **Changed** | AF |
+| **Kept** | BC, DE, HL |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it |
 
-`TLEFTC` (the C-BIOS peer's name; no published entry, no MSX1 counterpart) reads SCRMOD, unlike
-[TRIGHT](TRIGHT.md): in SCREEN 5-8 it steps CLOC (the X) by - 1 and stops at CLOC 0; in SCREEN 2 it is
-[LEFTC](LEFTC.md)'s multicolour step with a stop at a 256-byte row's first cell.
+In SCREEN 5 to 8 a step is one dot, and the edge is X = 0. In SCREEN 2 it is one block of SCREEN 3. The handbook doesn't list this entry.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$00A9`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xsubmv.out](../../../evidence/AE_trall/xsubmv.out), [AE_trall/xsubmv2.out](../../../evidence/AE_trall/xsubmv2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [LEFTC](../../bios/LEFTC.md) (the unchecked move); the other sub-ROM moves
+[RIGHTC](RIGHTC.md), [LEFTC](LEFTC.md), [UPC](UPC.md), [DOWNC](DOWNC.md), [TUPC](TUPC.md), [TDOWNC](TDOWNC.md), [TRIGHT](TRIGHT.md); [MAPXYC](MAPXYC.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bios/spec/xsubmv.asm), [evidence/AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), decoded by `evidence/xsubmv_decode.py`).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - No published entry at $00A9 [P TH A1 SUB-ROM, by absence]; the name and address are the C-BIOS
@@ -78,18 +103,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | 5 | planted | $0100 / $14 | $00FF / $14 | $00 | $44 | 0 | b66 |
 | 6 | planted | $0100 / $14 | $00FF / $14 | $00 | $44 | 0 | b67 |
 
-## Differences from the reference
-
-None measured: C-BIOS's MSX2 / MSX2+ builds (cbios/src/sub.asm, the subject) agree with all three references on
-every TLEFTC record of both probes. The one differing line is HB-F900 b8's IFF2 = 0, the interrupt-timing reading
-described under Registers ([AE_tright_tleftc_cbios.out](../../../evidence/AE_tright_tleftc_cbios.out);
-gated by `make msx2stage-acceptance`).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubmv.out](../../../evidence/AE_trall/xsubmv.out), [AE_trall/xsubmv2.out](../../../evidence/AE_trall/xsubmv2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LN], [MD], [SN] and [R9] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -103,11 +117,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | TL-93 | CLOC $8000, $0000 / CMASK $14 planted by hand | [PG] in SCREEN 5 / 6, ACPAGE 0 and 1 | the CLOC = 0 stop with a page bit set ($8000 moves to $7FFF?) | — | — | — |
 | TL-94 | a step from MAPXYC (100, 50) | SCREEN 5; [SN] | RAM other than CLOC / CMASK, VRAM, the VDP registers and S#n unchanged | — | — | — |
 
-## Related pages
+The runs of C-BIOS: [AE_tright_tleftc_cbios.out](../../../evidence/AE_tright_tleftc_cbios.out).
 
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [LEFTC](../../bios/LEFTC.md) (the unchecked move); the other sub-ROM moves
-[RIGHTC](RIGHTC.md), [LEFTC](LEFTC.md), [UPC](UPC.md), [DOWNC](DOWNC.md), [TUPC](TUPC.md), [TDOWNC](TDOWNC.md), [TRIGHT](TRIGHT.md); [MAPXYC](MAPXYC.md).
-
-## Tests that cover it
-
-None yet.
+The test is `make msx2stage-acceptance`.

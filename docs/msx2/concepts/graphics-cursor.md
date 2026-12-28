@@ -3,32 +3,70 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# The MSX2 sub-ROM's graphics cursor and drawing entries — shared facts
+# Drawing on the MSX2's bitmap screens
 
-> **Status:** DRAFT 0 (2026-11-23), from the published interface; the cursor model and the baseline state are now
-> MEASURED on the call pages ([MAPXYC](../sub/MAPXYC.md), [SETC](../sub/SETC.md), [READC](../sub/READC.md),
-> [SETATR](../sub/SETATR.md), [SCALXY](../sub/SCALXY.md)) and summarised below, cited to them.
-> References: Sony HB-F900 (MSX2, JP), Philips NMS 8250 (MSX2, EU), Panasonic FS-A1WSX
-> (MSX2+). Subject: C-BIOS's MSX2 / MSX2+ builds. Each call's state is on its own page, never here.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 3 findings, 1 measured (the baseline state), 0 moved to open, 2 corrected (the stale "nothing measured" / "model unpublished" text).
+SCREEN 5 to 8 are bitmaps: each dot has its own colour. The sub-ROM has the calls to draw on them.
 
-## Summary
+| to do | call |
+|---|---|
+| set or read one dot | [MAPXYC](../sub/MAPXYC.md) for the place, then [SETC](../sub/SETC.md) or [READC](../sub/READC.md) |
+| choose the colour | [SETATR](../sub/SETATR.md) |
+| draw a line | [DOGRPH](../sub/DOGRPH.md) |
+| draw a box | [NVBXLN](../sub/NVBXLN.md), and [NVBXFL](../sub/NVBXFL.md) for a filled one |
+| draw a character | [GRPPRT](../sub/GRPPRT.md) |
+| copy a rectangle | [the block transfers](block-transfer.md) |
 
-The MSX2 sub-ROM is taken to carry, from $0085 to $00CD, a second copy of the graphics position calls the MSX1
-main ROM has from $00FC up ([the MSX1 graphics calls](../../concepts/graphics-calls.md)), plus a line
-(DOGRPH), two edge-checked horizontal moves (TRIGHT, TLEFTC) and two box routines (NVBXLN, NVBXFL).
-Their new territory is the bitmap modes SCREEN 5-8 (and, on an MSX2+, 10-12): one pixel is 2, 4 or
-8 bits of a byte, the screen is 212 (or 192) lines high, VRAM holds several pages, a logical
-operation (LOGOPR) can combine the colour with what is there, and the VDP has a command engine
-that draws points, lines and rectangles.
+The rest is there for BASIC's own use. [SCANR](../sub/SCANR.md) and [SCANL](../sub/SCANL.md) colour a line for `PAINT`, and [SCALXY](../sub/SCALXY.md) brings a point back to the edge of the screen. The
+handbook only describes `GRPPRT`, `NVBXLN` and `NVBXFL`.
 
-**The handbook publishes only three of these nineteen entries** (GRPRT $0089, NVBXLN $00C9, NVBXFL
-$00CD). The others' names and addresses are not in it; nearly everything on their pages is
-therefore **[A]**, and the first measurement for each is whether the address is a callable entry
-at all on each reference.
+## The current position
 
-## Sources and tags
+MAPXYC puts X in `CLOC` (`$F92A`) and Y in `CMASK` (`$F92C`). SETC and READC work on that dot, in the active page (`ACPAGE`).
+
+The calls that step the position are of little use here. Only [TUPC](../sub/TUPC.md), [TDOWNC](../sub/TDOWNC.md) and [TLEFTC](../sub/TLEFTC.md) move one dot in SCREEN 5 to 8. The others,
+[RIGHTC](../sub/RIGHTC.md), [LEFTC](../sub/LEFTC.md), [UPC](../sub/UPC.md), [DOWNC](../sub/DOWNC.md) and [TRIGHT](../sub/TRIGHT.md), step through the blocks of SCREEN 3 whatever the mode is.
+
+In SCREEN 2 to 4 all these calls treat the screen as SCREEN 3. For SCREEN 2 and 4 use [the main ROM's calls](../../concepts/graphics-calls.md).
+
+## Logical operations
+
+`LOGOPR` (`$FB02`) says how a new dot is combined with the old one: 0 replaces it, 1 is AND, 2 OR, 3 XOR and 4 NOT. With 8 added, colour 0 is skipped.
+
+## The bitmap modes' pixel layout
+
+From and the VDP command coordinate system:
+
+| SCREEN | VDP mode | pixels | bits / pixel | byte address of (X, Y) in a page | pixel within the byte | pages (size) |
+|---|---|---|---|---|---|---|
+| 5 | GRAPHIC 4 | 256 x 212 (or 192) | 4 | X/2 + 128 Y | even X the high nibble, odd X the low | 4 x $8000 (128 KB VRAM) |
+| 6 | GRAPHIC 5 | 512 x 212 | 2 | X/4 + 128 Y | X mod 4 = 0, 1, 2, 3: bits 7-6, 5-4, 3-2, 1-0 | 4 x $8000 |
+| 7 | GRAPHIC 6 | 512 x 212 | 4 | X/2 + 256 Y | even X high nibble, odd X low | 2 x $10000 |
+| 8 | GRAPHIC 7 | 256 x 212 | 8 | X + 256 Y | the whole byte: G (3 bits), R (3), B (2) | 2 x $10000 |
+
+- The VDP commands address VRAM as one coordinate space: X 0-255 or 0-511, **Y 0-1023** across the
+  pages (page n starts at Y = 256 n). A screen Y and a page combine into
+  one command Y; whether the BIOS calls add ACPAGE x 256 is unpublished [A].
+- In SCREEN 5-8, BASIC's VPEEK / VPOKE address is an offset from the active page's start.
+- SCREEN 7 and 8 need 128 KB VRAM.
+- **SCREEN 10-12 (MSX2+) are not in this handbook.** They are SCREEN 8 with bits set in R#25, measured on the FS-A1WSX:
+  [screen-modes.md](screen-modes.md#screen-10-12).
+
+## Related pages
+
+[The MSX1 graphics calls](../../concepts/graphics-calls.md) (the measured SCREEN 2 / 3 contracts);
+[DOGRPH](../sub/DOGRPH.md), [GRPPRT](../sub/GRPPRT.md), [SCALXY](../sub/SCALXY.md), [MAPXYC](../sub/MAPXYC.md), [READC](../sub/READC.md), [SETATR](../sub/SETATR.md), [SETC](../sub/SETC.md), [TRIGHT](../sub/TRIGHT.md), [RIGHTC](../sub/RIGHTC.md), [TLEFTC](../sub/TLEFTC.md), [LEFTC](../sub/LEFTC.md), [TDOWNC](../sub/TDOWNC.md), [DOWNC](../sub/DOWNC.md), [TUPC](../sub/TUPC.md), [UPC](../sub/UPC.md), [SCANR](../sub/SCANR.md), [SCANL](../sub/SCANL.md), [NVBXLN](../sub/NVBXLN.md), [NVBXFL](../sub/NVBXFL.md).
+
+## How it was measured
+
+Taken from the published interface; the cursor model and the baseline state are now
+MEASURED on the call pages ([MAPXYC](../sub/MAPXYC.md), [SETC](../sub/SETC.md), [READC](../sub/READC.md),
+[SETATR](../sub/SETATR.md), [SCALXY](../sub/SCALXY.md)) and summarised below, cited to them.
+References: Sony HB-F900 (MSX2, JP), Philips NMS 8250 (MSX2, EU), Panasonic FS-A1WSX
+(MSX2+). Subject: C-BIOS's MSX2 / MSX2+ builds. Each call's state is on its own page, never here.
+
+`[M …]` marks a measured fact, `[P …]` a statement of the published documents and `[A]` an assumption.
+
+### Sources and tags
 
 - **[P TH A1 …]** — the MSX2 Technical Handbook, Konamiman's English translation, Appendix 1 (BIOS
   listing). **[P TH A4]** — Appendix 4 (work area). **[P TH 4 §n]** — Chapter 4 (VDP), section n.
@@ -36,7 +74,7 @@ at all on each reference.
 - **[A]** — assumed, not measured, and not published.
 - C-BIOS's source is consulted only for which entries it implements; it states no reference rule.
 
-## The published facts
+### The published facts
 
 - **Calling a sub-ROM entry:** IX := the entry address, `CALL EXTROM` ($015F); or push IX, load it
   and `JP SUBROM` ($015C) when IX must survive [P TH A1 SUB-ROM, preamble]. EXTROM keeps
@@ -62,27 +100,7 @@ at all on each reference.
   is a measurement: cases BL-01 ([NVBXLN](../sub/NVBXLN.md)), BF-01 ([NVBXFL](../sub/NVBXFL.md)),
   SA-06 ([SETATR](../sub/SETATR.md)), DG-06 ([DOGRPH](../sub/DOGRPH.md)).
 
-## The bitmap modes' pixel layout
-
-From [P TH 4 §3.6-§3.9] and the VDP command coordinate system [P TH 4 §6.1]:
-
-| SCREEN | VDP mode | pixels | bits / pixel | byte address of (X, Y) in a page | pixel within the byte | pages (size) |
-|---|---|---|---|---|---|---|
-| 5 | GRAPHIC 4 | 256 x 212 (or 192) | 4 | X/2 + 128 Y | even X the high nibble, odd X the low | 4 x $8000 (128 KB VRAM) |
-| 6 | GRAPHIC 5 | 512 x 212 | 2 | X/4 + 128 Y | X mod 4 = 0, 1, 2, 3: bits 7-6, 5-4, 3-2, 1-0 | 4 x $8000 |
-| 7 | GRAPHIC 6 | 512 x 212 | 4 | X/2 + 256 Y | even X high nibble, odd X low | 2 x $10000 |
-| 8 | GRAPHIC 7 | 256 x 212 | 8 | X + 256 Y | the whole byte: G (3 bits), R (3), B (2) | 2 x $10000 |
-
-- The VDP commands address VRAM as one coordinate space: X 0-255 or 0-511, **Y 0-1023** across the
-  pages (page n starts at Y = 256 n) [P TH 4 §6.1, figure 4.72]. A screen Y and a page combine into
-  one command Y; whether the BIOS calls add ACPAGE x 256 is unpublished [A].
-- In SCREEN 5-8, BASIC's VPEEK / VPOKE address is an offset from the active page's start
-  [P TH 2, VPEEK / VPOKE].
-- SCREEN 7 and 8 need 128 KB VRAM [P TH 4 §3.8, §3.9].
-- **SCREEN 10-12 (MSX2+) are not in this handbook.** They are SCREEN 8 with bits set in R#25, measured on the FS-A1WSX:
-  [screen-modes.md](screen-modes.md#screen-10-12).
-
-## Logical operations and the command engine
+### The logical operations and the VDP's commands
 
 - **Logical operations** [P TH 4 §6.3, table 4.6]: code 0 IMP (destination := source colour), 1 AND,
   2 OR, 3 EOR, 4 NOT (destination := NOT source); 8-12 the same with T: a source colour of 0 leaves
@@ -97,7 +115,7 @@ From [P TH 4 §3.6-§3.9] and the VDP command coordinate system [P TH 4 §6.1]:
   in GRAPHIC 4-7 [P TH 4 §6.2]. After a command, DY (and SY, NY) hold their end values, the rest
   is kept [P TH 4 §6.7, table 4.7].
 
-## The cursor model — rival rules to separate
+### The cursor model — rival rules to separate
 
 The bitmap cursor is unpublished. **Measured: model C, identical on all three references** -- in SCREEN 5-8 MAPXYC
 stores CLOC := X verbatim (0-511, never clipped) and CMASK := Y's low byte; SETC / READC address the pixel from them,
@@ -122,11 +140,11 @@ added moves by $8000 x ACPAGE (ACPAGE 2 gives $10000 and is lost in 16 bits like
 an edge test's page dependence is measured with a **hand-planted CLOC** ($8000 + offset), not only
 through MAPXYC.
 
-## Shared measurement setup (every page's matrix assumes it)
+### Shared measurement setup (every page's matrix assumes it)
 
 The pages cite these sets by name.
 
-- **No generation carries over (Joost, 2026-11-23).** Every case runs on the HB-F900, the NMS 8250
+- **No generation carries over.** Every case runs on the HB-F900, the NMS 8250
   and the FS-A1WSX, and each machine's result is its own record (the pages' per-machine columns). No
   MSX1 or MSX2 behaviour is a premise for the MSX2+; a rule that holds on one generation only names
   it. Where the V9958 could change a rule (R#25's command bit outside the bitmap modes, the R#26 /
@@ -165,8 +183,3 @@ The pages cite these sets by name.
   the interrupt state read twice; SCNCNT held off. Per [the spec method](../../spec-method.md) §3a.
 - **Modes:** SCRMOD 2, 3, 4 (the MSX1-shaped modes through the sub-ROM entry), 5, 6, 7, 8; on the
   FS-A1WSX also 10, 11, 12.
-
-## Related pages
-
-[The MSX1 graphics calls](../../concepts/graphics-calls.md) (the measured SCREEN 2 / 3 contracts);
-[DOGRPH](../sub/DOGRPH.md), [GRPPRT](../sub/GRPPRT.md), [SCALXY](../sub/SCALXY.md), [MAPXYC](../sub/MAPXYC.md), [READC](../sub/READC.md), [SETATR](../sub/SETATR.md), [SETC](../sub/SETC.md), [TRIGHT](../sub/TRIGHT.md), [RIGHTC](../sub/RIGHTC.md), [TLEFTC](../sub/TLEFTC.md), [LEFTC](../sub/LEFTC.md), [TDOWNC](../sub/TDOWNC.md), [DOWNC](../sub/DOWNC.md), [TUPC](../sub/TUPC.md), [UPC](../sub/UPC.md), [SCANR](../sub/SCANR.md), [SCANL](../sub/SCANL.md), [NVBXLN](../sub/NVBXLN.md), [NVBXFL](../sub/NVBXFL.md).

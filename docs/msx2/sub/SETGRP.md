@@ -3,20 +3,47 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `SETGRP` (sub-ROM $00ED) — set the VDP to GRAPHIC 2 (SCREEN 2), only
+# `SETGRP` (sub-ROM $00ED) — set the VDP up for SCREEN 2
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
->
-> Round 3 (2026-12-22): 170 cases over the sub-ROM's and the main ROM's entries, [xsubsm.asm](../../../probes/bios/spec/xsubsm.asm), [evidence/AE_xsubsm_msx2_decoded.out](../../../evidence/AE_xsubsm_msx2_decoded.out).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 9 findings, 7 measured, 2 moved to open.
+`SETGRP` puts the VDP in SCREEN 2 and leaves video memory and the work area alone. A program that has filled the tables itself can show them with this call; [INIGRP](INIGRP.md) also clears the screen.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | A: 0. Interrupts are on |
+| **Changed** | F, BC, DE, HL |
+| **Kept** | IY and the other register set |
+| **Uses** | `GRPNAM` to `GRPPAT` (`$F3C7`-`$F3CF`): where the tables are; `DPPAGE` (`$FAF5`): the page they are on; the copies of the VDP registers |
 
-`SETGRP` programs the VDP for SCREEN 2 from the same cells as [INIGRP](INIGRP.md), without the rest
-of INIGRP's work. Shared facts: [the screen-modes page](../concepts/screen-modes.md).
+All VDP registers get the value of their copy in the work area, after the bits of this mode were set in it. So the border colour is that of `RG7SAV`, and with a cleared `RG1SAV` the screen
+goes off. `SCRMOD` doesn't change: the BIOS and BASIC still think that the old mode is on.
 
-## The specification
+This is a call in the sub-ROM: put its address, `$00ED`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None on page 0. With another display page, A and the undocumented flags return other values.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The screen-modes page](../concepts/screen-modes.md); [INIGRP](INIGRP.md); MSX1
+[SETGRP](../../bios/SETGRP.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2.out](../../../evidence/AE_xmode_msx2.out), decoded by [evidence/xmode_decode.py](../../../evidence/xmode_decode.py) into [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); round 2 [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2.out](../../../evidence/AE_xmode2_msx2.out), decoded by [evidence/xmode2_decode.py](../../../evidence/xmode2_decode.py) into [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)).
+
+Round 3 (2026-12-22): 170 cases over the sub-ROM's and the main ROM's entries, [xsubsm.asm](../../../probes/bios/spec/xsubsm.asm), [evidence/AE_xsubsm_msx2_decoded.out](../../../evidence/AE_xsubsm_msx2_decoded.out).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Case numbers as on [CHGMOD](CHGMOD.md#the-specification): `[M xmode r]` round 1 (every case after a main CHGMOD 0,
 copies RG0SAV-RG7SAV := $A5), `[M xmode2 n]` round 2 (entered from another mode with no CHGMOD 0 in between, the
@@ -57,15 +84,7 @@ changes. The main ROM's entry does the same.
 **The display page**: $4000 * DPPAGE is added to every table address; ACPAGE is not used, and neither cell changes. The same
 from the main ROM's entry. [M] on the NMS 8250, FS-A1WX and FS-A1GT ([setpage_probe.py](../../../evidence/setpage_probe.py)).
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of round 3, on all three machines.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every register, VRAM sum and work-area byte is the FS-A1WSX's, on both models. What differs is the machine and the timing, not the call: $FFF8 = $FF as the boot leaves it (the A1WSX $00; no screen-mode call touches it), VDP S#2 read at a random moment, R#36 = $80 before case 0 (the boot's last VDP command), power-on cells, and one JIFFY count in xmode2 case 27 [M] ([AE_trall/xmode.out](../../../evidence/AE_trall/xmode.out), [AE_trall/xmode2.out](../../../evidence/AE_trall/xmode2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recorded per case: as [CHGMOD](CHGMOD.md#open-not-measured); the -ONLY cases add a whole work-area diff
 $F380-$FFFF (only the register copies may differ).
@@ -76,11 +95,4 @@ $F380-$FFFF (only the register copies may differ).
 | SG-R89 | — | R#8 bits 1, 3, 5, 6, 7 and R#9 bits 1, 2, 3, 4, 5 each walked alone, copies ≠ VDP | which bits kept, from the copy or the VDP | ? | ? | ? |
 | SG-MAIN | main-ROM $007E | same | the *3 claim by a breakpoint on the sub-ROM entry and on EXTROM ($015F) as a call trace | ? | ? | ? |
 
-## Related pages
-
-[The screen-modes page](../concepts/screen-modes.md); [INIGRP](INIGRP.md); MSX1
-[SETGRP](../../bios/SETGRP.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xmode, xmode2, xsubsm).
+The test is `make msx2stage-acceptance`.

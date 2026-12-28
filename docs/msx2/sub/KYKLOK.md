@@ -3,25 +3,49 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# `KYKLOK` (sub-ROM $0135) — toggle the kana lock (KANAST and the kana lamp); nothing on the NMS 8250
+# `KYKLOK` (sub-ROM $0135) — switch the kana lock
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubkyk.asm](../../../probes/bios/spec/xsubkyk.asm), [evidence/AE_xsubkyk_msx2.out](../../../evidence/AE_xsubkyk_msx2.out); round 2 [xsubkyk2.asm](../../../probes/bios/spec/xsubkyk2.asm), [evidence/AE_xsubkyk2_msx2.out](../../../evidence/AE_xsubkyk2_msx2.out); round 3 [xsubkyk3.asm](../../../probes/bios/spec/xsubkyk3.asm), [evidence/AE_xsubkyk3_msx2.out](../../../evidence/AE_xsubkyk3_msx2.out); round 4 [xsubkyk4.asm](../../../probes/bios/spec/xsubkyk4.asm), [evidence/AE_xsubkyk4_msx2.out](../../../evidence/AE_xsubkyk4_msx2.out); decoded by [evidence/xsubkyk_decode.py](../../../evidence/xsubkyk_decode.py)).
->
-> Goldfish pass 1 (test writer) 2026-11-23: 4 findings, 2 measured, 0 moved to open.
+`KYKLOK` switches the kana lock of a Japanese keyboard, with its lamp. On the European Philips NMS 8250 it does nothing at all.
 
-## Summary
+| | |
+|---|---|
+| **In** | nothing |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, B, HL |
+| **Uses** | `KANAST` (`$FCAC`): 0 or `$FF`; `MODE` (`$FAFC`) bit 0 |
 
-A sub-ROM entry of the MSX2 (standard: MSX2; listed in MAP only — the Technical Handbook does not
-list it, so no published interface exists). The references **disagree**:
+When bit 0 of `MODE` is set, the call only clears that bit and turns the lamp off. It doesn't look at the keyboard itself. The handbook doesn't list this entry.
 
-- On the two Japanese machines (HB-F900, FS-A1WSX) it is a kana-lock toggle: KANAST ($FCAC) flips
-  between $FF and 0, and PSG R15 bit 7 (the kana lamp's line) follows it — unless MODE ($FAFC) bit 0
-  is set, in which case it clears that bit, leaves KANAST alone and sets R15 bit 7. It reads no key:
-  the key matrix, NEWKEY / OLDKEY, CAPST and A do not change the result.
-- On the European NMS 8250 it does **nothing observable**: no register, flag, work-area byte, PSG
-  register or PPI port changes, and interrupts stay off — in all 37 cases.
+This is a call in the sub-ROM: put its address, `$0135`, in IX and call [EXTROM](../main/EXTROM.md).
 
-## The specification
+## Differences from the reference
+
+None. C-BIOS has one sub-ROM for all countries, so it looks at the character set of the main ROM, and only works on a Japanese machine.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: KANAST, CAPST, port $AA and the PSG writes are the FS-A1WSX's, on both models; what differs is timing and one ROM-internal value: JIFFY / INTCNT in the work-area change list, STATFL changed by an interrupt in case 0, the PSG log's timestamps, and IY's low byte after case 1 ($37, the A1WSX $33) ([AE_trall/xsubkyk.out](../../../evidence/AE_trall/xsubkyk.out), [AE_trall/xsubkyk2.out](../../../evidence/AE_trall/xsubkyk2.out), [AE_trall/xsubkyk3.out](../../../evidence/AE_trall/xsubkyk3.out), [AE_trall/xsubkyk4.out](../../../evidence/AE_trall/xsubkyk4.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Not measured
+
+- Whether the Japanese machines' keyboard scan (the KANA key) calls this entry: the probes held the
+  scan off (SCNCNT $FF) and never pressed the key with the scan running.
+- The NMS 8250 in other states (another screen mode, other MODE values than bit 0 / 1 flipped).
+
+## Related pages
+
+MSX1 [CHGCAP](../../bios/CHGCAP.md) (the CAPS lamp, port $AA bit 6); [the input calls' concept page](../../concepts/input-calls.md);
+[the clock-and-misc page](../concepts/clock-and-misc.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubkyk.asm](../../../probes/bios/spec/xsubkyk.asm), [evidence/AE_xsubkyk_msx2.out](../../../evidence/AE_xsubkyk_msx2.out); round 2 [xsubkyk2.asm](../../../probes/bios/spec/xsubkyk2.asm), [evidence/AE_xsubkyk2_msx2.out](../../../evidence/AE_xsubkyk2_msx2.out); round 3 [xsubkyk3.asm](../../../probes/bios/spec/xsubkyk3.asm), [evidence/AE_xsubkyk3_msx2.out](../../../evidence/AE_xsubkyk3_msx2.out); round 4 [xsubkyk4.asm](../../../probes/bios/spec/xsubkyk4.asm), [evidence/AE_xsubkyk4_msx2.out](../../../evidence/AE_xsubkyk4_msx2.out); decoded by [evidence/xsubkyk_decode.py](../../../evidence/xsubkyk_decode.py)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 Evidence tags: **[KY1 k]** = case k of round 1 (xsubkyk.asm: A / F, KANAST, CAPST, NEWKEY / OLDKEY
 row 6 and the key matrix's row 6 — CAPS or KANA / CODE held — varied one at a time, KANAST 0 / $FF);
@@ -36,7 +60,7 @@ records every register, the interrupt state (read twice), every changed work-are
 The HB-F900 and FS-A1WSX give the same values in every case [KY1 0-11] [KY2 0-9] [KY3 0-4] [KY4 0-9] (their
 MODE differs as booted, $04 / $44; the result does not depend on bit 6).
 
-### Interface (HB-F900, FS-A1WSX)
+#### Interface (HB-F900, FS-A1WSX)
 
 - **In:** none of the registers. KANAST, PSG R15 and MODE bit 0 decide the result [M KY1, KY2, KY3, KY4].
   A / F ($00 / $01 / $FF), CAPST (0 / $FF), NEWKEY and OLDKEY row 6 (KANA or CAPS down) and the key
@@ -50,7 +74,7 @@ MODE differs as booted, $04 / $44; the result does not depend on bit 6).
   JIFFY +1, INTCNT −1, SCNCNT −1; twice in KY4 5 on the HB-F900, so the count is timing, not a rule)
   [M KY1, KY2, KY3, KY4, every case]. Entry with interrupts on: [A].
 
-### Behaviour (HB-F900, FS-A1WSX)
+#### Behaviour (HB-F900, FS-A1WSX)
 
 - **MODE bit 0 clear:** KANAST := 0 if it was $FF, else $FF (0, $01, $40, $80, $FE, $7F, $BF, $DF, $EF, $F7,
   $FB, $FD → $FF; $FF → 0) [M KY1 0-11, KY2 0-6, 8, 9, KY3 4, KY4 0-9]. The test is "KANAST = $FF", not
@@ -69,7 +93,7 @@ MODE differs as booted, $04 / $44; the result does not depend on bit 6).
 - Which R15 bit-7 level lights the lamp on a real machine is not observable here [A]; that bit 7 drives
   the kana lamp is [A].
 
-### NMS 8250 (European)
+#### NMS 8250 (European)
 
 - Every output equals the input in all 37 cases: A, F, BC, DE, HL, IX, IY and SP kept; interrupts stay
   off; no work-area byte, PSG write or OUT to $AA / $AB; including KANAST $FF / $5A / 0 and MODE bit 0
@@ -82,27 +106,4 @@ MODE differs as booted, $04 / $44; the result does not depend on bit 6).
 - The NMS 8250 (European) does nothing for KYKLOK and for PUTCHR; the two Japanese machines do both.
 - Entered with interrupts on, they are on afterwards, on all three.
 
-## Differences from the reference
-
-None known: C-BIOS agrees on every case of the last round, on all three machines, registers included. It has one sub-ROM
-for all regions, so the routine looks at the main ROM's character set (the low nibble of $002B) and works only when that is
-the Japanese one.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: KANAST, CAPST, port $AA and the PSG writes are the FS-A1WSX's, on both models; what differs is timing and one ROM-internal value: JIFFY / INTCNT in the work-area change list, STATFL changed by an interrupt in case 0, the PSG log's timestamps, and IY's low byte after case 1 ($37, the A1WSX $33) [M] ([AE_trall/xsubkyk.out](../../../evidence/AE_trall/xsubkyk.out), [AE_trall/xsubkyk2.out](../../../evidence/AE_trall/xsubkyk2.out), [AE_trall/xsubkyk3.out](../../../evidence/AE_trall/xsubkyk3.out), [AE_trall/xsubkyk4.out](../../../evidence/AE_trall/xsubkyk4.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- Whether the Japanese machines' keyboard scan (the KANA key) calls this entry: the probes held the
-  scan off (SCNCNT $FF) and never pressed the key with the scan running.
-- The NMS 8250 in other states (another screen mode, other MODE values than bit 0 / 1 flipped).
-
-## Related pages
-
-MSX1 [CHGCAP](../../bios/CHGCAP.md) (the CAPS lamp, port $AA bit 6); [the input calls' concept page](../../concepts/input-calls.md);
-[the clock-and-misc page](../concepts/clock-and-misc.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubkyk, xsubkyk2, xsubkyk3, xsubkyk4, xkana).
+The test is `make msx2stage-acceptance`.

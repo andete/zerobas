@@ -5,29 +5,61 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `BLTVM` (sub-ROM $0195) — copy an array from RAM to VRAM
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubblt.asm](../../../probes/bios/spec/xsubblt.asm), [evidence/AE_xsubblt_msx2.out](../../../evidence/AE_xsubblt_msx2.out), decoded by [xsubblt_decode.py](../../../evidence/xsubblt_decode.py)). `[B n]` = that run's case n (cases 6-13 added by goldfish pass 1; every case records S#2 as the debugger reads it right after the call returns, before the probe's own wait for the engine). Every reading below is the same on all three references.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 2 findings, 2 measured, 0 moved to open.
+`BLTVM` draws an array from memory on the screen, as `COPY A% TO (x,y)` in BASIC.
 
-## Summary
+| | |
+|---|---|
+| **In** | HL: `$F562`, where the parameters are |
+| **Out** | carry: set when the size is wrong. The drawing is finished, and interrupts are on |
+| **Changed** | all registers |
 
-`BLTVM` draws an array from RAM at (DX, DY) on the screen, combining it with LOGOP. The array
-carries its own size: its first four bytes are NX and NY. It sets the carry when the data's size
-is wrong.
+| address | name | |
+|---|---|---|
+| `$F562` | DPTR | the address of the array |
+| `$F566`, `$F568` | DX, DY | the destination |
+| `$F56F` | ARG | the direction, as VDP register 45; 0 for right and down |
+| `$F570` | LOGOP | the logical operation, 0 for a plain copy |
 
-## The specification
+Each is a word, except ARG and LOGOP. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. The call writes the width and height in the parameters, at `$F56A` and `$F56C`. Y counts through all pages: page 1 starts at 256.
+
+The carry means that the width or height is 0 or larger than the screen; nothing is drawn then.
+
+This is a call in the sub-ROM: put its address, `$0195`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None: C-BIOS gives the same results in every measured case.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2, which the probe reads at a random moment (timing) ([AE_trall/xsubblt.out](../../../evidence/AE_trall/xsubblt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[BLTMV](BLTMV.md) (the inverse), [BLTVV](BLTVV.md), [BLTVD](BLTVD.md);
+[block-transfer.md](../concepts/block-transfer.md).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubblt.asm](../../../probes/bios/spec/xsubblt.asm), [evidence/AE_xsubblt_msx2.out](../../../evidence/AE_xsubblt_msx2.out), decoded by [xsubblt_decode.py](../../../evidence/xsubblt_decode.py)). `[B n]` = that run's case n (cases 6-13 added by; every case records S#2 as the debugger reads it right after the call returns, before the probe's own wait for the engine). Every reading below is the same on all three references.
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 The parameter block, the array format, ARG, LOGOP and the recording:
 [block-transfer.md](../concepts/block-transfer.md).
 
-### Interface
+#### Interface
 
 - **In:** HL = $F562; DPTR (the array's address), DX, DY, CDUMMY (not required), ARG, LOGOP in
   the block; NX / NY are taken from the array's first four bytes [P A3 §2].
 - **Out:** carry set "when the number of data bytes to be transferred is incorrect" [P A3 §2].
   Any register may change [P A3 §2].
 
-### Behaviour
+#### Behaviour
 
 - The dots after the 4-byte header drawn as an NX x NY rectangle at (DX, DY) [P A3 §2].
 - What "incorrect" means, the dot packing and the edges: measured below.
@@ -53,17 +85,7 @@ return, entered with DI [M B 4, 9].
   [M V 20-22]. Rows above 0 are not drawn; row 212 and below are [M V 23, 24].
 - CDUMMY is kept [M V 0-32].
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) draw the same dots and leave the same block in all 33 cases
-of xsubbvm on all three rows ([evidence/AE_xsubbvm_msx2.out](../../../evidence/AE_xsubbvm_msx2.out); gated by
-`make msx2stage-acceptance`).
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models except VDP S#2, which the probe reads at a random moment (timing) [M] ([AE_trall/xsubblt.out](../../../evidence/AE_trall/xsubblt.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 Recording as in [block-transfer.md](../concepts/block-transfer.md#how-every-blt-case-is-recorded),
 plus the RAM round the array.
@@ -82,11 +104,6 @@ plus the RAM round the array.
 | BM-12 | — | a command running at entry (CE = 1) | waits vs overrides |
 | BM-13 | — | entry F carry set / clear; interrupts on / off; the control call | carry's only cause; the call's interrupt state vs the path's |
 
-## Related pages
+The runs of C-BIOS: [AE_xsubbvm_msx2.out](../../../evidence/AE_xsubbvm_msx2.out).
 
-[BLTMV](BLTMV.md) (the inverse), [BLTVV](BLTVV.md), [BLTVD](BLTVD.md);
-[block-transfer.md](../concepts/block-transfer.md).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubblt, xsubbvm).
+The test is `make msx2stage-acceptance`.

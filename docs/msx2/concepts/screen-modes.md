@@ -3,30 +3,126 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# Screen modes on the MSX2 / MSX2+ — the sub-ROM's mode and text entries
+# The screen modes of the MSX2 and MSX2+
 
-> **Spec:** DRAFT 0 (2026-11-23), from the published interface; the mode calls' measurements (HB-F900, NMS 8250, FS-A1WSX: [xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)) are cited here where they settle a shared fact; the rules themselves are on the call pages.
->
-> Goldfish pass 1 (test writer) 2026-11-23: 2 findings, 2 measured, 0 moved to open.
+An MSX2 has SCREEN 0 to 8, and an MSX2+ also SCREEN 10 to 12. SCREEN 0 to 3 are those of [the MSX1](../../concepts/screen-modes.md).
 
-## Summary
+## The modes
 
-An MSX2 has a V9938 VDP ("MSX-VIDEO") with up to 128 KB of VRAM and ten display modes, reached with
-`SCREEN 0` to `SCREEN 8`; an MSX2+ has the V9958 and adds `SCREEN 10` to `SCREEN 12`. The sub-ROM
-(the MSX2's second BIOS ROM, called through `EXTROM` / `SUBROM`) carries the calls that switch modes,
-set the colours, clear the screen and switch pages. This page holds the facts those calls share:
-the mode table, which VDP registers carry what in each mode, the default table addresses, and the
-work-area cells. Each call's page links here and states only its own behaviour.
+| SCREEN | | sprites |
+|---|---|---|
+| 0 | text, 40 columns | none |
+| 0, more than 40 columns | text, 80 columns, with blinking | none |
+| 1 | text, 32 columns | mode 1 |
+| 2 | 256 by 192, two colours in 8 dots | mode 1 |
+| 3 | 64 by 48 blocks | mode 1 |
+| 4 | as SCREEN 2 | mode 2 |
+| 5 | 256 by 212, 16 colours | mode 2 |
+| 6 | 512 by 212, 4 colours | mode 2 |
+| 7 | 512 by 212, 16 colours | mode 2 |
+| 8 | 256 by 212, 256 colours | mode 2 |
+| 10, 11 | 256 by 212, YJK and 16 palette colours | mode 2 |
+| 12 | 256 by 212, YJK | mode 2 |
 
-The MSX1 four-mode page is [docs/concepts/screen-modes.md](../../concepts/screen-modes.md); the
-MSX1 main-BIOS pages of the same names (e.g. [CHGMOD](../../bios/CHGMOD.md),
-[INITXT](../../bios/INITXT.md)) are the finished models for what to measure.
+Sprite mode 1 shows four sprites on a line, with one colour each. [Mode 2](vdp-and-palette.md#sprites) shows eight, with a colour for each line.
 
-**Sources.** [P §n] cites the MSX2 Technical Handbook (Konamiman's English edition): App. 1 the BIOS
-listing, App. 4 the work area, App. 5 the VRAM map, Ch. 4 the VDP, Ch. 5 §6 the clock chip, Ch. 2
-§2.10 `SET`. [A] is assumed. The MSX2+ modes have no handbook source; every statement about them is [A].
+[CHGMOD](../sub/CHGMOD.md) switches to a mode and [CHGMDP](../sub/CHGMDP.md) also resets the palette. They take 0 to 8 and do nothing for other numbers. [SETPAG](../sub/SETPAG.md) shows another page.
 
-## Calling a sub-ROM entry
+## SCREEN 10-12
+
+On the MSX2+ these are **SCREEN 8 with bits set in R#25**. SCRMOD stays 8; what BASIC's `SCREEN` leaves, on the FS-A1WSX ([evidence/AE_scrmod10_wsx.out](../../../evidence/AE_scrmod10_wsx.out)):
+
+| SCREEN | SCRMOD | R#25 and RG25SAV | MODE ($FAFC) bit 5 |
+|---|---|---|---|
+| 8 | 8 | $00 | as it was |
+| 10 | 8 | $18 (YJK, YAE) | 0 |
+| 11 | 8 | $18 (YJK, YAE) | 1 |
+| 12 | 8 | $08 (YJK) | as it was |
+
+BASIC sets no mode from one of the three to another: only these bits change, and the picture, pages, palette and scroll stay. From
+SCREEN 12 to 10 or 11 it clears bit 3 of the bytes in lines 0-211 of the page in ACPAGE
+([yjkstmt2_probe.out](../../../evidence/yjkstmt2_probe.out), FS-A1WX, FS-A1WSX and FS-A1GT).
+
+- **A mode call leaves them.** CHGMOD with A 0-8, CHGMDP with A 0-8, INITXT, INIT32, INIGRP and INIMLT, in the main ROM and in
+  the sub-ROM, set RG25SAV := RG25SAV AND $E4 and send it to R#25: YJK, YAE, MSK and SP2 go off, the other bits stay.
+  They also set R#26 and R#27, the sideways scroll, and their copies to 0 ([yjkleave_probe.py](../../../evidence/yjkleave_probe.py), the
+  same on the FS-A1WX and the turbo R FS-A1GT). A mode above 8 leaves all three alone, and so do SETT32 and SETMLT.
+  MODE is not changed. SETTXT, SETGRP and SETPAG keep all of R#25 ([xyjk.asm](../../../probes/bios/spec/xyjk.asm),
+  [evidence/AE_xyjk_msx2.out](../../../evidence/AE_xyjk_msx2.out)).
+- **In SCREEN 11 and 12** every other call measured there does what it does in SCREEN 8 (some leave other values in A or F).
+- **In SCREEN 10** the calls that draw or read pixels work in 16 palette colours, below.
+
+### The pixels of SCREEN 10
+
+A byte with **bit 3 set** is a pixel in the palette colour of its high nibble; with bit 3 clear it is a YJK pixel. The low three
+bits of either are part of the YJK colour of its group of four pixels. The calls look at SCRMOD 8, YJK and YAE both set in
+RG25SAV and bit 5 of MODE clear; with bit 5 set (SCREEN 11) they treat the byte as SCREEN 8's
+([xsc10.asm](../../../probes/bios/spec/xsc10.asm), [evidence/AE_xsc10_msx2_decoded.out](../../../evidence/AE_xsc10_msx2_decoded.out)).
+
+- **Drawing with LOGOPR 0** (DOGRPH, SETC, NVBXLN, NVBXFL, GRPPRT): byte := (byte AND 7) OR colour × 16 OR 8. So the YJK colour
+  around a drawn pixel stays. A colour above 15 also sets low bits: its bits 5-7 go to bits 0-2.
+- **Any other LOGOPR** (the whole byte is looked at, so $10 too): byte := byte op (colour × 16), without the 8, by the operation in
+  the low four bits. AND can so turn a palette pixel into a YJK one, and the T forms skip colour 0.
+- These calls return A = LOGOPR and F as after `and a`; GRPPRT keeps A. GRPPRT draws the 0 pixels in BAKCLR by the same rule.
+- **READC** returns the high nibble of a palette pixel, and **$FF for a YJK pixel**.
+- **SETATR** takes 0-15 and refuses 16 and up with the C-flag set. The main ROM's SETATR takes every value.
+- **SCANR, SCANL**: a pixel has the border colour when it is a palette pixel in BDRATR's low nibble; a YJK pixel never is the
+  border. The run is painted as with LOGOPR 0, whatever LOGOPR holds.
+- **CLS** fills with BAKCLR × 16 + 8.
+- The main ROM's READC, SETC, SCANR, SCANL, GRPPRT and CLS give the same; its SETC does not look at LOGOPR.
+
+## Where the tables are
+
+| SCREEN | characters | colours | patterns | sprite attributes | sprite colours | sprite patterns | palette |
+|---|---|---|---|---|---|---|---|
+| 0 (40) | `$0000` | | `$0800` | | | | `$0400` |
+| 0 (80) | `$0000` | blinking `$0800` | `$1000` | | | | `$0F00` |
+| 1 | `$1800` | `$2000` | `$0000` | `$1B00` | | `$3800` | `$2020` |
+| 2 | `$1800` | `$2000` | `$0000` | `$1B00` | | `$3800` | `$1B80` |
+| 3 | `$0800` | | `$0000` | `$1B00` | | `$3800` | `$2020` |
+| 4 | `$1800` | `$2000` | `$0000` | `$1E00` | `$1C00` | `$3800` | `$1B80` |
+| 5, 6 | the picture at `$0000` | | | `$7600` | `$7400` | `$7800` | `$7680` |
+| 7, 8 | the picture at `$0000` | | | `$FA00` | `$F800` | `$F000` | `$FA80` |
+
+These are the places in page 0. A page is 32 KB in SCREEN 5 and 6 and 64 KB in SCREEN 7 and up. The handbook gives `$7A00` for the sprite patterns of SCREEN 5 and 6, but the VDP can't start a
+table there.
+
+## In the work area
+
+| address | name | |
+|---|---|---|
+| `$F3AE` | `LINL40`, `LINL32`, `LINLEN`, `CRTCNT` | the width of SCREEN 0, of SCREEN 1, the width now, the number of rows |
+| `$F3B3`-`$F3DA` | `TXTNAM` to `MLTPAT` | where the tables of SCREEN 0 to 3 are, five words for each mode |
+| `$F3DF`-`$F3E6` | `RG0SAV` to `RG7SAV` | copies of VDP registers 0 to 7 |
+| `$F3E9` | `FORCLR`, `BAKCLR`, `BDRCLR` | the colours |
+| `$F922`-`$F929` | `NAMBAS`, `CGPBAS`, `PATBAS`, `ATRBAS` | where the tables of this mode are |
+| `$FAF5`, `$FAF6` | `DPPAGE`, `ACPAGE` | the page that is shown, and the page that is drawn on |
+| `$FCAF` | `SCRMOD` | the mode; 8 in SCREEN 10 to 12 |
+| `$FFE7`-`$FFF6` | | copies of VDP registers 8 to 23 |
+| `$FFFA`-`$FFFC` | | copies of VDP registers 25 to 27 (MSX2+) |
+
+The VDP's registers can't be read, so the BIOS and BASIC's `VDP(n)` use the copies. A program that writes a register itself should write the copy too, or call [WRTVDP](../sub/WRTVDP.md). Otherwise the next mode call puts
+the old value back.
+
+## Related pages
+
+Calls: [CHGMOD](../sub/CHGMOD.md), [CHGMDP](../sub/CHGMDP.md), [INITXT](../sub/INITXT.md),
+[INIT32](../sub/INIT32.md), [INIGRP](../sub/INIGRP.md), [INIMLT](../sub/INIMLT.md),
+[SETTXT](../sub/SETTXT.md), [SETT32](../sub/SETT32.md), [SETGRP](../sub/SETGRP.md),
+[SETMLT](../sub/SETMLT.md), [CHGCLR](../sub/CHGCLR.md), [CLS](../sub/CLS.md),
+[CLRTXT](../sub/CLRTXT.md), [DSPFNK](../sub/DSPFNK.md), [SETPAG](../sub/SETPAG.md),
+[PROMPT](../sub/PROMPT.md), [SDFSCR](../sub/SDFSCR.md), [SETSCR](../sub/SETSCR.md).
+Neighbouring MSX2 regions: [the VDP and palette](vdp-and-palette.md), [the clock and the rest](clock-and-misc.md).
+MSX1: [screen modes](../../concepts/screen-modes.md), [the screen editor](../../concepts/screen-editor.md),
+[the shared-state map](../../bios/shared-state.md).
+
+## How it was measured
+
+Taken from the published interface; the mode calls' measurements (HB-F900, NMS 8250, FS-A1WSX: [xmode.asm](../../../probes/bios/spec/xmode.asm), [evidence/AE_xmode_msx2_decoded.out](../../../evidence/AE_xmode_msx2_decoded.out); [xmode2.asm](../../../probes/bios/spec/xmode2.asm), [evidence/AE_xmode2_msx2_decoded.out](../../../evidence/AE_xmode2_msx2_decoded.out)) are cited here where they settle a shared fact; the rules themselves are on the call pages.
+
+`[M …]` marks a measured fact, `[P …]` a statement of the published documents and `[A]` an assumption.
+
+### Calling a sub-ROM entry
 
 - A sub-ROM entry is called with IX = its sub-ROM address and `CALL EXTROM` (main ROM $015F); `SUBROM`
   ($015C) is the variant for a caller that pushes IX first [P App. 1, SUB-ROM; EXTROM / SUBROM].
@@ -41,7 +137,7 @@ listing, App. 4 the work area, App. 5 the VRAM map, Ch. 4 the VDP, Ch. 5 §6 the
   SETTXT .. SETMLT and SETPAG return them ON after a DI entry [M xmode2 0-28; see each call's page]. For the other
   entries it is [A].
 
-## The modes
+### The mode bits
 
 Mode bits: M3 = R#0 bit 1, M4 = R#0 bit 2, M5 = R#0 bit 3, M1 = R#1 bit 4, M2 = R#1 bit 3
 [P Ch. 4 §3, Figures 4.11, 4.15, 4.21, 4.26, 4.31, 4.36, 4.39, 4.42, 4.45].
@@ -69,51 +165,7 @@ Mode bits: M3 = R#0 bit 1, M4 = R#0 bit 2, M5 = R#0 bit 3, M1 = R#1 bit 4, M2 = 
   palette) [M xmode 9, 10, 23-25; xmode2 6]: SCREEN 10-12 are not reached through CHGMOD. Values from 13 to $FE are
   [A].
 
-## SCREEN 10-12
-
-On the MSX2+ these are **SCREEN 8 with bits set in R#25**. SCRMOD stays 8; what BASIC's `SCREEN` leaves, on the FS-A1WSX
-[M] ([evidence/AE_scrmod10_wsx.out](../../../evidence/AE_scrmod10_wsx.out)):
-
-| SCREEN | SCRMOD | R#25 and RG25SAV | MODE ($FAFC) bit 5 |
-|---|---|---|---|
-| 8 | 8 | $00 | as it was |
-| 10 | 8 | $18 (YJK, YAE) | 0 |
-| 11 | 8 | $18 (YJK, YAE) | 1 |
-| 12 | 8 | $08 (YJK) | as it was |
-
-BASIC sets no mode from one of the three to another: only these bits change, and the picture, pages, palette and scroll stay. From
-SCREEN 12 to 10 or 11 it clears bit 3 of the bytes in lines 0-211 of the page in ACPAGE [M]
-([yjkstmt2_probe.out](../../../evidence/yjkstmt2_probe.out), FS-A1WX, FS-A1WSX and FS-A1GT).
-
-- **A mode call leaves them.** CHGMOD with A 0-8, CHGMDP with A 0-8, INITXT, INIT32, INIGRP and INIMLT, in the main ROM and in
-  the sub-ROM, set RG25SAV := RG25SAV AND $E4 and send it to R#25: YJK, YAE, MSK and SP2 go off, the other bits stay.
-  They also set R#26 and R#27, the sideways scroll, and their copies to 0 [M] ([yjkleave_probe.py](../../../evidence/yjkleave_probe.py), the
-  same on the FS-A1WX and the turbo R FS-A1GT). A mode above 8 leaves all three alone, and so do SETT32 and SETMLT.
-  MODE is not changed. SETTXT, SETGRP and SETPAG keep all of R#25 [M] ([xyjk.asm](../../../probes/bios/spec/xyjk.asm),
-  [evidence/AE_xyjk_msx2.out](../../../evidence/AE_xyjk_msx2.out)).
-- **In SCREEN 11 and 12** every other call measured there does what it does in SCREEN 8 (some leave other values in A or F).
-- **In SCREEN 10** the calls that draw or read pixels work in 16 palette colours, below.
-
-### The pixels of SCREEN 10
-
-A byte with **bit 3 set** is a pixel in the palette colour of its high nibble; with bit 3 clear it is a YJK pixel. The low three
-bits of either are part of the YJK colour of its group of four pixels. The calls look at SCRMOD 8, YJK and YAE both set in
-RG25SAV and bit 5 of MODE clear; with bit 5 set (SCREEN 11) they treat the byte as SCREEN 8's [M]
-([xsc10.asm](../../../probes/bios/spec/xsc10.asm), [evidence/AE_xsc10_msx2_decoded.out](../../../evidence/AE_xsc10_msx2_decoded.out)).
-
-- **Drawing with LOGOPR 0** (DOGRPH, SETC, NVBXLN, NVBXFL, GRPPRT): byte := (byte AND 7) OR colour × 16 OR 8. So the YJK colour
-  around a drawn pixel stays. A colour above 15 also sets low bits: its bits 5-7 go to bits 0-2.
-- **Any other LOGOPR** (the whole byte is looked at, so $10 too): byte := byte op (colour × 16), without the 8, by the operation in
-  the low four bits. AND can so turn a palette pixel into a YJK one, and the T forms skip colour 0.
-- These calls return A = LOGOPR and F as after `and a`; GRPPRT keeps A. GRPPRT draws the 0 pixels in BAKCLR by the same rule.
-- **READC** returns the high nibble of a palette pixel, and **$FF for a YJK pixel**.
-- **SETATR** takes 0-15 and refuses 16 and up with the C-flag set. The main ROM's SETATR takes every value.
-- **SCANR, SCANL**: a pixel has the border colour when it is a palette pixel in BDRATR's low nibble; a YJK pixel never is the
-  border. The run is painted as with LOGOPR 0, whatever LOGOPR holds.
-- **CLS** fills with BAKCLR × 16 + 8.
-- The main ROM's READC, SETC, SCANR, SCANL, GRPPRT and CLS give the same; its SETC does not look at LOGOPR.
-
-## The VDP registers in the modes
+### The VDP registers in the modes
 
 The register functions are [P Ch. 4 §1.1, Table 4.1]; the bit positions are [P] where cited, else [A].
 
@@ -137,23 +189,7 @@ The register functions are [P Ch. 4 §1.1, Table 4.1]; the bit positions are [P]
 | R#25-R#27 | V9958 only: YJK / YAE / wait / mask bits, horizontal scroll [A] | MSX2+ |
 | R#32-R#46 | VDP command registers [P Ch. 4 §1.1, §6] | 5-8 |
 
-## The default table addresses
-
-The VRAM map BASIC uses [P App. 5]. Modes 0-3 have screen-table cells (below); modes 4-8 have none
-in the work area. CHGMOD writes NAMBAS / PATBAS / ATRBAS for them ($0000 / $7800 / $7600 for 5 and 6, $0000 /
-$F000 / $FA00 for 7 and 8, the SCREEN 2 values with ATRBAS $1E00 for 4) [M xmode 4-8; xmode2 7]; whether SCREEN 4
-takes them from the GRP\* cells or from constants is [A] (the GRP\* cells were at their defaults).
-
-| SCREEN | name | colour / blink | patterns | sprite attr. | sprite colour | sprite patterns | palette |
-|---|---|---|---|---|---|---|---|
-| 0 (40) | $0000 | — | $0800 | — | — | — | $0400 |
-| 0 (80) | $0000 | blink $0800 | $1000 | — | — | — | $0F00 |
-| 1 | $1800 | $2000 | $0000 | $1B00 | — | $3800 | $2020 |
-| 2 | $1800 | $2000 | $0000 | $1B00 | — | $3800 | $1B80 |
-| 3 | $0800 | — | $0000 | $1B00 | — | $3800 | $2020 |
-| 4 | $1800 | $2000 | $0000 | $1E00 | $1C00 | $3800 | $1B80 |
-| 5, 6 | $0000 | — | — | $7600 | $7400 | $7A00 | $7680 |
-| 7, 8 | $0000 | — | — | $FA00 | $F800 | $F000 | $FA80 |
+### The default table addresses
 
 The "palette table" is the VRAM copy of the 16 palette entries that INIPLT saves and RSTPLT restores
 [P App. 1, INIPLT / RSTPLT; App. 5]. App. 5 bounds each at 48 bytes ($0400-$042F), where 16 entries of
@@ -163,7 +199,7 @@ The "palette table" is the VRAM copy of the 16 palette entries that INIPLT saves
 $7800. SCREEN 4's sprite colour table is the 512 bytes below ATRBAS: CHGMOD 4 rewrites 512 bytes more than CHGMOD 2
 [M xmode2 2, 7].
 
-## The work-area cells
+### The work-area cells
 
 | cell | address | holds | source |
 |---|---|---|---|
@@ -189,7 +225,7 @@ VDP is a state the calls can meet, so every matrix desyncs them. The mode calls 
 OUT of $FF reads back R#0 $7E, R#1 $7F, R#2 $7F, R#4 $3F, R#6 $3F, R#10 $07, R#11 $03 (R#3, R#5, R#7 all 8) on all
 three references [M xmode2 29] -- a test compares the VDP on those bits and the copies on all 8.
 
-## The clock chip's screen settings
+### The clock chip's screen settings
 
 `SET SCREEN` stores the text mode's number, width, colours, key-line switch and other settings in
 the clock chip, and they are applied at start-up [P Ch. 2 §2.10]. Block 2 of the clock chip holds
@@ -201,7 +237,7 @@ the handbook's listing; their pages are [A] throughout. At the start the disk RO
 main ROM's word at $7D2F, and BASIC's version line is SETSCR ([bootorder_probe.out](../../../evidence/bootorder_probe.out)); what
 the start does with block 3 is on [`SET`'s page](../../keywords/SET.md#on-msx2-and-up).
 
-## Measuring this region — the shared apparatus
+### Measuring this region — the shared apparatus
 
 Each call's matrix assumes the MSX1 pages' apparatus ([docs/spec-method.md](../../spec-method.md)
 §3a), extended for the V9938 / V9958 [A]:
@@ -220,22 +256,10 @@ Each call's matrix assumes the MSX1 pages' apparatus ([docs/spec-method.md](../.
 - **The previous mode as an input**: each mode call entered from at least a text mode, a GRAPHIC 1-3
   mode and a GRAPHIC 4-7 mode, with SCRMOD / OLDSCR given values different from the mode the VDP is
   actually in.
-- **No generation carries over (Joost, 2026-11-23)**: every case runs on all three references and each
+- **No generation carries over**: every case runs on all three references and each
   machine's reading is its own; a rule that holds on one generation only names it. The matrices have
   one result column per machine, all open (`?`) until measured.
 - **The references**: Sony HB-F900 (MSX2, Japanese, NTSC), Philips NMS 8250 (MSX2, European, PAL),
   Panasonic FS-A1WSX (MSX2+, Japanese). The PAL / NTSC pair separates "R#9 bit 1 is one fixed
   constant" from "a constant per machine (its region)"; "kept" vs "written" needs the bit walked against
   each machine's own default (the R#9 rows). The subject is C-BIOS's MSX2 / MSX2+ builds.
-
-## Related pages
-
-Calls: [CHGMOD](../sub/CHGMOD.md), [CHGMDP](../sub/CHGMDP.md), [INITXT](../sub/INITXT.md),
-[INIT32](../sub/INIT32.md), [INIGRP](../sub/INIGRP.md), [INIMLT](../sub/INIMLT.md),
-[SETTXT](../sub/SETTXT.md), [SETT32](../sub/SETT32.md), [SETGRP](../sub/SETGRP.md),
-[SETMLT](../sub/SETMLT.md), [CHGCLR](../sub/CHGCLR.md), [CLS](../sub/CLS.md),
-[CLRTXT](../sub/CLRTXT.md), [DSPFNK](../sub/DSPFNK.md), [SETPAG](../sub/SETPAG.md),
-[PROMPT](../sub/PROMPT.md), [SDFSCR](../sub/SDFSCR.md), [SETSCR](../sub/SETSCR.md).
-Neighbouring MSX2 regions: [the VDP and palette](vdp-and-palette.md), [the clock and the rest](clock-and-misc.md).
-MSX1: [screen modes](../../concepts/screen-modes.md), [the screen editor](../../concepts/screen-editor.md),
-[the shared-state map](../../bios/shared-state.md).

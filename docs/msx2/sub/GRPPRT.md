@@ -5,18 +5,44 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `GRPPRT` (sub-ROM $0089) — draw a character on a bitmap screen
 
-> **Spec:** DRAFT 1 (2026-11-23): MEASURED on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgpp.asm](../../../probes/bios/spec/xsubgpp.asm), [evidence/AE_xsubgpp_msx2.out](../../../evidence/AE_xsubgpp_msx2.out), decoded by [xsubgpp_decode.py](../../../evidence/xsubgpp_decode.py); [xsubgpp2.asm](../../../probes/bios/spec/xsubgpp2.asm), [evidence/AE_xsubgpp2_msx2.out](../../../evidence/AE_xsubgpp2_msx2.out), decoded by [xsubgpp2_decode.py](../../../evidence/xsubgpp2_decode.py) into [AE_xsubgpp2_msx2_decoded.out](../../../evidence/AE_xsubgpp2_msx2_decoded.out)).
-> Goldfish pass 1 (test writer) 2026-11-23: 12 findings, 7 measured, 0 moved to open.
+`GRPPRT` draws a character on a bitmap screen, as `PRINT #` does on a file opened with `GRP:`. The main ROM's [GRPPRT](../../bios/GRPPRT.md) uses this call in SCREEN 5 to 8. The handbook calls it GRPRT.
 
-## Summary
+| | |
+|---|---|
+| **In** | A: the character |
+| **Out** | nothing. Interrupts are on |
+| **Kept** | A, BC, DE, HL |
+| **Uses** | `GRPACX` (`$FCB7`) and `GRPACY` (`$FCB9`): where; `FORCLR` and `BAKCLR`: the colours; `CGPNT` (`$F91F`): the font; `LOGOPR` (`$FB02`): the logical operation; `ACPAGE` (`$FAF6`): the page |
 
-`GRPPRT` (the handbook spells it **GRPRT**) draws the character in A on the graphics screen,
-working only in SCREEN 5-8. The main ROM's GRPPRT ($008D) hands SCREEN 5-8 to the sub-ROM and
-takes the logical operation from LOGOPR. The character is an 8 x 8 cell at GRPACX / GRPACY in FORCLR and BAKCLR; the
-position then moves on 8 pixels, and at the right edge to the start of the next line. In SCREEN 2-4 only the position
-moves.
+The character takes 8 by 8 dots, and the background is drawn too. The position then moves 8 dots to the right. At the right edge, and after code 13, it goes to the start of the next line, and from the
+bottom back to the top.
 
-## The specification
+In SCREEN 2 to 4 only the position moves; the main ROM's call draws there.
+
+This is a call in the sub-ROM: put its address, `$0089`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Differences from the reference
+
+None in the dots, apart from the font, which is C-BIOS's own. IX returns another value.
+
+## On the turbo R
+
+On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models ([AE_trall/xsubgpp.out](../../../evidence/AE_trall/xsubgpp.out), [AE_trall/xsubgpp2.out](../../../evidence/AE_trall/xsubgpp2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+
+## Related pages
+
+[The concept page](../concepts/graphics-cursor.md); the MSX1 [GRPPRT](../../bios/GRPPRT.md);
+[SETC](SETC.md), [MAPXYC](MAPXYC.md), [NVBXLN](NVBXLN.md) (the other LOGOPR readers).
+
+## How it was measured
+
+> **Spec:** DRAFT 1
+
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgpp.asm](../../../probes/bios/spec/xsubgpp.asm), [evidence/AE_xsubgpp_msx2.out](../../../evidence/AE_xsubgpp_msx2.out), decoded by [xsubgpp_decode.py](../../../evidence/xsubgpp_decode.py); [xsubgpp2.asm](../../../probes/bios/spec/xsubgpp2.asm), [evidence/AE_xsubgpp2_msx2.out](../../../evidence/AE_xsubgpp2_msx2.out), decoded by [xsubgpp2_decode.py](../../../evidence/xsubgpp2_decode.py) into [AE_xsubgpp2_msx2_decoded.out](../../../evidence/AE_xsubgpp2_msx2_decoded.out)).
+
+`[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
+
+### The specification
 
 **Interface.**
 - One character to the graphics screen, active only in SCREEN 5-8; in: A, the character code;
@@ -84,18 +110,7 @@ the windows preset $0F):
 
 **SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
 
-## Differences from the reference
-
-C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm) give the same pixels, registers and cells in all 47 cases of
-xsubgpp3 on all three rows ([evidence/AE_xsubgpp3_msx2.out](../../../evidence/AE_xsubgpp3_msx2.out); gated by
-`make msx2stage-acceptance`). With the machine's own font the glyphs differ, as C-BIOS has its own (ruled, D-BIOSINT);
-IX comes back $00AB, not $000C.
-
-## On the turbo R
-
-Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: every case gives the same bytes as on the FS-A1WSX, on both models [M] ([AE_trall/xsubgpp.out](../../../evidence/AE_trall/xsubgpp.out), [AE_trall/xsubgpp2.out](../../../evidence/AE_trall/xsubgpp2.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
-
-## Open (not measured)
+### Open (not measured)
 
 The sets [PG], [LG], [LN], [MD], [SN] and [R9] are defined on [the concept page](../concepts/graphics-cursor.md#shared-measurement-setup-every-pages-matrix-assumes-it).
 
@@ -112,11 +127,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | GP-17 | the GP-01, GP-03, GP-12 and GP-16 inputs | called at the main-ROM GRPPRT ($008D) | the main entry: forwards in 5-8 (`*2`), reads LOGOPR ("0 to 8"), and in SCREEN 2-4 draws the MSX1 way | — | — | — |
 | GP-18 | A 'A' | SCREEN 2 / 4 with R#25 CMD set and clear; R#26 / R#27 (horizontal scroll) non-zero | the MSX2+ sub-ROM's drawing outside 5-8, and whether scroll offsets enter the position -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 
-## Related pages
+The runs of C-BIOS: [AE_xsubgpp3_msx2.out](../../../evidence/AE_xsubgpp3_msx2.out).
 
-[The concept page](../concepts/graphics-cursor.md); the MSX1 [GRPPRT](../../bios/GRPPRT.md);
-[SETC](SETC.md), [MAPXYC](MAPXYC.md), [NVBXLN](NVBXLN.md) (the other LOGOPR readers).
-
-## Tests that cover it
-
-`make msx2stage-acceptance` (xsubgpp, xsubgpp2, xsubgpp3, xsc10).
+The test is `make msx2stage-acceptance`.
