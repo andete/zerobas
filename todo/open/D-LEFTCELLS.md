@@ -6,10 +6,11 @@
       📏 **MEASURED 2026-12-28** (evidence/statesweep.py with the group "working memory while an expression or a name is read" compared too; 255
       statements on the MSX1): most cells of that group differ often (`TEMP3` 193 statements, `CONTXT` 166, `CONSAV` 130, `CONLO` 124: the
       crunched constant and the cursor, which ours has in registers). These differ in a few:
-      - `ENDFOR` 1: `FOR` leaves the place behind it there.
-      - `SAVTXT` 10: after an error and `RESUME NEXT` it is the place where the program goes on; ours still has the `RESUME`.
-      - `TEMPPT` 16: a string's temporary goes at the assignment; ours drops it at the next statement.
       - `VALTYP` 14: 3 after a number was printed (its text is a string in hand), 2 after `ON n GOTO`, 8 after `FOR I=1 TO 2`.
       - `DORES` 5: the last operator's number; `$F7F5`, a byte of a product.
       - `DIMFLG` 4, `FLKINP` 1, `SWPTMP` 1 (the first value of a `SWAP`), `PRMFLG`, `PRMLN2`, `TEMP8`, `TEMP9` 1 each.
+      ✅ DONE 2026-12-28: `ENDFOR` (the place behind a `FOR`) and `TEMPPT` (a string's temporary goes at the assignment, and the format's at the end of a
+      `PRINT USING`); both are compared now, on four generations.
+      ⏸️ `SAVTXT` stays as it is: when an error handler begins, the originals still name the statement that failed and ours the handler's line. An
+      error or a `STOP` in the handler's first statement and `CONT` after it give the same on three originals and ours.
       ➡️ **TO DO:** per cell: write it where the originals do, take it out of `SKIP` in evidence/statesweep_cases.py, and record again.

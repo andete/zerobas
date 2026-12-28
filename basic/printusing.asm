@@ -297,9 +297,11 @@ pu_last:                                        ; no value left: [the format][st
                 pop     af
                 or      a
                 jp      z,req_operand           ; there was none at all
-                pop     de
                 dec     a
                 call    z,print_crlf
+                ex      (sp),hl
+                call    str_drop                ; the format's temporary goes
+                pop     hl
                 jp      exp_done
 
 ; Z: the statement ends at HL.

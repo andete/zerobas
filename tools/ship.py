@@ -14,6 +14,7 @@ goes red, the next commit repairs it.
 A commit that changes a file the disk ROM's pages link to is followed by a second one that renews those links."""
 import argparse
 import os
+import json
 import subprocess
 import sys
 
@@ -31,14 +32,27 @@ def git(*args, check=True):
 
 
 def last_run():
-    """One line about GitHub's last run on main; it never stops a push."""
-    q = ".[0]|[.databaseId,.status,.conclusion,.displayTitle]|map(tostring)|join(\"  \")"
+    """GitHub's newest run on main and, when that one is not done, the newest finished one; it never stops a push."""
+    fields = "databaseId,status,conclusion,displayTitle"
     try:
-        r = subprocess.run(["gh", "run", "list", "--branch", "main", "--limit", "1", "--json",
-                            "databaseId,status,conclusion,displayTitle", "--jq", q], cwd=ROOT, capture_output=True, text=True, timeout=30)
-        return r.stdout.strip() or "unknown"
-    except (OSError, subprocess.TimeoutExpired):
+        r = subprocess.run(["gh", "run", "list", "--branch", "main", "--limit", "12", "--json", fields],
+                           cwd=ROOT, capture_output=True, text=True, timeout=30)
+        return run_lines(json.loads(r.stdout or "[]"))
+    except (OSError, ValueError, subprocess.TimeoutExpired):
         return "unknown"
+
+
+def run_lines(runs):
+    """The text for last_run: a finished run that is not green says so, with how many before it were not either."""
+    if not runs:
+        return "unknown"
+    done = [r for r in runs if r["status"] == "completed"]
+    out = [] if done and done[0] is runs[0] else [f"{runs[0]['databaseId']}  {runs[0]['status']}  {runs[0]['displayTitle']}"]
+    if not done:
+        return out[0] + "\n  none finished lately"
+    bad = next((i for i, r in enumerate(done) if r["conclusion"] == "success"), len(done))
+    word = "green" if not bad else f"🔴 NOT GREEN ({done[0]['conclusion']}), {bad} in a row: gh run view {done[0]['databaseId']} --log-failed"
+    return "\n  ".join([*out, f"last finished: {done[0]['databaseId']}  {done[0]['displayTitle']}: {word}"])
 
 
 def commit(*message):

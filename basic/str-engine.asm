@@ -75,12 +75,10 @@ let_ref_at:
                 ldir
                 ret
 lra_copy:
-                ld      bc,(TEMPPT)
-                push    bc
+                push    hl
                 call    str_store
                 pop     hl
-                ld      (TEMPPT),hl         ; the string's temporary goes
-                ret
+                jp      str_drop            ; the string's temporary goes
 
 ; ===========================================================================
 ; Shared low-region helpers. Page 1 reaches them by ordinary in-slot call (page 1 and

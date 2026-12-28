@@ -65,6 +65,7 @@ ex_for:
                 pop     de                  ; the way back: the frame stands in its place
                 push    hl
                 call    skip_stmt_tail
+                ld      (ENDFOR),hl
                 ex      (sp),hl             ; [the body]
                 ld      de,(CURLIN)
                 push    de                  ; [its line]

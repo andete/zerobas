@@ -1012,10 +1012,6 @@ DISK_FCB_NAME   equ     DISK_FCB + 1    ; DISK-ONLY: +1..+11: 8.3 name field (11
 DISKSLOT        equ     $FB22   ; disk ROM slot id for CALSLT (1)
 DISKSLOT_OK     equ     $FB21   ; nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran)
                                 ; the reference's DRVINF (drive count; every reader tests nonzero)
-; BSAVE/BLOAD ",S" VRAM select; dead outside a BSAVE/BLOAD. 1 = ",S" was given: the
-; data bytes stream to/from VRAM (RDVRM/WRTVRM) instead of RAM, and the $FE header
-; start/end/exec are VRAM addresses. Cleared at the top of every BSAVE/BLOAD parse.
-VRAM_FLAG       equ     $F664   ; 1 = ",S" VRAM save/load (1) -- published DORES, idle
 SCAN_K          equ     FILNAM+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it
 ; Disk BASIC FILES scratch; dead outside a FILES listing. The disk ROM's own cell, inside
 ; its claim: under MS-BASIC the selector must not sit in a system variable ($FCAC is

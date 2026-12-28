@@ -33,6 +33,14 @@ def refusal(name):
 check("runs on GitHub" in refusal(local_run.ci_suites()[0]), "a suite of ci.yml is refused")
 check("is not in" in refusal("no-such-acceptance"), "an unknown suite is refused")
 check(refusal(local_run.local_suites()[0][0]) == "started", "a suite of tests/local-suites.txt is started")
+def run(status, conclusion=None):
+    return {"databaseId": 7, "status": status, "conclusion": conclusion, "displayTitle": "x"}
+
+
+busy, bad, good = run("in_progress"), run("completed", "failure"), run("completed", "success")
+check("NOT GREEN (failure), 2 in a row" in ship.run_lines([busy, bad, bad, good]), "a red run is named behind one that is not done")
+check(ship.run_lines([good, bad]).endswith("green") and "NOT" not in ship.run_lines([good, bad]), "a green one is green whatever came before")
+check("none finished" in ship.run_lines([busy]) and ship.run_lines([]) == "unknown", "no finished run, no run")
 DIFF = "+++ b/one.md\n+a secret line\n+++ b/two.md\n-a secret line\n+an open line\n"
 check(W.hits(DIFF, re.compile("secret")) == ["one.md"], "a private word counts in an added line only, and names its file")
 sys.exit(1 if fails else 0)
