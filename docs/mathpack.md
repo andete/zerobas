@@ -106,7 +106,7 @@ same time, except that `^` calls LOG and EXP, and it keeps its own value in `MAT
 | `MATH_A` | `FOUTBUF+8` | 8 | the reduced argument |
 | `MATH_X` | `FOUTBUF+16` | 8 | TAN's other half; `^`'s `y` while LOG runs |
 | `MATH_N` | `FPD_N+12` | 2 | `^`'s `n`; the argument's sign in ATN |
-| `MATH_J` | `FPD_N+14` | 1 | half of SQR's scale; the sign of `^`'s `y`; the coefficients left in a polynomial |
+| `MATH_J` | `FPD_N+14` | 1 | half of SQR's scale; the coefficients left in a polynomial |
 
 ## 3. SQR and ATN
 
@@ -181,7 +181,7 @@ the worst 3.1; the VG-8020's are 1.7 and 5.0.
 1. `y = 0`: result 1.0, including `0^0`.
 2. `x = 0`: `y > 0` gives 0 (also for fractional `y`); `y < 0` is `Division by zero`, raised at once.
 3. `y` integer-valued and `-32768 <= y <= 32767`: the integer path. `fp_trunc` says whether `y` has a fraction,
-   `domain_convert_core` whether it fits. `n := |y|` goes to `MATH_N`, the sign to `MATH_J`.
+   `domain_convert_core` whether it fits. `n := |y|` goes to `MATH_N`, and `n` with its sign to the published `TEMP8`, as on the references.
 4. Otherwise (fractional `y`, or integer-valued outside int16): `x < 0` is `Illegal function call` (raised at once),
    `x > 0` runs the fractional path.
 
