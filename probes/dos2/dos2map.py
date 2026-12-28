@@ -121,7 +121,7 @@ def run(args):
     open(dsk + ".prog", "wb").write(prog[7:])
     load = RAM % {"prog": dsk + ".prog"} if any(a.startswith("zerobas_MSX") and not a.endswith("_DISK") for a in args) else DISK % {"dsk": dsk}
     open(tcl, "w").write(omsx_repl.key_proc() + TCL % dict(s, out=out, load=load, reclen=s["recend"] - s["rec"]))
-    p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
+    p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, "-command", "set renderer none", "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=150)
     raw = open(out).read().splitlines() if os.path.exists(out) else []
     lines = []

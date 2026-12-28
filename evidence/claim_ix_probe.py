@@ -50,6 +50,6 @@ after time 25 exit
         cmd = ["openmsx", "-machine", m, "-diska", dsk]
         if n:
             cmd += ["-cart", cart(td, n)]
-        cmd += ["-command", "set renderer none; set sound_driver null", "-script", sf]
+        cmd += ["-command", "set renderer none", "-script", sf]
         subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
         print(f"N={n:<3d} {m:28s} " + (open(log).read().strip().replace("\n", " | ") if os.path.exists(log) else "-"))

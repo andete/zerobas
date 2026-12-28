@@ -41,7 +41,7 @@ def cartridge():
 
 
 TCL = r"""
-set renderer none; set sound_driver null; set throttle off
+set renderer none; set throttle off
 set f [open {%(out)s} w]; set hooks {}
 foreach {a v} {26 10 27 0 28 0 29 0 30 14 31 1 32 1 33 7 34 5 35 3 36 1 37 0 38 0} {
   catch {debug write {Real time clock SRAM} $a $v} }

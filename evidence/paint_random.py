@@ -24,7 +24,7 @@ def run(a):
     i,m=a; f=f"{t}/shot_{i}_{m}.bin"
     mode,bg,s,p=case(i)
     L=["SCREEN0:WIDTH39:KEYOFF",f"10 COLOR15,{bg}:SCREEN{mode}:POKE&HE001,0",f"20 {s}",f"30 {p}","40 POKE&HE001,9:GOTO40","RUN"]
-    o='set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; set power on\nafter realtime 55 exit\nset ::t 9\n'
+    o='set save_settings_on_exit false; set renderer none; set throttle off; set power on\nafter realtime 55 exit\nset ::t 9\n'
     for l in L:
         o+="after time $::t [list type \"%s\"]; after time [expr {$::t+%g}] [list type \"\\r\"]; incr ::t %d\n"%(l,len(l)/14+1,int(len(l)/14)+3)
     # done, or 150 s of the machine's time later

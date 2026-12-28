@@ -140,7 +140,7 @@ def run(machine, dsk, seq, td, tag):
                f"puts $f [debug read memory 0xF3B0]; close $f; exit }}")
     script = os.path.join(td, f"s_{tag}.tcl")
     open(script, "w").write("\n".join(tcl) + "\n")
-    cmd = [OMSX, "-machine", machine, "-diska", dsk, "-command", "set renderer none; set sound_driver null",
+    cmd = [OMSX, "-machine", machine, "-diska", dsk, "-command", "set renderer none",
            "-script", script]
     p = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          start_new_session=True)

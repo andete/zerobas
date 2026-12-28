@@ -24,7 +24,7 @@ CLS|BEEP|KEY ON|SET ADJUST(0,0)|SET ADJUST(99,0)|GET DATE A$|GET TIME A""".repla
 def run(machine):
     td = tempfile.mkdtemp(); out = os.path.join(td, "o")
     lines = " ".join(("SCREEN 0:OUT 46,1:" + s + ":OUT 46,0").encode().hex() for s in TESTS)
-    tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 100 exit
+    tcl = f'''set save_settings_on_exit false; set renderer none; set throttle off; after realtime 100 exit
 set L {{{lines}}}; set o [open {{{out}}} w]; set i -1; set on 0; set buf {{}}; set n 0; set rb {{}}
 proc h2 {{a k}} {{ set r ""; for {{set j 0}} {{$j<$k}} {{incr j}} {{append r [format %02X [peek [expr {{($a+$j)&65535}}]]]}}; return $r }}
 proc st {{k}} {{ set r {{}}; for {{set j 0}} {{$j<$k}} {{incr j}} {{lappend r [format %04X [peek16 [expr {{([reg sp]+2*$j)&65535}}]]]}}; join $r " " }}

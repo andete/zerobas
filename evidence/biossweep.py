@@ -35,7 +35,6 @@ STUB = bytes.fromhex("F3 32F0C0 31A0C0 F1C1D1E1DDE1FDE1 3100C7 F3 CD0000 32F1C0 
 TCL = r"""
 set save_settings_on_exit false
 set renderer none
-set sound_driver null
 set throttle off
 set ::o [open {@D@/o} w]
 set ::cases {@CASES@}

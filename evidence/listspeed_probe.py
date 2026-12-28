@@ -22,7 +22,7 @@ import omsx_repl  # noqa: E402
 LINES = ["10 A=1", "20 FORI=1TO10:PRINTI;:NEXT", "30 IFA=1THEN10ELSEGOSUB20", "40 XSWAPYVAL=LONGNAME+OTHERNAME", "50 A=1.234567:B=2.5E10:C=1234567#",
          "60 A=&H1234:B=&O17:C=200:D=30000", "70 A$=LEFT$(MID$(B$,1,2),1)+RIGHT$(C$,2)", "80 VPOKEVPEEK(1),PEEK(2):OUT1,INP(2)", "90 REMTHE QUICK BROWN FOX JUMPS",
          "100 DATA1,2,3,4,5,6,7,8,9,10,11,12", "110 TROFF:TRON:SWAPA,B:WIDTH37:WAIT1,2"]
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; fconfigure $f -buffering line; set t0 0
 debug set_watchpoint write_mem 0xF3FA {} {set t0 [machine_info time]}
 debug set_bp 0xFF0C {} {if {$t0 != 0} {puts $f [format "T %%.2f" [expr {([machine_info time]-$t0)*1000}]]; set t0 0}}

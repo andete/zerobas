@@ -195,7 +195,7 @@ def boot(disk, ext=None):
             cmd += ["-diska", shutil.copy(DISK, td)]
         if ext:
             cmd += ["-ext", ext]
-        cmd += ["-command", "set renderer none; set sound_driver null", "-script", tcl]
+        cmd += ["-command", "set renderer none", "-script", tcl]
         env = dict(os.environ, OPENMSX_HOME=os.path.join(td, "home"), OPENMSX_USER_DATA=str(openmsx_paths.find_user_share()))
         subprocess.run(omsx_preflight.guarded(cmd), env=env, capture_output=True, text=True, timeout=300)
         return open(out).read().strip() if os.path.exists(out) else ""

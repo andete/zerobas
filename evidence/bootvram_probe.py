@@ -37,7 +37,7 @@ def one(tmp, machine):
     read = ("debug read_block {physical VRAM} 0x8000 0x8001" if machine not in MSX1 else "debug read_block VRAM 0x2020 0x7E0")
     slide = "" if machine in MSX1 else "if {([vdpreg 25] & 3) == 3} { set ::slide 1 }"
     with open(script, "w") as f:
-        f.write(f"""set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+        f.write(f"""set save_settings_on_exit false; set renderer none; set throttle off
 set logo 0; set first 0; set slide 0
 proc look {{}} {{ if {{[vdpreg 0] & 0x0E}} {{ set ::logo 1 }}; {slide}; after time 0.05 look }}
 after time 0.2 look

@@ -37,7 +37,7 @@ def one(tmp, row):
     base = os.path.join(tmp, machine)
     shutil.copy(os.path.join(ROOT, "disk", "empty720.dsk"), base + ".dsk")
     with open(base + ".tcl", "w") as f:
-        f.write('set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off\nset r ""\n'
+        f.write('set save_settings_on_exit false; set renderer none; set throttle off\nset r ""\n'
                 'proc hk {} { append ::r [format "C=%02X word=%02X; " [reg C] [peek [expr {[reg SP]+5}]]] }\n')
         for i, line in enumerate(LINES):
             text = line.replace('"', '\\"').replace("$", "\\$")

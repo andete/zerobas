@@ -33,7 +33,7 @@ CASES = {
     "doubles": "1F41100000000000002C1F46123456789012342C1F4E123456789012342C1F4F123456789012342C1F00000000000000002C1F3F10000000000000",
     "a number behind a name": "41114112", "a keyword behind a name": "4191428941",
 }
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; set on 0
 debug set_bp 0xFDA4 {} {if {$on} {puts -nonewline $f [format "%%02X" [reg a]]}}
 proc w {a} {expr {[peek $a]+256*[peek [expr {$a+1}]]}}

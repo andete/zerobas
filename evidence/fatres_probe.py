@@ -46,7 +46,7 @@ def run(machine, ctrl, tag):
     open(tcl, "w").write(TCL.replace("{OUT}", out).replace("KEYPROC", key_proc()).replace("CTRLHOLD", hold))
     fat_before = fat_of(dsk)
     subprocess.run(omsx_preflight.guarded([rp.OMSX, "-machine", machine, "-command",
-                   "set renderer none; set sound_driver null", "-script", tcl, "-diska", dsk]),
+                   "set renderer none", "-script", tcl, "-diska", dsk]),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
     fat_after = fat_of(dsk)
     himem = open(out + ".himem").read().strip()

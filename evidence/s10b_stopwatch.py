@@ -39,7 +39,7 @@ after time 400 {{ set s ""; for {{set i 0}} {{$i < 960}} {{incr i}} {{ set c [de
 '''
     tf = os.path.join(S, f"dw_{tag}.tcl"); open(tf, "w").write(tcl)
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-diska", dsk, "-command",
-                    "set renderer none; set sound_driver null; set save_settings_on_exit false", "-script", tf]),
+                    "set renderer none; set save_settings_on_exit false", "-script", tf]),
                    capture_output=True, timeout=900)
     print(f"{tag}: {open(out).read().strip() if os.path.exists(out) else 'no reading'} s for 4200 B", flush=True)
 which = sys.argv[1:] or ["new", "app", "cf"]

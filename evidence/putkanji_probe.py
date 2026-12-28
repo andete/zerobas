@@ -133,7 +133,7 @@ def part(job):
             keys = [b[i:i + 30] for b in ((x.replace("%s", case) + "\r").encode() for x in PROG) for i in range(0, len(b), 30)]
             f.write("lappend ::c {" + " ".join("{" + " ".join(map(str, k)) + "}" for k in keys) + "}\n")
         f.write(TCL % (out, st, st))
-    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script], out, 200)
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-script", script], out, 200)
     got = []
     for line in text.splitlines():
         b, n = line.split()

@@ -25,7 +25,7 @@ TYPED = {3: "9\r", 4: "7,KL\r", 5: '"M,N" \r', 6: "O,P\r"}   # behind which stat
 
 def run(m):
     td = tempfile.mkdtemp(); out = td + "/o"
-    s = [f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 60 exit
+    s = [f'''set save_settings_on_exit false; set renderer none; set throttle off; after realtime 60 exit
 set o [open {{{out}}} w]; fconfigure $o -buffering line; set n 0
 cassetteplayer new {{{td}/t.wav}}
 proc hit {{}} {{ set h ""; for {{set k 0xF55D}} {{$k<0xF56D}} {{incr k}} {{ append h [format "%02x " [peek $k]] }}

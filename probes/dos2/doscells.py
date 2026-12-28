@@ -136,7 +136,7 @@ def run(args, tcl=TCL):
         e.d.fat12_add(img, "DATA", "TXT", bytes(i // 128 & 255 for i in range(SIZE)))
         open(p("d.dsk"), "wb").write(img)
         open(p("t.tcl"), "w").write(tcl % dict(sym, out=p("o"), spans=" ".join(f"{lo} {hi - lo + 1}" for lo, hi in SPANS)))
-        r = subprocess.run(e.d.omsx_preflight.guarded([e.d.omsx_preflight.find_omsx(), *args, "-diska", p("d.dsk"), "-command", "set renderer none; set sound_driver null",
+        r = subprocess.run(e.d.omsx_preflight.guarded([e.d.omsx_preflight.find_omsx(), *args, "-diska", p("d.dsk"), "-command", "set renderer none",
                                                      "-script", p("t.tcl")]), capture_output=True, timeout=110)
         return open(p("o")).read().splitlines() if os.path.exists(p("o")) else [r.stderr.decode()]
 

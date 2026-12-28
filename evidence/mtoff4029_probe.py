@@ -37,7 +37,7 @@ def one(tmp, machine, ix, disk):
     t = BOOT.get(machine, 20)
     pokes = "; ".join(f"poke 0x{0xD000 + i:X} 0x{x:02X}" for i, x in enumerate(c))
     with open(script, "w") as f:
-        f.write(f"""set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+        f.write(f"""set save_settings_on_exit false; set renderer none; set throttle off
 set f [open {{{out}}} w]
 set at 0; set in 0
 trace add variable ::led_FDD write lamp

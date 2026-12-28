@@ -87,7 +87,7 @@ def reference_screen(tmp, name, files, secs):
         open(os.path.join(d, f), "wb").write(data)
     tcl = d + ".tcl"
     open(tcl, "w").write(
-        "set renderer none; set sound_driver null; set throttle off; set power on\n"
+        "set renderer none; set throttle off; set power on\n"
         f"after time {secs} {{set o {{}}; for {{set i 0}} {{$i<960}} {{incr i}} "
         "{append o [format %02X [debug read VRAM $i]]}; puts stderr \"SCR $o\"; exit}\n")
     env = {k: v for k, v in os.environ.items() if k != "OPENMSX_USER_DATA"}

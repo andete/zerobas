@@ -97,7 +97,7 @@ def run(name):
             extra += ["-disk" + letter, p]
     held = "" if not key else "keymatrixdown %d %d\nafter time 14 {keymatrixup %d %d}" % (KEY[key] * 2)
     open(tcl, "w").write(omsx_repl.key_proc() + TCL % {"out": out, "key": held, "end": 32 if b else 25, "typed": 'after time 24 {__key "FILES\\"B:\\"\\r"}' if b else ""})
-    p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, *extra, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
+    p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, *extra, "-command", "set renderer none", "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=150)
     return [x.rstrip("\n") for x in open(out)] if os.path.exists(out) else ["(nothing) " + p.stderr.decode(errors="replace")[-300:]]
 

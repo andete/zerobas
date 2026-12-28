@@ -75,7 +75,7 @@ def run(row):
         for f, text in FILES.items():
             fat12_add(img, f, "BAS", text)
         open(dsk, "wb").write(img)
-        s = "set renderer none; set sound_driver null; set throttle off\n" + omsx_repl.key_proc() + "diska {%s}\n" % dsk
+        s = "set renderer none; set throttle off\n" + omsx_repl.key_proc() + "diska {%s}\n" % dsk
         if junk:        # at our INIT: the hooks as a BIOS without them leaves them
             init = open(os.path.join(ROOT, "build", "disk.rom"), "rb").read()[2:4]
             s += ("debug set_bp 0x%04X {[pc_in_slot 1]} { if {![info exists ::junk]} { set ::junk 1\n" % (init[0] | init[1] << 8) +

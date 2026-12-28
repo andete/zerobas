@@ -39,7 +39,7 @@ def run(row):
         img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
         fat12_add(img, "BUILT-IN", "TXT", b"hello\r\n\x1a")
         open(dsk, "wb").write(img)
-        s = "set renderer none; set sound_driver null; set throttle off\n" + omsx_repl.key_proc() + "diska {%s}\n" % dsk
+        s = "set renderer none; set throttle off\n" + omsx_repl.key_proc() + "diska {%s}\n" % dsk
         s += "proc h {a n} { binary scan [debug read_block memory $a $n] H* x; return $x }\n"
         s += 'after time %d {set ::cells "DRVTBL [h 0xFB21 8] DRVINT [h 0xFB29 12] HIMEM [h 0xFC4B 1][h 0xFC4A 1]"}\n' % (START - 1)
         for i, k in enumerate(commands):

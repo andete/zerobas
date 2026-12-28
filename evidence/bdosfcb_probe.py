@@ -96,7 +96,7 @@ def run(mkey, img):
                '  puts $f "$flag $v"\n  close $f\n  exit\n}\n')
         open(os.path.join(td, "s.tcl"), "w").write(tcl)
         subprocess.run(omsx_preflight.guarded(["/opt/homebrew/bin/openmsx", "-machine", machine] + extra +
-                       ["-diska", dsk, "-command", "set renderer none; set sound_driver null",
+                       ["-diska", dsk, "-command", "set renderer none",
                         "-script", os.path.join(td, "s.tcl")]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
         if not os.path.exists(out):

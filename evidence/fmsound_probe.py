@@ -85,7 +85,7 @@ def part(job):
             f.write("lappend ::c {" + " ".join("{" + " ".join(map(str, k)) + "}" for k in keys) + "}\n")
         f.write(TCL % (out, st, st))
     name, _, ext = machine.partition("+")
-    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", name, *(["-ext", ext] if ext else []), "-command", "set renderer none; set sound_driver null",
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", name, *(["-ext", ext] if ext else []), "-command", "set renderer none",
                                  "-script", script], out, 200)
     return [b.split("\n") for b in text.split("@@\n")[:-1]]
 

@@ -35,7 +35,7 @@ def one(tmp, machine, baud):
     base = os.path.join(tmp, f"{machine}_{baud}")
     text = COMMANDS[baud].replace('"', '\\"')
     with open(base + ".tcl", "w") as f:
-        f.write(f"""set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+        f.write(f"""set save_settings_on_exit false; set renderer none; set throttle off
 set lf [open {{{base}.log}} w]; fconfigure $lf -buffering full
 proc pw {{p}} {{ puts $::lf "[format %.9f [machine_info time]] $p $::wp_last_value" }}
 after time 8 {{ type "10 PRINT\\"HELLO\\"\\r" }}

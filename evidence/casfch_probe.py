@@ -158,7 +158,7 @@ def run(machine, cap=40.0, timeout=150.0):
     tape = os.path.join(tmp, "d.cas")
     open(tape, "wb").write(build_ascii_cas("D", ["HELLO"]))
     out = os.path.join(tmp, "o.txt")
-    tcl = (f"set throttle off\nset renderer none\nset sound_driver null\n"
+    tcl = (f"set throttle off\nset renderer none\n"
            f"proc cap {{}} {{ set f [open {{{out}}} w]; "
            f"binary scan [debug read_block {{memory}} 0x{BASE:04X} 18] H* p; "
            f'puts $f "ram=$p"; close $f; exit }}\n'

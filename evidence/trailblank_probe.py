@@ -88,7 +88,7 @@ def run(machine, needs_disk, cap=34.0, timeout=150.0):
     else:
         typing = ('after time 6 { type "LOAD\\"CAS:T\\"" }\n'
                   'after time 8 { type "\\r" }\n')
-    tcl = (f"set throttle off\nset renderer none\nset sound_driver null\n"
+    tcl = (f"set throttle off\nset renderer none\n"
            f"{typing}"
            f"proc cap {{}} {{ set f [open {{{out}}} w]; "
            f"binary scan [debug read_block {{memory}} 0x{TXTBASE:04X} {NBYTES}] H* p; "

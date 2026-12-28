@@ -103,7 +103,7 @@ def part(job):
             keys = [b[i:i + 30] for b in ((x + "\r").encode() for x in lines) for i in range(0, len(b), 30)]
             f.write("lappend ::c {" + " ".join("{" + " ".join(map(str, k)) + "}" for k in keys) + "}\n")
         f.write(TCL % (out, st, st))
-    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script], out, 300)
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-script", script], out, 300)
     got = []
     for (name, labels, _), row in zip(progs, [x for x in text.split("\n") if x.startswith("R")]):
         b, r, i = bytes.fromhex(row[1:]), [], 0

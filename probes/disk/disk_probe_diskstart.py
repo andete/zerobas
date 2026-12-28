@@ -69,7 +69,7 @@ def start(job):
         with open(tcl, "w") as f:
             f.write(TCL.replace("@OUT@", out))
         cmd = [omsx_preflight.find_omsx(), "-machine", machine] + (["-diska", dsk] if code else []) + [
-            "-command", "set renderer none; set sound_driver null", "-script", tcl]
+            "-command", "set renderer none", "-script", tcl]
         subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
         lines = open(out).read().splitlines() if os.path.exists(out) else []
     if len(lines) != 3:

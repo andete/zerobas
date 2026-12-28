@@ -10,50 +10,27 @@ KILL, FILES and the first name of NAME and COPY refuse the name of a device BASI
 (Bad file name). The turbo R knows CAS:, though it has no cassette. NAME looks for its first file before the second name: 70 without a disk. FIELD on such a device's file is 5 whatever
 its mode. CLEAN-ROOM: typed programs in, the text screen out.
 """
-import concurrent.futures, os, subprocess, sys, tempfile
+import concurrent.futures, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "probes", "lib")]
-import omsx_preflight  # noqa: E402
-import omsx_repl  # noqa: E402
-import probe_tmp  # noqa: E402,F401
+import msxrun  # noqa: E402
 OUT = os.path.join(ROOT, "evidence", "diskdevname_probe.out")
 REFS = ["REF_VG_8020_NMS_1200", "National_CF-3300", "Sony_HB-F700P", "Panasonic_FS-A1GT"]
 NAMES = ["CAS:P", "CAS:", "GRP:P", "LPT:", "crt:x", ":P", "P:", "AB:P", "XYZW:P", "LONGNAME:P", "LONGNAMEX:P", "A.B:P", "C:P", "1:P", "A:B:C", "AB?:P", "CA S:P", " :P",
          "P:Q.R", "CAS", "A:CAS:X", ""]
 STATEMENTS = ['KILL"%s"', 'FILES"%s"', 'NAME"%s" AS "Q"', 'NAME"P" AS "%s"', 'COPY"%s" TO "Q"']
 FIELDS = ['10 MAXFILES=3:ON ERROR GOTO 90:OPEN"CRT:" FOR OUTPUT AS #1:OPEN"GRP:" AS #2:OPEN"LPT:" FOR OUTPUT AS #3', "20 FIELD#1,2 AS A$", "30 FIELD#2,2 AS A$", "40 FIELD#3,2 AS A$", "50 END",
-          "90 PRINT ERR;:RESUME NEXT", "CLS:RUN"]
-CASES = [(s, ["10 ON ERROR GOTO 90:GOTO 100", "90 PRINT ERR;:RESUME NEXT"] + [f"{100 + 10 * i} {s % n}" for i, n in enumerate(NAMES)] + ["CLS:RUN"]) for s in STATEMENTS] + [("FIELD", FIELDS)]
+          "90 PRINT ERR;:RESUME NEXT"]
+CASES = [(s, ["10 ON ERROR GOTO 90:GOTO 100", "90 PRINT ERR;:RESUME NEXT"] + [f"{100 + 10 * i} {s % n}" for i, n in enumerate(NAMES)]) for s in STATEMENTS] + [("FIELD", FIELDS)]
 
 
 def run(job):
     machine, i = job
-    td = tempfile.mkdtemp(prefix="diskdevname_")
-    out, tcl = os.path.join(td, "o"), os.path.join(td, "s.tcl")
-    keys = []
-    for ln in CASES[i][1]:
-        b = (ln + "\r").encode()
-        keys += [b[k:k + 30] for k in range(0, len(b), 30)]
-    with open(tcl, "w") as f:
-        f.write("set throttle off\nset ::k {" + " ".join("{" + " ".join(map(str, x)) + "}" for x in keys) + "}\n" + omsx_repl.key_proc() + f"set ::out {{{out}}}\n" + """
-proc __put {b} { set s {}; foreach c $b { append s [format %c $c] }; __key $s }
-proc __empty {} { expr {[debug read memory 0xF3F8]==[debug read memory 0xF3FA] && [debug read memory 0xF3F9]==[debug read memory 0xF3FB]} }
-proc __go {k} {
-  if {$k >= [llength $::k]} { after time 45 __cap; return }
-  if {![__empty]} { after time 0.1 "__go $k"; return }
-  __put [lindex $::k $k]; after time 0.35 "__go [expr {$k+1}]" }
-proc __cap {} { set f [open $::out w]; puts $f [get_screen]; close $f; exit }
-after time 13 {__key "\\r"}
-after time 17 {__key "SCREEN 0:WIDTH 40:KEY OFF:CLS\\r"}
-after time 19 {__go 0}
-""")
-    try:
-        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=55)
-    except subprocess.TimeoutExpired:
-        print(f"{machine}: stopped after 55 s, incomplete", file=sys.stderr)
-    t = open(out, encoding="utf-8", errors="replace").read().split() if os.path.exists(out) else ["(nothing)"]
-    return " ".join(x for x in t if x not in ("Ok", "ZB"))
+    # the program comes from a disk that is gone when it runs; the loop, as some disk ROMs still use what they read from it for a few seconds
+    got = msxrun.session(machine, ["SCREEN 0:WIDTH 40:KEY OFF", 'LOAD"T.BAS"', "!diska eject", "CLS:FORI=0TO5000:NEXT:RUN"], disks={"a": msxrun.disk({"T.BAS": "\n".join(CASES[i][1])})}, silent=60)
+    if len(got.screens) < 4:
+        print(f"{machine}: {got.messages}", file=sys.stderr)
+    return " ".join(x for x in " ".join((got.screens or [["(nothing)"]])[-1]).split() if x not in ("Ok", "ZB"))
 
 
 def main():

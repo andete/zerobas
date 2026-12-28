@@ -41,7 +41,7 @@ ROWS = [("A=" + e) for e in EXPR] + STMT
 KNOWN = {}
 if "zerobas_MSX2_EU" in sys.argv:               # these two run in the sub-ROM: D-FRESUB
     KNOWN = {"VPOKEFRE(0)*0,0": 30, "COLORFRE(0)*0+15": 36}
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; fconfigure $f -buffering line; set on 0
 debug set_bp 0xE000 {} {if {$on} {puts $f "S [reg SP]"}}
 """

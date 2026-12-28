@@ -35,7 +35,7 @@ NAMES = ['"a"', '"ABCDEFGHI"', '"A.B"', '"A.BCDE"', '"ABCDEFGH.IJK"', '"ABCDEFGH
 # names without a device in front of the `:`: ours leaves one character in PROCNM where the references leave two or none, and our disk
 # ROM calls the second a drive (62)
 KNOWN = ('":A"', '"::"')
-HEAD = """set renderer none; set sound_driver null; set throttle off
+HEAD = """set renderer none; set throttle off
 set f [open {%s} w]; fconfigure $f -buffering line; set log {}; set r {}; set on 0
 proc nm {} {set s {}; for {set i 0} {$i<11} {incr i} {set b [debug read memory [expr {0xF866+$i}]]
  if {$b==0xAA} {append s --} elseif {$b>32&&$b<127} {append s [format { %%c} $b]} else {append s [format %%02X $b]}}

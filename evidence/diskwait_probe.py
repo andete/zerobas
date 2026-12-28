@@ -39,7 +39,7 @@ def run(m):
     d = tempfile.mkdtemp(prefix="dwait_")
     o, img = d + "/o", omsx_repl.private_image(DISK, "dwait_" + m)
     t = 8.0 if m.startswith("zerobas") else 21.0
-    s = ["set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off", f"set f [open {{{o}}} w]; fconfigure $f -buffering line",
+    s = ["set save_settings_on_exit false; set renderer none; set throttle off", f"set f [open {{{o}}} w]; fconfigure $f -buffering line",
          omsx_repl.key_proc(), TCL.replace("@B@", "0x7FB" if m.startswith("zerobas") or "National" in m else "0x7FF"), 'after time %g {__key "\\r"}' % (t - 3)]
     lines = [f"{n} REM " + "ABCDEFGHIJ" * 18 for n in range(10, 70, 10)] + ['SAVE"T1.BAS"']
     for x in lines:

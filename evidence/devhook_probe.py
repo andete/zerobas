@@ -91,7 +91,7 @@ def run(machine):
             a, code = KINDS[kind]
             f.write("lappend ::c {" + f"{a} {{{code}}} " + " ".join("{" + " ".join(str(b) for b in p) + "}" for x in lines for p in parts(x)) + "}\n")
         f.write(TCL % (out, st, st))
-    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script], out, 140)
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-script", script], out, 140)
     got = []
     for block in re.split(r"@@\d+\n", text)[1:]:
         log, *scr = block.split("\n")

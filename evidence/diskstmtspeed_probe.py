@@ -34,7 +34,7 @@ N={20:"SAVE tokens",21:"SAVE ,A",22:"LOAD tokens",23:"LOAD ,A",2:"PRINT# 60 line
 def run(mk):
     m,k=mk
     d=tempfile.mkdtemp(prefix="dsk_"); o=d+"/o"; img=omsx_repl.private_image(os.path.join(HERE, "..", "disk", "test720.dsk"),"sp_"+m+str(k))
-    s=["set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false",f"set f [open {{{o}}} w]; fconfigure $f -buffering line",omsx_repl.key_proc(),"proc mk {} { puts $::f \"$::wp_last_value [machine_info time]\"; set ::arm 1 }","set ::arm 0; debug set_bp 0xFDC2 {$::arm} { puts $::f \"99 [machine_info time]\"; set ::arm 0 }"]
+    s=["set renderer none; set throttle off; set save_settings_on_exit false",f"set f [open {{{o}}} w]; fconfigure $f -buffering line",omsx_repl.key_proc(),"proc mk {} { puts $::f \"$::wp_last_value [machine_info time]\"; set ::arm 1 }","set ::arm 0; debug set_bp 0xFDC2 {$::arm} { puts $::f \"99 [machine_info time]\"; set ::arm 0 }"]
     t=9.0 if m.startswith("zerobas") else 20.0
     s.append('after time %g {__key "\\r"}'%(t-3))
     for x in P+["8 FOR J=1 TO %d:NEXT"%(k*13+1)]:

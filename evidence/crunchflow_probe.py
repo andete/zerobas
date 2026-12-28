@@ -26,7 +26,7 @@ AREAS = [("KBUF", 0xF41F, 0xF55C), ("BUF", 0xF55D, 0xF65F), ("cell", 0xF663, 0xF
 CASES = ["PRINT 1", "10 A=1", "20 A=12345", "30 A=1.5:B=2#", "40 A=1E5", "50 A=&HFF:B=&O17", "60 GOTO 10,20", "70 REM ab 1", "80 DATA x,1:A=1", "90 'hi",
          "100 ?ABS(A1)", "110 CALL X(1)", "120 A$=\"x1\"", "130 IFA THEN10ELSE 20", "LIST10", "LIST20", "LIST30", "LIST40", "LIST50", "LIST60", "LIST70",
          "LIST80", "LIST90", "LIST100", "LIST130"]
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; fconfigure $f -buffering line; set on 0
 proc hook {n} {if {$n eq "H.CRUN" || $n eq "H.LIST"} {set ::on 1}
   if {$::on} {puts $::f [format "H %%s A=%%02X BC=%%04X DE=%%04X HL=%%04X" $n [reg a] [reg bc] [reg de] [reg hl]]}}

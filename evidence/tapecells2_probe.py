@@ -45,7 +45,7 @@ def run(a):
     before, after = CASES[name]
     d = tempfile.mkdtemp()
     out, wav = os.path.join(d, "o"), os.path.join(d, "t.wav")
-    s = ["set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false",
+    s = ["set renderer none; set throttle off; set save_settings_on_exit false",
          "set f [open {%s} w]; fconfigure $f -buffering line; set on 0" % out, omsx_repl.key_proc(),
          "debug set_bp 0xFDA4 {} {if {$on && [reg A]>31} {puts -nonewline $f [format %c [reg A]]}}",
          "proc cells {} {global f; %s}" % READ, "after time 2 {cassetteplayer new {%s}}" % wav]

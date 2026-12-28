@@ -5,7 +5,7 @@
 FCB'S RECORD. The CF-3300 takes BDOS SEQWRITE ($15) on an FCB that FOPEN opened and puts the record at
 EX * 128 + CR, keeping the size when the record is inside the file; ours answered $FF there (a global
 "write mode" set only by FMAKE, cleared by FOPEN) and put every record at the size.
-Through $F37D from Disk BASIC (a USR stub per call), on a copy of disk/test720.dsk with A.DAT (4
+Through $F37D from Disk BASIC (a USR stub per call), on a disk with A.DAT (4
 records of 128 B, record k all 'A'+k):
   W1 FOPEN A.DAT, SEQWRITE x2, FCLOSE                   -> "abCD", 512 B
   W2 FMAKE E, FCLOSE, FOPEN E, SEQWRITE x2, FCLOSE      -> "ef", 256 B
@@ -19,20 +19,11 @@ Exit 0 every line as the CF-3300; 1 a difference; 2 no reading.
     python3 -u probes/disk/seqwmode_acceptance.py [--cf]
 """
 import os
-import shutil
-import subprocess
 import sys
-import tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
-import omsx_preflight  # noqa: E402
-import probe_tmp  # noqa: E402
-from disk_probe_bdos import fat12_add  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
+import msxrun  # noqa: E402
 
-OMSX = omsx_preflight.find_omsx()
 PIN = ["[W1 0  0  0  0 CR 2 SZ 512 ]", "[W2 0  0  0  0 CR 2 SZ 256 ]", "[W3 0  0  0  0 CR 1 SZ 128 ]",
        "[W4 0  0  0  0 CR 2 SZ 256 ]", "[F A.DAT  512  abCD]", "[F E.DAT  256  ef]",
        "[F X.DAT  128  x]", "[F Y.DAT  128  y]", "[F Z.DAT  256  zw]"]
@@ -66,41 +57,14 @@ LINES = [
     '550 CLOSE #1:PRINT "[F ";G$;" ";L;" ";S$;"]":RETURN',
     '560 PRINT "[F ";G$;" ERR";ERR;L;S$;"]":RESUME 570',
     '570 CLOSE #1:RETURN',
-    "900 POKE &HD100,F:POKE &HD101,D AND 255:POKE &HD102,INT(D/256) AND 255:Z=USR(0):R=PEEK(&HD103):RETURN",
-    "RUN"]
+    "900 POKE &HD100,F:POKE &HD101,D AND 255:POKE &HD102,INT(D/256) AND 255:Z=USR(0):R=PEEK(&HD103):RETURN"]
 
 
 def run(machine):
-    td = tempfile.mkdtemp(prefix="seqwmode_", dir=probe_tmp.tmp(""))
-    dsk = os.path.join(td, "d.dsk")
-    shutil.copyfile(os.path.join(REPO, "disk", "test720.dsk"), dsk)
-    img = bytearray(open(dsk, "rb").read())
-    fat12_add(img, "A", "DAT", b"".join(bytes([0x41 + k]) * 128 for k in range(4)))
-    open(dsk, "wb").write(img)
-    fl = os.path.join(td, "out.txt")
-    typed = "".join(ln.replace('"', '\\"').replace("$", "\\$").replace("[", "\\[").replace("]", "\\]") + "\\r"
-                    for ln in LINES)
-    tcl = "\n".join([
-        "set throttle off", f"set ::fl [open {{{fl}}} w]",
-        "proc rd16 {a} { expr {[debug read memory $a] + 256*[debug read memory [expr {$a+1}]]} }",
-        "after time 14 { type \"\\r\" }",
-        f"after time 22 {{ type \"{typed}\" }}",
-        "after time 400 { if {[debug read memory 0xFCAF] == 0} {set b [rd16 0xF3B3]; set w 40} else "
-        "{set b [rd16 0xF3BD]; set w 32}; "
-        "binary scan [debug read_block VRAM $b [expr {$w*24}]] H* h; puts $::fl \"SCREEN $w $h\"; close $::fl; exit }"])
-    sf = os.path.join(td, "s.tcl")
-    open(sf, "w").write(tcl)
-    subprocess.run(omsx_preflight.guarded([OMSX, "-machine", machine, "-diska", dsk, "-command",
-                   "set renderer none; set sound_driver null", "-script", sf]),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900)
-    got = []
-    if os.path.exists(fl):
-        for ln in open(fl).read().splitlines():
-            if ln.startswith("SCREEN "):
-                w, b = int(ln.split()[1]), bytes.fromhex(ln.split()[2])
-                txt = "".join(chr(c) if 32 <= c < 127 else " " for c in b)
-                got = [txt[i:i + w].strip() for i in range(0, len(txt), w)]
-    return [r for r in got if r.startswith("[W") or r.startswith("[F")]
+    disk = msxrun.disk({"A.DAT": b"".join(bytes([0x41 + k]) * 128 for k in range(4)), "T.BAS": "\n".join(LINES)})
+    got = msxrun.session(machine, ["SCREEN 0:WIDTH 40:CLS", 'RUN"T.BAS"'], disks={"a": disk}, silent=100, limit=400)
+    print(got.messages if len(got.screens) < 2 else "", end="")
+    return [r.strip() for r in (got.screens or [[]])[-1] if r.strip().startswith(("[W", "[F"))]
 
 
 def main() -> int:

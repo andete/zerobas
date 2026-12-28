@@ -167,7 +167,7 @@ def part(job):
         for n in names:
             f.write("lappend ::c {" + " ".join("{" + " ".join(map(str, k)) + "}" for k in pieces(CASES[n])) + "}\n")
         f.write(TCL % (out, os.path.join(td, "v"), st, t, t + 3, t + 5, st))
-    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script], out, 300)
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-script", script], out, 300)
     got = []
     for i, (n, row) in enumerate(zip(names, [x for x in text.split("\n") if x.startswith("R")])):
         with open(os.path.join(td, f"v{i}"), "rb") as f:
@@ -226,7 +226,7 @@ def speed(machine):
             c = pieces([f"CALL KANJI{m}\r", '10 A$="":FOR I=1 TO 10:A$=A$+CHR$(136)+CHR$(159):NEXT\r', f"20 POKE &HCFFF,1:{SPEED[n]}:POKE &HCFFF,2\r", "RUN\r"])
             f.write("lappend ::c {" + " ".join("{" + " ".join(map(str, k)) + "}" for k in c) + "}\n")
         f.write(STCL % (out, st, t, t + 3, t + 5, st))
-    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script], out, 300)
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-script", script], out, 300)
     return dict(zip(keys, [x[1:] for x in text.split("\n") if x.startswith("R")]))
 
 

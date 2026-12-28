@@ -166,7 +166,7 @@ after time 17 {__key "SCREEN 0:WIDTH 40:KEY OFF:CLS\\r"}
 after time 19 {savestate STATE; __go 0}
 """.replace("STATE", state))
     try:
-        rc = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-cart", crt, "-command", omsx_repl.RELOAD, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
+        rc = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-cart", crt, "-command", omsx_repl.RELOAD, "-command", "set renderer none", "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=90).returncode
     except subprocess.TimeoutExpired:
         rc = "none, stopped after 90 s"

@@ -72,7 +72,7 @@ def answers(machine):
             keys = [b[i:i + 36] for b in ((y + "\r").encode() for y in ("NEW", "CLS:PRINT" + x, "\x1e\x1e\x1e")) for i in range(0, len(b), 36)]
             f.write("lappend ::c {" + " ".join("{" + " ".join(map(str, k)) + "}" for k in keys) + "}\n")
         f.write(TCL % (out, st, t, t + 3, t + 5, st))
-    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script], out, 100)
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-script", script], out, 100)
     r = {}
     for name, row in zip(CASES, [bytes.fromhex(x[1:]) for x in text.split("\n") if x.startswith("R")]):
         n = row[0] + 256 * row[1] - 0x8001              # the line's length

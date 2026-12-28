@@ -689,7 +689,7 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
     open(loose, "wb").write(prog[7:])
     eject = next((i for i, x in enumerate(table) if x[2].get("eject")), -1)
     open(tcl, "w").write(omsx_repl.key_proc() + (TCL_DEVICES if devices else TCL_ROM + extra if rom else TCL) % dict(syms, out=out, dsk=dsk, rowcount=len(table), reslen=reslen, eject=eject, chput=bool(rows_), dsk2=dsk2, swap=" ".join(str(i) for i, x in enumerate(table) if x[2].get("swap")), keys=" ".join("%d {%s}" % (i, x[2]["keys"]) for i, x in enumerate(table) if "keys" in x[2]), prn=prn, prog=loose, **memory(table)))
-    p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
+    p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, "-command", "set renderer none", "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=150)
     raw = open(out).read().splitlines() if os.path.exists(out) else []
     lines = [x for x in raw if x.startswith("CELLS")]

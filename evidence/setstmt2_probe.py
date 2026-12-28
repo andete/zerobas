@@ -88,7 +88,7 @@ def run(machine, only, part, again=None):
     pre = "SCREEN 0:WIDTH 37:KEY OFF:COLOR 15,4,7:CLEAR:A$=CHR$(33):"
     lines = " ".join((pre + (SETUP.fullmatch(TESTS[i])[1] or "") + "OUT 46,1:" + SETUP.fullmatch(TESTS[i])[2] + ":OUT 46,0:SCREEN 0:WIDTH 37").encode("latin-1").hex() for i in idx)
     cells = " ".join(f"{{{n} {a} {k}}}" for n, a, k in CELLS)
-    tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 240 exit
+    tcl = f'''set save_settings_on_exit false; set renderer none; set throttle off; after realtime 240 exit
 set L {{{lines}}}; set I {{{" ".join(map(str, idx))}}}; set o [open {{{out}}} w]; set i -1; set on 0; set vram {{}}; set buf {{}}
 proc h2 {{a k}} {{ set r ""; for {{set j 0}} {{$j<$k}} {{incr j}} {{append r [format %02X [peek [expr {{$a+$j}}]]]}}; return $r }}
 proc dbg {{n a k}} {{ set r ""; for {{set j $a}} {{$j<$k}} {{incr j}} {{append r [format %02X [debug read $n $j]]}}; return $r }}
@@ -139,7 +139,7 @@ after time 30 {{ feed; next }}
 def prompts(machine):
     """the prompt under a typed A=1: after SET PROMPT "Yes?", then after SET TITLE "Hi", which takes its place"""
     td = tempfile.mkdtemp(); out = os.path.join(td, "o"); f = os.path.join(td, "s.tcl")
-    open(f, "w").write(f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 60 exit
+    open(f, "w").write(f'''set save_settings_on_exit false; set renderer none; set throttle off; after realtime 60 exit
 proc ty {{s}} {{ set p [peek16 0xF3F8]; foreach c [split $s {{}}] {{ poke $p [scan $c %c]; incr p; if {{$p>=0xFC18}} {{set p 0xFBF0}} }}; poke 0xF3F8 [expr {{$p&255}}]; poke 0xF3F9 [expr {{$p>>8}}] }}
 proc row {{}} {{ set r [split [get_screen] "\\n"]; set i 0; foreach l $r {{ incr i; if {{[string trim $l] eq "A=1"}} {{ puts $::o [string trim [lindex $r $i]] }} }} }}
 set o [open {{{out}}} w]

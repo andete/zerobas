@@ -62,7 +62,7 @@ def run(machine, rom, td, timeout=60):
         "after time 1 poll\n")
     subprocess.run(omsx_preflight.guarded(
         [openmsx_paths.find_openmsx_binary(), "-machine", machine, "-cart", rom,
-         "-command", "set renderer none; set sound_driver null", "-script", tcl]),
+         "-command", "set renderer none", "-script", tcl]),
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
     return open(log).read().splitlines() if os.path.exists(log) else None
 

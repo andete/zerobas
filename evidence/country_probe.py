@@ -45,7 +45,7 @@ START_TCL = "after time 18 { set r {}; foreach a {0xF3AE 0xF3AF 0xF3B0 0xFCAF} {
 
 def start(machine):
     p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command",
-                                               "set renderer none; set sound_driver null; set throttle off; " + START_TCL]), capture_output=True, text=True, timeout=120)
+                                               "set renderer none; set throttle off; " + START_TCL]), capture_output=True, text=True, timeout=120)
     return (re.findall("@@ (.*)", p.stderr) or ["no answer"])[0]
 
 

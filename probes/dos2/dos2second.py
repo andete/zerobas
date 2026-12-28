@@ -56,7 +56,7 @@ def run(machine):
     open(dsk, "wb").write(img)
     open(tcl, "w").write(d.omsx_repl.key_proc() + TCL % dict(out=out, dsk=dsk, res=res, slot=2 if machine in OURS_EXT else 3, t=16 if machine.startswith("Sony") else 10))
     p = subprocess.run(d.omsx_preflight.guarded([d.omsx_preflight.find_omsx(), "-machine", machine, "-ext", "msxdos2", *OURS_EXT.get(machine, []), "-command",
-                                                 "set renderer none; set sound_driver null", "-script", tcl]), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=100)
+                                                 "set renderer none", "-script", tcl]), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=100)
     lines = open(out).read().replace(" / ZB / ", " / Ok / ").splitlines() if os.path.exists(out) else []      # zerobas's prompt is ZB
     got, want, n = open(dsk, "rb").read()[1000 * 512:1003 * 512], bytearray(), 1536
     for hl in range(0x7D00, 0x7D00 + n):        # the program's pattern

@@ -53,7 +53,7 @@ def run(a):
     k, m = a; P = C[k]; L = ["SCREEN0:WIDTH39:KEYOFF"]
     if "=10" not in P: L.append("10 ONERRORGOTO90")
     L += [l for l in P if l[0] != "="] + ["CLS:RUN"] + [l[1:] for l in P if l[0] == "=" and l != "=10"]
-    o = ("set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off\nafter realtime 80 exit\nset ::t 9\n"
+    o = ("set save_settings_on_exit false; set renderer none; set throttle off\nafter realtime 80 exit\nset ::t 9\n"
          'proc cap {} { set s ""; for {set c 0} {$c<480} {incr c} { append s [format %02x [vpeek $c]] }; puts stderr "@@$s"; exit }\n')
     for l in L:
         e = l.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$").replace("[", "\\[")

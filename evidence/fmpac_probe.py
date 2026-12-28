@@ -21,7 +21,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [R + "/probes/lib", R + "/tools"]
 import probe_tmp, omsx_preflight  # noqa: E401,E402,F401
 
-TCL = r'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 60 exit
+TCL = r'''set save_settings_on_exit false; set renderer none; set throttle off; after realtime 60 exit
 set code {}; proc e {args} { foreach b $args { lappend ::code $b } }
 proc rd {a to} { e 0x3E 1 0x21 [expr {$a&255}] [expr {$a>>8}] 0xCD 0x0C 0 0x32 [expr {$to&255}] [expr {$to>>8}] }
 proc wr {a v} { e 0x3E 1 0x21 [expr {$a&255}] [expr {$a>>8}] 0x1E $v 0xCD 0x14 0 }

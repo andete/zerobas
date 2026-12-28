@@ -27,7 +27,7 @@ STATEMENTS = ['OPEN%sFOR OUTPUT AS#1', 'OPEN%sFOR INPUT AS#1', 'OPEN%sFOR APPEND
               'NAME%sAS"Q"', 'NAME"Q"AS%s', 'COPY%sTO"Q"', 'COPY"Q"TO%s', 'FILES%s']
 # blanks around a point alone: every file on the references, Bad file name on ours
 KNOWN = ('COPY"A:   .   "TO"Q"', 'COPY"Q"TO"A:   .   "', 'FILES"A:   .   "')
-HEAD = """set renderer none; set sound_driver null; set throttle off
+HEAD = """set renderer none; set throttle off
 set f [open {%s} w]; fconfigure $f -buffering line; set r ok; set on 0
 debug set_bp 0xFFB1 {} {global on r; if {$on} {set r [format {E%%d} [reg E]]}}
 """

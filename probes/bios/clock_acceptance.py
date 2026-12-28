@@ -82,7 +82,7 @@ def start_up(machine, td):
     open(tcl, "w").write(TCL.replace("@OUT@", out))
     env = dict(os.environ, OPENMSX_HOME=os.path.join(td, machine + ".home2"))
     subprocess.run(omsx_preflight.guarded([openmsx_paths.find_openmsx_binary(), "-machine", machine, "-command",
-                                           "set renderer none; set sound_driver null", "-script", tcl]),
+                                           "set renderer none", "-script", tcl]),
                    capture_output=True, timeout=300, env=env)
     return open(out).read().strip() if os.path.exists(out) else "no reading"
 

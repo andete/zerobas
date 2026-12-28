@@ -52,7 +52,7 @@ def run(image, machine):
     L.append(f"after time {TIMES[-1] + 0.5} {{ close $__f; exit }}")
     open(script, "w").write("\n".join(L) + "\n")
     p = subprocess.Popen(omsx_preflight.guarded([OMSX, "-machine", machine, "-diska", dsk, "-command",
-                         "set renderer none; set sound_driver null", "-script", script]),
+                         "set renderer none", "-script", script]),
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     t = time.time()
     while p.poll() is None and time.time() - t < 120:

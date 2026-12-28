@@ -33,7 +33,6 @@ DATA = 14 * 512                                 # the first data sector of a 720
 TCL = r"""
 set save_settings_on_exit false
 set renderer none
-set sound_driver null
 set throttle off
 set ::o [open {@D@/o} w]
 set ::steps {@STEPS@}

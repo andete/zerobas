@@ -11,6 +11,6 @@ L = ["set throttle off", f"set __f [open {{{out}}} w]",
      f"after time {t1} {{ close $__f; exit }}"]
 tcl = os.path.join(td, "t.tcl"); open(tcl, "w").write("\n".join(L))
 subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-diska", dsk, "-command",
-               "set renderer none; set sound_driver null", "-script", tcl]),
+               "set renderer none", "-script", tcl]),
                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
 print(open(out).read())

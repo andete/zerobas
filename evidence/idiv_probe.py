@@ -67,7 +67,7 @@ after time 16 __go
 after time 24 exit
 """)
     subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command",
-                   "set renderer none; set sound_driver null", "-script", tcl]), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=100)
+                   "set renderer none", "-script", tcl]), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=100)
     rows = []
     for k, ln in enumerate(open(out) if os.path.exists(out) else ()):
         v = [int(x) for x in ln.split()]

@@ -55,7 +55,7 @@ proc __prog {k} { if {$k >= [llength $::p]} { savestate hookset_start; __line; r
 after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr a 5 }; __prog 0 }
 """.replace("hookset_start", state))
     try:
-        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-command", omsx_repl.RELOAD, "-script", tcl]),
+        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-command", omsx_repl.RELOAD, "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=60)
     except subprocess.TimeoutExpired:
         print(f"{machine}: stopped after 60 s, incomplete", file=sys.stderr)

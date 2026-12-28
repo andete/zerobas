@@ -49,7 +49,7 @@ for m in machines:
     sf = os.path.join(td, "s.tcl")
     open(sf, "w").write("\n".join(tcl) + "\n")
     subprocess.run(omsx_preflight.guarded([shutil.which("openmsx") or "openmsx", "-machine", m, "-command",
-                                           "set renderer none; set sound_driver null", "-script", sf]),
+                                           "set renderer none", "-script", sf]),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
     print("==", m)
     for ln in (open(out).read().splitlines() if os.path.exists(out) else ["NO READING"]):

@@ -95,7 +95,7 @@ CASES = {
 def read(tmp, machine, n):
     base = os.path.join(tmp, f"{machine}_{n}")
     with open(base + ".tcl", "w") as f:
-        f.write(f"""set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+        f.write(f"""set save_settings_on_exit false; set renderer none; set throttle off
 set got {{}}; set start 0
 proc done {{how}} {{ global got; set f [open {{{base}.out}} w]; puts $f "$got $how"; close $f; exit }}
 after time 7 {{

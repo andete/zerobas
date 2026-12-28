@@ -47,7 +47,7 @@ after time 400 {{ puts $f "timeout m=[debug read memory 0xD000] scr=[scr]"; clos
     tf = os.path.join(S, f"ta_{tag}.tcl")
     open(tf, "w").write(tcl)
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-diska", dsk, "-command",
-                    "set renderer none; set sound_driver null; set save_settings_on_exit false",
+                    "set renderer none; set save_settings_on_exit false",
                     "-script", tf]), capture_output=True, timeout=900)
     r = open(out).read().strip() if os.path.exists(out) else "no reading"
     ok = "zq 42" in r

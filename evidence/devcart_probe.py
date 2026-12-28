@@ -224,7 +224,7 @@ def run(job):
     lines += (("CLS|" if "|" in statement else "CLS:") + statement).split("|")
     gap = 8 if len(lines) < 5 else 5
     end = 24 + gap * (len(lines) - 1) + 14
-    s = "set renderer none; set sound_driver null; set throttle off; set power on\n"
+    s = "set renderer none; set throttle off; set power on\n"
     for k, line in enumerate(lines):
         for c in '\\"$[':
             line = line.replace(c, "\\" + c)

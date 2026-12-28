@@ -31,7 +31,7 @@ tcl = probe_tmp.tmp("fatresb.tcl")
 open(tcl, "w").write(TCL.replace("{OUT}", out).replace("KEYPROC", key_proc()))
 fat = open(dsk, "rb").read()[512:512 + 1536]
 subprocess.run(omsx_preflight.guarded([rp.OMSX, "-machine", "National_CF-3300", "-command",
-               "set renderer none; set sound_driver null", "-script", tcl, "-diska", dsk]),
+               "set renderer none", "-script", tcl, "-diska", dsk]),
                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
 for lab, f in (("after FILES (A:)", out + ".a"), ('after FILES "B:"', out + ".b")):
     ram = open(f, "rb").read()

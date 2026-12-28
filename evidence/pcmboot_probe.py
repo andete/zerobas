@@ -19,7 +19,6 @@ import tempfile  # noqa: E402
 
 SCRIPT = """set save_settings_on_exit false
 set renderer none
-set sound_driver null
 set throttle off
 set f [open {%s} w]
 foreach p {0xA4 0xA5} { debug set_watchpoint write_io $p {} { puts $::f [format {$%%02X=$%%02X} [expr {$::wp_last_address & 255}] $::wp_last_value] } }

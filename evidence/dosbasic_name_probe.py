@@ -49,7 +49,7 @@ def run(job):
         fat12_add(img, "HELLO", "BAS", lister(b"HELLO"))
         fat12_add(img, "AB", "BAS", lister(b"AB"))
         open(d + "/a.dsk", "wb").write(img)
-        t = "set save_settings_on_exit false\nset renderer none\nset sound_driver null\nset throttle off\n" + omsx_repl.key_proc()
+        t = "set save_settings_on_exit false\nset renderer none\nset throttle off\n" + omsx_repl.key_proc()
         t += "set ::o [open {%s/o} w]\nfconfigure $::o -buffering line -encoding utf-8\n" % d
         t += 'proc shot {n} { if {[catch {get_screen} s]} { set s "(no text screen)" }; puts $::o "=== $n\\n$s" }\n'
         at = 24.0

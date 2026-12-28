@@ -40,7 +40,7 @@ ROWS = [("two drives: files on both, a 40 KB copy from A: to B:", TWO, "ab", COP
         ("one drive, CTRL held at power-on", ONE, "a", ['FILES"B:"'], 1, None)]
 ROWS += [("timer: " + k, TIMER, "a", [], 0, k) for k in HOOKS]
 TCL = r"""
-set renderer none; set sound_driver null; set throttle off
+set renderer none; set throttle off
 set ::o [open {%s} w]; set ::ran 0
 proc h {a n} { binary scan [debug read_block memory $a $n] H* x; return $x }
 proc cells {} { puts $::o "F347 [h 0xF347 1] F1C2 [h 0xF1C2 1] F1C3 [h 0xF1C3 2] F1C5 [h 0xF1C5 1] F1C8 [h 0xF1C8 1]" }

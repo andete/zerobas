@@ -36,7 +36,7 @@ CASES = ["X=D+E", "X=D-E", "X=D*E", "X=D/E", "X=D+S!", "X=S!+S!", "X=S!*S!", "X=
          "X=CSNG(D)", "X=CDBL(S!)", "X=D>E", "X=I%>J%", "X=S!>D", "X=D OR 1", "X=VAL(\"12\")", "X=VAL(\"1.5\")", "X=SQR(2)", "X=SIN(1)", "X=SIN(10)",
          "X=COS(1)", "X=TAN(1)", "X=ATN(.5)", "X=ATN(5)", "X=LOG(2)", "X=EXP(1)", "X=RND(1)", "X=RND(-1)", "X=2^3", "X=2^.5", "X=D^2", "X=D^20",
          "S!=D", "I%=D", "X%=D*E"]
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; fconfigure $f -buffering line; set on 0
 proc hit {n} {if {$::on} {puts $::f "H $n"}}
 debug set_bp 0xFF20 {} {set on 1}

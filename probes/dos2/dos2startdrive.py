@@ -42,7 +42,7 @@ def run(row):
     name, disks, commands = row
     with tempfile.TemporaryDirectory() as td:
         out, tcl = os.path.join(td, "o"), os.path.join(td, "t")
-        s = "set renderer none; set sound_driver null; set throttle off\n" + omsx_repl.key_proc()
+        s = "set renderer none; set throttle off\n" + omsx_repl.key_proc()
         for d, kind in disks.items():
             path = os.path.join(td, d + ".dsk")
             if kind == "dos":

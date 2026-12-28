@@ -47,7 +47,7 @@ def run(machine, only, part, again=None):
     pre = "SCREEN 0,0,1,1,0,0:WIDTH 37:KEY OFF:COLOR=NEW:COLOR 15,4,7:"
     lines = " ".join((pre + "OUT 46,1:" + TESTS[i] + ":OUT 46,0:SCREEN 0:WIDTH 37").encode().hex() for i in idx)
     cells = " ".join(f"{{{n} {a} {k}}}" for n, a, k in CELLS)
-    tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 110 exit
+    tcl = f'''set save_settings_on_exit false; set renderer none; set throttle off; after realtime 110 exit
 set L {{{lines}}}; set I {{{" ".join(map(str, idx))}}}; set o [open {{{out}}} w]; fconfigure $o -buffering line; set i -1; set on 0; set buf {{}}
 proc h2 {{a k}} {{ set r ""; for {{set j 0}} {{$j<$k}} {{incr j}} {{append r [format %02X [peek [expr {{$a+$j}}]]]}}; return $r }}
 proc dbg {{n a k}} {{ set r ""; for {{set j $a}} {{$j<$k}} {{incr j}} {{append r [format %02X [debug read $n $j]]}}; return $r }}

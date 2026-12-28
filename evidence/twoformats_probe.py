@@ -11,16 +11,14 @@ while it reads one on B:. Then both images are checked: the files' contents, bot
 nothing written into the free part of the directory. The formats: a pair of 720 KB and 360 KB (one side) each way round, and 720 KB with
 the two formats of 8 sectors a track. The last row starts without a disk and reads a sector with DSKI$ before any file statement."""
 import os
-import re
 import struct
-import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(R, d) for d in ("probes/lib", "tools", "probes/dos2")]
-from dos2calls import fat12_add, omsx_preflight as op, omsx_repl  # noqa: E402
+sys.path.insert(0, os.path.join(R, "probes", "lib"))
+import msxrun  # noqa: E402
 
 # media ID: sectors, sectors per FAT, sectors a track, sides (all: 112 entries, 2 sectors per cluster)
 FORMATS = {0xF9: (1440, 3, 9, 2), 0xF8: (720, 2, 9, 1), 0xFB: (1280, 2, 8, 2), 0xFA: (640, 1, 8, 1)}
@@ -86,36 +84,17 @@ def lines(word, step):
     return "".join("%s %d \r\n" % (word, i * step) for i in range(1, N + 1)).encode() + b"\x1a"
 
 
-def emulate(machine, tcl, t, disks):
-    exts = [] if machine.endswith("_DISK") else ["-ext", "zerobas-disk-2drives"]
-    script = os.path.join(t, "s.tcl")
-    open(script, "w").write(omsx_repl.key_proc() + "\nset renderer none\nset throttle off\n" + tcl)
-    r = subprocess.run(op.guarded([op.find_omsx(), "-machine", machine] + exts + disks + ["-script", script]), capture_output=True, text=True, timeout=400)
-    return r.stderr
-
-
-TYPE = """
-after time 7 {__key "\\r"}
-proc look {} { set s [get_screen]
-  if {[string first DONE $s] >= 0 || [machine_info time] > 1500 || [regexp {rror|ound|full|DIFF} $s]} {puts stderr $s; after time 3 exit; return}
-  after time 2 look }
-after time START look
-"""
-
-
-def typed(*lines):  # at most 38 characters each: the keyboard buffer
-    keys = "".join('after time %d {__key "%s\\r"}\n' % (12 + 2 * i, re.sub(r'([\\"$\[])', r'\\\1', x)) for i, x in enumerate(lines))
-    return keys + TYPE.replace("START", str(12 + 2 * len(lines)))
+def emulate(machine, typed, disks):
+    """the last screen, or what went wrong, and the disks"""
+    got = msxrun.session(machine + ("" if machine.endswith("_DISK") else "+zerobas-disk-2drives"), typed, disks=disks, silent=400, limit=1500, timeout=400)
+    return "\n".join(got.screens[-1]) if len(got.screens) == len(typed) else got.messages, got.disks
 
 
 def two(machine, ma, mb):
-    with tempfile.TemporaryDirectory() as t:
-        a, pa, pb = blank(ma), t + "/a.dsk", t + "/b.dsk"
-        fat12_add(a, "T", "BAS", (PROGRAM.replace("\n", "\r\n") + "\x1a").encode())
-        open(pa, "wb").write(a)
-        open(pb, "wb").write(blank(mb))
-        screen = emulate(machine, typed('RUN"T.BAS"'), t, ["-diska", pa, "-diskb", pb])
-        (fa, bada, freea), (fb, badb, freeb) = read(open(pa, "rb").read(), ma), read(open(pb, "rb").read(), mb)
+    a = blank(ma)
+    msxrun.fat12_add(a, "T", "BAS", (PROGRAM.replace("\n", "\r\n") + "\x1a").encode())
+    screen, disks = emulate(machine, ['RUN"T.BAS"'], {"a": a, "b": blank(mb)})
+    (fa, bada, freea), (fb, badb, freeb) = read(disks["a"], ma), read(disks["b"], mb)
     one, two_ = lines("A LINE", 1), lines("B LINE", 2)
     five = bytearray(two_)
     for i in range(1, 91, 7):
@@ -131,8 +110,9 @@ def late(machine):
     with tempfile.TemporaryDirectory() as t:
         a = blank(0xF9)
         a[20 * 512:20 * 512 + 9] = b"SECTOR 20"
-        open(t + "/a.dsk", "wb").write(a)
-        screen = emulate(machine, "after time 11 {diska %s/a.dsk}\n" % t + typed('A$=DSKI$(1,20)', 'P=PEEK(&HF351)+256*PEEK(&HF352)', 'FORI=PTOP+8:?CHR$(PEEK(I));:NEXT', '?"DONE"'), t, [])
+        with open(t + "/a.dsk", "wb") as f:
+            f.write(a)
+        screen, _ = emulate(machine, ["!diska {%s/a.dsk}" % t, 'A$=DSKI$(1,20)', 'P=PEEK(&HF351)+256*PEEK(&HF352)', 'FORI=PTOP+8:?CHR$(PEEK(I));:NEXT'], {})
     return [] if "SECTOR 20" in screen else ["on the screen: " + " / ".join(x.strip() for x in screen.splitlines() if x.strip())[-200:]]
 
 

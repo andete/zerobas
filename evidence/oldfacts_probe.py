@@ -213,7 +213,7 @@ colors: db $05, $0F, $1A
 def one(tmp, rom, machine):
     script, out = (os.path.join(tmp, f"{machine}.{x}") for x in ("tcl", "out"))
     with open(script, "w") as f:
-        f.write(f"""set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+        f.write(f"""set save_settings_on_exit false; set renderer none; set throttle off
 set f [open {{{out}}} w]
 proc ram {{}} {{ set s ""; for {{set i 0}} {{$i < 368}} {{incr i}} {{ append s [format %02X [peek [expr {{0xE000 + $i}}]]] }}; return $s }}
 proc cleared {{}} {{

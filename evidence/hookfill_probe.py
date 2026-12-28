@@ -16,7 +16,7 @@ import omsx_preflight  # noqa: E402
 
 MACHINES = ["Philips_VG_8020", "National_CF-3300", "Philips_NMS_8250", "Panasonic_FS-A1WX", "Sony_HB-F1XD",
             "zerobas_MSX1_EU", "zerobas_MSX2_EU"]
-TCL = """set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+TCL = """set save_settings_on_exit false; set renderer none; set throttle off
 array set ::seen {}
 debug set_watchpoint write_mem {0xFFCA 0xFFFE} {} {lappend ::seen([format %04X $::wp_last_address]) [format %02X $::wp_last_value]}
 after time 8 {set f [open {OUT} w]; foreach k [lsort [array names ::seen]] {puts $f "$k [join [lrange $::seen($k) 0 5] ,]"}; close $f; exit}

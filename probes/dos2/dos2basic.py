@@ -175,7 +175,7 @@ def run(lines, args, limit=70):
     open(path["a.dsk"], "wb").write(img)
     open(path["b.dsk"], "wb").write(other)
     open(path["t.tcl"], "w").write(TCL % {"key": omsx_repl.key_proc(), "out": path["out"], "prn": path["prn"], "limit": limit, "idle": 1.5 if "zerobas" in " ".join(args) else 0.35, "disks": f"{{{path['a.dsk']}}} {{{path['b.dsk']}}}", "dos": dos, "steps": " ".join(x.encode("latin-1").hex() for x in steps)})
-    subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, *(["-diska", path["a.dsk"]] if disk else []), "-command", "set renderer none; set sound_driver null", "-script", path["t.tcl"]]),
+    subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, *(["-diska", path["a.dsk"]] if disk else []), "-command", "set renderer none", "-script", path["t.tcl"]]),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=400)
     got, timed = [], [i for i, x in enumerate([x for x in lines if not x.startswith(("@file", "@otherfile", "@nodisk", "@many", "@system"))]) if x == "@time"]
     n = None

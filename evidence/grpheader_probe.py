@@ -35,7 +35,7 @@ def run(arg):
     m, _, mode = arg.partition(":"); mode = mode or "2"
     td = tempfile.mkdtemp(); out, f, bas = td + "/o", td + "/s.tcl", td + "/x.bas"
     lines = "".join(x + "\\r" for x in program(mode)).replace('"', '\\"').replace("$", "\\$").replace("[", "\\[")
-    open(f, "w").write(f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+    open(f, "w").write(f'''set save_settings_on_exit false; set renderer none; set throttle off
 set o [open {{{out}}} w]; fconfigure $o -buffering line
 proc st {{}} {{ return "GRPHED=[format %02X [peek 0xFCA6]] GRPACX=[expr {{[peek 0xFCB7]+256*[peek 0xFCB8]}}] GRPACY=[expr {{[peek 0xFCB9]+256*[peek 0xFCBA]}}]" }}
 debug set_watchpoint write_io 0x2E {{}} {{ puts $::o "-- $::wp_last_value" }}

@@ -58,7 +58,7 @@ def run(tmp, machine, name):
         f.write(tape)
     typed = "".join("after time %d { type \"%s\\r\" }\n" % (12 + n, line.replace('"', '\\"')) for n, line in enumerate(lines))
     with open(base + ".tcl", "w") as f:
-        f.write(f"""set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+        f.write(f"""set save_settings_on_exit false; set renderer none; set throttle off
 set said {{}}
 proc say {{text}} {{ global said; if {{$said eq ""}} {{ set said $text }} }}
 after time 11 {{ cassetteplayer insert {{{base}.cas}} }}

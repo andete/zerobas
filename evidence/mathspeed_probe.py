@@ -97,7 +97,7 @@ def one(m):
 
     def blk(a, b):
         return "".join("debug write memory %d %d;" % (a + i, x) for i, x in enumerate(b))
-    s = ["set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false",
+    s = ["set renderer none; set throttle off; set save_settings_on_exit false",
          "set f [open {%s} w]; fconfigure $f -buffering line" % out, omsx_repl.key_proc(),
          "after time 9 {%s%s debug set_watchpoint write_mem %d {} {puts $f \"$::wp_last_value [machine_info time]\"}}" % (blk(0xE000, c), blk(TEXT, text), MARK),
          'after time 10 {__key "CLEAR200,&HD7FF:DEFUSR=&HE000\\r"}', 'after time 11.5 {__key "A=USR(0)\\r"}', 'after time 18 {__key "P=%d:X=3.14159265358979\\r"}' % MARK, 'after time 19 {__key "Y=1.73205080756888\\r"}']

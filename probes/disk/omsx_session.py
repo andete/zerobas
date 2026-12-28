@@ -112,18 +112,8 @@ _OWN_CODE_TCL = "($pc >= 0x4000 && $pc < 0x8000) || " + " || ".join(f"($pc >= {l
 # heartbeat, and an `emit`/`ctx` pair so every job reports state in one parseable line
 # format.
 #
-# `sound_driver null` (docs/spec-rdblk-anchor-flake.md §2.3): openMSX defaults to the
-# `sdl` driver, so before this line EVERY headless probe boot opened a real CoreAudio
-# device and ACTIVELY STREAMED PSG/keyclick output it never reads a sample of — ~200
-# start/stop cycles per `make diskbasic-acceptance` run (6 boots x 34 probes), audible
-# on the dev machine. That churn is a candidate cause of the wedged-audio failure
-# (openMSX blocked at 0% CPU after `AudioQueueStart` fails),
-# which presents as an intermittent probe timeout and is easy to misread as a probe bug.
-# MEASURED neutral before adoption: the RDBLK case-(a) anchor lands at the identical
-# emulated instant on BOTH machines (ours 24.137504, stock 24.450109) with a
-# byte-identical capture block, sdl vs null. Deliberately NOT `mute`/`master_volume 0` —
-# those silence the output while still running the driver, fixing the noise and leaving
-# the churn.
+# `set sound_driver null` in the preamble is no longer needed to keep a run silent (omsx_preflight.QUIET does that); it stays because the
+# recorded answers are filed under the script's text.
 #
 # `zb_beat` (spec §4.1) is a REALTIME heartbeat: it rewrites a one-line file with
 # "<beat> <emulated-time>" every `hbint` HOST seconds, so run_job_raw can wait on

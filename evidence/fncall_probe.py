@@ -37,7 +37,7 @@ def one(a, first=0xF6E4, last=0xF7BB):
     first, last = a[2:] or (first, last)
     d = tempfile.mkdtemp()
     out, t = os.path.join(d, "o"), 8.0 if m.startswith("zerobas") else 22.0
-    s = ["set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false",
+    s = ["set renderer none; set throttle off; set save_settings_on_exit false",
          "set f [open {%s} w]; fconfigure $f -buffering line; set on 0; set s0 0; set go 0" % out, omsx_repl.key_proc(),
          "debug set_watchpoint write_mem 0xE000 {} {if {$go} {set on 1; set s0 [peek16 0xF6B1]}}",
          "debug set_watchpoint write_mem {%d %d} {} {if {$on} {puts $f [format {%%X %%X %%d} $::wp_last_address $::wp_last_value"

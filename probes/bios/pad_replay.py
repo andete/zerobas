@@ -105,7 +105,7 @@ def openmsx(td, script, *args):
         f.write("set throttle off\n" + script)
     env = dict(os.environ, OPENMSX_HOME=td)
     env.setdefault("OPENMSX_USER_DATA", os.path.expanduser("~/.openMSX/share"))
-    p = subprocess.Popen(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-command", "set renderer none; set sound_driver null", *args,
+    p = subprocess.Popen(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-command", "set renderer none", *args,
                                                  "-control", "stdio", "-script", os.path.join(td, "t.tcl")]),
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
     try:

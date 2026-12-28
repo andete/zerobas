@@ -23,7 +23,7 @@ WHAT = ["a plain statement", "FOR J: the start", "FOR J: the limit", "FOR J: the
 def run(m):
     td = tempfile.mkdtemp()
     out = td + "/o"
-    s = [f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 50 exit
+    s = [f'''set save_settings_on_exit false; set renderer none; set throttle off; after realtime 50 exit
 set o [open {{{out}}} w]; fconfigure $o -buffering line; set n 0
 proc w {{a}} {{ expr {{[peek $a] + 256*[peek [expr {{$a+1}}]]}} }}
 proc hit {{}} {{ set h ""; set sp [reg SP]; set top [expr {{[w 0xF674]}}]

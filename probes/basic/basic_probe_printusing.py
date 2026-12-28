@@ -119,7 +119,7 @@ def run(out, cart):
     cmd = [OMSX, "-machine", "Philips_VG_8020"]
     if cart:
         cmd += ["-carta", cart]
-    cmd += ["-command", "set renderer none; set sound_driver null", "-script", out + ".tcl"]
+    cmd += ["-command", "set renderer none", "-script", out + ".tcl"]
     proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             start_new_session=True)
     deadline = time.time() + 150

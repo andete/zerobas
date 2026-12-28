@@ -29,7 +29,7 @@ VERSION = {"MSX1": "1.0", "MSX2": "2.0", "MSX2P": "3.0", "MSX2+": "3.0", "MSXTR"
 def one(home, machine, ext=""):
     out = os.path.join(home, f"{machine}{ext}.txt")
     with open(out + ".tcl", "w") as f:      # an MSX1 with a drive asks for the date first
-        f.write("set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off\n"
+        f.write("set save_settings_on_exit false; set renderer none; set throttle off\n"
                 'after time 12 {type "\\r"}\nafter time 17 {type "PRINT 6*7\\r"}\n'
                 f"after time 20 {{set f [open {{{out}}} w]; puts $f [get_screen]; close $f; exit}}\n")
     cmd = [omsx_preflight.find_omsx(), "-machine", machine, "-script", out + ".tcl"]

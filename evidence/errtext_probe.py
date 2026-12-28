@@ -23,7 +23,7 @@ import omsx_repl  # noqa: E402
 CODES = list(range(1, 27)) + [27, 49] + list(range(50, 61)) + [71, 72, 200, 255]
 # H.ERRO H.TOTE H.STKE H.ERRP H.ERRF, and CHPUT's hook for the text itself
 HOOKS = {"ERRO": 0xFFB1, "TOTE": 0xFDBD, "STKE": 0xFEDA, "ERRP": 0xFEFD, "ERRF": 0xFF02}
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; fconfigure $f -buffering line; set on 0
 proc w {a} {expr {[peek $a] + 256 * [peek [expr {$a + 1}]]}}
 proc hk {n} {global on f; if {$on} {puts $f [format "\\nH %%s A %%02X BC %%04X DE %%04X HL %%04X ERRFLG %%d SP-SAVSTK %%d" $n [reg A] [reg BC] [reg DE] [reg HL] [peek 0xF414] [expr {[reg SP] - [w 0xF6B1]}]]}}

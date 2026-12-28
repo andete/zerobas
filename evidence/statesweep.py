@@ -33,7 +33,6 @@ REF = os.path.join(R, "evidence/statesweep_ref.out")
 TCL = r"""
 set save_settings_on_exit false
 set renderer none
-set sound_driver null
 set throttle off
 set ::o [open {@D@/o} w]
 set ::prev -1

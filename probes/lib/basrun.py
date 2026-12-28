@@ -23,17 +23,13 @@ import collections
 import concurrent.futures
 import os
 import re
-import subprocess
 import sys
-import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [HERE, os.path.join(ROOT, "probes", "disk")]
+sys.path.insert(0, HERE)
 import cas_encode  # noqa: E402
-import omsx_preflight  # noqa: E402
-import omsx_repl  # noqa: E402
-from disk_probe_bdos import fat12_add  # noqa: E402
+import msxrun  # noqa: E402
 
 REFS = ["Philips_VG_8020+Sony_HBD-F1", "National_CF-3300", "Philips_NMS_8250", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"]
 OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]
@@ -44,16 +40,10 @@ MARK = "=END="
 START = '1 SCREEN0:WIDTH40:KEYOFF:CLS:RUN"PROGRAM.BAS"'
 TAPE_START = 'SCREEN0:WIDTH40:KEYOFF:CLS:RUN"CAS:"'
 TCL = r"""
-set save_settings_on_exit false
-set renderer none
-set throttle off
-catch { set printerlogfilename {%(dir)s/printer}; plug printerport logger }
-%(key)s
 set ::dated 0; set ::last ""; set ::since 0; set ::asked 0
 set ::typed {%(typed)s}
 proc finish {how} {
-  set f [open {%(dir)s/screen} w]; fconfigure $f -encoding utf-8
-  puts $f $how; puts $f $::last; close $f; exit
+  puts $::out $how; puts $::out $::last; close $::out; exit
 }
 proc look {} {
   set t [machine_info time]
@@ -73,10 +63,6 @@ after time 1 look
 """
 
 
-def text(lines):
-    return ("\r\n".join(lines) + "\r\n\x1a").encode("latin-1")
-
-
 def has_drive(machine):
     """by its name: ours say DISK, of the originals only the Philips VG-8020 has no drive of its own"""
     name, *extensions = machine.split("+")
@@ -84,43 +70,17 @@ def has_drive(machine):
 
 
 def one(machine, program, files, limit):
-    name, *extensions = machine.split("+")
     drive = has_drive(machine)
-    with tempfile.TemporaryDirectory(prefix="basrun_") as d:
-        if drive:
-            with open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb") as f:
-                medium = bytearray(f.read())
-            fat12_add(medium, "AUTOEXEC", "BAS", text([START]))
-            fat12_add(medium, "PROGRAM", "BAS", text(program))
-            for k, v in files.items():
-                stem, _, ext = k.upper().partition(".")
-                fat12_add(medium, stem, ext, v)
-        else:
-            medium = cas_encode.build_cas_ascii("PROGRA", "\r\n".join(program) + "\r\n")
-            limit += len(medium) / 80       # the tape's own time
-        with open(d + "/medium", "wb") as f:
-            f.write(medium)
-        with open(d + "/t.tcl", "w", encoding="utf-8") as f:
-            f.write(TCL % {"dir": d, "key": omsx_repl.key_proc(), "limit": limit, "mark": MARK, "typed": "" if drive else TAPE_START})
-        cmd = [omsx_preflight.find_omsx(), "-machine", name]
-        for e in extensions:
-            cmd += ["-ext", e]
-        os.rename(d + "/medium", d + ("/a.dsk" if drive else "/a.cas"))
-        cmd += ["-diska", d + "/a.dsk"] if drive else ["-cassetteplayer", d + "/a.cas"]
-        cmd += ["-script", d + "/t.tcl"]
-        try:
-            r = subprocess.run(omsx_preflight.guarded(cmd), capture_output=True, timeout=max(60, limit))
-        except subprocess.TimeoutExpired:
-            return Answer([], [], "openMSX did not finish")
-        try:
-            with open(d + "/screen", encoding="utf-8", errors="replace") as f:
-                how, *screen = f.read().split("\n")
-        except FileNotFoundError:
-            return Answer([], [], "openMSX: " + r.stderr.decode(errors="replace").strip()[-300:])
-        printer = []
-        if os.path.exists(d + "/printer"):
-            with open(d + "/printer", "rb") as f:
-                printer = f.read().decode("latin-1").replace("\r", "").rstrip("\n").split("\n")
+    if drive:
+        medium = {"disks": {"a": msxrun.disk({"AUTOEXEC.BAS": START, "PROGRAM.BAS": "\n".join(program), **files})}}
+    else:
+        medium = {"tape": cas_encode.build_cas_ascii("PROGRA", "\r\n".join(program) + "\r\n")}
+        limit += len(medium["tape"]) / 80       # the tape's own time
+    got = msxrun.start(machine, TCL % {"limit": limit, "mark": MARK, "typed": "" if drive else TAPE_START}, timeout=max(60, limit), **medium)
+    if not got.out:
+        return Answer([], [], "openMSX: " + got.messages.strip()[-300:])
+    how, *screen = got.out.split("\n")
+    printer = got.printer.decode("latin-1").replace("\r", "").rstrip("\n").split("\n")
     screen = [x.rstrip() for x in screen]
     printer = printer if any(printer) else []
     error = f"no Ok after {limit:g} s"

@@ -35,7 +35,7 @@ LINES = ['A=1', 'LETA=1', 'A$="X"', 'A=B+1', 'A(2)=1', 'DIMA(2),B(3)', 'IFATHEN2
 FRAMES = ['FORI=1TO2', 'FORI%=1TO2', 'FORI!=1TO2STEP2', 'GOSUB20', 'FORI=1TO2:FORJ=1TO2']
 INPUTS = [('LINEINPUTA$', ['xy']), ('INPUTA', ['5']), ('INPUTA,B', ['5,6']), ('INPUTA(1)', ['5']), ('INPUTA$', ['xy']), ('INPUTA,B', ['5,x', '5,6']),
           ('INPUTA,B', ['5', '6']), ('LINEINPUTA', ['xy'])]
-HEAD = """set renderer none; set sound_driver null; set throttle off
+HEAD = """set renderer none; set throttle off
 set f [open {%s} w]; fconfigure $f -buffering line; set log {}; set last {}; set n 0; set on 0; set fr {}
 proc r8 {a} {debug read memory $a}
 proc r16 {a} {expr {[r8 $a]+256*[r8 [expr {$a+1}]]}}

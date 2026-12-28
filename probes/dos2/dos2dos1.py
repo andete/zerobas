@@ -55,7 +55,7 @@ def run(args, name):
             tcl += f"after time {t} {{ {'stop' if keys == STOP else '__key [subst {' + quoted + '}]'} }}\nafter time {t + wait - 0.2:.1f} {{ sh {i} }}\n"
             t += wait
         open(p("t.tcl"), "w").write(tcl + f"after time {t} {{ close $::o; exit }}\n")
-        r = subprocess.run(e.d.omsx_preflight.guarded([e.d.omsx_preflight.find_omsx(), *args, "-diska", p("d.dsk"), "-command", "set renderer none; set sound_driver null",
+        r = subprocess.run(e.d.omsx_preflight.guarded([e.d.omsx_preflight.find_omsx(), *args, "-diska", p("d.dsk"), "-command", "set renderer none",
                                                        "-script", p("t.tcl")]), capture_output=True, timeout=110)
         text = open(p("o"), encoding="latin1").read() if os.path.exists(p("o")) else "no output: " + r.stderr.decode()
         after = open(p("d.dsk"), "rb").read()

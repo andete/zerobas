@@ -26,7 +26,7 @@ CASES = ["?12", "?-1.5", "?1.5E20", "?1E-5", "?USING\"###\";12", "?USING\"##.##\
          "?USING\"**###\";5", "?USING\"$$###\";5", "?USING\"**$##.#\";5", "?USING\"##.##^^^^\";1234.5", "?USING\"##\";1234", "?USING\".##\";.5", "?USING\"#.##\";-.5",
          "?USING\"##.##\";99.999", "?USING\"###\";1E20", "?USING\"###.\";7", "?USING\"a##b##c\";1;2", "?USING\"!\";\"xy\"", "?USING\"&-&\";\"xy\";\"z\"",
          "?USING\"+$$#,###.##-\";-1234.5", "?USING\"##,^^^^\";12", "?USING\"#########################\";1", "?USING\"+.##\";.5", "?USING\"*#\";5", "?USING\"##\";\"x\""]
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; fconfigure $f -buffering line; set on 0
 proc hook {n} {if {$n eq "H.CRUN"} {set ::on 1}
   if {$::on} {puts $::f [format "H %%s A=%%02X B=%%d C=%%d HL=%%04X type %%d DAC %%s" $n [reg a] [reg b] [reg c] [reg hl] [peek 0xF663] [binary encode hex [debug read_block memory 0xF7F6 8]]]}}

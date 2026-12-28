@@ -227,7 +227,7 @@ def run(how, end=40):
         open(p("d.dsk"), "wb").write(img)
         open(p("t.tcl"), "w").write(TCL % dict(sym, out=p("o"), end=end, key=d.omsx_repl.key_proc(), keys=" ".join("{%s}" % s[7] for s in STEPS),
                                                show=" ".join("{%s}" % " ".join(f"{a} {n}" for a, n in s[6]) for s in STEPS)))
-        r = subprocess.run(d.omsx_preflight.guarded([d.omsx_preflight.find_omsx(), *args, "-diska", p("d.dsk"), "-command", "set renderer none; set sound_driver null",
+        r = subprocess.run(d.omsx_preflight.guarded([d.omsx_preflight.find_omsx(), *args, "-diska", p("d.dsk"), "-command", "set renderer none",
                                                      "-script", p("t.tcl")]), capture_output=True, timeout=100)
         text = open(p("o"), encoding="latin1").read() if os.path.exists(p("o")) else r.stderr.decode()
         after = open(p("d.dsk"), "rb").read()

@@ -540,7 +540,7 @@ def part(job):
         f.write(TCL % (out, st, st))
     name, _, ext = machine.partition("+")
     text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", name, *(["-ext", ext] if ext else []),
-                                           "-command", "set renderer none; set sound_driver null", "-script", script], out, 200)
+                                           "-command", "set renderer none", "-script", script], out, 200)
     got = []
     for block, case in zip(re.split(r"@@\d+\n", text)[1:], cases, strict=True):
         text = "\n".join(x.rstrip() for x in block.split("\n") if x.strip())

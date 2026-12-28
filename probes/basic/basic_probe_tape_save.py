@@ -191,7 +191,7 @@ def run_save(type_cmds: list[tuple[float, str]],
     os.close(fd)
 
     cmd = [OMSX] + zb_args() + [
-           "-command", "set renderer none; set sound_driver null", "-script", tcl_path]
+           "-command", "set renderer none", "-script", tcl_path]
     try:
         proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, start_new_session=True)
@@ -251,7 +251,7 @@ def run_load_zerobas(cas_path: str, verb: str,
 
     cmd = [OMSX] + zb_args() + [
            "-cassetteplayer", cas_path,
-           "-command", "set renderer none; set sound_driver null", "-script", tcl_path]
+           "-command", "set renderer none", "-script", tcl_path]
     try:
         proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, start_new_session=True)
@@ -311,7 +311,7 @@ def run_load_ref(cas_path: str, verb: str,
 
     cmd = [OMSX, "-machine", MACHINE_REF,
            "-cassetteplayer", cas_path,
-           "-command", "set renderer none; set sound_driver null", "-script", tcl_path]
+           "-command", "set renderer none", "-script", tcl_path]
     try:
         proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, start_new_session=True)

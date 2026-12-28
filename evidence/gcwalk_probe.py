@@ -25,7 +25,7 @@ CASES = [FRE, FILL % (0, 49), FRE, FILL % (50, 99), FRE, FILL % (100, 199), FRE,
          "FORI=0TO399:A$(I)=\"\":NEXT", FRE, "DIMB(300):" + FILL % (0, 49), FRE,
          'CLEAR3000:DIMA$(99):FORI=0TO99:A$(I)="A"+"B":NEXT', FRE, "FORI=0TO99:A$(I)=STRING$(29,65):NEXT", FRE, FRE,
          'CLEAR3000:B$="A"+"B":C$=B$+B$:D$=C$+B$:E$=D$+B$:F$=E$+B$:G$=F$+B$:H$=G$+B$:J$=H$+B$:K$=J$+B$', FRE]
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; set t 0
 debug set_bp 0xFF20 {} {set t [machine_info time]}
 debug set_bp 0xFF0C {} {if {$t} {puts $f [expr {([machine_info time] - $t) * 1000}]}; set t 0}

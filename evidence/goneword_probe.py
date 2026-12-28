@@ -48,7 +48,7 @@ def run(tmp, machine, n):
         for at, data in ((0xD000, SKIP), (0xD020, code), (0xFE0D, [0xC3, 0x00, 0xD0]), (0xFF43, [0xC3, 0x20, 0xD0])):
             poke += [f"{at + i} {b}" for i, b in enumerate(data)]
     with open(base + ".tcl", "w") as f:
-        f.write(f"""set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+        f.write(f"""set save_settings_on_exit false; set renderer none; set throttle off
 set said {{}}
 proc say {{text}} {{ global said; lappend said $text }}
 after time 13 {{ type "CLS:NEW\\r" }}

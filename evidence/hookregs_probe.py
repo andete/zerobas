@@ -48,7 +48,7 @@ def run(machine):
         f.write(omsx_repl.key_proc() + "\nset ::c {}\n")
         for case in CASES: f.write("lappend ::c {" + " ".join("{" + " ".join(str(b) for b in (x + "\r").encode()) + "}" for x in case.split("|")) + "}\n")
         f.write(TCL % (out, " ".join(f"{n} {a}" for n, a in HOOKS.items()), st, st))
-    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script], out, 120)
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-script", script], out, 120)
     return [x.rstrip("\n").split("; ") for x in text.splitlines()]
 
 

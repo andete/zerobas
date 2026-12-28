@@ -10,7 +10,7 @@ out = os.path.join(td, "o.txt"); log = os.path.join(td, "bp.txt")
 tcl = D.tcl(out).replace("set throttle off", "set throttle off\nset ::bpf [open {%s} w]\n"
   "debug set_bp 0x4FB8 {[pc_in_slot 3 1] || 1} {puts $::bpf \"[format %%.2f [machine_info time]] SFIRST DE=[format %%04X [reg DE]] fcb=[binary encode hex [debug read_block memory [reg DE] 4]] dkdrv=[format %%02X [peek 0xEF9B]] A8=[format %%02X [debug read ioports 0xA8]]\"; flush $::bpf}" % log, 1)
 sf = os.path.join(td, "s.tcl"); open(sf, "w").write(tcl)
-subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-diska", dsk, "-command", "set renderer none; set sound_driver null", "-script", sf]), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-diska", dsk, "-command", "set renderer none", "-script", sf]), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
 print(open(log).read())
 r = D.render(open(out).read().splitlines())
 for t in ("d1", "d2", "d3"):

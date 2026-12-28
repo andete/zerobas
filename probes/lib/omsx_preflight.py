@@ -108,10 +108,12 @@ import openmsx_paths  # noqa: E402
 # a bare `tempfile.*` lands under that root.
 import probe_tmp  # noqa: E402,F401
 
-# No launch opens the computer's sound device. A run with its own settings folder gets openMSX's defaults, sound on, and
-# opens it until `set sound_driver null` comes. setdefault: a run that is meant to be heard sets the variable itself.
-# SDL 3 reads the first name, SDL 2 the second.
-for _v in ("SDL_AUDIO_DRIVER", "SDL_AUDIODRIVER"):
+# No launch opens the computer's sound device or a window, whatever its script says or leaves out: somebody is working on this computer.
+# A run that is meant to be seen or heard sets the variables itself. SDL 3 reads the names with a second underscore, SDL 2 the others.
+# `set sound_driver null` is not needed for it and makes a run slower (150 seconds of an MSX1: 0.54 s of processor time instead of 0.40),
+# with the same registers and memory at every moment; `guarded` takes it out of the command.
+QUIET = ("SDL_AUDIO_DRIVER", "SDL_AUDIODRIVER", "SDL_VIDEO_DRIVER", "SDL_VIDEODRIVER")
+for _v in QUIET:
     os.environ.setdefault(_v, "dummy")
 
 BUILD = os.path.join(REPO, "build")
@@ -376,14 +378,15 @@ def guarded(cmd):
         the `-command`s, so an early scripted insertion is cleared by the direct
         call and a later one by the trace (evidence/noautorun_diag2.out). A
         launch that wants autorun (the autorun gate) removes the trace and
-        inserts from an `after`."""
+        inserts from an `after`.
+    And no launch opens a window or the sound device (QUIET above), also when the caller gives it an environment of its own."""
     cmd = isolate(cmd)
     guard_cmd(cmd)
     is_emu = isinstance(cmd, (list, tuple)) and "-machine" in [str(c) for c in cmd]
     cmd = no_coremidi(cmd)
     slots = os.environ.get("ZEROBAS_EMU_SLOTS") and cmd and any("openmsx" in os.path.basename(str(c)).lower() for c in cmd[:3])
     if is_emu:
-        cmd = known_state(cmd)
+        cmd = known_state([str(c).replace("; set sound_driver null", "") for c in cmd])
         if os.environ.get("ZEROBAS_LAUNCH_LOG"):
             _log_line("start " + os.path.basename(sys.argv[0] or "-"))
     # With ZEROBAS_EMU_SLOTS=N every emulator holds one of N host-wide slots while
@@ -396,7 +399,7 @@ def guarded(cmd):
 # openMSX keeps a machine's clock-chip memory, SRAM and firmware switch in $OPENMSX_HOME/persistent, from one run to the next. An MSX2
 # takes its start-up screen mode, width, colours, sound and prompt from there (SET SCREEN and the others), so a run would start as an
 # earlier one left it, and two at once would write the same file.
-STATE_SH = ('if [ "${ZEROBAS_STATE:-fresh}" = fresh ]; then ln -s "${OPENMSX_USER_DATA:-${OPENMSX_HOME:-$HOME/.openMSX}/share}" "$0/share"; '
+STATE_SH = (" ".join(f': "${{{v}:=dummy}}"; export {v};' for v in QUIET) + ' if [ "${ZEROBAS_STATE:-fresh}" = fresh ]; then ln -s "${OPENMSX_USER_DATA:-${OPENMSX_HOME:-$HOME/.openMSX}/share}" "$0/share"; '
             'OPENMSX_HOME="$0"; export OPENMSX_HOME; fi; exec "$@"')
 _HOMES = []
 
@@ -608,7 +611,12 @@ def _selftest() -> int:
         ok = got == want
         bad += not ok
         print(f"  {'ok  ' if ok else 'FAIL'}  {label}" + ("" if ok else f"  got {got}"))
-    print(f"{len(arms) - bad}/{len(arms)} selftest arms pass")
+    # a caller that empties the environment still gets no window and no sound
+    got = subprocess.run(["/bin/sh", "-c", STATE_SH, "-", "/usr/bin/env"], env={"PATH": os.environ.get("PATH", ""), "ZEROBAS_STATE": "keep"}, capture_output=True, text=True).stdout.split("\n")
+    ok = all(f"{v}=dummy" in got for v in QUIET)
+    bad += not ok
+    print(f"  {'ok  ' if ok else 'FAIL'}  no video and no sound device, whatever the caller's environment" + ("" if ok else f"  got {got}"))
+    print(f"{len(arms) + 1 - bad}/{len(arms) + 1} selftest arms pass")
     return 1 if bad else 0
 
 

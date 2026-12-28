@@ -36,7 +36,7 @@ def run(args):
         sym = {x.split()[0]: x.split()[2].rstrip("H") for x in open(p("sym"))}
         open(p("d.dsk"), "wb").write(e.disk(open(p("bin"), "rb").read()))
         open(p("t.tcl"), "w").write(TCL % dict(sym, out=p("o"), key=e.d.omsx_repl.key_proc()))
-        r = subprocess.run(e.d.omsx_preflight.guarded([e.d.omsx_preflight.find_omsx(), *args, "-diska", p("d.dsk"), "-command", "set renderer none; set sound_driver null",
+        r = subprocess.run(e.d.omsx_preflight.guarded([e.d.omsx_preflight.find_omsx(), *args, "-diska", p("d.dsk"), "-command", "set renderer none",
                                                        "-script", p("t.tcl")]), capture_output=True, timeout=100)
         lines = open(p("o"), encoding="latin1").read().splitlines() if os.path.exists(p("o")) else [r.stderr.decode()]
     codes = [x for x in lines if len(x) == 9]

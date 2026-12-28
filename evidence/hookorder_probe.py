@@ -29,7 +29,7 @@ def run(machine):
         'after time %g { puts $f "%s |$log"; set log {} }' % (t0 + i * 2, l, t0 + i * 2 + 1.9, l)
         for i, l in enumerate(LINES))
     with open(out + ".tcl", "w") as f:
-        f.write("set renderer none; set sound_driver null; set throttle off\nset f [open {%s} w]; set log {}\n"
+        f.write("set renderer none; set throttle off\nset f [open {%s} w]; set log {}\n"
                 "debug set_bp 0xFECB {} {append ::log { H.RUNC}}\ndebug set_bp 0xFEDA {} {append ::log { H.STKE}}\n"
                 "after time %g {set log {}}\n%s\nafter time %g {close $f; exit}\n" % (out, t0 - 0.1, steps, t0 + len(LINES) * 2))
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", out + ".tcl"]),

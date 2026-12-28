@@ -24,7 +24,7 @@ HOOKS = {0xFF20: "H.CRUN", 0xFF16: "H.FINI", 0xFF1B: "H.FINE", 0xFFB1: "H.ERRO",
 AREAS = [("prog", 0x8000, 0x80FF), ("cell", 0xF672, 0xF6E8)]
 CASES = ["10 A=1", "30 K=K+1:IFK<3THEN10", "20 B=2", "10 A=1234", "20", "20", "15 C=3", "0 IFA THEN END ELSE GOTO 10", "RUN", "40 D=4", "RUN", "LIST", "RENUM", "LIST",
          "RUN", "RENUM 100,10,5", "LIST", "120 IFK<0THENGOTO 55:GOSUB 100", "RENUM", "RENUM 5,30,1", "RENUM ,,0", "RENUM 65000,,500", "DELETE 20-30", "DELETE 77", "LIST", "AUTO 7,3"]
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; fconfigure $f -buffering line; set on 0
 proc hook {n} {if {$n eq "H.CRUN"} {set ::on 1}
   if {$::on} {puts $::f [format "H %%s A=%%02X BC=%%04X DE=%%04X HL=%%04X" $n [reg a] [reg bc] [reg de] [reg hl]]}}

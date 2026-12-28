@@ -38,7 +38,7 @@ EXT = """<?xml version="1.0" ?>
 """
 CODE = bytes.fromhex("AF110104CDCAFF2200D0FBC9")
 TCL = r"""
-set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+set save_settings_on_exit false; set renderer none; set throttle off
 %s
 proc w {a} { expr {[peek $a] + 256 * [peek [expr {$a + 1}]]} }
 proc slot {p} { set s [get_selected_slot $p]; if {[lindex $s 1] eq "X"} { return [lindex $s 0] }; return [join $s -] }

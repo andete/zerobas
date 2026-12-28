@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
 import omsx_preflight                                    # noqa: E402
 
-TCL = """set renderer none; set sound_driver null; set throttle off
+TCL = """set renderer none; set throttle off
 after time 12 { type "@TYPED@"
   after time 10 { set f [open {@OUT@} w]; foreach i {29 30 31} { lappend n [expr {[debug read {Real time clock SRAM} $i] & 15}] }; puts $f "[lindex $n 0] [expr {[lindex $n 1] + 16 * [lindex $n 2]}]"; close $f; exit } }
 """

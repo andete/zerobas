@@ -29,7 +29,7 @@ def one(tmp, machine, count, lines):
     with open(base + ".cas", "wb") as f:
         f.write(cas_encode.build_cas_ascii("T", "\r\n".join(lines) + "\r\n"))
     with open(base + ".tcl", "w") as f:
-        f.write(f"""set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off
+        f.write(f"""set save_settings_on_exit false; set renderer none; set throttle off
 proc prompts {{}} {{ regexp -all {{(?n)^ *Ok *$}} [get_screen] }}
 proc poll {{start before}} {{
     if {{[prompts] > $before}} {{ set f [open {{{base}.out}} w]; puts $f [expr {{[machine_info time] - $start}}]; close $f; exit }}

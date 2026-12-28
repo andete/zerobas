@@ -29,7 +29,7 @@ def one(a):
     m, case = a
     d = tempfile.mkdtemp()
     out, t = os.path.join(d, "o"), 8.0 if m.startswith("zerobas") else 22.0
-    s = ["set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false",
+    s = ["set renderer none; set throttle off; set save_settings_on_exit false",
          "set f [open {%s} w]; fconfigure $f -buffering line; set on 0" % out, omsx_repl.key_proc(),
          'debug set_bp 0xFDA4 {} {if {$on} {puts -nonewline $f [format "%02X" [reg A]]}}']
     s += ["debug set_bp 0x%04X {} {if {$on} {puts -nonewline $f [%s]}}" % (v, "list <%s>" % k) for k, v in HOOKS.items()]

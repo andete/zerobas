@@ -89,7 +89,7 @@ CASES = [
 ]
 
 TCL = r"""
-set renderer none; set sound_driver null; set throttle off
+set renderer none; set throttle off
 set f [open {%(out)s} w]; set on 0; set when never
 proc insub {} { set e [debug read memory 0xFAF8]; expr {[catch {pc_in_slot [expr {$e&3}] [expr {($e>>2)&3}]} r]?0:$r} }
 proc goes_on {} { set t [expr {[machine_info time]-$::t0}]; set ::on 0; set ::when [expr {$t<11.5?"at once":"after the keys"}]

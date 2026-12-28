@@ -126,7 +126,7 @@ def run(job):
     # the space bar, for "Insert diskette for drive B: and strike a key when ready"
     keys = "".join(f"after time {t} {{keymatrixdown 8 1; after time 0.2 {{keymatrixup 8 1}}}}\n" for t in range(16, 60, 2))
     open(d + ".tcl", "w").write(
-        "set renderer none; set sound_driver null; set throttle off; set power on\n" + keys +
+        "set renderer none; set throttle off; set power on\n" + keys +
         "after time 62 {set o {}; for {set i 0} {$i<960} {incr i} "
         "{append o [format %02X [debug read VRAM $i]]}; puts stderr \"SCR $o\"; exit}")
     err = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-diska", d, "-script", d + ".tcl"]),

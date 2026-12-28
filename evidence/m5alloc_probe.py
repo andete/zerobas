@@ -83,7 +83,7 @@ for m in machines:
     sf = os.path.join(td, "s.tcl")
     open(sf, "w").write(tcl)
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", m, "-diska", dsk, "-command",
-                   "set renderer none; set sound_driver null", "-script", sf]),
+                   "set renderer none", "-script", sf]),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900)
     img2 = open(dsk, "rb").read()
     after = chain(img2, fat, first_clus(img2, root, b"C       DAT"))

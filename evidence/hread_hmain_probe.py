@@ -45,7 +45,7 @@ RUNS = {False: [("zerobas_MSX1_EU", CAS), ("zerobas_MSX1_EU_DISK", DISK)],
 def run(machine, rows):
     """[what was called after each typed line]"""
     stem = probe_tmp.tmp(f"hread_{machine}")
-    out = ["set renderer none; set sound_driver null; set throttle off; set autoruncassettes off; set power on",
+    out = ["set renderer none; set throttle off; set autoruncassettes off; set power on",
            'set ::g ""', "debug set_bp 0xFF07 {} {append ::g R}", "debug set_bp 0xFF0C {} {append ::g M}",
            "proc rw {} {cassetteplayer rewind; cassetteplayer play}"]
     argv = [os.environ.get("OPENMSX", "openmsx"), "-machine", machine]

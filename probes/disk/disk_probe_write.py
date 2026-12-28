@@ -134,7 +134,7 @@ after time {boot_secs + 35} {{ cap }}
     if os.path.exists(out):
         os.unlink(out)
     cmd = [OMSX, "-machine", machine, "-diska", dsk,
-           "-command", "set renderer none; set sound_driver null", "-script", tcl_path]
+           "-command", "set renderer none", "-script", tcl_path]
     proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL, start_new_session=True)
     deadline = time.time() + timeout

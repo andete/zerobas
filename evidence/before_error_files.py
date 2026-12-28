@@ -17,7 +17,7 @@ rows=[l.rstrip("\n").split(" ## ") for l in open(sys.argv[3] if len(sys.argv)>3 
 def run(a):
     i,m=a; s,st,pr=rows[i]
     L=["SCREEN0:WIDTH39:KEYOFF",'10 ONERRORGOTO90',f"15 {s}",f"20 {st}",'22 ?"<";',f"25 {pr}",'30 ?">":END','90 ?ERR;ERL;:RESUMENEXT',"CLS:RUN"]
-    o='set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; set power on\nafter realtime 80 exit\nproc cap {} { set s ""; for {set c 0} {$c<480} {incr c} { set v [vpeek $c]; append s [expr {$v>32&&$v<127?[format %c $v]:" "}] }; puts stderr "@@[regsub -all { +} $s { }]"; exit }\n'+('set ::t 22; after time 17 {type "\\r"}' if D else 'set ::t 9')+'\n'
+    o='set save_settings_on_exit false; set renderer none; set throttle off; set power on\nafter realtime 80 exit\nproc cap {} { set s ""; for {set c 0} {$c<480} {incr c} { set v [vpeek $c]; append s [expr {$v>32&&$v<127?[format %c $v]:" "}] }; puts stderr "@@[regsub -all { +} $s { }]"; exit }\n'+('set ::t 22; after time 17 {type "\\r"}' if D else 'set ::t 9')+'\n'
     for l in L:
         e=l.replace("\\","\\\\").replace('"','\\"').replace("$","\\$").replace("[","\\[").replace("{","\\{").replace("}","\\}")
         o+="after time $::t [list type \"%s\"]; after time [expr {$::t+%g}] [list type \"\\r\"]; incr ::t %d\n"%(e,len(l)/14+1,int(len(l)/14)+3)

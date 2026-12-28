@@ -25,7 +25,6 @@ MACHINES = [("ref", "Philips_VG_8020"), ("zb", "zerobas_MSX1_EU")]
 TCL = r"""
 set renderer none
 set throttle off
-catch { set sound_driver null }
 after time SECS {
   binary scan [debug read_block memory 0xF39A [expr {0xFD9A - 0xF39A}]] H* d
   set f [open $::env(LOGF) w]

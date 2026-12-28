@@ -50,7 +50,7 @@ def run(job):
         else: open(dsk, "wb").write(bytes(737280))
         cmd += ["-diska", dsk]
     if cart: cmd += ["-cart", CART]
-    subprocess.run(omsx_preflight.guarded(cmd + ["-command", "set renderer none; set sound_driver null", "-script", script]),
+    subprocess.run(omsx_preflight.guarded(cmd + ["-command", "set renderer none", "-script", script]),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=55)
     what, r6, at = open(out).read().split()
     return f"{what} on the {CPU.get(r6, r6)}" + ("" if what == "program" else f", H.READ on the {CPU.get(at, at)}")
@@ -83,7 +83,7 @@ def drivers(machine):
     t += '\nafter time %d { foreach k [lsort [array names ::n]] { puts $::o "$k $::n($k)" }; close $::o; exit }' % (p + 8)
     open(script, "w").write(t)
     subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-diska", dsk, "-command",
-                   "set renderer none; set sound_driver null", "-script", script]), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=100)
+                   "set renderer none", "-script", script]), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=100)
     got = {}
     for ln in open(out):
         k, _, v = ln.strip().partition(" ")
@@ -111,7 +111,7 @@ def second(machine):
         t += "\nafter time 48 { puts $::o [get_screen]; close $::o; exit }"
         open(script, "w").write(t)
         cmd = [omsx_preflight.find_omsx(), "-machine", machine] + [x for e in exts for x in ("-ext", e)]
-        subprocess.run(omsx_preflight.guarded(cmd + ["-command", "set renderer none; set sound_driver null", "-script", script]),
+        subprocess.run(omsx_preflight.guarded(cmd + ["-command", "set renderer none", "-script", script]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=100)
         scr = open(out).read()
         at = [scr.find(w) for w in ("Disk BASIC version 1.0", "ONDISK" + names[0], "ONDISK" + names[1])]

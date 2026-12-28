@@ -63,7 +63,7 @@ def run(machine):
         f.write(TCL % (out, STMT, NUMBER, XYZ, st, st))
         f.write("rename extension ext_all\nproc extension {kind} { ext_all $kind; if {$kind eq \"s\"} { bytes 0xC040 {" + STRING + "} }; if {$kind eq \"g\"} { bytes 0xC000 {" + BYTE + "} }\n"
                 "  if {$kind eq \"e\"} { bytes 0xC040 {" + OPERAND + "}; bytes 0xFF70 {C3 40 C0} }; if {$kind eq \"b\"} { bytes 0xC000 {" + BANG + "}; bytes 0xFF43 {C3 00 C0} } }\n")
-    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script], out, 120)
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-script", script], out, 120)
     got = []
     for block in re.split(r"@@\d+\n", text)[1:]:
         lines = [x.strip() for x in block.split("\n") if x.strip()]

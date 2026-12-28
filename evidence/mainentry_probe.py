@@ -71,7 +71,7 @@ def run(job):
     body = code(a, ra, hl)
     if arr: setup += b"\x3e\x01\x32\xa5\xf6"; body = body.replace(b"\x21\xb3\xfc", b"\x21\xc4\xf6")
     prog = (setup + body).hex(); pd = (dac or "00" * 8); pt = text or "00"
-    tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 60 exit
+    tcl = f'''set save_settings_on_exit false; set renderer none; set throttle off; after realtime 60 exit
 proc wr {{a h}} {{ foreach {{x y}} [split $h {{}}] {{ poke $a 0x$x$y; incr a }} }}
 proc ty {{s}} {{ set p [peek16 0xF3F8]; foreach c [split $s {{}}] {{ poke $p [scan $c %c]; incr p; if {{$p>=0xFC18}} {{set p 0xFBF0}} }}; poke 0xF3F8 [expr {{$p&255}}]; poke 0xF3F9 [expr {{$p>>8}}] }}
 after time 17 {{ ty "\\r" }}

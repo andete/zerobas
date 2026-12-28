@@ -43,7 +43,6 @@ RUNS = {
 TCL = r"""
 set renderer none
 set throttle off
-catch { set sound_driver null }
 set ::seen [dict create]
 proc slotof {pg} { lassign [get_selected_slot $pg] ps ss; if {$ss eq "X"} {return "$ps"} ; return "$ps-$ss" }
 set ::disk [dict create]

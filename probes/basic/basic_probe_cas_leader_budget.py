@@ -204,7 +204,7 @@ after time {cap_time} {{ __cap }}
     os.write(fd, tcl.encode()); os.close(fd)
 
     args = [OMSX, "-machine", machine,
-            "-cassetteplayer", wav, "-command", "set renderer none; set sound_driver null",
+            "-cassetteplayer", wav, "-command", "set renderer none",
              "-script", tcl_path]
     try:
         proc = subprocess.Popen(omsx_preflight.guarded(args), stdout=subprocess.DEVNULL,

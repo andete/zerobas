@@ -25,7 +25,7 @@ CASES = [("a typed line", ["PRINT 1"]), ("an error", ["ERROR 5"]), ("a stored li
          ("AUTO", ["AUTO 100", "REM A", "REM B", "\x03"]), ("INPUT", ["INPUT A", "5"]), ("INPUT with a text", ['INPUT"X";A', "5"]),
          ("INPUT, too little", ["INPUT A,B", "5", "6"]), ("INPUT, redo", ["INPUT A", "Q", "5"]),
          ("LINE INPUT", ["LINEINPUT A$", "HI"]), ("LINE INPUT with a text", ['LINEINPUT"X";A$', "HI"]), ("the prompt after Ctrl-C", ["PR\x03", "PRINT 2"])]
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; fconfigure $f -buffering line
 proc w {a} {expr {[peek $a]+256*[peek [expr {$a+1}]]}}
 proc hit {n} {puts $::f [format "H %%s AUTFLG=%%d row %%d col %%d FSTPOS=%%04X CURLIN=%%d HL=%%04X" $n [peek 0xF6AA] [peek 0xF3DC] [peek 0xF3DD] [w 0xFBCA] [w 0xF41C] [reg hl]]}

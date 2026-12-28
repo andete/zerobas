@@ -37,7 +37,7 @@ def run(key):
     tcl.append(f"after time {TIMES[-1] + 0.5} {{ exit }}")
     open(os.path.join(td, "s.tcl"), "w").write("\n".join(tcl) + "\n")
     subprocess.run(omsx_preflight.guarded(["/opt/homebrew/bin/openmsx", "-machine", machine] + extra +
-                   ["-diska", dsk, "-command", "set renderer none; set sound_driver null",
+                   ["-diska", dsk, "-command", "set renderer none",
                     "-script", os.path.join(td, "s.tcl")]),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=150)
     caps = {}

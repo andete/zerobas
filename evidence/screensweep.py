@@ -29,7 +29,6 @@ REGS = [*range(14), *range(18, 24), 25, 26, 27]                              # 1
 TCL = r"""
 set save_settings_on_exit false
 set renderer none
-set sound_driver null
 set throttle off
 set ::o [open {@D@/o} w]
 set ::m [open {@D@/m} w]

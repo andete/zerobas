@@ -29,7 +29,7 @@ HOLD = 0.15
 
 def machine_run(machine, base, script):
     with open(base + ".tcl", "w") as f:
-        f.write("set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off\n" + script)
+        f.write("set save_settings_on_exit false; set renderer none; set throttle off\n" + script)
     subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-script", base + ".tcl"]), capture_output=True, timeout=100)
 
 

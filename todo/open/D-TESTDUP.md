@@ -8,6 +8,11 @@
       Rules: one suite at a time; its time is measured before and after, and a slower one does not go in; the recorded answers stay the same; a merged test
       still catches the faults the old ones caught; the removal list goes to Joost before anything is removed.
       1. Everything that starts openMSX goes through one module; `probes/lib/basrun.py` is a layer on it. First the 69 that `make` runs.
+         `probes/lib/msxrun.py`: `start` (a script) and `session` (typed lines, each as soon as the prompt is back; "!" for a command to openMSX).
+         On it: `basrun`, `laterdrive` (3.4 -> 1.7 s of processor time), `diskdevname` (22.6 -> 9.2), `seqwmode` (1.8 -> 0.35), `twoformats` (11.6, the same).
+         No window and no sound is now a matter of `omsx_preflight.guarded`, for every run (Joost: it is his laptop). `set sound_driver null` made a long run a
+         third slower with the same registers and memory at every moment; it is out of 170 scripts. In a few scripts it stays, as the recorded answers are filed
+         under the script's text: `eofcas`, `startprogs`, `autoexec`, `save_bas`, `vram_saveload`, `omsx_session`, `speedrest`.
       2. Programs come from disk instead of the keyboard, and from tape on a machine without a drive (Joost's idea). First the stored programs of the keyword sweep.
       3. Tests of the same thing are merged.
          Cases that do not disturb each other share one start (Joost's idea too): a start costs 0.6 to 0.8 s, 200 more statements in it 0.04 s. Each case starts

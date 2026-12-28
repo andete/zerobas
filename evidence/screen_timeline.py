@@ -31,7 +31,7 @@ def run(image, key, times):
     L.append(f"after time {times[-1] + 0.5} {{ close $__f; exit }}")
     open(script, "w").write("\n".join(L) + "\n")
     p = subprocess.Popen(omsx_preflight.guarded([OMSX, "-machine", machine] + extra + ["-diska", dsk,
-                         "-command", "set renderer none; set sound_driver null", "-script", script]),
+                         "-command", "set renderer none", "-script", script]),
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     t0 = time.time()
     while p.poll() is None and time.time() - t0 < 30 + 3 * times[-1]:

@@ -65,7 +65,7 @@ def run(machine, image, end, cap, lo=0x8000, hi=0xF380):
         s = os.path.join(td, "s.tcl")
         open(s, "w").write(build_tcl(out, end, cap, lo, hi))
         subprocess.run(omsx_preflight.guarded([D.OMSX, "-machine", machine, "-diska", dsk,
-                        "-command", "set renderer none; set sound_driver null", "-script", s]),
+                        "-command", "set renderer none", "-script", s]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=240 + 4 * end)
         return open(out).read().rstrip() if os.path.exists(out) else "<NO OUTPUT>"
     finally:

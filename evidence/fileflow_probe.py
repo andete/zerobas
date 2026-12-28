@@ -34,7 +34,7 @@ DEVS = [("CRT", 'SAVE"CRT:"|OPEN"CRT:"FOR OUTPUT AS#1|PRINT#1,"X"|PRINT EOF(1)|C
         ("DSK", 'SAVE"AB"|SAVE"AC",A|OPEN"CD"FOR OUTPUT AS#1|PRINT#1,"X"|CLOSE#1|BSAVE"GH",&HC000,&HC002|LOAD"AB"|LOAD"AC"|'
                 'OPEN"CD"FOR INPUT AS#1|PRINT EOF(1)|INPUT#1,A$|PRINT LOF(1)|PRINT LOC(1)|CLOSE#1|BLOAD"GH"|MERGE"AC"|MERGE"AB"|RUN"AC"|LOAD"ZZ"'),
         ("BAD", 'LOAD"XYZ:A"|SAVE"XYZ:A"|OPEN"XYZ:A"FOR INPUT AS#1|LOAD""|SAVE""|LOAD"CAS:"+CHR$(1)|OPEN"CRT:"FOR OUTPUT AS#0|OPEN"CRT:"FOR OUTPUT AS#9')]
-HEAD = """set renderer none; set sound_driver null; set throttle off
+HEAD = """set renderer none; set throttle off
 set f [open {%s} w]; fconfigure $f -buffering line; set log {}; set last {}; set n 0; set on 0
 proc r8 {a} {debug read memory $a}
 proc r16 {a} {expr {[r8 $a]+256*[r8 [expr {$a+1}]]}}

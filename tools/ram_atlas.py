@@ -78,7 +78,6 @@ def scenarios_for(tag):
 TCL = r"""
 set renderer none
 set throttle off
-catch { set sound_driver null }
 set ::m 0
 set ::seen [dict create]
 proc slotof {pg} { lassign [get_selected_slot $pg] ps ss; if {$ss eq "X"} {return "$ps"} ; return "$ps-$ss" }

@@ -43,7 +43,7 @@ for m in machines:
     open(sf, "w").write(tcl)
     print(f"== {m}   (log {td})", flush=True)
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", m, "-diska", dsk, "-command",
-                   "set renderer none; set sound_driver null", "-script", sf]),
+                   "set renderer none", "-script", sf]),
                    stdout=open(os.path.join(td, "err.txt"), "w"), stderr=subprocess.STDOUT, timeout=2400)
     cl = next((ln for ln in open(fl).read().splitlines() if ln.startswith("CNT ")), "CNT").split()[1:]
     if not cl:

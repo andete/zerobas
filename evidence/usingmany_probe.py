@@ -41,7 +41,7 @@ def cases():
     return out
 
 
-TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
+TCL = """set renderer none; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]
 debug set_bp 0xFDA4 {} {puts -nonewline $f [format %%02X [reg a]]}
 """

@@ -39,7 +39,7 @@ Q = [m for m in sys.argv[1:] if not m.startswith("-")]
 # A line goes in through the keyboard buffer. OUT 46 marks the statement's start and end; an error is caught at H.ERRO, before the
 # screen goes back to text. The table of addresses is put back before
 # each line, sprite 3's x, which SCREEN leaves alone, is $A5, and STEP starts at (0,0).
-TCL = """set renderer none; set sound_driver null; set throttle off; after realtime 200 exit
+TCL = """set renderer none; set throttle off; after realtime 200 exit
 set L {@LINES@}; set o [open {@OUT@} w]; set i -1; set on 0; set buf {}; set base {}
 proc h {a k} { set r ""; for {set j 0} {$j<$k} {incr j} { append r "[format %X [peek [expr {$a+$j}]]]," }; return $r }
 proc v {a} { format %X [debug read VRAM $a] }

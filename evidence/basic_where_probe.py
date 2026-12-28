@@ -57,7 +57,7 @@ def run(machine, only=None, part=0):
     td = tempfile.mkdtemp(); out = os.path.join(td, "o")
     subs = " ".join(map(str, SUBS))
     prog = ("\r" + "\r".join(["NEW"] + PROG) + "\r").encode().hex()
-    tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 500 exit
+    tcl = f'''set save_settings_on_exit false; set renderer none; set throttle off; after realtime 500 exit
 set L {{{" ".join(lines)}}}; set o [open {{{out}}} w]; set i -1; set on 0; set buf {{}}; array set W {{}}; set hits {{}}; set cur ""
 proc pg {{n}} {{ set s [get_selected_slot $n]; set a [lindex $s 0]; set b [lindex $s 1]; if {{$b eq "X"}} {{return $a}}; return $a-$b }}
 proc num {{s}} {{ lassign [split $s -] a b; if {{$b eq ""}} {{return $a}}; expr {{128|($b<<2)|$a}} }}
