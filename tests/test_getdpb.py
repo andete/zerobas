@@ -57,15 +57,7 @@ def build():
 def mock_fat_mount(m):
     """Leave the scratch a real 720 KB fat_mount would, then succeed (Cy=0)."""
     sb = m.addr("FAT_MBUF")                # D-WPFILE (a) S2: the mount's sector (and dpb_fill's) is in $EB95
-    m.poke(m.addr("DSK_MEDIA"), MEDIA)     # the media ID, as fat_geom_read leaves it
-    m.poke_w(sb + 11, SECSIZE)             # BPB bytes-per-sector
-    m.poke_w(sb + 17, ROOTENT)             # BPB root-entry count
-    m.poke(sb + 13, SECPERCLUS)            # BPB sectors per cluster (dpb_fill reads it from the BPB)
-    m.poke_w(m.addr("FAT_FATSTART"), FATSTART)
-    m.poke_w(m.addr("FAT_FIRSTROOT"), FIRSTROOT)
-    m.poke_w(m.addr("FAT_FIRSTDATA"), FIRSTDATA)
-    m.poke(m.addr("FAT_NUMFATS"), NUMFATS)
-    m.poke(m.addr("FAT_SECPERFAT"), SECPERFAT)
+    m.poke(sb, MEDIA)                      # the FAT's first byte: the layout goes by it
     m.cpu.f &= ~0x01                        # Cy = 0 (mount ok)
 
 

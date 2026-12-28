@@ -24,7 +24,7 @@ _SENTINEL = 0xFFFF          # return address that marks "the routine returned"
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Floor of the stack band call() owns. RAM starts at $8000 and call() puts its
-# own stack at $F380, so SP below this was loaded from memory that is not a stack.
+# own stack at $F380 ($DE00 for the disk ROM, see sp_base), so SP below this was loaded from memory that is not a stack.
 # Measured: the whole 54-file suite (5606 calls) stays within $F326..$F380, 29 KB
 # clear of this floor. docs/spec-tests-runaway-sweep.md §2.3.
 _SP_FLOOR = 0x8000
@@ -124,6 +124,7 @@ class Machine:
         self.traps = {}                # addr -> callback(machine)
         self._call_sp0 = []            # each live call()'s own frame (abort_call)
         self._seed_hooks()
+        self._seed_dpbs()
         if rom_base == MAIN_BASE:
             self.traps[0x0030] = Machine._callf_flat
         # The string space's floor and top (STKTOP and FRETOP, by their published addresses), which
@@ -228,6 +229,34 @@ class Machine:
         if "chrgtr" not in self.sym:
             return
         self.mem[0xFD9A:0xFFCA] = b"\xC9" * (0xFFCA - 0xFD9A)
+
+    @property
+    def sp_base(self):
+        """Where call() puts the stack: below the disk ROM's work area for that ROM, as on a machine. From $F380 it
+        would grow down onto the list of the drives' parameter blocks (DPBLIST, $F355)."""
+        return 0xDE00 if "DPBLIST" in self.sym else 0xF380
+
+    # Where a drive's parameter block holds the disk's layout: name -> (offset, bytes).
+    DPB_FIELDS = {"FIRFAT": (8, 2), "FATCNT": (10, 1), "FIRREC": (12, 2), "MAXCLUS": (14, 2), "FATSIZ": (16, 1), "FIRDIR": (17, 2)}
+    DPBS = (0xF195, 0xF195 + 21)        # drive A's and drive B's, as the disk ROM's start-up lays them out
+
+    def _seed_dpbs(self):
+        """The list of the drives' parameter blocks, as the disk ROM's start-up leaves it."""
+        if "DPBLIST" in self.sym:
+            for i, a in enumerate(self.DPBS):
+                self.poke_w(self.sym["DPBLIST"] + 2 * i, a)
+
+    def set_layout(self, drive=0, **fields):
+        """Put a disk's layout in the drive's parameter block, as a mount does, for a test that does not mount:
+        FIRFAT the first FAT sector, FATCNT the FAT copies, FATSIZ sectors a copy, FIRDIR the directory's first
+        sector, FIRREC the first data sector, MAXCLUS the clusters + 1."""
+        for k, v in fields.items():
+            off, n = self.DPB_FIELDS[k]
+            self.poke(self.DPBS[drive] + off, v.to_bytes(n, "little"))
+
+    def layout(self, drive=0):
+        """The layout in the drive's parameter block, by the names of DPB_FIELDS."""
+        return {k: int.from_bytes(self.peek(self.DPBS[drive] + off, n), "little") for k, (off, n) in self.DPB_FIELDS.items()}
 
     # --- symbol / memory access ------------------------------------------
     def addr(self, name):
@@ -341,8 +370,6 @@ class Machine:
             fn = m.traps[m.sym["read_sector"]]
             m.cpu.de, m.cpu.hl = 0, m.sym["FAT_MBUF"]
             fn(m)
-            if not m.cpu.f & 0x01 and "DSK_MEDIA" in m.sym:
-                m.mem[m.sym["DSK_MEDIA"]] = 0xF9
         self.trap("fat_geom_read", geom)
 
         def dpb(m):
@@ -413,7 +440,7 @@ class Machine:
 
     def load_fat_image(self):
         """Run the real img_load (fat_mount's tail) against the test's read_sector
-        trap, for a test that seeds FAT_FATSTART / FAT_SECPERFAT and calls the FAT
+        trap, for a test that gives the layout itself (set_layout) and calls the FAT
         engine without mounting."""
         cpu = self.call("img_load")
         assert not cpu.f & 0x01, "img_load refused the seeded geometry / the read failed"
@@ -459,7 +486,7 @@ class Machine:
         if name_or_addr in _BY_TYPE:    # the name's type is in FACTYP (VALTYP), where var_name_key leaves it
             self.mem[self.sym["FACTYP"]] = regs.get("a", 3)
         if not keep_sp:
-            cpu.sp = 0xF380     # keep_sp=True: reuse the caller's stack (nested run,
+            cpu.sp = self.sp_base   # keep_sp=True: reuse the caller's stack (nested run,
         sp0 = cpu.sp            #   e.g. the subrom bridge) so it doesn't stomp it
         cpu.push(_SENTINEL)     # sp0 = the frame this call owns; SP may never rise
         self.__dict__.setdefault("_call_sp0", []).append(sp0)   # abort_call()'s target

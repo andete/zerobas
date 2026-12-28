@@ -113,10 +113,7 @@ def run():
     m.trap("read_sector", mock_read_sector)
 
     def find(name):
-        m.poke(m.addr("FAT_FIRSTROOT"), struct.pack("<H", FIRSTROOT))
-        # D-WCACHE W1: the root-sector count is FAT_FIRSTDATA - FAT_FIRSTROOT now
-        # (fat_rootsecs); FAT_ROOTSECS's cell holds the cluster count.
-        m.poke(m.addr("FAT_FIRSTDATA"), struct.pack("<H", FIRSTROOT + ROOTSECS))
+        m.set_layout(FIRDIR=FIRSTROOT, FIRREC=FIRSTROOT + ROOTSECS)
         m.poke(SEARCH, n83(name))
         return m.call("fat_find", hl=SEARCH)
 

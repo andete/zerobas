@@ -122,9 +122,7 @@ def run():
     # engine's writes through untrapped, so the simulated FAT never
     # updated and the cluster read back 0x000.
     m.trap("fatprim_write_sector", write_sector)
-    m.poke_w(m.addr("FAT_FATSTART"), FATSTART)
-    m.poke(m.addr("FAT_NUMFATS"), NUMFATS)
-    m.poke_w(m.addr("FAT_SECPERFAT"), SECPERFAT)
+    m.set_layout(FIRFAT=FATSTART, FATCNT=NUMFATS, FATSIZ=SECPERFAT)
     # D-COPYSLOW step 3 S1 (2026-12-01): the entry is patched in the RAM image the mount
     # loaded, and the image sector is written through -- so seed the image as a mount does.
     m.load_fat_image()
@@ -175,6 +173,7 @@ def run():
         m.poke(img_b + i, 0xEE)
     a_before = bytes(m.mem[img:img + SECPERFAT * SECSIZE])
     m.poke(m.addr("DSK_CURDRV"), 1)
+    m.set_layout(drive=1, **m.layout(0))            # a disk of the same format in B:
     m.poke(ist, 0)
     for cluster, value in CHAIN:
         writes.clear()

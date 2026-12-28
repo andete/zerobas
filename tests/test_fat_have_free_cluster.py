@@ -94,9 +94,7 @@ def make_machine(used_clusters):
     m.trap("fatprim_write_sector", write_sector)
     m.trap("fat_total_clusters", lambda mm: (setattr(mm.cpu, "de", TOTAL),  # CF = 0: success (D-DISKFULL: alloc now reads it)
                                                           setattr(mm.cpu, "f", mm.cpu.f & ~0x01)))
-    m.poke_w(m.addr("FAT_FATSTART"), FATSTART)
-    m.poke(m.addr("FAT_NUMFATS"), NUMFATS)
-    m.poke_w(m.addr("FAT_SECPERFAT"), SECPERFAT)
+    m.set_layout(FIRFAT=FATSTART, FATCNT=NUMFATS, FATSIZ=SECPERFAT)
     # D-COPYSLOW step 3 S1 (2026-12-01): the FAT engine reads and patches the RAM image
     # fat_mount loads (img_load); load it from the synthetic disk as a mount would.
     m.load_fat_image()

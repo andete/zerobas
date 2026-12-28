@@ -1344,7 +1344,7 @@ FOUTBUF         equ     FBUFFR+1 ; HEX$, OCT$ and BIN$ make their digits here; t
 MP_T            equ     HOLD8   ; fp_mul: DAC's digits times 1, 2, 4 and 8, packed (4 x 8)
 MP_ACC          equ     MP_T+32 ; fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift)
 FO_DIG          equ     HOLD8   ; basic/numtext.asm: the digits, one a byte (14), the format byte and the exponent
-FPD_N           equ     $F7DE   ; fp_div: how many of the eight bytes take part (1)
+FPD_N           equ     DECCNT  ; fp_div: how many of the eight bytes take part (1)
                                 ; $FD09, slot 0's own SLTWRK page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), is the MSX2's
                                 ; RAM disk's: MEM_SLOT, cbios/src/basic_ramdisk.asm. Its second byte is ours:
 ZB_HOST         equ     $FD0A   ; ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B)
@@ -1389,8 +1389,8 @@ DEFTBL_STR      equ     3       ; an unsuffixed name of this letter is a string
 MATH_T          equ     FOUTBUF         ; a passing double; the polynomials' variable (8)
 MATH_A          equ     FOUTBUF+8       ; the reduced argument (8)
 MATH_X          equ     FOUTBUF+16      ; SQR's argument, TAN's other half, ^'s y while LOG runs (8)
-MATH_N          equ     FPD_N+12        ; ^'s exponent (int16); the sign of ATN's argument (2)
-MATH_J          equ     FPD_N+14        ; a polynomial's coefficients left, ^'s mode (1)
+MATH_N          equ     FBUFFR+37       ; ^'s exponent (int16); the sign of ATN's argument (2)
+MATH_J          equ     FBUFFR+39       ; a polynomial's coefficients left, ^'s mode (1)
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. C-BIOS writes it on an MSX2;
 ; both MSX1 references leave it 0. Kept as a documented address (MSX2 TH work-area map).
 ; Evidence: evidence/subsig_probe.out.
@@ -1409,7 +1409,7 @@ MATH_J          equ     FPD_N+14        ; a polynomial's coefficients left, ^'s 
 ; and FBUFFR's idle bytes. Each guard pins a layout fact one of those proofs relies on.
 ; Evidence: evidence/s12_plan.md.
 ; co-live pairs (one routine holds both): they may NOT share a byte
-    IF MATH_X + 8 > FOUTBUF + 24 || FPD_N < FOUTBUF + 24 || MATH_N < FPD_N + 1 || MATH_J + 1 > DAC
+    IF MATH_X + 8 > MATH_N || MATH_N + 2 > MATH_J || MATH_J + 1 > FPD_N || FPD_N + 1 > DAC
                 db      THE_MATH_SCRATCH_OUTSIDE_ITS_HOSTS
     ENDIF
 ; --- D-WSZERO S14a (2026-10-16): the overlay-fit guards ------------------------

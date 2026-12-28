@@ -52,9 +52,8 @@ def image(fat_media, bpb):
 def expect(spc, spf, rootn, total):
     root = 1 + 2 * spf
     data = root + rootn * 32 // 512
-    return {"SPC": spc, "FAT_FATSTART": 1, "FAT_NUMFATS": 2,
-            "FAT_SECPERFAT": spf, "FAT_FIRSTROOT": root, "FAT_FIRSTDATA": data,
-            "FAT_TOTCLUS": (total - data) // spc + 2}
+    return {"SPC": spc, "FIRFAT": 1, "FATCNT": 2, "FATSIZ": spf, "FIRDIR": root, "FIRREC": data,
+            "MAXCLUS": (total - data) // spc + 1}
 
 
 def run():
@@ -82,14 +81,7 @@ def run():
         return m.call("fat_mount")
 
     def geometry():
-        g = {}
-        g["SPC"] = m.mem[0xF195 + 6] + 1    # sectors per cluster: drive A's DPB cluster mask + 1 (no cell)
-        for k in ("FAT_NUMFATS", "FAT_SECPERFAT"):
-            g[k] = m.mem[m.addr(k)]
-        for k in ("FAT_FATSTART", "FAT_FIRSTROOT", "FAT_FIRSTDATA", "FAT_TOTCLUS"):
-            a = m.addr(k)
-            g[k] = m.mem[a] | m.mem[a + 1] << 8
-        return g
+        return {"SPC": m.mem[0xF195 + 6] + 1, **m.layout()}     # sectors per cluster: the cluster mask + 1
 
     # --- every media ID, the BPB ALL ZERO: the format comes from the FAT --------
     # D-COPYSLOW step 3 S1 (2026-12-01): the geometry still takes ONE read, sector 1
@@ -98,12 +90,12 @@ def run():
     for media, fmt in FORMATS.items():
         cpu = mount(image(media, bytes(19)))
         got, want = geometry(), expect(*fmt)
-        img = list(range(1, 1 + want["FAT_SECPERFAT"]))
+        img = list(range(1, 1 + want["FATSIZ"]))
         check(not carry(cpu) and got == want and reads == [1] + img,
               f"media {media:02X}, BPB all zero: Cy={int(carry(cpu))} reads {reads} "
-              f"root {got['FAT_FIRSTROOT']} data {got['FAT_FIRSTDATA']} clusters "
-              f"{got['FAT_TOTCLUS']} (want {want['FAT_FIRSTROOT']} / "
-              f"{want['FAT_FIRSTDATA']} / {want['FAT_TOTCLUS']}, sector 1, then the image {img})")
+              f"root {got['FIRDIR']} data {got['FIRREC']} clusters "
+              f"{got['MAXCLUS']} (want {want['FIRDIR']} / "
+              f"{want['FIRREC']} / {want['MAXCLUS']}, sector 1, then the image {img})")
 
     # --- the reference's separating rows (evidence/bpbrule_run.out) ------------
     want720 = expect(*FORMATS[0xF9])

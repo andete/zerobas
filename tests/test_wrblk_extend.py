@@ -115,11 +115,9 @@ def make_machine(chain=()):
     # engine's writes through untrapped, so the simulated FAT never
     # updated and the cluster read back 0x000.
     m.trap("fatprim_write_sector", write_sector)
-    m.poke_w(m.addr("FAT_FATSTART"), FATSTART)
-    m.poke(m.addr("FAT_NUMFATS"), NUMFATS)
-    m.poke_w(m.addr("FAT_SECPERFAT"), SECPERFAT)
+    m.set_layout(FIRFAT=FATSTART, FATCNT=NUMFATS, FATSIZ=SECPERFAT)
     m.seed_spc(SECPERCLUS)
-    m.poke_w(m.addr("FAT_FIRSTDATA"), FIRSTDATA)
+    m.set_layout(FIRREC=FIRSTDATA)
     m.trap("fat_total_clusters", lambda mm: (setattr(mm.cpu, "de", TOTAL_CLUSTERS),  # CF = 0: success (D-DISKFULL: alloc now reads it)
                                                           setattr(mm.cpu, "f", mm.cpu.f & ~0x01)))
     # (D-COPYSLOW step 3 S5 / Q4, 2026-12-01: FAT_ALLOCHINT is gone -- fat_alloc_cluster takes HL = the file's last cluster): the extend path passes WRBLK_PREVCLUS.

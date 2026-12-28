@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **185** in the MSX standard work area at or above `$F380`.
+* **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **184** in the MSX standard work area at or above `$F380`.
 * **disk** — 83 declared addresses in this project's own workspace `$E000..$F37F` (78 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -252,10 +252,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7C6` |  | `basic` | `FOUTBUF/MATH_T` | HEX$, OCT$ and BIN$ make their digits here; the maths' three doubles (24) |  |
 | `$F7CE` | 8 B | `basic` | `MATH_A` | the reduced argument (8) |  |
 | `$F7D6` | 8 B | `basic` | `MATH_X` | SQR's argument, TAN's other half, ^'s y while LOG runs (8) |  |
-| `$F7DE` | 1 B | `basic` | `FPD_N` | fp_div: how many of the eight bytes take part (1) |  |
 | `$F7EA` | 2 B | `basic` | `MATH_N` | ^'s exponent (int16); the sign of ATN's argument (2) |  |
 | `$F7EC` | 1 B | `basic` | `MATH_J` | a polynomial's coefficients left, ^'s mode (1) |  |
-| `$F7F4` |  | `basic` | `NF_END` | where the text ends (its 0). It has room down to FBUFFR; the longest one is 46 |  |
+| `$F7F4` | 1 B | `basic` | `FPD_N/NF_END` | where the text ends (its 0). It has room down to FBUFFR; the longest one is 46 |  |
 | `$F7F6` |  | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |
 | `$F7F8` | 2 B | `basic` | `STRPTR` | DAC+2: the descriptor [len:1][ptr:2] of the string in hand (2 bytes) | `disk` FAC |

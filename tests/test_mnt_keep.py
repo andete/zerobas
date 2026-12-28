@@ -4,8 +4,8 @@
 
 The CF-3300 (evidence/AE_m2_dirty.out, M2): a mount within 2 s of the last sector command reads nothing; one
 after it reads the media sector, then the whole FAT image. zerobas: mnt_keep skips when IMG_ST bit 0 says drive
-A's image is valid and DSKCHG_CNT is not 0 (dsk_aged, DSKCHG's rule; 100 until D-DSKCHGTIME, 2026-12-03), refilling the geometry cells from drive
-A's DPB (dpb_geo); otherwise the full mount (sector 1, then the image's sectors). The harness runs no fdc_prep,
+A's image is valid and DSKCHG_CNT is not 0 (dsk_aged, DSKCHG's rule; 100 until D-DSKCHGTIME, 2026-12-03), with the layout in drive
+A's DPB; otherwise the full mount (sector 1, then the image's sectors). The harness runs no fdc_prep,
 so DSKCHG_CNT is poked here -- the clock the skip reads. read_sector (and img_load's multi-sector read,
 msxtest's _multi_read) is served from a 720 KB media-$F9 disk built in memory; every sector read is logged.
 """
@@ -25,7 +25,6 @@ DISK_BASE = 0x4000
 ROM = tp("zb_mntkeep_ut.rom")
 SYM = tp("zb_mntkeep_ut.sym")
 DPB_A = 0xF195                         # drive A's DPB, the CF-3300's place (DPBLIST's word)
-GEO = ("FAT_FATSTART", 11)             # $F2B9..$F2C3: the geometry cells, contiguous
 FULL = [1, 1, 2, 3]                    # media sector 1, then the image: FAT sectors 1..3 (720 KB)
 
 
@@ -82,7 +81,7 @@ def run():
         return cpu
 
     def geo():
-        return bytes(m.mem[s[GEO[0]]:s[GEO[0]] + GEO[1]])
+        return m.layout(m.mem[s["DSK_CURDRV"]])
 
     def img_st():
         return m.mem[s["IMG_ST"]]
@@ -96,15 +95,13 @@ def run():
           and m.mem[s["FAT_IMG"] + 3] == 0x11,
           f"first mount: Cy={carry(cpu)} reads {reads} (want {FULL}), IMG_ST {img_st()} (want 1)")
 
-    # 2. 59 jiffies later (D-DSKCHGTIME: the window is 60), the geometry cells trashed (they are per-call): NO read, cells from the DPB
-    m.poke(s[GEO[0]], bytes(GEO[1]))
-    m.poke(s["FAT_TOTCLUS"], b"\xAA\xAA")
+    # 2. 59 jiffies later (D-DSKCHGTIME: the window is 60), NO read, the layout in the drive's parameter block stays
     clock(1000, 1059)
     current["disk"] = disk(0x22)       # a swap the window cannot see: the CF's rule too
     cpu = mount()
     check(not carry(cpu) and reads == [] and geo() == want_geo and m.mem[s["FAT_IMG"] + 3] == 0x11,
           f"mount 59 jiffies later: Cy={carry(cpu)} reads {reads} (want []), geometry "
-          f"{geo().hex()} (want the full mount's {want_geo.hex()}), the image kept")
+          f"{geo()} (want the full mount's), the image kept")
 
     # 3. 60 jiffies (the CF-3300's 57 .. 64) after the last sector command: the full mount again, the new disk's image
     clock(1000, 1060)
@@ -181,8 +178,8 @@ def run():
     m.poke(s["DISKVE"] + 1, 0)          # no handler: BASIC's route
     m.call("bdos_dskio", a=0, b=1, c=0, de=20, hl=0xC000, f=0x00)
     m.traps.pop(s["dskio"])
-    check(img_st() == 0 and m.mem[s["FAT_NUMFATS"]] == 2,
-          f"a failed DSKIO: IMG_ST {img_st()} (want 0), FAT_NUMFATS {m.mem[s['FAT_NUMFATS']]} (want 2, kept)")
+    check(img_st() == 0 and geo()["FATCNT"] == 2,
+          f"a failed DSKIO: IMG_ST {img_st()} (want 0), FAT copies {geo()['FATCNT']} (want 2, kept)")
 
     # 8. mnt_if (wrblk_fcbstate / k47b2_at): geometry there + A's image valid -> no mount, even past 2 s (the
     #    old rule); invalidated -> a mount (full); drive B -> the old rule (no mount while the geometry is there)

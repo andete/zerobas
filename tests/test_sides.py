@@ -7,7 +7,8 @@ not here -- zerobas seated every sector as 2 sides x 9).
 
 lsec_chs (disk/fat.asm) is run directly for every media ID: bit 1 set = 8 sectors
 a track (else 9), bit 0 set = two sides. Then dskio's entry: a C of $F8 or more is
-adopted into DSK_MEDIA, a smaller C (our own FAT layer's 0) keeps the mounted one.
+the media ID the transfer goes by; for a smaller C (our own FAT layer's 0) it is the
+one in the selected drive's parameter block.
 """
 
 import os
@@ -43,7 +44,8 @@ def chs(media, n):
 def run():
     build()
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
-    cell = m.addr("DSK_MEDIA")
+    frame = 0xC800                      # the running transfer's frame (IX); its media ID is at DF_MEDIA
+    cell = frame + m.addr("DF_MEDIA")
     fails = 0
 
     def check(ok, msg):
@@ -56,7 +58,7 @@ def run():
     for media in range(0xF8, 0x100):
         for n in (0, 1, 8, 9, 17, 18, 19, 26, 359, 719, 1439):
             m.poke(cell, bytes([media]))
-            cpu = m.call("lsec_chs", hl=n)
+            cpu = m.call("lsec_chs", hl=n, ix=frame)
             got = (cpu.c, cpu.de >> 8, cpu.de & 0xFF)
             want = chs(media, n)
             check(got == want, f"media {media:02X} sector {n}: (sector, track, side) "
@@ -65,21 +67,29 @@ def run():
     check(True, f"*lsec_chs: {rows} (media, sector) rows")
     # the single-sided row that separated the machines: sector 18 of a $F8 disk
     m.poke(cell, b"\xF8")
-    cpu = m.call("lsec_chs", hl=18)
+    cpu = m.call("lsec_chs", hl=18, ix=frame)
     check((cpu.c, cpu.de) == (1, 0x0200),
           f"*$F8 sector 18 -> sector {cpu.c}, track {cpu.de >> 8}, side {cpu.de & 0xFF} "
           "(want 1, 2, 0 -- 2 sides x 9 gave track 1, side 0)")
 
-    # dskio's entry: adopt a media ID, keep the mounted one for C < $F8
-    m.trap("fdc_read_phys", lambda mach: setattr(mach.cpu, "f", mach.cpu.f & ~1))
-    m.trap("fdc_write_phys", lambda mach: setattr(mach.cpu, "f", mach.cpu.f & ~1))
+    # dskio's entry: C's media ID, or the selected drive's for C < $F8 -- the two drives hold different formats here
+    used = []
+
+    def phys(mach):
+        used.append(mach.mem[mach.cpu.ix + m.addr("DF_MEDIA")])
+        mach.cpu.f &= ~1
+    m.trap("fdc_read_phys", phys)
+    m.trap("fdc_write_phys", phys)
     for start, c, want in ((0xF9, 0xF8, 0xF8), (0xF8, 0x00, 0xF8), (0xF8, 0xFD, 0xFD),
                            (0xFD, 0xF7, 0xFD)):
-        m.poke(cell, bytes([start]))
-        m.call("dskio", a=0, b=0, c=c, de=0, hl=0xC000)
-        got = m.mem[cell]
-        check(got == want, f"*dskio C={c:02X} with DSK_MEDIA {start:02X}: {got:02X} "
-                           f"(want {want:02X})")
+        for drive in (0, 1):
+            m.poke(m.DPBS[drive] + 1, start)
+            m.poke(m.DPBS[1 - drive] + 1, start ^ 1)        # the other drive's format: never used
+            m.poke(m.addr("DSK_CURDRV"), drive)
+            used.clear()
+            m.call("dskio", a=drive, b=1, c=c, de=0, hl=0xC000)
+            check(used == [want], f"*dskio C={c:02X}, drive {'AB'[drive]} with a disk of format {start:02X}: "
+                                  f"{[f'{u:02X}' for u in used]} (want {want:02X})")
 
     print()
     print("ALL PASS — sectors seated by the media byte, as on both references"

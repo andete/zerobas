@@ -193,6 +193,7 @@ def run():
     clock(3000, 3000)
     call("fat_mount")
     m.poke(s["DSK_CURDRV"], 1)
+    m.set_layout(drive=1, **m.layout(0))            # B holds a disk of the same format
     m.poke(s["IMG_ST"], 0)
     cpu = call("fat_write_fat_entry", hl=10, de=EOC)
     check(not carry(cpu) and log == [("W", 1), ("W", 4)] and img_st() == 0,

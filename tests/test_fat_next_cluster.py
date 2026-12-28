@@ -99,11 +99,10 @@ def run():
         mm.cpu.f &= ~0x01                   # Cy = 0 (read ok)
 
     m.trap("read_sector", mock_read_sector)
-    m.poke_w(m.addr("FAT_FATSTART"), FATSTART)
     # D-COPYSLOW step 3 S1 (2026-12-01): fat_next_cluster reads the RAM image, which
     # fat_mount loads (img_load, one 3-sector read) -- no per-call sector read, so no
     # straddle read either: the two straddle rows check the image's contiguity.
-    m.poke_w(m.addr("FAT_SECPERFAT"), FAT_SECTORS)
+    m.set_layout(FIRFAT=FATSTART, FATSIZ=FAT_SECTORS)
     m.load_fat_image()
 
     fails = 0

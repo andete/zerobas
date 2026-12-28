@@ -53,10 +53,9 @@ def run():
         except Exception as e:                       # the old loop: the step budget runs out
             check(False, f"SPC {spc}, {data} data sectors: fat_mount did not return ({type(e).__name__})")
             continue
-        a = m.addr("FAT_TOTCLUS")
-        got = m.mem[a] | m.mem[a + 1] << 8
+        got = m.layout()["MAXCLUS"] + 1
         check(not carry(cpu) and got == want,
-              f"SPC {spc}, {data} data sectors (remainder {data % spc}): FAT_TOTCLUS {got} (want {want})")
+              f"SPC {spc}, {data} data sectors (remainder {data % spc}): clusters + 2 = {got} (want {want})")
     print()
     print("ALL PASS — the cluster count is floor(data / SPC) + 2" if not fails else f"{fails} CHECK(S) FAILED")
     return fails

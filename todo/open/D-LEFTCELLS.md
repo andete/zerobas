@@ -1,0 +1,15 @@
+- [ ] **D-LEFTCELLS — Work-area cells that hold something else than on the originals after a few statements**
+      (Filed 2026-12-28 when D-OWNCELLS closed.)
+      🎚️ TIER 4 — RAM content only: a program with twelve kinds of long string statements gives the same on ours, the CF-3300, the NMS 8250
+      and the FS-A1GT. A `PEEK` of these cells sees the difference.
+      🤖 **AUTONOMOUS** — cheapest first, no cell of our own, nothing that costs room the BASIC ROM does not have.
+      📏 **MEASURED 2026-12-28** (evidence/statesweep.py with the group "working memory while an expression or a name is read" compared too; 255
+      statements on the MSX1): most cells of that group differ often (`TEMP3` 193 statements, `CONTXT` 166, `CONSAV` 130, `CONLO` 124: the
+      crunched constant and the cursor, which ours has in registers). These differ in a few:
+      - `ENDFOR` 1: `FOR` leaves the place behind it there.
+      - `SAVTXT` 10: after an error and `RESUME NEXT` it is the place where the program goes on; ours still has the `RESUME`.
+      - `TEMPPT` 16: a string's temporary goes at the assignment; ours drops it at the next statement.
+      - `VALTYP` 14: 3 after a number was printed (its text is a string in hand), 2 after `ON n GOTO`, 8 after `FOR I=1 TO 2`.
+      - `DORES` 5: the last operator's number; `$F7F5`, a byte of a product.
+      - `DIMFLG` 4, `FLKINP` 1, `SWPTMP` 1 (the first value of a `SWAP`), `PRMFLG`, `PRMLN2`, `TEMP8`, `TEMP9` 1 each.
+      ➡️ **TO DO:** per cell: write it where the originals do, take it out of `SKIP` in evidence/statesweep_cases.py, and record again.

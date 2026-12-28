@@ -51,7 +51,7 @@ def build():
 def new_machine():
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     m.seed_spc(SECPERCLUS)
-    m.poke_w(m.addr("FAT_FIRSTDATA"), FIRSTDATA)
+    m.set_layout(FIRREC=FIRSTDATA)
     return m
 
 

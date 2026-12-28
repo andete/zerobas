@@ -1,4 +1,4 @@
-- [ ] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0**
+- [x] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0**
       (Filed 2026-11-25 from D-BOOTCELLS step 3.)
       🎚️ TIER 4 — RAM usage (VG-8020): no program run differs today; a PEEK of those bytes, or a cartridge that uses
       the MSX1 RS-232C queue ($FAF5 up) or the MSX2-named cells there, sees or clobbers zerobas's state.
@@ -49,4 +49,8 @@
       ✅ DONE 2026-12-28: `TGT_ADDR` (`$F667`). On six originals `LET` and `FOR` leave the target's address in `TEMP`, `NEXT` and `CLEAR` their place in the
       program, and a reset of the variables the byte in front of it; `READ`, `INPUT` and `MID$` keep the target on the stack (evidence/target_probe.out).
       Ours does the same, and statesweep compares `TEMP`. Repaired with it: `FRE(0)` in the length of a `MID$(...)=` (4 bytes off).
-      LEFT now: `DISKOP_ERR` (`$FC9A`), `ZB_HOST` (`$FD0A`), `FPD_N` (`$F7DE`, in `FBUFFR`).
+      ✅ DONE 2026-12-28: `FPD_N`, the division's counter, is the published `DECCNT`.
+      ✅ **CLOSED 2026-12-28**: BASIC keeps no state in a private cell any more. What is left has its own item or its own reason: `DISKOP_ERR` (`$FC9A`) is the
+      disk ROM's, D-RTYCNTERR; `ZB_HOST` (`$FD0A`) is in the word of SLTWRK that belongs to the main ROM's own slot and page; what the
+      originals leave in a cell and ours does not is D-LEFTCELLS. The working memory inside `BUF`, `FBUFFR` and `HOLD8` lasts no longer than one statement;
+      the tape speed in `WINWID` is C-BIOS's own choice.
