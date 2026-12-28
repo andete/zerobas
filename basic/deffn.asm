@@ -389,13 +389,9 @@ fn_result_num:                              ; A = the result's own type
                 cp      c
                 ret     z
                 ld      a,c
-                ld      hl,PARM2            ; free from here on
-                push    hl
-                push    af
-                call    var_store_val
-                pop     af
-                pop     hl
-                jp      vlf_value
+                cp      2
+                jp      z,fac_to_int_strict
+                jp      vsf_float_coerce
 
 ; --- fn_match: a number for a numeric type A, a string for type 3, or Type mismatch --
 ; out: Z for a string, NZ for a number. Keeps BC, DE, HL.

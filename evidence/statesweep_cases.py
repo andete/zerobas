@@ -13,8 +13,6 @@ SKIP = {
         "CONTXT CONSAV CONTYP CONLO TEMP2 TEMP3 TEMPST DSCTMP DORES ARYTA2",
     "after an error the originals name the failed statement until the handler's first one begins, ours the handler's line; CONT and RESUME agree":
         "SAVTXT",
-    "what a DEF FN call left behind, and two bytes of our disk ROM's":
-        "PARM2",
     "text left behind in the line buffers":
         "KBUF BUFMIN BUF L_OP SX SY DX DY NX NY CDUMMY ARG_ LINWRK PATWRK FSTPOS",
     "working memory of a drawing statement":
