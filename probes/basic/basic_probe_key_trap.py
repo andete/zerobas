@@ -304,9 +304,18 @@ FIRING = [
     ("D_off", [*CLR, "10 ON KEY GOSUB 100", "30 KEY(1) OFF", WIN, END, H1],
      tap(1), {"cnt": 0, "done": 1}),
 
-    # STOP == OFF for KEY: it neither eats the key nor latches it (§1.2 T4, D-T3-6)
+    # STOP alone neither eats the key nor latches it
     ("E_stop", [*CLR, "10 ON KEY GOSUB 100", "30 KEY(1) STOP", WIN, END, H1],
      tap(1), {"cnt": 0, "done": 1}),
+
+    # STOP after ON latches: nothing fires under STOP (aux), the next ON fires once
+    ("E_on_stop_on", [*CLR, "10 ON KEY GOSUB 100", "30 KEY(1) ON:KEY(1) STOP", WIN,
+                      "62 POKE&HD004,PEEK(&HD000)", "64 KEY(1) ON:FORI=1TO50:NEXT", END, H1],
+     tap(1), {"cnt": 1, "who": 1, "aux": 0, "done": 1}),
+
+    ("E_stop_on", [*CLR, "10 ON KEY GOSUB 100", "30 KEY(1) STOP", WIN,
+                   "62 POKE&HD004,PEEK(&HD000)", "64 KEY(1) ON:FORI=1TO50:NEXT", END, H1],
+     tap(1), {"cnt": 0, "aux": 0, "done": 1}),
 
     # the list is positional: slot 1 is KEY 2 (§1.4 K8)
     ("F_positional", [*CLR, "10 ON KEY GOSUB 100,200", "30 KEY(2) ON", WIN, END, H1, H2],
@@ -386,7 +395,12 @@ DIVERSION = [
      [*CLR, SEED1, "10 ON KEY GOSUB", "30 KEY(1) ON", DRAIN, DRAIN2, END],
      hold(1, 1.0, 2.0), {"cnt": 0, "aux": 0, "done": 1}),
 
-    # T3/T4: OFF and STOP both DELIVER normally
+    # STOP after ON still swallows the key
+    ("P_on_stop_swallows",
+     [*CLR, SEED1, "10 ON KEY GOSUB 100", "30 KEY(1) ON:KEY(1) STOP", DRAIN, DRAIN2, END, H1],
+     hold(1, 1.0, 2.0), {"cnt": 0, "aux": 0, "done": 1}),
+
+    # T3/T4: OFF, and STOP without ON, both DELIVER normally
     ("Q_off_delivers",
      [*CLR, SEED1, "10 ON KEY GOSUB 100", "30 KEY(1) OFF", DRAIN, DRAIN2, END, H1],
      hold(1, 1.0, 2.0), {"cnt": 0, "done": 1}, "aux>0"),

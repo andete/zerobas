@@ -57,7 +57,8 @@ ON SPRITE GOSUB [<line number>]
   alone is enough.
 - **While two sprites overlap, the handler is called once per frame**, over
   and over, not once per collision. It runs between statements.
-- **`SPRITE STOP` behaves exactly like `SPRITE OFF`**: a collision during `SPRITE STOP` is not remembered for later.
+- **`SPRITE STOP` after `SPRITE ON` remembers one collision** and calls the handler after the next `SPRITE ON`.
+  Without `SPRITE ON` before it, a collision is not remembered.
 - **`ON SPRITE GOSUB` with no line number** removes the handler without
   disabling the trap; a later `ON SPRITE GOSUB 500` works again without a new
   `SPRITE ON`.

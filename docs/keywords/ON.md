@@ -38,9 +38,9 @@ Blanks may stand on both sides of a comma in any of these lists: `ON N GOTO 80 ,
 The five interrupt traps share one model: `ON … GOSUB` **arms** the trap, a
 separate statement (`KEY(n) ON`, `STRIG(n) ON`, `SPRITE ON`, `STOP ON`,
 `INTERVAL ON`) **enables** it, and `… OFF` disables it; the handler ends with
-`RETURN`. An `ON … GOSUB` with no line number disarms the trap. `… STOP` differs per trap: for `INTERVAL` it holds one
-event back until `INTERVAL ON` (below), but for `KEY`, `STRIG` and `SPRITE`
-it behaves exactly like `OFF` — a key press, button or collision while stopped is never delivered later ([interrupts and traps](../concepts/interrupts-and-traps.md)).
+`RETURN`. An `ON … GOSUB` with no line number disarms the trap. `… STOP` after
+`… ON` remembers one event and calls the handler after the next `… ON`; without `… ON` before it, nothing is
+remembered ([interrupts and traps](../concepts/interrupts-and-traps.md)).
 
 ## `ON INTERVAL=n GOSUB` — a timer
 
@@ -67,7 +67,7 @@ INTERVAL ON | OFF | STOP
   after its `RETURN` the rest of the line runs.
 - **The period counts from the moment the trap fires**, not from the
   handler's `RETURN`. So a handler that takes longer than the period runs
-  again the moment it returns, and the main program never gets another turn —.
+  again the moment it returns, and the main program never gets another turn.
 - **`ON INTERVAL=n GOSUB` again restarts the count**; `INTERVAL OFF` /
   `INTERVAL ON` do not.
 - **No line number** (`ON INTERVAL=10 GOSUB`) is accepted and disarms the

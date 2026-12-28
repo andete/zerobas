@@ -47,10 +47,11 @@ nothing, F3 300. `INTERVAL` is not a keyword on MSX1 — BASIC puts it together 
 - **`… OFF` forgets.** An event while the trap is off is lost.
 - **A handler runs between two statements**, never in the middle of one, and
   not only at the end of a line: after its `RETURN` the rest of the line runs.
-- **`… STOP` differs per trap.** For `INTERVAL` it holds back one missed period,
-  which fires once `INTERVAL ON` and the statement after it have run. For `KEY`, `STRIG` and `SPRITE`
-  it behaves exactly like `OFF`: a function key is
-  typed normally, a press or collision is not remembered.
+- **`… STOP` after `… ON` remembers one event.** The handler is not called; the
+  event is kept, and the handler runs once `… ON` and the statement after it have
+  run. A function key is not typed meanwhile. All five traps work this way.
+- **`… STOP` without `… ON` before it remembers nothing**: a function key is
+  typed as usual, and a press, collision or period is lost.
 - **A trap is suspended while its own handler runs**, and switched back on by
   the handler's `RETURN`. A key or button pressed during the handler is
   remembered and calls it once more after the `RETURN`.
@@ -93,7 +94,7 @@ The keyboard scan in the BIOS decides whether a function key is typed. It looks 
 ([measured](../../evidence/keytrapref_vg5.out)):
 
 - **`FNKFLG`** (`&HFBCE`, one byte per key, F1–F10): `KEY(n) ON` sets it to 1,
-  `KEY(n) OFF` and `KEY(n) STOP` to 0.
+  `KEY(n) OFF` to 0. `KEY(n) STOP` leaves it as it is.
 - **`TRPTBL`** (`&HFC4C`, three bytes per trap: a status byte and the
   handler's line). `KEY` 1–10 are entries 0–9. Status 1 is on, 2 stopped, 3 on
   while its handler runs; bit 2 means "the event happened".

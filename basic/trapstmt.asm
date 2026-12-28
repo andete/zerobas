@@ -41,19 +41,19 @@ ex_key_stmt:
                 push    de                  ; the exec-continue cursor
                 ld      e,b                 ; E = the slot: set_state clobbers B, keeps DE
                 call    set_state           ; C = the new byte; HL, DE kept
-                ; FNKFLG(n) := 1 for ON, 0 for OFF and STOP, as the VG-8020. The BIOS scan diverts the
-                ; key on this cell alone, so a key pressed under STOP is typed as an ordinary key, as on the reference.
-                ; Evidence: evidence/keytrapref_vg2.out.
+                ; FNKFLG(n) := 1 for ON and 0 for OFF; STOP leaves it, as the original machines. The BIOS scan diverts
+                ; the key on this cell alone: after ON and STOP a press is kept for the next ON, and after STOP
+                ; alone the key types its text.
+                ld      a,c
+                and     ZTS_STATE_MASK
+                bit     1,a                 ; STOP: ZTS_STOP, or 3 after ON
+                jr      nz,eks_flag
+                ld      c,a                 ; ZTS_ON = 1, ZTS_OFF = 0: the flag itself
                 ld      hl,FNKFLG
                 ld      a,l
                 add     a,e
                 ld      l,a                 ; FNKFLG..FNKFLG+9 on one page (guard below)
-                ld      (hl),0
-                ld      a,c
-                and     ZTS_STATE_MASK
-                cp      ZTS_ON
-                jr      nz,eks_flag
-                inc     (hl)
+                ld      (hl),c
 eks_flag:
                 pop     hl
                 ret
