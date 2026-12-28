@@ -53,8 +53,10 @@ Ours had them somewhere else until 2026-12-27. The same run on ours now gives th
 | What | Ours | What the run shows |
 |---|---|---|
 | a transfer in progress: interrupts, count, sector, address, tries | `$F314`-`$F31A`, `$F2F1` | a DSKIO of three sectors writes no cell of the kernel on either reference: it is in registers or on the stack |
-| the disk's layout | `$F2F7`-`$F2F8`, `$F2FB`-`$F303` | they take it from the parameter block |
-| the disk's media byte | `$F2F0` | approved by Joost. On the references this cell becomes 1 at a block write |
+| the media ID of the running transfer | `$F2F0` | approved by Joost. On the references this cell becomes 1 at a block write |
+
+The disk's layout had cells of ours too, `$F2F7`-`$F2F8` and `$F2FB`-`$F303`, and `$F2F0` held the media ID of the last disk. The references take both from the drive's parameter block, and now ours does.
+One set of cells for two drives was wrong: with disks of two formats and files open on both, the FAT's second copy and the files' data went to the wrong sectors of B: ([twoformats_probe.py](twoformats_probe.py)).
 
 ## disk.rom: not found
 

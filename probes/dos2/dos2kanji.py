@@ -13,6 +13,7 @@ import concurrent.futures
 import difflib
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dos2calls as d  # noqa: E402
@@ -82,6 +83,12 @@ def sets():
     return out
 
 
+def no_day(line):
+    """The day of the run, as a directory shows it, is not part of the answer."""
+    t = time.localtime()
+    return line.replace(time.strftime("%Y-%m-%d", t), "YYYY-MM-DD").replace(f"date {(t.tm_year - 1980) << 9 | t.tm_mon << 5 | t.tm_mday:04X}", "date DDDD").replace(time.strftime("%m-%d-%y", t), "MM-DD-YY")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--record", action="store_true"); ap.add_argument("--rom"); ap.add_argument("--set"); ap.add_argument("--full", action="store_true", help="all registers")
@@ -91,7 +98,7 @@ def main():
     ours = [(MACHINES[0][0], MACHINES[0][1], ["-cart", a.rom, "-romtype", "MSXDOS2"]), (MACHINES[3][0], MACHINES[1][1], ["-cart", a.rom, "-romtype", "MSXDOS2"])]
     jobs = [(f"{m}: {s}", x + e, s) for m, x, e in (ours if a.rom else MACHINES) for s in sets() if a.set in (None, s)]
     with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("DOS2_JOBS", 3))) as ex:
-        got = {j[0]: d.published(x) for j, x in zip(jobs, ex.map(lambda j: d.run(j[1], rom=True, which=j[2]), jobs))}
+        got = {j[0]: [no_day(y) for y in d.published(x)] for j, x in zip(jobs, ex.map(lambda j: d.run(j[1], rom=True, which=j[2]), jobs))}
     if a.record:
         open(OUT, "w").write("# command: python3 probes/dos2/dos2kanji.py --record\n" + "".join(f"== {n}\n" + "\n".join(v) + "\n" for n, v in got.items()))
         print("\n".join(f"{n}: {len(v)} lines; {v[-1][:200]}" for n, v in got.items()))

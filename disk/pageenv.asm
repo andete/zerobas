@@ -217,16 +217,12 @@ clus_sec:
 cs_mul:
                 add     hl, de
                 djnz    cs_mul              ; + (cluster - 2) * secPerClus
-                ld      de, (FAT_FIRSTDATA)
+                ld      e, DPB_FIRREC
+                call    dpb_w
                 add     hl, de
                 ex      de, hl
                 or      a                   ; Cy = 0 (cluster 1 passes through -1)
                 ret
-; g_adr -- HL = our RAM: the copy of the driver's cells. Clobbers AF, BC.
-g_adr:
-                call    k402d_body          ; A = our slot
-                call    sw_adr
-                jp      hl_at
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.

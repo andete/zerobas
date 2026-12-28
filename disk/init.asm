@@ -308,8 +308,6 @@ set_ramad:
                 ; Evidence: evidence/masters_cells.out, evidence/slotcalls_nowaste.out.
                 call    install_res_print   ; RES_PRINT (above) -- and the DRVINT copy,
                                             ; which needs DRVCNT and DRVTBL+0 set first
-                ld      a, $F9              ; DSKIO's media seating until a disk is
-                ld      (DSK_MEDIA), a      ; mounted: 2 sides x 9
                 xor     a                   ; the drive holds A: at power-on,
                 ld      (CURDRV_CELL), a    ; $F247 current drive = A: ($00)
                 ld      h, a
@@ -425,10 +423,11 @@ build_resident:
                 ; boot_disk reads next; DSKIO is already callable here. On a boot-sector read error
                 ; GETDPB returns Cy=1 having written nothing past the id, so a not-ready disk cannot
                 ; leave garbage. Our own code/data; never the stock $F1xx bytes.
-                xor     a                       ; A = 0: drive A -- GETDPB's input too
-                                                ; (dropping this `xor a` breaks BDOSXE on the CF-3300-BIOS host)
+                ld      a, $F9                  ; both drives' DPBs for a 720 KB disk first: DSKI$ and
+                ld      (FAT_MBUF), a           ; the like do not mount, and there may be no disk now
+                call    dpb_mnt
+                call    dpb_boot_b
                 ld      hl, (DPBLIST)           ; the DPB's published address ($F195 / $F194)
-                ld      (hl), a                 ; +0 = drive-A id ($00)
                 call    getdpb                  ; GETDPB: HL = DPB base (fills base+1 on)
                 ret     c
                 jp      dpb_boot_b          ; and drive B's at $F1AA, as the CF-3300

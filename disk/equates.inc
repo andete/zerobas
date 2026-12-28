@@ -247,7 +247,7 @@ DSK_CURDRV      equ     $F33F   ; the logical drive the one physical drive holds
 ; Evidence: evidence/drvswap_probe.py.
 DBUF_TAG        equ     $F23F   ; the logical sector SECTOR_BUF holds, set only by SEQREAD's
                                 ; own load; $FFxx = nothing -- the CF-3300's data-buffer tag cell (2 B)
-DSK_MEDIA       equ     $F2F0   ; the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B)
+DSK_MEDIA       equ     $F2F0   ; the media ID the running transfer seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B)
                                 ; the references keep the ID in the DPB (+1) and pass it in C; both write this
                                 ; byte, a kernel working cell, while files are used
 DOSVER          equ     $F313   ; PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B)
@@ -267,15 +267,18 @@ SECTOR_BUF      equ     $ED95   ; 512-byte sector buffer ($ED95..$EF94) = main F
 ; --- FAT12 geometry + iterator state (disk/PROVENANCE.md §Scratch RAM) ------
 ; DIR_LAST is the CF-3300's own cell for it: the directory index where the last search stopped, carried between
 ; calls (a device FCB's +25 is it), $FF after a failed mount (evidence/DLOC_run.out, evidence/MSTATE_cf.out).
-; The geometry cells after it are the engine's decoded copy, re-derived by fat_mount at the start of every file
-; operation -- per-call cells, among the references' kernel working cells. Sectors per cluster has no
-; cell: the DPB's cluster mask holds it, as on the CF-3300 (spc_a). Filled by fat_mount from the on-disk BPB;
-; the file iterator walks the cluster chain using them.
+; The disk's layout has no cells: it is read from the drive's DPB (dpb_w), as on the references. fat_mount fills the DPB in
+; from the media ID; the file iterator walks the cluster chain with it.
 DIR_LAST        equ     $F2B8   ; the carried directory index (byte)
-FAT_FATSTART    equ     $F2FB   ; first FAT sector (= reserved sectors) (word)
-FAT_FIRSTROOT   equ     $F2FD   ; first root-directory sector (word)
-FAT_TOTCLUS     equ     $F2F7   ; total clusters + 2, from fat_mount (word)
-FAT_FIRSTDATA   equ     $F2FF   ; first data sector (word)
+; The offsets of the published DPB that dpb_w is given.
+DPB_MEDIA       equ     1       ; NOT-A-CELL: the media ID (byte)
+DPB_CLUMSK      equ     6       ; NOT-A-CELL: sectors per cluster - 1 (byte)
+DPB_FIRFAT      equ     8       ; NOT-A-CELL: the first FAT sector (word)
+DPB_FATCNT      equ     10      ; NOT-A-CELL: the number of FAT copies (byte)
+DPB_FIRREC      equ     12      ; NOT-A-CELL: the first data sector (word)
+DPB_MAXCLUS     equ     14      ; NOT-A-CELL: clusters + 1 (word)
+DPB_FATSIZ      equ     16      ; NOT-A-CELL: sectors per FAT copy (byte)
+DPB_FIRDIR      equ     17      ; NOT-A-CELL: the first sector of the root directory (word)
 ; Both where the references keep the same (evidence/diskcells_list.md).
 FAT_CURCLUS     equ     $F2EC   ; current cluster in the open file's chain (word)
 FAT_CLUSSEC     equ     $F2DD   ; sector index within current cluster (byte)
@@ -285,10 +288,6 @@ FAT_CLUSSEC     equ     $F2DD   ; sector index within current cluster (byte)
 ; path reloads them from its FCB or the directory).
 FAT_FIRSTCLUS   equ     $F31D   ; first cluster of the found file (word)
 FAT_FILESIZE    equ     $F31F   ; file size in bytes (4-byte LE)
-; numFATs / secPerFAT cached at mount so the write path can sync every FAT copy
-; without re-reading the boot sector (which would clobber SECTOR_BUF mid-flush).
-FAT_NUMFATS     equ     $F301   ; number of FAT copies (byte; from BPB +16) (1 B)
-FAT_SECPERFAT   equ     $F302   ; sectors per FAT copy (word; from BPB +22)
 ; This ROM's own slot byte, captured from A at INIT entry (disk/PROVENANCE.md
 ; §INIT) and used to build the HPHYD CALLF operand, H.RUNC's and the $F37D
 ; bridge's inter-slot calls. It lies inside the RAM INIT claims ($F195 up,

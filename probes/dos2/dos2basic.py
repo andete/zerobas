@@ -25,6 +25,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -230,6 +231,11 @@ def as_ms(got, typed):
     return out
 
 
+def no_day(line):
+    """The day of the run, as a directory shows it, is not part of the answer."""
+    return line.replace(time.strftime("%m-%d-%y"), "MM-DD-YY")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("names", nargs="*")
@@ -251,7 +257,7 @@ def main():
             print("skipped, for they need zerobas-dos beside this repository: " + " ".join(away))
     args = ["-machine", a.machine] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"]) + (["-ext", a.ext] if a.ext else [])
     with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("DOS2_JOBS", 3))) as ex:
-        got = dict(zip(names, ex.map(lambda n: run(every[n], args), names)))
+        got = dict(zip(names, ex.map(lambda n: [no_day(x) for x in run(every[n], args)], names)))
     old = {x.split("\n")[0]: x.rstrip("\n").split("\n")[1:] for x in open(RECORD).read().split("\n== ")[1:]} if os.path.exists(RECORD) else {}
     if a.machine.startswith("zerobas"):     # its own banner, and no new line in what CHPUT gets when a line has been typed
         old = {n: [x.replace("<cls>", "").rstrip() for x in v if x.strip()] for n, v in old.items()}

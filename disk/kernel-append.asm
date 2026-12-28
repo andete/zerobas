@@ -87,15 +87,12 @@ ms_eof:
 ; spc_a -- A := the mounted drive's sectors per cluster: its DPB's cluster mask (+6) + 1, where the CF-3300 keeps
 ; it (no cell of its own). Keeps BC, DE, HL; trashes F.
 spc_a:
-                push    hl
                 push    de
-                call    dpb_ptr
-                ld      de, 6
-                add     hl, de
-                ld      a, (hl)
+                ld      e, DPB_CLUMSK
+                call    dpb_w
+                ld      a, e
                 inc     a
                 pop     de
-                pop     hl
                 ret
 ; cf_frame -- A := the bytes CALLF leaves on the stack under a hook's handler: 3 words, 7 when this ROM's slot is
 ; expanded. Only A and F change.

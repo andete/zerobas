@@ -421,8 +421,8 @@ conout_dirio_out:
 ; first (DK_FCB_DRV -> dsel_bdos: the swap prompt, which invalidates the image). Then, when
 ; IMG_ST bit 0 says the image is loaded and valid (every change of DSK_CURDRV after INIT is a
 ; swap prompt that flushes and clears it first; drive B's too) and the last sector command is
-; under 2 s old (dsk_aged, DSKCHG's own rule), no read: the geometry cells come from the
-; current drive's DPB (dpb_geo) and Cy = 0. The CF-3300's mount within the window reads
+; under 2 s old (dsk_aged, DSKCHG's own rule), no read: the layout is in the current drive's
+; DPB (dpb_w) and Cy = 0. The CF-3300's mount within the window reads
 ; nothing; past it, the media sector, then the whole image. Otherwise the image is invalidated
 ; (IMG_ST bit 0 := 0) and Cy = 1: fat_mount's full mount, which sets bit 0 again only when it
 ; succeeds. A skipped mount issues no sector command, so DSK_STAMP -- and the window -- does
@@ -431,54 +431,45 @@ conout_dirio_out:
 ; reads the media sector and the geometry and then keeps the image (img_load). The CF-3300's
 ; DSKF 10 s after PRINT# read the media sector only, and its CLOSE then wrote the image it had
 ; kept; a reload over the dirty image would lose the allocations.
-;   out  Cy = 0 kept (cells refilled; A trashed), Cy = 1 mount in full. Trashes AF, BC, DE, HL.
+;   out  Cy = 0 kept (A trashed), Cy = 1 mount in full. Trashes AF, BC, DE, HL.
 mnt_keep:
                 call    dsel_img
                 jr      nc, mk_full
                 call    drv_aged
-                jr      nc, dpb_geo         ; within the window (dsk_aged: 60 interrupts): kept
+                ret     nc                  ; within the window (dsk_aged: 60 interrupts): kept
 mk_full:
                 ld      hl, IMG_ST          ; bit 0 only: a dirty image (bit 7) is
                 res     0, (hl)             ; kept across the full mount (the CF-3300 reads the media
                 scf                         ; sector and keeps it); img_load skips its read then
                 ret
-; dpb_geo -- the geometry cells from the current drive's DPB (dpb_fill's encoding, which a full
-; mount wrote from the same cells): FATSTART +8, NUMFATS +10, FIRSTDATA +12,
-; TOTCLUS = +14 + 1, SECPERFAT +16 (a byte: img_load refuses more than 3), FIRSTROOT +17. The
-; cells are per-call and INIT's stack runs above them, so they are refilled, not trusted.
-; Out: Cy = 0. Trashes AF, BC, DE, HL.
-dpb_geo:
-                call    dpb_ptr             ; HL = DPB +0 (DSK_CURDRV's: A's or B's)
-                ld      de, 8
-                add     hl, de              ; +8 (sectors per cluster stays in the DPB's +6: spc_a)
-                ld      de, FAT_FATSTART
-                call    ldi2                ; FATSTART; HL = +10
-                ld      a, (hl)             ; NUMFATS, stored after FIRSTDATA: DE ends on it
-                inc     hl
-                inc     hl                  ; +12
-                ld      de, FAT_FIRSTDATA
-                call    ldi2                ; FIRSTDATA; HL = +14
-                ld      (de), a             ; FAT_NUMFATS
-    IF FAT_NUMFATS - FAT_FIRSTDATA - 2
-                db      DPB_GEO_NUMFATS_MUST_FOLLOW_FIRSTDATA
-    ENDIF
+; dpb_w -- DE := the word at offset E of the selected drive's DPB: the disk's layout, which a mount fills in there (dpb_mnt).
+; BC and HL are kept. Out: Cy = 0. Trashes A.
+dpb_w:
+                push    hl
+                push    de
+                call    dpb_ptr
+                pop     de
+                ld      d, 0
+                add     hl, de
                 ld      e, (hl)
                 inc     hl
                 ld      d, (hl)
-                inc     hl                  ; +16
-                inc     de                  ; clusters + 1 -> + 2
-                ld      (FAT_TOTCLUS), de
-                ld      e, (hl)
-                ld      d, 0
-                ld      (FAT_SECPERFAT), de
-                inc     hl                  ; +17
-                ld      de, FAT_FIRSTROOT
+                pop     hl
+                ret
+; root_ix -- A := L - the low byte of the root directory's first sector. BC, DE and HL are kept.
+root_ix:
+                push    de
+                ld      e, DPB_FIRDIR
+                call    dpb_w
+                ld      a, l
+                sub     e
+                pop     de
+                ret
 ; ldi2 -- two LDIs (Cy kept).
 ldi2:
                 ldi
-                ldi                         ; FIRSTROOT
-                ret                         ; Cy = 0: the `add hl, de` above (a page-3 DPB does not wrap);
-                                            ; no `inc` / `ld` / `ldi` after it touches Cy
+                ldi
+                ret
 ; img_flush -- the FAT write-back, as the CF-3300. When the image is dirty (IMG_ST bit 7): for
 ; each FAT copy k < NUMFATS, its SECPERFAT sectors written from the image to FATSTART +
 ; k * SECPERFAT, then bit 7 cleared. Read back only with VERIFY on, and then by DSKIO itself, a sector
@@ -499,8 +490,9 @@ img_flush:
                 res     7, (hl)             ; clean before the write
                 add     a, a                ; Cy = bit 7, dirty
                 ret     nc                  ; clean: nothing to write (Cy = 0)
-                ld      a, (FAT_SECPERFAT)
-                ld      b, a                ; B = sectors per copy (1..3: img_load's refusal)
+                ld      e, DPB_FATSIZ
+                call    dpb_w
+                ld      b, e                ; B = sectors per copy (1..3: img_load's refusal)
                 inc     hl                  ; FAT_IMG, the whole image
                 ld      de, 0               ; from the FAT's first sector
                 ; falls into img_wr: Cy = 0 written (its `or a`), Cy = 1 failed
@@ -511,12 +503,15 @@ img_flush:
 img_wr:
                 push    af                  ; (iw_fail's frame)
                 push    hl
-                ld      hl, (FAT_FATSTART)
+                ex      de, hl
+                ld      e, DPB_FATCNT
+                call    dpb_w
+                ld      c, e                ; C = copies to write
+                ld      e, DPB_FIRFAT
+                call    dpb_w
                 add     hl, de
                 ex      de, hl              ; DE = copy 0's first sector
                 pop     hl
-                ld      a, (FAT_NUMFATS)
-                ld      c, a                ; C = copies to write
 iw_copy:
                 push    bc
                 push    de
@@ -538,7 +533,10 @@ iw_w:
                 pop     de
                 pop     bc
                 push    hl
-                ld      hl, (FAT_SECPERFAT)
+                ex      de, hl
+                ld      e, DPB_FATSIZ
+                call    dpb_w
+                ld      d, 0                ; a byte
                 add     hl, de
                 ex      de, hl              ; DE = the same sector of the next copy
                 pop     hl

@@ -20,14 +20,12 @@ dskio:
                 ; The media byte (C) decides the seating -- bit 0 two sides, bit 1 eight
                 ; sectors a track -- as on both references, which read a single-sided disk
                 ; past its first tracks. A C below $F8 is not a media ID: our own FAT layer
-                ; passes 0 for the mounted disk's (fat_geom_read records it), so the last
-                ; one stays.
+                ; passes 0 for the one in the selected drive's DPB (med_c), so two drives
+                ; may hold disks of different formats.
                 push    af                  ; Cy = the direction
+                call    med_c
                 ld      a, c
-                cp      $F8
-                jr      c, dskio_keep
                 ld      (DSK_MEDIA), a
-dskio_keep:
                 ; One setup for both directions (no `ld` touches the flags); a zero count
                 ; leaves by the loop head's own test.
                 call    dio_set
@@ -295,11 +293,6 @@ fdx_lp:
                 call    img_flush
                 jp      c, fren_ioerr       ; clr_f306, CF, A = 2
                 jp      fw_hl0              ; $F306 := 0, A = HL = 0
-; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
-hl_plus_dbuf:
-                ld      de,FAT_DBUF
-                add     hl,de
-                ret
 FAR_PART        defl    10
                 include "far.asm"
                 ds      $4392 - $, $00      ; pad remainder up to the next canonical entry
@@ -561,7 +554,7 @@ fmt_err:
                 ret
 ; dpb_fm -- dpb_fill for the disk that was just mounted: its media byte.
 dpb_fm:
-                ld      a, (DSK_MEDIA)
+                ld      a, (FAT_MBUF)       ; the FAT's first byte
                 ld      b, a
                 jp      dpb_fill
 ; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a

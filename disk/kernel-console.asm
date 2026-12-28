@@ -484,13 +484,6 @@ fmt_tail:
                 ds      $5445 - $, $00  ; entry at $5445
 k_5445:
                 jp      conin_body      ; $5445: BDOS $01 CONIN canonical entry
-; fat_total_clusters: DE = total clusters, Cy = 0 (fat_mount's).
-fat_total_clusters:
-                ; fat_mount computed it; no boot-sector read, so no failure (Cy = 0, which every
-                ; caller's `ret c` expects).
-                ld      de, (FAT_TOTCLUS)
-                or      a
-                ret
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:
                                         ; $544E: BDOS $08 INNOE canonical entry

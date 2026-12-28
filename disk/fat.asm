@@ -217,6 +217,11 @@ db_more:
                 ld      b, 128
                 pop     af
                 jp      dskio               ; its B left is the whole count's
+; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
+hl_plus_dbuf:
+                ld      de,FAT_DBUF
+                add     hl,de
+                ret
                 ds      $4720 - $, $00      ; pad up to the canonical entry
 k_4720:         jp      wrabs_body          ; $4720: BDOS $30 WRABS canonical entry
 ; rnd_parse's float half.
@@ -1309,8 +1314,8 @@ fr_entry:
 fre_shr:
                 call    hl_shr1
                 djnz    fre_shr             ; HL = the sector within the root
-                ex      de, hl              ; DE = the sector within the root (the bound
-                ld      hl, (FAT_FIRSTROOT) ; is FAT_FIRSTDATA)
+                ld      e, DPB_FIRDIR
+                call    dpb_w               ; the root's first sector
                 add     hl, de
                 ex      de, hl              ; DE = the sector
                 call    dir_rd
@@ -1326,9 +1331,12 @@ fre_mbuf:                                   ; (frnd_pass_len's tail too)
                 add     hl, de              ; Cy = 0
                 ret
 ; dir_rd -- root-directory sector DE into FAT_MBUF (skipped when it holds it: DIR_TAG), FAT_DIRSEC := it.
-; Cy = past the root (sector >= FAT_FIRSTDATA; FAT_DIRSEC kept), or the read failed. fat_find's and fr_entry's.
+; Cy = past the root (sector >= the DPB's FIRREC; FAT_DIRSEC kept), or the read failed. fat_find's and fr_entry's.
 dir_rd:
-                ld      hl, (FAT_FIRSTDATA)
+                ex      de, hl
+                ld      e, DPB_FIRREC
+                call    dpb_w
+                ex      de, hl              ; HL = the first data sector, DE = the sector
                 scf
                 sbc     hl, de
                 ret     c

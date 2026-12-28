@@ -505,7 +505,6 @@ fat_geom_read:
                 ld      a, (FAT_MBUF)
                 cp      $F8
                 jp      c, fgr_bad          ; not a media ID
-                ld      (DSK_MEDIA), a      ; DSKIO seats by it, dpb_fm fills the DPB from it; CF = 0
                 ret
 ; write_sector -- one sector from HL to logical sector DE of drive A. 📍 D-DISKROOM (2026-11-25): moved here from
 ; the $5E10..$5FE5 region (disk/kernel.asm), which needed the bytes for bt_keep's HIMEM reset; 10 B -> 8 B.
@@ -676,7 +675,6 @@ snext_body:
                                             ; then a mount SFIRST left loaded is kept, however old: the CF-3300
                                             ; and the VG-8020 read no media sector between a DIR's root sectors,
                 jp      nc, snx_full        ; 2.7 s apart (evidence/AE_dirsnext.out)
-                call    dpb_geo             ; the geometry cells from the DPB, Cy = 0
                 jp      snx_go
 ; ce_col -- conout_emit_e's logical column ($F237) after the char in CONOUT_CHAR, the
 ; CF-3300's rule (black-box, BDOSXL): printable +1; CR, FF and HOME ($0B) -> 0; BS,

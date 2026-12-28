@@ -278,14 +278,15 @@ root_pos_ix:
                 rrca
                 rrca
                 and     $0F                 ; A = index / 16
-                ld      e, a
-                ld      d, 0
-                ld      hl, (FAT_FIRSTROOT)
+                ld      l, a
+                ld      h, 0
+                ld      e, DPB_FIRDIR
+                call    dpb_w
                 add     hl, de
                 ex      de, hl              ; DE = the entry's sector
                 pop     af
                 and     $0F
-                ld      l, a                ; (H = 0 from D)
+                ld      l, a                ; (H = 0: the root begins below sector 256)
                 jp      hl_x32            ; HL = (index mod 16) x 32 (tail call)
 ; dta_rec / dta_chunk -- SECTOR_BUF + HL := RECSIZE (dta_rec) or BC (dta_chunk) bytes from the DTA
 ; (BDOS_DTA). Out: HL / DE past the source / the destination, BC = 0.

@@ -66,7 +66,7 @@ The rest of our driver's state sits at fixed cells in the kernel's area, places 
 
 | Cells | Our driver's state |
 |---|---|
-| $F2F0 | the media ID of the mounted disk, or the one last given to DSKIO in C: how logical sectors map to tracks and sides |
+| $F2F0 | the media ID of the running transfer, how logical sectors map to tracks and sides: DSKIO's C, or the one in the drive's DPB when C is below $F8 |
 | $F314–$F31A | the operation in progress: the saved interrupt state, sectors left, the current sector, the transfer address, the retry count |
 | $F33F | the drive last used; with one drive, the letter it stands for |
 | $F2F1–$F2F2 | the real destination of a sector read into page 1 through the buffer |

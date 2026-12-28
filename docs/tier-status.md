@@ -159,7 +159,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
 | $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `db_fail` |
 | $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `nmc_lp` |
-| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `dig_x` |
+| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `g_adr` |
 | $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `mt_chain` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
@@ -549,7 +549,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 4 | 🤖 | RAM usage (VG-8020): the knowledge every RAM decision rests on (D-DISKROMHOST step 4, D-OWNCELLS, | T-CBD3BD |
 | — | TIER 4 | 🤖 | RAM usage (VG-8020) (filed 2026-11-20, from D-PAINTRAMCLASH's measurement). | T-6AED1B |
 | — | TIER 4 | 🔭 | a 360 KB image formatted as 720 KB (choice 2 or 4); no real drive measured. | T-BA451D |
-| — | TIER 4 | 🙋 | RAM usage: a program that reads or writes a reference's cell finds something else in ours. | T-A7CECE |
+| — | TIER 4 | 🤖 | RAM usage: a program that reads or writes a reference's cell finds something else in ours. | T-A7CECE |
 | `COPY`, `LFILES`, `SAVE` | TIER 5 | 🤖 | `L5_house` (random files, `COPY`, `LFILES`, `SAVE`) takes 37.7 seconds here instead of 36.3; the CF-3300 takes 48.9. | T-DCB254 |
 | `LOAD` | TIER 5 | 🤖 | on-par speed, on `LOAD`. ⏱ **RE-TAGGED 2026-10-10 FROM TIER 2: | T-8FD7A6 |
 | `LOAD` | TIER 5 | 🔭 | on-par speed, on `LOAD`. | T-DD5C71 |

@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **187** in the MSX standard work area at or above `$F380`.
-* **disk** — 96 declared addresses in this project's own workspace `$E000..$F37F` (91 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
+* **disk** — 90 declared addresses in this project's own workspace `$E000..$F37F` (85 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -94,17 +94,11 @@ second one is the question a per-component map cannot answer.
 | `$F2EA` | 1 B | `disk` | `FAT_PARITY` | nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B) |  |
 | `$F2EC` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$F2EE` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
-| `$F2F0` | 1 B | `disk` | `DSK_MEDIA` | the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
+| `$F2F0` | 1 B | `disk` | `DSK_MEDIA` | the media ID the running transfer seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
 | `$F2F1` | 2 B | `disk` | `P1_DEST` | the sector's own buffer while dskio moves it (dskio_route); dta_put's byte (2 B) |  |
 | `$F2F4` | 3 B | `disk` | `WRBLK_REC` | the 24-bit BYTE offset of the next write (3 bytes) |  |
-| `$F2F7` | 2 B | `disk` | `FAT_TOTCLUS` | total clusters + 2, from fat_mount (word) |  |
 | `$F2F9` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
 | `$F2FA` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
-| `$F2FB` | 2 B | `disk` | `FAT_FATSTART` | first FAT sector (= reserved sectors) (word) |  |
-| `$F2FD` | 2 B | `disk` | `FAT_FIRSTROOT` | first root-directory sector (word) |  |
-| `$F2FF` | 2 B | `disk` | `FAT_FIRSTDATA` | first data sector (word) |  |
-| `$F301` | 1 B | `disk` | `FAT_NUMFATS` | number of FAT copies (byte; from BPB +16) (1 B) |  |
-| `$F302` | 2 B | `disk` | `FAT_SECPERFAT` | sectors per FAT copy (word; from BPB +22) |  |
 | `$F30B` | 1 B | `disk` | `BDOS_SRCHIDX` | the directory index where SFIRST / SNEXT stopped; the next one goes on behind it ($FF: from the start) (1 B) |  |
 | `$F30D` | 1 B | `disk` | `VERIFY_F` | (1 B) BDOS VERIFY: 0 off, else on, where the references keep it (evidence/doscells.out) -- verify_body |  |
 | `$F313` | 1 B | `basic` | `DOSVER` | PUBLISHED, DISK-ONLY: the version of the MSX-DOS 2 kernel, 0 without one (1) |  |

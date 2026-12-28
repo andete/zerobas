@@ -4508,7 +4508,7 @@ evidence/paintmiss_knives.out	4db8010501e4	evidence/paintmiss_knives.py			inferr
 evidence/paintmiss_knives.py	4db8010501e4				n/a	
 evidence/paintmiss_predictions.md	4db8010501e4				n/a	
 evidence/paintmiss_todo_patch.py	4db8010501e4				n/a	
-evidence/paintorder2_probe.py					n/a	
+evidence/paintorder2_probe.py	7fe7df630fd0				n/a	
 evidence/paintorder_probe.out	027f5f9361ec	evidence/paintorder_probe.py			stated	file
 evidence/paintorder_probe.py	027f5f9361ec				n/a	
 evidence/paintprof_probe.py	8af1762d7000				n/a	
@@ -4930,9 +4930,9 @@ evidence/screen3_knives.py	abeccc2c3a72				n/a
 evidence/screen_timeline.py	617cdb8d2c22				n/a	
 evidence/screencsr_measure.bas	fed975298dd5				n/a	
 evidence/screencsr_measure.out	fed975298dd5				unknown	
-evidence/screensweep.py					n/a	
-evidence/screensweep_cases.py					n/a	
-evidence/screensweep_ref.out		evidence/screensweep.py	--record		stated	file
+evidence/screensweep.py	7fe7df630fd0				n/a	
+evidence/screensweep_cases.py	7fe7df630fd0				n/a	
+evidence/screensweep_ref.out	7fe7df630fd0	evidence/screensweep.py	--record		stated	file
 evidence/scrmod10_run.py	37d8f6448da1				n/a	
 evidence/scrstmt2_probe.out	22eeb53d6163	evidence/scrstmt2_probe.py			stated	file
 evidence/scrstmt2_probe.py	22eeb53d6163				n/a	
@@ -5375,6 +5375,7 @@ evidence/ttypos_probe.py	47c0c6125c10				n/a
 evidence/turbo537.py	b78350f2adc5				n/a	
 evidence/twochan_probe.py	0da01618e2fd				n/a	
 evidence/twodrives_ref.out	ee82447c3de3	probes/disk/twodrives_acceptance.py	--record		stated	file
+evidence/twoformats_probe.py					n/a	
 evidence/txttab_move.out	d1dcaf994dc1				unknown	
 evidence/txttab_move_zb.out	a971728c7bde				unknown	
 evidence/txttab_saveload.out	6b2d783be7e6				unknown	

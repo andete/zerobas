@@ -2643,6 +2643,11 @@ filecells-acceptance: machines
 disksweep-acceptance: machines
 	python3 -u evidence/disksweep.py --check
 
+# --- twoformats-acceptance: files open on two drives at once with disks of different formats, on the MSX1 and the MSX2; both images are read
+# back and checked to the byte (evidence/twoformats_probe.py) -------
+twoformats-acceptance: machines
+	python3 -u evidence/twoformats_probe.py
+
 # --- screensweep-acceptance: the video memory, the video registers and the palette after each of 4400 graphics statements in every screen mode,
 # on the test machines of the four generations, as six original machines leave them (evidence/screensweep_ref.out: checksums) ---
 screensweep-acceptance: machines

@@ -214,13 +214,16 @@ far_io:
                 jp      fio_regs
     ENDIF
     IF FAR_PART = 10
-; med_c -- C := the mounted disk's media ID when C gives none (below $F8). Clobbers AF.
+; med_c -- C := the media ID in the selected drive's DPB when C gives none (below $F8). Clobbers AF.
 med_c:
                 ld      a, c
                 cp      $F8
                 ret     nc
-                ld      a, (DSK_MEDIA)
-                ld      c, a
+                push    de
+                ld      e, DPB_MEDIA
+                call    dpb_w
+                ld      c, e
+                pop     de
                 ret
     ENDIF
     IF FAR_PART = 11

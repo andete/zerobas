@@ -567,6 +567,20 @@ di_get:
 dig_x:
                 di
                 ret
+; fat_total_clusters: DE = total clusters, Cy = 0 (fat_mount's).
+fat_total_clusters:
+                ; from the mounted drive's DPB; no boot-sector read, so no failure (Cy = 0, which every
+                ; caller's `ret c` expects).
+                ld      e, DPB_MAXCLUS
+                call    dpb_w
+                inc     de                  ; clusters + 1 -> + 2
+                or      a
+                ret
+; g_adr -- HL = our RAM: the copy of the driver's cells. Clobbers AF, BC.
+g_adr:
+                call    k402d_body          ; A = our slot
+                call    sw_adr
+                jp      hl_at
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
@@ -608,9 +622,7 @@ dir_index:
                 add     hl, hl
                 add     hl, hl              ; H = offset / 32
                 ex      de, hl              ; HL = the sector, D = offset / 32
-                ld      bc, (FAT_FIRSTROOT)
-                ld      a, l
-                sub     c                   ; A = the sector's index in the root (HL is dead after)
+                call    root_ix             ; A = the sector's index in the root (HL is dead after)
                 add     a, a
                 add     a, a
                 add     a, a
@@ -970,9 +982,8 @@ FAR_PART        defl    14
 ; Out: Cy = 0, A = 0 held or read; Cy = 1 the read failed (A = the DSKIO code), no tag.
 ; Evidence: evidence/AE_dirtag.out, evidence/AE_closedir.out.
 rs_mbuf:
-                ld      a, e
-                ld      hl, FAT_FIRSTROOT
-                sub     (hl)                ; A = the sector, counted from the directory's first
+                ld      l, e
+                call    root_ix             ; A = the sector, counted from the directory's first
                 ld      hl, IMG_ST
                 bit     0, (hl)
                 jr      z, rsm_rd           ; no kept mount: read

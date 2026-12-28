@@ -893,49 +893,49 @@
 44 CREATE '\x82\xa0.TXT': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x82\xa0.TXT': A=00
-      fib1 = FF 'EA.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EA.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = 'EA.TXT' + zero
 44 CREATE '\x83\\\\\x83|': A=D6
 45 CLOSE: A=C2
 40 FFIRST '\x83\\\\\x83|': A=D6
-      fib1 = FF 'EA.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EA.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '' + zero
 44 CREATE 'ABCDEFG\x83\\': A=D6
 45 CLOSE: A=C2
 40 FFIRST 'ABCDEFG\x83\\': A=D6
-      fib1 = FF 'EA.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EA.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '' + zero
 44 CREATE '\x83a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83a': A=00
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = 'AA' + zero
 44 CREATE '\x84a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x84a': A=00
-      fib1 = FF '\x8eA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x8eA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x8eA' + zero
 44 CREATE '\x83': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83': A=00
-      fib1 = FF 'A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = 'A' + zero
 44 CREATE '\x83.X': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83.X': A=00
-      fib1 = FF 'A.X' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'A.X' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = 'A.X' + zero
 44 CREATE 'X.AB\x83\\': A=D6
 45 CLOSE: A=C2
 40 FFIRST 'X.AB\x83\\': A=D6
-      fib1 = FF 'A.X' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'A.X' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '' + zero
 5A CHDIR '\x83\\': A=D6
@@ -947,12 +947,12 @@
       buffer = '????????.???' + zero
 4E RENAME '\x83|': A=D9
 40 FFIRST ??: A=00
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5A CHDIR to the root: A=00
 40 FFIRST '\x82?': A=00
-      fib1 = FF 'EA.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EA.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'EA.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EA.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 6C SENV: A=00
 6D FENV 9: A=00 HL=C1D3
       buffer = '' + zero
@@ -960,11 +960,11 @@
       buffer = 'v' + zero
 5F FLUSH: A=00
       disk: DOS2CALL.BIN attributes 20 date 0000 size 1617, clusters 2+2
-      disk: EA.TXT attributes 20 date 5D9B size 0, clusters 0+0
-      disk: AA attributes 20 date 5D9B size 0, clusters 0+0
-      disk: A attributes 20 date 5D9B size 0, clusters 0+0
-      disk: A attributes 20 date 5D9B size 0, clusters 0+0
-      disk: A.X attributes 20 date 5D9B size 0, clusters 0+0
+      disk: EA.TXT attributes 20 date DDDD size 0, clusters 0+0
+      disk: AA attributes 20 date DDDD size 0, clusters 0+0
+      disk: A attributes 20 date DDDD size 0, clusters 0+0
+      disk: A attributes 20 date DDDD size 0, clusters 0+0
+      disk: A.X attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -1154,9 +1154,9 @@
 43 OPEN 'A B': A=D9
 44 CREATE volume 'A B': A=CF
       disk: DOS2CALL.BIN attributes 20 date 0000 size 2832, clusters 2+3
-      disk: DIR attributes 10 date 5D9B size 0, clusters 5+1
-      disk: DIR\SUB attributes 10 date 5D9B size 0, clusters 6+1
-      disk: DIR\X attributes 20 date 5D9B size 0, clusters 0+0
+      disk: DIR attributes 10 date DDDD size 0, clusters 5+1
+      disk: DIR\SUB attributes 10 date DDDD size 0, clusters 6+1
+      disk: DIR\X attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -1180,67 +1180,67 @@
 44 CREATE '\x83.': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83.': A=00
-      fib1 = FF 'A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x83a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83a': A=00
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x82b': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x82b': A=00
-      fib1 = FF 'EB' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EB' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE 'Q\x83?': A=DA
 45 CLOSE: A=C2
 40 FFIRST 'Q\x83?': A=D7
-      fib1 = FF 'EB' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EB' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83??': A=00
-      fib1 = FF 'A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83?': A=00
-      fib1 = FF 'A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '??': A=00
-      fib1 = FF 'A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF 'EB' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EB' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '?*': A=00
-      fib1 = FF 'A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF 'EB' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EB' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83a': A=00
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83A': A=00
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x82?': A=00
-      fib1 = FF 'EB' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EB' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'EB' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EB' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'EB' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'EB' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '?\x83?': A=00
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 4E RENAME '\x83a' '\x82?': A=00
 4E RENAME '\x82b' '?X': A=00
 4E RENAME '\x83?' 'X?': A=DA
@@ -1252,7 +1252,7 @@
 5A CHDIR to the root: A=00
 44 CREATE a volume name: A=CF
 40 FFIRST the volume name: A=D7
-      fib1 = FF 'AA' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'AA' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 6C SENV '\x83.\x83': A=C0
 6B GENV '\x83.\x83': A=C0
 6C SENV '\x83a.b\x83': A=C0
@@ -1278,9 +1278,9 @@
       buffer = '' + zero
 5F FLUSH: A=00
       disk: DOS2CALL.BIN attributes 20 date 0000 size 1974, clusters 2+2
-      disk: A attributes 20 date 5D9B size 0, clusters 0+0
-      disk: EA attributes 20 date 5D9B size 0, clusters 0+0
-      disk: EX attributes 20 date 5D9B size 0, clusters 0+0
+      disk: A attributes 20 date DDDD size 0, clusters 0+0
+      disk: EA attributes 20 date DDDD size 0, clusters 0+0
+      disk: EX attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -2178,49 +2178,49 @@
 44 CREATE '\x82\xa0.TXT': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x82\xa0.TXT': A=00
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x82\xa0.TXT' + zero
 44 CREATE '\x83\\\\\x83|': A=D6
 45 CLOSE: A=C2
 40 FFIRST '\x83\\\\\x83|': A=D6
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '' + zero
 44 CREATE 'ABCDEFG\x83\\': A=D6
 45 CLOSE: A=C2
 40 FFIRST 'ABCDEFG\x83\\': A=D6
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '' + zero
 44 CREATE '\x83a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83a': A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x83A' + zero
 44 CREATE '\x84a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x84a': A=00
-      fib1 = FF '\x84A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x84A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x84A' + zero
 44 CREATE '\x83': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x83' + zero
 44 CREATE '\x83.X': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83.X': A=00
-      fib1 = FF '\x83.X' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83.X' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x83.X' + zero
 44 CREATE 'X.AB\x83\\': A=D6
 45 CLOSE: A=C2
 40 FFIRST 'X.AB\x83\\': A=D6
-      fib1 = FF '\x83.X' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83.X' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '' + zero
 5A CHDIR '\x83\\': A=D6
@@ -2232,12 +2232,12 @@
       buffer = '????????.???' + zero
 4E RENAME '\x83|': A=D9
 40 FFIRST ??: A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5A CHDIR to the root: A=00
 40 FFIRST '\x82?': A=00
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 6C SENV: A=00
 6D FENV 9: A=00 HL=C1D3
       buffer = '' + zero
@@ -2245,11 +2245,11 @@
       buffer = 'v' + zero
 5F FLUSH: A=00
       disk: DOS2CALL.BIN attributes 20 date 0000 size 1617, clusters 2+2
-      disk: .TXT attributes 20 date 5D9B size 0, clusters 0+0
-      disk: A attributes 20 date 5D9B size 0, clusters 0+0
-      disk: A attributes 20 date 5D9B size 0, clusters 0+0
-      disk:  attributes 20 date 5D9B size 0, clusters 0+0
-      disk: .X attributes 20 date 5D9B size 0, clusters 0+0
+      disk: .TXT attributes 20 date DDDD size 0, clusters 0+0
+      disk: A attributes 20 date DDDD size 0, clusters 0+0
+      disk: A attributes 20 date DDDD size 0, clusters 0+0
+      disk:  attributes 20 date DDDD size 0, clusters 0+0
+      disk: .X attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -2439,9 +2439,9 @@
 43 OPEN 'A B': A=D9
 44 CREATE volume 'A B': A=CF
       disk: DOS2CALL.BIN attributes 20 date 0000 size 2832, clusters 2+3
-      disk: DIR attributes 10 date 5D9B size 0, clusters 5+1
-      disk: DIR\SUB attributes 10 date 5D9B size 0, clusters 6+1
-      disk: DIR\X attributes 20 date 5D9B size 0, clusters 0+0
+      disk: DIR attributes 10 date DDDD size 0, clusters 5+1
+      disk: DIR\SUB attributes 10 date DDDD size 0, clusters 6+1
+      disk: DIR\X attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -2465,67 +2465,67 @@
 44 CREATE '\x83.': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83.': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x83a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83a': A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x82b': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x82b': A=00
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE 'Q\x83?': A=DA
 45 CLOSE: A=C2
 40 FFIRST 'Q\x83?': A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83??': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83?': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '??': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '?*': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83a': A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83A': A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x82?': A=00
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '?\x83?': A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 4E RENAME '\x83a' '\x82?': A=00
 4E RENAME '\x82b' '?X': A=00
 4E RENAME '\x83?' 'X?': A=DA
@@ -2537,7 +2537,7 @@
 5A CHDIR to the root: A=00
 44 CREATE a volume name: A=CF
 40 FFIRST the volume name: A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 6C SENV '\x83.\x83': A=C0
 6B GENV '\x83.\x83': A=C0
 6C SENV '\x83a.b\x83': A=C0
@@ -2563,9 +2563,9 @@
       buffer = '' + zero
 5F FLUSH: A=00
       disk: DOS2CALL.BIN attributes 20 date 0000 size 1974, clusters 2+2
-      disk:  attributes 20 date 5D9B size 0, clusters 0+0
-      disk: A attributes 20 date 5D9B size 0, clusters 0+0
-      disk: X attributes 20 date 5D9B size 0, clusters 0+0
+      disk:  attributes 20 date DDDD size 0, clusters 0+0
+      disk: A attributes 20 date DDDD size 0, clusters 0+0
+      disk: X attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -3463,49 +3463,49 @@
 44 CREATE '\x82\xa0.TXT': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x82\xa0.TXT': A=00
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x82\xa0.TXT' + zero
 44 CREATE '\x83\\\\\x83|': A=D6
 45 CLOSE: A=C2
 40 FFIRST '\x83\\\\\x83|': A=D6
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '' + zero
 44 CREATE 'ABCDEFG\x83\\': A=D6
 45 CLOSE: A=C2
 40 FFIRST 'ABCDEFG\x83\\': A=D6
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '' + zero
 44 CREATE '\x83a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83a': A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x83A' + zero
 44 CREATE '\x84a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x84a': A=00
-      fib1 = FF '\x84A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x84A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x84A' + zero
 44 CREATE '\x83': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x83' + zero
 44 CREATE '\x83.X': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83.X': A=00
-      fib1 = FF '\x83.X' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83.X' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x83.X' + zero
 44 CREATE 'X.AB\x83\\': A=D6
 45 CLOSE: A=C2
 40 FFIRST 'X.AB\x83\\': A=D6
-      fib1 = FF '\x83.X' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83.X' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '' + zero
 5A CHDIR '\x83\\': A=D6
@@ -3517,12 +3517,12 @@
       buffer = '????????.???' + zero
 4E RENAME '\x83|': A=D9
 40 FFIRST ??: A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5A CHDIR to the root: A=00
 40 FFIRST '\x82?': A=00
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 6C SENV: A=00
 6D FENV 9: A=00 HL=C1D3
       buffer = '' + zero
@@ -3530,11 +3530,11 @@
       buffer = 'v' + zero
 5F FLUSH: A=00
       disk: DOS2CALL.BIN attributes 20 date 0000 size 1617, clusters 2+2
-      disk: .TXT attributes 20 date 5D9B size 0, clusters 0+0
-      disk: A attributes 20 date 5D9B size 0, clusters 0+0
-      disk: A attributes 20 date 5D9B size 0, clusters 0+0
-      disk:  attributes 20 date 5D9B size 0, clusters 0+0
-      disk: .X attributes 20 date 5D9B size 0, clusters 0+0
+      disk: .TXT attributes 20 date DDDD size 0, clusters 0+0
+      disk: A attributes 20 date DDDD size 0, clusters 0+0
+      disk: A attributes 20 date DDDD size 0, clusters 0+0
+      disk:  attributes 20 date DDDD size 0, clusters 0+0
+      disk: .X attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -3724,9 +3724,9 @@
 43 OPEN 'A B': A=D9
 44 CREATE volume 'A B': A=CF
       disk: DOS2CALL.BIN attributes 20 date 0000 size 2832, clusters 2+3
-      disk: DIR attributes 10 date 5D9B size 0, clusters 5+1
-      disk: DIR\SUB attributes 10 date 5D9B size 0, clusters 6+1
-      disk: DIR\X attributes 20 date 5D9B size 0, clusters 0+0
+      disk: DIR attributes 10 date DDDD size 0, clusters 5+1
+      disk: DIR\SUB attributes 10 date DDDD size 0, clusters 6+1
+      disk: DIR\X attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -3750,67 +3750,67 @@
 44 CREATE '\x83.': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83.': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x83a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83a': A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x82b': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x82b': A=00
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE 'Q\x83?': A=DA
 45 CLOSE: A=C2
 40 FFIRST 'Q\x83?': A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83??': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83?': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '??': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '?*': A=00
-      fib1 = FF '\x83' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83a': A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83A': A=00
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x82?': A=00
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '?\x83?': A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 4E RENAME '\x83a' '\x82?': A=00
 4E RENAME '\x82b' '?X': A=00
 4E RENAME '\x83?' 'X?': A=DA
@@ -3822,7 +3822,7 @@
 5A CHDIR to the root: A=00
 44 CREATE a volume name: A=CF
 40 FFIRST the volume name: A=D7
-      fib1 = FF '\x82B' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82B' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 6C SENV '\x83.\x83': A=C0
 6B GENV '\x83.\x83': A=C0
 6C SENV '\x83a.b\x83': A=C0
@@ -3848,9 +3848,9 @@
       buffer = '' + zero
 5F FLUSH: A=00
       disk: DOS2CALL.BIN attributes 20 date 0000 size 1974, clusters 2+2
-      disk:  attributes 20 date 5D9B size 0, clusters 0+0
-      disk: A attributes 20 date 5D9B size 0, clusters 0+0
-      disk: X attributes 20 date 5D9B size 0, clusters 0+0
+      disk:  attributes 20 date DDDD size 0, clusters 0+0
+      disk: A attributes 20 date DDDD size 0, clusters 0+0
+      disk: X attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -4748,66 +4748,66 @@
 44 CREATE '\x82\xa0.TXT': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x82\xa0.TXT': A=00
-      fib1 = FF '\x82\xa0.TXT' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82\xa0.TXT' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x82\xa0.TXT' + zero
 44 CREATE '\x83\\\\\x83|': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83\\\\\x83|': A=00
-      fib1 = FF '\x83|' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83|' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D6
       buffer = '\x83\\\\\x83|' + zero
 44 CREATE 'ABCDEFG\x83\\': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST 'ABCDEFG\x83\\': A=00
-      fib1 = FF 'ABCDEFG' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'ABCDEFG' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = 'ABCDEFG' + zero
 44 CREATE '\x83a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83a': A=00
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x83a' + zero
 44 CREATE '\x84a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x84a': A=00
-      fib1 = FF '\x84a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x84a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x84a' + zero
 44 CREATE '\x83': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83': A=00
-      fib1 = FF '\x83 ' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83 ' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x83 ' + zero
 44 CREATE '\x83.X': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83.X': A=00
-      fib1 = FF '\x83.X' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83.X' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = '\x83.X' + zero
 44 CREATE 'X.AB\x83\\': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST 'X.AB\x83\\': A=00
-      fib1 = FF 'X.AB' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'X.AB' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D3
       buffer = 'X.AB' + zero
 5A CHDIR '\x83\\': A=00
 59 GETCD: A=00
       buffer = '\x83\\' + zero
 40 FFIRST *.*: A=00
-      fib1 = FF '\x83|' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83|' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5E WPATH: A=00 HL=C1D6
       buffer = '\x83\\\\????????.???' + zero
 4E RENAME '\x83|': A=00
 40 FFIRST ??: A=00
-      fib1 = FF '\x83b' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83b' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 5A CHDIR to the root: A=00
 40 FFIRST '\x82?': A=D7
-      fib1 = FF '\x83b' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83b' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83b' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83b' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 6C SENV: A=00
 6D FENV 9: A=00 HL=C1D3
       buffer = '' + zero
@@ -4815,15 +4815,15 @@
       buffer = '' + zero
 5F FLUSH: A=00
       disk: DOS2CALL.BIN attributes 20 date 0000 size 1617, clusters 2+2
-      disk: \ attributes 10 date 5D9B size 0, clusters 4+1
-      disk: \\b attributes 20 date 5D9B size 0, clusters 0+0
-      disk: .TXT attributes 20 date 5D9B size 0, clusters 0+0
-      disk: ABCDEFG attributes 20 date 5D9B size 0, clusters 0+0
-      disk: a attributes 20 date 5D9B size 0, clusters 0+0
-      disk: a attributes 20 date 5D9B size 0, clusters 0+0
-      disk:  attributes 20 date 5D9B size 0, clusters 0+0
-      disk: .X attributes 20 date 5D9B size 0, clusters 0+0
-      disk: X.AB attributes 20 date 5D9B size 0, clusters 0+0
+      disk: \ attributes 10 date DDDD size 0, clusters 4+1
+      disk: \\b attributes 20 date DDDD size 0, clusters 0+0
+      disk: .TXT attributes 20 date DDDD size 0, clusters 0+0
+      disk: ABCDEFG attributes 20 date DDDD size 0, clusters 0+0
+      disk: a attributes 20 date DDDD size 0, clusters 0+0
+      disk: a attributes 20 date DDDD size 0, clusters 0+0
+      disk:  attributes 20 date DDDD size 0, clusters 0+0
+      disk: .X attributes 20 date DDDD size 0, clusters 0+0
+      disk: X.AB attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -5013,9 +5013,9 @@
 43 OPEN 'A B': A=D9
 44 CREATE volume 'A B': A=CF
       disk: DOS2CALL.BIN attributes 20 date 0000 size 2832, clusters 2+3
-      disk: DIR attributes 10 date 5D9B size 0, clusters 5+1
-      disk: DIR\SUB attributes 10 date 5D9B size 0, clusters 6+1
-      disk: DIR\X attributes 20 date 5D9B size 0, clusters 0+0
+      disk: DIR attributes 10 date DDDD size 0, clusters 5+1
+      disk: DIR\SUB attributes 10 date DDDD size 0, clusters 6+1
+      disk: DIR\X attributes 20 date DDDD size 0, clusters 0+0
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
@@ -5023,83 +5023,83 @@
 44 CREATE '\x83?': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83?': A=00
-      fib1 = FF '\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x83*': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83*': A=00
-      fib1 = FF '\x83*' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83*' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x83 A': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83 A': A=00
-      fib1 = FF '\x83 A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83 A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x83 ': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83 ': A=00
-      fib1 = FF '\x83 ' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83 ' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x83.': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83.': A=00
-      fib1 = FF '\x83.' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83.' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x83a': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x83a': A=00
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE '\x82b': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST '\x82b': A=00
-      fib1 = FF '\x82b' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x82b' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 44 CREATE 'Q\x83?': A=00 B=05
 45 CLOSE: A=00
 40 FFIRST 'Q\x83?': A=00
-      fib1 = FF 'Q\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'Q\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83??': A=00
-      fib1 = FF '\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83?': A=00
-      fib1 = FF '\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '??': A=00
-      fib1 = FF '\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83*' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83*' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83 ' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83 ' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '?*': A=00
-      fib1 = FF '\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83*' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83*' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=00
-      fib1 = FF '\x83 A' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83 A' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83a': A=00
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x83A': A=D7
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '\x82?': A=D7
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF '\x83a' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF '\x83a' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 40 FFIRST '?\x83?': A=00
-      fib1 = FF 'Q\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'Q\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'Q\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'Q\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 41 FNEXT: A=D7
-      fib1 = FF 'Q\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'Q\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 4E RENAME '\x83a' '\x82?': A=00
 4E RENAME '\x82b' '?X': A=00
 4E RENAME '\x83?' 'X?': A=DA
@@ -5111,7 +5111,7 @@
 5A CHDIR to the root: A=00
 44 CREATE a volume name: A=CF
 40 FFIRST the volume name: A=D7
-      fib1 = FF 'Q\x83?' attributes 20 date 2026-12-27 cluster 0 size 0 drive 1
+      fib1 = FF 'Q\x83?' attributes 20 date YYYY-MM-DD cluster 0 size 0 drive 1
 6C SENV '\x83.\x83': A=00
 6B GENV '\x83.\x83': A=00 DE=C1D3
       buffer = 'v' + zero
@@ -5139,15 +5139,15 @@
       buffer = '' + zero
 5F FLUSH: A=00
       disk: DOS2CALL.BIN attributes 20 date 0000 size 1974, clusters 2+2
-      disk: ? attributes 20 date 5D9B size 0, clusters 0+0
-      disk: * attributes 20 date 5D9B size 0, clusters 0+0
-      disk:  A attributes 20 date 5D9B size 0, clusters 0+0
-      disk:  attributes 20 date 5D9B size 0, clusters 0+0
-      disk: . attributes 20 date 5D9B size 0, clusters 0+0
-      disk: ? attributes 20 date 5D9B size 0, clusters 0+0
-      disk: X attributes 20 date 5D9B size 0, clusters 0+0
-      disk: ?A attributes 20 date 5D9B size 0, clusters 0+0
-      disk: .X attributes 10 date 5D9B size 0, clusters 4+1
+      disk: ? attributes 20 date DDDD size 0, clusters 0+0
+      disk: * attributes 20 date DDDD size 0, clusters 0+0
+      disk:  A attributes 20 date DDDD size 0, clusters 0+0
+      disk:  attributes 20 date DDDD size 0, clusters 0+0
+      disk: . attributes 20 date DDDD size 0, clusters 0+0
+      disk: ? attributes 20 date DDDD size 0, clusters 0+0
+      disk: X attributes 20 date DDDD size 0, clusters 0+0
+      disk: ?A attributes 20 date DDDD size 0, clusters 0+0
+      disk: .X attributes 10 date DDDD size 0, clusters 4+1
       disk: sector 1000 00 00 00 00 00 00 00 00 00
       disk: volume id area 00 00 00 00 00
       DISK FAULT: none
