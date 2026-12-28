@@ -20,8 +20,10 @@ Writes the DTA's 128 bytes at the FCB's current record, and moves on to the next
 
 ## Behaviour
 
-The record goes to position +32 (the current record) of extent +12; +32 then counts up. The file grows when
-the record lies past its end. The first write after FOPEN or FMAKE clears bit 6 of +24 and sets the cluster
+The record goes to position +32 (the current record, modulo 128) of the extent; +32 then counts up. The file grows
+when the record lies past its end, also when it lies far past it: the records in between are not written and hold
+whatever the disk held, as after [WRRND](WRRND.md). The extent has 16 bits, +12 the low and +14 the high byte, so a
+block function's record size left at +14 makes the position one that no disk has. The first write after FOPEN or FMAKE clears bit 6 of +24 and sets the cluster
 words (+26, +28). The random record (+33) is left alone.
 
 **The write is held.** The 128 bytes go into the disk ROM's one data buffer. The sector reaches the disk
@@ -46,8 +48,8 @@ sequenceDiagram
 
 | Condition | What happens |
 |---|---|
-| the extent byte +12 is $FF | A = 1, nothing written |
-| the disk is full | A = 1 |
+| the high byte of the extent, +14, is not 0 | A = 1, nothing written |
+| the disk has no room up to the record (for instance +12 = $FF: 4 MB) | A = 1, nothing written |
 | the disk is write-protected | nothing at the WRSEQ itself; the error comes when the held sector is written (at FCLOSE) |
 
 ## Our implementation
@@ -60,8 +62,7 @@ sequenceDiagram
 
 ## Differences from the reference
 
-Past the file's end, ours writes the record at the end of the file instead of at +32 within extent +12, and
-does not refuse extent 255. Tracked as D-FCBEXTENT.
+None known.
 
 ## Evidence
 

@@ -20,7 +20,7 @@ Reads the record the FCB's random record names into the DTA.
 
 ## Behaviour
 
-RDRND reads record +33 and sets the current record (+32) to it, so a [RDSEQ](RDSEQ.md) after it continues
+RDRND reads record +33 and sets the current record (+32) and the extent (+12, and 0 at +14) to it, so a [RDSEQ](RDSEQ.md) after it continues
 from there. The random record itself is not advanced. A record inside the file that was never written reads
 back whatever the disk held.
 
@@ -28,7 +28,7 @@ back whatever the disk held.
 
 | Condition | A | DTA | Current record |
 |---|---|---|---|
-| the record lies past the end of the file | 1 | left | set to the record anyway |
+| the record lies past the end of the file | 1 | left | set to the record anyway, and the extent |
 
 ## Our implementation
 

@@ -43,9 +43,7 @@ None measured: see *Not yet measured*.
 
 ## Differences from the reference
 
-- Ours leaves +14 as it was (D-FSIZERS).
-- Below the end ours keeps +28 / +30; growing with a gap it points them at the record's cluster, where the
-  references point at the one the zero fill ended in (D-WRZEREXT).
+None known.
 
 ## Evidence
 

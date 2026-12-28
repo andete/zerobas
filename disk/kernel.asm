@@ -554,9 +554,15 @@ FMD_TAB_CROSSES_A_PAGE: equ fmd_ent_adds_to_its_low_byte_only
 ; 11-byte 8.3 pattern, ?=$3F wildcard); the runtime DTA base is in the work-area cell $F23D (the
 ; kernel's current-DTA pointer, set via SETDTA before the search). Bodies: sfirst_body /
 ; snext_body / dirscan_match, our own fat_mount/fat_find root-dir walk + the published contract.
-; fcb_rec: HL = the FCB's current record R = EX * 128 + CR (IX = the FCB; CR is 0..127). Used by
-; srd_pos and wrseq_rd's write-back. Clobbers A.
+; fcb_rec: HL = the FCB's current record R = EX * 128 + CR (IX = the FCB). CR counts modulo 128 and is left so. EX has 16 bits,
+; +12 and +14; a disk has no record that needs +14: HL = $FFFF then, past every end. Clobbers A.
+; Evidence: evidence/seqpos_probe.out.
 fcb_rec:
+                res     7, (ix+32)
+                ld      a, (ix+14)
+                or      a
+                ld      hl, $FFFF
+                ret     nz
                 ld      h, (ix+12)          ; EX
                 ld      a, (ix+32)          ; CR (bit 7 clear)
                 add     a, a
@@ -617,18 +623,6 @@ clk_mode:
                 push    af
                 ld      a, 13
                 jp      clk_wr_a
-; bget_w -- DE := the word at HL (low first) plus BLOAD's offset; HL += 2.
-bget_w:
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                push    hl
-                ld      hl,(SAVENT)         ; the offset
-                add     hl,de
-                ex      de,hl
-                pop     hl
-                ret
 FAR_PART        defl    5
                 include "far.asm"
 ; dout_secread -- FAT_DBUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC). Cy = I/O error. The address

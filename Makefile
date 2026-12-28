@@ -2727,8 +2727,9 @@ spritereg-acceptance: machines
 basicrows-acceptance: machines
 	python3 -u evidence/basicrows_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 
-# --- filename-, saveerr-, blankname-, dos2names-, dskierr-acceptance: what a file's name becomes, SAVE that fails (the file is closed again), a name that
-# starts with a blank, names under the MSX-DOS 2 kernel, and DSKI$ / DSKO$ on a protected, a damaged and no disk, against the references' recorded answers.
+# --- filename-, saveerr-, blankname-, dos2names-, dskierr-, seqpos-acceptance: what a file's name becomes, SAVE that fails (the file is closed again), a name that
+# starts with a blank, names under the MSX-DOS 2 kernel, DSKI$ / DSKO$ on a protected, a damaged and no disk, and where the
+# disk calls go when the FCB names a record at or past the file's end, against the references' recorded answers.
 filename-acceptance: machines
 	python3 -u evidence/filename_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
 saveerr-acceptance: machines
@@ -2739,6 +2740,8 @@ dos2names-acceptance: machines
 	python3 -u evidence/dos2names_probe.py --check zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 dskierr-acceptance: machines
 	python3 -u evidence/dskierr_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+seqpos-acceptance: machines
+	python3 -u evidence/seqpos_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 
 # --- bootset-, bootorder-, hookorder-acceptance: what the start does with the title, the password and the screen the clock chip keeps; a
 # cartridge that holds a BASIC program, without and with a disk ROM; and which of H.RUNC and H.STKE a typed line calls. Against the

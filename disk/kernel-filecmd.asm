@@ -392,7 +392,7 @@ df_crlf:
 ; preserves AF/BC/DE/HL so wrseq_body returns bdos_seqwrite's exact registers (the kernel
 ; mirrors H := B, L := A). Everything comes from this FCB and this call alone, not from a
 ; counter shared by all FCBs and both directions:
-;   +32 CR / +12 EX   := R + 1, R = this FCB's own EX * 128 + CR (fcb_rec / fcb_setrec)
+;   +32 CR / +12 EX   := R + 1, R = this FCB's own EX * 128 + CR (fcb_next)
 ;   +20..23, +24      := fcb_mark_written (BDOSX8)
 ;   +16..19           the size, set by swr_grow when the record ended past it
 ;   +26/27            set by bsw_first on the first record

@@ -407,8 +407,8 @@ Each measured against the CF-3300 (or both references) and gated; the item files
   answer returns the media byte, C as entered and B $FF on a mismatch ([D-DSKCHGFF](../../todo/done/D-DSKCHGFF.md)); a GETDPB no longer
   restarts its count.
 - **BDOS:** WRBLK holds a part-written sector and writes a whole one in the call (the 32 KB WSEEK write 0.6x the
-  CF-3300's time, [D-BLKIOPERCALL](../../todo/done/D-BLKIOPERCALL.md)); FOPEN refuses an extent the file lacks ([D-FCBEXTENT](../../todo/open/D-FCBEXTENT.md)); WRRND / WRZER leave
-  the references' FCB (+12, +32, +28..31, [D-WRZEREXT](../../todo/open/D-WRZEREXT.md)); WRZER writes 128-byte records whatever the record
+  CF-3300's time, [D-BLKIOPERCALL](../../todo/done/D-BLKIOPERCALL.md)); FOPEN refuses an extent the file lacks ([D-FCBEXTENT](../../todo/done/D-FCBEXTENT.md)); WRRND / WRZER leave
+  the references' FCB (+12, +32, +28..31, [D-WRZEREXT](../../todo/done/D-WRZEREXT.md)); WRZER writes 128-byte records whatever the record
   size ([D-WRZERHL](../../todo/done/D-WRZERHL.md)); the DTA cells start at $0000 and DSKRST resets them to $0080 ([D-F37DDTA](../../todo/open/D-F37DDTA.md)).
 - **Room:** five carve rounds (~140 B) paid for these; the ROM is near full again, so a further fix starts with a
   carve.

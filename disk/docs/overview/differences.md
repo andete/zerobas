@@ -34,10 +34,6 @@ that a program could see are listed first.
 - **[SETDTA](../bdos/SETDTA.md):** The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.
 - **[WRBLK](../bdos/WRBLK.md):** 
   - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never writes the FAT chain); ours closes it. A deliberate difference.
-- **[WRSEQ](../bdos/WRSEQ.md):** Past the file's end, ours writes the record at the end of the file instead of at +32 within extent +12, and does not refuse extent 255. Tracked as D-FCBEXTENT.
-- **[WRZER](../bdos/WRZER.md):** 
-  - Ours leaves +14 as it was (D-FSIZERS).
-  - Below the end ours keeps +28 / +30; growing with a gap it points them at the record's cluster, where the references point at the one the zero fill ended in (D-WRZEREXT).
 - **[H.BINL](../hooks/H.BINL.md):** For LOAD ,R ours goes through RUN, which closes the other open files; the NMS 1200 goes on at MS-BASIC's $739A and keeps them open.
 - **[H.DSKI](../hooks/H.DSKI.md), [H.DSKO](../hooks/H.DSKO.md):** A disk whose first FAT sector cannot be read: the reference raises 69 (Disk I/O error) for every sector of it, ours reads and writes the good ones.
 

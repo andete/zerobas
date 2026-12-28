@@ -517,9 +517,14 @@ wz_done:                                    ; A = 0, or WRBLK's failure
                 call    k47b2_body          ; the DTA <- record RR again (the caller's)
                 pop     ix
                 pop     hl
-                call      set_rr          ; RR as the caller gave it
+                push    hl
+                dec     hl
+                call    srd_hl              ; +28..31 := the last zeroed record's cluster, as on the originals (evidence/seqpos_probe.out)
+                pop     hl
+                call    set_rr              ; RR as the caller gave it
+                call    rr_rec
                 pop     af                  ; (its flags: Z = success)
-                jp      z, wrrnd_ok         ; CR := r0, A = 0, HL = 0
+                jp      z, wrrnd_zero       ; A = 0, HL = 0
 rrnd_finish:                                ; shared tail: dispatcher-flag rule, preserve A and HL
                 ; No FAT write-back here: the CF-3300 writes no FAT sector during WRBLK / WRRND / WRZER calls,
                 ; only at FCLOSE. zerobas's FAT is a whole RAM image, so its write-back is FCLOSE's

@@ -87,14 +87,13 @@ kr_clip:
 ; chain does not have yet.
 ; n = R >> 2, R = the FCB's record EX * 128 + CR: the CF-3300 writes AT THE RECORD, not at
 ; the size (measured: FOPEN on a 4-record A.DAT, two SEQWRITEs, FCLOSE left "abCD", 512 B).
-; For a file written only by SEQWRITE from FMAKE the two agree (CR = size / 128).
+; For a file written only by SEQWRITE from FMAKE the two agree (CR = size / 128). A record past the end does not come
+; here (swr_gap).
 ; Size 0 after FMAKE: n = 0, +28 / +30 = 0 / 0 (fcb_clear_tail), so the walk takes 0 steps
-; from +26 = 0, and the body's WRCLUS = 0 test allocates (bsw_first). A record past the
-; chain's end + 1 cluster (CR set beyond the size by hand) is not handled -- not measured
-; on the CF-3300. In: IX = the FCB. Clobbers all but IX.
+; from +26 = 0, and the body's WRCLUS = 0 test allocates (bsw_first). In: IX = the FCB. Clobbers all but IX.
 ; Evidence: evidence/AE_s4wrmode.out.
 swr_pos:
-                call    swr_r               ; HL = R (or the end)
+                call    fcb_rec             ; HL = R
                 call    hl_shr1
                 call    hl_shr1             ; HL = n = R >> 2
                 ld      b, h
@@ -345,6 +344,25 @@ dout_slot0:
                 ld      de, CTRL_HIMEM - DOS_RESV_TOP + 62 - 37
 dso_add:
                 add     hl, de
+                ret
+; fac_free -- for fat_alloc_cluster (basic/fat-prim-body.inc). Z: cluster HL is free; NC, NZ: there is no cluster HL. Keeps BC, DE and HL.
+fac_free:
+                push    de
+                call    fat_total_clusters  ; DE = total clusters, Cy = 0
+                sbc     hl, de
+                add     hl, de              ; Cy = HL < total
+                jr      nc, ff_none
+                push    hl
+                call    fat_next_cluster    ; HL = the entry
+                ld      a, h
+                or      l
+                pop     hl
+                scf
+                pop     de
+                ret
+ff_none:
+                inc     d                   ; NZ (a disk has not that many clusters)
+                pop     de
                 ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11

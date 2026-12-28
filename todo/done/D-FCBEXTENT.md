@@ -1,4 +1,4 @@
-- [ ] **D-FCBEXTENT — Sequential writes ignore the FCB's extent and record; FOPEN opens any extent**
+- [x] **D-FCBEXTENT — Sequential writes ignore the FCB's extent and record; FOPEN opens any extent**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/FILES.md R-BF-EXTENT (XB2 4-9): with +12 = $FF (left by FMAKE over a pre-filled
       FCB) the references' WRSEQ answers A 1 and writes nothing, FOPEN answers A $FF (no extent 255); zerobas's write
@@ -32,3 +32,6 @@
         [`AE_fcbex_fix_E0_1.out`](../../evidence/AE_fcbex_fix_E0_1.out), [`AE_fcbex_fix_X16KM_2.out`](../../evidence/AE_fcbex_fix_X16KM_2.out); predicted: hit). Room: nine carves in $47D1..$4C29 / $4C29..$4E4B
         (evidence/fcbex_edit.py). docs/bdos/FILES.md and BLOCKS.md: spec_live OK.
       ➡️ LEFT: WRSEQ past the end (the gap fill and the disk-full answer, R-BF-SEQ3 / R-BF-EXTENT's WRSEQ half).
+      ✅ **CLOSED 2026-12-28**: WRSEQ takes the whole 16-bit extent (+12 and +14) and grows the file up to a record past the end, or answers 1; FOPEN's +15 counts
+        the records in the extent it opens. Five original machines and zerobas agree on 324 rows
+        ([`evidence/seqpos_probe.out`](../../evidence/seqpos_probe.out), `make seqpos-acceptance`). What still differs in the page's rules is F (D-F37DREGS).

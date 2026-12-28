@@ -20,7 +20,8 @@ Reads the record at the FCB's current record into the DTA, and moves on to the n
 
 ## Behaviour
 
-RDSEQ reads record +32 of extent +12, then +32 counts up. The end of the file is the size in the FCB
+RDSEQ reads record +32 (modulo 128) of the extent, then +32 counts up. The extent has 16 bits, +12 the low and +14 the
+high byte. The end of the file is the size in the FCB
 (+16), not the record count at +15: a file grown by a random write reads to its new end. A record inside the
 file that was never written reads back whatever the disk held.
 
@@ -28,7 +29,7 @@ file that was never written reads back whatever the disk held.
 
 | Condition | A | DTA, current record |
 |---|---|---|
-| the record lies past the end of the file | 1 | both left |
+| the record lies past the end of the file, or +14 is not 0 | 1 | both left (+32 modulo 128) |
 
 ## Our implementation
 

@@ -1,4 +1,4 @@
-- [ ] **D-WRZEREXT — WRZER past 16 KB leaves +12 0 and RR's low byte in +32; references split RR**
+- [x] **D-WRZEREXT — WRZER past 16 KB leaves +12 0 and RR's low byte in +32; references split RR**
       ➕ 2026-11-22: WRRND too (docs/bdos/BLOCKS.md R-BK-PAST255FCB, evidence/XRRND1_run1.out XRR 3 / 4): after
       WRRND 300 the references hold +12 2, zerobas 0; after WRRND 44 they point +28 / +30 at its cluster, zerobas not.
       🎚️ TIER 6 — every edge (filed 2026-11-22).
@@ -22,3 +22,5 @@
         --refresh, zerobas's side only): R-BK-PAST255FCB and R-BK-ROUND7 hold now ([`AE_wz_speclive.out`](../../evidence/AE_wz_speclive.out)).
       ➡️ LEFT: rounds 8-11 -- below the end WRZER keeps +28 / +30, and a growing WRZER with a gap points them at RR's
         cluster where the references hold the one the zero fill ended in. The refusal (wrrnd_ext) is unchanged.
+      ✅ **CLOSED 2026-12-28**: a growing WRZER leaves +28 / +30 at the cluster its zero fill ended in, and a refused RDRND, WRRND or WRZER still sets +12, +14
+        and +32, as five original machines do (evidence/seqpos_probe.out, `make seqpos-acceptance`). HL afterwards differs (D-F37DREGS).

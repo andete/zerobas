@@ -59,10 +59,9 @@ rdrnd_ex:
                 call    hl_shr1
                 ld      (WRBLK_CURSEC), hl
                 jp      wfk_cache
-; rr_rec -- CR / EX := the random record (+33..34), +14 := 0: what RDRND, WRRND and WRZER leave in the FCB.
+; rr_rec -- CR / EX := the random record (+33..34): what RDRND, WRRND and WRZER leave in the FCB, when they are refused too.
 ; IX = the FCB; out HL = the random record (r0 / r1).
 rr_rec:
-                ld      (ix+14), 0
                 call    get_rr
                 jp      fcb_setrec
 ; --- dos_clear_screen: blank the SCREEN-1 name table and home the cursor -----
@@ -520,27 +519,20 @@ mnf_ret:
 
 
 
-; swr_r -- SEQWRITE's record, HL = min(R, size >> 7), R = the FCB's
-; EX * 128 + CR (fcb_rec). A record inside the file or at its end goes where the CF-3300
-; puts it. One past the end -- a gap, as +32 $FF on an empty
-; file, or +12 $FF -- still goes at the end: the CF-3300 fills such a gap with
-; clusters, or answers 1 for extent 255 (disk/docs/bdos/WRSEQ.md, Differences), and
-; this body extends a chain by one cluster only. The size's byte
-; 3 is ignored (a 720 KB disk). In: IX = the FCB. Clobbers A, DE.
-; Evidence: evidence/AE_s4wrmode.out.
+; swr_r -- SEQWRITE's record: HL = R, the FCB's EX * 128 + CR (fcb_rec), Cy: it is past the file's end, size >> 7. The size's
+; byte 3 is ignored (a 720 KB disk). In: IX = the FCB. Clobbers A, DE.
 swr_r:
+                call    fcb_rec             ; HL = R
+                push    hl
                 ld      l, (ix+17)
                 ld      h, (ix+18)
                 ld      a, (ix+16)
                 rla
                 adc     hl, hl              ; HL = size >> 7
-                ex      de, hl
-                call    fcb_rec             ; HL = R
+                pop     de
                 or      a
                 sbc     hl, de
-                add     hl, de              ; CF: R is before the end
-                ret     c
-                ex      de, hl              ; past it (or at it): the end
+                ex      de, hl
                 ret
 ; fdc_seek -- seek to track D, wait. Entered only by `call`.
 fdc_seek:

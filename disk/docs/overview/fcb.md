@@ -62,7 +62,9 @@ Measured on the CF-3300, the same on ours: [FCB functions and commands](https://
 ## The extent
 
 CP/M read a file in **extents** of 16384 bytes: 128 records of 128 bytes. +12 says which extent the FCB is
-looking at and +32 the record inside it; the sequential calls step +32 and roll over into +12. The random
+looking at and +32 the record inside it; the sequential calls step +32 and roll over into +12. They take +14 as the
+high byte of the extent, so it must be 0 for them: a program that used the block functions with a record size of its
+own clears it first. The random
 record number at +33 counts across the whole file instead, so most programs leave +12 at 0 and use that.
 
 ## The DTA

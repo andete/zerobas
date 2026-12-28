@@ -424,25 +424,6 @@ fac_down:
 fac_same:
                 ex      de, hl
                 jr      fac_near
-; fac_free -- Z: cluster HL is free; NC, NZ: there is no cluster HL. Keeps BC, DE and HL.
-fac_free:
-                push    de
-                call    fat_total_clusters  ; DE = total clusters, Cy = 0
-                sbc     hl, de
-                add     hl, de              ; Cy = HL < total
-                jr      nc, ff_none
-                push    hl
-                call    fat_next_cluster    ; HL = the entry
-                ld      a, h
-                or      l
-                pop     hl
-                scf
-                pop     de
-                ret
-ff_none:
-                or      1
-                pop     de
-                ret
 fac_claim:
                 ; claim it: EOC in the image (drive A dirty; B written through), return the cluster.
                 push    hl

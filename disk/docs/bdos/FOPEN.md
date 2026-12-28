@@ -43,14 +43,16 @@ which counts across extents.
 ## Behaviour
 
 FOPEN looks the name up in the directory of the drive in +0 (0 = the current drive). It opens extent
-`e` (+12) when `e × 16384` does not pass the file's size. So a 16384-byte file opens at extent 0 and
-at extent 1, and an empty file refuses extent 1.
+`e` (+12) when the file's size, rounded up to whole records of 128 bytes, reaches `e × 16384`. So a 16384-byte file
+(and one of 16257 bytes) opens at extent 0 and at extent 1, and an empty file refuses extent 1. +15 then counts the
+records from the start of that extent to the end of the file, at most 128: for the 16384-byte file 128 at extent 0 and
+0 at extent 1.
 
 ```mermaid
 flowchart LR
     A[FOPEN] --> B{name in directory?}
     B -- no --> N["A = $FF, carry set"]
-    B -- yes --> C{"extent × 16384 ≤ size?"}
+    B -- yes --> C{"extent × 16384 ≤ size in whole records?"}
     C -- no --> E["A = $FF, carry clear"]
     C -- yes --> F["fill the FCB, A = 0, carry clear"]
 ```

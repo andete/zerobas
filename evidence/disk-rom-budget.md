@@ -58,7 +58,7 @@ the BASIC side is the reference's Disk BASIC verb set. There is no feature beyon
 | D-FOREIGNBASIC: the statement / function hooks rewritten (KILL, NAME, FILES, COPY, DSKI$ / DSKO$, FIELD, LSET / RSET, MKx$ / CVx) | -100..+150 | each loses its calbak glue (fname_ev, FN_RESUME, chan_gate statuses) and gains FRMEVL / FRESTR / CHRGTR calls; net unknown, likely small per hook |
 | D-FOREIGNBASIC: the texts of 60..65 (Bad FAT .. File already exists) | ~90 | today in zerobas's sub ROM only |
 | D-FOREIGNBASIC: the FILE CHANNEL chain under MS-BASIC (H.PARD / H.NODE / H.NOFO / H.NULO / H.GETP / H.FILO / H.INDS / H.NTFL / H.EOF / H.LOC / H.LOF / H.BINS / H.BINL / H.BAKU: OPEN, PRINT #, INPUT #, LINE INPUT #, CLOSE, EOF / LOC / LOF, GET / PUT, LOAD / SAVE / MERGE / RUN "file", BLOAD / BSAVE) | 500-1500? | UNMEASURED past H.GETP; the existing channel code speaks zerobas's own hooks. The biggest unknown by far |
-| open disk-ROM items waiting for room: D-PHYDIOGEOM, D-PHYDIOB0, D-DSKCHGTIME (failed-read part), D-WRZEREXT (gap clusters), D-FCBEXTENT (WRSEQ part), D-GETDPBMEDIA, the register items | ~100-200 | 5-40 B each, by their own notes |
+| open disk-ROM items waiting for room: D-PHYDIOGEOM, D-PHYDIOB0, D-DSKCHGTIME (failed-read part), D-GETDPBMEDIA, the register items | ~100-200 | 5-40 B each, by their own notes |
 
 Total: roughly 900-2000 B -- against single bytes free.
 

@@ -255,6 +255,18 @@ fmt_key:
                 ret
 FAR_PART        defl    11
                 include "far.asm"
+; fcb_next -- the FCB's record + 1: CR counts modulo 128, its carry goes into EX, +12 and +14 (a device's counts on past any
+; disk's size: evidence/seqpos_probe.out, NUL). IX = the FCB. Clobbers A.
+fcb_next:
+                ld      a, (ix+32)
+                inc     a
+                and     $7F
+                ld      (ix+32), a
+                ret     nz
+                inc     (ix+12)
+                ret     nz
+                inc     (ix+14)
+                ret
                 ds      $436C - $, $00      ; pad up to the pinned canonical entry
 k_436C:
                                             ; $436C: BDOS $13 FDEL canonical entry
@@ -383,12 +395,8 @@ hl_at:                                      ; HL := the word at HL
                 ld      l, a
                 ret
 
-; fcb_next -- the FCB's record + 1: CR / EX := R + 1, HL = it.
-fcb_next:
-                call    fcb_rec
-                inc     hl
-; fcb_setrec -- +32 CR := HL AND $7F, +12 EX := HL >> 7 (IX = the FCB; HL kept, A
-; clobbered). SEQREAD's and SEQWRITE's write-backs call it with HL = R + 1.
+; fcb_setrec -- CR (+32) := HL AND $7F, EX := HL >> 7, its high byte at +14 (IX = the FCB; HL kept, A
+; clobbered). HL = the random record (rr_rec).
 fcb_setrec:
                 ld      a, l
                 and     $7F
@@ -398,6 +406,9 @@ fcb_setrec:
                 ld      a, h                ; (HL kept; neither caller tests a flag)
                 rla
                 ld      (ix+12), a
+                ld      a, 0
+                rla
+                ld      (ix+14), a
                 ret
 ; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
 dsm_last:
@@ -507,7 +518,7 @@ p1_blit_end:
 ; unless DBUF_TAG says SECTOR_BUF holds it, so no iterator survives between calls and a call
 ; in between (FSIZE, SFIRST, another file's read) cannot leave a stale buffer. The size-0
 ; test is srd_pos's "R x 128 >= size". On a delivered record the write-back is CR / EX :=
-; R + 1 (fcb_setrec) and A = $00; B = 0, as the kernel mirrors H := B,
+; R + 1 (fcb_next) and A = $00; B = 0, as the kernel mirrors H := B,
 ; L := A. On end of file A = $01 and the FCB is untouched. $F306 is left untouched.
 ; Evidence: probes/disk/dosl/d3copy.asm, evidence/bdosfcb_run3.out.
 wrseq_rd:                                   ; $4775: BDOS $14 SEQREAD
@@ -752,7 +763,7 @@ esv_0:          ex      de, hl
 ; swr_grow -- the record (FCB record R) ended past the file's bytes: the FCB's size becomes (R + 1) * 128 (3 bytes: a
 ; 720 KB disk; byte 3 stays 0). Never called for a record inside the file, whose size stands. Clobbers A, DE, HL.
 swr_grow:
-                call    swr_r
+                call    fcb_rec
                 inc     hl
                 xor     a
                 call    hl_shr1

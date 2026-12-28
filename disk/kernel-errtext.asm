@@ -987,6 +987,18 @@ fcb_left:
                 ret     c
                 or      d
                 ret
+; bget_w -- DE := the word at HL (low first) plus BLOAD's offset; HL += 2.
+bget_w:
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                push    hl
+                ld      hl,(SAVENT)         ; the offset
+                add     hl,de
+                ex      de,hl
+                pop     hl
+                ret
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

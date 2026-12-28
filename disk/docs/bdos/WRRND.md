@@ -22,7 +22,8 @@ Writes the DTA's 128 bytes at the record the FCB's random record names.
 
 Inside the file, WRRND overwrites the record and the size stays. Past the end, the file grows to end with
 that record; the records in between are not written and hold whatever the disk held (use [WRZER](WRZER.md)
-to get zeros). The current record (+32) is set to the record written; the random record is not advanced.
+to get zeros). The current record (+32) and the extent (+12, and 0 at +14)
+are set to the record written, also when the write is refused; the random record is not advanced.
 Like WRSEQ, the write clears bit 6 of +24.
 
 ### When the record reaches the disk

@@ -37,8 +37,8 @@ Through the disk ROM's BDOS entry at $F37D, on a file made on the empty disk:
 
 zerobas reads and writes the same records and fills the FCB the same -- SETRND leaves +36 as the
 references do since D-SETRNDR36 (2026-12-02) -- and its flags and SETDTA's A differ (D-F37DREGS).
-(Writing at the current record past the first extent, and the extent byte, differ: [FILES](FILES.md),
-D-FCBEXTENT.)
+Where the sequential and random calls go when the FCB names a record at or past the end:
+[evidence/seqpos_probe.out](../../evidence/seqpos_probe.out), five original machines, zerobas the same.
 
 ## The specification
 

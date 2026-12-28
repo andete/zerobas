@@ -2057,7 +2057,7 @@ evidence/XRDSLT_run5c.out	863d8c6583ca				unknown
 evidence/XRDSLT_run5d.out	863d8c6583ca				unknown	
 evidence/XRRND1_run1.out	8d7ddc323d2e				unknown	
 evidence/XRRND1_run2.out	8d7ddc323d2e				unknown	
-evidence/XRRND1_wz.out	02edbcd072ee	tools/spec_live.py			inferred	cite:todo/open/D-WRZEREXT.md
+evidence/XRRND1_wz.out	02edbcd072ee	tools/spec_live.py			inferred	cite:todo/done/D-WRZEREXT.md
 evidence/XRSLREG_run2.out	e5a375a034d9				unknown	
 evidence/XRSLREG_run2c.out	e5a375a034d9				unknown	
 evidence/XRSLREG_run2d.out	e5a375a034d9				unknown	
@@ -2829,7 +2829,7 @@ evidence/dos2k_startdrive_220.out	dc42a61f535b	probes/dos2/dos2startdrive.py	--r
 evidence/dos2k_undel_fib.out	c59c93bf3221	probes/dos2/dos2undel.py	; -machine Philips_NMS_8250 with our build/dos2.rom	Philips_NMS_8250	stated	file
 evidence/dos2k_vect.out	8c64c6ea4fab	probes/dos2/dos2vect.py	; repeated with --cells		stated	file
 evidence/dos2k_writes_220.out	5c65bafc5cc8	probes/dos2/dos2kwrites.py	; which addresses only, no values		stated	file
-evidence/dos2names_220.out		evidence/dos2names_probe.py	Philips_NMS_8250+msxdos2		stated	file
+evidence/dos2names_220.out	fd33ed713c56	evidence/dos2names_probe.py	Philips_NMS_8250+msxdos2		stated	file
 evidence/dos2names_probe.out	988d0981efb2	evidence/dos2names_probe.py	Panasonic_FS-A1GT Panasonic_FS-A1ST		stated	file
 evidence/dos2names_probe.py	988d0981efb2				n/a	
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
@@ -4314,6 +4314,8 @@ evidence/seqmix_inter1.out	da7b9ea78ade				unknown
 evidence/seqmix_probe.py	00a42efeb4d8				n/a	
 evidence/seqmix_run1.out	00a42efeb4d8				unknown	
 evidence/seqmix_run3.out	4eb6be1bf26d				unknown	
+evidence/seqpos_probe.out		evidence/seqpos_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
+evidence/seqpos_probe.py					n/a	
 evidence/sessions_S12_progedit.out	aeb3df074072				unknown	
 evidence/sessions_S12_progedit2.out	aeb3df074072				unknown	
 evidence/sessions_S13_datafile.out	8ca96b23f4f3				unknown	

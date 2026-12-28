@@ -252,7 +252,7 @@ rnp_flt:
 ; other geometry value, so the same code serves any FAT12 image it describes.
 
 ; rec_cnt -- A := the records of the first extent of a file whose 4-byte size is at HL: ceil(size / 128), at most 128
-; (FCB +15; SFIRST's: evidence/srchfcb_ref.out: 512 bytes -> 4, 300 -> 3). Clobbers DE, HL.
+; (SFIRST's +15: evidence/srchfcb_ref.out: 512 bytes -> 4, 300 -> 3). Clobbers DE, HL.
 rec_cnt:
                 ld      e, (hl)
                 inc     hl
@@ -1244,12 +1244,9 @@ fopen_fill_body:
                 xor     a
                 ld      (ix+14), a          ; +14 unconditional pre-search clear (§0.1 facts 2/3)
                 call    mnt_find            ; HL = &matched dirent (a miss -> fren_miss)
-                ; FOPEN refuses an extent the file lacks. Extent EX (+12) opens when the record count
-                ; ceil(size / 128) >= EX * 128, i.e. (size + 127) >> 14 >= EX, as the CF-3300 (16256 bytes
-                ; refused, 16257 opened at EX 1); a refusal answers as a miss (ds_none: A $FF, HL $00FF, Cy).
-                ld      a, (ix+12)
-                or      a
-                jr      z, ffb_ex0          ; EX 0: nothing to check
+                ; FOPEN refuses an extent the file lacks. With N = ceil(size / 128) records, extent EX (+12) opens when
+                ; N >= EX * 128, as the CF-3300 (16256 bytes refused, 16257 opened at EX 1); a refusal answers as a miss
+                ; (ds_none: A $FF, HL $00FF, Cy). +15 := the records in the extent, at most 128: evidence/seqpos_probe.out.
                 push    hl
                 ld      de, 28
                 add     hl, de
@@ -1261,15 +1258,22 @@ fopen_fill_body:
                 ex      de, hl              ; HL = size >> 8
                 add     a, 127
                 jr      nc, fxc_n
-                inc     hl                  ; HL = (size + 127) >> 8
+                inc     hl                  ; HL:A = size + 127
 fxc_n:
+                add     a, a
+                adc     hl, hl              ; HL = N
+                ld      a, l
+                and     $7F
+                ld      e, a
                 add     hl, hl
-                add     hl, hl              ; H = (size + 127) >> 14
-                ld      a, h
+                ld      a, h                ; A = N >> 7, E = N AND 127
                 pop     hl
                 cp      (ix+12)
-                jp      c, ds_none          ; records < EX * 128: refused
-ffb_ex0:
+                jp      c, ds_none          ; N < EX * 128: refused
+                jr      z, fxc_rc           ; the file's last extent
+                ld      e, 128
+fxc_rc:
+                ld      (ix+15), e
                 call    fcb_dirloc          ; +25 := the entry's index
                 ; date/time (§0.1 addendum, FAT12 dir-entry layout):
                 ; FCB+20/21 := dirent+24/25 (date), FCB+22/23 := dirent+22/23 (time)
@@ -1293,15 +1297,8 @@ ffb_ex0:
                 ld      d, (hl)             ; DE = the first cluster
                 inc     hl                  ; HL -> dirent+28, the size
                 push    de
-                push    hl
-                ; +15 record count = ceil(size/128), capped at 128 ($80). Computed as
-                ; (size + 127) >> 7 with every carry (any high bit) capping: 0 -> 0, $4000 -> $80,
-                ; $4001 / $7F81 / $FF81 / >= 64 KB -> $80, as the CF-3300 does. B / DE are
-                ; reloaded below (`ld bc,16`, `ex de,hl`).
-                call    rec_cnt
-                ld      (ix+15), a
                 ; +16..19 size mirror (4-byte LE)
-                pop     de
+                ex      de, hl              ; DE -> the size
                 call    fcb16_de
                 ; +24 devid: constant observed on the CF-3300 (§3 RC-1); +25 dirloc was
                 ; filled by fcb_dirloc above, as the CF-3300 does.

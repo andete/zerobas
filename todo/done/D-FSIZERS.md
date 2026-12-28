@@ -1,4 +1,4 @@
-- [ ] **D-FSIZERS — FSIZE leaves the FCB's +14; both references clear it (and keep +15)**
+- [x] **D-FSIZERS — FSIZE leaves the FCB's +14; both references clear it (and keep +15)**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/BLOCKS.md R-BK-FSIZE (XK 9, 11): FSIZE over a record size 1 / 128 answers the
       records of 128 on all three machines; the references then read +14 0, zerobas keeps the record size.
@@ -16,3 +16,5 @@
         XK4 runs an FSIZE before case 12's WRZER, so +14 was already 0 when WRZER ran: the row cannot tell "WRZER clears
         +14" from "FSIZE cleared it first". (A `ld (ix+14),0` at WRZER's end changed no rule and was taken out.) The
         separating case: WRZER over a record size $0180 with no FSIZE before it -- a new XBBLK case.
+      ✅ **CLOSED 2026-12-28**: measured with no FSIZE before it (evidence/seqpos_probe.out, cases QA and QC): WRZER clears +14 and keeps +15 on all five
+        original machines, and on zerobas.

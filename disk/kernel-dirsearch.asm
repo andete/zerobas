@@ -338,6 +338,8 @@ bdos_seqwrite_body:
                 ; max(size, (R + 1) * 128).
                 call    mnt_if              ; IX = the FCB (wrseq_body)
                 jp      c, bsw_err          ; the mount failed
+                call    swr_r
+                jp      c, swr_gap          ; past the end
                 call    swr_pos
 ; HL := the file's bytes in sector n (WRBLK_CURSEC, swr_pos's): 512 before the size's sector, size AND 511 in it, 0
 ; past it. The sector is read first when it is not 0 (the record may land among file bytes: SEQWRITE writes at the
@@ -406,7 +408,7 @@ bsw_m34_buffer:
 bsw_copy:
                 ; copy RECSIZE bytes DTA -> SECTOR_BUF + (R AND 3) * 128 (the record's place in sector n, not
                 ; the size's)
-                call    swr_r               ; HL = R
+                call    fcb_rec             ; HL = R
                 ld      a, l
                 and     3
                 rra                         ; (Cy = 0 from the `and`, as srl's)
@@ -444,9 +446,7 @@ bsw_ok:
 
 rdrnd_body:
                 call    fcb_ix              ; IX = kernel FCB-copy pointer, its drive
-                ld      a, (ix+33)          ; CR := r0 MOD 128 first: the CF-3300 sets it
-                and     $7F                 ; past the end of the file too (A = 1)
-                ld      (ix+32), a
+                call    rr_rec              ; CR / EX first: past the end of the file too (A = 1)
                 call    rrnd_position
                 jp      c, rrnd_eof
                 call    bsr_have            ; A = $00 record delivered
@@ -454,8 +454,7 @@ rdrnd_body:
 
 wrrnd_body:
                 call    dev_wr128           ; IX = kernel FCB-copy pointer, its drive (a device: answered there)
-                ld      (ix+14), 0          ; +14 := 0, as RDRND's rdrnd_ex does: the CF-3300 clears it on an in-file WRRND too
-                                            ; Evidence: evidence/bdosfcb_run2.out.
+                call    rr_rec              ; CR / EX, +14 := 0: when the disk is full too
                 call    rrnd_position
                 jr      c, wrrnd_ext        ; past EOF: wrrnd_ext grows the file (WRBLK's machinery)
                 ; SECTOR_BUF holds the record's sector (srd_pos loaded it, or found it there): the caller's
@@ -478,31 +477,48 @@ wrrnd_zero:                                 ; (RDRND's success exit too)
 ; wrrnd_ext: WRRND / WRZER past the end of the file. rrnd_position refuses there, yet the CF-3300 writes it.
 ; WRBLK already grows a file from the FCB's own state (mnt_if / wroe_ext) and leaves the sectors an
 ; extension skips unwritten, which is WRRND's face on the CF-3300 (the disk's bytes kept). So: one record
-; of 128 bytes by wrblk_body -- FCB +14..15 := 0 for it (WRBLK's 128 default), +14 left 0 after and +15 put
-; back, as the CF-3300 leaves them -- with RR put back after (WRBLK advances it, WRRND does not), then
-; WRRND's own success tail; a failure keeps WRBLK's A (1 full, 2 I/O). IX = the FCB copy (wrrnd_body set it).
+; of 128 bytes by wrblk_body (wr1_at), then WRRND's own success tail; a failure keeps WRBLK's A (1 full, 2 I/O). A record past
+; 1 MB: wrblk_huge answers disk full, A = 1. IX = the FCB copy (wrrnd_body set it).
 ; Evidence: probes/disk/wrzer.asm, evidence/bdosx9_stock.out, evidence/wrzer_stock3.out, evidence/WRRND_fdc.out.
-wrrnd_ext:                                  ; (a record past 1 MB: wrblk_huge answers
-                push    ix                  ; disk full, A = 1, passed on below)
-                pop     de                  ; DE = the FCB copy (wrblk_body's input)
-                ld      h, (ix+15)
-                push    hl                  ; +15
-                xor     a
-                ld      (ix+14), a
-                ld      (ix+15), a          ; record size 0 = 128
+wrrnd_ext:
                 call    get_rr
-                push    hl                  ; RR (r0 / r1: the record WRRND names)
-                ld      hl, 1
-                call    wrblk_body          ; A = 0 ok / 1 disk full / 2 I/O
-                pop     hl
-                call      set_rr          ; RR as it was
-                pop     hl
-                ld      (ix+15), h          ; +15 as it was
-                or      a
+                call    wr1_at
                 jr      z, wrrnd_ok
                 ld      h, 0                ; a refused WRRND answers as the CF-3300's:
                 ld      l, a                ; HL = A (L 1 on a full disk; an I/O error's L is unmeasured)
-                ld      a, (ix+33)          ; and CR := r0 as on success
-                ld      (ix+32), a
-                ld      a, l                ; (F: the `or a`'s still)
                 jp      rrnd_finish
+; swr_gap -- SEQWRITE at record HL, past the file's end: the file grows up to it, as for WRRND, and the sectors between keep the
+; disk's bytes. Five original machines do the same (evidence/seqpos_probe.out). +33..35 are not SEQWRITE's: kept.
+swr_gap:
+                ld      a, (ix+35)
+                push    af
+                ld      (ix+35), 0
+                call    wr1_at
+                pop     de
+                ld      (ix+35), d
+                ret
+; wr1_at -- one record of 128 bytes at record HL by wrblk_body, which takes its record from +33..34 and its size from +14..15, 0 for
+; 128: all four are put back. Out: A = WRBLK's answer, Z: 0. IX = the FCB copy.
+wr1_at:
+                ld      c, (ix+14)
+                ld      b, (ix+15)
+                push    bc
+                ex      de, hl
+                call    get_rr
+                push    hl
+                ex      de, hl
+                call    set_rr
+                xor     a
+                ld      (ix+14), a
+                ld      (ix+15), a
+                push    ix
+                pop     de
+                ld      hl, 1
+                call    wrblk_body          ; A = 0 ok / 1 disk full / 2 I/O
+                pop     hl
+                call    set_rr
+                pop     hl
+                ld      (ix+14), l
+                ld      (ix+15), h
+                or      a
+                ret
