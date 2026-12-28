@@ -546,7 +546,7 @@ fren_wild:
                 jp      c, fren_miss
                 ld      hl, 0
                 ld      b, 8                ; the frame (12 B, SP+4 = the built name), [cnt], [idx][cnt]: 8 x 0
-fw_z:                                       ; B is fr_entry's `ld b,4` before any use
+fw_z:
                 push    hl
                 djnz    fw_z
                 ; HL = the idx on top on both entries (0 here, fw_next's `pop / inc / push`)
@@ -594,7 +594,10 @@ fw_q1:
                 ld      hl, 4
                 add     hl, sp
                 call    ldir_11
-                ld      de, (FAT_DIRSEC)
+                pop     hl
+                push    hl
+                ld      a, l
+                call    root_pos            ; DE = its sector
                 call    fws_mbuf            ; (a failed write leaves FAT_MBUF untagged)
                 jp      c, fw_io
                 pop     hl

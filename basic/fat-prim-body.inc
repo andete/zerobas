@@ -31,7 +31,6 @@
 ; (FAT_DBUF). fatprim_write_sector: write HL's sector to DE (named so, because
 ; disk/kernel.asm has a write_sector of its own).
 ; Evidence: evidence/verbclock_run.out.
-    IF DISK_BUILD
 ; In disk.rom FAT_MBUF is tagged (DIR_TAG, disk/equates.inc): rs_mbuf (disk/kernel-errtext.asm) skips
 ; the read of the sector it already holds, and a failed write through it leaves no tag (it may follow
 ; a patch, so the buffer is no longer the disk's sector).
@@ -44,17 +43,6 @@ fatprim_write_sector:
                 xor     a               ; drive 0 (ignored)
                 scf                     ; Cy = 1 = WRITE direction (MSX2 TH DSKIO)
                 jr      rw_go           ; (ld bc leaves Cy alone)
-    ELSE
-fws_mbuf:
-                ld      hl, FAT_MBUF
-fatprim_write_sector:
-                xor     a               ; drive 0 (ignored)
-                scf                     ; Cy = 1 = WRITE direction (MSX2 TH DSKIO)
-                jr      rw_go           ; (ld bc leaves Cy alone)
-rs_mbuf:
-                ld      hl, FAT_MBUF    ; the metadata buffer
-                jr      read_sector
-    ENDIF
 rs_dbuf:
                 ld      hl, FAT_DBUF    ; the data buffer; falls into read_sector
 ; read_sector — read one logical sector into a buffer.
@@ -84,10 +72,8 @@ dc_result:
                 ; transfer clears it, so a later non-DSKIO failure in the same verb
                 ; keeps its own error.
                 jr      c,dc_fail
-    IF DISK_BUILD
 ; dc_ok -- A := 0, DISKOP_ERR := 0, Z, Cy = 0 (also called from other disk.rom sites).
 dc_ok:
-    ENDIF
                 xor     a
                 ld      (DISKOP_ERR),a      ; CY clear: no code pending
                 ret
@@ -128,20 +114,14 @@ dc_map:
 ; it clears IMG_ST bit 0, so any failure below leaves the image invalid, and the full
 ; mount runs. A dirty image (IMG_ST bit 7) survives the full mount: img_load then
 ; skips the image read, leaving the media sector and the geometry only.
-    IF DISK_BUILD
 ; fcb_mount -- IX := the FCB at DE, its drive selected (DE kept), then fat_mount.
 fcb_mount:
                 call    fcb_ix
-    ENDIF
 fat_mount:
                 call    mnt_keep        ; drive select; Cy = 0: kept
                 jr      nc, fm_keep
                 call    fat_geom_read   ; FAT_MBUF = BPB fields (disk/fat.asm)
-    IF DISK_BUILD
                 jr      c, fat_mount_bad    ; no media / unreadable: DIR_LAST := $FF too (evidence/MSTATE_cf.out)
-    ELSE
-                ret     c
-    ENDIF
                 call    dpb_mnt             ; the mounted drive's DPB, by the media ID (disk/kernel.asm)
 ; img_load -- the disk's whole FAT, copy 0, into FAT_IMG at every mount, after the geometry
 ; and the DPB. One DSKIO call of SECPERFAT sectors through dskio_calslt (so DISKVE's
@@ -187,13 +167,8 @@ fm_keep:
                 ret                         ; A = 0, Cy = 0 (the `xor a`)
 fat_mount_bad:
                 push    af
-    IF DISK_BUILD
                 ld      a, $FF              ; the carried directory index: $FF after a failed mount, as the CF-3300
                 ld      (DIR_LAST), a       ; (evidence/MSTATE_cf.out); drive B's mount test reads it (mnt_if)
-    ELSE
-                xor     a
-                ld      (FAT_SECPERCLUS), a ; "not mounted"
-    ENDIF
                 pop     af
                 scf
                 ret
@@ -209,49 +184,47 @@ fat_find:
                 call    name_set
                 ld      a, $FF              ; no free slot seen yet: ff_slot
                 ld      (DIR_FREE), a       ; keeps the first one the walk passes, for FMAKE (fmk_dir)
-                ld      e, DPB_FIRDIR
-                call    dpb_w
-ff_secloop:
-                call    dir_rd              ; the next root sector in FAT_MBUF (disk/fat.asm)
-                ret     c                   ; every sector scanned, or an FDC error
-                ld      hl, FAT_MBUF
-ff_entloop:
+                ld      hl, 0
+; The walk: the entry's index is on the stack, so a search that runs off a full root leaves DIR_LAST as it was, as the
+; references do. A sector is read when the walk enters it.
+ff_sector:
                 push    hl
+                call    fr_entry            ; HL = the entry with index HL (disk/fat.asm)
+                jp      c, sh_no            ; every sector scanned, or an FDC error
+ff_entloop:
                 ld      a, (hl)
                 or      a
-    IF DISK_BUILD
-                jp      z, ff_endslot       ; $00 = end of directory (a free slot too: disk/kernel.asm)
-    ELSE
-                jp      z, ff_endmark       ; $00 = end of directory
-    ENDIF
+                jp      z, ff_endslot       ; $00 = end of directory (a free slot too: disk/fat.asm)
                 cp      $E5
-    IF DISK_BUILD
-                call    z, ff_slot          ; a deleted entry: a free slot (BC, HL kept)
-    ENDIF
-                jr      z, ff_skip          ; deleted entry
-                call    nc_ptr              ; the name, then the attribute (attr_hl: the label, and a hidden,
-                jr      z, ff_found         ; system or directory entry unasked for, are skipped)
-ff_skip:
-                pop     hl
-; ff_resume -- the walk continued past the entry fat_find found (HL = it; FAT_DIRSEC / FAT_NAMEPTR as it left them).
-ff_resume:
-                ld      de, 32
-                add     hl, de              ; next 32-byte directory entry
+                jr      z, ff_deleted
                 push    hl
-                ld      de, -(FAT_MBUF + 512)
-                add     hl, de
-                pop     hl
-                jr      nc, ff_entloop
-                ld      de, (FAT_DIRSEC)
-                inc     de
-                jr      ff_secloop
-ff_found:
-                pop     hl                  ; HL = directory entry
-    IF DISK_BUILD
-                call    dl_here             ; the search stopped here (disk/kernel-errtext.asm)
-    ENDIF
-                or      a                   ; Cy = 0 found
+                call    nc_ptr              ; the name, then the attribute (attr_hl: the label, and a hidden,
+                pop     hl                  ; system or directory entry unasked for, are skipped)
+                pop     de                  ; its index
+                jr      nz, ff_next
+                ld      a, e
+                ld      (DIR_LAST), a       ; the search stopped here
+                xor     a                   ; Cy = 0 found
                 ret
+ff_deleted:
+                pop     de
+                call    ff_slot             ; a deleted entry: a free slot
+                jr      ff_next
+; ff_resume -- the walk continued past the entry fat_find found: HL = it, in FAT_MBUF, its index in DIR_LAST.
+ff_resume:
+                ld      a, (DIR_LAST)
+                ld      e, a
+                ld      d, 0
+ff_next:
+                inc     de
+                ld      a, e
+                and     15
+                ex      de, hl              ; HL = the next index, DE = the entry
+                jr      z, ff_sector
+                push    hl
+                ld      hl, 32
+                add     hl, de
+                jr      ff_entloop
 ; name_cmp — compare a directory entry's 8.3 name with a search name, case-insensitive, and on a match
 ; ask attr_hl whether the entry is one the operation sees.
 ;   in:  HL = directory entry name, DE = search name
@@ -360,12 +333,7 @@ fat_next_cluster:
                 jr      nc, fnc_even
                 ld      a, 4
 fnc_odd:
-    IF DISK_BUILD
                 call    hl_shr1             ; (disk/kernel.asm)
-    ELSE
-                srl     h
-                rr      l
-    ENDIF
                 dec     a
                 jr      nz, fnc_odd         ; odd: the high 12 bits
 fnc_even:
@@ -396,49 +364,21 @@ fat_entaddr:
 ; once the cluster chain reaches an end-of-chain marker.
 ; Evidence: evidence/fdccmd_cf1107.out.
 fat_read_file_sector:
-    IF DISK_BUILD
                 call    srd_load            ; read unless DBUF_TAG names the sector (disk/kernel-errtext.asm), as the
                 ret     c                   ; CF-3300 reads a sector once for the records in it
                 jp      frs_inc             ; (evidence/AE_blkseccache_fdc.out; Cy = 0, Z / S / P inc's)
-    ELSE
-                call    frs_head
-                ret     c                   ; no data cluster: end of file
-                ; Evidence: evidence/loadhold_bisect.out.
-                ld      hl, FAT_DBUF
-                call    read_sector_nh
-                ret     c
-                ld      hl, FAT_CLUSSEC
-                inc     (hl)
-                or      a                   ; Cy = 0 success
-                ret
-    ENDIF
 ; frs_head -- the next sector's number, WITHOUT reading it. Moves to the next cluster
 ; when this one is used up; out DE = the absolute sector, Cy = 1 when FAT_CURCLUS is
 ; no data cluster (free, end of chain). One unsigned compare covers both cluster bounds.
 frs_head:
-    IF DISK_BUILD
                 call    spc_a
                 dec     a
                 ld      hl, FAT_CLUSSEC
                 cp      (hl)                ; Cy iff the sector index >= sectors per cluster
                 call    c, fat_advance      ; current cluster exhausted -> next
-    ELSE
-                ld      a, (FAT_CLUSSEC)
-                ld      hl, FAT_SECPERCLUS
-                cp      (hl)
-                call    nc, fat_advance     ; current cluster exhausted -> next
-    ENDIF
                 ; data clusters are 2..$0FF7 (cluster - 2 < $0FF6, unsigned); the disk ROM reads cluster 1 too
-    IF DISK_BUILD
                 ld      hl, (FAT_CURCLUS)
                 call    hl_isdata           ; (disk/kernel.asm)
-    ELSE
-                ld      hl, (FAT_CURCLUS)
-                dec     hl
-                dec     hl
-                ld      de, -$0FF6          ; Cy iff cluster - 2 >= $0FF6
-                add     hl, de
-    ENDIF
                 ret     c
                 ld      a, (FAT_CLUSSEC)
                 jp      clus_sec            ; DE = the absolute sector (Cy = 0)
@@ -635,12 +575,7 @@ fat_flush_data_sector:
                 ; zero-pad the unused tail of the buffer (bytes WRBUFLEN..511) so a
                 ; partial final sector writes 512 well-defined bytes.
                 ld      hl, (FWR_BUFLEN)
-    IF DISK_BUILD
                 call    hl_plus_dbuf        ; (disk/pageenv.asm)
-    ELSE
-                ld      de, FAT_DBUF
-                add     hl, de              ; HL = FAT_DBUF + WRBUFLEN = the first pad byte
-    ENDIF
 ffds_padloop:                               ; counts UP to the buffer's end, a
                 push    hl                  ; carry test: no pad when WRBUFLEN >= 512,
                 ld      de, -(FAT_DBUF + 512)   ; all 512 when it is 0
@@ -656,11 +591,7 @@ ffds_nopad:
                 ld      a, h
                 or      l
                 jr      z, ffds_alloc       ; no cluster yet -> allocate the first
-    IF DISK_BUILD
                 call    spc_a
-    ELSE
-                ld      a, (FAT_SECPERCLUS)
-    ENDIF
                 ld      d, a
                 ld      a, (FAT_CLUSSEC)
                 cp      d
@@ -683,13 +614,7 @@ ffds_setclus:
 ffds_haveclus:
                 ; absolute sector = firstData + (cluster-2)*secPerClus + WRSECIDX: clus_sec
                 ; (disk/kernel.asm)
-    IF DISK_BUILD
                 call    fwr_sec             ; DE = sector (disk/kernel.asm)
-    ELSE
-                ld      hl, (FAT_CURCLUS)
-                ld      a, (FAT_CLUSSEC)
-                call    clus_sec            ; DE = sector
-    ENDIF
                 ; WRSEQ (wrseq_flush) sets DBUF_HELD $FF: HOLD the sector instead of writing it
                 ; (as the CF-3300 does); the buffer's header names it (srd_load serves it from there)
                 ld      a, (DBUF_HELD)
@@ -720,7 +645,6 @@ ffds_inc:
 fmk_dir:
                 call    ff_free
                 call    nc, img_flush       ; something freed: the FAT out first
-    IF DISK_BUILD
                 ld      a, (DIR_FREE)       ; the slot ff_free's walk found (the file's own, or the first free
                 ld      l, a                ; one, ff_slot): no second walk, as both references
                 inc     a
@@ -728,7 +652,6 @@ fmk_dir:
                 ld      h, 0
                 call    fr_entry            ; HL = it, its sector read (held when it was the walk's last)
                 ret     c
-    ENDIF
                 ; write the 11-byte name, UPPER-CASED here: the caller's name keeps
                 ; the typed case, and the CF-3300 writes an upper-case entry from
                 ; any of them (measured as a black box: SAVE, OPEN, BDOS _FMAKE).
@@ -749,7 +672,8 @@ fdcr_zero:
                 pop     hl                  ; HL = the slot
                 call    dir_stamp_date      ; +22..25 := the time and date
                 ; write the dir sector back.
-                ld      de, (FAT_DIRSEC)
+                ld      a, (DIR_FREE)
+                call    root_pos            ; DE = the slot's sector
                 jp      fws_mbuf            ; a tail jump: dc_result's success exit is `xor a`
                                             ; (A = 0, Z, Cy = 0); its error exit is the same Cy = 1
 
@@ -771,10 +695,8 @@ dir_stamp_date:
                 inc     hl
                 ld      (hl), b             ; +22..23 the time
                 inc     hl
-    IF DISK_BUILD
 ; st_de_inc -- (HL) := DE, HL += 2 (also called from 6 other disk.rom sites)
 st_de_inc:
-    ENDIF
                 ld      (hl), e
                 inc     hl
                 ld      (hl), d             ; +24..25 date

@@ -46,7 +46,7 @@ snx_go:
 ; dirscan_match: walk the root dir from the entry behind BDOS_SRCHIDX; on the first entry matching the pattern (name_cmp,
 ; `?` = any) copy its drive byte + 32-byte image to the DTA, leave its index in BDOS_SRCHIDX, return
 ; A=$00. On a $00 end-mark, past the root, or a read error, return A=$FF. Each entry comes from fr_entry by
-; its index, which reads a root sector only when it changes; FAT_DIRSEC is cleared first (snext_body); a
+; its index, which reads a root sector only when it changes; a
 ; sector held across calls is served by the read cache's tag (DIR_TAG), as the references read it once.
 dirscan_match:
                 ld      hl, BDOS_SRCHIDX

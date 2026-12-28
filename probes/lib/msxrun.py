@@ -41,7 +41,7 @@ set ::n -1; set ::rest ""; set ::last ""; set ::since 0; set ::typed 0; set ::da
 proc mr_note {text} { append ::notes $text }
 proc mr_end {} {
   puts $::out "=== notes"; puts $::out $::notes; puts $::out "=== end"; flush $::out
-  if {$::n < 0 || [incr ::g] == [llength $::groups]} { close $::out; exit }
+  if {$::n < 0 || [incr ::g] == [llength $::groups]} { close $::out; exit; return }          ;# openMSX's exit returns
   # the next session: the machine as it was at its first prompt, with disks nobody wrote on
   loadstate $::dir/first
   foreach drive [list %(drives)s] { file copy $::dir/$drive.new $::dir/$drive$::g.dsk; disk$drive $::dir/$drive$::g.dsk }

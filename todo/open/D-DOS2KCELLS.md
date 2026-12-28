@@ -28,9 +28,8 @@
            ✅ whether a block write has a position yet (`$F2CA`), done 2026-12-28: `$FFFF` in the cell of the sector in the file says it;
            ✅ the place of a new directory entry (`$F2D8`-`$F2DB`, four bytes), done 2026-12-28: the first free entry's number is in `$F2FE`, as in the originals
               ([dirfull.out](../../evidence/dirfull.out): a full directory, freed places and files made again, the same on six originals and ours);
-           ➡️ the rest of the block functions' work in `$F2C5`-`$F2DB`.
-              Next `$F2CB`, the directory sector a search is in: let `fat_find` walk by the entry's number in `$F2B8` (`fr_entry`, as `dirscan_match` does); the sector is
-              the directory's first plus that number / 16. ⚠️ Not from `$F245`: a drive of another disk ROM clears it after every transfer, and a deletion or a rename would
-              write to a wrong sector. A search that runs off a full directory must leave `$F2B8` as it was. Check with `evidence/dirfull.bas` and a two-ROM machine.
+           ✅ the directory sector a search is in (`$F2CB`), done 2026-12-28: the search counts entries on the stack and leaves the number in `$F2B8` where it stops, as the
+              originals do; the sector follows from it. Deleting and renaming over three directory sectors is the same on the CF-3300, the NMS 8250 and ours, and on a Sony drive as C:;
+           ➡️ the rest of the block functions' work in `$F2C5`-`$F2DB`, as far as the room allows.
       ✅ dos2.rom (2026-12-27): `$F230`-`$F237` are free. Joost allowed a log of the addresses 2.20 writes in `$F1C9`-`$F37F` ([dos2k_writes_220.out](../../evidence/dos2k_writes_220.out)): after its INIT it
         never writes those eight. What we had there follows from `$F34D` or is in the kernel's own memory. `$F200`-`$F20B` between INIT and the first H.RUNC stay ours, approved by Joost (2026-12-27): the addresses do not tell where 2.20 has them.

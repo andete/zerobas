@@ -187,27 +187,20 @@ dta_rec_w:
                 call    z, dbuf_flush
                 pop     hl
                 jp      dta_rec
-; dl_here -- DIR_LAST := the index of the directory entry at HL (in FAT_MBUF, sector FAT_DIRSEC): where a search
-; stopped, carried between calls as the CF-3300 carries it (evidence/DLOC_run.out). Keeps every register.
-dl_here:
-                push    af
-                call    entry_idx
-                ld      (DIR_LAST), a
-                pop     af
-                ret
-; entry_idx -- A := the index of the directory entry at HL. Keeps BC, DE, HL.
-entry_idx:
-                push    bc
-                push    de
+; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (its index in DIR_LAST). $E5, the sector
+; written at once, then the entry's chain freed in the FAT image (fat_free_chain). HL kept. Cy: the write or the
+; free failed.
+fdx_del:
+                ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3)
                 push    hl
-                ld      de, FAT_MBUF
-                or      a
-                sbc     hl, de              ; HL = the entry's byte offset
-                ld      de, (FAT_DIRSEC)
-                call    dir_index
+                call    ent_first
+                push    hl                  ; its chain
+                ld      a, (DIR_LAST)
+                call    root_pos            ; DE = the entry's sector
+                call    fws_mbuf            ; the directory first
                 pop     hl
-                pop     de
-                pop     bc
+                call    nc, fat_free_chain  ; then the chain, in the image
+                pop     hl
                 ret
 dxw_bad:
                 pop     af
@@ -326,9 +319,9 @@ fmg_nib:
                 pop     bc
                 adc     hl,bc
                 ex      de,hl               ; 5x
-                jr      c,fmg_ovf
+                ret     c
                 call    dhl_2                   ; 10x
-                jr      c,fmg_ovf
+                ret     c
                 ld      c,a
                 ld      b,0
                 add     hl,bc               ; + the digit

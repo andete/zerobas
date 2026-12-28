@@ -620,25 +620,10 @@ fmake_fcb_fill:
                 ld      a, (DIR_FREE)
                 ld      (DIR_LAST), a       ; the new entry is where the search stopped (DLOC step 6)
 ; fcb_dirloc -- FOPEN's FCB +25 := the found entry's index (as the CF-3300): DIR_LAST, which fat_find's
-; found exit has just set (dl_here). IX = the FCB; trashes A.
+; found exit has just set. IX = the FCB; trashes A.
 fcb_dirloc:
                 ld      a, (DIR_LAST)
                 ld      (ix+25), a
-                ret
-
-; dir_index -- A := a root-directory entry's index: (sector - first root
-; sector) x 16 + offset / 32. in: DE = its sector, HL = its byte offset (< 512).
-dir_index:
-                add     hl, hl
-                add     hl, hl
-                add     hl, hl              ; H = offset / 32
-                ex      de, hl              ; HL = the sector, D = offset / 32
-                call    root_ix             ; A = the sector's index in the root (HL is dead after)
-                add     a, a
-                add     a, a
-                add     a, a
-                add     a, a
-                add     a, d
                 ret
 
 ; fcb_clear_tail -- FMAKE's FCB +14..31 := 0, the record size too (as both references; FILES.md R-BF-MAKE2).
@@ -980,17 +965,14 @@ mt_chain:
 FAR_PART        defl    14
                 include "far.asm"
 ; ff_slot -- fat_find's free-slot note: the first $E5 or $00 entry its walk passes goes to DIR_FREE, so FMAKE writes
-; its entry there without a second walk, as both references (evidence/AE_dirkeepdos.out, DKM). HL = the entry.
-; Keeps every register.
+; its entry there without a second walk, as both references (evidence/AE_dirkeepdos.out, DKM). E = the entry's index.
+; Trashes A.
 ff_slot:
-                push    af
                 ld      a, (DIR_FREE)
                 inc     a
-                jr      nz, ffs_have        ; noted already
-                call    entry_idx
+                ret     nz                  ; noted already
+                ld      a, e
                 ld      (DIR_FREE), a
-ffs_have:
-                pop     af
                 ret
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once

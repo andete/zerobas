@@ -312,9 +312,8 @@ DPBLIST         equ     $F355   ; (2 B) the published DPB-pointer list's drive-A
 ; SFIRST ($11) / SNEXT ($12) dir-search entries. Absolute 0-based
 ; index of the NEXT root-dir entry to examine: SFIRST sets it to (first-match+1),
 ; each SNEXT resumes there and updates it to (its-match+1). SNEXT reconstructs the
-; sector cursor from this index alone (>>4 = sector, &15 = entry-in-sector) so it
-; never persists FAT_DIRSEC across calls (those alias the loader
-; fat_find/fmk_dir path). Word (rootEnts <= 254; a word keeps the >>4
+; sector cursor from this index alone (>>4 = sector, &15 = entry-in-sector) so no
+; sector number is kept between calls. Word (rootEnts <= 254; a word keeps the >>4
 ; sector math clean).
 ; DOS-phase-only (dead during BASIC/loader); SFIRST always seeds it before any
 ; SNEXT reads it, so no init-time build is needed. See disk/PROVENANCE.md §BDOS.
@@ -358,7 +357,6 @@ FAT_IMG_B       equ     $DF94   ; drive B's FAT image ($DF94..$E593, 1536 B): th
 ; dirty image is never read over and a failed write-back is tried again.
 IMG_ST          equ     $E594   ; FAT image state: bit 0 = the current drive's image loaded and valid, bit 7 = dirty (1 B)
 SRCH_NAME       equ     $F2B9   ; the 8.3 name a directory search looks for (11 B)
-FAT_DIRSEC      equ     $F2CB   ; current root-dir sector being scanned (word)
 
 ; --- BDOS / FCB layer (disk/PROVENANCE.md §BDOS interface) ------------------
 ; CP/M-compatible FCB file access reached through the SYSTEM-sysvar vector

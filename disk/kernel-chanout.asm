@@ -243,9 +243,11 @@ wr_blk0:
                 ret
 
 
-; root_pos_ix -- where the entry of the FCB at IX is, from its root index (+25): DE = its sector, HL = its offset in it. NC.
+; root_pos_ix -- where the entry of the FCB at IX is, from its root index (+25); root_pos: where entry A is.
+; Out: DE = its sector, HL = its offset in it, NC. BC kept.
 root_pos_ix:
                 ld      a, (ix+25)
+root_pos:
                 push    af
                 rrca
                 rrca

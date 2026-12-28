@@ -246,20 +246,6 @@ ent_first:
                 ld      d, (hl)
                 ex      de, hl
                 ret
-; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (sector FAT_DIRSEC). $E5, the sector
-; written at once, then the entry's chain freed in the FAT image (fat_free_chain). BC, HL kept. Cy: the write or the
-; free failed.
-fdx_del:
-                ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3)
-                push    hl
-                call    ent_first
-                push    hl                  ; its chain
-                ld      de, (FAT_DIRSEC)
-                call    fws_mbuf            ; the directory first
-                pop     hl
-                call    nc, fat_free_chain  ; then the chain, in the image
-                pop     hl
-                ret
 ; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
 fmt_ask:
                 call    fmt_pr
@@ -285,7 +271,7 @@ k_436C:
 fdel_body:
                 call    fcb_find            ; the first match: HL = it; none: A $FF, carry set, HL $00FF, as the CF-3300
 fdx_lp:
-                call    fdx_del             ; $E5, the sector written, the chain freed (disk/driver.asm)
+                call    fdx_del             ; $E5, the sector written, the chain freed (disk/kernel-date.asm)
                 jp      c, fren_ioerr       ; clr_f306, CF, A = 2
                 call    ff_resume           ; the walk goes on past it (disk/kernel.asm)
                 jr      nc, fdx_lp

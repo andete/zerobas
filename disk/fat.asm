@@ -199,11 +199,15 @@ imf_clean:
                 ld      a, $FF
                 ret
 
-; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), then the not-found exit (disk/fat.asm ff_endmark).
+; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), and where the search stopped; not found. The entry's
+; index is on the stack.
 ff_endslot:
+                pop     de
                 call    ff_slot
-                call    dl_here             ; the search stopped at the end mark
-                jp      sh_no
+                ld      a, e
+                ld      (DIR_LAST), a
+                scf
+                ret
 ; db_more -- dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
 db_more:
                 jp      c, db_fail
@@ -1300,41 +1304,32 @@ clr_f306:
 ; Clean-room: reuses fat_mount/fat_find as fopen_fill_body does above -- searches the root
 ; directory for the FCB's old 8.3 name (+1..11, CP/M rename convention), then overwrites the
 ; matched entry's name field in place with the new 8.3 name (+17..27) and persists it via
-; write_sector. fat_find leaves the matched entry inside SECTOR_BUF with FAT_DIRSEC holding
-; that entry's sector number, which is exactly the state needed to write it back.
+; write_sector.
 ;
 ; Collision pre-check: before the old-name find + rename, a pure existence test on the new
 ; name (FCB+17..27); if it is already present the rename is refused (A=$FF, as fren_miss
 ; exits) rather than producing a duplicate entry. fat_find takes no IX input and uses only
 ; AF/BC/DE/HL, so IX (the FCB pointer, loaded once at entry) survives this extra call and
 ; is re-derived into DE for the real old-name find.
-; fr_entry -- HL = a root-directory entry index -> HL = that entry in FAT_DBUF (its sector
-; read, FAT_DIRSEC = it; rs_mbuf skips the read when FAT_MBUF holds it, DIR_TAG); Cy = past the
-; root, or the read failed. Clobbers A, BC, DE.
+; fr_entry -- HL = a root-directory entry index -> HL = that entry in FAT_MBUF (its sector read; rs_mbuf skips the
+; read when FAT_MBUF holds it, DIR_TAG); Cy = past the root, or the read failed. Clobbers A, BC, DE.
 fr_entry:
+                ld      a, h
+                or      a
+                scf
+                ret     nz                  ; an index is a byte: no root goes on past 255
+                ld      a, l
+                call    root_pos            ; DE = its sector, HL = its place in it
                 push    hl
-                ld      b, 4
-fre_shr:
-                call    hl_shr1
-                djnz    fre_shr             ; HL = the sector within the root
-                ld      e, DPB_FIRDIR
-                call    dpb_w               ; the root's first sector
-                add     hl, de
-                ex      de, hl              ; DE = the sector
                 call    dir_rd
                 jp      c, sh_no            ; pop hl / scf / ret (disk/kernel-sysstmt.asm; out of jr reach)
                 pop     hl
-                ld      a, l
-                and     15
-                ld      l, a
-                ld      h, 0
-                call    hl_x32            ; (index AND 15) * 32
 fre_mbuf:                                   ; (frnd_pass_len's tail too)
                 ld      de, FAT_MBUF
                 add     hl, de              ; Cy = 0
                 ret
-; dir_rd -- root-directory sector DE into FAT_MBUF (skipped when it holds it: DIR_TAG), FAT_DIRSEC := it.
-; Cy = past the root (sector >= the DPB's FIRREC; FAT_DIRSEC kept), or the read failed. fat_find's and fr_entry's.
+; dir_rd -- root-directory sector DE into FAT_MBUF (skipped when it holds it: DIR_TAG).
+; Cy = past the root (sector >= the DPB's FIRREC), or the read failed.
 dir_rd:
                 ex      de, hl
                 ld      e, DPB_FIRREC
@@ -1343,7 +1338,6 @@ dir_rd:
                 scf
                 sbc     hl, de
                 ret     c
-                ld      (FAT_DIRSEC), de
                 jp      rs_mbuf
 ; (The error exit `pop hl / scf / ret` is sh_no, disk/kernel-sysstmt.asm, named directly rather than
 ; through an equ: an equ used above its own line assembles as 0 on pasmo 0.5.3.)
