@@ -26,7 +26,7 @@ The reverse of [MKI$](H.MKI.md). The string argument is freed with FRESTR, or a 
 
 ## Evidence
 
-[the CVI page, with its measurements](https://github.com/andete/zerobas/blob/8cfde0450bb2/docs/keywords/CVI.md)
+[the CVI page, with its measurements](https://github.com/andete/zerobas/blob/28ad84546cd7/docs/keywords/CVI.md)
 
 ## Not yet measured
 

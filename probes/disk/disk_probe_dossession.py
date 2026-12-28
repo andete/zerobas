@@ -145,8 +145,9 @@ def a_clock_day(lines, screens, listing):
     words = {f"{(d.year - 1980) << 9 | d.month << 5 | d.day:04X}" for d in days}
     screens = {tag: (w, ["Current date is Sun 1984-01-01" + r[30:] if r[:30] in shown else r for r in rows])
                for tag, (w, rows) in screens.items()}
-    # a new file's time of day in a DIR, after the day of the run or the session's own date
-    screens = {tag: (w, [re.sub("(" + "|".join(["87-11-23", *(f"{d:%y-%m-%d}" for d in days)]) + r") +\d+:\d\d[ap]", r"\1 (time)", r) for r in rows])
+    # a new file's time of day in a DIR, after the day of the run (a stored reading has another day) or the session's own date
+    today = "|".join(f"{d:%y-%m-%d}" for d in days)
+    screens = {tag: (w, [re.sub(r"87-11-23 +\d+:\d\d[ap]", "87-11-23 (time)", re.sub(rf"(?:{today}) +\d+:\d\d[ap]", "(day) (time)", r)) for r in rows])
                for tag, (w, rows) in screens.items()}
     listing = [re.sub(r"date=\w+ time=\w+", "date=0821 time=0000", e) if e.split(" date=")[1][:4] in words else e
                for e in listing]
