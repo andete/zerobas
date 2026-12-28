@@ -16,3 +16,8 @@
       4. Scripts that nothing runs are removed (the recorded results stay). Joost: yes, after seeing the list.
          Both lists seen 2026-12-28. A mention in a document or comment points to the last commit that has the script; there it runs with the code of its day.
          A measurement that is needed again on the current code is made anew with the current tools (`basrun`, the shared launcher), not brought back (Joost).
+         Done: 906 scripts, 92,000 lines, named by the commit that has them. Used after all, though no file names them: everything in `probes/bios/spec` and
+         `probes/basic/spec`, which `tools/spec_live.py` and `tools/spec_rules.py` find by pattern.
+         Next for time: of the first half on GitHub (2,181 s of processor time) `probes/bios/biosl_run.py` takes 834 s. Nine probes (`xyjk`, `xsc10`, `xclrspr`,
+         `xclrtxt`, `xsubini`, `xplt2`, `xdlnm`, `xputvr`, `xacpg`) fill and compare all 128 KB of video memory on the emulated Z80 for every case, about 60 % of
+         that suite. The emulator does it at once through a breakpoint at the probe's own fill and compare routines; the recorded answers must stay byte for byte the same.
