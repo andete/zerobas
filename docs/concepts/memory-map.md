@@ -13,125 +13,90 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-BASIC's RAM starts at `&H8000` on both machines. The program
+BASIC's RAM starts at `&H8000`. The program
 starts at the bottom, its variables and arrays follow it, the stack and the
 string space hang down from the top, and what lies between them is the free
 memory `FRE(0)` reports. Above BASIC's top (`HIMEM`) come file buffers, the
 disk system's work area on a disk machine, and from `&HF380` the system work
 area, where the BIOS and BASIC keep their published variables.
 
-Reference: the VG-8020 for BASIC's layout, the CF-3300 for what a disk ROM
-adds.
-
 ## How it works
 
 ### From the bottom up
 
-| region | starts at (published cell) | grows | VG-8020 | zerobas |
-|---|---|---|---|---|
-| program text | `TXTTAB` `$F676` | up | `BOTTOM` + 1: `$8001`, higher when a cartridge raised `BOTTOM` | the same address |
-| simple variables | `VARTAB` `$F6C2` | up | after the program | the same address |
-| arrays | `ARYTAB` `$F6C4` | up | after the variables | the same address |
-| free memory | `STREND` `$F6C6` | — | end of the arrays | the same address |
-| stack: `FOR`/`GOSUB` frames, expressions | `STKTOP` `$F674` | down | below the string space | the same address |
-| string space (`CLEAR n`) | `MEMSIZ` `$F672` (top) | down | below the file blocks | the same address |
-| file blocks (`MAXFILES`) | `FILTAB` `$F860` | — | right under `HIMEM` | the same address |
-| BASIC's ceiling | `HIMEM` `$FC4A` | — | `$F380` at boot | `$F380` at boot (diskless, since 2026-10-16) |
-| interpreter workspace | — | — | none | none on a diskless machine (since 2026-10-16) |
-| system work area | `$F380` | — | BIOS and BASIC | BIOS and BASIC |
+| region | starts at (published cell) | grows | |
+|---|---|---|---|
+| program text | `TXTTAB` `$F676` | up | `$8001`, or higher when a cartridge has taken memory at the bottom |
+| simple variables | `VARTAB` `$F6C2` | up | after the program |
+| arrays | `ARYTAB` `$F6C4` | up | after the variables |
+| free memory | `STREND` `$F6C6` | — | after the arrays |
+| stack: `FOR` and `GOSUB`, expressions | `STKTOP` `$F674` | down | below the string space |
+| string space (`CLEAR n`) | `MEMSIZ` `$F672` (its top) | down | below the file blocks |
+| file blocks (`MAXFILES`) | `FILTAB` `$F860` | — | right under `HIMEM` |
+| the top of BASIC's memory | `HIMEM` `$FC4A` | — | `$F380` without a disk, `$DE77` with one |
+| system work area | `$F380` | — | used by the BIOS and BASIC |
 
-The first four rows are the same addresses on both machines, measured in nine
-states (start-up, variables, arrays, a string, `ERASE`, a program, a run):
-none differs ([`ptrchain_after.out`](../../evidence/ptrchain_after.out)).
-A numeric variable takes 11 bytes and an array 8 per element plus 8, on both.
+A numeric variable takes 11 bytes, and an array 8 per element plus 8.
 
-The VG-8020's top at start-up, from its own pointers
-([`ramlayout_run.out`](../../evidence/ramlayout_run.out)): `HIMEM` `$F380`;
-two 265-byte file blocks (channel 1, and channel 0 for `LOAD`/`SAVE`) over a
-small pointer table; `MEMSIZ` `$F168`; 200 bytes of strings; `STKTOP` `$F0A0`.
+At the start, without a disk, two file blocks of 265 bytes lie under `$F380`: file 1, and file 0 for `LOAD` and `SAVE`. Below them are a small table with their
+addresses, 200 bytes of strings (`MEMSIZ` is `$F168`), and the stack (`STKTOP` is `$F0A0`).
 
 ### The stack
 
-On both machines one region, growing down from the stack top, holds the Z80
-stack, the `FOR`/`GOSUB` frames and expression work; reaching the arrays is
-`Out of memory` (error 7). `STKTOP` is the
-ceiling − 2 − 267 × (`MAXFILES` + 1) − the string space, on both.
-zerobas works `MEMSIZ` and `STKTOP` out when `CLEAR`, `MAXFILES` or the start
-changes something (`mem_layout` in [basic/main.asm](../../basic/main.asm));
-everything else reads the two cells. `CLEAR` wants 160 bytes between the
-program's end and `STKTOP`, `MAXFILES` 139; less is `Out of memory`
-(`make memedge-acceptance`). The frames differ in size:
+One region, growing down from `STKTOP`, holds the Z80
+stack, the `FOR` and `GOSUB` frames and expression work. Reaching the arrays is
+`Out of memory` (error 7). `STKTOP` is `HIMEM` − 2 − 267 × (`MAXFILES` + 1) − the string space.
+`CLEAR` wants 160 bytes between the end of the program and `STKTOP`, `MAXFILES` 139; less is `Out of memory`.
 
-| frame | VG-8020 | zerobas |
-|---|---|---|
-| one `FOR` | 25 bytes | 25 bytes |
-| one `GOSUB` | 7 bytes | 7 bytes |
-| inside a `DEF FN` call | 26 bytes | 26 bytes |
-
-([`freemem_probe.out`](../../evidence/freemem_probe.out); the references of MSX2 and up have the same.)
+A running `FOR` takes 25 bytes, a `GOSUB` 7, and a `DEF FN` call 26
+([measured](../../evidence/freemem_probe.out)).
 `GOSUB` runs out of memory after the same number of calls as on the VG-8020 and
 CF-3300; the NMS 8250, with BASIC 2.1, keeps a little more in reserve.
 
 **The stack hook.** Whenever BASIC resets its stack it first calls the
 published hook `H.STKE` (`&HFEDA`, normally a plain `RET`), so a program or
-a cartridge can take over at that moment. Counted on the CF-3300 with a
-handler of our own: `CLEAR`, `NEW`, `LOAD`, `RUN`, typing a program line and
+a cartridge can take over at that moment. `CLEAR`, `NEW`, `LOAD`, `RUN`, typing a program line and
 an error each call it once, and so does the start of BASIC, after the
 banner; a statement typed without a line number, `GOTO`, `STOP`, `CONT` and
-the end of a program do not. zerobas calls it at the same moments since
-2026-10-22.
+the end of a program do not.
 
 ### What moves the boundaries
 
-| statement | effect, on both machines |
+| statement | effect |
 |---|---|
 | `CLEAR n` | string space becomes n bytes; the stack top moves down by the difference, and `FRE(0)` with it |
-| `CLEAR n,top` | `HIMEM` becomes `top`, `&H8000` to `&HF380` whatever it was at start-up; refused when the program and string space would not fit. Without a disk zerobas's ceiling is the same `&HF380` since 2026-10-16 |
+| `CLEAR n,top` | `HIMEM` becomes `top`, `&H8000` to `&HF380` whatever it was at start-up; refused when the program and string space would not fit. |
 | `MAXFILES=n` | 267 bytes of `FRE(0)` per channel, 0 to 15; `FRE("")` unchanged; open files are closed and variables cleared |
 | `DIM`, a new variable | `ARYTAB`/`STREND` move up |
 | a program edit | everything above the program moves; variables are cleared |
 | `RUN`, `NEW`, `CLEAR` | variables cleared; the string-space size is kept |
 
-### `FRE(0)` on the two machines
+### What things cost
 
-Every allocation measured costs the same on both: `CLEAR 1000` 800 bytes,
-`DIM A(100)` 816, `DIM A%(100)` 210, a 100-character string 6 (plus 100 of
-string space), a 10-line program 270
-([`fremem_run.out`](../../evidence/fremem_run.out)). The starting points are the same too: 28815 without a disk and 23430 with one, and `HIMEM`, `MEMSIZ` and `STKTOP` at the start, after
-`MAXFILES` and after `CLEAR` ([`freemem_probe.out`](../../evidence/freemem_probe.out), gated with a disk by `diskfre-acceptance`). Inside one program, `FRE(0)` also depends on how deep the expression is that
-reads it — on the VG-8020 each level of nesting costs a few bytes — so compare
-readings taken by the same statement shape (see [`FRE`](../keywords/FRE.md)).
+`CLEAR 1000` takes 800 bytes of `FRE(0)`, `DIM A(100)` 816 and `DIM A%(100)` 210; a 100-character string 6, plus 100 of
+the string space; a program of ten lines about 270
+([measured](../../evidence/fremem_run.out)). `FRE(0)` also depends on how deep the expression is that
+reads it, a few bytes for each level, so compare
+readings taken by the same statement (see [`FRE`](../keywords/FRE.md)).
 
-### The disk work area
+### The disk's work area
 
-The CF-3300's disk ROM lowers `HIMEM` at start-up to `$DE77` and keeps 5385
-bytes above it, and so does zerobas's. `&HC000`–`&HDFFF` is MSX-DOS's when the machine boots
-MSX-DOS; BASIC and MSX-DOS never run together, so in BASIC it is ordinary
-memory (see [msx-dos.md](msx-dos.md)).
+A disk ROM lowers `HIMEM` to `$DE77` when it starts, and uses the 5385 bytes above it. Two keys held during the start give memory back:
+
+- **SHIFT** leaves the disk system out: `HIMEM` is `$F380`, and there is no Disk BASIC.
+- **CTRL** keeps one drive instead of two: `HIMEM` is `$E48D`, 1558 bytes more.
+
+MSX-DOS uses memory that is BASIC's otherwise. The two never run together (see [msx-dos.md](msx-dos.md)).
 
 ### The published variables
 
-Programs `PEEK` and `POKE` the system work area by documented address, and
-zerobas keeps the commonly used cells where the reference keeps them: the
-pointers above, `HIMEM`, `CURLIN` (`$F41C`), `ERRLIN`, `ERRFLG`, `ONELIN`,
-`DEFTBL`, `USRTAB`, `VALTYP`, and the BIOS's own cells (cursor, colours,
-`JIFFY`, the key buffers), which C-BIOS maintains.
-[docs/ram-map.md](../ram-map.md) lists every one.
+Programs `PEEK` and `POKE` the system work area by its documented addresses, and zerobas has the cells there: the
+pointers above, `CURLIN` (`$F41C`), `ERRLIN`, `ERRFLG`, `ONELIN`,
+`DEFTBL`, `USRTAB`, `VALTYP`, and the BIOS's own (cursor, colours,
+`JIFFY`, the key buffer). [This list](../ram-map.md) has every cell zerobas uses, and
+[the high RAM atlas](../ram-atlas.md) shows who writes what, and when, on each machine.
 
-A watchpoint comparison (D-RAMFOOT, 2026-09-24) found 29 published variables
-the VG-8020 writes and zerobas did not. Joost ruled *"All 29"*: keep them all
-at the published address, scratch included. Where they stand:
-
-| | variables |
-|---|---|
-| now kept, matching | `VARTAB`† `ARYTAB` `STREND` `FRETOP` `TEMPST` `TEMPPT` `DAC` `FBUFFR` `RNDX` `TTYPOS` `FNKSWI` `ATRBYT` `CNSDFG` |
-| already read the same | `PRTFLG` `DIMFLG` `SUBFLG` `PRMFLG` `PTRFIL` `ESCCNT` `GRPHED` |
-| a stated difference (Joost, 2026-09-25: *"Stop here"*) | `ENDFOR` `TEMP` `ARYTA2` `DSCTMP` `ARG` `DECCNT` `HOLD` `HOLD2` `HOLD8` `LINWRK` |
-
-† not one of the 29; it moved with the pointers. The stated ten are the
-reference's internal pointers and scratch. Partly matched: `DAC` holds floats
-and `USR`'s argument, but integers reach `DAC+2` only for `USR`; `FBUFFR`
-holds a printed float's text, not an integer's (after `STR$`, one space more).
+Some cells that BASIC only uses while it works on a statement, such as `TEMP` and `DECCNT`, can hold something else than on the originals.
 
 ## Example
 
@@ -156,9 +121,7 @@ The program starts at `&H8001` (32769); four numeric variables take 44 bytes
 and `Q(9)` 88; `TEMPPT` points at the empty temporary pool; `CLEAR 500` makes
 a 500-byte string space. Nothing here depends on `HIMEM`.
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_memory-map.out`](../../evidence/kwdoc_memory-map.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_memory-map.out)).
 
 ## Differences from the reference
 
@@ -166,160 +129,13 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   ([`freemem_probe.out`](../../evidence/freemem_probe.out)). A program line is stored to exactly the VG-8020's edge
   ([gate](../../probes/basic/basic_probe_dimedge.py)).
 
-## What we found, and how
+## In zerobas
 
-- **SHIFT or CTRL held at start-up did nothing** (fixed 2026-10-10 and
-  2026-10-27, D-BOOTKEYS). On the CF-3300 SHIFT leaves the disk system out
-  (`HIMEM` `&HF380`), and CTRL keeps one drive and puts `HIMEM` at `&HE48D`
-  instead of `&HDE77`: 1558 bytes more for programs, and the same after
-  `MAXFILES` and `CLEAR`
-  ([`ctrlram_run.out`](../../evidence/ctrlram_run.out)). zerobas's disk
-  buffers sat in that RAM; they moved above it, and both keys now match.
-- **zerobas never called the stack hook** (fixed 2026-10-22, D-HSTKE). The
-  memory manager MemMan prints `No free segment for MemMan` on a machine
-  without extra memory by pointing `H.STKE` at its own code and restarting
-  BASIC; zerobas showed nothing. Watching the hook cells while MemMan ran on
-  the CF-3300 showed the write
-  ([`stke_memman.out`](../../evidence/stke_memman.out)); a counting handler
-  of our own then showed when the reference calls it
-  ([`stke_when.out`](../../evidence/stke_when.out),
-  [`stke_when2.out`](../../evidence/stke_when2.out),
-  [`stke_when3.out`](../../evidence/stke_when3.out)), and zerobas matches
-  every row ([`stke_when_zb.out`](../../evidence/stke_when_zb.out)). A
-  first reading counted `RUN` twice; it was the program line typed just
-  before it.
-- **zerobas kept its own copies of some published cells** (2026-10-13, Joost:
-  every memory location zerobas invented is checked against how the
-  reference does the job). The VG-8020 keeps `MAXFILES` in `MAXFIL`
-  (`&HF85F`) and the `TRON` switch in `TRCFLG` (`&HF7C4`); zerobas kept both
-  in its own workspace and left the published cells at 0. Both now use the
-  published cells. `DATPTR` (the `READ` position) is next; it needs a change
-  in how an unpositioned `DATA` pointer is written
-  ([`officialcell_probe.out`](../../evidence/officialcell_probe.out)).
-- **More of zerobas's own state now sits in the published cell for the same
-  job** (2026-10-15, D-WSZERO S8). The `CONT` position is in `OLDLIN` /
-  `OLDTXT`; the `AUTO` / `RENUM` line and step in `AUTLIN` / `AUTINC`; `DRAW`'s
-  scale, angle and blank-move flag in `DRWSCL` / `DRWANG` / `DRWFLG`; the
-  printer column in `LPTPOS`; the expression type in `VALTYP`; the error
-  trap's stack and statement pointers in `SAVSTK` / `SAVTXT` / `ERRTXT`;
-  `PAINT`'s border in `BRDATR`; `BSAVE`'s end in `SAVEND`; and whether a
-  disk ROM was found in `DRVINF`. A program that loads data over zerobas's
-  workspace no longer loses its `DRAW` scale or makes a `"A:X"` file name
-  look for a disk that is not there. Where zerobas encodes a value its own
-  way (`OLDLIN` holds the line's address, not its number), a `PEEK` still
-  differs from the reference. The state zerobas keeps between statements
-  (open channels, the cursor, `CONT`'s and `RESUME`'s flags, the prompt) moved
-  the same day into `PARM1`'s last bytes (`&HF71C`–`&HF73F`), which the
-  VG-8020 uses only while a `DEF FN` call runs. The workspace is the same size until the last
-  of it has moved: raising the ceiling one step at a time only moves the
-  stack to a different spot that games use.
-- **No zerobas state is left in the diskless workspace** (2026-10-15 to
-  2026-10-16, D-WSZERO S9 to S16). What `$ECF8`–`$F37F` still held moved out,
-  each piece where the reference keeps the same thing: into the published cell
-  for the same job where there is one (`INPUT #`'s read mode in `FLKINP`,
-  `PLAY`'s voice mask in `PRSCNT`, the "output goes to a file" flag in the low
-  byte of `PTRFIL`), into `BUF` for state that lives only during one statement,
-  into registers (`POINT`'s coordinates, the type of a number being widened) or
-  onto the Z80 stack for the length of one call (`INPUT$`'s count, and the
-  string engine's arguments and results, an 18-byte block that the reference
-  never keeps either). Two behaviours changed with it: `INPUT$` puts its result
-  in string space before it reads, as `INKEY$` does, and an `INPUT$` inside
-  another `INPUT$`'s channel number no longer breaks the outer one. `FRE(0)` does
-  not change yet: the ceiling a diskless program can use moves up to `&HF380` in
-  one step, next, and that is when the workspace's bytes become the program's.
-- **zerobas kept its own copies of buffers the reference already has**
-  (2026-10-12, Joost: *"our own buffers, test what buffers the reference uses,
-  and see if we can meet the same"*). A watch on the VG-8020's work area showed
-  which buffer it uses for each job ([`refwork_probe.out`](../../evidence/refwork_probe.out)):
-  the typed line goes to `BUF` (`&HF55E`), the crunched line to `KBUF`
-  (`&HF41F`), and zerobas wrote neither. Both now use the reference's buffers
-  (D-RAMBUF, D-RAMKBUF). The bytes freed this way sit in the
-  middle of zerobas's workspace, so `FRE(0)` grows only once what lies below
-  them moves up — which it then did (D-RAMSHIFT, 2026-10-13): the workspace's
-  lowest 618 bytes moved into the freed space as one block, checked name by
-  name by [`tools/ws_shift.py`](../../tools/ws_shift.py), and `FRE(0)` rose by
-  exactly 618 in every state measured ([`fremem_shift.out`](../../evidence/fremem_shift.out)).
-- **Without a disk, zerobas kept a disk's buffers anyway** (2026-10-13,
-  D-RAMCEIL, D-RAMFLD). Both machines share one main ROM, so the memory a disk
-  needs was reserved on both. The ceiling is now chosen at start-up: without a
-  disk it sits above the first of the disk-only buffers (FIELD's 256-byte
-  record buffer, moved to the bottom of the workspace), 256 bytes higher
-  ([`ramfld_fremem.out`](../../evidence/ramfld_fremem.out)). Before moving
-  it, a write watch showed what a diskless machine still touches: FIELD's
-  table is cleared on every `NEW` and `RUN` even without a disk, and read on
-  every string access, so it stays where it was
-  ([`dowrite_probe.out`](../../evidence/dowrite_probe.out)).
-- **The disk's two sector buffers were also the tape's** (2026-10-13,
-  D-CASFCB, D-FATFLOOR). zerobas read and wrote cassette files through 512
-  bytes inside the disk's sector buffers, so those buffers could not move
-  where a diskless program lives. The VG-8020 does all tape I/O through the
-  channel's own 256-byte buffer — channel 0 for `SAVE` and `LOAD`, the opened
-  channel for `OPEN` ([`casbuf_probe.out`](../../evidence/casbuf_probe.out)),
-  and zerobas now does too. That left both 512-byte buffers used only by
-  Disk BASIC, and they moved to the bottom of the workspace, under the
-  diskless ceiling: 1024 bytes more `FRE(0)` without a disk, none lost with
-  one ([`fatfloor_fremem.out`](../../evidence/fatfloor_fremem.out)).
-- **`DRAW` kept its own copy of every string, and the disk system's cells sat
-  in the middle of zerobas's workspace** (2026-10-13, D-DRAWINPLACE). The
-  VG-8020 reads a `DRAW` string where it is; zerobas copied it into 256 bytes
-  of its own. It now reads in place too, and the disk system's own
-  variables moved down beside its buffers, under the diskless ceiling: 288
-  bytes more `FRE(0)` without a disk
-  ([`drawcompact_fremem.out`](../../evidence/drawcompact_fremem.out)). On the
-  way it turned out that, with a disk, a disk access overwrote `DRAW`'s
-  remembered scale: the two had shared bytes (fixed by the same move).
-- **zerobas kept a 256-byte string scratch area of its own** (2026-10-14,
-  D-STRSCRBUF). The VG-8020 builds string results in the string space and
-  reads typed input from its line buffer `BUF`; zerobas's string engine already
-  did the former, and the few routines still staging in its own area (`INPUT`,
-  `READ`, file names, `KEY`) now stage in `BUF` too. That gave 256 bytes back
-  to programs, with and without a disk
-  ([`strscrbuf_fremem.out`](../../evidence/strscrbuf_fremem.out),
-  [`strscrbuf_disk.out`](../../evidence/strscrbuf_disk.out)).
-- **Channel 0 had no block, and the blocks sat the other way round** (fixed
-  2026-10-10, D-FCBSHAPE). Both references keep a block for channel 0 — the
-  one `LOAD` and `SAVE` use — at every `MAXFILES`, `0` included, and put the
-  2-byte pointer table *below* the blocks, so the top block stays put as
-  `MAXFILES` grows and `VARPTR(#1)` moves by 265
-  ([`fcb0_run.out`](../../evidence/fcb0_run.out)). zerobas now does both:
-  `VARPTR(#0)` is an address, and every program has 267 bytes less `FRE(0)`,
-  as on the references.
-- **8 KB was reserved for nothing** (fixed 2026-09-01, D-RECLAIM): MSX-DOS's
-  area was kept free in BASIC too. Joost ruled *"BASIC and DOS never
-  co-exist"*; `FRE(0)` rose by 8192 ([spec-reclaim.md](../spec-reclaim.md)).
-- **`HIMEM` said `$F380` while zerobas used the RAM under it** (fixed
-  2026-09-25, D-HIMEMLIE): machine code put just under it would have hit the
-  interpreter. Joost ruled *"truthful"*; it now starts at zerobas's ceiling.
-- **A 1280-byte listing buffer was dropped** (2026-09-26, Joost: *"Drop
-  DETOKBUF"*): the ceiling rose to `&HE000` ([spec-detokbuf-drop.md](../spec-detokbuf-drop.md)).
-- **There were two stacks** (merged 2026-09-12, D-SPMERGE, Joost: *"the most
-  compatible one"*). The Z80 stack sat in a few hundred bytes at the top, so a
-  formula 16 parentheses deep wrecked the machine, where both references go
-  32 deep ([spec-basic-spmerge.md](../spec-basic-spmerge.md)).
-- **Joost's hunch that the reference is "very economical" with RAM held**:
-  fewer cells written on 12 of 16 operations, 527 against 843 (D-RAMFOOT,
-  [`ramfoot_run.out`](../../evidence/ramfoot_run.out)).
-- **A file channel cost 306 bytes** (fixed 2026-09-30, D-FCBSHAPE): blocks now
-  have the reference's 265-byte shape and cost 267, as on both references.
-- **A comment said 376 bytes of workspace were spare; 10 were** (2026-08-22,
-  [deffn-ramhunt-2026-08-22.md](../deffn-ramhunt-2026-08-22.md)); the map is
-  now generated from the source and checked.
+Every cell is declared in [basic/sysvars.inc](../../basic/sysvars.inc) or [disk/equates.inc](../../disk/equates.inc). `mem_layout` in
+[basic/main.asm](../../basic/main.asm) works out `MEMSIZ` and `STKTOP` when the machine starts and after `CLEAR` and `MAXFILES`. `CLEAR` is in
+[basic/clear.asm](../../basic/clear.asm).
 
-## How zerobas does it
-
-Every RAM cell is declared in [basic/sysvars.inc](../../basic/sysvars.inc)
-(and `disk/equates.inc`); [tools/ram_map.py](../../tools/ram_map.py)
-generates [docs/ram-map.md](../ram-map.md) from them.
-
-`MEMSIZ` and `STKTOP` are worked out by `mem_layout` in
-[basic/main.asm](../../basic/main.asm) from the lower of `HIMEM` and the text
-ceiling: `TXTMAX` with a disk ROM (`H.PHYD` is set), else `TXTMAX_NODISK`. The stack's floor is the published `STREND`:
-`FOR` wants 150 free bytes above it and `GOSUB` 134 (`frame_room` in
-[basic/str-engine.asm](../../basic/str-engine.asm)). The cold start in
-[basic/interp.asm](../../basic/interp.asm) sets `HIMEM` to `TXTMAX` unless a
-disk ROM has already lowered it (`install_basic_hooks`,
-[disk/kernel.asm](../../disk/kernel.asm)); `CLEAR` checks and records its two
-arguments in [basic/clear.asm](../../basic/clear.asm).
+The tests are `make memedge-acceptance txtceil-acceptance ctllim-acceptance parennest-acceptance clearpool-acceptance binfre-acceptance fcb0-acceptance diskfre-acceptance`.
 
 ## Related pages
 
@@ -334,20 +150,3 @@ arguments in [basic/clear.asm](../../basic/clear.asm).
 - More keywords: [`GOSUB`](../keywords/GOSUB.md).
 - Generated maps: [docs/ram-map.md](../ram-map.md) (zerobas's declared cells) and [docs/ram-atlas.md](../ram-atlas.md)
   (who writes each range of high RAM, at which moment, on each machine -- measured).
-
-## Tests that cover it
-
-- `make ram-map-check` — the generated map matches the source.
-- `python3 -u tools/ram_atlas.py --check` — the high RAM atlas still describes this build (on demand; not a gate).
-- `make txtceil-acceptance`, `make ctllim-acceptance`
-  — zerobas's own map: declared spans really hold what they claim, the program
-  stops at the string space, the stack stops at the arrays.
-- `make parennest-acceptance` — deep expressions; `make clearpool-acceptance`,
-  `make binfre-acceptance` — what `CLEAR` and `FRE` see.
-- `make chancost-characterize`, `make fcbhdr-acceptance` — a file channel's
-  cost and block.
-- `make fcb0-acceptance` — channel 0's block, the stride and the blocks' order.
-- `make kwram` — RAM usage per keyword, against the reference.
-- [`memboot_diff.out`](../../evidence/memboot_diff.out) — the work area after power-on beside the VG-8020's.
-- `tests/test_hstke.py` (in `make unit-test`) — the stack hook is called with
-  every register kept, from `NEW` and not from the early reset at start-up.

@@ -16,8 +16,8 @@ RUN
 Error 13
 Ok
 color   auto    goto    list    run
---- EQV: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- EQV: zerobas zerobas_MSX1_EU
+Ok
 10 PRINT 5 EQV 3;1 EQV 0
 20 PRINT 0 EQV 0;0 EQV -1
 30 PRINT NOT (5 XOR 3)
@@ -32,6 +32,6 @@ RUN
 -7
 -1
 Error 13
-ZB
+Ok
 color   auto    goto    list    run
 === EQV: PASS

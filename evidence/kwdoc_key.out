@@ -19,8 +19,8 @@ list.
 Error 5
 Ok
 HELLO   auto    goto    list    run
---- KEY: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- KEY: zerobas zerobas_MSX1_EU
+Ok
 10 KEY 1,"HELLO"
 20 KEY LIST
 30 ON ERROR GOTO 50
@@ -38,6 +38,6 @@ cont
 list.
  run
 Error 5
-ZB
+Ok
 HELLO   auto    goto    list    run
 === KEY: PASS

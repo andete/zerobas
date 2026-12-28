@@ -12,8 +12,8 @@ Error 5
 Error 5
 Ok
 color   auto    goto    list    run
---- IPL: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- IPL: zerobas zerobas_MSX1_EU
+Ok
 10 ON ERROR GOTO 60
 20 IPL
 30 IPL 1
@@ -24,6 +24,6 @@ RUN
 Error 5
 Error 5
 Error 5
-ZB
+Ok
 color   auto    goto    list    run
 === IPL: PASS

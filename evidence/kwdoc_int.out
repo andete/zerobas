@@ -14,8 +14,8 @@ RUN
 Error 13
 Ok
 color   auto    goto    list    run
---- INT: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- INT: zerobas zerobas_MSX1_EU
+Ok
 10 PRINT INT(1.7);INT(-1.5);INT(-0.5)
 20 PRINT INT(12345678.9#)
 30 PRINT INT (7.9);INT(-2.5)-FIX(-2.5)
@@ -28,6 +28,6 @@ RUN
  12345678
  7 -1
 Error 13
-ZB
+Ok
 color   auto    goto    list    run
 === INT: PASS

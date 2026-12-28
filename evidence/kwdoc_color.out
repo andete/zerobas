@@ -14,8 +14,8 @@ Error 5
  7  5
 Ok
 color   auto    goto    list    run
---- COLOR: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- COLOR: zerobas zerobas_MSX1_EU
+Ok
 10 COLOR 7,4
 20 COLOR ,5
 30 PRINT PEEK(&HF3E9);PEEK(&HF3EA)
@@ -28,6 +28,6 @@ RUN
  7  5
 Error 5
  7  5
-ZB
+Ok
 color   auto    goto    list    run
 === COLOR: PASS

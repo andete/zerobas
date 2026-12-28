@@ -20,8 +20,8 @@ Error 9 in 50
 line 70
 Ok
 color   auto    goto    list    run
---- RESUME: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- RESUME: zerobas zerobas_MSX1_EU
+Ok
 10 ON ERROR GOTO 90
 20 B=-1
 30 A=SQR(B):PRINT "SQR";A
@@ -40,6 +40,6 @@ Error 7 in 40
 after
 Error 9 in 50
 line 70
-ZB
+Ok
 color   auto    goto    list    run
 === RESUME: PASS

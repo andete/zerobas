@@ -18,24 +18,24 @@ FILES "MY.*"
 MY      .BAS MY      .TXT
 Ok
 color   auto    goto    list    run
---- SAVE: zerobas C-BIOS_MSX1_EU_REPACK_DISK
-ZB
+--- SAVE: zerobas zerobas_MSX1_EU_DISK
+Ok
 10 PRINT "SAVED"
 20 END
 SAVE "MY.BAS"
-ZB
+Ok
 SAVE "MY.TXT",A
-ZB
+Ok
 NEW
-ZB
+Ok
 LOAD "MY.TXT"
-ZB
+Ok
 LIST
 10 PRINT "SAVED"
 20 END
-ZB
+Ok
 FILES "MY.*"
 MY      .BAS MY      .TXT
-ZB
+Ok
 color   auto    goto    list    run
 === SAVE: PASS

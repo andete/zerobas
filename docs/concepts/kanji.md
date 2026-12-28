@@ -139,7 +139,7 @@ The kanji screen of zerobas's MSX2+ and turbo R has the same text, places and co
 forty times ten kanji take 2.50 seconds against the FS-A1WSX's 3.71, forty scrolls 0.99 against 2.03 ([`kanjitext_probe.py`](../../evidence/kanjitext_probe.py),
 [`kanjitext_probe.out`](../../evidence/kanjitext_probe.out)).
 
-The statements for strings give the FS-A1WSX's answer in all other of 8,618 cases, for every byte in every place, and take no longer over it
+The statements for strings give the FS-A1WSX's answer in the other 8,618 cases we tried, with every byte in every place
 ([`kanjistr_probe.py`](../../evidence/kanjistr_probe.py), [`kanjistr_probe.out`](../../evidence/kanjistr_probe.out); `make trcall-acceptance`).
 All of this is in a ROM of its own beside the sub-ROM ([cbios/src/kanji_driver.asm](../../cbios/src/kanji_driver.asm), [kanji_screen.asm](../../cbios/src/kanji_screen.asm)), as on the real machines.
 

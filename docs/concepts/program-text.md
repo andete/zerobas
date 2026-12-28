@@ -88,9 +88,7 @@ constant 10 and `A=1 . 5` the constant 1.5. Inside an `&H` number they are not.
 | TAB and line feed, in a listing loaded from a file | themselves; they end a name, where a blank does not |
 | other codes below 32, in a loaded listing | a blank |
 
-They do end a number: `GOTO 1`, such a character, `2` has two line numbers, 1 and 2. In 23 typed cases the VG-8020, NMS 8250, FS-A1WSX, FS-A1GT and
-CF-3300 store the same bytes, and in 32 loaded listings the CF-3300 is the model; zerobas differs in one, a graphic character in a `CALL` name
-([`tokraw_probe.py`](../../evidence/tokraw_probe.py), [`tokraw_probe.out`](../../evidence/tokraw_probe.out); `make linemax-acceptance`).
+They do end a number: `GOTO 1`, such a character, `2` has two line numbers, 1 and 2 ([measured](../../evidence/tokraw_probe.out) on five machines).
 
 ### Line numbers inside a line
 
@@ -111,7 +109,7 @@ references 9999 and 9.
   (error 25), and nothing is stored or run.
 - A number too large for a constant (`A=1E99`) is `Overflow` (error 6) at
   entry, again with nothing stored. After such an entry error `ERL` reads
-  65535 (measured for errors 2 and 6).
+  65535.
 - When the program would not fit in memory the line is refused with
   `Out of memory` (error 7).
 
@@ -138,11 +136,10 @@ list uses) its number in the program is replaced by that address, so the next
 time needs no search, however far away the line is. `PTRFLG` (`$F6A9`) is 13
 while the program holds such addresses, else 0. Adding or removing a line,
 `DELETE`, `RENUM`, `CSAVE` and a tokenised `SAVE` first turn them all back into
-numbers, so a saved program holds none. Both machines do the same in every case
-measured (`make jumpaddr-acceptance`).
+numbers, so a saved program holds none.
 
-A saved program keeps the line addresses of the machine that saved it. Both
-machines load it at their own start whatever start it was saved from.
+A saved program keeps the line addresses of the machine that saved it. That does no harm: it can be loaded at any
+start, whatever start it was saved from.
 
 ### Back to text: LIST
 
@@ -187,111 +184,25 @@ C 10  0
 The listing is in number order, keywords and the variable are upper case, the
 string and the comment keep their lower case, `?` is `PRINT` and `3 0` is `30`.
 `PEEK(&H8003)` and `PEEK(&H8004)` read the first line's number out of the
-stored program: 10, low byte first. Run on the VG-8020 and on zerobas on
-2026-10-09; both print exactly this
-([`kwdoc_program-text.out`](../../evidence/kwdoc_program-text.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+stored program: 10, low byte first. The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_program-text.out)).
 
 ## Differences from the reference
 
-None known in what is stored or listed. Not yet measured on the reference:
-the `$0D` form above.
+One: what is stored for a graphic character in the name behind `CALL`.
 
-## What we found, and how
+## In zerobas
 
-- **An edit kept the open `FOR` loops and `GOSUB`s, and a `NEXT` then jumped
-  into the middle of another line** (fixed 2026-11-06, D-EDITCLR; found by a
-  typed session). After a program stopped inside a loop, typing a new line and
-  then `GOTO` to the `NEXT` went on looping here, resuming at an address the
-  new line had moved, so it ran part of the inserted line. On the VG-8020 an
-  edit forgets every open loop and `GOSUB`, and the `NEXT` is
-  `NEXT without FOR`. The same session found that typing the number of a line
-  that does not exist is `Undefined line number` there (and an `ON ERROR`
-  still set catches it), where zerobas cleared the variables and said nothing
-  ([session](../../probes/sessions/S3_editclear.ses)).
+[basic/program.asm](../../basic/program.asm) decides what a typed line is, [basic/tokenise.asm](../../basic/tokenise.asm) crunches it into `KBUF` (`$F41F`),
+[basic/linestore.asm](../../basic/linestore.asm) puts it in the program and [basic/list.asm](../../basic/list.asm) turns it back into text. The words and their tokens are in
+[basic/kwtable.inc](../../basic/kwtable.inc), one list for both directions.
 
-- **A moved program start was put back, and a program saved from another start
-  loaded as junk** (fixed 2026-10-22, D-TXTTAB and D-LOADBASE). A disk game's
-  first line moves `TXTTAB` and runs its loader unless it is already moved;
-  zerobas reset `TXTTAB` to `&H8001` at every `NEW` and `LOAD`, so the check
-  never passed and the loader ran for ever. With a program of our own the
-  CF-3300 runs at `&HC001` (`TXTTAB` `C001`, `VARTAB` `C026`,
-  `FRE(0)` 7011, [`txttab_move.out`](../../evidence/txttab_move.out)), and
-  zerobas now gives the same three values
-  ([`txttab_move_zb.out`](../../evidence/txttab_move_zb.out)). Loading took
-  the first line's length from an assumed `&H8001`; it now reads that line to
-  its end ([the LOAD page](../keywords/LOAD.md)).
-- **The keyword tokens were read off the reference, not copied from a table.**
-  Each was found by crunching the keyword on a VG-8020 and reading the stored
-  bytes; published token tables were only a cross-check (`AUTO`, `DELETE`,
-  `RENUM` and `LLIST` last, D-KWGAP4, 2026-08-01).
-- **A blank inside a line number used to end it**, so `20 0#` was line 20 here
-  and line 200 on the reference — and an unguarded ceiling stored `99999 REM`
-  as line 34463 without a word. Both fixed on 2026-07-31 (D-LNBLANK), after the
-  two references were found to agree on all 54 measured shapes. The rule is the
-  decimal-number scanner's, not the line number's: `A=1 0` is 10 too.
-- **Crunching could overrun its buffer** (D-LINEMAX, 2026-07-29). A line of
-  `0#0#0#…` only 27 characters long expanded past the old 96-byte buffer, and
-  after a longer one zerobas could no longer run `B=7`. The reference refuses
-  such a line with `Line buffer overflow`; zerobas now does the same, and the
-  typed limit went from 95 characters to the reference's 254.
-- **…and it still could, on a longer line** (D-TOKOVF, 2026-10-12). The 2026-07
-  fix checked the length only once the whole line was crunched. A 253-character
-  `10 A=0#+0#+…` crunches to about 829 bytes, and wrote about 253 of them past
-  the buffer into zerobas's own working memory before being refused. The refusal
-  was right; the damage behind it was not. The crunch now stops as soon as the
-  line is too long. Found while measuring which buffers can be shared with the
-  reference's own (the RAM-usage work).
-- **Line references were missing after eight words** (D-LNREF, 2026-08-01).
-  Walking all 162 reserved words on both references found fourteen that store
-  a `$0E` reference, not the six zerobas had. One was a live defect:
-  `IF 0 THEN 20 ELSE 30` was `Syntax error` here.
-- **Fractional and large constants listed as garbage** (fixed 2026-10-11,
-  D-LISTFLT; reported by Vampier): the listing had no rule for the `$1D` /
-  `$1F` constants and printed their stored bytes, so an ASCII save of such a
-  program was garbage too. The spelling rule was measured on the VG-8020.
-- **zerobas printed its prompt after every stored line**, so typing a program
-  scrolled the screen twice as fast. The reference prompts only after a command
-  or an error (D-OKSTORE, 2026-09-24).
+`LIST` makes the text of a line in `BUF` (`$F55E`), which has room for 255 characters. The listing of a longer line is cut there, on the originals too
+([measured](../../evidence/listlong_probe.out)).
 
-## How zerobas does it
+Hooks are called at the same places as on the originals: `H.CRUN` for the line, `H.CRUS` for each word, `H.ISRE` and `H.NTFN` for a keyword, `H.NOTR` for a letter of a name, and
+`H.FINI` and `H.FINE` before and after the line is stored.
 
-`dispatch_line` in [basic/program.asm](../../basic/program.asm) decides what a
-line is: `lineno_read` in [basic/vars.asm](../../basic/vars.asm) reads the number (blanks inside it included) and stops at
-65529; then `tokenise` in [basic/tokenise.asm](../../basic/tokenise.asm) crunches the line into `KBUF`
-(`$F41F`), the buffer the references use. It takes the line from left to right. At every letter
-`match_kw` ([basic/keyword.asm](../../basic/keyword.asm)) looks for a keyword; a digit, a point or
-`&H` / `&O` goes to the number reader in [basic/number.asm](../../basic/number.asm), which also serves
-`VAL`, `INPUT` and `READ`. Whether a digit belongs to a name, is a number or is a line
-number is one byte, `DONUM` (`$F665`): `$FF` inside a name, 0 for a number, 1 behind `GOTO` and its
-kind. These are the references' own cell and values
-([evidence](../../evidence/crunchflow_probe.out)). The hooks are called where the references
-call them: `H.CRUN` for the line, `H.CRUS` for each word, then `H.ISRE` and
-`H.NTFN` for a keyword or `H.NOTR` for a letter of a name.
-
-The list of keywords is [basic/kwtable.inc](../../basic/kwtable.inc);
-[gen_kwtable.py](../../tools/gen_kwtable.py) packs it into 718 bytes, grouped by first letter, with the token
-behind each word. The same packed list gives `LIST` its words, so a keyword cannot
-crunch one way and list another.
-
-The store is `store_line` in [basic/linestore.asm](../../basic/linestore.asm), in the references' order
-([writes to the program](../../evidence/linestore_probe.out)): a line with the same number goes first, then the lines behind the new one move
-up, and it is written. Then the links from that line on are made anew, and `CLEAR`'s work is done: files closed, variables, `DEFINT` and
-its like, `FOR`, `GOSUB`, `CONT` and traps gone. `H.FINI` is called before that and `H.FINE` after it. When there is no room the old line is
-gone and the new one is not there, as on the references. `DELETE` ends in the same steps.
-
-`LIST` is `ex_list` and `list_walk` in [basic/list.asm](../../basic/list.asm).
-`list_body` writes a whole line's text into `BUF` (`$F55E`) and it is printed from there, as on
-the references; an ASCII `SAVE` takes the same text. `BUF` holds 255 characters, so the listed text of a
-longer line is cut there, on the references too
-([evidence](../../evidence/listlong_probe.out)).
-
-The measurements behind this page are in
-[lnblank-msx1-characterization.md](../lnblank-msx1-characterization.md),
-[lnref-msx1-characterization.md](../lnref-msx1-characterization.md),
-[linemax-vg8020-characterization.md](../linemax-vg8020-characterization.md) and
-the token specs [spec-tokenise.md](../../basic/docs/spec-tokenise.md) and
-[spec-tokens-statements.md](../../basic/docs/spec-tokens-statements.md).
+The tests are `make lnblank-acceptance lnblank-say-acceptance linemax-acceptance jumpaddr-acceptance listflt-acceptance editverb-acceptance sessions-acceptance txtceil-acceptance`.
 
 ## Related pages
 
@@ -305,22 +216,3 @@ the token specs [spec-tokenise.md](../../basic/docs/spec-tokenise.md) and
 - [`numbers.md`](numbers.md), [`variables.md`](variables.md),
   [`memory-map.md`](memory-map.md), [`errors.md`](errors.md).
 - More keywords: [`END`](../keywords/END.md), [`GOTO`](../keywords/GOTO.md).
-
-## Tests that cover it
-
-- `make lnblank-acceptance` — the stored bytes of each crunch shape: line
-  numbers and blanks, the line-number ceiling, decimal and `.` constants,
-  names, keywords after an exponent, and line references, walked over the
-  reserved words; on the VG-8020, the CF-3300 and zerobas.
-- `make lnblank-say-acceptance` — the effect on `LIST`, `.` and the error code.
-- `make linemax-acceptance` — the 254-character and 314-byte limits.
-- `make listflt-acceptance` — how `$1D` / `$1F` constants are listed and
-  survive an ASCII save.
-- `make editverb-acceptance` — `RENUM`, `AUTO` and `LLIST`.
-- `make sessions-acceptance` — lines typed at the prompt one at a time, the
-  whole screen compared after each: `AUTO`, `RENUM`, `DELETE`, `STOP` /
-  `CONT`, and what an edit clears ([sessions](../../probes/sessions/)).
-- `make txtceil-acceptance` — a program never outgrows its memory.
-- `make kwsweep` — the crunched bytes of the keyword rows it carries.
-- `tests/test_loadbase.py` (in `make unit-test`) — `NEW` keeps a moved start;
-  programs saved from another start load at ours, or at a moved one.

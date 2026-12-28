@@ -18,8 +18,8 @@ RUN
 Error 13
 Ok
 color   auto    goto    list    run
---- RND: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- RND: zerobas zerobas_MSX1_EU
+Ok
 10 A=RND(-1):B=RND(1):C=RND(1)
 20 D=RND(-1):E=RND(1):F=RND(1)
 30 PRINT A=D;B=E;C=F
@@ -36,6 +36,6 @@ RUN
  438
 -1
 Error 13
-ZB
+Ok
 color   auto    goto    list    run
 === RND: PASS

@@ -36,10 +36,7 @@ statement; and `LIST .` lists the failing line.
 
 ### The codes
 
-The messages below were read off both reference machines by raising each code
-with `ERROR n`; zerobas prints the same text, capitals included
-([msgexact-msx1-characterization.md](../msgexact-msx1-characterization.md)).
-Codes 1 to 25 belong to BASIC itself and read the same on both machines:
+Codes 1 to 25 belong to BASIC itself. zerobas prints the same texts as the original machines, capitals included.
 
 | code | message | code | message |
 |---:|---|---:|---|
@@ -57,10 +54,7 @@ Codes 1 to 25 belong to BASIC itself and read the same on both machines:
 | 12 | `Illegal direct` | 25 | `Line buffer overflow` |
 | 13 | `Type mismatch` | | |
 
-Code 26 has no message on either machine; zerobas prints `Unprintable error`
-for everything from 26 to 49. From 50 up are the file and disk codes, and the
-measurement corrected an assumption: the diskless VG-8020 prints 50 to 59
-itself, so only 60 and up belong to the disk ROM.
+Codes 26 to 49 have no text of their own and print `Unprintable error`. From 50 up are the file and disk codes:
 
 | code | message | code | message |
 |---:|---|---:|---|
@@ -75,15 +69,8 @@ itself, so only 60 and up belong to the disk ROM.
 | 58 | `Sequential I/O only` | 69 | `Disk I/O error` |
 | 59 | `File not OPEN` | 70 | `Disk offline` |
 
-50–59 print the same on both machines. 60–71 belong to the disk ROM: a
-VG-8020 with no disk interface prints `Unprintable error` for every one of
-them, and with a disk interface (a Philips NMS 1200) all twelve print -- the
-ones above, plus 67 `Too many files` and 71 `Rename across disk`
-([readings](../../evidence/AE_errtexts_vg.out)). zerobas's disk ROM prints
-all twelve since 2026-12-03, under zerobas's BASIC and under a foreign one;
-the diskless zerobas build prints `Unprintable error` for them, as the
-diskless VG-8020 does ([readings](../../evidence/AE_errtexts_zb.out)).
-Code 72 has no text on either.
+The disk ROM also has 67 `Too many files` and 71 `Rename across disk`. The texts of 60 to 71 are in the disk ROM: without one, these codes
+print `Unprintable error` ([VG-8020](../../evidence/AE_errtexts_vg.out), [zerobas](../../evidence/AE_errtexts_zb.out)). 50 to 59 print on every machine.
 
 An MSX2 without a disk ROM has texts for six of these codes, because its [RAM disk](ram-disk.md) uses them: 61, 64, 65 and 67 as above, 66
 `RAM disk full` and 70 `RAM disk offline`. The turbo R's disk ROM goes on after 71: 72 `File write protected`, 73 `Directory already exists`,
@@ -103,8 +90,7 @@ literal text of code 23.
   as you type it (`70 X=1E99` is `Overflow`, `70000 X=1` is `Syntax error`) —
   sets `ERL` to 65535.
 - **`RESUME` sets `ERR` back to 0 and leaves `ERL` alone.**
-- **zerobas keeps them in the documented work-area cells** `ERRFLG`
-  (`&HF414`) and `ERRLIN` (`&HF6B3`); the handler is `ONELIN` and `ONEFLG`.
+- **In memory** they are `ERRFLG` (`&HF414`) and `ERRLIN` (`&HF6B3`).
 
 ### `ON ERROR GOTO`, `RESUME` and `ERROR`
 
@@ -121,9 +107,8 @@ In every case measured, an error raised by a running program goes to an armed
 handler — syntax, file and disk errors included. Two measured exceptions: an
 error inside the handler, before its `RESUME`, stops the program with that
 second message; and `ON ERROR GOTO A` (no line number) is a `Syntax error` the
-current handler does not catch. A handler armed by a program also catches an
-`ERROR 7` typed at the prompt after the program stopped (both references);
-other errors typed at the prompt have not been measured.
+current handler does not catch. A handler armed by a program also catches an error typed at the prompt after the program
+stopped; `ERL` is then 65535.
 
 ### Errors at the prompt
 
@@ -135,9 +120,8 @@ A typed statement that fails prints the bare message and sets `ERL` to
 
 When one statement goes wrong in two ways, you get the first:
 `FOR I=0*(1/0) STEP 2` is `Division by zero`, not `Syntax error`, and
-`SCREEN 0*(1/0)` is `Division by zero` without changing the mode. The
-references stop at the first fault; zerobas records a fault found inside an
-expression and raises it when the statement ends (*How zerobas does it*).
+`SCREEN 0*(1/0)` is `Division by zero` without changing the mode. Nothing after the first fault runs: in
+`A=1/0+USR(0)` the machine code is not called.
 
 ## Example
 
@@ -164,113 +148,26 @@ Code 200 has no message but `ERR` still reads 200; line 40 shows `RESUME`
 clearing `ERR` and keeping `ERL`; line 50 disarms the handler, so its error
 stops the program. The last two commands are typed at the prompt.
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_errors.out`](../../evidence/kwdoc_errors.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_errors.out)).
 
 ## Differences from the reference
 
 None known. The messages of the disk errors, 60 and up, are there only with a disk ROM; without one they are `Unprintable error`,
 as on the VG-8020 ([`freemem_probe.out`](../../evidence/freemem_probe.out)).
 
-## What we found, and how
+## For machine code
 
-- **Some faults were noted and reported later, where the VG-8020 stops at
-  once** (the first family fixed 2026-10-27, D-DEFERRSTUDY; Joost ruled
-  *"convert, family by family"*). Division by zero (`/`, `\`, `MOD`, `0^-1`),
-  `SQR` and `LOG` of a bad value, `(-2)^.5` and `ASC("")` now stop the
-  expression where they are found: in `A=1/0+USR(0)` the `USR` call no longer
-  runs, as on the reference
-  ([`deferr_side_run.out`](../../evidence/deferr_side_run.out)). The error
-  message was already the same; only what ran before it differed.
-  Since 2026-10-28 every `Overflow` inside an expression stops at once too --
-  `EXP`, `VAL`, a too-long `&B` number, `CINT`, the operands of `AND`, `OR`,
-  `XOR`, `NOT` and `\`, a float multiply or divide, and a power that
-  overflows (`10^1000`, `.5^-2000`,
-  [`deferr4_run.out`](../../evidence/deferr4_run.out))
-  ([`deferr2_run.out`](../../evidence/deferr2_run.out),
-  [`deferr2b_run.out`](../../evidence/deferr2b_run.out)); an overflow when
-  the value is stored (`A%=40000`) comes after the expression on both
-  machines. So does a `Syntax error` inside an expression -- `SQR()`, a bare
-  `USR`, `VAL("&")` -- since the same day
-  ([`deferr3_run.out`](../../evidence/deferr3_run.out)), and `EOF` on a
-  screen or printer channel, `Illegal function call`
-  ([`deferr5_run.out`](../../evidence/deferr5_run.out)). Other faults are
-  still noted and reported a moment later
-  ([spec](../spec-basic-deferr-study.md)).
-- **The value type an error hook sees differed for five faults** (fixed
-  2026-10-27, D-ERRVALTYP, with the family above). At the moment of the error
-  `VALTYP` (`&HF663`) holds the type of whatever the reference last evaluated:
-  `SQR(-1)`, `LOG(0)`, `/` and `(-2)^.5` 8, `ASC("")` 3, `\` and `0^-1` 2
-  ([`herro_run2.out`](../../evidence/herro_run2.out); zerobas now
-  [`deferr1_herro.out`](../../evidence/deferr1_herro.out)). Machine code in
-  `H.ERRO` can read it; nothing in BASIC itself can.
-- **The error hook `H.ERRO` was never called** (fixed 2026-10-27, D-HERRO).
-  The VG-8020 calls the published hook at `&HFFB1` once for every error,
-  trapped or not, before `ERR` is set, with the code in register E, and takes
-  the code back from E afterwards: a hook that puts 5 there turns `ERROR 7`
-  into `Illegal function call`
-  ([`herro2_run.out`](../../evidence/herro2_run.out), from
-  [`herro2_probe.py`](../../evidence/herro2_probe.py)). zerobas never called
-  it, so machine code that watches for errors saw nothing. Every error now goes
-  through it.
-- **A malformed `ERROR` argument was always error 5** (fixed 2026-10-24,
-  D-ERRORARG); see [`ERROR`](../keywords/ERROR.md).
-- **An untrapped error did not stop a program** (fixed 2026-07-18, with the
-  ` in <line>` suffix: [spec-basic-error-handling.md](../spec-basic-error-handling.md));
-  syntax errors became trappable on 2026-07-22.
-- **Messages were in a lowercase house style**, and fourteen codes had none,
-  until 2026-08-02 (D-MSGEXACT, D-MSGSUB). Measuring both machines showed that
-  the published message table is wrong about code 17 (`Can't CONTINUE`, not
-  `Can't continue`), and that the VG-8020 itself prints 50–59.
-- **A fault could vanish at the end of a statement** (fixed 2026-08-09,
-  D-STMTPEND): `SCREEN 0*(1/0)` and `FOR I=0*(1/0) TO 3` reported nothing
-  ([spec-basic-stmtpend.md](../spec-basic-stmtpend.md)).
-- **A line refused by the editor left `ERL` stale** (fixed 2026-08-30,
-  D-ERLENTRY); both references read 65535.
-- **"`Bad file number` is not trappable" was a confound**: the test typed
-  `MAXFILES` between arming the handler and the error, and `MAXFILES` disarms
-  it. Measured without that, codes 52 and 59 trap like any other.
-- **The disk codes moved into the disk ROM** (2026-09-11, D-DISKERR): an empty
-  drive is now `Disk offline` (70), trapped, where zerobas printed `load error`
-  and ran on ([spec-basic-diskerr.md](../spec-basic-diskerr.md)).
+Every error goes through `raise_error` in [basic/interp.asm](../../basic/interp.asm), and the texts are in [basic/errtext.asm](../../basic/errtext.asm). Three hooks let
+machine code take part, on the originals and on zerobas:
 
-## How zerobas does it
+| Hook | Called | It can change |
+|---|---|---|
+| `H.ERRO` (`$FFB1`) | once for every error, trapped or not, with the code in E | the code, by leaving another one in E |
+| `H.ERRP` (`$FEFD`) | before the text is looked up, with the code in E and HL in front of the list of texts | both, so that another list is used. The disk ROM adds its texts here |
+| `H.ERRF` (`$FF02`) | before the text is printed, also for `Break`, with HL at the text | the text, by leaving another address in HL |
 
-Every error goes through `raise_error` in
-[basic/interp.asm](../../basic/interp.asm): it calls the error hook `H.ERRO`
-with the code in E and takes the code back from E (`set_errflg`; the few
-editor refusals that print their own message call it too), stores it in `ERRFLG`,
-`record_errline` writes `ERL` (65535 in direct mode), and then, if a handler
-is armed and none is active, it resets the stack to the run loop's anchor
-(`SAVSTK` — an error can come from any depth), and jumps to the handler as `GOTO` would. Otherwise `fre_abort_low`
-in [basic/arrays.asm](../../basic/arrays.asm) prints the message and
-`print_in_line` the ` in <line>`.
-
-The messages are one list, 1–25 and then 50–59, in [basic/errtext.asm](../../basic/errtext.asm); any
-other code prints the text of 23, `Unprintable error`. `err_text` walks the list, as the reference
-machines do. Before the walk the documented hook `H.ERRP` (`&HFEFD`) is called for every code, with the
-code in E and HL at the 0 in front of the list; a handler may change both, and BASIC then prints text
-number E of the list at HL. Just before the text is printed `H.ERRF` (`&HFF02`) is called with HL at it, for
-an error and for `Break`; a handler that changes HL changes the text. Measured on the VG-8020 and the
-NMS 8250 ([errtext_probe.out](../../evidence/errtext_probe.out)).
-The message starts on a line of its own. BASIC's print column (`TTYPOS`) decides, not the cursor's place, and the new line comes before
-`H.ERRP`, so what a disk ROM prints there stands directly in front of ` in 10`
-([freshline_probe.out](../../evidence/freshline_probe.out), `make freshline-acceptance`).
-zerobas's disk ROM claims `H.ERRP` and prints 60–71
-itself (`hk_errp` in [disk/kernel.asm](../../disk/kernel.asm)), the same way
-under zerobas BASIC and under a machine's own MSX BASIC. Without a disk ROM
-the answer is `Unprintable error`.
-
-Faults found inside an expression (an overflow, a division by zero, a type
-mismatch) do not unwind mid-expression. `penderr_set` in
-[basic/str-engine.asm](../../basic/str-engine.asm) records a code only if none
-is recorded yet — so the first fault wins — and the expression carries on with
-a defined value. `exec_stmt`, where every statement starts, raises any code
-still pending; `record_errline` consumes it, so a trapped error's handler does
-not see it again. The end of the statement is too late for a statement with a
-visible side effect, so such a statement checks its argument before acting:
-`SCREEN` does (D-SCRERR, [spec-basic-screenerr.md](../spec-basic-screenerr.md)).
+([Measured](../../evidence/errtext_probe.out) on the VG-8020 and the NMS 8250.) The tests are `make error-acceptance error-trap-acceptance onerr0-acceptance msgexact-gate
+stmtpend-acceptance`.
 
 ## Related pages
 
@@ -281,14 +178,3 @@ visible side effect, so such a statement checks its argument before acting:
 - Concepts: [interrupts-and-traps.md](interrupts-and-traps.md),
   [screen-editor.md](screen-editor.md), [files-and-devices.md](files-and-devices.md),
   [disk.md](disk.md), [program-text.md](program-text.md).
-
-## Tests that cover it
-
-- `make error-acceptance` — untrapped errors stop, with ` in <line>`.
-- `make error-trap-acceptance` — trapping, `ERR`, `ERL`, `RESUME`, nesting.
-- `make onerr0-acceptance` — `ON ERROR GOTO 0`, also in direct mode.
-- `make msgexact-gate` — every message against both references.
-- `make stmtpend-acceptance`, `make penderr-acceptance` — first fault wins.
-- `make nodiskerr-acceptance` — `Disk offline` on an empty drive.
-- `make missing-acceptance` — `H.ERRO` is called once per error and can change
-  the code (rows `he-count`, `he-rewrite`).

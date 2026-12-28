@@ -14,8 +14,8 @@ RUN
 Error 13
 Ok
 color   auto    goto    list    run
---- FIX: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- FIX: zerobas zerobas_MSX1_EU
+Ok
 10 PRINT FIX(1.7);FIX(-1.7)
 20 PRINT FIX(-2.7);INT(-2.7)
 30 PRINT FIX(12345678.9#)
@@ -28,6 +28,6 @@ RUN
 -2 -3
  12345678
 Error 13
-ZB
+Ok
 color   auto    goto    list    run
 === FIX: PASS

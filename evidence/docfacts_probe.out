@@ -1,0 +1,145 @@
+# command: python3 evidence/docfacts_probe.py
+# describe: cbios-handover-1-2-g80746ea1f-dirty
+# machines: Philips_VG_8020,zerobas_MSX1_EU
+# roms: basic-reloc.rom=5ead79f7 cbios_logo_msx1.rom=8cdf18fa cbios_logo_msx1_basic.rom=0ef89046 cbios_with_basic.rom=67b682c2 cbios_with_basic_br.rom=72065e66 cbios_with_basic_eu.rom=eecec89f cbios_with_basic_jp.rom=eaf93b1f disk.rom=51e8553c dos2.rom=c229675f loader-c-bios.rom=ed3d18ef loader.rom=75e45d2c overflow.rom=1682b71d pc_now-c.rom=e8ef1299 pc_now.rom=f054ec32 pc_prompt.rom=aa7af1b9 pc_prompt_LIST.rom=241cfd19 pc_prompt_LIST_CONT.rom=612bf99b pc_prompt_LIST_CONT_DELETE_RENUM_AUTO.rom=010aee9f pr.rom=a411d0ee pr_c.rom=b0c01745 pr_c_br.rom=033d6aea pr_c_eu.rom=c2b7714f pr_c_jp.rom=71108aa6 pr_flat.rom=82b08a2d prompt-c-bios.rom=c12418ef prompt-c-bios_br.rom=c360446f prompt-c-bios_eu.rom=f8843f0b prompt-c-bios_jp.rom=bdf06da6 prompt.rom=ee92c2dc sub.rom=892c5d76 zerobas-main-eu.rom=0a3779c6
+=== what a literal costs through DEF FN: SAME
+Ok
+10 CLEAR 100:DEF FNA$(X$)=X$
+20 PRINT LEN(FNA$("HELLO")+"")
+30 PRINT FRE("")
+40 A$=FNA$("HELLO"):PRINT FRE("")
+RUN
+ 5
+ 100
+ 95
+Ok
+=== one byte more after CLEAR n,address: DIFFERS
+Ok
+10 CLEAR 20,&HC000
+20 A$=STRING$(21,"X")
+30 PRINT LEN(A$)
+RUN
+ 21
+Ok
+--- zerobas
+Ok
+10 CLEAR 20,&HC000
+20 A$=STRING$(21,"X")
+30 PRINT LEN(A$)
+RUN
+Out of string space in 20
+Ok
+=== a temporary extended by +: SAME
+Ok
+10 CLEAR 100
+20 X=LEN(MID$("ABCDEF",2,3)+"Q")
+30 P=PEEK(&HF69B)+256*PEEK(&HF69C)
+40 X=FRE(""):Q=PEEK(&HF69B)+256*PEEK(&HF
+69C)
+50 PRINT Q-P
+RUN
+ 3
+Ok
+=== CLEAR resets the DEF types: SAME
+Ok
+DEFINT A:PRINT PEEK(&HF6CA)
+ 2
+Ok
+CLEAR:PRINT PEEK(&HF6CA)
+ 8
+Ok
+=== NEW resets the DEF types: SAME
+Ok
+DEFINT A:PRINT PEEK(&HF6CA)
+ 2
+Ok
+NEW
+Ok
+PRINT PEEK(&HF6CA)
+ 8
+Ok
+=== RUN resets the DEF types: SAME
+Ok
+10 PRINT PEEK(&HF6CA)
+DEFINT A
+Ok
+RUN
+ 8
+Ok
+=== an edit resets the DEF types: SAME
+Ok
+DEFINT A
+Ok
+10 REM
+PRINT PEEK(&HF6CA)
+ 8
+Ok
+=== ERR and ERL after an edit: SAME
+Ok
+10 ERROR 200
+RUN
+Unprintable error in 10
+Ok
+20 REM
+PRINT ERR;ERL
+ 200  10
+Ok
+=== ERR and ERL after RUN: SAME
+Ok
+10 ERROR 200
+RUN
+Unprintable error in 10
+Ok
+10 PRINT ERR;ERL
+RUN
+ 200  10
+Ok
+=== an armed handler catches a typed error: SAME
+Ok
+10 ON ERROR GOTO 90
+20 END
+90 PRINT ERR;ERL
+RUN
+Ok
+PRINT 1/0
+ 11  65535
+No RESUME in 90
+Ok
+=== OPEN LPT: FOR APPEND: SAME
+Ok
+OPEN "LPT:" FOR APPEND AS #1
+Bad file name
+Ok
+=== OPEN CRT: FOR APPEND: SAME
+Ok
+OPEN "CRT:" FOR APPEND AS #1
+Bad file name
+Ok
+=== OPEN CRT: with LEN: SAME
+Ok
+OPEN "CRT:" AS #1 LEN=8
+Syntax error
+Ok
+=== DISK words without a disk: SAME
+Ok
+PRINT DSKF(0)
+Illegal function call
+Ok
+FILES
+Illegal function call
+Ok
+=== the first fault is the one reported: SAME
+Ok
+10 ON ERROR GOTO 90
+30 A=1/0+FNB(1)
+40 A="A"*1/0
+50 PRINT 1;1/0;2
+60 FOR I=0*(1/0) STEP 2
+80 END
+90 PRINT ERR;ERL:RESUME NEXT
+RUN
+ 11  30
+ 13  40
+ 1  11  50
+ 11  60
+Ok

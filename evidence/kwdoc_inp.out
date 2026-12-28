@@ -16,8 +16,8 @@ Error 13
 Error 2
 Ok
 color   auto    goto    list    run
---- INP: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- INP: zerobas zerobas_MSX1_EU
+Ok
 10 T=TIME
 20 IF TIME=T THEN 20
 30 OUT &HA0,0:OUT &HA1,123
@@ -32,6 +32,6 @@ RUN
  123
 Error 13
 Error 2
-ZB
+Ok
 color   auto    goto    list    run
 === INP: PASS

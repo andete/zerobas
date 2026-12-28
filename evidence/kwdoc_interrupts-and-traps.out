@@ -20,8 +20,8 @@ on again 1
 after off 1
 Ok
 color   auto    goto    list    run
---- interrupts-and-traps: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- interrupts-and-traps: zerobas zerobas_MSX1_EU
+Ok
 10 ON INTERVAL=50 GOSUB 200
 20 INTERVAL ON
 30 INTERVAL STOP:T=TIME
@@ -40,6 +40,6 @@ RUN
 stopped 0
 on again 1
 after off 1
-ZB
+Ok
 color   auto    goto    list    run
 === interrupts-and-traps: PASS

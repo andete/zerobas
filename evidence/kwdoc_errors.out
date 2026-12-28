@@ -20,8 +20,8 @@ PRINT ERR;ERL
  11  65535
 Ok
 color   auto    goto    list    run
---- errors: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- errors: zerobas zerobas_MSX1_EU
+Ok
 10 ON ERROR GOTO 90
 20 A=1/0
 30 ERROR 200
@@ -34,12 +34,12 @@ Error 11 in 20
 Error 200 in 30
 ERR 0 ERL 30
 Illegal function call in 50
-ZB
+Ok
 PRINT 1/0
 Division by zero
-ZB
+Ok
 PRINT ERR;ERL
  11  65535
-ZB
+Ok
 color   auto    goto    list    run
 === errors: PASS

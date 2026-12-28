@@ -14,8 +14,8 @@ AAAxxx
 Error 5
 Ok
 color   auto    goto    list    run
---- STRING$: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- STRING$: zerobas zerobas_MSX1_EU
+Ok
 10 PRINT STRING$(5,"*")
 20 PRINT STRING$(3,65);STRING$(3,"xyz")
 30 PRINT LEN(STRING$(0,"A"))
@@ -28,6 +28,6 @@ RUN
 AAAxxx
  0
 Error 5
-ZB
+Ok
 color   auto    goto    list    run
 === STRING$: PASS

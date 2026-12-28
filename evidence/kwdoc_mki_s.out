@@ -16,8 +16,8 @@ Error 6
 -32768
 Ok
 color   auto    goto    list    run
---- MKI$: zerobas C-BIOS_MSX1_EU_REPACK_DISK
-ZB
+--- MKI$: zerobas zerobas_MSX1_EU_DISK
+Ok
 10 ON ERROR GOTO 90
 20 A$=MKI$(258)
 30 B$=RIGHT$(A$,1)
@@ -32,6 +32,6 @@ RUN
  1 -1
 Error 6
 -32768
-ZB
+Ok
 color   auto    goto    list    run
 === MKI$: PASS

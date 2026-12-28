@@ -11,8 +11,8 @@ C
  9
 Ok
 color   auto    goto    list    run
---- REM: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- REM: zerobas zerobas_MSX1_EU
+Ok
 10 REM This line does nothing
 20 PRINT "A":REM PRINT "B"
 30 PRINT "C" 'a comment
@@ -22,6 +22,6 @@ RUN
 A
 C
  9
-ZB
+Ok
 color   auto    goto    list    run
 === REM: PASS

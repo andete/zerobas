@@ -66,8 +66,7 @@ has none: [Errors](errors.md).
 - MSX BASIC 2.1 (the Philips NMS 8245, 8250 and 8255) has another RAM disk, in the memory mapper: up to 96 KB, 64 files, and 6400 bytes for its own lists. So `CALL MEMINI`
   gives `91904 bytes allocated` there, and a small one that works elsewhere is `No RAM disk`: `n` has to be 6655 or more, not 1023. BASIC 2.0, 3.0
   and 4.1 have the 32 KB described here, and we follow those ([measured](../../evidence/basicversion_probe.out)). It is the version that decides, not the memory: the Sony HB-F700P has a mapper of 256 KB and BASIC 2.0, and stops at 32 KB. Programs written for 2.0 are said to have broken on 2.1 because of it.
-- `CALL RAMDISK` is something else: the drive `H:` of MSX-DOS 2 and its Disk BASIC 2, which the turbo R has built in. zerobas has MSX-DOS 1, without it
-  ([measured](../../evidence/diskbasic2_probe.out)). A turbo R can have both RAM disks at once.
+- `CALL RAMDISK` is something else: the drive `H:` of MSX-DOS 2 and its Disk BASIC 2, which the turbo R has built in. A turbo R can have both RAM disks at once.
 
 ## Where this comes from
 

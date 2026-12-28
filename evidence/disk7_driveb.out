@@ -1,0 +1,100 @@
+# command: python3 scratch/scr2.py 14 zerobas_MSX2_EU_DISK -- (the typed lines below; two disks)
+# machines: zerobas_MSX2_EU_DISK, before (e161e1550) and after the fix
+# A file open on B: and another disk file as #7. Before, FCB 7 lay over drive B's FAT image: the machine started
+# again and the disk in B: was unreadable. After, #7 is refused and the disk is whole.
+
+BEFORE
+    OPEN "B:Y1" FOR OUTPUT AS #1
+    Ok
+== PRINT #1,"ONE"
+    PRINT #1,"ONE"
+    Ok
+== OPEN "X7" FOR OUTPUT AS #7
+    OPEN "X7" FOR OUTPUT AS #7
+    Ok
+== PRINT #7,"SEVEN"
+    PRINT #7,"SEVEN"
+    Ok
+== FOR I=1 TO 9:PRINT #1,STRING$(250,"Z"):NEXT
+    EXT
+    Syntax error
+    Ok
+== CLOSE #1
+    CLOSE #1
+    Ok
+== CLOSE
+  (no text screen) Screen mode 5 not supported
+== FILES "B:"
+
+== ?DSKF(2)
+    C-BIOS BASIC version 2.0
+    Free software, BSD licence
+    23430 Bytes free
+    Disk BASIC version 1.0
+    Ok
+    ?DSKF(2)
+    Disk I/O error
+    Ok
+== LOAD "B:P2.BAS"
+    LOAD "B:P2.BAS"
+    Disk I/O error
+    Ok
+== LIST
+    LIST
+    Ok
+== OPEN "B:Y1" FOR INPUT AS #1
+    OPEN "B:Y1" FOR INPUT AS #1
+    Disk I/O error
+    Ok
+== INPUT #1,A$,B$:?A$;LEN(B$);LOF(1)
+    INPUT #1,A$,B$:?A$;LEN(B$);LOF(1)
+    File not OPEN
+    Ok
+
+AFTER
+    Ok
+== OPEN "B:Y1" FOR INPUT AS #1
+    Ok
+    EXT
+    Syntax error
+    Ok
+    CLOSE #1
+    Ok
+    CLOSE
+    Ok
+    FILES "B:"
+    DISK2   .TXT P2      .BAS
+    Y1
+    Ok
+    ?DSKF(2)
+     710
+    Ok
+    LOAD "B:P2.BAS"
+    Ok
+    LIST
+    10 PRINT 2
+    Ok
+    OPEN "B:Y1" FOR INPUT AS #1
+    Ok
+== INPUT #1,A$,B$:?A$;LEN(B$);LOF(1)
+    CLOSE #1
+    Ok
+    CLOSE
+    Ok
+    FILES "B:"
+    DISK2   .TXT P2      .BAS
+    Y1
+    Ok
+    ?DSKF(2)
+     710
+    Ok
+    LOAD "B:P2.BAS"
+    Ok
+    LIST
+    10 PRINT 2
+    Ok
+    OPEN "B:Y1" FOR INPUT AS #1
+    Ok
+    INPUT #1,A$,B$:?A$;LEN(B$);LOF(1)
+    Input past end
+    Ok

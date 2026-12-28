@@ -7,8 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 # Strings and string space — where string values live
 
 > **Compared with the real machines:** the size of the string space, what each string costs, and when `Out of string
-> space` and `String formula too complex` come agree. Two edges of a few bytes are listed
-> [below](#differences-from-the-reference).
+> space` and `String formula too complex` come agree. One edge of a single byte is
+> listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -24,7 +24,6 @@ A string is at most 255 characters long. Joining strings past that is
 `String too long` (error 15); running out of string space is
 `Out of string space` (error 14); an expression that needs more than ten
 unfinished string results at once is `String formula too complex` (error 16).
-zerobas has all three limits where the VG-8020 has them.
 
 ## How it works
 
@@ -33,7 +32,7 @@ zerobas has all three limits where the VG-8020 has them.
 Every string value — a variable, an array element, an intermediate result —
 is described by 3 bytes: the **length** (0 to 255), then the **address** of
 its characters, low byte first. `VARPTR(A$)` returns the address of these 3
-bytes on both machines, so `PEEK(VARPTR(A$))` is the length (see
+bytes, so `PEEK(VARPTR(A$))` is the length (see
 [`VARPTR`](../keywords/VARPTR.md)). An empty string has length 0 and no
 characters anywhere.
 
@@ -48,10 +47,9 @@ characters anywhere.
 | `B$=A$`, when `A$` is in the string space | `LEN(A$)` | a copy: each variable owns its characters |
 | `A$="HELLO"` typed **without** a line number | 5 | the typed line is not kept, so it is copied |
 | `X=LEN(STRING$(100,"A"))` | 0 afterwards | an intermediate result is given back |
+| `A$=FNA$("HELLO")`, with `DEF FNA$(X$)=X$` | 5 | what a `DEF FN` returns is copied ([measured](../../evidence/docfacts_probe.out)) |
 
-A string variable's entry costs **6 bytes of `FRE(0)`** on both machines
-([`fremem_run.out`](../../evidence/fremem_run.out)); string array elements
-use the same string space.
+The variable itself costs **6 bytes of `FRE(0)`**. The strings of an array use the same string space.
 
 Writing into a string that points into the program with the `MID$` statement
 first copies it into the string space, so the program line never changes (`LIST` shows the original on
@@ -65,7 +63,7 @@ line that has gone.
   and `RUN` keep the last size, and moving the memory top (`CLEAR n,top`)
   does not change it. The space is carved out of the same
   memory as variables, so `FRE(0)` drops by exactly the difference: going from
-  `CLEAR 200` to `CLEAR 1000` takes 800 bytes from `FRE(0)` on both machines.
+  `CLEAR 200` to `CLEAR 1000` takes 800 bytes from `FRE(0)`.
 - `FRE("")` (any string argument) first tidies the string space — see below —
   and then reports what is left. It reads `n` right after `CLEAR n`.
 - A string that does not fit is `Out of string space` (error 14) and the
@@ -130,127 +128,23 @@ Error 14
 Line 60 would be 600 characters long. In line 70 `E$` and `F$` are 250-byte
 copies of `D$`, and the copy for `G$` does not fit in the 44 bytes left.
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_strings-and-string-space.out`](../../evidence/kwdoc_strings-and-string-space.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_strings-and-string-space.out)).
 
 ## Differences from the reference
 
-- **After `CLEAR n,address` one more byte fits on the VG-8020**:
-  its `FRETOP` starts one byte above `MEMSIZ` there, until the first
-  collection. `CLEAR 20,&HC000:A$=STRING$(21,"X")` works on the VG-8020 and is
-  `Out of string space` here.
-- **One measured case holds less, not more:** `X=LEN(MID$(…)+"Q")` leaves
-  0 bytes in use here and 3 on the VG-8020, because zerobas extends a
-  temporary in place. Left as it is: it can only give a program more room
-  ([`strtemp_s2b.out`](../../evidence/strtemp_s2b.out)).
-- **Not measured:** whether the reference copies a literal passed as a string
-  argument to a `DEF FN` function. zerobas copies it.
+After `CLEAR n,address` one more byte fits on the VG-8020. `CLEAR 20,&HC000:A$=STRING$(21,"X")` works there and is `Out of string space` here
+([measured](../../evidence/docfacts_probe.out)).
 
-## What we found, and how
+## In zerobas
 
-- **Every string lay one byte lower than on the VG-8020** (fixed 2026-12-23).
-  `FRETOP` is the last free byte: the first string ends at `MEMSIZ` itself.
-  zerobas took it for the first used byte, so `VARPTR` and `PEEK` showed other
-  addresses. `make strtop-acceptance` compares them in 19 programs.
+Strings are made in [basic/strmake.asm](../../basic/strmake.asm), [basic/strjoin.asm](../../basic/strjoin.asm) and [basic/strstore.asm](../../basic/strstore.asm). The temporary
+descriptors, and the test whether characters lie in the program text, are in [basic/str-engine.asm](../../basic/str-engine.asm).
 
-- **A chain of `+` needed less string space here than on a real MSX**
-  (fixed 2026-11-05, D-CONCAT3; found by a program-ladder text formatter that
-  ran out of string space on the VG-8020 and not here). For each `+` after the
-  first, the VG-8020 and the CF-3300 build the whole new string while the
-  previous partial result is still held, so `T$=T$+L$+" "` with a 50-character
-  `T$` needs 199 free bytes there. zerobas grew one string in place and needed
-  100, so a program that stops with `Out of string space` on the real machine
-  kept going here. Six chain shapes now need exactly the references' amounts
-  ([readings](../../evidence/concat_chain.out)); the gate is
-  `concat3-acceptance`.
+Garbage is collected by [basic/strspace.asm](../../basic/strspace.asm). It looks through all strings for the highest one that has not moved, moves it up, and starts
+again. It needs no extra memory, but with many strings it takes long, as on the VG-8020: with 400 strings 11.7 seconds, where the VG-8020 takes 15.3
+([times](../../evidence/gcwalk_probe.out)). Interrupts stay on, so the clock, the keyboard and the music go on.
 
-- **A real program found the biggest one.** *Vleermuis*, a 1989 type-in
-  game that the project loads on both machines from a cassette image
-  ([`evidence/vleermuis/`](../../evidence/vleermuis/), see the
-  [README](../../README.md)), stopped here with `Out of string space` at its
-  fifth `READ A$(A)` of a 40-character `DATA` row, where the VG-8020 reads all
-  120. zerobas copied every string it read; the references point at the
-  program text. Joost re-tiered it TIER 1 and it was fixed on 2026-10-07
-  (D-READREF); Vleermuis now runs the same on both machines.
-- **The same was true of literals** (fixed 2026-10-07, D-LITREF). The row
-  that chose the rule was `READ B$:A$=B$`, which costs nothing on the VG-8020:
-  the test is where the characters are, not how the right side was written
-  ([`litref_before.out`](../../evidence/litref_before.out)). The prediction
-  that `MID$` would then write into the program was wrong: the VG-8020 copies
-  the string out first, and so does zerobas now.
-- **There used to be one pool, not two** (fixed 2026-07-29, D-CLP): `CLEAR n`
-  was ignored and `FRE("")` reported all free memory. Sizing the space then
-  showed what a resting `FRE("")` had hidden: `A$=STRING$(100,"A")` needed 300
-  bytes for a moment, so after `CLEAR 100` it was error 14 here only
-  ([clearpool-vg8020-characterization.md](../clearpool-vg8020-characterization.md)).
-- **A concatenation over 255 was cut to 255** (fixed 2026-08-28, D-STRLONG),
-  where both references raise `String too long`.
-- **zerobas held about two temporaries per nesting level**, so moving its pool
-  to the published `TEMPST` at 10 entries first broke expressions at depth 6.
-  Temporaries are now given back as on the reference (D-TEMPPOL), and the pool
-  moved on 2026-09-25: depths 6 to 14 of six shapes agree
-  ([`tempst_pt.out`](../../evidence/tempst_pt.out)).
-- **Dead intermediate results stayed until the next compaction** (narrowed
-  2026-09-27, D-S2BHEAP): one released at the edge is now handed back at once,
-  as on the reference; 4 of 8 rows differed, 1 does now (the generous one).
-- **Collecting the garbage stopped the clock** (fixed 2026-10-28, D-GCDI).
-  An address-book program written for the project's program ladder
-  ([`L2_addr.bas`](../../probes/programs/L2_addr.bas)) lost a typed RETURN
-  while it sorted its cards, so two answers ran together. The collector ran with
-  interrupts off, both when a string operation ran out of room and when a
-  string was stored into an array element. Frame interrupts were missed for up
-  to 107 ms at a time, so `TIME` ran slow (72% of real time through a
-  `STRING$` loop) and keys pressed meanwhile were never seen. The VG-8020
-  missed none. Both paths now run with interrupts on
-  ([`gcdi_before.out`](../../evidence/gcdi_before.out),
-  [`gcdi_gate.out`](../../evidence/gcdi_gate.out)).
-
-- **A space after `<=`, `>=` or `<>` broke a string comparison** (fixed
-  2026-10-31, D-RELSPACE). `IF A$<= "B"` was `Type mismatch` here, and so were
-  `"A">= "B"`, `"A"<>  "B"` and `"A"< = "B"`; the VG-8020 compares all of them.
-  zerobas stepped past the second character of the operator without skipping
-  the spaces after it, and the string on the right is read without a skip of
-  its own. `"A"< "B"` was always fine. It was found by reading the comparison
-  routine for something else (D-REREAD), not by a program
-  ([`relspace_run.out`](../../evidence/relspace_run.out)).
-
-## How zerobas does it
-
-The **main ROM** side is [basic/str-engine.asm](../../basic/str-engine.asm):
-the temporary-descriptor pool (`TEMPPOOL`), the word that keeps an operand without copying it
-(`str_hold`, `str_resolve`), the copy-out
-before `MID$` writes (`mid_own`), and the "points into the program?" test
-`desc_in_text`, which `let_ref` (scalars, called from
-[basic/interp.asm](../../basic/interp.asm)) and `ary_let_ref` (array elements,
-from [basic/arrays.asm](../../basic/arrays.asm)) use to store a descriptor
-without copying. `READ` stores its descriptor through `tgt_store_ref` in
-[basic/vars.asm](../../basic/vars.asm). `CLEAR n` records the size in
-`POOLSIZE` ([basic/clear.asm](../../basic/clear.asm)).
-
-**Making a string** happens in the main ROM,
-[basic/strmake.asm](../../basic/strmake.asm),
-[basic/strjoin.asm](../../basic/strjoin.asm) and
-[basic/strstore.asm](../../basic/strstore.asm). `str_room` takes bytes from the
-downward-moving edge `FRETOP`, down to the floor in `STKTOP`; only when they do
-not fit does it call the collector, once, and then give error 14. On it stand
-`str_piece` (a part of a string), `str_join` (a concatenation, whose length is
-checked against 255 before it takes room) and `str_store`, which lets a variable
-adopt a temporary's characters instead of copying them.
-
-The collector is `str_gc` in
-[basic/strspace.asm](../../basic/strspace.asm); `FRE("")` calls it too and
-answers `FRETOP` less `STKTOP`. It looks through every descriptor (simple
-variables, array elements, the temporaries and the arguments of active
-`DEF FN` calls) for the highest string that has not moved yet, moves that one up,
-and starts again. It takes no memory. The time grows with the number of strings
-times the number of descriptors, as on the VG-8020: 400 strings take 15.3 seconds
-there and 11.7 here
-([times](../../evidence/gcwalk_probe.out)).
-Earlier designs are in
-[spec-basic-arrays-slice4a-string-heap.md](../spec-basic-arrays-slice4a-string-heap.md)
-and [spec-basic-clearpool.md](../spec-basic-clearpool.md); where they
-disagree with this page, this page is current.
+The tests are `make string-acceptance clearpool-acceptance binfre-acceptance readref-acceptance litref-acceptance strtop-acceptance concat3-acceptance gcdi-acceptance`.
 
 ## Related pages
 
@@ -263,20 +157,3 @@ disagree with this page, this page is current.
   [variables.md](variables.md), [program-text.md](program-text.md),
   [errors.md](errors.md).
 - More keywords: [`ASC`](../keywords/ASC.md), [`CHR$`](../keywords/CHR$.md), [`LEN`](../keywords/LEN.md).
-
-## Tests that cover it
-
-- `make relspace-acceptance` — spaces after a two-character comparison
-  operator before a string, row for row against the VG-8020.
-- `make gcdi-acceptance` — string work keeps the frame interrupt, and a
-  line typed meanwhile arrives whole.
-- `make clearpool-acceptance` and `make binfre-acceptance` — the size `CLEAR`
-  sets and keeps, what each string costs in both pools, `Out of string space`.
-- `make readref-acceptance` and `make litref-acceptance` — `DATA` strings,
-  program literals and `A$=B$` use no string space; a direct-mode literal is
-  copied; `MID$` copies a string out of the program first.
-- `make string-acceptance` — the string functions and concatenation, and the
-  temporary-pool edge (depth 9 fits, depth 10 of that shape is error 16).
-- `make str-domain-acceptance` — the 0 to 255 argument rules.
-- `make kwsweep` — the everyday and error rows of every string keyword.
-- `make kwram` — the RAM-usage comparison.

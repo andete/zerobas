@@ -18,8 +18,8 @@ Two
 Error 8
 Ok
 color   auto    goto    list    run
---- GOSUB: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- GOSUB: zerobas zerobas_MSX1_EU
+Ok
 10 FOR I=1 TO 3:GOSUB 100:NEXT
 20 ON 2 GOSUB 200,300
 30 ON ERROR GOTO 400
@@ -36,6 +36,6 @@ Square of 2 is 4
 Square of 3 is 9
 Two
 Error 8
-ZB
+Ok
 color   auto    goto    list    run
 === GOSUB: PASS

@@ -18,30 +18,26 @@ connects a number to a disk file, the cassette, the screen or the printer;
 refuses what it cannot do with a specific error.
 
 How many channels exist is set by `MAXFILES`, 1 after start-up; each one
-reserves a block of memory at once, which `VARPTR(#n)` finds. The reference
-for disk files is the National CF-3300; for the cassette, the screen and the
-printer it is the Philips VG-8020, and where a device row was also run on the
-CF-3300 it agreed.
+reserves a block of memory at once, which `VARPTR(#n)` finds.
 
 ## How it works
 
 ### Channels and `MAXFILES`
 
 - **Channel numbers run from 1 to `MAXFILES`**; `MAXFILES=n` takes 0 to 15.
+  A disk file can only be `#1` to `#6`; above that it is `Bad file number` (52).
   A fraction is truncated (`MAXFILES=15.9` is 15); 16, a negative number or
   32767 is `Illegal function call` (5); outside −32768..32767 it is
   `Overflow` (6).
-- **The room is reserved at once**: each channel costs 267 bytes of `FRE(0)`
-  on both machines, opened or not, and `OPEN` itself costs nothing more
-  ([chancost-cf3300-characterization.md](../chancost-cf3300-characterization.md)
-  §2, §4). The string space (`FRE("")`) is not touched.
+- **The room is reserved at once**: each channel costs 267 bytes of `FRE(0)`,
+  opened or not, and `OPEN` itself costs nothing more. The string space (`FRE("")`) is not touched.
 - **Setting `MAXFILES` closes every file and clears the variables**, even to
   the same value; so does an accepted `CLEAR`.
 - **A `MAXFILES` that does not fit in memory** is `Out of memory`: the files are
   closed and the open `GOSUB`s and `FOR`s are gone, the count and the variables
-  stay as they were (`make memedge-acceptance`).
+  stay as they were.
 - **Channel 0 is not for programs**: `OPEN ... AS #0` is `Bad file number`
-  (52), and `CLOSE #0` does nothing. On the references it is the channel
+  (52), and `CLOSE #0` does nothing. It is the channel
   `LOAD` and `SAVE` use.
 
 ### Devices
@@ -60,10 +56,9 @@ CF-3300 it agreed.
   `CRT:` or `LPT:` channel for output.
 - **On a diskless machine** a name with no device is the cassette, and a
   drive name (`"A:X"`) is `Bad file name` (56).
-- **`"Q:X"`** is `Bad drive name` (62). The single-drive CF-3300 prompts for
-  a disk swap when drive B is addressed (measured with `DSKI$`), which is ruled
-  to be built (D-DSKIB, TIER 6, 2026-10-09); `OPEN "B:X"` is not measured.
-- **`"GRP:"`** is the graphics screen, for output (since 2026-10-12).
+- **`"B:X"`** on a machine with one drive asks for the other disk first ([disk](disk.md)). A drive that does not exist, such as `"Q:X"`, is
+  `Bad drive name` (62), or `Bad file name` (56) without a disk ROM.
+- **`"GRP:"`** is the graphics screen, for output.
   `PRINT #` draws each character's font glyph at the graphic cursor -- where
   the last `PSET`, `LINE`, `DRAW` or `PRINT #` left it -- in the foreground
   colour, setting each lit dot exactly as `PSET` would and leaving the
@@ -80,9 +75,7 @@ CF-3300 it agreed.
   `DEVICE` word in their header, in slot order; when none answers it is
   `Bad file name` (56). With a disk ROM a single letter is always a drive.
   How a cartridge is called for `OPEN`, `PRINT #`, `INPUT #`, `CLOSE`, `EOF`,
-  `LOAD` and `SAVE` is at the top of [`extdev.asm`](../../basic/extdev.asm);
-  the calls are the same on the VG-8020, the CF-3300 and zerobas
-  ([`devcart_probe.out`](../../evidence/devcart_probe.out)).
+  `LOAD` and `SAVE` is at the top of [`extdev.asm`](../../basic/extdev.asm).
 - The cassette is [cassette.md](cassette.md).
 
 ### Sequential and random access
@@ -107,8 +100,7 @@ into it. Records are numbered from 1.
 | `LOC(n)` | the file's size, unmoving | moves in whole 256-byte records | the record of the last `GET` or `PUT` |
 
 `LOF` is the full size (76800 after `PUT #1,300` at `LEN=256`). A random
-file's directory entry is written at `CLOSE`, not at each `PUT`, as on the
-CF-3300.
+file's directory entry is written at `CLOSE`, not at each `PUT`.
 
 ### What each device refuses
 
@@ -120,11 +112,11 @@ CF-3300.
 | `FIELD` | a sequential disk file: 61 | `LPT:`: 5 | 5 |
 | `INPUT$(n,#f)` | — | `LPT:`: 55 | output channel: 55; input channel reads |
 | `EOF`, `LOF` | see the table above | `CRT:`: 5 | `EOF` works on an input channel |
-| `OPEN` with `APPEND` or random | — | `LEN=` is `Syntax error` (2); `FOR APPEND` not measured | 56 `Bad file name` |
+| `OPEN` with `APPEND` or random | — | `LEN=` is `Syntax error` (2); `FOR APPEND` is `Bad file name` (56) | 56 `Bad file name` |
 
 A channel not open is 59 for all of these; past `MAXFILES`, 52; below 0 or
 above 255, 5. A `GRP:` channel: `INPUT #` and `LINE INPUT #` 52,
-`INPUT$` 55, `EOF`, `LOC` and `LOF` 5, as on the VG-8020.
+`INPUT$` 55, `EOF`, `LOC` and `LOF` 5.
 
 ### The channel block, through `VARPTR(#n)`
 
@@ -138,8 +130,7 @@ header, then the 256-byte record buffer, 265 bytes in all.
 | +6 | the position | the write position of a disk output or append channel; 0 for a disk input or random channel |
 | +9 | the record buffer | 256 bytes |
 
-On the CF-3300, +1..+2 of a disk channel point into the disk ROM's work area;
-the other header bytes are not part of the measured contract. The 2 bytes of
+For a disk file, +1 and +2 hold the address of its file control block in the disk ROM's work area. The 2 bytes of
 the 267 outside the block are a table of pointers to the blocks.
 
 ## Example
@@ -169,100 +160,22 @@ Error 52
 The header's mode byte reads 1 (input). Line 100 writes to a closed channel;
 line 105 asks for channel 2 while `MAXFILES` is 1.
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_files-and-devices.out`](../../evidence/kwdoc_files-and-devices.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_files-and-devices.out)).
 
 ## Differences from the reference
 
 - **The position byte of an input channel.** On the CF-3300, header +6 of a
-  disk input channel counts the bytes read, modulo 256; here it stays 0. Not
-  built: a write on every byte read, for a value only `PEEK` can see.
-- **Record number 4294967295** (D-RECBIG): `PUT #1,4294967295#` succeeds on
-  the CF-3300, whose free-space check wraps there; zerobas says `Disk full`.
-  Every other record number, 1 to 4294967295 and negative ones counted back
-  from 65536, agrees since 2026-11-04.
+  disk input channel counts the bytes read, modulo 256; here it stays 0. Only `PEEK` can see it.
+- **Record number 4294967295**: `PUT #1,4294967295#` is accepted on the CF-3300; here it is `Disk full`.
 
-## What we found, and how
+## In zerobas
 
-- **`OPEN "GRP:"` did not exist** (fixed 2026-10-12, D-OPENGRP): the name
-  was taken for a disk file. See [`OPEN`](../keywords/OPEN.md).
-- **`GET #` / `PUT #` without a record number used record 1** (fixed
-  2026-10-09, D-RECAUTO): the CF-3300 takes the record after the last one
-  read or written (`LOC` + 1), so three bare `PUT #1` at `LEN=8` make a
-  24-byte file; zerobas made an 8-byte file holding only the last record
-  ([`getput_run.out`](../../evidence/getput_run.out)).
-- **Channel 0 had no block, and the blocks sat the other way round** (fixed
-  2026-10-10, D-FCBSHAPE). Both references keep a block for channel 0 — the
-  one `LOAD` and `SAVE` use — at every `MAXFILES`, `0` included, and put the
-  2-byte pointer table *below* the blocks, so the top block stays put as
-  `MAXFILES` grows and `VARPTR(#1)` moves by 265
-  ([`fcb0_run.out`](../../evidence/fcb0_run.out)). zerobas now does both:
-  `VARPTR(#0)` is an address, and every program has 267 bytes less `FRE(0)`,
-  as on the references.
-- **The channel block was 306 bytes, then 265** (D-FCBSHAPE, 2026-09-30).
-  `PEEK`ing around `VARPTR(#n)` on both references showed the 9-byte header
-  and the pointer table; zerobas's 50 bytes of disk bookkeeping moved out of
-  the block ([spec-fcbshape.md](../spec-fcbshape.md)). Since 2026-10-08 `OPEN`
-  fills the header (D-FCBHDR, [`fcbhdr_after.out`](../../evidence/fcbhdr_after.out)).
-- **Two disk files at once did not work** — a second `OPEN` raised a spurious
-  `Syntax error` (fixed 2026-09-02, D-OPEN2FIX), two random files shared one
-  record buffer (fixed 2026-09-07, D-FIELDFIX), and switching channels inside
-  a loop wrote one buffer over another (fixed 2026-09-29, D-CHANSWITCH).
-- **Bad channel numbers were silent** (fixed 2026-07-31, D-BADFNUM): 63 of
-  the first 72 cases of a sweep over every channel statement were wrong
-  ([spec-basic-badfnum-channel-class.md](../spec-basic-badfnum-channel-class.md)).
-  The same day `MAXFILES=65536` stopped being taken silently as `MAXFILES=0`
-  (D-MFDOM, [spec-basic-maxfiles-domain.md](../spec-basic-maxfiles-domain.md)).
+The statements are in [basic/filestmt.asm](../../basic/filestmt.asm). They share one routine for a file's name ([basic/filename.asm](../../basic/filename.asm)) and one that opens a file of any kind
+([basic/fileopen.inc](../../basic/fileopen.inc)). For a disk file they call hooks, and the disk ROM does the work ([its pages](../../disk/docs/overview/file-channels.md)).
 
-## How zerobas does it
+`LOAD`, `MERGE` and `RUN` of a text file open it as file 0, and the prompt then takes its lines from there as if they were typed. `SAVE ,A` lists into file 0.
 
-`ex_open`, `ex_close`, `ex_maxfiles`, `ex_save`, `ex_load` and `ex_merge` are in
-[basic/filestmt.asm](../../basic/filestmt.asm). They share one routine for a file's name, `file_name`
-([basic/filename.asm](../../basic/filename.asm)), which gives the device as a number, and one that opens a file of any kind, `file_open`
-([basic/fileopen.inc](../../basic/fileopen.inc)). `SAVE`, `LOAD`, `MERGE` and `RUN "name"` use file 0: `SAVE` lists into it, and for the others the
-prompt takes its lines from it. Every statement checks a file's number the same way, `fch_check` (5, 59 or 52).
-`PRINT #` to `LPT:` or `CRT:` goes to the
-printer or the screen, `CAS:` to the tape, `GRP:` through the BIOS's
-[`GRPPRT`](../bios/GRPPRT.md), anything else is a disk name.
-
-Channel blocks are carved out of free memory when `MAXFILES` is set, 265 bytes
-each plus 2 bytes of table. That table is MS-BASIC's own: the word at `FILTAB`
-+ 2 × n is block n's address, filled again at every `CLEAR` and `MAXFILES`, as
-the CF-3300 fills it (since 2026-11-28; until then zerobas reserved it but left
-it stale). `ms_blk` finds a block, and `VARPTR(#n)`
-(`varptr_chan` in [basic/expr.asm](../../basic/expr.asm)) returns it.
-The block's first byte is the mode, 0 for a closed file, and the byte at +4 the
-device; `file_open` writes them, or the
-disk ROM does. While a statement works with a file, `PTRFIL` (`$F864`) holds the
-address of its block, and `PRINT` writes there. A record length and last record
-sit in fixed per-channel tables (`FCH_RECLENS`, `FCH_RECNOS` in
-[basic/sysvars.inc](../../basic/sysvars.inc)).
-
-Each disk channel has one 37-byte MSX-DOS file control block, in the place the
-CF-3300 keeps it: six slots, 62 bytes above the `HIMEM` the disk ROM sets at
-start-up ($DEB5, $DEDA, ... $DF6E; $E4CB, ... when CTRL is held at power-on, the
-one-drive start), the slot being the file number -- so a disk file opens only as
-`#1` to `#6`, and `#7` and up are `Bad file number` there too. The block's
-header points back at its file control block (bytes 1 and 2); while a file is
-written the clusters live in the file control block's own fields (the first at
-+26, the one being filled at +28, its place in the chain at +30, the directory
-entry's index at +25), and while one is read the block's byte 3 holds the one
-character read ahead and byte 6 the place of the last one fetched. Until
-2026-11-28 each channel had a 50-byte row of zerobas's own (`DSK_ENGTAB`, 750
-bytes under the text ceiling) with those values past the file control block;
-the measurements and the steps are in
-[todo/done/D-COPYSLOW.md](../../todo/done/D-COPYSLOW.md). Reading disk text (the
-line feed, a numeric item, `EOF`'s look-ahead) is `hk_chin` in
-[disk/fat.asm](../../disk/fat.asm), reached once per byte through `$FE8A` as
-on the CF-3300; the bytes are read 256 at a time into the block's record.
-Writing, appending and the "is this file already open" check are the disk
-ROM's too ([disk/kernel.asm](../../disk/kernel.asm)). Random records go through
-`ex_get` / `ex_put` in [basic/field.asm](../../basic/field.asm) (the channel
-checks) and the disk ROM's record engine (`hk_dget` in
-[disk/kernel.asm](../../disk/kernel.asm)), which keeps each channel's last
-record number for `LOC`; the CF-3300's bare `GET` / `PUT` use that number plus
-one.
+The tests are `make badfnum-acceptance fcbhdr-acceptance fcb0-acceptance dout-acceptance lof-acceptance loc-acceptance diskbasic-acceptance opengrp-acceptance devcart-acceptance clearclose-acceptance`.
 
 ## Related pages
 
@@ -270,19 +183,3 @@ one.
 — and the concept pages [cassette.md](cassette.md), [disk.md](disk.md),
 [memory-map.md](memory-map.md) and [errors.md](errors.md).
 - More keywords: [`RSET`](../keywords/RSET.md).
-
-## Tests that cover it
-
-- `make kwsweep` — every channel statement's everyday row and error rows.
-- `make chancost-characterize` — what `MAXFILES` costs, clears and accepts.
-- `make fcbhdr-acceptance` — the header bytes after `OPEN`, per device.
-- `make devcart-acceptance` — a cartridge's device against the VG-8020 and
-  the CF-3300, and which statements close open files.
-- `make opengrp-acceptance` — the `GRP:` device against the VG-8020.
-- `make fcb0-acceptance` — channel 0's block and the blocks' order.
-- `make badfnum-acceptance`, `make nohash-acceptance` — channel numbers.
-- `make dout-acceptance`, `lof-acceptance`, `loc-acceptance`,
-  `diskbasic-acceptance`, `putdir-acceptance` — disk files.
-- `make clearclose-acceptance`, `nodiskopen-acceptance`,
-  `casprdir-acceptance`, `eofcas-acceptance` — `CLEAR`, the diskless machine,
-  the cassette channel.

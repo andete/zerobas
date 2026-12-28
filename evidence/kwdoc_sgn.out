@@ -14,8 +14,8 @@ RUN
 Error 13
 Ok
 color   auto    goto    list    run
---- SGN: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- SGN: zerobas zerobas_MSX1_EU
+Ok
 10 PRINT SGN(-5);SGN(0);SGN(5)
 20 PRINT SGN(-2.5);SGN(2.5)
 30 PRINT SGN (7)
@@ -28,6 +28,6 @@ RUN
 -1  1
  1
 Error 13
-ZB
+Ok
 color   auto    goto    list    run
 === SGN: PASS

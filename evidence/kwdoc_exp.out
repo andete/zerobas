@@ -12,8 +12,8 @@ RUN
 Error 6
 Ok
 color   auto    goto    list    run
---- EXP: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- EXP: zerobas zerobas_MSX1_EU
+Ok
 10 PRINT EXP(0);INT(EXP(1)*1000)
 20 PRINT EXP(-1000)
 30 ON ERROR GOTO 60
@@ -24,6 +24,6 @@ RUN
  1  2718
  0
 Error 6
-ZB
+Ok
 color   auto    goto    list    run
 === EXP: PASS

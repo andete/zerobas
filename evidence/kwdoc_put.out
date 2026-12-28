@@ -16,8 +16,8 @@ RUN
 Error 5
 Ok
 color   auto    goto    list    run
---- PUT: zerobas C-BIOS_MSX1_EU_REPACK_DISK
-ZB
+--- PUT: zerobas zerobas_MSX1_EU_DISK
+Ok
 10 ON ERROR GOTO 100
 20 OPEN "N.DAT" AS #1 LEN=16
 30 FIELD #1,10 AS N$,6 AS P$
@@ -32,6 +32,6 @@ ZB
 RUN
  48  3
 Error 5
-ZB
+Ok
 color   auto    goto    list    run
 === PUT: PASS

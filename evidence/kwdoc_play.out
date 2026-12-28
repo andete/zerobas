@@ -16,8 +16,8 @@ RUN
 Error 5
 Ok
 color   auto    goto    list    run
---- PLAY: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- PLAY: zerobas zerobas_MSX1_EU
+Ok
 10 ON ERROR GOTO 100
 20 PLAY "T120O4L8CDEFG","O3L2C"
 30 FOR I=1 TO 9:NEXT
@@ -32,6 +32,6 @@ RUN
 -1 -1 -1  0
  0
 Error 5
-ZB
+Ok
 color   auto    goto    list    run
 === PLAY: PASS

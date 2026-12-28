@@ -39,7 +39,7 @@ each entry.
   stored as `SC`, the keyword `OR`, and `E` — on the VG-8020 too — so a name
   must not contain a keyword.
 - **A `.` is not part of a name when the program runs**: `B.5=7` is
-  `Syntax error` (error 2) on both machines.
+  `Syntax error` (error 2).
 - **A suffix is part of the variable's identity.** `A%`, `A!`, `A#` and `A$`
   are four different variables; while the default type is double, `A` and `A#`
   are the same one. Arrays have names of their own: `B` and `B(3)` do not
@@ -60,9 +60,7 @@ an integer. The rules, shared by all four statements (see
 
 The 26-letter table is the published work-area variable `DEFTBL` (`&HF6CA`),
 one byte per letter holding the type code (2, 3, 4 or 8 for integer, string,
-single, double); zerobas keeps the same bytes there as the VG-8020. zerobas
-resets every letter to double on `RUN`, `NEW` and `CLEAR`; whether each of
-those resets it on the reference is not recorded separately.
+single, double). `RUN`, `NEW`, `CLEAR` and typing a program line set every letter back to double.
 
 ### Storing a value
 
@@ -112,12 +110,12 @@ STREND (&HF6C6) -> free memory ...
   [`VARPTR`](../keywords/VARPTR.md) is therefore only good until the next new
   variable — the example shows it. Creating a variable can be `Out of memory`.
 - **An assignment creates its variable before it works out the value** — `LET`
-  (with or without the word) and `FOR` alike, on both machines: `X=FRE(0)`
+  (with or without the word) and `FOR` alike: `X=FRE(0)`
   with `X` new already counts X's entry, and an error in the right-hand side
   leaves the new variable behind, at 0. Merely *reading* a variable that does
-  not exist creates nothing (D-LETNEWFIRST, 2026-10-19).
+  not exist creates nothing.
 
-Inside the entries, on both machines:
+Inside the entries:
 
 | entry | bytes, in order |
 |---|---|
@@ -132,12 +130,12 @@ is the type of `A`.
 
 ### What clears variables
 
-| action | variables and arrays | `DEF` types (zerobas) | string-space size | `ERR` / `ERL` |
+| action | variables and arrays | `DEF` types | string-space size | `ERR` / `ERL` |
 |---|---|---|---|---|
 | `RUN` | cleared | reset to double | kept | kept |
 | `NEW` | cleared, with the program | reset to double | kept | kept |
 | `CLEAR` | cleared, `DEF FN` too | reset to double | set, or kept | kept |
-| typing a program line | cleared | kept | kept | not measured |
+| typing a program line | cleared | reset to double | kept | kept |
 | `ERASE A` | only the array `A` | kept | kept | kept |
 
 `RUN`, `NEW` and `CLEAR` also switch off `ON ERROR`; `RUN` and `CLEAR` reset
@@ -169,70 +167,20 @@ Error 9
 `A` and `A#` are one variable, so `A#=4` overwrites `A=1`; `ZQ7` is `ZQ9`.
 `B(10)` creates an array beside the simple variable `B`, with bound 10, so
 `B(11)` is error 9. Line 70 creates `Y`, which moves the array `C` up 11 bytes.
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_variables.out`](../../evidence/kwdoc_variables.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_variables.out)).
 
 ## Differences from the reference
 
 None known. The free memory and the addresses `VARPTR` returns are the VG-8020's too
 ([`freemem_probe.out`](../../evidence/freemem_probe.out)).
 
-## What we found, and how
+## In zerobas
 
-- **The table has the VG-8020's bytes since December 2026.** Before that an entry
-  began with the name, a string's type was 1 and an array kept its highest
-  subscripts, first dimension first. 57 programs that make, use and erase
-  variables print the table with `PEEK` on both machines
-  ([recorded answers](../../evidence/vartab_run.out), `make vartab-acceptance`).
-- **One reserve gives both of the VG-8020's out-of-memory edges.** A new variable
-  or array must end 110 bytes or more below the stack. That one rule puts `DIM`
-  as a statement and an array made in the middle of a nested expression on the
-  reference's edge to the byte ([edges](../../evidence/dimedge2_run.out)).
-- **Variables used to live in a fixed 128-byte pool.** In July 2026 they moved
-  into the one block after the program, as on MSX
-  ([spec-basic-arrays-slice4b-scalar-reloc.md](../spec-basic-arrays-slice4b-scalar-reloc.md)).
-- **Typed variables and the `DEF` statements arrived on 2026-07-12**; before
-  they shipped, the tests and a review found a `DEFINT` loop or `READ` variable
-  stored as one type and read as another, and a range fill that overwrote
-  about 177 bytes of work area
-  ([spec-basic-float-core.md](../archive/spec-basic-float-core.md) §11).
-- **`DEFSTR` on a loop variable corrupted memory** (fixed 2026-08-01,
-  D-DEFSTR); since then the type table holds the same bytes as the
-  reference's ([spec-basic-deftbl-strcode.md](../spec-basic-deftbl-strcode.md)).
-- **A `.` and a space behave differently inside names**, and both were
-  measured before anything was changed: the tokeniser keeps `B.5` as a name but
-  running it is `Syntax error` on both references (D-NAMDOT, 2026-08-01), while
-  a space inside a name is simply skipped (D-NAMSPC, 2026-08-08,
-  [spec-basic-namspc.md](../spec-basic-namspc.md)).
-- **Arrays had a four-dimension limit and the wrong size error** (fixed
-  2026-07-29, D-ARR-C and D-ARR-B): the reference has no dimension limit, and
-  its size limit is 65535 bytes of elements
-  ([arrdim-vg8020-characterization.md](../arrdim-vg8020-characterization.md)).
-- **The pointer chain was published on 2026-09-25** (D-ADDR29): `VARTAB`,
-  `ARYTAB` and `STREND` read the same on both machines in all nine measured
-  states ([readings](../../evidence/ptrchain_after.out)). `ARYTAB` alone had
-  been refused on 2026-08-01: a program computes array space as
-  `STREND-ARYTAB`, and half a chain gives a confident wrong answer
-  ([spec-basic-addr29.md](../spec-basic-addr29.md)).
+Names are read by `var_name_key` in [basic/vars.asm](../../basic/vars.asm). [basic/varwalk.inc](../../basic/varwalk.inc) finds a variable and
+[basic/varfind.asm](../../basic/varfind.asm) makes a new one; arrays are in [basic/arrays.asm](../../basic/arrays.asm). The arguments of a running `FN` are found first, so they hide a variable
+of the same name.
 
-## How zerobas does it
-
-`var_name_key` in [basic/vars.asm](../../basic/vars.asm) reads a name into a
-two-character key and resolves its type from the suffix or `deftbl_lookup`;
-`is_ident_cont` skips spaces inside a name. One search,
-[basic/varwalk.inc](../../basic/varwalk.inc), finds simple variables, arrays and
-the arguments of a running `FN` call, which hide a variable of the same name and
-type. [basic/varfind.asm](../../basic/varfind.asm) holds the callers and `var_room`,
-the one routine that opens a hole in the table or raises `Out of memory`: a new
-simple variable opens it at `ARYTAB`, a new array at `STREND`. A subscript list is
-evaluated by `ary_parse_call` ([basic/arrays.asm](../../basic/arrays.asm)) and turned
-into an element's address by `ary_apply` ([basic/files.asm](../../basic/files.asm)): one
-multiplication per dimension, last dimension first.
-`vars_reset` in [basic/arrays.asm](../../basic/arrays.asm) re-anchors the block
-after `RUN`, `NEW`, `CLEAR`, `MAXFILES` and a program edit and writes `VARTAB`;
-`STREND` is written wherever the array block's end moves; `clear_vars` resets
-the type table, which `ex_deftype` ([basic/usr.asm](../../basic/usr.asm)) fills.
+`make vartab-acceptance` compares every byte of the table for 57 programs. The other tests are `make float-acceptance array-acceptance arrdim-acceptance namspc-acceptance`.
 
 ## Related pages
 
@@ -246,15 +194,3 @@ the type table, which `ex_deftype` ([basic/usr.asm](../../basic/usr.asm)) fills.
   [`READ`](../keywords/READ.md), [`INPUT`](../keywords/INPUT.md).
 - Concepts: [numbers.md](numbers.md), [strings-and-string-space.md](strings-and-string-space.md),
   [memory-map.md](memory-map.md), [program-text.md](program-text.md).
-
-## Tests that cover it
-
-- `make float-acceptance` — typed variables, suffixes, store conversion and the
-  `DEF` type rules.
-- `make vartab-acceptance` — every byte of the table, for 57 programs.
-- `make array-acceptance` — arrays, auto-`DIM`, `ERASE`, `VARPTR` of elements,
-  and a program edit clearing simple variables.
-- `make arrdim-acceptance` — the array size limit and the number of dimensions.
-- `make namspc-acceptance`, `make lnblank-acceptance` — spaces and dots in names.
-- `make kwsweep` and `make kwram` — the everyday and error rows of `LET`, `DIM`,
-  `ERASE`, the `DEF` statements and `VARPTR`, and the RAM-usage comparison.

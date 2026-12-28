@@ -14,8 +14,8 @@ Error 9
 Error 10
 Ok
 color   auto    goto    list    run
---- DIM: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- DIM: zerobas zerobas_MSX1_EU
+Ok
 10 DIM A(3),B$(2,1)
 20 FOR I=0 TO 3:A(I)=I*I:NEXT
 30 B$(2,1)="HI"
@@ -28,6 +28,6 @@ RUN
  9 HI
 Error 9
 Error 10
-ZB
+Ok
 color   auto    goto    list    run
 === DIM: PASS

@@ -18,8 +18,8 @@ RUN
 N       TXT 5 821 705
 Ok
 color   auto    goto    list    run
---- disk: zerobas C-BIOS_MSX1_EU_REPACK_DISK
-ZB
+--- disk: zerobas zerobas_MSX1_EU_DISK
+Ok
 10 A$=DSKI$(0,0)
 20 B=PEEK(&HF351)+256*PEEK(&HF352)
 30 PRINT PEEK(B+13);PEEK(B+17);
@@ -36,6 +36,6 @@ RUN
  2  112  3 F9
  3  240  255
 N       TXT 5 821 705
-ZB
+Ok
 color   auto    goto    list    run
 === disk: PASS

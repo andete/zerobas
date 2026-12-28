@@ -13,8 +13,8 @@ RUN
 Error 5
 Ok
 color   auto    goto    list    run
---- STRIG: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- STRIG: zerobas zerobas_MSX1_EU
+Ok
 10 ON ERROR GOTO 70
 20 FOR I=0 TO 4:PRINT STRIG(I);:NEXT
 30 PRINT
@@ -26,6 +26,6 @@ RUN
  0  0  0  0  0
  0
 Error 5
-ZB
+Ok
 color   auto    goto    list    run
 === STRIG: PASS

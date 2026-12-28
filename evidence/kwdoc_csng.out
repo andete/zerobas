@@ -15,8 +15,8 @@ RUN
 Error 13
 Ok
 color   auto    goto    list    run
---- CSNG: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- CSNG: zerobas zerobas_MSX1_EU
+Ok
 10 ON ERROR GOTO 80
 20 A#=1.23456789#
 30 PRINT A#;CSNG(A#)
@@ -30,6 +30,6 @@ RUN
  .66666666666667
  .666667
 Error 13
-ZB
+Ok
 color   auto    goto    list    run
 === CSNG: PASS

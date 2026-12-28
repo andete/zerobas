@@ -5,91 +5,85 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CHPUT` ($00A2) — write one character to the screen
 
-> **Spec:** FINAL (2026-11-17) on its core — five measurement rounds, four fresh-review passes; the
-> last two found nothing contradicting the data. Joost: "Fix, round 5, FINAL" without a fifth pass.
-> The behaviour is stated as EXECUTABLE RULES, checked against every measured case. Coverage is
-> field-level: every recorded output (cursor, cells, A, LINTTB entries) is read by a rule's check.
-> The items in "Open" stay assumed. Measured on the Philips
-> VG-8020 (the main-BIOS reference) by calling CHPUT directly, in SCREEN 0 at width 40; the cursor
-> results agree with an earlier reading on the Panasonic CF-3300 through its BDOS.
+`CHPUT` writes the character in A at the cursor and moves the cursor on. Control codes and escape sequences move the cursor or edit the
+screen instead. `PRINT` and the MSX-DOS console both end up here.
 
-## Summary
+```
+        LD   A,'H'
+        CALL $00A2      ; prints H
+```
 
-`CHPUT` writes the character in A to the text screen at the cursor and moves the cursor on. For a
-control code or an escape sequence it moves the cursor or edits the screen instead. `PRINT` and
-the MSX-DOS console both end up here.
+| | |
+|---|---|
+| **In** | A: the character |
+| **Out** | nothing; A keeps its value. We have not measured the other registers and the flags |
+| **Uses** | `CSRX` and `CSRY`, the cursor's column and row, counted from 1; `LINTTB`, which rows continue on the next one |
 
-zerobas behaves the same in every measured case.
+## Control codes
 
-## The specification
+| Code | What it does |
+|---|---|
+| 1 | the next character is a graphic one: see [below](#graphic-characters) |
+| 8, 29 | cursor left; from column 1 to the end of the row above, but not past the top left |
+| 9 | TAB: writes spaces up to column 9, 17, 25 or 33. After column 32 it fills the row and goes to the next one |
+| 10, 31 | cursor down. On the last row 10 scrolls the screen, 31 does nothing |
+| 11 | cursor to the top left |
+| 12 | clears the screen, cursor to the top left |
+| 13 | cursor to column 1 |
+| 27 | starts an escape sequence |
+| 28 | cursor right; from the last column to the next row, but not past the last row |
+| 30 | cursor up, not past row 1 |
+| 127 | as 8, and blanks the character there |
 
-Reference: the Philips VG-8020's main BIOS. Second: the Panasonic CF-3300's. Ours: the C-BIOS
-repack's CHPUT (the `cbios-repack` patches). The region's shared facts (the screen, the cursor
-cells) are on [the screen editor page](../concepts/screen-editor.md).
+The other codes below 32 show nothing. A character written in the last column moves the cursor to the next row, and on the last row that scrolls
+the screen. With the function keys shown, the last row is 23 instead of 24, and none of this touches the key row, except that clearing the screen draws it again.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-(`probes/bios/spec/chput_rules.py`, run by `tools/spec_rules.py`; [docs/spec-method.md](../spec-method.md)
-§3a) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Escape sequences
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+Send 27, then:
 
-**Re-runs (2026-11-18).** The rules read zerobas's side of each probe below re-run, unchanged, on the 2026-11-18 build: [`XCH_fix4.out`](../../evidence/XCH_fix4.out), [`XCH2_fix4.out`](../../evidence/XCH2_fix4.out), [`XCH3_fix4.out`](../../evidence/XCH3_fix4.out), [`XCH4_fix4.out`](../../evidence/XCH4_fix4.out), [`XCH5_fix4.out`](../../evidence/XCH5_fix4.out). The runs cited below are the ones the rules were written from; the reference's side is the same machine and setup.
+| | What it does |
+|---|---|
+| `A` `B` `C` `D` | cursor up, down, right, left; it stops at the edge of the screen |
+| `H` | cursor to the top left |
+| `Y` row column | cursor to a position; 32 is added to both, so `ESC Y 32 32` is the top left. Anything outside the screen becomes the last row or column |
+| `E` or `j` | clears the screen, cursor to the top left |
+| `J`, `K` | erases from the cursor to the end of the screen, to the end of the row |
+| `l` | erases the whole row; the cursor stays |
+| `L`, `M` | inserts a row, deletes the row; cursor to column 1 |
+| `x4`, `y4` | sets `$FCAA`, the cursor's shape, to 0 (block), to 1 (underline) |
+| `x5`, `y5` | sets `CSRSW` (`$FCA9`) to 0 (cursor off), to 1 (cursor on) |
 
-**Evidence.**
-- **[XCH n]**: case `n` of the XCHPUT matrix, [`evidence/XCH_table.out`](../../evidence/XCH_table.out)
-  (program `probes/bios/spec/xchput.asm`; raw run [`evidence/XCH_run1.out`](../../evidence/XCH_run1.out)).
-  The byte is sent alone (cases 0–255), after ESC (256–511), or after the graphic prefix
-  (512–767). Each case starts on a `Q` between `P` and `R`, at row 11, column 21.
-- **[X2 Gn.i]**: case `i` of group `n` of the round-2 rung XCHPUT2,
-  [`evidence/XCH2_table.out`](../../evidence/XCH2_table.out) (each group's setup is in
-  `probes/bios/spec/xchput2.asm`'s header; raw run [`evidence/XCH2_run1.out`](../../evidence/XCH2_run1.out)).
-  The groups:
-  - G1: TAB from every column;
-  - G2: the screen's corners, key line off and on;
-  - G3: ESC or the prefix, then a control code, then `A`;
-  - G4: the line and screen edits on a full screen;
-  - G5: every byte as `ESC Y`'s parameters;
-  - G6: every byte after `ESC x` / `ESC y`.
-- **[X3 Gn.i]**: case `i` of group `n` of round 3, XCHPUT3 (`probes/bios/spec/xchput3.asm`'s header;
-  raw run [`evidence/XCH3_run2.out`](../../evidence/XCH3_run2.out)). The groups:
-  - G1: byte 1 inside `ESC Y`, the cursor after every byte;
-  - G2: every `ESC x` / `ESC y` from both cursor cells set / clear;
-  - G3: DEL / BS / 29 wrapping onto a row's end;
-  - G4: `ESC A`–`D` at the corners, key line off and on;
-  - G5: the line edits with the key line on;
-  - G6: the A after an ESC / prefix call.
+Any other character ends the sequence and shows nothing.
 
-  Run 1 ([`evidence/XCH3_run1.out`](../../evidence/XCH3_run1.out)) is NOT used: it left the cursor
-  display on, so the cell under the cursor read 255.
-- **[X4 Gn.i]**: case `i` of group `n` of round 4, XCHPUT4 (`probes/bios/spec/xchput4.asm`'s header;
-  raw run [`evidence/XCH4_run1.out`](../../evidence/XCH4_run1.out)). It has a NEUTRAL setup: the
-  markers are written to VRAM directly, the cursor cells set directly, and no CHPUT or `ESC Y` is used
-  to place anything. The groups:
-  - G1: 14 sequences from 10 starts, key line off and on, including starts ON the key row;
-  - G2: the edits, key line off and on;
-  - G3: the separating cases.
+## Graphic characters
 
-  Round 4 RETIRES round 2's G2 / G4 and round 3's G4 / G5 from the rules. Their setup placed the
-  cursor with `ESC Y`, so with the key line on the two machines started in different places, and the
-  differences were the setup's. Those runs stay on file as evidence.
-- **[X5 Gn.i]**: round 5, XCHPUT5. Its case list is GENERATED from `probes/bios/spec/xchput5_cases.py`,
-  which documents the setup flags, the record kinds and every group, and also decodes the run, so the
-  probe's layout and the rules' reading of it cannot drift. Raw run:
-  [`evidence/XCH5_run1.out`](../../evidence/XCH5_run1.out). The groups:
-  - G1: ESC then every byte, then `A`;
-  - G2: every control code, then `A`;
-  - G3: `ESC y` from both cursor cells set, `ESC x` from both clear;
-  - G4: pending state across the prefix;
-  - G5: the key row marked with the probe's own bytes;
-  - G6: the edits from other positions and on continued rows;
-  - G7: TAB from columns 33–39 on the last row.
-- **[XM n]**: the CF-3300 reading through its BDOS, [`evidence/XM_table.out`](../../evidence/XM_table.out).
-- **[A]**: assumed, NOT measured.
+The characters 0 to 31 share their codes with the control codes. To print one, send 1 and then its code plus 64: 1 and 65 give character 1.
+Any other printable character behind the 1 is printed as itself, and a control code does its own work.
 
-Units: CSRX / CSRY are the BIOS's 1-based cursor cells. "The last text row" is row 24, or row 23
-when the function-key line is shown.
+The 1 also works in the middle of an escape sequence: `ESC Y` keeps waiting for its row while a graphic character is printed.
+
+## Differences from the reference
+
+None found. The comparison covers every byte, alone and behind 27 and 1, and the edges of the screen, at width 40: 24,276 values on a Philips VG-8020.
+MSX2, MSX2+ and turbo R do the same.
+
+`CHPUT` also keeps `TTYPOS` (`$F661`), the cursor's column counted from 0, on MSX1 to turbo R ([measured](../../evidence/ttypos_probe.out)).
+
+## Not measured
+
+- Widths other than 40, and the graphic screen modes.
+- `CSRX` and `CSRY` outside the screen when `CHPUT` is called.
+- Editing with the function keys shown from rows other than 11, and `J` or `K` with a row below that continues.
+- The hook `H.CHPU`, the interrupts, how the cursor is drawn, and the sound of code 7.
+
+## How it was measured
+
+> **Spec:** FINAL (2026-11-17)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas. `make` runs them again on zerobas in every gate ([spec_live.py](../../tools/spec_live.py)).
+On MSX2, MSX2+ and turbo R every rule holds as well ([runs](../../evidence/AE_m1on2/xchput.out), [turbo R](../../evidence/AE_trall/xchput.out)).
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/chput_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/chput_rules.py --write` -->
@@ -212,42 +206,57 @@ Declared NOT evidence (1 cases: XCH 333): cells — ESC M pulls up the NEXT row,
 
 <!-- RULES END -->
 
-## Differences from the reference
+### The runs
 
-None measured: every rule holds on zerobas.
+- **[XCH n]**: case `n` of the XCHPUT matrix, [`evidence/XCH_table.out`](../../evidence/XCH_table.out)
+  (program `probes/bios/spec/xchput.asm`; raw run [`evidence/XCH_run1.out`](../../evidence/XCH_run1.out)).
+  The byte is sent alone (cases 0–255), after ESC (256–511), or after the graphic prefix
+  (512–767). Each case starts on a `Q` between `P` and `R`, at row 11, column 21.
+- **[X2 Gn.i]**: case `i` of group `n` of the round-2 rung XCHPUT2,
+  [`evidence/XCH2_table.out`](../../evidence/XCH2_table.out) (each group's setup is in
+  `probes/bios/spec/xchput2.asm`'s header; raw run [`evidence/XCH2_run1.out`](../../evidence/XCH2_run1.out)).
+  The groups:
+  - G1: TAB from every column;
+  - G2: the screen's corners, key line off and on;
+  - G3: ESC or the prefix, then a control code, then `A`;
+  - G4: the line and screen edits on a full screen;
+  - G5: every byte as `ESC Y`'s parameters;
+  - G6: every byte after `ESC x` / `ESC y`.
+- **[X3 Gn.i]**: case `i` of group `n` of round 3, XCHPUT3 (`probes/bios/spec/xchput3.asm`'s header;
+  raw run [`evidence/XCH3_run2.out`](../../evidence/XCH3_run2.out)). The groups:
+  - G1: byte 1 inside `ESC Y`, the cursor after every byte;
+  - G2: every `ESC x` / `ESC y` from both cursor cells set / clear;
+  - G3: DEL / BS / 29 wrapping onto a row's end;
+  - G4: `ESC A`–`D` at the corners, key line off and on;
+  - G5: the line edits with the key line on;
+  - G6: the A after an ESC / prefix call.
 
-CHPUT also keeps `TTYPOS` ($F661): after every character it is CSRX - 1, the cursor's column counted from 0, on five
-machines from MSX1 to turbo R and on zerobas and its C-BIOS builds ([ttypos_probe.py](../../evidence/ttypos_probe.py),
-[ttypos_probe.out](../../evidence/ttypos_probe.out)).
+  Run 1 ([`evidence/XCH3_run1.out`](../../evidence/XCH3_run1.out)) is NOT used: it left the cursor
+  display on, so the cell under the cursor read 255.
+- **[X4 Gn.i]**: case `i` of group `n` of round 4, XCHPUT4 (`probes/bios/spec/xchput4.asm`'s header;
+  raw run [`evidence/XCH4_run1.out`](../../evidence/XCH4_run1.out)). It has a NEUTRAL setup: the
+  markers are written to VRAM directly, the cursor cells set directly, and no CHPUT or `ESC Y` is used
+  to place anything. The groups:
+  - G1: 14 sequences from 10 starts, key line off and on, including starts ON the key row;
+  - G2: the edits, key line off and on;
+  - G3: the separating cases.
 
-## On later generations (MSX2, MSX2+)
+  Round 4 RETIRES round 2's G2 / G4 and round 3's G4 / G5 from the rules. Their setup placed the
+  cursor with `ESC Y`, so with the key line on the two machines started in different places, and the
+  differences were the setup's. Those runs stay on file as evidence.
+- **[X5 Gn.i]**: round 5, XCHPUT5. Its case list is GENERATED from `probes/bios/spec/xchput5_cases.py`,
+  which documents the setup flags, the record kinds and every group, and also decodes the run, so the
+  probe's layout and the rules' reading of it cannot drift. Raw run:
+  [`evidence/XCH5_run1.out`](../../evidence/XCH5_run1.out). The groups:
+  - G1: ESC then every byte, then `A`;
+  - G2: every control code, then `A`;
+  - G3: `ESC y` from both cursor cells set, `ESC x` from both clear;
+  - G4: pending state across the prefix;
+  - G5: the key row marked with the probe's own bytes;
+  - G6: the edits from other positions and on continued rows;
+  - G7: TAB from columns 33–39 on the last row.
+- **[XM n]**: the CF-3300 reading through its BDOS, [`evidence/XM_table.out`](../../evidence/XM_table.out).
+- **[A]**: assumed, NOT measured.
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+): this page's probes through `probes/bios/biosl_run.py --row msx2all` -- [evidence/AE_m1on2/xchput.out](../../evidence/AE_m1on2/xchput.out), [evidence/AE_m1on2/xchput2.out](../../evidence/AE_m1on2/xchput2.out), [evidence/AE_m1on2/xchput3.out](../../evidence/AE_m1on2/xchput3.out), [evidence/AE_m1on2/xchput4.out](../../evidence/AE_m1on2/xchput4.out), [evidence/AE_m1on2/xchput5.out](../../evidence/AE_m1on2/xchput5.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
-
-| rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
-|---|---|---|
-| every rule | holds [M] | holds [M] |
-
-**[A]** The probes read name-table codes and cursor cells, not glyph patterns: the JP / EU character sets, which differ between these machines, are out of their view.
-
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the VG-8020 and the FS-A1WSX, on both models: every rule holds as above [M] ([AE_trall/xchput.out](../../evidence/AE_trall/xchput.out), [AE_trall/xchput2.out](../../evidence/AE_trall/xchput2.out), [AE_trall/xchput3.out](../../evidence/AE_trall/xchput3.out), [AE_trall/xchput4.out](../../evidence/AE_trall/xchput4.out), [AE_trall/xchput5.out](../../evidence/AE_trall/xchput5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
-
-## Open (not measured)
-
-- **[A]** CSRX / CSRY out of range ON ENTRY (0, past LINLEN, past row 24): a program can poke them;
-  unmeasured.
-- **[A]** The edits with the key line on from positions other than row 11, and `ESC J` / `ESC K` with
-  a continued row below the cursor's.
-- **[A]** The other registers and the flags.
-- **[A]** What the VG-8020's LINTTB values MEAN (24 … 1 after a clear, $AF on a blanked or inserted row,
-  $FB on the last text row after `ESC L`, 0 on a continued row): the rules state the values, not why.
-- **[A]** Other widths (32, 37, 80) and the graphic modes.
-- **[A]** Whether CHPUT goes through the hook H.CHPU ($FDA4), and with interrupts in which state;
-  the cursor block's drawing; whether BEL sounds.
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate): every rule above, run live on zerobas against these cases' measured reference values. It fails if a rule fails that *Differences from the reference* does not name, or a named one holds ([docs/spec-method.md](../spec-method.md) §8).
-
-Also `biosl-acceptance` rung b1text (L3 in tools/bios_levels.py) and the suites `tools/entry_table.py --bios` lists. Which of those older rows the matrix makes redundant is the audit's next step: a row is retired only with mutation evidence.
-
+Units: CSRX / CSRY are the BIOS's 1-based cursor cells. "The last text row" is row 24, or row 23
+when the function-key line is shown.

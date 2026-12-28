@@ -19,8 +19,8 @@ Error 59
 Error 61
 Ok
 color   auto    goto    list    run
---- EOF: zerobas C-BIOS_MSX1_EU_REPACK_DISK
-ZB
+--- EOF: zerobas zerobas_MSX1_EU_DISK
+Ok
 10 OPEN "E.TXT" FOR OUTPUT AS #1
 20 PRINT #1,"L1":PRINT #1,"L2"
 30 CLOSE #1
@@ -38,6 +38,6 @@ L1 0
 L2-1
 Error 59
 Error 61
-ZB
+Ok
 color   auto    goto    list    run
 === EOF: PASS

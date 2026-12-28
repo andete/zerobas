@@ -9,8 +9,8 @@ and the specification).
 
 The entry list is tools/entry_table.py's BIOS (the same denominator as docs/tier-status.md), the
 level is tools/bios_levels.py's. A page's state comes from its own `> **Spec:** <STATE>` line
-(none / DRAFT n / REVIEWED n / FINAL); its open count is the number of `[A]` (assumed, not
-measured) tags on it. Every entry must have a REGION here: a new BIOS row without one refuses,
+(none / DRAFT n / REVIEWED n / FINAL); its open count is the number of points under its "Not
+measured" heading, or, on a page without that heading, of its `[A]` (assumed, not measured) tags. Every entry must have a REGION here: a new BIOS row without one refuses,
 so the index cannot quietly lose a call.
 
     python3 tools/bios_spec_index.py            -- print the index
@@ -78,8 +78,16 @@ def page_items(name):
     return seen
 
 
+def open_points(text):
+    """how many points a page leaves unmeasured"""
+    m = re.search(r"^## Not measured\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    if m:
+        return len(re.findall(r"^- ", m.group(1), re.M))
+    return text.count("[A]")
+
+
 def page_state(name):
-    """(state, open [A] count, relative link) for a call's page, or ("none", None, None)."""
+    """(state, open-point count, relative link) for a call's page, or ("none", None, None)."""
     path = os.path.join(PAGES, f"{name}.md")
     if not os.path.exists(path):
         return "none", None, None
@@ -88,7 +96,7 @@ def page_state(name):
     if not m:
         sys.exit(f"FAIL: docs/bios/{name}.md has no `> **Spec:** <FINAL | REVIEWED n | DRAFT n>` "
                  f"line (docs/spec-method.md)")
-    return m.group(1), text.count("[A]"), f"{name}.md"
+    return m.group(1), open_points(text), f"{name}.md"
 
 
 def rows():

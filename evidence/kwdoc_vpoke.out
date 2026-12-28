@@ -15,8 +15,8 @@ Error 5
  7
 Ok
 color   auto    goto    list    run
---- VPOKE: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- VPOKE: zerobas zerobas_MSX1_EU
+Ok
 10 VPOKE 16383,7
 20 PRINT VPEEK(16383)
 30 ON ERROR GOTO 80
@@ -30,6 +30,6 @@ RUN
 Error 5
 Error 5
  7
-ZB
+Ok
 color   auto    goto    list    run
 === VPOKE: PASS

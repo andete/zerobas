@@ -3,122 +3,67 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# The interpreter entries — BASIC's helpers in the BIOS table
+# BASIC's helpers in the BIOS table
 
-> **Status (2026-11-18):** the shared facts of the interpreter region's four BIOS calls (SYNCHR,
-> CHRGTR, DCOMPR, GETYPR). Each call's state, and the differences its page names, are in the
-> generated [BIOS index](../bios/index.md), never repeated here. Speed is deliberately left out of
-> these docs until on-par speed is established.
+Four BIOS calls are not about the hardware. They are small helpers of the BASIC interpreter, published so that a cartridge with its own `CALL` statements can read
+BASIC text and values as BASIC does. Each can be called with a one-byte `RST`.
 
-## Summary
+| Call | `RST` | Does |
+|---|---|---|
+| [`SYNCHR`](../bios/SYNCHR.md) | `RST $08` | checks that the next character is the expected one, else `Syntax error` |
+| [`CHRGTR`](../bios/CHRGTR.md) | `RST $10` | goes to the next character of the text |
+| [`DCOMPR`](../bios/DCOMPR.md) | `RST $20` | compares HL with DE, without sign |
+| [`GETYPR`](../bios/GETYPR.md) | `RST $28` | the type of the current value |
 
-Four entries of the BIOS table are not about the hardware: they are the BASIC interpreter's own
-small helpers, published so that an extension (a disk ROM, a cartridge adding `CALL` statements)
-can parse BASIC text and look at values the way the interpreter does. Each has a one-byte form,
-an `RST`:
+## Reading the text
 
-| call | address | `RST` | does |
-|---|---|---|---|
-| [SYNCHR](../bios/SYNCHR.md) | $0008 | `RST 08h` | check the next character is the expected one, else Syntax error |
-| [CHRGTR](../bios/CHRGTR.md) | $0010 | `RST 10h` | step to the next character of the text |
-| [DCOMPR](../bios/DCOMPR.md) | $0020 | `RST 20h` | compare HL with DE, unsigned |
-| [GETYPR](../bios/GETYPR.md) | $0028 | `RST 28h` | the type of the value in DAC |
+HL points into a program line [as BASIC stores it](program-text.md), with keywords as tokens. `CHRGTR` goes to the next character, skipping blanks, and returns
+it in A. Z is set at the end of a statement (0 or `:`), the carry on a digit.
 
-DCOMPR and GETYPR agree with the reference in every measured case, and SYNCHR in its own; CHRGTR
-differs in how it skips and in the numeric-constant tokens (below), and SYNCHR inherits that
-where it goes on as CHRGTR.
+A number in a program is a token from `$0B` to `$1F` and its value. The original ROMs read the whole number at once:
 
-## How it works
+| Address | Name | Holds after a number |
+|---|---|---|
+| `$F666` | `CONTXT` | the address of the text behind it |
+| `$F668` | `CONSAV` | the token |
+| `$F669` | `CONTYP` | the type: 2 integer, 4 single, 8 double |
+| `$F66A` | `CONLO` | the value |
 
-Every statement below carries its source:
-- **[P]** the published interface, the MSX2 Technical Handbook (rated in
-  [allowed-sources.md](../allowed-sources.md));
-- **[M]** measured by this project (the per-call pages);
-- **[A]** not yet established.
+HL is then `$46E6`, which is no text address, and the next `CHRGTR` goes on behind the number. **zerobas does not do this yet**: it returns the token as an ordinary character.
 
-### The text pointer
+`SYNCHR` compares the character at HL with the byte behind the call, and then goes on as `CHRGTR`. When they differ it does not return; BASIC stops with `Syntax error`.
 
-SYNCHR and CHRGTR work on BASIC text, the tokenised form a program line is stored in
-([program text](program-text.md)), with HL pointing into it [P]. CHRGTR returns the next
-character in A, Z set at the end of a statement (00 or `:`) and the carry on a digit [P]. On the
-reference it also skips a space, a TAB and an LF [M].
+## The current value
 
-### Numeric constants in the text
+BASIC keeps the value it is working on in `DAC` (`$F7F6`) and its type in `VALTYP` (`$F663`): 2 integer, 3 string, 4 single, 8 double. `GETYPR` returns the type less 3 in A, and in the flags:
+S for an integer, Z for a string, carry for a single, no carry for a double.
 
-A number in a program line is stored as a token ($0B–$1F) followed by its value. On the
-reference, CHRGTR decodes such a token into work-area cells [M] ([CHRGTR](../bios/CHRGTR.md)):
+## What a cartridge's `CALL` statement is given
 
-| cell | holds |
+BASIC looks for the cartridge that knows the name and calls the routine in its header with:
+
+| Register | Holds |
 |---|---|
-| CONTXT ($F666) | the text address after the constant |
-| CONSAV ($F668) | the token |
-| CONTYP ($F669) | the type: 2 integer, 4 single, 8 double |
-| CONLO ($F66A…) | the value |
-
-HL then holds $46E6, not a text pointer, and the next CHRGTR from there returns the text after the
-constant, so a caller stepping through the text treats the constant as one character [M].
-
-### Value types
-
-The interpreter keeps the current value in DAC and its type in **VALTYP** ($F663): 2 integer,
-3 string, 4 single, 8 double [P]. GETYPR returns A = VALTYP − 3 with the flags telling the four
-apart (S integer, Z string, carry single, no carry double) and changes nothing else [M].
-
-### Errors
-
-SYNCHR, on a mismatch, raises Syntax error and does not return: the error hook H.ERRO ($FFB1) is
-called with E = 2 [M]. Error codes are on the [errors](errors.md) page.
-
-### What a cartridge's `CALL` statement is given
-
-BASIC finds the cartridge that knows the name and calls its STATEMENT routine with [M]:
-
-| register | holds |
-|---|---|
-| HL | the text behind the name, spaces skipped |
-| A and the flags | the character there, as CHRGTR gives them: Z at a `:` or the line's end |
+| HL | the text behind the name, blanks skipped |
+| A and the flags | the character there, as from `CHRGTR` |
 | DE | the address of the routine itself |
-| BC | the slot: B = 0, C = the primary slot of a cartridge in slot 1 or 2 |
+| BC | the slot: B = 0, C = the primary slot, for a cartridge in slot 1 or 2 |
 
-At least one commercial cartridge counts on BC. Before a line typed at the prompt runs, BASIC calls the hook
-H.DIRD (`&HFF11`), whether or not the line has a `CALL`; HL is the byte in front of the line.
-Evidence: `evidence/callregs_probe.out` (Philips VG-8020 and NMS 8250, the same).
+At least one commercial cartridge needs BC. The VG-8020 and the NMS 8250 give the same values, and so does zerobas ([measured](../../evidence/callregs_probe.out)). BASIC calls the hook
+`H.DIRD` (`$FF11`) before it runs a line typed at the prompt, with HL on the byte in front of the line.
 
-### Where they run
+## Calling them from a cartridge
 
-The table's entries are in page 0 of the main ROM. On the VG-8020 the code continues into the
-BASIC part of the ROM, in page 1. Called from a cartridge running in its own page 1, the
-VG-8020's GETYPR returned a wrong, constant answer and then hung, where zerobas's ran every case
-[M] ([GETYPR](../bios/GETYPR.md)). So the probes run from RAM, with page 1 switched to the main
-ROM's slot ([slots](slots.md)). **[A]** Which of the two causes it is (page 1 not being the main
-ROM, or the caller itself running in page 1); that case would separate them.
+On the VG-8020 these routines go on in `$4000`–`$7FFF`, the BASIC part of the ROM. While a cartridge is shown there, `GETYPR` gave a wrong answer on that machine and then hung. So
+call them from RAM with the main ROM in that page. zerobas's `GETYPR` works either way.
 
 ## Differences from the reference
 
-Each call's differences are on its own page, never repeated here; the
-[BIOS index](../bios/index.md) lists them per call. One item covers CHRGTR (and SYNCHR where it
-goes on as CHRGTR): **D-CHRGTRTOK**, the numeric-constant tokens.
+`CHRGTR`, and `SYNCHR` where it goes on as `CHRGTR`, with numbers in the text, as described above.
 
-## What we found, and how
+## Where this comes from
 
-Each call was measured by a probe that builds its input in RAM (a text, VALTYP, HL and DE), calls
-the entry as its `RST`, and records the registers and work-area cells after it, over every value
-of the input byte. The rules are checked against every case ([docs/spec-method.md](../spec-method.md)).
+The addresses and names come from the published MSX2 Technical Handbook. What a call does with them was measured by calling it on the
+original machines in openMSX and on zerobas; the original is the VG-8020. Each call's own page has the measurements.
 
-## How zerobas does it
-
-The entries are in C-BIOS's table, in the main ROM's page 0, and lead into zerobas's own
-interpreter ([ROM layout](rom-layout.md)); a difference a page finds becomes a TODO item, fixed
-there and then pinned by the page's rules.
-
-## Related pages
-
-- [The BIOS](bios.md): what every BIOS call has in common.
-- [Program text](program-text.md): the tokenised text CHRGTR steps through.
-- [Numbers](numbers.md): the value types GETYPR tells apart.
-- [Errors](errors.md): the codes SYNCHR's Syntax error belongs to.
-
-## Tests that cover it
-
-**`spec-live`** ([tools/spec_live.py](../../tools/spec_live.py), in every gate) re-runs every rule
-of the four call pages on zerobas.
+See also [the BIOS](bios.md), [adding to BASIC](extension-hooks.md), [numbers](numbers.md) and [errors](errors.md).

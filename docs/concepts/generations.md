@@ -10,8 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 A BASIC program written on one MSX usually runs on every later one. This page
 lists where the same program does something else: some differences come with the
 generation (MSX1, MSX2, MSX2+, turbo R), others with the country the machine was
-made for. zerobas has them too, on purpose, so that a program does there what it
-does on the real machine.
+made for. zerobas has these differences too, so a program does what it
+does on the original machine.
 
 They were found by running the same 52 programs on a Philips VG-8020 (MSX1),
 Philips NMS 8250 (MSX2), Panasonic FS-A1WSX (MSX2+) and Panasonic FS-A1GT
@@ -97,8 +97,8 @@ follows 2.0 there. It is the only difference found between the two
 The disk ROM has a version of its own. Disk BASIC 2 comes with MSX-DOS 2, which the
 turbo R has built in: `CALL RAMDISK` makes a drive `H:` in the memory mapper, and
 `CALL MKDIR`, `CHDIR`, `RMDIR` and `CHDRV` work with directories and drives
-([measured](../../evidence/diskbasic2_probe.out)). zerobas has Disk BASIC 1 and
-MSX-DOS 1 on every generation, so these are a `Syntax error` there. This RAM disk is
+([measured](../../evidence/diskbasic2_probe.out)). zerobas's turbo R machines have it too
+([its pages](../../disk2/docs/disk-basic.md)). On the others these words are a `Syntax error`. This RAM disk is
 not the one of [`CALL MEMINI`](ram-disk.md).
 
 New statements, and old ones that take more, are in

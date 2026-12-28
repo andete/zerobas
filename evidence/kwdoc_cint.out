@@ -16,8 +16,8 @@ Error 6
 Error 13
 Ok
 color   auto    goto    list    run
---- CINT: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- CINT: zerobas zerobas_MSX1_EU
+Ok
 10 ON ERROR GOTO 80
 20 PRINT CINT(2.9);CINT(-2.9)
 30 PRINT CINT(32767.6);CINT(-32768.6)
@@ -32,6 +32,6 @@ RUN
  3
 Error 6
 Error 13
-ZB
+Ok
 color   auto    goto    list    run
 === CINT: PASS

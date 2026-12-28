@@ -12,8 +12,8 @@ Error 5
 Error 5
 Ok
 color   auto    goto    list    run
---- LOG: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- LOG: zerobas zerobas_MSX1_EU
+Ok
 10 PRINT LOG(1);INT(LOG(10)*1000)
 20 ON ERROR GOTO 60
 30 PRINT LOG(0)
@@ -24,6 +24,6 @@ RUN
  0  2302
 Error 5
 Error 5
-ZB
+Ok
 color   auto    goto    list    run
 === LOG: PASS

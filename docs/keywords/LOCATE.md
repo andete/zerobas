@@ -12,10 +12,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 `LOCATE x,y` puts the text cursor at column `x`, row `y`, so the next
 `PRINT` starts there. Columns and rows count from 0. Either position can be
-left out and then keeps its current value; a third argument sets the cursor
-switch. Positions past the edge of the screen are pulled back onto it rather
-than refused. zerobas behaves exactly like the Philips VG-8020 for every case
-we have measured, errors included.
+left out and then keeps its current value. A position past the edge of the screen
+gives no error: the cursor stops at the edge. A third argument sets the cursor
+switch.
 
 ## Syntax
 
@@ -42,8 +41,8 @@ All three are numeric expressions. At least one must be present.
   `LOCATE 255,255` lands on row 22, column 39.
 - **The cursor switch** (third argument) accepts 0 to 255 and stores 0 for 0
   and 1 for anything else in the work-area cell `CSRSW` (`&HFCA9`), as both
-  reference machines do. What that switch shows on screen while a program
-  runs has not been measured here.
+  reference machines do. We have not measured what that switch does on screen while a
+  program runs.
 - **Nothing moves when an argument is wrong** — except for a fourth argument,
   which is found only after the first three have been applied: `LOCATE 1,1,1,1`
   moves the cursor to (1,1) and then reports `Syntax error` there.
@@ -85,57 +84,18 @@ Error 5
 
 Line 20 moves the row and keeps column 9, which is where line 30 then
 prints. Line 40 asks for column 99 and gets the last column, 39.
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_locate.out`](../../evidence/kwdoc_locate.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_locate.out)).
 
 ## Differences from the reference
 
-None known.
-
-`LOCATE` takes the same amount of free memory on both machines.
+None known. `LOCATE` also takes the same amount of memory.
 
 ## Related concepts
 
 - [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
 
-## What we found, and how
+## In zerobas
 
-- **`LOCATE` arrived on 2026-07-27**, with the other missing statements of
-  that slice ([spec-basic-missing-class.md](../spec-basic-missing-class.md)),
-  measured first in
-  [missing-vg8020-characterization.md](../missing-vg8020-characterization.md).
-  The measurement settled two things nobody had guessed: a bare `LOCATE` is
-  `Missing operand`, not a no-op, and out-of-range positions clamp instead of
-  erroring. The row clamp was the hard one to see, because printing near the
-  bottom scrolls the screen before it can be read; it was read through
-  `CSRLIN` captured into variables instead.
-- **An error inside an argument was reported as `Overflow`** (fixed
-  2026-08-09, D-LOCARG): `LOCATE 70000+0*(1/0),3` must report the division by
-  zero, and `LOCATE 70000+0*SQR(-1),3` must report error 5 — a different code,
-  which is what shows the rule is "the error that happened first", not
-  "division by zero is special"
-  ([locarg-msx1-characterization.md](../locarg-msx1-characterization.md)).
-  `LOCATE STR$(1/0),3` followed the same day (D-TMFP).
-- **The cursor switch was parsed and thrown away** until 2026-09-16
-  (D-LOCCSR). Both references store it in `CSRSW`, folded to 0 or 1; `SCREEN`'s
-  neighbouring key-click switch is stored as given, so `,,2` was measured
-  before either was written.
-- **The row limit ignored the function-key line** (fixed 2026-09-17,
-  D-SCROLLBOUND). The VG-8020 keeps the bottom row for the key labels, so
-  `LOCATE 0,23` lands on row 22 there; zerobas let it reach 23 until it drew
-  the key line itself.
-
-## Where it lives
-
-`ex_locate` in [basic/locate.asm](../../basic/locate.asm). The cursor moves with the BIOS's [`POSIT`](../bios/POSIT.md), as on the references.
-
-## Tests that cover it
-
-- `make missing-acceptance` — position, omitted arguments, the clamp on both
-  axes, the argument count and the error codes.
-- `make locarg-acceptance` and `make tmfp-acceptance` — which error wins when
-  an argument expression fails.
-- `make kwsweep` — one row per form (column, row, omitted column, cursor
-  switch) and the error rows for {5, 13}.
-- `make kwram` — the RAM-usage comparison.
+The code is `ex_locate` in [basic/locate.asm](../../basic/locate.asm); the cursor moves with the BIOS call [`POSIT`](../bios/POSIT.md). The
+measurements are in [missing-vg8020-characterization.md](../missing-vg8020-characterization.md) and [locarg-msx1-characterization.md](../locarg-msx1-characterization.md),
+and `make missing-acceptance locarg-acceptance tmfp-acceptance` checks them.

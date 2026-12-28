@@ -13,8 +13,8 @@ ABCDE
 Error 5
 Ok
 color   auto    goto    list    run
---- CHR$: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- CHR$: zerobas zerobas_MSX1_EU
+Ok
 10 FOR I=65 TO 69:A$=A$+CHR$(I):NEXT
 20 PRINT A$
 30 PRINT LEN(CHR$(0));ASC(CHR$(65.7))
@@ -26,6 +26,6 @@ RUN
 ABCDE
  1  65
 Error 5
-ZB
+Ok
 color   auto    goto    list    run
 === CHR$: PASS

@@ -13,8 +13,8 @@ PROG    .BAS PROG2   .BAS PROG3   .BAS
 Error 53
 Ok
 color   auto    goto    list    run
---- FILES: zerobas C-BIOS_MSX1_EU_REPACK_DISK
-ZB
+--- FILES: zerobas zerobas_MSX1_EU_DISK
+Ok
 10 FILES:PRINT
 20 FILES "*.BAS":PRINT
 30 ON ERROR GOTO 60
@@ -26,6 +26,6 @@ TEST    .BIN HI      .TXT PROG    .BIN
 PROG    .BAS PROG2   .BAS PROG3   .BAS
 PROG    .BAS PROG2   .BAS PROG3   .BAS
 Error 53
-ZB
+Ok
 color   auto    goto    list    run
 === FILES: PASS

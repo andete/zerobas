@@ -18,14 +18,14 @@ disk/test720.dsk.
 
 Clean-room: typed BASIC in, the text screen out. No reference ROM byte is read.
 
-  python3 -u scratchpad/kwdoc_examples.py              # every page (not README / about / spec-plan / spec-index)
-  python3 -u scratchpad/kwdoc_examples.py 'MID$' COPY  # some pages
-  python3 -u scratchpad/kwdoc_examples.py --dir DIR    # pages in another folder
-  python3 -u scratchpad/kwdoc_examples.py --write ...  # when both machines agree
+  python3 -u evidence/kwdoc_examples.py              # every page (not README / about / spec-plan / spec-index)
+  python3 -u evidence/kwdoc_examples.py 'MID$' COPY  # some pages
+  python3 -u evidence/kwdoc_examples.py --dir DIR    # pages in another folder
+  python3 -u evidence/kwdoc_examples.py --write ...  # when both machines agree
                                                        # but the page does not,
                                                        # rewrite its output rows
 
-Each page's screens go to scratchpad/kwdoc_<slug>.out (slug: lowercase, `$` ->
+Each page's screens go to evidence/kwdoc_<slug>.out (slug: lowercase, `$` ->
 `_s`). Verdicts: PASS (both machines print the page's rows), PAGE (both agree,
 the page is wrong), DIFFER (the machines disagree: a finding), NOCAP (no
 screen), SKIP (verify=no), BAD (the page breaks a rule above).
@@ -38,10 +38,10 @@ import omsx_repl                                    # noqa: E402
 import probe_tmp                                    # noqa: E402
 
 MACHINES = {  # reference name -> (reference machine, zerobas machine)
-    "VG-8020": ("Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK"),
-    "CF-3300": ("National_CF-3300", "C-BIOS_MSX1_EU_REPACK_DISK"),
+    "VG-8020": ("Philips_VG_8020", "zerobas_MSX1_EU"),
+    "CF-3300": ("National_CF-3300", "zerobas_MSX1_EU_DISK"),
 }
-PROMPTS = ("Ok", "ZB")      # zerobas's prompt reads `ZB` (Joost's ruling): ignored
+PROMPTS = ("Ok",)
 MAXLINE = 39                # the longest line the direct-mode typist delivers
 
 
@@ -149,7 +149,7 @@ def main(argv):
             verdict = "PAGE"
         else:
             verdict = "PASS"
-        out = os.path.join(REPO, "scratchpad", f"kwdoc_{slug(kw)}.out")
+        out = os.path.join(REPO, "evidence", f"kwdoc_{slug(kw)}.out")
         with open(out, "w") as fh:
             for side in ("reference", "zerobas"):
                 machine, scr = raw[side]

@@ -16,8 +16,8 @@ Error 61
 Error 53
 Ok
 color   auto    goto    list    run
---- BLOAD: zerobas C-BIOS_MSX1_EU_REPACK_DISK
-ZB
+--- BLOAD: zerobas zerobas_MSX1_EU_DISK
+Ok
 10 ON ERROR GOTO 90
 20 POKE &HC000,7
 30 BLOAD "PROG.BIN"
@@ -32,6 +32,6 @@ RUN
  62
 Error 61
 Error 53
-ZB
+Ok
 color   auto    goto    list    run
 === BLOAD: PASS

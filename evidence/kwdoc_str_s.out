@@ -18,8 +18,8 @@ RUN
 Error 13
 Ok
 color   auto    goto    list    run
---- STR$: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- STR$: zerobas zerobas_MSX1_EU
+Ok
 10 PRINT "<";STR$(5);">"
 20 PRINT "<";STR$(-34);">"
 30 PRINT "<";STR$(1.5);">"
@@ -36,6 +36,6 @@ RUN
  2  11
  2.5
 Error 13
-ZB
+Ok
 color   auto    goto    list    run
 === STR$: PASS

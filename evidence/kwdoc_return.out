@@ -17,8 +17,8 @@ Line 40
 Error 3
 Ok
 color   auto    goto    list    run
---- RETURN: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- RETURN: zerobas zerobas_MSX1_EU
+Ok
 10 GOSUB 100:PRINT "Back"
 20 GOSUB 200
 30 PRINT "Skipped"
@@ -34,6 +34,6 @@ Sub
 Back
 Line 40
 Error 3
-ZB
+Ok
 color   auto    goto    list    run
 === RETURN: PASS

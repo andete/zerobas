@@ -14,20 +14,20 @@ LOAD "NONE.BAS"
 File not found
 Ok
 color   auto    goto    list    run
---- LOAD: zerobas C-BIOS_MSX1_EU_REPACK_DISK
-ZB
+--- LOAD: zerobas zerobas_MSX1_EU_DISK
+Ok
 10 PRINT "OLD"
 20 END
 LOAD "PROG3.BAS"
-ZB
+Ok
 LIST
 10 PRINT"[3h]"
-ZB
+Ok
 LOAD "PROG3.BAS",R
 [3h]
-ZB
+Ok
 LOAD "NONE.BAS"
 File not found
-ZB
+Ok
 color   auto    goto    list    run
 === LOAD: PASS

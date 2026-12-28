@@ -134,7 +134,7 @@ the item's first byte, `HL` its place and `DE` the number of the line.
 
 The `A` that comes back decides: `$0E`, the token of a line number, is renumbered, anything else is passed over, and
 `RENUM` goes on behind `HL`. `BC` may change; `DE` may not, as `Undefined line … in` shows it. An
-extension that drops one word ends the renumbering of the references there and then.
+extension that drops one word ends the renumbering on the original machines.
 
 ## The screen
 
@@ -164,8 +164,8 @@ the hooks of this page in the same order, but:
   only look, and return with a plain `RET`.
 - zerobas does not call H.ISFL and H.OUTD for the characters the line editor shows
   while you type.
-- At H.SCNE, for a number, `HL` is on its token in the line. On the references it is a fixed address in the ROM.
-- H.FRET (`$FF9D`), which the references call after nearly every expression, is only
+- At H.SCNE, for a number, `HL` is on its token in the line. On the original machines it is a fixed address in the ROM.
+- H.FRET (`$FF9D`), which the original machines call after nearly every expression, is only
   called for a string that is used up.
 
 ## Evidence

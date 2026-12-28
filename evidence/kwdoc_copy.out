@@ -16,8 +16,8 @@ PROG    .BAS PROG2   .BAS PROG3   .BAS
 HI2     .TXT XI      .TXT
 Ok
 color   auto    goto    list    run
---- COPY: zerobas C-BIOS_MSX1_EU_REPACK_DISK
-ZB
+--- COPY: zerobas zerobas_MSX1_EU_DISK
+Ok
 10 ON ERROR GOTO 90
 20 COPY "HI.TXT" TO "HI2.TXT"
 30 COPY "HI.TXT" TO "X?.TXT"
@@ -32,6 +32,6 @@ Err 5 in 50
 TEST    .BIN HI      .TXT PROG    .BIN
 PROG    .BAS PROG2   .BAS PROG3   .BAS
 HI2     .TXT XI      .TXT
-ZB
+Ok
 color   auto    goto    list    run
 === COPY: PASS

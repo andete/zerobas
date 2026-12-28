@@ -14,8 +14,8 @@ RUN
 Error 13
 Ok
 color   auto    goto    list    run
---- ABS: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- ABS: zerobas zerobas_MSX1_EU
+Ok
 10 PRINT ABS(-5);ABS(3.5);ABS(0)
 20 A%=-32768:PRINT ABS(A%)
 30 PRINT ABS (-7)
@@ -28,6 +28,6 @@ RUN
  32768
  7
 Error 13
-ZB
+Ok
 color   auto    goto    list    run
 === ABS: PASS

@@ -7,12 +7,10 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ← [zerobas](../../README.md) · [Keyword pages](../keywords/README.md)
 
-How MSX BASIC works beyond single keywords — the editor, numbers, memory,
-files, tape, disk and MSX-DOS — and how zerobas compares with a real MSX on
-each. Like the [keyword pages](../keywords/README.md), every example that can
-run unattended was run on zerobas and on an emulated real machine (a Philips
-VG-8020, or a National CF-3300 for disk) and printed the same on both, and each
-page lists where zerobas still differs.
+How MSX BASIC works beyond single keywords: the editor, numbers, memory,
+files, tape, disk and MSX-DOS. Each page also lists where zerobas differs from
+the original machines. The examples were run on zerobas and on an original machine, both in openMSX: a Philips
+VG-8020, or a National CF-3300 for disk.
 
 ([How these pages are made and checked](../keywords/about.md))
 
@@ -62,4 +60,5 @@ page lists where zerobas still differs.
 
 | page | about |
 |---|---|
-| [ROM layout](rom-layout.md) | how zerobas is put together |
+| [How the ROMs fit together](rom-layout.md) | the main ROM, the disk ROM and the sub-ROM, and what a start does |
+| [What a disk ROM expects](disk-rom-host.md) | for writers of a BIOS or a BASIC |

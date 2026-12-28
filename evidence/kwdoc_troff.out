@@ -14,8 +14,8 @@ B
 Error 2
 Ok
 color   auto    goto    list    run
---- TROFF: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- TROFF: zerobas zerobas_MSX1_EU
+Ok
 10 TRON
 20 A=1
 30 TROFF:PRINT "off"
@@ -28,6 +28,6 @@ RUN
 [20][30]off
 B
 Error 2
-ZB
+Ok
 color   auto    goto    list    run
 === TROFF: PASS

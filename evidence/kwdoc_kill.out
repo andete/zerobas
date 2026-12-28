@@ -12,8 +12,8 @@ Error 53
 TEST    .BIN PROG    .BIN
 Ok
 color   auto    goto    list    run
---- KILL: zerobas C-BIOS_MSX1_EU_REPACK_DISK
-ZB
+--- KILL: zerobas zerobas_MSX1_EU_DISK
+Ok
 10 ON ERROR GOTO 70
 20 KILL "HI.TXT"
 30 KILL "*.BAS"
@@ -24,6 +24,6 @@ ZB
 RUN
 Error 53
 TEST    .BIN PROG    .BIN
-ZB
+Ok
 color   auto    goto    list    run
 === KILL: PASS

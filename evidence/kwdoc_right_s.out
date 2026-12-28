@@ -15,8 +15,8 @@ Error 5
 Error 13
 Ok
 color   auto    goto    list    run
---- RIGHT$: zerobas C-BIOS_MSX1_EU_REPACK_NODISK
-ZB
+--- RIGHT$: zerobas zerobas_MSX1_EU
+Ok
 10 A$="ABCDE"
 20 PRINT RIGHT$(A$,2)
 30 PRINT RIGHT$(A$,9);LEN(RIGHT$(A$,0))
@@ -30,6 +30,6 @@ DE
 ABCDE 0
 Error 5
 Error 13
-ZB
+Ok
 color   auto    goto    list    run
 === RIGHT$: PASS
