@@ -395,8 +395,6 @@ and entries):
   RDBLK / WRBLK / FCLOSE / SNEXT, as the CF-3300's Disk BASIC (each faster than the CF-3300's); a swap writes the
   held sector and the FAT before it changes $F33F, as the CF-3300.
 
-Known differences, all Disk BASIC: FIELD on `LPT:`'s error number ([D-LPTFIELD](../../todo/open/D-LPTFIELD.md)).
-
 ## Since cbios-disk-rom-1
 
 Each measured against the CF-3300 (or both references) and gated; the item files hold the evidence.

@@ -39,7 +39,7 @@ ONE.TXT LOF 14  <cluster two 11 > EOF 2
 CL1.TXT LOF 40  <in the directory 16 > <line two of it 14 > EOF 3
 CL1L.TXT LOF 1100  <in the directory 16 > <line two of it 14 > EOF 3
 CL1S.TXT LOF 13  <in the direct 13 > EOF 2
-SHORT.TXT LOF 1100  <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 98 > <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 98 > <xxxxxxxxxxxxxxxxxxxxxxxx 24 > <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 76 > EOF 13
+SHORT.TXT LOF 1100  <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 98 > <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 98 > <xxxxxxxxxxxxxxxxxxxxxxxx 24 > EOF 12
 KILLED
 links FF9 000 000 FFF  left: SHORT CL1L CL1S
 

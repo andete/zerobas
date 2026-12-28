@@ -650,7 +650,7 @@ fct_lp:
 ; returned step count lets wrblk_read_or_extend_sector grow it from there.
 ;   in:  BC = the target sector-in-file, IX = the FCB, fat_open_at done
 ;   out: BC = wrblk_read_or_extend_sector steps still to take (>= 1);
-;        FAT_CURCLUS/FAT_CLUSSEC set for the first of them
+;        FAT_CURCLUS/FAT_CLUSSEC set for the first of them; Z = at the target, NZ = the chain ended before it
 wrblk_seek:
                 ld      h, b
                 ld      l, c
@@ -796,7 +796,7 @@ k47b2_pos:
                 ld      (RDBLK_BUFPOS), hl
                 ret                         ; Cy = 0 (fat_read_file_sector's)
 ; k47b2_at -- in WRBLK_REC = O; out as k47b2_seek, less the BUFPOS prime: Cy = 1
-; unreadable or O > size; Cy = 0 with FAT_CURCLUS / FAT_CLUSSEC and
+; unreadable, O > size or past the chain's end; Cy = 0 with FAT_CURCLUS / FAT_CLUSSEC and
 ; +28..31 set.
 k47b2_at:
                 call    mnt_if              ; "never mounted", or A's image invalidated
@@ -807,6 +807,9 @@ k47b2_at:
                 ld      hl, (WRBLK_REC + 1)
                 call    hl_shr1
                 call    ws_hl               ; FAT_CURCLUS / FAT_CLUSSEC; DE = ci
+                scf
+                ret     nz                  ; the chain ends before it, whatever the size says
+                ccf
                 ld      hl, (FAT_CURCLUS)
                 call    set_c28
                 ex      de, hl

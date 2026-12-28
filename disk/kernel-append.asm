@@ -37,6 +37,9 @@ mna_rr:
                 push    de
                 call    rnd_rec
                 pop     bc
+                ld      a,b
+                or      c
+                jr      z,mna_pos           ; nothing there: the chain is shorter than the size
                 add     hl,bc
                 dec     hl
                 ld      a,(hl)              ; the last byte

@@ -197,6 +197,8 @@ it does NOT SHRINK. The pair is the rule. (zerobas's `frnd_update_size` is
 `ret c` / `ret z` before the store — a real `max()`, which is why it could not
 shrink.)
 
+**By now ours writes the size at `CLOSE` as well**, and the list is empty. The decision of that day:
+
 **Decided, not deferred.** At a 23 B low-region wall a difference no program can
 observe buys no ROM bytes, so the two pre-`CLOSE` rows stay in the probe's
 `DIR_DIVERGE` **permanently and with this measurement attached**, rather than as

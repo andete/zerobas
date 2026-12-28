@@ -461,39 +461,11 @@ DIR_EXPECT: dict = {
 # matching is a control, one that only suppresses is rot, and with no entries the
 # stopped-diverging check is vacuous. An entry parked here must be filed with its
 # measurement and an attribution control.
-#   wm_lpt_fld  FIELD on a file opened to LPT: -- the reference 5 (Illegal function call), ours 61 (Bad file
-#               mode); D-LPTFIELD (todo/open/D-LPTFIELD.md), left for the disk ROM's room. The control is the row
-#               itself: any other pair trips the gate.
-KNOWN_DIVERGE: dict = {"wm_lpt_fld": (5, 61)}
+KNOWN_DIVERGE: dict = {}
 
-# The same, for the directory column.
-#
-# These two entries are permanent, by a decision
-# (docs/spec-basic-randput-dir-stamp.md), so the reason carries its own
-# measurement. A RANDOM `PUT` stamps the root-directory size field on zerobas
-# immediately (recno * reclen) while the reference leaves the entry alone until
-# `CLOSE`. Rows that exit with the channel still open only license "not stamped
-# yet", so the CLOSE rows settle it:
-#   rnd_put_cl  PUT then CLOSE          -> ref dir 256 (and LOF reads FNO, the
-#                                          witness that the CLOSE really ran)
-#   rnd_put_rt  ...then re-open and LOF -> 256 on both machines
-# The round trip agrees, so no BASIC program can observe the difference: it is a
-# when, not a what. `rnd_put_big` shows a 256-byte PUT does not truncate an
-# existing 2048-byte entry on either machine, so the early stamp is not data
-# loss, so it is left.
-# Unmeasured: a machine reset between the PUT and the CLOSE leaves the two disks
-# different. No probe here can reset mid-program, and the reference merely loses
-# the write in that window (TODO.md).
-#
-# These rows also falsify the gate itself: their LOF columns agree and only `dir`
-# separates the machines, so a dir comparison that stayed green here would be
-# measuring nothing.
-DIR_DIVERGE: dict = {
-    "rand_put":     (0, 256),   # default reclen 256, no CLOSE
-    # ...and the same divergence at a different value: the early stamp follows
-    # `recno * reclen` (16), not a 256-shaped coincidence of the sector size.
-    "rnd_put_len":  (0, 16),    # LEN=16, no CLOSE
-}
+# The same, for the directory column: the size in the root directory, read from the disk afterwards. After a PUT without a CLOSE it is
+# still 0 on both machines (rand_put, rnd_put_len); after the CLOSE it is 256 (rnd_put_cl), which shows that the column is read.
+DIR_DIVERGE: dict = {}
 
 ERR_CLASSES = {
     "SYNTAX": ("syntax error",),
@@ -774,6 +746,7 @@ def main() -> int:
           f"{'zb LOF':>9} {'zb dir':>9}   verdict")
     print("-" * 78)
     oracle_bad, diverge, mangled = [], [], []
+    gone = []                                   # listed as different, and the same
     for label, _ in cases:
         rv, rd = (by.get(("ref", label), (None, [], "", None))[0],
                   by.get(("ref", label), (None, [], "", None))[3])
@@ -816,6 +789,9 @@ def main() -> int:
                     (["LOF"] if vfiled else []) + (["dir"] if dfiled else [])) + ")"
             else:
                 note = "agree"
+            if (vok and label in KNOWN_DIVERGE) or (dok and label in DIR_DIVERGE):
+                note += "  -- but it is LISTED as different: take it off the list"
+                gone.append(label)
         print(f"{label:<14} {str(rv):>9} {str(rd):>9} "
               f"{str(zv):>9} {str(zd):>9}   {note}")
         if args.verbose:
@@ -849,13 +825,13 @@ def main() -> int:
               f"directory). Until then those rows are unlocked.")
 
     print(f"\n{len(cases)} cases, {len(diverge)} unfiled divergence(s), "
-          f"{len(oracle_bad)} oracle drift(s), {len(mangled)} mangled")
+          f"{len(oracle_bad)} oracle drift(s), {len(mangled)} mangled, {len(gone)} listed that agree")
     for label, rv, zv in diverge:
         print(f"  DIVERGES {label}: ref=(LOF,dir){rv!r} zb=(LOF,dir){zv!r}")
     if mangled:
         print(f"  MANGLED (re-run; raise the per-line delay): {mangled}")
         return 3        # always fatal, gate or not: not a measurement.
-    if args.gate and (diverge or oracle_bad or (unlocked and "ref" in sides)):
+    if args.gate and (diverge or oracle_bad or gone or (unlocked and "ref" in sides)):
         return 1
     return 0
 

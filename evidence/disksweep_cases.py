@@ -33,7 +33,8 @@ GROUPS = {
     "rootfull": ("rootfull", [
         "10 REM"+"Z" * 32, "SAVE\"P1\"", "OPEN\"BIG\"FOR OUTPUT AS#1", "CLOSE", "OPEN\"R\"AS#1", "CLOSE", "COPY\"F001\"TO\"P3\"", "BSAVE\"B1\",&HC000,&HC100", "KILL\"F002\"", "SAVE\"P4\"", "SAVE\"P5\"",
         "NAME\"P4\"AS\"P6\"", "SAVE\"F003\""]),
-    "sectors": ("empty", [                      # and characters that may not be in a name, and what is cut off behind one
+    "sectors": ("short", [                      # a chain shorter than its file; characters that may not be in a name, and what is cut off
+        "OPEN\"SHORT\"AS#1LEN=64", "GET#1,15", "GET#1,17", "GET#1,18", "CLOSE", "OPEN\"SHORT\"FOR INPUT AS#1", "FORI=1TO1050:A$=INPUT$(1,#1):NEXT", "CLOSE",
         "A$=DSKI$(0,1)", "DSKO$0,700", "A$=DSKI$(0,20)", "DSKO$0,701", "SAVE\"P\"", "DSKO$0,702",
         "10 REM", "Q$=CHR$(34):Z$=CHR$(0):F$=CHR$(255)", "SAVE\"A\"", "SAVE\"C\"", "KILL\"A\"+Q$+\"B\"", "KILL\"A\"+Z$+\"B\"", "KILL\"A\"+Q$",
         "KILL\"A.\"+Z$", "KILL\"A:A\"+Q$+\"B\"", "NAME\"A\"+Q$+\"B\"AS\"D\"", "NAME\"C\"AS\"E\"+Q$+\"F\"", "NAME\"C\"AS\"E\"+Z$", "COPY\"A\"+Q$+\"B\"TO\"G\"", "COPY\"A\"TO\"H\"+Q$+\"I\"",
@@ -76,6 +77,9 @@ def prepare(img, kind, add):
             if nm == "":
                 img[e:e + 12] = b"LABEL      \x08"
                 break
+    if kind == "short":                         # a file of 1100 bytes with one cluster
+        add(img, "SHORT", "", b"x" * 1024)
+        img[7 * 512 + 28:7 * 512 + 32] = (1100).to_bytes(4, "little")
     if kind == "full":                          # three clusters free
         for n in range(1, 11):
             add(img, f"F{n:03d}", "", bytes([64 + n]) * (1024 if n < 10 else 1024 * 701))

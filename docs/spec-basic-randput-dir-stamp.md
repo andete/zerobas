@@ -3,6 +3,7 @@
 **Status: ✅ MEASURED AND DECIDED 2026-07-31. Outcome (A) — see §8. Zero ROM
 bytes; the whole slice is apparatus + documentation, which is what the filed item
 asked for.**
+**By now ours writes the size at `CLOSE` as well**, so nothing differs any more; what follows describes the ROM of that day.
 Owner item: [`TODO.md`](../TODO.md) — *"A RANDOM `PUT` stamps the on-disk
 directory size immediately; the reference does not."*
 Gate: [`probes/disk/diskbasic_probe_lof.py`](../probes/disk/diskbasic_probe_lof.py),
