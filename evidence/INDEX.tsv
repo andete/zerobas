@@ -2314,8 +2314,8 @@ evidence/bfperf_colour.py	ac5e17ce4c5c				n/a
 evidence/bfperf_time.py	ac5e17ce4c5c				n/a	
 evidence/bigcopy_row.patch	2fb5818be9fd				n/a	
 evidence/bigcopy_watch.py	2fb5818be9fd				n/a	
-evidence/binform_probe.out		evidence/binform_probe.py			stated	file
-evidence/binform_probe.py					n/a	
+evidence/binform_probe.out	4c9e5ec1bd15	evidence/binform_probe.py			stated	file
+evidence/binform_probe.py	4c9e5ec1bd15				n/a	
 evidence/bios_contract_inventory.md	25dea0c823e5				n/a	
 evidence/bioseif_probe.py	e0071c284aaa				n/a	
 evidence/bioseif_run1.out	e0071c284aaa				unknown	
@@ -2936,7 +2936,7 @@ evidence/diskalias_after.out	e98624bdadc5				unknown
 evidence/diskalias_probe.out	e98624bdadc5				unknown	
 evidence/diskbasic2_probe.out	b0274c85910e	evidence/diskbasic2_probe.py			stated	file
 evidence/diskbasic2_probe.py	b0274c85910e				n/a	
-evidence/diskbasic_bin_ref.out		evidence/diskbasic_cells_probe.py	--bin		stated	file
+evidence/diskbasic_bin_ref.out	4c9e5ec1bd15	evidence/diskbasic_cells_probe.py	--bin		stated	file
 evidence/diskbasic_cells.md	c8d18a97a274				n/a	
 evidence/diskbasic_cells_probe.py	3e6a6a1cf111				n/a	
 evidence/diskbasic_cells_ref.out	3e6a6a1cf111	evidence/diskbasic_cells_probe.py			stated	file
