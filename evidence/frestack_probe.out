@@ -138,3 +138,7 @@
    -2    -2  ERRORFRE(0)*0+5
     8     8  KEY1,STR$(FRE(0))
     0     0  CLEARFRE(0)*0+500
+    4     4  MID$(K$,1,FRE(0)*0+1)="A"
+    8     8  MID$(T$(FRE(0)*0),1)="A"
+   10    10  READR(FRE(0)*0)
+    8     8  NEXTR(FRE(0)*0)

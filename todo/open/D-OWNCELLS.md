@@ -46,4 +46,7 @@
       on the stack where a name follows it (`READ`, `INPUT`, the arguments of a `DEF FN`). statesweep compares `NLONLY` now.
       ✅ DONE 2026-12-28: `STRPTR` (`$FD0E`). The string in hand is `DAC+2` with `VALTYP` 3, as the originals hand it to `USR`, to the disk ROM's
       functions and to extensions, so ours no longer copies it there and back.
-      LEFT now: `TGT_ADDR` (`$F667`, in `CONTXT`/`CONSAV`), `DISKOP_ERR` (`$FC9A`), `ZB_HOST` (`$FD0A`), `FPD_N` (`$F7DE`, in `FBUFFR`).
+      ✅ DONE 2026-12-28: `TGT_ADDR` (`$F667`). On six originals `LET` and `FOR` leave the target's address in `TEMP`, `NEXT` and `CLEAR` their place in the
+      program, and a reset of the variables the byte in front of it; `READ`, `INPUT` and `MID$` keep the target on the stack (evidence/target_probe.out).
+      Ours does the same, and statesweep compares `TEMP`. Repaired with it: `FRE(0)` in the length of a `MID$(...)=` (4 bytes off).
+      LEFT now: `DISKOP_ERR` (`$FC9A`), `ZB_HOST` (`$FD0A`), `FPD_N` (`$F7DE`, in `FBUFFR`).

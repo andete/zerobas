@@ -522,9 +522,7 @@ vsa_int:
 ; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
 ex_next:
                 jr      nz,nx_item
-                push    hl                  ; no variable: the newest loop
-                ld      hl,(SAVSTK)
-                call    nx_more
+                call    nx_first            ; no variable: the newest loop
                 jr      nx_have
 nx_comma:
                 dec     hl
@@ -532,13 +530,10 @@ nx_comma:
                 ld      de,0                ; `NEXT B,`: matches none
                 jr      z,nx_find
 nx_item:
-                call    req_letter
-                call    ptr_get             ; DE = the variable's value
+                call    ptr_named           ; DE = the variable's value
 nx_find:                                    ; DE = the variable's value, HL = the cursor
-                push    hl
-                ld      hl,(SAVSTK)
+                call    nx_first
 nx_scan:
-                call    nx_more
                 push    hl
                 call    pu_deref_body       ; the address of its variable's value
                 rst     $20
@@ -546,9 +541,14 @@ nx_scan:
                 jr      z,nx_found
                 ld      bc,FOR_FRAME
                 add     hl,bc
+                call    nx_more
                 jr      nx_scan
 
+; nx_first: the cursor HL waits in TEMP, as on the references; HL = the newest frame, checked as nx_more does. Keeps BC, DE.
 ; nx_more: back if a FOR frame is at HL, else NEXT without FOR. Keeps BC, DE, HL.
+nx_first:
+                ld      (TEMP),hl
+                ld      hl,(SAVSTK)
 nx_more:
                 ld      a,(hl)
                 cp      FOR_TOKEN
@@ -556,7 +556,7 @@ nx_more:
                 ld      a,1
                 jp      raise_error
 
-; HL = the frame, [cursor]. Its fields are read in their order.
+; HL = the frame. Its fields are read in their order.
 nx_found:
                 ld      (SAVSTK),hl
 nx_have:
@@ -569,7 +569,7 @@ nx_have:
                 inc     hl
                 ld      a,(hl)              ; A = the type
                 inc     hl
-                push    bc                  ; [cursor][what ends it]
+                push    bc                  ; [what ends it]
                 cp      2
                 jr      nz,nx_real
                 ld      bc,FOR_INT
@@ -654,7 +654,7 @@ nx_end:
                 ld      de,4                ; the loop is over: its frame goes
                 add     hl,de
                 ld      (SAVSTK),hl
-                pop     hl
+                ld      hl,(TEMP)
                 call    skip_comma
                 jp      z,nx_comma
                 jp      go_stmt

@@ -18,21 +18,22 @@ rdi_start:                                  ; HL = the first variable, DE = wher
                 ld      (FLKINP),a
 rdi_lp:
                 push    de
-                call    req_letter
-                call    tgt_parse
+                call    ptr_named
                 ex      (sp),hl             ; [the text cursor]
+                push    de                  ; [the target]
                 call    data_item
-                push    hl                  ; [the item's end]
-                ex      de,hl               ; HL = the item, B = its length
+                ex      (sp),hl             ; [the item's end]
+                ex      de,hl               ; HL = the item, B = its length, DE = the target
                 ld      a,(FACTYP)
                 cp      DEFTBL_STR
                 jr      z,rdi_str
-                push    af                  ; [its type]
+                push    de
+                push    af                  ; [the target][its type]
                 call    val_read            ; the item as VAL reads it (`1.5`, `2E3`, `&H10`, 40000)
                 jr      c,rdi_nan
+                pop     af
                 ex      (sp),hl             ; [where the number ended]
-                ld      a,h
-                call    inp_store           ; coerced as LET does (`99999` into A% is Overflow)
+                call    var_store_val       ; coerced as LET does (`99999` into A% is Overflow)
                 pop     hl
                 call    nr_char
                 pop     de                  ; the item's end

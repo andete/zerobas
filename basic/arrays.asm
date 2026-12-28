@@ -98,7 +98,7 @@ apsub_lp:
                 jp      ary_apply
 
 ; --- vnk_paren: var_name_key, then skip_spaces / cp '(' ------------------------
-; DIM, ERASE and tgt_parse (vars.asm) all ask "is a `(` next, spaces aside?"
+; DIM and ptr_get (vars.asm) all ask "is a `(` next, spaces aside?"
 ; right after the name. Out: as var_name_key (BC = key, FACTYP) + A = the
 ; first non-space, HL on it, Z iff '('. No stack use, no error exit.
 vnk_paren:

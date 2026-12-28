@@ -54,7 +54,6 @@ ex_for:
                 call    ptg_scalar          ; DE = the variable's value, A = its type
                 cp      DEFTBL_STR
                 jp      z,err_type
-                ld      (TGT_ADDR),de
                 call    let_val             ; the start, as LET stores it: the references go through LET's code too
                 rst     $08
                 db      TO_TOKEN
@@ -97,7 +96,7 @@ for_pad:
                 jr      nz,for_pad
 for_real:
                 push    bc                  ; [what ends it, the type]
-                ld      hl,(TGT_ADDR)
+                ld      hl,(TEMP)           ; the variable's value: let_val put it there
                 push    hl
                 ld      a,FOR_TOKEN
                 push    af
@@ -138,7 +137,7 @@ fpu_end:
                 ld      hl,(TEMP2)
                 ret
 for_type:                                   ; A = the loop variable's type, from its entry
-                ld      hl,(TGT_ADDR)
+                ld      hl,(TEMP)
                 dec     hl
                 dec     hl
                 dec     hl

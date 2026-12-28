@@ -1,0 +1,29 @@
+# command: python3 evidence/target_probe.py
+# the same on National_CF-3300, Philips_VG_8020+Sony_HBD-F1, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
+REM: TEMP=D$
+READA$: TEMP=D$
+REM: TEMP=D$
+READB: TEMP=D$
+READC%: TEMP=D$
+MID$(A$,2,1)="X": TEMP=D$
+FORB=1TO2: TEMP=B
+NEXT: -
+FORC%=1TO2:NEXT: -
+LETB=2: TEMP=B
+LETA$="q": TEMP=A$
+LETC%=B: TEMP=C%
+OPEN"S1.TXT"FORINPUTAS#1: TEMP=C%
+LINEINPUT#1,A$: TEMP=C%
+CLOSE:OPEN"S1.TXT"FORINPUTAS#1: TEMP=C%
+INPUT#1,A$: TEMP=C%
+INPUT#1,B: TEMP=C%
+SWAPA$,D$: TEMP=C%
+PRINTVARPTR(B)<0: TEMP=C%
+E%(2)=5: TEMP=E%(2)
+FORB=1TO1:LETC%=3:NEXT: -
+DEFFNA(B)=B+1: -
+B=FNA(2): TEMP=B
+ERASEE%: TEMP=B
+zerobas_MSX1_EU_DISK: 24 statements, 0 differences
+zerobas_MSX2_EU_DISK: 24 statements, 0 differences
+ALL PASS

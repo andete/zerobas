@@ -96,8 +96,7 @@ exdf_run:
                 jr      nz,dfv_done         ; `DEF FNA=..`: no list
 dfv_next:
                 inc     hl
-                call    req_letter
-                call    ptr_get
+                call    ptr_named
                 ld      a,(hl)
                 cp      ','
                 jr      z,dfv_next

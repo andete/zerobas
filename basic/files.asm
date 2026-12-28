@@ -618,11 +618,12 @@ ex_line:
                 cp      '#'
                 jp      nz,lin_console      ; from the keyboard (basic/input.asm)
                 call    inp_chan
-                call    req_letter
                 call    str_target_parse
                 push    hl
+                push    de                  ; [the cursor][the target]
                 ld      c,0
                 call    file_item
+                pop     de
                 call    buf_string
                 pop     hl
                 jr      inp_done
@@ -631,9 +632,9 @@ ex_input:
                 jp      nz,inp_console
                 call    inp_chan
 inf_lp:                                     ; `INPUT #n` takes a list of variables
-                call    req_letter
-                call    tgt_parse
+                call    ptr_named
                 push    hl
+                push    de                  ; [the cursor][the target]
                 ld      c,','
                 cp      DEFTBL_STR
                 jr      z,inf_go
@@ -648,9 +649,11 @@ inf_go:
                 call    val_read            ; `12X` in a file is 12, `1E99` Overflow
                 jp      c,raise_error
                 pop     af
-                call    inp_store
+                pop     hl
+                call    var_store_val
                 jr      inf_got
 inf_str:
+                pop     de
                 call    buf_string
 inf_got:
                 pop     hl

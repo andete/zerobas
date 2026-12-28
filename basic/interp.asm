@@ -449,14 +449,15 @@ es_noword:
 ; target standing with its zero value, as on the reference.
 ; Evidence: evidence/letnew_probe.py, evidence/letnew_run.out.
 ex_let:                                     ; LET, or no word at all
-                call    req_letter          ; `LET TIME=5` and `LET VDP(0)=2` are Syntax errors, as on the references
-                call    ptr_get
+                call    ptr_named           ; `LET TIME=5` and `LET VDP(0)=2` are Syntax errors, as on the references
 ; let_val: `=` and the value into the target at DE, of type A. HL = the cursor, in and out. FOR's start value too.
+; The target's address stays in TEMP, as on the references. Evidence: evidence/target_probe.out.
 let_val:
                 push    de                  ; [the target]
                 push    af                  ; [the target][its type]
                 rst     $08
                 db      EQ_TOKEN
+                ld      (TEMP),de
                 call    eval_any
                 pop     af
                 ex      (sp),hl             ; HL = the target, [cursor]
@@ -952,13 +953,6 @@ ms_posint:
                 bit     7,d
                 ret     z
                 jp      err_illegal
-; eval_pos_arg: eval + a 1..255 POSITION. MID$'s p and INSTR's p are 1-based, so 0 is
-; rejected on top of get_byte_arg's rule (MID$("abc",0) raises).
-eval_pos_arg:
-                call    eval_byte_arg       ; A = E = 0..255 (or aborts)
-                or      a
-                ret     nz
-                jp      err_illegal          ; p = 0 -> Illegal function call
 ; eval_byte_arg: eval + get_byte_arg's plain 0..255, the byte argument of every statement.
 eval_byte_arg:
                 call    eval

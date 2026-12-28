@@ -39,8 +39,7 @@
 ; `SWAP A,1` is Syntax error because 1 is not a variable. skip_spaces leaves A =
 ; the current character, so the guard is two instructions.
 ex_swap:
-                call    req_letter          ; operand 1 not a name -> Syntax error
-                call    ptr_get
+                call    ptr_named           ; operand 1 not a name -> Syntax error
                 push    de                  ; [value 1]
                 push    af                  ; [value 1][type 1]
                 rst     $08

@@ -66,12 +66,10 @@
 ; An ARRAY ELEMENT as a FIELD / LSET / RSET target
 ; (docs/spec-basic-fldary.md §4.1/§4.2)
 ; ===========================================================================
-; Both parse sites call tgt_parse directly: (TGT_ADDR) = the variable's or the
-; element's value, which is what tgt_store_desc (FIELD) and LSET / RSET take. FIELD writes the element's own descriptor, so an element needs no identity
-; beyond its slot: an ARYTAB move carries the slot (and the pointer in it) along, an
-; ERASE of a sibling slides it down with the rest (ary_erase), and
-; a string GC leaves its out-of-heap pointer alone. A failed array resolve does not
-; return: tgt_parse raises it (spec §5.3).
+; Both go through PTRGET (zb_ptrget below), which gives the address of the variable's or the element's value. FIELD writes the
+; element's own descriptor, so an element needs no identity beyond its slot: an ARYTAB move carries the slot (and the pointer in
+; it) along, an ERASE of a sibling slides it down with the rest (ary_erase), and a string GC leaves its out-of-heap pointer
+; alone. A failed array resolve does not return (spec §5.3).
 
 ; ===========================================================================
 ; FIELD #f, w1 AS v1$, w2 AS v2$, ...
@@ -395,6 +393,8 @@ zb_ptrget:
                 ld      a,(SUBFLG)
                 dec     a
                 jp      z,ptrget_array
+; ptr_named -- ptr_get for a statement: a name must stand at HL, or Syntax error.
+ptr_named:
                 call    req_letter
                 jp      ptr_get
                 include "basic/mschan-in.inc"

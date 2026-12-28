@@ -10,7 +10,7 @@ SKIP = {
     "working memory of the maths routines":
         "DAC ARG HOLD HOLD2 HOLD8 DECTMP DECTM2 DECCNT FBUFFR FBUFF",
     "working memory while an expression or a name is read: ours keeps the constant, the cursor and the type elsewhere":
-        "CONTXT CONSAV CONTYP CONLO TEMP TEMP2 TEMP3 TEMP8 TEMP9 TEMPST TEMPPT DSCTMP VALTYP DIMFLG DORES ARYTA2 SWPTMP FLKINP ENDFOR SAVTXT",
+        "CONTXT CONSAV CONTYP CONLO TEMP2 TEMP3 TEMP8 TEMP9 TEMPST TEMPPT DSCTMP VALTYP DIMFLG DORES ARYTA2 SWPTMP FLKINP ENDFOR SAVTXT",
     "a call of a DEF FN function: ours keeps its block on the stack only":
         "PRMDRV PRMLN2 PARM2 PRMFLG",
     "text left behind in the line buffers":
@@ -24,6 +24,7 @@ SKIP = {
 }
 # (generation or "", statement, cell) that may differ
 EXCEPT = {
+    ("", "RUN 100", "TEMP"): "the place in the program, which the originals have in their ROM after a line number",
     ("1", "CLEAR200,&HD000", "FRETOP"): "the MSX1 machines give one byte too many here, the MSX2 machines and ours do not",
     ("", "J=PAD(0)", "RUNFLG"): "working memory of the BIOS's GTPAD",
     ("", "PAINT(100,90),15", "RUNFLG"): "working memory of the BIOS's SCANR",

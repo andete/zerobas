@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""How many bytes of stack are in use when FRE(0) runs, for 138 expressions and statements.
+"""How many bytes of stack are in use when FRE(0) runs, for 142 expressions and statements.
 
     python3 evidence/frestack_probe.py [MACHINE...]        the table
     python3 evidence/frestack_probe.py --check MACHINE     (frestack-acceptance) one machine against evidence/frestack_probe.out
@@ -35,7 +35,7 @@ R(FRE(0)*0) R(1+FRE(0)*0) W(FRE(0)*0,1) W(1,FRE(0)*0) R(R(FRE(0)*0)) (STR$(FRE(0
 FRE(1)-FRE(0) FRE("")-FRE(0) TIME-FRE(0) ERL-FRE(0) ERR-FRE(0) BASE(0)-FRE(0) VDP(0)-FRE(0) CSRLIN-FRE(0) &HFFFF-FRE(0) VARPTR(B)-FRE(0) VAL("1")-FRE(0) LEN(K$)-FRE(0) PEEK(0)-FRE(0) INT(1.5#)-FRE(0) INT(1.5!)-FRE(0) SGN(2#)-FRE(0) SQR(4!)-FRE(0) ABS(-1!)-FRE(0) (1!+1!)-FRE(0)""".split("\n")
 EXPR = [e for l in EXPR for e in re.findall(r'(?:"[^"]*"|\S)+', l)]
 STMT = """PRINTFRE(0)|PRINT0;FRE(0)|PRINT(FRE(0))|PRINTTAB(FRE(0)*0)|PRINTSPC(FRE(0)*0)|PRINTUSING"#";FRE(0)*0|IFFRE(0)THENB=1|IFFRE(0)=0THENB=1|IF1THENB=FRE(0)|R(0)=FRE(0)|R(FRE(0)*0)=1|W(1,1)=FRE(0)|B$=STR$(FRE(0))|LETB=FRE(0)
-FORI=FRE(0)TO9:NEXT|FORI=1TOFRE(0)*0:NEXT|FORI=1TO1STEPFRE(0):NEXT|ONFRE(0)*0GOTO5|POKE&HE001,FRE(0)*0|POKEFRE(0)*0+57345,0|VPOKEFRE(0)*0,0|OUT255,FRE(0)*0|COLORFRE(0)*0+15|LOCATEFRE(0)*0|WIDTHFRE(0)*0+37|SOUND9,FRE(0)*0|MID$(K$,FRE(0)*0+1)="A"|MID$(K$,1)=STR$(FRE(0))|DEFFNA(X)=FRE(0)+X:B=FNA(1)|DEFFNA(X)=X:B=FNA(FRE(0))|SWAPR(FRE(0)*0),B|DIMZ9(FRE(0)*0)|ERRORFRE(0)*0+5|KEY1,STR$(FRE(0))|CLEARFRE(0)*0+500""".replace("\n", "|").split("|")
+FORI=FRE(0)TO9:NEXT|FORI=1TOFRE(0)*0:NEXT|FORI=1TO1STEPFRE(0):NEXT|ONFRE(0)*0GOTO5|POKE&HE001,FRE(0)*0|POKEFRE(0)*0+57345,0|VPOKEFRE(0)*0,0|OUT255,FRE(0)*0|COLORFRE(0)*0+15|LOCATEFRE(0)*0|WIDTHFRE(0)*0+37|SOUND9,FRE(0)*0|MID$(K$,FRE(0)*0+1)="A"|MID$(K$,1)=STR$(FRE(0))|DEFFNA(X)=FRE(0)+X:B=FNA(1)|DEFFNA(X)=X:B=FNA(FRE(0))|SWAPR(FRE(0)*0),B|DIMZ9(FRE(0)*0)|ERRORFRE(0)*0+5|KEY1,STR$(FRE(0))|CLEARFRE(0)*0+500|MID$(K$,1,FRE(0)*0+1)="A"|MID$(T$(FRE(0)*0),1)="A"|READR(FRE(0)*0)|NEXTR(FRE(0)*0)""".replace("\n", "|").split("|")
 ROWS = [("A=" + e) for e in EXPR] + STMT
 # What ours still holds in these, where the references hold the number in the .out file.
 KNOWN = {}

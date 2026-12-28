@@ -5,7 +5,7 @@
 ;
 ; What is here: the variable-name scan (var_name_key reads a name and its type
 ; suffix into a two-character key plus a type; is_ident_cont); a statement's target and
-; its stores (ptr_get, tgt_parse, str_target_parse, inp_store); deftbl_lookup;
+; its stores (ptr_get, str_target_parse); deftbl_lookup;
 ; parse_lineno; and the reset (clear_vars).
 ;
 ; The variable table's layout and its search are in basic/varfind.asm and basic/varwalk.inc.
@@ -125,7 +125,7 @@ newstt:
 ; The name may contain spaces at any position; on the no-suffix path HL comes back
 ; past the name's trailing spaces too (the skip in is_ident_cont runs before
 ; vnk_more decides the name has ended). Behind a type suffix nothing is skipped, so
-; tgt_parse's own skip_spaces is still needed for `A$ (1)`.
+; vnk_paren's skip_spaces is still needed for `A$ (1)`.
 ; In the crunched stream a name's letters are already upcased and its digits are
 ; kept verbatim (see the tokeniser's identifier path), so this walks plain ASCII.
 vnk_rest:
@@ -211,25 +211,22 @@ ptg_type:
                 ld      a,(FACTYP)
                 ret
 
-; --- tgt_parse: ptr_get for a target that is filled later: (TGT_ADDR) = its value, (FACTYP) = its type.
-tgt_parse:
-                call    ptr_get
-                ld      (TGT_ADDR),de
-                ret
-
-; --- str_target_parse: tgt_parse for a string target; any other is Type mismatch.
+; --- str_target_parse: ptr_named for a string target; any other is Type mismatch.
 str_target_parse:
-                call    tgt_parse
-                cp      DEFTBL_STR
-                ret     z
-                jp      err_type
-
-; --- inp_store: the number val_read gave (FACTYP; DE or DAC) into (TGT_ADDR), a target of type A.
-inp_store:
-                ld      hl,(TGT_ADDR)
-                jp      var_store_val
+                call    ptr_named
+                jp      str_only
 
                 include "basic/math-consts.inc"
+
+; --- neg_de: DE = -DE (two's complement). Clobbers A. ----------------------
+neg_de:
+                xor     a
+                sub     e
+                ld      e,a
+                sbc     a,a                 ; the borrow
+                sub     d
+                ld      d,a
+                ret
 
 ; MS-BASIC's "unsigned HL to single precision" location ($46FF): DAC := HL (0..65535) as a single,
 ; VALTYP 4. A disk ROM's LOF / LOC (the NMS 1200's) builds a file's size through it (CALBAS).

@@ -42,7 +42,7 @@ variable while the right side runs), a `PRINT` and an `IF` condition read 4 byte
 more free, a `FOR` start 2 bytes less. At the top of a `LET` the VG-8020 reads 18
 bytes below zerobas's fixed value, so 14 in a `PRINT`.
 
-Measured for 138 lines on the VG-8020 and the NMS 8250, which agree on 136 ([`frestack_probe.py`](../evidence/frestack_probe.py),
+Measured for 142 lines on the VG-8020 and the NMS 8250, which agree on 140 ([`frestack_probe.py`](../evidence/frestack_probe.py),
 [results](../evidence/frestack_probe.out)), in bytes more than in a plain `A=FRE(0)`:
 
 | pending construct | bytes |
@@ -71,10 +71,10 @@ either ([control-stack.md](control-stack.md)): `PRINT FRE(0)` on a fresh machine
 
 `FRE("")` (the string space) does not move: no stack there.
 
-All 138 lines give the reference's number on an MSX1. **Still different** on an MSX2: `VPOKE` and `COLOR` hold 34 bytes more, because
+All 142 lines give the reference's number on an MSX1. **Still different** on an MSX2: `VPOKE` and `COLOR` hold 34 bytes more, because
 these statements run in the sub-ROM there and read their arguments from it (D-FRESUB).
 
 ## Tests
 
-- `make frestack-acceptance`: the 138 lines.
+- `make frestack-acceptance`: the 142 lines.
 - [`tests/test_evalslope.py`](../tests/test_evalslope.py): the stack per nested construct, and that a deep expression is right or `Out of memory`.

@@ -53,7 +53,7 @@ dit_no:
                 or      1                   ; NZ
                 ret
 
-; --- the string stores: the text in BUF, or A bytes at HL, into (TGT_ADDR); the string in hand (STRPTR) into HL ---
+; --- the string stores: the text in BUF, or A bytes at HL, into the target at DE; the string in hand (STRPTR) into HL ---
 ; Bytes that lie in the program text are stored by reference and cost no string space, as on the VG-8020 (a literal, a
 ; DATA item); an edit, NEW or LOAD clears the variables, so no reference can dangle. Any other string is copied.
 ; Evidence: probes/basic/basic_probe_litref.py, probes/basic/basic_probe_readref.py.
@@ -61,8 +61,8 @@ buf_string:                                 ; the text in BUF, up to its 0
                 ld      hl,BUF
                 call    text_len
 buf_store:                                  ; A bytes at HL
-                call    mk_rvdesc
-                ld      hl,(TGT_ADDR)
+                call    mk_rvdesc           ; (DE is kept)
+                ex      de,hl
 let_ref_at:
                 push    hl                  ; [the target]
                 ld      hl,(STRPTR)
@@ -683,7 +683,7 @@ ms_makint:
 ; (basic/program.asm) has already consumed it. Clobbers A, BC, DE, HL.
 ;
 ; A$ and B$ are [len:1][ptr:2] descriptors. The write target is A$'s current body
-; (dereferenced from (TGT_ADDR), +n-1 for the 1-based position); the overwrite is in
+; (dereferenced from its descriptor, +n-1 for the 1-based position); the overwrite is in
 ; place inside A$'s own heap body, so no realloc is needed.
 ; Evidence: evidence/midextra_run.out.
                                             ; (`MID$(5,1)="X"` is 2 on the VG-8020)
@@ -695,16 +695,23 @@ ms_makint:
 ex_mid_stmt:                                ; HL behind the token, from ex_ff_stmt
                 rst     $08
                 db      '('
-                call    req_letter          ; a target that is not a name is Syntax error
-                call    str_target_parse    ; it exists from here on, whatever fails below
+                call    ptr_named           ; it exists from here on, whatever fails below
+                call    str_only
+                push    de                  ; [the target]
                 rst     $08
                 db      ','
-                call    eval_pos_arg        ; DE = n, 1..255 (or aborts)
-                push    de                  ; [n]
+                call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
+                or      a
+                jp      z,err_illegal
+                push    de                  ; [the target][n]
+                push    de                  ; a word as the references hold: FRE(0) in m counts the stack
                 call    skip_comma
                 ld      e,$FF               ; no m: 255
                 call    z,eval_byte_arg     ; DE = m, 0..255 (or aborts)
-                push    de                  ; [n][m]
+                pop     bc
+                pop     bc
+                ld      d,c
+                push    de                  ; [the target][n and m]
                 rst     $08
                 db      ')'
                 rst     $08
@@ -712,10 +719,11 @@ ex_mid_stmt:                                ; HL behind the token, from ex_ff_st
                 call    str_eval            ; STRPTR -> the new text
                                             ; B$; HL = post-B$ cursor, CF=ok
                 ; n characters in, as many as m, the rest of A$ and B$ allow are written over A$'s bytes; its length stays.
-                pop     bc                  ; C = m
-                pop     de                  ; E = n
-                push    hl                  ; [the cursor]
-                ld      hl,(TGT_ADDR)
+                pop     de
+                ld      c,e                 ; C = m
+                ld      e,d                 ; E = n
+                ex      (sp),hl             ; [the cursor], HL = the target
+                push    hl
                 ld      a,(hl)
                 sub     e
                 jp      c,err_illegal        ; n is behind A$'s end
@@ -730,13 +738,13 @@ ems_cap:
                 jr      nc,ems_count
                 ld      c,a
 ems_count:                                  ; C = how many
-                push    hl                  ; [B$]
+                ex      (sp),hl             ; [B$], HL = the target
                 push    bc
                 dec     e
                 push    de                  ; [B$][how many][n-1]
-                ld      hl,(TGT_ADDR)
+                push    hl
                 call    mid_own             ; a string in the program's text gets a copy first
-                ld      hl,(TGT_ADDR)
+                pop     hl
                 call    pu_deref_body
                 pop     de
                 ld      d,0

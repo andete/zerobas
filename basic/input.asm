@@ -35,6 +35,7 @@ inp_more:
                 call    inp_question
                 jp      nz,di_item
                 pop     hl                  ; data_item's return
+                pop     hl                  ; the target
                 pop     hl                  ; the text cursor
 ; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
 inp_blank:
@@ -55,10 +56,11 @@ inp_end:
 ; Evidence: evidence/crossreg_probe.py.
 lin_console:
                 call    inp_prompt
-                call    req_letter          ; the target must be a name
                 call    str_target_parse
                 push    hl
+                push    de                  ; [the cursor][the target]
                 call    inp_inlin           ; basic/basicrom.asm
+                pop     de
                 call    buf_string
                 pop     hl
                 ret

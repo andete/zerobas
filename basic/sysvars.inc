@@ -786,9 +786,6 @@ GFX_DEXP        equ     BUFTX           ; $F567: the variable behind `=` or X in
 ; editor overwrites it between statements) nor in any aliased window, and nothing
 ; else may write them, including disk.rom's FAT cells. Cold-boot init only
 ; (interp.asm `init`).
-; --- the target of LET / FOR / READ / INPUT / MID$: where its value stands, a variable's or an element's.
-; tgt_parse (basic/vars.asm) writes it, the stores read it. docs/spec-basic-arylv.md §4.3.
-TGT_ADDR        equ     $F667           ; $F667: the value's address (2)
 ;
 ; (The host-fit guards are at the end of this file.)
 

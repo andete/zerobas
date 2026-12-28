@@ -108,6 +108,7 @@ vars_reset:
                 ld      hl,(TXTTAB)
                 dec     hl
                 ld      (DATPTR),hl
+                ld      (TEMP),hl           ; as on the references. Evidence: evidence/target_probe.out
                 call    heap_reset
 ; vars_empty: no variables and no arrays, from the program's end on.
 vars_empty:
@@ -116,15 +117,6 @@ vars_empty:
                 ld      (STREND),hl
                 ret
 
-; --- neg_de: DE = -DE (two's complement). Clobbers A. ----------------------
-neg_de:
-                xor     a
-                sub     e
-                ld      e,a
-                sbc     a,a                 ; the borrow
-                sub     d
-                ld      d,a
-                ret
 
 ; =============================================================================
 ; flt_to_int16 (spec §9.4, §10.3)

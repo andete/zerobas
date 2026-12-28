@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **186** in the MSX standard work area at or above `$F380`.
+* **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **185** in the MSX standard work area at or above `$F380`.
 * **disk** — 83 declared addresses in this project's own workspace `$E000..$F37F` (78 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -214,7 +214,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | 2=int / 3=string / 4=single / 8=double; also the type of a name just read (1) |  |
 | `$F663` | 1 B | `disk` | `FACTYP` | 2=int / 3=string / 4=single / 8=double; also the type of a name just read (1) |  |
 | `$F664` |  | `basic` | `VRAM_FLAG` | 1 = ",S" VRAM save/load (1) -- published DORES, idle |  |
-| `$F667` | 2 B | `basic` | `TGT_ADDR` | $F667: the value's address (2) |  |
 | `$F672` | 2 B | `basic` | `MEMSIZ` | MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2) |  |
 | `$F672` |  | `disk` | `MEMSIZ` | PUBLISHED: top of string space |  |
 | `$F674` | 2 B | `basic` | `STKTOP` | MS-BASIC: top of BASIC's stack = MEMSIZ - the string space, set by mem_set (2) |  |

@@ -118,5 +118,6 @@ clr_wipe:                                   ; HL = the text behind the statement
                 call    fch_zero            ; the blocks may stand somewhere new: every mode 0, closed
                                             ; Evidence: evidence/clearmode_ref.out.
                 pop     hl
+                ld      (TEMP),hl           ; as on the references
                 jp      exec_stmt           ; the word a handler's `ret` uses went with the old stack
 

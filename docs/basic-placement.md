@@ -111,7 +111,7 @@ Step 3 goes on after it: the parts still over target.
 | Sprites, `VDP(n)`, `BASE(n)` | the BIOS's `CALATR`, `CALPAT` and `GSPSIZ`, a byte at a time as each part is read; `WRTVDP`, `SETTXT`, `SETGRP`, `SETMLT` ([calls](../evidence/spritecalls_probe.out), [420 cases](../evidence/spritereg_probe.out)) | about 620 bytes less, and `sub/graphics.asm` is gone |
 | Files, tape and devices | one name, one open, one reader of lines ([calls](../evidence/fileflow_probe.out)); a tape search that looks at one byte behind a tone ([calls](../evidence/tapeskip_probe.out)) | about 1,850 bytes less, then 1,040 |
 | Running a program | the target of a statement is found or made once, first; a statement returns into the run loop; `FOR` stores its start as `LET` does ([calls](../evidence/progflow_probe.out)); it is entered behind its word, and whether it ended is looked at in one place ([135 statements](../evidence/stmtend_probe.out)) | about 1,570 bytes less |
-| Functions and `FRE(0)` | the argument of a function is worked out before the function is looked at; what an expression has open is on the stack, and `FRE(0)` is the stack pointer less the end of the variables ([138 lines](../evidence/frestack_probe.out)) | about 1,450 bytes less |
+| Functions and `FRE(0)` | the argument of a function is worked out before the function is looked at; what an expression has open is on the stack, and `FRE(0)` is the stack pointer less the end of the variables ([142 lines](../evidence/frestack_probe.out)) | about 1,450 bytes less |
 | Typing a line | the BIOS reads it: `PINLIN` for the prompt, `QINLIN` for `INPUT`, `INLIN` for `LINE INPUT` ([calls](../evidence/linein_probe.out)) | about 1,150 bytes less |
 | Keywords, numbers and `LIST` | a line is crunched from left to right into `KBUF` and listed through `BUF`, a whole line at a time; the state is one published byte ([calls](../evidence/crunchflow_probe.out), [long lines](../evidence/listlong_probe.out)) | about 2,200 bytes less, and up to a third faster than the VG-8020 ([times](../evidence/listspeed_probe.out)) |
 | Storing, `DELETE`, `RENUM`, `AUTO` | the old line goes, room is made, the links are remade from there on; `RENUM` turns the numbers behind `GOTO` into addresses and back ([writes](../evidence/linestore_probe.out)) | about 850 bytes less, no work cells, and a third faster than the VG-8020 ([times](../evidence/storespeed_probe.out)) |
@@ -203,7 +203,7 @@ every error with the list and the text in HL, so a handler can put its own text 
 
 ### Functions and `FRE(0)`
 
-Measured on the VG-8020 and the NMS 8250, 138 expressions ([probe](../evidence/frestack_probe.py), [results](../evidence/frestack_probe.out)): every function of
+Measured on the VG-8020 and the NMS 8250, 142 expressions ([probe](../evidence/frestack_probe.py), [results](../evidence/frestack_probe.out)): every function of
 one argument costs the same 10 bytes of stack, whichever it is, so its argument is read before the function is chosen. `FRE(0)` is the distance between the stack
 pointer and the end of the variables.
 
