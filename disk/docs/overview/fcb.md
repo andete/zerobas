@@ -57,7 +57,7 @@ give "File not found".
 
 Measured on the CF-3300, the same on ours: [FCB functions and commands](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/AE_fcbhid.out) ·
 [Disk BASIC](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/AE_basfcbhid.out) · [probe](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/fcbhid_probe.py) ·
-[its program](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/fcbhid.asm).
+[its program](https://github.com/andete/zerobas/blob/d92ead8f1781/evidence/fcbhid.asm).
 
 ## The extent
 
