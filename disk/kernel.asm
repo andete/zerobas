@@ -683,19 +683,18 @@ snext_body:
                                             ; and the VG-8020 read no media sector between a DIR's root sectors,
                 jp      nc, snx_full        ; 2.7 s apart (evidence/AE_dirsnext.out)
                 jp      snx_go
-; ce_col -- conout_emit_e's logical column ($F237) after the char in CONOUT_CHAR, the
+; ce_col -- conout_emit_e's logical column ($F237) after the char in E, the
 ; CF-3300's rule (black-box, BDOSXL): printable +1; CR, FF and HOME ($0B) -> 0; BS,
 ; cursor-left ($1D) and DEL ($7F) -1 (also at 0: $FF, as the CF-3300); every other control
 ; code (LF, BEL, ESC ...) leaves it. DIRIO's output does not count at all (conout_dirio_out,
 ; disk/kernel.asm).
 ; CLEAN-ROOM: the published column cell and black-box readings (BDOSXL's ($F237) per case).
-; Entered by conout_emit_e's JP, with its BC / DE / HL on the stack: it pops them and returns
-; for it. Out: A = the column.
+; Entered by conout_emit_e's JP, with bios_in's frame on the stack: it takes that back and returns for it.
 ; Out: A = the column.
 ; Evidence: evidence/XL2_stock.out.
 ce_col:
                 ld      hl, $F237
-                ld      a, (CONOUT_CHAR)
+                ld      a, e
                 cp      $7F
                 jr      z, cec_dec          ; DEL: -1
                 cp      $20
@@ -966,18 +965,6 @@ dpb_mnt:
                 ds      $50D5 - $, $00  ; pinned: SELDSK entry
 seldsk_drv:
                 jp      seldsk_set      ; A = ($F347) drive count
-; bios_in (disk/runtime.asm's console code calls it; here for room) -- the console bodies' way into the main BIOS: BC, DE and HL saved on the stack under the
-; caller's return address (dirioin_done and cec_done take them back: pop bc / de / hl), interrupts off,
-; the main ROM paged into page 0. Clobbers A..L. The stack is as deep as the inline push / push /
-; push / call it replaces: four words while br_mainin_tmpl runs.
-bios_in:
-                ex      (sp), hl            ; HL = the return address, the caller's HL in its place
-                push    de
-                push    bc
-                push    hl                  ; br_mainin_tmpl returns to the caller
-                di
-                jp      br_mainin_tmpl
-
                 ds      $50E0 - $, $00  ; pinned: CONIN line-routine entry
 conin:
                 jp      conin_line_body ; buffered-line CHGET loop

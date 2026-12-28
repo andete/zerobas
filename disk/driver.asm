@@ -758,7 +758,10 @@ dbuf_drop:
 ; ed_save -- the line into the buffer: [+1] := B, [+2..] := ED_LINE's B characters. Out: HL past the last.
 ; Keeps BC; trashes A, DE.
 ed_save:
-                ld      hl, (CONIN_BUF)
+                pop     de                  ; [return], [the buffer]
+                pop     hl
+                push    hl
+                push    de
                 inc     hl
                 ld      (hl), b
                 inc     hl

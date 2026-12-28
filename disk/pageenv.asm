@@ -302,11 +302,11 @@ dos_go:
                 ld      a, ($FFFF)          ; slot secondary reg (reads inverted)
                 cpl                         ; -> live value
                 ld      (BOOT_SV_SEC), a
+                in      a, ($A8)            ; the primary slot config as it is
+                ld      (BOOT_SV_A8), a
                 ld      a, (RAMAD0)
                 ld      c, a
                 call    br_p0in_tmpl
-                ld      a, (PG_SV_A8)       ; the primary slot config as it was
-                ld      (BOOT_SV_A8), a
                 call    lay_page0_env
                 ld      ix,(DPBLIST)
 dos_handoff_keep:

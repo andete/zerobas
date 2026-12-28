@@ -16,8 +16,7 @@ Four blindnesses the tool has to avoid, each pinned by a selftest arm:
 
 (1) Reading only `.inc`. `disk/init.asm` declares about 20 page-3 cells with
 `equ` (`BOOT_SV_A8`, the `R30_*`/`CALSLT_*` save set, the `RDBLK_*` cells,
-`P1_BLIT`, `WA_SEG`, `CONOUT_CHAR`, `PG_SV_A8`, the interrupt stack,
-`INT_SP_SAVE`, `CONIN_BUF`). Without them those cells read as gaps in the map.
+`P1_BLIT`, `WA_SEG`, the interrupt stack). Without them those cells read as gaps in the map.
 Arm A4 pins it, with the
 `.inc`-only glob as the negative control.
 
@@ -35,8 +34,7 @@ reported separately, which is also the only correct arithmetic: a run is a
 statement about one machine's map, and merging two mutually exclusive maps
 computes a gap that exists in neither. Arm A6 pins it.
 
-(4) Cells derived from assembler labels. `CONOUT_CHAR`, `PG_SV_A8`,
-`INT_STK_TOP`, `INT_SP_SAVE`, `CONIN_BUF`, `CONIN_MAX` and `CONIN_COUNT` parse
+(4) Cells derived from assembler labels. Those in the slot bridges (`BR_TGT`, `BR_HL`) parse
 but no source-text resolver can evaluate a label difference, so they fell out
 of the map. The build's own `.sym` supplies them: it seeds only names the
 source resolver could not do, and every name both can do is cross-checked. A
@@ -420,9 +418,9 @@ class Map:
             self.byaddr.setdefault(v, []).append(n)
         self.addrs = sorted(self.byaddr)
         # Per-address width is a consensus, not a maximum. Taking the widest
-        # declaration among aliased names lets `INT_STK_TOP` ("SP top; 48-byte
-        # stack grows down", the 48 bytes are below it) override `INT_SP_SAVE`
-        # ("(word)") at the same address and run 46 B into `CONIN_BUF`. When
+        # declaration among aliased names lets a stack's top ("48-byte stack grows
+        # down", the 48 bytes are below it) override a word at the same address
+        # and run 46 B into the next cell. When
         # aliased names disagree about their own extent nobody knows it: the
         # address becomes disputed and produces no run. An explicit `$LO-$HI`
         # range is the one declaration authoritative enough to settle it.

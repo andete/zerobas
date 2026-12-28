@@ -583,6 +583,21 @@ dta_from_dos:
                 ld      hl, (DOS_DTAPTR)
                 ld      (BDOS_DTA), hl
                 ret
+; bios_in -- the console bodies' way into the main BIOS (disk/runtime.asm, kernel-console.asm): interrupts off, the main ROM in
+; page 0. Out: BC, DE kept; on the stack the caller's HL and over it the caller's $A8 (in H), which dirioin_done takes back.
+; Clobbers AF, HL. The stack is two words deep while the BIOS runs.
+bios_in:
+                ex      (sp), hl            ; HL = the return address, the caller's HL in its place
+                di
+                in      a, ($A8)
+                push    af
+                push    hl
+                push    de
+                push    bc
+                call    br_mainin_tmpl
+                pop     bc
+                pop     de
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

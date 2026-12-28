@@ -77,7 +77,7 @@ So the originals have no cell for the work in `$F2C5`-`$F2DB`: nothing of theirs
 - `$F33D`-`$F33E`, why BASIC starts again: all six write these two in `OPEN`, `BSAVE` and `BLOAD`, and in none of the calls above. What for is not measured.
 - `$F2F9`-`$F2FA`, the slots while a boot sector runs: the five write them in every read and write of a file. No boot sector was run here.
 - `$EF9B`-`$F09D`, Disk BASIC's statements. The references have a sector buffer there (D-FILECELLS).
-- `$FC9A`, the disk error's code (D-RTYCNTERR), `$F771`, the character on its way to the screen, and `$FD0A`, by which zerobas's BASIC tells the disk ROM that it is there.
+- `$FC9A`, the disk error's code (D-RTYCNTERR), and `$FD0A`, by which zerobas's BASIC tells the disk ROM that it is there.
 
 ## dos2.rom
 

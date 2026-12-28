@@ -157,6 +157,7 @@ ed_cr:
                 call    ed_save
                 ld      (hl), $0D           ; CR after the last character, as both references
                 ld      a, (hl)             ; A = $0D, as both references answer BUFIN from $F37D
+                pop     hl                  ; the buffer
                 pop     hl
                 pop     bc
                 ret

@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **183** in the MSX standard work area at or above `$F380`.
-* **disk** — 78 declared addresses in this project's own workspace `$E000..$F37F` (73 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
+* **disk** — 78 declared addresses in this project's own workspace `$E000..$F37F` (73 with a machine-readable width), plus **93** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -236,11 +236,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6C6` | 2 B | `basic` | `STREND` | published: the first free byte above the arrays (2 B) |  |
 | `$F6C6` |  | `disk` | `STREND` | PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here |  |
 | `$F6CA` | 26 B | `basic` | `DEFTBL` | per-letter default-type map, A..Z (26) -- |  |
-| `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) |  |
-| `$F772` | 1 B | `disk` | `PG_SV_A8` | shared: saved $A8 config (1 B) |  |
-| `$F7A3` | 2 B | `disk` | `INT_SP_SAVE` | caller SP during the handler (word) |  |
-| `$F7A5` | 2 B | `disk` | `CONIN_BUF` | CONIN: buffer base (word) |  |
-| `$F7A7` | 1 B | `disk` | `ED_TLEN` | BUFIN: the template's length (1 B) |  |
 | `$F7C4` | 1 B | `basic` | `TRACEFLAG` | = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (1 B) |  |
 | `$F7C5` |  | `basic` | `FBUFFR` | published: number-conversion buffer (43 B) |  |
 | `$F7C6` |  | `basic` | `FOUTBUF/MATH_T` | HEX$, OCT$ and BIN$ make their digits here; the maths' three doubles (24) |  |

@@ -328,15 +328,17 @@ dirio_chget:
                 call    $009F               ; CHGET: A := char (no echo, DIRIO contract)
 ; the shared exit of the console bodies: page the BIOS back out, keep A.
 dirioin_done:
-                push    af                  ; stash result across mainrom_out (clobbers A)
-; pg0_mainrom_out - restore page 0 from PG_SV_A8 (the RAM slot's own secondary is never
-; touched, so its page-0 subslot is intact). Clobbers A.
+; page 0 back from bios_in's frame, the caller's HL under it (the RAM slot's own secondary is never
+; touched, so its page-0 subslot is intact). AF, BC, DE kept.
 ; Evidence: evidence/hole477_probe.py.
-                ld      a, (PG_SV_A8)
+                pop     hl                  ; H = the caller's $A8
+                ld      l, a
+                ld      a, h
                 out     ($A8), a
                 ei
-                pop     af
-                jp      dbf_out             ; bios_in's order
+                ld      a, l
+                pop     hl
+                ret
 fmt_t_drive:    db      "Drive name? (",0
 fmt_t_paren:    db      ") ",0
 fmt_t_done:     db      "Format complete",13,10,0

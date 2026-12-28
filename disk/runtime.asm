@@ -9,24 +9,21 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; --- shared page-0 main-ROM inter-slot helpers (CONOUT M8 + int_h A-2) ----------
-; br_mainin_tmpl (below) saves the current $A8 to PG_SV_A8 and pages the main BIOS ROM into
-; page 0. The main-ROM slot is read at runtime from EXPTBL[0] ($FCC1), the standard cell
+; br_mainin_tmpl (below) pages the main BIOS ROM into page 0; its callers keep the $A8 to go back to on the stack. The main-ROM slot is read at runtime from EXPTBL[0] ($FCC1), the standard cell
 ; holding the slot id (bit7=expanded, [3:2]=subslot, [1:0]=primary). Sets page 0's primary to
 ; that primary and, if the slot is expanded, programs its page-0 subslot too. Only the page-0
 ; (and, transiently, page-3) $A8 fields move: page 1 (this ROM) keeps running and page 2 (the
-; stack) survives, so call/ret is safe. Caller must be DI and pair it with pg0_mainrom_out.
+; stack) survives, so call/ret is safe. Caller must be DI.
 ; Clobbers A,B,C,D,E,H,L.
 ; CLEAN-ROOM: EXPTBL/$FCC1, SLTTBL/$FCC5, the $A8 primary register and the $FFFF
 ; secondary protocol are documented MSX BIOS ABI (MSX2 TH ch.2/2.4); no oracle bytes.
 ; On the CF-3300 EXPTBL[0]=$00 (unexpanded), so the primary path is exercised; the expanded
 ; sub-path is spec-derived and not reachable there.
 
-; pg0_mainrom_out is in disk/fat.asm.
-
 ; --- conout_body - the real $5454 CONOUT (M8/8.67; char-reg fix M10/§8.80) ------
 ; Emit the char (in E) via the main-ROM CHPUT ($00A2). Reached from the $5454 veneer
-; (jp conout_body). Pages the main ROM into page 0 (br_mainin_tmpl), calls CHPUT, restores
-; (pg0_mainrom_out). DI spans the window; EI on exit.
+; (jp conout_body). Pages the main ROM into page 0 (bios_in), calls CHPUT, restores
+; (dirioin_done). DI spans the window; EI on exit.
 ;   in:  E = char ; out: A = char, BC/DE/HL/IX/IY preserved
 ; The char is read from E, not A: the relocated MSX-DOS kernel's per-char output loads E and
 ; leaves A=0, while the early MSXDOS.SYS sign-on passes it in both. E is the register common
@@ -127,7 +124,7 @@ const_body:
 conin_line_body:
                 push    bc
                 push    hl
-                ld      (CONIN_BUF), de
+                push    de                  ; the buffer, on top of the stack while keys are typed
                 ex      de, hl
                 ld      a, (hl)
                 ld      c, a                ; C = the maximum
@@ -136,11 +133,10 @@ conin_line_body:
                 jr      nc, ed_top          ; the count fits: the template
                 ld      (hl), 0             ; above the length: none
 ed_top:                                     ; (ESC / ^U / HOME start over here)
-                ld      hl, (CONIN_BUF)
+                pop     hl
+                push    hl                  ; HL = the buffer
                 inc     hl
                 ld      e, (hl)             ; E = the template's length
-                ld      a, e
-                ld      (ED_TLEN), a
                 inc     hl                  ; HL = its first character
                 ld      b, 0                ; an empty line
                 ld      d, b                ; insert off
@@ -195,7 +191,11 @@ ed_bs:
                 inc     d
                 dec     d
                 jr      nz, ed_key          ; insert on: the template stays
-                ld      a, (ED_TLEN)
+                ex      (sp), hl            ; the template's length, from the buffer
+                inc     hl
+                ld      a, (hl)
+                dec     hl
+                ex      (sp), hl
                 cp      e
                 jr      z, ed_key           ; at the template's start
                 dec     hl
@@ -256,34 +256,34 @@ install_dos_env:
 ; bridge pages the main BIOS into page 0 and KEYINT's H.TIMI pages the disk ROM into page 1, either of which
 ; would unmap it. So the handler runs on its own stack and puts the caller's SP back before returning.
 int_h_hiram_tmpl:
-                ld      (INT_SP_SAVE), sp
-                ld      sp, INT_STK_TOP
+                ld      (INT_STK_TOP - 2), sp ; the first word of its own stack
+                ld      sp, INT_STK_TOP - 2
                 push    af
                 push    bc
                 push    de
                 push    hl
                 di
+                in      a, ($A8)
+                push    af
                 call    BR_MAININ           ; the main BIOS into page 0 (clobbers A..L)
                 call    $0038               ; main-ROM KEYINT: ack + H.KEYI + H.TIMI + kb + JIFFY
                 di                          ; close KEYINT's internal EI before un-mapping
-                ld      a, (PG_SV_A8)       ; page 0: DOS's RAM again
+                pop     af                  ; page 0: DOS's RAM again
                 out     ($A8), a
                 pop     hl
                 pop     de
                 pop     bc
                 pop     af
-                ld      sp, (INT_SP_SAVE)
+                ld      sp, (INT_STK_TOP - 2)
                 ei
                 ret
 ; br_mainin / br_p0in -- the page-0 switch, in RAM or from this ROM: the main BIOS (br_mainin) or the slot in C (br_p0in, ENASLT's
-; page-0 case) into page 0, the caller's $A8 kept in PG_SV_A8 (br_go and the interrupt bridge restore from it).
+; page-0 case) into page 0. The caller keeps the $A8 to go back to.
 ; Caller DI; clobbers A..L.
 br_mainin_tmpl:
                 ld      a, (EXPTBL)
                 ld      c, a
 br_p0in_tmpl:
-                in      a, ($A8)
-                ld      (PG_SV_A8), a       ; the caller's $A8
                 ld      d, $03              ; page 0's field
 ; br_pnin -- ENASLT from page-3 RAM: slot C into the page whose 2-bit field D names ($03 / $0C / $30). The
 ; primary goes into $A8. An expanded slot's subslot goes into its secondary register ($FFFF) and SLTTBL[P], which
@@ -348,7 +348,7 @@ bpn_sub:
                 ld      (hl), b             ; SLTTBL[P] follows
 bpn_out:        in      a, ($A8)
                 ret
-; br_back -- where a bridged main-BIOS entry returns (br_go's frame). The caller's $A8 rides on the stack, not in PG_SV_A8: a callee may page the BIOS
+; br_back -- where a bridged main-BIOS entry returns (br_go's frame). The caller's $A8 rides on the stack: a callee may page the BIOS
 ; in itself and reuse that cell. Only page 0 goes back (ENASLT's pages 1-2 stay as the BIOS
 ; set them); the interrupt state is the callee's, as the BIOS leaves it.
 ;   in: stack [saved $A8 in H][caller's return]
@@ -442,6 +442,12 @@ br_go_tmpl:
                 ld      h, 0
                 ld      (BR_TGT), hl
                 pop     hl
+                push    hl
+                push    af
+                in      a, ($A8)
+                ld      h, a                ; H = the caller's $A8, under the frame
+                pop     af
+                ex      (sp), hl
                 push    af
                 push    bc
                 push    de
@@ -452,8 +458,6 @@ br_go_tmpl:
                 pop     bc
                 pop     af
                 ld      (BR_HL), hl
-                ld      hl, (PG_SV_A8 - 1)  ; H = the caller's $A8
-                push    hl
                 ld      hl, BR_BACK
                 push    hl
                 ld      hl, (BR_TGT)
@@ -712,10 +716,8 @@ CONOUT_EMIT_IN_HOLE: equ conout_emit_e_would_start_in_or_below_the_FDC_register_
 ;   in: E=char ; out: A = the UPDATED $F237 column (NOT the char -- the TAB loop tests
 ;   A & 7; conout_body's normal path reloads the char via `ld a,e`); BC/DE/HL/IX/IY preserved.
 conout_emit_e:
-                ld      a, e                ; char arrives in E ($5454 CONOUT contract)
-                ld      (CONOUT_CHAR), a    ; stash the char (A is needed for slot work)
-                call    bios_in             ; no interrupt while the BIOS is half-mapped
-                ld      a, (CONOUT_CHAR)
+                call    bios_in             ; no interrupt while the BIOS is half-mapped (E kept)
+                ld      a, e                ; the character arrives in E ($5454 CONOUT contract)
                 call    $00A2               ; CHPUT - emit A; preserves all registers
                 jp      ce_col              ; the column rule (ce_col) and this routine's exit: A := the
                                             ; updated column. A JP, not a call: no deeper on the stack than

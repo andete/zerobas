@@ -150,20 +150,6 @@ XFER            equ     $F0A0   ; $F0A0..$F118, the transfer block's copy (xb_in
 P1_BLIT         equ     $F1D9   ; the page-1 mover and the page switches (48 B), resident in the fixed area where both references
                                 ; keep the routine that moves a partial sector's bytes (all pages RAM, PC $F1DD),
                                 ; installed at INIT. Evidence: evidence/AE_pagecase_bytes.out.
-; Inter-slot helper scratch (M8/§8.67 CONOUT + A-2/§8.70 int_h): transient page-3 RAM, dead during the
-; DOS phase (SP is in page 2/3), written+read within one DI'd call. PG_SV_A8 is shared by both page-0
-; main-ROM calls.
-CONOUT_CHAR     equ     $F771                                        ; CONOUT: saved char (1 B)
-PG_SV_A8        equ     CONOUT_CHAR + 1                              ; shared: saved $A8 config (1 B)
-; The $0038 handler (int_h_hiram_tmpl) saves the caller's SP here and runs on its own stack: a program may
-; keep its stack in page 0 or 1, which the handler's page switches unmap. The cell keeps its old place after
-; PG_SV_A8; the 48 bytes below it are unused.
-INT_SP_SAVE     equ     PG_SV_A8 + 1 + 48                           ; caller SP during the handler (word)
-; conin_line_body scratch (tier2-conin-spec.md v3), right after INT_SP_SAVE; dead during the DOS phase
-; like the other inter-slot scratch. CONIN_BUF keeps the caller's DE (the buffer base: the template, and where the
-; line goes at Enter); ED_TLEN the template's length (BS stops at its start). The rest of the state is in registers.
-CONIN_BUF       equ     INT_SP_SAVE + 2                             ; CONIN: buffer base (word)
-ED_TLEN         equ     CONIN_BUF + 2                               ; BUFIN: the template's length (1 B)
 ; The maskable-interrupt handler must live in always-mapped memory (tier2-a3-spec.md): $0038 fires
 ; after COMMAND.COM reclaims page 1 as RAM (wa_seg_ram), so a page-1 handler would be unmapped exactly
 ; when needed and the boot would storm ($0038->$FF rst-loop). We install int_h_hiram_tmpl into page-3

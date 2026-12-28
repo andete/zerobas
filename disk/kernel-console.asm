@@ -510,7 +510,7 @@ k_5465:
 ; Output the char (in E) to the list device via the main-ROM LPTOUT ($00A5), preserving BC/DE/HL.
 ; E = char is the LSTOUT ABI (= the $5454 CONOUT contract; black box: the kernel func-5 worker entry
 ; has E = char, A = $00; docs/archive/disk/tier2-lstout-characterisation.md §3.3).
-; Pages the main BIOS ROM into page 0 (pg0_mainrom_in), calls LPTOUT, restores (pg0_mainrom_out); DI
+; Pages the main BIOS ROM into page 0 (bios_in), calls LPTOUT, restores (dirioin_done); DI
 ; spans the half-mapped window; EI on exit, as conout_body does for CHPUT.
 ;   in:  E = char ; out: BC/DE/HL preserved (IX/IY untouched)
 ; It delegates to the BIOS and never touches the printer ports ($90/$91). On the CF-3300 that drives
@@ -537,10 +537,8 @@ auxout_body:
                 ld      a, e
                 ret
 lstout_body:
-                ld      a, e                ; char arrives in E ($5465 LSTOUT contract)
-                ld      (CONOUT_CHAR), a    ; stash across the slot work (A needed for paging)
-                call    bios_in             ; no interrupt while the BIOS is half-mapped
-                ld      a, (CONOUT_CHAR)
+                call    bios_in             ; no interrupt while the BIOS is half-mapped (E kept)
+                ld      a, e                ; the character arrives in E ($5465 LSTOUT contract)
                 call    $00A5               ; LPTOUT - output A to the list device
-                jp      dirioin_done        ; page 0 back, EI, BC / DE / HL back
+                jp      dirioin_done        ; page 0 back, EI, HL back
 
