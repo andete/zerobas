@@ -179,7 +179,8 @@ The recurring jobs and the library each one uses (all in `probes/lib/`):
 
 | Job | Use |
 |---|---|
-| Run BASIC on the references and zerobas, compare | `omsx_repl`, `probe_sides`, `probe_report` |
+| Run a BASIC program on the references and zerobas, compare | `basrun`: `python3 probes/lib/basrun.py PROGRAM.BAS [refs\|ours\|all]` |
+| Run typed BASIC lines (direct mode, the line editor, machines without a drive), compare | `omsx_repl`, `probe_sides`, `probe_report` |
 | Time a program in emulated time | `omsx_repl`'s `sentinel=` stopwatch and `probe_signal` ([spec-probe-mark.md](spec-probe-mark.md)) |
 | Boot headless and capture machine state or work-area RAM | `omsx_run`, `omsx_repl` |
 | Knife a ROM site and prove the build changed | `knife_guard` |
@@ -362,12 +363,19 @@ complements the fast emulator-free `make unit-test`:
 ```
 probes/
   lib/omsx_run.py                        # headless openMSX driver (--bp trigger path)
+  lib/basrun.py                          # one BASIC program from disk on several machines
   lib/omsx_repl.py                       # typing-free KEYBUF REPL driver (VRAM probes)
   lib/cas_encode.py                      # build_cas() — make a .cas payload
   basic/basic_probe_*.py                 # differential + functional probes
   disk/disk_probe_*.py                   # zerobas-disk vs CF-3300 / MSX-DOS 1
   tape/bios_probe_*.py                   # the cassette BIOS entries
 ```
+
+### basrun.py: a BASIC program from disk
+
+Use this for any test that is more than a few typed lines. The program is put on a disk and `AUTOEXEC.BAS` starts it, on as many machines as you
+name, side by side; the answers are grouped, so a difference shows at once. Lines may have up to 254 characters. What may be longer than a screen
+goes to the printer with `LPRINT`. A `PEEK` that could read an original machine's ROM is refused.
 
 ### omsx_repl.py — the typing-free REPL driver (use for VRAM-scraping probes)
 
