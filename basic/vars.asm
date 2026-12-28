@@ -113,8 +113,6 @@ MCL_PART        defl    26
 var_name_key:
                 call    H_PTRG
                 ld      a,(hl)
-                and     $DF                 ; a letter: upper case
-                ld      b,a                 ; name0
                 jr      vnk_rest
                 ds      $4601 - $, $00
 newstt:
@@ -123,7 +121,7 @@ newstt:
 ; --- var_name_key: parse a variable name at (HL) -> key in BC ---------------
 ; in:  HL = cursor at the first name char (guaranteed a letter).
 ; out: B = name0 (upcased), C = name1 (upcased letter / digit, or 0). HL is
-;      advanced past the whole name + any type-suffix char. Clobbers A.
+;      advanced past the whole name + any type-suffix char. A = (FACTYP) = the type.
 ; The name may contain spaces at any position; on the no-suffix path HL comes back
 ; past the name's trailing spaces too (the skip in is_ident_cont runs before
 ; vnk_more decides the name has ended). Behind a type suffix nothing is skipped, so
@@ -131,6 +129,8 @@ newstt:
 ; In the crunched stream a name's letters are already upcased and its digits are
 ; kept verbatim (see the tokeniser's identifier path), so this walks plain ASCII.
 vnk_rest:
+                and     $DF                 ; a letter: upper case
+                ld      b,a                 ; name0
                 inc     hl
                 ld      c,0                 ; name1 default (single-char name)
                 call    is_ident_cont       ; skips spaces first
@@ -143,7 +143,7 @@ vnk_more:
                 jr      nc,vnk_suffix       ; and spaces between them
                 inc     hl
                 jr      vnk_more
-; vnk_suffix: resolve the type into (VARTYPE) (sysvars.inc). `%` `!` `#` `$` are eaten;
+; vnk_suffix: resolve the type into (FACTYP), the published VALTYP, and A. So reading a name overwrites the type of a value in hand. `%` `!` `#` `$` are eaten;
 ; with no suffix HL stays on the following char.
 vnk_suffix:
                 ld      a,(hl)
@@ -163,7 +163,7 @@ vnk_suffix:
 vnk_default:
                 call    deftbl_lookup       ; the DEFtbl default for name0 (B); BC, DE and HL kept
 vnk_type:
-                ld      (VARTYPE),a
+                ld      (FACTYP),a
                 ret
 ; The types of `!`, `"`, `#`, `$`, `%`. `$` gives what a DEFSTR letter has, so every reader handles both the same way.
     IF (low $) > 251
@@ -197,9 +197,9 @@ chrgtr_ent:     jp      chrgtr              ; $4666
 ; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
 ; Clobbers BC, IX.
 ptr_get:
-                call    vnk_paren           ; BC = the name, (VARTYPE) = its type; Z: `(` follows
+                call    vnk_paren           ; BC = the name, (FACTYP) = its type; Z: `(` follows
                 jr      z,ptg_ary
-ptg_scalar:                                 ; FOR's, which takes no element: BC, (VARTYPE) as var_name_key leaves them
+ptg_scalar:                                 ; FOR's, which takes no element: BC, (FACTYP) as var_name_key leaves them
                 push    hl
                 call    var_alloc_or_find
                 ex      de,hl
@@ -208,10 +208,10 @@ ptg_scalar:                                 ; FOR's, which takes no element: BC,
 ptg_ary:
                 call    ary_op0_vt          ; makes the array on its first use
 ptg_type:
-                ld      a,(VARTYPE)
+                ld      a,(FACTYP)
                 ret
 
-; --- tgt_parse: ptr_get for a target that is filled later: (TGT_ADDR) = its value, (VARTYPE) = its type.
+; --- tgt_parse: ptr_get for a target that is filled later: (TGT_ADDR) = its value, (FACTYP) = its type.
 tgt_parse:
                 call    ptr_get
                 ld      (TGT_ADDR),de
@@ -224,10 +224,9 @@ str_target_parse:
                 ret     z
                 jp      err_type
 
-; --- inp_store: the number val_read gave (FACTYP; DE or DAC) into (TGT_ADDR), a target of type (VARTYPE).
+; --- inp_store: the number val_read gave (FACTYP; DE or DAC) into (TGT_ADDR), a target of type A.
 inp_store:
                 ld      hl,(TGT_ADDR)
-                ld      a,(VARTYPE)
                 jp      var_store_val
 
                 include "basic/math-consts.inc"
@@ -286,7 +285,7 @@ ti_fill:
                 ldir
                 ret
 
-; ary_erase: BC = the name, (VARTYPE) = the type. The array goes and the ones after it move down; none by that name
+; ary_erase: BC = the name, (FACTYP) = the type. The array goes and the ones after it move down; none by that name
 ; is Illegal function call. Clobbers A, BC, DE, HL.
 ary_erase:
                 call    ary_find

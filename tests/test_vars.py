@@ -51,7 +51,7 @@ def run():
     # Scalars live in the contiguous chain basic/arrays.asm manages (arrays
     # slice-4b), reached through var_store_val / var_load_fac keyed on
     # (name0, name1, TYPE). The keying rules are what every case below asserts.
-    TYPE_INT = 2                  # VARTYPE: 2/4/8 = int16/single/double, 1 = string
+    TYPE_INT = 2                  # FACTYP: 2/4/8 = int16/single/double, 1 = string
     DEFTBL_STR = s["DEFTBL_STR"]  # the DEFtbl's STRING code (namespace P), read
                                   # from the image rather than hardcoded: it has
                                   # moved once already (1 -> 3, D-DEFSTR)

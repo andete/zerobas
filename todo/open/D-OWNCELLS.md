@@ -42,4 +42,5 @@
       H.PINL, H.QINL and H.INLI are called; an argument of a call waits on the stack.
       ✅ DONE 2026-12-24: ARL_GETBYTE, FCH_MODE (3 bytes). The reader looks at the device in the block PTRFIL names (evidence/filecells_probe.out,
       evidence/tapecells_probe.out); OPEN's mode waits on the stack.
-      ➡️ SEEN 2026-12-28 (statesweep): `VARTYPE` (`$F87C`) puts a variable's type in the published `NLONLY`, which is 0 on all originals after every statement; there the type is in `VALTYP`.
+      ✅ DONE 2026-12-28: `VARTYPE` (`$F87C`, the published `NLONLY`). Reading a name puts its type in `VALTYP`, as on the originals; the type of a value in hand waits
+      on the stack where a name follows it (`READ`, `INPUT`, the arguments of a `DEF FN`). statesweep compares `NLONLY` now.

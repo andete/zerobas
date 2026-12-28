@@ -10,7 +10,7 @@ SKIP = {
     "working memory of the maths routines":
         "DAC ARG HOLD HOLD2 HOLD8 DECTMP DECTM2 DECCNT FBUFFR FBUFF",
     "working memory while an expression or a name is read: ours keeps the constant, the cursor and the type elsewhere":
-        "CONTXT CONSAV CONTYP CONLO TEMP TEMP2 TEMP3 TEMP8 TEMP9 TEMPST TEMPPT DSCTMP VALTYP DIMFLG DORES ARYTA2 SWPTMP FLKINP ENDFOR SAVTXT NLONLY",
+        "CONTXT CONSAV CONTYP CONLO TEMP TEMP2 TEMP3 TEMP8 TEMP9 TEMPST TEMPPT DSCTMP VALTYP DIMFLG DORES ARYTA2 SWPTMP FLKINP ENDFOR SAVTXT",
     "a call of a DEF FN function: ours keeps its block on the stack only":
         "PRMDRV PRMLN2 PARM2 PRMFLG",
     "text left behind in the line buffers":

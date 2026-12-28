@@ -112,8 +112,6 @@ ptrget_array:
                 call    req_letter
                 call    var_name_key
                 push    hl
-                ld      a,(VARTYPE)
-                ld      (FACTYP),a
                 call    ary_find
                 jp      nc,err_illegal
                 inc     hl

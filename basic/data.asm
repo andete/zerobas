@@ -7,7 +7,7 @@
 
 ; --- data_item: the next item for READ or INPUT ---------------------------------
 ; in:  HL = the end of the last item, which is a comma if another one follows: DATPTR (or the zero in front of the line where the
-;      search starts: RUN, RESTORE), or a place in the typed line. (VARTYPE) = the target's type.
+;      search starts: RUN, RESTORE), or a place in the typed line. (FACTYP) = the target's type.
 ; out: DE = the item's first byte, B = its length, HL = its end. (DATLIN) = the number of its DATA line.
 ;      Without another item READ is Out of DATA, and INPUT asks for more (`?? `). Clobbers A, C.
 ;
@@ -47,7 +47,7 @@ di_item:
                 ld      b,0
                 cp      '"'
                 jr      nz,di_plain
-                ld      a,(VARTYPE)
+                ld      a,(FACTYP)
                 cp      DEFTBL_STR
                 jr      nz,di_plain
                 inc     hl

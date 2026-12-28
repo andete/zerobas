@@ -71,8 +71,8 @@ say_in_line:
 ; Stack between two subscripts: [count], the values with the last on top, [name], [type:op], [return].
 ; Clobbers A, BC, IX.
 ; Evidence: evidence/vartab_run.out.
-ary_op0_vt:                                 ; an element of the array BC of type (VARTYPE), HL on the `(`
-                ld      a,(VARTYPE)
+ary_op0_vt:                                 ; an element of the array BC of type (FACTYP), HL on the `(`
+                ld      a,(FACTYP)
                 ld      d,a
                 ld      e,0                 ; not DIM: makes the array on its first use
 ary_parse_call:
@@ -99,7 +99,7 @@ apsub_lp:
 
 ; --- vnk_paren: var_name_key, then skip_spaces / cp '(' ------------------------
 ; DIM, ERASE and tgt_parse (vars.asm) all ask "is a `(` next, spaces aside?"
-; right after the name. Out: as var_name_key (BC = key, VARTYPE) + A = the
+; right after the name. Out: as var_name_key (BC = key, FACTYP) + A = the
 ; first non-space, HL on it, Z iff '('. No stack use, no error exit.
 vnk_paren:
                 call    var_name_key
@@ -119,9 +119,9 @@ vnk_paren:
 ;
 ex_dim:
                 call    req_letter          ; a name, or Syntax error
-                call    vnk_paren           ; BC = the name, (VARTYPE) = its type
+                call    vnk_paren           ; BC = the name, (FACTYP) = its type
                 jr      nz,ed_next          ; no bound list: nothing is made
-                ld      a,(VARTYPE)
+                ld      a,(FACTYP)
                 ld      d,a
                 ld      e,1                 ; op = DIM
                 push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
@@ -147,7 +147,7 @@ ex_erase:
                                             ; expected" case: bare ERASE (EOL), a
                                             ; leading/trailing/double comma, and a
                                             ; numeric argument (digit)
-                call    var_name_key        ; BC=key, HL past name; (VARTYPE) = 2/4/8, or
+                call    var_name_key        ; BC=key, HL past name; (FACTYP) = 2/4/8, or
                                             ; DEFTBL_STR for a `$` name and a DEFSTR-bare
                                             ; one alike
                 push    hl
@@ -158,7 +158,7 @@ ex_erase:
                 ret
 
 ; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
-; BC=key, (VARTYPE)=type, HL=cursor at '(' on entry (reached from ev_f_name,
+; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
 ; expr.asm, right after var_name_key; ev_f reaches that only for a plain
 ; letter, never a function token, so a '(' after a plain name is a subscript).
 ; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
@@ -168,7 +168,7 @@ ev_f_arr:
                 call    ary_op0_vt     ; HL=cursor, DE=elem_addr
                 push    hl
                 ex      de,hl               ; HL = elem addr = the value field (DE dead)
-                ld      a,(VARTYPE)
+                ld      a,(FACTYP)
                 call    vlf_value           ; var_load_fac's value-field read:
                 pop     hl                  ; FACTYP, then DE = int16 or FAC
                 ret

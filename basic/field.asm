@@ -396,9 +396,7 @@ zb_ptrget:
                 dec     a
                 jp      z,ptrget_array
                 call    req_letter
-                call    ptr_get
-                ld      (FACTYP),a
-                ret
+                jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
 ; DRAW and PLAY's parts here

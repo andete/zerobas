@@ -552,7 +552,6 @@ ec_low:
                 jp      nc,ev_f_nonlet_far  ; an ASCII number, `&`, NOT, or a missing operand
 ev_f_name:
                 call    var_name_key        ; BC = key, HL past the (multi-char) name
-                ld      a,(VARTYPE)         ; its type, by suffix or DEFtype
                 cp      DEFTBL_STR
                 jp      z,ev_f_svar         ; a string variable or element (basic/strvar.asm)
                 ld      a,(hl)
@@ -1272,6 +1271,7 @@ ev_f_varptr:
                 pop     hl
                 jr      nc,vptr_unset       ; unset -> Illegal function call
 vptr_close:
+                call    set_factyp2         ; the name or a subscript has left its own type in FACTYP
                 rst     $08                 ; without its `)` a Syntax error
                 db      ')'
                 ret
@@ -1283,8 +1283,6 @@ vptr_arr:
                                             ; subscript raises (subscript out of range,
                                             ; illegal function call, syntax error)
                 pop     bc
-                ; the subscripts have left their own type in FACTYP
-                call    set_factyp2
                 jr      vptr_close
 vptr_unset:
                 ; Unset scalar: the reference answers Illegal function call.

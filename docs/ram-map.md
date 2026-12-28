@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **187** in the MSX standard work area at or above `$F380`.
+* **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **186** in the MSX standard work area at or above `$F380`.
 * **disk** — 83 declared addresses in this project's own workspace `$E000..$F37F` (78 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -211,8 +211,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$F5B7` | 1 B | `disk` | `BSV_VERB` | bit 7 = BSAVE, else BLOAD (1 B), in BUF |  |
 | `$F5D7` | 37 B | `disk` | `COPY_DFCB` | MEASURED: COPY's destination FCB (37 B) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
-| `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | published value type: 2 int / 4 single / 8 double (1) |  |
-| `$F663` | 1 B | `disk` | `FACTYP` | 2=int / 4=single / 8=double (1) |  |
+| `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | 2=int / 3=string / 4=single / 8=double; also the type of a name just read (1) |  |
+| `$F663` | 1 B | `disk` | `FACTYP` | 2=int / 3=string / 4=single / 8=double; also the type of a name just read (1) |  |
 | `$F664` |  | `basic` | `VRAM_FLAG` | 1 = ",S" VRAM save/load (1) -- published DORES, idle |  |
 | `$F667` | 2 B | `basic` | `TGT_ADDR` | $F667: the value's address (2) |  |
 | `$F672` | 2 B | `basic` | `MEMSIZ` | MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2) |  |
@@ -278,7 +278,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F866` |  | `basic` | `FILNAM` | MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
 | `$F866` | 11 B | `disk` | `FILNAM` | PUBLISHED: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
 | `$F867` | 7 B | `basic` | `SCAN_K` | SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it | `disk` FILNAM |
-| `$F87C` | 1 B | `basic` | `VARTYPE` | var_name_key: the resolved type (2/4/8) of the just-parsed name's suffix |  |
 | `$F87D` |  | `disk` | `SAVEND` | PUBLISHED: BSAVE / BLOAD's end address |  |
 | `$F91F` | 1 B | `basic` | `CGPNT` | published: the font's slot (1 B) then address (2 B) |  |
 | `$F922` |  | `basic` | `NAMBAS` | name-table base of the current text mode (MSX work area) |  |

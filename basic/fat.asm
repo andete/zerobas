@@ -50,7 +50,7 @@
 ; A `(` behind the name (`FOR A(1)=`) fails the `=` test. Evidence: evidence/forbuild_probe.out.
 ex_for:
                 call    req_letter
-                call    vnk_paren           ; BC = the name, (VARTYPE) = its type; an element is a Syntax error at its `(`
+                call    vnk_paren           ; BC = the name, (FACTYP) = its type; an element is a Syntax error at its `(`
                 call    ptg_scalar          ; DE = the variable's value, A = its type
                 cp      DEFTBL_STR
                 jp      z,err_type

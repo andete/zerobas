@@ -1313,7 +1313,7 @@ FN_MAXP         equ     9
 
 ; --- Math float pack, slice F1 RAM ----------------------
 ; Own-choice RAM for the float pack: transient scratch, dead between uses.
-FACTYP          equ     $F663   ; 2=int / 4=single / 8=double (1)
+FACTYP          equ     $F663   ; 2=int / 3=string / 4=single / 8=double; also the type of a name just read (1)
                                   ; the reference's VALTYP (the same 2/4/8 code; = VALTYP_PUB)
 ; FAC is the published DAC: the 8 bytes are the same MSX BCD layout as the tokenised
 ; literal and as DAC. Every FAC user is offset-internal (FAC+0..+6) and FACTYP is
@@ -1366,12 +1366,6 @@ GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: ch
 ; (below). Reset to packed(S0) by clear_vars (basic/vars.asm): NEW / CLEAR / RUN and cold boot.
 ; Evidence: evidence/rndx_probe.py.
 RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
-; --- Math float pack, slice F3 S3a RAM ------------------
-; docs/concepts/variables.md.
-VARTYPE         equ     $F87C   ; var_name_key: the resolved type (2/4/8) of the just-parsed name's suffix
-                                ; (unsuffixed -> the per-letter default type, DEFTBL). Read by ev_f/
-                                ; ev_f_varptr/ex_let right after var_name_key. Over NLONLY (idle on zerobas and
-                                ; C-BIOS) (1)
 ; --- Math float pack, slice F3 S3b RAM ------------------
 ; docs/concepts/variables.md. The per-letter DEFTBL: a 26-byte map (index name0-'A', A..Z)
 ; holding the default type of an unsuffixed name starting with that letter: 2 int / 4 single / 8 double /

@@ -52,7 +52,7 @@ def run():
         """Every item of `,` + line, as the statement's loop takes them: until one does not end at a comma."""
         m.poke(BUFMIN, b"," + line + b"\x00")
         m.poke(s["FLKINP"], ord(":") if data else 0)
-        m.poke(s["VARTYPE"], vartype)
+        m.poke(s["FACTYP"], vartype)
         out, at = [], BUFMIN
         while m.mem[at] == ord(","):
             cpu = m.call("data_item", hl=at)

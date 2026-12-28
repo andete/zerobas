@@ -24,12 +24,14 @@ rdi_lp:
                 call    data_item
                 push    hl                  ; [the item's end]
                 ex      de,hl               ; HL = the item, B = its length
-                ld      a,(VARTYPE)
+                ld      a,(FACTYP)
                 cp      DEFTBL_STR
                 jr      z,rdi_str
+                push    af                  ; [its type]
                 call    val_read            ; the item as VAL reads it (`1.5`, `2E3`, `&H10`, 40000)
                 jr      c,rdi_nan
-                push    hl                  ; [where the number ended]
+                ex      (sp),hl             ; [where the number ended]
+                ld      a,h
                 call    inp_store           ; coerced as LET does (`99999` into A% is Overflow)
                 pop     hl
                 call    nr_char

@@ -152,7 +152,6 @@ ev_fn:
                 rst     $10                 ; past the FN token
                 call    var_name_key
                 push    hl                  ; [the call, past the name]
-                ld      a,(VARTYPE)
                 ld      hl,(TEMPPT)
                 ld      h,a
                 ex      (sp),hl             ; [the function's type, TEMPPT's low byte]
@@ -183,7 +182,12 @@ fn_formal:
                 ex      (sp),hl             ; [the call], HL = the formal
                 push    de                  ; [an integer]
                 call    req_letter
+                ld      a,(FACTYP)
+                push    af                  ; [its type]
                 call    var_name_key
+                ex      af,af'              ; A' = the formal's type
+                pop     af
+                ld      (FACTYP),a          ; the argument's again
                 pop     de
                 pop     af                  ; the call
                 push    af                  ; the entry's other bytes
@@ -193,16 +197,17 @@ fn_formal:
                 push    hl                  ; [the definition]
                 ld      hl,4
                 add     hl,sp               ; HL = the entry
-                ld      a,(VARTYPE)
+                ex      af,af'
                 ld      (hl),a
                 inc     hl
                 ld      (hl),b
                 inc     hl
                 ld      (hl),c
                 inc     hl
+                ld      c,a
                 call    fn_match
                 jr      z,fn_arg_str
-                ld      a,(VARTYPE)
+                ld      a,c
                 call    var_store_val
                 jr      fn_arg_done
 

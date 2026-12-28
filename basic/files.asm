@@ -274,14 +274,13 @@ vlf_found_int:
                 inc     hl
                 ld      d,(hl)
                 ret
-; --- var_load_fac: BC = the name, (VARTYPE) = the type -> FACTYP = it, DE = an integer or FAC = a float,
+; --- var_load_fac: BC = the name, FACTYP = the type -> DE = an integer or FAC = a float,
 ; as ev_f_float leaves a literal. An unset variable reads back as 0 (MSX auto-init).
 ; Clobbers A, B, C, D, E, H, L.
 var_load_fac:
                 call    var_find_typed
-                ld      a,(VARTYPE)
+                ld      a,(FACTYP)
                 jr      c,vlf_value
-                ld      (FACTYP),a
                 xor     a                   ; never set: 0 in every type. A real's zero is its lead byte
                 ld      (FAC),a             ; (docs/spec-basic-faczero.md §5)
                 ld      de,0
@@ -335,7 +334,7 @@ vlf_value:
 ; B = the number of subscripts, DE = the text cursor, the last subscript on top of the stack, under them the name and the type:op word,
 ; then the return address. Finds the array; DIM makes it (Redimensioned array if it exists) and any other use
 ; makes one of 11 elements a dimension; then the subscripts give the element.
-; out: HL = the text cursor, DE = the element's address, (VARTYPE) = its type. Clobbers AF', BC, IX.
+; out: HL = the text cursor, DE = the element's address, (FACTYP) = its type. Clobbers AF', BC, IX.
 ; Meanwhile A' = the number of subscripts, and the cursor waits in the name's place.
 ary_apply:
                 ld      l,b
@@ -354,7 +353,7 @@ ary_apply:
                 ld      (DIMFLG),a
                 inc     hl
                 ld      a,(hl)
-                ld      (VARTYPE),a
+                ld      (FACTYP),a
                 call    ary_find
                 jp      nc,ary_new          ; (basic/input.asm)
                 ld      a,(DIMFLG)
@@ -409,7 +408,7 @@ CIRCLE_PART     defl    5
                 ds      $6AFA - $, $00
                 jp      ms_open0            ; $6AFA: file 0 opened for a disk ROM (basic/mschan.inc)
 arye_size:
-                ld      a,(VARTYPE)         ; the element's size
+                ld      a,(FACTYP)         ; the element's size
                 ld      b,a                 ; HL is behind the last bound: element 0
 arye_mul:
                 add     hl,de
@@ -644,9 +643,11 @@ inf_go:
                 call    file_item
                 pop     af
                 jr      z,inf_str
+                push    af                  ; [the target's type]
                 ld      hl,BUF
                 call    val_read            ; `12X` in a file is 12, `1E99` Overflow
                 jp      c,raise_error
+                pop     af
                 call    inp_store
                 jr      inf_got
 inf_str:

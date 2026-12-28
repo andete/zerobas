@@ -92,7 +92,7 @@ def assemble_main(rom, sym):
                     "cbios/src/main_msx1_eu.asm", rom, sym], cwd=ROOT, check=True, capture_output=True)
 
 
-# routines that take a variable's type from VARTYPE; a test gives it as a=
+# routines that take a variable's type from FACTYP; a test gives it as a=
 _BY_TYPE = ("var_find_typed", "var_alloc_or_find", "var_load_fac", "ary_find", "ary_erase", "str_get_key")
 
 
@@ -289,7 +289,9 @@ class Machine:
 
     def set_num(self, b, c, a, de):
         """The variable of name BC and type A := the number in hand (FACTYP, DE or FAC), as LET stores it."""
+        num = self.mem[self.sym["FACTYP"]]
         at = self.call("var_alloc_or_find", b=b, c=c, a=a).hl
+        self.mem[self.sym["FACTYP"]] = num
         return self.call("var_store_val", a=a, hl=at, de=de)
 
     def set_str(self, b, c, de):
@@ -454,8 +456,8 @@ class Machine:
         cpu = self.cpu
         for k, v in regs.items():
             setattr(cpu, k, v)
-        if name_or_addr in _BY_TYPE:    # the name's type is in VARTYPE, where var_name_key leaves it
-            self.mem[self.sym["VARTYPE"]] = regs.get("a", 3)
+        if name_or_addr in _BY_TYPE:    # the name's type is in FACTYP (VALTYP), where var_name_key leaves it
+            self.mem[self.sym["FACTYP"]] = regs.get("a", 3)
         if not keep_sp:
             cpu.sp = 0xF380     # keep_sp=True: reuse the caller's stack (nested run,
         sp0 = cpu.sp            #   e.g. the subrom bridge) so it doesn't stomp it

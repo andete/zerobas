@@ -14,7 +14,7 @@ ZB_HOST_SIG equ 00042H   ; NOT-A-CELL: "B"
 ONEFLG equ 0F6BBH   ; 1 B: $FF = currently inside a handler (no RESUME
 DISK_FCB_NAME equ 0F569H   ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
 FAC equ 0F7F6H   ; float accumulator = DAC: value bytes as tokenised (8)
-FACTYP equ 0F663H   ; 2=int / 4=single / 8=double (1)
+FACTYP equ 0F663H   ; 2=int / 3=string / 4=single / 8=double; also the type of a name just read (1)
 FSECTOR_BUF equ 0ED95H   ; DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's)
 FWBUF equ 0EB95H   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's)
 DISKOP_ERR equ 0FC9AH   ; DISK-ONLY: ERR code of the last DSKIO failure, 0 = none (1)

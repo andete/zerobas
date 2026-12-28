@@ -9,7 +9,7 @@
 ; CLEAN-ROOM: own-design (basic/PROVENANCE.md); the layout is measured by PEEKing a variable table
 ; (evidence/vartab_run.out).
 
-; --- var_find_typed: BC = the name, (VARTYPE) = the type (2 / 3 / 4 / 8) ------
+; --- var_find_typed: BC = the name, (FACTYP) = the type (2 / 3 / 4 / 8) ------
 ; out: CF and HL = the entry, or no carry: there is none. Never makes one: reading an unset variable
 ; must not create it. A formal of the running FN call hides the variable of the same name and type.
 ; Keeps BC, IX. Clobbers A, DE, HL.
@@ -32,7 +32,7 @@ var_alloc_or_find:
                 call    var_find_typed
                 ret     c
                 push    bc
-                ld      a,(VARTYPE)
+                ld      a,(FACTYP)
                 add     a,3
                 ld      c,a
                 ld      b,0
@@ -43,9 +43,9 @@ var_alloc_or_find:
                 ld      (ARYTAB),hl
                 pop     hl
                 pop     bc
-; var_head: HL = an entry, BC = the name, (VARTYPE) = the type -> written. CF set, HL = its value; BC, DE kept.
+; var_head: HL = an entry, BC = the name, (FACTYP) = the type -> written. CF set, HL = its value; BC, DE kept.
 var_head:
-                ld      a,(VARTYPE)
+                ld      a,(FACTYP)
                 ld      (hl),a
                 inc     hl
                 ld      (hl),b
@@ -101,7 +101,7 @@ vr_zero:
                 pop     hl
                 ret
 
-; ary_find: BC = the name, (VARTYPE) = the type -> CF and HL = the array, or no carry: there is none.
+; ary_find: BC = the name, (FACTYP) = the type -> CF and HL = the array, or no carry: there is none.
 ; Keeps BC, IX. Clobbers A, DE, HL.
 ary_find:
                 ld      hl,(ARYTAB)
@@ -109,7 +109,7 @@ aryf_lp:
                 ld      de,(STREND)
                 rst     $20
                 ret     nc
-                ld      a,(VARTYPE)
+                ld      a,(FACTYP)
                 cp      (hl)
                 inc     hl                  ; (keeps the flags)
                 jr      nz,aryf_next

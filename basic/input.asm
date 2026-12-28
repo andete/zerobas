@@ -181,7 +181,7 @@ ary_new:
                 ex      af,af'
                 ld      b,a
                 ex      af,af'
-                ld      a,(VARTYPE)
+                ld      a,(FACTYP)
                 ld      l,a
                 ld      h,0
 aryn_mul:
