@@ -52,7 +52,7 @@ Somebody is working on the computer that runs the tests, so a test opens no wind
 - Every openMSX is started through `omsx_preflight.guarded(...)` (or through `lib/msxrun.py`, which uses it). It gives openMSX no video device and no
   sound device, whatever the script says or leaves out. `tools/check_probe_preflight.py` refuses a script that starts openMSX in another way.
 
-Leave out `set sound_driver null`: it makes a long run about a third slower and adds nothing. The emulated sound chips work the same without a sound
+Leave out `set sound_driver null`: it makes a long run about a third slower on a Mac and adds nothing. The emulated sound chips work the same without a sound
 device, so `lib/psgtrace.py` and recording to a cassette don't need one. A test that is meant to be seen or heard sets `SDL_VIDEO_DRIVER` or
 `SDL_AUDIO_DRIVER` itself; ask first, it takes over somebody's screen.
 

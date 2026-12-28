@@ -31,6 +31,7 @@ from disk_probe_bdos import fat12_add  # noqa: E402
 Run = collections.namedtuple("Run", "out messages disks printer")
 Session = collections.namedtuple("Session", "screens messages disks printer")
 SETTINGS = "set save_settings_on_exit false\nset renderer none\nset throttle off\n"
+# without the functions min() and max(): the openMSX of a Linux distribution may lack the Tcl library they come from
 SESSION = r"""
 set ::lines [list %(lines)s]
 set ::n -1; set ::rest ""; set ::last ""; set ::since 0; set ::typed 0; set ::dated 0; set ::again 0
@@ -51,7 +52,7 @@ proc mr_step {} {
   set t [machine_info time]
   set s [mr_screen]
   if {$s ne $::last} { set ::last $s; set ::since $t }
-  set quiet [expr {$t - max($::since, $::typed)}]
+  set quiet [expr {$t - ($::since > $::typed ? $::since : $::typed)}]
   if {$::n < 0 && !$::dated && [regexp -nocase {enter date|current date|\u65e5\u4ed8} $s]} { set ::dated 1; __key "\r"; set ::typed $t }
   if {$t > %(limit)s} { puts $::out "=== limit"; puts $::out $s; close $::out; exit }
   if {$::rest ne "" && [mr_taken]} {
@@ -72,7 +73,8 @@ proc mr_step {} {
     set ::typed $t
   }
   # a line that runs for minutes is looked at less often
-  after time [expr {min(2, max(0.1, ($t - $::typed) / 20))}] mr_look
+  set next [expr {($t - $::typed) / 20}]
+  after time [expr {$next < 0.1 ? 0.1 : $next > 2 ? 2 : $next}] mr_look
 }
 after time 1 mr_look
 """

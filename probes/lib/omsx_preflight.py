@@ -110,7 +110,7 @@ import probe_tmp  # noqa: E402,F401
 
 # No launch opens the computer's sound device or a window, whatever its script says or leaves out: somebody is working on this computer.
 # A run that is meant to be seen or heard sets the variables itself. SDL 3 reads the names with a second underscore, SDL 2 the others.
-# `set sound_driver null` is not needed for it and makes a run slower (150 seconds of an MSX1: 0.54 s of processor time instead of 0.40),
+# `set sound_driver null` is not needed for it and makes a run slower (150 seconds of an MSX1 on a Mac: 0.54 s of processor time instead of 0.40; on Linux hardly),
 # with the same registers and memory at every moment; `guarded` takes it out of the command.
 QUIET = ("SDL_AUDIO_DRIVER", "SDL_AUDIODRIVER", "SDL_VIDEO_DRIVER", "SDL_VIDEODRIVER")
 for _v in QUIET:

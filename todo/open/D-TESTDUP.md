@@ -12,7 +12,7 @@
          On it: `basrun`, `laterdrive` (3.4 -> 1.7 s of processor time), `diskdevname` (22.6 -> 9.2), `seqwmode` (1.8 -> 0.35), `twoformats` (11.6, the same),
          `allocorder` (0.65 -> 0.3), `dist_probe` (7.3 -> 4.3), `dgetverb` (1.4 -> 1.1), `dos2eight` (4.5 -> 3.7). `make msxrun-check` tests the launcher itself.
          No window and no sound is now a matter of `omsx_preflight.guarded`, for every run (Joost: it is his laptop). `set sound_driver null` made a long run a
-         third slower with the same registers and memory at every moment; it is out of 170 scripts. In a few scripts it stays, as the recorded answers are filed
+         third slower on the Mac (on GitHub 0 to 10%), with the same registers and memory at every moment; it is out of 170 scripts. In a few scripts it stays, as the recorded answers are filed
          under the script's text: `eofcas`, `startprogs`, `autoexec`, `save_bas`, `vram_saveload`, `omsx_session`, `speedrest`.
       2. Programs come from disk instead of the keyboard, and from tape on a machine without a drive (Joost's idea). First the stored programs of the keyword sweep.
       3. Tests of the same thing are merged.
