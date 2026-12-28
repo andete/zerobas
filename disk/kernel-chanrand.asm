@@ -333,6 +333,19 @@ wrblk_off24:
                 ld      a, e
                 ld      (WRBLK_REC + 2), a
                 ret
+; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
+; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
+; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
+dout_slot0:
+                ld      hl, (DRVTBL + 1)
+                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
+                ld      a, (DRVCNT)
+                dec     a
+                jr      nz, dso_add
+                ld      de, CTRL_HIMEM - DOS_RESV_TOP + 62 - 37
+dso_add:
+                add     hl, de
+                ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

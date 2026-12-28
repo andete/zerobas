@@ -47,11 +47,17 @@ flowchart TD
 A path in these statements and in `CALL MKDIR`, `CHDIR` and `RMDIR` has at most one colon, behind one letter. Anything else before a colon is refused before the disk is looked at:
 `Bad drive name` for a device BASIC knows (`CAS:`, `LPT:`), otherwise `Bad file name` ([diskdevname_probe.out](../../evidence/diskdevname_probe.out)).
 
-A file name is read as 8 and 3 places ([dos2names_probe.out](../../evidence/dos2names_probe.out)):
+A file name is read as 8 and 3 places ([turbo R](../../evidence/dos2names_probe.out), [kernel 2.20](../../evidence/dos2names_220.out)):
 
 - `HELLO BAS` and `HELLO .BAS` are `HELLO.BAS`: blanks behind a short name end it, as a point does. Without a point, what is longer than 8 goes on in the extension.
-- Behind a full extension a blank ends the name, and what follows is ignored: `HELLO.BAS FOO` is `HELLO.BAS`.
-- Everything else that does not fit is `Bad file name`: `HELLO.BASIC`, `HELLO.B FOO`.
+- Behind a full extension the kernels differ, and zerobas does as the machine's own one:
+
+  | | turbo R | kernel 2.20 (no turbo R) |
+  |---|---|---|
+  | `HELLO.BAS FOO` | `HELLO.BAS` | `Bad file name` |
+  | `HELLO.BASIC` | `Bad file name` | `HELLO.BAS` |
+
+- A blank inside a short extension is `Bad file name`: `HELLO.B FOO`.
 - With a directory the name goes to the kernel as it is, and a blank in it is `Bad file name`. The kernel cuts long parts off: `D\HELLO.BASIC` is `HELLO.BAS` in `D`.
 
 COPY reads as much as fits in free memory before it makes the new file. So with two diskettes in one drive there are few prompts.

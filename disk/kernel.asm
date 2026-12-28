@@ -265,19 +265,6 @@ fmt_echo:
 hkd_num:
                 ld      ix, $542F
                 jp      hkd_calbas
-; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
-; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
-; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
-dout_slot0:
-                ld      hl, (DRVTBL + 1)
-                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
-                ld      a, (DRVCNT)
-                dec     a
-                jr      nz, dso_add
-                ld      de, CTRL_HIMEM - DOS_RESV_TOP + 62 - 37
-dso_add:
-                add     hl, de
-                ret
 ; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
 ; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
 ; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).

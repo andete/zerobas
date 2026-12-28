@@ -2829,8 +2829,9 @@ evidence/dos2k_startdrive_220.out	dc42a61f535b	probes/dos2/dos2startdrive.py	--r
 evidence/dos2k_undel_fib.out	c59c93bf3221	probes/dos2/dos2undel.py	; -machine Philips_NMS_8250 with our build/dos2.rom	Philips_NMS_8250	stated	file
 evidence/dos2k_vect.out	8c64c6ea4fab	probes/dos2/dos2vect.py	; repeated with --cells		stated	file
 evidence/dos2k_writes_220.out	5c65bafc5cc8	probes/dos2/dos2kwrites.py	; which addresses only, no values		stated	file
-evidence/dos2names_probe.out		evidence/dos2names_probe.py	Panasonic_FS-A1GT Panasonic_FS-A1ST		stated	file
-evidence/dos2names_probe.py					n/a	
+evidence/dos2names_220.out		evidence/dos2names_probe.py	Philips_NMS_8250+msxdos2		stated	file
+evidence/dos2names_probe.out	988d0981efb2	evidence/dos2names_probe.py	Panasonic_FS-A1GT Panasonic_FS-A1ST		stated	file
+evidence/dos2names_probe.py	988d0981efb2				n/a	
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
 evidence/dosbasic_name_gt.out	a5866fea45c4	evidence/dosbasic_name_probe.py	DOS-DISK Panasonic_FS-A1GT, one command per session (its start-up takes longer than the time between two commands)		stated	file
 evidence/dosbasic_name_probe.py	d7873ed2f0ec				n/a	

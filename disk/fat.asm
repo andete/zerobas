@@ -380,8 +380,8 @@ wrz_ent:
 ; disk/PROVENANCE.md §FDC.) The rotational wait before a sector's first byte is most of a
 ; disk command's time. When the caller had interrupts on (DF_IFF not 0) and windowed tries
 ; remain, the wait lets a pending interrupt in, first after 4.4 ms (xb_go): the next sector of a run has come by then.
-; An interrupt landing as the first DRQ arrives can cost a byte (Lost Data); that attempt is re-issued
-; (fdc_xfer), still windowed, up to FDC_WINMAX times; the attempt after them waits masked.
+; An interrupt landing as the first DRQ arrives can cost a byte (Lost Data); that attempt is re-issued once
+; (fdc_xfer). The sector comes a turn of the disk later, 200 ms: the windows end well before that, after FDC_REWIN.
 ; Between the sectors of one transfer the interrupts stay off (fdc_io_done).
 ; A masked caller (the MSX-DOS boot) never opens a window, and neither does MSX-DOS itself
 ; (page 0 is RAM there, not the BIOS).
@@ -398,6 +398,9 @@ fdc_xfer:
                 ld      b, a
                 ld      a, c
                 ld      (FDC_SECTOR), a     ; C = the sector
+                ld      a, (ix+DF_IFF)
+                and     1                   ; no re-issue yet
+                ld      (ix+DF_IFF), a
                 ld      a, b
 fx_issue:
                 ld      (FDC_STATUS), a     ; the command
@@ -408,8 +411,6 @@ fx_issue:
                 ld      a, (ix+DF_IFF)
                 or      a
                 jr      z, fx_go            ; a masked caller
-                cp      1 + 2 * FDC_WINMAX
-                jr      nc, fx_go           ; windows spent: the last try is masked
                 in      a, ($A8)            ; primary slot register: page 0 in bits 1-0
                 and     3
                 jr      nz, fx_go           ; page 0 not the BIOS -- MSX-DOS: masked
@@ -419,6 +420,15 @@ fx_go:
                 pop     de
                 bit     7, d
                 jr      nz, fx_ram
+                ld      d, 1                ; D = the windows: one
+                ld      a, ($002D)          ; the generation: with C not 0 page 0 is the BIOS
+                or      a
+                jr      nz, fx_rom
+                dec     d                   ; an MSX1: 256
+                bit     1, (ix+DF_IFF)
+                jr      z, fx_rom
+                ld      d, FDC_REWIN        ; the second time
+fx_rom:
                 call    xb_go               ; from this ROM
                 jr      fx_end
 fx_ram:
@@ -439,16 +449,14 @@ fx_errs:
                 and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST
                 jr      z, fx_out           ; A = 0, Cy = 0
                 ld      b, a                ; the error bits
-                ; LOST DATA under a window: spend one windowed try and re-issue the command (C) with HL
+                ; LOST DATA under a window: re-issue the command (C), once, with HL
                 ; the buffer again; anything else decodes below.
                 and     ST_LOST
                 jr      z, fwd_nowin
                 ld      a, (ix+DF_IFF)
-                dec     a                   ; DF_IFF 1 .. 2 * FDC_WINMAX -> 0 .. (0 wraps high)
-                cp      2 * FDC_WINMAX
-                jr      nc, fwd_nowin
-                add     a, 3                ; DF_IFF += 2 net
-                ld      (ix+DF_IFF), a
+                dec     a
+                jr      nz, fwd_nowin       ; a masked caller, or re-issued before
+                ld      (ix+DF_IFF), 3
                 ld      a, c
                 jr      fx_issue
 

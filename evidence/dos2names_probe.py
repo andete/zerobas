@@ -4,11 +4,12 @@
 """How Disk BASIC reads a file name when the MSX-DOS 2 kernel runs: blanks, points, long names, directories, in every statement.
 
     python3 evidence/dos2names_probe.py MACHINE...             measure
-    python3 evidence/dos2names_probe.py --check MACHINE...     compare with dos2names_probe.out
+    python3 evidence/dos2names_probe.py --check MACHINE...     compare with dos2names_probe.out, or dos2names_220.out when it is no turbo R
 
 A row of the first part: the name, then the file that OPEN ... FOR OUTPUT made with it, or the error's number. The second part is one program on one
 disk: each statement, then what it printed and the error's number, 0 for none.
-The name is read as 8 and 3 places. Blanks behind a short name end it, as a point does; behind a full extension a blank ends it all, whatever follows.
+The name is read as 8 and 3 places. Blanks behind a short name end it, as a point does. Behind a full extension the kernels differ: on a turbo R a
+blank ends it all, whatever follows, and a letter is an error; kernel 2.20 cuts letters off, and a blank is the error.
 A turbo R started with a disk of 720 KB in the drive takes its MSX-DOS 1 mode, so the disk goes in after the start.
 
 CLEAN-ROOM: our own BASIC program in, the printer's output and the disk's image out. No ROM byte is read.
@@ -21,7 +22,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "probes", "lib"))
 import msxrun  # noqa: E402
 
-RECORD = os.path.join(HERE, "dos2names_probe.out")
 NAMES = [
     [
         'Q1.BAS FOO', 'Q2 .BAS', 'Q3 FOO', 'Q4 ', 'Q5  ', 'Q6  .BAS', 'Q7. BAS', 'Q8. ', 'Q9.B AS', 'QA.BA S', 'QB.BAS  FOO', 'QC.BAS A.B.C',
@@ -121,9 +121,10 @@ def main(argv):
             v = [g[i] for g in got]
             print(row if len(set(v)) == 1 else "\n".join(f"{x}   <- {m}" for m, x in zip(machines, v)))
         return 0
-    want = [x for x in open(RECORD, encoding="ascii").read().split("\n") if x and x[0] != "#"]
     bad = 0
     for m, g in zip(machines, got):
+        with open(os.path.join(HERE, "dos2names_probe.out" if "MSXTR" in m or "FS-A1" in m else "dos2names_220.out"), encoding="ascii") as f:
+            want = [x for x in f.read().split("\n") if x and x[0] != "#"]
         diff = [(a, b) for a, b in zip(want, g) if a != b]
         for a, b in diff:
             print(f"  {m}: {b}\n      the originals: {a}")

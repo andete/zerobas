@@ -513,10 +513,9 @@ CTRL_MOTOR      equ     $08     ; motor on
 ; index cannot take a mask), so only the error-mask bits below need symbols.
 ST_LOST         equ     $04     ; lost data (Type II)
 ST_TRACK0       equ     $04     ; the head is at track 0 (Type I)
-; Type II attempts that may wait for their FIRST DRQ with interrupt
-; windows (when the caller had interrupts on); the attempt after them waits masked.
-; DF_IFF counts them: 1 + 2 x windowed retries used.
-FDC_WINMAX      equ     1
+; An MSX1's interrupt windows, 4.4 ms each, while a re-issued Type II command waits for its first DRQ: 140 ms of the 200 that a
+; turn of the disk takes. DF_IFF: 0 a masked caller, 1 windows, 3 re-issued.
+FDC_REWIN       equ     32
 ST_CRC          equ     $08     ; CRC error
 ST_RNF          equ     $10     ; record not found (Type II)
 ST_WP           equ     $40     ; write protect / write fault

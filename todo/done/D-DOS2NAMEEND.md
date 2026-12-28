@@ -14,5 +14,6 @@
   The other 13 forms are the same. To measure first: `RUN"HELLO.BAS FOO` typed in BASIC, on both, for it is probably the name's reading in the
   MSX-DOS 2 ROM's Disk BASIC and not the hand-over.
 
-      ✅ **CLOSED 2026-12-28**: the MSX-DOS 2 ROM's Disk BASIC reads a name as 8 and 3 places now: a blank behind a full extension ends it, a name that is too
-        long is `Bad file name`. 238 names and statements are as on both turbo Rs ([dos2names_probe.out](../../evidence/dos2names_probe.out)).
+      ✅ **CLOSED 2026-12-28**: the MSX-DOS 2 ROM's Disk BASIC reads a name as 8 and 3 places. What may follow a full extension differs: the turbo R lets a
+        blank end the name and refuses more letters, kernel 2.20 cuts letters off and refuses the blank. Ours does as the machine's own. 238 names and
+        statements are the same on both ([turbo R](../../evidence/dos2names_probe.out), [2.20](../../evidence/dos2names_220.out)).

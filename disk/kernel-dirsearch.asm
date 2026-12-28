@@ -229,7 +229,7 @@ xb_blk:
                 jp      $0024               ; page 2 := the RAM
 ; xb_go -- the data phase of the command B just issued (CMD_READ or CMD_WRITE): 512 bytes from / to (HL), HL past them.
 ; Ends at the 512th byte or when the command ends first (the status then says why). IY = the registers (+0 status,
-; +3 data). C = 0: interrupts stay off. Else the wait for the FIRST byte lets a pending interrupt in after 256 looks at the
+; +3 data). C = 0: interrupts stay off. Else D is how often (0: 256), and the wait for the FIRST byte lets a pending interrupt in after 256 looks at the
 ; status, 4.4 ms: the next sector on the track has come by then (4.2 ms), so a run of sectors is never disturbed. An interrupt
 ; that meets the first byte costs the sector and a turn of the disk. On an MSX2 it takes 2 ms, on an MSX1 mostly 0.6. So on
 ; an MSX1 it is let in every 4.4 ms, as keys are read at each third one only, and else once: the CF-3300 lets
@@ -271,11 +271,8 @@ xb_none:
                 ei
                 nop                         ; a pending interrupt is taken here
                 di
-                ld      a, ($002D)          ; the generation: with C not 0 page 0 is the BIOS
-                ld      d, a
-                inc     d
                 dec     d
-                jr      z, xb_poll          ; an MSX1 (Cy as it was)
+                jr      nz, xb_poll         ; (Cy as it was)
 xb_masked:
                 jr      c, xbr_wait
 xbw_wait:

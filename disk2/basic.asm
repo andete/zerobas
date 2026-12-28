@@ -330,7 +330,7 @@ nameexp:
         call strexp
         call devname
 ; DE = a name, A = its length, Z: 0. To (SECBUF), with a 0 behind it. It is read as the 8 and 3 places of a directory entry: blanks behind a short name,
-; or a point, end the name; blanks at the end go; and behind a full extension a blank ends it all, whatever follows (evidence/dos2names_probe.out). What
+; or a point, end the name; blanks at the end go. Behind a full extension the kernels differ, see sn_9 (evidence/dos2names_probe.out). What
 ; does not read so is an error, but with a directory in it, or a point in front, it goes to the kernel as it is, without blanks. Keeps HL.
 setname:
         push hl
@@ -370,10 +370,10 @@ setname:
         ld c,8
         ld a,b
         or a
-        jr z,sn_ok              ; a drive alone
+        jp z,sn_ok              ; a drive alone
 sn_1:   ld a,b                  ; the name
         or a
-        jr z,sn_ok
+        jp z,sn_ok
         ld a,(hl)
         cp '.'
         jr z,sn_4
@@ -425,17 +425,39 @@ sn_8:   inc hl                  ; behind a blank only blanks
         dec b
         jr z,sn_ok
         dec c
-        jr z,sn_9
+        jr z,sn_10
         ld a,(hl)
         cp ' '
         jr z,sn_8
         jr sn_raw
-sn_9:   ld a,b
+sn_9:   ld a,b                  ; behind a full extension
+        or a
+        jr z,sn_ok
+        ld a,(hl)
+        cp ' '
+        jr z,sn_11
+        ld a,(MSXVER)
+        cp 3
+        jr z,sn_raw             ; more letters: the turbo R's kernel refuses them, kernel 2.20 cuts them off
+        ld a,(hl)
+        call sn_chr
+        jr sn_9
+sn_10:  ld a,b                  ; behind one with blanks in it
         or a
         jr z,sn_ok
         ld a,(hl)
         cp ' '
         jr nz,sn_raw
+sn_11:  ld a,(MSXVER)
+        cp 3
+        jr z,sn_ok              ; a blank: on the turbo R it ends it all, on 2.20 only blanks may follow
+sn_12:  inc hl
+        dec b
+        jr z,sn_ok
+        ld a,(hl)
+        cp ' '
+        jr z,sn_12
+        jr sn_raw
 sn_ok:  pop hl
         pop hl
         jr sn_end
