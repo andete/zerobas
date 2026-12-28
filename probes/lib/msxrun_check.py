@@ -49,7 +49,15 @@ def main():
     if b"WRITTEN" not in back.disks["a"] or b"PRINTED" not in back.printer:
         bad["back"] = 1
     print("FAIL" if "back" in bad else "ok  ", "the disk as the machine left it, and the printer")
-    print(f"msxrun: {len(ROWS) + 1 - len(bad)} of {len(ROWS) + 1} as they should be")
+    # several sessions with one start: nothing of one is left for the next, also when one never ends
+    look = ["CLS", "PRINT A;PEEK(&HD000);PEEK(&HF3B0)", 'FILES"*.*"', "LIST"]
+    many = msxrun.sessions(MACHINE, [look, ["POKE&HD000,5:A=3:WIDTH30", '10 PRINT 1:SAVE"LEFT"', "RUN"], look, ["10 GOTO 10", "RUN"], look],
+                           silent=1000, limit=40, disks={"a": msxrun.disk({"T.BAS": '10 PRINT"FROM DISK"'})})
+    first, _, second, stuck, third = [x.screens for x in many]
+    if len(first) != 4 or not first == second == third or len(stuck) != 1 or "T       .BAS" not in " ".join(first[2]):
+        bad["many"] = [len(x.screens) for x in many], first == second, first == third, many[-1].messages[-300:]
+    print("FAIL" if "many" in bad else "ok  ", "five sessions with one start", bad.get("many", ""))
+    print(f"msxrun: {len(ROWS) + 2 - len(bad)} of {len(ROWS) + 2} as they should be")
     return bool(bad)
 
 

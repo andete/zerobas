@@ -5,6 +5,7 @@
 
     start(machine, script, disks={"a": disk({"T.BAS": text})}, ...)    -> Run(out, messages, disks, printer)
     session(machine, ["FILES", 'RUN"T.BAS"'], disks=..., ...)          -> Session(screens, messages, disks, printer, notes)
+    sessions(machine, [[...], [...]], disks=..., ...)                  -> a Session for each, with one start of openMSX
 
 MACHINE may name extensions: "Philips_VG_8020+Sony_HBD-F1", or as a list when the machine's own name has a "+". A disk is given as its bytes or as the path of an image; every run works on a copy, and
 `disks` gives it back as the machine left it. disk(files) makes one of 720 KB. `printer` is what the machine printed, as bytes.
@@ -34,10 +35,21 @@ Session = collections.namedtuple("Session", "screens messages disks printer note
 SETTINGS = "set save_settings_on_exit false\nset renderer none\nset throttle off\n"
 # without the functions min() and max(): the openMSX of a Linux distribution may lack the Tcl library they come from
 SESSION = r"""
-set ::lines [list %(lines)s]
-set ::n -1; set ::rest ""; set ::last ""; set ::since 0; set ::typed 0; set ::dated 0; set ::again 0; set ::notes ""
+set ::groups [list %(groups)s]
+set ::lines [lindex $::groups 0]; set ::g 0
+set ::n -1; set ::rest ""; set ::last ""; set ::since 0; set ::typed 0; set ::dated 0; set ::again 0; set ::notes ""; set ::began 0
 proc mr_note {text} { append ::notes $text }
-proc mr_end {} { puts $::out "=== notes"; puts -nonewline $::out $::notes; close $::out; exit }
+proc mr_end {} {
+  puts $::out "=== notes"; puts $::out $::notes; puts $::out "=== end"
+  if {$::n < 0 || [incr ::g] == [llength $::groups]} { close $::out; exit }
+  # the next session: the machine as it was at its first prompt, with disks nobody wrote on
+  loadstate $::dir/first
+  foreach drive [list %(drives)s] { file copy $::dir/$drive.new $::dir/$drive$::g.dsk; disk$drive $::dir/$drive$::g.dsk }
+  set ::lines [lindex $::groups $::g]
+  set ::n -1; set ::rest ""; set ::last ""; set ::again 0; set ::notes ""
+  set ::typed [machine_info time]; set ::since $::typed; set ::began $::typed
+  after time 0.1 mr_look
+}
 proc mr_screen {} { if {[catch {get_screen} s]} { set s "" }; return $s }
 proc mr_prompt {s} {
   set row ""
@@ -57,7 +69,7 @@ proc mr_step {} {
   if {$s ne $::last} { set ::last $s; set ::since $t }
   set quiet [expr {$t - ($::since > $::typed ? $::since : $::typed)}]
   if {$::n < 0 && !$::dated && [regexp -nocase {enter date|current date|\u65e5\u4ed8} $s]} { set ::dated 1; __key "\r"; set ::typed $t }
-  if {$t > %(limit)s} { puts $::out "=== limit"; puts $::out $s; mr_end }
+  if {$t - $::began > %(limit)s} { puts $::out "=== limit"; puts $::out $s; mr_end; return }
   if {$::rest ne "" && [mr_taken]} {
     # the keyboard buffer holds 39 keys
     __key [string range $::rest 0 37]
@@ -68,9 +80,12 @@ proc mr_step {} {
     set ::again 1
     set ::rest [lindex $::lines $::n]
   } elseif {[mr_taken] && (($quiet >= 0.4 && ![mr_unseen] && ([mr_prompt $s] || ($::n >= 0 && [regexp {^[0-9]+ *[A-Za-z?']} [lindex $::lines $::n]]))) || ($::n >= 0 && $quiet >= %(silent)s))} {
-    if {$::n >= 0} { puts $::out "=== $::n"; puts $::out $s }
+    if {$::n >= 0} { puts $::out "=== $::n"; puts $::out $s } elseif {$::g == 0 && [llength $::groups] > 1} {
+      savestate $::dir/first
+      foreach drive [list %(drives)s] { file copy $::dir/$drive.dsk $::dir/$drive.new }
+    }
     incr ::n; set ::again 0
-    if {$::n == [llength $::lines]} { mr_end }
+    if {$::n == [llength $::lines]} { mr_end; return }
     set line [lindex $::lines $::n]
     if {[string index $line 0] eq "!"} { uplevel #0 [string range $line 1 end] } else { set ::rest $line }
     set ::typed $t
@@ -100,7 +115,7 @@ def start(machine, script, disks=None, tape=None, args=(), timeout=120):
     """One run. The script writes to the open channel $::out and ends openMSX itself with `exit`."""
     name, *extensions = machine.split("+") if isinstance(machine, str) else machine
     with tempfile.TemporaryDirectory(prefix="msxrun_") as d:
-        head = SETTINGS + f"set ::out [open {{{d}/out}} w]\nfconfigure $::out -encoding utf-8\n" + omsx_repl.key_proc()
+        head = SETTINGS + f"set ::dir {{{d}}}; set ::out [open {{{d}/out}} w]\nfconfigure $::out -encoding utf-8\n" + omsx_repl.key_proc()
         head += f"catch {{ set printerlogfilename {{{d}/printer}}; plug printerport logger }}\n"
         for drive, image in (disks or {}).items():
             if isinstance(image, str):
@@ -140,17 +155,27 @@ def quoted(keys):
     return '"' + "".join("\\" + c if c in '\\"$[]{}' else c for c in keys).replace("\r", "\\r") + '"'
 
 
-def session(machine, lines, silent=6, limit=300, before="", **more):
+def session(machine, lines, **more):
     """The screen after each line, as a list of rows; fewer than there are lines when the time was up. `before`: Tcl that runs at the start."""
-    keys = [x[1:] if x.startswith("~") else x if x.startswith("!") else x + "\r" for x in lines]
-    script = SESSION % {"lines": " ".join(map(quoted, keys)), "silent": silent, "limit": limit}
+    return sessions(machine, [lines], **more)[0]
+
+
+def sessions(machine, groups, silent=6, limit=300, before="", **more):
+    """A session for each list of lines, all with one openMSX: each starts with the machine as it was at its first prompt, and with its disks as they
+    were given. `limit` holds for each. `disks` is what the first one left; `messages` and `printer` are those of all together."""
+    keys = [[x[1:] if x.startswith("~") else x if x.startswith("!") else x + "\r" for x in lines] for lines in groups]
+    script = SESSION % {"groups": " ".join("[list %s]" % " ".join(map(quoted, x)) for x in keys), "silent": silent, "limit": limit,
+                        "drives": " ".join(more.get("disks") or ())}
     got = start(machine, before + script, **more)
-    screens, messages = [], got.messages
-    text, _, notes = got.out.partition("=== notes\n")
-    for part in text.split("=== ")[1:]:
-        how, _, text = part.partition("\n")
-        if how == "limit":
-            messages += f"\nnot done after {limit} s, {len(screens)} of {len(lines)} lines; the screen:\n{text}"
-        else:
-            screens.append(text.rstrip("\n").split("\n"))
-    return Session(screens, messages, got.disks, got.printer, notes)
+    done = []
+    for lines, said in zip(groups, got.out.split("=== end\n") + [""] * len(groups)):
+        screens, messages = [], got.messages
+        text, _, notes = said.partition("=== notes\n")
+        for part in text.split("=== ")[1:]:
+            how, _, text = part.partition("\n")
+            if how == "limit":
+                messages += f"\nnot done after {limit} s, {len(screens)} of {len(lines)} lines; the screen:\n{text}"
+            else:
+                screens.append(text.rstrip("\n").split("\n"))
+        done.append(Session(screens, messages, got.disks, got.printer, notes[:-1]))
+    return done

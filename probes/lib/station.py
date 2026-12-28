@@ -53,9 +53,10 @@ proc ::station::begin {n state disk script} {
 # with -control, openMSX shows no `puts`; a `message` arrives as a <log> line
 rename puts ::station::puts
 proc puts {args} { if {[lindex $args 0] eq "stderr"} { message [lindex $args end] warning } else { uplevel 1 [list ::station::puts {*}$args] } }
-# BASIC waits for a key at its prompt: CHGET's hook H.CHGE was called, no key is in the buffer, no program runs
+# BASIC waits for a key at its prompt: CHGET's hook H.CHGE was called, no key is in the buffer, no program runs, and `Ok` is there
+# (a disk ROM's question for the date waits for a key too; omsx_preflight answers it)
 proc ::station::prompt {} {
-  if {$::__w && [machine_info time] - $::__wt >= 0.1} { savestate $::station::dir/prompt; exit; return }
+  if {$::__w && [machine_info time] - $::__wt >= 0.1 && ![catch {get_screen} s] && [regexp {(^|\n)\W*Ok\W*(\n|$)} $s]} { savestate $::station::dir/prompt; exit; return }
   after time 0.05 ::station::prompt
 }
 proc ::station::boot {} {

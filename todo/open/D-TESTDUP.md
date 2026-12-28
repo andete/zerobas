@@ -53,3 +53,9 @@
          every case still gets a fresh machine and no rows have to be merged. `idioms`, 503 starts here: 101 -> 45 s of processor time, 17.8 -> 6.7 s, the same
          answers. `make station-check` plants nothing itself; with the "go back" line taken out, four of its nine checks fail.
          At the end of a case `omsx_repl` listed the whole temp folder, 16,000 names here, to find its own files; each run has a folder of its own now.
+         On GitHub the answers of both recorded jobs are the same (8,956 and 29,156 lines), on the older openMSX there too. That run got a computer 1.7 times slower:
+         compare the scripts that did not change first (`tools/launch_report.py`'s table), never two job times.
+         `msxrun.sessions` does the same for typed lines: several sessions from one saved first prompt, each with fresh disks. `devcart`: 246 starts -> 21,
+         90 -> 10 s of processor time, the same output. `pad_replay` made an empty recording for each of 64 cases, 8 are enough: 75 -> 42 s.
+         `run_cases` also shares now for the scripts that count how their cases ended (`deffn` 21 -> 4.5 s, `lineerr`) and for a disk machine without a disk.
+         What is left, by cost on GitHub: `biosl_run` and `screensweep`. The other scripts that start openMSX themselves move when they are changed anyway.

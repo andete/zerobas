@@ -1233,10 +1233,12 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
         boot = max(boot, ready)
         slots: list[tuple[int, str]] = []
         early = settle_out is None and _may_be_early(machine, cases, prologue, holds, settle_n, sentinel, sentinel_capture, watch_values)
-        # one openMSX for many cases (station.py); from BASIC's first prompt when the machine's start has nothing to read
-        shared = (early and not (prologue or cart or cassette) and os.environ.get("ZEROBAS_STATION", "1") != "0"
-                  and not os.environ.get("ZEROBAS_EMU_SLOTS") and not omsx_preflight._wants_date_answer(machine, bool(diska)))
-        at_prompt = shared and "_DISK" not in machine
+        # one openMSX for many cases (station.py), but not for a call that measures time (`settle_out` without a sentinel that captures);
+        # from BASIC's first prompt when there is no disk that the machine's start could read
+        shared = ((early or (settle_out is not None and sentinel_capture
+                             and _may_be_early(machine, cases, prologue, holds, settle_n, sentinel, sentinel_capture, watch_values)))
+                  and not (prologue or cart or cassette) and os.environ.get("ZEROBAS_STATION", "1") != "0" and not os.environ.get("ZEROBAS_EMU_SLOTS"))
+        at_prompt = shared and not diska
         if at_prompt:
             boot = 0.1
         with open(tcl, "w") as f:

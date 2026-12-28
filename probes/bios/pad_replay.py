@@ -115,10 +115,10 @@ def openmsx(td, script, *args):
         return "time-out"
 
 
-def run(machine, port, script, t0=9.0):
-    """the samples GTPAD gave while the pen did what script says"""
+def record(shared, machine, port, t0=9.0):
+    """a replay of the cartridge in which nothing happens, as text; the pen's events go into copies of it. They need the cartridge in `shared`."""
     with tempfile.TemporaryDirectory(prefix="pad_") as td:
-        asm, rom, omr, out = (os.path.join(td, n) for n in ("p.asm", "p.rom", "p.omr", "out"))
+        asm, omr, rom = os.path.join(td, "p.asm"), os.path.join(td, "p.omr"), os.path.join(shared, f"{machine}_{port}.rom")
         with open(asm, "w") as f:
             f.write(f"PORT: equ {4 * port}\n" + ASM)
         subprocess.run([os.environ.get("PASMO", "pasmo"), asm, rom], check=True, stdout=subprocess.DEVNULL)
@@ -128,7 +128,16 @@ def run(machine, port, script, t0=9.0):
         if not os.path.exists(omr):
             return None, said[-300:]
         text = open(omr, "rb").read()
-        text = (gzip.decompress(text) if text[:2] == b"\x1f\x8b" else text).decode("latin-1")
+        return (gzip.decompress(text) if text[:2] == b"\x1f\x8b" else text).decode("latin-1"), ""
+
+
+def run(machine, port, script, empty, t0=9.0):
+    """the samples GTPAD gave while the pen did what script says"""
+    text, why = empty
+    if text is None:
+        return None, why
+    with tempfile.TemporaryDirectory(prefix="pad_") as td:
+        omr, out = (os.path.join(td, n) for n in ("p.omr", "out"))
         end = list(re.finditer(r'[ \t]*<item (id="\d+" )?type="EndLog"', text))[-1]        # an older openMSX numbers its items
         more = "".join(event(*e, port) for e in script(t0))
         if end[1]:
@@ -157,8 +166,10 @@ def main():
              ("from edge to edge", lambda t: moves(t, [(0, 0), (255, 255)])),
              ("a jump of 5", lambda t: moves(t, [(100, 100), (105, 105)])), ("nudge", lambda t: moves(t, [(100, 100), (104, 104)]))]
     jobs = [(m, p, s) for m in machines for p in (0, 1) for s in [("steps", steps), ("lifts", lifts), *more, *walks]]
-    with concurrent.futures.ThreadPoolExecutor(4) as ex:
-        res = list(ex.map(lambda j: run(j[0], j[1], j[2][1], LATE.get(j[0], 9.0)), jobs))
+    with concurrent.futures.ThreadPoolExecutor(4) as ex, tempfile.TemporaryDirectory(prefix="pad_") as shared:
+        pads = [(m, p) for m in machines for p in (0, 1)]
+        empty = dict(zip(pads, ex.map(lambda j: record(shared, *j, LATE.get(j[0], 9.0)), pads)))
+        res = list(ex.map(lambda j: run(j[0], j[1], j[2][1], empty[j[:2]], LATE.get(j[0], 9.0)), jobs))
     bad = 0
     for (m, p, (name, script)), (got, why) in zip(jobs, res):
         where = f"{m} port {p + 1}, {name}"

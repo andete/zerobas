@@ -15,14 +15,13 @@ Compared are the screen, A, C for a byte that is written, E and D at OPEN, DEVIC
 import concurrent.futures as cf
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib")]
-import omsx_preflight  # noqa: E402
+import msxrun  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 
 ASM = '''
@@ -217,32 +216,24 @@ RECORD = os.path.join(ROOT, "tests", "recorded", "devcart_probe.json")
 
 
 def run(job):
-    tmp, i, statement, machine = job
-    script = os.path.join(tmp, f"{i}_{machine}.tcl")
-    # with a disk ROM the date is asked first: a bare Enter
-    lines = ([""] if machine in DISK else []) + ["SCREEN0:WIDTH37:KEYOFF", "POKE&HC000,0:POKE&HC001,0"]
-    lines += (("CLS|" if "|" in statement else "CLS:") + statement).split("|")
-    gap = 8 if len(lines) < 5 else 5
-    end = 24 + gap * (len(lines) - 1) + 14
-    s = "set renderer none; set throttle off; set power on\n"
-    for k, line in enumerate(lines):
-        for c in '\\"$[':
-            line = line.replace(c, "\\" + c)
-        s += f'after time {24 + k * gap} {{type "{line}\\r"}}\n'
-    s += (f"after time {end} " "{set o {}; for {set i 0} {$i<960} {incr i} {append o [format %02X [debug read VRAM $i]]}; set l {}; "
-          "for {set i 0} {$i<3900} {incr i} {append l [format %02X [debug read memory [expr {0xC000+$i}]]]}; "
-          'puts stderr "SCR $o"; puts stderr "LOG $l"; exit}')
-    open(script, "w").write(s)
-    command = ["openmsx", "-machine", machine, "-carta", os.path.join(tmp, "ends.rom" if statement in ENDS else "d.rom"), "-romtype", "Page2", "-script", script]
-    if machine in DISK:
-        command += ["-diska", os.path.join(tmp, "dsk")]
-    err = subprocess.run(omsx_preflight.guarded(command), capture_output=True, text=True, timeout=100).stderr
-    scr, log = re.search(r"SCR (\w+)", err), re.search(r"LOG (\w+)", err)
-    if not (scr and log):
-        return "<NO READING> " + err[-200:], [], []
-    v = bytes.fromhex(scr[1])
+    """the readings of some statements, with one start of openMSX"""
+    tmp, statements, machine = job
+    ends = statements[0] in ENDS
+    groups = [["SCREEN0:WIDTH37:KEYOFF", "POKE&HC000,0:POKE&HC001,0", *(("CLS|" if "|" in s else "CLS:") + s).split("|"),
+               "!foreach {name from size} {VRAM 0 960 memory 0xC000 3900} { binary scan [debug read_block $name $from $size] H* h; mr_note \"$h \" }"]
+              for s in statements]
+    got = msxrun.sessions(machine, groups, args=["-carta", os.path.join(tmp, "ends.rom" if ends else "d.rom"), "-romtype", "Page2"],
+                          disks={"a": msxrun.disk({})} if machine in DISK else None)
+    return [reading(x) for x in got]
+
+
+def reading(session):
+    if len(session.notes.split()) != 2:
+        return "<NO READING> " + session.messages[-200:], [], []
+    scr, log = session.notes.split()
+    v = bytes.fromhex(scr)
     rows = [" ".join("".join(chr(c) if 32 <= c < 127 else " " for c in v[k:k + 40]).split()) for k in range(0, 960, 40)]
-    mem = bytes.fromhex(log[1])
+    mem = bytes.fromhex(log)
     shown, compared = [], []
     for k in range(1, min(mem[0], 80) + 1):
         x = mem[k * 48:k * 48 + 48]
@@ -260,7 +251,6 @@ def main():
     statements = sys.argv[1:] or STATEMENTS + ENDS
     stored = json.load(open(RECORD)) if mode == "replay" else {}
     tmp = tempfile.mkdtemp(prefix="devcart_")
-    os.mkdir(os.path.join(tmp, "dsk"))
     text = '"10 PRINT 5",13,10,"XY,Z",13,10'
     assert text in ASM
     for name, source in (("d", ASM), ("ends", ASM.replace(text, '"AB",13,"CD",10,"E,F",26,"GH",13,10'))):
@@ -268,10 +258,12 @@ def main():
         open(asm, "w").write(source)
         subprocess.run([os.environ.get("PASMO", "pasmo"), asm, os.path.join(tmp, name + ".rom")], check=True)
     print("# command: python3 evidence/devcart_probe.py")
-    jobs = [(tmp, i, s, m) for i, s in enumerate(statements) for m in MACHINES.values()
-            if not (stored and m in REFS)]
+    # numbers of statements that share a start
+    parts = [p[k:k + 14] for p in ([i for i, s in enumerate(statements) if (s in ENDS) == e] for e in (False, True)) for k in range(0, len(p), 14)]
+    jobs = [(p, m) for p in parts for m in MACHINES.values() if not (stored and m in REFS)]
     with cf.ThreadPoolExecutor(6) as pool:
-        got = dict(zip(((j[1], j[3]) for j in jobs), pool.map(run, jobs)))
+        done = pool.map(lambda j: run((tmp, [statements[i] for i in j[0]], j[1])), jobs)
+        got = {(i, m): x for (p, m), readings in zip(jobs, done) for i, x in zip(p, readings)}
     if mode == "record":
         json.dump({s: {m: got[i, m] for m in REFS} for i, s in enumerate(statements)}, open(RECORD, "w"), indent=0)
     for i, s in enumerate(statements if stored else []):
