@@ -921,22 +921,26 @@ fbf_empty:
 fbp_baddrv:
                 ld      a, 62               ; Bad drive name
                 jr      fbf_raise
-; drv_pfx -- HL at "X:": Z, A = the drive (1 on), HL past it; one past the last drive raises 62. Else NZ, A = (HL+1), cp ':'.
+; drv_pfx -- HL at "X:": Z, A = the drive (1 on, or 0 for `@:`, the default drive), HL past it; "::" raises 56, one past the last
+; drive 62. Else NZ, A = (HL+1), cp ':'.
 drv_pfx:
                 inc     hl
                 ld      a,(hl)
                 dec     hl
                 cp      ':'
                 ret     nz
+                cp      (hl)
+                jr      z,fbf_bad
                 ld      a,(hl)
                 and     $DF
-                sub     'A'
+                sub     '@'
                 push    hl
                 ld      hl,DRVCNT
-                cp      (hl)
-                pop     hl
+                scf
+                sbc     a,(hl)              ; Cy: not past the last drive
                 jr      nc,fbp_baddrv
-                inc     a
+                adc     a,(hl)              ; the drive again
+                pop     hl
                 inc     hl
                 inc     hl
                 cp      a

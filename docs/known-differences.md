@@ -36,7 +36,6 @@ A difference that is not here and not on the page of its statement is a fault. P
 | [`PLAY`](keywords/PLAY.md) with computed strings in two or three voices | plays longer than the notes given | plays the notes given | |
 | The start of the music after `PLAY` | after 126 ms, for 24 notes | after 45 ms | zerobas reads the string faster |
 | [`LOAD`](keywords/LOAD.md) of a program that does not fit | reads it, then `Out of memory` | `Out of memory` at once | |
-| `FILES "A:   .   "`, blanks around a point | every file | `Bad file name` | rare |
 | The question for the date at the start, on a Japanese machine with a drive | year, month, day, in Japanese letters | month, day, year, as on a European one | |
 | [`CLEAR 200,&HF000`](keywords/CLEAR.md) with a disk drive: a memory top over the disk ROM's own memory, above `&HE595` | gives that memory to the program; the next `SAVE` hangs or damages the disk | keeps it for the disk ROM, `FRE(0)` stays 25252 | protects the disk. With MSX-DOS 2 as on the real machine |
 | `CALL SYSTEM` after `MSXDOS.SYS` was deleted | `Boot error` | starts Disk BASIC again | rare; [MSX-DOS](concepts/msx-dos.md) has one more such case |

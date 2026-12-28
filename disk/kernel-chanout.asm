@@ -72,12 +72,12 @@ ft_blk:
 
 
 
-; hk_patarg -- the file name of FILES and COPY, an expression at HL (may raise 13 / 24): a name with nothing but
-; blanks behind an optional `A:` / `B:` means every file, as on the CF-3300 and the NMS 1200 (`COPY "A.TXT" TO "B:"`,
-; `FILES " "`). `""`, `"."` and a drive behind a blank stay Bad file name, `"Q:"` Bad drive name; KILL, NAME, LOAD and
-; SAVE take fb_fname, which refuses the empty name.
+; hk_patarg -- the file name of FILES and COPY, an expression at HL (may raise 13 / 24): a name of blanks alone, with a point
+; behind them or not, means every file, as on the original machines (`COPY "A.TXT" TO "B:"`, `FILES " "`, `FILES " ."`).
+; `""`, a name that begins with the point and a drive behind a blank stay Bad file name, `"Q:"` Bad drive name; KILL, NAME,
+; LOAD and SAVE take fb_fname, which refuses the empty name.
 ; out: the drive and DISK_FCB_NAME, FILNAM = the name; HL = the text past the expression.
-; Evidence: evidence/copydrive_probe.py, probes/disk/disk_probe_filesbare.py.
+; Evidence: evidence/copydrive_probe.py, probes/disk/disk_probe_filesbare.py, evidence/blankname_probe.out.
 hk_patarg:
                 call    fb_fstr             ; HL = the name in SECTOR_BUF, up to the end of the page; DE = the text past it
                 push    de
@@ -89,16 +89,22 @@ hkp_name:
                 call    fb_parse
                 pop     hl
                 ret     nc
+                cp      ' '                 ; a blank when the whole name was read and its first field is empty
+                jr      nz,hkp_none
+                ld      a,(DISK_FCB_NAME + 8)
+                cp      ' '
+                jr      nz,hkp_none
                 ld      a,l
                 or      a
-                jp      z,fbf_dev           ; "": 56
+                jr      z,hkp_none          ; "": 56
                 push    hl
                 call    drv_pfx
-                call    skip_sp             ; to the first non-blank
-                ld      a,l
+                ld      a,(hl)
                 pop     hl
-                or      a
-                jp      nz,fbf_dev
+                cp      '.'
+                jr      nz,fcb_all
+hkp_none:
+                jp      fbf_dev
 ; fcb_all -- DISK_FCB_NAME := every file, eleven `?`; fcb_fill: eleven times A. Clobbers A, B, DE; HL kept.
 fcb_all:
                 ld      a,'?'

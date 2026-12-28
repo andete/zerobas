@@ -28,7 +28,8 @@ The pattern is a string expression and may carry a drive (`"A:*.BAS"`).
   characters, a dot, the extension — followed by a space. At `WIDTH 40` that
   makes three entries per row. A name without an extension has a space where the dot would be.
 - **Entries come in directory order**, not sorted.
-- **A drive alone** lists the whole disk: `FILES "B:"`. `FILES ""` is `Bad file name`.
+- **A drive alone** lists the whole disk: `FILES "B:"`, and so do blanks alone, `FILES " "`. `@:` is the drive in use. `FILES ""` is
+  `Bad file name`.
 - **Wildcards** work as in file names: `FILES "*.BAS"` lists `PROG.BAS`,
   `PROG2.BAS` and `PROG3.BAS` on the test disk, and `FILES "PROG*.*"` adds
   `PROG.BIN`.
@@ -75,8 +76,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_files.out
 
 ## Differences from the reference
 
-- `FILES "A:   .   "`, blanks around a point alone, lists every file on the original machines; here it is `Bad file name`. `COPY` with such a name too
-  ([measured](../../evidence/blankname_probe.out)).
+None known.
 
 ## Related concepts
 

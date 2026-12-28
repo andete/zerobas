@@ -32,9 +32,12 @@ NAMES = ['"a"', '"ABCDEFGHI"', '"A.B"', '"A.BCDE"', '"ABCDEFGH.IJK"', '"ABCDEFGH
          '"B:C"', '"C:D"', '"1:D"', '"A:.B"', '"A: B"', '"A:B:C"', '"A:CAS:"', '"A:*"', '"AB:C"', '"CAS:A.BCDE"', '"CAS:A..B"',
          '"1"', '"1A"', '"9:A"', '"/A"', '";A"', '"@A"', '"[A"', '"CAS:1A"', '"Z1:A"', '"::"', '"ABCDEFGHIJK."', '"ABCDEFGHIJKL"+CHR$(1)', '"CAS:"+STRING$(9,"A")+".B"',
          '"ABCDEFGHIJKLMNO:A"', '"ABCDEFGHIJKLMNOP:A"', '"ab1:A"']
-# names without a device in front of the `:`: ours leaves one character in PROCNM where the references leave two or none, and our disk
-# ROM calls the second a drive (62)
-KNOWN = ('":A"', '"::"')
+
+# names without a device in front of the `:`: ours leaves one character in PROCNM where the references leave two or none
+def known(m, n):
+    return n == '":A"' or n == '"::"' and "DISK" not in m
+
+
 HEAD = """set renderer none; set throttle off
 set f [open {%s} w]; fconfigure $f -buffering line; set log {}; set r {}; set on 0
 proc nm {} {set s {}; for {set i 0} {$i<11} {incr i} {set b [debug read memory [expr {0xF866+$i}]]
@@ -102,8 +105,11 @@ def main(argv):
     for m, g in zip(machines, got):
         for n, *w in want:
             n, w = n.strip(), w[0 if "DISK" not in m else 1 if "MSX2" in m else 2].strip()
-            if g.get(n) != w and n in KNOWN:
+            if g.get(n) != w and known(m, n):
                 print(f"known {m} {n}: {g.get(n)}, the reference {w}")
+            elif known(m, n):
+                bad += 1
+                print(f"LISTED as different, and the same: {m} {n}")
             elif g.get(n) != w:
                 bad += 1
                 print(f"DIFF {m} {n}: {g.get(n)}, the reference {w}")

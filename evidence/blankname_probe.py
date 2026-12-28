@@ -25,8 +25,6 @@ import probe_tmp  # noqa: E402
 NAMES = ['"A:"', '"A: B"', '" "', '" B"', '"A:   "', '"A: .B"', '"A:B"', '"A:   .   "']
 STATEMENTS = ['OPEN%sFOR OUTPUT AS#1', 'OPEN%sFOR INPUT AS#1', 'OPEN%sFOR APPEND AS#1', 'OPEN%sAS#1', 'SAVE%s', 'SAVE%s,A', 'LOAD%s', 'MERGE%s', 'RUN%s', 'BSAVE%s,&HC000,&HC010', 'BLOAD%s', 'KILL%s', 
               'NAME%sAS"Q"', 'NAME"Q"AS%s', 'COPY%sTO"Q"', 'COPY"Q"TO%s', 'FILES%s']
-# blanks around a point alone: every file on the references, Bad file name on ours
-KNOWN = ('COPY"A:   .   "TO"Q"', 'COPY"Q"TO"A:   .   "', 'FILES"A:   .   "')
 HEAD = """set renderer none; set throttle off
 set f [open {%s} w]; fconfigure $f -buffering line; set r ok; set on 0
 debug set_bp 0xFFB1 {} {global on r; if {$on} {set r [format {E%%d} [reg E]]}}
@@ -71,10 +69,10 @@ def main(argv):
     bad = 0
     for m, g in zip(machines, got):
         for r in rows:
-            if g.get(r) != want[r] and r not in KNOWN:
+            if g.get(r) != want[r]:
                 bad += 1
                 print(f"DIFF {m} {r}: {g.get(r)}, the reference {want[r]}")
-    print(f"blankname: {len(machines) * len(rows) - bad} of {len(machines) * len(rows)} as the references, {len(KNOWN)} known")
+    print(f"blankname: {len(machines) * len(rows) - bad} of {len(machines) * len(rows)} as the references")
     return bool(bad)
 
 

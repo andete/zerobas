@@ -210,8 +210,6 @@ ENDS = [
     'OPEN"FOO:"AS#1:PUT#1,3',
     'OPEN"FOO:"AS#1:FIELD#1,3 AS A$',
 ]
-# where zerobas is known to answer otherwise: its disk ROM says Bad file name without asking
-KNOWN = ('KILL"FOO:Y"', 'FILES"FOO:Y"')
 RECORD = os.path.join(ROOT, "tests", "recorded", "devcart_probe.json")
 
 
@@ -271,7 +269,7 @@ def main():
             got[i, m] = stored[s][m]
     # as JSON gives them back: lists, no tuples
     got = {k: json.loads(json.dumps(v)) for k, v in got.items()}
-    bad = known = 0
+    bad = 0
     for i, s in enumerate(statements):
         r = {n: got[i, m] for n, m in MACHINES.items()}
         refs = [(r[n][0], r[n][2]) for n in ("VG-8020", "CF-3300")]
@@ -279,18 +277,16 @@ def main():
         for n, (scr, shown, compared) in r.items():
             ours = n.startswith("zerobas")
             wrong = ours and (scr, compared) not in refs
-            is_known = wrong and s in KNOWN
-            known += is_known
-            bad += wrong and not is_known
+            bad += wrong
             if ours and not wrong:
                 print(f"  {n}: the same")
                 continue
-            print(f"  {n}{' differs, as known' if is_known else ' DIFFERS' if wrong else ''}: {scr}")
+            print(f"  {n}{' DIFFERS' if wrong else ''}: {scr}")
             for line in shown[:6]:
                 print("      " + line)
             if len(shown) > 6:
                 print(f"      ... {len(shown)} calls")
-    print(f"RESULT: {len(statements)} statements, {bad} of {3 * len(statements)} zerobas runs differ, {known} more as known")
+    print(f"RESULT: {len(statements)} statements, {bad} of {3 * len(statements)} zerobas runs differ")
     return bad > 0
 
 

@@ -76,7 +76,10 @@ the date is 1984-01-01 ($0821) from BASIC, as on the CF-3300, and DOS's date und
 error: the extension starts after the eighth (`TOOLONGNAME.BAS` is `TOOLONGN.AME`). An empty name, `.`, `..`,
 `A.B.C`, a control character or one of `" + , / : ; = [ \ ]` is Bad file name (56), and so is
 a name that begins with character 255. `?` and `*` are wildcards
-for FILES, KILL and COPY; OPEN refuses them.
+for FILES, KILL and COPY; OPEN refuses them. For FILES and COPY a name of blanks alone is every file.
+
+The drive in front is a letter and a `:`. `@:` is the default drive, a drive the machine does not have is Bad drive name (62),
+and `::` is Bad file name.
 
 ## When the FAT is written
 

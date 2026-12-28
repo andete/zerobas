@@ -40,7 +40,7 @@ GROUPS = {
         "KILL\"A.\"+Z$", "KILL\"A:A\"+Q$+\"B\"", "NAME\"A\"+Q$+\"B\"AS\"D\"", "NAME\"C\"AS\"E\"+Q$+\"F\"", "NAME\"C\"AS\"E\"+Z$", "COPY\"A\"+Q$+\"B\"TO\"G\"", "COPY\"A\"TO\"H\"+Q$+\"I\"",
         "SAVE\"K\"+Q$+\"L\"", "BSAVE\"M\"+Z$+\"N\",&HC000,&HC001", "OPEN\"P\"+Q$FOR OUTPUT AS#1", "CLOSE", "FILES\"A\"+Q$", "KILL\"A:\"+Q$", "NAME\"C\"AS F$+\"C\"",
         "NAME\"C\"AS\"C\"+F$", "SAVE\"E.\"+F$+\"X\"", "KILL\"C\"+F$", "KILL\"A.BCD:E\"", "KILL\"A:A.BCD:E\"", "SAVE\"A B\"", "SAVE\"F.TXT\"+Q$",
-        "SAVE\"LONGNAMEEXT\"+Z$", "KILL\"F.TXT\"+Z$+\"Y\"", "SAVE\"X+Y\"", "SAVE\" S\"", "SAVE\"S \"", "KILL\"A \""]),
+        "SAVE\"LONGNAMEEXT\"+Z$", "KILL\"F.TXT\"+Z$+\"Y\"", "SAVE\"X+Y\"", "SAVE\" S\"", "SAVE\"S \"", "KILL\"A \"", "SAVE\"@:T\"", "KILL\"::\"", "COPY\"@:T\"TO\"A: .\"", "NAME\"@:T\"AS\"@:U\"", "KILL\"` :U\"", "KILL\"@:U\""]),
 }
 # (generation, group) whose data is not compared: the records of a random file that were never written hold whatever the machine had in
 # memory. (On the first two generations only the rows where two originals agree are compared.)
