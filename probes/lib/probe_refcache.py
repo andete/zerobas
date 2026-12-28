@@ -1425,12 +1425,13 @@ def _selftest() -> int:
     try:
         sys.path.insert(0, os.path.join(REPO, "tools"))
         import openmsx_paths
-        # A host with no system ROMs at all (the GitHub runner: openMSX ships the machine definitions but
-        # none of the ROMs) cannot boot the reference; the local run, on a machine that has them, covers K9.
-        romdirs = {os.path.join(openmsx_paths.find_user_share(), "systemroms"),
-                   os.path.join(openmsx_paths.find_user(), "share", "systemroms")}
-        if not any(os.path.isdir(d) and os.listdir(d) for d in romdirs):
-            raise LookupError("no system ROMs on this host")
+        # A host without the reference's ROM (the GitHub runner: openMSX ships the machine definitions but none of the
+        # ROMs) cannot boot it; the local run, on a machine that has it, covers K9. openMSX itself is asked.
+        import omsx_preflight
+        try_it = subprocess.run(omsx_preflight.guarded([openmsx_paths.find_openmsx_binary(), "-machine", M, "-command",
+                                "set renderer none; set sound_driver null; exit"]), capture_output=True, text=True, timeout=60)
+        if try_it.returncode:
+            raise LookupError(f"{M} does not start on this host: {try_it.stderr.strip()[:120]}")
         import omsx_repl
         CASE = [("direct", ["NEW", 'PRINT "REFCACHE"'])]
         KW = dict(batch=False, boot=8.0, step=8.0, cap_gap=10.0, timeout=300.0)
