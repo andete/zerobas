@@ -1,4 +1,4 @@
-- [ ] **D-BADCLUSTER — A cluster chain past the volume loads empty, silently; the CF-3300 says Disk offline**
+- [x] **D-BADCLUSTER — A cluster chain past the volume loads empty, silently; the CF-3300 says Disk offline**
       (Found 2026-09-29.)
       🎚️ TIER 6 — corrupt media: neither shape arises on an intact disk.
       🤖 **AUTONOMOUS** — the reference settles both.
@@ -15,3 +15,5 @@
       raised nothing) — worth knowing for D-ERRKEEP2 whenever a witness turns up.
       ⚠️ 2026-12-01: NOT "LOAD does not close files" in general — a SUCCESSFUL LOAD (and
       MERGE) closes every open file there (D-LOADCLOSE, evidence/AE_closeall.out).
+      ✅ **CLOSED 2026-12-28**: LOAD, MERGE, BLOAD, RUN, OPEN, COPY and KILL on files whose first or second cluster lies outside the disk answer the same
+        as on the CF-3300, the NMS 8250 and, but for its own 69 in place of 70, the HB-F700P; KILL leaves the same FAT. DSKI$ past the end: D-DSKISECT.

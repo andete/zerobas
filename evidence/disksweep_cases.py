@@ -35,7 +35,7 @@ GROUPS = {
         "NAME\"P4\"AS\"P6\"", "SAVE\"F003\""]),
     "sectors": ("short", [                      # a chain shorter than its file; characters that may not be in a name, and what is cut off
         "OPEN\"SHORT\"AS#1LEN=64", "GET#1,15", "GET#1,17", "GET#1,18", "CLOSE", "OPEN\"SHORT\"FOR INPUT AS#1", "FORI=1TO1050:A$=INPUT$(1,#1):NEXT", "CLOSE",
-        "A$=DSKI$(0,1)", "DSKO$0,700", "A$=DSKI$(0,20)", "DSKO$0,701", "SAVE\"P\"", "DSKO$0,702",
+        "A$=DSKI$(0,1)", "DSKO$0,700", "A$=DSKI$(0,20)", "DSKO$0,701", "SAVE\"P\"", "DSKO$0,702", "A$=DSKI$(0,1440)", "DSKO$0,703", "DSKO$0,1450",
         "10 REM", "Q$=CHR$(34):Z$=CHR$(0):F$=CHR$(255)", "SAVE\"A\"", "SAVE\"C\"", "KILL\"A\"+Q$+\"B\"", "KILL\"A\"+Z$+\"B\"", "KILL\"A\"+Q$",
         "KILL\"A.\"+Z$", "KILL\"A:A\"+Q$+\"B\"", "NAME\"A\"+Q$+\"B\"AS\"D\"", "NAME\"C\"AS\"E\"+Q$+\"F\"", "NAME\"C\"AS\"E\"+Z$", "COPY\"A\"+Q$+\"B\"TO\"G\"", "COPY\"A\"TO\"H\"+Q$+\"I\"",
         "SAVE\"K\"+Q$+\"L\"", "BSAVE\"M\"+Z$+\"N\",&HC000,&HC001", "OPEN\"P\"+Q$FOR OUTPUT AS#1", "CLOSE", "FILES\"A\"+Q$", "KILL\"A:\"+Q$", "NAME\"C\"AS F$+\"C\"",

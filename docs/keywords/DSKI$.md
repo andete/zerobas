@@ -33,7 +33,7 @@ statement is `Syntax error`.
 - **Sector 0 is the boot sector; sector 7 is the start of the root
   directory** on the 720 KB test disk, whose first entry is `TEST    BIN`.
 - **Drives 0 and 1 both name the one drive.** A higher drive number is `Bad drive name` (error 62).
-- **The sector number is not checked against the disk's size**: `DSKI$(0,9999)` raises no error.
+- **A read that fails is silent**: a sector past the disk's end (`DSKI$(0,1440)` on a 720 KB disk) or a damaged one gives no error. Past the end the buffer keeps what it held.
 - **A string argument** (`DSKI$("A",0)`) is `Type mismatch` (error 13);
   **one argument** (`DSKI$(0)`) is `Syntax error` (error 2).
 - **No disk in the drive** is `Disk offline` (error 70), trappable.
@@ -70,8 +70,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_dski_s.ou
 
 ## Differences from the reference
 
-**A sector far past the end of the disk.** On a damaged copy of the test disk `DSKI$(0,4000)` raised no error on the CF-3300 and `Disk I/O error` (69) on zerobas
-([measured](../../evidence/errkeep3_run2.out)). `DSKI$(0,9999)` is no error on either, so the rule is not known.
+**A disk whose first FAT sector cannot be read.** The original machines give `Disk I/O error` for every sector of it. zerobas reads the sectors that are good.
 
 ## Related concepts
 

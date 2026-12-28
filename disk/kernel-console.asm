@@ -31,7 +31,7 @@ calbak:
 ; interface; the references are black-box oracles (registers, RAM >= $8000 and screens only).
 ; Contracts and errors: disk/docs/hooks/H.DSKI.md, H.DSKO.md. DSKO$'s arguments are read through FRMEVL,
 ; never by hand; DSKI$'s value "" is a length-0 descriptor in DAC itself (DAC+2 -> DAC, VALTYP 3). The
-; sector moves with this ROM's own DSKIO; a failure raises the mapped code (DISKOP_ERR).
+; sector moves with this ROM's own DSKIO; a disk that cannot be read raises the mapped code (DISKOP_ERR).
 hk_dski:
                 call    hkd_chr             ; HL -> `(`
                 cp      '('
@@ -45,7 +45,7 @@ hk_dski:
                 call    dtag_clr            ; the buffer is FAT_MBUF (FWBUF), the reference's own geometry
                 ld      hl, (DSKBUF_PTR)    ; HL = the buffer, DE = the sector
                 call    read_sector
-                call    hkd_chk             ; a failure raises its code
+                call    hkd_xfr             ; no disk raises its code
                 ld      hl, FAC + 4         ; "": a length-0 descriptor in DAC itself
                 ld      (FAC + 2), hl
                 ld      (hl), 0
@@ -77,7 +77,7 @@ hk_dsko:
                 ld      hl, (DSKBUF_PTR)    ; HL = the buffer, DE = the sector
                 call    img_inval           ; DSKO$ may write the FAT (A, F only)
                 call    fatprim_write_sector
-                call    hkd_chk
+                call    hkd_xfr
                 pop     hl
 ; fb_stmt_end -- a STATEMENT hook's exit on any BASIC: HL = the text past the statement. SP := (SAVSTK),
 ; then NEWSTT ($4601) with page 1 := BASIC through RDPRIM (hfx_page), as measured on the VG-8020.

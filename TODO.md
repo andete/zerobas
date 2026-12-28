@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (102)
+## Open (100)
 
 ### TIER 1 (10)
 
@@ -51,7 +51,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOS2NAMEEND — with our MSX-DOS 2 ROM, `BASIC HELLO.BAS FOO` is `Bad file name`** -> [D-DOS2NAMEEND](todo/open/D-DOS2NAMEEND.md) <!-- item:open/D-DOS2NAMEEND -->
 - [ ] **D-ALLOCTAIL — a growing file does not take the free cluster just below its last one, as the CF-3300 does** -> [D-ALLOCTAIL](todo/open/D-ALLOCTAIL.md) <!-- item:open/D-ALLOCTAIL -->
 
-### TIER 6 (48)
+### TIER 6 (46)
 
 - [ ] **D-DISKTURN — `DSKF` takes 0.14 seconds, on real machines 0.09** -> [D-DISKTURN](todo/open/D-DISKTURN.md) <!-- item:open/D-DISKTURN -->
 - [ ] **D-CLEARTOP — After `CLEAR n,address` the VG-8020 has one more byte of string space, until a collection** -> [D-CLEARTOP](todo/open/D-CLEARTOP.md) <!-- item:open/D-CLEARTOP -->
@@ -91,8 +91,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FMTERR — FORMAT's dialogue off the happy path is unmeasured** -> [D-FMTERR](todo/open/D-FMTERR.md) <!-- item:open/D-FMTERR -->
 - [ ] **D-DOSSTANDIN — A non-Microsoft MSXDOS.SYS is entered repeatedly; its first call resets the machine** -> [D-DOSSTANDIN](todo/open/D-DOSSTANDIN.md) <!-- item:open/D-DOSSTANDIN -->
 - [ ] **D-KWTIMESYMRACE — kwtime can die in 0 s on KeyError 'tokenise' when another unit rewrites .sym** -> [D-KWTIMESYMRACE](todo/open/D-KWTIMESYMRACE.md) <!-- item:open/D-KWTIMESYMRACE -->
-- [ ] **D-BADCLUSTER — A cluster chain past the volume loads empty, silently; the CF-3300 says Disk offline** -> [D-BADCLUSTER](todo/open/D-BADCLUSTER.md) <!-- item:open/D-BADCLUSTER -->
-- [ ] **D-DSKISECT — A sector past the disk's end: DSKI$ / DSKO$ error here, silent success on references** -> [D-DSKISECT](todo/open/D-DSKISECT.md) <!-- item:open/D-DSKISECT -->
 - [ ] **D-SECBUF — SECBUF ($F34D) is 0 on zerobas DISK; the CF-3300 sets $EF95, the NMS 1200 $EF97** -> [D-SECBUF](todo/open/D-SECBUF.md) <!-- item:open/D-SECBUF -->
 - [ ] **D-SYSBOOTERR — CALL SYSTEM with MSXDOS.SYS deleted: CF-3300 loops on Boot error; zerobas restarts** -> [D-SYSBOOTERR](todo/open/D-SYSBOOTERR.md) <!-- item:open/D-SYSBOOTERR -->
 - [ ] **D-SYSLATE — MSX-DOS disk inserted after power-on: CALL SYSTEM restarts BASIC on CF-3300, errors here** -> [D-SYSLATE](todo/open/D-SYSLATE.md) <!-- item:open/D-SYSLATE -->
@@ -137,8 +135,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (386)
+## Done (388)
 
+- [x] **D-BADCLUSTER — A cluster chain past the volume loads empty, silently; the CF-3300 says Disk offline** -> [D-BADCLUSTER](todo/done/D-BADCLUSTER.md) <!-- item:done/D-BADCLUSTER -->
+- [x] **D-DSKISECT — A sector past the disk's end: DSKI$ / DSKO$ error here, silent success on references** -> [D-DSKISECT](todo/done/D-DSKISECT.md) <!-- item:done/D-DSKISECT -->
 - [x] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/done/D-LPTFIELD.md) <!-- item:done/D-LPTFIELD -->
 - [x] **D-SHORTCHAIN — A file whose chain is shorter than its size gives bytes past the chain's end** -> [D-SHORTCHAIN](todo/done/D-SHORTCHAIN.md) <!-- item:done/D-SHORTCHAIN -->
 - [x] **D-FNAMEODD — two odd file names: `":"` without a disk, and `"A B"` with one** -> [D-FNAMEODD](todo/done/D-FNAMEODD.md) <!-- item:done/D-FNAMEODD -->

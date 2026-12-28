@@ -18,6 +18,8 @@ that a program could see are listed first.
 - **A cartridge that claims RAM before the disk ROM:** the CF-3300 moves its drive-A DPB down; ours keeps it
   at $F195 (D-DPBMOVE).
 
+- **A damaged file, its directory size larger than its data:** the originals' COPY makes a file of the wrong size and OPEN … FOR APPEND overwrites
+  its last bytes; ours copies the data there is and adds behind it.
 - **As the second disk ROM, under an MSX-DOS 2 cartridge:** DSKCHG does not fill the parameter block again.
 
 ## Per entry
@@ -29,7 +31,6 @@ that a program could see are listed first.
 - **[DSKFMT](../bios/DSKFMT.md):** The registers after a format (F, C, E, HL) differ. Tracked as D-DSKFMTREGS.
 - **[GETDPB](../bios/GETDPB.md):** A, C and HL come back with other values. Tracked as D-GETDPBMEDIA.
 - **[FCLOSE](../bdos/FCLOSE.md):** The flags other than the carry (zero, sign, parity) differ after FCLOSE. Nothing known reads them.
-- **[FOPEN](../bdos/FOPEN.md):** Ours opens any extent: it does not refuse an extent the file does not reach. Tracked as D-FCBEXTENT.
 - **[SETDTA](../bdos/SETDTA.md):** The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.
 - **[WRBLK](../bdos/WRBLK.md):** 
   - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never writes the FAT chain); ours closes it. A deliberate difference.
@@ -38,7 +39,6 @@ that a program could see are listed first.
   - Ours leaves +14 as it was (D-FSIZERS).
   - Below the end ours keeps +28 / +30; growing with a gap it points them at the record's cluster, where the references point at the one the zero fill ended in (D-WRZEREXT).
 - **[H.BINL](../hooks/H.BINL.md):** For LOAD ,R ours goes through RUN, which closes the other open files; the NMS 1200 goes on at MS-BASIC's $739A and keeps them open.
-- **[H.DSKI](../hooks/H.DSKI.md):** A sector far past the end of the disk: the CF-3300 raises no error, ours raises 69 (Disk I/O error).
-- **[H.FIELD](../hooks/H.FIELD.md):** FIELD on a file opened to `LPT:`: the reference raises 5 (Illegal function call), ours 61 (Bad file mode). Tracked as D-LPTFIELD.
+- **[H.DSKI](../hooks/H.DSKI.md), [H.DSKO](../hooks/H.DSKO.md):** A disk whose first FAT sector cannot be read: the reference raises 69 (Disk I/O error) for every sector of it, ours reads and writes the good ones.
 
 **See also:** [Index by address](../index-by-address.md) · the README's reference pages

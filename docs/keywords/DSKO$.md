@@ -34,8 +34,7 @@ Two arguments, always. `DSKO$` is a statement only: `A$=DSKO$(0,0)` is
   sector renames a file as far as `FILES` is concerned — the example does
   exactly that.
 - **The drive is checked as for `DSKI$`**: drive 0 is the one drive, and a drive that does not exist is `Bad drive name` (error 62).
-- **The sector number is not checked against the disk's size**:
-  `DSKO$ 0,9999` raises no error.
+- **A write that fails is silent.** A sector past the disk's end (`DSKO$ 0,1440` on a 720 KB disk) and a **write-protected disk** give no error, and nothing is written.
 - **A string argument** (`DSKO$ "A",0`) is `Type mismatch` (error 13);
   **one argument** (`DSKO$ 0`) is `Syntax error` (error 2).
 - **No disk in the drive** is `Disk offline` (error 70), trappable.

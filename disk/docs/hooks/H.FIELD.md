@@ -32,8 +32,7 @@ Divides a random file's record buffer into string variables.
 
 ## Differences
 
-- On a file opened to `LPT:`, the reference raises 5 (Illegal function call); ours raises 61 (Bad file mode).
-  Tracked as D-LPTFIELD.
+None known.
 
 ## Evidence
 

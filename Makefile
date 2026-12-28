@@ -2638,7 +2638,7 @@ basicrom-acceptance: machines
 filecells-acceptance: machines
 	python3 -u evidence/filecells_probe.py --check $(MACHINE_DISK)
 
-# --- disksweep-acceptance: the disk image after each of 207 disk statements typed on an empty, a full, a fragmented disk and one with a full
+# --- disksweep-acceptance: the disk image after each of 210 disk statements typed on an empty, a full, a fragmented disk and one with a full
 # directory, on the test machines of the four generations, as six original machines leave it (evidence/disksweep_ref.out) -------
 disksweep-acceptance: machines
 	python3 -u evidence/disksweep.py --check
@@ -2727,14 +2727,16 @@ spritereg-acceptance: machines
 basicrows-acceptance: machines
 	python3 -u evidence/basicrows_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 
-# --- filename-, saveerr-, blankname-acceptance: what a file's name becomes, SAVE that fails (the file is closed again), and a name that starts
-# with a blank, against the references' recorded answers.
+# --- filename-, saveerr-, blankname-, dskierr-acceptance: what a file's name becomes, SAVE that fails (the file is closed again), a name that
+# starts with a blank, and DSKI$ / DSKO$ on a protected, a damaged and no disk, against the references' recorded answers.
 filename-acceptance: machines
 	python3 -u evidence/filename_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
 saveerr-acceptance: machines
 	python3 -u evidence/saveerr_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 blankname-acceptance: machines
 	python3 -u evidence/blankname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+dskierr-acceptance: machines
+	python3 -u evidence/dskierr_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 
 # --- bootset-, bootorder-, hookorder-acceptance: what the start does with the title, the password and the screen the clock chip keeps; a
 # cartridge that holds a BASIC program, without and with a disk ROM; and which of H.RUNC and H.STKE a typed line calls. Against the

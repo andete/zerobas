@@ -77,7 +77,7 @@ The carry tells a missing file apart from a refused extent.
 
 ## Differences from the reference
 
-Ours opens any extent: it does not refuse an extent the file does not reach. Tracked as D-FCBEXTENT.
+None known.
 
 ## Evidence
 

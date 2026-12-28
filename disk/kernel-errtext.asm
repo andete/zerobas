@@ -236,6 +236,13 @@ hkd_end:
                 cp      ':'
                 ret     z
                 jr      hkd_syn
+; hkd_xfr -- after DSKI$'s or DSKO$'s transfer, CF = failed: no error by itself, whatever went wrong (no such
+; sector, a wrong checksum, a protected disk), as on the original machines. Only a disk that cannot be read at
+; all is one: the FAT's first sector is tried, into the data buffer, as the program's own is not to change.
+hkd_xfr:
+                ret     nc
+                ld      de, 1
+                call    rs_dbuf
 hkd_chk:                                    ; after the sector I/O: CF = failed
                 ld      a, (DISKOP_ERR)     ; the mapped code (70 offline, 69 I/O, ...)
                 ret     nc
