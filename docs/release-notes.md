@@ -68,6 +68,8 @@ Panasonic FS-A1GT gives them the same letters. The full description, with all th
 
 ## Known limits
 
+- C-BIOS 0.37 has a bug with disk files `#7` and higher: with another file open on drive B:, the machine can restart and the disk in B: can become unreadable.
+  Use files `#1` to `#6` only. It is repaired in zerobas, and will be in the next C-BIOS.
 - Kanji can't be typed by their sound (yet).
 - Programs that jump to undocumented addresses in the original BASIC ROM may not work ([known cases](game-internal-addresses.md)).
 - Everything was tested in openMSX only, nothing on real hardware yet.

@@ -5,21 +5,15 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The BIOS shared-state map — which call touches which cell, register and port
 
-> **Status:** DRAFT (2026-11-17), compiled from the PUBLISHED interface only (the sources below,
-> rated in [allowed-sources.md](../allowed-sources.md)) plus this project's own measurements. It is
-> the base for the per-call pages: a call's page LINKS its row here rather than restating it, and a
-> per-call measurement that contradicts a row corrects the row. Read the base page first:
-> [The BIOS](../concepts/bios.md).
->
+What each of the 108 MSX1 BIOS entries reads and writes outside its registers: work-area cells, VDP registers and VRAM, I/O devices and
+ports, and the CPU's interrupt state. It is taken from the published books below and from this project's own measurements. If the page of a
+call says something else, trust that page: it was measured. [The BIOS](../concepts/bios.md) is the page to read first.
+
 > ⚠️ **Not verified against the scan:** the source is a scan without a text layer, read through OCR,
 > and five addresses were unreadable there. They were reconstructed from the book's own layout
 > (5-byte hook slots, consecutive table cells): H.ISFL $FEDF, H.OUTD $FEE4, H.PHYD $FFA7,
 > H.FORM $FFAC, and the screen-table / colour cells $F3B3–$F3EB. Treat them as leads until a page
 > measures them or someone checks the scan.
-
-What each of the 108 MSX1 BIOS entries reads and writes outside its registers: work-area cells,
-VDP registers / VRAM, I/O devices and ports, CPU interrupt state. Taken from the published
-interface only, plus this repo's own black-box measurements.
 
 **Sources (all rated admissible in docs/allowed-sources.md):**
 - **TDB** = *MSX Technical Data Book* (ASCII / Microsoft; B / Scoped). Sections used: §2.2.1 BIOS
