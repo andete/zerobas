@@ -57,7 +57,12 @@ def main():
     if len(first) != 4 or not first == second == third or len(stuck) != 1 or "T       .BAS" not in " ".join(first[2]):
         bad["many"] = [len(x.screens) for x in many], first == second, first == third, many[-1].messages[-300:]
     print("FAIL" if "many" in bad else "ok  ", "five sessions with one start", bad.get("many", ""))
-    print(f"msxrun: {len(ROWS) + 2 - len(bad)} of {len(ROWS) + 2} as they should be")
+    # openMSX stops in the second of three sessions: the readings are complete all the same
+    n = msxrun.sessions(MACHINE, [["CLS", f"PRINT {k}*7", "!if {$::g == 1} { ::exit 3 }", "CLS"] for k in (1, 2, 3)])
+    if [len(x.screens) for x in n] != [4, 4, 4] or not all(str(7 * k) in " ".join(x.screens[1]) for k, x in enumerate(n, 1)):
+        bad["stops"] = [x.screens for x in n]
+    print("FAIL" if "stops" in bad else "ok  ", "openMSX stops halfway", bad.get("stops", ""))
+    print(f"msxrun: {len(ROWS) + 3 - len(bad)} of {len(ROWS) + 3} as they should be")
     return bool(bad)
 
 

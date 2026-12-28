@@ -40,7 +40,7 @@ set ::lines [lindex $::groups 0]; set ::g 0
 set ::n -1; set ::rest ""; set ::last ""; set ::since 0; set ::typed 0; set ::dated 0; set ::again 0; set ::notes ""; set ::began 0
 proc mr_note {text} { append ::notes $text }
 proc mr_end {} {
-  puts $::out "=== notes"; puts $::out $::notes; puts $::out "=== end"
+  puts $::out "=== notes"; puts $::out $::notes; puts $::out "=== end"; flush $::out
   if {$::n < 0 || [incr ::g] == [llength $::groups]} { close $::out; exit }
   # the next session: the machine as it was at its first prompt, with disks nobody wrote on
   loadstate $::dir/first
@@ -132,8 +132,11 @@ def start(machine, script, disks=None, tape=None, args=(), timeout=120):
         with open(d + "/script", "w", encoding="utf-8") as f:
             f.write(head + script)
         try:
-            messages = subprocess.run(omsx_preflight.guarded([*cmd, "-script", d + "/script"]), stdin=subprocess.DEVNULL, capture_output=True,
-                                      timeout=timeout).stderr.decode(errors="replace")
+            ended = subprocess.run(omsx_preflight.guarded([*cmd, "-script", d + "/script"]), stdin=subprocess.DEVNULL, capture_output=True,
+                                   timeout=timeout)
+            messages = ended.stderr.decode(errors="replace")
+            if ended.returncode:
+                messages += f"\nopenMSX ended with code {ended.returncode}\n"
         except subprocess.TimeoutExpired as e:
             messages = f"openMSX did not finish in {timeout} seconds; it said: {(e.stderr or b'').decode(errors='replace')[-1500:]}\n"
         out = ""
@@ -167,8 +170,15 @@ def sessions(machine, groups, silent=6, limit=300, before="", **more):
     script = SESSION % {"groups": " ".join("[list %s]" % " ".join(map(quoted, x)) for x in keys), "silent": silent, "limit": limit,
                         "drives": " ".join(more.get("disks") or ())}
     got = start(machine, before + script, **more)
-    done = []
-    for lines, said in zip(groups, got.out.split("=== end\n") + [""] * len(groups)):
+    done, whole = [], got.out.split("=== end\n")[:-1]
+    if len(groups) > 1 and len(whole) < len(groups):
+        # openMSX itself stopped: what is missing runs again, each with a start of its own
+        print(f"msxrun: {machine}: {len(whole)} of {len(groups)} sessions came back, the others run again alone; {got.messages.strip()[-400:]}", file=sys.stderr)
+        redo = [sessions(machine, [lines], silent, limit, before, **more)[0] for lines in groups[len(whole):]]
+        groups = groups[:len(whole)]
+    else:
+        redo, whole = [], whole or [got.out]
+    for lines, said in zip(groups, whole):
         screens, messages = [], got.messages
         text, _, notes = said.partition("=== notes\n")
         for part in text.split("=== ")[1:]:
@@ -178,4 +188,4 @@ def sessions(machine, groups, silent=6, limit=300, before="", **more):
             else:
                 screens.append(text.rstrip("\n").split("\n"))
         done.append(Session(screens, messages, got.disks, got.printer, notes[:-1]))
-    return done
+    return done + redo
