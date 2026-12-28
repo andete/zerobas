@@ -787,7 +787,7 @@ ci_cache:
                 ret
 
 ; k47b2_seek -- RDBLK's positioning.
-;   in:  IX = the FCB, RDBLK_RECSIZE resolved
+;   in:  IX = the FCB, BLK_RS resolved
 ;   out: Cy = 1 nothing to deliver (unreadable disk, or RR x RS past the end);
 ;        Cy = 0 positioned -- BDOS_BYTESLEFT, FAT_CURCLUS/FAT_CLUSSEC,
 ;        RDBLK_BUFPOS primed, FCB +28..31 := the cluster holding O and its index
@@ -795,8 +795,6 @@ ci_cache:
 ; its own WRBLK_REC; the BUFPOS prime / k47b2_mid read is RDBLK's and INPUT#'s alone, so k47b2_at returns
 ; after the +30 store.
 k47b2_seek:
-                ld      hl, (RDBLK_RECSIZE)
-                ld      (WRBLK_RS), hl
                 call    wrblk_off24         ; WRBLK_REC = O, the 24-bit start BYTE offset
                 call    k47b2_at
                 ret     c                   ; unreadable, or past the end

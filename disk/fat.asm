@@ -117,7 +117,7 @@ rr_add_bc:
 ; none delivered yet.
 k47b2_init:
                 ld      (RDBLK_REQ), hl
-                ld      (RDBLK_RECSIZE), de
+                ld      (BLK_RS), de
                 ld      hl, (DOS_DTAPTR)
                 ld      (RDBLK_DST), hl
                 ld      hl, 0

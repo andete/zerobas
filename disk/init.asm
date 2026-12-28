@@ -135,7 +135,6 @@ BOOT_SV_SEC     equ     $F2FA   ; saved slot secondary ($FFFF) live value (1 B)
 ; DIRSEC lies over DONE, neither over RECSIZE / CNT / BUFPOS: OPEN FOR INPUT keeps the entry
 ; across din_fill, which writes those three (disk/disk.asm asserts).
 ; Evidence: evidence/copyslow_s6e_overlay.md.
-RDBLK_RECSIZE   equ     $F2CD   ; record size from FCB+14 (word)
 RDBLK_CNT       equ     $F2CF   ; bytes left in the current record (word)
 RDBLK_BUFPOS    equ     $F2D4   ; byte offset into SECTOR_BUF (word, 0..512)
 RDBLK_REQ       equ     $F2E8   ; records requested (HL on entry) (word); WRBLK_REQ, the writes', is the same cell

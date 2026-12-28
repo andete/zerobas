@@ -64,7 +64,7 @@ wrblk_body:
                 call    dta_from_dos
                 ; resolve RS := copy+14..15, 0 -> 128 (RECSIZE)
                 call    fcb_rs              ; DE = RS
-                call    wrblk_huge          ; WRBLK_RS := DE; 1 MB on -> full
+                call    wrblk_huge          ; BLK_RS := DE; 1 MB on -> full
                 ; clear the cursor before the zero-count branch: the zero path must not inherit the previous
                 ; WRBLK's cursor, which wrblk_fcb_keep would stamp into this FCB's +28..+31
                 xor     a
@@ -422,11 +422,11 @@ wrblk_mul_rr_rs:
                 ld      (WRBLK_MULACC), hl
                 ld      (WRBLK_MULACC + 2), de
                 ret
-; wmr_core: DE:HL := RR (ix+33..35) x RS (WRBLK_RS), mod 2^32, in registers (DE:HL the accumulator, BC = RS):
+; wmr_core: DE:HL := RR (ix+33..35) x RS (BLK_RS), mod 2^32, in registers (DE:HL the accumulator, BC = RS):
 ; shift-and-add over RR's 24 bits, most significant first. Trashes A, BC.
 ; Evidence: tests/test_wrblk_fsize.py.
 wmr_core:
-                ld      bc, (WRBLK_RS)
+                ld      bc, (BLK_RS)
                 ld      hl, 0
                 ld      d, h
                 ld      e, l

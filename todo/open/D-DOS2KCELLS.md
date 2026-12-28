@@ -24,6 +24,7 @@
               The place of the directory entry is worked out when a file is closed, no longer at every write;
            ✅ five cells in the parameters of a `DEF FN` call (`$F771`, `$F772`, `$F7A3`-`$F7A7`), done 2026-12-28: the character to print stays in `E`, the slots to go back to
               and the line editor's buffer are on the stack, the length of the old line is read from that buffer, and the interrupted program's stack pointer is the first word of the interrupt's own stack;
+           ✅ the record size of a block read and of a block write is one cell (`$F2CD`; `$F2C8` is free), done 2026-12-28;
            ➡️ the rest of the block functions' work in `$F2C5`-`$F2DB`.
       ✅ dos2.rom (2026-12-27): `$F230`-`$F237` are free. Joost allowed a log of the addresses 2.20 writes in `$F1C9`-`$F37F` ([dos2k_writes_220.out](../../evidence/dos2k_writes_220.out)): after its INIT it
         never writes those eight. What we had there follows from `$F34D` or is in the kernel's own memory. `$F200`-`$F20B` between INIT and the first H.RUNC stay ours, approved by Joost (2026-12-27): the addresses do not tell where 2.20 has them.

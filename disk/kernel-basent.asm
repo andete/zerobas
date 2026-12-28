@@ -36,7 +36,7 @@ basent_pending:
 ; product would wrap there, and the zero-record WRBLK would apply the meaningless size.
 ; Called from wrblk_rs_ok with DE = RS; leaves on the FULL path by dropping its own return.
 wrblk_huge:
-                ld      (WRBLK_RS), de
+                ld      (BLK_RS), de
                 ld      a, (ix+35)
                 or      a
                 ret     z

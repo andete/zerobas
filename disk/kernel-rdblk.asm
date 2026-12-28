@@ -54,13 +54,13 @@ bsr_have:
 ; Out: A = 0 every record delivered / 1 the end came first; RDBLK_DONE = the count.
 k47b2_xfer:
                 ; A partial record (>= 1 byte already copied) is recovered by comparing RDBLK_CNT (bytes still owed) against
-                ; RDBLK_RECSIZE: CNT < RECSIZE iff a byte already landed, so no flag cell is needed.
+                ; BLK_RS: CNT < RECSIZE iff a byte already landed, so no flag cell is needed.
 k47b2_xfer_rec:                             ; no `or a`: CF = 0 on both entries
                 ld      hl, (RDBLK_DONE)    ; (fall-through after `jr c, k47b2_eof`; recdone
                 ld      de, (RDBLK_REQ)     ; via `jr z` after `or l`)
                 sbc     hl, de
                 jr      z, k47b2_ok         ; all requested records delivered -> A=0
-                ld      hl, (RDBLK_RECSIZE)
+                ld      hl, (BLK_RS)
                 ld      (RDBLK_CNT), hl     ; bytes still to copy for this record
 k47b2_xfer_byteloop:
                 ld      hl, (RDBLK_CNT)
@@ -87,7 +87,7 @@ k47b2_xfer_eofcheck:
                 ; EOF or chain end, treated alike. A partial record (CNT < RECSIZE: a byte already copied) is zero-padded and counted
                 ; as any record; a clean boundary (CNT == RECSIZE, no bytes copied) is EOF, uncounted.
                 ld      hl, (RDBLK_CNT)
-                ld      de, (RDBLK_RECSIZE)
+                ld      de, (BLK_RS)
                 or      a
                 sbc     hl, de
                 jr      z, k47b2_eof        ; clean boundary -> EOF, uncounted
@@ -138,7 +138,7 @@ k47b2_run:
                 ld      b, a
 kr_lim:
                 call    kr_avail            ; n <= BYTESLEFT, n <= 512 - RDBLK_BUFPOS
-                ld      hl, (RDBLK_RECSIZE)
+                ld      hl, (BLK_RS)
                 dec     hl
                 ld      a, h
                 or      l                   ; Z: RS = 1; Cy = 0
