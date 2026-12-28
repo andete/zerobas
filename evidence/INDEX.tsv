@@ -2925,7 +2925,7 @@ evidence/dirzerodos_probe.py	afafe56aa432				n/a
 evidence/disjoint_scout.py	572250ba5e29				n/a	
 evidence/disk-carve-scout-2026-12-08.md	a4fdeb91d66c				n/a	
 evidence/disk-rom-budget.md	26adfa877475				n/a	
-evidence/disk7_driveb.out		scratch/scr2.py	14 zerobas_MSX2_EU_DISK -- (the typed lines below; two disks)	zerobas_MSX2_EU_DISK,before,(e161e1550),and,after,the,fix	stated	file
+evidence/disk7_driveb.out	fe9c9b592a20	scratch/scr2.py	14 zerobas_MSX2_EU_DISK -- (the typed lines below; two disks)	zerobas_MSX2_EU_DISK,before,(e161e1550),and,after,the,fix	stated	file
 evidence/disk_contract_inventory.md	4d8ff72b5ffb				n/a	
 evidence/disk_jr_route.py	c4efd309c2c2				n/a	
 evidence/disk_reach.py	26adfa877475				n/a	
@@ -2985,8 +2985,8 @@ evidence/diskwrites_probe.py	5c8196da2313				n/a
 evidence/djr.py	6f202e0c9a2f				n/a	
 evidence/dmk.py	3d259b85c042				n/a	
 evidence/dmkerr_probe.py	3d259b85c042				n/a	
-evidence/docfacts_probe.out		evidence/docfacts_probe.py		Philips_VG_8020,zerobas_MSX1_EU	stated	file
-evidence/docfacts_probe.py					n/a	
+evidence/docfacts_probe.out	fe9c9b592a20	evidence/docfacts_probe.py		Philips_VG_8020,zerobas_MSX1_EU	stated	file
+evidence/docfacts_probe.py	fe9c9b592a20				n/a	
 evidence/dollar_after.out	236b20012ef0				unknown	
 evidence/dollar_probe.py	236b20012ef0				n/a	
 evidence/dollar_run.out	236b20012ef0				unknown	

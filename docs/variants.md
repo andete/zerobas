@@ -40,7 +40,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 | `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py)) | every BASIC and Disk BASIC gate |
 | `zerobas_<GEN>[_<REGION>]`, `..._DISK`, with `MSX1`, `MSX2`, `MSX2P` (the MSX2+) or `MSXTR` (the turbo R); no region is the international one (30) | the same BASIC on each of C-BIOS's other machines, with the statements of its generation and the characters, colours and first screen of [its country](concepts/generations.md) | yes | `make country-acceptance`, `programs-*-acceptance`, D-BASICPAR |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
-| extension `zerobas-disk` | zerobas's disk ROM as a cartridge (`-ext zerobas-disk`) | yes | any machine |
+| extensions `zerobas-disk`, `zerobas-disk-2drives` | zerobas's disk ROM as a cartridge, with one drive or two | yes | any machine |
 | extension `zerobas-dos2` | zerobas's [MSX-DOS 2 kernel](../disk2/docs/README.md) as a cartridge (`-ext zerobas-dos2`) for an MSX2 or later with a disk drive and 128 KB; the turbo R machines have it built in | yes | `make dos2-check` |
 | extension `zerobas-music` | the FM BIOS, its YM2413 and an FM-PAC's 8 KB of SRAM as a cartridge (`-ext zerobas-music`), with [FM music in BASIC](concepts/fm-music.md) | yes | `make msxtr-acceptance` |
 
@@ -68,10 +68,8 @@ Philips NMS 8250, Sony HB-F900, Panasonic FS-A1WSX (MSX2 / MSX2+), Panasonic FS-
 The FS-A1GT is the reference of the turbo R machines. No MSX2+ or turbo R was sold outside Japan: ours follow the FS-A1WSX and
 the FS-A1GT, and in what the country decides the European MSX2.
 
-## Decisions (Joost 2026-12-21)
+## Choices
 
-1. **BASIC in every variant** (2026-12-26): it comes out in C-BIOS, in all sixteen main ROMs. The builds without one went on 2026-12-27.
-2. **Names**: `zerobas_<GEN>[_<REGION>][_DISK]` (`zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK`). The `zerobas_`
-   prefix keeps them apart from openMSX's bundled `C-BIOS_*` machines.
-3. **Every variant is installed**, each without and with the disk ROM.
-4. **BASIC is all in the main ROM** since 2026-12-26 ([basic-placement.md](basic-placement.md)).
+- BASIC is in every variant, all of it in the main ROM ([where](basic-placement.md)).
+- Every variant exists without and with the disk ROM.
+- The prefix `zerobas_` keeps the machines apart from the `C-BIOS_*` ones that come with openMSX.

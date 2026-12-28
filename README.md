@@ -4,7 +4,7 @@
 At the moment that is MSX BASIC, for MSX1, MSX2, MSX2+ and turbo R. The disk ROM, the cassette routines and many BIOS calls went the same way.
 
 - **A staging area.** What works here moves to C-BIOS at one of its releases. If you want a free BIOS for your emulator, use C-BIOS;
-  come here for what is not in it yet, such as BASIC ([what is left to do](docs/basic-release-plan.md)).
+  come here for what is not in a release of it yet. BASIC has been handed over for the next one ([release notes](docs/release-notes.md)).
 - **A testing ground for documentation.** How the original system software behaves is found out by testing it, never by reading its code,
   and written down for anyone to use.
 
@@ -25,8 +25,7 @@ You need no other ROMs. [QUICKSTART.md](QUICKSTART.md) has the details and a fir
 | **Storage** | cassette, Disk BASIC and MSX-DOS, version 1 and version 2 |
 | **Machines** | four generations; European, Japanese, Brazilian and international; with and without a disk drive |
 
-Every difference with the real machines is on one page:
-[known differences](docs/known-differences.md).
+The differences from the original machines are on one page: [known differences](docs/known-differences.md). They were found by running both in openMSX, not on real hardware.
 
 ## Read more
 

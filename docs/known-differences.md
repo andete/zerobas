@@ -3,11 +3,11 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# Known differences from a real MSX
+# Known differences from an original MSX
 
 ← [zerobas](../README.md) · [Keyword pages](keywords/README.md) · [Concept pages](concepts/README.md)
 
-What zerobas's BASIC does differently from the real machine of the same generation, with the reason. Where real machines differ among
+What zerobas's BASIC does differently from the original machine of the same generation, with the reason. Both were run in openMSX. Where original machines differ among
 themselves is another page: [Generations and countries](concepts/generations.md).
 
 A difference that is not here and not on the page of its statement is a fault. Please
@@ -38,7 +38,6 @@ A difference that is not here and not on the page of its statement is a fault. P
 | [`LOAD`](keywords/LOAD.md) of a program that does not fit | reads it, then `Out of memory` | `Out of memory` at once | |
 | `FILES "A:   .   "`, blanks around a point | every file | `Bad file name` | rare |
 | The question for the date at the start, on a Japanese machine with a drive | year, month, day, in Japanese letters | month, day, year, as on a European one | |
-| `COPY` from `A:` to `B:` on one drive | asks for each disk several times | asks once | |
 | [`CLEAR 200,&HF000`](keywords/CLEAR.md) with a disk drive: a memory top over the disk ROM's own memory, above `&HE595` | gives that memory to the program; the next `SAVE` hangs or damages the disk | keeps it for the disk ROM, `FRE(0)` stays 25252 | protects the disk. With MSX-DOS 2 as on the real machine |
 | `CALL SYSTEM` after `MSXDOS.SYS` was deleted | `Boot error` | starts Disk BASIC again | rare; [MSX-DOS](concepts/msx-dos.md) has one more such case |
 | [FM music](concepts/fm-music.md): the voices from the ROM | the maker's | C-BIOS's own, with the same names | the originals are copyrighted; the fifteen in the sound chip are the same |
@@ -53,5 +52,5 @@ A difference that is not here and not on the page of its statement is a fault. P
 - **[The disk ROM](../disk/docs/overview/differences.md)** has its own page, entry by entry.
 - **[Tape routines](concepts/cassette.md#differences-from-the-reference)** called in the middle of a block.
 
-The cases of the second table that a short program can show (digits, `VAL`, `RESUME NEXT`) were checked on 2026-12-26 with [`knowndiff_probe.py`](../evidence/knowndiff_probe.py)
+The cases of the second table that a short program can show are in [`knowndiff_probe.py`](../evidence/knowndiff_probe.py)
 ([`knowndiff_probe.out`](../evidence/knowndiff_probe.out)); the rest is measured on the pages it links to.

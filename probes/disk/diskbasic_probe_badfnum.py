@@ -167,6 +167,17 @@ for _lbl, _line in [
 # (the three `#A$` edge cells that used to live here are now the full `ctm`
 #  column above -- see the CLASSES comment for why that promotion happened)
 
+# --- A disk file is #1 to #6, however large MAXFILES is: the disk ROM has six file control blocks, and a
+# seventh would lie in drive B's copy of the FAT. A device (CRT:) takes any number.
+_M = "MAXFILES=15"
+CASES.append(("six_out6",  [_M, 'OPEN "S6" FOR OUTPUT AS #6:PRINT 7']))
+CASES.append(("six_out7",  [_M, 'OPEN "S7" FOR OUTPUT AS #7:PRINT 7']))
+CASES.append(("six_in7",   [_M, 'OPEN "HI.TXT" FOR INPUT AS #7']))
+CASES.append(("six_app15", [_M, 'OPEN "HI.TXT" FOR APPEND AS #15']))
+CASES.append(("six_rnd7",  [_M, 'OPEN "S7" AS #7:PRINT 7']))
+CASES.append(("six_shut",  [_M, 'OPEN "S7" AS #7', 'PRINT #7,"X"']))
+CASES.append(("six_crt7",  [_M, 'OPEN "CRT:" FOR OUTPUT AS #7:PRINT 7']))
+
 # --- K0: the pair that keeps the DESIGN'S OWN JUSTIFICATION honest ------------
 # fch_check_nz routes its ERR 52 through oo_fail_bfn, which CLEARS FCH_MODE. That
 # is OPEN's own cleanup ("the provisional mode must not survive a failed OPEN"),
@@ -217,6 +228,8 @@ REF_EXPECT: dict = {
     "edge_c255": "BFN", "edge_c1_eof": "FNO", "edge_dskf40k": "OVF", "edge_dskf70k": "OVF",
     "edge_mf2_clo": 7, "edge_mf2_lof": "FNO",
     "k0_trapped": 52, "k0_control": 0,
+    "six_out6": 7, "six_out7": "BFN", "six_in7": "BFN", "six_app15": "BFN", "six_rnd7": "BFN",
+    "six_shut": "FNO", "six_crt7": 7,
 }
 for _cn, _ in CLASSES:
     for _vn, _ in VERBS:

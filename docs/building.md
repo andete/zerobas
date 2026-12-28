@@ -37,11 +37,9 @@ ROMs land in the gitignored `build/`.
 ## How it runs: next to the BIOS
 
 On a real machine BASIC sits in **slot 0 page 1 (`$4000-$7FFF`), right next to the
-BIOS in page 0**, as one ROM. C-BIOS 0.36 has no BASIC, so it leaves that space free —
-which is exactly the space zerobas is built for, and then some: zerobas also
-reclaims the end of C-BIOS's page 0 (from `BASIC_ORG` in basic/main.asm), so the
-image spans from there to `$7FFF`. BIOS and BASIC together are 32 KB, as on a real MSX1. Disk BASIC is in its own **disk ROM** in slot 3-1
-([`disk/`](../disk/)) — the same places a real MSX keeps them.
+BIOS in page 0**, as one ROM of 32 KB. BASIC begins behind the BIOS in page 0 (`BASIC_ORG` in basic/main.asm) and goes on
+to `$7FFF`. Disk BASIC is in a **disk ROM** of its own ([`disk/`](../disk/)).
+[How the ROMs fit together](concepts/rom-layout.md) has the rest.
 
 The main ROM, `build/zerobas-main-eu.rom`, is zerobas's C-BIOS with BASIC merged in above
 it. At the end of its start-up the BIOS calls BASIC, which looks for cartridges and
@@ -51,10 +49,10 @@ The other machines are built the same way: four generations, each for Europe, Ja
 the BIOS's settings for the country (keyboard, character set, 50 or 60 Hz) and in the sub-ROM of the generation; BASIC's source is
 one. [docs/variants.md](variants.md) lists them.
 
-**The openMSX package** (2026-10-13) is what users get: `make install-openmsx`
+**The openMSX package** is what users get: `make install-openmsx`
 (or the `zerobas-openmsx.zip` the CI publishes on the
 [nightly release](https://github.com/andete/zerobas/releases/tag/nightly)) puts the 32
-machines, two extensions and their ROMs into openMSX's user folder: the four
+machines, four extensions and their ROMs into openMSX's user folder: the four
 generations, each for four countries, without and with a disk drive. It ships the ready-made
 ROMs (C-BIOS's BSD-2 notice beside them), and the machines are the ones the tests run on,
 with ROMs by relative path, so nothing points back into this checkout. `make dist-acceptance`
@@ -76,10 +74,9 @@ an install (regenerated per environment), not a portable file — which is why
 
 ## How it is checked
 
-Every claim above is **measured against a real machine**, never against memory or
-a specification alone. The probes in [`probes/`](../probes/) boot a stock Philips
-VG-8020 and a National CF-3300 in openMSX next to zerobas, type the same BASIC into
-both, and compare what comes back — screen text, error code and line, RAM, VRAM.
+The probes in [`probes/`](../probes/) start an original machine and zerobas in openMSX, type the same BASIC into
+both, and compare the screen, the error and its line, the memory and the video memory. The answers of the original machines are kept in
+[`tests/recorded/`](../tests/recorded/), so most checks run without their ROMs, also on GitHub.
 
 ```sh
 make machines         # build + install the machines the probes use
@@ -89,10 +86,8 @@ make kwsweep          # every MSX1 keyword's forms, reference vs zerobas
 make tiers-md         # regenerate docs/tier-status.md from the measurements
 ```
 
-A change is only accepted when it ships with its proof: a probe row that agreed
-with the reference **for the right reason**, and a **knife** — the fix deliberately
-cut out again, showing that exactly those rows go red. The reference ROMs
-themselves are never read: the oracle is used strictly as a black box.
+A change comes with a check that agrees with the original machine, and with a **knife**: the fix is cut out again, and
+exactly those checks have to fail. The original ROMs are never read, only run.
 
 ## Layout
 
@@ -115,5 +110,5 @@ zerobas/
 ├── docs/                   # specs, characterisations, tier-status.md
 │   ├── keywords/           # one readable page per BASIC keyword — start here
 │   └── concepts/           # the editor, numbers, memory, files, tape, disk, MSX-DOS
-└── evidence/             # working evidence: probe outputs, knives, experiments
+└── evidence/               # working evidence: probe outputs, knives, experiments
 ```

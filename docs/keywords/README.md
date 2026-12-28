@@ -8,14 +8,11 @@ SPDX-License-Identifier: BSD-2-Clause
 ← [zerobas](../../README.md)
 
 One page per BASIC keyword: what it does, an example, every error, and where
-zerobas still differs from a real MSX. Every example that can run unattended
-was run on zerobas and on an emulated real machine — a Philips VG-8020 for
-BASIC, a National CF-3300 for Disk BASIC — and printed the same on both. Each page opens with a status
-line saying which checks have passed: the everyday use, a reasonable time, the
-common errors, memory use, and every error.
+zerobas differs from an original MSX. The examples were run on zerobas and on an original machine, both in openMSX: a Philips VG-8020 for
+BASIC, a National CF-3300 for Disk BASIC. The line under each title says whether a difference is known.
 
-For what is not a single keyword — the screen editor, numbers, memory, files,
-tape, disk, MSX-DOS — see the [concept pages](../concepts/README.md).
+For what is not a single keyword, such as the screen editor, numbers, memory, files,
+tape, disk and MSX-DOS, see the [concept pages](../concepts/README.md).
 
 ([How these pages are made and checked](about.md))
 
