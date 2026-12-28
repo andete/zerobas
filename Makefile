@@ -2638,7 +2638,7 @@ basicrom-acceptance: machines
 filecells-acceptance: machines
 	python3 -u evidence/filecells_probe.py --check $(MACHINE_DISK)
 
-# --- disksweep-acceptance: the disk image after each of 210 disk statements typed on an empty, a full, a fragmented disk and one with a full
+# --- disksweep-acceptance: the disk image after each of 229 disk statements typed on an empty, a full, a fragmented disk and one with a full
 # directory, on the test machines of the four generations, as six original machines leave it (evidence/disksweep_ref.out) -------
 disksweep-acceptance: machines
 	python3 -u evidence/disksweep.py --check
@@ -2727,14 +2727,16 @@ spritereg-acceptance: machines
 basicrows-acceptance: machines
 	python3 -u evidence/basicrows_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 
-# --- filename-, saveerr-, blankname-, dskierr-acceptance: what a file's name becomes, SAVE that fails (the file is closed again), a name that
-# starts with a blank, and DSKI$ / DSKO$ on a protected, a damaged and no disk, against the references' recorded answers.
+# --- filename-, saveerr-, blankname-, dos2names-, dskierr-acceptance: what a file's name becomes, SAVE that fails (the file is closed again), a name that
+# starts with a blank, names under the MSX-DOS 2 kernel, and DSKI$ / DSKO$ on a protected, a damaged and no disk, against the references' recorded answers.
 filename-acceptance: machines
 	python3 -u evidence/filename_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
 saveerr-acceptance: machines
 	python3 -u evidence/saveerr_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 blankname-acceptance: machines
 	python3 -u evidence/blankname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+dos2names-acceptance: machines
+	python3 -u evidence/dos2names_probe.py --check zerobas_MSXTR_JP_DISK
 dskierr-acceptance: machines
 	python3 -u evidence/dskierr_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 

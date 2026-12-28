@@ -82,6 +82,8 @@ def make_machine(chain=()):
     for i in range(len(data)):
         data[i] = (i // SECSIZE) & 0xFF
 
+    put_fat12(fat, 0, EOC)                      # the media ID and the end mark
+    put_fat12(fat, 1, EOC)
     for i, c in enumerate(chain):
         nxt = chain[i + 1] if i + 1 < len(chain) else EOC
         put_fat12(fat, c, nxt)

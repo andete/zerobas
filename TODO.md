@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (100)
+## Open (98)
 
 ### TIER 1 (10)
 
@@ -40,7 +40,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (8)
+### TIER 5 (6)
 
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PUTCHRKANA — sub-ROM PUTCHR with the Z flag clear converts romaji to kana; ours puts the letter in as it is** -> [D-PUTCHRKANA](todo/open/D-PUTCHRKANA.md) <!-- item:open/D-PUTCHRKANA -->
@@ -48,8 +48,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — SAVE ,A on a disk takes 5.7 s where the CF-3300 takes 1.5** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
-- [ ] **D-DOS2NAMEEND — with our MSX-DOS 2 ROM, `BASIC HELLO.BAS FOO` is `Bad file name`** -> [D-DOS2NAMEEND](todo/open/D-DOS2NAMEEND.md) <!-- item:open/D-DOS2NAMEEND -->
-- [ ] **D-ALLOCTAIL — a growing file does not take the free cluster just below its last one, as the CF-3300 does** -> [D-ALLOCTAIL](todo/open/D-ALLOCTAIL.md) <!-- item:open/D-ALLOCTAIL -->
 
 ### TIER 6 (46)
 
@@ -135,8 +133,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (388)
+## Done (390)
 
+- [x] **D-DOS2NAMEEND — with our MSX-DOS 2 ROM, `BASIC HELLO.BAS FOO` is `Bad file name`** -> [D-DOS2NAMEEND](todo/done/D-DOS2NAMEEND.md) <!-- item:done/D-DOS2NAMEEND -->
+- [x] **D-ALLOCTAIL — a growing file does not take the free cluster just below its last one, as the CF-3300 does** -> [D-ALLOCTAIL](todo/done/D-ALLOCTAIL.md) <!-- item:done/D-ALLOCTAIL -->
 - [x] **D-BADCLUSTER — A cluster chain past the volume loads empty, silently; the CF-3300 says Disk offline** -> [D-BADCLUSTER](todo/done/D-BADCLUSTER.md) <!-- item:done/D-BADCLUSTER -->
 - [x] **D-DSKISECT — A sector past the disk's end: DSKI$ / DSKO$ error here, silent success on references** -> [D-DSKISECT](todo/done/D-DSKISECT.md) <!-- item:done/D-DSKISECT -->
 - [x] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/done/D-LPTFIELD.md) <!-- item:done/D-LPTFIELD -->

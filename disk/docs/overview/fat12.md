@@ -53,7 +53,8 @@ flowchart LR
 ```
 
 $000 is free, $FFF ends a chain, anything else is the next cluster of the same file. A file's new cluster is
-the first free one after the file's own last cluster, wrapping round.
+the free one nearest to the file's last cluster, below or above it; the higher of two as near. A new file starts in the first free one.
+With an MSX-DOS 2 kernel it is always the lowest free one. Seven original machines agree on this.
 
 ## A directory entry (32 bytes)
 
@@ -89,7 +90,7 @@ within [DSKCHG's](../bios/DSKCHG.md) window reads nothing.
 
 ## Evidence
 
-- The allocation order: the gate `make allocorder-acceptance`.
+- Which free cluster a file gets: [the disk `near`](https://github.com/andete/zerobas/blob/main/evidence/disksweep_ref.out), and the gate `make allocorder-acceptance`.
 - The name rules and the media-byte rule: the `FILES`, `SAVE` and `OPEN` keyword pages' measurements.
 
 **See also:** [GETDPB](../bios/GETDPB.md) · [The FCB](fcb.md) · [The work area](work-area.md)

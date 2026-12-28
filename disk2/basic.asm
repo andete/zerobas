@@ -329,109 +329,171 @@ strexp: call frmevl
 nameexp:
         call strexp
         call devname
-; DE = a name, A = its length: to (SECBUF), with a 0 behind it; by putname: to IY. Blanks at its end go; without a directory, blanks in it are a point, as if the
-; name lay in the 8 and 3 places of a directory entry. The kernel refuses what is still wrong then. Keeps HL.
+; DE = a name, A = its length, Z: 0. To (SECBUF), with a 0 behind it. It is read as the 8 and 3 places of a directory entry: blanks behind a short name,
+; or a point, end the name; blanks at the end go; and behind a full extension a blank ends it all, whatever follows (evidence/dos2names_probe.out). What
+; does not read so is an error, but with a directory in it, or a point in front, it goes to the kernel as it is, without blanks. Keeps HL.
 setname:
         push hl
-        ex de,hl
-        ld de,(SECBUF)
+        jp z,nameerr
+        cp 64
+        jp nc,nameerr
         ld c,a
         ld b,0
-        jr z,sn_bad
-        cp 64
-        jr nc,sn_bad
+        push bc
         push de
-        ldir
+        ld h,d
+        ld l,e
         xor a
-        ld (de),a
+        cpir                    ; a 0 in it?
         pop hl
-        push de
-        pop bc                  ; BC = its end
+        pop bc
+        jp z,nameerr
+        push bc
         push hl
-sn_1:   dec bc
-        ld a,(bc)
-        cp ' '
-        jr nz,sn_2
-        xor a
-        ld (bc),a
-        or a
-        sbc hl,bc
-        add hl,bc
-        jr nz,sn_1
-sn_2:   pop hl
-        push hl
-        inc bc                  ; a 0 in it?
-        sbc hl,bc
-        ex de,hl
-        pop hl
-        push hl
-sn_3:   ld a,(hl)
-        or a
-        jr z,sn_4
-        cp '\'
-        jr z,sn_x
-        inc hl
-        jr sn_3
-sn_4:   sbc hl,bc
-        jr nz,sn_bad
-        pop hl
-        push hl
-sn_5:   ld a,(hl)               ; the first blanks
-        inc hl
-        or a
-        jr z,sn_9
-        cp ' '
-        jr nz,sn_5
-        dec hl
-        ld (hl),'.'
-        inc hl
-        ld d,h
-        ld e,l
-        call blanks
-sn_6:   ld a,(hl)
-        ld (de),a
-        inc hl
-        inc de
-        or a
-        jr nz,sn_6
-sn_x:   pop hl
-        pop hl
-        ret
-sn_9:   pop hl                  ; no blanks, no directory: what is longer than 8 goes on behind the point
-        push hl
+        ld de,(SECBUF)
+        ld b,c                  ; B = the characters left
+        ld c,8
+        ld a,b
+        dec a
+        jr z,sn_1
         inc hl
         ld a,(hl)
         dec hl
         cp ':'
-        jr nz,sn_10
-        inc hl
-        inc hl
-sn_10:  ld b,8
-sn_11:  ld a,(hl)
-        or a
-        jr z,sn_x
-        cp '.'
-        jr z,sn_x
-        inc hl
-        djnz sn_11
+        jr nz,sn_1
+        dec b
         ld a,(hl)
+        call sn_put
+        ld a,(hl)
+        call sn_put
+        inc b                   ; the letter and the colon are two of them, and do not count for the 8
+        ld c,8
+        ld a,b
         or a
-        jr z,sn_x
-        ld c,'.'
-        cp c
-        jr z,sn_x
-sn_12:  ld a,(hl)
-        ld (hl),c
+        jr z,sn_ok              ; a drive alone
+sn_1:   ld a,b                  ; the name
+        or a
+        jr z,sn_ok
+        ld a,(hl)
+        cp '.'
+        jr z,sn_4
+        cp ' '
+        jr z,sn_2
+        call sn_chr
+        jr nz,sn_1
+sn_8th: ld a,b                  ; the 8 places are full
+        or a
+        jr z,sn_ok
+        ld a,(hl)
+        cp '.'
+        jr z,sn_5
+        jr sn_6
+sn_2:   ld a,c                  ; the blanks behind it: they are places too
+        cp 8
+        jr z,sn_raw
+sn_3:   inc hl
+        dec b
+        jr z,sn_ok
+        dec c
+        jr z,sn_8th
+        ld a,(hl)
+        cp ' '
+        jr z,sn_3
+        cp '.'
+        jr nz,sn_6
+sn_4:   ld a,c
+        cp 8
+        jr z,sn_raw             ; no name before it
+sn_5:   inc hl
+        dec b
+sn_6:   ld a,'.'
+        ld (de),a
+        inc de
+        ld c,3
+sn_7:   ld a,b                  ; the extension
+        or a
+        jr z,sn_ok
+        ld a,(hl)
+        cp ' '
+        jr z,sn_8
+        cp '.'
+        jr z,sn_raw
+        call sn_chr
+        jr nz,sn_7
+        jr sn_9
+sn_8:   inc hl                  ; behind a blank only blanks
+        dec b
+        jr z,sn_ok
+        dec c
+        jr z,sn_9
+        ld a,(hl)
+        cp ' '
+        jr z,sn_8
+        jr sn_raw
+sn_9:   ld a,b
+        or a
+        jr z,sn_ok
+        ld a,(hl)
+        cp ' '
+        jr nz,sn_raw
+sn_ok:  pop hl
+        pop hl
+        jr sn_end
+sn_raw: pop de                  ; not 8 and 3
+        pop bc
+        ld h,d
+        ld l,e
+        ld a,c
+        cp 3
+        jr c,sn_r1
         inc hl
-        ld c,a
-        or a
-        jr nz,sn_12
-        ld (hl),a
-        jr sn_x
+        ld a,(hl)
+        inc hl
+        cp ':'
+        jr z,sn_r1
+        ld h,d
+        ld l,e
+sn_r1:  ld a,(hl)
+        cp '.'
+        ld h,d
+        ld l,e
+        push bc
+        ld a,'\'
+        jr z,sn_r2
+        cpir
+sn_r2:  pop bc
+        jp nz,nameerr
+        ld h,d
+        ld l,e
+        push bc
+        ld a,' '
+        cpir
+        pop bc
+        jp z,nameerr
+        ex de,hl
+        ld de,(SECBUF)
+        ldir
+sn_end: xor a
+        ld (de),a
+        pop hl
+        ret
+; A = a character of the name: to DE. Z: the last place. It does not come back for a \ or a colon.
+sn_chr: cp '\'
+        jr z,sn_no
+        cp ':'
+        jr z,sn_no
+sn_put: ld (de),a
+        inc de
+        inc hl
+        dec b
+        dec c
+        ret
+sn_no:  pop af
+        jr sn_raw
 sn_bad: jp nameerr
 
 ; What is before a colon must be one letter, and there is no second colon. Otherwise the name of a device BASIC knows is "Bad drive name", and all else
-; "Bad file name", whatever is in the drive (evidence/diskdevname_probe.out). DE = the name, A = its length. Keeps A, DE, HL and Z.
+; "Bad file name", whatever is in the drive (evidence/diskdevname_probe.out). Only what is before the first blank counts. DE = the name, A = its length. Keeps A, DE, HL and Z.
 devname:
         or a
         ret z
@@ -443,6 +505,8 @@ devname:
 dn_1:   ld a,(de)
         cp ':'
         jr z,dn_2
+        cp ' '
+        jr z,dn_ok
         inc de
         dec c
         djnz dn_1
@@ -461,6 +525,8 @@ dn_3:   dec b
         jr z,dn_ok
         inc de
         ld a,(de)
+        cp ' '
+        jr z,dn_ok
         cp ':'
         jr nz,dn_3
         jr sn_bad

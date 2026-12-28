@@ -17,6 +17,8 @@ h_pard: push af
 pa_1:   ld a,(hl)
         cp ':'
         jr z,pa_2
+        cp ' '
+        jr z,pa_ours            ; what is behind a blank is no device
         inc hl
         inc c
         djnz pa_1

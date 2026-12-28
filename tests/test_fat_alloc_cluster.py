@@ -60,7 +60,7 @@ def make_machine(used_clusters):
     """Fresh machine with a FAT image whose `used_clusters` are marked EOC."""
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     fat = bytearray(FAT_SECTORS * SECSIZE)
-    for c in used_clusters:
+    for c in {0, 1} | set(used_clusters):       # 0 and 1 hold the media ID and the end mark
         put_fat12(fat, c, EOC)
 
     def read_sector(mm):

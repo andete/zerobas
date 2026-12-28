@@ -7,7 +7,7 @@ free-then-reallocate ORDER (M30 follow-up investigation).
 Context: the M30 round-trip `del_realloc` case found that after
   op1 = DELETE DELFILE.BIN  (frees a low contiguous cluster hole)
   op2 = WRBLK extend WRTEST.BIN
-OURS (lowest-free-from-cluster-2 scan) picks the LOWEST freed cluster, but the
+OURS (then a scan from cluster 2) picks the LOWEST freed cluster, but the
 real CF-3300 oracle picks a DIFFERENT one. This probe does NOT propose a fix; it
 CHARACTERISES what ordering stock actually uses, via differential disk layouts,
 reading only stock's OUTPUT disk (never its ROM).
@@ -20,13 +20,14 @@ The *sequence* of newly-allocated clusters is the diagnostic.
 
 Models this probe was built to distinguish (see tier2-alloc-order-findings.md for
 the verdict — stock turned out to be a tail-relative contiguity allocator):
-  lowest    : scan from cluster 2, take first free  (== OURS today)
+  lowest    : scan from cluster 2, take first free  (ours at the time)
   highest   : take the numerically-highest free cluster in the hole
   walk_last : reuse in the order the delete FREED them (rover = last cluster the
               delete chain-walk released); == "next-free rover set to last release"
   rover_wrap: a persistent next-free rover set to (last released) then scanning
               UPWARD with wrap-around (classic MS-DOS next-fit)
   tail_rel  : take (tail-1) if free, else first free scanning UP from the tail  <-- STOCK
+The whole rule, on seven machines: the free cluster nearest to the tail, the higher of two as near (evidence/disksweep_ref.out, the disk `near`).
 
 CLEAN-ROOM: our own exerciser + our own disk layout; the CF-3300 is a black box we
 RUN and whose OUTPUT DISK we READ. No stock ROM code is ever read/disassembled.

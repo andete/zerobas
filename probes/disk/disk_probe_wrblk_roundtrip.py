@@ -192,24 +192,10 @@ CASES = {
     # 4 advances one step into a freshly allocated cluster (wpe_adv), 5-7 reuse it.
     # Must be byte-identical to stock; checkrec=6 validates a second-sector record.
     "multi":   dict(binsize=512,  binfill=0x55, recnum=0,   rs=128, cnt=8, fillb=0xD8, kind="eq", checkrec=6),
-    # M30 (tier2-m30-alloc-hint-spec.md §6.2) del_realloc: ONE run that both
-    # FREES a low-cluster file (BDOS $13 DELETE of DELFILE.BIN) and THEN
-    # ALLOCATES (WRBLK extends WRTEST.BIN past its tiny seed).
-    # FINDING (verified 2026-07-04): ours reuses the just-freed LOW clusters
-    # (lowest-free-first); the CF-3300 does NOT. CHARACTERISED 2026-07-05
-    # (tier2-alloc-order-findings.md, disk_probe_alloc_order.py): stock is a
-    # TAIL-RELATIVE contiguity allocator -- extending a file whose tail cluster is
-    # L it takes L-1 if free (walking DOWN: 339,338,...), else the first free
-    # scanning UP from L; ours has no tail bias (global lowest-free). Here tail=340,
-    # L-1=339 is the just-freed top of the hole, so stock takes 339 and ours 336.
-    # PRE-EXISTING -- a HEAD (pre-M30) ROM produces the SAME ours chain, and host
-    # test_fat_alloc_hint.py case (c) proves M30's allocator returns the identical
-    # sequence to the from-2 (pre-M30) scan. So M30 is byte-identical to today; the
-    # ours!=stock order is a separate, ACCEPTED cosmetic divergence (user, 2026-07-05:
-    # valid FAT12, identical data) -- NOT an M30 regression. Documented, not
-    # asserted ours==stock (like the shrink case).
+    # del_realloc: DELETE of DELFILE.BIN, then WRBLK makes WRTEST.BIN longer: the new cluster is the free one nearest to the
+    # file's last, which is the top of the hole just made.
     "del_realloc": dict(binsize=512, binfill=0x66, recnum=8, rs=128, cnt=1,
-                         fillb=0xE9, kind="divergence", delflag=1, del_size=4096),
+                         fillb=0xE9, kind="eq", delflag=1, del_size=4096),
 }
 
 
@@ -280,13 +266,6 @@ def main():
                         and o["rec"] == s["rec"])
                 ok = same
                 print(f"  => {'MATCH' if same else 'DIFFER'} (size/chain/rec)")
-            elif c["kind"] == "divergence":
-                # the file is the same but for which free clusters it gets
-                shape_ok = (o["size"] == s["size"] and o["term"] >= 0xFF8
-                            and len(o["chain"]) == len(s["chain"])
-                            and o["rec"] == s["rec"])
-                ok = shape_ok
-                print(f"  => {'MATCH' if shape_ok else 'DIFFER'} but for the cluster numbers: ours {o['chain']}, CF-3300 {s['chain']}")
             else:
                 ok = o["term"] >= 0xFF8 and o["size"] == s["size"] and o["rec"] == s["rec"]
                 print("  => shrink: ours self-consistency below; stock expected broken")

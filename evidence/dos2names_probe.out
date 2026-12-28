@@ -1,0 +1,239 @@
+# command: python3 evidence/dos2names_probe.py Panasonic_FS-A1GT Panasonic_FS-A1ST
+'Q1.BAS FOO'                              Q1.BAS
+'Q2 .BAS'                                 Q2.BAS
+'Q3 FOO'                                  Q3.FOO
+'Q4 '                                     Q4.
+'Q5  '                                    Q5.
+'Q6  .BAS'                                Q6.BAS
+'Q7. BAS'                                 56
+'Q8. '                                    Q8.
+'Q9.B AS'                                 56
+'QA.BA S'                                 56
+'QB.BAS  FOO'                             QB.BAS
+'QC.BAS A.B.C'                            QC.BAS
+'QD.BAS ,X'                               QD.BAS
+'QE.BAS,X'                                56
+'QF,X'                                    56
+'QG .B'                                   QG.B
+'QH . B'                                  56
+'QI.BAS A B'                              QI.BAS
+'QJ.B  X'                                 56
+'QK.B FOO'                                56
+'QL.BA FOO'                               56
+'QM.BASI FOO'                             56
+'QN5678901'                               QN567890.1
+'QO5678901.BAS'                           56
+'QP567890 .BAS'                           56
+'QQ56789 FOO'                             QQ56789.FOO
+'QR\\X'                                   74
+'QS.BAS\\X'                               74
+'QT.BAS X\\Y'                             QT.BAS
+'QU.BAS ?'                                QU.BAS
+'QV.BAS *'                                QV.BAS
+'QW.BAS A:B'                              QW.BAS
+'QX:B'                                    56
+'QY.'                                     QY.
+'QZ..B'                                   56
+'Q1.B.C'                                  56
+'Q1X .BAS FOO'                            Q1X.BAS
+'Q2X FOO.BAS'                             56
+'Q3X. FOO'                                56
+'Q4X.BAS\x01X'                            56
+'Q5X.BAS \x01'                            Q5X.BAS
+'Q6X.BAS "X'                              Q6X.BAS
+'Q7X.BAS A/B'                             Q7X.BAS
+'Q8X.BAS 1234567890123456789'             Q8X.BAS
+'\\Q9X'                                   Q9X.
+'\\Q1Y.BAS FOO'                           56
+'A:Q2Y.BAS FOO'                           Q2Y.BAS
+'A:Q3Y FOO'                               Q3Y.FOO
+'Q4Y5678 FOO'                             Q4Y5678.FOO
+'Q5Y56789 FOO'                            56
+'Q6Y5678 .BAS'                            Q6Y5678.BAS
+'Q7Y.BAS +'                               Q7Y.BAS
+'Q8Y.BAS .'                               Q8Y.BAS
+'Q9Y .'                                   Q9Y.
+'Q1Z .BAS.C'                              56
+'Q2Z.BAS ('                               Q2Z.BAS
+'Q3Z(.BAS'                                Q3Z(.BAS
+'Q4Z.BAS \\X'                             Q4Z.BAS
+'Q5Z.\\X'                                 74
+'Q1.BASIC'                                56
+'Q2.BASI'                                 56
+'Q3.B '                                   Q3.B
+'Q4.BA '                                  Q4.BA
+'\\Q5 '                                   56
+'\\Q6 FOO'                                56
+'Q7345678901'                             Q7345678.901
+'Q8345678901X'                            56
+'Q9345678 '                               Q9345678.
+'QA345678.BAS FOO'                        QA345678.BAS
+'QB345678.BASI'                           56
+'A: '                                     56
+'A:'                                      56
+' '                                       56
+'.'                                       56
+'..'                                      56
+'QC  FOO BAR'                             QC.FOO
+'QD FO X'                                 56
+'QE FOO X'                                QE.FOO
+'QF F'                                    QF.F
+'QG FO.X'                                 56
+'QH345678FOO X'                           QH345678.FOO
+'QI345678.B'                              QI345678.B
+'QJ345678  X'                             56
+'QK  .'                                   QK.
+'QL. .B'                                  56
+'QM .BA X'                                56
+'QN .BAS  '                               QN.BAS
+'QO\x00'                                  56
+'QP.BAS \x00X'                            56
+'QR\x00.BAS'                              56
+'D\\QS FOO'                               56
+'QT .'                                    QT.
+'QU ..B'                                  56
+'QV FOO.'                                 56
+'QW.BAS. X'                               56
+'QX.BAS X:Y'                              QX.BAS
+'A:QY FOO X'                              QY.FOO
+'QZ345678 FOO.BAS'                        56
+'.Q1'                                     56
+'..Q2'                                    56
+'QA+B FOO'                                56
+'A:.'                                     56
+'QB.'                                     QB.
+'QC .  '                                  QC.
+'QD FOOX'                                 56
+'QE.FOOX Y'                               56
+'\\ QG'                                   56
+'QH/X FOO'                                56
+'QI*.X'                                   56
+'QJ?'                                     56
+'QK FO*'                                  56
+'QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ  56
+'QL.BAS XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX  56
+'QM.BAS                                   56
+'D\\Q1'                                   D.\Q1.
+'D\\Q2 '                                  56
+'D\\Q3 FOO'                               56
+'D\\Q4.BAS FOO'                           56
+'D\\Q5.BASIC'                             D.\Q5.BAS
+'D\\Q6 .BAS'                              56
+'D\\Q7345678X'                            D.\Q7345678.
+'D\\Q8 X\\Y'                              56
+'X\\Q9 FOO'                               56
+'X\\QA'                                   74
+'QB.BAS \\X'                              QB.BAS
+'QC \\X'                                  56
+'QD.\\X'                                  74
+'QE.B\\X'                                 74
+'QF.BASX\\X'                              74
+'QG345678X\\X'                            74
+'D \\QH'                                  56
+'DIRECTOR.EXT\\QI'                        DIRECTOR.EXT\QI.
+'DIRECTOR.EXT\\QJ FOO'                    56
+'DIRECTOR.EXT \\QK'                       73
+'A:D\\QL'                                 D.\QL.
+'A:D\\QM FOO'                             56
+'A:\\QN'                                  QN.
+'A:\\QO '                                 56
+'QP(.BAS'                                 QP(.BAS
+'QQ.BAS XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX  QQ.BAS
+'QR.BAS XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX  56
+'QS.BAS XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX  56
+'QT.BAS                                   56
+'QU345678                                 56
+'QV                                       56
+'QW.BAS X\\Y\\Z'                          QW.BAS
+'QX.BAS ..\\QX'                           QX.BAS
+'..\\QY'                                  74
+'.\\QZ'                                   74
+'D\\..\\R1'                               R1.
+'D\\.\\R2'                                D.\R2.
+'D\\'                                     56
+'R3/A'                                    56
+'R4;A'                                    56
+'R5.BAS/A'                                56
+'A:R6345678X'                             R6345678.X
+'A:R7345678 X'                            56
+'R8.BAS:X'                                56
+'R9.B:X'                                  56
+'D\\SA:X'                                 56
+'D\\SB.BAS X:Y'                           56
+'AB:SC'                                   56
+'A:SD.BAS X:Y'                            SD.BAS
+FILES "HELLO.BAS FOO" => A:\ | HELLO   .BAS  0
+FILES "HELLO.BAS" => A:\ | HELLO   .BAS  0
+FILES "A:" => A:\ | T       .BAS D            HELLO   .BAS  0
+FILES "D\" => A:\D | .            ..            0
+FILES "D" => A:\D | .            ..            0
+FILES "D FOO" => 53
+FILES "D\ " => 56
+FILES ".." => 56
+FILES "." => 53
+FILES "*.*" => A:\ | T       .BAS D            HELLO   .BAS  0
+FILES "*.BAS FOO" => A:\ | T       .BAS HELLO   .BAS  0
+FILES "* BAS" => A:\ | T       .BAS HELLO   .BAS  0
+FILES "H*" => 53
+FILES "????????.???" => A:\ | T       .BAS D            HELLO   .BAS  0
+FILES "*.BASIC" => 56
+FILES "" => 56
+FILES " " => 56
+FILES "A: " => 56
+FILES "A:HELLO BAS" => A:\ | HELLO   .BAS  0
+OPEN "Q1" FOR OUTPUT AS #1:PRINT #1,1:CLOSE => 0
+NAME "Q1" AS "Q2 TXT" => 0
+NAME "Q2.TXT FOO" AS "Q3.TXT BAR" => 0
+NAME "Q3.TXT" AS "Q4.TEXT" => 56
+NAME "Q3 TXT" AS "Q5 .T" => 0
+COPY "HELLO.BAS FOO" TO "Q6.BAS BAR" => 0
+COPY "HELLO.BAS" TO "D\Q7 FOO" => 56
+COPY "HELLO.BAS" TO "D" => 73
+COPY "HELLO.BAS" TO "D\" => 0
+COPY "H* BAS" TO "Q8 .BAS" => 0
+KILL "Q6 BAS" => 0
+KILL "Q8.BAS FOO" => 0
+KILL "Q5.T FOO" => 56
+KILL "Q*.T X" => 56
+CALL MKDIR("E FOO") => 0
+CALL MKDIR("F.DIR BAR") => 0
+CALL MKDIR("G.DIRX") => 56
+CALL MKDIR(" G") => 56
+CALL MKDIR("D\H ") => 56
+CALL CHDIR("E.FOO BAR") => 0
+CALL CHDIR("..") => 0
+CALL CHDIR("F DIR") => 0
+CALL CHDIR("\") => 0
+CALL CHDIR("E ") => 74
+CALL CHDIR("D ") => 0
+CALL CHDIR(".. ") => 56
+CALL CHDIR("\") => 0
+CALL RMDIR("E FOO") => 0
+CALL RMDIR("F.DIR X") => 0
+CALL RMDIR("D\ ") => 56
+BSAVE "Q9.BIN X",&HC000,&HC001 => 0
+BLOAD "Q9 BIN" => 0
+SAVE "QA.B X" => 56
+SAVE "QA.B   X" => 0
+SAVE "QB.   X" => 56
+SAVE "QC        FOO" => 56
+SAVE "QD              FOO" => 0
+SAVE "QE345678    X" => 0
+SAVE "QF B   X" => 0
+LOAD "A B:C" => 56
+SAVE "CAS :X" => 56
+SAVE "A B:C" => 56
+SAVE "GRP :" => 56
+SAVE "QG.BAS CAS:" => 0
+SAVE "A:QH.BAS B:X" => 0
+SAVE "Q" => 0
+SAVE "A:Q" => 0
+SAVE "A:QI345678 " => 0
+SAVE "A:QJ345678.B" => 0
+FILES => A:\ | T       .BAS D            HELLO   .BAS Q5      .T   Q9      .BIN QA      .B | QD           QE345678     QF      .B   QG      .BAS QH      .BAS Q | QI345678     QJ345678.B    0
+KILL " " => 56
+KILL "\HELLO.BAS X" => 56
+OPEN " GRP:" FOR OUTPUT AS #1:CLOSE => 56
+OPEN "GRP: X" FOR OUTPUT AS #1:CLOSE => 0
+OPEN "A GRP:" FOR OUTPUT AS #1:CLOSE => 56
+SAVE " A:R" => 56

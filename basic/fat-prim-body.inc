@@ -398,22 +398,51 @@ frs_head:
 ;   in:  HL = the file's LAST cluster (0 = a new file)
 ;   out: Cy = 0 ok, HL = the allocated cluster number; Cy = 1 = disk full / error
 ; (Microsoft FAT spec §3.2: $000 = free, $FF8-$FFF = end-of-chain.)
-; The scan starts at HL + 1 (2 for a new file) and wraps to 2: measured on the CF-3300 as
-; a black box, it extends C past its own last cluster and leaves B's freed one behind.
-; The scan reads the image (fat_free_from); the claim is fat_write_fat_entry's, which only
-; dirties the image (img_flush writes it at the operation's end).
-; Evidence: evidence/m5alloc_probe.py.
+; The free cluster nearest to the file's last one, the higher of two as near: seven original machines
+; (evidence/disksweep_ref.out, the disk `near`). For a new file that is the first free one from 2.
+; The scan reads the image; the claim is fat_write_fat_entry's, which only dirties the image (img_flush
+; writes it at the operation's end).
 fat_alloc_cluster:
-                ld      a, h                ; 0 -> 1, 1 stays: fac_next's `inc` makes both 2
+                ld      d, h                ; DE goes down, HL up
+                ld      e, l
+fac_near:
+                inc     hl
+                call    fac_free
+                jr      z, fac_claim
+                jr      c, fac_down
+                ld      a, d                ; past the disk's end: done when the low end is reached too
+                or      e
+                jr      z, fac_full
+fac_down:
+                ex      de, hl
+                ld      a, h
                 or      l
-                jr      nz, fac_next        ; HL >= 1
-                inc     hl                  ; a new file (0): from 2
-fac_next:
-                inc     hl                  ; the cluster after the file's last
-                call    fat_free_from       ; HL = the first free one at or past it, Cy = none
-                jr      nc, fac_claim
-                call    fat_have_free_cluster ; wrap: the first free one from 2
-                jr      c, fac_full
+                jr      z, fac_same         ; (entries 0 and 1 are not 0 on a formatted disk)
+                dec     hl
+                call    fac_free
+                jr      z, fac_claim
+fac_same:
+                ex      de, hl
+                jr      fac_near
+; fac_free -- Z: cluster HL is free; NC, NZ: there is no cluster HL. Keeps BC, DE and HL.
+fac_free:
+                push    de
+                call    fat_total_clusters  ; DE = total clusters, Cy = 0
+                sbc     hl, de
+                add     hl, de              ; Cy = HL < total
+                jr      nc, ff_none
+                push    hl
+                call    fat_next_cluster    ; HL = the entry
+                ld      a, h
+                or      l
+                pop     hl
+                scf
+                pop     de
+                ret
+ff_none:
+                or      1
+                pop     de
+                ret
 fac_claim:
                 ; claim it: EOC in the image (drive A dirty; B written through), return the cluster.
                 push    hl

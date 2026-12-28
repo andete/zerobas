@@ -6,6 +6,8 @@
 # - a comma in PRINT#: it pads 3, 9, 12 or 14 spaces, by the maker of the disk ROM; ours 14, as the VG-8020 with the NMS 1200.
 # - BSAVE ,S without CLEAR n,address: the originals read the screen's memory until free memory is full, whatever length is asked, so a
 #   program's bytes in unprotected memory are lost there; ours reads what is asked.
+# where a growing file's one cluster is, and the free ones around it
+NEAR = [(50, (49, 51)), (150, (149, 152)), (250, (248, 253)), (350, (346, 347, 353)), (20, (2, 39)), (600, (570, 610, 611))]
 GROUPS = {
     "modes": ("empty", [
         "MAXFILES=3", "OPEN\"A.TXT\"FOR OUTPUT AS#1", "PRINT#1,\"HELLO\"", "CLOSE", "OPEN\"A.TXT\"FOR APPEND AS#1", "PRINT#1,\"MORE\";5", "CLOSE",
@@ -33,6 +35,8 @@ GROUPS = {
     "rootfull": ("rootfull", [
         "10 REM"+"Z" * 32, "SAVE\"P1\"", "OPEN\"BIG\"FOR OUTPUT AS#1", "CLOSE", "OPEN\"R\"AS#1", "CLOSE", "COPY\"F001\"TO\"P3\"", "BSAVE\"B1\",&HC000,&HC100", "KILL\"F002\"", "SAVE\"P4\"", "SAVE\"P5\"",
         "NAME\"P4\"AS\"P6\"", "SAVE\"F003\""]),
+    "near": ("near", [x for k in range(5) for x in (f"OPEN\"G{k}\"FOR APPEND AS#1", "FORI=1TO7:PRINT#1,SPC(250);:NEXT", "CLOSE")]
+             + ["OPEN\"G5\"AS#1", "PUT#1,12", "CLOSE", "SAVE\"N\""]),
     "sectors": ("short", [                      # a chain shorter than its file; characters that may not be in a name, and what is cut off
         "OPEN\"SHORT\"AS#1LEN=64", "GET#1,15", "GET#1,17", "GET#1,18", "CLOSE", "OPEN\"SHORT\"FOR INPUT AS#1", "FORI=1TO1050:A$=INPUT$(1,#1):NEXT", "CLOSE",
         "A$=DSKI$(0,1)", "DSKO$0,700", "A$=DSKI$(0,20)", "DSKO$0,701", "SAVE\"P\"", "DSKO$0,702", "A$=DSKI$(0,1440)", "DSKO$0,703", "DSKO$0,1450",
@@ -83,6 +87,14 @@ def prepare(img, kind, add):
     if kind == "full":                          # three clusters free
         for n in range(1, 11):
             add(img, f"F{n:03d}", "", bytes([64 + n]) * (1024 if n < 10 else 1024 * 701))
+    if kind == "near":                          # files of one cluster that will grow, each with free clusters below and above it; the rest is taken
+        for n in range(2, 715):
+            _fat(img, n, 0xFFF)
+        for k, (at, free) in enumerate(NEAR):
+            e = 7 * 512 + 32 * k
+            img[e:e + 32] = b"%-11s" % (b"G%d" % k) + b"\x20" + bytes(14) + at.to_bytes(2, "little") + (1024).to_bytes(4, "little")
+            for n in free:
+                _fat(img, n, 0)
     if kind == "rootfull":                      # 112 entries
         for n in range(1, 113):
             add(img, f"F{n:03d}", "", bytes([33 + n % 90]) * 10)
