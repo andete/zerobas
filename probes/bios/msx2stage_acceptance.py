@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import itertools
 import os
 import re
 import subprocess
@@ -107,16 +108,30 @@ def block_of(text: str, row: str) -> list[str]:
     return []
 
 
-def run(job: tuple[str, str]) -> tuple[str, str, dict[str, str], str]:
-    probe, rows = job
+def together(jobs: list[tuple[str, str]], size: int = 4) -> list[tuple[list[str], str]]:
+    """the probes that one biosl_run measures: starting it costs more than many a probe"""
+    parts = [([p], rows) for p, rows in jobs if p in OWN_HARNESS]
+    for rows in dict.fromkeys(r for _p, r in jobs):
+        some = [p for p, r in jobs if r == rows and p not in OWN_HARNESS]
+        parts += [(some[k::-(-len(some) // size)], rows) for k in range(-(-len(some) // size))]
+    return parts
+
+
+def run(job: tuple[list[str], str]) -> list[tuple[str, str, dict[str, str], str]]:
+    probes_, rows = job
     env = dict(os.environ)
     # references come from tests/recorded/ (biosl_run's recorded answers); C-BIOS is measured on every run
     env.setdefault("ZEROBAS_RECORDED", "replay")
     env.setdefault("ZEROBAS_REFCACHE", "refs")
-    args = OWN_HARNESS.get(probe) or ("probes/bios/biosl_run.py", f"probes/bios/spec/{probe}.asm", "--row", rows)
+    args = OWN_HARNESS.get(probes_[0]) or ("probes/bios/biosl_run.py", *(f"probes/bios/spec/{p}.asm" for p in probes_), "--row", rows)
     p = subprocess.run([sys.executable, "-u", *args],
                        cwd=REPO, env=env, capture_output=True, text=True, timeout=900)
-    return probe, rows, verdicts(p.stdout + p.stderr), p.stdout + p.stderr
+    done = []
+    for probe in probes_:
+        out = p.stdout if len(probes_) == 1 else "".join(
+            b for b in re.split(r"^(?======)", p.stdout, flags=re.M) if b.startswith(f"===== probes/bios/spec/{probe}.asm"))
+        done.append((probe, rows, verdicts(out + p.stderr), out + p.stderr))
+    return done
 
 
 def fewer(was: str, now: str) -> bool:
@@ -180,7 +195,7 @@ def main() -> int:
     faults, outputs = [], {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
         jobs = [(p, ONLY_ROWS.get(p, ("msx2all",))[0]) for p in todo] + [(p, TURBOR) for p in todo if p not in NOT_TURBOR]
-        for probe, rows, v, out in pool.map(run, jobs):
+        for probe, rows, v, out in itertools.chain.from_iterable(pool.map(run, together(jobs))):
             for row in (TURBOR,) if rows == TURBOR else ONLY_ROWS.get(probe, ROWS):
                 outputs[probe, row] = out
                 if row in v:

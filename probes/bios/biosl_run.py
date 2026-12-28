@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-BIOSLADDER -- run one rung (our own ROM cartridge) on the reference and on zerobas.
 
-    python3 -u probes/bios/biosl_run.py RUNG|--all [--row nodisk|disk|both|cf3300]
+    python3 -u probes/bios/biosl_run.py RUNG ...|--all [--row nodisk|disk|both|cf3300]
 
 A rung is probes/bios/biosl/RUNG.asm: a 16 KB "AB" cartridge whose INIT runs the
 program, writes its results to the capture block at CAP and $A5 to DONE, then loops.
@@ -631,7 +631,7 @@ def diff(label: str, a: bytes, b: bytes, base: int) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("rung", nargs="?")
+    ap.add_argument("rung", nargs="*")
     ap.add_argument("--all", action="store_true", help="every rung in probes/bios/biosl, and xfont")
     ap.add_argument("--row", choices=("nodisk", "disk", "both", "cf3300", "nms8250", "msx2eu", "msx2jp", "msx2p", "msx2all",
                                       "turbor", "msxtr"),
@@ -642,14 +642,20 @@ def main() -> int:
         # spec probes that hold on the MSX1 too, where the main ROM has its own code for the call
         rungs.append("probes/bios/spec/xfont.asm")
     elif a.rung:
-        rungs = [a.rung]
+        rungs = a.rung
     else:
         ap.error("a RUNG or --all")
     provenance.stamp([m for r in ({"both": ("nodisk", "disk"), "msx2all": ("msx2eu", "msx2jp", "msx2p")}.get(a.row) or (a.row,))
                       for m in ROWS[r]])
     rc = 0
     for rung in rungs:
-        rc = max(rc, one(rung, a.row))
+        try:
+            rc = max(rc, one(rung, a.row))
+        except (SystemExit, Exception) as e:        # the other rungs still run
+            if len(rungs) == 1:
+                raise
+            print(f"===== {rung}: NOT RUN: {type(e).__name__} {e} =====")
+            rc = 2
     print(f"===== biosl: {'ALL SAME (allowlisted bytes excused)' if rc == 0 else 'DIVERGENCE' if rc == 1 else 'NO READING'} =====")
     return rc
 

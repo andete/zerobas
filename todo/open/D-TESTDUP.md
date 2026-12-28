@@ -59,3 +59,6 @@
          90 -> 10 s of processor time, the same output. `pad_replay` made an empty recording for each of 64 cases, 8 are enough: 75 -> 42 s.
          `run_cases` also shares now for the scripts that count how their cases ended (`deffn` 21 -> 4.5 s, `lineerr`) and for a disk machine without a disk.
          What is left, by cost on GitHub: `biosl_run` and `screensweep`. The other scripts that start openMSX themselves move when they are changed anyway.
+         `biosl_run`: 0.45 s of processor time went to starting it for each of 98 MSX2 probes (Python, `git`, `make` for each machine). It takes several probes now,
+         and `msx2stage_acceptance` gives it four at a time: 73 -> 66 s for a sixth of them, the same answers. What is left is the probes' own work, and in
+         `screensweep` too: 4,378 statements, already a third of what it was.
