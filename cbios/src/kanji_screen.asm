@@ -1697,12 +1697,15 @@ kt_scroll:
                 dec     (hl)            ; INLIN's start row moves up too
                 call    text_bottom
                 push    af
+                ld      de,LINTTB
+                sub     2
+                jr      c,kt_scroll_one ; one row or none: no row below it
                 ld      c,a
                 ld      b,0
-                dec     c
+                inc     c
                 ld      hl,LINTTB + 1
-                ld      de,LINTTB
                 ldir
+kt_scroll_one:
                 ld      a,$AF
                 ld      (de),a
                 ; below the picture, what comes into sight

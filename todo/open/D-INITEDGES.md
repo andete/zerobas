@@ -35,3 +35,6 @@
       CRTCNT 13 cases).
       🟡 **2026-12-25: the key line is C-BIOS's own now** (`dspfnk` / `erafnk`), so its row, CRTCNT and margins follow the VG-8020 and the parked sub-ROM
       part is gone. **Left:** the odd widths and CRTCNT 30 (docs/bios/INITXT.md R-I-KEYS, R-I-KEYEDGE, R-I-EDGE4, R-I-W0), in C-BIOS's code.
+      🟡 **2026-12-28:** with one text row (`POKE &HF3B1,1`) `KEY ON` ran a block copy of 64 KB on MSX1 and `ESC J` did not end on any generation; a move down from
+      below the last row went to the last row in place of one row up; `CSRLIN` is a signed byte. All as on the originals now ([rows](../../evidence/basicrows_probe.out)).
+

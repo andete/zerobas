@@ -97,7 +97,7 @@ def one(machine, program, files, limit):
 
 def peeks_rom(line):
     """a PEEK whose address is not plainly in RAM"""
-    for x in re.finditer(r"PEEK *\( *([^)]*)", line.upper()):
+    for x in re.finditer(r"(?<!V)PEEK *\( *([^)]*)", line.upper()):
         n = re.fullmatch(r"&H([0-9A-F]{1,4}) *(\+ *[A-Z][A-Z0-9]?%? *)?", x[1])
         if not n or int(n[1], 16) < 0x8000:
             return True

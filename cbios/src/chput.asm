@@ -238,21 +238,20 @@ chput_esc_a:
 ; -- Cursor down
 chput_ctrl_down:
 chput_esc_b:
-                ; Output: C on the bottom row (Z), or below it (NZ: the cursor
-                ; put on the function key line's row): then onto the bottom
-                ; row; NC and NZ when it moved down a row
+                ; Output: NC and NZ when it moved down a row; C on the bottom row
+                ; (Z), where it stays, or below it: then it moves up a row
                 call    text_bottom
                 ld      hl,CSRY
-                dec     a
                 cp      (hl)
-                inc     a
-                jr      c,chput_esc_b_bottom
-                inc     (hl)                    ; NC, NZ
-                ret
-chput_esc_b_bottom:
-                cp      (hl)                    ; Z: on the bottom row
-                ld      (hl),a
+                jr      c,chput_esc_b_below
                 scf
+                ret     z
+                inc     (hl)
+                or      a                       ; NC, NZ
+                ret
+chput_esc_b_below:
+                dec     (hl)
+                sbc     a,a                     ; C and NZ, with row 0 too
                 ret
 
 ; -- Handle ESC mode (ESCCNT in A and != 0)
@@ -476,6 +475,7 @@ dspfnk_scroll:
                 dec     e
                 push    de                      ; chput_esc_m restores it
                 dec     a                       ; rows 1 to CRTCNT - 1
+                jr      z,chput_esc_m_none      ; no such row: only the cursor moves
                 ld      hl,FSTPOS
                 dec     (hl)                    ; INLIN's start row moves up too
                 call    chput_ctrl_home         ; HL = $0101; A kept

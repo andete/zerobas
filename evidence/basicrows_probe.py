@@ -16,6 +16,8 @@ import omsx_repl  # noqa: E402
 
 NEXT = "A=PEEK(&H8001)+256*PEEK(&H8002)"            # the address of the second line
 THIRD = NEXT + ":A=PEEK(A)+256*PEEK(A+1)"
+CURSOR = ["30 E$=CHR$(27)+\"J\":FOR I=0 TO 4:READ Y:KEY OFF:POKE &HF3B1,N:IF K THEN KEY ON", "40 GOSUB 80:PRINT CHR$(10);:A(I)=CSRLIN:GOSUB 80:PRINT CHR$(28);:B(I)=POS(0)+9*CSRLIN",
+          "50 GOSUB 80:PRINT E$;:C(I)=CSRLIN:NEXT:POKE &HF3B1,24:CLS", "60 PRINT \"RUN\":FOR I=0 TO 4:PRINT A(I);B(I);C(I);:NEXT:END", "80 POKE &HF3DC,Y:POKE &HF3DD,PEEK(&HF3B0):RETURN"]
 ROWS = {
     # a search for a line ends at the first one with a higher number
     "line: its own number raised": [f"10 {NEXT}:POKE A+3,9", "20 GOTO 40", "30 REM", "40 PRINT 777", "RUN"],
@@ -29,13 +31,18 @@ ROWS = {
     "CRT: INPUT#": ['10 OPEN"CRT:"AS#1', "20 INPUT#1,A$", "RUN"],
     "CRT: INPUT$": ['10 OPEN"CRT:"AS#1', "20 PRINT INPUT$(1,#1)", "RUN"],
     "CRT: EOF": ['10 OPEN"CRT:"AS#1', "20 PRINT EOF(1)", "RUN"],
+    # the cursor when the screen has another number of lines ($F3B1): a line feed below the bottom row moves it up a row
+    "cursor: 20 lines": [*CURSOR, "20 N=20:DATA 19,20,21,22,25", "RUN"],
+    "cursor: 20 lines and the keys": [*CURSOR, "20 N=20:K=1:DATA 18,19,20,21,24", "RUN"],
+    "cursor: one line and the keys": [*CURSOR, "20 N=1:K=1:DATA 0,1,2,5,0", "RUN"],
+    "cursor: CSRLIN is signed": ["10 POKE &HF3DC,0:A=CSRLIN:POKE &HF3DC,200:B=CSRLIN:POKE &HF3DC,9:PRINT A;B", "RUN"],
 }
 
 
 def run(machine):
     got = omsx_repl.run_cases(machine, [("direct", v) for v in ROWS.values()], batch=False)
     # what stands behind the typed RUN, without the prompt and the key labels
-    text = [" ".join((g or "no answer RUN").split()).split("RUN", 1)[-1].split(" color auto")[0] for g in got]
+    text = [" ".join((g or "no answer RUN").split()).split("RUN")[-1].split(" color auto")[0] for g in got]
     return {n: t.removesuffix(" Ok").removesuffix(" ZB").strip() for n, t in zip(ROWS, text)}
 
 

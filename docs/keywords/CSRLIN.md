@@ -33,6 +33,8 @@ No argument and no parentheses: it is used like a variable.
 - **The bottom row depends on the function-key line.** With the key line shown
   (the power-on state) the last text row is 22 and scrolling starts below it;
   after `KEY OFF` it is 23. See [`KEY`](KEY.md).
+- **It can be negative.** The cursor's row is one byte at `&HF3DC`, counted from 1. When a program sets the screen to one row (`POKE &HF3B1,1`) and
+  shows the function keys, no text row is left and `CSRLIN` is -1.
 - **Its only error is something stuck to it**: `A=CSRLIN 1` is `Syntax error`
   (error 2).
 

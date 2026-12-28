@@ -38,6 +38,9 @@ screen instead. `PRINT` and the MSX-DOS console both end up here.
 The other codes below 32 show nothing. A character written in the last column moves the cursor to the next row, and on the last row that scrolls
 the screen. With the function keys shown, the last row is 23 instead of 24, and none of this touches the key row, except that clearing the screen draws it again.
 
+`CRTCNT` (`$F3B1`) holds the number of rows, 24 unless a program changes it. With the cursor below the last row, a move down puts it one row *higher*;
+a line feed there scrolls the screen too ([measured](../../evidence/basicrows_probe.out)).
+
 ## Escape sequences
 
 Send 27, then:
@@ -73,7 +76,7 @@ MSX2, MSX2+ and turbo R do the same.
 ## Not measured
 
 - Widths other than 40, and the graphic screen modes.
-- `CSRX` and `CSRY` outside the screen when `CHPUT` is called.
+- `CSRX` outside the screen when `CHPUT` is called.
 - Editing with the function keys shown from rows other than 11, and `J` or `K` with a row below that continues.
 - The hook `H.CHPU`, the interrupts, how the cursor is drawn, and the sound of code 7.
 

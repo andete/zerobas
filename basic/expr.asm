@@ -623,7 +623,9 @@ ev_f_errfn:                                 ; ERR -> ERRFLG (1 B) widened to DE
                 ld      a,(ERRFLG)
 ev_ret_step:                                ; shared tail of ev_f_digit and ev_f_byte: DE = A, step past the token
                 ld      e,a
-                ld      d,0
+                xor     a
+ev_ret_high:                                ; E = the low byte, A = the high one
+                ld      d,a
                 inc     hl
                 ret
 ev_f_erlfn:                                 ; ERL -> ERRLIN (word), widened to FAC
@@ -643,7 +645,10 @@ ev_f_erlfn:                                 ; ERL -> ERRLIN (word), widened to F
 ev_f_csrlin:
                 ld      a,(CSRY)
                 dec     a
-                jr      ev_ret_step
+                ld      e,a                 ; a signed byte: -1 with the cursor above the screen
+                rla
+                sbc     a,a
+                jr      ev_ret_high
 ev_f_time:
                 di
                 ld      de,(JIFFY)
