@@ -36,3 +36,7 @@
          of processor time on GitHub.
          Before its first start every script asks `make` whether each ROM of the machine is up to date, 95 ms a file. It asks once for all of them now
          (`omsx_preflight._all_fresh`), 73 ms a machine: the 190 BIOS tests 397 -> 306 s here, and every other script the same gain.
+         On GitHub, every suite's output compared with the timetable's, the same answers: recorded-a 1,169 -> 873 s of processor time (this morning 2,181), recorded-b
+         1,938 -> 1,092; the jobs take 4:34 and 5:47.
+         The static job was the slowest then: `test_dacmath` in one process (now nine parts side by side), and the self-tests of `check_disk_deps` (66 -> 1.4 s, its
+         cases stay in memory) and `tier_table` (42 -> 10 s), which ran alone before everything else and don't need to any more.

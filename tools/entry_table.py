@@ -183,7 +183,7 @@ def _bdos_vsref_line(real):
         if r["status"] != "exercised":
             continue
         stems = [os.path.splitext(p)[0] for p in r["probes"]]
-        runners = {q for q, txt in pys.items() for st in stems if st and re.search(r"\b%s\b" % re.escape(st), txt)}
+        runners = {q for q, txt in pys.items() for st in stems if st and st in txt and re.search(r"\b%s\b" % re.escape(st), txt)}
         (yes if runners & diff else no).append(r["name"])
     return (f"**Against a reference (D-ENTRYTIERS step 3):** {len(yes)} of the {len(yes) + len(no)} "
             "exercised functions are called by a probe that a reference-booting script runs; "
@@ -352,11 +352,28 @@ def _witness_scripts(pat, pys, asms):
     return hit
 
 
+def _literals(pat):
+    """The fixed words of a pattern that is only an alternation of them, case folded: a text without any of them cannot
+    match. None for any other pattern."""
+    p = pat.pattern.replace(r"\b", " ").replace("(?i:", "(").replace(r"\$", "$")
+    return re.findall(r"[$\w]+", p.casefold()) if re.fullmatch(r"[$\w()| ]+", p) else None
+
+
+@functools.lru_cache(maxsize=None)
+def _folded(txt):
+    return txt.casefold()
+
+
 def _witness_scripts_scan(pat, pys, asms):
-    hit = {p for p, txt in pys.items() if pat.search(txt)}
-    hit |= {r for r, codes in _dir_asms().items() if any(pat.search(c) for c in codes)}
+    words = _literals(pat)
+
+    def match(txt):
+        return (words is None or any(w in _folded(txt) for w in words)) and pat.search(txt)
+
+    hit = {p for p, txt in pys.items() if match(txt)}
+    hit |= {r for r, codes in _dir_asms().items() if any(match(c) for c in codes)}
     for a, txt in asms.items():
-        if pat.search(txt):
+        if match(txt):
             hit |= {p for p, ptxt in pys.items() if a in ptxt}
     return hit
 

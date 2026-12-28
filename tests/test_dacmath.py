@@ -17,6 +17,7 @@ CLEAN-ROOM: runs our own image only. The expected values are Python's integers.
   D  T-states (M1 waits included) for named rows, each under its ceiling; the VG-8020 takes about 61000 for the division and
      480000 for SQR (evidence/mathspeed_probe.out).
 """
+import concurrent.futures
 import math
 import os
 import random
@@ -30,19 +31,23 @@ from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 from z80timing import timing  # noqa: E402
 from z80 import Z80  # noqa: E402
 
-T = {"on": False, "t": 0}
+T = {"t": 0}
 _step = Z80.step
 
 
 def _counting(self):
-    if not T["on"]:
-        return _step(self)
     pc = self.pc
     _step(self)
     T["t"] += sum(timing(self.m, pc, self.pc))
 
 
-Z80.step = _counting
+def count(on):
+    """Count T-states from here on, or stop: the counting step replaces the plain one only while it is wanted."""
+    if on:
+        T["t"] = 0
+    Z80.step = _counting if on else _step
+
+
 ZERO = bytes(8)
 OVF = "overflow"
 
@@ -135,11 +140,19 @@ def val(b):
 OPS = {"fp_add": w_add, "fp_sub": w_sub, "fp_mul": w_mul, "fp_div": w_div}
 
 
-def main():
-    m = Machine(*(os.environ["DACMATH_ROM"].split(",") if "DACMATH_ROM" in os.environ
-                  else image()), MAIN_BASE)
+SQR_PARTS = 3
+
+
+def part(rom, what):
+    """One part of the test on a machine of its own: an operation's three groups, a share of the square roots, or the times.
+    Returns (lines to print, failures)."""
+    m = Machine(*rom, MAIN_BASE)
     m.trap_raise_now()
-    s, fails, r = m.sym, 0, random.Random(9)
+    s, fails, r, junk_r, lines = m.sym, 0, random.Random(9), random.Random(10), []
+
+    def print(line):
+        lines.append(line)
+
     dac, arg = s["DAC"], s["ARG"]
     lo, hi = 0xF7C5, 0xF858
     own = set(range(dac, dac + 9)) | set(range(arg, arg + 9)) | {s["FACTYP"]}
@@ -147,14 +160,14 @@ def main():
     touched = set()
 
     def run(op, a, b, timed=False):
-        m.mem[lo:hi] = junk = bytes(r.randrange(256) for _ in range(hi - lo))
+        m.mem[lo:hi] = junk_r.randbytes(hi - lo)
         m.poke(dac, a)
         m.poke(arg, b)
         junk = bytes(m.mem[lo:hi])
         m.raised = 0
-        T.update(on=timed, t=0)
+        count(timed)
         cpu = m.call(op)
-        T["on"] = False
+        count(False)
         touched.update(lo + i for i, (x, y) in enumerate(zip(junk, m.mem[lo:hi])) if x != y)
         if op == "fp_cmp":
             return cpu.a
@@ -198,7 +211,9 @@ def main():
     zeros = [(ZERO, ZERO), (num("5"), ZERO), (ZERO, num("5")), (num("5", 1, 1), ZERO), (ZERO, num("5", 1, 1))]
     same = [(x, x) for x in (num(digs(i), 2) for i in range(1, 15))]
     tie = [(num(digs(14), 14), num("5", k)) for k in (0, 1, -1) for _ in range(20)]
-    for op in (*OPS, "fp_cmp"):
+    if what in OPS or what == "fp_cmp":
+        op = what
+        r.seed(op)
         group(op, "shapes", lens + nines + near + same + tie)
         group(op, "scales", scale + ends + zeros)
         group(op, "random", [(rnd(r.choice((2, 9, 30))), rnd(r.choice((2, 9, 30)))) for _ in range(n)])
@@ -213,42 +228,57 @@ def main():
     def sqr(a, timed=False):
         m.poke(dac, a)
         m.poke(s["FACTYP"], 8)
-        T.update(on=timed, t=0)
+        count(timed)
         m.call(s["fn_sqr"])
-        T["on"] = False
+        count(False)
         return bytes(m.mem[dac:dac + 8])
 
-    roots = [num(str(k * k), len(str(k * k))) for k in (*range(1, 60), 999, 1024, 9999999)]
-    roots += [num(str(k * k + j), len(str(k * k + j))) for k in (12, 3440, 9999999, 1234567) for j in (-1, 1)]
-    roots += [num("9999998", 2), num("99999999999999"), num("1"), num("10000000000001"), num("11833599999919", 8)]
-    roots += [num(digs(14), e) for e in range(-63, 64) for _ in range(3)] + [num(digs(r.randint(1, 14)), r.randint(-9, 9)) for _ in range(n)]
+    if what.startswith("SQR"):
+        r.seed("SQR")
+        roots = [num(str(k * k), len(str(k * k))) for k in (*range(1, 60), 999, 1024, 9999999)]
+        roots += [num(str(k * k + j), len(str(k * k + j))) for k in (12, 3440, 9999999, 1234567) for j in (-1, 1)]
+        roots += [num("9999998", 2), num("99999999999999"), num("1"), num("10000000000001"), num("11833599999919", 8)]
+        roots += [num(digs(14), e) for e in range(-63, 64) for _ in range(3)] + [num(digs(r.randint(1, 14)), r.randint(-9, 9)) for _ in range(n)]
+        roots = roots[int(what[3:])::SQR_PARTS]
 
-    def units(b):                                   # in units of the 14th digit of the smaller scale in use
-        return int(b[1:].hex()) * 10 ** (b[0] - 1)
-    wrong = []
-    for a in roots:                                 # a square's root is exact, any other within 1 in the 14th digit
-        g, w = sqr(a), w_sqr(a)
-        d = int(a[1:].hex()) * 10 ** ((a[0] - 64) % 2)
-        square = math.isqrt(d) ** 2 == d
-        if abs(units(g) - units(w)) > (0 if square else 10 ** (w[0] - 1)):
-            wrong.append((a.hex(), g.hex(), w.hex()))
-    fails += bool(wrong)
-    print(f"{'PASS' if not wrong else 'FAIL'}  S SQR: {len(roots) - len(wrong)} of {len(roots)} {wrong[:3]}")
+        def units(b):                                   # in units of the 14th digit of the smaller scale in use
+            return int(b[1:].hex()) * 10 ** (b[0] - 1)
+        wrong = []
+        for a in roots:                                 # a square's root is exact, any other within 1 in the 14th digit
+            g, w = sqr(a), w_sqr(a)
+            d = int(a[1:].hex()) * 10 ** ((a[0] - 64) % 2)
+            square = math.isqrt(d) ** 2 == d
+            if abs(units(g) - units(w)) > (0 if square else 10 ** (w[0] - 1)):
+                wrong.append((a.hex(), g.hex(), w.hex()))
+        fails += bool(wrong)
+        print(f"{'PASS' if not wrong else 'FAIL'}  S SQR: {len(roots) - len(wrong)} of {len(roots)} {wrong[:3]}")
     out = sorted(touched - own)
     fails += bool(out)
-    print(f"{'PASS' if not out else 'FAIL'}  C cells written outside its own: {[hex(x) for x in out]}")
-    pi, sq = num("31415926535897"), num("17320508075688")
-    for op, name, a, b, top in (("fp_add", "same scale", pi, sq, 4000), ("fp_add", "5 places apart", pi, num("17320508075688", -4), 4500),
-                                ("fp_sub", "same scale", pi, sq, 4000), ("fp_mul", "14 x 14 digits", pi, sq, 19000),
-                                ("fp_mul", "6 x 6 digits", num("123456"), num("678901"), 9700), ("fp_div", "14 / 14 digits", pi, sq, 58000),
-                                ("fp_cmp", "equal", pi, pi, 1000)):
-        run(op, a, b, timed=True)
-        ok = T["t"] <= top
-        fails += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  D {op} {name}: {T['t']} T (at most {top})")
-    sqr(pi, timed=True)
-    fails += T["t"] > 400000
-    print(f"{'PASS' if T['t'] <= 400000 else 'FAIL'}  D SQR 14 digits: {T['t']} T (at most 400000)")
+    print(f"{'PASS' if not out else 'FAIL'}  C {what}: cells written outside its own: {[hex(x) for x in out]}")
+    if what == "times":
+        pi, sq = num("31415926535897"), num("17320508075688")
+        for op, name, a, b, top in (("fp_add", "same scale", pi, sq, 4000), ("fp_add", "5 places apart", pi, num("17320508075688", -4), 4500),
+                                    ("fp_sub", "same scale", pi, sq, 4000), ("fp_mul", "14 x 14 digits", pi, sq, 19000),
+                                    ("fp_mul", "6 x 6 digits", num("123456"), num("678901"), 9700), ("fp_div", "14 / 14 digits", pi, sq, 58000),
+                                    ("fp_cmp", "equal", pi, pi, 1000)):
+            run(op, a, b, timed=True)
+            ok = T["t"] <= top
+            fails += not ok
+            print(f"{'PASS' if ok else 'FAIL'}  D {op} {name}: {T['t']} T (at most {top})")
+        sqr(pi, timed=True)
+        fails += T["t"] > 400000
+        print(f"{'PASS' if T['t'] <= 400000 else 'FAIL'}  D SQR 14 digits: {T['t']} T (at most 400000)")
+    return lines, fails
+
+
+def main():
+    rom = os.environ["DACMATH_ROM"].split(",") if "DACMATH_ROM" in os.environ else image()
+    parts = [*OPS, "fp_cmp", *(f"SQR{i}" for i in range(SQR_PARTS)), "times"]
+    fails = 0
+    with concurrent.futures.ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        for lines, bad in pool.map(part, [rom] * len(parts), parts):
+            print("\n".join(lines))
+            fails += bad
     print("ALL PASS" if not fails else f"FAIL: {fails}")
     return 1 if fails else 0
 

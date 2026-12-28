@@ -21,7 +21,7 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/loca
 - [check_dead_code.py](../tools/check_dead_code.py) -- Standing gate: transitive dead-code sweep of the main ROM's BASIC and the disk ROM. *make `basic-reloc`, `deadcode`; called by `tools/who_reaches.py`*
 - [check_deferral_pins.py](../tools/check_deferral_pins.py) -- Every DEFERRED row's value is a face PIN, never free prose. *make `deferral-pin-check`*
 - [check_deps.py](../tools/check_deps.py) -- Every source a ROM includes is a prerequisite of that ROM, or an edit to it rebuilds nothing. *make `deps-check`*
-- [check_disk_deps.py](../tools/check_disk_deps.py) -- Every make target that runs a probe needing the FAT12 test image declares `$(DISK_TEST_DSK)` as a prerequisite. *make `diskdep-check`, `diskdep-selftest`; called by `tools/check_selftests.py`*
+- [check_disk_deps.py](../tools/check_disk_deps.py) -- Every make target that runs a probe needing the FAT12 test image declares `$(DISK_TEST_DSK)` as a prerequisite. *make `diskdep-check`, `diskdep-selftest`*
 - [check_disk_mount.py](../tools/check_disk_mount.py) -- Scratch probes that type a drive verb must mount a disk. *make `disk-mount-check`*
 - [check_disk_walls.py](../tools/check_disk_walls.py) -- Measure disk.rom's free space — the wall readout the disk ROM never had. *make `basic-reloc`*
 - [check_diskrom_reach.py](../tools/check_diskrom_reach.py) -- Nothing the disk ROM or a game calls in the main ROM below $4000 may reach page 1. *make `diskrom-reach-check`; called by `tools/precommit_bookkeeping.py`*

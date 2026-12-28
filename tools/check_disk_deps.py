@@ -47,17 +47,25 @@ TARGET_RE = re.compile(r'(?m)^([A-Za-z0-9_.-]+):([^\n]*)\n((?:\t[^\n]*\n)*)')
 PROBE_RE = re.compile(r'probes/\S+\.py')
 
 
-# The parse and the probes/ index are cached per process: walk() otherwise re-parses
-# every file and rescans probes/ for each import name, and --selftest runs it many
-# times. Only probe files are cached (the selftest mutates the Makefile, which walk()
-# re-reads every time), and _literals_name_image stays a module-level name so the
-# blind vectors can replace it.
+# What a file holds and the probes/ index are cached per process: walk() asks for the same
+# files for every target, and --selftest runs it many times. _literals_name_image stays a
+# module-level name so the blind vectors can replace it.
 @functools.lru_cache(maxsize=None)
-def _parse(path: str):
+def _facts(path: str) -> tuple[bool, tuple[str, ...]]:
+    """(whether a string literal names the image, the modules imported) of one file."""
     try:
-        return ast.parse(open(path, encoding="utf-8").read(), filename=path)
+        tree = ast.parse(open(path, encoding="utf-8").read(), filename=path)
     except (OSError, SyntaxError):
-        return None
+        return False, ()
+    image, names = False, []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant):
+            image = image or isinstance(node.value, str) and IMAGE in node.value
+        elif isinstance(node, ast.Import):
+            names += [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.append(node.module)
+    return image, tuple(names)
 
 
 @functools.lru_cache(maxsize=None)
@@ -77,29 +85,13 @@ def _literals_name_image(path: str) -> bool:
     AST, not `in open(path).read()`: a `#` comment mentioning the image is not a
     use of it and must not enlarge the denominator.
     """
-    tree = _parse(path)
-    if tree is None:
-        return False
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Constant) and isinstance(node.value, str) \
-                and IMAGE in node.value:
-            return True
-    return False
+    return _facts(path)[0]
 
 
 def _local_imports(path: str) -> list[str]:
     """Modules imported by `path` that resolve to a .py file under probes/."""
-    tree = _parse(path)
-    if tree is None:
-        return []
-    names = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            names += [a.name for a in node.names]
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            names.append(node.module)
     out = []
-    for n in names:
+    for n in _facts(path)[1]:
         out += _probe_index().get(n.split(".")[-1], [])
     return out
 
@@ -120,9 +112,10 @@ def probe_needs_image(path: str, _seen: set | None = None) -> str:
     return ""
 
 
-def walk() -> list[tuple[str, str, str, str]]:
-    """-> [(target, verdict, probe, reason)] for every image-using target."""
-    mk = open(os.path.join(REPO, "Makefile"), encoding="utf-8").read()
+def walk(mk: str | None = None) -> list[tuple[str, str, str, str]]:
+    """-> [(target, verdict, probe, reason)] for every image-using target of the Makefile, or of the text `mk`."""
+    if mk is None:
+        mk = open(os.path.join(REPO, "Makefile"), encoding="utf-8").read()
     rows = []
     for tgt, deps, recipe in TARGET_RE.findall(mk):
         for rel in sorted(set(PROBE_RE.findall(recipe))):
@@ -239,8 +232,7 @@ def import_route_control() -> str:
 
 
 def selftest() -> int:
-    mk_path = os.path.join(REPO, "Makefile")
-    original = open(mk_path, encoding="utf-8").read()
+    original = open(os.path.join(REPO, "Makefile"), encoding="utf-8").read()
     base = {t for t, v, _p, _w in walk() if v == "MISSING-DEP"}
     caught = 0
     print(f"baseline MISSING-DEP set: {len(base)} target(s)")
@@ -249,11 +241,7 @@ def selftest() -> int:
         if mutated == original:
             print(f"  FAULT  {name}: the vector matched nothing — it has rotted")
             continue
-        try:
-            open(mk_path, "w", encoding="utf-8").write(mutated)
-            found = {t for t, v, _p, _w in walk() if v == "MISSING-DEP"}
-        finally:
-            open(mk_path, "w", encoding="utf-8").write(original)
+        found = {t for t, v, _p, _w in walk(mutated) if v == "MISSING-DEP"}
         hit = want in found - base
         caught += hit
         print(f"  {'caught' if hit else 'MISSED'}  {name} ({want})")

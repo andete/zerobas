@@ -46,9 +46,7 @@ EXPECT_ARG = {
 # They run alone, first; every other selftest runs on a pool. A planter missing from this
 # list is caught by the guard around the pool (tracked files' (mtime, size) before and after)
 # and turns this check red, naming the files; re-run `--classify` and update the list.
-PLANTERS = {
-    "tools/check_disk_deps.py": "plants a dependency into the Makefile and restores it",
-}
+PLANTERS: dict[str, str] = {}               # script: what it plants
 JOBS = max(1, min(8, os.cpu_count() or 1))
 
 

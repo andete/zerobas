@@ -229,25 +229,10 @@ def selftest():
     print("selftest:", "GREEN" if ok else "🔴 RED")
     return 0 if ok else 1
 
-# Gates that mutate a shared tracked file to self-test, then restore it, run serially before the pool starts.
-# Exit-safety is not the hazard (the original is held in memory and put back by try/finally and atexit); a
-# concurrent reader is, and a parallel battery is exactly that: pasmo once read basic/sysvars.inc mid-write
-# and reported "Unexpected 'EQ' used as instruction on line 4216", the label of a valid `equ` line, and the
-# serial retry passed, so the battery called a real race a flake. Same class as the machine-XML race and the
-# openMSX settings flake: a shared mutable file read in parallel. `--solo` does not fix it: it only schedules
-# a unit first and grants no exclusivity.
-#
-# Measured, one gate at a time, watching the mtimes of the tracked files each could touch:
-#
-#   diskdep-check        mutates nothing      ROMs stale after: none
-#   selftest-check       mutates basic/sysvars.inc, Makefile,
-#                        probes/basic/basic_probe_clear.py
-#                                             ROMs stale after: both
-#
-# diskdep-check does not plant: the planting lives behind `--selftest` and its recipe never passes it. Only
-# `selftest-check` passes it, to every script that advertises a `--selftest`. diskdep-check is kept here because its tool
-# is one recipe edit from planting.
-MUTATORS = ["diskdep-check", "selftest-check"]
+# Gates that rewrite a shared tracked file while they run (to test themselves) and put it back: they run serially before
+# the pool starts, because a unit beside them could read the file half-written. There is none now: a self-test works on a
+# copy in memory or in a temp folder. The pool watches the tracked files and names a unit that writes one.
+MUTATORS: list[str] = []
 
 # A restored plant keeps its new mtime, and a moved Makefile or sysvars.inc makes the post-mutator refresh
 # rebuild everything. So a file whose bytes a mutator put back gets its mtime back too, compared against the
