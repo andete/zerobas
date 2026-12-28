@@ -2326,22 +2326,25 @@ evidence/biosint_probe.out	cdaff14a4e2c	evidence/biosint_probe.py			inferred	nam
 evidence/biosint_probe.py	cdaff14a4e2c				n/a	
 evidence/biosl_b2_run1.out	5d295b775647				unknown	
 evidence/biosmode_run2.out	52c219052880				unknown	
-evidence/biossweep_1108.out	48cf1433466a				unknown	
-evidence/biossweep_asp.out	36fb301afcd6				unknown	
-evidence/biossweep_b5.out	2b1d5a081652				unknown	
-evidence/biossweep_b5b.out	2b1d5a081652				unknown	
-evidence/biossweep_b6.out	6d42b784ebfe				unknown	
-evidence/biossweep_cur2.out	4d2b4c246092				unknown	
-evidence/biossweep_fnk.out	ec5b0171f50c				unknown	
-evidence/biossweep_fnk2.out	ec5b0171f50c				unknown	
-evidence/biossweep_grpprt.out	031878442c48				unknown	
-evidence/biossweep_inlin.out	6d42b784ebfe				unknown	
-evidence/biossweep_mxy.out	a6dcf99346a5				unknown	
-evidence/biossweep_nsx2.out	c83f315d73eb				unknown	
+evidence/biossweep.py					n/a	
+evidence/biossweep_1108.out	48cf1433466a	evidence/biossweep.py			inferred	name
+evidence/biossweep_asp.out	36fb301afcd6	evidence/biossweep.py			inferred	name
+evidence/biossweep_b5.out	2b1d5a081652	evidence/biossweep.py			inferred	name
+evidence/biossweep_b5b.out	2b1d5a081652	evidence/biossweep.py			inferred	name
+evidence/biossweep_b6.out	6d42b784ebfe	evidence/biossweep.py			inferred	name
+evidence/biossweep_cases.py					n/a	
+evidence/biossweep_cur2.out	4d2b4c246092	evidence/biossweep.py			inferred	name
+evidence/biossweep_fnk.out	ec5b0171f50c	evidence/biossweep.py			inferred	name
+evidence/biossweep_fnk2.out	ec5b0171f50c	evidence/biossweep.py			inferred	name
+evidence/biossweep_grpprt.out	031878442c48	evidence/biossweep.py			inferred	name
+evidence/biossweep_inlin.out	6d42b784ebfe	evidence/biossweep.py			inferred	name
+evidence/biossweep_mxy.out	a6dcf99346a5	evidence/biossweep.py			inferred	name
+evidence/biossweep_nsx2.out	c83f315d73eb	evidence/biossweep.py			inferred	name
 evidence/biossweep_probe.py	48cf1433466a				n/a	
-evidence/biossweep_sc3fix.out	6fcdeb78bb56				unknown	
-evidence/biossweep_setc.out	a6dcf99346a5				unknown	
-evidence/biossweep_tud2.out	399776bf0447				unknown	
+evidence/biossweep_ref.out		evidence/biossweep.py	--record		stated	file
+evidence/biossweep_sc3fix.out	6fcdeb78bb56	evidence/biossweep.py			inferred	name
+evidence/biossweep_setc.out	a6dcf99346a5	evidence/biossweep.py			inferred	name
+evidence/biossweep_tud2.out	399776bf0447	evidence/biossweep.py			inferred	name
 evidence/biostext_run1.out	646f97dd32a6				unknown	
 evidence/biostext_run2.out	646f97dd32a6				unknown	
 evidence/biosuse_probe.py	d247bdc62943				n/a	
@@ -2982,9 +2985,9 @@ evidence/diskswap.ses	142c792a83a7				unknown
 evidence/diskswap_cf.out	142c792a83a7				unknown	
 evidence/diskswap_zb.out	142c792a83a7				unknown	
 evidence/diskswap_zb_cache.out	3c2709ad8966				unknown	
-evidence/disksweep.py					n/a	
-evidence/disksweep_cases.py					n/a	
-evidence/disksweep_ref.out		evidence/disksweep.py	--record		stated	file
+evidence/disksweep.py	0ca77a90b0cd				n/a	
+evidence/disksweep_cases.py	0ca77a90b0cd				n/a	
+evidence/disksweep_ref.out	0ca77a90b0cd	evidence/disksweep.py	--record		stated	file
 evidence/diskveretry_trace.py	8c57c78bc91f				n/a	
 evidence/diskwait_probe.out	78ba40830142	evidence/diskwait_probe.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK National_CF-3300 Philips_NMS_8250		stated	file
 evidence/diskwait_probe.py	78ba40830142				n/a	

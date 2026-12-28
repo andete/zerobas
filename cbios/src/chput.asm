@@ -203,15 +203,29 @@ chput_ctrl_left:
                 ld      a,(CSRX)
                 dec     a
                 jr      nz,chput_right_left_ok
-                ld      a,(CSRY)
-                dec     a
+                call    chput_esc_a             ; the row above
                 ret     z
-                ld      (CSRY),a
                 ld      a,(LINLEN)
 chput_right_left_ok:
                 ld      (CSRX),a
                 ret
                 
+; -- Cursor right, no wrap
+chput_esc_c:
+                ld      a,(CSRX)
+                ld      hl,LINLEN
+                cp      (hl)
+                ret     nc
+                inc     a
+                jr      chput_right_left_ok
+
+; -- Cursor left, no wrap
+chput_esc_d:
+                ld      a,(CSRX)
+                dec     a
+                ret     z
+                jr      chput_right_left_ok
+
 ; -- Cursor up
 chput_ctrl_up:
 chput_esc_a:
@@ -289,7 +303,9 @@ chput_escape_3: ; ----------------------------
                 sub     $1F
                 ld      h,a
                 call    posit                   ; out of range: clamped as by POSIT
-                jr      chput_escape_reset
+chput_escape_reset:
+                xor     a
+                jr      chput_escape_set
 
 chput_escape_4: ; ----------------------------
                 djnz    chput_escape_reset
@@ -301,52 +317,23 @@ chput_escape_4: ; ----------------------------
                 ld      a,3
                 jr      chput_escape_set
 
-; -- ESCCNT := 1
+; -- ESCCNT := 1, 2 or 4
 chput_esc_x:
                 ld      a,1
-                jr      chput_escape_set
-
-; -- ESCCNT := 2
+                db      $21                     ; LD HL,nn: skips the next LD A
 chput_esc_y:
                 ld      a,2
-                jr      chput_escape_set
-
-; -- ESCCNT := 4
+                db      $21
 chput_esc_yy:
                 ld      a,4
-                jr      chput_escape_set
-
-chput_escape_reset:
-                xor     a
 chput_escape_set:
                 ld      (ESCCNT),a
                 ret
 
-; -- Cursor right, no wrap
-chput_esc_c:
-                ld      a,(CSRX)
-                ld      hl,LINLEN
-                cp      (hl)
-                ret     nc
-                inc     a
-                ld      (CSRX),a
-                ret
-
-; -- Cursor left, no wrap
-chput_esc_d:
-                ld      a,(CSRX)
-                dec     a
-                ret     z
-                ld      (CSRX),a
-                ret
-
 ; -- Clear till end of line
 chput_esc_k:
-                ld      hl,LINTTB-1             ; update LINTTB
                 ld      a,(CSRY)
-                ld      e,a
-                ld      d,0
-                add     hl,de
+                call    inlin_linttb            ; update LINTTB
                 ld      (hl),$AF                ; a blanked row: not linked
 ; Blanks the cursor's row from the cursor to the end of the line; HL = the
 ; cursor's VRAM address. Also the function key line's span (fnk_span).
@@ -469,9 +456,7 @@ chput_esc_m_loop_end:
 
                 call    chput_esc_k             ; clear till end of line
 chput_esc_m_none:
-                pop     hl                      ; restore cursor position
-                ld      (CSRY),hl
-                ret
+                jp      chput_esc_jj_done       ; restore cursor position
 
 ; Output   : A = the bottom text row: CRTCNT, or one less while the function
 ;            key line is on (CNSDFG $FF)

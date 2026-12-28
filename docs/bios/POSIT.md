@@ -16,7 +16,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | H: the column, L: the row, both counted from 1 |
-| **Out** | nothing |
+| **Out** | nothing. `TTYPOS` (`$F661`), BASIC's print column, follows: the column, counted from 0 |
+| **Changed** | AF |
 
 A column of 0 or beyond the width becomes the last column. A row of 0 or below the screen becomes the last row, which is the one above the function keys when
 those are shown. In SCREEN 2 and 3 nothing happens.

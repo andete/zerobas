@@ -33,7 +33,7 @@ The colours are not checked: a value above 15 changes the neighbouring colour to
 
 ## Differences from the reference
 
-The screen is the same. DE, F and, outside SCREEN 0 and 1, A and HL return other values (rule R-CC-REGS, D-CLRREGS). They are not documented.
+The screen is the same. F, A outside SCREEN 0 and 1, and HL in SCREEN 0 return other values (rule R-CC-REGS, D-CLRREGS). They are not documented.
 
 ## On later generations (MSX2, MSX2+)
 

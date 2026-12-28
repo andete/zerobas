@@ -67,10 +67,7 @@ loc_apply:
                 ex      (sp),hl             ; H = the column, L = the row
                 inc     h
                 inc     l
-                call    $00C6               ; POSIT: past an edge is on the edge
-                ld      a,(CSRX)
-                dec     a
-                ld      (TTYPOS),a
+                call    $00C6               ; POSIT: past an edge is on the edge; TTYPOS too
                 pop     hl
                 ret
 

@@ -451,8 +451,6 @@ maxf_set:
                 ld      b,h
                 ld      c,l
                 ld      de,(HIMEM)
-                pop     af
-                push    af
                 call    mem_layout
                 ld      bc,MAXF_ROOM
                 call    mem_fit

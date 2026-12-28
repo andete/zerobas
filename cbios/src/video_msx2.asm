@@ -69,6 +69,7 @@ setmlt:
 clrspr:
                 ld      l,$F5
                 ld      h,0
+sub_hl:                                 ; the sub-ROM's entry HL
                 push    ix
                 push    hl
                 pop     ix
@@ -203,16 +204,16 @@ init_vdp:
 ; Input:   BAKCLR,
 ;          Z set: the main ROM's CLS does nothing with Z clear; the sub
 ;          ROM's CLS ignores the Z flag.
-; Changes: AF, BC, DE
+; Changes: AF, DE
 ; The sub-ROM's CLS draws the function key line again when it is on.
 cls_z:
                 ret     nz
 cls:
                 push    hl
-                push    ix
-                ld      ix,$0115        ; CLS in the sub-ROM, with the function key line
-                call    extrom
-                pop     ix
+                push    bc
+                ld      hl,$0115        ; CLS in the sub-ROM, with the function key line
+                call    sub_hl
+                pop     bc
                 pop     hl
                 ret
 

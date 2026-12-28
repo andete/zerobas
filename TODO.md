@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (110)
+## Open (109)
 
 ### TIER 1 (11)
 
@@ -22,9 +22,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 - [ ] **D-SCREENSWEEP — Screen memory and video registers after each graphics statement, ours against the originals** -> [D-SCREENSWEEP](todo/open/D-SCREENSWEEP.md) <!-- item:open/D-SCREENSWEEP -->
 
-### TIER 2 (6)
+### TIER 2 (5)
 
-- [ ] **D-BIOSSWEEP — Every BIOS call: registers and cells after it, ours against the originals** -> [D-BIOSSWEEP](todo/open/D-BIOSSWEEP.md) <!-- item:open/D-BIOSSWEEP -->
 - [ ] **D-HOOKSET — About 40 hooks that both references call and our BASIC does not** -> [D-HOOKSET](todo/open/D-HOOKSET.md) <!-- item:open/D-HOOKSET -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
@@ -145,8 +144,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (376)
+## Done (377)
 
+- [x] **D-BIOSSWEEP — Every BIOS call: registers and cells after it, ours against the originals** -> [D-BIOSSWEEP](todo/done/D-BIOSSWEEP.md) <!-- item:done/D-BIOSSWEEP -->
 - [x] **D-DISKSWEEP — The disk after every disk statement, byte for byte against the originals** -> [D-DISKSWEEP](todo/done/D-DISKSWEEP.md) <!-- item:done/D-DISKSWEEP -->
 - [x] **D-STATESWEEP — BASIC's work area after every statement and function, ours against six originals** -> [D-STATESWEEP](todo/done/D-STATESWEEP.md) <!-- item:done/D-STATESWEEP -->
 - [x] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/done/D-FILECELLS.md) <!-- item:done/D-FILECELLS -->

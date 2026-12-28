@@ -2115,6 +2115,7 @@ breakx:
 ; Sets cursor position.
 ; Input:   H = column
 ;          L = row
+; Output:  TTYPOS = the column, from 0
 ; Changes: AF
 ; A column of 0 or past LINLEN becomes LINLEN, a row of 0 or past
 ; CRTCNT + CNSDFG (mod 256) becomes that sum: with the function key line
@@ -2141,6 +2142,9 @@ posit_x:        ld      a,l
                 jr      c,posit_y
                 ld      l,d
 posit_y:        ld      (CSRY),hl       ; CSRX follows CSRY
+                ld      a,h
+                dec     a
+                ld      (TTYPOS),a      ; BASIC's print column, from 0
                 pop     hl
                 pop     de
                 ret
@@ -2247,10 +2251,18 @@ dspfnk_first:
 ; Function : Turns the function key line off (CNSDFG := 0), blanks its span
 ;            on row CRTCNT and marks the row in LINTTB
 ; Output   : A - LINLEN (SCREEN 0 and 1)
-; Registers: All
+; Registers: AF, DE
 ; Remark   : SCREEN 2 and up: only CNSDFG is cleared.
 erafnk:
                 call    H_ERAF
+                push    bc
+                push    hl
+                call    erafnk_row
+                pop     hl
+                pop     bc
+                ret
+
+erafnk_row:
                 xor     a
                 call    fnk_span        ; A = CRTCNT
                 call    inlin_linttb
@@ -2305,7 +2317,13 @@ totext:
                 ret     c
                 ld      a,(OLDSCR)
                 call    H_TOTE
+        IF VDP = TMS99X8
                 jp      chgmod          ; back to the mode in OLDSCR
+        ELSE
+                call    chgmod
+                ei
+                ret
+        ENDIF
 
 
 
@@ -3353,14 +3371,18 @@ hang_up_mode:
 ; Function : Deletes to the end of the line, at least one character
 ; Input    : H  - x-coordinate of cursor
 ;            L  - y-coordinate of cursor
-; Registers: All
+; Registers: AF, DE
 eol:
+                push    bc
+                push    hl
                 ld      de,(CSRY)
                 push    de
                 ld      (CSRY),hl
                 call    chput_esc_k ; clear till EOL
-                pop     de
-                ld      (CSRY),de
+                pop     hl
+                ld      (CSRY),hl
+                pop     hl
+                pop     bc
                 ret
         ENDIF
 

@@ -31,7 +31,7 @@
 ; Each generation has its own: BASIC follows the end of its C-BIOS. The fixed addresses
 ; further on (the pins) are the same on all.
     IF VDP = TMS99X8
-BASIC_ORG:      equ     $2B5C
+BASIC_ORG:      equ     $2B5D
     ELSE
 BASIC_ORG:      equ     $2BEC
     ENDIF

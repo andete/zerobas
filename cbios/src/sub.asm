@@ -285,8 +285,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $0105 GETPAT
                 ds      $0105 - $,$C9
-                ei
-                jp      getpat
+                jp      getpat_sub
 
 ; $0109 WRTVRM
                 ds      $0109 - $,$C9
@@ -322,7 +321,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $0125 INSLNO
                 ds      $0125 - $,$C9
-                jp      inslno
+                jp      inslno_sub
 
 ; $0129 PUTVRM
                 ds      $0129 - $,$C9
@@ -331,7 +330,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
 ; $012D WRTVDP Write to VDP register.
                 ds      $012D - $,$C9
                 ei
-                jp      wrtvdp
+                jp      wrtvdp_sub
 
 ; $0131 VDPSTA Read VDP status register.
                 ds      $0131 - $,$C9
@@ -1836,15 +1835,20 @@ nvbxln_row:
 ;            GXPOS, GYPOS   - X and Y of the opposite one
 ;            ATRBYT, LOGOPR - colour and logical operation
 ; Output   : GXPOS, GYPOS   - clipped by SCALXY
-; Registers: AF, BC, DE, HL, AF'
+; Registers: AF, HL, AF'
 ; Remark   : Both corners are clipped. Returns when the VDP has finished.
 nvbxfl:
+                push    bc
+                push    de
                 ld      a,$80           ; LMMV
                 call    dogrph_cmd
                 call    scalxy_gpos
                 ld      (GXPOS),bc
                 ld      (GYPOS),de
-                jp      wait_ce
+                call    wait_ce
+                pop     de
+                pop     bc
+                ret
 
 ;-------------------------------------
 ; $0115 CLS
@@ -1936,6 +1940,11 @@ dellno:
 ; Input    : L - the row, from 1; ACPAGE (the blank row is always in page 0)
 ; Registers: All
 ; Remark   : Interrupts are on afterwards, but with a V9958 as they were.
+inslno_sub:
+                push    hl
+                call    inslno
+                pop     hl
+                ret
 inslno:
                 call    line_count
                 jr      c,line_none
@@ -2146,6 +2155,21 @@ kyklok_lamp:
                 ret
 
 ;-------------------------------------
+; $0105 GETPAT, which keeps C, and $012D WRTVDP, which keeps B
+getpat_sub:
+                push    bc
+                call    getpat
+                pop     bc
+                ei
+                ret
+
+wrtvdp_sub:
+                push    bc
+                call    wrtvdp
+                pop     bc
+                ret
+
+;-------------------------------------
 ; $0139 PUTCHR
 ; Function : Puts a character in the key buffer, as if it was typed. Does
 ;            nothing outside Japan.
@@ -2174,7 +2198,7 @@ putchr_full:
 
 ; Returns if the main ROM's character set (the low 4 bits
 ; of $002B) is Japanese; else it returns to the caller's caller.
-; Registers: F; HL if not Japanese
+; Registers: F
 japanese_only:
                 push    hl
                 push    de
@@ -2190,7 +2214,8 @@ japanese_only:
                 pop     de
                 pop     hl
                 ret     z
-                pop     hl
+                inc     sp              ; the caller's own return address
+                inc     sp
                 ret
 
 ;-------------------------------------
@@ -2716,9 +2741,10 @@ setmode_bitmap:                         ; the 0s also end the list above
 ;-------------------------------------
 ; $0141 INIPLT
 ; Function:  Initialises the palette (current palette is saved in VRAM)
-; Registers: AF, BC, DE
+; Registers: AF, DE
 iniplt:
                 push    hl
+                push    bc
                 call    palette_vram
                 call    nsetwr
                 ld      bc,16
@@ -2732,6 +2758,7 @@ iniplt_loop:    ld      a,(hl)
                 inc     hl
                 out     (VDP_PALT),a
                 djnz    iniplt_loop
+                pop     bc
                 pop     hl
                 ret
 
@@ -2847,10 +2874,18 @@ palette_vram_init:
 ; Function:  Plays the beep that SET BEEP stored in the clock chip (block 2,
 ;            register 10: bits 3-2 the sound, bits 1-0 the volume), then
 ;            GICINI
-; Registers: All but IY
+; Registers: AF, BC, IX
 ; Remark:    Interrupts are on during the beep, and on an MSX2 afterwards; on
 ;            an MSX2+ the caller's state comes back, through EXTROM.
 beep:
+                push    hl
+                push    de
+                call    beep_play
+                pop     de
+                pop     hl
+                ret
+
+beep_play:
                 ld      a,13            ; the clock chip's MODE is put back
                 out     (RTC_ADDR),a
                 in      a,(RTC_DATA)
@@ -3795,9 +3830,9 @@ newpad:
                 ret
 newpad_mouse:
         ENDIF
-                ld      b,a
                 sub     8
                 ret     z               ; 8: no light pen: A = $00
+                ld      b,a             ; bit 3: port 2
                 sub     4
                 jr      z,newpad_fetch  ; 12
                 sub     4
@@ -3821,7 +3856,7 @@ newpad_fetch:
                 and     $80             ; keep the kana lamp
                 or      $0F             ; pins 6 and 7 high, pin 8 low
                 ld      d,$10           ; D = pin 8: R15 bit 4 for port 1
-                bit     4,b
+                bit     3,b
                 jr      z,newpad_port1
                 or      $40             ; port 2
                 ld      d,$20           ;   pin 8: bit 5

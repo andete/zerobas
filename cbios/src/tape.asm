@@ -71,8 +71,9 @@ CAS_LHALF24:    equ     51              ; 2400 baud, low tone (2400 Hz)
 CAS_DUTY:       equ     5               ; every low half: ret + the caller's call
 CAS_BITCOMP:    equ     13              ; a 1 bit, and the stop bits
 CAS_BITCOMP0:   equ     14              ; a 0 bit
-CAS_BYTECOMP:   equ     CAS_BITCOMP + 9 ; the byte boundary, with TAPOUT's BREAKX
-                                        ; test (123 T: nine iterations)
+CAS_BYTECOMP:   equ     CAS_BITCOMP + 11 ; the byte boundary, with TAPOUT's BREAKX
+                                        ; test and pushes (169 T: 12 iterations, and
+                                        ; one must be left at 2400 baud)
 CAS_STARTCOMP:  equ     12              ; the start bit: TAPOUT's way to bit 0
 CAS_LEADCOMP:   equ     23              ; the leader's end: a byte boundary's tail
                                         ; plus TAPOON's own exit and its caller
@@ -485,7 +486,7 @@ tapoon_emit:
 ; Function : Writes one byte to the tape (after TAPOON)
 ; Input    : A - the byte
 ; Output   : C set if CTRL+STOP is down: then the byte is not written
-; Registers: All
+; Registers: AF, B, HL
 ; Remark   : A start bit (0), 8 data bits LSB first and 2 stop bits (1); a 0
 ;            is one cycle of the low tone, a 1 two cycles of the high tone.
 ;            CTRL+STOP is tested before each byte, as on the VG-8020; STOP
@@ -495,6 +496,8 @@ tapout:
                 ld      l,a             ; the byte
                 call    breakx          ; C: CTRL+STOP
                 ret     c
+                push    bc
+                push    de
                 ld      a,i             ; P/V: interrupts on; C clear (BREAKX)
                 di
                 push    af
@@ -530,6 +533,8 @@ tapout_next:
                 ld      e,CAS_BYTECOMP
                 call    cas_cycle_last
                 pop     af              ; C clear
+                pop     de
+                pop     bc
                 ret     po
                 ei
                 ret

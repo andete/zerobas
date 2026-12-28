@@ -2643,6 +2643,11 @@ filecells-acceptance: machines
 disksweep-acceptance: machines
 	python3 -u evidence/disksweep.py --check
 
+# --- biossweep-acceptance: the registers and the work area after about 250 BIOS calls on the test machines of the four generations, as six
+# original machines leave them (evidence/biossweep_ref.out; `--record` measures those again) ---
+biossweep-acceptance: machines
+	python3 -u evidence/biossweep.py --check
+
 # --- statesweep-acceptance: BASIC's work area after each of 300 statements and functions, on the test machines of the four generations, as six
 # original machines leave it (evidence/statesweep_ref.out); the cells left out and why: evidence/statesweep_cases.py -------
 statesweep-acceptance: machines

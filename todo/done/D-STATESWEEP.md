@@ -7,4 +7,4 @@
         recorded, so GitHub repeats the check. All originals agree and ours differs: repair it, or list it with the reason. They differ from each other: a list for Joost.
       ✅ **CLOSED 2026-12-28**: 300 statements and functions on six original machines and ours, recorded, `make statesweep-acceptance` on GitHub (3 s). Repaired: `KEY(n) STOP` after
         `KEY(n) ON` keeps the press for the next ON, `FILNAM` after FILES, COPY, NAME and KILL, `LOGOPR` after a graphics COPY, `FRCNEW`'s start value. The cells left out are listed
-        with the reason in evidence/statesweep_cases.py. For Joost: after `CLEAR n,address` the MSX1 originals give one byte of string space too many, the MSX2 ones and ours do not.
+        with the reason in evidence/statesweep_cases.py. After `CLEAR n,address` the MSX1 originals give one byte of string space too many, the MSX2 ones and ours do not: ours stays (Joost 2026-12-28).
