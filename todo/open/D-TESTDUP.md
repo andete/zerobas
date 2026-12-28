@@ -39,4 +39,6 @@
          On GitHub, every suite's output compared with the timetable's, the same answers: recorded-a 1,169 -> 873 s of processor time (this morning 2,181), recorded-b
          1,938 -> 1,092; the jobs take 4:34 and 5:47.
          The static job was the slowest then: `test_dacmath` in one process (now nine parts side by side), and the self-tests of `check_disk_deps` (66 -> 1.4 s, its
-         cases stay in memory) and `tier_table` (42 -> 10 s), which ran alone before everything else and don't need to any more.
+         cases stay in memory) and `tier_table` (42 -> 10 s), which ran alone before everything else and don't need to any more. 6:03 -> 3:45.
+         `screensweep` wrote 128 KB of video memory to a file after each of 4,378 statements, 17 of the 33 ms a statement took. The emulator compresses it first
+         (`zlib compress`) and keeps one file: 2.9 -> 1.1 s a group.

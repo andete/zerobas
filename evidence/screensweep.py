@@ -32,6 +32,8 @@ set renderer none
 set sound_driver null
 set throttle off
 set ::o [open {@D@/o} w]
+set ::m [open {@D@/m} w]
+fconfigure $::m -translation binary
 set ::prev -1
 set ::dated 0
 set ::size [debug size {physical VRAM}]
@@ -40,24 +42,22 @@ proc on_line {} {
   set l [expr {[peek 0xF41C] + 256 * $::wp_last_value}]
   if {$l == 2} { debug write_block VRAM 0 [string repeat "\0" $::size] }
   if {$::prev >= 100 && $::prev % 2} {
-    set f [open "@D@/[format %05d $::prev]" w]; fconfigure $f -translation binary
-    puts -nonewline $f [debug read_block VRAM 0 $::size]
-    puts -nonewline $f [debug read_block "VDP regs" 0 [debug size "VDP regs"]]
-    close $f
+    set z [zlib compress [debug read_block VRAM 0 $::size][debug read_block "VDP regs" 0 [debug size "VDP regs"]] 1]
+    puts -nonewline $::m $z
     set p ""
     catch { binary scan [debug read_block "VDP palette" 0 32] H* p }
-    puts $::o "L $::prev $l [peek 0xF414] $p"
+    puts $::o "L $::prev [string length $z] [peek 0xF414] $p"
     poke 0xF414 0
   }
   set ::prev $l
-  if {$l == 9999} { puts $::o "END"; close $::o; exit }
+  if {$l == 9999} { puts $::o "END"; close $::o; close $::m; exit }
 }
 proc look {} {
   if {[catch {get_screen} s]} { set s "" }
   if {[string first "Ok" $s] >= 0} {
     debug set_watchpoint write_mem 0xF41D {$::wp_last_value < 255} on_line
     __key "RUN\"T.BAS\"\r"
-    after time 900 { puts $::o "X at $::prev"; close $::o; exit }
+    after time 900 { puts $::o "X at $::prev"; close $::o; close $::m; exit }
     return
   }
   if {[machine_info time] > 90} { puts $::o "X $s"; exit }
@@ -87,9 +87,9 @@ def run(spec, group, log=False):
         except subprocess.TimeoutExpired:
             err = "timeout"
         out = open(d + "/o", errors="replace").read()
-        got = {}
+        got, memory, at = {}, open(d + "/m", "rb").read(), 0        # "L line length error palette": the memory and the registers, compressed
         for f in [x.split() for x in out.splitlines() if x.startswith("L ")]:
-            b = open(f"{d}/{int(f[1]):05d}", "rb").read()
+            b, at = zlib.decompress(memory[at:at + int(f[2])]), at + int(f[2])
             n = len(b) & ~0x3FFF
             got[(int(f[1]) - 101) // 2] = (int(f[3]), b[:n], b[n:], f[4] if len(f) > 4 else "")
     if log:
