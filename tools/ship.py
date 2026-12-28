@@ -71,7 +71,9 @@ def trailer(path):
 def ship(a):
     print("GitHub's last run:", last_run())
     if a.files:
-        git("add", "-A", "--", *a.files)
+        removed = set(git("diff", "--cached", "--name-only", "--no-renames", "--diff-filter=D").split("\n"))    # `git add` refuses a removal already staged
+        if files := [x for x in a.files if x not in removed or os.path.lexists(os.path.join(ROOT, x))]:
+            git("add", "-A", "--", *files)
     if not git("diff", "--cached", "--name-only"):
         sys.exit("ship: nothing is staged")
     if subprocess.run([sys.executable, "tools/check_private_words.py", a.message], cwd=ROOT).returncode:

@@ -75,6 +75,8 @@ CITE = re.compile(r'\bevidence/([A-Za-z0-9_][A-Za-z0-9_./-]*\.[A-Za-z0-9]+)'
 # A commit permalink, `.../blob/<sha>/evidence/x.py`, is a pin too: it shows the file at that commit, so it
 # keeps resolving after the file leaves the tree (tools/disk_docs_links.py checks that the commit holds it).
 PERMALINK = re.compile(r'/(?:blob|tree)/[0-9a-f]{7,40}/$')
+# The text of a link is a pin when the link's own target is a permalink to the same path.
+PINNED_TEXT = re.compile(r'[^\]\n]{0,80}\]\(https://[^)\s]*/(?:blob|tree)/[0-9a-f]{7,40}/([^)\s#]+)')
 
 # The corpus floor. Below this many committed docs the sweep has not run over the
 # project, whatever it prints; that is an instrument fault, not a clean tree.
@@ -133,6 +135,17 @@ def expand(path: str) -> list[str]:
     return [f"{pre}{i}{ext}" for i in range(lo, hi + 1)]
 
 
+def citations(text: str) -> list[str]:
+    """The evidence/ paths `text` cites; one that names or links the file at a commit is not a citation."""
+    out = []
+    for m in CITE.finditer(text):
+        path = "evidence/" + m.group(1)
+        target = PINNED_TEXT.match(text, m.end())
+        if not PERMALINK.search(text, max(0, m.start() - 60), m.start()) and not (target and target.group(1) == path):
+            out.append(path)
+    return out
+
+
 def scan(files: list[str]) -> dict[str, set[str]]:
     cites: dict[str, set[str]] = {}
     for f in files:
@@ -140,10 +153,8 @@ def scan(files: list[str]) -> dict[str, set[str]]:
             text = (ROOT / f).read_text(errors="replace")
         except FileNotFoundError:          # tracked but deleted in the worktree
             continue
-        for m in CITE.finditer(text):
-            if PERMALINK.search(text, max(0, m.start() - 60), m.start()):
-                continue
-            for p in expand("evidence/" + m.group(1)):
+        for c in citations(text):
+            for p in expand(c):
                 cites.setdefault(p, set()).add(f)
     return cites
 
@@ -175,6 +186,8 @@ VECTORS = [
     ("subdirectory",      "see evidence/sncap/rowdiff.py now",  "evidence/sncap/rowdiff.py"),
     ("commit pin",        "`scratchpad/gone_audit.py@d26eb3bc2` (removed)", None),
     ("commit permalink",  "[x](https://github.com/andete/zerobas/blob/5fe49d384cbd/scratchpad/gone.py)", None),
+    ("text of a pin",     "[`evidence/gone.py`](https://github.com/andete/zerobas/blob/5fe49d384cbd/evidence/gone.py)", None),
+    ("text, other target", "[`evidence/a.py`](https://github.com/andete/zerobas/blob/5fe49d384cbd/evidence/b.py)", "evidence/a.py"),
     ("non-.py class",     "the log evidence/run_gap.out shows", "evidence/run_gap.out"),
     ("hyphen in name",    "`evidence/a2-vpeek-impl.patch`",     "evidence/a2-vpeek-impl.patch"),
     # ...and the senses that must NOT fire. The first is the whole reason the
@@ -201,8 +214,7 @@ def selftest() -> int:
         return 2
     bad = []
     for label, text, want in VECTORS:
-        got = ["evidence/" + m.group(1) for m in CITE.finditer(text)
-               if not PERMALINK.search(text, max(0, m.start() - 60), m.start())]
+        got = citations(text)
         if want is None:
             if got:
                 bad.append(f"{label}: expected NO citation, got {got}")
