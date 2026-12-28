@@ -10,4 +10,7 @@
       1. Everything that starts openMSX goes through one module; `probes/lib/basrun.py` is a layer on it. First the 69 that `make` runs.
       2. Programs come from disk instead of the keyboard, and from tape on a machine without a drive (Joost's idea). First the stored programs of the keyword sweep.
       3. Tests of the same thing are merged.
+         Cases that do not disturb each other share one start (Joost's idea too): a start costs 0.6 to 0.8 s, 200 more statements in it 0.04 s. Each case starts
+         from a known state (`NEW`, `CLEAR`, `SCREEN 0`) or from a saved one. Alone stay: what tests the start itself, what may hang or damage memory, and what
+         measures free memory or time. A case that fails is run again alone, so that its message is its own. GitHub counts the starts per script in every run.
       4. Scripts that nothing runs are removed (the recorded results stay). Joost: yes, after seeing the list.

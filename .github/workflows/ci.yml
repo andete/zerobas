@@ -206,7 +206,7 @@ jobs:
       # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
       - name: recorded and zerobas-only suites, 4 at a time
         run: |
-          ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
+          ZEROBAS_LAUNCH_LOG=$RUNNER_TEMP/launches ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
           prec-acceptance tabs-acceptance idioms-acceptance prompt-acceptance drawings-acceptance error-trap-acceptance cursor-acceptance tapebios-acceptance tapewave-acceptance tapestop-acceptance tapegap-acceptance tapestart-acceptance goneword-acceptance devhook-acceptance str-domain-acceptance \
           direct-ctrl-acceptance onerr0-acceptance nohash-acceptance loadtail-acceptance drvinf-acceptance \
           clmlst-acceptance f37dterm-acceptance runtail-acceptance p1multi-acceptance endclose-acceptance diskstart-acceptance cartclaim-acceptance \
@@ -236,6 +236,13 @@ jobs:
           verifyread-acceptance dosctl-acceptance dosmode-acceptance bdosunop-acceptance bdosf37d-acceptance \
           seqwmode-acceptance dosdrvbx-acceptance allocorder-acceptance dosall-acceptance diskbasic-dos-acceptance \
           speedrest-acceptance dist-acceptance
+
+      # Every start costs a boot: the scripts that start the emulator most are the ones to combine.
+      - name: emulator starts per script
+        if: always()
+        run: |
+          wc -l < $RUNNER_TEMP/launches
+          sort $RUNNER_TEMP/launches | uniq -c | sort -rn | head -60
 
   recorded-b:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
@@ -279,7 +286,7 @@ jobs:
       # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
       - name: recorded and zerobas-only suites, 4 at a time
         run: |
-          ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
+          ZEROBAS_LAUNCH_LOG=$RUNNER_TEMP/launches ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
           kwsweep kwsweep-msx2-acceptance kwsweep-msx2p-acceptance kwsweep-msxtr-acceptance programs-msx1-acceptance programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance country-acceptance trcall-acceptance fmmusic-acceptance cartentry-acceptance ramdisk-acceptance twodrives-acceptance fardrive-acceptance laterdrive-acceptance strparen-acceptance stmtend-acceptance errtext-acceptance freshline-acceptance tapeload-acceptance inputtyped-acceptance strpeak-acceptance vartab-acceptance evalmix-acceptance logicops-acceptance error-acceptance basicrom-acceptance devcart-acceptance filecells-acceptance statesweep-acceptance disksweep-acceptance twoformats-acceptance biossweep-acceptance screensweep-acceptance tapecells-acceptance frames-acceptance frestack-acceptance scrstmt2-acceptance yjkstmt2-acceptance vdpstmt2-acceptance setstmt2-acceptance sprstmt2-acceptance copystmt2-acceptance drawstmt2-acceptance keystmt2-acceptance keylist-acceptance soundreset-acceptance errbeep-acceptance circcount-acceptance mclread-acceptance paintorder-acceptance spritereg-acceptance filename-acceptance blankname-acceptance saveerr-acceptance basicrows-acceptance bootset-acceptance bootorder-acceptance hookorder-acceptance startstate-acceptance bootlogo-acceptance dgetverb-acceptance playwait-acceptance rawnum-acceptance circgrp1-acceptance hreadmain-acceptance \
           arrdim-acceptance curgeo-acceptance diskfull-acceptance savetail-acceptance tapetail-acceptance \
           savedate-acceptance putdir-acceptance listflt-acceptance namegate-acceptance nxary-acceptance \
@@ -305,6 +312,13 @@ jobs:
           missing-acceptance \
           input-devices-acceptance geteject-acceptance play-trace-acceptance diskascii-acceptance \
           boot5e10-acceptance fat-error-acceptance diskbasic-acceptance zerobas-dos-acceptance
+
+      # Every start costs a boot: the scripts that start the emulator most are the ones to combine.
+      - name: emulator starts per script
+        if: always()
+        run: |
+          wc -l < $RUNNER_TEMP/launches
+          sort $RUNNER_TEMP/launches | uniq -c | sort -rn | head -60
 
   # Windows and macOS prove that zerobas BUILDS on their toolchains; the tests run once, on Linux (the `linux`
   # and `recorded-a` / `recorded-b` jobs), so a push does not pay for the same tests three times.

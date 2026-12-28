@@ -353,6 +353,9 @@ def guarded(cmd):
     slots = os.environ.get("ZEROBAS_EMU_SLOTS") and cmd and any("openmsx" in os.path.basename(str(c)).lower() for c in cmd[:3])
     if is_emu:
         cmd = known_state(cmd)
+        if os.environ.get("ZEROBAS_LAUNCH_LOG"):    # one line per start: which script starts the emulator how often
+            with open(os.environ["ZEROBAS_LAUNCH_LOG"], "a", encoding="utf-8") as f:
+                f.write(os.path.basename(sys.argv[0] or "-") + "\n")
     # With ZEROBAS_EMU_SLOTS=N every emulator holds one of N host-wide slots while
     # it runs (probes/lib/emu_slot.py: flock + exec, same pid). Unset: argv unchanged.
     if slots:
