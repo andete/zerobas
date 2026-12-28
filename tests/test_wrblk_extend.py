@@ -43,6 +43,7 @@ SECPERCLUS = 1                       # 1 sector/cluster keeps sector<->cluster 1
 FIRSTDATA = FATSTART + FAT_SECTORS * SECPERFAT
 TOTAL_CLUSTERS = 40                  # data clusters 2..39
 EOC = 0xFFF
+FCB = 0xDA40                         # the kernel's FCB copy: +16 the size, +26 the first cluster
 
 
 def put_fat12(fat, cluster, value):
@@ -147,38 +148,38 @@ def run():
 
     # --- case 1: within-EOF, existing chain -- behaves like fat_read_file_sector
     m, fat, data = make_machine(chain=[5, 6, 7])
-    m.poke_w(m.addr("FAT_FIRSTCLUS"), 5)
+    m.poke_w(FCB + 26, 5)
     m.poke_w(m.addr("FAT_CURCLUS"), 5)
     m.poke(m.addr("FAT_CLUSSEC"), 0)
-    cpu = m.call("wrblk_read_or_extend_sector")
+    cpu = m.call("wrblk_read_or_extend_sector", ix=FCB)
     check(not carry(cpu), "wroe within-existing-chain -> Cy=0")
     check(m.mem[m.addr("FAT_CURCLUS")] | (m.mem[m.addr("FAT_CURCLUS") + 1] << 8) == 5,
           "  FAT_CURCLUS unchanged (still within cluster 5's single sector)")
     check(get_fat12(fat, 5) == 6 and get_fat12(fat, 6) == 7 and get_fat12(fat, 7) == EOC,
           "  chain 5->6->7->EOC untouched")
 
-    # --- case 2: empty file (FAT_FIRSTCLUS/FAT_CURCLUS == 0) -> allocates cluster 2
+    # --- case 2: empty file (the FCB's first cluster and FAT_CURCLUS 0) -> allocates cluster 2
     # as the file's FIRST cluster (the empty-file special case).
     m, fat, data = make_machine(chain=[])
-    m.poke_w(m.addr("FAT_FIRSTCLUS"), 0)
+    m.poke_w(FCB + 26, 0)
     m.poke_w(m.addr("FAT_CURCLUS"), 0)
     m.poke(m.addr("FAT_CLUSSEC"), 0)
-    cpu = m.call("wrblk_read_or_extend_sector")
+    cpu = m.call("wrblk_read_or_extend_sector", ix=FCB)
     check(not carry(cpu), "wroe empty file -> Cy=0 (allocated)")
     end_call(m)
     newclus = m.mem[m.addr("FAT_CURCLUS")] | (m.mem[m.addr("FAT_CURCLUS") + 1] << 8)
     check(newclus == 2, f"  allocated cluster {newclus} (want 2, first free)")
-    firstclus = m.mem[m.addr("FAT_FIRSTCLUS")] | (m.mem[m.addr("FAT_FIRSTCLUS") + 1] << 8)
-    check(firstclus == 2, f"  FAT_FIRSTCLUS updated to {firstclus} (want 2 -- the empty-file case)")
+    firstclus = m.mem[FCB + 26] | (m.mem[FCB + 27] << 8)
+    check(firstclus == 2, f"  the FCB's first cluster updated to {firstclus} (want 2 -- the empty-file case)")
     check(get_fat12(fat, 2) >= 0x0FF8, "  new cluster 2 marked EOC")
 
     # --- case 3: past-EOF extend -- existing chain 5->6(EOC), advance walks off
     # the end and must ALLOCATE cluster 7, linking 6->7 (contiguous, not sparse).
     m, fat, data = make_machine(chain=[5, 6])
-    m.poke_w(m.addr("FAT_FIRSTCLUS"), 5)
+    m.poke_w(FCB + 26, 5)
     m.poke_w(m.addr("FAT_CURCLUS"), 6)
     m.poke(m.addr("FAT_CLUSSEC"), SECPERCLUS)   # cluster 6 exhausted -> advance -> EOC -> extend
-    cpu = m.call("wrblk_read_or_extend_sector")
+    cpu = m.call("wrblk_read_or_extend_sector", ix=FCB)
     check(not carry(cpu), "wroe past-EOF extend -> Cy=0 (allocated + linked)")
     check(get_fat12(fat, 6) == EOC, "  nothing on disk before the call's end (D-COPYSLOW step 3 S3)")
     end_call(m)
@@ -197,10 +198,10 @@ def run():
         if c != 5:
             put_fat12(fat, c, EOC)
     m.load_fat_image()                          # D-COPYSLOW step 3 S1: the mount's image of THIS FAT
-    m.poke_w(m.addr("FAT_FIRSTCLUS"), 5)
+    m.poke_w(FCB + 26, 5)
     m.poke_w(m.addr("FAT_CURCLUS"), 5)
     m.poke(m.addr("FAT_CLUSSEC"), SECPERCLUS)   # cluster 5 (already EOC) -> advance -> extend
-    cpu = m.call("wrblk_read_or_extend_sector")
+    cpu = m.call("wrblk_read_or_extend_sector", ix=FCB)
     check(carry(cpu), "wroe disk-full during extend -> Cy=1")
 
     # === wrblk_shrink ===========================================================
@@ -209,9 +210,9 @@ def run():
 
     def do_shrink(target_size, chain, filesize_hint=None):
         m, fat, data = make_machine(chain=chain)
-        m.poke_w(m.addr("FAT_FIRSTCLUS"), chain[0] if chain else 0)
+        m.poke_w(FCB + 26, chain[0] if chain else 0)
         struct.pack_into("<I", m.mem, m.addr("WRBLK_MULACC"), target_size)
-        cpu = m.call("wrblk_shrink")
+        cpu = m.call("wrblk_shrink", ix=FCB)
         end_call(m)
         return m, fat, cpu
 
@@ -237,8 +238,8 @@ def run():
     check(get_fat12(fat, 5) == 0, "  cluster 5 freed")
     check(get_fat12(fat, 6) == 0, "  cluster 6 freed")
     check(get_fat12(fat, 7) == 0, "  cluster 7 freed")
-    firstclus = m.mem[m.addr("FAT_FIRSTCLUS")] | (m.mem[m.addr("FAT_FIRSTCLUS") + 1] << 8)
-    check(firstclus == 0, f"  FAT_FIRSTCLUS -> {firstclus} (want 0, clusterless)")
+    firstclus = m.mem[FCB + 26] | (m.mem[FCB + 27] << 8)
+    check(firstclus == 0, f"  the FCB's first cluster -> {firstclus} (want 0, clusterless)")
     got_size = struct.unpack("<I", m.peek(m.addr("BDOS_WRBYTES"), 4))[0]
     check(got_size == 0, f"  BDOS_WRBYTES = {got_size} (want 0)")
 

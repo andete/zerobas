@@ -352,7 +352,8 @@ bdos_seqwrite_body:
 ; 512 before the size's sector, size AND 511 in it, 0 past it. bdos_seqwrite_body reads the
 ; sector first when it is not 0 (the record may land among file bytes: SEQWRITE writes at the
 ; FCB's record). Clobbers A, DE.
-                ld      hl, (FAT_FILESIZE + 1)
+                ld      l, (ix+17)
+                ld      h, (ix+18)
                 call    hl_shr1             ; HL = size >> 9
                 ld      de, (WRBLK_CURSEC)  ; DE = n
                 or      a
@@ -361,8 +362,8 @@ bdos_seqwrite_body:
                 jr      c, sh_set           ; n past the size's sector: 0
                 ld      h, 2
                 jr      nz, sh_set          ; before it: 512
-                ld      hl, (FAT_FILESIZE)
-                ld      a, h
+                ld      l, (ix+16)
+                ld      a, (ix+17)
                 and     1
                 ld      h, a                ; in it: size AND 511
 sh_set:
@@ -397,7 +398,7 @@ bsw_first:
                 ld      hl, 0               ; a new file: from cluster 2
                 call    fat_alloc_cluster   ; HL = the cluster, marked end-of-chain
                 jr      c, bsw_full
-                ld      (BDOS_WRFIRST), hl
+                call    set_hl_first
                 ld      (BDOS_WRCLUS), hl
                 jr      bsw_m34_buffer
                 ; The writer keeps nothing in the shared buffer between calls: a record buffered here would be

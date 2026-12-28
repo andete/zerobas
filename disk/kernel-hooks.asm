@@ -260,7 +260,7 @@ st_de:
                 ; resolves any path containing "/" from the repo root, so a "../" path would silently drop
                 ; the body from the disk closure.
                 include "basic/fat-prim-body.inc"
-                ; --- the chain freer: ff_free, ffr_first, fat_free_chain -------
+                ; --- the chain freer: ff_free, fat_free_chain ------------------
                 ; (disk/docs/overview/fat-engine.md) Its callees (fat_find, fat_next_cluster, fwfe_zero) are in
                 ; the block above.
                 include "basic/fat-delete-body.inc"

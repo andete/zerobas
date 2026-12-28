@@ -279,12 +279,7 @@ DPB_FIRDIR      equ     17      ; NOT-A-CELL: the first sector of the root direc
 ; Both where the references keep the same (evidence/diskcells_list.md).
 FAT_CURCLUS     equ     $F2EC   ; current cluster in the open file's chain (word)
 FAT_CLUSSEC     equ     $F2DD   ; sector index within current cluster (byte)
-; FAT_FIRSTCLUS + FAT_FILESIZE (6 B, contiguous: asserted at fat_found's copy) live in
-; the CF-3300's kernel working cells $F31D-$F322 -- measured 0 at every CF step,
-; outside the FDC cells ($F314-$F31A). Per call (every BDOS
-; path reloads them from its FCB or the directory).
-FAT_FIRSTCLUS   equ     $F31D   ; first cluster of the found file (word)
-FAT_FILESIZE    equ     $F31F   ; file size in bytes (4-byte LE)
+; The file's first cluster and size have no cells, as on the references: they are in the FCB (+26, +16) and the directory entry.
 ; This ROM's own slot byte, captured from A at INIT entry (disk/PROVENANCE.md
 ; §INIT) and used to build the HPHYD CALLF operand, H.RUNC's and the $F37D
 ; bridge's inter-slot calls. It lies inside the RAM INIT claims ($F195 up,
@@ -390,7 +385,7 @@ RECSIZE         equ     128     ; sequential-read record size (MSX2 TH, FCB seq 
 ; compatibility. Where the references keep the running address (evidence/diskcells_list.md).
 ; See disk/PROVENANCE.md §BDOS interface.
 BDOS_DTA        equ     $F2E2   ; the running transfer address, from DOS_DTAPTR at each transfer (word)
-; Bytes of the open file still undelivered, seeded from FAT_FILESIZE by Open and
+; Bytes of the open file still undelivered, seeded from the file's size by Open and
 ; decremented one record (up to RECSIZE) per Sequential Read. Bounds the partial
 ; final record and the EOF point by the true file size (own choice for the
 ; variable location: free page-3 RAM clear of basic-core's DISK_DTA buffer
@@ -421,7 +416,6 @@ BDOS_BYTESLEFT  equ     $F2C4   ; bytes of the open file not yet delivered (4-by
 ; lie behind the counters, DIRSEC over RDBLK_DONE (disk/disk.asm asserts).
 ; Evidence: evidence/copyslow_s6e_overlay.md.
 BDOS_WRCLUS     equ     $F2CD   ; chain-tail cluster currently being filled (word)
-BDOS_WRFIRST    equ     $F2CF   ; file's first cluster, 0 until first allocated (word)
 BDOS_WRSECIDX   equ     $F2D1   ; sector index within the current cluster (byte)
 BDOS_WRBUFLEN   equ     $F2D2   ; bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already
 BDOS_WRBYTES    equ     $F2D4   ; total bytes written so far = final file size, $F2D4..$F2D7
@@ -441,7 +435,6 @@ BDOS_DIROFF     equ     $F2DA   ; byte offset of that dir entry within its secto
 FAT_DBUF        equ     SECTOR_BUF      ; the body's data/sector buffer
 FAT_MBUF        equ     WBUF            ; the body's FAT/dir metadata buffer
 FWR_CLUS        equ     BDOS_WRCLUS     ; chain-tail cluster being filled
-FWR_FIRST       equ     BDOS_WRFIRST    ; file's first cluster
 FWR_SECIDX      equ     BDOS_WRSECIDX   ; sector index within the cluster
 FWR_BUFLEN      equ     BDOS_WRBUFLEN   ; bytes buffered
 FWR_BYTES       equ     BDOS_WRBYTES    ; total bytes written
@@ -504,7 +497,7 @@ WRBLK_KEEPCNT   equ     $F2E6   ; shrink path: clusters-to-keep walk countdown (
 ; Incremental position cursor (tier2-m29-wrblk-position-cursor-spec.md) --
 ; persists wrblk_position_ext's iterator ACROSS calls within one wrblk_body loop
 ; (WRBLK_REC is strictly non-decreasing, kernel-wrblk.asm `wrblk_loop`) so a same-sector or
-; next-sector call can skip the from-head fat_open+re-walk. Cross-call lifetime
+; next-sector call can skip the walk from the head. Cross-call lifetime
 ; WITHIN a single wrblk_body invocation only -- wrblk_body clears CURVALID once
 ; before wrblk_loop.
 WRBLK_CURVALID  equ     $F2CA   ; byte: 0 = iterator not yet positioned this call (1 B)

@@ -14,19 +14,18 @@
 ; reads and writes it through the row's cached block address (rnd_rec); FAT_MBUF is the sector it
 ; overlays, and FAT_DBUF is no channel's record.
 
-; hfr_copy -- the FCB's +16..19 := FAT_FILESIZE, the whole 32-bit size. hk_finp calls it, then reads
-; one ahead before hfm_ok.
-; Evidence: evidence/fieldram_run.out.
-hfr_copy:
-                ld      de, FAT_FILESIZE
 ; fcb16_de -- the FCB's +16..19 := the 4 bytes at DE. Clobbers BC, DE, HL.
 fcb16_de:
+                call    fcb_16
+                ex      de, hl              ; DE = the FCB's size, +16
+                jp      copy4
+; fcb_16 -- HL := the address of the FCB's +16, its size. BC = 16; flags: only Cy = 0.
+fcb_16:
                 push    ix
                 pop     hl
                 ld      bc, 16
                 add     hl, bc
-                ex      de, hl              ; DE = the FCB's size, +16
-                jp      copy4
+                ret
 ; --- ig_dpb: init_gate's DPBLIST tail -------------------------------------------
 ; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
 ; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (measured); ours stays put
@@ -81,8 +80,7 @@ kr_clip:
                 ld      b, a
                 ret
 ; swr_pos -- SEQWRITE positions itself from ITS FCB on every call, as WRBLK does
-; (bdos_seqwrite_body ran wrblk_fcbstate just before: FAT_FIRSTCLUS / FAT_FILESIZE from
-; +26 / +16..19). WRFIRST := +26, WRBYTES := the size, WRBLK_CURSEC := n, the sector the
+; (bdos_seqwrite_body ran wrblk_fcbstate just before). WRBYTES := the size, WRBLK_CURSEC := n, the sector the
 ; record goes to (wrseq_wr_writeback's +30 is n's cluster index, through wfk_cache), and
 ; wrblk_seek walks to n: FAT_CURCLUS / FAT_CLUSSEC = n's cluster and sector in it, or the
 ; chain's last cluster and SPC ("exhausted": the flush extends) when n starts a cluster the
@@ -96,8 +94,7 @@ kr_clip:
 ; on the CF-3300. In: IX = the FCB. Clobbers all but IX.
 ; Evidence: evidence/AE_s4wrmode.out.
 swr_pos:
-                call    wrblk_set_wrfirst   ; BDOS_WRFIRST := FAT_FIRSTCLUS
-                ld      hl, FAT_FILESIZE
+                call    fcb_16
                 call    to_wrbytes          ; BDOS_WRBYTES := FCB +16..19
                 call    swr_r               ; HL = R (or the end)
                 call    hl_shr1
@@ -283,13 +280,13 @@ dsl_say:
                 call    fmt_echo            ; the drive letter
                 ld      hl,dsl_text_2
                 jp      fmt_pr              ; ":" CR LF "and strike a key when ready"
-; wrblk_size_max -- BDOS_WRBYTES(32) := max(FAT_FILESIZE, WRBLK_MULACC): a 32-bit unsigned
+; wrblk_size_max -- BDOS_WRBYTES(32) := max(the FCB's size, WRBLK_MULACC): a 32-bit unsigned
 ; compare (MSB byte first); copies the winner into BDOS_WRBYTES.
 wrblk_size_max:
                 call    mulacc_cmp
                 ld      hl, WRBLK_MULACC
-                jr      nc, to_wrbytes      ; MULACC >= FILESIZE: the new size
-                ld      hl, FAT_FILESIZE    ; MULACC < FILESIZE: the old size wins
+                jr      nc, to_wrbytes      ; MULACC >= the FCB's size: the new size
+                call    fcb_16              ; MULACC below the FCB's size: the old size wins
 ; to_wrbytes -- BDOS_WRBYTES := the 4 bytes at HL; copy4 -- (DE) := the 4 bytes at HL.
 ; Clobber BC; HL / DE end past the copy.
 to_wrbytes:

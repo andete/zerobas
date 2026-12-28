@@ -10,7 +10,7 @@ synthetic directory, public FAT/MSX-DOS dir-entry layout — no stock disassembl
   * fat_find: scan the root directory for a name. Reads each root sector via
     read_sector (MOCKED with a synthetic 1-sector root dir), 16 entries/sector,
     skipping $00 (end-of-dir), $E5 (deleted) and volume-label/subdir entries
-    (attr & $18). On a hit it sets FAT_FIRSTCLUS (+26) and FAT_FILESIZE (+28).
+    (attr & $18). On a hit HL is the entry, with the first cluster (+26) and the size (+28).
 
 The synthetic root sector (entry 0..: COMMAND.COM, a deleted slot, a volume
 label, README.TXT, then the $00 end-marker) exercises every skip path plus the
@@ -122,10 +122,9 @@ def run():
     found = not carry(cpu)
     check(found, "fat_find README.TXT -> Cy=0 (found)")
     if found:
-        fc = m.mem[m.addr("FAT_FIRSTCLUS")] | (m.mem[m.addr("FAT_FIRSTCLUS") + 1] << 8)
-        sz = struct.unpack("<I", bytes(m.peek(m.addr("FAT_FILESIZE"), 4)))[0]
-        check(fc == 5, f"  FAT_FIRSTCLUS = {fc} (want 5)")
-        check(sz == 1234, f"  FAT_FILESIZE = {sz} (want 1234)")
+        fc, sz = struct.unpack("<HI", bytes(m.peek(cpu.hl + 26, 6)))   # HL = the directory entry
+        check(fc == 5, f"  the entry's first cluster = {fc} (want 5)")
+        check(sz == 1234, f"  the entry's size = {sz} (want 1234)")
 
     # case-insensitive lookup of the same file
     check(not carry(find("readme.txt")), "fat_find readme.txt (lowercase) -> found")

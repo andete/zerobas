@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; fat-delete-body.inc — freeing a file's cluster chain: ff_free (FMAKE over an
-; existing file), ffr_first (FDEL, after its directory write) and fat_free_chain
-; (a failed CLOSE, WRBLK's shrink). A delete itself is the kernel's FDEL
+; existing file) and fat_free_chain (FDEL, after its directory write;
+; a failed CLOSE; WRBLK's shrink). A delete itself is the kernel's FDEL
 ; (disk/kernel-dirsearch.asm).
 ;
 ; Kept apart from basic/fat-prim-body.inc; disk/kernel-hooks.asm includes this
@@ -12,14 +12,12 @@
 ; Clean-room: our own code, extracted verbatim from basic/fat.asm (see that
 ; file's header for the full FAT12/DSKIO provenance / oracle citations).
 
-; ff_free -- find the 8.3 name at HL (fat_find: FAT_FIRSTCLUS, FWR_DIRSEC / FWR_DIROFF) and free its cluster chain;
-; FMAKE's over an existing file (disk/driver.asm). ffr_first frees the chain fat_find found (FDEL, after
-; its directory write). Cy = 1: not found, or an I/O error. Falls into fat_free_chain.
+; ff_free -- find the 8.3 name at HL (fat_find: the entry, FWR_DIRSEC / FWR_DIROFF) and free its cluster chain;
+; FMAKE's over an existing file (disk/driver.asm). Cy = 1: not found, or an I/O error. Falls into fat_free_chain.
 ff_free:
                 call    fat_find
                 ret     c
-ffr_first:                                  ; (fdel_body's entry: the chain at FAT_FIRSTCLUS)
-                ld      hl, (FAT_FIRSTCLUS)
+                call    ent_first           ; HL = its first cluster
 
 ; fat_free_chain -- write 0 to every FAT entry of the chain from HL (in the image:
 ; written back by the caller's img_flush since the frees dirty the image), stopping at a

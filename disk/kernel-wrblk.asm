@@ -13,11 +13,18 @@
 ; CLEAN-ROOM: uses our own fat_mount/fat_find and the published GET FILE SIZE contract; no stock routine
 ; internals decoded.
 fsize_body:
-                call    fcb_find            ; IX = the kernel's FCB copy, FAT_FILESIZE set; a miss is answered there
-                ; r0..r2 := ceil(FAT_FILESIZE / 128) = (size + 127) >> 7, 24-bit.
-                ld      hl, (FAT_FILESIZE)
-                ld      de, (FAT_FILESIZE + 2)
-                ld      bc, 127
+                call    fcb_find            ; IX = the kernel's FCB copy, HL = the entry; a miss is answered there
+                ; r0..r2 := ceil(size / 128) = (size + 127) >> 7, 24-bit.
+                ld      de, 28
+                add     hl, de
+                ld      c, (hl)
+                inc     hl
+                ld      b, (hl)             ; BC = the size's low word
+                inc     hl
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)             ; DE = its high word
+                ld      hl, 127
                 add     hl, bc
                 jr      nc, fsize_noc
                 inc     de
@@ -150,7 +157,6 @@ wrblk_loop_done:
                 ; size := max(old size, new_RR * RS)
                 call    wrblk_mul_rr_rs     ; WRBLK_MULACC := (ix+33..35, = new_RR) * RS
                 call    wrblk_size_max
-                call    wrblk_set_wrfirst
                 ; wzp_dirupdate (wrblk_fcb_keep) sets FCB +16/+26/+28/+30, as stock. No directory update per call: the
                 ; CF-3300 touches the entry only at FCLOSE (72 writes for 64 data sectors). The close writes
                 ; it from the FCB (bdos_close), which wrblk_fcb_keep keeps current.
@@ -163,9 +169,9 @@ wrblk_zero_path:
                 ; 4-cluster file -> 6000: 6), and both leave +28/+29 = +26, +30/+31 = 0 after every HL-0 call, grow, hold or
                 ; shrink (wzp_seed).
                 call    wrblk_mul_rr_rs     ; WRBLK_MULACC := (ix+33..35, = RR unchanged) * RS
-                call    mulacc_cmp          ; WRBLK_MULACC vs FAT_FILESIZE (Cy = below)
+                call    mulacc_cmp          ; WRBLK_MULACC vs the FCB's size (Cy = below)
 wzp_decided:
-                jr      c, wzp_shrink       ; MULACC < FAT_FILESIZE -> shrink path
+                jr      c, wzp_shrink       ; below the old size -> shrink path
                 call    wrblk_size_max      ; MULACC >= old size: BDOS_WRBYTES := it; Z = equal (its ldir keeps Z and Cy = 0)
                 call    nz, wzp_grow        ; grown: the chain to ceil(size / cluster) clusters
                 jp      c, wrblk_full       ; disk full mid-grow: A = 1, as the record path
@@ -174,7 +180,7 @@ wzp_shrink:
                 call    wrblk_shrink        ; frees the tail chain + EOF-marks; sets BDOS_WRBYTES itself (not via wrblk_size_max)
                 jp      c, wrblk_ioerr2
 wzp_keep:
-                call    wzp_seed            ; BDOS_WRFIRST, +28..+31 := first cluster / 0
+                call    wzp_seed            ; +28..+31 := first cluster / 0
 wzp_dirupdate:
                 ; Update the FCB, not the directory entry: FCLOSE writes the entry from the FCB (cr_dir). The CF-3300 sets
                 ; the FCB's size here and leaves the entry to FCLOSE, as the record path does.
@@ -185,7 +191,7 @@ wzp_dirupdate:
 ; wrblk_fits: does the whole request fit, before a byte is written? The CF-3300 checks first: a WRBLK / WRRND that cannot
 ; fit writes nothing, claims nothing, answers A 1, HL 0 and leaves the file's own clusters as they were; writing sector
 ; by sector would leave claimed clusters in the FAT with no entry pointing at them.
-; in: WRBLK_REC (the 24-bit offset), WRBLK_CNT (bytes, > 0), FAT_FIRSTCLUS, the image mounted (wrblk_fcbstate).
+; in: WRBLK_REC (the 24-bit offset), WRBLK_CNT (bytes, > 0), IX = the FCB, the image mounted (wrblk_fcbstate).
 ; out: CF = it does not fit. Clobbers AF, BC, DE, HL.
 ; Evidence: evidence/AE_g8_twice.out, evidence/AE_g8_wrblk_img.out.
 wrblk_fits:
@@ -200,7 +206,7 @@ wf_sec:                                     ; in: HL = the last sector in the fi
                 ld      b, h
                 ld      c, l
                 inc     bc                  ; BC = the clusters the request reaches
-                ld      hl, (FAT_FIRSTCLUS)
+                call    fcb_first
 wf_walk:                                    ; less the ones the chain has
                 call    hl_isdata           ; CF iff HL is not a data cluster (0 / the end)
                 jp      c, wf_count
@@ -225,7 +231,7 @@ wrblk_position_sec:
                 ld      a, (WRBLK_CURVALID)
                 or      a
                 jr      z, wpe_fresh
-                ; --- cursor valid: incremental path, no fat_open ---------------
+                ; --- cursor valid: incremental path, no walk from the head -----
                 ld      hl, (WRBLK_CURSEC)
                 ld      (WRBLK_CURSEC), bc  ; the target becomes the cursor
                 ld      a, c
@@ -238,13 +244,14 @@ wrblk_position_sec:
                 ret     z                   ; already there: no I/O, Cy = 0 from `or c`
                 jr      wpe_walk            ; walk BC sectors on
 wpe_fresh:
-                call    fat_open            ; iterator -> FAT_FIRSTCLUS, clussec 0
+                call    fcb_first
+                call    fat_open_at         ; iterator -> the first cluster, clussec 0
                 ld      (WRBLK_CURSEC), bc
                 ld      a, 1
                 ld      (WRBLK_CURVALID), a
                 ; A file that already has a cluster seeks by clusters from the FCB's running cluster (wrblk_seek, no data reads),
                 ; as the CF-3300; an empty one keeps the head walk, which allocates its first cluster.
-                ld      a, l                ; (HL = FAT_FIRSTCLUS still: fat_open)
+                ld      a, l                ; (HL = the first cluster still: fat_open_at)
                 and     $FE
                 or      h
                 jr      z, wpe_head         ; cluster 0 / 1: empty
@@ -344,7 +351,7 @@ wr_go:
 ; wrblk_read_or_extend_sector: like fat.asm's fat_read_file_sector, but when the chain runs out (cluster < 2: empty
 ; file; cluster >= $0FF8: end of chain) it allocates a new cluster and links it contiguously instead of returning EOF.
 ; The current cluster is saved in WRBLK_PREVCLUS first, so a new cluster links onto the true last cluster, not a stale
-; EOC / free value fat_advance may have produced; the file's very first cluster also seeds FAT_FIRSTCLUS.
+; EOC / free value fat_advance may have produced; the file's very first cluster also goes into the FCB's +26.
 ;   out: Cy = 0 ok (SECTOR_BUF holds the sector's on-disk bytes, not read when the pass writes the whole sector:
 ;        wroe_read); Cy = 1 disk full / I/O error
 wrblk_read_or_extend_sector:
@@ -359,7 +366,7 @@ wroe_need_extend:
                 ld      a, d
                 or      e
                 jr      nz, wroe_have_new
-                ld      (FAT_FIRSTCLUS), hl ; the file's first cluster (it was empty)
+                call    set_hl_first        ; the file's first cluster (it was empty)
 wroe_have_new:
                 call    fat_open_at         ; FAT_CURCLUS := HL, FAT_CLUSSEC := 0
 wroe_have_valid:
@@ -391,14 +398,12 @@ wroe_part:
                 ld      a, (WRBLK_REC + 1)
                 and     $FE
                 ld      b, a                ; the sector's start, bits 8..15
-                ld      hl, (FAT_FILESIZE)
                 xor     a
-                sub     l                   ; (its bits 0..7 are 0)
+                sub     (ix+16)             ; (its bits 0..7 are 0)
                 ld      a, b
-                sbc     a, h
+                sbc     a, (ix+17)
                 ld      a, (WRBLK_REC + 2)
-                ld      hl, FAT_FILESIZE + 2
-                sbc     a, (hl)             ; Cy: the sector starts below the size
+                sbc     a, (ix+18)          ; Cy: the sector starts below the size
                 jp      c, fat_read_file_sector ; it holds the file's bytes: read it
                 call    dbuf_flush          ; past the end: not read, as both references (evidence/AE_verifydefault.out);
                 call    dbt_clr             ; the held sector goes out as the read would send it, and SECTOR_BUF names none
@@ -635,7 +640,7 @@ wrblk_shrink:
                 dec     hl                  ; HL = keep_sectors + SECPERCLUS - 1
                 call    spc_div             ; HL = that / SECPERCLUS (a power of two)
                 ld      (WRBLK_KEEPCNT), hl ; keep_clusters (>= 1, since target size > 0)
-                ld      hl, (FAT_FIRSTCLUS)
+                call    fcb_first
 wshrink_walk:
                 ld      de, (WRBLK_KEEPCNT)
                 dec     de
@@ -657,8 +662,10 @@ wshrink_atlast:
 free_chain_x:
                 jp      fat_free_chain      ; free it; CF = 1 on an I/O error
 wshrink_empty:
-                ld      hl, (FAT_FIRSTCLUS) ; HL = old first cluster (the whole chain to free)
-                ld      de, 0               ; the file becomes clusterless
-                ld      (FAT_FIRSTCLUS), de
+                call    fcb_first           ; HL = old first cluster (the whole chain to free)
+                push    hl
+                ld      hl, 0               ; the file becomes clusterless
+                call    set_hl_first
+                pop     hl
                 jr      free_chain_x      ; (0: nothing to free, CF = 0)
 

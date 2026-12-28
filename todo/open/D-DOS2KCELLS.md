@@ -18,6 +18,8 @@
            That repaired damage to B: with disks of two formats in two drives ([twoformats_probe.py](../../evidence/twoformats_probe.py)). The transfer in progress (`$F314`-`$F31A`, `$F2F0`-`$F2F2`) is ✅ done (2026-12-28): a frame on the stack.
         3. ✅ done (2026-12-28, with Joost's word): which addresses each call writes on six originals ([doscells_writes.out](../../evidence/doscells_writes.out)), addresses only.
            The originals never write `$F31D`-`$F322` in these calls, and `$F2C5`-`$F2DB` only in `NAME`. `$F2EA` and `$F2E4` had no user in ours and are free.
-        4. the file's first cluster and size (`$F31D`-`$F322`) and the block functions' work in `$F2C5`-`$F2DB`: the originals have no such cells, so ours should do without, as far as the disk ROM's room allows.
+        4. the originals have no such cells either, so ours should do without, as far as the disk ROM's room allows:
+           ✅ the file's first cluster and size (`$F31D`-`$F322`, and the first cluster once more in `$F2CF`), done 2026-12-28: they are in the FCB and the directory entry;
+           ➡️ the block functions' work in `$F2C5`-`$F2DB`, and two cells in the parameters of a `DEF FN` call (`$F771`, `$F772`).
       ✅ dos2.rom (2026-12-27): `$F230`-`$F237` are free. Joost allowed a log of the addresses 2.20 writes in `$F1C9`-`$F37F` ([dos2k_writes_220.out](../../evidence/dos2k_writes_220.out)): after its INIT it
         never writes those eight. What we had there follows from `$F34D` or is in the kernel's own memory. `$F200`-`$F20B` between INIT and the first H.RUNC stay ours, approved by Joost (2026-12-27): the addresses do not tell where 2.20 has them.

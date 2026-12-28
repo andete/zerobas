@@ -64,11 +64,11 @@ lpe_loop:
 ; the shared kernel, so it must not fall into the table's terminator or a veneer
 ; (docs/tier2-m22-cpmver-spec.md §4.1).
 ; wzp_seed -- the end of every WRBLK with HL = 0 (wrblk_zero_path, disk/kernel.asm), grow, hold or shrink:
-; BDOS_WRFIRST := FAT_FIRSTCLUS (wrblk_set_wrfirst), and the FCB's cluster cache +28/+29 := that first
+; the FCB's cluster cache +28/+29 := its first
 ; cluster, +30/+31 := 0, as the VG-8020 + NMS 1200 and the CF-3300 both leave it (measured). WRBLK_CURVALID := 0, so
 ; wrblk_fcb_keep keeps its hands off +28..+31 (a grow's positioning set it). IX = the FCB. Clobbers A, HL.
 wzp_seed:
-                call    wrblk_set_wrfirst   ; HL = FAT_FIRSTCLUS
+                call    fcb_first
 wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 -- fopen's too)
                 call    set_c28
                 xor     a

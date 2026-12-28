@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **183** in the MSX standard work area at or above `$F380`.
-* **disk** — 81 declared addresses in this project's own workspace `$E000..$F37F` (76 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
+* **disk** — 79 declared addresses in this project's own workspace `$E000..$F37F` (74 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -77,7 +77,7 @@ second one is the question a per-component map cannot answer.
 | `$F2CA` | 1 B | `disk` | `WRBLK_CURVALID` | byte: 0 = iterator not yet positioned this call (1 B) |  |
 | `$F2CB` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
 | `$F2CD` | 2 B | `disk` | `BDOS_WRCLUS/FWR_CLUS/RDBLK_RECSIZE` | chain-tail cluster currently being filled (word) |  |
-| `$F2CF` | 2 B | `disk` | `BDOS_WRFIRST/FWR_FIRST/RDBLK_CNT` | file's first cluster, 0 until first allocated (word) |  |
+| `$F2CF` | 2 B | `disk` | `RDBLK_CNT` | bytes left in the current record (word) |  |
 | `$F2D1` | 1 B | `disk` | `BDOS_WRSECIDX/FWR_SECIDX` | sector index within the current cluster (byte) |  |
 | `$F2D2` | 2 B | `disk` | `BDOS_WRBUFLEN/FWR_BUFLEN` | bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already |  |
 | `$F2D4` | 4 B | `disk` | `BDOS_WRBYTES/FWR_BYTES/RDBLK_BUFPOS` | total bytes written so far = final file size, $F2D4..$F2D7 |  |
@@ -100,8 +100,6 @@ second one is the question a per-component map cannot answer.
 | `$F313` | 1 B | `basic` | `DOSVER` | PUBLISHED, DISK-ONLY: the version of the MSX-DOS 2 kernel, 0 without one (1) |  |
 | `$F313` | 1 B | `disk` | `DOSVER` | PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B) |  |
 | `$F31B` | 2 B | `disk` | `BOOT_SP` | the caller's stack pointer while a boot sector runs on the one below it (2 B) |  |
-| `$F31D` | 2 B | `disk` | `FAT_FIRSTCLUS` | first cluster of the found file (word) |  |
-| `$F31F` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |
 | `$F323` | 2 B | `disk` | `DISKVE` | word -> a cell holding the disk-error handler's address |  |
 | `$F325` | 2 B | `disk` | `BREAKV` | word -> a cell holding the Ctrl-C break handler's address (MSX-DOS sets both) |  |
 | `$F331` | 5 B | `disk` | `F37D_DOOR` | the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B) |  |

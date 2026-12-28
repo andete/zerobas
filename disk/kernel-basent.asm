@@ -529,11 +529,12 @@ mnf_ret:
 ; file, or +12 $FF -- still goes at the end: the CF-3300 fills such a gap with
 ; clusters, or answers 1 for extent 255 (disk/docs/bdos/WRSEQ.md, Differences), and
 ; this body extends a chain by one cluster only. The size's byte
-; 3 is ignored (a 720 KB disk). In: IX = the FCB, FAT_FILESIZE its size. Clobbers A, DE.
+; 3 is ignored (a 720 KB disk). In: IX = the FCB. Clobbers A, DE.
 ; Evidence: evidence/AE_s4wrmode.out.
 swr_r:
-                ld      hl, (FAT_FILESIZE + 1)
-                ld      a, (FAT_FILESIZE)
+                ld      l, (ix+17)
+                ld      h, (ix+18)
+                ld      a, (ix+16)
                 rla
                 adc     hl, hl              ; HL = size >> 7
                 ex      de, hl

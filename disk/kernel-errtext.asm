@@ -578,6 +578,11 @@ g_adr:
                 call    k402d_body          ; A = our slot
                 call    sw_adr
                 jp      hl_at
+; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
+dta_from_dos:
+                ld      hl, (DOS_DTAPTR)
+                ld      (BDOS_DTA), hl
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
@@ -646,10 +651,10 @@ fct_lp:
 ; wrblk_seek -- WRBLK's first positioning in a call, by clusters.
 ; The file has a first cluster (the caller checked). Target cluster index ci =
 ; sector / spc; the walk starts from FCB +28/+30 when that is at or before ci
-; (else from FAT_FIRSTCLUS) and reads only FAT sectors. If the chain ends
+; (else from the FCB's first cluster) and reads only FAT sectors. If the chain ends
 ; first, the iterator stops on the last real cluster marked exhausted, and the
 ; returned step count lets wrblk_read_or_extend_sector grow it from there.
-;   in:  BC = the target sector-in-file, IX = the FCB, fat_open done
+;   in:  BC = the target sector-in-file, IX = the FCB, fat_open_at done
 ;   out: BC = wrblk_read_or_extend_sector steps still to take (>= 1);
 ;        FAT_CURCLUS/FAT_CLUSSEC set for the first of them
 wrblk_seek:
@@ -715,11 +720,10 @@ ws_tail:
 
 ; wrblk_fcb_keep -- after a WRBLK, the FCB carries what the CF-3300's does: +16..19 the size, +26 the first
 ; cluster, +28/+30 the cluster last written and its index in the chain.
-;   in:  IX = the FCB; BDOS_WRBYTES = the new size; FAT_FIRSTCLUS; and, when the
+;   in:  IX = the FCB, its +26 set; BDOS_WRBYTES = the new size; and, when the
 ;        call positioned (WRBLK_CURVALID), FAT_CURCLUS / WRBLK_CURSEC
 wrblk_fcb_keep:
                 call    fcb_size_keep       ; +16..19
-                call    set_first
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared
                 ld      a, (WRBLK_CURVALID)
                 or      a
@@ -1030,12 +1034,15 @@ co_c:           cp      $03
 ; break handler (brk_go, disk/pageenv.asm), which echoes the `^C` itself through $535D.
 co_brk:
 cc_break:       jp      brk_go
-; mulacc_cmp -- WRBLK_MULACC vs FAT_FILESIZE, 32-bit unsigned, MSB first: Z = equal,
+; mulacc_cmp -- WRBLK_MULACC vs the FCB's size (+16), 32-bit unsigned, MSB first: Z = equal,
 ; Cy = MULACC below. Shared by wrblk_zero_path and wrblk_size_max. Clobbers A, HL, DE, B (16-bit `dec` and
 ; `djnz` keep the last `cp`'s flags); both callers load DE / BC before they use them.
 mulacc_cmp:
                 ld      de, WRBLK_MULACC + 3
-                ld      hl, FAT_FILESIZE + 3
+                push    ix
+                pop     hl
+                ld      bc, 19
+                add     hl, bc              ; the FCB's size, its high byte
                 ld      b, 4
 mc_lp:
                 ld      a, (de)
@@ -1077,7 +1084,7 @@ fcb_rs:
 ;        IY = the entry DE (kernel work pointer, §5.4/§8.50); IX = the drive-A
 ;        DPB (§8.50's boot contract, extended unconditionally, §2).
 ;        $F306 cleared (Tier-2 dispatcher-flag rule).
-; Reuses the byte-granular rdblk_getbyte/fat_open engine (disk/driver.asm) with its own record loop.
+; Reuses the byte-granular rdblk_getbyte engine (disk/driver.asm) with its own record loop.
 ; CLEAN-ROOM: our own file layer streaming into the caller's own DTA; COMMAND.COM
 ; is data we copy, never disassembled. Contract from the public map.grauw.nl
 ; _RDBLK doc + black-box behavioural characterisation (§1).

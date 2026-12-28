@@ -341,7 +341,7 @@ fmt_t_drive:    db      "Drive name? (",0
 fmt_t_paren:    db      ") ",0
 fmt_t_done:     db      "Format complete",13,10,0
 fmt_t_abort:    db      13,10,"Aborted",0
-    IF (BDOS_WRBYTES + 4 - BDOS_WRCLUS - 11) or (BDOS_WRFIRST - BDOS_WRCLUS - 2) or (BDOS_WRSECIDX - BDOS_WRCLUS - 4) or (BDOS_WRBUFLEN - BDOS_WRCLUS - 5)
+    IF (BDOS_WRBYTES + 4 - BDOS_WRCLUS - 11) or (BDOS_WRSECIDX - BDOS_WRCLUS - 4) or (BDOS_WRBUFLEN - BDOS_WRCLUS - 5)
                 db      WR_RESET_NEEDS_WRCLUS_TO_WRBYTES_CONTIGUOUS
     ENDIF
 ; --- BUFIN's control keys under MSX-DOS, as the CF-3300 ------------------

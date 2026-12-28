@@ -140,11 +140,7 @@ class Disk:
 
 
 def setup_fcb(m, name, r0, size):
-    """size seeds FCB+16..19 -- the kernel FCB-copy's own size mirror, filled
-    by fopen_fill_body's LDIR from FAT_FILESIZE at a real FOPEN (fat.asm
-    ~1180-1188). wrrnd_extend reads ix+16..19 for oldsize, NOT FAT_FILESIZE
-    directly, so this must be seeded to match mount()'s FAT_FILESIZE for the
-    test to model a real post-FOPEN FCB."""
+    """An FCB as FOPEN leaves it: the size at +16, the first cluster at +26."""
     m.poke(FCB, bytes(37))
     m.poke(FCB + 1, n83(name))
     m.poke_w(FCB + 14, RECSIZE)
@@ -158,17 +154,10 @@ def new_machine():
     return Machine(ROM, SYM, rom_base=DISK_BASE)
 
 
-def mount(m, disk, first_cluster, size):
-    """fat_mount for real against the synthetic BPB (seeds FAT_SECPERCLUS/
-    FAT_FIRSTDATA/etc, needed by rrnd_position's fat_open + fat_read_file_sector
-    chain), then seed FAT_FIRSTCLUS/FAT_FILESIZE as a preceding kernel FOPEN
-    would have left them -- wrrnd_body itself (like rdrnd_body/k47b2_body) does
-    not search for the file; it only re-primes via fat_open. Same technique as
-    test_rdblk_randrecord.py's make_file()."""
+def mount(m):
+    """fat_mount for real against the synthetic BPB; where the file is, is in the FCB (setup_fcb)."""
     cpu = m.call("fat_mount")
     assert not (cpu.f & 0x01), "fat_mount failed against the synthetic BPB"
-    m.poke_w(m.addr("FAT_FIRSTCLUS"), first_cluster)
-    m.poke(m.addr("FAT_FILESIZE"), struct.pack("<I", size))
 
 
 def run():
@@ -188,7 +177,7 @@ def run():
     m = new_machine()
     disk = Disk("SHORT.DAT", first_cluster=5, size=256)
     disk.install(m)
-    mount(m, disk, first_cluster=5, size=256)
+    mount(m)
     setup_fcb(m, "SHORT.DAT", r0=5, size=256)
     m.poke_w(m.addr("DOS_DTAPTR"), 0xC000)
     m.poke(0xC000, pattern)
@@ -214,7 +203,7 @@ def run():
     m2 = new_machine()
     disk2 = Disk("SHORT.DAT", first_cluster=5, size=1024)
     disk2.install(m2)
-    mount(m2, disk2, first_cluster=5, size=1024)
+    mount(m2)
     setup_fcb(m2, "SHORT.DAT", r0=2, size=1024)
     m2.poke_w(m2.addr("DOS_DTAPTR"), 0xC000)
     m2.poke(0xC000, pattern)
@@ -234,7 +223,7 @@ def run():
     m3 = new_machine()
     disk3 = Disk("SHORT.DAT", first_cluster=5, size=768)
     disk3.install(m3)
-    mount(m3, disk3, first_cluster=5, size=768)
+    mount(m3)
     setup_fcb(m3, "SHORT.DAT", r0=5, size=768)     # (5+1)*128 == 768 == oldsize exactly
     m3.poke_w(m3.addr("DOS_DTAPTR"), 0xC000)
     m3.poke(0xC000, pattern)

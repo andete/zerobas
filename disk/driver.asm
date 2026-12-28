@@ -237,21 +237,27 @@ fdc_ag_last:
                 pop     hl              ; drop the caller's return: the transfer ends
                 ret
 
-; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (sector FAT_DIRSEC). $E5, the sector
-; written at once, then the entry's chain freed in the FAT image (ffr_first). BC, HL kept. Cy: the write or the
-; free failed.
-fdx_del:
-                ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3)
-                push    hl
+; ent_first -- HL = a directory entry -> HL = its first cluster (+26). Clobbers DE.
+ent_first:
                 ld      de, 26
                 add     hl, de
                 ld      e, (hl)
                 inc     hl
                 ld      d, (hl)
-                ld      (FAT_FIRSTCLUS), de ; its chain, for ffr_first
+                ex      de, hl
+                ret
+; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (sector FAT_DIRSEC). $E5, the sector
+; written at once, then the entry's chain freed in the FAT image (fat_free_chain). BC, HL kept. Cy: the write or the
+; free failed.
+fdx_del:
+                ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3)
+                push    hl
+                call    ent_first
+                push    hl                  ; its chain
                 ld      de, (FAT_DIRSEC)
                 call    fws_mbuf            ; the directory first
-                call    nc, ffr_first       ; then the chain, in the image
+                pop     hl
+                call    nc, fat_free_chain  ; then the chain, in the image
                 pop     hl
                 ret
 ; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.

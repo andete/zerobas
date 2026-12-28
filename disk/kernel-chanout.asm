@@ -244,27 +244,14 @@ wr_blk0:
 
 
 ; wrblk_fcbstate -- WRBLK's per-call state from the FCB instead of a mount and a find. The geometry
-; is mounted only when mnt_if says so (never read, or drive A's image invalidated since: img_inval);
-; FAT_FIRSTCLUS from +26,
-; FAT_FILESIZE from +16..19 (wrblk_fcb_keep writes both after every call); and the directory entry
+; is mounted only when mnt_if says so (never read, or drive A's image invalidated since: img_inval).
+; The first cluster (+26) and the size (+16) stay in the FCB, where wrblk_fcb_keep keeps them; the directory entry
 ; for bdos_close from +25, the root index -- sector FIRSTROOT + index / 16, offset (index mod
 ; 16) x 32.
 ;   in: IX = the FCB copy; out: CF = the mount failed
 wrblk_fcbstate:
                 call    mnt_if
                 ret     c
-                ; the chain and the size, from the FCB
-; fcb_fatst: FAT_FIRSTCLUS := FCB +26..27, FAT_FILESIZE := FCB +16..19 (IX = the FCB).
-; Out: HL = the size's high word; A, BC, DE untouched.
-                ld      l, (ix+26)
-                ld      h, (ix+27)
-                ld      (FAT_FIRSTCLUS), hl
-                push    ix
-                pop     hl
-                ld      bc, 16
-                add     hl, bc
-                ld      de, FAT_FILESIZE
-                call    copy4
                 call    root_pos_ix         ; the entry's root index (ix+25)
                 ld      (BDOS_DIRSEC), de
                 ld      (BDOS_DIROFF), hl
@@ -465,7 +452,8 @@ msn_in:
                 jr      nz,msn_txt
                 ld      (hl),$80            ; +7 := $80, which sends BASIC's LOAD to H.BINL
 msn_txt:
-                ld      de,(FAT_FILESIZE)
+                ld      e,(ix+16)
+                ld      d,(ix+17)
                 ret
 
 ; ms_filo -- H.FILO, one byte out. Contract: disk/docs/hooks/H.FILO.md (the byte is in slot 1's high half).

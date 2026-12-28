@@ -10,15 +10,12 @@
 ; of records re-loads the last record entire at position 0, its offset one record back, so the next bytes
 ; overwrite it from its start. A trailing Ctrl-Z is stepped back onto, so the next byte overwrites it
 ; ("first\r\n\x1a" + APPEND "second" -> "first\r\nsecond\r\n\x1a"). The size field keeps the file's
-; size (LOF). IX = the row, the file found (FAT_FIRSTCLUS / FAT_FILESIZE). Raises on a read failure.
+; size (LOF). IX = the row, opened (msn_fopen). Raises on a read failure.
 ; Evidence: evidence/AE_bfiles_u2.out, disk/docs/hooks/H.NULO.md (+6 = $28 for a 41 B file).
 msn_app:
-                call    set_first           ; the row's first cluster
-                ld      hl,(FAT_FILESIZE)
-                ld      a,(FAT_FILESIZE+2)
-                ld      (ix+16),l
-                ld      (ix+17),h
-                ld      (ix+18),a           ; the size, 24 bits (a file may pass 64 KB)
+                ld      l,(ix+16)
+                ld      h,(ix+17)
+                ld      a,(ix+18)           ; the size, 24 bits (a file may pass 64 KB)
                 ld      e,a
                 or      h
                 or      l

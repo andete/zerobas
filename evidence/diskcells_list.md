@@ -70,10 +70,9 @@ agree on every cell of ours below. The FS-A1GT has the MSX-DOS 2 kernel, with a 
 | `$F2C5`-`$F2DB` | the block functions' work: what is left to read, the chain being written, the place of the directory entry | written by none of these calls; in Disk BASIC only by `NAME` ([diskbasic_cells_ref.out](diskbasic_cells_ref.out)) |
 | `$F2DC` | the sector in the cluster | written by the calls that look for a name |
 | `$F2DE`-`$F2E1`, `$F2E6`-`$F2E7` | what is left to write, the cluster before, the clusters to keep | written by every read and write of a file |
-| `$F31D`-`$F322` | the file's first cluster and size | written by none of these calls |
 
-So the originals have no cell for the file's first cluster and size, nor for the work in `$F2C5`-`$F2DB`: nothing of theirs can be found there after a call.
-`$F2EA` and `$F2E4` had no user in ours any more and are free.
+So the originals have no cell for the work in `$F2C5`-`$F2DB`: nothing of theirs can be found there after a call.
+`$F2EA`, `$F2E4` and `$F31D`-`$F322` are free in ours too: the file's first cluster and size are read where they are, in the FCB (+26, +16) and in the directory entry.
 
 - `$F33D`-`$F33E`, why BASIC starts again: all six write these two in `OPEN`, `BSAVE` and `BLOAD`, and in none of the calls above. What for is not measured.
 - `$F2F9`-`$F2FA`, the slots while a boot sector runs: the five write them in every read and write of a file. No boot sector was run here.

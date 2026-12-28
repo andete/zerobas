@@ -13,7 +13,7 @@ arithmetic (no FDC I/O), so they can be host-unit-tested directly:
   * wrblk_mul_rr_rs: the 24-bit RR * 16-bit RS -> 32-bit shift-add multiply
     that seeds WRBLK_MULACC for both the normal-write size bookkeeping and the
     HL=0 size-only/shrink dispatch.
-  * wrblk_size_max: the 32-bit max(FAT_FILESIZE, WRBLK_MULACC) -> BDOS_WRBYTES
+  * wrblk_size_max: the 32-bit max(the FCB's size, WRBLK_MULACC) -> BDOS_WRBYTES
     compare-and-copy.
 
 Clean-room: our own routines (kernel.asm), our own synthetic FCB/RAM state,
@@ -68,7 +68,8 @@ def run():
 
         def mock_find(mm):
             if found:
-                struct.pack_into("<I", mm.mem, m.addr("FAT_FILESIZE"), size)
+                struct.pack_into("<I", mm.mem, m.addr("FAT_MBUF") + 28, size)
+                mm.cpu.hl = m.addr("FAT_MBUF")      # the directory entry
                 mm.cpu.f &= ~0x01
             else:
                 mm.cpu.f |= 0x01
@@ -125,11 +126,11 @@ def run():
     mul_case(0, 512)            # RR=0 -> product 0 regardless of RS
     mul_case(1000, 512)
 
-    # === wrblk_size_max: BDOS_WRBYTES := max(FAT_FILESIZE, WRBLK_MULACC) ======
+    # === wrblk_size_max: BDOS_WRBYTES := max(the FCB's size, WRBLK_MULACC) ======
     def size_max_case(old_size, mulacc, want):
-        m.poke(m.addr("FAT_FILESIZE"), struct.pack("<I", old_size))
+        m.poke(FCB + 16, struct.pack("<I", old_size))
         m.poke(m.addr("WRBLK_MULACC"), struct.pack("<I", mulacc))
-        m.call("wrblk_size_max")
+        m.call("wrblk_size_max", ix=FCB)
         got = struct.unpack("<I", m.peek(m.addr("BDOS_WRBYTES"), 4))[0]
         check(got == want,
               f"wrblk_size_max old={old_size} new={mulacc}: got {got} want {want}")

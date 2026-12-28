@@ -7,7 +7,7 @@
 ; docs/spec-evict-diskfile-cluster.md §11. The coarse (per-sector / cluster /
 ; directory) FAT12 engine below the byte-stream cursor: physical sector I/O
 ; (dskio_calslt, read_sector, write_sector), mount, directory search (fat_find,
-; name_cmp), cluster-chain walk (fat_open, fat_advance, fat_next_cluster,
+; name_cmp), cluster-chain walk (fat_open_at, fat_advance, fat_next_cluster,
 ; fat_read_file_sector), free-cluster allocation and FAT12 write-back
 ; (fat_alloc_cluster, fat_write_fat_entry, fat_total_clusters, fcf_count,
 ; fat_flush_data_sector), and directory create (fmk_dir). The FAT image itself is written back by img_flush in
@@ -200,7 +200,7 @@ fat_mount_bad:
 
 ; fat_find — search the root directory for an 8.3 file name.
 ;   in:  HL = pointer to an 11-byte name field (8 name + 3 ext, space-padded)
-;   out: Cy = 0 found  -> FAT_FIRSTCLUS, FAT_FILESIZE set; Cy = 1 not found / error
+;   out: Cy = 0 found  -> HL = the directory entry, in FAT_MBUF; Cy = 1 not found / error
 ; Compare is case-insensitive; FAT directories store upper-case 8.3 names.
 ; ff_name: entry that searches for DISK_FCB_NAME.
 ff_name:
@@ -254,18 +254,6 @@ ff_found:
                 ; FWR_DIRSEC/FWR_DIROFF are write-side scratch the read path ignores
                 ; and the write path re-sets, so reusing them here is safe.
                 call    slot_rec
-                push    hl
-                ld      de, 26
-                add     hl, de
-                ld      a, (hl)             ; first cluster low (+26) -- kept in A: the `or a`
-                ld      e, a                ; below sets fat_find's exit Z from it
-                inc     hl
-                ld      d, (hl)             ; first cluster high (+27)
-                inc     hl                  ; walk on to +28
-                ld      (FAT_FIRSTCLUS), de
-                ld      de, FAT_FILESIZE
-                call    copy4               ; file size (+28..31, LE)
-                pop     hl
                 or      a                   ; Cy = 0 found
                 ret
 ; slot_rec -- record a directory slot's place for fat_delete:
@@ -360,10 +348,8 @@ hcm_next:
                 djnz    hcm_lp
                 ret                         ; Z: the last test was equal (or '?')
 
-; fat_open — start sequential reading of the file found by fat_find.
-fat_open:
-                ld      hl, (FAT_FIRSTCLUS)
-fat_open_at:                                ; (fat_advance's tail too)
+; fat_open_at — start sequential reading at cluster HL (fat_advance's tail too).
+fat_open_at:
                 ld      (FAT_CURCLUS), hl
                 xor     a
                 ld      (FAT_CLUSSEC), a
@@ -424,7 +410,7 @@ fat_entaddr:
 ; fat_read_file_sector — read the open file's next data sector into FAT_DBUF (in the disk build not
 ; again when the buffer's tag names it).
 ;   out: Cy = 0 ok (FAT_DBUF holds 512 bytes), Cy = 1 end-of-file / error
-; The caller bounds the true end of file with FAT_FILESIZE; this returns Cy = 1
+; The caller bounds the true end of file with the FCB's size; this returns Cy = 1
 ; once the cluster chain reaches an end-of-chain marker.
 ; Evidence: evidence/fdccmd_cf1107.out.
 fat_read_file_sector:
@@ -707,7 +693,7 @@ ffds_alloc:
                 ld      a, d
                 or      e
                 jr      nz, ffds_setclus
-                ld      (FWR_FIRST), hl     ; remember the file's first cluster
+                call    set_hl_first        ; the file's first cluster, in its FCB (IX)
 ffds_setclus:
                 ld      (FWR_CLUS), hl
                 xor     a

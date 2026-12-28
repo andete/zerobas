@@ -273,10 +273,8 @@ drc_max:
                 ret
 FAR_PART        defl    4
                 include "far.asm"
-; set_first -- the row's DOUT_FIRST := FAT_FIRSTCLUS (HL = it on return). Shared by hk_frnd and hk_fapp.
-set_first:
-                ld      hl, (FAT_FIRSTCLUS)
-set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
+; set_hl_first -- the FCB's +26 (IX), the file's first cluster, := HL.
+set_hl_first:
                 ld      (ix+DOUT_FIRST), l
                 ld      (ix+DOUT_FIRST+1), h
                 ret
@@ -297,12 +295,10 @@ bb_conout:
                 ds      $477D - $, $00      ; pad up to the $477D entry
 k_477D:
                 jp      wrseq_body          ; $477D: BDOS $15 WRSEQ canonical entry
-; wrblk_set_wrfirst — BDOS_WRFIRST := FAT_FIRSTCLUS (updated by
-; wrblk_read_or_extend_sector's first-cluster case, or zeroed by wrblk_shrink's empty-file
-; case): the first-cluster word FCLOSE writes to the entry.
-wrblk_set_wrfirst:
-                ld      hl, (FAT_FIRSTCLUS)
-                ld      (BDOS_WRFIRST), hl
+; fcb_first -- HL = the FCB's +26 (IX), the file's first cluster. Clobbers nothing else.
+fcb_first:
+                ld      l, (ix+26)
+                ld      h, (ix+27)
                 ret
                 ds      $4788 - $, $00      ; pad up to the $4788 entry
 k_4788:         jp      rdrnd_body          ; $4788: BDOS $21 RDRND canonical entry
@@ -827,7 +823,7 @@ wzg_nb:
 ; wzg_pos -- wzp_grow's tail. In BC = the sector-in-file of the new
 ; size's last byte. The walk to it is the record path's own (wrblk_position_sec -> wrblk_seek /
 ; the empty file's head walk -> wrblk_read_or_extend_sector -> wroe_ext): it allocates the
-; clusters the chain lacks, the first one into FAT_FIRSTCLUS, in the FAT image (img_flush writes
+; clusters the chain lacks, the first one into the FCB's +26, in the FAT image (img_flush writes
 ; it at the call's end, rrnd_finish). WRBLK_REC := 0 and WRBLK_CNT := $FFFF are wroe_read's
 ; "this pass writes whole sectors" -- so no data sector is READ on the way, and none is written
 ; (the new clusters keep whatever the disk held, as the references' do). Out Cy = 1 disk full / I/O.
@@ -1073,11 +1069,6 @@ mdg_dec:
                 ld      (ix+36),d
 mdg_go:
                 jp      mdg_xfer            ; (disk/kernel-chanrand.asm)
-; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
-dta_from_dos:
-                ld      hl, (DOS_DTAPTR)
-                ld      (BDOS_DTA), hl
-                ret
 ; lsec_chs: logical sector HL -> CHS
 ;   in:  HL = logical sector
 ;   out: C = sector (1..), D = track, E = side
@@ -1234,8 +1225,14 @@ fopen_fill_body:
                 or      a
                 jr      z, ffb_ex0          ; EX 0: nothing to check
                 push    hl
-                ld      hl, (FAT_FILESIZE + 1)  ; HL = size >> 8
-                ld      a, (FAT_FILESIZE)
+                ld      de, 28
+                add     hl, de
+                ld      a, (hl)             ; the size's low byte
+                inc     hl
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                ex      de, hl              ; HL = size >> 8
                 add     a, 127
                 jr      nc, fxc_n
                 inc     hl                  ; HL = (size + 127) >> 8
@@ -1264,21 +1261,28 @@ ffb_ex0:
                 dec     de
                 dec     de
                 dec     de                  ; DE -> FCB+20
-                call    ldi2                ; +20/21 := the date (BC is free: hfr_copy reloads it)
+                call    ldi2                ; +20/21 := the date (BC is free: fcb16_de reloads it)
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)             ; DE = the first cluster
+                inc     hl                  ; HL -> dirent+28, the size
+                push    de
+                push    hl
                 ; +15 record count = ceil(size/128), capped at 128 ($80). Computed as
                 ; (size + 127) >> 7 with every carry (any high bit) capping: 0 -> 0, $4000 -> $80,
                 ; $4001 / $7F81 / $FF81 / >= 64 KB -> $80, as the CF-3300 does. B / DE are
                 ; reloaded below (`ld bc,16`, `ex de,hl`).
-                ld      hl, FAT_FILESIZE
                 call    rec_cnt
                 ld      (ix+15), a
                 ; +16..19 size mirror (4-byte LE)
-                call    hfr_copy
+                pop     de
+                call    fcb16_de
                 ; +24 devid: constant observed on the CF-3300 (§3 RC-1); +25 dirloc was
                 ; filled by fcb_dirloc above, as the CF-3300 does.
                 ld      (ix+24), $40
                 ; +26/27 top cluster, +28/29 last cluster (fresh open: both = first)
-                call    set_first           ; +26 / +27, HL = it
+                pop     hl
+                call    set_hl_first        ; +26 / +27
                 call    wzp_c28             ; +28/29 := it, +30/31 := 0, A = 0 (disk/pageenv.asm;
                                             ; WRBLK_CURVALID := 0 too, read only inside WRBLK, which clears it)
                 ; No read-iterator state is seeded here: SEQREAD positions itself from the FCB
