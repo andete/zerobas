@@ -79,7 +79,7 @@ ft_blk:
 ; out: the drive and DISK_FCB_NAME, FILNAM = the name; HL = the text past the expression.
 ; Evidence: evidence/copydrive_probe.py, probes/disk/disk_probe_filesbare.py.
 hk_patarg:
-                call    fb_fstr             ; HL = the name in SECTOR_BUF, `"`-closed; DE = the text past it
+                call    fb_fstr             ; HL = the name in SECTOR_BUF, up to the end of the page; DE = the text past it
                 push    de
                 call    hkp_name
                 pop     hl
@@ -89,12 +89,15 @@ hkp_name:
                 call    fb_parse
                 pop     hl
                 ret     nc
-                ld      a,(hl)
-                cp      '"'
+                ld      a,l
+                or      a
                 jp      z,fbf_dev           ; "": 56
+                push    hl
                 call    drv_pfx
-                call    skip_sp             ; A = (HL), the first non-blank
-                cp      '"'
+                call    skip_sp             ; to the first non-blank
+                ld      a,l
+                pop     hl
+                or      a
                 jp      nz,fbf_dev
 ; fcb_all -- DISK_FCB_NAME := every file, eleven `?`; fcb_fill: eleven times A. Clobbers A, B, DE; HL kept.
 fcb_all:

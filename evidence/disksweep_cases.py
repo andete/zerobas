@@ -33,8 +33,13 @@ GROUPS = {
     "rootfull": ("rootfull", [
         "10 REM"+"Z" * 32, "SAVE\"P1\"", "OPEN\"BIG\"FOR OUTPUT AS#1", "CLOSE", "OPEN\"R\"AS#1", "CLOSE", "COPY\"F001\"TO\"P3\"", "BSAVE\"B1\",&HC000,&HC100", "KILL\"F002\"", "SAVE\"P4\"", "SAVE\"P5\"",
         "NAME\"P4\"AS\"P6\"", "SAVE\"F003\""]),
-    "sectors": ("empty", [
-        "A$=DSKI$(0,1)", "DSKO$0,700", "A$=DSKI$(0,20)", "DSKO$0,701", "SAVE\"P\"", "DSKO$0,702"]),
+    "sectors": ("empty", [                      # and characters that may not be in a name, and what is cut off behind one
+        "A$=DSKI$(0,1)", "DSKO$0,700", "A$=DSKI$(0,20)", "DSKO$0,701", "SAVE\"P\"", "DSKO$0,702",
+        "10 REM", "Q$=CHR$(34):Z$=CHR$(0):F$=CHR$(255)", "SAVE\"A\"", "SAVE\"C\"", "KILL\"A\"+Q$+\"B\"", "KILL\"A\"+Z$+\"B\"", "KILL\"A\"+Q$",
+        "KILL\"A.\"+Z$", "KILL\"A:A\"+Q$+\"B\"", "NAME\"A\"+Q$+\"B\"AS\"D\"", "NAME\"C\"AS\"E\"+Q$+\"F\"", "NAME\"C\"AS\"E\"+Z$", "COPY\"A\"+Q$+\"B\"TO\"G\"", "COPY\"A\"TO\"H\"+Q$+\"I\"",
+        "SAVE\"K\"+Q$+\"L\"", "BSAVE\"M\"+Z$+\"N\",&HC000,&HC001", "OPEN\"P\"+Q$FOR OUTPUT AS#1", "CLOSE", "FILES\"A\"+Q$", "KILL\"A:\"+Q$", "NAME\"C\"AS F$+\"C\"",
+        "NAME\"C\"AS\"C\"+F$", "SAVE\"E.\"+F$+\"X\"", "KILL\"C\"+F$", "KILL\"A.BCD:E\"", "KILL\"A:A.BCD:E\"", "SAVE\"A B\"", "SAVE\"F.TXT\"+Q$",
+        "SAVE\"LONGNAMEEXT\"+Z$", "KILL\"F.TXT\"+Z$+\"Y\"", "SAVE\"X+Y\"", "SAVE\" S\"", "SAVE\"S \"", "KILL\"A \""]),
 }
 # (generation, group) whose data is not compared: the records of a random file that were never written hold whatever the machine had in
 # memory. (On the first two generations only the rows where two originals agree are compared.)

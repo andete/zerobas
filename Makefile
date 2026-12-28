@@ -2638,7 +2638,7 @@ basicrom-acceptance: machines
 filecells-acceptance: machines
 	python3 -u evidence/filecells_probe.py --check $(MACHINE_DISK)
 
-# --- disksweep-acceptance: the disk image after each of 160 disk statements typed on an empty, a full, a fragmented disk and one with a full
+# --- disksweep-acceptance: the disk image after each of 193 disk statements typed on an empty, a full, a fragmented disk and one with a full
 # directory, on the test machines of the four generations, as six original machines leave it (evidence/disksweep_ref.out) -------
 disksweep-acceptance: machines
 	python3 -u evidence/disksweep.py --check

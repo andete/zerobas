@@ -320,7 +320,7 @@ wroe_link:                                  ; (fac_claim's tail too)
                 call    fat_write_fat_entry ; link it (in the image)
                 pop     hl
                 ret
-; f83_chk -- CF = A is not allowed in a name: below $20, or one of bn_badchars.
+; f83_chk -- CF = A is not allowed in a name: below $20, or one of f83_bad.
 ; k56_chk -- the same test with $5604's ten (k56_sep). Both keep A, BC, DE, HL; out: below $20 Cy, S, NZ;
 ; in the table Cy, Z; else NC, NZ.
 k56_chk:

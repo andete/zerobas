@@ -74,7 +74,8 @@ the date is 1984-01-01 ($0821) from BASIC, as on the CF-3300, and DOS's date und
 
 8.3 and upper case on the disk, so `"hi.txt"` and `"HI.TXT"` are one file. A name past 8 characters is not an
 error: the extension starts after the eighth (`TOOLONGNAME.BAS` is `TOOLONGN.AME`). An empty name, `.`, `..`,
-`A.B.C`, a control character or one of `+ , / : ; = [ \ ]` is Bad file name (56). `?` and `*` are wildcards
+`A.B.C`, a control character or one of `" + , / : ; = [ \ ]` is Bad file name (56), and so is
+a name that begins with character 255. `?` and `*` are wildcards
 for FILES, KILL and COPY; OPEN refuses them.
 
 ## When the FAT is written

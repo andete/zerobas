@@ -49,10 +49,11 @@ def run():
     NAME = s["DISK_FCB_NAME"]
 
     def expand(src):
-        # source filename followed by the closing '"' that ends it
-        buf = src.encode("ascii") + b'"'
-        m.mem[SRC:SRC + len(buf)] = buf
-        cpu = m.call("fb_83", hl=SRC)
+        # a name ends where the page does
+        buf = src.encode("ascii")
+        at = SRC + 256 - len(buf)
+        m.mem[at:SRC + 256] = buf
+        cpu = m.call("fb_83", hl=at)
         from msxtest import carry
         if carry(cpu):
             return "<reject>"

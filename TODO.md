@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (105)
+## Open (104)
 
 ### TIER 1 (10)
 
@@ -51,10 +51,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOS2NAMEEND — with our MSX-DOS 2 ROM, `BASIC HELLO.BAS FOO` is `Bad file name`** -> [D-DOS2NAMEEND](todo/open/D-DOS2NAMEEND.md) <!-- item:open/D-DOS2NAMEEND -->
 - [ ] **D-ALLOCTAIL — a growing file does not take the free cluster just below its last one, as the CF-3300 does** -> [D-ALLOCTAIL](todo/open/D-ALLOCTAIL.md) <!-- item:open/D-ALLOCTAIL -->
 
-### TIER 6 (51)
+### TIER 6 (50)
 
 - [ ] **D-DISKTURN — `DSKF` takes 0.14 seconds, on real machines 0.09** -> [D-DISKTURN](todo/open/D-DISKTURN.md) <!-- item:open/D-DISKTURN -->
-- [ ] **D-FNAMEODD — two odd file names: `":"` without a disk, and `"A B"` with one** -> [D-FNAMEODD](todo/open/D-FNAMEODD.md) <!-- item:open/D-FNAMEODD -->
 - [ ] **D-CLEARTOP — After `CLEAR n,address` the VG-8020 has one more byte of string space, until a collection** -> [D-CLEARTOP](todo/open/D-CLEARTOP.md) <!-- item:open/D-CLEARTOP -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
@@ -140,8 +139,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (383)
+## Done (384)
 
+- [x] **D-FNAMEODD — two odd file names: `":"` without a disk, and `"A B"` with one** -> [D-FNAMEODD](todo/done/D-FNAMEODD.md) <!-- item:done/D-FNAMEODD -->
 - [x] **D-LEFTCELLS — Work-area cells that hold something else than on the originals after a few statements** -> [D-LEFTCELLS](todo/done/D-LEFTCELLS.md) <!-- item:done/D-LEFTCELLS -->
 - [x] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing** -> [D-DOS2KCELLS](todo/done/D-DOS2KCELLS.md) <!-- item:done/D-DOS2KCELLS -->
 - [x] **D-TESTDUP — the test code: one launcher, programs from disk, no scripts that nothing runs** -> [D-TESTDUP](todo/done/D-TESTDUP.md) <!-- item:done/D-TESTDUP -->
