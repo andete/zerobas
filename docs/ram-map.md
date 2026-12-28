@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **183** in the MSX standard work area at or above `$F380`.
-* **disk** — 83 declared addresses in this project's own workspace `$E000..$F37F` (78 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
+* **disk** — 81 declared addresses in this project's own workspace `$E000..$F37F` (76 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -88,10 +88,8 @@ second one is the question a per-component map cannot answer.
 | `$F2DE` | 2 B | `disk` | `WRBLK_CNT` | BYTES still to write this call (word, counts down to 0) |  |
 | `$F2E0` | 2 B | `disk` | `WRBLK_PREVCLUS` | cluster before the current step's advance/allocate (word); |  |
 | `$F2E2` | 2 B | `disk` | `BDOS_DTA/RDBLK_DST` | the running transfer address (word); BDOS_DTA, the writes', is the same cell |  |
-| `$F2E4` | 2 B | `disk` | `WRBLK_NEXTCLUS` | shrink path: next cluster to free, saved across the |  |
 | `$F2E6` | 2 B | `disk` | `WRBLK_KEEPCNT` | shrink path: clusters-to-keep walk countdown (word) |  |
 | `$F2E8` | 2 B | `disk` | `RDBLK_REQ/WRBLK_REQ` | records requested (HL on entry) (word); WRBLK_REQ, the writes', is the same cell |  |
-| `$F2EA` | 1 B | `disk` | `FAT_PARITY` | nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B) |  |
 | `$F2EC` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$F2EE` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
 | `$F2F4` | 3 B | `disk` | `WRBLK_REC` | the 24-bit BYTE offset of the next write (3 bytes) |  |

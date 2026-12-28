@@ -332,7 +332,6 @@ BDOS_SRCHIDX    equ     $F30B   ; the directory index where SFIRST / SNEXT stopp
 ; docs/tier2-m19-spec.md.
 DOS_DTAPTR      equ     $F23D   ; disk work-area current-DTA cache (word, LE)
 ; FAT12 working scratch (transient within a single call)
-FAT_PARITY      equ     $F2EA   ; nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B)
 ; An FAT entry is addressed in the image, FAT_IMG + cluster * 3 / 2; $F2EF is free.
 ; DIR_TAG -- the logical sector FAT_MBUF holds as read from the disk, so a root-directory read of the same
 ; sector is skipped, as both references skip it; $FFxx = none. Set by rs_mbuf; cleared by every other
@@ -502,8 +501,6 @@ WRBLK_PREVCLUS  equ     $F2E0   ; cluster before the current step's advance/allo
                                 ; last-good cluster (fat_advance may leave FAT_CURCLUS on a
                                 ; stale EOC/free value once the chain is exhausted)
 WRBLK_KEEPCNT   equ     $F2E6   ; shrink path: clusters-to-keep walk countdown (word)
-WRBLK_NEXTCLUS  equ     $F2E4   ; shrink path: next cluster to free, saved across the
-                                ; fat_write_fat_entry call that frees the CURRENT one (word)
 ; Incremental position cursor (tier2-m29-wrblk-position-cursor-spec.md) --
 ; persists wrblk_position_ext's iterator ACROSS calls within one wrblk_body loop
 ; (WRBLK_REC is strictly non-decreasing, kernel-wrblk.asm `wrblk_loop`) so a same-sector or

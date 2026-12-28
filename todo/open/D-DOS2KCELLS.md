@@ -1,6 +1,6 @@
 - [ ] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing**
       🎚️ TIER 4 — RAM usage: a program that reads or writes a reference's cell finds something else in ours.
-      🙋 **NEEDS-JOOST** — point 3 under LEFT: may the cells not found be looked for in the middle of a call on machines with a maker's disk ROM, addresses only? The list is made, dos2.rom is done, and so are nine cells of disk.rom. Joost, 2026-12-27: "have another look if we use any other made-up ram locations for our disk roms". The rule: only
+      🤖 **AUTONOMOUS** — what is left is point 4 under LEFT. The list is made, dos2.rom is done, and so are nine cells of disk.rom. Joost, 2026-12-27: "have another look if we use any other made-up ram locations for our disk roms". The rule: only
       measured RAM locations, the same as the references'. Follow the list of D-OWNCELLS, which did this for BASIC.
       What to go through: disk/equates.inc and disk/disk.asm (disk.rom), disk2/equates.inc and the memory between $E61A and $F1C9 (dos2.rom).
       Per cell: what we keep in it, where the references keep the same thing and the run in evidence/ that shows it, and one of
@@ -16,6 +16,8 @@
            ([doscells_ours.out](../../evidence/doscells_ours.out)). VERIFY (`$F30D`) and DSKCHG's clock (`$F1C0`) had moved before, with Joost's approval.
         2. cells the references do not have. The disk's layout is ✅ done (2026-12-28): it is read from the drive's parameter block, and so is the media ID when a transfer gets none.
            That repaired damage to B: with disks of two formats in two drives ([twoformats_probe.py](../../evidence/twoformats_probe.py)). The transfer in progress (`$F314`-`$F31A`, `$F2F0`-`$F2F2`) is ✅ done (2026-12-28): a frame on the stack.
-        3. the cells not found: they would have to be read in the middle of a call. On a machine with a maker's disk ROM that needs Joost's word first.
+        3. ✅ done (2026-12-28, with Joost's word): which addresses each call writes on six originals ([doscells_writes.out](../../evidence/doscells_writes.out)), addresses only.
+           The originals never write `$F31D`-`$F322` in these calls, and `$F2C5`-`$F2DB` only in `NAME`. `$F2EA` and `$F2E4` had no user in ours and are free.
+        4. the file's first cluster and size (`$F31D`-`$F322`) and the block functions' work in `$F2C5`-`$F2DB`: the originals have no such cells, so ours should do without, as far as the disk ROM's room allows.
       ✅ dos2.rom (2026-12-27): `$F230`-`$F237` are free. Joost allowed a log of the addresses 2.20 writes in `$F1C9`-`$F37F` ([dos2k_writes_220.out](../../evidence/dos2k_writes_220.out)): after its INIT it
         never writes those eight. What we had there follows from `$F34D` or is in the kernel's own memory. `$F200`-`$F20B` between INIT and the first H.RUNC stay ours, approved by Joost (2026-12-27): the addresses do not tell where 2.20 has them.

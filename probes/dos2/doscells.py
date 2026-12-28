@@ -4,11 +4,13 @@
 """doscells.py -- what an MSX-DOS 1 disk ROM keeps in the data cells of its fixed area ($F195-$F37F), by value.
 
     python3 probes/dos2/doscells.py [--all] MACHINE[,ARG...] ...      several machines run at the same time (three at most)
+    python3 probes/dos2/doscells.py --writes MACHINE[,ARG...] ...     only WHICH addresses of $F1C9-$F37F each call writes
 
 Our own program is started from our own disk (dos2entries.py's) and makes disk calls with numbers that are easy to recognise: file size, clusters,
 sectors, transfer address, record size. After each call, and at each DSKIO ($4010) inside it, the data cells are read. Printed: the cells that
 changed, as words where a word holds one of those numbers.
 Then the driver: which addresses above $E000 a DSKIO of ours writes (no values), and whether $F1C0 decides what DSKCHG ($4013) answers.
+--writes notes, from our program's call to its return, only which addresses are written: no order, no count, no value, no register, no program counter.
 CLEAN-ROOM: only data cells are read. Left out: $F1C9-$F236, $F24E-$F2B7, $F327-$F335 and $F368-$F37F, which hold code, and $F30F-$F312.
 """
 import concurrent.futures
@@ -96,8 +98,23 @@ debug set_bp 0x%(done)s {[in0]} { bye }
 after time 60 bye
 """
 
+# The numbers read here are our own program's: the step it is at. Everything else is a write's address.
+TCL_WRITES = r"""
+set save_settings_on_exit false; set throttle off
+set ::o [open {%(out)s} w]; set ::in 0; set ::w [dict create]
+proc rd16 {a} { expr {[debug read memory $a] + 256 * [debug read memory [expr {$a + 1}]]} }
+proc nr {} { expr {([rd16 0x%(step)s] - 0x%(table)s) / 14} }
+proc in0 {} { expr {[string index [get_selected_slot 0] 0] ne "0" && [rd16 0x100] == 0x0031 && [debug read memory 0x102] == 0xBF} }
+debug set_bp 0x%(where)s {[in0]} { set ::in 1; set ::w [dict create] }
+debug set_watchpoint write_mem {0xF1C9 0xF37F} {$::in} { dict set ::w $::wp_last_address 1 }
+debug set_bp 0x%(got)s {[in0]} { set ::in 0; puts $::o "V [nr] [lsort -integer [dict keys $::w]]" }
+proc bye {} { puts $::o "END"; close $::o; exit }
+debug set_bp 0x%(done)s {[in0]} { bye }
+after time 60 bye
+"""
 
-def run(args):
+
+def run(args, tcl=TCL):
     dpb = 0xF195 if "CF-3300" in args[1] or "zerobas" in args[1] else 0xF196
     with tempfile.TemporaryDirectory(prefix="doscells_") as td:
         p = lambda n: os.path.join(td, n)  # noqa: E731
@@ -118,7 +135,7 @@ def run(args):
             e.d.fat12_add(img, f"F{i}", "TXT", bytes([i]) * 1500)
         e.d.fat12_add(img, "DATA", "TXT", bytes(i // 128 & 255 for i in range(SIZE)))
         open(p("d.dsk"), "wb").write(img)
-        open(p("t.tcl"), "w").write(TCL % dict(sym, out=p("o"), spans=" ".join(f"{lo} {hi - lo + 1}" for lo, hi in SPANS)))
+        open(p("t.tcl"), "w").write(tcl % dict(sym, out=p("o"), spans=" ".join(f"{lo} {hi - lo + 1}" for lo, hi in SPANS)))
         r = subprocess.run(e.d.omsx_preflight.guarded([e.d.omsx_preflight.find_omsx(), *args, "-diska", p("d.dsk"), "-command", "set renderer none; set sound_driver null",
                                                      "-script", p("t.tcl")]), capture_output=True, timeout=110)
         return open(p("o")).read().splitlines() if os.path.exists(p("o")) else [r.stderr.decode()]
@@ -164,8 +181,26 @@ def report(args, every):
     return out
 
 
+def writes(args):
+    got, out = run(args, TCL_WRITES), [f"== {' '.join(args)}"]
+    if got[-1:] != ["END"]:
+        out.append(f"NO COMPLETE RUN: {got[-1:]}")
+    for x in got:
+        k, _, rest = x.partition(" ")
+        if k == "V":
+            n, *v = map(int, rest.split())
+            if STEPS[n][1] < 256:
+                out.append(f"   {STEPS[n][0]}: {spans(v) or 'none'}")
+    return out
+
+
 def main():
-    a = [x for x in sys.argv[1:] if x != "--all"]
+    a = [x for x in sys.argv[1:] if x not in ("--all", "--writes")]
+    if "--writes" in sys.argv:
+        with concurrent.futures.ThreadPoolExecutor(3) as ex:
+            for r in ex.map(lambda m: writes(["-machine", *m.split(",")]), a):
+                print("\n".join(r))
+        return 0
     with concurrent.futures.ThreadPoolExecutor(3) as ex:
         for r in ex.map(lambda m: report(["-machine", *m.split(",")], "--all" in sys.argv), a):
             print("\n".join(r))

@@ -59,13 +59,24 @@ Ours had twenty-one bytes for two things, and has none now:
 The media ID comes from the parameter block too, when the caller gives none; `$F2F0` held that of the last disk.
 One set of cells for two drives was wrong: with disks of two formats and files open on both, the FAT's second copy and the files' data went to the wrong sectors of B: ([twoformats_probe.py](twoformats_probe.py)).
 
-## disk.rom: not found
+## disk.rom: what the originals do with the rest
 
-No cell of the references shows these after a call, and a cell in the middle of a call was not looked at.
+Which addresses each call writes on six originals, and on ours: [doscells_writes.out](doscells_writes.out) (addresses only, no values). The five with an MSX-DOS 1 kernel
+agree on every cell of ours below. The FS-A1GT has the MSX-DOS 2 kernel, with a layout of its own.
 
-- `$F2C4`-`$F2DC`, `$F2DE`-`$F2E1`, `$F2E4`-`$F2E7`, `$F2EA`: what is left of the block functions' work after the rows above; `$F31D`-`$F322`, the file's first cluster and size.
-- `$F2F9`-`$F2FA`, the slots while a boot sector runs.
-- `$F33D`-`$F33E`, why BASIC starts again. The references write these two in BASIC's file statements; for what is not measured.
+| Ours | What | On the five |
+|---|---|---|
+| `$F2C4` | the first byte of what is left to read | written by the calls that look for a name |
+| `$F2C5`-`$F2DB` | the block functions' work: what is left to read, the chain being written, the place of the directory entry | written by none of these calls; in Disk BASIC only by `NAME` ([diskbasic_cells_ref.out](diskbasic_cells_ref.out)) |
+| `$F2DC` | the sector in the cluster | written by the calls that look for a name |
+| `$F2DE`-`$F2E1`, `$F2E6`-`$F2E7` | what is left to write, the cluster before, the clusters to keep | written by every read and write of a file |
+| `$F31D`-`$F322` | the file's first cluster and size | written by none of these calls |
+
+So the originals have no cell for the file's first cluster and size, nor for the work in `$F2C5`-`$F2DB`: nothing of theirs can be found there after a call.
+`$F2EA` and `$F2E4` had no user in ours any more and are free.
+
+- `$F33D`-`$F33E`, why BASIC starts again: all six write these two in `OPEN`, `BSAVE` and `BLOAD`, and in none of the calls above. What for is not measured.
+- `$F2F9`-`$F2FA`, the slots while a boot sector runs: the five write them in every read and write of a file. No boot sector was run here.
 - `$EF9B`-`$F09D`, Disk BASIC's statements. The references have a sector buffer there (D-FILECELLS).
 - `$FC9A`, the disk error's code (D-RTYCNTERR), `$F771`, the character on its way to the screen, and `$FD0A`, by which zerobas's BASIC tells the disk ROM that it is there.
 
