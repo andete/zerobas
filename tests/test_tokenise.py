@@ -112,7 +112,7 @@ def run():
     m.trap_raise_now()
     m.raised = 0
     m.call("tokenise", hl=SRC, de=10)
-    reach = max(i for i in range(900) if m.mem[tb + i] != mark and tb + i not in (s["DONUM"], s["FACTYP"]))
+    reach = max(i for i in range(900) if m.mem[tb + i] != mark and tb + i not in (s["DORES"], s["DONUM"], s["FACTYP"]))
     for label, got, want in (("crunch reach <= TOKBUFSZ-1", reach <= s["TOKBUFSZ"] - 1, True),
                              ("the line is refused", m.raised, 25)):
         ok = got == want

@@ -10,7 +10,7 @@ SKIP = {
     "working memory of the maths routines":
         "DAC ARG HOLD HOLD2 HOLD8 DECTMP DECTM2 DECCNT FBUFFR FBUFF",
     "working memory while an expression or a name is read: ours keeps the constant and the cursor elsewhere":
-        "CONTXT CONSAV CONTYP CONLO TEMP2 TEMP3 TEMPST DSCTMP DORES ARYTA2",
+        "CONTXT CONSAV CONTYP CONLO TEMP2 TEMP3 TEMPST DSCTMP ARYTA2",
     "after an error the originals name the failed statement until the handler's first one begins, ours the handler's line; CONT and RESUME agree":
         "SAVTXT",
     "text left behind in the line buffers":

@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (106)
+## Open (105)
 
 ### TIER 1 (10)
 
@@ -33,10 +33,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (5)
+### TIER 4 (4)
 
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
-- [ ] **D-LEFTCELLS — Work-area cells that hold something else than on the originals after a few statements** -> [D-LEFTCELLS](todo/open/D-LEFTCELLS.md) <!-- item:open/D-LEFTCELLS -->
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
@@ -141,8 +140,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (382)
+## Done (383)
 
+- [x] **D-LEFTCELLS — Work-area cells that hold something else than on the originals after a few statements** -> [D-LEFTCELLS](todo/done/D-LEFTCELLS.md) <!-- item:done/D-LEFTCELLS -->
 - [x] **D-DOS2KCELLS — check every RAM cell of both disk ROMs against where the references keep the same thing** -> [D-DOS2KCELLS](todo/done/D-DOS2KCELLS.md) <!-- item:done/D-DOS2KCELLS -->
 - [x] **D-TESTDUP — the test code: one launcher, programs from disk, no scripts that nothing runs** -> [D-TESTDUP](todo/done/D-TESTDUP.md) <!-- item:done/D-TESTDUP -->
 - [x] **D-L5GAP — a disk program waits seven disk revolutions longer than before disk.rom could be a later interface** -> [D-L5GAP](todo/done/D-L5GAP.md) <!-- item:done/D-L5GAP -->

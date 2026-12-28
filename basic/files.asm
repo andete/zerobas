@@ -768,6 +768,14 @@ MCL_PART        defl    19
 MCL_PART        defl    10
                 include "basic/mcl.asm"
     ENDIF
+; tk_end -- the end of tokenise (basic/tokenise.asm): three zeros at DE. A = 0.
+tk_end:
+                ld      b,3
+tk_zeros:
+                ld      (de),a
+                inc     de
+                djnz    tk_zeros
+                ret
                 ds      $6F0B - $, $00
                 jp      zb_frmqnt           ; $6F0B: an address of BLOAD or BSAVE, for a disk ROM: HL the text, DE = it
 ; DRAW and PLAY's parts here

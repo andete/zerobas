@@ -171,7 +171,7 @@ cl_cmp:                                     ; B = the incoming code, C = its id
                 ; taken exactly at the routine's entry depth
                 ret     c                   ; the sentinel: the token is our caller's
 ; --- reduce the top entry: its routine is under it, then the left operand; the right one is in hand
-                ret                         ; the routine (cl_red_num, cl_red_int or cl_red_str); what is under its operand is where it returns
+                ret                         ; the routine (cl_red_op, cl_red_int or cl_red_str); what is under its operand is where it returns
 ; + - * / ^ and a comparison of two numbers, C = the entry's low byte: the left operand comes off the stack as
 ; cl_shift put it there. Two integers go to op_int in HL and DE; any other pair to op_dbl as doubles, the left one in
 ; DAC, the right one in ARG, B = the left one's type.
@@ -359,7 +359,7 @@ cl_sh_val:
                 push    de
                 push    af
 csv_num:
-                ld      hl,cl_red_num
+                ld      hl,cl_red_op
 cl_sh_entry:
                 push    hl
                 push    bc                  ; [entry]

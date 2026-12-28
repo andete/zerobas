@@ -124,11 +124,12 @@ Measured on the VG-8020 and the NMS 8250, 12 typed lines and 11 listed ones ([pr
 
 - A line is crunched in one pass into `KBUF`. `H.CRUN` is called for the line, `H.CRUS` at each word, then `H.ISRE` and `H.NTFN` for a keyword or
   `H.NOTR` for a name.
-- `DONUM` says what a digit is: `$FF` inside a name, 0 a number, 1 a line number. `DORES` is 1 while `DATA` is copied.
+- `DONUM` says what a digit is: `$FF` inside a name, 0 a number, 1 a line number. `DORES` is 1 while `DATA` is copied, and else 0; in an expression
+  it is the number of the last operator worked out on two numbers: 0 `+`, 1 `-`, 2 `*`, 3 `/`, 4 `^`, 5 a comparison.
 - `LIST` calls `H.LIST`, writes a whole line into `BUF` and prints it from there. `H.BUFL` is called for each token that is a word or an operator.
   `BUF` holds 255 characters; what does not fit is not listed.
 
-Ours does it the same way now, in the main ROM, but for `DORES`, which it does not write. The keyword table is packed: 718 bytes for 163 words, grouped by first letter, and it serves both
+Ours does it the same way now, in the main ROM. The keyword table is packed: 718 bytes for 163 words, grouped by first letter, and it serves both
 directions. One routine reads every number, for a typed line, `VAL`, `INPUT` and `READ`; there were three. The second ROM's copies of these routines, the
 window that `LIST` went through and 27 cells of our own are gone.
 

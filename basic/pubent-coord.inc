@@ -21,6 +21,17 @@ MCL_PART        defl    18
 MCL_PART        defl    1
                 include "basic/mcl.asm"
     ENDIF
+; cl_red_op -- + - * / ^ or a comparison of numbers is worked out (cl_red_num, basic/expr.asm): DORES := its number, 0 to 5.
+; C = the operator's id: 3 to 7, or $10 on for a comparison.
+cl_red_op:
+                ld      a,c
+                sub     PLUS_TOKEN-GT_TOKEN
+                cp      5
+                jr      c,cro_set
+                ld      a,5
+cro_set:
+                ld      (DORES),a
+                jp      cl_red_num
                 ds      $579C - $, $00
 coord_first:
                 dec     hl
