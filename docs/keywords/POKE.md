@@ -10,10 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`POKE address,value` stores one byte, 0 to 255, at a memory address. It is the
-writing half of [`PEEK`](PEEK.md). zerobas checks both arguments the way the
-Philips VG-8020 does and refuses — writing nothing — wherever the VG-8020
-refuses.
+`POKE address,value` stores one byte, 0 to 255, at a memory address. It is the writing half of [`PEEK`](PEEK.md).
 
 ## Syntax
 
@@ -37,8 +34,7 @@ Both arguments are required. There are no optional forms.
   `POKE &HD000,1,1` are `Syntax error` (error 2).
 - **A string in either place** is `Type mismatch` (error 13).
 - **`POKE` writes anywhere**, the BASIC work area included; nothing stops
-  it. The MSX standard work area (`$F380` and up) holds published
-  variables at published addresses on both. zerobas has no working storage of its own below it.
+  it. The MSX standard work area (`$F380` and up) holds published variables at published addresses.
 
 | you write | you get |
 |---|---|
@@ -49,8 +45,7 @@ Both arguments are required. There are no optional forms.
 | `POKE &HD000,`, `POKE` | error 24, `Missing operand` |
 | `POKE &HD000`, `POKE &HD000,1,1` | error 2, `Syntax error` |
 
-The whole set of errors `POKE` can raise is {2, 5, 6, 13, 24}, the same on both
-machines.
+The errors of `POKE` are 2, 5, 6, 13 and 24.
 
 ## Example
 
@@ -72,42 +67,21 @@ Error 24
  14
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_poke.out`](../../evidence/kwdoc_poke.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_poke.out)).
 
 ## Differences from the reference
 
 None known.
 
-A `POKE` statement takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## Related concepts
 
 - [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
-## What we found, and how
-
-- **A missing value wrote a zero** (fixed 2026-08-23, D-MISSOPFIX). `POKE
-  &HE000,` completed silently and turned the byte into 0, where both references
-  stop with `Missing operand`. It turned out to be one rule at sixteen places
-  in the language (D-MISSOP), and the fix closed all four that wrote memory:
-  [spec-basic-missop.md](../spec-basic-missop.md).
-- **An out-of-range value was written anyway** (fixed 2026-09-08, D-RAWVAL).
-  The value was read with the address rule, which wraps, and then cut to its
-  low byte: `POKE x,256` wrote 0 and `POKE x,-1` wrote 255 with no error. Both
-  references raise error 5 and write nothing. `OUT` and `VPOKE` had the same
-  fault: [spec-basic-rawval.md](../spec-basic-rawval.md).
-
-## Where it lives
+## In zerobas
 
 `ex_poke` in [basic/poke.asm](../../basic/poke.asm). The value check is the shared
-`eval_byte_arg`.
+`eval_byte_arg` ([basic/interp.asm](../../basic/interp.asm)).
 
-## Tests that cover it
-
-- `make intarg-acceptance` — the address and value ranges, each row reading the
-  byte back to see whether anything was written.
-- `make kwsweep` — the everyday row (read back through `PEEK`) and the error
-  rows for {2, 5, 6, 13, 24}.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make intarg-acceptance kwsweep kwram`.

@@ -14,8 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 and fills the rest with spaces. The length of `v$` never changes. Its usual
 job is to fill a [`FIELD`](FIELD.md) variable — a piece of a random-file
 record — before `PUT` writes the record. [`RSET`](RSET.md) is the same with
-right-justification. It is a Disk BASIC statement, so the reference is the
-National CF-3300.
+right-justification. It is a statement of Disk BASIC.
 
 ## Syntax
 
@@ -36,10 +35,9 @@ LSET <string variable> = <string expression>
 - **An empty or never-assigned target is left alone**: no error, and its
   length stays 0.
 - **The value must be a string**, and so must the target.
-- **Without a disk system** (the diskless VG-8020) `LSET` is `Illegal
+- **On a machine without a disk ROM** `LSET` is `Illegal
   function call` (error 5), fielded variable or not.
-- Not measured on the reference: `LSET A$=A$`, a target that is its own
-  source.
+- Not measured: `LSET A$=A$`, a target that is its own source.
 
 ### Errors
 
@@ -50,9 +48,6 @@ LSET <string variable> = <string expression>
 | no value after `=` (`LSET A$=`) | 24 `Missing operand` |
 | no `=` at all (`LSET A$`) | 2 `Syntax error` |
 | not a variable (`LSET 5="A"`) | 2 `Syntax error` |
-
-The whole set of errors `LSET` raises on the CF-3300 for its enumerated cases
-is {2, 13}; zerobas raises the same set, and the same 24 for a missing value.
 
 ## Example
 
@@ -71,9 +66,7 @@ HE
 Error 13
 ```
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_lset.out`](../../evidence/kwdoc_lset.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_lset.out)).
 
 ## Differences from the reference
 
@@ -83,48 +76,12 @@ None known.
 
 - [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
 
-## What we found, and how
+## In zerobas
 
-- **`LSET` on a variable without a `FIELD` was a `Syntax error`** (fixed
-  2026-08-08, D-LRVAR). The rule was measured first, over 21 rows on the
-  CF-3300, because the one filed reading fitted several different rules.
-  Three readings decided it: the length never changes, an empty target is
-  left alone, and `RSET` cuts a long value from the same end as `LSET`
-  ([spec](../spec-basic-lrvar.md)). The same slice made `A=1:LSET A=2` a
-  `Type mismatch`, as on the reference, instead of a `Syntax error`.
-- **Which machine is the reference was itself measured** (2026-09-02,
-  D-LSETREF). The cassette-only VG-8020 refuses `LSET` with error 5, the
-  CF-3300 pads in place. A cassette-only National, whose main BASIC ROM is
-  byte-identical to the CF-3300's by its published checksum, also says
-  error 5 — so the word belongs to the disk system, and the CF-3300 is the
-  one to follow.
-- **`LSET A$=5` and `LSET A$=` were both `Syntax error`** (fixed 2026-09-02,
-  D-LSETTM); the reference says `Type mismatch` and `Missing operand`.
-- **A diskless zerobas simply ran `LSET`** (fixed 2026-09-16, D-FLDGATE);
-  the VG-8020 says error 5.
+A statement of the disk ROM: its row in the statement table ([basic/field.asm](../../basic/field.asm)) is the hook itself, with `Illegal function call` under it for a machine
+without a disk ROM.
 
-## Where it lives
+In the disk ROM `ms_lset` ([disk/kernel-console.asm](../../disk/kernel-console.asm)) reads the variable, the `=` and the value, and stores into the variable's own bytes. For
+a `FIELD` variable those lie in the file's record.
 
-- Main ROM: `ex_lset` and `lrset_common` in
-  [basic/field.asm](../../basic/field.asm) hand the statement to the disk ROM
-  through the `H_LSET` hook.
-- Disk ROM: `hk_lrset` in [disk/kernel.asm](../../disk/kernel.asm), shared
-  with `RSET`, parses the statement itself (since 2026-10-20), calling back into
-  the main ROM for each step it needs from BASIC: the variable, the `=`, the
-  value. There is no field
-  lookup: since D-FLDDESC (2026-10-17) a fielded variable's descriptor points
-  into its channel's record, so storing into the variable's own bytes IS
-  storing into the record, as on the CF-3300.
-- The store itself, padding and justification included, is
-  `lrset_store_tenant` in [sub/lrsetst.asm](../../sub/lrsetst.asm).
-
-## Tests that cover it
-
-- `make diskbasic-acceptance` — `FIELD`, `LSET` and `RSET` records written and
-  compared with the CF-3300.
-- `make lrvar-acceptance` — `LSET`/`RSET` on plain variables and array
-  elements.
-- `make kwsweep` — the everyday row (the first byte of a fielded buffer is
-  the data, 66 for `B`) and the error rows for {2, 13}.
-- `make nodisk-acceptance` — error 5 on a diskless machine.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make diskbasic-acceptance lrvar-acceptance kwsweep nodisk-acceptance kwram`.

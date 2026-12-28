@@ -10,9 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`LLIST` is [`LIST`](LIST.md) with the printer as its destination: the same
-line selection, the same text, sent to the printer instead of the screen.
-zerobas behaves like the Philips VG-8020 in every case we have measured.
+`LLIST` is [`LIST`](LIST.md) with the printer as its destination: the same line selection, the same text, sent to the
+printer instead of the screen.
 
 ## Syntax
 
@@ -55,7 +54,7 @@ The screen shows nothing more than the typed lines. The printer receives:
 ```
 
 This example is not run by the example checker, because what matters is what
-reaches the printer. The same shapes are measured on both reference machines
+reaches the printer. The same shapes are measured
 and on zerobas by `make editverb-acceptance` (the `llt-` rows), which plugs a
 printer into the emulator and compares the exact bytes it received.
 
@@ -63,46 +62,15 @@ printer into the emulator and compares the exact bytes it received.
 
 None known.
 
-The full set of errors `LLIST` can raise has not been measured on the reference.
-
-Not measured: what happens when no printer is connected.
-
 ## Related concepts
 
 - [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
-## What we found, and how
-
-- **`LLIST` used to be a `Syntax error`.** It got its token on 2026-08-01
-  (D-KWGAP4) and its statement on 2026-08-06 (D-EDITVERB).
-- **"It cannot be measured" turned out to be wrong** (D-EDITVERB). `LLIST` had
-  been filed as untestable because a machine with no printer waits for one.
-  The emulator's printer port takes a logging printer that is always ready and
-  writes every byte to a file, so the reading is the exact byte stream —
-  better than a screen, with no line wrapping
-  ([editverb-msx1-characterization.md](../editverb-msx1-characterization.md)).
-- **The zerobas side needed a control of its own.** An empty printer log could
-  mean "no `LLIST`" or "no working printer path", so a test that prints through
-  `OPEN "LPT:"` runs alongside and proves the printer path works.
-- **All twenty range shapes measured for `LIST` answer the same under
-  `LLIST`** on both references, so the two share one implementation and differ
-  only in where the text goes.
-- **The tests caught a false justification** (D-EDITVERB): four bytes that
-  were supposed to switch the output back to the screen turned out to protect
-  nothing, because `LLIST` always ends the run and the prompt resets the
-  destination itself. They were removed; the `llt-sink` row guards the rule.
-
-## Where it lives
+## In zerobas
 
 `ex_llist` in [basic/list.asm](../../basic/list.asm) — it shares `ex_list`'s
 range (`prg_range` in [basic/linerange.asm](../../basic/linerange.asm)) and walk
 (`list_walk`), and only selects the printer as the destination, after the parse
 so that a refused `LLIST` never leaves the printer selected.
 
-## Tests that cover it
-
-- `make editverb-acceptance` — the `llt-` rows: the whole program, one line,
-  open ranges, a reversed range, the comma error, the `:` tail and the return
-  to the screen, read off the printer log.
-- `make kwsweep` — the everyday row, read off the printer log.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make editverb-acceptance kwsweep kwram`.

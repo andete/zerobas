@@ -6,15 +6,13 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `LEN` — the length of a string
 
-> **Goldfish pass 1 (test writer) 2026-11-24:** 2 findings, 1 measured, 1 moved to open.
 >
 > **Compared with the real machines:** no difference known.
 
 ## Summary
 
-`LEN(a$)` returns the number of characters in `a$`, from 0 for an empty
-string to 255, the longest string BASIC can hold. zerobas behaves exactly like
-the Philips VG-8020 for every case we have measured, errors included.
+`LEN(a$)` returns the number of characters in `a$`, from 0 for an empty string to 255, the longest string BASIC can
+hold.
 
 ## Syntax
 
@@ -45,9 +43,7 @@ One argument, always.
 | `LEN(0*(1/0)+1)` | error 11, `Division by zero` |
 | `LEN()` | error 2, `Syntax error` |
 
-The whole set of errors `LEN` can raise is {2, 13}, the same on both machines.
-(An error inside the argument, like the division by zero above, belongs to
-the expression, not to `LEN`.)
+The errors of `LEN` are 2 and 13.
 
 ## Example
 
@@ -65,59 +61,42 @@ RUN
 Error 13
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_len.out`](../../evidence/kwdoc_len.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_len.out)).
 
 ## Differences from the reference
 
 None known.
 
-`LEN` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 4 checks of `LEN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 4 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 54 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kstr.py`](../../probes/basic/spec/kstr.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+`fn_len` in [basic/str-engine.asm](../../basic/str-engine.asm). The argument in its brackets is worked out by `ev_f_ff` in [basic/expr.asm](../../basic/expr.asm),
+as for every function of one argument.
+`LEN`, `ASC` and `VAL` look at it through `fn_str`, which refuses a number.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make kwsweep string-acceptance str-domain-acceptance parennest-acceptance kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/len_rules.py`](../../probes/basic/spec/len_rules.py), model in
-[`kstr_model.py`](../../probes/basic/spec/kstr_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
 
-**Evidence.** One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
-second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
--12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
-variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
-first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
-8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
-read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
-pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
-- **[KST SRC LEN L*l* B*b*]**: `R=LEN(S$)` with `S$` *l* characters long (0, 1, 2, 3, 127, 128, 129, 254, 255), its first byte *b* (0, 1, 65, 128, 255) and its byte at each later position p `CHR$(p)`.
-- **[KST FX *i*]**: a fixed statement, `S$` = `"ABCDE"`, `T$` = `"CD"` (both in string space); the list, with what
-  each one separates, is `FX` in the probe.
+## How it was measured
 
-**Controls** ([`kstr_controls.py`](../../probes/basic/spec/kstr_controls.py)): a length that stops at the first `CHR$(0)` (a C string's rule) is FALSE on 8 of the 41 matrix cases.
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/len_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/len_rules.py --write` -->
@@ -137,46 +116,18 @@ pass 1 the length and the sum only, which a keyword that reordered a source's by
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
-- [A] The result's numeric TYPE: it is assigned to a double variable, so whether the function returns an integer is not seen; only its value is.
-- [A] The sources kept (R-LEN-KEEP) are compared by their digest -- length, first and last byte, the sum and the sum of position x byte -- not byte for byte, and not by where they lie: a string's address is not kept by BASIC itself (garbage collection moves strings), so it is not a rule.
-- [A] `LEN(STR$(12))` is 3 (the details) rests on the example, not on a rule here.
-
-## What we found, and how
-
-- **`LEN(5)` said `Syntax error`** where the reference says `Type mismatch`
-  (fixed 2026-07-17, with `ASC(5)` and `VAL(5)`, which share the code).
-- **The type mismatch hid the argument's own error** (fixed 2026-08-29,
-  D-STRTM). It was armed before the argument was evaluated, so
-  `LEN(0*(1/0)+1)` said 13 where both references say 11. The fix was the
-  order — evaluate first, then complain:
-  [spec-basic-strtm.md](../spec-basic-strtm.md).
-- **Deep nesting crashed.** `LEN(CHR$(ASC(…)))` twelve levels deep crashed
-  zerobas and sixteen gave a nonsense error, while both references go 32 deep.
-  The expression evaluator ran out of stack; it now shares one region with the
-  control frames, as the references do (fixed 2026-09-12, D-SPMERGE):
-  [spec-basic-spmerge.md](../spec-basic-spmerge.md).
-- **A space before the parenthesis** was checked when other string functions
-  were found to reject it (D-NUMSPACE, 2026-09-09): `LEN ("ABCDEFG")` already
-  worked on all three machines
-  ([`numspace_run.out`](../../evidence/numspace_run.out)).
-
-## Where it lives
-
-`fn_len` in [basic/str-engine.asm](../../basic/str-engine.asm). The argument in its brackets is worked out by `ev_f_ff` in [basic/expr.asm](../../basic/expr.asm),
-as for every function of one argument.
-`LEN`, `ASC` and `VAL` look at it through `fn_str`, which refuses a number. 
-
-## Tests that cover it
-
-- `make kwsweep` — the everyday row (`LEN("ab")`) and the error rows for
-  {2, 13}.
-- `make string-acceptance` — `LEN("ABCDE")` among the core string verbs.
-- `make str-domain-acceptance` — `LEN` is the readout of most of its rows,
-  and its control row.
-- `make parennest-acceptance` — `LEN(CHR$(ASC(…)))` nested 4 to 16 deep.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
+second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
+day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+-12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
+variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
+first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
+8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
+read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
+pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
+- **[KST SRC LEN L*l* B*b*]**: `R=LEN(S$)` with `S$` *l* characters long (0, 1, 2, 3, 127, 128, 129, 254, 255), its first byte *b* (0, 1, 65, 128, 255) and its byte at each later position p `CHR$(p)`.
+- **[KST FX *i*]**: a fixed statement, `S$` = `"ABCDE"`, `T$` = `"CD"` (both in string space); the list, with what
+  each one separates, is `FX` in the probe.

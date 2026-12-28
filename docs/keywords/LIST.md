@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`LIST` prints the stored program as text: each line's number, a space, and the
-line itself, with every keyword spelled out again. With a line number or a
-range it prints only that part. zerobas behaves like the Philips VG-8020 in
-every case we have measured, errors included.
+`LIST` prints the stored program as text: each line's number, a space, and the line itself, with every keyword spelled
+out again. With a line number or a range it prints only that part.
 
 ## Syntax
 
@@ -47,6 +45,7 @@ number: it means the line the editor last touched.
   program stops, without an error.
 - **`LIST` is not a program edit**: variables and the `CONT` point survive it
   (unlike `DELETE`, `NEW` or typing a line).
+- **A line number after `GOTO` or `GOSUB` is listed as a number**, also after the program has run and BASIC has replaced it by an address.
 - **`.` after a `LIST` is the last line it printed**; a `LIST` that printed
   nothing leaves `.` alone.
 - **A number with a fraction or an exponent is listed in the machine's own
@@ -67,7 +66,7 @@ number: it means the line the editor last touched.
 | `LIST 30-20`, `LIST 25` (no such line) | nothing, no error |
 | `LIST 10,30` | error 2, `Syntax error` |
 
-The whole set of errors `LIST` can raise is {2}, the same on both machines.
+The errors of `LIST` are 2.
 
 ## Example
 
@@ -86,9 +85,7 @@ LIST 10,30
 Syntax error
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_list.out`](../../evidence/kwdoc_list.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_list.out)).
 
 ## Differences from the reference
 
@@ -96,58 +93,35 @@ None known.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 6 checks of `LIST` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 6 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 - [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-25) — 13 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`klist.py`](../../probes/basic/spec/klist.py), with NEW's, LIST's, DELETE's and RENUM's
-> cases together; it reads the screen); every rule is executable, every recorded output is read by one,
-> and every rule is pinned by a control of its own. Not yet reviewed ([the keyword plan](spec-plan.md)).
+- [basic/list.asm](../../basic/list.asm): `ex_list` is the statement;
+  `list_walk` prints the selected lines, each made by `list_body` in `BUF` first; `ex_llist` (for
+  [`LLIST`](LLIST.md)) shares all of it and only changes where the text goes.
+- The range is read by `prg_range` in [basic/linerange.asm](../../basic/linerange.asm), which `DELETE` uses too. It finds the first
+  line, and the listing starts there.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make lnblank-say-acceptance kwsweep listflt-acceptance kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/list_rules.py`](../../probes/basic/spec/list_rules.py), loader in
-[`klist_model.py`](../../probes/basic/spec/klist_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does. The check is the
-whole interpreter; what pins a rule's SENTENCE is its controls -- each rule has at least one rival law that is false
-on its own cases.
+- LIST of a line longer than the screen; LIST stopped by CTRL+STOP (a held key); `40000` and other
+  integer-looking constants past 32767 in the listing; LLIST (a printer) -- its own page.
 
-**Evidence.** One probe, [`probes/basic/spec/klist.py`](../../probes/basic/spec/klist.py): it reads the SCREEN, as
-[`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
-and the commands it names, and keeps the normalised screen (the prompt read as one token; a listed line longer than 37 characters wraps). The model is kstop's small BASIC
-([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`evidence/KNL_run1.out`](../../evidence/KNL_run1.out) (JSON, 2026-11-25).
-- **[KNL FX *i*]** (LIST), the lines typed after NEW / CLS:
-  6: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 20`
-  7: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 15-35`
-  8: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 20-`
-  9: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST -30`
-  10: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 30-20`
-  11: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 25`
-  12: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 10,30`
-  13: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 20:PRINT "Z"`
-  14: `10 A=5:STOP` / `20 PRINT A` / `30 REM` / `RUN` / `LIST 20` / `CONT`
-  15: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 20` / `LIST .`
-  16: `10 A=0.5:B=1.5D3:C=0.123456789` / `LIST`
-  17: `10 LIST 20` / `20 PRINT "B"` / `RUN`
-  18: `LIST`
+## How it was measured
 
-**Controls** ([`klist_controls.py`](../../probes/basic/spec/klist_controls.py)): each changes ONE law of the
-interpreter and runs over the reference's cases: “LIST n lists from n to the end” is FALSE on 3 of the 8 cases R-LIST-RANGE selects (e.g. KNL FX 6); “a reversed range is error 5” is FALSE on 1 of the 8 cases R-LIST-RANGE selects (e.g. KNL FX 10); “the rest of LIST's line runs” is FALSE on 1 of the 3 cases R-LIST-STOP selects (e.g. KNL FX 13); “LIST is a program edit” is FALSE on 1 of the 3 cases R-LIST-STOP selects (e.g. KNL FX 14); “constants are listed as typed” is FALSE on 1 of the 1 cases R-LIST-SPELL selects (e.g. KNL FX 16); “a comma separates the range's ends” is FALSE on 1 of the 1 cases R-LIST-ERRORS selects (e.g. KNL FX 12).
+> **Spec:** DRAFT 1 (2026-11-25)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/list_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/list_rules.py --write` -->
@@ -175,61 +149,24 @@ interpreter and runs over the reference's cases: “LIST n lists from n to the e
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] LIST of a line longer than the screen; LIST stopped by CTRL+STOP (a held key); `40000` and other
-  integer-looking constants past 32767 in the listing; LLIST (a printer) -- its own page.
-
-## What we found, and how
-
-- **A jump that had already run listed as an address** (fixed 2026-10-13,
-  D-LISTLPTR). When a program runs, the VG-8020 rewrites each `GOTO`/`GOSUB`
-  target in place, from the line number to a pointer at that line — so a
-  BASIC cartridge, saved after it ran, carries pointers. zerobas printed the
-  pointer as if it were the number: a game's `GOSUB 2000` listed as
-  `GOSUB37271`. It now prints the number of the line pointed at, as the
-  VG-8020 does ([`listlptr_after.out`](../../evidence/listlptr_after.out)).
-- **A number with a fraction or an exponent came out as garbage** (fixed
-  2026-10-11, D-LISTFLT; reported by Vampier): `321 i=0.123456789` listed as
-  `321 I=@14VxSTOP`, the stored value printed byte by byte, and an ASCII
-  `SAVE` wrote the same garbage. The spelling above was measured on the
-  VG-8020 first, 24 numbers in two rounds; three of the second round's
-  predictions missed, which is why `1.5D20` and `.05` are in the list
-  ([`listflt_probe2.out`](../../evidence/listflt_probe2.out)).
-- **The line numbers used to be ignored** (fixed 2026-08-02, D-LSTRNG): every
-  `LIST` printed the whole program. Twenty shapes were measured on both
-  reference machines first, and the surprise was that `DELETE`'s range rules,
-  measured a day earlier with the same grammar, do **not** carry over — five of
-  the twenty would have come out wrong if they had been copied
-  ([listrange-msx1-characterization.md](../listrange-msx1-characterization.md)).
-- **Two predictions were wrong, and the measurement won.** It was expected that
-  `LIST` would let the rest of the line run and would not stop a program,
-  because it changes nothing. On both references it ends both. The same round
-  showed that it keeps variables and `CONT`, so it must not copy `DELETE`'s
-  reset.
-- **`.` landed the same day** (D-DOTLINE, 2026-08-02), after measuring that it
-  is the line the editor last touched — and that `LIST` itself sets it to the
-  last line printed
-  ([dotline-msx1-characterization.md](../dotline-msx1-characterization.md)).
-- **The tests had a blind spot** (2026-09-14, D-KWLISTSEL): the only keyword
-  sweep row was a bare `LIST`, which cannot see a `LIST` that ignores its
-  argument. Rows for one line and for a range were added.
-
-## Where it lives
-
-- [basic/list.asm](../../basic/list.asm): `ex_list` is the statement;
-  `list_walk` prints the selected lines, each made by `list_body` in `BUF` first; `ex_llist` (for
-  [`LLIST`](LLIST.md)) shares all of it and only changes where the text goes.
-- The range is read by `prg_range` in [basic/linerange.asm](../../basic/linerange.asm), which `DELETE` uses too. It finds the first
-  line, and the listing starts there.
-- The design notes are in [spec-basic-listrange.md](../spec-basic-listrange.md).
-
-## Tests that cover it
-
-- `make lnblank-say-acceptance` — the `lst-` and `lse-` rows: every range
-  shape, `ERR` after each, the `:` tail, `LIST` inside a program, and `.`.
-- `make kwsweep` — the bare, single-line and range rows, and the error row
-  for {2}.
-- `make listflt-acceptance` — how a fractional or large number is listed,
-  24 shapes against the VG-8020.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/klist.py`](../../probes/basic/spec/klist.py): it reads the SCREEN, as
+[`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
+and the commands it names, and keeps the normalised screen (the prompt read as one token; a listed line longer than 37 characters wraps). The model is kstop's small BASIC
+([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
+probe. Run file [`evidence/KNL_run1.out`](../../evidence/KNL_run1.out) (JSON, 2026-11-25).
+- **[KNL FX *i*]** (LIST), the lines typed after NEW / CLS:
+  6: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 20`
+  7: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 15-35`
+  8: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 20-`
+  9: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST -30`
+  10: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 30-20`
+  11: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 25`
+  12: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 10,30`
+  13: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 20:PRINT "Z"`
+  14: `10 A=5:STOP` / `20 PRINT A` / `30 REM` / `RUN` / `LIST 20` / `CONT`
+  15: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `40 PRINT "D"` / `LIST 20` / `LIST .`
+  16: `10 A=0.5:B=1.5D3:C=0.123456789` / `LIST`
+  17: `10 LIST 20` / `20 PRINT "B"` / `RUN`
+  18: `LIST`

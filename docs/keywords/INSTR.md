@@ -6,17 +6,13 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INSTR` — find one string inside another
 
-> **Goldfish pass 1 (test writer) 2026-11-24:** 7 findings, 4 measured, 1 moved to open.
 >
 > **Compared with the real machines:** no difference known.
 
 ## Summary
 
-`INSTR(a$,b$)` returns the position, counting from 1, where `b$` first occurs
-inside `a$`, or 0 if it does not occur. `INSTR(p,a$,b$)` starts looking at
-position `p`. zerobas behaves like the Philips VG-8020 in every case we have
-measured except two: an empty string to find with a start past the end, and a
-space before the closing parenthesis (see Differences).
+`INSTR(a$,b$)` returns the position, counting from 1, where `b$` first occurs inside `a$`, or 0 if it does not occur.
+`INSTR(p,a$,b$)` starts looking at position `p`.
 
 ## Syntax
 
@@ -62,9 +58,6 @@ is the text to search.
 | `INSTR("AB")`, `INSTR()`, `INSTR(1,"AB")` | error 2, `Syntax error` |
 | `INSTR("AB","B","C")`, `INSTR(1,"AB","B","C")` | error 2, `Syntax error` |
 
-Without a start, `INSTR` can raise {2, 13}; with one, {2, 5, 6, 13}. Both sets
-are the same on both machines.
-
 ## Example
 
 ```
@@ -83,53 +76,40 @@ RUN
 Error 5
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_instr.out`](../../evidence/kwdoc_instr.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_instr.out)).
 
 ## Differences from the reference
 
-None measured: every case agrees with the VG-8020 (D-CLOSESPACE and D-INSTREMPTY were fixed 2026-11-24).
+None known.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 9 checks of `INSTR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 9 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 1,202 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kstr.py`](../../probes/basic/spec/kstr.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+`ev_f_instr` in [basic/str-engine.asm](../../basic/str-engine.asm) reads the
+arguments, keeping a variable or a temporary where it is (`str_hold`, in the
+same file); the start position is checked by the shared `get_byte_arg` in
+[basic/interp.asm](../../basic/interp.asm), the same check `MID$` uses. The
+search itself is `instr_search` ([basic/expr.asm](../../basic/expr.asm)), in the same file.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make catcopy-acceptance string-acceptance str-domain-acceptance kwsweep kwram instr128-acceptance`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/instr_rules.py`](../../probes/basic/spec/instr_rules.py), model in
-[`kstr_model.py`](../../probes/basic/spec/kstr_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
+- Bytes other than `A`, `B`, `C`, `Z`: no haystack or needle holds a byte above 127 or a control character; a comparison that ignored bit 7 would not be seen.
+- A needle as long as a 255-character haystack, and needles longer than 7 against the short haystacks.
 
-**Evidence.** One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
-second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
--12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
-variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
-first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
-8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
-read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
-pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
-- **[KST INS*k* H*h* T*t* P*p*]**: `R=INSTR(N,S$,T$)`, or `R=INSTR(S$,T$)` when *p* is `-`; the start *p* in -32769, -1, 0, .9, 1, 1.9, 2, 3, 4, 5, 6, 7, 129, 130, 131, 254, 255, 255.9, 256, 32768. The haystack `S$` (*h*): `ABCABC` (INS1), `""` (INS2, E), `AAAAA` (INS3, A5), and 254 x `A` + `B` (A254B) or 128 x `A` + `BC` (A128BC) (INS4). The needle `T$` (*t*): `""` (E), `A`, `B`, `C`, `AB`, `BC`, `CA`, `ABC`, `AA`, `AAB`, `Z`, `ABCABC`, `ABCABCA` (INS1-3); `""`, `A`, `B`, `AB`, `BC`, `AAB`, `Z`, `ABC` (INS4). Repeated bytes make the first match, a later match and the match at or after the start different positions.
-- **[KST FX *i*]**: a fixed statement, `S$` = `"ABCDE"`, `T$` = `"CD"` (both in string space); the list, with what
-  each one separates, is `FX` in the probe.
+## How it was measured
 
-**Controls** ([`kstr_controls.py`](../../probes/basic/spec/kstr_controls.py)): zerobas's former empty-needle rule (before D-INSTREMPTY's fix), min(start, LEN(a$)+1), is FALSE on 34 of the 105 empty-needle cases of the reference; the search starting one past the start on 54 of the 1,050 non-empty ones; start 0 allowed (as 1) on 110; the start range-tested before truncation on 2 of the 5 boundary starts (KST FX 121-125).
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/instr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/instr_rules.py --write` -->
@@ -152,71 +132,18 @@ pass 1 the length and the sum only, which a keyword that reordered a source's by
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
-- [A] The result's numeric TYPE: it is assigned to a double variable, so whether the function returns an integer is not seen; only its value is.
-- [A] The sources kept (R-INSTR-KEEP) are compared by their digest -- length, first and last byte, the sum and the sum of position x byte -- not byte for byte, and not by where they lie: a string's address is not kept by BASIC itself (garbage collection moves strings), so it is not a rule.
-- [A] Bytes other than `A`, `B`, `C`, `Z`: no haystack or needle holds a byte above 127 or a control character; a comparison that ignored bit 7 would not be seen.
-- [A] A needle as long as a 255-character haystack, and needles longer than 7 against the short haystacks.
-
-## What we found, and how
-
-- **`INSTR` ran out of string space with room to spare** (fixed 2026-10-29,
-  D-CATCOPY). It copied both of its strings before searching, even a
-  concatenation that was already a fresh temporary and even a plain variable,
-  so `INSTR(1,T$+" "," ")` with a 96-character `T$` and 104 bytes free, and
-  `INSTR(T$," ")` with a 122-character `T$` and 78 bytes free, were
-  `Out of string space` here and fine on the VG-8020, which copies neither.
-  Found by a calendar program written for the project's program ladder, which
-  word-wraps a note and ran out a month early
-  ([`catcopy_measure.out`](../../evidence/catcopy_measure.out),
-  [`catcopy_gate.out`](../../evidence/catcopy_gate.out)).
-- **`INSTR` found nothing in a string of 128 characters or more** (fixed
-  2026-10-12, D-INSTR128): `INSTR(S$,"F")` with an `F` at position 3 of a
-  128-character `S$` read 0, where the VG-8020 reads 3. The search compared the
-  last place a match could start with a sign test, and every value from 128
-  up looked negative. Found by the `OPEN "GRP:"` gate, whose check of 128
-  screen dots used `INSTR` ([before](../../evidence/instr128_before.out),
-  [after](../../evidence/instr128_after.out): 7 of 11 rows wrong, then none).
-- **`INSTR` arrived on 2026-07-10**, with its edge cases (not found, empty
-  string to find, a start in the middle and past the end) captured on the
-  VG-8020: [spec-basic-string-functions.md](../spec-basic-string-functions.md).
-- **A start of 0 or less printed a silent `0`** where the reference raises
-  error 5 (fixed 2026-07-17, in the follow-up to the string-heap work).
-- **A start of 256 or more was still silently "not found"**, and one past
-  32767 gave the wrong error (fixed 2026-07-28, D-MISS-2). `INSTR` had only
-  half of the rule, hand-written, and was on nobody's list: it was found when
-  a review question was answered by running the probe instead of by argument.
-  The fix made the code smaller, because the hand-written half was replaced
-  by the check `MID$` uses: [spec-basic-str-domain.md](../spec-basic-str-domain.md).
-- **A number where a string belongs said `Syntax error`** where both
-  references say `Type mismatch` (fixed 2026-08-29, D-INSTRTM). Two rows had
-  been filed; measuring the whole surface first found five. The fix is in the
-  order — evaluate the operand, then complain — so an operand that fails on
-  its own still reports its own error:
-  [spec-basic-instrtm.md](../spec-basic-instrtm.md).
-
-## Where it lives
-
-`ev_f_instr` in [basic/str-engine.asm](../../basic/str-engine.asm) reads the
-arguments, keeping a variable or a temporary where it is (`str_hold`, in the
-same file); the start position is checked by the shared `get_byte_arg` in
-[basic/interp.asm](../../basic/interp.asm), the same check `MID$` uses. The
-search itself is `instr_search`, in the same file.
-
-## Tests that cover it
-
-- `make catcopy-acceptance` — `INSTR` copies neither a temporary nor a variable
-  (D-CATCOPY).
-- `make string-acceptance` — found, not found, empty, start in the middle and
-  past the end, against the reference.
-- `make str-domain-acceptance` — the start position's range, both error kinds.
-- `make kwsweep` — both forms (`INSTR(2,"ABA","A")` must read 3), and the error
-  rows for both sets.
-- `make kwram` — the RAM-usage comparison.
-- `make instr128-acceptance` — strings of 127, 128, 200 and 255 characters, a
-  late match, a start past 127, long needles, and a 255-long search that finds
-  nothing, against the VG-8020 on both machines.
+One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
+second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
+day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+-12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
+variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
+first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
+8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
+read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
+pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
+- **[KST INS*k* H*h* T*t* P*p*]**: `R=INSTR(N,S$,T$)`, or `R=INSTR(S$,T$)` when *p* is `-`; the start *p* in -32769, -1, 0, .9, 1, 1.9, 2, 3, 4, 5, 6, 7, 129, 130, 131, 254, 255, 255.9, 256, 32768. The haystack `S$` (*h*): `ABCABC` (INS1), `""` (INS2, E), `AAAAA` (INS3, A5), and 254 x `A` + `B` (A254B) or 128 x `A` + `BC` (A128BC) (INS4). The needle `T$` (*t*): `""` (E), `A`, `B`, `C`, `AB`, `BC`, `CA`, `ABC`, `AA`, `AAB`, `Z`, `ABCABC`, `ABCABCA` (INS1-3); `""`, `A`, `B`, `AB`, `BC`, `AAB`, `Z`, `ABC` (INS4). Repeated bytes make the first match, a later match and the match at or after the start different positions.
+- **[KST FX *i*]**: a fixed statement, `S$` = `"ABCDE"`, `T$` = `"CD"` (both in string space); the list, with what
+  each one separates, is `FX` in the probe.

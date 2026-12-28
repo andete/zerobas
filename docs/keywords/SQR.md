@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`SQR(x)` returns the square root of `x`, which must not be negative.
-`SQR(9)` is 3. The answer has 14 significant digits. zerobas raises the same
-errors as the Philips VG-8020 in every case we have measured, and prints the same value except,
-for some arguments, in the last digit, where zerobas is the closer one.
+`SQR(x)` returns the square root of `x`, which must not be negative. `SQR(9)` is 3. The answer has 14 significant
+digits.
 
 ## Syntax
 
@@ -27,7 +25,7 @@ One argument, always.
 
 - **The result is always double precision**, whatever the argument's type:
   `SQR(4%)` is the double 2, `SQR(2.25!)` the double 1.5.
-- **Perfect squares are exact** on both machines: `SQR(16)` is 4,
+- **Perfect squares are exact**: `SQR(16)` is 4,
   `SQR(100)` is 10, `SQR(0)` is 0, `SQR(.25)` is .5, `SQR(1E-10)` is 1E-05 --
   any root that fits in 14 significant digits.
 - **Other roots carry 14 significant digits, the last one approximate.**
@@ -56,8 +54,7 @@ One argument, always.
 | `SQR("A")` | error 13, `Type mismatch` |
 | `SQR()`, `SQR(1,2)` | error 2, `Syntax error` |
 
-The whole set of errors `SQR` can raise is {2, 5, 13}, the same on both
-machines.
+The errors of `SQR` are 2, 5 and 13.
 
 ## Example
 
@@ -74,51 +71,73 @@ RUN
 Error 5
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_sqr.out`](../../evidence/kwdoc_sqr.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_sqr.out)).
 
 ## Differences from the reference
 
-- **The last digit of a root that is not exact can differ, by design.** The VG-8020's root is within 3 units of the 14th
-  digit of the exact one (measured from 1.9 units low to 2.5 units high), zerobas's within 1; both hold R-SQR-NEAR.
-  `SQR(3)` is 1.7320508075688 there and 1.7320508075689 here (the true root: 1.73205080756888). Copying the digits would mean
-  copying the reference's algorithm, whose rule the printed digits do not reveal ([mathpack.md](../mathpack.md) §3). A
-  program that prints such a root in full can show a different last digit, and one that compares it with `=`
-  against a typed-in constant could branch differently.
+- **The last digit of a root that is not exact can differ.** `SQR(3)` is 1.7320508075688 on the VG-8020 and 1.7320508075689 here; the true root is
+  1.73205080756888. The VG-8020 is within 3 units of the 14th digit, zerobas within 1. A program that compares such a root with `=` against a typed number can go another way.
 
-`SQR` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 5 checks of `SQR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 5 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Numbers](../concepts/numbers.md) — integers, single and double precision
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 176 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kmath.py`](../../probes/basic/spec/kmath.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 19 findings, 10 measured (or checked on the run), 2 moved to open; 2 fixed in the checks, 5 were wording.
+- `fn_sqr` in [basic/math-steps.asm](../../basic/math-steps.asm), which refuses a negative argument
+  and computes the root.
+- The design notes are in
+  [mathpack.md](../mathpack.md) §3.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make math-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/sqr_rules.py`](../../probes/basic/spec/sqr_rules.py), model in
-[`kmath_model.py`](../../probes/basic/spec/kmath_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
 
-**Evidence.** One probe, [`probes/basic/spec/kmath.py`](../../probes/basic/spec/kmath.py) (the maths region's first,
+## How it was measured
+
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/basic/spec/sqr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/sqr_rules.py --write` -->
+
+**13 rules; 13 hold on the reference. Of the 880 recorded outputs (each case's error from `R=F(x)` and from `Q=USR(F(x))`, R's 8 bytes, the result's type as USR saw it and the result's own bytes): 880 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. SQR(x)
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-SQR-NEG** A negative argument is error 5 (Illegal function call), in every type and size (-1%, -32768%, -1E-64, -9.9999999999999D62) -- and so is 80 10 00 00 (a single with the sign bit set and exponent 0). | 58 | ✓ | ✓ |
+| **R-SQR-ZERO** Zero gives a DOUBLE zero; a single zero whose digit bytes are not 0 (exponent byte 0, digits 10 00 00) gives a double with those digit bytes kept (00 10 00 00 00 00 00 00). | 7 | ✓ | ✓ |
+| **R-SQR-EXACT** The result is always a DOUBLE, whatever the argument's type (SQR(4%) is the double 2). When the exact root has at most 14 significant digits it is that root, exactly: SQR(2.25) 1.5, SQR(1.44!) 1.2, SQR(1E-10) 1E-05, SQR(1D20) 1E+10, SQR(1D-64) 1E-32. | 26 | ✓ | ✓ |
+| **R-SQR-NEAR** Otherwise the result is a double within 3 units of the 14th significant digit of the exact root (the unit sized from the exact root's decade) -- NOT always the correctly rounded root: SQR(2) is 1.4142135623730 (the exact root is 1.41421356237309505...), SQR(.4!) 2.4 units high. The measured errors run from -1.9 units (SQR(1234567890123.4#)) to +2.5 (SQR(.999999!) and SQR(999999!)); their rule is the reference's own algorithm, which the printed digits do not reveal. A bound, not the reference's digits: any root within it passes, zerobas's correctly rounded one included (the Differences and Open below). | 61 | ✓ | ✓ |
+| **R-SQR-LET** A zero root assigned to R is 8 zero bytes whatever R held before: `R=0:R=SQR(0%)` and `R=-12345:R=SQR(0!)` both leave R 00 00 00 00 00 00 00 00. | 2 | ✓ | ✓ |
+| **R-SQR-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable: the result is a number. | 3 | ✓ | ✓ |
+| **R-SQR-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
+| **R-SQR-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error); so are `PRINT SQR` and `SQR(1,2)`, the forms this page quotes. | 6 | ✓ | ✓ |
+| **R-SQR-ORDER** The argument is evaluated before the call's shape is checked, and its type after: SQR(1/0 (no `)`) and SQR(1/0,2) raise the argument's own error 11, but SQR("A" (no `)`) and SQR("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✓ |
+| **R-SQR-NEST** SQR nested 16 and 32 deep (SQR(SQR(...(1)...))) gives what the rules above give applied that many times, with no error. | 2 | ✓ | ✓ |
+| **R-SQR-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's: 2.5 and -2.5 are singles, 7 an integer, 7% / 2.5! / 2.5# what they say, &H8000 the integer -32768, -32768 a single (a minus on the single 32768), -0 the integer 0, 1/4 a double; SQR of SQR(2.25) is SQR of that result. Each gives what the rules above say for that type and value; so does SQR(-1E38), a single. These types are MEASURED: each literal alone, `R=<literal>` / `Q=USR(<literal>)`, gives that type and value on both machines (KMA FY 70-92; the loader refuses a run where it does not). | 14 | ✓ | ✓ |
+| **R-SQR-ASSIGN** `R=SQR(x)` with R a double stores the result's value -- an integer by its value, a single's own 4 bytes then four zero bytes, its exponent byte and digit bytes as they are (SQR's result is always a double: R holds its 8 bytes) -- and an error stores nothing (R keeps its sentinel). Read in every case that assigns R. | 169 | ✓ | ✓ |
+| **R-SQR-TARGET** Stored in an INTEGER variable, SQR's result loses its fraction -- truncated, not rounded (SQR(3) stores 1) -- and a value outside -32768..32767 is error 6 (Overflow), the variable unchanged; stored in a SINGLE, a single keeps its own 4 bytes (an exponent-0 one its digit bytes too), an integer becomes its value, a double is cut to 6 digits (SQR(2): 1.41421). Read back through USR(T%) / USR(T!). | 5 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
+
+One probe, [`probes/basic/spec/kmath.py`](../../probes/basic/spec/kmath.py) (the maths region's first,
 on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
 [`evidence/KMA_run1.out`](../../evidence/KMA_run1.out) (2026-11-24; zerobas's side on that day's build). The
 argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
@@ -147,92 +166,3 @@ loader refuses the run.
   FORMS rule gives it; and every matrix row's recorded argument is its `DATA` text's value in its type, on both
   machines -- so the six rows of one text (the apparatus row and the five functions) saw the same argument, no
   function changed its argument variable, and the two machines `READ` the text alike.
-
-**Controls** ([`kmath_controls.py`](../../probes/basic/spec/kmath_controls.py)): each is a rival rule run over the reference's cases: “the correctly rounded root -- zerobas's rule” is FALSE on 30 of the 137 cases it selects (e.g. KMA MI SQR 2); “the root truncated at 14 digits” is FALSE on 30 of the 137 cases it selects (e.g. KMA MI SQR 5); “within 1 unit of the 14th digit (not 3)” is FALSE on 10 of the 61 cases it selects (e.g. KMA MI SQR 255); “a single argument gives a single result (the cases with no error)” is FALSE on 40 of 40 cases it selects (e.g. KMA MS SQR 0); “80 10 00 00 a zero (the sign bit of an exponent-0 number ignored)” is FALSE on 1 of the 2 cases it selects (e.g. KMA FX 114); “R's earlier digit bytes kept under exponent 0 -- zerobas's SQR(0%)” is FALSE on 1 of the 2 cases it selects (e.g. KMA FX 118); “an integer target rounds (CINT-style) instead of truncating” is FALSE on 1 of the 5 cases it selects (e.g. KMA FY 66); “the argument's type checked before the `)` (13) -- zerobas's rule” is FALSE on 2 of the 4 cases it selects (e.g. KMA FY 29).
-
-**The table's case counts overlap**, unlike the sibling pages': R-SQR-NEG, -ZERO, -EXACT and -NEAR select the fixed
-statements' value forms too (by what the model says for them), so R-SQR-FORMS's cases are counted twice;
-R-SQR-ASSIGN reads every case that assigns R. The counts therefore add to more than the 176 cases.
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/basic/spec/sqr_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/sqr_rules.py --write` -->
-
-**13 rules; 13 hold on the reference. Of the 880 recorded outputs (each case's error from `R=F(x)` and from `Q=USR(F(x))`, R's 8 bytes, the result's type as USR saw it and the result's own bytes): 880 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. SQR(x)
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-SQR-NEG** A negative argument is error 5 (Illegal function call), in every type and size (-1%, -32768%, -1E-64, -9.9999999999999D62) -- and so is 80 10 00 00 (a single with the sign bit set and exponent 0). | 58 | ✓ | ✓ |
-| **R-SQR-ZERO** Zero gives a DOUBLE zero; a single zero whose digit bytes are not 0 (exponent byte 0, digits 10 00 00) gives a double with those digit bytes kept (00 10 00 00 00 00 00 00). | 7 | ✓ | ✓ |
-| **R-SQR-EXACT** The result is always a DOUBLE, whatever the argument's type (SQR(4%) is the double 2). When the exact root has at most 14 significant digits it is that root, exactly: SQR(2.25) 1.5, SQR(1.44!) 1.2, SQR(1E-10) 1E-05, SQR(1D20) 1E+10, SQR(1D-64) 1E-32. | 26 | ✓ | ✓ |
-| **R-SQR-NEAR** Otherwise the result is a double within 3 units of the 14th significant digit of the exact root (the unit sized from the exact root's decade) -- NOT always the correctly rounded root: SQR(2) is 1.4142135623730 (the exact root is 1.41421356237309505...), SQR(.4!) 2.4 units high. The measured errors run from -1.9 units (SQR(1234567890123.4#)) to +2.5 (SQR(.999999!) and SQR(999999!)); their rule is the reference's own algorithm, which the printed digits do not reveal. A bound, not the reference's digits: any root within it passes, zerobas's correctly rounded one included (the Differences and Open below). | 61 | ✓ | ✓ |
-| **R-SQR-LET** A zero root assigned to R is 8 zero bytes whatever R held before: `R=0:R=SQR(0%)` and `R=-12345:R=SQR(0!)` both leave R 00 00 00 00 00 00 00 00. | 2 | ✓ | ✓ |
-| **R-SQR-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable: the result is a number. | 3 | ✓ | ✓ |
-| **R-SQR-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
-| **R-SQR-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error); so are `PRINT SQR` and `SQR(1,2)`, the forms this page quotes. | 6 | ✓ | ✓ |
-| **R-SQR-ORDER** The argument is evaluated before the call's shape is checked, and its type after: SQR(1/0 (no `)`) and SQR(1/0,2) raise the argument's own error 11, but SQR("A" (no `)`) and SQR("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✓ |
-| **R-SQR-NEST** SQR nested 16 and 32 deep (SQR(SQR(...(1)...))) gives what the rules above give applied that many times, with no error. | 2 | ✓ | ✓ |
-| **R-SQR-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's: 2.5 and -2.5 are singles, 7 an integer, 7% / 2.5! / 2.5# what they say, &H8000 the integer -32768, -32768 a single (a minus on the single 32768), -0 the integer 0, 1/4 a double; SQR of SQR(2.25) is SQR of that result. Each gives what the rules above say for that type and value; so does SQR(-1E38), a single. These types are MEASURED: each literal alone, `R=<literal>` / `Q=USR(<literal>)`, gives that type and value on both machines (KMA FY 70-92; the loader refuses a run where it does not). | 14 | ✓ | ✓ |
-| **R-SQR-ASSIGN** `R=SQR(x)` with R a double stores the result's value -- an integer by its value, a single's own 4 bytes then four zero bytes, its exponent byte and digit bytes as they are (SQR's result is always a double: R holds its 8 bytes) -- and an error stores nothing (R keeps its sentinel). Read in every case that assigns R. | 169 | ✓ | ✓ |
-| **R-SQR-TARGET** Stored in an INTEGER variable, SQR's result loses its fraction -- truncated, not rounded (SQR(3) stores 1) -- and a value outside -32768..32767 is error 6 (Overflow), the variable unchanged; stored in a SINGLE, a single keeps its own 4 bytes (an exponent-0 one its digit bytes too), an integer becomes its value, a double is cut to 6 digits (SQR(2): 1.41421). Read back through USR(T%) / USR(T!). | 5 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Open (not measured)
-
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung).
-- [A] Non-canonical bytes other than the two measured singles (exponent byte 0 or `&H80` with digit bytes `10 00 00`): a double, non-BCD digit nibbles, `&H80` with zero digit bytes.
-- [A] Stored in an INTEGER variable, a NEGATIVE result with a fraction: truncated toward zero or rounded down is not
-  separated (no such case; the conversion region, [CINT](CINT.md)). Stored in a SINGLE, a double that needs its 7th
-  digit rounded or cut is not separated either (`SQR(2)`'s 7th digit is 3).
-- [A] Whether the reference's root is ever more than 3 units of the 14th digit away: 61 non-exact roots measured; the bound is the measured range rounded up.
-- [A] R-SQR-NEAR does not pin the reference's own digits: an implementation anywhere within 3 units of the exact root
-  passes it, whether or not it matches the VG-8020 -- zerobas's root, within 1 unit, does. The reference's bytes are
-  recorded for all 61 roots ([`KMA_run1.out`](../../evidence/KMA_run1.out)) but no rule reads them byte for byte:
-  zerobas's own last digit is a choice (Differences). A rule holding zerobas to 1 unit would pin OUR side; it is not written.
-
-## What we found, and how
-
-- **"One unit low" was a reading of a few cases** (corrected 2026-11-24, D-KWSPEC's
-  maths probe). Over 61 roots that are not exact, the reference's last digit
-  is between 1.9 units low (`SQR(1234567890123.4#)`) and 2.5 units high
-  (`SQR(.999999!)`, `SQR(999999!)`); the rule on this page is now that bound.
-- **Bit-for-bit copying was tried and abandoned** (2026-07-13). The plan was to
-  reproduce the reference's own rounding by matching its division. A
-  time-boxed attempt got to about 80 % agreement and stopped there: the
-  deciding digit sits below the 14 the machine prints. Correct rounding was
-  chosen instead, and it is never less accurate than the reference
-  ([spec-basic-math-pack.md](../spec-basic-math-pack.md) §10.3.1).
-- **Correct rounding was given up for room** (2026-12-25, Joost's choice). `SQR` is now a few steps of one shared routine, as on the
-  reference; the last digit can be one off, on average 0.29 units against the VG-8020's 0.79
-  ([`mathulp_probe.out`](../../evidence/mathulp_probe.out)). `EXP`, `LOG` and `^` went the same way: about 1,000 bytes less together.
-- **For two days every root was correctly rounded** (2026-12-23). `SQR` used to repeat a division
-  until it settled, and one known near tie, `SQR(99.99998)`, came out one unit high,
-  as on the reference. Then it found the root digit by digit with nothing rounded on
-  the way.
-- **Empty or malformed calls** (fixed 2026-07-13 and 2026-07-14, D-F2-3 and
-  D-F2-4). `SQR()` printed 0, and `PRINT SQR` or `SQR(1,2)` gave a wrong
-  value or a wrong error, where the VG-8020 says `Syntax error`:
-  [spec-basic-malformed-call-syntax-error.md](../spec-basic-malformed-call-syntax-error.md).
-- **The whole error set was measured on the reference** (D-KWT6, 2026-09-27):
-  wrong type, no argument, an extra argument, `SQR(-1)` and `SQR(0)`; zerobas
-  matched every case ([`t6enum_run.out`](../../evidence/t6enum_run.out)).
-
-## Where it lives
-
-- `fn_sqr` in [basic/math-steps.asm](../../basic/math-steps.asm), which refuses a negative argument
-  and computes the root.
-- The design notes are in
-  [mathpack.md](../mathpack.md) §3.
-
-## Tests that cover it
-
-- `make math-acceptance` — roots against the mathematically true value, the
-  near tie `SQR(99.99998)`, the negative-argument error, and the empty and malformed
-  calls.
-- `make kwsweep` — the everyday row (`SQR(9)`), the error rows for {2, 5, 13},
-  and the deliberately-broken-build check.
-- `make kwram` — the RAM-usage comparison.

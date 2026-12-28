@@ -6,15 +6,13 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DEFDBL` — make variables double precision by their first letter
 
-> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
-`DEFDBL D` makes every unsuffixed variable whose name starts with `D` a
-double-precision number — as if you had written `D#`. Since double is already
-MSX's default, `DEFDBL` is mostly used to take letters back after a wider
-`DEFINT` or `DEFSNG`. zerobas gives the Philips VG-8020's values and errors in
-every case we have measured, and keeps the variable in the same bytes.
+`DEFDBL D` makes every unsuffixed variable whose name starts with `D` a double-precision number — as if you had written
+`D#`. Since double is already MSX's default, `DEFDBL` is mostly used to take letters back after a wider `DEFINT` or
+`DEFSNG`.
 
 ## Syntax
 
@@ -50,71 +48,42 @@ RUN
 Error 2
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_defdbl.out`](../../evidence/kwdoc_defdbl.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_defdbl.out)).
 
 Every letter is made integer first, so `A` holds 0; `DEFDBL D` gives `D` back
 its full precision.
 
 ## Differences from the reference
 
-No difference in any measured case.
+None known.
 
-`DEFDBL` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 4 checks of `DEFDBL` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 4 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-25) — 7 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdeftype.py`](../../probes/basic/spec/kdeftype.py), with the other three
-> `DEF` type statements' cases); every rule is executable and every recorded output is read by one. Goldfish
-> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 33 more cases); not yet
-> re-reviewed ([the keyword plan](spec-plan.md)).
+The same code as `DEFINT`: `ex_deftype` in [basic/usr.asm](../../basic/usr.asm).
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make float-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/defdbl_rules.py`](../../probes/basic/spec/defdbl_rules.py), model in
-[`kdeftype_model.py`](../../probes/basic/spec/kdeftype_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does. The model is an
-INTERPRETER: it runs each case's own statements -- the `DEF` list, the type of a name at each use, an assignment's
-conversion -- and predicts the record from the laws the rules state; it holds no per-case answers.
+- A `DEF` inside a running `DEF FN` body; `ERASE` after a `DEF` change.
 
-**Evidence.** One probe, [`probes/basic/spec/kdeftype.py`](../../probes/basic/spec/kdeftype.py), on the shared
-RAM-record harness, typed as two programs: FX (the first run's cases) and FY (goldfish pass 1's). Each case is a line
-run from a fresh `CLEAR`, with `ON ERROR` and `RESUME NEXT` so a statement after an error still runs; the record keeps
-the first and the last error, the type byte before each named variable (`PEEK(VARPTR(v)-3)`; VARPTR refuses a variable
-that does not exist, recorded as "none"), a number the case leaves in `WV#` -- which starts at -77, so a value the case
-never wrote shows -- and the case's own index, set at the end of its line, so a line the machine refused when it was
-typed (the first run lost one that way) cannot pass for its predecessor. Every probe variable carries a suffix, so a
-case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](../../evidence/KDT_run1.out)
-(2026-11-25).
-- **[KDT FX *i*]** (DEFDBL), the case's statements:
-  0: `A=1/3:WV#=A`, reads A
-  1: `DEFSNG A:DEFDBL A:A=1/3:WV#=A`, reads A
-  2: `DEFINT A-Z:DEFDBL A-Z:B=1.7:WV#=B`, reads B
-  51: `DEFDBL`
-- **[KDT FY *i*]** (DEFDBL, goldfish pass 1), the case's statements:
-  10: `A#=1/3:WV#=A`, reads A
-  20: `DEFINT A:DEFDBL A-:A=1.7:WV#=A`, reads A
-  21: `DEFINT A-Z:DEFDBL A-C,Z-A:B=1/3:WV#=B`, reads B
+## How it was measured
 
-**Controls** ([`kdeftype_controls.py`](../../probes/basic/spec/kdeftype_controls.py)): each changes ONE law of the interpreter and runs over the reference's cases; every rule has at least one of its own: “a list stands only if ALL of it is good” is FALSE on 1 of the 5 cases R-DBL-LIST selects (e.g. KDT FY 21); “a suffixed name is a variable apart from the unsuffixed one” is FALSE on 1 of the 1 cases R-DBL-NAME selects (e.g. KDT FY 10); “with no DEF an unsuffixed name is single” is FALSE on 1 of the 3 cases R-DBL-STORE selects (e.g. KDT FX 0); “the type byte FOLLOWS the name -- zerobas's order” is FALSE on 6 of the 6 cases R-DBL-ENTRY selects (e.g. KDT FX 0).
+> **Spec:** DRAFT 1 (2026-11-25)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/defdbl_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/defdbl_rules.py --write` -->
@@ -142,36 +111,23 @@ case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] A `DEF` inside a running `DEF FN` body; `ERASE` after a `DEF` change.
-
-## What we found, and how
-
-- **The spec run (2026-11-25, D-KWSPEC) agreed on every value and error, and found the
-  entry layout**: the type byte sat after the name on zerobas, until December 2026 (D-VARLAYOUT;
-  [variables](../concepts/variables.md)). It also pinned
-  what the page had only said: an integer is cut towards zero (-1.7 -> -1, 2.5 -> 2), a list is
-  applied item by item (`DEFINT A,5` and `DEFINT AB` leave A an integer), and an assignment
-  makes its variable before the value is checked.
-- **`DEFDBL` arrived on 2026-07-12** with the other `DEF` statements.
-- **`DEFDBL` had no keyword entry of its own** until 2026-08-19 (D-DEFTYPETOK);
-  it was stored as `DEF` plus the letters `DBL`. It is now one token, as on
-  the reference.
-- **A malformed item could run its tail as a statement** (fixed 2026-08-31,
-  D-DEFCORNER, for all four `DEF` statements — see [`DEFINT`](DEFINT.md)).
-- **The range test needs a value only double precision can hold** (2026-09-14,
-  D-KWBATCH6). `1.5` is exact in single precision too, so it could not show
-  that a letter had really become double; `1/3`, with its fourteen digits, can.
-
-## Where it lives
-
-The same code as `DEFINT`: `ex_deftype` in [basic/usr.asm](../../basic/usr.asm).
-
-## Tests that cover it
-
-- `make float-acceptance` — `DEFDBL A:A=1/3` and the redeclaration row, among
-  the shared type rules.
-- `make kwsweep` — the single-letter and range rows, and the error rows
-  `DEFDBL 5` and `DEFDBL A-` (2).
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/kdeftype.py`](../../probes/basic/spec/kdeftype.py), on the shared
+RAM-record harness, typed as two programs: FX (the first run's cases) and FY (goldfish pass 1's). Each case is a line
+run from a fresh `CLEAR`, with `ON ERROR` and `RESUME NEXT` so a statement after an error still runs; the record keeps
+the first and the last error, the type byte before each named variable (`PEEK(VARPTR(v)-3)`; VARPTR refuses a variable
+that does not exist, recorded as "none"), a number the case leaves in `WV#` -- which starts at -77, so a value the case
+never wrote shows -- and the case's own index, set at the end of its line, so a line the machine refused when it was
+typed (the first run lost one that way) cannot pass for its predecessor. Every probe variable carries a suffix, so a
+case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](../../evidence/KDT_run1.out)
+(2026-11-25).
+- **[KDT FX *i*]** (DEFDBL), the case's statements:
+  0: `A=1/3:WV#=A`, reads A
+  1: `DEFSNG A:DEFDBL A:A=1/3:WV#=A`, reads A
+  2: `DEFINT A-Z:DEFDBL A-Z:B=1.7:WV#=B`, reads B
+  51: `DEFDBL`
+- **[KDT FY *i*]** (DEFDBL, goldfish pass 1), the case's statements:
+  10: `A#=1/3:WV#=A`, reads A
+  20: `DEFINT A:DEFDBL A-:A=1.7:WV#=A`, reads A
+  21: `DEFINT A-Z:DEFDBL A-C,Z-A:B=1/3:WV#=B`, reads B

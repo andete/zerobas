@@ -12,8 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 `CVD(s$)` takes the first eight bytes of a string and returns the
 double-precision number they hold. It is the reading half of
-[`MKD$`](MKD$.md): `CVD(MKD$(x))` is `x`, all fourteen digits. It is a Disk
-BASIC function, so the reference is the National CF-3300; zerobas gives the same values, and differs in an error code (below). It shares its
+[`MKD$`](MKD$.md): `CVD(MKD$(x))` is `x`, all fourteen digits. It is a function of Disk BASIC. It shares its
 rules with [`CVI`](CVI.md) and [`CVS`](CVS.md).
 
 ## Syntax
@@ -32,8 +31,8 @@ One argument, always.
   including the four bytes of an `MKS$`: `CVD(MKS$(1.5))` is error 5, not a
   number read out of whatever follows.
 - **A number instead of a string** (`CVD(5)`) is `Type mismatch` (error 13).
-- **Without a disk system** (a diskless MSX such as the VG-8020) `CVD` is
-  `Illegal function call` (error 5). A diskless zerobas gives error 5 too, except for a wrong-type argument: `CVD(5)` is 13 there (below).
+- **On a machine without a disk ROM** `CVD` is
+  `Illegal function call` (error 5). 
 
 | you write | you get |
 |---|---|
@@ -64,63 +63,39 @@ RUN
 Error 5
 ```
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_cvd.out`](../../evidence/kwdoc_cvd.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_cvd.out)).
 
 ## Differences from the reference
 
-No rule on this page fails here.
+None known.
 
-`CVD` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 5 checks of `CVD` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 5 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 50 cases measured on the National CF-3300 (Disk BASIC, the reference) against zerobas's
-> disk build, and on the Philips VG-8020 (no Disk BASIC) against its diskless one, by typed BASIC
-> ([`kmkcv.py`](../../probes/basic/spec/kmkcv.py)); every rule is executable and every recorded output is read by one.
-> Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
+`fn_cvd` in [basic/expr.asm](../../basic/expr.asm) offers the string to the disk ROM through the hook H.CVD; without a disk ROM that is error 5. The work is in
+[disk/kernel-rdblk.asm](../../disk/kernel-rdblk.asm), shared with `CVI` and `CVS`.
 
-Reference: the National CF-3300's Disk BASIC, against zerobas on the disk machine
-(`zerobas_MSX1_EU_DISK`); and, for the diskless rules, the Philips VG-8020's MSX BASIC against zerobas
-on the diskless machine (`zerobas_MSX1_EU`).
+The tests are `make kwsweep nodisk-acceptance kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/cvd_rules.py`](../../probes/basic/spec/cvd_rules.py), model in
-[`kmkcv_model.py`](../../probes/basic/spec/kmkcv_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the reference's run (the CF-3300's for the
-  KMC D* cases, the VG-8020's for the others).
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- With a FIELD buffer, LSET / RSET and a random file (the disk region's).
+- Strings longer than 9 bytes; a string from a FIELD variable.
+- A CV result stored in an integer or single variable (`R%=CVS(...)`).
 
-**Evidence.** One probe, [`probes/basic/spec/kmkcv.py`](../../probes/basic/spec/kmkcv.py) (the conversion region's
-second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR type readout of
-[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines of each pair -- the disk pair each booted
-with a copy of `disk/test720.dsk` in drive A; run file [`evidence/KMC_run1.out`](../../evidence/KMC_run1.out)
-(2026-11-24; zerobas's side on that day's builds). Before every case `S$` is `""`, `R` -12345 and the USR type cell
-255, so an error, which assigns nothing, cannot read as a result; the record holds the error, R's 8 bytes, `S$`'s
-length and first 8 bytes, and (for the `USR` forms) the result's type and own bytes.
-- **[KMC DMK *i*]** / **[KMC MK *i*]**: `S$=MKI$(N)`-style calls of MKI$, MKS$ and MKD$ over the numbers
-  I:0, I:1, I:-1, I:255, I:256, I:12345, I:32767, I:-32768, S:0, S:1, S:-1, S:.5, S:2.5, S:-2.5, S:1.5, S:-1.5, S:32767.9, S:-32768.9, S:32768, S:1E10, S:1.23456, S:1E-64, D:0, D:1, D:-1, D:2.5, D:-2.5, D:1.2345678901234, D:-1.2345678901234, D:1.2345650000001, D:32767.5, D:-32768.5, D:1D20, D:9.999995D62, D:1.2345678D-10 (I integer, S single, D double; each READ into
-  `N%` / `N!` / `N#` and its own bytes recorded first) -- with and without Disk BASIC.
-- **[KMC DCV *i*]** / **[KMC CV *i*]**: `R=CVx(S$)` and `Q=USR(CVx(S$))` of CVI, CVS and CVD over 17 strings built
-  with `CHR$` from DATA bytes: lengths 0 to 9, canonical integers, singles and doubles, a zero exponent byte with
-  digits, `&H80` with digits, a non-BCD nibble -- with and without Disk BASIC.
-- **[KMC DFX *i*]** / **[KMC FX *i*]**: fixed statements (`FX` in the probe): a wrong-type argument, the result
-  assigned to the wrong type, `1/0`, no argument, an extra one, no `)`, no parenthesis; the forms `F (5)`, `7`,
-  `2.5`, `1/3`, `&H8000`, `40000`; an 8-byte string expression, `MID$`, and each round trip `CVx(MKx$(...))`.
-- **[KMC DFY *i*]** / **[KMC FY *i*]** (goldfish pass 1, 2026-11-24): `MKI$(-32769)`, `MKI$(-1E10)`, `MKI$(-32768.9999#)`; `MKS$` of the exact ties `1.234565#` / `-1.234565#` and of `9.9999949999999D62`; `MID$` into CVS and CVD; `CVx(CHR$(1/0))`; `S$` holding "XY" before a failing `S$=...`; `CVI(MKI$(-12346))`; CVD of three non-canonical doubles.
+## How it was measured
 
-**Controls** ([`kmkcv_controls.py`](../../probes/basic/spec/kmkcv_controls.py)): each is a rival rule run over the
-reference's cases: “a short string padded with zero bytes (no error)” is FALSE on 14 of the 20 cases R-CVD-BYTES selects (e.g. KMC DCV 34); “exactly 8 bytes required” is FALSE on 1 of the 20 cases R-CVD-BYTES selects (e.g. KMC DCV 49); “without Disk BASIC the argument's type checked first (13)” is FALSE on 1 of the 25 cases R-CVD-NODISK selects (e.g. KMC FX 53).
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the National CF-3300, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/cvd_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/cvd_rules.py --write` -->
@@ -156,45 +131,22 @@ reference's cases: “a short string padded with zero bytes (no error)” is FAL
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] Which work-area cells the call writes (the RAM-usage rung).
-- [A] With a FIELD buffer, LSET / RSET and a random file (the disk region's).
-- [A] Strings longer than 9 bytes; a string from a FIELD variable.
-- [A] The error set's closure: an Out of string space (14) with string space full before `S$=MK*$(x)` is not tried.
-- [A] A CV result stored in an integer or single variable (`R%=CVS(...)`).
-
-## What we found, and how
-
-- **The spec probe** (D-KWSPEC, 2026-11-24): CVD takes the first 8 bytes of a string of at least 8, as they are; shorter is error 5. Without Disk BASIC every call whose argument computes is error 5, a wrong-type argument included. zerobas agrees on every value; its differences are error codes (below).
-- **`CVD` was not a keyword at all** (fixed 2026-09-03, D-MKSD), like the
-  rest of the floating-point family. It was added sharing `CVI`'s code, so it
-  inherited `CVI`'s already corrected error order. Two deliberately broken
-  builds showed what the tests must hold: with the length check weakened,
-  `CVD(MKS$(1.5))` read eight bytes out of a four-byte string and answered
-  a number; with the result typed as single, only `CVD(MKD$(1/3))` noticed,
-  because 1.5 and 7 fit in six digits anyway
-  ([spec-basic-mksd.md](../spec-basic-mksd.md) §5).
-- **For a while `CVD` had a single scoring row** (counted 2026-09-13): no
-  suite but the keyword sweep ever ran it. A round trip of .1, a fraction
-  with no exact binary form, was added the same day (D-KWBREADTH).
-- **A diskless zerobas answered `CVD`** where a diskless MSX refuses (fixed
-  2026-09-03, D-MKHOOK), and the conversion moved into the disk ROM on
-  2026-09-17 (D-CVMOVE)
-  ([disk-code-home.md](../disk/disk-code-home.md) §3).
-
-## Where it lives
-
-- Main ROM: `fn_cvd` / `fn_cv` in [basic/expr.asm](../../basic/expr.asm)
-  check the argument's length and type, and offer it to the disk ROM
-  through the `CVD` hook; an unclaimed hook is error 5.
-- Disk ROM: `hk_cv` in [disk/kernel.asm](../../disk/kernel.asm), shared with
-  `CVI` and `CVS`.
-
-## Tests that cover it
-
-- `make kwsweep` — the round trips of 1 and .1, and the error rows for
-  {2, 5, 13}, against the CF-3300.
-- `make nodisk-acceptance` — error 5 on a diskless machine.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/kmkcv.py`](../../probes/basic/spec/kmkcv.py) (the conversion region's
+second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR type readout of
+[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines of each pair -- the disk pair each booted
+with a copy of `disk/test720.dsk` in drive A; run file [`evidence/KMC_run1.out`](../../evidence/KMC_run1.out)
+(2026-11-24; zerobas's side on that day's builds). Before every case `S$` is `""`, `R` -12345 and the USR type cell
+255, so an error, which assigns nothing, cannot read as a result; the record holds the error, R's 8 bytes, `S$`'s
+length and first 8 bytes, and (for the `USR` forms) the result's type and own bytes.
+- **[KMC DMK *i*]** / **[KMC MK *i*]**: `S$=MKI$(N)`-style calls of MKI$, MKS$ and MKD$ over the numbers
+  I:0, I:1, I:-1, I:255, I:256, I:12345, I:32767, I:-32768, S:0, S:1, S:-1, S:.5, S:2.5, S:-2.5, S:1.5, S:-1.5, S:32767.9, S:-32768.9, S:32768, S:1E10, S:1.23456, S:1E-64, D:0, D:1, D:-1, D:2.5, D:-2.5, D:1.2345678901234, D:-1.2345678901234, D:1.2345650000001, D:32767.5, D:-32768.5, D:1D20, D:9.999995D62, D:1.2345678D-10 (I integer, S single, D double; each READ into
+  `N%` / `N!` / `N#` and its own bytes recorded first) -- with and without Disk BASIC.
+- **[KMC DCV *i*]** / **[KMC CV *i*]**: `R=CVx(S$)` and `Q=USR(CVx(S$))` of CVI, CVS and CVD over 17 strings built
+  with `CHR$` from DATA bytes: lengths 0 to 9, canonical integers, singles and doubles, a zero exponent byte with
+  digits, `&H80` with digits, a non-BCD nibble -- with and without Disk BASIC.
+- **[KMC DFX *i*]** / **[KMC FX *i*]**: fixed statements (`FX` in the probe): a wrong-type argument, the result
+  assigned to the wrong type, `1/0`, no argument, an extra one, no `)`, no parenthesis; the forms `F (5)`, `7`,
+  `2.5`, `1/3`, `&H8000`, `40000`; an 8-byte string expression, `MID$`, and each round trip `CVx(MKx$(...))`.
+- **[KMC DFY *i*]** / **[KMC FY *i*]** (goldfish pass 1, 2026-11-24): `MKI$(-32769)`, `MKI$(-1E10)`, `MKI$(-32768.9999#)`; `MKS$` of the exact ties `1.234565#` / `-1.234565#` and of `9.9999949999999D62`; `MID$` into CVS and CVD; `CVx(CHR$(1/0))`; `S$` holding "XY" before a failing `S$=...`; `CVI(MKI$(-12346))`; CVD of three non-canonical doubles.

@@ -10,11 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`WAIT port,mask[,xor]` reads an I/O port over and over until the byte it
-reads, XORed with `xor` and ANDed with `mask`, is not zero. Then the program
-carries on. It is how a BASIC program blocks on a hardware signal. zerobas
-does the same test as the Philips VG-8020 and checks its arguments the same
-way.
+`WAIT port,mask[,xor]` reads an I/O port over and over until the byte it reads, XORed with `xor` and ANDed with `mask`,
+is not zero. Then the program carries on. It is how a BASIC program blocks on a hardware signal.
 
 ## Syntax
 
@@ -30,12 +27,9 @@ WAIT <port>,<mask>[,<xor>]
   zero; otherwise read the port again. With no `xor`, `WAIT` waits for any of
   the `mask` bits to be 1; an `xor` turns the test round for its bits, so they
   are waited for to be 0.
-- **A mask of 0 never returns**, on the reference too. That is what the
-  statement means, not a fault. Pick a mask the port can satisfy.
+- **A mask of 0 never returns.** Pick a mask the port can satisfy.
 - **The canonical use** is waiting for the next video frame:
-  `WAIT &H99,128` (bit 7 of the video chip's status port). It returns on the
-  VG-8020 and on zerobas; the page's example does not use it, because reading
-  that port also clears the flag the system's own interrupt reads.
+  `WAIT &H99,128` (bit 7 of the video chip's status port). Reading that port also clears the flag the system's own interrupt reads.
 - **The port goes through the address rule** (−32768 to 65535), as for
   [`OUT`](OUT.md); `WAIT 256*256,1` is `Overflow` (error 6).
 - **The mask and the xor are bytes, 0 to 255:** `WAIT 1,256` and
@@ -55,8 +49,7 @@ WAIT <port>,<mask>[,<xor>]
 | `WAIT` | error 24, `Missing operand` |
 | `WAIT 1` | error 2, `Syntax error` |
 
-The whole set of errors `WAIT` can raise is {2, 5, 6, 13, 24}, the same on both
-machines.
+The errors of `WAIT` are 2, 5, 6, 13 and 24.
 
 ## Example
 
@@ -80,43 +73,17 @@ Error 5
 Error 13
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_wait.out`](../../evidence/kwdoc_wait.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_wait.out)).
 
 ## Differences from the reference
 
 None known.
 
-A `WAIT` takes the same amount of free memory on both machines.
+A It takes as much memory as on the original machine.
 
-## What we found, and how
+## In zerobas
 
-- **`WAIT` was missing** (added 2026-09-07, D-WAIT). It was the last MSX1
-  main-ROM statement zerobas did not have: `wait 0,0` was stored as a variable
-  named `WAIT`. The test rows were built to finish, including the frame wait
-  above, which is the one that proves `WAIT` really loops rather than falling
-  straight through
-  ([`wait_probe.py`](../../evidence/wait_probe.py)).
-- **A mask over 255 hung the machine** (fixed 2026-09-28, D-WAITMASK). The
-  mask was read with the address rule and cut to its low byte, so
-  `WAIT 1,256` waited on a mask of 0 — for ever — where the VG-8020 stops with
-  error 5. `WAIT 1,1,256` was likewise accepted. Both are byte arguments now,
-  the same repair [`OUT`](OUT.md) had received three weeks earlier.
-- **The third operand needed its own row.** A `WAIT` that read the `xor` and
-  then ignored it would spin for ever on exactly the inputs the row uses
-  (`WAIT &HA8,&H0F,&H0F`, against a port reading 240 on both machines), so the
-  row only finishes if the `xor` is really applied.
-
-## Where it lives
-
-`ex_wait` in [basic/vdpio.asm](../../basic/vdpio.asm), beside `ex_out`, whose
+`ex_wait` in [basic/str-engine.asm](../../basic/str-engine.asm), beside `ex_out` ([basic/vdpio.asm](../../basic/vdpio.asm)), whose
 argument checks it shares. The wait itself is a six-byte loop.
 
-## Tests that cover it
-
-- `make intarg-acceptance` — the argument ranges; every row there stops in
-  the parse, before any waiting.
-- `make kwsweep` — a two-argument row, a three-argument row and the error rows
-  for {2, 5, 6, 13, 24}.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make intarg-acceptance kwsweep kwram`.

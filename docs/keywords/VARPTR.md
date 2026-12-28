@@ -10,13 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`VARPTR(variable)` returns the address in memory where a variable's value is
-stored; `VARPTR(#n)` returns the address of file channel n's control block.
-Programs use it to hand data to machine code or to `PEEK` at a value's bytes.
-The addresses themselves differ between zerobas and the Philips VG-8020 —
-the two machines lay out memory differently — but everything a program can
-work out *from* them agrees: the size of each entry, the distance between
-array elements and between channel blocks, and what sits at the address.
+`VARPTR(variable)` returns the address in memory where a variable's value is stored; `VARPTR(#n)` returns the address of
+file channel n's control block. Programs use it to hand data to machine code or to `PEEK` at a value's bytes.
 
 ## Syntax
 
@@ -59,8 +54,6 @@ VARPTR(#<channel number>)
 | `VARPTR(#"A")` | error 13, `Type mismatch` |
 | `VARPTR(5)`, `VARPTR()`, `VARPTR(A,B)`, `VARPTR`, `VARPTR(#)` | error 2, `Syntax error` |
 
-Both machines raise the same errors here.
-
 ## Example
 
 ```
@@ -86,18 +79,11 @@ Error 52
 
 Line 30 creates `Q`, which moves the array `Z` up by 11 bytes.
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_varptr.out`](../../evidence/kwdoc_varptr.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_varptr.out)).
 
 ## Differences from the reference
 
-It is in the file-channel form (D-FCBSHAPE, [spec-fcbshape.md](../spec-fcbshape.md)):
-
-- **The position byte of a file being read does not move.** On the CF-3300,
-  `PEEK(VARPTR(#n)+6)` counts along as a disk file is read (EOF even moves it
-  one ahead); here it stays 0. Not built: it would cost a write on every byte
-  read, for a value only a `PEEK` can see.
+- **The position byte of a file being read does not move.** On the CF-3300 `PEEK(VARPTR(#n)+6)` counts along as a disk file is read; here it stays 0.
 
 ## Related concepts
 
@@ -106,52 +92,10 @@ It is in the file-channel form (D-FCBSHAPE, [spec-fcbshape.md](../spec-fcbshape.
 - [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
 - [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
-## What we found, and how
-
-- **Channel 0 had no block, and the blocks sat the other way round** (fixed
-  2026-10-10, D-FCBSHAPE). Both references keep a block for channel 0 — the
-  one `LOAD` and `SAVE` use — at every `MAXFILES`, `0` included, and put the
-  2-byte pointer table *below* the blocks, so the top block stays put as
-  `MAXFILES` grows and `VARPTR(#1)` moves by 265
-  ([`fcb0_run.out`](../../evidence/fcb0_run.out)). zerobas now does both:
-  `VARPTR(#0)` is an address, and every program has 267 bytes less `FRE(0)`,
-  as on the references.
-- **Array elements and strings were added in July** (`VARPTR(A$)` fixed
-  2026-07-17; array elements 2026-07-18). A missing flag in the element form
-  was caught two days later: every test had used a literal subscript, which
-  hid it ([spec-basic-varptr-array-element.md](../spec-basic-varptr-array-element.md)).
-- **An unset variable got an address** (fixed 2026-08-19, D-VPTRDOM). zerobas
-  created the variable; both references raise error 5.
-- **Malformed calls completed silently** (fixed 2026-08-26, D-EVFERR).
-  `A=VARPTR` and `A=VARPTR(` gave no error; and `A=VARPTR(B` with `B` unset
-  was error 5 where the references say 2, because the references look a
-  simple variable up only after the closing parenthesis
-  ([spec-basic-evferr.md](../spec-basic-evferr.md)).
-- **The test once measured itself.** A sweep row first read −3 instead of 8 on
-  both machines: splitting it to fit a line created a variable between the two
-  readings and moved the array. The example's line 30 shows the same effect on
-  purpose.
-- **`VARPTR(#n)` did not exist** (added 2026-09-30, D-VARPTRCH). Both
-  references answer the channel block's address, and agreeing on it needed
-  zerobas's channel storage re-laid in the references' 265-byte shape first —
-  Joost ruled on 2026-09-29 that the form be built with that re-layout, not
-  on its own. The header bytes at +0, +4 and +6 have been written by `OPEN`
-  since 2026-10-08 (D-FCBHDR).
-
-## Where it lives
+## In zerobas
 
 `ev_f_varptr` in [basic/expr.asm](../../basic/expr.asm) for variables;
 `varptr_chan` in the same file for `#n`, using the channel check the file
 functions share.
 
-## Tests that cover it
-
-- `make array-acceptance` — the element form, string descriptors, and the
-  auto-dimension and subscript errors.
-- `make lvfix-acceptance` — the unset-variable error.
-- `make fcbhdr-acceptance` — the channel header bytes after `OPEN`.
-- `make fcb0-acceptance` — `VARPTR(#0)`, the 265-byte stride, how far
-  `VARPTR(#1)` moves when `MAXFILES` grows, and what a channel costs.
-- `make kwsweep` — the element-stride row, the channel-stride row and the
-  error rows for both forms.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make array-acceptance lvfix-acceptance fcbhdr-acceptance fcb0-acceptance kwsweep kwram`.

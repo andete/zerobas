@@ -6,16 +6,13 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CHR$` — the character with a given code
 
-> **Goldfish pass 1 (test writer) 2026-11-24:** 5 findings, 3 measured, 1 moved to open.
 >
 > **Compared with the real machines:** no difference known.
 
 ## Summary
 
-`CHR$(n)` returns a one-character string whose character code is `n`, 0 to 255.
-It is the inverse of `ASC`: `ASC(CHR$(n)) = n`.
-zerobas behaves exactly like the Philips VG-8020 for every case we have
-measured, errors included.
+`CHR$(n)` returns a one-character string whose character code is `n`, 0 to 255. It is the inverse of `ASC`:
+`ASC(CHR$(n)) = n`.
 
 ## Syntax
 
@@ -40,8 +37,7 @@ One argument, always. There are no optional forms.
 - **No argument, or two** (`CHR$()`, `CHR$(65,1)`) is `Syntax error` (error 2).
 - **Spaces are allowed** before the parenthesis, after it and around the argument: `CHR$ (65)`, `CHR$( 65)`
   and `CHR$( 65 )` are `"A"`.
-- **The one-character result needs string space**: with the string space full (`FRE("")` 0), `CHR$(65)` is
-  `Out of string space` (error 14) on both machines; one free byte is enough.
+- **The one-character result needs string space**: with the string space full (`FRE("")` 0), `CHR$(65)` is `Out of string space` (error 14); one free byte is enough.
 - **The result is a string**, so `A=CHR$(65)` is `Type mismatch`.
 - **Every code is a real character**, 0 and 255 included: `LEN(CHR$(0))` is 1.
   What *printing* a control character does (`CHR$(7)` beeps, `CHR$(12)` clears
@@ -57,9 +53,6 @@ One argument, always. There are no optional forms.
 | `CHR$(32768)`, `CHR$(-32769)` | error 6, `Overflow` |
 | `CHR$("A")` | error 13, `Type mismatch` |
 | `CHR$()`, `CHR$(65,1)` | error 2, `Syntax error` |
-
-The whole set of errors `CHR$` can raise is {2, 5, 6, 13}, plus 14 (`Out of string space`) when the string
-space is full (R-CHR-ROOM), the same on both machines.
 
 ## Example
 
@@ -77,60 +70,44 @@ ABCDE
 Error 5
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_chr_s.out`](../../evidence/kwdoc_chr_s.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_chr_s.out)).
 
 ## Differences from the reference
 
 None known.
 
-`CHR$` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 6 checks of `CHR$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 6 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 43 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kstr.py`](../../probes/basic/spec/kstr.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+`fn_chr` in [basic/str-engine.asm](../../basic/str-engine.asm); the
+argument check is the shared `get_byte_arg` in
+[basic/interp.asm](../../basic/interp.asm), which `LEFT$`, `RIGHT$`, `MID$`,
+`STRING$` and `SPACE$` use too.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make str-domain-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/chr_s_rules.py`](../../probes/basic/spec/chr_s_rules.py), model in
-[`kstr_model.py`](../../probes/basic/spec/kstr_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
+- The argument as an integer or single VARIABLE at the range edges: the matrix passes doubles; `65%`, `&H41` and `65.9!` were measured at one value only.
 
-**Evidence.** One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
-second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
--12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
-variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
-first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
-8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
-read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
-pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
-- **[KST NUM CHR$ N*n*]**: `R$=CHR$(N)`, `N` a double variable holding *n*: -1E10, -70000, -32769, -32768.5, -32768, -32767, -1, -.9, -.1, 0, .1, .9, 1, 1.5, 2, 3, 4, 5, 6, 254, 255, 255.9, 256, 32767, 32767.9, 32768, 70000, 1E10.
-- **[KST FR *i*]**: a fixed statement after `CLEAR 200` with exactly *k* bytes of string space left free: a filler `X$` of `FRE("")`-*k* spaces is made first, `R` records `FRE("")` just before the statement (the check requires it to be *k*), `R$` holds its one-character `CHR$(250)`, `S$` = `"ABCDE"`; the list is `FR` in the probe.
-- **[KST FX *i*]**: a fixed statement, `S$` = `"ABCDE"`, `T$` = `"CD"` (both in string space); the list, with what
-  each one separates, is `FX` in the probe.
+## How it was measured
 
-**Controls** ([`kstr_controls.py`](../../probes/basic/spec/kstr_controls.py)): rounding in place of truncation is FALSE on 6 of the 28 matrix cases; `INT` in place of truncation on 3; a one-character result that needs no room on 1 of the 2 FR cases.
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/chr_s_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/chr_s_rules.py --write` -->
@@ -153,54 +130,19 @@ pass 1 the length and the sum only, which a keyword that reordered a source's by
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
-- [A] The sources kept (R-CHR-KEEP) are compared by their digest -- length, first and last byte, the sum and the sum of position x byte -- not byte for byte, and not by where they lie: a string's address is not kept by BASIC itself (garbage collection moves strings), so it is not a rule.
-- [A] The argument as an integer or single VARIABLE at the range edges: the matrix passes doubles; `65%`, `&H41` and `65.9!` were measured at one value only.
-- [A] What PRINTING a control character does is the screen's, not `CHR$`'s (the details), and is not measured here.
-
-## What we found, and how
-
-- **Out-of-range codes used to be accepted silently** (fixed 2026-07-28,
-  D-MISS-2). zerobas took the low byte of the argument, so `CHR$(256)` was
-  character 0 and `CHR$(-1)` was character 255, where the VG-8020 raises
-  error 5 or 6. This had been written down as a deliberate leniency; measuring
-  it showed it was a wrong answer. The two-check rule above, and its exact
-  boundaries (−32768 is error 5, not 6), come from that measurement:
-  [spec-basic-str-domain.md](../spec-basic-str-domain.md).
-- **`CHR$ (65)` with a space was a syntax error** (fixed 2026-09-09,
-  D-FNSPACE). Both reference machines accept a space between a function name
-  and its parenthesis.
-- **`CHR$()` returned garbage** (fixed 2026-07-13, D-F2-3); it is now
-  `Syntax error`, as on the reference.
-- **Deep nesting crashed.** `LEN(CHR$(ASC(…)))` twelve levels deep crashed
-  zerobas, while the references go 32 deep (fixed 2026-09-12, D-SPMERGE, which
-  merged two stacks).
-- **The tests had a blind spot.** `CHR$` shares its string-building code with
-  other functions, and a deliberately broken build showed no `CHR$` test
-  noticed (2026-08-28, D-NGRAM4). Rows were added; a broken `CHR$` now fails
-  the gates.
-
-### Related, but not about `CHR$`
-
-`PRINT CHR$(27);"Y";` followed by two more characters is an escape sequence
-that moves the cursor. The VG-8020 then carries on printing; zerobas's screen
-driver leaves the rest of the line invisible. That is a screen-driver
-difference, filed as a TIER 6 item in [TODO.md](../../TODO.md).
-
-## Where it lives
-
-`fn_chr` in [basic/str-engine.asm](../../basic/str-engine.asm); the
-argument check is the shared `get_byte_arg` in
-[basic/interp.asm](../../basic/interp.asm), which `LEFT$`, `RIGHT$`, `MID$`,
-`STRING$` and `SPACE$` use too.
-
-## Tests that cover it
-
-- `make str-domain-acceptance` — the range and truncation rules.
-- `make kwsweep` — the everyday row (`CHR$(65)`), the error rows for
-  {2, 5, 6, 13}, and the deliberately-broken-build check.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
+second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
+day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+-12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
+variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
+first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
+8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
+read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
+pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
+- **[KST NUM CHR$ N*n*]**: `R$=CHR$(N)`, `N` a double variable holding *n*: -1E10, -70000, -32769, -32768.5, -32768, -32767, -1, -.9, -.1, 0, .1, .9, 1, 1.5, 2, 3, 4, 5, 6, 254, 255, 255.9, 256, 32767, 32767.9, 32768, 70000, 1E10.
+- **[KST FR *i*]**: a fixed statement after `CLEAR 200` with exactly *k* bytes of string space left free: a filler `X$` of `FRE("")`-*k* spaces is made first, `R` records `FRE("")` just before the statement (the check requires it to be *k*), `R$` holds its one-character `CHR$(250)`, `S$` = `"ABCDE"`; the list is `FR` in the probe.
+- **[KST FX *i*]**: a fixed statement, `S$` = `"ABCDE"`, `T$` = `"CD"` (both in string space); the list, with what
+  each one separates, is `FX` in the probe.

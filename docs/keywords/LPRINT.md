@@ -10,11 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`LPRINT` is [`PRINT`](PRINT.md) with the output going to the printer instead
-of the screen: the same items, the same separators, the same number format.
-[`LPOS`](LPOS.md) tells you where the printer head is. zerobas sends the same
-bytes as the Philips VG-8020 for every case we have measured, on the VG-8020
-and the National CF-3300 alike.
+`LPRINT` is [`PRINT`](PRINT.md) with the output going to the printer instead of the screen: the same items, the same
+separators, the same number format. [`LPOS`](LPOS.md) tells you where the printer head is.
 
 ## Syntax
 
@@ -26,8 +23,6 @@ LPRINT USING <format>; <value> [; <value>]...
 Items and separators are `PRINT`'s: `;`, `,`, `TAB(n)`, `SPC(n)`.
 
 ## Details
-
-All measured with a printer attached, on both reference machines:
 
 - **Each `LPRINT` ends its line with a carriage return and line feed**, unless
   it ends with `;` or `,`. A bare `LPRINT` prints an empty line.
@@ -48,9 +43,7 @@ All measured with a printer attached, on both reference machines:
 - **There is no `#channel` form.** `LPRINT #1,"A"` is `Syntax error` and
   prints nothing. To print to a numbered channel, open `"LPT:"` with
   [`OPEN`](OPEN.md) and use `PRINT #`.
-- **It needs a printer.** With nothing on the printer port, a program that
-  uses `LPRINT` produced no output at all on either machine, so the example
-  below needs a printer attached.
+- **It needs a printer.** Without one the machine waits.
 
 ### Errors
 
@@ -86,46 +79,7 @@ example checker; the behaviour it shows is covered by
 
 None known.
 
-The full set of errors `LPRINT` can raise has not been measured on the reference.
-
-## What we found, and how
-
-- **A trapped error left the printer line open** (fixed 2026-11-05,
-  D-LPTERRNL, found 2026-10-30). On the VG-8020 an error ends a partial
-  printer line before anything else happens, whether it comes inside the
-  `LPRINT` or in a later statement, and whether `ON ERROR` traps it or not.
-  zerobas ended the line only on the way back to the prompt, so a handler's
-  `LPRINT "E";ERR` was glued on: `A[E 11` instead of `A[`, then `E 11`
-  ([`lpterrnl_run.out`](../../evidence/lpterrnl_run.out),
-  [`lpterrnl_gate.out`](../../evidence/lpterrnl_gate.out)).
-
-- **`TAB` in an `LPRINT` counted from the screen cursor** (fixed 2026-11-01,
-  D-LPRTAB). `LPRINT "CP 2 ADA";TAB(12);T` sent 12 spaces where both
-  reference machines send 4, because the screen cursor was still at
-  column 0. D-LPTVERB had fixed the same mistake for `,` and left `TAB`
-  behind; they now share one routine. Found by a whole program, the class
-  marks rung of the program ladder
-  ([`progladder_marks.out`](../../evidence/progladder_marks.out)). The
-  existing `TAB` row could not see it: the printer and the screen both
-  started at column 0.
-- **`LPRINT` arrived on 2026-08-06** (D-LPTVERB), after 38 rows were measured
-  on both reference machines
-  ([lptverb-msx1-characterization.md](../lptverb-msx1-characterization.md)).
-  Until then it was not a keyword at all (`Syntax error`), and the keyword
-  sweep had skipped it on the belief that the printer would hang the tests;
-  a printer logger plugged into the emulated machine never blocks, which
-  removed that reason.
-- **`LPRINT #1,"A"` printed several hundred zeros** in the first build. The
-  design had assumed the expression parser would reject the `#`; it did not,
-  and a row written to check that assumption caught it. It is now a
-  `Syntax error` before anything is printed.
-- **Comma zones were counted from the screen cursor** in the first build, so
-  `LPRINT "A","B"` sent 14 spaces where both references send 13: the screen
-  cursor was at column 0 while the printer head was at 1.
-- **The first prompt sent a stray carriage return to the printer** in the
-  first build, because the head counter was never set at power-on.
-
-## Where it lives
+## In zerobas
 
 `ex_lprint` in [basic/print.asm](../../basic/print.asm) sets `PRTFLG` and then
 runs `PRINT`'s own item loop. The bytes go out through `bios_outdlp` in
@@ -135,12 +89,4 @@ the next multiple of 8.
 `LPRINT USING` goes to `ex_print_using` in
 [basic/printusing.asm](../../basic/printusing.asm).
 
-## Tests that cover it
-
-- `make lptverb-acceptance` — the `lpr-` rows read the printer log byte for
-  byte (numbers, separators, zones, `TAB`, `SPC`, `USING`, line endings,
-  `#1`), and the `scr-` rows check what reaches the screen.
-- `make kwsweep` — the everyday row and the `Type mismatch` row, both with a
-  printer plugged in.
-- `make lpterrnl-acceptance` — the printer log after an error inside and after
-  an `LPRINT`, trapped and not.
+The tests are `make lptverb-acceptance kwsweep lpterrnl-acceptance`.

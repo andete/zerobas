@@ -10,13 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`PSET (x,y),c` sets the pixel at `(x,y)` to colour `c` on a graphics screen
-(SCREEN 2 or SCREEN 3). Leave the colour out and the current foreground colour
-is used. It is the basic drawing statement; [`PRESET`](PRESET.md) is its twin
-with a different default colour, and [`POINT`](POINT.md) reads a pixel back.
-zerobas draws the same bytes into video memory as the Philips VG-8020,
-colour clash included, and raises the same errors in every case we have
-measured.
+`PSET (x,y),c` sets the pixel at `(x,y)` to colour `c` on a graphics screen (SCREEN 2 or SCREEN 3). Leave the colour out
+and the current foreground colour is used. It is the basic drawing statement; [`PRESET`](PRESET.md) is its twin with a
+different default colour, and [`POINT`](POINT.md) reads a pixel back.
 
 ## Syntax
 
@@ -33,8 +29,7 @@ graphics statement used.
 - **The colour clash is real, and reproduced.** SCREEN 2 stores one
   foreground colour per row of 8 pixels (x 0–7, 8–15, …). Setting a second
   pixel in the same group with another colour recolours the pixels already set
-  there: `PSET(0,0),15:PSET(1,0),6` leaves *both* pixels in colour 6, on both
-  machines.
+  there: `PSET(0,0),15:PSET(1,0),6` leaves *both* pixels in colour 6.
 - **A colour equal to the group's background clears the pixel** instead of
   setting it, and leaves the group's colours alone.
 - **A pixel that would fill its group in another colour becomes the
@@ -67,8 +62,7 @@ graphics statement used.
 | `PSET(10)`, `PSET(10,10`, `PSET STEP 1,1` | error 2, `Syntax error` |
 | `PSET(10,10),` (comma, no colour) | error 24, `Missing operand` |
 
-The whole set of errors `PSET` can raise is {2, 5, 6, 13, 24}, the same on
-both machines.
+The errors of `PSET` are 2, 5, 6, 13 and 24.
 
 ## Example
 
@@ -90,9 +84,7 @@ RUN
 `C` and `D` are both 6: the second `PSET` recoloured the first pixel, which
 shares its 8-pixel group.
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_pset.out`](../../evidence/kwdoc_pset.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_pset.out)).
 
 ## Differences from the reference
 
@@ -119,62 +111,18 @@ PSET [STEP](<x>,<y>)[,[<colour>][,<operation>]]
 - **It draws in the active page**, the second number of `SET PAGE`.
 - A comma with nothing behind it is error 24, `Missing operand`. In `SCREEN 4` and below an operation is a `Syntax error`, after the dot is drawn.
 
-Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
-([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
-drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+Measured on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas gives the same answers, to the byte in video memory
+([results](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 
 ## Related concepts
 
 - [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
-## What we found, and how
-
-- **A pixel filling its group repainted the whole group** (fixed 2026-10-30,
-  D-FULLCLASH). Two squares of different colours meeting at a corner showed
-  the second colour along the first square's edge, where the VG-8020 keeps
-  both. Found by a turtle-graphics program written for the program ladder
-  ([readings](../../evidence/drawclash_count.out),
-  [the video memory](../../evidence/drawclash_vram.out)).
-- **`PSET` arrived on 2026-07-21** (graphics slice G2) after the VG-8020 was
-  measured byte by byte: which bit, which colour byte, what happens when two
-  colours meet in one group. The test reads back both the pixel and the colour
-  tables, so a wrong colour cannot hide behind a right pixel
-  ([spec-basic-graphics-g2.md](../spec-basic-graphics-g2.md)).
-- **A colour of 16 used to draw in colour 0** (fixed 2026-08-11, D-LINERR).
-  The code masked the colour to its low four bits, with a comment pointing at
-  a measurement that did not exist. Measured, both references raise error 5
-  for any colour outside 0–15
-  ([spec-basic-lineerr.md](../spec-basic-lineerr.md)).
-- **The screen-mode check moved** (same day, D-LINERR): it used to run before
-  anything else; both references check the coordinates first and the mode
-  after them, as described above.
-- **SCREEN 3 was refused** (fixed 2026-08-22, D-SCREEN3). zerobas raised
-  error 5 where both references draw
-  ([spec-basic-screen3.md](../spec-basic-screen3.md)).
-- **A dangling comma was accepted without an error** (fixed 2026-08-23,
-  D-MISSOPFIX). Both references answer `PSET(10,10),` with
-  `Missing operand`. The same sweep found that rule broken in sixteen places
-  across the language, `POKE` and `VPOKE` among them.
-- **An error in a graphics program showed no message** (fixed 2026-09-27,
-  D-GFXERRMSG). `SCREEN 2:PSET(10,10),16` without `ON ERROR` printed its
-  message into the graphics screen, so the user saw only the prompt. The
-  VG-8020 returns to the text screen first and then prints
-  `Illegal function call in 10`; zerobas now does the same.
-
-## Where it lives
+## In zerobas
 
 `ex_pset` in [basic/graphics.asm](../../basic/graphics.asm) parses the point
-and colour, moves the last point and checks the screen mode. The BIOS sets the dot, as on the references: `SCALXY`, `MAPXYC` and
+and colour, moves the last point and checks the screen mode. The BIOS sets the dot: `SCALXY`, `MAPXYC` and
 [`SETC`](../bios/SETC.md). In `SCREEN 5` and up C-BIOS's sub-ROM does the whole statement.
 
-## Tests that cover it
-
-- `make fullclash-acceptance` — a pixel that fills its group in another
-  colour (D-FULLCLASH).
-- `make graphics-acceptance` — pixel and colour tables read back on both
-  machines: single pixels, the clash, off-screen points, `STEP`.
-- `make lineerr-acceptance` — the error order, the colour range and the last
-  point after an error.
-- `make kwsweep` — the everyday rows (explicit colour, default colour, `STEP`,
-  SCREEN 3) and one error row per code in {2, 5, 6, 13, 24}.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make fullclash-acceptance graphics-acceptance lineerr-acceptance kwsweep kwram`.

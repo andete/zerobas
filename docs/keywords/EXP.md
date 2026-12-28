@@ -10,9 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`EXP(x)` returns e (2.718…) raised to the power `x`; it is the inverse of
-[`LOG`](LOG.md). The answer has 14 significant digits. zerobas raises the same
-errors as the Philips VG-8020, but its digits are closer to the true value.
+`EXP(x)` returns e (2.718…) raised to the power `x`; it is the inverse of [`LOG`](LOG.md). The answer has 14 significant
+digits.
 
 ## Syntax
 
@@ -24,16 +23,15 @@ One argument, always.
 
 ## Details
 
-- **`EXP(0)` is exactly 1**, on both machines, and the result is always double precision.
+- **`EXP(0)` is exactly 1**, and the result is always double precision.
 - **The result range is MSX's number range, about 1E-64 to 1E+63** — wider
   than many BASICs. `EXP(99)` is a normal number; the largest argument that
-  still works is just over 145 (`EXP(145.062)` is 9.9913951180409E+62 on the
-  reference), and from `EXP(145.063)` on it is `Overflow` (error 6).
+  still works is just over 145 (`EXP(145.062)` is 9.9913951180409E+62), and from `EXP(145.063)` on it is `Overflow` (error 6).
 - **Going the other way, the answer becomes 0.** `EXP(-147.3)` is still a
-  tiny number; `EXP(-147.4)` and `EXP(-1000)` are 0 on both machines (`PRINT`
-  shows 0 and it equals 0, rule R-EXP-USE). In a band between those, from
+  tiny number; `EXP(-147.4)` and `EXP(-1000)` are 0 (`PRINT`
+  shows 0 and it equals 0). In a band between those, from
   `EXP(-149.67)` to `EXP(-297.03)`, and again from `EXP(-75454)` down, it is
-  `Overflow` (error 6), on both machines. A power that goes through `EXP`, such
+  `Overflow` (error 6). A power that goes through `EXP`, such
   as `10^-70.5`, follows the same rule.
 - **A string argument** (`EXP("A")`) is `Type mismatch` (error 13).
 - **No argument, two arguments, no parentheses or a missing `)`** —
@@ -49,8 +47,7 @@ One argument, always.
 | `EXP("A")` | error 13, `Type mismatch` |
 | `EXP()`, `EXP(1,2)` | error 2, `Syntax error` |
 
-The set of errors `EXP` raises for the measured cases is {2, 6, 13}, the same
-on both machines.
+The set of errors `EXP` raises for the measured cases is {2, 6, 13}.
 
 ## Example
 
@@ -67,80 +64,47 @@ RUN
 Error 6
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_exp.out`](../../evidence/kwdoc_exp.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_exp.out)).
 
 ## Differences from the reference
 
-- **The digits differ, and zerobas's are the accurate ones, by design** (Joost, 2026-07-13). Both machines hold
-  R-EXP-SMALL / -POS / -NEG: zerobas within 2.4 units of the 14th digit of e^x on every argument measured (an
-  observation, `ktrans_controls.py --zb`, not a rule), the VG-8020 within 2.5 for |x| <= 1, 472 above 1 and 39,533
-  below -1 (EXP(1) 2.7182818284588 there, 2.7182818284591 here, the true value 2.71828182845905;
-  EXP(-2) .13533528329591 there, .13533528323661 here, the true value .135335283236613). Matching the reference
-  would mean building its error in on purpose ([spec-basic-mathacc.md](../spec-basic-mathacc.md)).
+- **The digits differ, and zerobas's are the more accurate ones.** `EXP(1)` is 2.7182818284588 on the VG-8020 and 2.7182818284591 here; the true value is
+  2.71828182845905. `EXP(-2)` is .13533528329591 there and .13533528323661 here; the true value is .135335283236613. Every result measured here is within 3 units of
+  the 14th digit. Doing as the VG-8020 would mean building its errors in on purpose.
 
-`EXP` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 5 checks of `EXP` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 5 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Numbers](../concepts/numbers.md) — integers, single and double precision
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 329 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 11 findings, 8 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
+- `fn_exp` in [basic/math-exp.asm](../../basic/math-exp.asm), with this project's own polynomials,
+  not the one of the original machines.
+- The design notes are in
+  [mathpack.md](../mathpack.md) §4.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make math-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/exp_rules.py`](../../probes/basic/spec/exp_rules.py), model in
-[`ktrans_model.py`](../../probes/basic/spec/ktrans_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
+- A result inside a larger expression other than the measured `+1`, `*1E10`, negation, `=0` and `<0`; and a
+  NONZERO result assigned to a single or an integer (only EXP(-147.4)'s zero was measured).
 
-**Bounds, not digits.** `EXP`'s last digits are the reference's own approximation. Where a rule says "within B
-units", the target is computed exactly (to 60 digits and more, in Python, from the argument's own bytes) and a unit is
-one in the 14th significant digit of the target; B is the worst error MEASURED on the VG-8020, rounded up (to a whole unit for |x| <= 1, to 500 above 1 and 40,000 below -1) (the measured
-worst is in the sentence), and a control with a bound just below that worst is FALSE, so the bound cannot be tightened past the measured worst. Whether zerobas's digits equal the
-reference's byte for byte is a separate observation, under *Differences*: a zerobas result inside the bound agrees
-with the rule even where its digits differ.
+## How it was measured
 
-**Evidence.** One probe, [`probes/basic/spec/ktrans.py`](../../probes/basic/spec/ktrans.py) (the maths region's
-second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the frame of
-[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
-[`evidence/KTR_run1.out`](../../evidence/KTR_run1.out) (2026-11-24, all groups; zerobas's side on that day's build). The
-argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
-recorded before the call. Each case is evaluated twice: `R=EXP(N)`, with `R` a double whose 8 bytes are recorded,
-and `Q=USR(EXP(N))`, where `USR` is the probe's own 18-byte routine (POKEd above `CLEAR`'s limit) that copies
-`VALTYP` and `DAC` -- `EXP`'s result unconverted, by the convention [USR.md](USR.md) documents -- into the probe's
-memory, so the result's TYPE and its own bytes are seen. Before every case `R` holds -12345 and the type cell 255, so
-an error cannot read as a result; an apparatus row per argument (`R=N`, `Q=USR(N)`) must give back the argument's own
-type and bytes on both machines, or the loader refuses the run.
-- **[KTR TI EXP *n*]** (integers), **[KTR TS1 / TS2 EXP *n*]** (singles), **[KTR TD1 / TD2 EXP *n*]** (doubles),
-  *n* the `DATA` text. Integers: 0, 1, -1, 2, -2, 3, -3, 4, 5, -5, 7, 10, -10, 20, -20, 50, -50, 100, -100, 145, 146, -147, -148, -149, -150, -200, -297, -298, 1000, -1000, 12345, 32767, -32768. Singles: 0, -0, 1E-64, -1E-64, 1E-20, 1E-10, -1E-10, 1E-6, -1E-6, .001, -.001, .01, .1, -.1, .2, .25, .5, -.5, .693147, .7, .75, .9, .999999, 1, -1, 1.00001, 1.5, -1.5, 2, -2, 2.5, -2.5, 2.71828, 3, 5, 10, -10, 20, -20, 50, -50, 99, 100, -100, 145.062, 145.063, -147.3, -147.4, -149.66, -149.67, -297.03, -297.04, -1000, 1000, 12345.6, 99999.9, .785398, -.785398, 1.0472, .523599, 1.5708, -1.5708, 1.57079, 3.14159, -3.14159, 3.1416, 4.71239, 6.28318, 6.28319, 7, 10.5, 100.5, 1E5, 123456, 1E6, -1E6, 1E10, 1E12, 1E13, 5E13, 7E13, 1E14, 1E20, 1E38, -1E38, 9.99999E62, -9.99999E62, 1.23456E-5, 3.33333, .333333, -.333333, 4, 8, 16, 64, .0625, 1E30, -1E30, 1E-30, 1E-63, 1.73205, .57735, -.57735, -40000, -65535, -65536, -99999, -1E5, -999999. Doubles:
-  0, -0, 1D-64, -1D-64, 1D-14, -1D-14, 1D-10, 1D-7, .001, -.001, .1, -.1, .5, -.5, .69314718055995, 1.0000000000001, .99999999999999, 1, -1, 2, -2, 2.302585092994, 2.718281828459, 2.7182818284590, 10, -10, 1.2345678901234, -1.2345678901234, 12.345678901234, 50, -50, 100, -100, 145.06286, 145.0628, 145.063, -147.3, -147.4, -149.668, -149.67, -297.033, -297.04, -1000, 1000, 1D10, 1D20, 1D-20, 9.9999999999999D62, -9.9999999999999D62, 32767.9, 123456789.01234, .78539816339745, -.78539816339745, .78539816339744, 1.0471975511966, .5235987755983, 1.5707963267949, -1.5707963267949, 1.5707963267948, 3.1415926535898, -3.1415926535898, 3.1415926535897, 4.7123889803847, 6.2831853071796, -6.2831853071796, 12.566370614359, 1000, -1000, 1D10, -1D10, 1D11, 1D12, 1D13, 7D13, 1D14, 1D38, 1.7320508075689, .57735026918963, -.57735026918963, 1D-5, -1D-5, .12345678901234, -.12345678901234, 1234.5678901234, 31415.926535898, 100, 3.3333333333333, 1D30, -1D30, 1D-30.
-- **[KTR FX *i*]**: a fixed statement, `S$` = `"12"`; the list, with what each one separates, is `FX` in the probe:
-  a string literal or variable as the argument, the result assigned to `R$`, `1/0`, no argument, an extra one, no
-  `)`, no parenthesis; the literals `2.5`, `-2.5`, `7`, `7%`, `2.5!`, `2.5#`, `&H8000`, `-32768`, `-0`, `1/4`;
-  spaces; `EXP(EXP(.5))`; and a single `N!` assigned 1 whose exponent byte is then POKEd to 0 or `&H80`
-  (digit bytes `10 00 00`).
-- **[KTR TS3 EXP *n*]** (singles) and **[KTR TD3 EXP *n*]** (doubles), added by the goldfish pass to separate rival rules the first run could not tell apart: the angles where p has 13 integer digits, ties in p, p just below and above 1E-64, EXP's edges and its huge-negative threshold. Singles: 6E12, 7E12, -7E12, 9E12, 1.1E13, -1.1E13, 1.2E13, 1.3E13, -1.3E13, 1.5E13, -1.5E13, 1.7E13, 3E13, 6.3E13, 1.75, 2.75, 7.5, -7.5, 9.5, 13.5, 5E-64, -5E-64, 6E-64, 6.28318E-64, 6.28319E-64, -6.28319E-64, 7E-64, -65536.5, -65537, -70000, -80000, -90000, -99990, -99998, -75000, -75450, -75451, -75452, -75453, -76000, -75460, -75500, -75600, -75700, -75800, -75900. Doubles: -147.36, -147.365, -147.3654, -147.3655, -147.36544595, -147.36544596, -147.366, 145.06286085, 145.06286086, 145.0628609, 145.06287, 145.0629, 1.1D13, -1.1D13, 1.3D13, 1.5D13, 6.2831D-64, 6.2832D-64.
-- **[KTR FY *i*]**: fixed statements that USE a non-canonical result (SIN(0), COS(7E13), TAN(1E13), EXP(-147.4), ATN of the single `80 10 00 00`) -- in `STR$` (PRINT's number format; its length and first bytes are recorded), `=0`, `<0`, `+1`, `*1E10`, negated, assigned to a single `Z!` and an integer `Z%` (read back through `USR`) -- and the non-canonical single `00 12 34 56` / `80 12 34 56` as the argument; `FY` in the probe.
+> **Spec:** DRAFT 1 (2026-11-24)
 
-**Controls** ([`ktrans_controls.py`](../../probes/basic/spec/ktrans_controls.py)): each is a rival rule run over the reference's cases: “correctly rounded (within 0.5 units)” is FALSE on 37 of the 74 cases it selects (e.g. KTR TI EXP 1); “within 2 units” is FALSE on 6 of the 74 cases it selects (e.g. KTR TI EXP 1); “within 3 units (SMALL's bound) above 1 too” is FALSE on 49 of the 79 cases it selects (e.g. KTR TI EXP 2); “within 400 units” is FALSE on 2 of the 79 cases it selects (e.g. KTR TD1 EXP 145.06286); “within 500 units (POS's bound) below -1 too” is FALSE on 10 of the 36 cases it selects (e.g. KTR TI EXP -2); “within 39,000 units” is FALSE on 3 of the 36 cases it selects (e.g. KTR TD3 EXP -147.365); “within 5 units of 10^r14(x * log10 e) -- a 14-digit reduction (review 2.4)” is FALSE on 28 of the 33 cases it selects (e.g. KTR TI EXP -2); “the digits within 39,000 units” is FALSE on 1 of the 9 cases it selects (e.g. KTR TD1 EXP -149.668); “a clean zero (8 zero bytes) below 1E-64” is FALSE on 9 of the 9 cases it selects (e.g. KTR TI EXP -148); “a zero (exponent byte 0, any digit bytes) in the band -- zerobas's rule” is FALSE on 7 of the 7 cases it selects (e.g. KTR TI EXP -150); “a zero (exponent byte 0, any digit bytes) for the huge negatives -- zerobas's rule” is FALSE on 26 of the 26 cases it selects (e.g. KTR TS2 EXP -1E6); “Overflow only from -99999 (this page before the goldfish pass)” is FALSE on 11 of the 11 cases it selects (e.g. KTR TS3 EXP -80000); “Overflow already below -65536 (review 2.5)” is FALSE on 8 of the 8 cases it selects (e.g. KTR TS3 EXP -65536.5); “Overflow from 145.0628 (not 145.063) on” is FALSE on 3 of the 59 cases it selects (e.g. KTR TD1 EXP 145.06286); “a single argument gives a single result” is FALSE on 104 of the 155 cases it selects (e.g. KTR TS1 EXP 0); “times 1E10 gives a clean zero (8 zero bytes) -- zerobas's” is FALSE on 1 of the 1 cases it selects (e.g. KTR FY 28); “negation sets the sign bit” is FALSE on 1 of the 1 cases it selects (e.g. KTR FY 29); “a single takes the zero as 4 zero bytes -- zerobas's” is FALSE on 1 of the 1 cases it selects (e.g. KTR FY 30).
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/exp_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/exp_rules.py --write` -->
@@ -176,66 +140,26 @@ type and bytes on both machines, or the loader refuses the run.
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung).
-- [A] Non-canonical bytes other than the four measured singles (exponent byte 0 or `&H80` with digit bytes `10 00 00`
-  or `12 34 56`).
-- [A] The overflow edge between 145.06286085# (a number) and 145.06286086# (Overflow) to the last digit (63 ln 10 is
-  145.0628608586...), and the entry into R-EXP-TINY between -147.36544595# and -147.36544596# (-64 ln 10 is
-  -147.3654459516...).
-- [A] A result inside a larger expression other than the measured `+1`, `*1E10`, negation, `=0` and `<0`; and a
-  NONZERO result assigned to a single or an integer (only EXP(-147.4)'s zero was measured).
-- [A] Whether the reference's error is ever larger than the bounds: 183 nonzero results measured; the bounds are the
-  measured worst rounded up.
-
-## What we found, and how
-
-- **Goldfish pass 1** (2026-11-24, a fresh test-writer review of the six pages): the huge-negative Overflow starts
-  between -75453 and -75460, not at -99999 (-80000 is already Overflow); the overflow and tiny edges are bracketed to
-  1E-8 around 63 ln 10 and -64 ln 10; EXP(-147.4)'s exponent-0 zero reads as 0 to PRINT, `=` and `+1` but keeps its
-  digits through `*1E10`, negation and a single (00 96 60 36). The irregular error below -1 is not a 14-digit
-  reduction's: 10^r14(x * log10 e) misses the same cases (a control).
-- **The transcendentals' rules are bounds, measured** (2026-11-24, D-KWSPEC's maths region, second unit). EXP is a double always; EXP(0) is exactly 1; the VG-8020's error is 2.5 units near 0, grows to 472 at the top of the range and is irregular below -1 (5,930 units at EXP(-2), 39,525 at -149.668#); below 1E-64 its result is a zero that keeps e^x's digits, then Overflow to 1E-129, then 0 down to -65536, and Overflow again from -99999 down (the goldfish pass moved that edge to -75460).
-- **The overflow point was first guessed wrong** (corrected 2026-07-13). It
-  was assumed to sit near `EXP(88)`, the limit of many other BASICs; measuring
-  showed MSX's own number range ends at 1E+63, so `EXP` works up to 145.06.
-  The same lesson came back in the error-set measurement (D-KWT6,
-  2026-09-27): `EXP(99)` was expected to overflow and did not, so
-  `EXP(150)` became the overflow case.
-- **"Differs in the last digit only" turned out to be a big error on the
-  reference's side** (D-MATHACC, 2026-09-01). Scored against a 60-digit true
-  value instead of against each other, zerobas was within half a unit on all
-  ten `EXP` rows and the references were up to 330 units off. The filed
-  "fix" would have been a regression.
-- **The reference's `Overflow` for tiny results is a band, not everything
-  below a point** (D-EXPBAND, 2026-09-05). Measured on both references to
-  within 0.02 in `x`; the band's four edges are now test rows, so its extent
-  is checked rather than described.
-- **zerobas follows the reference in that band** (2026-12-26). It returned 0
-  there until now, on purpose; Joost chose the reference's `Overflow`. The upper
-  end of the last stretch is between -75453 (0) and -75454 (`Overflow`): there
-  x * log10 e, cut to a whole number, passes -32768. The VG-8020, the NMS 8250
-  and the FS-A1WSX gave the same answers
-  ([expneg_measure.bas](../../evidence/expneg_measure.bas)).
-- **Empty or malformed calls gave the wrong error** (fixed 2026-07-14,
-  D-F2-4): a malformed `EXP` call ran the overflow check on a left-over value
-  instead of reporting `Syntax error`
-  ([spec-basic-malformed-call-syntax-error.md](../spec-basic-malformed-call-syntax-error.md)).
-
-## Where it lives
-
-- `fn_exp` in [basic/math-exp.asm](../../basic/math-exp.asm), with this project's own polynomials,
-  never the reference's.
-- The design notes are in
-  [mathpack.md](../mathpack.md) §4.
-
-## Tests that cover it
-
-- `make math-acceptance` — values against the mathematically true answer, the
-  range ends, the four edges of the band, and the empty and malformed calls.
-- `make kwsweep` — the everyday row (`INT(EXP(1)*1000)`), the error rows for
-  {2, 6, 13}, and the deliberately-broken-build check.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/ktrans.py`](../../probes/basic/spec/ktrans.py) (the maths region's
+second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the frame of
+[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
+[`evidence/KTR_run1.out`](../../evidence/KTR_run1.out) (2026-11-24, all groups; zerobas's side on that day's build). The
+argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
+recorded before the call. Each case is evaluated twice: `R=EXP(N)`, with `R` a double whose 8 bytes are recorded,
+and `Q=USR(EXP(N))`, where `USR` is the probe's own 18-byte routine (POKEd above `CLEAR`'s limit) that copies
+`VALTYP` and `DAC` -- `EXP`'s result unconverted, by the convention [USR.md](USR.md) documents -- into the probe's
+memory, so the result's TYPE and its own bytes are seen. Before every case `R` holds -12345 and the type cell 255, so
+an error cannot read as a result; an apparatus row per argument (`R=N`, `Q=USR(N)`) must give back the argument's own
+type and bytes on both machines, or the loader refuses the run.
+- **[KTR TI EXP *n*]** (integers), **[KTR TS1 / TS2 EXP *n*]** (singles), **[KTR TD1 / TD2 EXP *n*]** (doubles),
+  *n* the `DATA` text. Integers: 0, 1, -1, 2, -2, 3, -3, 4, 5, -5, 7, 10, -10, 20, -20, 50, -50, 100, -100, 145, 146, -147, -148, -149, -150, -200, -297, -298, 1000, -1000, 12345, 32767, -32768. Singles: 0, -0, 1E-64, -1E-64, 1E-20, 1E-10, -1E-10, 1E-6, -1E-6, .001, -.001, .01, .1, -.1, .2, .25, .5, -.5, .693147, .7, .75, .9, .999999, 1, -1, 1.00001, 1.5, -1.5, 2, -2, 2.5, -2.5, 2.71828, 3, 5, 10, -10, 20, -20, 50, -50, 99, 100, -100, 145.062, 145.063, -147.3, -147.4, -149.66, -149.67, -297.03, -297.04, -1000, 1000, 12345.6, 99999.9, .785398, -.785398, 1.0472, .523599, 1.5708, -1.5708, 1.57079, 3.14159, -3.14159, 3.1416, 4.71239, 6.28318, 6.28319, 7, 10.5, 100.5, 1E5, 123456, 1E6, -1E6, 1E10, 1E12, 1E13, 5E13, 7E13, 1E14, 1E20, 1E38, -1E38, 9.99999E62, -9.99999E62, 1.23456E-5, 3.33333, .333333, -.333333, 4, 8, 16, 64, .0625, 1E30, -1E30, 1E-30, 1E-63, 1.73205, .57735, -.57735, -40000, -65535, -65536, -99999, -1E5, -999999. Doubles:
+  0, -0, 1D-64, -1D-64, 1D-14, -1D-14, 1D-10, 1D-7, .001, -.001, .1, -.1, .5, -.5, .69314718055995, 1.0000000000001, .99999999999999, 1, -1, 2, -2, 2.302585092994, 2.718281828459, 2.7182818284590, 10, -10, 1.2345678901234, -1.2345678901234, 12.345678901234, 50, -50, 100, -100, 145.06286, 145.0628, 145.063, -147.3, -147.4, -149.668, -149.67, -297.033, -297.04, -1000, 1000, 1D10, 1D20, 1D-20, 9.9999999999999D62, -9.9999999999999D62, 32767.9, 123456789.01234, .78539816339745, -.78539816339745, .78539816339744, 1.0471975511966, .5235987755983, 1.5707963267949, -1.5707963267949, 1.5707963267948, 3.1415926535898, -3.1415926535898, 3.1415926535897, 4.7123889803847, 6.2831853071796, -6.2831853071796, 12.566370614359, 1000, -1000, 1D10, -1D10, 1D11, 1D12, 1D13, 7D13, 1D14, 1D38, 1.7320508075689, .57735026918963, -.57735026918963, 1D-5, -1D-5, .12345678901234, -.12345678901234, 1234.5678901234, 31415.926535898, 100, 3.3333333333333, 1D30, -1D30, 1D-30.
+- **[KTR FX *i*]**: a fixed statement, `S$` = `"12"`; the list, with what each one separates, is `FX` in the probe:
+  a string literal or variable as the argument, the result assigned to `R$`, `1/0`, no argument, an extra one, no
+  `)`, no parenthesis; the literals `2.5`, `-2.5`, `7`, `7%`, `2.5!`, `2.5#`, `&H8000`, `-32768`, `-0`, `1/4`;
+  spaces; `EXP(EXP(.5))`; and a single `N!` assigned 1 whose exponent byte is then POKEd to 0 or `&H80`
+  (digit bytes `10 00 00`).
+- **[KTR TS3 EXP *n*]** (singles) and **[KTR TD3 EXP *n*]** (doubles), added by the goldfish pass to separate rival rules the first run could not tell apart: the angles where p has 13 integer digits, ties in p, p just below and above 1E-64, EXP's edges and its huge-negative threshold. Singles: 6E12, 7E12, -7E12, 9E12, 1.1E13, -1.1E13, 1.2E13, 1.3E13, -1.3E13, 1.5E13, -1.5E13, 1.7E13, 3E13, 6.3E13, 1.75, 2.75, 7.5, -7.5, 9.5, 13.5, 5E-64, -5E-64, 6E-64, 6.28318E-64, 6.28319E-64, -6.28319E-64, 7E-64, -65536.5, -65537, -70000, -80000, -90000, -99990, -99998, -75000, -75450, -75451, -75452, -75453, -76000, -75460, -75500, -75600, -75700, -75800, -75900. Doubles: -147.36, -147.365, -147.3654, -147.3655, -147.36544595, -147.36544596, -147.366, 145.06286085, 145.06286086, 145.0628609, 145.06287, 145.0629, 1.1D13, -1.1D13, 1.3D13, 1.5D13, 6.2831D-64, 6.2832D-64.
+- **[KTR FY *i*]**: fixed statements that USE a non-canonical result (SIN(0), COS(7E13), TAN(1E13), EXP(-147.4), ATN of the single `80 10 00 00`) -- in `STR$` (PRINT's number format; its length and first bytes are recorded), `=0`, `<0`, `+1`, `*1E10`, negated, assigned to a single `Z!` and an integer `Z%` (read back through `USR`) -- and the non-canonical single `00 12 34 56` / `80 12 34 56` as the argument; `FY` in the probe.

@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`COLOR fg,bg,border` sets the three screen colours, each a palette number
-from 0 to 15. Any of the three can be left out, and a colour that is left out
-keeps its current value. zerobas behaves exactly like the Philips VG-8020 for
-every case we have measured, errors included.
+`COLOR fg,bg,border` sets the three screen colours, each a palette number from 0 to 15. Any of the three can be left
+out, and a colour that is left out keeps its current value.
 
 ## Syntax
 
@@ -32,7 +30,7 @@ Each argument is a numeric expression. At least one must be present.
   background; the foreground keeps its value. `COLOR ,,3` changes only the
   border. `COLOR ,4`, `COLOR 15,,4` and `COLOR ,,4` are all legal.
 - **All or nothing.** If any argument is wrong, nothing changes: after a
-  rejected `COLOR 7,99` the foreground is still what it was, on both machines.
+  rejected `COLOR 7,99` the foreground is still what it was.
 - **The foreground is also the drawing colour.** `COLOR` copies the foreground
   into `ATRBYT`, the colour the graphics statements use when no colour is
   given (`COLOR 5` makes it 5; `COLOR ,1` leaves it at the foreground).
@@ -54,9 +52,7 @@ Each argument is a numeric expression. At least one must be present.
 | the MSX2 palette forms: `COLOR=NEW`, `COLOR=`, `COLOR=(1,2,3,4)`, `COLOR=RESTORE` | error 2, `Syntax error` |
 
 The range is checked on the whole number, so `COLOR 256` is an error even
-though its low byte is 0. The error set for the three positions is
-{5, 13} for the foreground and the background and {2, 5, 13} for the border,
-the same on both machines.
+though its low byte is 0. 
 
 ## Example
 
@@ -77,15 +73,13 @@ Error 5
 
 Line 20 changes only the background. Line 50 is rejected as a whole: the
 foreground does not become 1.
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_color.out`](../../evidence/kwdoc_color.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_color.out)).
 
 ## Differences from the reference
 
 None known.
 
-`COLOR` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2 and up
 
@@ -97,9 +91,8 @@ None known.
   VDP's bits for sprites that mix and do not collide, and in `COLOR SPRITE$` 128 is the shift to the left.
   ([`sprstmt2_probe.out`](../../evidence/sprstmt2_probe.out))
 
-Measured line by line on the NMS 8250, the FS-A1WSX and
-the FS-A1GT; zerobas's MSX2 test machine gives
-the same answers ([`scrstmt2_probe.py`](../../evidence/scrstmt2_probe.py), [`scrstmt2_probe.out`](../../evidence/scrstmt2_probe.out); `make scrstmt2-acceptance`).
+Measured on the NMS 8250, the FS-A1WSX and
+the FS-A1GT; zerobas gives the same answers ([results](../../evidence/scrstmt2_probe.out)).
 The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
 
@@ -107,57 +100,10 @@ The rest of this page is about the MSX1.
 
 - [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
-## What we found, and how
-
-The first three were found in one night (2026-09-07/08), each by a different
-sweep over the argument shapes of every statement; the fourth turned up in the
-fix for the third. `COLOR` was, at that point, the least-checked statement in
-the tree.
-
-- **The MSX2 palette forms gave the wrong error** (fixed 2026-10-21,
-  D-COLOREQ). A demo disk written for the MSX2 starts with `COLOR=NEW`; on both
-  references that is `Syntax error`, on zerobas it was `Illegal function call`
-  — a program that tests `ERR` to tell an MSX1 from an MSX2 would have taken
-  the wrong branch. The evaluator had the syntax error pending and the colour
-  range check spoke first
-  ([`coloreq_after.out`](../../evidence/coloreq_after.out)).
-- **A bare `COLOR` re-applied the current colours** where both references say
-  `Missing operand` (fixed 2026-09-07, D-BAREFIX).
-- **A trailing comma was accepted** — `COLOR 15,4,` and `COLOR ,,` did nothing
-  and raised nothing; every other statement already refused its trailing comma
-  (fixed 2026-09-08, D-OMITARG).
-- **No range check at all** (fixed 2026-09-08, D-DOMAIN): `COLOR 16`,
-  `COLOR 99` and `COLOR 256` were accepted. Measuring the boundary showed 15 is
-  the last legal value and that 256 must be caught too.
-- **A rejected `COLOR` was half applied** (fixed 2026-09-08, D-PARTIAL).
-  `COLOR 7,99` stored the 7 and then refused the 99; the references change
-  nothing. And `COLOR 7,"A"` left the background at 0, a value nobody asked
-  for. The fix keeps the new colours in a shadow and copies them into place
-  only after the whole statement has been checked.
-- **`SCREEN 0` showed the border colour as its background** (fixed
-  2026-10-14, D-RG7): `COLOR 15,4,7` gave white on cyan, where the VG-8020
-  gives white on blue. The colour call zerobas uses (from C-BIOS) wrote the
-  border colour into the video chip's text-background bits in every mode. It
-  turned up while comparing the screens of a cartridge game on both machines:
-  nothing on its screen differed, but the colour register did, and a direct
-  test in `SCREEN 0` showed the visible difference.
-- **`COLOR` did not set the drawing colour cell `ATRBYT`** (fixed 2026-09-25,
-  D-ADDR29), found by comparing which work-area cells each machine writes.
-- **The tests read two cells, not one.** Each `COLOR` row reads the cell it
-  must change and the foreground it must leave alone, so a parser that moved
-  `,5` into the foreground position would fail.
-
-## Where it lives
+## In zerobas
 
 `ex_color` in [basic/screenmsx1.asm](../../basic/screenmsx1.asm) on MSX1, with the range check `clr_eval` and the apply step `clr_set` beside it. From MSX2 on
 the statement is in the BIOS's sub-ROM. The colours reach the screen through
-the BIOS colour call, which zerobas takes from C-BIOS ([cbios/src](../../cbios/src)); the one
-change it needed, R#7 in SCREEN 1..3, is now C-BIOS's own.
+the BIOS call [`CHGCLR`](../bios/CHGCLR.md).
 
-## Tests that cover it
-
-- `make kwsweep` — one row per position (each reading two cells) and the
-  error rows for {2, 5, 13}.
-- `make rg7-acceptance` — the colour register after `COLOR` in each screen
-  mode, and `SCREEN 1`'s colour table.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make kwsweep rg7-acceptance kwram`.

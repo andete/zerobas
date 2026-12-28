@@ -10,12 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`LFILES` prints the disk's directory on the printer instead of the screen;
-`LFILES "pattern"` prints only the names that match. It is
-[`FILES`](FILES.md) with a different destination and a different layout. It
-needs both a disk and a printer, so the reference is the National CF-3300
-with a printer attached; zerobas sends the same bytes to the printer in every
-case we have measured.
+`LFILES` prints the disk's directory on the printer instead of the screen; `LFILES "pattern"` prints only the names that
+match. It is [`FILES`](FILES.md) with a different destination and a different layout. It needs both a disk and a printer.
 
 ## Syntax
 
@@ -42,11 +38,10 @@ The pattern is a string expression with the wildcards `?` and `*`, as for
   `LFILES:PRINT "X"` puts the `X` on the screen, not the printer.
 - **With no printer connected** it waits for one: in a test run without a
   printer, `LFILES` never finished.
-- **Without a disk system** (the diskless VG-8020) `LFILES` is `Illegal
+- **On a machine without a disk ROM** `LFILES` is `Illegal
   function call` (error 5).
 
-Not yet measured on the reference: the full set of errors (`LFILES 5`, a bad drive name). `FILES`'s set is measured;
-see its page.
+The errors are those of [`FILES`](FILES.md), as far as they were measured; `LFILES 5` and a bad drive name were not.
 
 ## Example
 
@@ -81,51 +76,15 @@ CF-3300.
 
 None known.
 
-The full set of errors `LFILES` can raise has not been measured on the reference.
-
 ## Related concepts
 
 - [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy
 
-## What we found, and how
+## In zerobas
 
-- **A name with no extension was listed with a dot** (fixed 2026-10-27,
-  D-FILESNOEXT): the same listing routine as `FILES`, so the same fix -- a
-  space where the dot would be. See [`FILES`](FILES.md).
-- **`LFILES` arrived on 2026-08-06** (D-LFILES), after its behaviour had been
-  measured on the references first (D-LPTVERB). The obvious build — `FILES`
-  with its output pointed at the printer — would have been wrong: it ran all
-  the entries together on one line with no separators. The printer form is
-  its own layout ([spec](../spec-basic-lfiles.md)).
-- **An empty disk printed nothing** (fixed 2026-08-07, D-DSKMSG); the CF-3300
-  says `File not found`, as for a pattern with no match.
-- **The printer head was left where an earlier `LPRINT ...;` parked it**
-  (fixed 2026-09-12, D-DFEND). `LFILES` did not reset the head position, so
-  `LPOS(0)` read 2 where the CF-3300 reads 0, and two extra bytes reached the
-  printer at the next prompt. A no-match `LFILES` must still leave the head
-  alone — both machines do — so the reset happens only when something was
-  printed.
-- **A diskless zerobas ran `LFILES`** (fixed 2026-09-15, D-NODISKGAP).
-  `FILES` had been gated on the disk system twelve days earlier, but `LFILES`
-  enters the same code by a second door, and no test asked about it. The
-  VG-8020 answers error 5; so does zerobas now.
+A statement of the disk ROM: its row in the statement table ([basic/field.asm](../../basic/field.asm)) is the hook itself, with `Illegal function call` under it for a machine
+without a disk ROM.
 
-## Where it lives
+In the disk ROM `hk_files` ([disk/kernel-filecmd.asm](../../disk/kernel-filecmd.asm)) serves both `FILES` and `LFILES`; BASIC calls the hook with A = 1 for `LFILES`.
 
-- Main ROM: `ex_lfiles` in [basic/files.asm](../../basic/files.asm) calls the
-  `H_FILE` hook as `FILES` does, with A = 1 -- what MS-BASIC passes for
-  `LFILES` (measured on the VG-8020, since 2026-12-03).
-- Disk ROM, [disk/kernel.asm](../../disk/kernel.asm): `hk_files` and
-  `hkf_body`; `df_emit` and `df_end` choose the printer layout and reset the
-  head.
-- Measurements: [lptverb-msx1-characterization.md](../lptverb-msx1-characterization.md)
-  §4, rules R-LF1 to R-LF7.
-
-## Tests that cover it
-
-- `make lptverb-acceptance` — the printer log for a full listing, a pattern,
-  no match, an empty disk and the screen afterwards, against the CF-3300.
-- `make kwsweep` — the row that parks the head with `LPRINT "AB";` and reads
-  `LPOS(0)` after `LFILES`.
-- `make nodisk-acceptance` — error 5 on a diskless machine.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make lptverb-acceptance kwsweep nodisk-acceptance kwram`.

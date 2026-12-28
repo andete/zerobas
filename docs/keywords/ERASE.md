@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`ERASE A` removes the array `A` and frees its memory. Afterwards the name is
-as if it had never been declared: a new [`DIM`](DIM.md) works without
-`Redimensioned array`, and the new array starts out cleared. zerobas behaves
-like the Philips VG-8020 in every case we have measured, errors included.
+`ERASE A` removes the array `A` and frees its memory. Afterwards the name is as if it had never been declared: a new
+[`DIM`](DIM.md) works without `Redimensioned array`, and the new array starts out cleared.
 
 ## Syntax
 
@@ -34,8 +32,7 @@ subscripts.
   declared, already erased, or of another type.
 - **Anything that is not a plain name is `Syntax error`** (error 2): a bare
   `ERASE`, `ERASE A(1)`, `ERASE A()`, `ERASE 5`, or a stray comma. The array named
-  before the wrong part is gone by then: `ERASE A(1)` removes the whole of `A`
-  ([`before_error.out`](../../evidence/before_error.out)), and is error 5 when there is no `A`.
+  before the wrong part is gone by then: `ERASE A(1)` removes the whole of `A`, and is error 5 when there is no `A`.
 
 | you write | you get |
 |---|---|
@@ -44,7 +41,7 @@ subscripts.
 | `ERASE A%` when only `A` exists | 5 `Illegal function call` |
 | `ERASE`, `ERASE A(1)`, `ERASE A,` | 2 `Syntax error` |
 
-The whole set of errors `ERASE` can raise is {2, 5}, the same on both machines.
+The errors of `ERASE` are 2 and 5.
 
 ## Example
 
@@ -61,9 +58,7 @@ RUN
 Error 5
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_erase.out`](../../evidence/kwdoc_erase.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_erase.out)).
 
 ## Differences from the reference
 
@@ -71,55 +66,31 @@ None known.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 5 checks of `ERASE` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 5 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-25) — 8 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdim.py`](../../probes/basic/spec/kdim.py), with DIM's, ERASE's and CLEAR's cases
-> together; it reads the screen); every rule is executable, every recorded output is read by one, and
-> every rule is pinned by a control of its own. Goldfish pass 1 acted on
-> (2026-11-25, 0 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
+`ex_erase` in [basic/arrays.asm](../../basic/arrays.asm) reads the names;
+`ary_erase` in [basic/vars.asm](../../basic/vars.asm) finds the array and closes
+the gap it leaves.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make array-acceptance kwsweep kwram gcdi-acceptance`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/erase_rules.py`](../../probes/basic/spec/erase_rules.py), loader in
-[`kdim_model.py`](../../probes/basic/spec/kdim_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does. The check is the
-whole interpreter; what pins a rule's SENTENCE is its controls -- each rule has at least one rival law that is false
-on its own cases.
+- ERASE inside a FOR over the array's element, ERASE of a DEF FN parameter's name, FRE after ERASE.
 
-**Evidence.** One probe, [`probes/basic/spec/kdim.py`](../../probes/basic/spec/kdim.py): it reads the SCREEN, as
-[`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
-and the commands it names, and keeps the normalised screen (the prompt read as one token). The memory-limit cases are far from the edge (`DIM A%(20000)`, `CLEAR 30000` exceed
-any free memory a 32 K VG-8020 has -- `CLEAR 30000` by a few hundred bytes only), and the model's
-one memory figure (29000 bytes, which the string space and the arrays share) sits between the reference's
-accepted CLEAR 28000 and refused CLEAR 30000. The model is kstop's small
-BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 2026-11-25).
-- **[KDM FX *i*]** (ERASE), the lines typed after NEW / CLS:
-  18: `10 DIM A(2):A(1)=5:ERASE A:PRINT A(1)` / `RUN`
-  19: `10 ERASE A` / `RUN`
-  20: `10 DIM A(2):ERASE A:ERASE A` / `RUN`
-  21: `10 DIM A(2):ERASE A%` / `RUN`
-  22: `10 ERASE` / `RUN`
-  23: `10 DIM A(2):ERASE A(1)` / `RUN`
-  24: `10 ON ERROR GOTO 90:DIM P(3):ERASE P,Q` / `20 END` / `90 DIM P(5):PRINT "[E]":END` / `RUN`
-  25: `10 DIM A(2):ERASE A:DIM A(5):PRINT "[R]"` / `RUN`
+## How it was measured
 
-**Controls** ([`kdim_controls.py`](../../probes/basic/spec/kdim_controls.py)): each changes ONE law of the interpreter and runs over the reference's cases; every rule has at least one of its own: “an ERASE that fails erases none of its names” is FALSE on 1 of the 3 cases R-ERASE-REMOVE selects (e.g. KDM FX 24); “ERASE ignores the type suffix” is FALSE on 1 of the 5 cases R-ERASE-ERRORS selects (e.g. KDM FX 21).
+> **Spec:** DRAFT 1 (2026-11-25)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/erase_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/erase_rules.py --write` -->
@@ -140,42 +111,22 @@ probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 20
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] ERASE inside a FOR over the array's element, ERASE of a DEF FN parameter's name, FRE after ERASE.
-
-## What we found, and how
-
-- **`ERASE` arrived on 2026-07-15**, with its two kinds of error measured
-  first. A review before it shipped caught `ERASE A$` removing the *numeric*
-  array `A`: inside zerobas the `$` name had been given the same type code as a
-  default-type number. The string type is now kept apart, and a test for it
-  was added ([spec-basic-arrays-slice2-erase.md](../spec-basic-arrays-slice2-erase.md)).
-- **Erasing stops where it fails, and that was checked against the reference**
-  (2026-09-09, D-PARTSTATE). Some statements are all-or-nothing on the
-  reference; `ERASE P,Q` is not — `P` is gone after the error on both
-  references ([readings](../../evidence/partialstate_run.out)).
-- **The keyword sweep's first `ERASE` row proved nothing** (2026-09-14,
-  D-KWBATCH5): it printed a fixed marker, which an `ERASE` that did nothing
-  prints just as well. The row that counts now reads the effect — after
-  `ERASE`, a second `DIM` succeeds and the element reads 0, where without it
-  the `DIM` is `Redimensioned array`.
-- **`ERASE` held the frame interrupt off** (fixed 2026-10-29,
-  D-LATEINT). Moving the arrays after the erased one down ran with the
-  interrupt off, over 10 ms for a few kilobytes of arrays; the VG-8020
-  keeps it on, and zerobas now does too.
-
-## Where it lives
-
-`ex_erase` in [basic/arrays.asm](../../basic/arrays.asm) reads the names;
-`ary_erase` in [basic/vars.asm](../../basic/vars.asm) finds the array and closes
-the gap it leaves.
-
-## Tests that cover it
-
-- `make array-acceptance` — erasing, re-declaring, types and both kinds of
-  error.
-- `make kwsweep` — the effect row and the error rows for {2, 5}.
-- `make kwram` — the RAM-usage comparison.
-- `make gcdi-acceptance`, row `dimshift` — `ERASE` keeps the frame
-  interrupt, against the VG-8020.
+One probe, [`probes/basic/spec/kdim.py`](../../probes/basic/spec/kdim.py): it reads the SCREEN, as
+[`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
+and the commands it names, and keeps the normalised screen (the prompt read as one token). The memory-limit cases are far from the edge (`DIM A%(20000)`, `CLEAR 30000` exceed
+any free memory a 32 K VG-8020 has -- `CLEAR 30000` by a few hundred bytes only), and the model's
+one memory figure (29000 bytes, which the string space and the arrays share) sits between the reference's
+accepted CLEAR 28000 and refused CLEAR 30000. The model is kstop's small
+BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
+probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 2026-11-25).
+- **[KDM FX *i*]** (ERASE), the lines typed after NEW / CLS:
+  18: `10 DIM A(2):A(1)=5:ERASE A:PRINT A(1)` / `RUN`
+  19: `10 ERASE A` / `RUN`
+  20: `10 DIM A(2):ERASE A:ERASE A` / `RUN`
+  21: `10 DIM A(2):ERASE A%` / `RUN`
+  22: `10 ERASE` / `RUN`
+  23: `10 DIM A(2):ERASE A(1)` / `RUN`
+  24: `10 ON ERROR GOTO 90:DIM P(3):ERASE P,Q` / `20 END` / `90 DIM P(5):PRINT "[E]":END` / `RUN`
+  25: `10 DIM A(2):ERASE A:DIM A(5):PRINT "[R]"` / `RUN`

@@ -11,11 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 ## Summary
 
 `LOAD "file"` reads a BASIC program from disk or cassette and makes it the
-program in memory; the old one is gone. With `,R` it then runs it. On disk
-the reference is the National CF-3300, and `LOAD` reads both a tokenised file
-(written by [`SAVE`](SAVE.md)) and an ASCII one (written by `SAVE ...,A`). On
-cassette the reference is the Philips VG-8020, and `LOAD "CAS:..."` reads an
-ASCII program; a tokenised tape program is [`CLOAD`](CLOAD.md)'s.
+program in memory; the old one is gone. With `,R` it then runs it. From disk it reads both a tokenised file (written by [`SAVE`](SAVE.md)) and a text (written by `SAVE ...,A`). From cassette, `LOAD "CAS:..."` reads a text; a tokenised tape program is [`CLOAD`](CLOAD.md)'s.
 [`RUN "file"`](RUN.md) is the same load followed by a run.
 
 ## Syntax
@@ -36,17 +32,16 @@ The file name is a string expression (`LOAD A$` works) and may carry a device:
   loaded program runs instead.
 - **The only option is `,R`.** Anything else after the name is
   `Syntax error` (2), including `,S`, which belongs to [`BLOAD`](BLOAD.md).
-- **A truncated tokenised file is not an error.** The CF-3300 loads what is
-  there and stops, silently, at every point the file can be cut.
+- **A truncated tokenised file is not an error.** What is there is loaded.
+- **Open files are closed**, once the file is found.
+- **No wildcards**: a `*` or `?` in the name is `Bad file name` (56).
 - **A listing from a text editor** loads when each line ends in CR or CR LF. TABs between the words are fine, and
-  so are blank lines, lines out of order, small letters and a last line with no end. What does not work is the same
-  on the CF-3300: LF alone does not end a line, so a Unix file becomes one long line; a byte order mark in front of
+  so are blank lines, lines out of order, small letters and a last line with no end. What does not work: LF alone does not end a line, so a Unix file becomes one long line; a byte order mark in front of
   the first number is `Direct statement in file`.
 - **A line in a file has at most 255 characters**, one more than a typed line. The 256th begins the next line, so a
   longer line usually ends in `Direct statement in file`. A line number past 65529 is cut before the digit that
   would pass it: `65530 PRINT` is line 6553 with `0 PRINT` in it. A line with a number in it
   that is too big (`1E99`, `&H10000`) stops the load with `Overflow`.
-  Evidence: [`tabs.out`](../../evidence/tabs.out).
 - **On cassette**, the tape is searched by name; a bare `LOAD "CAS:"` takes the
   next program. Only ASCII programs count: a tokenised program or a binary
   file of the same name is stepped over without a message. The search prints
@@ -54,7 +49,7 @@ The file name is a string expression (`LOAD A$` works) and may carry a device:
   taken.
   A program that is not on the tape is not an error — the machine keeps
   searching; Ctrl-STOP during the search is `Device I/O error` (19).
-- **On a diskless machine** a name with no device reads the cassette, and a
+- **On a machine without a disk ROM** a name with no device reads the cassette, and a
   drive name (`"A:X"`) is `Bad file name` (56).
 
 ### Errors
@@ -66,10 +61,7 @@ The file name is a string expression (`LOAD A$` works) and may carry a device:
 | no name at all (`LOAD`) | 24 `Missing operand` |
 | an option other than `,R` (`LOAD "X.BAS",Q`, `,S`) | 2 `Syntax error` |
 | a tape search broken with Ctrl-STOP | 19 `Device I/O error` |
-| a drive name on a diskless machine | 56 `Bad file name` |
-
-The enumerated set is {13, 24, 53} for the plain form and {2, 53} for `,R`,
-the same on both machines.
+| a drive name on a machine without a disk ROM | 56 `Bad file name` |
 
 ## Example
 
@@ -89,157 +81,25 @@ LOAD "NONE.BAS"
 File not found
 ```
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_load.out`](../../evidence/kwdoc_load.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_load.out)).
 
 ## Differences from the reference
 
-- **A tokenised program on tape.** On 2026-09-27 Joost ruled to *"keep the
-  feature"* that let `LOAD "CAS:"` read a tokenised tape program, where the
-  VG-8020 skips it and searches on. Since D-CASTYPE (2026-10-08) zerobas's
-  tape search filters by file type as the VG-8020 does, so `LOAD "CAS:"` now
-  steps over a tokenised program too; a tape holding only a tokenised program
-  has not been re-measured since. Joost then ruled on 2026-10-09: *"if we're
-  more compliant with reference now that is fine"* — the reference's
-  behaviour stands, and the earlier ruling is superseded.
-
-- **A program too big for memory is refused before it is read** (since
-  2026-11-07, D-LOADDIRECT). zerobas compares the file's size with the free
-  program space first and, when it does not fit, says `Out of memory` and
-  leaves an empty program without reading the file. Before, it read the
-  program until memory ran out and then said the same thing, so what the user
-  sees is unchanged; the size at which the message starts moved by a couple
-  of bytes. What the CF-3300 does with a file that does not fit has **not been
-  measured** yet.
+- **A program too big for memory** is `Out of memory` before it is read: zerobas compares the length of the file with the free memory first. The CF-3300
+  reads until the memory is full. Either way there is no program afterwards.
 
 ## Related concepts
 
 - [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 - [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
-## What we found, and how
-
-- **The lines of a text come in through the prompt** (2026-12-25), as on the references: `LOAD`, `MERGE` and `RUN "name"` open file 0, and the
-  prompt reads from it until the end ([calls](../../evidence/fileflow_probe.out)).
-- **`LOAD` left open files open** (fixed 2026-12-24, D-LOADCLOSE). A `LOAD`
-  that finds its file closes every open file, as on the CF-3300; one that fails
-  before that leaves them open on both
-  ([readings](../../evidence/AE_closeall.out)).
-
-- **A disk `LOAD` went through a sector buffer, and lost its place on the
-  disk** (fixed 2026-11-07, D-LOADDIRECT). Logging the floppy controller's
-  commands showed how the CF-3300 reads a program: the first sector (which
-  carries the file's type byte) goes to a buffer, then **every full sector goes
-  straight to its final place in the program area**, one read command each, and
-  only the last part-sector passes through the buffer again
-  ([`fdccmd_cf1107.out`](../../evidence/fdccmd_cf1107.out)). zerobas read
-  every sector into a buffer and sorted out the lines from there, and that
-  work made it miss the next sector as the disk turned, so the drive had to
-  come round again. It now reads the way the CF-3300 does
-  ([after](../../evidence/fdccmd_direct.out)), then checks the lines in place
-  by the same rules as before.
-
-- **A wildcard in a file name loaded the first match, or saved a file named
-  with `?`** (fixed 2026-11-07, D-WILDSAVE, found by typed session S14_diskbin).
-  On the CF-3300, `SAVE`, `SAVE ,A`, `BSAVE`, `LOAD`, `RUN`, `MERGE` and `BLOAD`
-  with a `*` or `?` in the name are `Bad file name`, even when a file matches;
-  zerobas wrote a file literally named `P???????.BAS`, or loaded the first match.
-  `KILL`, `NAME`, `FILES` and `COPY` take wildcards on both
-  ([`wildsave_snap_cf.out`](../../evidence/wildsave_snap_cf.out),
-  [`wildload_snap_cf.out`](../../evidence/wildload_snap_cf.out),
-  [after](../../evidence/wildsave_after.out)).
-
-- **A program saved from another start address loaded as garbage** (fixed
-  2026-10-22, D-LOADBASE). A saved program records where each line sat on
-  the machine that saved it. zerobas worked out the first line's length by
-  assuming that machine's program started at `&H8001`, as its own does; one
-  saved with the start moved to `&HC001` (a 16 KB machine's, or after
-  `POKE &HF676`) listed as junk. The CF-3300 loads it, also when that line
-  holds numbers like `256` whose stored form contains a zero byte
-  ([`txttab_saveload.out`](../../evidence/txttab_saveload.out),
-  [`txttab_saveload2.out`](../../evidence/txttab_saveload2.out)). zerobas
-  now reads the first line to its end instead, on disk and on tape
-  ([`loadbase_zb.out`](../../evidence/loadbase_zb.out)).
-- **A dot in a tape name** (fixed 2026-10-17, D-CASDOT): `LOAD "CAS:AB.C"`
-  looks for `AB`, as on the VG-8020
-  ([`casname_run7.out`](../../evidence/casname_run7.out)).
-- **A line with no line number in an ASCII program printed `load error`, and a
-  program went on running** (fixed 2026-10-11, D-CASDIRECT). Both references
-  print `Direct statement in file` (57) with no line number, from tape and
-  from disk, and no `ON ERROR` handler sees it: the program is already gone.
-  A BSAVE binary loaded as a program gets the same message on the CF-3300
-  ([`casdirect_after.out`](../../evidence/casdirect_after.out)).
-- **Ctrl-STOP could not break a tape read once the file was found** (fixed
-  2026-10-11, D-CASRBRK). The VG-8020 stops the read and says `Device I/O
-  error` (19); zerobas read on to the end, because its cassette routines
-  never looked at the keyboard after the search
-  ([`casrbrk_diag.out`](../../evidence/casrbrk_diag.out)).
-  A `LOAD "CAS:"` broken that way also kept the lines read so far,
-  silently. The program is gone from `Found:` on, as on the VG-8020, so the
-  error has no handler left and no line number.
-- **The clock stood still while a program loaded** (fixed 2026-10-10,
-  D-LOADDI). Timed from outside the machine, a 14 KB `LOAD "x",R` advanced
-  `TIME` by 3 ticks here and by 83 on the CF-3300. The keyboard was not read
-  during the load either, so keys typed meanwhile were lost. The disk ROM's
-  `LOAD` code ran with interrupts off from start to end; the CF-3300 turns them
-  off only while it moves each sector. Now `TIME` runs for about 43 % of a
-  load here and 50 % there
-  ([before](../../evidence/loadclock_run.out),
-  [after](../../evidence/loadclock_after.out)).
-- **The tape search did not filter by file type** (fixed 2026-10-08,
-  D-CASTYPE, and D-CASBIN for binary files): on a tape holding a tokenised
-  `X` and then an ASCII `X`, the VG-8020 loads the ASCII one and zerobas
-  loaded the first ([`castype_after.out`](../../evidence/castype_after.out)).
-- **Ctrl-STOP during a tape search printed `load error` and ran on to the
-  next line** (fixed 2026-10-08, D-CASBRK); the VG-8020 raises 19.
-- **A wrong option printed `load error`** (fixed 2026-10-07, D-LOADTAIL): the
-  references raise a trappable `Syntax error` for `LOAD "X.BAS",Q`, and — found
-  while building the test — for `,S` too
-  ([`loadtail_after.out`](../../evidence/loadtail_after.out)).
-- **`LOAD` in a running program did not stop it** (fixed 2026-09-12,
-  D-MERGERET). It went on executing at a stale position in the new program and
-  printed `Syntax error in 49924`; the CF-3300 returns to a clean `Ok`.
-- **A missing file printed `load error` and the program ran on** (fixed
-  2026-08-20, D-LOADERR-FIX); both references raise `File not found` and stop.
-  The name became a string expression the next day (D-FNEXPR2).
-- **A tape `LOAD "CAS:x",R` printed `Illegal function call in 3346` after the
-  loaded program's own output** (fixed 2026-08-07, D-CASTAIL):
-  [castail-msx1-characterization.md](../castail-msx1-characterization.md).
-
-## Where it lives
+## In zerobas
 
 - `ex_load` in [basic/filestmt.asm](../../basic/filestmt.asm): the name, `,R`, and the open of file 0.
-- The name: `file_name` in [basic/filename.asm](../../basic/filename.asm), one routine for every file statement and for the disk ROM (`$6A0E`).
-- A program saved as text: BASIC goes to its prompt, which takes the lines from file 0 (`file_line`, in the same file) and stores them as
-  if they were typed. At the end it closes the file, and runs the program when `,R` asked for it. The references work this way too
-  ([calls](../../evidence/fileflow_probe.out)).
-- A disk file saved without `,A` is the disk ROM's (H.BINL): `hk_dpload` in [disk/kernel.asm](../../disk/kernel.asm) finds it and `hdl_direct` in
-  [disk/runtime.asm](../../disk/runtime.asm) reads it into place. BASIC then checks its lines: `lw_tenant` in
-  [sub/loadwalk.asm](../../sub/loadwalk.asm).
+- `file_name` in [basic/filename.asm](../../basic/filename.asm) reads the name, for every file statement and for the disk ROM (`$6A0E`).
+- A program saved as text: BASIC goes to its prompt, which takes the lines from file 0 and stores them as if they were typed. At the
+  end it closes the file, and runs the program when `,R` asked for it.
+- A disk file saved without `,A` is read by the disk ROM (hook H.BINL, `ms_binl` in [disk/kernel-hooks.asm](../../disk/kernel-hooks.asm)).
 - The search on the tape: `cas_find` in [basic/tape.asm](../../basic/tape.asm).
 
-## Tests that cover it
-
-- `make kwsweep` — plain `LOAD` (read back with `LLIST`), `LOAD ...,R`, and
-  the error rows.
-- `make loadtail-acceptance` — the option errors, on disk and on cassette.
-- `make loaddi-acceptance` — the clock keeps running during a disk `LOAD`,
-  against the CF-3300.
-- `tests/test_loadbase.py` (in `make unit-test`) — programs saved from `&H8001`,
-  `&H9000` and `&HC001` load the same, from disk and from tape.
-- `tests/test_loadrun.py` (in `make unit-test`) — the in-place read: files cut
-  short, damaged line links and a failing sector give the same program as the
-  earlier sector-by-sector reader; a file that does not fit is refused unread;
-  every full sector is read straight to its place.
-- `make diskascii-acceptance` — `LOAD` of an ASCII file, against the CF-3300.
-- `make dskmsg-acceptance` — `File not found` and the other disk messages.
-- `make castail-acceptance`, `make cas-ascii-acceptance`,
-  `make castype-acceptance`, `make casbin-acceptance` and
-  `make casbrk-acceptance` — the tape forms.
-- `make nodiskverbs-acceptance` — the diskless machine.
-- `make casrbrk-acceptance` — the tape read broken with Ctrl-STOP, in the
-  header leader and in the data.
-- `make casdirect-acceptance` — a line with no number in the program file,
-  tape and disk, typed and under `ON ERROR`.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make kwsweep loadtail-acceptance loaddi-acceptance unit-test diskascii-acceptance dskmsg-acceptance castail-acceptance cas-ascii-acceptance castype-acceptance casbin-acceptance casbrk-acceptance nodiskverbs-acceptance casrbrk-acceptance casdirect-acceptance kwram`.

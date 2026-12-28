@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`CSRLIN` is the text cursor's row, counted from 0 at the top of the screen.
-It is the reading half of [`LOCATE`](LOCATE.md)'s row; [`POS`](POS.md) gives
-the column. zerobas behaves exactly like the Philips VG-8020 for every case we
-have measured, errors included.
+`CSRLIN` is the text cursor's row, counted from 0 at the top of the screen. It is the reading half of
+[`LOCATE`](LOCATE.md)'s row; [`POS`](POS.md) gives the column.
 
 ## Syntax
 
@@ -36,7 +34,7 @@ No argument and no parentheses: it is used like a variable.
   (the power-on state) the last text row is 22 and scrolling starts below it;
   after `KEY OFF` it is 23. See [`KEY`](KEY.md).
 - **Its only error is something stuck to it**: `A=CSRLIN 1` is `Syntax error`
-  (error 2), on both machines. That is the whole error set.
+  (error 2).
 
 ## Example
 
@@ -60,44 +58,21 @@ Error 2
 
 Line 30 ends its first `PRINT` with `;`, so the cursor stays on row 2 for the
 second.
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_csrlin.out`](../../evidence/kwdoc_csrlin.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_csrlin.out)).
 
 ## Differences from the reference
 
 None known.
 
-`CSRLIN` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## Related concepts
 
 - [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
 
-## What we found, and how
-
-- **`CSRLIN` used to be silently wrong** (fixed 2026-07-27, the cursor slice
-  [spec-basic-cursor-cluster.md](../spec-basic-cursor-cluster.md)). Without its
-  own keyword it was read as an ordinary variable and answered 0 with no
-  error. The rules above were measured on the VG-8020 first
-  ([cursor-vg8020-characterization.md](../cursor-vg8020-characterization.md)).
-- **An absolute row is a hard thing to test.** Without a `CLS` first, the
-  answer depends on where the boot banner and earlier output left the cursor;
-  in one run the VG-8020 and the National CF-3300 disagreed with each other.
-  The sweep's row therefore reads the change across two `PRINT`s, which a
-  `CSRLIN` that always answered 0 would fail.
-- **The bottom row moved with the function-key line on the VG-8020 and not
-  here** (fixed 2026-09-17, D-SCROLLBOUND): `LOCATE 0,23` then `CSRLIN` read 22
-  there and 23 here until zerobas drew the key line and reserved its row.
-
-## Where it lives
+## In zerobas
 
 `ev_f_csrlin` in [basic/expr.asm](../../basic/expr.asm). It reads the BIOS
 cursor row and subtracts 1, because the BIOS counts from 1.
 
-## Tests that cover it
-
-- `make cursor-acceptance` — the row after `CLS`, after one and two `PRINT`s,
-  in arithmetic, and `CSRLIN(0)`.
-- `make kwsweep` — the everyday row and the error row for {2}.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make cursor-acceptance kwsweep kwram`.

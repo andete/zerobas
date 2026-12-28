@@ -10,11 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`a OR b` combines two numbers bit by bit as 16-bit integers: a result bit is 1
-where either operand has a 1. With comparisons, which give −1 for true and 0
-for false, it is the logical "or": `IF K=1 OR K=2 THEN …`. zerobas behaves
-exactly like the Philips VG-8020 for every case we have measured, errors
-included.
+`a OR b` combines two numbers bit by bit as 16-bit integers: a result bit is 1 where either operand has a 1. With
+comparisons, which give −1 for true and 0 for false, it is the logical "or": `IF K=1 OR K=2 THEN …`.
 
 The operand rules and the precedence order are shared by all the logical
 operators and are described on the [`AND`](AND.md) page.
@@ -42,8 +39,7 @@ operators and are described on the [`AND`](AND.md) page.
 | `1 OR "A"` | error 13, `Type mismatch` |
 | `PRINT 1 OR` | error 24, `Missing operand` |
 
-The whole set of errors `OR` can raise is {6, 13, 24}, the same on both
-machines.
+The errors of `OR` are 6, 13 and 24.
 
 ## Example
 
@@ -62,62 +58,42 @@ RUN
 Error 13
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_or.out`](../../evidence/kwdoc_or.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_or.out)).
 
 ## Differences from the reference
 
 None known.
 
-`OR` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 4 checks of `OR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 4 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Numbers](../concepts/numbers.md) — integers, single and double precision
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 76 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kops.py`](../../probes/basic/spec/kops.py)); every rule is executable and
-> every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
+The operator-precedence loop in [basic/expr.asm](../../basic/expr.asm) looks
+the token up in `cl_lvtab` ([basic/island-0160.asm](../../basic/island-0160.asm)); the leaf `lg_or` does
+the work.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make logicops-acceptance float-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/or_rules.py`](../../probes/basic/spec/or_rules.py), model in
-[`kops_model.py`](../../probes/basic/spec/kops_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An operand's own error other than a string (13) and a missing operand (24).
 
-**Evidence.** One probe, [`probes/basic/spec/kops.py`](../../probes/basic/spec/kops.py) (the operators region's first,
-on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR type readout of
-[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
-[`evidence/KOP_run1.out`](../../evidence/KOP_run1.out) (2026-11-24; zerobas's side on that day's build). Both
-operands are `READ` into variables of the group's type and their own bytes recorded first; each case is evaluated as
-`R=x OR y` (R a double, its 8 bytes) and as `Q=USR(x OR y)`, whose routine copies the result's TYPE and own bytes;
-before every case R holds -12345 and the type cell 255.
-- **[KOP OI OR *x* *y*]** integers: 0 / 0, 1 / 0, 0 / 1, -1 / 0, 12 / 10, 5 / 3, -1 / -1, -1 / 255, 255 / -256, 32767 / 1, -32768 / -1, -32768 / 32767, -5 / 3, 5 / -3, -5 / -3, 7 / 0, 0 / 7, 32767 / 32767, -32768 / 2, 1234 / -4321.
-- **[KOP OS OR *x* *y*]** singles: 2.5 / 1, -2.5 / 1, 2.7 / 3, -2.7 / 3, .5 / .5, -.5 / -.5, 3.5 / 7, 32767.9 / 1, -32768.9 / 1, 32768 / 1, 1 / 32768, -32769 / 1, 65535 / 1, 1E10 / 1, 1E-64 / 1, 5.9 / 2.9, -5.9 / 2.9, 7 / .9, 7 / -.5, 12345.6 / 255.
-- **[KOP OD OR *x* *y*]** doubles: 2.5 / 1, -2.5 / 1, 2.7 / 3, -2.7 / 3, 32767.99999999 / 1, -32768.99999999 / 1, 32768 / 1, -32769 / 1, 65535 / 1, 5.9 / 2.9, -5.9 / 2.9, 7 / .99999999999999, 1D20 / 1, .49999999999999 / -.5.
-- **[KOP FX *i*]**: fixed expressions (`FX` in the probe): for every ordered pair of AND, OR, XOR, EQV and IMP two
-  three-operand chains (some of them give the same value under both groupings; FY adds rows that separate); NOT before each; each operator twice in a row; NOT against `=`,
-  `<` and `+`; `-NOT 0`; MOD against `*`, `+`, unary minus and `\`; literal types (`&HFFFF`, `65535`, `7.9`, `2.5!`,
-  `1#`); a string on either side and nothing after the operator, for each operator.
-- **[KOP FY *i*]** (goldfish pass 1, 2026-11-24): expressions that SEPARATE the groupings FX could not -- `1<2 AND 1`, `1+2 AND 0`, `1=2 OR 3`, `1+2 XOR 3`, `1 EQV 2+3`, `1=1 IMP 1=0`, `6 OR 1 IMP 0`; MOD's own grouping (`100 MOD 7 MOD 3`) and its place against `/` and `^`; `-32768 MOD 5`; Overflow against Division by zero (`32768 MOD 0` ...); two bad operands (`70000 AND "A"`, `"A" AND 70000`, `"A" MOD 0`); NOT after `-`, `*` and `+`; twenty NOTs; `5 AND * 3`, `1 AND )`; and for each two-operand operator a right operand of -32769, 32768# and 1D20.
+## How it was measured
 
-**Controls** ([`kops_controls.py`](../../probes/basic/spec/kops_controls.py)): each is a rival rule run over the
-reference's cases: “operands rounded half away from zero (not truncated)” is FALSE on 10 of the 45 cases R-OR-VALUE selects (e.g. KOP OS OR -2.5 1); “operands floored (as INT)” is FALSE on 9 of the 45 cases R-OR-VALUE selects (e.g. KOP OS OR -2.5 1); “operands read as unsigned 16-bit (32768 .. 65535 accepted)” is FALSE on 6 of the 12 cases R-OR-RANGE selects (e.g. KOP OS OR 32768 1); “OR looser than XOR” is FALSE on 2 of the 21 cases R-OR-PREC selects (e.g. KOP FX 10).
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/or_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/or_rules.py --write` -->
@@ -146,37 +122,20 @@ reference's cases: “operands rounded half away from zero (not truncated)” is
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] Which work-area cells the operation writes (the RAM-usage rung).
-- [A] An operand's own error other than a string (13) and a missing operand (24).
-- [A] DAC's bytes beyond the integer result (DAC+0/+1: the reference leaves an operand's bytes there, zerobas zeros) are not evidence -- a USR routine reading them is outside the contract.
-- [A] The error set's closure: the nesting limit (error 7 in a very deep chain) and other structure errors beyond `5 AND * 3` / `1 AND )` are not tried.
-
-## What we found, and how
-
-- **The spec probe** (D-KWSPEC, 2026-11-24): every operand made an integer by CINT's rule (toward zero, -32768..32767 strictly: 65535 is Overflow, not -1), the result an integer, and the precedence the pages give, NOT below the comparisons and arithmetic -- each against a rival the controls refute. zerobas agrees in every case.
-`OR` shares its history with the other logical operators; the details are on
-the [`AND`](AND.md#what-we-found-and-how) page. In short:
-
-- **Fractional and out-of-range operands** follow the VG-8020's
-  truncate-or-`Overflow` rule since 2026-07-11.
-- **`PRINT "A" OR 1` printed `A` and then `1`** instead of `Type mismatch`
-  (fixed 2026-07-27): [spec-basic-relational-chain.md](../spec-basic-relational-chain.md).
-- **The order `AND` > `OR` > `XOR`** was measured on the VG-8020 pair by pair
-  (2026-07-27): [logicops-vg8020-characterization.md](../logicops-vg8020-characterization.md).
-
-## Where it lives
-
-The operator-precedence loop in [basic/expr.asm](../../basic/expr.asm) looks
-the token up in `cl_lvtab` ([basic/island-0160.asm](../../basic/island-0160.asm)); the leaf `lg_or` does
-the work.
-
-## Tests that cover it
-
-- `make logicops-acceptance` — results, precedence and the integer range.
-- `make float-acceptance` — fractional operands (`1.5 OR 4`).
-- `make kwsweep` — the everyday row (`5 OR 3`), the error rows for
-  {6, 13, 24}, and the deliberately-broken-build check.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/kops.py`](../../probes/basic/spec/kops.py) (the operators region's first,
+on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR type readout of
+[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
+[`evidence/KOP_run1.out`](../../evidence/KOP_run1.out) (2026-11-24; zerobas's side on that day's build). Both
+operands are `READ` into variables of the group's type and their own bytes recorded first; each case is evaluated as
+`R=x OR y` (R a double, its 8 bytes) and as `Q=USR(x OR y)`, whose routine copies the result's TYPE and own bytes;
+before every case R holds -12345 and the type cell 255.
+- **[KOP OI OR *x* *y*]** integers: 0 / 0, 1 / 0, 0 / 1, -1 / 0, 12 / 10, 5 / 3, -1 / -1, -1 / 255, 255 / -256, 32767 / 1, -32768 / -1, -32768 / 32767, -5 / 3, 5 / -3, -5 / -3, 7 / 0, 0 / 7, 32767 / 32767, -32768 / 2, 1234 / -4321.
+- **[KOP OS OR *x* *y*]** singles: 2.5 / 1, -2.5 / 1, 2.7 / 3, -2.7 / 3, .5 / .5, -.5 / -.5, 3.5 / 7, 32767.9 / 1, -32768.9 / 1, 32768 / 1, 1 / 32768, -32769 / 1, 65535 / 1, 1E10 / 1, 1E-64 / 1, 5.9 / 2.9, -5.9 / 2.9, 7 / .9, 7 / -.5, 12345.6 / 255.
+- **[KOP OD OR *x* *y*]** doubles: 2.5 / 1, -2.5 / 1, 2.7 / 3, -2.7 / 3, 32767.99999999 / 1, -32768.99999999 / 1, 32768 / 1, -32769 / 1, 65535 / 1, 5.9 / 2.9, -5.9 / 2.9, 7 / .99999999999999, 1D20 / 1, .49999999999999 / -.5.
+- **[KOP FX *i*]**: fixed expressions (`FX` in the probe): for every ordered pair of AND, OR, XOR, EQV and IMP two
+  three-operand chains (some of them give the same value under both groupings; FY adds rows that separate); NOT before each; each operator twice in a row; NOT against `=`,
+  `<` and `+`; `-NOT 0`; MOD against `*`, `+`, unary minus and `\`; literal types (`&HFFFF`, `65535`, `7.9`, `2.5!`,
+  `1#`); a string on either side and nothing after the operator, for each operator.
+- **[KOP FY *i*]** (goldfish pass 1, 2026-11-24): expressions that SEPARATE the groupings FX could not -- `1<2 AND 1`, `1+2 AND 0`, `1=2 OR 3`, `1+2 XOR 3`, `1 EQV 2+3`, `1=1 IMP 1=0`, `6 OR 1 IMP 0`; MOD's own grouping (`100 MOD 7 MOD 3`) and its place against `/` and `^`; `-32768 MOD 5`; Overflow against Division by zero (`32768 MOD 0` ...); two bad operands (`70000 AND "A"`, `"A" AND 70000`, `"A" MOD 0`); NOT after `-`, `*` and `+`; twenty NOTs; `5 AND * 3`, `1 AND )`; and for each two-operand operator a right operand of -32769, 32768# and 1D20.

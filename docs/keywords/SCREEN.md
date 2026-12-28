@@ -10,11 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`SCREEN m` switches the display to another mode. An MSX1 has four: 0 is 40-column
-text, 1 is 32-column text, 2 is high-resolution graphics and 3 is multicolour
-(low-resolution) graphics. Further arguments set the sprite size, the key
-click and two cassette and printer settings. zerobas behaves exactly like the
-Philips VG-8020 for every case we have measured, errors included.
+`SCREEN m` switches the display to another mode. An MSX1 has four: 0 is 40-column text, 1 is 32-column text, 2 is
+high-resolution graphics and 3 is multicolour (low-resolution) graphics. Further arguments set the sprite size, the key
+click and two cassette and printer settings.
 
 ## Syntax
 
@@ -34,9 +32,7 @@ least one must be present.
   every sprite is off the screen in the text's colour, and only its x stays.
 - **Key click**, 0 to 255, stored as given in `CLIKSW` (`&HF3DB`):
   `SCREEN ,,2` stores 2, not 1.
-- **Baud**, 1 or 2 (the cassette speed): 0 and 3 are refused on both machines.
-  zerobas checks it and otherwise ignores it. **Printer**, 0 to 255: checked
-  and ignored.
+- **Baud**, 1 or 2 (the cassette speed): 0 and 3 are refused. **Printer**, 0 to 255: 0 for an MSX printer, anything else for one without the graphic characters.
 - **The mode is applied before the later arguments are read.** In
   `SCREEN 2,"A"` the mode changes to 2 and then the `Type mismatch` is raised.
   An error in the mode argument itself changes nothing: after
@@ -81,15 +77,13 @@ Click switch 0
 Error 5
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_screen.out`](../../evidence/kwdoc_screen.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_screen.out)).
 
 ## Differences from the reference
 
 None known.
 
-`SCREEN` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2 and up
 
@@ -102,11 +96,10 @@ None known.
 - There is a sixth argument, the interlace mode, 0 to 3.
 - `SCREEN 0` has 80 columns after a `WIDTH` above 40.
 
-Measured line by line on the NMS 8250, the FS-A1WSX and
-the FS-A1GT; zerobas's MSX2 test machine gives
-the same answers ([`scrstmt2_probe.py`](../../evidence/scrstmt2_probe.py), [`scrstmt2_probe.out`](../../evidence/scrstmt2_probe.out); `make scrstmt2-acceptance`).
-The modes 10 to 12 are measured on the FS-A1WX, the FS-A1WSX and the FS-A1GT, and zerobas's MSX2+ test machine gives the same answers
-([`yjkstmt2_probe.py`](../../evidence/yjkstmt2_probe.py), [`yjkstmt2_probe.out`](../../evidence/yjkstmt2_probe.out); `make yjkstmt2-acceptance`).
+Measured on the NMS 8250, the FS-A1WSX and
+the FS-A1GT; zerobas gives the same answers ([results](../../evidence/scrstmt2_probe.out)).
+The modes 10 to 12 are measured on the FS-A1WX, the FS-A1WSX and the FS-A1GT, and zerobas gives the same answers
+([results](../../evidence/yjkstmt2_probe.out)).
 The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
 
@@ -115,44 +108,9 @@ The rest of this page is about the MSX1.
 - [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 - [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
-## What we found, and how
-
-- **The sprites stayed when a size was given** (fixed 2026-12-25). The references clear them, on MSX1 and on MSX2
-  ([`spritecalls_probe.out`](../../evidence/spritecalls_probe.out), [`spritereg_probe.out`](../../evidence/spritereg_probe.out)).
-
-- **The mode was not checked like a number** (fixed 2026-08-10, D-SCRERR).
-  `SCREEN 4` and `SCREEN -1` were `Syntax error` instead of
-  `Illegal function call`, `SCREEN 70000` quietly switched to mode 0, and a
-  bad mode expression switched the screen before reporting its error. Reading
-  the mode back from `SCRMOD`, instead of looking at a screen the statement
-  had just cleared, is what made these measurable
-  ([screenerr-msx1-characterization.md](../screenerr-msx1-characterization.md),
-  [spec-basic-screenerr.md](../spec-basic-screenerr.md)).
-- **`SCREEN 1,,99` set the sprite size to 99** (fixed with D-SCRERR). An
-  omitted argument was not counted, so every argument after it landed one
-  slot early. No test could see it until the new range check turned it into
-  an error the reference does not raise.
-- **Multicolour mode, `SCREEN 3`, refused to draw** (fixed 2026-08-22,
-  D-SCREEN3); the drawing statements now work there as on both references.
-- **The key click was ignored** until 2026-09-16 (D-SCRCLICK). It had been
-  filed as unmeasurable; the work-area cell `CLIKSW` shows it on both
-  references.
-- **The prompt dropped `SCREEN 1` back to `SCREEN 0`** (fixed 2026-09-26,
-  D-SCR1PROMPT); the VG-8020 returns to the last text mode.
-- **An error in a graphics program showed no message** (fixed 2026-09-27,
-  D-GFXERRMSG): zerobas printed it into the graphics screen and came back to
-  text only for the prompt.
-
-## Where it lives
+## In zerobas
 
 `ex_screen` in [basic/screenmsx1.asm](../../basic/screenmsx1.asm) on MSX1; `scs_arg` reads each argument behind the mode. From MSX2 on the statement is in the BIOS's sub-ROM. The return
 to text is `txt_mode` in [basic/repl.asm](../../basic/repl.asm).
 
-## Tests that cover it
-
-- `make spritereg-acceptance` — 57 lines with a sprite size: the register and the sprites left in video memory.
-- `make screenerr-acceptance` — the mode domain, the argument list and the
-  order in which errors and mode changes happen, read through `SCRMOD`.
-- `make kwsweep` — one row per form (mode, sprite size, key click) and the
-  error rows for {2, 5, 13}.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make spritereg-acceptance screenerr-acceptance kwsweep kwram`.

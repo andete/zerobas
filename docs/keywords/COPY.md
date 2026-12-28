@@ -10,11 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`COPY "source" TO "destination"` makes a byte-for-byte copy of a file on the
-disk, under a new name. It is a Disk BASIC statement: the reference is the
-National CF-3300. zerobas copies the same bytes, gives the copy the same name
-and date, and raises the same errors in every case we have measured,
-wildcards that match several files included.
+`COPY "source" TO "destination"` makes a byte-for-byte copy of a file on the disk, under a new name. 
 
 ## Syntax
 
@@ -31,6 +27,8 @@ the wildcards `?` and `*`; so may the destination.
 - **The copy is exact.** Every byte of the source ends up in the destination,
   files of several sectors and clusters included.
 - **An existing destination is overwritten**, silently.
+- **A drive without a name** keeps the name: `COPY "A.TXT" TO "B:"`. As the source it means every file, so `COPY "A:" TO "B:"` copies the disk. With one
+  drive the machine asks for each disk in turn ([drives](../concepts/disk.md)).
 - **The copy keeps the source's date and time**; it is not stamped with the
   current date.
 - **A `?` in the destination is filled from the source's name**, even when the
@@ -50,7 +48,7 @@ the wildcards `?` and `*`; so may the destination.
   with error 5. If the copy lands in an earlier free place in the directory
   (after a `KILL`), it is not met again and there is no error.
 - **The rest of the line runs** after `COPY`: `COPY "A" TO "B":PRINT "done"`.
-- **Without a disk system** (a diskless MSX such as the VG-8020) `COPY` is
+- **On a machine without a disk ROM** `COPY` is
   `Illegal function call` (error 5).
 
 ## Example
@@ -75,13 +73,11 @@ PROG    .BAS PROG2   .BAS PROG3   .BAS
 HI2     .TXT XI      .TXT
 ```
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_copy.out`](../../evidence/kwdoc_copy.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_copy.out)).
 
 ## Differences from the reference
 
-None recorded. The one that stood until 2026-11-06 is under *What we found*.
+None known.
 
 ## On MSX2 and up
 
@@ -115,8 +111,8 @@ COPY <file name> TO <array>
 | the file ends before the picture does | 55 `Input past end` |
 | the file is not there | 53 `File not found` |
 
-Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT, 398 lines; zerobas's MSX2 test machine gives the same answers
-([`copystmt2_probe.py`](../../evidence/copystmt2_probe.py), [`copystmt2_probe.out`](../../evidence/copystmt2_probe.out),
+Measured on the NMS 8250, the FS-A1WSX and the FS-A1GT, 398 lines; zerobas gives the same answers
+([results](../../evidence/copystmt2_probe.out),
 [`copydisk2_probe.py`](../../evidence/copydisk2_probe.py), [`copydisk2_probe.out`](../../evidence/copydisk2_probe.out);
 `make copystmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)), which hands
 a file to a file back to the disk ROM. The rest of this page is about that form, the only one on MSX1.
@@ -134,99 +130,18 @@ a file to a file back to the disk ROM. The rest of this page is about that form,
 | a number instead of a name (`COPY 5 TO "B"`) | 13 `Type mismatch` |
 | no disk in the drive | 70 `Disk offline` |
 
-Not yet measured on the reference: a disk that fills up during the copy, a
+Not measured: a disk that fills up during the copy, a
 write-protected disk with no file open, and device names (`CRT:`, `LPT:`,
 `CAS:`) as source or destination.
 
 ## Related concepts
 
-- [ROM layout](../concepts/rom-layout.md) — how zerobas is put together
+- [How the ROMs fit together](../concepts/rom-layout.md)
 
-## What we found, and how
+## In zerobas
 
-- **A drive without a name was `Bad file name`** (fixed 2026-12-24,
-  D-COPYDRIVE). `COPY "A.TXT" TO "B:"` copies under the same name; a drive
-  alone (or only blanks) means every file, for the source too, so
-  `COPY "A:" TO "B:"` copies the disk and `COPY "A.TXT" TO "A:"` is a copy onto
-  itself (error 5). `""` and `"."` stay `Bad file name`
-  ([`copydrive_probe.out`](../../evidence/copydrive_probe.out), from
-  [`copydrive_probe.py`](../../evidence/copydrive_probe.py)).
+`ex_copy` in [basic/str-engine.asm](../../basic/str-engine.asm) calls the hook H.COPY; without a disk ROM that is `Illegal function call`. In the disk ROM `hk_copy`
+([disk/kernel-filecmd.asm](../../disk/kernel-filecmd.asm)) reads the two names, checks for open files and copies every match, sector by sector. It works under
+MS-BASIC too.
 
-- **A wildcard that matched several files was always error 5** (fixed
-  2026-11-06, D-COPYALL). It had been left that way on purpose, because the
-  CF-3300 seemed inconsistent: some cases returned, some never did. A careful
-  measurement of 30 cases showed it was consistent all along. It copies every
-  match, and the cases that "never came back" had simply not finished when our
-  probe looked, 8 seconds after `RUN`. The error 5 it sometimes gives comes at
-  the end, when the copying meets its own new file. Joost then ruled: *"copy
-  every match like the reference"*. zerobas now gives the same files and the
-  same messages in 28 of the 29 cases; the 29th differs only in how the
-  screen scrolled
-  ([`copymulti_probe.py`](../../evidence/copymulti_probe.py),
-  [`copymulti_run1.out`](../../evidence/copymulti_run1.out),
-  [`copyall_zb.out`](../../evidence/copyall_zb.out),
-  [`copyall_cmp.out`](../../evidence/copyall_cmp.out)).
-
-- **An open file was matched in any case** (fixed 2026-10-28; Joost ruled on
-  2026-10-27 for an exact match that costs no more memory than the reference).
-  The CF-3300 checks whether a file is open by the name as it was typed, upper
-  and lower case distinct, while its disk treats both spellings as one file:
-  with `TS.DAT` open, `COPY "ts.dat" TO "VV.DAT"` copies it there and was refused
-  here; it now copies it here too. `COPY "a.txt" TO "A.TXT"` is still a copy
-  onto itself (error 5): that check ignores case. The disk itself is upper case on both machines
-  ([`fcbcase2_run.out`](../../evidence/fcbcase2_run.out),
-  [`fcbcase_run.out`](../../evidence/fcbcase_run.out)).
-- **The clock stopped while the disk worked** (fixed 2026-10-10, D-HOOKDI):
-  `TIME` stopped during a `COPY` here; now it runs for 16 % of it, against
-  37 % on the CF-3300. The disk ROM's code ran with interrupts off, so keys typed meanwhile
-  were lost too. The CF-3300 switches them off only while it moves each
-  sector, and since 2026-10-11 so does zerobas (D-FDCDI)
-  ([readings](../../evidence/verbclock_copy.out)).
-
-- **`COPY` arrived on 2026-09-11** (D-COPY), after its behaviour on the
-  CF-3300 was surveyed first (D-COPYVERB, 2026-09-07). Its test reads the
-  copied file back off the disk image and compares the bytes, so a `COPY` that
-  made the directory entry but wrote nothing could not pass.
-- **It moved into the disk ROM** (D-DISKVERB3 on 2026-09-15, D-COPYLOCAL on
-  2026-09-21), freeing main-ROM space; the behaviour did not change.
-- **An open file used to be copied** (fixed 2026-09-28, D-COPYNAMEOPEN). The
-  CF-3300 refuses with error 64 when the source or destination is open.
-- **The error code could be lost** when a file was open (fixed 2026-09-28,
-  D-ERRKEEP).
-- **Wildcards were always error 5** (fixed 2026-09-28, D-COPYWILD). Measuring
-  the CF-3300 showed one match copies, no match is 53, and — the surprise — a
-  `?` in the destination is filled from the source even when the source is a
-  plain name. zerobas had made a file literally named `H?.TXT`. On the same day
-  an early claim that "two or more matches never complete" turned out to be
-  partly our probe reading its own typed text; the whole picture came on
-  2026-11-06 (the first entry above).
-- **`COPY` without `TO` on a missing file was 5, not 53** (fixed 2026-09-29,
-  D-NOASTO): the CF-3300 looks the source up before it notices the missing
-  `TO`.
-- **The copy got today's date** (fixed 2026-10-01, D-COPYDATE); the CF-3300
-  keeps the source's.
-
-## Where it lives
-
-- Main ROM: `ex_copy` in [basic/files.asm](../../basic/files.asm) calls the
-  `H_COPY` hook with the text after `COPY`; with no disk ROM that is `Illegal
-  function call`. The disk ROM raises the errors itself.
-  The same disk-ROM code runs COPY under MS-BASIC too (a VG-8020 with this
-  disk ROM as a cartridge), since 2026-12-03: the hook is called the way
-  MS-BASIC calls it, and the disk ROM reads the names itself (`fb_fname` in
-  [disk/fat.asm](../../disk/fat.asm)) and raises its own errors.
-- Disk ROM, [disk/kernel.asm](../../disk/kernel.asm): `hk_copy` reads the two
-  names and checks for open files; `hkc_resolve` walks the directory and copies every wildcard match;
-  `hkc_body` does the copy, sector by sector.
-- The 2026-09-11 design notes are in
-  [spec-basic-copy.md](../spec-basic-copy.md); where they disagree with this
-  page, this page is current.
-
-## Tests that cover it
-
-- `make copy-acceptance` — plain, overwrite, large, blanks, string-variable
-  and wildcard copies, several matches included, each copy's bytes read back
-  from the disk image.
-- `make kwsweep` — the everyday row and the error rows (13, 53, 64).
-- `make nodisk-acceptance` — error 5 on a diskless machine.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make copy-acceptance kwsweep nodisk-acceptance kwram`.

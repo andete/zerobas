@@ -14,64 +14,64 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
-| `LEN` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](LEN.md) | 6 | — |
-| `LEFT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](LEFT$.md) | 8 | — |
-| `RIGHT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](RIGHT$.md) | 8 | — |
-| `MID$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](MID$.md) | 10 | — |
-| `ASC` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](ASC.md) | 5 | — |
-| `CHR$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](CHR$.md) | 6 | — |
-| `INSTR` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](INSTR.md) | 7 | D-CLOSESPACE, D-INSTREMPTY |
-| `SPACE$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](SPACE$.md) | 7 | — |
-| `STRING$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](STRING$.md) | 7 | D-CLOSESPACE |
-| `STR$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](STR$.md) | 6 | — |
-| `VAL` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](VAL.md) | 7 | D-VALEXP, D-VALPCT |
-| `HEX$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](HEX$.md) | 5 | — |
-| `OCT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](OCT$.md) | 5 | — |
-| `BIN$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](BIN$.md) | 5 | — |
-| `ABS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ABS.md) | 5 | — |
-| `SGN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SGN.md) | 5 | — |
-| `INT` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](INT.md) | 6 | D-INTNEGTYPE |
-| `FIX` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](FIX.md) | 6 | — |
-| `SQR` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SQR.md) | 7 | — |
-| `EXP` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EXP.md) | 7 | — |
-| `LOG` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LOG.md) | 6 | — |
-| `SIN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SIN.md) | 7 | — |
-| `COS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](COS.md) | 7 | — |
-| `TAN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](TAN.md) | 7 | — |
-| `ATN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ATN.md) | 6 | — |
-| `RND` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](RND.md) | 8 | — |
-| `CINT` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CINT.md) | 7 | — |
-| `CSNG` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CSNG.md) | 7 | — |
-| `CDBL` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CDBL.md) | 7 | — |
-| `MKI$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKI$.md) | 5 | — |
-| `MKS$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKS$.md) | 5 | — |
-| `MKD$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKD$.md) | 5 | — |
-| `CVI` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVI.md) | 6 | — |
-| `CVS` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVS.md) | 6 | — |
-| `CVD` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVD.md) | 6 | — |
-| `AND` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](AND.md) | 5 | — |
-| `OR` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](OR.md) | 5 | — |
-| `XOR` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](XOR.md) | 5 | — |
-| `EQV` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EQV.md) | 5 | — |
-| `IMP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](IMP.md) | 5 | — |
-| `NOT` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](NOT.md) | 5 | — |
-| `MOD` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](MOD.md) | 5 | — |
-| `LET` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LET.md) | 4 | — |
-| `SWAP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SWAP.md) | 3 | — |
-| `GOTO` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOTO.md) | 2 | D-GOTOSPACE |
-| `GOSUB` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOSUB.md) | 2 | — |
+| `LEN` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](LEN.md) | 2 | — |
+| `LEFT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](LEFT$.md) | 2 | — |
+| `RIGHT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](RIGHT$.md) | 2 | — |
+| `MID$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](MID$.md) | 2 | — |
+| `ASC` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](ASC.md) | 2 | — |
+| `CHR$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](CHR$.md) | 3 | — |
+| `INSTR` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](INSTR.md) | 4 | — |
+| `SPACE$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](SPACE$.md) | 4 | — |
+| `STRING$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](STRING$.md) | 4 | — |
+| `STR$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](STR$.md) | 4 | — |
+| `VAL` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](VAL.md) | 5 | — |
+| `HEX$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](HEX$.md) | 4 | — |
+| `OCT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](OCT$.md) | 4 | — |
+| `BIN$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](BIN$.md) | 4 | — |
+| `ABS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ABS.md) | 3 | — |
+| `SGN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SGN.md) | 2 | — |
+| `INT` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](INT.md) | 3 | — |
+| `FIX` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](FIX.md) | 3 | — |
+| `SQR` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SQR.md) | 2 | — |
+| `EXP` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EXP.md) | 3 | — |
+| `LOG` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LOG.md) | 3 | — |
+| `SIN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SIN.md) | 4 | — |
+| `COS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](COS.md) | 4 | — |
+| `TAN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](TAN.md) | 4 | — |
+| `ATN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ATN.md) | 4 | — |
+| `RND` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](RND.md) | 2 | — |
+| `CINT` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CINT.md) | 3 | — |
+| `CSNG` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CSNG.md) | 3 | — |
+| `CDBL` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CDBL.md) | 3 | — |
+| `MKI$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKI$.md) | 3 | — |
+| `MKS$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKS$.md) | 3 | — |
+| `MKD$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKD$.md) | 3 | — |
+| `CVI` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVI.md) | 4 | — |
+| `CVS` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVS.md) | 4 | — |
+| `CVD` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVD.md) | 4 | — |
+| `AND` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](AND.md) | 2 | — |
+| `OR` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](OR.md) | 2 | — |
+| `XOR` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](XOR.md) | 2 | — |
+| `EQV` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EQV.md) | 2 | — |
+| `IMP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](IMP.md) | 2 | — |
+| `NOT` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](NOT.md) | 2 | — |
+| `MOD` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](MOD.md) | 2 | — |
+| `LET` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LET.md) | 3 | — |
+| `SWAP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SWAP.md) | 2 | — |
+| `GOTO` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOTO.md) | 2 | — |
+| `GOSUB` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOSUB.md) | 1 | — |
 | `RETURN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RETURN.md) | 2 | — |
 | `IF` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](IF.md) | 3 | — |
-| `FOR` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](FOR.md) | 3 | — |
+| `FOR` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](FOR.md) | 2 | — |
 | `NEXT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](NEXT.md) | 2 | — |
-| `END` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](END.md) | 6 | — |
-| `STOP` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](STOP.md) | 5 | — |
-| `CONT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](CONT.md) | 18 | — |
-| `RUN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RUN.md) | 6 | — |
+| `END` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](END.md) | 0 | — |
+| `STOP` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](STOP.md) | 0 | — |
+| `CONT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](CONT.md) | 0 | — |
+| `RUN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RUN.md) | 0 | — |
 | `ERR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERR.md) | 1 | — |
 | `ERL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERL.md) | 1 | — |
 | `ERROR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERROR.md) | 1 | — |
-| `RESUME` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](RESUME.md) | 2 | D-CHRGTRTOK |
+| `RESUME` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](RESUME.md) | 1 | — |
 | `TRON` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TRON.md) | 1 | — |
 | `TROFF` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TROFF.md) | 1 | — |
 | `REM` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](REM.md) | 1 | — |
@@ -93,20 +93,20 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `CLEAR` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](CLEAR.md) | 1 | — |
 | `PEEK` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](PEEK.md) | — | — |
 | `POKE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](POKE.md) | — | — |
-| `VARPTR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](VARPTR.md) | — | D-FCBSHAPE |
-| `FRE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](FRE.md) | — | D-FNRAM |
+| `VARPTR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](VARPTR.md) | — | — |
+| `FRE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](FRE.md) | — | — |
 | `USR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](USR.md) | — | — |
 | `FN` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](FN.md) | — | — |
 | `BASE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](BASE.md) | — | — |
-| `INP` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](INP.md) | — | D-PSGLATCH |
-| `OUT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](OUT.md) | — | D-PSGLATCH |
+| `INP` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](INP.md) | — | — |
+| `OUT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](OUT.md) | — | — |
 | `WAIT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](WAIT.md) | — | — |
 | `TIME` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](TIME.md) | — | — |
 | `ON` | composite | per statement | VG-8020 | [user page](ON.md) | — | — |
 | `DEF` | composite | per statement | VG-8020 | [user page](DEF.md) | — | — |
 | `GET` | composite | per statement | CF-3300 | [user page](GET.md) | — | — |
 | `PUT` | composite | per statement | CF-3300 | [user page](PUT.md) | — | — |
-| `CALL` | composite | per statement | — | [user page](CALL.md) | — | D-CALLGRAPH |
+| `CALL` | composite | per statement | — | [user page](CALL.md) | — | — |
 | `PRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](PRINT.md) | — | — |
 | `LPRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](LPRINT.md) | — | — |
 | `CLS` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](CLS.md) | — | — |
@@ -133,17 +133,17 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `SOUND` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](SOUND.md) | — | — |
 | `PLAY` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](PLAY.md) | — | — |
 | `INKEY$` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](INKEY$.md) | — | — |
-| `INPUT` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](INPUT.md) | — | D-FOREIGNCHAN |
+| `INPUT` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](INPUT.md) | — | — |
 | `STICK` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](STICK.md) | — | — |
 | `STRIG` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](STRIG.md) | — | — |
 | `PAD` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](PAD.md) | — | — |
 | `PDL` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](PDL.md) | — | — |
 | `MOTOR` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](MOTOR.md) | — | — |
-| `OPEN` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](OPEN.md) | — | D-INPQUOTE2 |
-| `CLOSE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](CLOSE.md) | — | D-FDCDI |
+| `OPEN` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](OPEN.md) | — | — |
+| `CLOSE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](CLOSE.md) | — | — |
 | `EOF` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](EOF.md) | — | — |
-| `LOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](LOAD.md) | — | D-CASTYPE, D-LOADDIRECT |
-| `SAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](SAVE.md) | — | D-FDCDI |
+| `LOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](LOAD.md) | — | — |
+| `SAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](SAVE.md) | — | — |
 | `MERGE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](MERGE.md) | — | — |
 | `BLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](BLOAD.md) | — | — |
 | `BSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](BSAVE.md) | — | — |
@@ -155,7 +155,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `NAME` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](NAME.md) | — | — |
 | `COPY` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](COPY.md) | — | — |
 | `DSKF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKF.md) | — | — |
-| `DSKI$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKI$.md) | — | D-BADCLUSTER |
+| `DSKI$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKI$.md) | — | — |
 | `DSKO$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKO$.md) | — | — |
 | `FIELD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](FIELD.md) | — | — |
 | `LSET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](LSET.md) | — | — |

@@ -10,13 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`RND(x)` returns a pseudo-random number from 0 up to (but not including) 1,
-with 14 significant digits. The numbers come from a fixed formula, so a
-program can make the sequence repeat. zerobas produces **the same sequence,
-digit for digit**, as the Philips VG-8020 -- in all 573 measured steps the
-numbers agree -- and keeps the generator's state in the same 8 bytes the
-reference does: the formula was worked out by watching the reference's
-output, without reading its ROM.
+`RND(x)` returns a pseudo-random number from 0 up to (but not including) 1, with 14 significant digits. The numbers come
+from a fixed formula, so a program can make the sequence repeat.
 
 ## Syntax
 
@@ -45,8 +40,7 @@ One argument, always. What the argument does depends only on its sign.
   unseeded program draws the same numbers every time it is run; `CLS` and
   `GOTO` do not restart it.
 - **Two calls in one expression run left to right**: `RND(1)-RND(0)` is 0.
-- **There is no `RANDOMIZE`** in MSX1 BASIC: the VG-8020 answers it with
-  `Syntax error`. Use `RND(-x)` with a changing `x` instead.
+- **There is no `RANDOMIZE`**: it is a `Syntax error`. Use `RND(-x)` with a changing `x` instead.
 - **A string argument** (`RND("A")`) is `Type mismatch` (error 13), and so is
   `R$=RND(1)` -- but there `RND` has already run, so the sequence has stepped.
 - **No argument, two arguments, no parentheses or a missing `)`** —
@@ -64,13 +58,12 @@ One argument, always. What the argument does depends only on its sign.
 | `RND()`, `RND(1,2)` | error 2, `Syntax error` |
 
 The whole set of errors `RND` can raise is {2, 13} (and an argument's own
-error), the same on both machines.
+error).
 
 **The formula, for the curious.** The state is a 14-digit whole number S; a
 positive argument replaces it by (21132486540519 × S + 14389820420821) mod
 10^14, a negative one puts its own 14 digits in S's place first, and the number
-returned is S / 10^14. At power-on S is 40649651372358. The rules below state it
-exactly and check it against every measured step.
+returned is S / 10^14. At power-on S is 40649651372358. 
 
 ## Example
 
@@ -96,99 +89,37 @@ RUN
 Error 13
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_rnd.out`](../../evidence/kwdoc_rnd.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_rnd.out)).
 
 ## Differences from the reference
 
-None known. Every result agrees byte for byte, RNDX included, in all 573 steps.
+None known: 573 steps gave the same numbers, digit for digit.
 
-`RND` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 4 checks of `RND` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 4 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 573 steps measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`krnd.py`](../../probes/basic/spec/krnd.py)): every result's bytes and the generator's
-> state after every step. Every rule is executable and every recorded output is read by one. Goldfish pass 1
-> (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
+- `fn_rnd` in [basic/math-rnd.asm](../../basic/math-rnd.asm) steps, restarts or repeats the sequence.
+- `clear_vars` in [basic/vars.asm](../../basic/vars.asm) resets the state on `RUN`, `NEW` and `CLEAR`.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make math-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/rnd_rules.py`](../../probes/basic/spec/rnd_rules.py), model in
-[`krnd_model.py`](../../probes/basic/spec/krnd_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Whether `LOAD`, `MERGE`, `CLOAD`, `DELETE`, `RENUM`, `AUTO` or an error restarts the sequence.
+- Whether another way of starting up (a disk, a cartridge) leaves another state.
 
-**A sequence, not a function.** RND's result depends on what came before, so a case here is a STEP of a sequence,
-and each record holds the generator's state AFTER the step as well as the step's result. The state is read from
-`RNDX`, the 8 bytes at `$F857` that C-BIOS's source (admissible for published work-area addresses,
-[allowed-sources.md](../allowed-sources.md)) names "last calculated random double"; the probe itself shows they are
-the state (they step on every positive argument, stay on `RND(0)`, and a negative argument sets them whatever came
-before). The rules predict in two ways, so no rule replays the reference's own output: **one step at a time**
-(R-RND-NEXT, -REPEAT, -SEED ...: from the state the PREVIOUS record read), and **whole sequences** (R-RND-CHAIN:
-from the start-up constant and the arguments alone, reading no measured state). The three constants -- A =
-21132486540519, C = 14389820420821, S0 = 40649651372358 -- were recovered black-box in July 2026 from 19 values
-([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §15.1); here they predict 573 measured steps,
-and changing the last digit of any one of them makes its rule false (controls, below).
+## How it was measured
 
-**Evidence.** One probe, [`probes/basic/spec/krnd.py`](../../probes/basic/spec/krnd.py) (on the shared RAM-record
-harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR readout of
-[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines, each group on a fresh boot; run file
-[`evidence/KRN_run1.out`](../../evidence/KRN_run1.out) (the reference's side 2026-11-24, zerobas's 2026-12-23). A step
-either assigns `R=RND(N)` -- R a double whose 8 bytes are recorded -- or evaluates `Q=USR(RND(N))`, where `USR` is
-the probe's own 18-byte routine that copies `VALTYP` and `DAC` (the result unconverted, by the convention
-[USR.md](USR.md) documents) into the probe's memory, so the result's TYPE is seen. Before every step R holds -12345
-and the type cell 255. An argument is `READ` into a variable of the step's own type (`N%`, `N!`, `N#`) whose bytes
-are recorded before the call and checked against the `DATA` text; apparatus rows (`Q=USR(N)`, no RND) check the
-USR readout on each type, or the loader refuses the run. Only the probe's own memory and RNDX are PEEKed.
-- **[KRN BOOT *i*]**: DIRECT MODE from power-on, before any program line: RNDX at power-on, `RND(0)`, `RND(1)`
-  twice, `CLS`, `RND(1)`, then `10 REM` typed, `RND(1)`, `CLEAR`, `RND(1)`, `RND(-1)`, `NEW`, `RND(1)`, `RND(-5)`,
-  `20 REM` and `RUN`, `RND(1)` twice.
-- **[KRN RUNR *i*]**, **[KRN GOTO *i*]**, **[KRN GOTO2 *i*]**: a typed program; `RND(1)` twice and `RND(-7)` from
-  direct mode; then `RUN` (RUNR), `GOTO 5` (GOTO), or `99 REM` typed and then `GOTO 5` (GOTO2). The program
-  records the state at its first line, `RND(1)`, `RND(0)`, then the state after `CLEAR 2000,&HBF00` and `RND(1)`.
-- **[KRN SQ1 *i*]**: after `CLEAR`: positive arguments of every type (1, 7, 32767 integers; 1, .3, 1E-64,
-  9.99999E62 singles; 1, .5, 1D-64, 9.9999999999999D62, 12345.678901234 doubles) as `R=` and as `USR` steps; zero
-  arguments (0%, 0!, -0!, 0#, -0#; typed, `-0!` and `-0#` are stored as zero bytes like 0, so none of these is a
-  sign-bit zero -- that one is EDIT's); other maths between (SIN, EXP, SQR, LOG, ATN, INT, ABS, STR$, HEX$); RND(1) 20
-  more times.
-- **[KRN SQ2 *i*]**: 46 reseeds, each followed by `RND(1)`, `USR(RND(1))` and `RND(0)`. Integers -1, -2, -5, -10,
-  -100, -12345, -32767, -32768, -3; singles -1, -.001, -1E9, -.333333, -.5, -5, -1E-64, -9.99999E62, -123456,
-  -.000001, -7, -.304949, -3, -.3; doubles -1, -1D-64, -1D62, -9.9999999999999D62, -.33333333333333,
-  -.12345678901234, -12345678901234, -.5, -.99999999999999, -7, -1.0000000000001, -3, -.3, and ten chosen by
-  inverting the recurrence so that the sequence passes through the states 0, 1, 10, 12345, 10^13 - 1, 10^13,
-  99999999999999, 50000000000000 (the reseed's own result), 12300000000000 (one `RND(1)` later) and
-  01000000000000 (two later): results with leading zero digits, trailing zeros, and none at all.
-- **[KRN SQ3 *i*]**: `RND(-1)`, then 200 steps of `RND(1)` with `RND(0)` every 25.
-- **[KRN EDIT *i*]**: DIRECT MODE, each after `RND(-3)`: line 10 re-typed unchanged, replaced, deleted by its
-  number alone; `RUN 20`; `MAXFILES=1`; `POKE &HF858,&H12` then `RND(0)` and `RND(1)`; `RND(-1)` then
-  `RND(-RND(0))` (state 04389820420821: a number with a leading zero); `RND` of a single POKEd to 80 00 00 00 (a
-  sign-bit zero), then `RND(1)`.
-- **[KRN FX *i*]**: 61 fixed statements, one a step, the state flowing through them (`FX` in the probe): every
-  error form (none moves the state but `R$=RND(1)`, R-RND-STRTARGET), spaces, literals (with apparatus rows measuring each literal's own type),
-  `RND(RND(1))`, `RND(-RND(1))`, `RND(1)-RND(0)` and `RND(0)-RND(1)`, the result's type through USR for each
-  argument type, singles and doubles whose exponent byte is POKEd to 0 or `&H80`, and the state 0.
+> **Spec:** DRAFT 1 (2026-11-24)
 
-**Controls** ([`krnd_controls.py`](../../probes/basic/spec/krnd_controls.py)): each is a rival rule run over the
-reference's cases, and each is FALSE on some: A's last digit changed (FALSE on 362 of 364 steps), C's (364 of 364),
-S0's (124 of 573); a positive argument that reseeds from its own digits (363 of 364); `RND(0)` that steps (77 of 77); the reseed taken from the argument's VALUE (the exponent counting: 42 of 67), an integer's digits right-aligned (21), a
-single's digits repeated instead of followed by zeros (17); an exponent-0 number with the sign bit taken as zero (3
-of 5, on 80 00 00 00); right-to-left evaluation (2 of 2); the result not normalised (67 of 425); a zero result keeping digit bytes (5); RNDX holding the
-normalised result instead of the state (566 of 573); RNDX a copy that a POKE does not reach (1 of 77); the result in the
-argument's type (20 of 94); a program line, RUN, CLEAR, NEW or MAXFILES= that keeps the state (5 / 2 / 4 / 1 / 1 of 17); the
-string target refused before RND runs (1 of 1); the type checked before the `)` (2 of 3).
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/rnd_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/rnd_rules.py --write` -->
@@ -235,72 +166,42 @@ string target refused before RND runs (1 of 1); the type checked before the `)` 
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Power-on was measured once a group, under the harness's own start (`SCREEN 0:WIDTH 40` typed first); that
-  no other start-up path (a disk boot, a cartridge) leaves another state is assumed.
-- [A] Whether `LOAD`, `MERGE`, `CLOAD`, `DELETE`, `RENUM`, `AUTO`, or an error stop reset the state (measured: CLEAR,
-  NEW, RUN, `RUN 20`, MAXFILES=, a line typed / re-typed / replaced / deleted, CLS and GOTO).
-- [A] Which work-area cells the call writes besides RNDX (the RAM-usage rung).
-- [A] Non-canonical arguments other than the four measured (a single or double whose exponent byte is 0 or `&H80`,
-  digit bytes `10 00 00` or `12 34 56 78 90 12 34`): non-BCD digit nibbles; a double 80 00 ... (the single 80 00 00 00 is measured, EDIT 15).
-- [A] A result inside a larger expression other than `RND(1)-RND(0)` / `RND(0)-RND(1)` and the nested calls; a
-  result stored in a single or an integer variable (the conversion region, [CSNG](CSNG.md), [CINT](CINT.md)).
-- [A] The zero result (state 0) used in arithmetic, `STR$` or a comparison on either machine.
-- [A] R-RND-VALUE's examples S = 1, 12345 and 10^13 are measured only through `USR` (SQ2 125, 133, 141: read by
-  R-RND-TYPE, the same bytes); no `R=` step has those states.
-- [A] A POKE into RNDX of a non-BCD nibble, or of byte 0 (measured: one digit byte, EDIT 11).
-
-## What we found, and how
-
-- **The goldfish review** (2026-11-24, [REVIEW-m2-gRND1.md](../../evidence/REVIEW-m2-gRND1.md)): four rules
-  were asserted further than the cases reached. Group EDIT measured them, and the reference agreed with every
-  prediction: a re-typed, replaced or deleted line, `RUN 20` and `MAXFILES=` each restart the sequence; RNDX IS the
-  state (a POKE into it changes what `RND(0)` returns); a reseed from a number with a leading zero takes the
-  NORMALISED digits; and a sign-bit zero reseeds from 0. The wording of
-  `RND(0)` ("the current number", not "the last one") and of the `-0` arguments was corrected.
-- **The spec probe** (D-KWSPEC, 2026-11-24): the July generator predicts all 556 steps measured then (573 since the review) on the VG-8020, one
-  at a time and as whole sequences; and three new facts, each a rule now. Entering a program line restarts the
-  sequence on the reference (zerobas too since D-RNDLINE's fix, 2026-11-24). `R$=RND(1)` steps the sequence before it reports `Type
-  mismatch`. A single whose exponent byte is `&H80` (a zero with its sign bit set) RESEEDS from its digit bytes, while
-  one with exponent byte 0 is a zero -- the sign bit decides, as for `SGN`. The zero result's bytes differ
-  (done 2026-12-23).
-- **The generator was recovered from the outside** (2026-07-14). Capturing
-  consecutive values, restarts and edge cases on the VG-8020 was enough to
-  pin down the formula and its three constants exactly; zerobas reproduces
-  every captured value, and the tests compare whole sequences digit for digit
-  ([mathpack.md](../mathpack.md) §7).
-- **A malformed call changed the sequence** (fixed 2026-07-14, D-F2-4).
-  `RND(1.5,2)` stepped the sequence and `RND(-1.5` (missing `)`) restarted it,
-  so every later number was different — where the VG-8020 stops with
-  `Syntax error` and leaves the sequence alone. Now zerobas does the same
-  ([spec-basic-malformed-call-syntax-error.md](../spec-basic-malformed-call-syntax-error.md)).
-- **A test that only checked the range could not see the sequence**
-  (D-KWBREADTH, 2026-09-13). `RND(1)<1` is true for any working generator. A
-  row reading `INT(RND(-1)*10000)` — 438 on the VG-8020, on the CF-3300 and on
-  zerobas — now checks the generator itself.
-- **The state moved to the reference's own address** (D-ADDR29, 2026-09-25).
-  MSX publishes the address of `RNDX`, where the generator keeps its state.
-  Joost ruled on 2026-09-24 to rehome the published variables, *"`RNDX` now"*
-  among them. In seven different states zerobas's bytes then matched the
-  VG-8020's at that address every time
-  ([spec-basic-addr29.md](../spec-basic-addr29.md),
-  [`rndx_after.out`](../../evidence/rndx_after.out)).
-- **The whole error set was measured on the reference** (D-KWT6, 2026-09-27):
-  wrong type, no argument and an extra argument; zerobas matched every case
-  ([`t6enum_b5.out`](../../evidence/t6enum_b5.out)).
-
-## Where it lives
-
-- `fn_rnd` in [basic/math-rnd.asm](../../basic/math-rnd.asm) steps, restarts or repeats the sequence.
-- `clear_vars` in [basic/vars.asm](../../basic/vars.asm) resets the state on `RUN`, `NEW` and `CLEAR`.
-
-## Tests that cover it
-
-- `make math-acceptance` — whole sequences compared digit for digit with the
-  VG-8020: from power-on, after restarts, `RND(0)`, positive arguments of
-  different values, and the reset by `NEW`, `CLEAR` and `RUN`; plus the
-  malformed calls, with a check that they leave the sequence alone.
-- `make kwsweep` — the rows `RND(1)<1` and `INT(RND(-1)*10000)`, the error
-  rows for {2, 13}, and the deliberately-broken-build check.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/krnd.py`](../../probes/basic/spec/krnd.py) (on the shared RAM-record
+harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR readout of
+[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines, each group on a fresh boot; run file
+[`evidence/KRN_run1.out`](../../evidence/KRN_run1.out) (the reference's side 2026-11-24, zerobas's 2026-12-23). A step
+either assigns `R=RND(N)` -- R a double whose 8 bytes are recorded -- or evaluates `Q=USR(RND(N))`, where `USR` is
+the probe's own 18-byte routine that copies `VALTYP` and `DAC` (the result unconverted, by the convention
+[USR.md](USR.md) documents) into the probe's memory, so the result's TYPE is seen. Before every step R holds -12345
+and the type cell 255. An argument is `READ` into a variable of the step's own type (`N%`, `N!`, `N#`) whose bytes
+are recorded before the call and checked against the `DATA` text; apparatus rows (`Q=USR(N)`, no RND) check the
+USR readout on each type, or the loader refuses the run. Only the probe's own memory and RNDX are PEEKed.
+- **[KRN BOOT *i*]**: DIRECT MODE from power-on, before any program line: RNDX at power-on, `RND(0)`, `RND(1)`
+  twice, `CLS`, `RND(1)`, then `10 REM` typed, `RND(1)`, `CLEAR`, `RND(1)`, `RND(-1)`, `NEW`, `RND(1)`, `RND(-5)`,
+  `20 REM` and `RUN`, `RND(1)` twice.
+- **[KRN RUNR *i*]**, **[KRN GOTO *i*]**, **[KRN GOTO2 *i*]**: a typed program; `RND(1)` twice and `RND(-7)` from
+  direct mode; then `RUN` (RUNR), `GOTO 5` (GOTO), or `99 REM` typed and then `GOTO 5` (GOTO2). The program
+  records the state at its first line, `RND(1)`, `RND(0)`, then the state after `CLEAR 2000,&HBF00` and `RND(1)`.
+- **[KRN SQ1 *i*]**: after `CLEAR`: positive arguments of every type (1, 7, 32767 integers; 1, .3, 1E-64,
+  9.99999E62 singles; 1, .5, 1D-64, 9.9999999999999D62, 12345.678901234 doubles) as `R=` and as `USR` steps; zero
+  arguments (0%, 0!, -0!, 0#, -0#; typed, `-0!` and `-0#` are stored as zero bytes like 0, so none of these is a
+  sign-bit zero -- that one is EDIT's); other maths between (SIN, EXP, SQR, LOG, ATN, INT, ABS, STR$, HEX$); RND(1) 20
+  more times.
+- **[KRN SQ2 *i*]**: 46 reseeds, each followed by `RND(1)`, `USR(RND(1))` and `RND(0)`. Integers -1, -2, -5, -10,
+  -100, -12345, -32767, -32768, -3; singles -1, -.001, -1E9, -.333333, -.5, -5, -1E-64, -9.99999E62, -123456,
+  -.000001, -7, -.304949, -3, -.3; doubles -1, -1D-64, -1D62, -9.9999999999999D62, -.33333333333333,
+  -.12345678901234, -12345678901234, -.5, -.99999999999999, -7, -1.0000000000001, -3, -.3, and ten chosen by
+  inverting the recurrence so that the sequence passes through the states 0, 1, 10, 12345, 10^13 - 1, 10^13,
+  99999999999999, 50000000000000 (the reseed's own result), 12300000000000 (one `RND(1)` later) and
+  01000000000000 (two later): results with leading zero digits, trailing zeros, and none at all.
+- **[KRN SQ3 *i*]**: `RND(-1)`, then 200 steps of `RND(1)` with `RND(0)` every 25.
+- **[KRN EDIT *i*]**: DIRECT MODE, each after `RND(-3)`: line 10 re-typed unchanged, replaced, deleted by its
+  number alone; `RUN 20`; `MAXFILES=1`; `POKE &HF858,&H12` then `RND(0)` and `RND(1)`; `RND(-1)` then
+  `RND(-RND(0))` (state 04389820420821: a number with a leading zero); `RND` of a single POKEd to 80 00 00 00 (a
+  sign-bit zero), then `RND(1)`.
+- **[KRN FX *i*]**: 61 fixed statements, one a step, the state flowing through them (`FX` in the probe): every
+  error form (none moves the state but `R$=RND(1)`, R-RND-STRTARGET), spaces, literals (with apparatus rows measuring each literal's own type),
+  `RND(RND(1))`, `RND(-RND(1))`, `RND(1)-RND(0)` and `RND(0)-RND(1)`, the result's type through USR for each
+  argument type, singles and doubles whose exponent byte is POKEd to 0 or `&H80`, and the state 0.

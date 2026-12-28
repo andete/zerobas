@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`RESTORE` moves the reading position of [`READ`](READ.md) back to the first
-[`DATA`](DATA.md) item in the program, or, with a line number, to the `DATA`
-in that line. zerobas behaves like the Philips VG-8020 in every case we have
-measured, errors included.
+`RESTORE` moves the reading position of [`READ`](READ.md) back to the first [`DATA`](DATA.md) item in the program, or,
+with a line number, to the `DATA` in that line.
 
 ## Syntax
 
@@ -37,7 +35,7 @@ RESTORE <line>
 - **`RUN`, `CLEAR` and any program edit reset the position too**, as a bare
   `RESTORE` does (see [`READ`](READ.md)).
 
-The whole set of errors `RESTORE` can raise is {8}, the same on both machines.
+The errors of `RESTORE` are 8.
 
 ## Example
 
@@ -55,60 +53,35 @@ RUN
 Error 8
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_restore.out`](../../evidence/kwdoc_restore.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_restore.out)).
 
 ## Differences from the reference
 
 None known.
 
-`RESTORE` to a line that exists but holds no `DATA` goes on at the next `DATA`
-after it, on both machines (KDA FX 24).
-
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 5 checks of `RESTORE` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 5 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-25) — 7 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdata.py`](../../probes/basic/spec/kdata.py), with DATA's, READ's and RESTORE's cases
-> together; it reads the screen); every rule is executable, every recorded output is read by one, and
-> every rule is pinned by a control of its own. Not yet reviewed ([the keyword plan](spec-plan.md)).
+`ex_restore` in [basic/program.asm](../../basic/program.asm): the bare form
+and the line form share one ending (`restore_done`); a line that is not found
+goes to `GOTO`'s `Undefined line number` error.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/restore_rules.py`](../../probes/basic/spec/restore_rules.py), loader in
-[`kdata_model.py`](../../probes/basic/spec/kdata_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does. The check is the
-whole interpreter; what pins a rule's SENTENCE is its controls -- each rule has at least one rival law that is false
-on its own cases.
+- RESTORE n to a line BEFORE the first DATA; RESTORE inside a GOSUB; RESTORE typed at the prompt.
 
-**Evidence.** One probe, [`probes/basic/spec/kdata.py`](../../probes/basic/spec/kdata.py): it reads the SCREEN, as
-[`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
-and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
-the one interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen. Run file
-[`evidence/KDA_run1.out`](../../evidence/KDA_run1.out) (JSON, 2026-11-25).
-- **[KDA FX *i*]** (RESTORE), the lines typed after NEW / CLS:
-  22: `10 READ A:RESTORE:READ B:PRINT A;B` / `20 DATA 5,6` / `RUN`
-  23: `10 RESTORE 30:READ A:PRINT A` / `20 DATA 1` / `30 DATA 2` / `RUN`
-  24: `10 RESTORE 25:READ A:PRINT A` / `20 DATA 1` / `25 REM` / `30 DATA 2` / `RUN`
-  25: `10 RESTORE 99` / `RUN`
-  26: `10 RESTORE X` / `RUN`
-  27: `10 RESTORE,` / `RUN`
-  28: `10 READ A:RESTORE 20:READ B:PRINT A;B` / `20 DATA 5,6` / `RUN`
+## How it was measured
 
-**Controls** ([`kdata_controls.py`](../../probes/basic/spec/kdata_controls.py)): each changes ONE law of the
-interpreter and runs over the reference's cases: “RESTORE n is plain RESTORE” is FALSE on 2 of the 4 cases R-RESTORE-POINT selects (e.g. KDA FX 23); “a variable after RESTORE is error 2” is FALSE on 2 of the 3 cases R-RESTORE-ERRORS selects (e.g. KDA FX 26).
+> **Spec:** DRAFT 1 (2026-11-25)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/restore_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/restore_rules.py --write` -->
@@ -129,35 +102,18 @@ interpreter and runs over the reference's cases: “RESTORE n is plain RESTORE�
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] RESTORE n to a line BEFORE the first DATA; RESTORE inside a GOSUB; RESTORE typed at the prompt.
-
-## What we found, and how
-
-- **A bare `RESTORE` ended the whole line** (fixed 2026-08-31, D-DATACOLON).
-  In `READ A:RESTORE:READ B`, the second `READ` never ran, so `B` was wrong.
-  The code returned in a way that skipped the rest of the line, under a comment
-  saying nothing could follow a bare `RESTORE`
-  ([spec-basic-datacolon.md](../spec-basic-datacolon.md)).
-- **`RESTORE X` was silently ignored** (fixed the same day). Both references
-  answer `Undefined line number`, as if asked for a line that is not there.
-- **`CLEAR` and program edits did not reset the reading position** (fixed
-  2026-09-13, D-READDIR), found while fixing a `READ` at the prompt that read
-  0. The reference resets it at the same moments it clears the variables.
-- **The line form had no test of its own** (2026-09-15, D-KWRETRES). The new
-  row has three `DATA` lines, so only honouring the line number gives the
-  expected value: the start gives a different one, and carrying on gives a
-  third.
-
-## Where it lives
-
-`ex_restore` in [basic/program.asm](../../basic/program.asm): the bare form
-and the line form share one ending (`restore_done`); a line that is not found
-goes to `GOTO`'s `Undefined line number` error.
-
-## Tests that cover it
-
-- `make kwsweep` — the bare row (two `READ`s with a `RESTORE` between), the
-  line row, and the error rows for {8}.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/kdata.py`](../../probes/basic/spec/kdata.py): it reads the SCREEN, as
+[`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
+and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
+the one interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen. Run file
+[`evidence/KDA_run1.out`](../../evidence/KDA_run1.out) (JSON, 2026-11-25).
+- **[KDA FX *i*]** (RESTORE), the lines typed after NEW / CLS:
+  22: `10 READ A:RESTORE:READ B:PRINT A;B` / `20 DATA 5,6` / `RUN`
+  23: `10 RESTORE 30:READ A:PRINT A` / `20 DATA 1` / `30 DATA 2` / `RUN`
+  24: `10 RESTORE 25:READ A:PRINT A` / `20 DATA 1` / `25 REM` / `30 DATA 2` / `RUN`
+  25: `10 RESTORE 99` / `RUN`
+  26: `10 RESTORE X` / `RUN`
+  27: `10 RESTORE,` / `RUN`
+  28: `10 READ A:RESTORE 20:READ B:PRINT A;B` / `20 DATA 5,6` / `RUN`

@@ -5,10 +5,6 @@
 # One `file: target  # reason` per line. THIS SET MAY SHRINK, NEVER GROW: a pin that no longer matches a broken
 # link is refused as stale, so fixing a link means deleting its line.
 
-docs/keywords/BSAVE.md: ../../basic/sv-bsvdisk.inc  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/keywords/LOAD.md: ../../sub/loadwalk.asm  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/keywords/LSET.md: ../../sub/lrsetst.asm  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/keywords/RSET.md: ../../sub/lrsetst.asm  # a source file that was deleted or never existed under this path; no deleting commit found
 docs/lnlist-msx1-characterization.md: notopen-chan-err59-slice.md  # a page that was never committed under this name
 docs/rom-region-structure-review.md: ../basic/sprtrap-body.inc  # a source file that was deleted or never existed under this path; no deleting commit found
 docs/rom-region-structure-review.md: ../basic/sv-bsvdisk.inc  # a source file that was deleted or never existed under this path; no deleting commit found

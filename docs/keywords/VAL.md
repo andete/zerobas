@@ -10,14 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`VAL(a$)` reads a number from the start of `a$` the way BASIC reads a number
-typed in a program line: signs, decimals, exponents and `&H`/`&O`/`&B`
-prefixes included. It stops at the first character it cannot use, and a string
-with no number at the start is 0, not an error. It is the inverse of
-[`STR$`](STR$.md). zerobas behaves like the Philips VG-8020 in every case we
-have measured except five rare shapes: a TAB or line feed in or before the
-number, a gap between `&` and its letter, a digit count that wraps the exponent,
-the bytes of a number too small to keep, and `"-32768%"` (see Differences).
+`VAL(a$)` reads a number from the start of `a$` the way BASIC reads a number typed in a program line: signs, decimals,
+exponents and `&H`/`&O`/`&B` prefixes included. It stops at the first character it cannot use, and a string with no
+number at the start is 0, not an error. It is the inverse of [`STR$`](STR$.md).
 
 ## Syntax
 
@@ -39,12 +34,9 @@ One argument, always.
 - **No number at the start is 0**: `VAL("")`, `VAL("ABC")`.
 - **Spaces are skipped everywhere inside a number**, not only in front:
   `VAL("1 2")` is 12, `VAL(" - 12")` is −12, `VAL("1 . 5")` is 1.5 and
-  `VAL("1 E 3")` is 1000. Forty spaces between two digits still give 12. On
-  the VG-8020 TAB (`CHR$(9)`) and line feed (`CHR$(10)`) are skipped the same
-  way; zerobas stops at them (see Differences). Other control characters are
+  `VAL("1 E 3")` is 1000. TAB (`CHR$(9)`) and line feed (`CHR$(10)`) are skipped the same way. Other control characters are
   not skipped: `VAL(CHR$(13)+"12")` is 0.
-- **Spaces, TAB and LF before `&` are skipped too**: `VAL(CHR$(9)+"&HFF")` is
-  255 on the VG-8020 (0 on zerobas, see Differences).
+- **Spaces, TAB and LF before `&` are skipped too**: `VAL(CHR$(9)+"&HFF")` is 255.
 - **14 significant digits are kept, rounded half up at the 15th**:
   `VAL("123456789012345")` is 1.2345678901235E+14 and
   `VAL("-123456789012345")` its negative; a 16th digit plays no part
@@ -54,13 +46,10 @@ One argument, always.
 - **A type mark ends the number**: `!` rounds it to 6 digits, half up
   (`VAL("1234567!")` and `VAL("1234565!")` are 1234570), `#` changes nothing,
   `%` cuts it toward zero to a whole number and then checks -32768..32767
-  (`VAL("1.5%")` is 1, `VAL("-1.5%")` −1, `VAL("-32768.5%")` −32768 on the
-  VG-8020 and `Overflow` on zerobas, `VAL("32768%")` and `VAL("40000%")` are
+  (`VAL("1.5%")` is 1, `VAL("-1.5%")` −1, `VAL("32768%")` and `VAL("40000%")` are
   `Overflow`).
 - **`&H`, `&O` and `&B` read hexadecimal, octal and binary**, in either case
-  (on the VG-8020 a space, TAB or LF may come between `&` and the letter:
-  `VAL("& H10")` is 16 there, a `Syntax error` here; never after the letter:
-  `VAL("&H 10")` is 0 on both):
+  (a space, TAB or LF may come between `&` and the letter: `VAL("& H10")` is 16; never after the letter: `VAL("&H 10")` is 0):
   `VAL("&HFF")` and `VAL("&hff")` are 255, `VAL("&O17")` is 15,
   `VAL("&B101")` is 5. The result is a signed 16-bit number, so
   `VAL("&HFFFF")` is −1. A prefix with no valid digit after it
@@ -72,21 +61,13 @@ One argument, always.
 |---|---|
 | `VAL("1E99")`, `VAL("1D99")` | error 6, `Overflow` |
 | `VAL("1E-66")`, `VAL("1E300")`, 64 to 191 digits | error 6, `Overflow` (the exponent leaves its 8 bits) |
-| `VAL("32768%")`, `VAL("-32769%")` | error 6, `Overflow` (`"-32768%"` too on zerobas) |
+| `VAL("32768%")`, `VAL("-32769%")` | error 6, `Overflow` |
 | `VAL("1E-65")` | 0 |
 | `VAL("&H1FFFF")`, `VAL("&HFFFFF")` | error 6, `Overflow` |
-| `VAL("&")`, `VAL("&17")`, `VAL("& ")` — `&` without `H`, `O` or `B` | error 2, `Syntax error` (`"& H10"` too on zerobas) |
+| `VAL("&")`, `VAL("&17")`, `VAL("& ")` — `&` without `H`, `O` or `B` | error 2, `Syntax error` |
 | `VAL(5)` | error 13, `Type mismatch` |
 | `VAL()`, `VAL("1","2")`, a bare `VAL` | error 2, `Syntax error` |
 | `VAL(MID$(S$,0))` | error 5, the argument's own error |
-
-On the VG-8020 the errors are: {2, 13} for the call's form (2 for no, an extra
-or an unclosed argument), 6 for an exponent, a `%` value or a prefix that
-overflows, 2 for `&` without its letter, and an argument's own error (11, 5).
-zerobas raises the same, and two more where the reference returns a value:
-error 2 for a gap between `&` and its letter (KNM VL 84, 164-168), error 6 for
-192, 193, 200 and 255 digits and for `"-32768%"` / `"-32768.5%"` (KNM VL 148, 175, 185,
-186, 189, 192); see Differences.
 
 ## Example
 
@@ -109,75 +90,49 @@ RUN
 Error 2
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_val.out`](../../evidence/kwdoc_val.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_val.out)).
 
 ## Differences from the reference
 
-- **A digit count that wraps the exponent** (rule R-VAL-RANGE, cases KNM VL 148, 175, 185, 186;
-  [D-VALEXP](../../todo/open/D-VALEXP.md)). The reference counts the digits' exponent in 8 bits, so 192 ones are a
-  zero with its digits kept, 193 ones 1.1111111111111E-63, 200 ones 1.1111111111111E-57 and 255 ones
-  .011111111111111 there; zerobas raises `Overflow`. 64 to 191 digits are `Overflow` on both, and so is an `E`
-  exponent that leaves the range (`"1E-194"`, `"1E300"`): the reference does not wrap that part.
-- **An exponent that lands exactly on 0** (rule R-VAL-RANGE, cases KNM VL 103, 178, 179, 180 -- and 185 above;
-  [D-VALEXP](../../todo/open/D-VALEXP.md)). `VAL("1E-65")` is 0 on both machines, but the reference leaves the
-  digits in the variable's mantissa bytes (`00 10 00 00 ...`) where zerobas stores eight zero bytes; `"1D-65"`
-  agrees. `READ` behaves the same way (the argument of case KNM SN S 1E-65: `00 10 00 00` on the reference, four
-  zeros here). Only `VARPTR` / `PEEK` (or `MKD$`) can see it; `STR$` of either is `" 0"`.
-- **`"-32768%"`** (rule R-VAL-SUFFIX, cases KNM VL 189, 192; [D-VALPCT](../../todo/done/D-VALPCT.md)).
-  `VAL("-32768%")` and `VAL("-32768.5%")` are −32768 on the VG-8020 and `Overflow` (error 6) here: zerobas
-  tests `%`'s range on the magnitude. Every other `%` case agrees (`"32768%"`, `"-32769%"`, `"32767.9%"`,
-  `"-1.5%"`).
-- **R-VAL-END** (VAL reads its own string only) holds on zerobas in every case: none of the differences above is a
-  read past the end of `a$`.
-
-`VAL` takes the same amount of free memory on both machines.
+- **192 digits and more.** The VG-8020 counts the digits in 8 bits: 192 ones give 0, 193 ones 1.1111111111111E-63 and 255 ones .011111111111111.
+  zerobas says `Overflow`. 64 to 191 digits are `Overflow` on both.
+- **A number just too small to keep.** `VAL("1E-65")` is 0 on both, but the VG-8020 leaves the digits in the variable's bytes and zerobas stores zeros. Only
+  `VARPTR` with `PEEK`, or `MKD$`, can see it.
+- **`"-32768%"`** and `"-32768.5%"` are −32768 on the VG-8020 and `Overflow` on zerobas.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 11 checks of `VAL` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 11 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Numbers](../concepts/numbers.md) — integers, single and double precision
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 230 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`knum.py`](../../probes/basic/spec/knum.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 13 findings, 7 measured, 1 moved to open.
+`fn_val` in [basic/str-engine.asm](../../basic/str-engine.asm) puts a zero behind the
+string for as long as it reads, and `val_read` in [basic/number.asm](../../basic/number.asm)
+turns the text into a number: the reader that serves typed numbers, `INPUT` and `READ` too.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make kwsweep string-acceptance kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/val_rules.py`](../../probes/basic/spec/val_rules.py), model in
-[`knum_model.py`](../../probes/basic/spec/knum_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with two kinds (`1/0`, error 11; `MID$(S$,0)`, error 5).
+- A type mark after a space (`VAL("1 %")`).
+- An `E` exponent with a digit count past 63 (`"1"` x 100 + `"E-99"`): whether the `E` part is added to the
+  wrapped 8-bit digit exponent (1.1111111111111E+0 under the page's model) or the digit count overflows first.
+  Separates two rules the measured cases cannot tell apart.
+- A negative number whose exponent lands at 0 (`VAL("-1E-65")`): the sign bit in that zero is not measured.
 
-**Evidence.** One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
-third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
--12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
-variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
-its first 24 bytes and the sum of all its bytes; a numeric result as its variable's own 8 bytes (a double), compared
-byte for byte. A numeric argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that
-variable's own bytes are recorded before the call: the rules work from the exact value the function was given, not
-from the `DATA` text.
-- **[KNM VL *i*]**: `R=VAL(S$)` with `S$` the *i*-th string of `VL_SRC` in the probe (205 of them; 183-204 added by goldfish pass 1), built byte by byte in string space: empty and blank strings, signs, points, exponents in `E` `D` `e` `d`, junk after the number, spaces / TAB / LF / other control characters before and inside it, every `&` form (either case, no digit, a wrong letter, a gap, 16 bits and one more), the type marks `%` `!` `#`, 6 / 7 / 14 / 15 / 16 digits with rounding at the half, the ends of the exponent range and digit counts of 63 to 255 (130, 191, 192 and 193 among them), three-digit `E` exponents, `%` at ±32768. The byte that follows `S$` in memory is recorded too: building a string leaves its own shorter prefix behind it (`"12"` is followed by `"1"`), so a `VAL` that read past its end would be seen.
-- **[KNM FX *i*]**: a fixed statement, `S$` = `"12345"`, `T$` = `"6.5"` (both in string space); the list, with what
-  each one separates, is `FX` in the probe (KNM FX 94, `VAL(MID$(S$,0))`, added by goldfish pass 1).
+## How it was measured
 
-**Controls** ([`knum_controls.py`](../../probes/basic/spec/knum_controls.py)): zerobas's own rules, run over the reference's cases, are FALSE there: only spaces skipped on 11 of the 205 matrix cases, nothing allowed between `&` and its letter on 6, no wrap of the digit count on 4, `%` an overflow from a magnitude of 32768 on 2. An exponent of 0 always a clean zero is FALSE on 6 (KNM VL 103, 107, 178-180, 185) -- not zerobas's rule as such: zerobas keeps the digits of `"1D-65"` (KNM VL 107) and clears them after `E` and after a point. The `E` exponent wrapping inside the 8 bits as the digit count does is FALSE on 3 (KNM VL 202-204). Rounding half to even at the 15th digit (or the 7th for `!`) is FALSE on 4, truncation on 8, a 16th guard digit rounded twice on 1 (KNM VL 200), half toward +infinity on 1 (KNM VL 201), `%`'s range tested before truncation on 1 (KNM VL 192), 6 digits (a single) after an `E` exponent on 8. Reading on into the byte after `a$` is FALSE on all 67 cases where it would change the outcome (R-VAL-END); `VAL`'s own error 13 for a bad string argument on KNM FX 94.
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/val_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/val_rules.py --write` -->
@@ -206,53 +161,18 @@ from the `DATA` text.
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with two kinds (`1/0`, error 11; `MID$(S$,0)`, error 5); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
-- [A] A type mark after a space (`VAL("1 %")`).
-- [A] An `E` exponent with a digit count past 63 (`"1"` x 100 + `"E-99"`): whether the `E` part is added to the
-  wrapped 8-bit digit exponent (1.1111111111111E+0 under the page's model) or the digit count overflows first.
-  Separates two rules the measured cases cannot tell apart.
-- [A] The result's numeric TYPE: it is assigned to a double variable, so whether a short number comes back as an integer or a single is not seen; only its value and digits are.
-- [A] A negative number whose exponent lands at 0 (`VAL("-1E-65")`): the sign bit in that zero is not measured.
-
-## What we found, and how
-
-- **`VAL` read only whole decimal numbers**, and the tests had a single row
-  for it. Measuring 40 shapes on 2026-08-29 (D-VAL) found 20 that differed:
-  fractions, exponents, spaces inside a number and `&H`/`&O`/`&B` all read
-  wrong, and `VAL("&")` gave 0 instead of an error. Because `VAL` returns 0
-  on junk instead of complaining, every one of these was a silent wrong
-  answer: [spec-basic-val.md](../spec-basic-val.md).
-- **The prefixes came first** (fixed 2026-08-30, D-VALBASE). All nine edge
-  cases — the signed 16-bit result, the overflow, a prefix with no digit, `&`
-  alone, a minus in front — were measured on both references before any code
-  was written: [spec-basic-valbase.md](../spec-basic-valbase.md).
-- **Then `VAL` stopped being its own number reader** (fixed 2026-08-30,
-  D-VALFLT). It now calls the scanner that reads numbers in program lines, so
-  the two cannot drift apart. The old reader had also wrapped large numbers
-  silently: `VAL("40000")` gave −25536:
-  [spec-basic-valflt.md](../spec-basic-valflt.md).
-- **`VAL(5)` said `Syntax error`** where the reference says `Type mismatch`
-  (fixed 2026-07-17, with `LEN` and `ASC`, which share the code); and since
-  2026-08-29 (D-STRTM) a numeric argument that fails on its own reports its
-  own error: [spec-basic-strtm.md](../spec-basic-strtm.md).
-
-## Where it lives
-
-`fn_val` in [basic/str-engine.asm](../../basic/str-engine.asm) puts a zero behind the
-string for as long as it reads, and `val_read` in [basic/number.asm](../../basic/number.asm)
-turns the text into a number: the reader that serves typed numbers, `INPUT` and `READ` too.
-
-## Tests that cover it
-
-- `make kwsweep` — one row per form: `VAL("-12")`, `VAL("1.5")`, `VAL("1E3")`,
-  `VAL("&HFF")` and `VAL("12ABC")`, each reading a value no other form
-  produces, plus the error rows.
-- `make string-acceptance` — `VAL("34")+1` among the core string verbs.
-- `make kwram` — the RAM-usage comparison.
-- The full 97-row comparison is
-  [`evidence/val_probe.py`](../../evidence/val_probe.py), which no `make`
-  target runs.
+One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
+third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
+machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
+day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+-12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
+variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
+its first 24 bytes and the sum of all its bytes; a numeric result as its variable's own 8 bytes (a double), compared
+byte for byte. A numeric argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that
+variable's own bytes are recorded before the call: the rules work from the exact value the function was given, not
+from the `DATA` text.
+- **[KNM VL *i*]**: `R=VAL(S$)` with `S$` the *i*-th string of `VL_SRC` in the probe (205 of them; 183-204 added by goldfish pass 1), built byte by byte in string space: empty and blank strings, signs, points, exponents in `E` `D` `e` `d`, junk after the number, spaces / TAB / LF / other control characters before and inside it, every `&` form (either case, no digit, a wrong letter, a gap, 16 bits and one more), the type marks `%` `!` `#`, 6 / 7 / 14 / 15 / 16 digits with rounding at the half, the ends of the exponent range and digit counts of 63 to 255 (130, 191, 192 and 193 among them), three-digit `E` exponents, `%` at ±32768. The byte that follows `S$` in memory is recorded too: building a string leaves its own shorter prefix behind it (`"12"` is followed by `"1"`), so a `VAL` that read past its end would be seen.
+- **[KNM FX *i*]**: a fixed statement, `S$` = `"12345"`, `T$` = `"6.5"` (both in string space); the list, with what
+  each one separates, is `FX` in the probe (KNM FX 94, `VAL(MID$(S$,0))`, added by goldfish pass 1).

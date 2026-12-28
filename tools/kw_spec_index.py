@@ -10,7 +10,8 @@ The denominator is the keyword pages themselves (docs/keywords/<KW>.md, every on
 Every page must have a REGION here: a page without one refuses, so the index cannot quietly lose a keyword; a
 REGION naming no page refuses too. A page's spec state comes from its own `> **Spec:** <STATE>` line (DRAFT n /
 REVIEWED n / FINAL); a page without one is still a USER page ("user page"), which is not an error while the loop
-works region by region. Its open count is the number of `[A]` tags; its differences are the TODO items its
+works region by region. Its open count is the number of points under
+"Not measured"; its differences are the TODO items its
 "Differences from the reference" section names.
 
     python3 tools/kw_spec_index.py            -- print the index
@@ -72,6 +73,12 @@ def state(text):
     return m.group(1) if m else "user page"
 
 
+def open_points(text):
+    """how many points a page leaves unmeasured"""
+    m = re.search(r"^## Not measured\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    return len(re.findall(r"^- ", m.group(1), re.M)) if m else 0
+
+
 def items(text):
     m = re.search(r"^## Differences from the reference\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     seen = []
@@ -99,7 +106,7 @@ def rows():
         for kw in names.split():
             t = page_text(kw)
             st = state(t)
-            out.append((kw, region, reference(t), st, t.count("[A]") if st != "user page" else None, items(t)))
+            out.append((kw, region, reference(t), st, open_points(t) if st != "user page" else None, items(t)))
     return out
 
 

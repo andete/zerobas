@@ -5412,7 +5412,7 @@ evidence/vdpwait.py	c8ac69a4427c				n/a
 evidence/vectors_probe.py	d39fd5431955				n/a	
 evidence/verbclass.py	3a030d178fd6				n/a	
 evidence/verbclock_after.out	ed41b306d34c				unknown	
-evidence/verbclock_bldi.out	1b471045e760	make loaddi-acceptance			inferred	cite:docs/keywords/BLOAD.md
+evidence/verbclock_bldi.out	1b471045e760				unknown	
 evidence/verbclock_copy.out	ed41b306d34c				unknown	
 evidence/verbclock_probe.py	ed41b306d34c				n/a	
 evidence/verbclock_run.out	ed41b306d34c	evidence/xslot_abi.py			inferred	cite:disk/kernel-console.asm

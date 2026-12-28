@@ -10,10 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`OUT port,value` sends one byte, 0 to 255, to a Z80 I/O port. It is the
-writing half of [`INP`](INP.md). zerobas performs a plain port write, and
-checks its two arguments exactly as the Philips VG-8020 does — which, it
-turned out, means checking them *differently*.
+`OUT port,value` sends one byte, 0 to 255, to a Z80 I/O port. It is the writing half of [`INP`](INP.md).
 
 ## Syntax
 
@@ -27,7 +24,7 @@ Both arguments are required.
 
 - **The port wraps; the value does not.** The port number goes through the
   address rule (−32768 to 65535), so `OUT 256,1`, `OUT 40000,0` and
-  `OUT -1,0` are all accepted on both machines; `OUT 99999,0` is `Overflow`
+  `OUT -1,0` are all accepted; `OUT 99999,0` is `Overflow`
   (error 6).
 - **The value is a byte, 0 to 255.** `OUT &H2F,256` and `OUT 0,-1` are
   `Illegal function call` (error 5); `OUT 0,40000` and `OUT 0,99999` are
@@ -49,8 +46,6 @@ Both arguments are required.
 | `OUT` | error 24, `Missing operand` |
 | `OUT &H2F`, `OUT &H2F,1,1` | error 2, `Syntax error` |
 
-Both machines raise the same errors here.
-
 ## Example
 
 ```
@@ -69,49 +64,19 @@ Error 5
 Error 2
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_out.out`](../../evidence/kwdoc_out.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_out.out)).
 
 Lines 10–20 wait for a clock tick, so that selecting and reading the register
 cannot be split by the VG-8020's interrupt; [`INP`](INP.md) explains why.
 
 ## Differences from the reference
 
-None known in `OUT` itself.
+None known in `OUT` itself. Reading a register of the sound chip back can differ: see [`INP`](INP.md#differences-from-the-reference).
 
-Reading a PSG register back after an `OUT` can, on the VG-8020, return
-register 14 instead when an interrupt lands in between; zerobas's interrupt
-never changes the register select. Recorded on 2026-09-24 (D-PSGLATCH) and not
-filed as work — the details are on the [`INP`](INP.md) page.
-
-An `OUT` takes the same amount of free memory on both machines.
-
-## What we found, and how
-
-- **An out-of-range value was sent anyway** (fixed 2026-09-08, D-RAWVAL). The
-  value was read with the address rule, which wraps, and cut to its low byte:
-  `OUT 0,256` sent 0 and `OUT 0,-1` sent 255 with no error, where both
-  references raise error 5. The same fault was in `POKE` and `VPOKE`.
-- **…and the obvious tidy-up would have been wrong.** The port looks like the
-  same oversight, but the references *accept* `OUT 256,0` and `OUT -1,0`. An
-  older measurement table had a single column for both arguments and recorded
-  the port's answers as if they were the value's; measuring each position
-  separately is what showed the two rules
-  ([spec-basic-rawval.md](../spec-basic-rawval.md)).
-- **The first sweep row never looked** (D-KWBREADTH). It only selected a PSG
-  register and printed a marker; a second row writes a value and reads it back
-  through the PSG, so an `OUT` that sent nothing fails.
-
-## Where it lives
+## In zerobas
 
 `ex_out` in [basic/vdpio.asm](../../basic/vdpio.asm). The value check is the shared
-`eval_byte_arg`; [`WAIT`](WAIT.md) sits beside it and shares its argument
+`eval_byte_arg` ([basic/interp.asm](../../basic/interp.asm)); [`WAIT`](WAIT.md) sits beside it and shares its argument
 shape.
 
-## Tests that cover it
-
-- `make intarg-acceptance` — the port and value ranges, in both positions.
-- `make kwsweep` — the everyday row, the PSG read-back row and the error rows
-  for {2, 5, 13, 24}.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make intarg-acceptance kwsweep kwram`.

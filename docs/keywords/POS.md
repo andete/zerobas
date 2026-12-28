@@ -10,11 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`POS(0)` is the column BASIC will print at next, counted from 0 at the left
-edge of the text area. The argument is a dummy: it must be there, and its value is
-ignored. [`CSRLIN`](CSRLIN.md) gives the row; [`LPOS`](LPOS.md) is the same
-thing for the printer. zerobas behaves like the Philips VG-8020 in every case
-we have measured except one: a string as the dummy argument.
+`POS(0)` is the column BASIC will print at next, counted from 0 at the left edge of the text area. The argument is a
+dummy: it must be there, and its value is ignored. [`CSRLIN`](CSRLIN.md) gives the row; [`LPOS`](LPOS.md) is the same
+thing for the printer.
 
 ## Syntax
 
@@ -29,8 +27,7 @@ The parentheses and one argument are required.
 - **0-based.** At the start of a line `POS(0)` is 0; after `PRINT "ABC";` it
   is 3.
 - **The argument is ignored.** `POS(1)`, `POS(99)`, `POS(-1)` and `POS(1+1)`
-  all give the same answer as `POS(0)`. There is no range check, so a
-  negative or large value is not an error.
+  all give the same answer as `POS(0)`, and so does `POS("A")`. Only an error inside it counts: `POS(1/0)` is `Division by zero`.
 - **Inside a `PRINT` it is read when it is reached.** In
   `PRINT "AB";"[";POS(0)` it is 3, because `AB[` has already been printed by
   then.
@@ -40,13 +37,12 @@ The parentheses and one argument are required.
   `LOCATE 10,5:PRINT "AB";:CLS`, `POS(0)` is 12 and `CSRLIN` 0. `WIDTH` does
   reset it to 0. It is also why the `Ok` that follows such a program comes on
   the second row, after an empty one.
-- **Errors**, the same on both machines:
+- **Errors:**
 
 | you write | you get |
 |---|---|
 | `POS` without parentheses | error 2, `Syntax error` |
 | `POS()`, `POS(1,2)` | error 2, `Syntax error` |
-| `POS("A")` | **VG-8020: accepted.** zerobas: error 13 — see *Differences* |
 
 ## Example
 
@@ -71,57 +67,18 @@ In line 30 the number is printed from column 10, so it shows as ` 10` after
 ten blanks. In line 40 the dummy arguments make no difference: the first
 `POS` is read at column 0, the second after the first number (` 0 `) has been
 printed, at column 3.
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_pos.out`](../../evidence/kwdoc_pos.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_pos.out)).
 
 ## Differences from the reference
 
-`POS` takes the same amount of free memory on both machines.
+None known.
 
-## What we found, and how
+It takes as much memory as on the original machine.
 
-- **The dummy may be a string** (fixed 2026-11-04, D-POSDUMMY). The argument is
-  evaluated -- an error inside it still raises, so `POS(1/0)` is `Division by
-  zero` and `POS(CHR$(300))` is `Illegal function call` -- but its type is not
-  checked: on the VG-8020 `POS("A")`, `POS(A$)` and `POS(""+"")` print the
-  column like `POS(0)`. zerobas said `Type mismatch` for every string form,
-  because the argument went through the numeric parse the other functions of
-  its group use. It now reads a string first and falls back to a number, the
-  way `FRE` does.
-
-- **`POS(0)` read the screen cursor, so `CLS` and `SCREEN` reset it** (fixed
-  2026-10-30, D-POSTTY). The VG-8020 reads BASIC's print column instead, which
-  they leave alone; so after a game drew in `SCREEN 1` and switched back to
-  `SCREEN 0`, its `Ok` came one row lower than zerobas's. Found by a
-  game-contest-style program written for the program ladder
-  ([measured](../../evidence/screencsr_measure.out)).
-- **`POS` used to be silently wrong** (fixed 2026-07-27, the cursor slice
-  [spec-basic-cursor-cluster.md](../spec-basic-cursor-cluster.md)). Without its
-  own keyword, `POS(0)` was read as element 0 of an array called `POS`, which
-  is 0, with no error. The rules above were measured on the VG-8020 first
-  ([cursor-vg8020-characterization.md](../cursor-vg8020-characterization.md)),
-  including the four argument values that showed the argument is ignored
-  rather than a selector.
-- **The test does not use `POS` to check its neighbours.** The cursor
-  measurements find where a marker landed on the screen grid instead of asking
-  `POS`, so a wrong `TAB(` and a wrong `POS` cannot cancel out and look right.
-- **A string as the argument**, `POS("A")`, was refused; it is accepted now, as on the references.
-
-## Where it lives
+## In zerobas
 
 `fn_pos` in [basic/expr.asm](../../basic/expr.asm). It reads BASIC's own
 print column, the published `TTYPOS` cell (`&HF661`), which the screen output
 keeps up to date and `LOCATE` and `WIDTH` set. The argument may be of any type and value: only an error inside it counts.
 
-## Tests that cover it
-
-- `make posdummy-acceptance` — a string dummy (`POS("A")`, `POS(A$)`,
-  `LPOS("A")`), an error inside the argument, and `POS(-1)`, against the VG-8020.
-- `make postty-acceptance` — `POS(0)` after `CLS`, `SCREEN` and `WIDTH`
-  (D-POSTTY).
-- `make cursor-acceptance` — the column at line start, after text, with the
-  four dummy values, and without parentheses.
-- `make kwsweep` — the everyday row (text first, so the answer is a known
-  column other than 0) and the error rows for {2}.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make posdummy-acceptance postty-acceptance cursor-acceptance kwsweep kwram`.

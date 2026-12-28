@@ -10,9 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`LOF(n)` returns the length in bytes of the file open on channel `n`. It is a
-Disk BASIC function, so the reference is the National CF-3300; zerobas gives
-the same length in every case we have measured. Its companion is
+`LOF(n)` returns the length in bytes of the file open on channel `n`. It is a function of Disk BASIC. Its companion is
 [`LOC`](LOC.md), the channel's position.
 
 ## Syntax
@@ -49,10 +47,7 @@ One argument: the channel number.
 | a channel above `MAXFILES` (`LOF(16)`) | 52 `Bad file number` |
 | a string (`LOF("A")`) | 13 `Type mismatch` |
 | a device channel (`OPEN "CRT:" FOR OUTPUT AS #1`, then `LOF(1)`) | 5 `Illegal function call` |
-| no disk system (the diskless VG-8020), channel not open | 59 `File not OPEN` |
-
-The whole set of errors `LOF` raises on the CF-3300 for its enumerated cases
-is {13, 52, 59}; zerobas raises the same set.
+| no disk ROM, channel not open | 59 `File not OPEN` |
 
 ## Example
 
@@ -74,9 +69,7 @@ RUN
 Error 59
 ```
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_lof.out`](../../evidence/kwdoc_lof.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_lof.out)).
 
 ## Differences from the reference
 
@@ -86,41 +79,10 @@ None known.
 
 - [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
 
-## What we found, and how
-
-- **A freshly created output file read −1** (fixed 2026-07-31, D-LOF). No
-  path that creates a file wrote its size, so `LOF` returned whatever the
-  previous file had left; the CF-3300 reads 0. Three create paths, not the one
-  that was filed.
-- **`LOF(0)` printed 0 instead of an error** (fixed 2026-07-31, D-BADFNUM).
-  A rejected channel number raised nothing, so an armed `ON ERROR` never ran.
-  Sweeping every channel-taking verb against every kind of bad channel number
-  found 63 of the first 72 cases wrong
-  ([spec](../spec-basic-badfnum-channel-class.md)).
-- **`LOF` of a screen channel (`CRT:`) returned a number** (fixed 2026-08-26,
-  D-EVFERR); both reference machines say error 5.
-- **A 65280-byte file read −256** (fixed 2026-09-10, D-LOFU32). The length
-  was handed back as a signed 16-bit integer, and anything past 65535 was cut
-  short. Measuring the CF-3300 showed it returns the full size as a
-  double-precision number; Joost had ruled *"do what the reference does"*.
-- **Files being written** (2026-10-06, S10.B): once output and append
-  channels became the disk ROM's, `LOF` on them moves in whole records as on
-  the CF-3300; before, it read the size at `OPEN` throughout.
-
-## Where it lives
+## In zerobas
 
 - `fn_lof` in [basic/expr.asm](../../basic/expr.asm): the channel checks
-  (`fch_check`), then the channel's size as a double. `LOC` on a sequential
+  (`fch_check` ([basic/files.asm](../../basic/files.asm))), then the channel's size as a double. `LOC` on a sequential
   channel joins it at `ev_ff_field`.
 
-## Tests that cover it
-
-- `make lof-acceptance` — `LOF` for every way a channel can be opened
-  (input, output, append and random, on new and existing files), against the
-  CF-3300.
-- `make diskbasic-acceptance` — `EOF` and `LOF` on a read file.
-- `make dout-acceptance` — `LOF` and `LOC` while writing and appending.
-- `make putdir-acceptance` — `LOF` after a `PUT` before `CLOSE`.
-- `make badfnum-acceptance` — the bad-channel-number errors.
-- `make kwsweep` — the everyday row (26) and the error rows for {13, 52, 59}.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make lof-acceptance diskbasic-acceptance dout-acceptance putdir-acceptance badfnum-acceptance kwsweep kwram`.

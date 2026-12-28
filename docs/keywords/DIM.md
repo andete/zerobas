@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`DIM A(10)` creates an array `A` with elements `A(0)` to `A(10)`;
-`DIM B$(3,4)` creates a two-dimensional string array. The new elements are 0
-(or empty strings). zerobas behaves like the Philips VG-8020 in every case we
-have measured, errors included, except at the very edge of free memory.
+`DIM A(10)` creates an array `A` with elements `A(0)` to `A(10)`; `DIM B$(3,4)` creates a two-dimensional string array.
+The new elements are 0 (or empty strings).
 
 ## Syntax
 
@@ -29,8 +27,7 @@ unless a `DEFINT`/`DEFSNG`/`DEFSTR` says otherwise.
 
 - **Subscripts start at 0**: `DIM A(3)` has four elements.
 - **There is no limit on the number of dimensions** that a program line can
-  reach; the reference was measured storing and reading an element through 32
-  subscripts.
+  reach; 32 were tried.
 - **An array used without `DIM` is created with bound 10 in every dimension**
   on first use, so `A(11)` on an undeclared `A` is `Subscript out of range`.
 - **The size check is on bytes, before anything is allocated.** If the
@@ -56,9 +53,6 @@ unless a `DEFINT`/`DEFSNG`/`DEFSTR` says otherwise.
 | `DIM 5`, bare `DIM`, `DIM A,` | 2 `Syntax error` |
 | more elements than free memory | 7 `Out of memory` |
 
-The measured set of errors for `DIM` is {2, 5, 6, 7, 9, 10, 13} for one dimension
-and {5, 9, 10, 13} for several, the same on both machines.
-
 ## Example
 
 ```
@@ -76,56 +70,70 @@ Error 9
 Error 10
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_dim.out`](../../evidence/kwdoc_dim.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_dim.out)).
 
 ## Differences from the reference
 
-**None in how close to the end of memory an array may come.** Size it with
-`X=INT((FRE(0)-K)/8):DIM A(X)`: both machines accept the `DIM` down to `K` = 109
-and refuse at 108 ([gate](../../probes/basic/basic_probe_dimedge.py)), and with 2-byte
-elements they agree to the byte ([readings](../../evidence/dimedge2_run.out)). Just past the
-edge the `DIM` fits and the next statement may itself be `Out of memory`,
-because a formula needs a little stack too; the gate holds two such statements
-to the VG-8020's edge as well.
-
-The room is the VG-8020's to two bytes: the longest array there leaves 126 bytes, here 128 ([`freemem_probe.out`](../../evidence/freemem_probe.out)).
+None known. An array can take the memory to within 128 bytes of its end, 126 on the VG-8020 ([measured](../../evidence/freemem_probe.out)).
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 13 checks of `DIM` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 13 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 - [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-25) — 37 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdim.py`](../../probes/basic/spec/kdim.py), with DIM's, ERASE's and CLEAR's cases
-> together; it reads the screen); every rule is executable, every recorded output is read by one, and
-> every rule is pinned by a control of its own. Goldfish pass 1 acted on
-> (2026-11-25, 19 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
+- `ex_dim` in [basic/arrays.asm](../../basic/arrays.asm) reads the names and
+  `ary_parse_call` the bounds; `ary_apply` ([basic/files.asm](../../basic/files.asm))
+  finds the array or has `ary_new` ([basic/input.asm](../../basic/input.asm)) make it,
+  and `var_room` ([basic/varfind.asm](../../basic/varfind.asm)) checks the memory left.
+- The evaluator's stack check is `stk_guard` in
+  [basic/expr.asm](../../basic/expr.asm).
+- The design record is [docs/archive/spec-basic-arrays.md](../archive/spec-basic-arrays.md).
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make array-acceptance arrdim-acceptance ctllim-acceptance kwsweep kwram gcdi-acceptance`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/dim_rules.py`](../../probes/basic/spec/dim_rules.py), loader in
-[`kdim_model.py`](../../probes/basic/spec/kdim_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does. The check is the
-whole interpreter; what pins a rule's SENTENCE is its controls -- each rule has at least one rival law that is false
-on its own cases.
+- The exact free-memory edge (7 against no error), string arrays, 32 dimensions, an array element as
+  a FOR variable.
 
-**Evidence.** One probe, [`probes/basic/spec/kdim.py`](../../probes/basic/spec/kdim.py): it reads the SCREEN, as
+## How it was measured
+
+> **Spec:** DRAFT 1 (2026-11-25)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/basic/spec/dim_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/dim_rules.py --write` -->
+
+**4 rules; 4 hold on the reference. Of the 189 recorded outputs (each case's normalised screen (prompts as <prompt>, the echo of the typed lines, the output, the messages)): 189 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. Bounds
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-DIM-BOUNDS** Subscripts run from 0 to the bound (DIM A(3): four elements); an array used without DIM is made with bound 10 in every dimension; past a bound is error 9 (Subscript out of range) -- so is the wrong number of subscripts; a NEGATIVE subscript is error 5. A bound is cut to an integer (DIM A(2.7) makes bound 2); after ERASE the default is 10 again. Arrays have any number of dimensions; an integer element stores the whole part, cut towards zero. | 13 | ✓ | ✓ |
+| **R-DIM-NAMES** An array's identity is its first two characters and its TYPE: AB1 and AB2 are one array; with no DEF, A and A# are one (ERASE A removes A#; A#(3) is A(3)). A name without bounds makes nothing (DIM A, then DIM A(2), is no error). | 4 | ✓ | ✓ |
+
+#### 2. Errors
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-DIM-SIZE** A negative bound is error 5; a bound too large for an integer (70000) error 6 (32768 already); a string bound 13. The elements -- 2 bytes an integer, 4 a single, 8 a double, 3 a string -- must fit 65535 BYTES, else error 9 however small the bounds (DIM Q%(200,200); 65536 bytes of any type); within that but past the memory left -- which the string space and every array already made share -- error 7. | 14 | ✓ | ✓ |
+| **R-DIM-FORMS** DIM of an existing array is error 10 (Redimensioned array); a number for a name, DIM alone or a trailing comma error 2; a name without bounds is no error and makes nothing. Several arrays are made one by one: a failing one leaves those before it. | 6 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
+
+One probe, [`probes/basic/spec/kdim.py`](../../probes/basic/spec/kdim.py): it reads the SCREEN, as
 [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
 and the commands it names, and keeps the normalised screen (the prompt read as one token). The memory-limit cases are far from the edge (`DIM A%(20000)`, `CLEAR 30000` exceed
 any free memory a 32 K VG-8020 has -- `CLEAR 30000` by a few hundred bytes only), and the model's
@@ -172,89 +180,3 @@ probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 20
   24: `10 A(-1)=1` / `RUN`
   25: `10 DIM A(2):A(1,1)=1` / `RUN`
   26: `10 DIM A(2.7):A(2)=1:A(3)=1` / `RUN`
-
-**Controls** ([`kdim_controls.py`](../../probes/basic/spec/kdim_controls.py)): each changes ONE law of the interpreter and runs over the reference's cases; every rule has at least one of its own: “an undeclared array has bound 9” is FALSE on 3 of the 13 cases R-DIM-BOUNDS selects (e.g. KDM FX 2); “a negative subscript is error 9” is FALSE on 1 of the 13 cases R-DIM-BOUNDS selects (e.g. KDM FY 24); “there is no 65535-byte limit, only free memory” is FALSE on 5 of the 14 cases R-DIM-SIZE selects (e.g. KDM FX 7); “the name as written (suffix and all) is the identity” is FALSE on 3 of the 4 cases R-DIM-NAMES selects (e.g. KDM FY 9); “a DIM that fails makes none of its arrays” is FALSE on 1 of the 6 cases R-DIM-FORMS selects (e.g. KDM FX 15).
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/basic/spec/dim_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/dim_rules.py --write` -->
-
-**4 rules; 4 hold on the reference. Of the 189 recorded outputs (each case's normalised screen (prompts as <prompt>, the echo of the typed lines, the output, the messages)): 189 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. Bounds
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-DIM-BOUNDS** Subscripts run from 0 to the bound (DIM A(3): four elements); an array used without DIM is made with bound 10 in every dimension; past a bound is error 9 (Subscript out of range) -- so is the wrong number of subscripts; a NEGATIVE subscript is error 5. A bound is cut to an integer (DIM A(2.7) makes bound 2); after ERASE the default is 10 again. Arrays have any number of dimensions; an integer element stores the whole part, cut towards zero. | 13 | ✓ | ✓ |
-| **R-DIM-NAMES** An array's identity is its first two characters and its TYPE: AB1 and AB2 are one array; with no DEF, A and A# are one (ERASE A removes A#; A#(3) is A(3)). A name without bounds makes nothing (DIM A, then DIM A(2), is no error). | 4 | ✓ | ✓ |
-
-#### 2. Errors
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-DIM-SIZE** A negative bound is error 5; a bound too large for an integer (70000) error 6 (32768 already); a string bound 13. The elements -- 2 bytes an integer, 4 a single, 8 a double, 3 a string -- must fit 65535 BYTES, else error 9 however small the bounds (DIM Q%(200,200); 65536 bytes of any type); within that but past the memory left -- which the string space and every array already made share -- error 7. | 14 | ✓ | ✓ |
-| **R-DIM-FORMS** DIM of an existing array is error 10 (Redimensioned array); a number for a name, DIM alone or a trailing comma error 2; a name without bounds is no error and makes nothing. Several arrays are made one by one: a failing one leaves those before it. | 6 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Open (not measured)
-
-- [A] The exact free-memory edge (7 against no error), string arrays, 32 dimensions, an array element as
-  a FOR variable.
-
-## What we found, and how
-
-- **Arrays arrived between 2026-07-15 and 2026-07-17**: numeric arrays with
-  the auto-dimension to 10 first, then string arrays.
-- **A huge `DIM` gave the wrong error** (fixed 2026-07-29, D-ARR-B):
-  `DIM Q(20000)` was `Out of memory` here and `Subscript out of range` on the
-  reference. Measuring the edge for each type showed the limit is 65535 bytes
-  of elements, so it moves with the element size, and that it also applies to
-  an array created without `DIM`
-  ([arrdim-vg8020-characterization.md](../arrdim-vg8020-characterization.md)).
-- **Arrays were limited to four dimensions** (fixed 2026-07-29, D-ARR-C). That
-  limit had been written down as matching the reference and never measured;
-  the reference has none ([arrdim-c-vg8020-characterization.md](../arrdim-c-vg8020-characterization.md)).
-- **`DIM A` was a `Syntax error`** (fixed 2026-08-28, D-DIMBARE). The comment
-  next to the code said a bound list was required; both references accept the
-  bare name and ignore it ([spec-basic-dimbare.md](../spec-basic-dimbare.md)).
-- **A deep formula could overwrite an array that filled memory** (fixed
-  2026-09-27, D-STACKFLOOR). Looking into the reserve above showed nothing
-  stopped a nested expression's stack from growing down into the arrays;
-  the reference raises `Out of memory` instead. The evaluator now checks its
-  stack as it goes.
-- **The reserve at the end of memory was cut from 256 bytes to 116**
-  (2026-10-10, D-DIMRESERVE). Two probes on zerobas's own stack measured how deep
-  each kind of statement goes and how close it gets to the arrays
-  ([`lowpoint_probe.py`](../../evidence/lowpoint_probe.py),
-  [`edgesafe_probe.py`](../../evidence/edgesafe_probe.py)). With the reserve cut
-  to 16 bytes, the second probe saw the stack write into the array, so it can
-  tell ([knife](../../evidence/edgesafe_knife.out)).
-- **The reserve became the VG-8020's own** (December 2026): 110 bytes under the
-  stack for every new variable and array, one rule in place of two.
-- **A large `DIM` held the frame interrupt off** (fixed 2026-10-29,
-  D-LATEINT). Clearing a new array, and moving the arrays up when a new
-  variable appears after them, ran with the interrupt off: over 10 ms
-  each with large arrays, so a frame came late. The VG-8020 keeps it on;
-  zerobas now does too.
-
-## Where it lives
-
-- `ex_dim` in [basic/arrays.asm](../../basic/arrays.asm) reads the names and
-  `ary_parse_call` the bounds; `ary_apply` ([basic/files.asm](../../basic/files.asm))
-  finds the array or has `ary_new` ([basic/input.asm](../../basic/input.asm)) make it,
-  and `var_room` ([basic/varfind.asm](../../basic/varfind.asm)) checks the memory left.
-- The evaluator's stack check is `stk_guard` in
-  [basic/expr.asm](../../basic/expr.asm).
-- The design record is [docs/archive/spec-basic-arrays.md](../archive/spec-basic-arrays.md).
-
-## Tests that cover it
-
-- `make array-acceptance` — creating, using, re-declaring and erasing arrays.
-- `make arrdim-acceptance` — the size limit per type, the number of
-  dimensions, and what a failed `DIM` leaves behind.
-- `make ctllim-acceptance` — a deep formula next to an array that fills memory.
-- `make kwsweep` — one- and multi-dimensional rows (the second reads the cell
-  with its subscripts swapped) and the error rows.
-- `make kwram` — the RAM-usage comparison.
-- `make gcdi-acceptance`, row `dimshift` — large `DIM`, `ERASE` and new
-  variables keep the frame interrupt, against the VG-8020.

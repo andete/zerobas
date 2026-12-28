@@ -6,18 +6,14 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `STRING$` — a character repeated a number of times
 
-> **Goldfish pass 1 (test writer) 2026-11-24:** 14 findings, 8 measured, 1 moved to open.
 >
 > **Compared with the real machines:** no difference known.
 
 ## Summary
 
-`STRING$(n,c)` returns `n` copies of one character. The character is given
-either as a code (`STRING$(3,65)` is `"AAA"`) or as a string, whose first
-character is used (`STRING$(3,"*")` is `"***"`). [`SPACE$`](SPACE$.md) is the
-special case for spaces. zerobas behaves like the Philips VG-8020 in every case
-we have measured except one: a space between a string fill and the closing
-parenthesis (see Differences).
+`STRING$(n,c)` returns `n` copies of one character. The character is given either as a code (`STRING$(3,65)` is `"AAA"`)
+or as a string, whose first character is used (`STRING$(3,"*")` is `"***"`). [`SPACE$`](SPACE$.md) is the special case
+for spaces.
 
 ## Syntax
 
@@ -38,7 +34,7 @@ Which form you wrote is decided by the type of the second argument.
 - **A long result needs string space.** The string space a program starts
   with is the same 200 bytes as after `CLEAR 200`: `STRING$(255,"A")` is
   `Out of string space` (error 14), and with one short string already there
-  199 characters fit and 200 do not — on both machines, with or without
+  199 characters fit and 200 do not —, with or without
   `CLEAR 200`. What counts is the space left beside every other string, the
   variable's old value included until the result is assigned: with exactly 5
   bytes free, `STRING$(5,65)`, `STRING$(5,"A")` and `STRING$(5,S$)` fit and
@@ -49,8 +45,7 @@ Which form you wrote is decided by the type of the second argument.
   `STRING$(2,"A","A")`) is `Syntax error` (error 2).
 - **Spaces are allowed** before the parenthesis, after it, before the comma
   and after it, and before the closing parenthesis: `STRING$ (2,65)`,
-  `STRING$(2, "AB")` and `STRING$(2,"AB" )` are all `"AA"` on the VG-8020
-  (zerobas: the last is a `Syntax error`, see Differences).
+  `STRING$(2, "AB")` and `STRING$(2,"AB" )` are all `"AA"`.
 - **The count is checked first**, before the fill is even evaluated:
   `STRING$(-1,1/0)` is error 5, not 11, and a string as the count is
   `Type mismatch` before the fill is looked at: `STRING$("A",1/0)` is 13. With a valid count, a bad code is an
@@ -67,12 +62,6 @@ Which form you wrote is decided by the type of the second argument.
 | `STRING$("A","A")` | error 13, `Type mismatch` |
 | `STRING$(2)`, `STRING$()`, `STRING$(2,"A","A")` | error 2, `Syntax error` |
 | `STRING$(2,"")` | error 5 — but `STRING$(2,""` (no closing parenthesis) is error 2 |
-
-The set of errors the T6 enumeration measured for `STRING$` is {2, 5, 13},
-and each has a matching case; the `Overflow` above comes from the separate
-range measurements and agrees too. Beyond it the probe measured 14 (`Out of string space`, R-STRING-ROOM), which
-the enumeration does not reach because it runs with room to spare, and an argument's own error (`1/0`:
-11, R-STRING-OWNERR), which belongs to the expression, not to `STRING$`.
 
 ## Example
 
@@ -91,62 +80,45 @@ AAAxxx
 Error 5
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_string_s.out`](../../evidence/kwdoc_string_s.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_string_s.out)).
 
 ## Differences from the reference
 
-None measured: every case agrees with the VG-8020 (the space before `)` after a string fill, D-CLOSESPACE, was fixed
-2026-11-24).
+None known.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 7 checks of `STRING$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 7 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 664 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kstr.py`](../../probes/basic/spec/kstr.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+`str_fn_string` in [basic/str-engine.asm](../../basic/str-engine.asm) reads
+the count, then tries the second argument as a string and, failing that, as a
+number. Both numbers are checked by the shared `get_byte_arg` in
+[basic/interp.asm](../../basic/interp.asm). The characters are written by
+`shx_fill` in [basic/str-engine.asm](../../basic/str-engine.asm), into room made
+by `str_temp_alloc` in [basic/strmake.asm](../../basic/strmake.asm).
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make str-domain-acceptance string-acceptance kwsweep kwram missing-acceptance argspace-acceptance`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/string_s_rules.py`](../../probes/basic/spec/string_s_rules.py), model in
-[`kstr_model.py`](../../probes/basic/spec/kstr_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
+- String space at other `CLEAR` sizes than 200 (and the default, which is 200): the room rule is measured there, and at 0 and 5 bytes free beside other strings.
+- Only five fill strings were measured (their later bytes all differ from the first).
 
-**Evidence.** One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
-second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
--12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
-variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
-first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
-8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
-read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
-pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
-- **[KST STRN N*n* C*c*]**: `R$=STRING$(N,C)`, *n* in the 28 counts -1E10, -70000, -32769, -32768.5, -32768, -32767, -1, -.9, -.1, 0, .1, .9, 1, 1.5, 2, 3, 4, 5, 6, 254, 255, 255.9, 256, 32767, 32767.9, 32768, 70000, 1E10, and *c* in the 17 codes -1E10, -32769, -32768.5, -32768, -1, -.9, 0, .9, 1, 65, 65.9, 255, 255.9, 256, 32767.9, 32768, 70000: every pair, so which of the two is checked first is seen (run as two groups, STRN and STRN2, the codes split 9 / 8, so the records fit below the work area; the case ids are the same).
-- **[KST STRS N*n* F*f*]**: `R$=STRING$(N,S$)`, the same 28 counts, `S$` one of five fill strings: "" (E), `CHR$(0)` (Z0), `CHR$(7)+CHR$(8)+CHR$(9)` (P789), `CHR$(255)+CHR$(1)+CHR$(2)` (P255) and a 255-character string `CHR$(1)` ... `CHR$(255)` (L255).
-- **[KST OS STRING$ N*n*]**: `R$=STRING$(N,65)` after `CLEAR 200`, *n* 150, 190, 195 to 201, 255.
-- **[KST OSD STRING$ N*n*]**: the same with no `CLEAR` at all (the string space a program starts with), *n* 198 to 200.
-- **[KST FR *i*]**: a fixed statement after `CLEAR 200` with exactly *k* bytes of string space left free: a filler `X$` of `FRE("")`-*k* spaces is made first, `R` records `FRE("")` just before the statement (the check requires it to be *k*), `R$` holds its one-character `CHR$(250)`, `S$` = `"ABCDE"`; the list is `FR` in the probe.
-- **[KST FX *i*]**: a fixed statement, `S$` = `"ABCDE"`, `T$` = `"CD"` (both in string space); the list, with what
-  each one separates, is `FX` in the probe.
+## How it was measured
 
-**Controls** ([`kstr_controls.py`](../../probes/basic/spec/kstr_controls.py)): the code checked before the count is FALSE on 58 of the 476 count x code cases; an empty fill allowed when the count is 0 on 5 of the 140 fill-string cases; the fill evaluated before the count's type on the 1 case that separates them (KST FX 118); a fixed limit of 199 characters whatever else is in the string space on 3 of the 6 FR cases; the sources left reversed (same length and sum) on all 119 cases with a source longer than one character.
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/string_s_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/string_s_rules.py --write` -->
@@ -173,70 +145,22 @@ pass 1 the length and the sum only, which a keyword that reordered a source's by
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
-- [A] String space at other `CLEAR` sizes than 200 (and the default, which is 200): the room rule is measured there,
-  and at 0 and 5 bytes free beside other strings (FR).
-- [A] The sources kept (R-STRING-KEEP) are compared by their digest -- length, first and last byte, the sum and the sum of position x byte -- not byte for byte, and not by where they lie: a string's address is not kept by BASIC itself (garbage collection moves strings), so it is not a rule.
-- [A] Only five fill strings were measured (their later bytes all differ from the first).
-- [A] "After `CLEAR 600` it is 255 characters" (the details) rests on D-SPCLAMP's measurement
-  ([spec-basic-spclamp.md](../spec-basic-spclamp.md)); here 255 characters fit after `CLEAR 2000`.
-
-## What we found, and how
-
-- **An empty fill string was error 2 here and error 5 on the VG-8020** (fixed
-  2026-10-27, D-STRINGEMPTY, found by the every-error sweep,
-  [`t6enum_b2.out`](../../evidence/t6enum_b2.out)). An empty string has no
-  first character, which the reference treats as a bad value; a missing
-  closing parenthesis still wins as `Syntax error`
-  ([`stringempty_run.out`](../../evidence/stringempty_run.out), from
-  [`stringempty_probe.py`](../../evidence/stringempty_probe.py)).
-- **`STRING$` arrived on 2026-07-10.** Its first run against the VG-8020
-  caught `PRINT STRING$(…)` answering `Type mismatch`, because the `PRINT`
-  item reader had no case for it; a review the same day caught a negative
-  count being clamped instead of refused:
-  [spec-basic-string-functions.md](../spec-basic-string-functions.md).
-- **A malformed `STRING$` call could hang the machine** (fixed 2026-07-17),
-  filling the screen with ` 0`; it is now a `Syntax error`.
-- **Out-of-range counts and codes went through without the reference's
-  error** (fixed 2026-07-19, D-F2-2). Both numbers are now checked as bytes,
-  0 to 255: [spec-basic-df2-2-intarg-coercion.md](../spec-basic-df2-2-intarg-coercion.md).
-- **The documents still described a clamp** on 2026-08-29; measuring it again
-  (D-SPCLAMP) showed zerobas already agreed with both references at every
-  point. The run also showed that at the starting string space the
-  255-character case fails on space, not on the limit, on all three machines —
-  so the limit itself is tested after `CLEAR 600`:
-  [spec-basic-spclamp.md](../spec-basic-spclamp.md).
-- **`STRING$ (2,65)` and `STRING$(2 ,65)` were syntax errors** (fixed
-  2026-09-09, D-FNSPACE)
-  ([`fnspace_after2.out`](../../evidence/fnspace_after2.out)).
-- **A space in front of the string argument was a Type mismatch** (fixed
-  2026-10-31, D-ARGSPACE). Both reference machines accept `STRING$(2, "AB")`; zerobas
-  stepped past the delimiter without skipping the spaces after it
-  ([`argspace_run.out`](../../evidence/argspace_run.out),
-  [`argspace_after.out`](../../evidence/argspace_after.out)).
-
-## Where it lives
-
-`str_fn_string` in [basic/str-engine.asm](../../basic/str-engine.asm) reads
-the count, then tries the second argument as a string and, failing that, as a
-number. Both numbers are checked by the shared `get_byte_arg` in
-[basic/interp.asm](../../basic/interp.asm). The characters are written by
-`shx_fill` in [basic/str-engine.asm](../../basic/str-engine.asm), into room made
-by `str_temp_alloc` in [basic/strmake.asm](../../basic/strmake.asm).
-
-## Tests that cover it
-
-- `make str-domain-acceptance` — the count's and the code's ranges, both error
-  kinds, and the int16 boundary.
-- `make string-acceptance` — the code and string forms and a 100-character
-  result, against the reference.
-- `make kwsweep` — the everyday row (`STRING$(3,"x")`) and the error rows for
-  {2, 5, 13}.
-- `make kwram` — the RAM-usage comparison.
-- `make missing-acceptance`, row `se-empty` — the empty fill string, and the
-  missing parenthesis that outranks it.
-- `make argspace-acceptance` — a space in front of the string argument.
+One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
+second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
+day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+-12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
+variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
+first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
+8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
+read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
+pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
+- **[KST STRN N*n* C*c*]**: `R$=STRING$(N,C)`, *n* in the 28 counts -1E10, -70000, -32769, -32768.5, -32768, -32767, -1, -.9, -.1, 0, .1, .9, 1, 1.5, 2, 3, 4, 5, 6, 254, 255, 255.9, 256, 32767, 32767.9, 32768, 70000, 1E10, and *c* in the 17 codes -1E10, -32769, -32768.5, -32768, -1, -.9, 0, .9, 1, 65, 65.9, 255, 255.9, 256, 32767.9, 32768, 70000: every pair, so which of the two is checked first is seen (run as two groups, STRN and STRN2, the codes split 9 / 8, so the records fit below the work area; the case ids are the same).
+- **[KST STRS N*n* F*f*]**: `R$=STRING$(N,S$)`, the same 28 counts, `S$` one of five fill strings: "" (E), `CHR$(0)` (Z0), `CHR$(7)+CHR$(8)+CHR$(9)` (P789), `CHR$(255)+CHR$(1)+CHR$(2)` (P255) and a 255-character string `CHR$(1)` ... `CHR$(255)` (L255).
+- **[KST OS STRING$ N*n*]**: `R$=STRING$(N,65)` after `CLEAR 200`, *n* 150, 190, 195 to 201, 255.
+- **[KST OSD STRING$ N*n*]**: the same with no `CLEAR` at all (the string space a program starts with), *n* 198 to 200.
+- **[KST FR *i*]**: a fixed statement after `CLEAR 200` with exactly *k* bytes of string space left free: a filler `X$` of `FRE("")`-*k* spaces is made first, `R` records `FRE("")` just before the statement (the check requires it to be *k*), `R$` holds its one-character `CHR$(250)`, `S$` = `"ABCDE"`; the list is `FR` in the probe.
+- **[KST FX *i*]**: a fixed statement, `S$` = `"ABCDE"`, `T$` = `"CD"` (both in string space); the list, with what
+  each one separates, is `FX` in the probe.

@@ -62,11 +62,9 @@ Error 2
 
 ## Differences from the reference
 
-One, which nobody is likely to meet: a graphic character inside the name leaves its letter behind
-([D-CALLGRAPH](../../todo/done/D-CALLGRAPH.md)). In 13 other lines the VG-8020, the FS-A1WSX and zerobas's MSX1 and MSX2+ machines
-answer the same ([`callattr_probe.out`](../../evidence/callattr_probe.out)).
+One, which nobody is likely to meet: a graphic character inside the name leaves its letter behind.
 
-## Where it lives
+## In zerobas
 
 The search through the ROMs is in [basic/format.asm](../../basic/format.asm). A cartridge gives the address of its handler in the header at
 the start of its ROM.

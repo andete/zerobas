@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 `d`. The buffer is the one [`DSKI$`](DSKI$.md) reads into, and its address is
 the word at `&HF351`; the usual pattern is read a sector with `DSKI$`, change
 bytes with `POKE`, write it back with `DSKO$`. It writes below the file
-system, so it can damage a disk. It is a Disk BASIC statement: the reference
+system, so it can damage a disk. It is a statement of Disk BASIC: the reference
 is the National CF-3300.
 
 ## Syntax
@@ -29,18 +29,17 @@ Two arguments, always. `DSKO$` is a statement only: `A$=DSKO$(0,0)` is
 ## Details
 
 - **It writes whatever is in the buffer**, to the sector named;
-  `A$=DSKI$(0,0):DSKO$ 0,0` runs without an error on both machines.
+  `A$=DSKI$(0,0):DSKO$ 0,0` runs without an error.
 - **The change is on the disk at once.** Writing a changed root-directory
   sector renames a file as far as `FILES` is concerned — the example does
   exactly that.
-- **The drive is checked as for `DSKI$`**: drive 0 is the one drive, and a
-  drive that does not exist (5 was measured) is `Bad drive name` (error 62).
+- **The drive is checked as for `DSKI$`**: drive 0 is the one drive, and a drive that does not exist is `Bad drive name` (error 62).
 - **The sector number is not checked against the disk's size**:
-  `DSKO$ 0,9999` raises no error on the CF-3300, and none here.
+  `DSKO$ 0,9999` raises no error.
 - **A string argument** (`DSKO$ "A",0`) is `Type mismatch` (error 13);
   **one argument** (`DSKO$ 0`) is `Syntax error` (error 2).
 - **No disk in the drive** is `Disk offline` (error 70), trappable.
-- **Without a disk system** (the diskless VG-8020) `DSKO$` is `Illegal
+- **On a machine without a disk ROM** `DSKO$` is `Illegal
   function call` (error 5) — even `DSKO$ 0`, because the word is refused
   before its arguments are read.
 
@@ -51,9 +50,6 @@ Two arguments, always. `DSKO$` is a statement only: `A$=DSKO$(0,0)` is
 | `DSKO$ "A",0` | error 13, `Type mismatch` |
 | `DSKO$ 0` | error 2, `Syntax error` |
 | `DSKO$ 0,0` with no disk | error 70, `Disk offline` |
-
-The whole set of errors `DSKO$` raises on the CF-3300 for these cases is
-{2, 13, 62}; zerobas raises the same set.
 
 ## Example
 
@@ -76,9 +72,7 @@ PROG    .BAS PROG2   .BAS PROG3   .BAS
 Error 62
 ```
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_dsko_s.out`](../../evidence/kwdoc_dsko_s.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_dsko_s.out)).
 
 ## Differences from the reference
 
@@ -88,54 +82,11 @@ None known.
 
 - [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy
 
-## What we found, and how
+## In zerobas
 
-- **Drive B: was missing** (fixed 2026-10-27, D-DSKIB). The CF-3300 has one
-  drive and two logical ones on it: naming the other one prints, from a fresh
-  line, `Insert diskette for drive B:` / `and strike a key when ready`, waits
-  for one key and carries on with the same disk; naming the same drive again
-  is silent, and no drive (or drive 0 or 1) means `A:`
-  ([`dskib_run.out`](../../evidence/dskib_run.out),
-  [`dskib_run2.out`](../../evidence/dskib_run2.out),
-  [`dskib_run3.out`](../../evidence/dskib_run3.out), from
-  [`dskib_probe.py`](../../evidence/dskib_probe.py)). zerobas now does the
-  same for `DSKF`, `DSKI$`, `DSKO$`, `FILES` and every `"B:"` file name.
-- **`DSKO$` arrived with `DSKI$` on 2026-09-11** (D-DSKIO), once the
-  CF-3300 had shown where `DSKI$` puts its data; Joost had ruled the day
-  before *"DSKI$ DSKO$ should also be implemented"*. Its test is a round
-  trip: change the buffer, write, read a different sector, read the written
-  one back — so a `DSKO$` that wrote nothing cannot pass.
-- **An empty drive raised nothing** (fixed 2026-09-11, D-DISKERR). The
-  emulated disk controller accepts a write with no disk in the drive, so the
-  driver now checks the drive is ready before writing; the CF-3300 says
-  `Disk offline`.
-- **`DSKO$` listened on the wrong hook address** (fixed 2026-09-15,
-  D-DSKOHOOK). zerobas's BASIC and its disk ROM used the same wrong address,
-  so they agreed with each other and nothing failed; the CF-3300's disk ROM
-  answers on a different cell, which un-claiming each cell on the reference
-  revealed.
-- **`DSKO$` with a file open damaged that file** (fixed 2026-09-23,
-  D-ALIASWCELL). It shared the open file's sector buffer; the raw buffer is
-  now separate, as on the CF-3300.
+A statement of the disk ROM: its row in the statement table ([basic/field.asm](../../basic/field.asm)) is the hook itself, with `Illegal function call` under it for a machine
+without a disk ROM.
 
-## Where it lives
+In the disk ROM it is `hk_dsko` ([disk/kernel-console.asm](../../disk/kernel-console.asm)).
 
-- Main ROM: `ex_dsko` in
-  [basic/str-engine.asm](../../basic/str-engine.asm) calls the `H_DSKO` hook
-  as MS-BASIC calls a statement hook (error 5 when no disk ROM claims it).
-- The parse, the drive check and the sector write are `hk_dsko` in the disk
-  ROM, [disk/kernel.asm](../../disk/kernel.asm). It reads `d,s` through
-  MS-BASIC's published `FRMEVL` and returns through `NEWSTT`, so the same code
-  serves a foreign BASIC such as the VG-8020's (since 2026-12-04; it called
-  back into zerobas's own evaluator before).
-- Design and measurements: [spec-basic-dskio.md](../spec-basic-dskio.md).
-
-## Tests that cover it
-
-- `make dskio-acceptance` — the write round trip, with `XEST    BIN` read
-  back from the disk image, and `DSKO$ 0` as error 2.
-- `make kwsweep` — the round-trip row (88, the code of `X`) and the error
-  rows for {2, 13, 62}.
-- `make nodiskerr-acceptance` — error 70 on an empty drive.
-- `make nodisk-acceptance` — error 5 on a diskless machine.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make dskio-acceptance kwsweep nodiskerr-acceptance nodisk-acceptance kwram`.

@@ -14,8 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 by line with `PRINT #`) and adds its lines to the program in memory, as if
 they had been typed: a new line number is inserted, an existing one is
 replaced, and every other line stays. That is the difference from
-[`LOAD`](LOAD.md), which throws the old program away. On disk the reference
-is the National CF-3300; on cassette (`MERGE "CAS:name"`) the Philips VG-8020.
+[`LOAD`](LOAD.md), which throws the old program away. It works on disk and on cassette (`MERGE "CAS:name"`).
 
 ## Syntax
 
@@ -34,13 +33,13 @@ device (`"A:X.BAS"`, `"CAS:X"`).
   statements, those do not run either.
 - **The file must be text.** A tokenised program file (a plain `SAVE`) on
   disk is refused with `Bad file mode` (error 61) and nothing is merged.
-- **The merged lines land exactly as typed lines would**: they go through the
-  same tokeniser, and on both machines `LIST` shows the same result.
+- **The merged lines land exactly as typed lines would**: they go through the same tokeniser. The first one closes every open file, as a typed line does.
+- **A line without a line number** stops it with `Direct statement in file` (57), which no `ON ERROR` sees; the lines before it stay.
 - **On cassette** the tape is searched by name, and only ASCII files count; a
   tokenised or binary file of the same name is stepped over silently. The
   search prints `Skip :` and `Found:` rows, as `LOAD "CAS:"` does. Ctrl-STOP
   during the search is `Device I/O error` (19).
-- **On a diskless machine** a name with no device reads the cassette, and a
+- **On a machine without a disk ROM** a name with no device reads the cassette, and a
   drive name (`"A:X"`) is `Bad file name` (56).
 
 ### Errors
@@ -51,9 +50,9 @@ device (`"A:X.BAS"`, `"CAS:X"`).
 | a number instead of a name (`MERGE 5`) | 13 `Type mismatch` |
 | no name at all (`MERGE`) | 24 `Missing operand` |
 | a tape search broken with Ctrl-STOP | 19 `Device I/O error` |
-| a drive name on a diskless machine | 56 `Bad file name` |
+| a drive name on a machine without a disk ROM | 56 `Bad file name` |
 
-The enumerated set is {13, 24, 53}, the same on both machines.
+A `*` or `?` in the name is `Bad file name` (56).
 
 ## Example
 
@@ -78,97 +77,23 @@ MERGE "NONE.BAS"
 File not found
 ```
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_merge.out`](../../evidence/kwdoc_merge.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_merge.out)).
 
 ## Differences from the reference
 
-None is known.
+None known.
 
 ## Related concepts
 
 - [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 - [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
-## What we found, and how
-
-- **`MERGE` left open files open** (fixed 2026-12-24, D-LOADCLOSE). The first
-  line it stores closes every open file, as a typed line does and as on the
-  CF-3300 ([readings](../../evidence/AE_closeall.out)).
-
-- **A wildcard in a file name loaded the first match, or saved a file named
-  with `?`** (fixed 2026-11-07, D-WILDSAVE, found by typed session S14_diskbin).
-  On the CF-3300, `SAVE`, `SAVE ,A`, `BSAVE`, `LOAD`, `RUN`, `MERGE` and `BLOAD`
-  with a `*` or `?` in the name are `Bad file name`, even when a file matches;
-  zerobas wrote a file literally named `P???????.BAS`, or loaded the first match.
-  `KILL`, `NAME`, `FILES` and `COPY` take wildcards on both
-  ([`wildsave_snap_cf.out`](../../evidence/wildsave_snap_cf.out),
-  [`wildload_snap_cf.out`](../../evidence/wildload_snap_cf.out),
-  [after](../../evidence/wildsave_after.out)).
-
-- **`MERGE` of a tokenised file gave the wrong error** (fixed 2026-11-06,
-  D-MERGETOK; found by a typed session). The CF-3300 refuses it with
-  `Bad file mode`; zerobas read the program's bytes as text and stopped on the
-  first "line" with `Direct statement in file`. zerobas now looks at the
-  file's first byte, the same marker `LOAD` uses to tell the two formats apart
-  ([session](../../probes/sessions/S5_disk.ses)).
-
-- **A dot in a tape name** (fixed 2026-10-17, D-CASDOT): `MERGE "CAS:AB.C"`
-  looks for `AB`, as on the VG-8020
-  ([`casname_run7.out`](../../evidence/casname_run7.out)).
-- **A tape `MERGE` broken while it read the file's first block raised error 255**
-  (fixed 2026-10-11, D-CASPRIME) -- a stale disk code, on a machine with no
-  disk. The VG-8020 raises `Device I/O error` (19) with no line number, and an
-  `ON ERROR` handler still sees it
-  ([`casprime_after.out`](../../evidence/casprime_after.out)).
-- **A line with no line number in the merged file raised `Syntax error`**
-  (fixed 2026-10-11, D-CASDIRECT), inside a program with a garbage line
-  number. Both references print `Direct statement in file` (57) with no line
-  number, from tape and from disk, and no handler sees it; the lines before
-  it stay merged ([`casdirect_after.out`](../../evidence/casdirect_after.out)).
-- **Ctrl-STOP could not break a tape read once the file was found** (fixed
-  2026-10-11, D-CASRBRK). The VG-8020 stops the read and says `Device I/O
-  error` (19); zerobas read on to the end, because its cassette routines
-  never looked at the keyboard after the search
-  ([`casrbrk_diag.out`](../../evidence/casrbrk_diag.out)).
-  The lines read before the break were merged and nothing was said.
-- **On cassette, MERGE stopped at a tokenised file of the right name** (fixed
-  2026-10-08, D-CASTYPE): the VG-8020 steps over it and searches on.
-- **Ctrl-STOP during a tape MERGE raised error 255** (fixed 2026-10-08,
-  D-CASBRK): a stale disk error code, on a machine with no disk. The VG-8020
-  raises 19.
-- **The file name had to be a literal** (fixed 2026-09-07, D-MERGEXPR).
-  `MERGE A$` was `Syntax error`, and so were `MERGE 5` and a bare `MERGE`,
-  where the CF-3300 answers 53, 13 and 24. Found by reading the code: the
-  other file verbs had been converted on 2026-08-21 and `MERGE` was missed.
-- **`MERGE` did not end the program** (fixed 2026-09-12, D-MERGERET). The merge
-  itself was always right; the statements after it ran on, so
-  `20 MERGE "N.BAS" / 30 POKE ...` poked here and not on the CF-3300. The
-  same check found the identical fault in `LOAD`.
-- **A missing file printed `load error` and the program ran on** (fixed
-  2026-08-20, D-LOADERR-FIX); both references raise 53 and stop.
-
-## Where it lives
+## In zerobas
 
 - `ex_merge` in [basic/filestmt.asm](../../basic/filestmt.asm): `LOAD` without the `NEW` in front of it. The prompt takes the lines from the file and stores them as if they
   were typed (`file_line`).
 - The name: `file_name` in [basic/filename.asm](../../basic/filename.asm), one routine for every file statement and for the disk ROM (`$6A0E`).
 - A disk file's bytes come from the disk ROM one at a time (H.INDS), a tape's from `cas_get` in
-  [basic/cload.asm](../../basic/cload.asm).
+  [basic/tapefile.asm](../../basic/tapefile.asm).
 
-## Tests that cover it
-
-- `make kwsweep` — `MERGE` of a file written with `PRINT #` ending the run,
-  and the error rows.
-- `make diskascii-acceptance` — `MERGE` against the CF-3300: a program built
-  with `PRINT #`, merged, run.
-- `make castail-acceptance` — the tape search rows for `MERGE "CAS:"`.
-- `make castype-acceptance` and `make casbrk-acceptance` — the tape type
-  filter and Ctrl-STOP.
-- `make nodiskverbs-acceptance` — the diskless machine.
-- `make casrbrk-acceptance` — the tape read broken with Ctrl-STOP, in the
-  header leader and in the data.
-- `make casdirect-acceptance` — a line with no number in the program file,
-  tape and disk, typed and under `ON ERROR`.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make kwsweep diskascii-acceptance castail-acceptance castype-acceptance casbrk-acceptance nodiskverbs-acceptance casrbrk-acceptance casdirect-acceptance kwram`.

@@ -13,9 +13,7 @@ SPDX-License-Identifier: BSD-2-Clause
 `LOC(n)` reports the position of open file channel `n`. On a random-access
 file it is the number of the record last read with `GET` or written with
 `PUT`; on a file being read sequentially it is simply the file's size, and does
-not move as the file is read. It is a Disk BASIC function, so the reference is
-the National CF-3300; zerobas gives the same numbers in every case we have
-measured. Its companion is [`LOF`](LOF.md), the file's length.
+not move as the file is read. It is a function of Disk BASIC. Its companion is [`LOF`](LOF.md), the file's length.
 
 ## Syntax
 
@@ -48,10 +46,7 @@ One argument: the channel number.
 | the channel is not open (`LOC(1)` with nothing open) | 59 `File not OPEN` |
 | a channel above `MAXFILES` (`LOC(16)`) | 52 `Bad file number` |
 | a string (`LOC("A")`) | 13 `Type mismatch` |
-| no disk system (the diskless VG-8020), channel not open | 59 `File not OPEN` |
-
-The whole set of errors `LOC` raises on the CF-3300 for these cases is
-{13, 52, 59}; zerobas raises the same set.
+| no disk ROM, channel not open | 59 `File not OPEN` |
 
 ## Example
 
@@ -76,9 +71,7 @@ RUN
 Error 59
 ```
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_loc.out`](../../evidence/kwdoc_loc.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_loc.out)).
 
 ## Differences from the reference
 
@@ -88,51 +81,8 @@ None known.
 
 - [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
 
-## What we found, and how
+## In zerobas
 
-- **`LOC` was missing, and looked present** (shipped 2026-09-11, D-LOC).
-  zerobas did not know the word, so `LOC(1)` read as an element of an array
-  named `LOC`, which BASIC creates on first use — a program got 0 and no
-  error. It had been deferred because the one observation on file
-  (`LOC(1)` on `HI.TXT` reads 26 before and after a read) looked unclear.
-  Measuring a random file showed the rule is exact there (D-LOCSEM,
-  2026-09-07, [`loc_probe.py`](../../evidence/loc_probe.py)), and Joost had
-  ruled on 2026-09-10 *"missing keywords obviously need to be implemented"*.
-- **Per channel, not one global.** A cheaper build would have kept one
-  record number for the whole machine, right for one open random file and
-  wrong with two. The reference is right with two, so zerobas keeps a record
-  number per channel, cleared on every random `OPEN`.
-- **Output and append channels** (2026-10-06, S10.B): once files being
-  written became the disk ROM's, `LOC` and `LOF` on them read as on the
-  CF-3300; before, zerobas reported the size at `OPEN` for both
-  ([`applof_run.out`](../../evidence/applof_run.out)).
-- **Record 65535 read as −1** (fixed 2026-11-04, D-RECBIG): the record number
-  was read as a signed integer, so after `PUT #1,-1` (record 65535) `LOC(1)`
-  printed −1, and after `PUT #1,40000` −25536. The CF-3300 prints 65535 and
-  40000. The record number now lives where the CF-3300 keeps it, in the
-  channel's file control block, and is read unsigned. `make
-  recbig-acceptance` covers it. The same day the record number grew to the
-  CF-3300's 32 bits, and a failed `GET` started to set `LOC` as the CF-3300
-  does (see [`GET`](GET.md)).
+`fn_loc` in [basic/expr.asm](../../basic/expr.asm). For a disk file the disk ROM gives the number (hook H.LOC, `ms_loc` in [disk/kernel-append.asm](../../disk/kernel-append.asm)).
 
-## Where it lives
-
-- `fn_loc` in [basic/expr.asm](../../basic/expr.asm): a random or an
-  output channel asks the disk ROM for its file control block's record
-  number (`din_lofloc` in [disk/fat.asm](../../disk/fat.asm)); any other open
-  channel falls through to `LOF`'s code.
-- A random channel's record number is written by `GET` and `PUT` in the
-  random-file engine, which runs in the disk ROM (`rnd_loc`, called from
-  `hk_dget`'s engine in [disk/kernel.asm](../../disk/kernel.asm)), into the
-  channel's file control block (since 2026-11-04; it was a separate table,
-  `FCH_RECNOS`, before).
-
-## Tests that cover it
-
-- `make loc-acceptance` — the sequential reading, `GET`s of records 3 and 7,
-  a `PUT` of record 4, and two random channels at once, against the CF-3300.
-- `make kwsweep` — the everyday row and the error rows for {13, 52, 59}.
-- `make dout-acceptance` — `LOC` and `LOF` while writing and appending.
-- `make recbig-acceptance` — `LOC` after records 32768 to 65535, 65536, and a failed `GET` or `PUT`.
-- `make nodisk-acceptance` — the diskless answer, error 59.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make loc-acceptance kwsweep dout-acceptance recbig-acceptance nodisk-acceptance kwram`.

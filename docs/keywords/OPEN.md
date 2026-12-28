@@ -10,14 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`OPEN "file" FOR mode AS #n` connects channel `n` to a disk file or a device,
-so that `PRINT #n`, `INPUT #n`, `LINE INPUT #n` and the other channel
-statements can write or read it; [`CLOSE`](CLOSE.md) ends it. `MAXFILES` sets
-how many channels exist. Disk files follow the National CF-3300; the
-cassette and the screen and printer devices follow the Philips VG-8020 too.
-zerobas writes the same bytes, reads them back the same way and raises the
-same errors in every case we have measured, with the exceptions listed under
-*Differences*.
+`OPEN "file" FOR mode AS #n` connects channel `n` to a disk file or a device, so that `PRINT #n`, `INPUT #n`, `LINE
+INPUT #n` and the other channel statements can write or read it; [`CLOSE`](CLOSE.md) ends it. `MAXFILES` sets how many channels exist.
 
 ## Syntax
 
@@ -35,8 +29,7 @@ the channel number may be left out.
 
 - **`FOR OUTPUT`** creates the file, or empties an existing one.
 - **`FOR INPUT`** reads an existing file from its start.
-- **`FOR APPEND`** writes after what is already there; the file must exist.
-  One exception, on the CF-3300 and so here: when the file does **not** end
+- **`FOR APPEND`** writes after what is already there; the file must exist. One exception: when the file does **not** end
   in an end-of-file mark (Ctrl-Z) and its size is an exact multiple of 256,
   the new text goes **over the last 256 bytes, from their start**, instead
   of after them, and the file keeps its size. A 256-byte file of that kind
@@ -48,10 +41,9 @@ the channel number may be left out.
 
 ### Channels and `MAXFILES`
 
-- **Channel numbers run from 1 to `MAXFILES`**, which is 1 after start-up.
-  `MAXFILES=n` takes 0 to 15.
-- **`MAXFILES` reserves the room at once**: each channel costs 267 bytes of
-  `FRE(0)` on both machines, whether it is opened or not.
+- **Channel numbers run from 1 to `MAXFILES`**, which is 1 after start-up. `MAXFILES=n` takes 0 to 15.
+- **A disk file can only be `#1` to `#6`.** From `#7` on it is `Bad file number` (52). A device such as `"CRT:"` can have any number.
+- **`MAXFILES` reserves the room at once**: each channel costs 267 bytes of `FRE(0)`, whether it is opened or not.
 - **Assigning `MAXFILES` closes every file and clears the variables**, even
   when the value does not change. So does an accepted [`CLEAR`](CLEAR.md).
 - **A channel already in use** is `File already open` (54); so is the same
@@ -63,18 +55,18 @@ the channel number may be left out.
 - **`"CAS:name"`** is the cassette. `FOR INPUT` searches the tape for that
   name, exactly matching upper and lower case, printing `Skip :` and `Found:`
   rows; a bare `"CAS:"` takes the next ASCII file. `FOR OUTPUT` writes the
-  name into the tape header. `FOR APPEND` and random access are
-  `Bad file name` (56) on both machines.
+  name into the tape header. `FOR APPEND` and random access are `Bad file name` (56).
 - **`"NAME:"`** can also be a cartridge's own device
   ([details](../concepts/files-and-devices.md#devices)).
+- **Blanks may stand inside the words** behind the name: `FOR OUT PUT`, `A S #1`.
 - **What a disk file name may hold.** At most 8 characters, a dot and 3 more; what does not fit in the name goes
   into the extension (`"TOOLONGNAME.TXT"` is `TOOLONGN.AME`) and the rest is dropped. A blank may only end a part:
   `"A .TXT"` is A.TXT, `"A B"` is `Bad file name`. So are control characters, `+ , / : ; = [ ] \`, and a second
   dot, except right after the first (`"A..B"` is A.B). The same rules hold for `SAVE`, `LOAD`, `KILL`, `NAME`,
-  `COPY` and `FILES`. Rows: [`basic_probe_idioms.py`](../../probes/basic/basic_probe_idioms.py).
-- **On a diskless machine** a name with no device is the cassette, and a
+  `COPY` and `FILES`.
+- **On a machine without a disk ROM** a name with no device is the cassette, and a
   drive name (`"A:X"`) is 56.
-- **`"GRP:"`** is the graphics screen, for output (D-OPENGRP, 2026-10-12).
+- **`"GRP:"`** is the graphics screen, for output.
   `PRINT #` draws each character's font glyph at the graphic cursor -- where
   the last `PSET`, `LINE`, `DRAW` or `PRINT #` left it -- in the foreground
   colour, setting each lit dot exactly as `PSET` would and leaving the
@@ -85,8 +77,7 @@ the channel number may be left out.
   included, is ignored; `CHR$(1)` followed by a code from 64 to 95 draws
   graphic character 0 to 31 (`CHR$(1);"A"` is the smiley). A comma in
   `PRINT #` always pads 14 spaces, and `TAB(n)` always pads n, on `CRT:` too: the column
-  counts as 0. (So on the VG-8020 and the FS-A1WSX; on other machines
-  `TAB` pads nothing there: [`devtab_probe.out`](../../evidence/devtab_probe.out).) More than one `GRP:` channel may be open.
+  counts as 0. (The original machines differ here: on some `TAB` pads nothing, [measured](../../evidence/devtab_probe.out).) More than one `GRP:` channel may be open.
 
 ### Writing and reading
 
@@ -159,25 +150,13 @@ Error 53
 
 Line 80 fails because `MAXFILES` is still 1.
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_open.out`](../../evidence/kwdoc_open.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_open.out)).
 
 ## Differences from the reference
 
-- **The position byte of an input channel.** On the CF-3300, header +6 of a
-  disk input channel counts the bytes read (modulo 256), and an `EOF` call
-  moves it on by one; here it stays 0.
-- **Related, `INPUT #`** (fixed 2026-11-05, D-INPQUOTE2): text after a closing
-  quote, and a quote that is never closed, are now read as on the CF-3300 from
-  a disk file -- after `"AB"CD`, `CD` goes to the next read (see
-  [`INPUT`](INPUT.md)).
-
-- **`GRP:` draws zerobas's font, not the VG-8020's** -- the same
-  difference as on the text screen, since both use the font of the
-  machine's BIOS (C-BIOS here). Where each dot goes and how it is coloured
-  match. `TAB(` and `SPC(` in a `PRINT #` to `GRP:` agree too (measured
-  2026-11-05, [`grptab_run.out`](../../evidence/grptab_run.out)).
+- **The position byte of an input channel.** On the CF-3300, header +6 of a disk input channel counts the bytes read (modulo 256), and an `EOF` call moves it
+  on by one; here it stays 0.
+- **`GRP:` draws the letters of zerobas's own BIOS font**, as the text screen does.
 
 ## Related concepts
 
@@ -185,157 +164,17 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
 - [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
-## What we found, and how
-
-- **`OUT PUT` was a `Syntax error`** (fixed 2026-12-27). On the VG-8020 blanks may stand inside every word behind the name: `FOR OUT PUT`,
-  `FOR A PPEND`, `A S #1`. A game on tape has the first.
-- **File names go through one routine** (2026-12-25). 93 names were typed on the VG-8020, the NMS 8250 and the VG-8020 with a disk
-  interface ([readings](../../evidence/filename_probe.out)): the same device, the same eleven characters and the same error in all but two,
-  `":A"` and `"::"`. `":A"` is error 56 on both sides and leaves another character in a work area; `"::"` is `Bad drive name` here with a
-  disk and `Bad file name` on the references.
-- **Reading from `GRP:`, `CRT:` or `LPT:` opened without a mode** is `Illegal function call`, as on the references
-  ([readings](../../evidence/basicrows_probe.out)).
-- **A name that is no name was accepted** (fixed 2026-12-24). BASIC looks at
-  the file name before the disk ROM or the device does: a second point inside
-  the eleven places (`"CAS:A.B.C"`), a control character, or a point in front
-  is `Bad file name` (56), and so is an empty name or one that starts with a
-  blank or `*` when no device is named. zerobas left that to the disk ROM, so
-  without a disk, and for `CAS:`, `CRT:`, `LPT:` and `GRP:`, any name passed.
-  The same check now serves `SAVE`, `LOAD`, `RUN`, `MERGE`, `BLOAD` and `BSAVE`
-  ([measured](../../evidence/before_error_files.out)).
-- **A failing `CLOSE`, a full record that cannot be written, and `APPEND`
-  onto a whole number of records** (2026-11-28, D-COPYSLOW). On the CF-3300
-  a `CLOSE` that fails leaves the channel open in random mode, so the next
-  `CLOSE` only writes the directory entry: on a full disk it then succeeds,
-  on a write-protected one it fails again. A `PRINT #` that fills a record on
-  a full disk drops that record, and the next `PRINT #` goes on. `APPEND`
-  onto a file whose size is a multiple of 256 overwrites the last 256 bytes
-  from their start. Measured by watching which RAM addresses each machine
-  writes and reading the channel's header, then the files left on disk;
-  zerobas now does all three the same way.
-
-- **`TAB` on a `GRP:` channel padded from the text cursor's column** (fixed
-  2026-11-01, D-LPRTAB). With the text cursor at column 11, `PRINT #1,"A";TAB(5);"B"`
-  padded nothing on zerobas and 5 spaces on the VG-8020, which counts `TAB`
-  from column 0 here exactly as it counts the `,` zones. Found while fixing
-  `TAB` in [`LPRINT`](LPRINT.md); `TAB` and `,` now share one routine.
-- **A cartridge's own device was never asked** (fixed 2026-12-24, D-CARTSCAN):
-  `OPEN "NAME:"` was `Bad file name` whatever cartridge was in the machine.
-- **Without a disk, `OPEN "NUL:"` went to the cassette** (fixed 2026-10-29,
-  D-NODEV). The VG-8020 with no disk answers `Bad file name` for any name with a
-  `:` in it that is not a device it knows (`"NUL:"`, `"AB:"`, `":X"`,
-  `"FOO:BAR"`); zerobas only caught a drive letter (`"A:X"`), so the others were
-  taken as tape file names — `FOR OUTPUT` opened the cassette, and `FOR INPUT`
-  waited about 4.5 seconds for a tape before reporting a device error. Found by
-  an error-handling program written for the project's program ladder
-  ([`nodev_measure.out`](../../evidence/nodev_measure.out)).
-- **An open file was matched in any case** (fixed 2026-10-28; Joost ruled on
-  2026-10-27 for an exact match that costs no more memory than the reference).
-  The CF-3300 checks whether a file is open by the name as it was typed, upper
-  and lower case distinct, while its disk treats both spellings as one file:
-  with `TS.DAT` open, `OPEN "ts.dat"` on a second channel opens there and was
-  `File already open` here. zerobas now keeps the typed name in each
-  channel's block and compares it the same way, so one file can be opened
-  twice under two spellings, as on the reference. The disk itself is upper case on both machines
-  ([`fcbcase2_run.out`](../../evidence/fcbcase2_run.out),
-  [`fcbcase_run.out`](../../evidence/fcbcase_run.out)).
-- **A dot in a tape name** (fixed 2026-10-17, D-CASDOT): `OPEN "CAS:X.T"`
-  looks for `X`, as on the VG-8020, and `"CAS:.T"` is `Bad file name` on
-  both (`casbin-acceptance` row `odot`). What `FOR OUTPUT` writes for a
-  dotted name is not measured yet.
-- **`OPEN "CRT:" FOR INPUT` was `Syntax error`, and a second `GRP:` channel was refused** (fixed 2026-12-23). The
-  VG-8020 answers `Bad file name` to the first and allows the second.
-- **`OPEN "GRP:"` did not exist** (fixed 2026-10-12, D-OPENGRP, Joost's
-  report): the name was taken for a disk file. Six rounds of measurement on
-  the VG-8020 pinned the rule above; the one that decided how to build it
-  drew a character both ways -- `PRINT #` and `PSET` dot by dot -- over
-  clashing colour cells and read every dot back: identical. So zerobas
-  draws each lit dot with its own `PSET`, and the colour rule is `PSET`'s
-  by construction ([`opengrp4_probe.out`](../../evidence/opengrp4_probe.out)).
-  Building the gate turned up an unrelated fault: `INSTR` finds nothing in a
-  string of 128 characters or more (D-INSTR128, [`INSTR`](INSTR.md)).
-- **A tape `OPEN` broken while it read the file's first block said `load error`**
-  (fixed 2026-10-11, D-CASPRIME) and the program ran on; the VG-8020 raises
-  `Device I/O error` (19) in the line
-  ([`casprime_after.out`](../../evidence/casprime_after.out)).
-- **`PRINT #` to a tape channel could not be broken with Ctrl-STOP** (fixed
-  2026-10-11, D-CASWBRK). The VG-8020 raises `Device I/O error` (19) in the
-  line when the key lands in a block's data; zerobas wrote every block. See
-  [`CSAVE`](CSAVE.md) for the measurement.
-- **`INPUT #` / `LINE INPUT #` from a disk that had gone said `Input past end`**
-  (fixed 2026-10-11, D-LINEJECT). With the disk taken out partway through a
-  file, the CF-3300 raises `Disk offline` (70) in the reading line; zerobas took
-  the failed read for the end of the file and raised 55. A `GET` did worse and
-  answered a blank record (D-GETEJECT, [`GET`](GET.md)). Both now raise 70;
-  `make geteject-acceptance` takes every disk command through a missing disk
-  ([readings](../../evidence/ejectsweep_run.out)).
-
-- **A program could not use two disk files at once.** A second disk `OPEN`
-  raised a spurious `Syntax error` (fixed 2026-09-02, D-OPEN2FIX), and
-  switching between two channels inside a `FOR` loop or a `GOSUB` wrote a
-  channel's buffer over the loop's own record (fixed 2026-09-29,
-  D-CHANSWITCH).
-- **Reading a text file to its end read one line too many** (fixed
-  2026-09-28, D-SEQEOF): the Ctrl-Z end marker came back as data, so the
-  textbook `EOF` loop got an extra `CHR$(26)` line and no read ever said
-  `Input past end` ([`ipe_after_run.out`](../../evidence/ipe_after_run.out)).
-- **`INPUT #` could not read a number at all** (fixed 2026-09-29, D-INPNUM):
-  every numeric target was `Type mismatch`. A string field kept its leading
-  blanks (D-INPSTR, the same day).
-- **The same file could be opened on two channels** (fixed 2026-09-29,
-  D-OPENSAME; the case-spelling row was fixed 2026-10-28, above).
-- **`MAXFILES` charged 306 bytes a channel against the references' 267**
-  (fixed 2026-09-30, D-FCBSHAPE): a channel is now the reference's 9-byte
-  header plus 256-byte record, and `VARPTR(#n)`, a `Syntax error` until then,
-  answers its address (D-VARPTRCH, the same day). Since
-  2026-10-08 (D-FCBHDR) `OPEN` also fills the header's mode, device and
-  position bytes, which read 255 here before
-  ([`fcbhdr_after.out`](../../evidence/fcbhdr_after.out)).
-- **Reading or writing in the wrong direction raised nothing a handler could
-  see** (fixed 2026-10-06, D-CHDIR); the CF-3300 raises 52, or 61 on a random
-  channel. On cassette, `PRINT #` to an input channel followed on 2026-10-08
-  (D-CASPRDIR).
-- **`OPEN "CAS:name" FOR INPUT` ignored the name** and opened whatever file
-  came next on the tape (fixed 2026-08-07, D-CASOPEN):
-  [casopen-msx1-characterization.md](../casopen-msx1-characterization.md).
-
-## Where it lives
+## In zerobas
 
 - `ex_open` in [basic/filestmt.asm](../../basic/filestmt.asm) reads the whole statement: the name, the mode, `AS`; a disk ROM reads `LEN=` (H.NOFO).
 - The name: `file_name` in [basic/filename.asm](../../basic/filename.asm), one routine for every file statement and for the disk ROM (`$6A0E`).
 - The open: `file_open` in [basic/fileopen.inc](../../basic/fileopen.inc), for a file of any kind, `SAVE`'s and `LOAD`'s file 0 too. Every device's open goes past
-  H.NULO, as on the references; the disk ROM takes its own there.
-- `MAXFILES` is `ex_maxfiles` in [basic/filestmt.asm](../../basic/filestmt.asm); the checks of a file's number (`fch_check`, `fch_check_nz`) and `INPUT #` (`inp_readvar`)
+  H.NULO; the disk ROM takes its own there.
+- `MAXFILES` is `ex_maxfiles` in [basic/filestmt.asm](../../basic/filestmt.asm); the checks of a file's number (`fch_check`, `fch_check_nz`) and `INPUT #`
   are in [basic/files.asm](../../basic/files.asm).
 - `PRINT #` is `ex_print` in [basic/print.asm](../../basic/print.asm).
-- `GRP:`: a character goes through `pch_grp` in [basic/interp.asm](../../basic/interp.asm) to the BIOS's [`GRPPRT`](../bios/GRPPRT.md), as on the references.
-- A disk file is the disk ROM's: the open, the "is this file already open" check (`hkk_open_check`), reading and writing ([disk/kernel.asm](../../disk/kernel.asm),
+- `GRP:`: a character goes through `pch_grp` in [basic/interp.asm](../../basic/interp.asm) to the BIOS's [`GRPPRT`](../bios/GRPPRT.md).
+- A disk file is the disk ROM's: the open, the "is this file already open" check (`hkk_open_check` ([disk/kernel-chanout.asm](../../disk/kernel-chanout.asm))), reading and writing ([disk/kernel.asm](../../disk/kernel.asm),
   [disk/fat.asm](../../disk/fat.asm)).
-- The block layout: [spec-fcbshape.md](../spec-fcbshape.md); the channel
-  number rule: [spec-basic-badfnum-channel-class.md](../spec-basic-badfnum-channel-class.md).
 
-## Tests that cover it
-
-- `make nodev-acceptance` — a device-like name is `Bad file name` with no disk
-  (D-NODEV).
-- `make kwsweep` — each of the four modes, a second channel with
-  `MAXFILES=2`, `MAXFILES` clearing the variables, numeric and string
-  `INPUT #`, the end-of-file rules, and every error row of `OPEN`.
-- `make opengrp-acceptance` — `GRP:` against the VG-8020 on both machines:
-  the cursor walk, the edges, every code from 0 to 255, the `CHR$(1)`
-  header, `SCREEN 3`, the comma zone, the channel's errors and header, and
-  the dot-by-dot `PSET` comparison.
-- `make closefail-acceptance` — a `CLOSE` that fails on a write-protected
-  and on a full disk, then a second `CLOSE`; a full record on a full disk;
-  `APPEND` onto a file of exactly 256 bytes -- each against the CF-3300.
-- `make dout-acceptance` — output files: lengths across records, two output
-  channels in turn, output beside append and input, directions.
-- `make badfnum-acceptance` and `make nohash-acceptance` — channel numbers,
-  with and without `#`.
-- `make chancost-characterize` — what `MAXFILES` costs and clears.
-- `make fcbhdr-acceptance` — the header bytes, on both references.
-- `make clearclose-acceptance` — `CLEAR` closing open files.
-- `make castail-acceptance`, `make casprdir-acceptance`,
-  `make nodiskopen-acceptance` — the cassette and the diskless machine.
-- `make caswbrk-acceptance` — `PRINT #` to tape broken with Ctrl-STOP.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make nodev-acceptance kwsweep opengrp-acceptance closefail-acceptance dout-acceptance badfnum-acceptance nohash-acceptance fcbhdr-acceptance clearclose-acceptance castail-acceptance casprdir-acceptance nodiskopen-acceptance caswbrk-acceptance kwram`.

@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`RIGHT$(a$,n)` returns the last `n` characters of `a$`. It is the mirror of
-[`LEFT$`](LEFT$.md) and follows the same rules for its count; see that page
-for the full story. zerobas behaves exactly like the Philips VG-8020 for every
-case we have measured, errors included.
+`RIGHT$(a$,n)` returns the last `n` characters of `a$`. It is the mirror of [`LEFT$`](LEFT$.md) and follows the same
+rules for its count; see that page for the full story.
 
 ## Syntax
 
@@ -58,11 +56,6 @@ Both arguments are required.
 | `RIGHT$(5,1)`, `RIGHT$(a$,"A")` | error 13, `Type mismatch` |
 | `RIGHT$(a$)`, `RIGHT$(a$,)`, `RIGHT$()`, `RIGHT$(a$,1,1)` | error 2, `Syntax error` |
 
-The errors `RIGHT$` itself raises are {2, 5, 6, 13}, the same on both
-machines. An argument that fails to compute raises its own error instead
-(`1/0`: 11, R-RIGHT-OWNERR), and so can the string expression (a
-concatenation past 255 characters: 15; not measured here).
-
 ## Example
 
 ```
@@ -81,61 +74,39 @@ Error 5
 Error 13
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_right_s.out`](../../evidence/kwdoc_right_s.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_right_s.out)).
 
 ## Differences from the reference
 
 None known.
 
-`RIGHT$` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 5 checks of `RIGHT$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 5 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-23) — 167 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kslice.py`](../../probes/basic/spec/kslice.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 15 findings, 10 measured (14 new cases, KS FY), 3 moved to open, 2
-> wording; zerobas agrees in every new case.
+`str_fn_right` in [basic/island-font.asm](../../basic/island-font.asm). It
+shares its opening (`str_arg_open`) with `LEFT$` and its end (`str_cut`) with
+`LEFT$` and `MID$`; the count is checked by `get_byte_arg` in
+[basic/interp.asm](../../basic/interp.asm).
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make str-domain-acceptance string-acceptance kwsweep kwram argspace-acceptance`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/right_s_rules.py`](../../probes/basic/spec/right_s_rules.py), model in
-[`kslice_model.py`](../../probes/basic/spec/kslice_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- A `READ` string as the source.
+- Errors 14 (`Out of string space`) and 15 (`String too long`) from the string argument or the result.
 
-**Evidence.** One probe, [`probes/basic/spec/kslice.py`](../../probes/basic/spec/kslice.py), typed on both
-machines; run file [`evidence/KSL_run1.out`](../../evidence/KSL_run1.out) (2026-11-23; zerobas's side on that
-day's build). Each case's result is read through `VARPTR` and `PEEK`, never through a string function: its length,
-first and last byte, the sum of its bytes and the sum of (position x byte), plus the source string after the call.
-Before every case the result variable holds `CHR$(250)`, so an error, which assigns nothing, cannot read as a
-result.
-- **[KS LR RIGHT$ L*l* N*n*]**: `R$=RIGHT$(S$,N)` with `S$` = `CHR$(1)` ... `CHR$(`*l*`)` (every byte its own
-  position, so the first n, the last n and any other n bytes all differ), *l* in 0, 1, 2, 5, 255, and `N` a double
-  variable holding *n*: -1E10, -70000, -32769, -32768.5, -32768, -32767, -1, -.9, -.1, 0, .1, .9, 1, 1.5, 2, 3,
-  4, 5, 6, 254, 255, 255.9, 256, 32767, 32767.9, 32768, 70000, 1E10.
-- **[KS FX *i*]**: a fixed expression, `S$` = `CHR$(1)` ... `CHR$(5)`; the list, with what each one separates, is
-  `FX` in the probe.
-- **[KS FY *i*]** (goldfish pass 1, 2026-11-24): a fixed statement, `S$` rebuilt as `CHR$(1)` ... `CHR$(5)` before
-  each, the list `FY` in the probe: an empty count, the count's range before the extra argument, `2%` / `&H2` /
-  `2!`, nesting that separates "the inner result" from "the original source", `RIGHT$(5,1/0)`, a literal source, the
-  result as a temporary, in an array element and assigned to its own source. Its record also holds `S$`'s
-  position-weighted sum, so a source changed without changing its length and sum is seen in the case itself.
-- The rival rules these cases separate are run by
-  [`kslice_controls.py`](../../probes/basic/spec/kslice_controls.py): each is FALSE on some reference case.
+## How it was measured
+
+> **Spec:** DRAFT 1 (2026-11-23)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/right_s_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/right_s_rules.py --write` -->
@@ -161,60 +132,24 @@ result.
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] The count as an integer or single VARIABLE at the range edges: the matrix passes doubles; `2%`, `&H2` and
-  `2!` were measured at one value only.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is
-  assumed.
-- [A] Whether the result shares the source's bytes or is a copy (it is not visible to a program except through
-  `FRE` and `VARPTR`'s address), and how much string space a slice needs: the details' "room only for the slice"
-  sentence rests on an earlier, separate measurement
-  ([`sliceoom_run.out`](../../evidence/sliceoom_run.out)), not on a rule here.
-- [A] A source string that points into the program text: one literal was measured (`RIGHT$("ABCDE",2)`, KS FY
-  25); a `READ` string, and a literal with an error, were not.
-- [A] Errors 14 (Out of string space) and 15 (String too long) from the string argument or the result: not
-  measured.
-- [A] The source check (R-RIGHT-SRC) reads the source's length and byte sum; the LR and FX groups record no more,
-  so a source permuted in place would pass there (a later case's result would usually show it, but not the last
-  case of each length). The FY cases also record its position-weighted sum.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
-
-## What we found, and how
-
-`RIGHT$` shares its argument handling with `LEFT$`, and every finding there
-applies here too; the [`LEFT$`](LEFT$.md) page has the details.
-
-- **Out-of-range counts were accepted silently** (fixed 2026-07-28,
-  D-MISS-2): [spec-basic-str-domain.md](../spec-basic-str-domain.md).
-- **`PRINT RIGHT$(5,2)` said `Syntax error`** instead of `Type mismatch`
-  (fixed 2026-08-29, D-LEFTTM): [spec-basic-lefttm.md](../spec-basic-lefttm.md).
-- **`RIGHT$ ("ABCDE",2)` and `RIGHT$("ABCDE" ,2)` were syntax errors** (fixed
-  2026-09-09, D-FNSPACE)
-  ([`fnspace_after2.out`](../../evidence/fnspace_after2.out)).
-- **A slice of a big string could run out of string space** where the
-  reference had room (fixed 2026-09-26, D-SLICEOOM). The fix is in the code
-  the three slicing functions share; the tight-memory rows were measured on
-  `LEFT$` and `MID$`
-  ([`sliceoom_run.out`](../../evidence/sliceoom_run.out)).
-- **A space in front of the string argument was a Type mismatch** (fixed
-  2026-10-31, D-ARGSPACE). Both reference machines accept `RIGHT$( "ABCDE",2)`; zerobas
-  stepped past the delimiter without skipping the spaces after it
-  ([`argspace_run.out`](../../evidence/argspace_run.out),
-  [`argspace_after.out`](../../evidence/argspace_after.out)).
-
-## Where it lives
-
-`str_fn_right` in [basic/island-font.asm](../../basic/island-font.asm). It
-shares its opening (`str_arg_open`) with `LEFT$` and its end (`str_cut`) with
-`LEFT$` and `MID$`; the count is checked by `get_byte_arg` in
-[basic/interp.asm](../../basic/interp.asm).
-
-## Tests that cover it
-
-- `make str-domain-acceptance` — the count's range and both error kinds.
-- `make string-acceptance` — `RIGHT$("HELLO",2)` among the core string verbs.
-- `make kwsweep` — the everyday row and the error rows for {2, 5, 6, 13}.
-- `make kwram` — the RAM-usage comparison.
-- `make argspace-acceptance` — a space in front of the string argument.
+One probe, [`probes/basic/spec/kslice.py`](../../probes/basic/spec/kslice.py), typed on both
+machines; run file [`evidence/KSL_run1.out`](../../evidence/KSL_run1.out) (2026-11-23; zerobas's side on that
+day's build). Each case's result is read through `VARPTR` and `PEEK`, never through a string function: its length,
+first and last byte, the sum of its bytes and the sum of (position x byte), plus the source string after the call.
+Before every case the result variable holds `CHR$(250)`, so an error, which assigns nothing, cannot read as a
+result.
+- **[KS LR RIGHT$ L*l* N*n*]**: `R$=RIGHT$(S$,N)` with `S$` = `CHR$(1)` ... `CHR$(`*l*`)` (every byte its own
+  position, so the first n, the last n and any other n bytes all differ), *l* in 0, 1, 2, 5, 255, and `N` a double
+  variable holding *n*: -1E10, -70000, -32769, -32768.5, -32768, -32767, -1, -.9, -.1, 0, .1, .9, 1, 1.5, 2, 3,
+  4, 5, 6, 254, 255, 255.9, 256, 32767, 32767.9, 32768, 70000, 1E10.
+- **[KS FX *i*]**: a fixed expression, `S$` = `CHR$(1)` ... `CHR$(5)`; the list, with what each one separates, is
+  `FX` in the probe.
+- **[KS FY *i*]** (goldfish pass 1, 2026-11-24): a fixed statement, `S$` rebuilt as `CHR$(1)` ... `CHR$(5)` before
+  each, the list `FY` in the probe: an empty count, the count's range before the extra argument, `2%` / `&H2` /
+  `2!`, nesting that separates "the inner result" from "the original source", `RIGHT$(5,1/0)`, a literal source, the
+  result as a temporary, in an array element and assigned to its own source. Its record also holds `S$`'s
+  position-weighted sum, so a source changed without changing its length and sum is seen in the case itself.
+- The rival rules these cases separate are run by
+  [`kslice_controls.py`](../../probes/basic/spec/kslice_controls.py): each is FALSE on some reference case.

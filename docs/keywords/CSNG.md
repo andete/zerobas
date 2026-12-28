@@ -6,14 +6,12 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CSNG` — convert a number to single precision
 
-> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
-`CSNG(x)` returns `x` as a single-precision number, the type `A!` holds: six
-significant digits. A double-precision value (MSX's default type, fourteen
-digits) is rounded to six. zerobas gives the same results as the Philips VG-8020; it differs only at
-edges a program rarely meets (below).
+`CSNG(x)` returns `x` as a single-precision number, the type `A!` holds: six significant digits. A double-precision
+value (MSX's default type, fourteen digits) is rounded to six.
 
 ## Syntax
 
@@ -25,8 +23,7 @@ One argument, always.
 
 ## Details
 
-- **A double is rounded to six digits**, not cut: `CSNG(1.2345678#)` is
-  1.23457 -- half up on the 7th digit, by size (`CSNG(-1.234565#)` is -1.23457). This is the same rounding that happens when a double is stored
+- **A double is rounded to six digits**, not cut: `CSNG(1.2345678#)` is 1.23457. A 7th digit of 5 or more rounds up, by size (`CSNG(-1.234565#)` is -1.23457). The same rounding happens when a double is stored
   into a single variable (`A!=1.2345678#`).
 - **An integer or a single argument is returned unchanged**, now typed single:
   `CSNG(5)` is 5.
@@ -44,8 +41,7 @@ One argument, always.
 | `CSNG("A")` | error 13, `Type mismatch` |
 | `CSNG()`, `CSNG(1,1)` | error 2, `Syntax error` |
 
-The whole set of errors `CSNG` can raise is {2, 6, 13}, the same on both
-machines.
+The errors of `CSNG` are 2, 6 and 13.
 
 ## Example
 
@@ -65,68 +61,41 @@ RUN
 Error 13
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_csng.out`](../../evidence/kwdoc_csng.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_csng.out)).
 
 ## Differences from the reference
 
-No difference in a result or an error is known.
+None known.
 
-`CSNG` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 3 checks of `CSNG` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 3 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Numbers](../concepts/numbers.md) — integers, single and double precision
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 132 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kconv.py`](../../probes/basic/spec/kconv.py)); every rule is executable and
-> every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
+`fac_to_sng` in [basic/float-arith.asm](../../basic/float-arith.asm). A store into a single variable rounds the same way.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make math-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/csng_rules.py`](../../probes/basic/spec/csng_rules.py), model in
-[`kconv_model.py`](../../probes/basic/spec/kconv_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
+- Numbers with bytes that no calculation makes (POKEd ones), except two.
 
-**Evidence.** One probe, [`probes/basic/spec/kconv.py`](../../probes/basic/spec/kconv.py) (the conversion region's
-first, on kmath's frame and record, [`kmath.py`](../../probes/basic/spec/kmath.py), and the shared RAM-record
-harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
-[`evidence/KCV_run1.out`](../../evidence/KCV_run1.out) (2026-11-24; zerobas's side on that day's build). The
-argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
-recorded before the call, so the rules work from the exact value given. Each case is evaluated twice: `R=CSNG(N)`,
-with `R` a double whose 8 bytes are recorded, and `Q=USR(CSNG(N))`, where `USR` is the probe's own 18-byte routine:
-by the MSX convention ([USR.md](USR.md)) it receives `CSNG`'s result unconverted in `DAC` with its type in `VALTYP`,
-and copies both into the probe's memory -- so the result's TYPE (2 integer, 4 single, 8 double) and its own bytes
-are seen. Before every case `R` holds -12345 and the type cell 255, so an error, which assigns nothing and never
-reaches `USR`, cannot read as a result. An apparatus row per argument (no function) must hand `USR` the argument's
-own type and bytes on both machines, and every row's recorded argument must be its `DATA` text's value, or the
-loader refuses the run.
-- **[KCV CI CSNG *n*]**, **[KCV CS CSNG *n*]**, **[KCV CD CSNG *n*]**: the argument an integer, a single or a double, *n*
-  the `DATA` text. Integers: 0, 1, -1, 2, -2, 7, -7, 255, 12345, -12345, 32767, -32767, -32768. Singles: 0, -0, 1, -1, .5, -.5, 1.5, -1.5, 2.5, -2.5, 3.5, -3.5, .4, -.4, .6, -.6, .9, -.9, .499999, -.499999, 1.49999, 2.50001, -2.50001, 99.5, -99.5, 12345.6, -12345.6, 32766.5, 32767, 32767.4, 32767.5, 32767.9, 32768, -32768, -32768.4, -32768.5, -32768.9, -32769, 65535, 123456, 1E10, -1E10, 1E-10, 1E-64, -1E-64, 9.99999E62, -9.99999E62, 1.23456, 3.33333. Doubles: 0, -0, 1, -1, .5, -.5, 1.5, -1.5, 2.5, -2.5, .49999999999999, -.49999999999999, .50000000000001, 32766.5, 32767.49999999, 32767.5, 32767.99999999, -32768.49999999, -32768.5, -32768.99999999, 1.2345649999999, 1.234565, 1.2345650000001, -1.234565, -1.2345650000001, 1.2345655, 1.2345665, 9.9999949999999, 9.999995, -9.999995, 99999.95, 999999.5, 9999995, 1.23456789012345, .33333333333333, .66666666666667, 123456789.12345, 1D-64, -1D-64, 9.99999D62, 9.9999949999999D62, 9.999995D62, -9.999995D62, 9.9999999999999D62.
-- **[KCV FX *i*]**: a fixed statement, `S$` = `"12"` (`FX` in the probe): a string literal or variable as the
-  argument, the result assigned to `R$`, `1/0`, no argument, an extra one, no `)`, no parenthesis, `CSNG("A"` and
-  `CSNG("A",2)`; the literals `2.5`, `-2.5`, `7`, `7%`, `2.5!`, `2.5#`, `&H8000`, `-32768`, `-0`, `1/3`; spaces;
-  `CSNG(CSNG(2.5))`; a single `N!` assigned 1 whose exponent byte is then POKEd to 0 or `&H80` (digit bytes
-  `10 00 00`); `CSNG(1/3)*3`.
-- **[KCV FY *i*]** (goldfish pass 1, 2026-11-24): a double POKEd to exponent byte 0 or `&H80` with digit bytes left in it; `F(1/0` and `F(1/0,2)`; `CINT(32768` and `CSNG(9.999995D62` (no `)`); the result stored in `Z%` and `Z!`; `CINT(40000.5)`; `CSNG(-9.9999999999999D62)`; `CSNG(1/3)` alone and times `3!`; five doubles stored in `Z!` beside CSNG; `CDBL` of a single holding 1/3; the type of `1!/3` (a double).
+## How it was measured
 
-**Controls** ([`kconv_controls.py`](../../probes/basic/spec/kconv_controls.py)): each is a rival rule run over the
-reference's cases: “the 7th digit and beyond dropped (truncation)” is FALSE on 20 of the 103 cases R-CSNG-ROUND selects (e.g. KCV CD CSNG .49999999999999); “rounded half to even” is FALSE on 2 of the 103 cases R-CSNG-ROUND selects (e.g. KCV CD CSNG 1.234565); “no carry into the exponent (truncation)” is FALSE on 4 of the 4 cases R-CSNG-OVER selects (e.g. KCV CD CSNG 9.999995D62); “an exponent-0 single made a clean zero -- zerobas's” is FALSE on 4 of the 4 cases R-CSNG-ODD selects (e.g. KCV FX 48); “an exponent-0 single stored in R as 8 zero bytes -- D-ZEROLET” is FALSE on 4 of the 147 cases R-CSNG-ASSIGN selects (e.g. KCV FX 48).
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/csng_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/csng_rules.py --write` -->
@@ -162,47 +131,26 @@ reference's cases: “the 7th digit and beyond dropped (truncation)” is FALSE 
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11).
-- [A] Which work-area cells the call writes (the RAM-usage rung).
-- [A] Non-canonical bytes other than the two measured singles: a double, non-BCD digit nibbles.
-- [A] DAC's bytes beyond the result's own (an integer result leaves other bytes in DAC+0/+1: the reference the argument's, zerobas zeros) are not evidence -- a USR routine reading them is outside the contract.
-- [A] A non-canonical result USED (`+1`, a comparison, `STR$`), and the Overflow of a double that rounds past the largest exponent in other enclosing forms (`PRINT`, `+0`, `ABS(...)`).
-- [A] Nesting depth, and the type of mixed-type arithmetic (the operators' region).
-
-## What we found, and how
-
-- **The spec probe** (D-KWSPEC, 2026-11-24): a double is rounded half up on its 7th digit, by magnitude, and a carry can reach the exponent -- so `CSNG(9.999995D62)` is `Overflow` (error 6) on both machines. This page said before that `CSNG` had no range error and an error set {2, 13}; the probe refuted both. zerobas differs at that overflow inside `USR` (D-CSNGOVERUSR).
-- **A zero that keeps digit bytes** (a POKEd one, a product with 0, `SIN(0)`) is rounded like any number, as on the reference, since 2026-12-23. A zero whose digits are 99999950000000 therefore becomes 1E-64 on both machines.
-- **`CSNG` shipped on 2026-07-12** with the first slice of the math pack,
-  reusing the rounding that storing into a single variable already does, so
-  the two cannot disagree
-  ([spec-basic-math-pack.md](../spec-basic-math-pack.md) §9).
-- **`CSNG()` printed 0** (fixed 2026-07-13, D-F2-3); the reference says
-  `Syntax error`
-  ([spec-basic-empty-expr-syntax-error.md](../spec-basic-empty-expr-syntax-error.md)).
-- **A malformed call ran on a leftover value** (fixed 2026-07-14, D-F2-4),
-  for all fifteen math functions at once; the reference says `Syntax error`
-  ([spec-basic-malformed-call-syntax-error.md](../spec-basic-malformed-call-syntax-error.md)).
-  For `CSNG` the extra-argument form `CSNG(1,1)` is measured; the bare `CSNG` and the unclosed `CSNG(5` are measured by the spec probe too (error 2 on both, R-CSNG-SYNTAX).
-- **The complete error set was measured** on 2026-09-27: {2, 13} on both machines -- it missed the Overflow of a double that rounds past the largest number (the spec probe found it, so the set is {2, 6, 13}) -- and `CSNG(1E38)` raises nothing on either
-  ([`t6enum_b2.out`](../../evidence/t6enum_b2.out)).
-
-See also [`CDBL`](CDBL.md) (to double precision) and [`CINT`](CINT.md) (to an
-integer).
-
-## Where it lives
-
-`fac_to_sng` in [basic/float-arith.asm](../../basic/float-arith.asm): the evaluator's
-function table (`ev_optab`) names it directly. The rounding is
-`round_single_and_pack` in [basic/float-arith.asm](../../basic/float-arith.asm),
-the same routine a store into a single variable uses.
-
-## Tests that cover it
-
-- `make math-acceptance` — rounding of doubles, integer arguments, and the
-  empty form `CSNG()`.
-- `make kwsweep` — the everyday row (`CSNG(1.5)`) and the error rows for {2, 13} (the Overflow, error 6, is the spec probe's: R-CSNG-OVER).
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/kconv.py`](../../probes/basic/spec/kconv.py) (the conversion region's
+first, on kmath's frame and record, [`kmath.py`](../../probes/basic/spec/kmath.py), and the shared RAM-record
+harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
+[`evidence/KCV_run1.out`](../../evidence/KCV_run1.out) (2026-11-24; zerobas's side on that day's build). The
+argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
+recorded before the call, so the rules work from the exact value given. Each case is evaluated twice: `R=CSNG(N)`,
+with `R` a double whose 8 bytes are recorded, and `Q=USR(CSNG(N))`, where `USR` is the probe's own 18-byte routine:
+by the MSX convention ([USR.md](USR.md)) it receives `CSNG`'s result unconverted in `DAC` with its type in `VALTYP`,
+and copies both into the probe's memory -- so the result's TYPE (2 integer, 4 single, 8 double) and its own bytes
+are seen. Before every case `R` holds -12345 and the type cell 255, so an error, which assigns nothing and never
+reaches `USR`, cannot read as a result. An apparatus row per argument (no function) must hand `USR` the argument's
+own type and bytes on both machines, and every row's recorded argument must be its `DATA` text's value, or the
+loader refuses the run.
+- **[KCV CI CSNG *n*]**, **[KCV CS CSNG *n*]**, **[KCV CD CSNG *n*]**: the argument an integer, a single or a double, *n*
+  the `DATA` text. Integers: 0, 1, -1, 2, -2, 7, -7, 255, 12345, -12345, 32767, -32767, -32768. Singles: 0, -0, 1, -1, .5, -.5, 1.5, -1.5, 2.5, -2.5, 3.5, -3.5, .4, -.4, .6, -.6, .9, -.9, .499999, -.499999, 1.49999, 2.50001, -2.50001, 99.5, -99.5, 12345.6, -12345.6, 32766.5, 32767, 32767.4, 32767.5, 32767.9, 32768, -32768, -32768.4, -32768.5, -32768.9, -32769, 65535, 123456, 1E10, -1E10, 1E-10, 1E-64, -1E-64, 9.99999E62, -9.99999E62, 1.23456, 3.33333. Doubles: 0, -0, 1, -1, .5, -.5, 1.5, -1.5, 2.5, -2.5, .49999999999999, -.49999999999999, .50000000000001, 32766.5, 32767.49999999, 32767.5, 32767.99999999, -32768.49999999, -32768.5, -32768.99999999, 1.2345649999999, 1.234565, 1.2345650000001, -1.234565, -1.2345650000001, 1.2345655, 1.2345665, 9.9999949999999, 9.999995, -9.999995, 99999.95, 999999.5, 9999995, 1.23456789012345, .33333333333333, .66666666666667, 123456789.12345, 1D-64, -1D-64, 9.99999D62, 9.9999949999999D62, 9.999995D62, -9.999995D62, 9.9999999999999D62.
+- **[KCV FX *i*]**: a fixed statement, `S$` = `"12"` (`FX` in the probe): a string literal or variable as the
+  argument, the result assigned to `R$`, `1/0`, no argument, an extra one, no `)`, no parenthesis, `CSNG("A"` and
+  `CSNG("A",2)`; the literals `2.5`, `-2.5`, `7`, `7%`, `2.5!`, `2.5#`, `&H8000`, `-32768`, `-0`, `1/3`; spaces;
+  `CSNG(CSNG(2.5))`; a single `N!` assigned 1 whose exponent byte is then POKEd to 0 or `&H80` (digit bytes
+  `10 00 00`); `CSNG(1/3)*3`.
+- **[KCV FY *i*]** (goldfish pass 1, 2026-11-24): a double POKEd to exponent byte 0 or `&H80` with digit bytes left in it; `F(1/0` and `F(1/0,2)`; `CINT(32768` and `CSNG(9.999995D62` (no `)`); the result stored in `Z%` and `Z!`; `CINT(40000.5)`; `CSNG(-9.9999999999999D62)`; `CSNG(1/3)` alone and times `3!`; five doubles stored in `Z!` beside CSNG; `CDBL` of a single holding 1/3; the type of `1!/3` (a double).

@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`OCT$(n)` returns the octal (base-8) digits of `n` as a string: `OCT$(8)` is
-`"10"`. It follows exactly the rules of [`HEX$`](HEX$.md) and
-[`BIN$`](BIN$.md), in base 8. zerobas behaves exactly like the Philips
-VG-8020 for every case we have measured, errors included.
+`OCT$(n)` returns the octal (base-8) digits of `n` as a string: `OCT$(8)` is `"10"`. It follows exactly the rules of
+[`HEX$`](HEX$.md) and [`BIN$`](BIN$.md), in base 8.
 
 ## Syntax
 
@@ -48,9 +46,6 @@ One argument, always.
 | `OCT$()`, `OCT$(1,1)` | error 2, `Syntax error` |
 | `OCT$(255)` with string space full | error 14, `Out of string space` |
 
-The errors measured are {2, 6, 13, 14}, plus the argument's own
-(`OCT$(1/0)`: 11), the same on both machines.
-
 ## Example
 
 ```
@@ -66,57 +61,40 @@ RUN
 Error 6
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_oct_s.out`](../../evidence/kwdoc_oct_s.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_oct_s.out)).
 
 ## Differences from the reference
 
 None known.
 
-`OCT$` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 5 checks of `OCT$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 5 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 84 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`knum.py`](../../probes/basic/spec/knum.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 4 measured, 1 moved to open.
+`fn_oct` in [basic/str-engine.asm](../../basic/str-engine.asm) is an
+entry into `fn_radix`, shared with `HEX$` and `BIN$`; it reads and checks
+the argument and builds the digits, three bits at a time.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make string-acceptance str-domain-acceptance binfre-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/oct_s_rules.py`](../../probes/basic/spec/oct_s_rules.py), model in
-[`knum_model.py`](../../probes/basic/spec/knum_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
+- Error 16 (`String formula too complex`): one call does not reach it; a deep string expression around it is not measured.
+- The "n - 65536, then truncated" rule above 32767 is measured at 32767.5, 32768.5, 65534.5, 65535.5 and 65535.9 (all but 32767.5 as a single too); a double just below 65536 with more digits (65535.99999999) is not.
 
-**Evidence.** One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
-third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
--12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
-variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
-its first 24 bytes and the sum of all its bytes; a numeric result as its variable's own 8 bytes (a double), compared
-byte for byte. A numeric argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that
-variable's own bytes are recorded before the call: the rules work from the exact value the function was given, not
-from the `DATA` text.
-- **[KNM RX *fn* *t* *n*]**: `R$=fn(N%)`, `fn(N!)` or `fn(N#)` for *t* = I, S, D, with *n* the `DATA` text. Integers: -32768, -32767, -1, 0, 1, 255, 256, 32767, 2, 5, 511. Singles: -32769, -32768.5, -.9, 1.5, -1.5, 32767.9, 65535.9, 65536, -32768.9, 32768.5, 65534.5, 65535.5. Doubles: -1E10, -70000, -65536, -32769, -32768.5, -32768, -32767.9, -32767, -5.7, -1.5, -1, -.9, -.5, -.1, 0, .1, .5, .9, 1, 1.5, 2.5, 5.7, 7, 8, 15, 16, 255, 256, 4095, 4096, 32767, 32767.5, 32767.9, 32768, 32768.5, 40000, 65534.5, 65535, 65535.5, 65535.9, 65536, 70000, 1E10, -32768.9. The values sit on both sides of every boundary a rival rule would put elsewhere: truncation vs rounding vs `INT` (-.9, -.5, .5, 2.5), the range test before vs after truncation (-32768.5, -32768.9), and the fractions above 32767 (32767.5, 32768.5, 65534.5, 65535.5, 65535.9).
-- **[KNM FX *i*]**: a fixed statement, `S$` = `"12345"`, `T$` = `"6.5"` (both in string space); the list, with what
-  each one separates, is `FX` in the probe. Added by goldfish pass 1: `OCT$(&HFFFF)`, and `OCT$(255)` after line
-  400 has filled string space with `W$()` until `FRE("")` is 0.
+## How it was measured
 
-**Controls** ([`knum_controls.py`](../../probes/basic/spec/knum_controls.py)): the same conversion with plain truncation above 32767 as well is FALSE on 8 of the 67 matrix cases (32768.5, 65534.5, 65535.5 and 65535.9, each as a single and as a double). The call succeeding with string space full is FALSE on its one case.
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/oct_s_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/oct_s_rules.py --write` -->
@@ -140,37 +118,19 @@ from the `DATA` text.
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
-- [A] Error 16 (`String formula too complex`): one call does not reach it; a deep string expression around it is not measured.
-- [A] The "n - 65536, then truncated" rule above 32767 is measured at 32767.5, 32768.5, 65534.5, 65535.5 and 65535.9 (all but 32767.5 as a single too); a double just below 65536 with more digits (65535.99999999) is not.
-
-## What we found, and how
-
-- **`OCT$` arrived on 2026-07-10** with `HEX$`, `STRING$`, `SPACE$` and
-  `INSTR`: [spec-basic-string-functions.md](../spec-basic-string-functions.md).
-- **`OCT$` had no range check at all** (fixed 2026-07-27). `OCT$(65536)`
-  printed `0` — the number cut to 16 bits — where the VG-8020 says
-  `Overflow`. `HEX$` had the check and `OCT$` simply did not: the two were
-  near-copies, and the five bytes that differed were exactly the missing
-  check. `OCT$("A")` also printed `0` instead of `Type mismatch`. Both were
-  found while measuring `BIN$` against its siblings, and the three now share
-  one body: [binfre-vg8020-characterization.md](../binfre-vg8020-characterization.md),
-  [spec-basic-binfre.md](../spec-basic-binfre.md).
-
-## Where it lives
-
-`fn_oct` in [basic/str-engine.asm](../../basic/str-engine.asm) is an
-entry into `fn_radix`, shared with `HEX$` and `BIN$`; it reads and checks
-the argument and builds the digits, three bits at a time.
-
-## Tests that cover it
-
-- `make string-acceptance` — `OCT$` of 8, 0 and −1 against the reference.
-- `make str-domain-acceptance` — −1 and the overflow edge.
-- `make binfre-acceptance` — the `OCT$(65536)` and type rows.
-- `make kwsweep` — the everyday row and the error rows for {2, 6, 13}.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
+third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
+machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
+day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+-12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
+variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
+its first 24 bytes and the sum of all its bytes; a numeric result as its variable's own 8 bytes (a double), compared
+byte for byte. A numeric argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that
+variable's own bytes are recorded before the call: the rules work from the exact value the function was given, not
+from the `DATA` text.
+- **[KNM RX *fn* *t* *n*]**: `R$=fn(N%)`, `fn(N!)` or `fn(N#)` for *t* = I, S, D, with *n* the `DATA` text. Integers: -32768, -32767, -1, 0, 1, 255, 256, 32767, 2, 5, 511. Singles: -32769, -32768.5, -.9, 1.5, -1.5, 32767.9, 65535.9, 65536, -32768.9, 32768.5, 65534.5, 65535.5. Doubles: -1E10, -70000, -65536, -32769, -32768.5, -32768, -32767.9, -32767, -5.7, -1.5, -1, -.9, -.5, -.1, 0, .1, .5, .9, 1, 1.5, 2.5, 5.7, 7, 8, 15, 16, 255, 256, 4095, 4096, 32767, 32767.5, 32767.9, 32768, 32768.5, 40000, 65534.5, 65535, 65535.5, 65535.9, 65536, 70000, 1E10, -32768.9. The values sit on both sides of every boundary a rival rule would put elsewhere: truncation vs rounding vs `INT` (-.9, -.5, .5, 2.5), the range test before vs after truncation (-32768.5, -32768.9), and the fractions above 32767 (32767.5, 32768.5, 65534.5, 65535.5, 65535.9).
+- **[KNM FX *i*]**: a fixed statement, `S$` = `"12345"`, `T$` = `"6.5"` (both in string space); the list, with what
+  each one separates, is `FX` in the probe. Added by goldfish pass 1: `OCT$(&HFFFF)`, and `OCT$(255)` after line
+  400 has filled string space with `W$()` until `FRE("")` is 0.

@@ -43,22 +43,12 @@ FPOS(<channel number>)
 
 None is known.
 
-## What we found, and how
-
-- **`FPOS` was not a word here** (fixed 2026-12-24, D-FPOS): `PRINT FPOS(1)`
-  printed the variable `F` and then `POS(1)`. Found while measuring how BASIC
-  calls a cartridge's device
-  ([`devcart_probe.out`](../../evidence/devcart_probe.out)).
-
-## Where it lives
-
-`ev_ff_fpos` in [`extdev.asm`](../../basic/extdev.asm).
-
 ## Related concepts
 
 - [Files and devices](../concepts/files-and-devices.md)
 
-## Tests that cover it
+## In zerobas
 
-- `make devcart-acceptance` — the cartridge, the errors and the listing, against
-  the VG-8020 and the CF-3300.
+`fn_fpos` in [basic/extdev.asm](../../basic/extdev.asm).
+
+The tests are `make devcart-acceptance`.

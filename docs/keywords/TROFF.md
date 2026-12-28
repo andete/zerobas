@@ -10,9 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`TROFF` ("trace off") switches off the line-number trace that
-[`TRON`](TRON.md) switched on. zerobas behaves exactly like the Philips
-VG-8020 in every case we have measured.
+`TROFF` ("trace off") switches off the line-number trace that [`TRON`](TRON.md) switched on.
 
 ## Syntax
 
@@ -29,8 +27,7 @@ No arguments.
 - **`TROFF` when the trace is already off** does nothing, and is not an error.
 - **`NEW` also switches the trace off; `RUN` and `END` do not.** A program that
   ends with the trace on leaves it on for the next `RUN`.
-- **`TROFF 1`** — anything after `TROFF` — is `Syntax error` (error 2), the
-  only error the VG-8020 raises for `TROFF`.
+- **`TROFF 1`** — anything after `TROFF` — is `Syntax error` (error 2).
 - Everything about what the trace looks like is on the [`TRON`](TRON.md) page.
 
 ## Example
@@ -50,9 +47,7 @@ B
 Error 2
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_troff.out`](../../evidence/kwdoc_troff.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_troff.out)).
 
 Line 30 is traced although it switches the trace off; line 40 is not.
 
@@ -60,49 +55,31 @@ Line 30 is traced although it switches the trace off; line 40 is not.
 
 None known.
 
-`TROFF` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 3 checks of `TROFF` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 3 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-25) — 5 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktron.py`](../../probes/basic/spec/ktron.py), with TRON's, TROFF's and REM's cases
-> together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish pass 1
-> acted on (2026-11-25: every rule pinned by a control of its own, 1 more cases); not yet re-reviewed
-> ([the keyword plan](spec-plan.md)).
+`ex_troff` in [basic/program.asm](../../basic/program.asm) clears the
+`TRACEFLAG` byte that the program loop in
+[basic/program.asm](../../basic/program.asm) checks before each line.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make missing-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/troff_rules.py`](../../probes/basic/spec/troff_rules.py), loader in
-[`ktron_model.py`](../../probes/basic/spec/ktron_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- TROFF inside an ON KEY / ON INTERVAL trap; TRCFLG (`&HF7C4`) after TROFF, which no case reads.
 
-**Evidence.** One probe, [`probes/basic/spec/ktron.py`](../../probes/basic/spec/ktron.py): the trace goes to the
-screen, so the probe reads the SCREEN, as [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with
-`NEW` and `CLS`, types a short program and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC
-([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe: it types each case and predicts the WHOLE screen. Run file
-[`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON, 2026-11-25).
-- **[KTN FX *i*]** (TROFF), the lines typed after NEW / CLS:
-  13: `10 PRINT "A"` / `20 TROFF:PRINT "B"` / `30 PRINT "C"` / `TRON` / `RUN`
-  14: `TROFF` / `10 PRINT "A"` / `RUN`
-  15: `10 TROFF 1` / `RUN`
-  16: `10 PRINT "A"` / `TRON` / `RUN` / `TROFF` / `RUN`
-- **[KTN FY *i*]** (TROFF, goldfish pass 1), the lines typed after NEW / CLS:
-  10: `10 TROFF` / `20 PRINT "A"` / `TRON` / `RUN` / `RUN`
+## How it was measured
 
-**Controls** ([`ktron_controls.py`](../../probes/basic/spec/ktron_controls.py)): each changes ONE law of the interpreter and runs over the reference's cases; every rule has at least one of its own: “the TROFF line is not traced” is FALSE on 2 of the 5 cases R-TROFF-OFF selects (e.g. KTN FX 13).
+> **Spec:** DRAFT 1 (2026-11-25)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/troff_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/troff_rules.py --write` -->
@@ -117,29 +94,18 @@ probe: it types each case and predicts the WHOLE screen. Run file
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] TROFF inside an ON KEY / ON INTERVAL trap; TRCFLG (`&HF7C4`) after TROFF, which no case reads.
-
-## What we found, and how
-
-- **`TROFF` arrived with `TRON` on 2026-07-27**, after the VG-8020 was
-  measured: [missing-vg8020-characterization.md](../missing-vg8020-characterization.md) §5.
-- **A test of `TROFF` has to look at the line *after* it** (2026-09-14,
-  D-KWBATCH3). The first row printed a fixed marker, which a `TROFF` that did
-  nothing prints as well; and because the line carrying `TROFF` is traced
-  either way, only an untraced line after it can show that `TROFF` worked. The
-  row now reads `[20][30]` where a dead `TROFF` would read `[20][30][40][50]`.
-
-## Where it lives
-
-`ex_troff` in [basic/program.asm](../../basic/program.asm) clears the
-`TRACEFLAG` byte that the program loop in
-[basic/program.asm](../../basic/program.asm) checks before each line.
-
-## Tests that cover it
-
-- `make missing-acceptance` — the trace battery, `TROFF` included.
-- `make kwsweep` — the row that reads where the trace stops, and the error
-  row `TROFF 1` (2).
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/ktron.py`](../../probes/basic/spec/ktron.py): the trace goes to the
+screen, so the probe reads the SCREEN, as [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with
+`NEW` and `CLS`, types a short program and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC
+([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
+probe: it types each case and predicts the WHOLE screen. Run file
+[`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON, 2026-11-25).
+- **[KTN FX *i*]** (TROFF), the lines typed after NEW / CLS:
+  13: `10 PRINT "A"` / `20 TROFF:PRINT "B"` / `30 PRINT "C"` / `TRON` / `RUN`
+  14: `TROFF` / `10 PRINT "A"` / `RUN`
+  15: `10 TROFF 1` / `RUN`
+  16: `10 PRINT "A"` / `TRON` / `RUN` / `TROFF` / `RUN`
+- **[KTN FY *i*]** (TROFF, goldfish pass 1), the lines typed after NEW / CLS:
+  10: `10 TROFF` / `20 PRINT "A"` / `TRON` / `RUN` / `RUN`

@@ -10,12 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`EOF(n)` is −1 (true) when nothing is left to read on channel `n`, and 0
-while there is. It is how a program reads a file it did not write itself:
-`IF EOF(1) THEN ... ELSE LINE INPUT #1,A$`. The channel must be open for
-input (see [`OPEN`](OPEN.md)). Disk channels follow the National CF-3300;
-the cassette channel too. zerobas answers the same values and raises the same
-errors in every case we have measured.
+`EOF(n)` is −1 (true) when nothing is left to read on channel `n`, and 0 while there is. It is how a program reads a
+file it did not write itself: `IF EOF(1) THEN ... ELSE LINE INPUT #1,A$`. The channel must be open for input (see
+[`OPEN`](OPEN.md)). Disk channels follow the National CF-3300; the cassette channel too.
 
 ## Syntax
 
@@ -52,8 +49,6 @@ EOF(<channel number>)
 | a `CRT:` channel | 5 `Illegal function call` |
 | a string as the channel (`EOF("A")`) | 13 `Type mismatch` |
 
-The enumerated set is {13, 52, 59, 61}, the same on both machines.
-
 ## Example
 
 ```
@@ -79,9 +74,7 @@ Error 61
 The loop reads two lines, and `EOF` is already −1 after the second. Line 90
 asks a closed channel, line 110 one open for output.
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_eof.out`](../../evidence/kwdoc_eof.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_eof.out)).
 
 ## Differences from the reference
 
@@ -95,38 +88,9 @@ tape in the recorder.
 - [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 - [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
 
-## What we found, and how
+## In zerobas
 
-- **`EOF` on an output channel answered 0 and the program ran on** (fixed
-  2026-09-30, D-EOFMODE); the CF-3300 raises `Bad file mode` (61) for output,
-  append and random channels alike
-  ([`eofmode_run.out`](../../evidence/eofmode_run.out)).
-- **`EOF` on a cassette channel was `Illegal function call`** (fixed
-  2026-09-30, D-EOFCAS), so the ordinary tape read loop died at its first
-  test ([`eofcas_run.out`](../../evidence/eofcas_run.out)). The `5` had been
-  measured for `CRT:` only and applied to every device.
-- **The textbook loop read one line too many** (fixed 2026-09-28,
-  D-SEQEOF). zerobas read the Ctrl-Z end mark as data and left the line feed
-  after the last line unread, so `EOF` stayed 0 one line too long and the
-  extra line came back as `CHR$(26)`
-  ([`ipe_after_run.out`](../../evidence/ipe_after_run.out)).
-- **`EOF` of a channel that does not exist answered a number** (fixed
-  2026-07-31, D-BADFNUM): `PRINT EOF(0)` printed ` 0` and no handler ran. The
-  CF-3300 raises 59.
+`fn_eof` in [basic/expr.asm](../../basic/expr.asm) checks the file and its mode. For a disk file the disk ROM looks ahead (hook H.EOF, `ms_eof` in
+[disk/kernel-append.asm](../../disk/kernel-append.asm)), for the cassette `eof_dev` in [basic/expr.asm](../../basic/expr.asm).
 
-## Where it lives
-
-- `fn_eof` in [basic/expr.asm](../../basic/expr.asm): the channel checks,
-  the mode check (61), and the call to `fat_io_eof` in
-  [basic/program.asm](../../basic/program.asm).
-- The look-ahead itself is the disk ROM's for a disk file (`hk_chin` /
-  `din_peek` in [disk/fat.asm](../../disk/fat.asm), since S10.C, 2026-10-15)
-  and `eof_dev`'s in [basic/expr.asm](../../basic/expr.asm) for the cassette.
-
-## Tests that cover it
-
-- `make kwsweep` — `EOF` before and after a file is read, the Ctrl-Z and
-  line-feed rules, and every error row.
-- `make eofcas-acceptance` — the cassette channel, against the CF-3300.
-- `make badfnum-acceptance` — every channel class.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make kwsweep eofcas-acceptance badfnum-acceptance kwram`.

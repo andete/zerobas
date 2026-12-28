@@ -10,12 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`NEXT` closes a loop opened by [`FOR`](FOR.md). It adds the step to the loop
-variable, compares it with the limit, and either jumps back to the statement
-after the `FOR` or lets the program carry on. A bare `NEXT` closes the
-innermost open loop; `NEXT I` names the loop; `NEXT J,I` closes several at
-once. zerobas behaves like the Philips VG-8020 on every loop it closes; it
-differs after a NEXT that fails (see Differences).
+`NEXT` closes a loop opened by [`FOR`](FOR.md). It adds the step to the loop variable, compares it with the limit, and
+either jumps back to the statement after the `FOR` or lets the program carry on. A bare `NEXT` closes the innermost open
+loop; `NEXT I` names the loop; `NEXT J,I` closes several at once.
 
 ## Syntax
 
@@ -43,8 +40,7 @@ NEXT <variable>[,<variable>...]
   variable even when it fails.
 - **`NEXT A$` is not a type error**: it is `NEXT without FOR`, because no loop
   can have a string variable. The same goes for an array element: `NEXT A(1)`
-  is `NEXT without FOR` (and, as on the reference, it creates the array `A` if
-  it did not exist). A space before the bracket, `NEXT A (1)`, is read the
+  is `NEXT without FOR` (and it creates the array `A` if it did not exist). A space before the bracket, `NEXT A (1)`, is read the
   same way.
 - **The arithmetic follows the loop's type**: decimal for a single or double
   variable, integer for `%`, where stepping past 32767 is `Overflow` (error 6)
@@ -59,9 +55,6 @@ NEXT <variable>[,<variable>...]
 | `NEXT` or `NEXT I` with no loop open | 1 `NEXT without FOR` |
 | `NEXT J` when only `I` is open, `NEXT A$`, `NEXT J,K` with `K` not open | 1 `NEXT without FOR` |
 | `NEXT 5` | 2 `Syntax error` |
-
-The whole set of errors `NEXT` raises in its three forms is {1, 2}, the same
-on both machines (plus the integer `Overflow` above).
 
 ## Example
 
@@ -80,40 +73,63 @@ I= 3 J= 4
 Error 1
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_next.out`](../../evidence/kwdoc_next.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_next.out)).
 
 ## Differences from the reference
 
-None in the cases measured.
+None known.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 8 checks of `NEXT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 8 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-25) — 18 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kfor.py`](../../probes/basic/spec/kfor.py), with FOR's and NEXT's cases together);
-> every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on (2026-11-25:
-> the model is now an interpreter, 10 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
+`ex_next` in [basic/program.asm](../../basic/program.asm), with `nx_comma`
+(the list), `nx_scan` (finding the loop, by its variable's address) and
+`nx_have` (step and test: integers there, other numbers with `fp_add` and
+`fp_cmp` in [basic/float-arith.asm](../../basic/float-arith.asm)). Names go through the
+shared `tgt_parse` in [basic/vars.asm](../../basic/vars.asm).
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make forvar-acceptance nxlist-acceptance nxary-acceptance tgtspc-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/next_rules.py`](../../probes/basic/spec/next_rules.py), model in
-[`kfor_model.py`](../../probes/basic/spec/kfor_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- NEXT reached by GOTO into a loop's body, NEXT after RETURN, NEXT on a different line from its FOR.
 
-**Evidence.** One probe, [`probes/basic/spec/kfor.py`](../../probes/basic/spec/kfor.py) (on the shared RAM-record
+## How it was measured
+
+> **Spec:** DRAFT 1 (2026-11-25)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/basic/spec/next_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/next_rules.py --write` -->
+
+**4 rules; 4 hold on the reference. Of the 90 recorded outputs (each case's first and last error, the number of errors, the body's runs (WN%, 21 = the probe's guard ended a loop that did not stop) and the loop variable's value after it): 90 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. Closing loops
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-NEXT-MATCH** NEXT I closes the innermost frame whose variable has the same name AND type, and drops every frame above it (NEXT I inside FOR J: J's frame is gone, a later NEXT J is error 1). A name skips spaces (`NEXT I J` is NEXT IJ); `NEXT A` does not match FOR A% or FOR AB. | 6 | ✓ | ✓ |
+| **R-NEXT-LIST** NEXT J,I steps J; only when J's loop ends does it read on to I. So a bad item later in the list -- a trailing comma (read as a bare NEXT), a number (error 2), a name with no frame (error 1) -- is met only once the loops before it have finished. | 6 | ✓ | ✓ |
+
+#### 2. Errors
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-NEXT-ERRORS** NEXT with no frame to close is error 1 (NEXT without FOR), and a miss leaves every frame where it was: after a failed NEXT J inside FOR I, a bare NEXT still steps I. | 4 | ✓ | ✓ |
+| **R-NEXT-CREATE** A NEXT that names a variable MAKES it, even when it then fails (NEXT I without FOR: I exists and reads 0; a failed NEXT J makes J) -- a bare NEXT makes nothing. | 2 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
+
+One probe, [`probes/basic/spec/kfor.py`](../../probes/basic/spec/kfor.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines as two programs, groups FX (the first
 run's cases) and FY (goldfish pass 1's separating cases); run file
 [`evidence/KFR_run1.out`](../../evidence/KFR_run1.out) (2026-11-25). Every case is its own line and starts from
@@ -149,78 +165,3 @@ two groups).
   30: `FOR AB=1 TO 2:WN%=WN%+1:<guard>:NEXT A`, reads AB
   31: `NEXT`, reads I
   32: `FOR I=1 TO 2:WN%=WN%+1:<guard>:NEXT J`, reads J
-
-**Controls** ([`kfor_controls.py`](../../probes/basic/spec/kfor_controls.py)): each changes ONE law of the interpreter model and runs over the reference's cases: “a name does not skip spaces” is FALSE on 2 of the 6 cases R-NEXT-MATCH selects (e.g. KFR FX 40); “the whole list is checked before stepping” is FALSE on 1 of the 6 cases R-NEXT-LIST selects (e.g. KFR FY 25); “a failed NEXT drops the frames -- zerobas's” is FALSE on 1 of the 4 cases R-NEXT-ERRORS selects (e.g. KFR FY 24); “a failing NEXT I does not create I -- zerobas's” is FALSE on 2 of the 2 cases R-NEXT-CREATE selects (e.g. KFR FX 36).
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/basic/spec/next_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/next_rules.py --write` -->
-
-**4 rules; 4 hold on the reference. Of the 90 recorded outputs (each case's first and last error, the number of errors, the body's runs (WN%, 21 = the probe's guard ended a loop that did not stop) and the loop variable's value after it): 90 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. Closing loops
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-NEXT-MATCH** NEXT I closes the innermost frame whose variable has the same name AND type, and drops every frame above it (NEXT I inside FOR J: J's frame is gone, a later NEXT J is error 1). A name skips spaces (`NEXT I J` is NEXT IJ); `NEXT A` does not match FOR A% or FOR AB. | 6 | ✓ | ✓ |
-| **R-NEXT-LIST** NEXT J,I steps J; only when J's loop ends does it read on to I. So a bad item later in the list -- a trailing comma (read as a bare NEXT), a number (error 2), a name with no frame (error 1) -- is met only once the loops before it have finished. | 6 | ✓ | ✓ |
-
-#### 2. Errors
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-NEXT-ERRORS** NEXT with no frame to close is error 1 (NEXT without FOR), and a miss leaves every frame where it was: after a failed NEXT J inside FOR I, a bare NEXT still steps I. | 4 | ✓ | ✓ |
-| **R-NEXT-CREATE** A NEXT that names a variable MAKES it, even when it then fails (NEXT I without FOR: I exists and reads 0; a failed NEXT J makes J) -- a bare NEXT makes nothing. | 2 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Open (not measured)
-
-- [A] Direct mode: every case ran inside a program.
-- [A] NEXT reached by GOTO into a loop's body, NEXT after RETURN, NEXT on a different line from its FOR.
-
-## What we found, and how
-
-- **A `NEXT` that failed closed the loops it had passed, and did not create
-  its variable** (fixed 2026-12-23): after a trapped `NEXT J`, the loop over I
-  could not go on. `NEXT` now closes loops only when it has found its own.
-- **`NEXT` added two whole numbers** (fixed 2026-09-27, D-FORFLOAT). A loop
-  with a fractional step never ended and one past 32767 wrapped round to
-  negative numbers; `NEXT` now uses the same decimal arithmetic as the rest of
-  BASIC, as the reference does. The details are on the [`FOR`](FOR.md) page.
-- **Four `NEXT` forms were missing, all found and fixed on 2026-08-08**, each
-  measured on both reference machines first:
-  - **Matching on the full name and type** (D-FORVAR). zerobas compared one
-    letter, so `NEXT A` closed a `FOR AB` loop. Measuring showed the type is
-    part of the match too, which nobody had predicted
-    ([forvar-msx1-characterization.md](../forvar-msx1-characterization.md)).
-  - **`NEXT J,I`** (D-NXLIST) was `Syntax error`. It took three rounds of
-    measurement to pin down: a trailing comma is not a bare `NEXT`, and a
-    number in the list is a different error
-    ([nxlist-msx1-characterization.md](../nxlist-msx1-characterization.md)).
-  - **`NEXT A(1)`** (D-NXARY): the reference evaluates the subscript, and so
-    creates the array, before failing to match
-    ([spec-basic-nxary.md](../spec-basic-nxary.md)).
-  - **`NEXT A (1)`** with a space (D-TGTSPC): the space is still in the stored
-    line on all three machines, so the parser has to skip it
-    ([spec-basic-tgtspc.md](../spec-basic-tgtspc.md)).
-- **The tests had a blind spot.** `NEXT` had one row, the bare form, and a bare
-  `NEXT` never exercises the name matching at all. Rows for the named and the
-  comma-list forms were added (D-KWBATCH7).
-
-## Where it lives
-
-`ex_next` in [basic/program.asm](../../basic/program.asm), with `nx_comma`
-(the list), `nx_scan` (finding the loop, by its variable's address) and
-`nx_have` (step and test: integers there, other numbers with `fp_add` and
-`fp_cmp` in [basic/dacmath.asm](../../basic/dacmath.asm)). Names go through the
-shared `tgt_parse` in [basic/vars.asm](../../basic/vars.asm).
-
-## Tests that cover it
-
-- `make forvar-acceptance` — name and type matching, and the decimal loops.
-- `make nxlist-acceptance` — `NEXT J,I`, trailing commas, numbers in the list.
-- `make nxary-acceptance` and `make tgtspc-acceptance` — `NEXT A(1)` and
-  `NEXT A (1)`.
-- `make kwsweep` — the bare, named and comma-list rows, and the error rows for
-  {1, 2}.
-- `make kwram` — the RAM-usage comparison.

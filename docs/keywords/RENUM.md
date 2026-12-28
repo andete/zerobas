@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`RENUM` gives the program's lines new, evenly spaced numbers and rewrites every
-`GOTO`, `GOSUB`, `THEN`, `RESTORE` and other line reference to match. It is an
-editor command, normally typed at the prompt. zerobas behaves like the Philips
-VG-8020 in every case we have measured, errors and messages included.
+`RENUM` gives the program's lines new, evenly spaced numbers and rewrites every `GOTO`, `GOSUB`, `THEN`, `RESTORE` and
+other line reference to match. It is an editor command, normally typed at the prompt.
 
 ## Syntax
 
@@ -55,8 +53,6 @@ number.
 | a typed number past 65529 (`RENUM 65530`) | error 2, `Syntax error` |
 | four arguments (`RENUM 10,1,10,7`) | error 2, `Syntax error` |
 
-The errors the measured forms raise are {2, 5}, the same on both machines.
-
 ## Example
 
 ```
@@ -79,9 +75,7 @@ RENUM 10,,0
 Illegal function call
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_renum.out`](../../evidence/kwdoc_renum.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_renum.out)).
 
 ## Differences from the reference
 
@@ -89,53 +83,34 @@ None known.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 10 checks of `RENUM` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 10 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-25) — 9 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`klist.py`](../../probes/basic/spec/klist.py), with NEW's, LIST's, DELETE's and RENUM's
-> cases together; it reads the screen); every rule is executable, every recorded output is read by one,
-> and every rule is pinned by a control of its own. Not yet reviewed ([the keyword plan](spec-plan.md)).
+- `ex_renum` in [basic/renum.asm](../../basic/renum.asm)
+  ([writes to the program](../../evidence/linestore_probe.out)). First the checks. Then every line number behind `GOTO` and its like
+  becomes the address of its line, the form a jump leaves behind anyway; one that is not there is reported and stays. Then the lines get their
+  new numbers, and last the addresses become numbers again, which are now the new ones.
+- `prg_refs` in [basic/linerefs.asm](../../basic/linerefs.asm) changes the numbers, and also serves `SAVE` and every edit.
+- The design notes are in [spec-basic-editverb.md](../spec-basic-editverb.md).
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make editverb-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/renum_rules.py`](../../probes/basic/spec/renum_rules.py), loader in
-[`klist_model.py`](../../probes/basic/spec/klist_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does. The check is the
-whole interpreter; what pins a rule's SENTENCE is its controls -- each rule has at least one rival law that is false
-on its own cases.
+- RENUM of references after THEN / ELSE / RUN, RENUM past 65529, and AUTO (CTRL+STOP: its own page).
 
-**Evidence.** One probe, [`probes/basic/spec/klist.py`](../../probes/basic/spec/klist.py): it reads the SCREEN, as
-[`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
-and the commands it names, and keeps the normalised screen (the prompt read as one token; a listed line longer than 37 characters wraps). The model is kstop's small BASIC
-([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`evidence/KNL_run1.out`](../../evidence/KNL_run1.out) (JSON, 2026-11-25).
-- **[KNL FX *i*]** (RENUM), the lines typed after NEW / CLS:
-  30: `5 GOTO 9` / `7 PRINT "X"` / `9 PRINT "Y"` / `RENUM` / `LIST`
-  31: `5 GOTO 9` / `7 PRINT "X"` / `9 PRINT "Y"` / `RENUM 100` / `LIST`
-  32: `10 PRINT "A"` / `20 PRINT "B"` / `30 GOTO 20` / `RENUM 100,20` / `LIST`
-  33: `5 PRINT "A"` / `7 PRINT "B"` / `RENUM ,,5` / `LIST`
-  34: `5 GOTO 77` / `RENUM` / `LIST`
-  35: `5 PRINT "GOTO 7":REM 9` / `7 RESTORE 7:GOSUB 7:ON 1 GOTO 7,5` / `RENUM` / `LIST`
-  36: `10 PRINT "A"` / `RENUM 10,,0` / `LIST`
-  37: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `RENUM 20,30` / `LIST`
-  38: `10 A=5:STOP` / `20 PRINT A` / `30 REM` / `RUN` / `RENUM 100` / `CONT`
+## How it was measured
 
-**Controls** ([`klist_controls.py`](../../probes/basic/spec/klist_controls.py)): each changes ONE law of the
-interpreter and runs over the reference's cases: “an absent new start in the comma forms is 0” is FALSE on 1 of the 4 cases R-RENUM-NUMBERS selects (e.g. KNL FX 33); “a reference to a missing line is error 8” is FALSE on 1 of the 2 cases R-RENUM-REFS selects (e.g. KNL FX 34); “numbers inside strings are rewritten too” is FALSE on 1 of the 2 cases R-RENUM-REFS selects (e.g. KNL FX 35); “overlapping new numbers are allowed” is FALSE on 1 of the 2 cases R-RENUM-CHECK selects (e.g. KNL FX 37); “RENUM is a program edit” is FALSE on 1 of the 1 cases R-RENUM-KEEPS selects (e.g. KNL FX 38).
+> **Spec:** DRAFT 1 (2026-11-25)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/renum_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/renum_rules.py --write` -->
@@ -163,44 +138,20 @@ interpreter and runs over the reference's cases: “an absent new start in the c
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] RENUM of references after THEN / ELSE / RUN, RENUM past 65529, and AUTO (CTRL+STOP: its own page).
-
-## What we found, and how
-
-- **`RENUM` used to be a `Syntax error`.** It got its token on 2026-08-01
-  (D-KWGAP4) and its statement on 2026-08-06 (D-EDITVERB), after 23 rules were
-  measured on both references
-  ([editverb-msx1-characterization.md](../editverb-msx1-characterization.md)).
-- **The first measurements could not tell any rule apart.** They renumbered a
-  program already numbered 10, 20, 30 — which `RENUM` leaves as it is, so even
-  "`RENUM` does nothing" agreed. They were re-run on a program numbered 1, 2,
-  3, ….
-- **A `&H0E0E` constant settled how references are found.** On both
-  references it survives `RENUM` intact and prints no `Undefined line`
-  message, so the reference walks the line token by token rather than scanning
-  its bytes. zerobas does the same.
-- **The first build refused `RENUM 65529` on a one-line program**: it checked
-  the number a second line would have needed, in a program that has none. Fixed
-  before it shipped, and the edge is now tested with one, two and three lines.
-- **The keyword sweep could not rate `RENUM` at first** (2026-09-16,
-  D-KWEDIT): inside a running program its only reading was an error. Typed at
-  the prompt, on a program numbered 5, 7, 9, the listing afterwards separates
-  all four forms.
-
-## Where it lives
-
-- `ex_renum` in [basic/renum.asm](../../basic/renum.asm), in the references' own order
-  ([writes to the program](../../evidence/linestore_probe.out)). First the checks. Then every line number behind `GOTO` and its like
-  becomes the address of its line, the form a jump leaves behind anyway; one that is not there is reported and stays. Then the lines get their
-  new numbers, and last the addresses become numbers again, which are now the new ones.
-- `prg_refs` in [basic/linerefs.asm](../../basic/linerefs.asm) makes both changes of the references, and also serves `SAVE` and every edit.
-- The design notes are in [spec-basic-editverb.md](../spec-basic-editverb.md).
-
-## Tests that cover it
-
-- `make editverb-acceptance` — the `rnm-` rows: every rule above, on both
-  references and zerobas.
-- `make kwsweep` — one row per form, and the error rows for {2, 5}.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/klist.py`](../../probes/basic/spec/klist.py): it reads the SCREEN, as
+[`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
+and the commands it names, and keeps the normalised screen (the prompt read as one token; a listed line longer than 37 characters wraps). The model is kstop's small BASIC
+([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
+probe. Run file [`evidence/KNL_run1.out`](../../evidence/KNL_run1.out) (JSON, 2026-11-25).
+- **[KNL FX *i*]** (RENUM), the lines typed after NEW / CLS:
+  30: `5 GOTO 9` / `7 PRINT "X"` / `9 PRINT "Y"` / `RENUM` / `LIST`
+  31: `5 GOTO 9` / `7 PRINT "X"` / `9 PRINT "Y"` / `RENUM 100` / `LIST`
+  32: `10 PRINT "A"` / `20 PRINT "B"` / `30 GOTO 20` / `RENUM 100,20` / `LIST`
+  33: `5 PRINT "A"` / `7 PRINT "B"` / `RENUM ,,5` / `LIST`
+  34: `5 GOTO 77` / `RENUM` / `LIST`
+  35: `5 PRINT "GOTO 7":REM 9` / `7 RESTORE 7:GOSUB 7:ON 1 GOTO 7,5` / `RENUM` / `LIST`
+  36: `10 PRINT "A"` / `RENUM 10,,0` / `LIST`
+  37: `10 PRINT "A"` / `20 PRINT "B"` / `30 PRINT "C"` / `RENUM 20,30` / `LIST`
+  38: `10 A=5:STOP` / `20 PRINT A` / `30 REM` / `RUN` / `RENUM 100` / `CONT`

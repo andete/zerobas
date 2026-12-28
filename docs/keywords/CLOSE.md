@@ -10,12 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`CLOSE #n` finishes the work on a channel opened with [`OPEN`](OPEN.md): what
-is still waiting in its buffer is written to the disk, the file gets its
-end-of-file mark, and the channel number is free again. A bare `CLOSE` closes
-every open channel. The reference for disk files is the National CF-3300.
-zerobas writes the same bytes and raises the same errors in every case we have
-measured.
+`CLOSE #n` finishes the work on a channel opened with [`OPEN`](OPEN.md): what is still waiting in its buffer is written
+to the disk, the file gets its end-of-file mark, and the channel number is free again. A bare `CLOSE` closes every open
+channel. 
 
 ## Syntax
 
@@ -52,9 +49,6 @@ The `#` is optional, and a list closes several channels in one statement.
 | a list ending in a comma (`CLOSE 1,`) | 24 `Missing operand` |
 | the disk fills up | 66 `Disk full` |
 
-The enumerated set is {13, 24} for the bare form and {5, 13, 52} for the
-channel form, the same on both machines.
-
 ## Example
 
 ```
@@ -76,59 +70,22 @@ Error 5
 `CLOSE #1` and `CLOSE #0` on line 70 are silent; `#2` is past the default
 `MAXFILES` of 1.
 
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_close.out`](../../evidence/kwdoc_close.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_close.out)).
 
 ## Differences from the reference
 
 None known.
 
-Related, and not about `CLOSE` alone: keys typed while a long disk write runs
-are nearly all kept here (at most one in 22 lost in the timings measured, a
-key that lands while a sector's bytes move) and partly lost on the CF-3300
-(about 77 % kept there). Until
-2026-10-11 zerobas kept fewer, about 42 %; the disk driver now waits for each
-sector with interrupts on (D-FDCDI).
+While a long disk write runs, the CF-3300 loses some of the keys you type; zerobas nearly none.
 
 ## Related concepts
 
 - [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
 
-## What we found, and how
+## In zerobas
 
-- **A full disk was never `Disk full`** (fixed 2026-10-02, D-DISKFULL): the
-  close was silent and freed the channel, where the CF-3300 raises 66 and
-  keeps it open.
-- **An accepted `CLEAR` did not close the files** (fixed 2026-10-06,
-  D-CLEARCLOSE): `PRINT #1` after it went on writing, where the CF-3300 says
-  59 and the file ends at the `CLEAR`
-  ([`clearopen_run.out`](../../evidence/clearopen_run.out)).
-- **`CLOSE` of a bad channel did nothing** (fixed 2026-07-31, D-BADFNUM).
-  `CLOSE #2`, `#16`, `#256` and `#-1` were silent no-ops; the CF-3300 raises 52
-  or 5 and is lenient only about channel 0. A test had recorded the old
-  behaviour as correct without ever asking the reference:
-  [spec-basic-badfnum-channel-class.md](../spec-basic-badfnum-channel-class.md).
-- **The test of `CLOSE` had to be designed so it could fail** (2026-09-12).
-  A first row checked that the channel could be reopened after the close, and
-  on zerobas at the time it passed with the `CLOSE` removed; the row now
-  reads the file's length, which is only right if the close wrote it.
-
-## Where it lives
-
-- `ex_close` in [basic/filestmt.asm](../../basic/filestmt.asm): the list, and file 0, which it leaves alone.
-- `fch_do_close_ch` in [basic/files.asm](../../basic/files.asm) closes one file, `fch_close_all` all of them.
-- What is left of a disk file's output, its Ctrl-Z and the directory entry are the disk ROM's (H.NTFL, `hk_chclose` in [disk/kernel.asm](../../disk/kernel.asm)),
-  for a file that was read too.
+- `ex_close` in [basic/filestmt.asm](../../basic/filestmt.asm) reads the list. `fch_do_close_ch` in [basic/files.asm](../../basic/files.asm) closes one file, `fch_close_all` all of them.
+- What is left of a disk file's output, its Ctrl-Z and the directory entry are the disk ROM's (hook H.NTFL, [disk/kernel-chanout.asm](../../disk/kernel-chanout.asm)).
 - `SAVE` and `LOAD` use file 0. When an error stops them the prompt closes it: `file_close0` in [basic/filestmt.asm](../../basic/filestmt.asm).
 
-## Tests that cover it
-
-- `make kwsweep` — `CLOSE #1` and bare `CLOSE`, each read back by the file's
-  length, and the error rows.
-- `make badfnum-acceptance` — every channel class on every channel verb.
-- `make diskfull-acceptance` — `CLOSE` on a full disk.
-- `make clearclose-acceptance` — `CLEAR` closing open files.
-- `make dout-acceptance` and `make putdir-acceptance` — what is on the disk
-  after the close, for output and random files.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make kwsweep badfnum-acceptance diskfull-acceptance clearclose-acceptance dout-acceptance putdir-acceptance kwram`.

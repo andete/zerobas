@@ -10,12 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`RUN` starts the program in memory from its first line, with a clean slate:
-variables and arrays are cleared, `DATA` starts again from the top, open
-files are closed. `RUN 100` does the same but starts at line 100.
-`RUN "name"` loads a program from disk or tape and runs it. zerobas behaves
-like the Philips VG-8020 (and, for the disk form, the National CF-3300) in
-every case we have measured.
+`RUN` starts the program in memory from its first line, with a clean slate: variables and arrays are cleared, `DATA`
+starts again from the top, open files are closed. `RUN 100` does the same but starts at line 100. `RUN "name"` loads a
+program from disk or tape and runs it.
 
 ## Syntax
 
@@ -31,24 +28,16 @@ RUN <file name>[,R]
 
 - **Everything is reset first**: variables and arrays, the `DATA` pointer, an
   `ON ERROR GOTO`, and the resume point of [`CONT`](CONT.md).
-- **Open files are closed** (measured on the CF-3300): a program that left
-  `#1` open finds it closed after the next `RUN` — `PRINT #1` is
-  `File not OPEN` (error 59); on the VG-8020 too (KST FY 28, FY 33). `END`
-  closes them as well on the VG-8020 (see [`END`](END.md)); `STOP` does not.
+- **Open files are closed**: a program that left `#1` open finds it closed after the next `RUN`, and `PRINT #1` is `File not OPEN` (error 59). [`END`](END.md) closes them as well; `STOP` does not.
 - **`RUN 20` starts at line 20**, typed or in a program, with or without the
   space (`RUN20`). A missing line is `Undefined line number` (error 8).
 - **A bare `RUN` inside a program restarts it.** Because the variables are
-  cleared, a program that always reaches its `RUN` restarts for ever, on the
-  references as here.
+  cleared, a program that always reaches its `RUN` restarts for ever.
 - **`RUN "name"` replaces the program in memory** and runs the new one;
-  nothing is printed after it ends but the prompt. A file that is not there
-  leaves the old program alone and is `File not found` on the CF-3300.
-  `RUN "CAS:name"` loads from tape. On a machine without a disk drive, such
-  as the VG-8020, only the tape form exists.
-- **Only `,R` may follow the name**: `RUN "A",5` is `Syntax error` on both
-  references, from disk and from tape.
+  nothing is printed after it ends but the prompt. A file that is not there leaves the old program alone and is `File not found`. `RUN "CAS:name"` loads from tape.
+- **Only `,R` may follow the name**: `RUN "A",5` is `Syntax error`, from disk and from tape.
 - **The name is an ordinary string expression**: `RUN A$` works, and a
-  number (`RUN A+0`) is `Type mismatch` (error 13, measured on the CF-3300).
+  number (`RUN A+0`) is `Type mismatch` (error 13).
 
 ## Example
 
@@ -66,49 +55,53 @@ Variables do not survive a `RUN`, so the program keeps its "second pass" flag
 in video memory, which does (cell 4096 is outside everything `SCREEN 0`
 uses). `A` is set to 5 before the restart and is 0 again after it.
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_run.out`](../../evidence/kwdoc_run.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_run.out)).
 
 ## Differences from the reference
 
 None known.
 
-`RUN`'s full set of errors has not been listed, because `RUN` switches off `ON ERROR GOTO`. Its common errors (`RUN
-999`, a missing file, a bad option) are measured and agree.
-
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 4 checks of `RUN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 4 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 - [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-25) — 16 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kstop.py`](../../probes/basic/spec/kstop.py), with END's, STOP's, CONT's and RUN's
-> cases together; it reads the screen); every rule is executable and every recorded output is read by one.
-> Goldfish pass 1 acted on (2026-11-25: the model is now an interpreter that predicts the whole screen, 11 more
-> cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
+`ex_run` in [basic/cload.asm](../../basic/cload.asm) tells the forms apart. `RUN "name"` is `LOAD "name",R`: `ex_run_file` in [basic/filestmt.asm](../../basic/filestmt.asm). `run_prog` in
+[basic/program.asm](../../basic/program.asm) closes the files, clears the variables and starts the program.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make kwsweep runline-acceptance runtail-acceptance loadtail-acceptance kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/run_rules.py`](../../probes/basic/spec/run_rules.py), model in
-[`kstop_model.py`](../../probes/basic/spec/kstop_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## How it was measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+> **Spec:** DRAFT 1 (2026-11-25)
 
-**Evidence.** One probe, [`probes/basic/spec/kstop.py`](../../probes/basic/spec/kstop.py): these statements stop or
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
+
+<!-- RULES BEGIN -->
+<!-- GENERATED by tools/spec_rules.py from probes/basic/spec/run_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/run_rules.py --write` -->
+
+**2 rules; 2 hold on the reference. Of the 117 recorded outputs (each case's normalised screen (prompts as <prompt>, the echo of the typed lines, the output, the messages)): 117 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
+
+#### 1. Starting
+
+| rule | cases | reference | zerobas |
+|---|---|---|---|
+| **R-RUN-START** RUN starts at the first line, RUN n (also `RUN20`) at line n -- inside a program too, after clearing; a bare RUN inside a program restarts it. A missing n is `Undefined line number`; a number expression is `Type mismatch`; RUN with no program does nothing. | 8 | ✓ | ✓ |
+| **R-RUN-CLEAR** RUN clears first: numbers, strings, arrays (DIM again is no error), the DATA pointer, ON ERROR and open files. The end of a run clears nothing (the variables are still there at the prompt). | 8 | ✓ | ✓ |
+
+<!-- RULES END -->
+
+### The runs
+
+One probe, [`probes/basic/spec/kstop.py`](../../probes/basic/spec/kstop.py): these statements stop or
 restart the program, so a program cannot record them -- the probe reads the SCREEN. Each case starts with `NEW` and
 `CLS`, types a short program and the commands it names (RUN, CONT, ...), and keeps the screen NORMALISED: lines
 stripped, the prompt read as one token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (goldfish pass 1's separating
@@ -134,87 +127,3 @@ and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does no
   30: `10 PRINT "[A]"` / `20 PRINT "[B]"` / `RUN20`
   31: `10 PRINT "[A]"` / `RUN A+0`
   33: `10 OPEN "CRT:" FOR OUTPUT AS #1:STOP` / `20 PRINT #1,"[X]"` / `RUN` / `RUN 20`
-
-**Controls** ([`kstop_controls.py`](../../probes/basic/spec/kstop_controls.py)): each changes ONE law of the interpreter model and runs over the reference's cases: “RUN n inside a program is GOTO n (no clearing)” is FALSE on 1 of the 8 cases R-RUN-START selects (e.g. KST FY 26); “RUN keeps the variables” is FALSE on 5 of the 8 cases R-RUN-CLEAR selects (e.g. KST FX 16); “RUN keeps the DATA pointer” is FALSE on 1 of the 8 cases R-RUN-CLEAR selects (e.g. KST FY 24); “RUN keeps ON ERROR” is FALSE on 1 of the 8 cases R-RUN-CLEAR selects (e.g. KST FY 25); “RUN keeps open files” is FALSE on 1 of the 8 cases R-RUN-CLEAR selects (e.g. KST FY 33); “the end of a run clears the variables” is FALSE on 1 of the 8 cases R-RUN-CLEAR selects (e.g. KST FY 29).
-
-<!-- RULES BEGIN -->
-<!-- GENERATED by tools/spec_rules.py from probes/basic/spec/run_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/run_rules.py --write` -->
-
-**2 rules; 2 hold on the reference. Of the 117 recorded outputs (each case's normalised screen (prompts as <prompt>, the echo of the typed lines, the output, the messages)): 117 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
-
-#### 1. Starting
-
-| rule | cases | reference | zerobas |
-|---|---|---|---|
-| **R-RUN-START** RUN starts at the first line, RUN n (also `RUN20`) at line n -- inside a program too, after clearing; a bare RUN inside a program restarts it. A missing n is `Undefined line number`; a number expression is `Type mismatch`; RUN with no program does nothing. | 8 | ✓ | ✓ |
-| **R-RUN-CLEAR** RUN clears first: numbers, strings, arrays (DIM again is no error), the DATA pointer, ON ERROR and open files. The end of a run clears nothing (the variables are still there at the prompt). | 8 | ✓ | ✓ |
-
-<!-- RULES END -->
-
-## Open (not measured)
-
-- [A] What the probe cannot reach yet: CTRL+STOP (a held key), STOP ON / OFF (the traps region), `RUN "name"`
-  (the files region).
-
-## What we found, and how
-
-- **A wildcard in a file name loaded the first match, or saved a file named
-  with `?`** (fixed 2026-11-07, D-WILDSAVE, found by typed session S14_diskbin).
-  On the CF-3300, `SAVE`, `SAVE ,A`, `BSAVE`, `LOAD`, `RUN`, `MERGE` and `BLOAD`
-  with a `*` or `?` in the name are `Bad file name`, even when a file matches;
-  zerobas wrote a file literally named `P???????.BAS`, or loaded the first match.
-  `KILL`, `NAME`, `FILES` and `COPY` take wildcards on both
-  ([`wildsave_snap_cf.out`](../../evidence/wildsave_snap_cf.out),
-  [`wildload_snap_cf.out`](../../evidence/wildload_snap_cf.out),
-  [after](../../evidence/wildsave_after.out)).
-
-- **A dot in a tape name** (fixed 2026-10-17, D-CASDOT): `RUN "CAS:AB.C"`
-  looks for `AB`, as on the VG-8020
-  ([`casname_run6.out`](../../evidence/casname_run6.out), row `run`).
-- **`RUN` did not close open files** (fixed 2026-09-27, D-RUNCLOSE), so the
-  next program could still write to a channel the last one left open. Found
-  because the keyword sweep's own disk rows, each started with a `RUN`, were
-  leaking channels into each other
-  ([runclose_run.out](../../evidence/runclose_run.out)).
-- **A bare `RUN` inside a program stopped with a bogus error** after a while
-  (fixed 2026-09-09, D-BARERUN). The fix had been ready since August but had
-  no test, because a correct `RUN` loops for ever and leaves nothing to read.
-  The test that worked makes the correct behaviour visible instead: an
-  endless `PRINT "X";` before the `RUN` fills the screen with X on the
-  references, and showed 210 X's and an error here
-  ([before](../../evidence/barerun.out),
-  [after](../../evidence/barerun_after.out)).
-- **`RUN 20` and `RUN "name"` typed with a space ignored their argument**
-  (fixed 2026-08-31, D-RUNARG). `RUN 20` ran from the top, and `RUN "name"`,
-  `RUN A$` and `RUN (A)` ran whatever program was already in memory — a wrong
-  program run, the worst kind of difference. The prompt's quick path for a
-  bare `RUN` took any `RUN` followed by a space
-  ([spec-basic-runarg.md](../spec-basic-runarg.md)).
-- **`RUN 20` inside a program did not start at line 20** (fixed 2026-08-22,
-  D-RUNLINE): it was routed to a restart from the top and surfaced as a
-  `Syntax error` — the in-program half of the same rule
-  ([spec-basic-runline.md](../spec-basic-runline.md)).
-- **`RUN "name"` printed `Illegal function call in 3346`** after the loaded
-  program had run correctly, and a missing file ran the old program instead
-  (fixed 2026-08-07, D-RUNTAIL, with its tape twin D-CASTAIL the same day;
-  [spec-basic-runtail.md](../spec-basic-runtail.md)).
-- **A bad option after the name was ignored** (fixed 2026-10-07, D-LOADTAIL):
-  `RUN "A",5` printed `load error` and carried on, where both references
-  raise a `Syntax error` that `ON ERROR` can catch
-  ([after](../../evidence/loadtail_after.out)).
-
-## Where it lives
-
-- `ex_run` in [basic/interp.asm](../../basic/interp.asm) hands over to `do_run`
-  in [basic/cload.asm](../../basic/cload.asm), which tells the forms apart.
-- `RUN "name"` is `LOAD "name",R`: `ex_run_file` in [basic/filestmt.asm](../../basic/filestmt.asm).
-- `run_prog` in [basic/program.asm](../../basic/program.asm) closes the files, clears the variables and starts the program.
-
-## Tests that cover it
-
-- `make kwsweep` — the bare (restart), line and file rows, and `RUN 999`.
-- `make runline-acceptance` — `RUN 20`, `RUN20` and `RUN 20:` typed at the
-  prompt.
-- `make runtail-acceptance` and `make loadtail-acceptance` — `RUN "name"`,
-  its missing-file case and its options.
-- `make kwram` — the RAM-usage comparison.

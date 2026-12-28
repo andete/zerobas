@@ -10,15 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`SIN(x)` returns the sine of the angle `x`, given in **radians** (a full turn
-is 2π, about 6.2832). The answer lies between −1 and 1 and has 14 significant
-digits. zerobas raises the same errors as the Philips VG-8020 in every case we
-have measured, and reduces the angle by the reference's 14-digit rule, so
-large angles give the reference's answers too. Near a half or a whole turn,
-where the result is small, zerobas keeps more of the angle and the result's
-LEADING digits differ (`SIN(3.1415926535898#)`); elsewhere the last digit or
-two can differ. [`COS`](COS.md) and [`TAN`](TAN.md) share the same
-calculation and the same differences.
+`SIN(x)` returns the sine of the angle `x`, given in **radians** (a full turn is 2π, about 6.2832). The answer lies
+between −1 and 1 and has 14 significant digits. [`COS`](COS.md) and [`TAN`](TAN.md) share the same calculation and the
+same differences.
 
 ## Syntax
 
@@ -31,11 +25,11 @@ first (multiply by π/180).
 
 ## Details
 
-- **`SIN(0)` is 0**, on both machines, and the result is always double precision. `PRINT` shows 0, it equals 0
-  and adding 1 gives exactly 1 (rule R-SIN-USE); only its bytes are not eight zeros (R-SIN-ZERO).
+- **`SIN(0)` is 0**, and the result is always double precision. `PRINT` shows 0, it equals 0
+  and adding 1 gives exactly 1; only its bytes are not eight zeros.
 - **Every number is a legal angle.** There is no domain error and no overflow:
-  `SIN(1E38)` answers without an error on both machines (but see
-  *Differences* for what it answers).
+  `SIN(1E38)` answers without an error. The angle is first divided by 2π in 14 digits, so of a large angle
+  few digits are left: `SIN(1000)` is .82687954054849, where the true sine is .8268795405320.
 - **A string argument** (`SIN("A")`) is `Type mismatch` (error 13).
 - **No argument, two arguments, no parentheses or a missing `)`** —
   `SIN()`, `SIN(1,1)`, `PRINT SIN`, `SIN(1` — are all `Syntax error`
@@ -49,7 +43,7 @@ first (multiply by π/180).
 | `SIN("A")` | error 13, `Type mismatch` |
 | `SIN()`, `SIN(1,1)` | error 2, `Syntax error` |
 
-The whole set of errors `SIN` can raise is {2, 13}, the same on both machines.
+The errors of `SIN` are 2 and 13.
 
 ## Example
 
@@ -64,76 +58,49 @@ RUN
 Error 13
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_sin.out`](../../evidence/kwdoc_sin.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_sin.out)).
 
 ## Differences from the reference
 
-- **The last digit, within the bound.** zerobas's digits may differ; every measured case is within R-SIN-NEAR's 2 units (zerobas's worst is 1.6; it works on
-  the reduced angle in turns, so no rounded radian angle stands between it and the result).
+- **The last digit can differ.** Over 264 angles zerobas and the VG-8020 stay within 2 units of the 14th digit.
 
-`SIN` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 4 checks of `SIN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 4 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Numbers](../concepts/numbers.md) — integers, single and double precision
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 329 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 14 findings, 10 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
+- `fn_sin` in [basic/math-trig.asm](../../basic/math-trig.asm), which reduces the angle the
+  reference's way and works out this project's own polynomial. `COS` and `TAN` use the same.
+- The design notes are in
+  [mathpack.md](../mathpack.md) §6.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make math-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/sin_rules.py`](../../probes/basic/spec/sin_rules.py), model in
-[`ktrans_model.py`](../../probes/basic/spec/ktrans_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
+- The reduction is a black-box model fitted to the measured results (544 nonzero SIN / COS values within 1.95
+  units). Its two roundings are separated by measured ties (p half up: SIN(9.5), SIN(.75); 1/4 - p half down:
+  COS(1.2E13), COS(1.1E13); controls), but no intermediate is observed directly: a reduction that keeps a guard digit
+  and agrees with these on every tie measured is not excluded.
+- A result inside a larger expression other than the measured `+1`, `*1E10`, negation, `=0` and `<0`; and a
+  NONZERO result assigned to a single or an integer (only the zero, and TAN(1.3E13) to a single, were measured).
 
-**Bounds, not digits.** `SIN`'s last digits are the reference's own approximation. Where a rule says "within B
-units", the target is computed exactly (to 60 digits and more, in Python, from the argument's own bytes) and a unit is
-one in the 14th significant digit of the target; B is the worst error MEASURED on the VG-8020, rounded up to a whole unit (the measured
-worst is in the sentence), and a control with a bound just below that worst is FALSE, so the bound cannot be tightened past the measured worst. Whether zerobas's digits equal the
-reference's byte for byte is a separate observation, under *Differences*: a zerobas result inside the bound agrees
-with the rule even where its digits differ.
+## How it was measured
 
-**Evidence.** One probe, [`probes/basic/spec/ktrans.py`](../../probes/basic/spec/ktrans.py) (the maths region's
-second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the frame of
-[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
-[`evidence/KTR_run1.out`](../../evidence/KTR_run1.out) (2026-11-24, all groups; zerobas's side on that day's build). The
-argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
-recorded before the call. Each case is evaluated twice: `R=SIN(N)`, with `R` a double whose 8 bytes are recorded,
-and `Q=USR(SIN(N))`, where `USR` is the probe's own 18-byte routine (POKEd above `CLEAR`'s limit) that copies
-`VALTYP` and `DAC` -- `SIN`'s result unconverted, by the convention [USR.md](USR.md) documents -- into the probe's
-memory, so the result's TYPE and its own bytes are seen. Before every case `R` holds -12345 and the type cell 255, so
-an error cannot read as a result; an apparatus row per argument (`R=N`, `Q=USR(N)`) must give back the argument's own
-type and bytes on both machines, or the loader refuses the run.
-- **[KTR TI SIN *n*]** (integers), **[KTR TS1 / TS2 SIN *n*]** (singles), **[KTR TD1 / TD2 SIN *n*]** (doubles),
-  *n* the `DATA` text. Integers: 0, 1, -1, 2, -2, 3, -3, 4, 5, -5, 7, 10, -10, 20, -20, 50, -50, 100, -100, 145, 146, -147, -148, -149, -150, -200, -297, -298, 1000, -1000, 12345, 32767, -32768. Singles: 0, -0, 1E-64, -1E-64, 1E-20, 1E-10, -1E-10, 1E-6, -1E-6, .001, -.001, .01, .1, -.1, .2, .25, .5, -.5, .693147, .7, .75, .9, .999999, 1, -1, 1.00001, 1.5, -1.5, 2, -2, 2.5, -2.5, 2.71828, 3, 5, 10, -10, 20, -20, 50, -50, 99, 100, -100, 145.062, 145.063, -147.3, -147.4, -149.66, -149.67, -297.03, -297.04, -1000, 1000, 12345.6, 99999.9, .785398, -.785398, 1.0472, .523599, 1.5708, -1.5708, 1.57079, 3.14159, -3.14159, 3.1416, 4.71239, 6.28318, 6.28319, 7, 10.5, 100.5, 1E5, 123456, 1E6, -1E6, 1E10, 1E12, 1E13, 5E13, 7E13, 1E14, 1E20, 1E38, -1E38, 9.99999E62, -9.99999E62, 1.23456E-5, 3.33333, .333333, -.333333, 4, 8, 16, 64, .0625, 1E30, -1E30, 1E-30, 1E-63, 1.73205, .57735, -.57735, -40000, -65535, -65536, -99999, -1E5, -999999. Doubles:
-  0, -0, 1D-64, -1D-64, 1D-14, -1D-14, 1D-10, 1D-7, .001, -.001, .1, -.1, .5, -.5, .69314718055995, 1.0000000000001, .99999999999999, 1, -1, 2, -2, 2.302585092994, 2.718281828459, 2.7182818284590, 10, -10, 1.2345678901234, -1.2345678901234, 12.345678901234, 50, -50, 100, -100, 145.06286, 145.0628, 145.063, -147.3, -147.4, -149.668, -149.67, -297.033, -297.04, -1000, 1000, 1D10, 1D20, 1D-20, 9.9999999999999D62, -9.9999999999999D62, 32767.9, 123456789.01234, .78539816339745, -.78539816339745, .78539816339744, 1.0471975511966, .5235987755983, 1.5707963267949, -1.5707963267949, 1.5707963267948, 3.1415926535898, -3.1415926535898, 3.1415926535897, 4.7123889803847, 6.2831853071796, -6.2831853071796, 12.566370614359, 1000, -1000, 1D10, -1D10, 1D11, 1D12, 1D13, 7D13, 1D14, 1D38, 1.7320508075689, .57735026918963, -.57735026918963, 1D-5, -1D-5, .12345678901234, -.12345678901234, 1234.5678901234, 31415.926535898, 100, 3.3333333333333, 1D30, -1D30, 1D-30.
-- **[KTR FX *i*]**: a fixed statement, `S$` = `"12"`; the list, with what each one separates, is `FX` in the probe:
-  a string literal or variable as the argument, the result assigned to `R$`, `1/0`, no argument, an extra one, no
-  `)`, no parenthesis; the literals `2.5`, `-2.5`, `7`, `7%`, `2.5!`, `2.5#`, `&H8000`, `-32768`, `-0`, `1/4`;
-  spaces; `SIN(SIN(.5))`; and a single `N!` assigned 1 whose exponent byte is then POKEd to 0 or `&H80`
-  (digit bytes `10 00 00`).
-- **[KTR TS3 SIN *n*]** (singles) and **[KTR TD3 SIN *n*]** (doubles), added by the goldfish pass to separate rival rules the first run could not tell apart: the angles where p has 13 integer digits, ties in p, p just below and above 1E-64, EXP's edges and its huge-negative threshold. Singles: 6E12, 7E12, -7E12, 9E12, 1.1E13, -1.1E13, 1.2E13, 1.3E13, -1.3E13, 1.5E13, -1.5E13, 1.7E13, 3E13, 6.3E13, 1.75, 2.75, 7.5, -7.5, 9.5, 13.5, 5E-64, -5E-64, 6E-64, 6.28318E-64, 6.28319E-64, -6.28319E-64, 7E-64, -65536.5, -65537, -70000, -80000, -90000, -99990, -99998, -75000, -75450, -75451, -75452, -75453, -76000, -75460, -75500, -75600, -75700, -75800, -75900. Doubles: -147.36, -147.365, -147.3654, -147.3655, -147.36544595, -147.36544596, -147.366, 145.06286085, 145.06286086, 145.0628609, 145.06287, 145.0629, 1.1D13, -1.1D13, 1.3D13, 1.5D13, 6.2831D-64, 6.2832D-64.
-- **[KTR FY *i*]**: fixed statements that USE a non-canonical result (SIN(0), COS(7E13), TAN(1E13), EXP(-147.4), ATN of the single `80 10 00 00`) -- in `STR$` (PRINT's number format; its length and first bytes are recorded), `=0`, `<0`, `+1`, `*1E10`, negated, assigned to a single `Z!` and an integer `Z%` (read back through `USR`) -- and the non-canonical single `00 12 34 56` / `80 12 34 56` as the argument; `FY` in the probe.
+> **Spec:** DRAFT 1 (2026-11-24)
 
-**Controls** ([`ktrans_controls.py`](../../probes/basic/spec/ktrans_controls.py)): each is a rival rule run over the reference's cases: “within 2.5 units of the TRUE sin(x)” is FALSE on 194 of the 264 cases it selects (e.g. KTR TI SIN 3); “the reduction with 1/2 pi exact (not 14 digits)” is FALSE on 111 of the 264 cases it selects (e.g. KTR TI SIN 3); “within 1 unit of the reduced target” is FALSE on 16 of the 264 cases it selects (e.g. KTR TI SIN -200); “within 1.5 units of the reduced target” is FALSE on 4 of the 264 cases it selects (e.g. KTR TS1 SIN -297.04); “p = x * C rounded half-even, not half up” is FALSE on 7 of the 296 cases it selects (e.g. KTR TS1 SIN .75); “the zero 8 zero bytes” is FALSE on 48 of the 48 cases it selects (e.g. KTR TI SIN 0); “the 2-pi zero for every x from 1E13 up (this page's sentence before the goldfish pass)” is FALSE on 6 of the 25 cases it selects (e.g. KTR TS3 SIN 1.1E13); “the zero below x = 1E-63 (an x threshold, not p's)” is FALSE on 3 of the 9 cases it selects (e.g. KTR TS3 SIN 6.28319E-64); “times 1E10 gives a clean zero (8 zero bytes) -- zerobas's” is FALSE on 1 of the 1 cases it selects (e.g. KTR FY 4); “negation sets the sign bit” is FALSE on 1 of the 1 cases it selects (e.g. KTR FY 5); “a single takes the zero as 4 zero bytes -- zerobas's” is FALSE on 1 of the 1 cases it selects (e.g. KTR FY 6).
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/sin_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/sin_rules.py --write` -->
@@ -163,59 +130,26 @@ type and bytes on both machines, or the loader refuses the run.
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung).
-- [A] Non-canonical bytes other than the four measured singles (exponent byte 0 or `&H80` with digit bytes `10 00 00`
-  or `12 34 56`).
-- [A] The reduction is a black-box model fitted to the measured results (544 nonzero SIN / COS values within 1.95
-  units). Its two roundings are separated by measured ties (p half up: SIN(9.5), SIN(.75); 1/4 - p half down:
-  COS(1.2E13), COS(1.1E13); controls), but no intermediate is observed directly: a reduction that keeps a guard digit
-  and agrees with these on every tie measured is not excluded.
-- [A] A result inside a larger expression other than the measured `+1`, `*1E10`, negation, `=0` and `<0`; and a
-  NONZERO result assigned to a single or an integer (only the zero, and TAN(1.3E13) to a single, were measured).
-- [A] Whether the reference's error against the reduced target is ever more than the bound: the bound is the measured
-  worst rounded up.
-
-## What we found, and how
-
-- **Goldfish pass 1** (2026-11-24, a fresh test-writer review of the six pages):
-  the 13-integer-digit window was measured -- SIN(1.1E13) is -.58778525229247, not the zero the sentence had said
-  "from 1E13 up"; the tie SIN(9.5) shows p is rounded half up; p flushes to 0 between x = 6.28318E-64 and
-  6.28319E-64; the 2-pi zero reads as 0 to PRINT, `=` and `+1` (KTR FY). The bound is now 2 (the measured worst 1.86,
-  rounded up), so 17 zerobas results are outside it (D-SINDIGITS), not 5.
-- **The transcendentals' rules are bounds, measured** (2026-11-24, D-KWSPEC's maths region, second unit). SIN is a double always. Its angle reduction, inferred from the outside by D-TANBIG for large angles, fits EVERY measured result: p = x * 0.15915494309190 in 14 digits, f its fraction, and SIN(x) within 1.86 units of sin(2 pi f) -- against the true sin(x) the reference misses by far more (a control: 194 of 264 cases outside 2.5 units). A zero result keeps 2 pi's digits; SIN is odd, byte for byte.
-- **`SIN`, `COS` and `TAN` arrived together on 2026-07-14**, after the
-  VG-8020 was measured from the outside: its `TAN` is exactly `SIN/COS`, its
-  `COS` appears to share the sine's calculation, and its large-angle error
-  grows with the angle. A review the same day found that nothing tested the huge-angle
-  path; rows pinning it were added.
-- **A bare `SIN` returned 0** (fixed 2026-07-14, D-F2-4). `PRINT SIN`,
-  `SIN(1,2)` and `SIN(1` quietly produced a value where the VG-8020 says
-  `Syntax error`
-  ([spec-basic-malformed-call-syntax-error.md](../spec-basic-malformed-call-syntax-error.md)).
-- **The first test row could not catch a broken `SIN`** (2026-09-14,
-  D-KWTRIGVAL). It read `SIN(0)`, and 0 is also what a function that does
-  nothing returns. A row reading `INT(SIN(1)*1000)` — 841 — now does the work;
-  scaling to a whole number makes both machines print the same thing despite
-  the last-digit difference.
-- **The whole error set was measured on the reference** (D-KWT6, 2026-09-27):
-  wrong type, no argument, an extra argument and `SIN(1E38)`; zerobas matched
-  every case ([`t6enum_b2.out`](../../evidence/t6enum_b2.out)).
-
-## Where it lives
-
-- `fn_sin` in [basic/math-trig.asm](../../basic/math-trig.asm), which reduces the angle the
-  reference's way and works out this project's own polynomial. `COS` and `TAN` use the same.
-- The design notes are in
-  [mathpack.md](../mathpack.md) §6.
-
-## Tests that cover it
-
-- `make math-acceptance` — about forty angles against the mathematically true
-  value, the huge-angle rows, and the malformed calls.
-- `make kwsweep` — the everyday rows (`SIN(0)`, `INT(SIN(1)*1000)`), the error
-  rows for {2, 13}, and the deliberately-broken-build check.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/ktrans.py`](../../probes/basic/spec/ktrans.py) (the maths region's
+second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the frame of
+[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
+[`evidence/KTR_run1.out`](../../evidence/KTR_run1.out) (2026-11-24, all groups; zerobas's side on that day's build). The
+argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
+recorded before the call. Each case is evaluated twice: `R=SIN(N)`, with `R` a double whose 8 bytes are recorded,
+and `Q=USR(SIN(N))`, where `USR` is the probe's own 18-byte routine (POKEd above `CLEAR`'s limit) that copies
+`VALTYP` and `DAC` -- `SIN`'s result unconverted, by the convention [USR.md](USR.md) documents -- into the probe's
+memory, so the result's TYPE and its own bytes are seen. Before every case `R` holds -12345 and the type cell 255, so
+an error cannot read as a result; an apparatus row per argument (`R=N`, `Q=USR(N)`) must give back the argument's own
+type and bytes on both machines, or the loader refuses the run.
+- **[KTR TI SIN *n*]** (integers), **[KTR TS1 / TS2 SIN *n*]** (singles), **[KTR TD1 / TD2 SIN *n*]** (doubles),
+  *n* the `DATA` text. Integers: 0, 1, -1, 2, -2, 3, -3, 4, 5, -5, 7, 10, -10, 20, -20, 50, -50, 100, -100, 145, 146, -147, -148, -149, -150, -200, -297, -298, 1000, -1000, 12345, 32767, -32768. Singles: 0, -0, 1E-64, -1E-64, 1E-20, 1E-10, -1E-10, 1E-6, -1E-6, .001, -.001, .01, .1, -.1, .2, .25, .5, -.5, .693147, .7, .75, .9, .999999, 1, -1, 1.00001, 1.5, -1.5, 2, -2, 2.5, -2.5, 2.71828, 3, 5, 10, -10, 20, -20, 50, -50, 99, 100, -100, 145.062, 145.063, -147.3, -147.4, -149.66, -149.67, -297.03, -297.04, -1000, 1000, 12345.6, 99999.9, .785398, -.785398, 1.0472, .523599, 1.5708, -1.5708, 1.57079, 3.14159, -3.14159, 3.1416, 4.71239, 6.28318, 6.28319, 7, 10.5, 100.5, 1E5, 123456, 1E6, -1E6, 1E10, 1E12, 1E13, 5E13, 7E13, 1E14, 1E20, 1E38, -1E38, 9.99999E62, -9.99999E62, 1.23456E-5, 3.33333, .333333, -.333333, 4, 8, 16, 64, .0625, 1E30, -1E30, 1E-30, 1E-63, 1.73205, .57735, -.57735, -40000, -65535, -65536, -99999, -1E5, -999999. Doubles:
+  0, -0, 1D-64, -1D-64, 1D-14, -1D-14, 1D-10, 1D-7, .001, -.001, .1, -.1, .5, -.5, .69314718055995, 1.0000000000001, .99999999999999, 1, -1, 2, -2, 2.302585092994, 2.718281828459, 2.7182818284590, 10, -10, 1.2345678901234, -1.2345678901234, 12.345678901234, 50, -50, 100, -100, 145.06286, 145.0628, 145.063, -147.3, -147.4, -149.668, -149.67, -297.033, -297.04, -1000, 1000, 1D10, 1D20, 1D-20, 9.9999999999999D62, -9.9999999999999D62, 32767.9, 123456789.01234, .78539816339745, -.78539816339745, .78539816339744, 1.0471975511966, .5235987755983, 1.5707963267949, -1.5707963267949, 1.5707963267948, 3.1415926535898, -3.1415926535898, 3.1415926535897, 4.7123889803847, 6.2831853071796, -6.2831853071796, 12.566370614359, 1000, -1000, 1D10, -1D10, 1D11, 1D12, 1D13, 7D13, 1D14, 1D38, 1.7320508075689, .57735026918963, -.57735026918963, 1D-5, -1D-5, .12345678901234, -.12345678901234, 1234.5678901234, 31415.926535898, 100, 3.3333333333333, 1D30, -1D30, 1D-30.
+- **[KTR FX *i*]**: a fixed statement, `S$` = `"12"`; the list, with what each one separates, is `FX` in the probe:
+  a string literal or variable as the argument, the result assigned to `R$`, `1/0`, no argument, an extra one, no
+  `)`, no parenthesis; the literals `2.5`, `-2.5`, `7`, `7%`, `2.5!`, `2.5#`, `&H8000`, `-32768`, `-0`, `1/4`;
+  spaces; `SIN(SIN(.5))`; and a single `N!` assigned 1 whose exponent byte is then POKEd to 0 or `&H80`
+  (digit bytes `10 00 00`).
+- **[KTR TS3 SIN *n*]** (singles) and **[KTR TD3 SIN *n*]** (doubles), added by the goldfish pass to separate rival rules the first run could not tell apart: the angles where p has 13 integer digits, ties in p, p just below and above 1E-64, EXP's edges and its huge-negative threshold. Singles: 6E12, 7E12, -7E12, 9E12, 1.1E13, -1.1E13, 1.2E13, 1.3E13, -1.3E13, 1.5E13, -1.5E13, 1.7E13, 3E13, 6.3E13, 1.75, 2.75, 7.5, -7.5, 9.5, 13.5, 5E-64, -5E-64, 6E-64, 6.28318E-64, 6.28319E-64, -6.28319E-64, 7E-64, -65536.5, -65537, -70000, -80000, -90000, -99990, -99998, -75000, -75450, -75451, -75452, -75453, -76000, -75460, -75500, -75600, -75700, -75800, -75900. Doubles: -147.36, -147.365, -147.3654, -147.3655, -147.36544595, -147.36544596, -147.366, 145.06286085, 145.06286086, 145.0628609, 145.06287, 145.0629, 1.1D13, -1.1D13, 1.3D13, 1.5D13, 6.2831D-64, 6.2832D-64.
+- **[KTR FY *i*]**: fixed statements that USE a non-canonical result (SIN(0), COS(7E13), TAN(1E13), EXP(-147.4), ATN of the single `80 10 00 00`) -- in `STR$` (PRINT's number format; its length and first bytes are recorded), `=0`, `<0`, `+1`, `*1E10`, negated, assigned to a single `Z!` and an integer `Z%` (read back through `USR`) -- and the non-canonical single `00 12 34 56` / `80 12 34 56` as the argument; `FY` in the probe.

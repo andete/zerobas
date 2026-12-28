@@ -10,13 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`ATN(x)` returns the angle, in **radians**, whose tangent is `x`. The answer
-lies between −π/2 and π/2 and has 14 significant digits. It is the inverse of
-[`TAN`](TAN.md), and `4*ATN(1)` gives π. zerobas
-raises the same errors as the Philips VG-8020 in every case we have measured;
-on some arguments the last digit differs by one. One odd input differs
-visibly: `PRINT ATN(x)` of a single whose bytes were POKEd to a signed zero
-(`80 ...`) prints 0 there and `-.` here.
+`ATN(x)` returns the angle, in **radians**, whose tangent is `x`. The answer lies between −π/2 and π/2 and has 14
+significant digits. It is the inverse of [`TAN`](TAN.md), and `4*ATN(1)` gives π. One odd input differs visibly: `PRINT
+ATN(x)` of a single whose bytes were POKEd to a signed zero (`80 ...`) prints 0 there and `-.` here.
 
 ## Syntax
 
@@ -28,7 +24,7 @@ One argument, always.
 
 ## Details
 
-- **`ATN(0)` is exactly 0**, on both machines, and the result is always double precision.
+- **`ATN(0)` is exactly 0**, and the result is always double precision.
 - **Every number is a legal argument.** For very large ones the angle
   approaches π/2: `ATN(1E38)` is 1.5707963267949, without an error.
 - **A string argument** (`ATN("A")`) is `Type mismatch` (error 13).
@@ -44,7 +40,7 @@ One argument, always.
 | `ATN("A")` | error 13, `Type mismatch` |
 | `ATN()`, `ATN(1,1)` | error 2, `Syntax error` |
 
-The whole set of errors `ATN` can raise is {2, 13}, the same on both machines.
+The errors of `ATN` are 2 and 13.
 
 ## Example
 
@@ -61,81 +57,48 @@ RUN
 Error 13
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_atn.out`](../../evidence/kwdoc_atn.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_atn.out)).
 
 ## Differences from the reference
 
-- **The last digit of some results differs, and neither side is always right.** Both machines hold R-ATN-NEAR
-  (within 3 units of the 14th digit of atan x): the VG-8020's worst is 2.7 units (ATN(1.0471975511966#)) and
-  zerobas's 2.7 too (ATN(.693147!)) -- so the 2-unit target of Joost's 2026-07-13 sign-off (the reference's own worst
-  case as it was then measured) is met by neither machine on the wider matrix; a control shows "within 2 units" is
-  false on 3 of the reference's cases. `ATN(1)` prints .78539816339745 there and .78539816339744 here; the true
-  value is .785398163397448 ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §11.10,
-  [spec-basic-mathacc.md](../spec-basic-mathacc.md)).
+- **The last digit can differ**, and neither machine is always right. `ATN(1)` is .78539816339745 on the VG-8020 and .78539816339744 here; the true value
+  is .785398163397448. Over 302 arguments both stay within 3 units of the 14th digit.
 
-`ATN` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 3 checks of `ATN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 3 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Numbers](../concepts/numbers.md) — integers, single and double precision
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 329 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 5 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
+- `fn_atn` in [basic/math-atn.asm](../../basic/math-atn.asm), with this
+  project's own polynomial, not the one of the original machines.
+- The design notes are in
+  [mathpack.md](../mathpack.md) §3.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make math-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/atn_rules.py`](../../probes/basic/spec/atn_rules.py), model in
-[`ktrans_model.py`](../../probes/basic/spec/ktrans_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
+- A result inside a larger expression other than the measured `+1`, `*1E10`, negation, `=0` and `<0` (all on the
+  signed zero's result); a NONZERO result assigned to a single or an integer.
+- Whether either machine's error is ever more than 3 units: 302 results measured; the bound is the measured
+  worst (2.69) rounded up.
 
-**Bounds, not digits.** `ATN`'s last digits are the reference's own approximation. Where a rule says "within B
-units", the target is computed exactly (to 60 digits and more, in Python, from the argument's own bytes) and a unit is
-one in the 14th significant digit of the target; B is the worst error MEASURED on the VG-8020, rounded up to a whole unit (the measured
-worst is in the sentence), and a control with a bound just below that worst is FALSE, so the bound cannot be tightened past the measured worst. Whether zerobas's digits equal the
-reference's byte for byte is a separate observation, under *Differences*: a zerobas result inside the bound agrees
-with the rule even where its digits differ.
+## How it was measured
 
-**Evidence.** One probe, [`probes/basic/spec/ktrans.py`](../../probes/basic/spec/ktrans.py) (the maths region's
-second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the frame of
-[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
-[`evidence/KTR_run1.out`](../../evidence/KTR_run1.out) (2026-11-24, all groups; zerobas's side on that day's build). The
-argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
-recorded before the call. Each case is evaluated twice: `R=ATN(N)`, with `R` a double whose 8 bytes are recorded,
-and `Q=USR(ATN(N))`, where `USR` is the probe's own 18-byte routine (POKEd above `CLEAR`'s limit) that copies
-`VALTYP` and `DAC` -- `ATN`'s result unconverted, by the convention [USR.md](USR.md) documents -- into the probe's
-memory, so the result's TYPE and its own bytes are seen. Before every case `R` holds -12345 and the type cell 255, so
-an error cannot read as a result; an apparatus row per argument (`R=N`, `Q=USR(N)`) must give back the argument's own
-type and bytes on both machines, or the loader refuses the run.
-- **[KTR TI ATN *n*]** (integers), **[KTR TS1 / TS2 ATN *n*]** (singles), **[KTR TD1 / TD2 ATN *n*]** (doubles),
-  *n* the `DATA` text. Integers: 0, 1, -1, 2, -2, 3, -3, 4, 5, -5, 7, 10, -10, 20, -20, 50, -50, 100, -100, 145, 146, -147, -148, -149, -150, -200, -297, -298, 1000, -1000, 12345, 32767, -32768. Singles: 0, -0, 1E-64, -1E-64, 1E-20, 1E-10, -1E-10, 1E-6, -1E-6, .001, -.001, .01, .1, -.1, .2, .25, .5, -.5, .693147, .7, .75, .9, .999999, 1, -1, 1.00001, 1.5, -1.5, 2, -2, 2.5, -2.5, 2.71828, 3, 5, 10, -10, 20, -20, 50, -50, 99, 100, -100, 145.062, 145.063, -147.3, -147.4, -149.66, -149.67, -297.03, -297.04, -1000, 1000, 12345.6, 99999.9, .785398, -.785398, 1.0472, .523599, 1.5708, -1.5708, 1.57079, 3.14159, -3.14159, 3.1416, 4.71239, 6.28318, 6.28319, 7, 10.5, 100.5, 1E5, 123456, 1E6, -1E6, 1E10, 1E12, 1E13, 5E13, 7E13, 1E14, 1E20, 1E38, -1E38, 9.99999E62, -9.99999E62, 1.23456E-5, 3.33333, .333333, -.333333, 4, 8, 16, 64, .0625, 1E30, -1E30, 1E-30, 1E-63, 1.73205, .57735, -.57735, -40000, -65535, -65536, -99999, -1E5, -999999. Doubles:
-  0, -0, 1D-64, -1D-64, 1D-14, -1D-14, 1D-10, 1D-7, .001, -.001, .1, -.1, .5, -.5, .69314718055995, 1.0000000000001, .99999999999999, 1, -1, 2, -2, 2.302585092994, 2.718281828459, 2.7182818284590, 10, -10, 1.2345678901234, -1.2345678901234, 12.345678901234, 50, -50, 100, -100, 145.06286, 145.0628, 145.063, -147.3, -147.4, -149.668, -149.67, -297.033, -297.04, -1000, 1000, 1D10, 1D20, 1D-20, 9.9999999999999D62, -9.9999999999999D62, 32767.9, 123456789.01234, .78539816339745, -.78539816339745, .78539816339744, 1.0471975511966, .5235987755983, 1.5707963267949, -1.5707963267949, 1.5707963267948, 3.1415926535898, -3.1415926535898, 3.1415926535897, 4.7123889803847, 6.2831853071796, -6.2831853071796, 12.566370614359, 1000, -1000, 1D10, -1D10, 1D11, 1D12, 1D13, 7D13, 1D14, 1D38, 1.7320508075689, .57735026918963, -.57735026918963, 1D-5, -1D-5, .12345678901234, -.12345678901234, 1234.5678901234, 31415.926535898, 100, 3.3333333333333, 1D30, -1D30, 1D-30.
-- **[KTR FX *i*]**: a fixed statement, `S$` = `"12"`; the list, with what each one separates, is `FX` in the probe:
-  a string literal or variable as the argument, the result assigned to `R$`, `1/0`, no argument, an extra one, no
-  `)`, no parenthesis; the literals `2.5`, `-2.5`, `7`, `7%`, `2.5!`, `2.5#`, `&H8000`, `-32768`, `-0`, `1/4`;
-  spaces; `ATN(ATN(.5))`; and a single `N!` assigned 1 whose exponent byte is then POKEd to 0 or `&H80`
-  (digit bytes `10 00 00`).
-- **[KTR TS3 ATN *n*]** (singles) and **[KTR TD3 ATN *n*]** (doubles), added by the goldfish pass to separate rival rules the first run could not tell apart: the angles where p has 13 integer digits, ties in p, p just below and above 1E-64, EXP's edges and its huge-negative threshold. Singles: 6E12, 7E12, -7E12, 9E12, 1.1E13, -1.1E13, 1.2E13, 1.3E13, -1.3E13, 1.5E13, -1.5E13, 1.7E13, 3E13, 6.3E13, 1.75, 2.75, 7.5, -7.5, 9.5, 13.5, 5E-64, -5E-64, 6E-64, 6.28318E-64, 6.28319E-64, -6.28319E-64, 7E-64, -65536.5, -65537, -70000, -80000, -90000, -99990, -99998, -75000, -75450, -75451, -75452, -75453, -76000, -75460, -75500, -75600, -75700, -75800, -75900. Doubles: -147.36, -147.365, -147.3654, -147.3655, -147.36544595, -147.36544596, -147.366, 145.06286085, 145.06286086, 145.0628609, 145.06287, 145.0629, 1.1D13, -1.1D13, 1.3D13, 1.5D13, 6.2831D-64, 6.2832D-64.
-- **[KTR FY *i*]**: fixed statements that USE a non-canonical result (SIN(0), COS(7E13), TAN(1E13), EXP(-147.4), ATN of the single `80 10 00 00`) -- in `STR$` (PRINT's number format; its length and first bytes are recorded), `=0`, `<0`, `+1`, `*1E10`, negated, assigned to a single `Z!` and an integer `Z%` (read back through `USR`) -- and the non-canonical single `00 12 34 56` / `80 12 34 56` as the argument; `FY` in the probe.
+> **Spec:** DRAFT 1 (2026-11-24)
 
-**Controls** ([`ktrans_controls.py`](../../probes/basic/spec/ktrans_controls.py)): each is a rival rule run over the reference's cases: “within 2 units (zerobas's design target, Joost 2026-07-13)” is FALSE on 3 of the 302 cases it selects (e.g. KTR TS1 ATN .693147); “correctly rounded” is FALSE on 31 of the 302 cases it selects (e.g. KTR TI ATN 3); “within 2.5 units” is FALSE on 2 of the 302 cases it selects (e.g. KTR TS1 ATN .693147); “a signed zero (80 ...) gives a negative zero C0 00 ... -- zerobas's” is FALSE on 2 of the 2 cases it selects (e.g. KTR FX 137); “an exponent-0 single keeps its digit bytes, the sign dropped (the first run's rule)” is FALSE on 1 of the 2 cases it selects (e.g. KTR FY 52); “any exponent-0 single gives the constant 00 10 00 00 ... (review 2.6)” is FALSE on 1 of the 4 cases it selects (e.g. KTR FY 51); “times 1E10 gives a clean zero (8 zero bytes) -- zerobas's” is FALSE on 1 of the 1 cases it selects (e.g. KTR FY 36); “negation sets the sign bit” is FALSE on 1 of the 1 cases it selects (e.g. KTR FY 37); “a single takes the zero as 4 zero bytes -- zerobas's” is FALSE on 1 of the 1 cases it selects (e.g. KTR FY 38).
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/atn_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/atn_rules.py --write` -->
@@ -165,60 +128,26 @@ type and bytes on both machines, or the loader refuses the run.
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung).
-- [A] Non-canonical bytes other than the four measured singles (exponent byte 0 or `&H80` with digit bytes `10 00 00`
-  or `12 34 56`), and doubles with exponent byte 0: whether the signed zero's result 00 10 00 00 ... is a constant
-  or comes from some digit the two measured cases share.
-- [A] A result inside a larger expression other than the measured `+1`, `*1E10`, negation, `=0` and `<0` (all on the
-  signed zero's result); a NONZERO result assigned to a single or an integer.
-- [A] Whether either machine's error is ever more than 3 units: 302 results measured; the bound is the measured
-  worst (2.69) rounded up.
-
-## What we found, and how
-
-- **Goldfish pass 1** (2026-11-24, a fresh test-writer review of the six pages): "a zero argument keeps its digit
-  bytes" holds only without the sign bit -- ATN of 80 12 34 56 is 00 10 00 00 00 00 00 00, like 80 10 00 00, while
-  00 12 34 56 gives 00 12 34 56 00 00 00 00. Using these zeros (KTR FY) found zerobas's signed zero C0 00 ... prints
-  as "-." -- a visible difference, added to D-TRANSZERO.
-- **The transcendentals' rules are bounds, measured** (2026-11-24, D-KWSPEC's maths region, second unit). ATN is a double always; a zero argument gives a zero that keeps its digit bytes (without the sign bit; see above); ATN is odd, byte for byte; both machines are within 2.7 units of the 14th digit, so the 2-unit figure this page quoted is neither machine's measured worst.
-- **`ATN` was the first transcendental function** (2026-07-13), chosen first
-  because the reference's own `ATN` is the most accurate of the group, so the
-  target was known to be reachable. Building it showed the 14-digit
-  calculation gathers up to 2 units of rounding error, which led to the
-  sign-off above.
-- **"zerobas's `ATN(1)` is one digit off; fix it" was a spot finding**
-  (D-MATHACC, 2026-09-01). True of the filed argument and of eleven more, but
-  widening the measurement to 26 arguments, scored against a 60-digit true
-  value, showed five worse, five better, and no bias — nothing to fix. The
-  test's own reference calculation also failed first: it printed a plausible
-  but wrong `ATN(100)` until it was corrected.
-- **The test row compares `INT(ATN(1)*1000)`, not `ATN(1)`** (2026-09-12,
-  D-KWDRAIN): the raw value differs in its last digit, by the decision above,
-  and a row that is always red would bury real findings under a known one.
-- **Malformed calls returned a value** (fixed 2026-07-14, D-F2-4):
-  `PRINT ATN`, `ATN(1,2)` and `ATN(1` now give `Syntax error`, as on the
-  VG-8020
-  ([spec-basic-malformed-call-syntax-error.md](../spec-basic-malformed-call-syntax-error.md)).
-- **The whole error set was measured on the reference** (D-KWT6, 2026-09-27):
-  wrong type, no argument, an extra argument and `ATN(1E38)`; zerobas matched
-  every case ([`t6enum_b2.out`](../../evidence/t6enum_b2.out)).
-
-## Where it lives
-
-- `fn_atn` in [basic/math-atn.asm](../../basic/math-atn.asm), with this
-  project's own polynomial, never the reference's.
-- The design notes are in
-  [mathpack.md](../mathpack.md) §3.
-
-## Tests that cover it
-
-- `make math-acceptance` — sixty arguments against the mathematically true
-  value, each within 2 units, with the cases where zerobas and the VG-8020
-  differ listed.
-- `make kwsweep` — the everyday row (`INT(ATN(1)*1000)`), the error rows for
-  {2, 13}, and the deliberately-broken-build check.
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/ktrans.py`](../../probes/basic/spec/ktrans.py) (the maths region's
+second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the frame of
+[`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
+[`evidence/KTR_run1.out`](../../evidence/KTR_run1.out) (2026-11-24, all groups; zerobas's side on that day's build). The
+argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
+recorded before the call. Each case is evaluated twice: `R=ATN(N)`, with `R` a double whose 8 bytes are recorded,
+and `Q=USR(ATN(N))`, where `USR` is the probe's own 18-byte routine (POKEd above `CLEAR`'s limit) that copies
+`VALTYP` and `DAC` -- `ATN`'s result unconverted, by the convention [USR.md](USR.md) documents -- into the probe's
+memory, so the result's TYPE and its own bytes are seen. Before every case `R` holds -12345 and the type cell 255, so
+an error cannot read as a result; an apparatus row per argument (`R=N`, `Q=USR(N)`) must give back the argument's own
+type and bytes on both machines, or the loader refuses the run.
+- **[KTR TI ATN *n*]** (integers), **[KTR TS1 / TS2 ATN *n*]** (singles), **[KTR TD1 / TD2 ATN *n*]** (doubles),
+  *n* the `DATA` text. Integers: 0, 1, -1, 2, -2, 3, -3, 4, 5, -5, 7, 10, -10, 20, -20, 50, -50, 100, -100, 145, 146, -147, -148, -149, -150, -200, -297, -298, 1000, -1000, 12345, 32767, -32768. Singles: 0, -0, 1E-64, -1E-64, 1E-20, 1E-10, -1E-10, 1E-6, -1E-6, .001, -.001, .01, .1, -.1, .2, .25, .5, -.5, .693147, .7, .75, .9, .999999, 1, -1, 1.00001, 1.5, -1.5, 2, -2, 2.5, -2.5, 2.71828, 3, 5, 10, -10, 20, -20, 50, -50, 99, 100, -100, 145.062, 145.063, -147.3, -147.4, -149.66, -149.67, -297.03, -297.04, -1000, 1000, 12345.6, 99999.9, .785398, -.785398, 1.0472, .523599, 1.5708, -1.5708, 1.57079, 3.14159, -3.14159, 3.1416, 4.71239, 6.28318, 6.28319, 7, 10.5, 100.5, 1E5, 123456, 1E6, -1E6, 1E10, 1E12, 1E13, 5E13, 7E13, 1E14, 1E20, 1E38, -1E38, 9.99999E62, -9.99999E62, 1.23456E-5, 3.33333, .333333, -.333333, 4, 8, 16, 64, .0625, 1E30, -1E30, 1E-30, 1E-63, 1.73205, .57735, -.57735, -40000, -65535, -65536, -99999, -1E5, -999999. Doubles:
+  0, -0, 1D-64, -1D-64, 1D-14, -1D-14, 1D-10, 1D-7, .001, -.001, .1, -.1, .5, -.5, .69314718055995, 1.0000000000001, .99999999999999, 1, -1, 2, -2, 2.302585092994, 2.718281828459, 2.7182818284590, 10, -10, 1.2345678901234, -1.2345678901234, 12.345678901234, 50, -50, 100, -100, 145.06286, 145.0628, 145.063, -147.3, -147.4, -149.668, -149.67, -297.033, -297.04, -1000, 1000, 1D10, 1D20, 1D-20, 9.9999999999999D62, -9.9999999999999D62, 32767.9, 123456789.01234, .78539816339745, -.78539816339745, .78539816339744, 1.0471975511966, .5235987755983, 1.5707963267949, -1.5707963267949, 1.5707963267948, 3.1415926535898, -3.1415926535898, 3.1415926535897, 4.7123889803847, 6.2831853071796, -6.2831853071796, 12.566370614359, 1000, -1000, 1D10, -1D10, 1D11, 1D12, 1D13, 7D13, 1D14, 1D38, 1.7320508075689, .57735026918963, -.57735026918963, 1D-5, -1D-5, .12345678901234, -.12345678901234, 1234.5678901234, 31415.926535898, 100, 3.3333333333333, 1D30, -1D30, 1D-30.
+- **[KTR FX *i*]**: a fixed statement, `S$` = `"12"`; the list, with what each one separates, is `FX` in the probe:
+  a string literal or variable as the argument, the result assigned to `R$`, `1/0`, no argument, an extra one, no
+  `)`, no parenthesis; the literals `2.5`, `-2.5`, `7`, `7%`, `2.5!`, `2.5#`, `&H8000`, `-32768`, `-0`, `1/4`;
+  spaces; `ATN(ATN(.5))`; and a single `N!` assigned 1 whose exponent byte is then POKEd to 0 or `&H80`
+  (digit bytes `10 00 00`).
+- **[KTR TS3 ATN *n*]** (singles) and **[KTR TD3 ATN *n*]** (doubles), added by the goldfish pass to separate rival rules the first run could not tell apart: the angles where p has 13 integer digits, ties in p, p just below and above 1E-64, EXP's edges and its huge-negative threshold. Singles: 6E12, 7E12, -7E12, 9E12, 1.1E13, -1.1E13, 1.2E13, 1.3E13, -1.3E13, 1.5E13, -1.5E13, 1.7E13, 3E13, 6.3E13, 1.75, 2.75, 7.5, -7.5, 9.5, 13.5, 5E-64, -5E-64, 6E-64, 6.28318E-64, 6.28319E-64, -6.28319E-64, 7E-64, -65536.5, -65537, -70000, -80000, -90000, -99990, -99998, -75000, -75450, -75451, -75452, -75453, -76000, -75460, -75500, -75600, -75700, -75800, -75900. Doubles: -147.36, -147.365, -147.3654, -147.3655, -147.36544595, -147.36544596, -147.366, 145.06286085, 145.06286086, 145.0628609, 145.06287, 145.0629, 1.1D13, -1.1D13, 1.3D13, 1.5D13, 6.2831D-64, 6.2832D-64.
+- **[KTR FY *i*]**: fixed statements that USE a non-canonical result (SIN(0), COS(7E13), TAN(1E13), EXP(-147.4), ATN of the single `80 10 00 00`) -- in `STR$` (PRINT's number format; its length and first bytes are recorded), `=0`, `<0`, `+1`, `*1E10`, negated, assigned to a single `Z!` and an integer `Z%` (read back through `USR`) -- and the non-canonical single `00 12 34 56` / `80 12 34 56` as the argument; `FY` in the probe.

@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`AUTO` puts the machine in line-entry mode: it prints a line number, you type
-the rest of the line and press RETURN, and it prints the next number. CTRL+STOP
-ends it. zerobas behaves like the Philips VG-8020 in every case we have
-measured.
+`AUTO` puts the machine in line-entry mode: it prints a line number, you type the rest of the line and press RETURN, and
+it prints the next number. CTRL+STOP ends it.
 
 ## Syntax
 
@@ -69,8 +67,7 @@ LIST
 
 This example is not run by the example checker, because `AUTO` waits for
 typed lines and only CTRL+STOP ends it. Every rule it shows — the start and
-step, the `*` on an existing line, the replaced line, CTRL+STOP — is measured
-on both reference machines and on zerobas by `make editverb-acceptance` (the
+step, the `*` on an existing line, the replaced line, CTRL+STOP — is measured and on zerobas by `make editverb-acceptance` (the
 `aut-` rows), and the three forms by `make kwsweep`. The exact screen around
 the break is compared, step by step, by a typed session
 (`make sessions-acceptance`, [S1_editor](../../probes/sessions/S1_editor.ses)),
@@ -80,54 +77,17 @@ which ends an `AUTO` with CTRL+C.
 
 None known.
 
-The full set of errors `AUTO` can raise has not been measured on the reference.
-
-Not yet measured on the reference: backspacing over the prompt's digits, and
-what happens when a line typed during `AUTO` is itself an error (zerobas ends
-the `AUTO` session).
-
 ## Related concepts
 
 - [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 - [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
 
-## What we found, and how
-
-- **Leaving `AUTO` printed an `Ok`** (fixed 2026-11-06, D-AUTOOK; found by the
-  first typed session). On the VG-8020 a CTRL+STOP or CTRL+C at an `AUTO`
-  prompt just opens a fresh line; zerobas printed `Ok` there. The rule had been
-  measured and written down, but the existing test read the screen from the
-  `LIST` typed afterwards, and the extra `Ok` sat above it. The session, which
-  compares the whole screen after every typed line, saw it on its first run.
-
-- **`AUTO` used to be a `Syntax error`.** It got its token on 2026-08-01
-  (D-KWGAP4) and its statement on 2026-08-06 (D-EDITVERB).
-- **"It cannot be measured" turned out to be wrong** (D-EDITVERB). `AUTO` had
-  been filed as untestable against the reference because it waits for typing.
-  The test rig can type lines into it, and it can press CTRL+STOP as a key
-  combination, so `AUTO` was measured on both references before it was built
-  ([editverb-msx1-characterization.md](../editverb-msx1-characterization.md)).
-- **`AUTO ,7` starts at 0, not 10** — the opposite of `RENUM ,,5`, measured
-  rather than copied from the sibling verb.
-- **One `AUTO` row once broke twenty-one others.** Because `AUTO` leaves the
-  machine in line-entry mode, the keyword sweep's first `AUTO` row swallowed
-  the input of the rows that followed it. Each `AUTO` row now gets a fresh
-  machine of its own, which is what let all three forms get rows (2026-09-17,
-  D-KWAUTO).
-
-## Where it lives
+## In zerobas
 
 - `ex_auto` in [basic/auto.asm](../../basic/auto.asm) reads the start and the step and sets `AUTFLG` ($F6AA), `AUTLIN` ($F6AB)
   and `AUTINC` ($F6AD), as MS-BASIC does. The line numbers are read by `prg_num` in
   [basic/linerange.asm](../../basic/linerange.asm), which `LIST`, `DELETE` and `RENUM` use too.
 - While `AUTFLG` is set the prompt shows a number before it reads
   a line: `auto_num` in [basic/program.asm](../../basic/program.asm).
-- The design notes are in [spec-basic-editverb.md](../spec-basic-editverb.md).
 
-## Tests that cover it
-
-- `make editverb-acceptance` — the `aut-` rows: defaults, start, increment,
-  `AUTO ,7`, the `*`, an empty entry, the `:` tail and CTRL+STOP.
-- `make kwsweep` — one row per form (the first prompt, and the second prompt
-  for the increment) and the increment-0 error row.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make editverb-acceptance kwsweep kwram`.

@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`STR$(n)` returns the text `PRINT` would show for `n`, without the space
-`PRINT` puts after a number. Its inverse is [`VAL`](VAL.md):
-`VAL(STR$(1.5))` is 1.5. zerobas behaves exactly like the Philips VG-8020 for
-every case we have measured, errors included.
+`STR$(n)` returns the text `PRINT` would show for `n`, without the space `PRINT` puts after a number. Its inverse is
+[`VAL`](VAL.md): `VAL(STR$(1.5))` is 1.5.
 
 ## Syntax
 
@@ -42,8 +40,7 @@ One argument, always.
   for a double (`STR$(1#/3)` is `" .33333333333333"`).
 - **Only the stored bytes count.** A single whose exponent byte is 0 is
   `" 0"` whatever its digit bytes; with the sign bit set as well (byte `&H80`)
-  it is not a zero: `&H80 &H10 0 0` is written `"-1E-65"` (on both machines;
-  only a `POKE` makes such a number).
+  it is not a zero: `&H80 &H10 0 0` is written `"-1E-65"` (only a `POKE` makes such a number).
 - **A string argument** (`STR$("A")`) is `Type mismatch` (error 13).
 - **No argument, or two** (`STR$()`, `STR$(1,1)`), is `Syntax error`
   (error 2).
@@ -60,9 +57,6 @@ One argument, always.
 | `STR$("A")` | error 13, `Type mismatch` |
 | `STR$()`, `STR$(1,1)` | error 2, `Syntax error` |
 | `STR$(5)` with string space full | error 14, `Out of string space` |
-
-The errors measured are {2, 13, 14}, plus the argument's own (`STR$(1/0)`:
-11), the same on both machines.
 
 ## Example
 
@@ -85,62 +79,44 @@ RUN
 Error 13
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_str_s.out`](../../evidence/kwdoc_str_s.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_str_s.out)).
 
 ## Differences from the reference
 
 None known.
 
-`STR$` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 3 checks of `STR$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 3 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Numbers](../concepts/numbers.md) — integers, single and double precision
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-24) — 147 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`knum.py`](../../probes/basic/spec/knum.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 4 measured, 1 moved to open.
+`fn_strd` in [basic/str-engine.asm](../../basic/str-engine.asm). The text comes
+from `num_text` in [basic/numtext.asm](../../basic/numtext.asm), the routine
+`PRINT` uses.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make string-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/str_s_rules.py`](../../probes/basic/spec/str_s_rules.py), model in
-[`knum_model.py`](../../probes/basic/spec/knum_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Direct mode: every case ran inside a program.
+- An argument's own error was measured with one kind (`1/0`, error 11).
+- Error 16 (`String formula too complex`): one `STR$` call does not reach it; a deep string expression around it is not measured.
+- Whether STR$ of a single ever writes a 7th digit: every single measured holds at most 6 stored digits.
 
-**Evidence.** One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
-third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
--12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
-variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
-its first 24 bytes and the sum of all its bytes; a numeric result as its variable's own 8 bytes (a double), compared
-byte for byte. A numeric argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that
-variable's own bytes are recorded before the call: the rules work from the exact value the function was given, not
-from the `DATA` text.
-- **[KNM SN *t* *n*]**: `R$=STR$(N%)`, `STR$(N!)` or `STR$(N#)` for *t* = I, S, D, with *n* the `DATA` text. Integers: 0, 1, -1, 5, -34, 9, 10, 99, 100, 255, 32767, -32767, -32768. Singles: 0, 1, -1, .5, -.5, 1.5, -1.5, 10, 100, 1000, 10000, 32767, 32768, 65535, 99999, 100000, 999999, 1000000, 1100000, 1200000, 1234567, 123456, 12345.6, 1234.56, .123456, .0123456, .00123456, .1, .01, .02, .012, .001, .0012, .0001, 1E-5, 1.5E-5, -1E-5, -.01, -.001, 1E-10, 1E5, 1E6, 1E7, -1E6, -999999, 1E10, 1.5E10, 1E37, 1E62, 9.99999E62, 1E-62, 1E-63, 1E-64, 1E-65, 1E13, 1E14, 1.5E13, 1.23456E13, 1.23456E14, -1E13, -1E14, .0099, .00999999, 99999.9, 1E9. Doubles: 0, 1, -1, .5, 1.5, -1.5, 32768, -32769, 1234567, 1234567.8, 1E6, 1E7, 12345678901234, 99999999999999, 100000000000000, 123456789012345, 1E13, 1E14, 1E15, 1E16, -12345678901234, .1, .01, .001, .0012345678901234, .012345678901234, .12345678901234, .33333333333333, 1.2345678901234, 1D-5, -1D-5, 1D-10, 1D62, 1D-64, 9.9999999999999D62, 123456.7, 1234567890.12, 1.5D13, 1.2345678901234D13, .0099, 1D-2, 9.9999999999999D-3, 12345678901.234, -1D14. Both sides of the full / exponent boundary at .01 and 10^14 in both types, 6 and 14 significant digits, a stored digit count below the type's, and the ends of the exponent range.
-- **[KNM FX *i*]**: a fixed statement, `S$` = `"12345"`, `T$` = `"6.5"` (both in string space); the list, with what
-  each one separates, is `FX` in the probe. Added by goldfish pass 1: KNM FX 90 / 91, an assigned `N!` whose
-  exponent byte is then POKEd to 0 / `&H80` (digit bytes `10 00 00`); KNM FX 92, `STR$(1#/3)`; KNM FX 93, `STR$(5)`
-  after line 400 has filled string space with `W$()` until `FRE("")` is 0.
+## How it was measured
 
-**Controls** ([`knum_controls.py`](../../probes/basic/spec/knum_controls.py)): PRINT's trailing space kept is FALSE on all 122 matrix cases; no leading space for a non-negative number on 102; numbers written in full only up to a single's 6 digits on 26; written in full down to .001 on 10; `D` as a double's exponent letter on 16 of the 44 doubles. An exponent byte of 0 written as its digits (`" 1E-65"`) is FALSE on both of R-STR-ZERO's non-canonical cases; byte `&H80` taken as a zero on KNM FX 91; `STR$` succeeding with string space full on KNM FX 93.
+> **Spec:** DRAFT 1 (2026-11-24)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/str_s_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/str_s_rules.py --write` -->
@@ -165,43 +141,20 @@ from the `DATA` text.
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Direct mode: every case ran inside a program.
-- [A] An argument's own error was measured with one kind (`1/0`, error 11); that any error of the argument wins is assumed.
-- [A] Which work-area cells the call writes (the RAM-usage rung, [`kwram_full.out`](../../evidence/kwram_full.out)).
-- [A] Non-canonical bytes in a double argument, and in a single other than the two measured (exponent byte 0 or `&H80` with digit bytes `10 00 00`): non-BCD digit nibbles, `&H80` with zero digit bytes.
-- [A] Error 16 (`String formula too complex`): one `STR$` call does not reach it; a deep string expression around it is not measured.
-- [A] Whether STR$ of a single ever writes a 7th digit: every single measured holds at most 6 stored digits.
-
-## What we found, and how
-
-- **`STR$` handled only whole numbers** (fixed 2026-08-30, D-STRFLT). Any
-  other number was silently cut to an integer: `STR$(1.5)` gave 1, and
-  `STR$(.5)` and `STR$(1E9)` gave 0. `PRINT`'s own number formatter was
-  already right, so the fix was to reuse it rather than write a second one:
-  [spec-basic-strflt.md](../spec-basic-strflt.md). The gap had been found the
-  day before by D-VAL, which measured `VAL` and `STR$` together:
-  [spec-basic-val.md](../spec-basic-val.md).
-- **The trailing space was invisible to the tests.** The usual test prints
-  `"[";STR$(x);"]"` and the screen reader strips spaces, so `" 1.5"` and
-  `"1.5 "` look the same there. The rule is pinned two other ways: a fence
-  (`"<"+STR$(1.5)+">"` must read `< 1.5>`) and the length (4, 2 and 11 for
-  `1.5`, `0` and `1E9`). A deliberately broken build that kept `PRINT`'s
-  trailing space moved exactly those rows and no others.
-
-## Where it lives
-
-`fn_strd` in [basic/str-engine.asm](../../basic/str-engine.asm). The text comes
-from `num_text` in [basic/numtext.asm](../../basic/numtext.asm), the routine
-`PRINT` uses.
-
-## Tests that cover it
-
-- `make string-acceptance` — `STR$(42)`, `STR$(-3)` and `STR$` inside
-  concatenations.
-- `make kwsweep` — the everyday row and the error rows for {2, 13}.
-- `make kwram` — the RAM-usage comparison.
-- The fraction, size and space rows are in
-  [`evidence/strflt_probe.py`](../../evidence/strflt_probe.py), which no
-  `make` target runs.
+One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
+third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
+machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
+day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+-12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
+variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
+its first 24 bytes and the sum of all its bytes; a numeric result as its variable's own 8 bytes (a double), compared
+byte for byte. A numeric argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that
+variable's own bytes are recorded before the call: the rules work from the exact value the function was given, not
+from the `DATA` text.
+- **[KNM SN *t* *n*]**: `R$=STR$(N%)`, `STR$(N!)` or `STR$(N#)` for *t* = I, S, D, with *n* the `DATA` text. Integers: 0, 1, -1, 5, -34, 9, 10, 99, 100, 255, 32767, -32767, -32768. Singles: 0, 1, -1, .5, -.5, 1.5, -1.5, 10, 100, 1000, 10000, 32767, 32768, 65535, 99999, 100000, 999999, 1000000, 1100000, 1200000, 1234567, 123456, 12345.6, 1234.56, .123456, .0123456, .00123456, .1, .01, .02, .012, .001, .0012, .0001, 1E-5, 1.5E-5, -1E-5, -.01, -.001, 1E-10, 1E5, 1E6, 1E7, -1E6, -999999, 1E10, 1.5E10, 1E37, 1E62, 9.99999E62, 1E-62, 1E-63, 1E-64, 1E-65, 1E13, 1E14, 1.5E13, 1.23456E13, 1.23456E14, -1E13, -1E14, .0099, .00999999, 99999.9, 1E9. Doubles: 0, 1, -1, .5, 1.5, -1.5, 32768, -32769, 1234567, 1234567.8, 1E6, 1E7, 12345678901234, 99999999999999, 100000000000000, 123456789012345, 1E13, 1E14, 1E15, 1E16, -12345678901234, .1, .01, .001, .0012345678901234, .012345678901234, .12345678901234, .33333333333333, 1.2345678901234, 1D-5, -1D-5, 1D-10, 1D62, 1D-64, 9.9999999999999D62, 123456.7, 1234567890.12, 1.5D13, 1.2345678901234D13, .0099, 1D-2, 9.9999999999999D-3, 12345678901.234, -1D14. Both sides of the full / exponent boundary at .01 and 10^14 in both types, 6 and 14 significant digits, a stored digit count below the type's, and the ends of the exponent range.
+- **[KNM FX *i*]**: a fixed statement, `S$` = `"12345"`, `T$` = `"6.5"` (both in string space); the list, with what
+  each one separates, is `FX` in the probe. Added by goldfish pass 1: KNM FX 90 / 91, an assigned `N!` whose
+  exponent byte is then POKEd to 0 / `&H80` (digit bytes `10 00 00`); KNM FX 92, `STR$(1#/3)`; KNM FX 93, `STR$(5)`
+  after line 400 has filled string space with `W$()` until `FRE("")` is 0.

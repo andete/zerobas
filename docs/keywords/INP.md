@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`INP(port)` reads one byte from a Z80 I/O port and returns it, 0 to 255. It is
-the reading half of [`OUT`](OUT.md); [`WAIT`](WAIT.md) reads a port in a loop.
-zerobas performs a plain port read, and checks its argument exactly as the
-Philips VG-8020 does.
+`INP(port)` reads one byte from a Z80 I/O port and returns it, 0 to 255. It is the reading half of [`OUT`](OUT.md);
+[`WAIT`](WAIT.md) reads a port in a loop.
 
 ## Syntax
 
@@ -26,13 +24,10 @@ One argument, always.
 ## Details
 
 - **The port number goes through the address rule** (−32768 to 65535, as for
-  [`PEEK`](PEEK.md)). So `INP(256)` and `INP(-1)` are accepted on both
-  machines; past the range is `Overflow` (error 6).
+  [`PEEK`](PEEK.md)). So `INP(256)` and `INP(-1)` are accepted; past the range is `Overflow` (error 6).
 - **A string argument** (`INP("A")`) is `Type mismatch` (error 13).
 - **No argument, or two** (`INP()`, `INP(1,2)`) is `Syntax error` (error 2).
-- **What a port returns is the hardware's business.** Ports that both
-  machines have read the same: `INP(&HA8)`, the primary slot register, reads
-  240 on both. A port the two machines wire differently is not compared.
+- **What a port returns is the hardware's business.** 
 - **Reading the sound chip (PSG):** select a register with `OUT &HA0,r`, then
   `INP(&HA2)` returns its contents. See *Differences* for why the example
   below waits for a clock tick first.
@@ -44,8 +39,6 @@ One argument, always.
 | `INP("A")` | error 13, `Type mismatch` |
 | `INP()`, `INP(1,2)` | error 2, `Syntax error` |
 | `INP(99999)` | error 6, `Overflow` |
-
-Both machines raise the same errors here.
 
 ## Example
 
@@ -66,45 +59,19 @@ Error 13
 Error 2
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_inp.out`](../../evidence/kwdoc_inp.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_inp.out)).
 
 ## Differences from the reference
 
-**A PSG read can be overtaken by the interrupt on the VG-8020, and not here.**
-The VG-8020's 50 Hz interrupt service selects PSG register 14 (the joystick
-port) to scan the joystick. If that interrupt lands between a program's
-`OUT &HA0,r` and its `INP(&HA2)`, the program reads register 14 instead of r:
-a sweep row that had just written 123 to register 0 read 191 (`$BF`, the idle
-joystick port) once. zerobas's interrupt leaves the register select alone.
-Lines 10–20 of the example wait for a clock tick so that the select and the
-read land well inside one frame on both machines. This was recorded on
-2026-09-24 (D-PSGLATCH) and deliberately not filed as work: matching it would
-mean reproducing a race.
+**Reading a register of the sound chip can go wrong on the VG-8020, and not here.** Its interrupt selects register 14, the joystick port. When it comes between a
+program's `OUT &HA0,r` and its `INP(&HA2)`, the program reads register 14. The interrupt of zerobas leaves the choice of register alone. A program that waits for a
+tick of `TIME` first, as the example does, is safe on both.
 
-An `INP` takes the same amount of free memory on both machines.
-
-## What we found, and how
-
-- **The test could not see the value** (D-KWBATCH3). INP's only row
-  was `INP(&HA8)>0`, which any wrong non-zero byte passes. A second row writes
-  a known byte into the PSG and reads it back.
-- **That read-back agreed by luck** (found and fixed 2026-09-24,
-  D-PSGLATCH). Every row that selected a PSG register and read it back was
-  racing the reference's interrupt, as described above. All eleven such rows
-  now wait for a clock tick first.
-
-## Where it lives
+## In zerobas
 
 `fn_inp` in [basic/expr.asm](../../basic/expr.asm). The argument in its brackets is worked out by `ev_f_ff` in [basic/expr.asm](../../basic/expr.asm),
 as for every function of one argument.
 The address check is `fac_to_int_addr` in [basic/float-arith.asm](../../basic/float-arith.asm),
 shared with [`PEEK`](PEEK.md).
 
-## Tests that cover it
-
-- `make intarg-acceptance` — the argument range.
-- `make kwsweep` — the slot-register row, the PSG read-back row, and the error
-  rows for {2, 13}.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make intarg-acceptance kwsweep kwram`.

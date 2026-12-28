@@ -10,10 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`ERL` is the line number on which the most recent error happened. An
-`ON ERROR GOTO` handler uses it, with [`ERR`](ERR.md), to tell one error from
-another. zerobas behaves exactly like the Philips VG-8020 for every case we
-have measured.
+`ERL` is the line number on which the most recent error happened. An `ON ERROR GOTO` handler uses it, with
+[`ERR`](ERR.md), to tell one error from another.
 
 ## Syntax
 
@@ -28,8 +26,8 @@ No argument and no parentheses, like `ERR`.
 - **It is the line that was running when the error happened** — the same
   number an untrapped error's message shows after `in`. It survives the stop:
   `PRINT ERL` typed at the prompt afterwards still shows it.
-- **It is a single-precision number**, as a line number can be above 32767
-  ([evidence/frestack_probe.out](../../evidence/frestack_probe.out)); `ERR` is an integer.
+- **It is a single-precision number**, as a line number can be above 32767; `ERR` is an integer.
+- **An error in a `DATA` item** gives the line of the `DATA`, not of the [`READ`](READ.md).
 - **[`RESUME`](RESUME.md) does not change it.** `ERR` goes back to 0, `ERL`
   keeps the failing line until the next error.
 - **An error typed at the prompt has no line**: `ERL` is then 65535. The same
@@ -60,9 +58,7 @@ Error 5 in 20
 Error 8 in 30
 ```
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_erl.out`](../../evidence/kwdoc_erl.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_erl.out)).
 
 The handler lets the error on line 20 pass, but uses `ERL` to jump past
 line 40 after the bad `GOTO` on line 30.
@@ -73,45 +69,30 @@ None known.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same. All 2 checks of `ERL` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+The same: 2 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts
 
 - [Errors](../concepts/errors.md) — codes, messages and `ON ERROR`
 
-## The specification
+## In zerobas
 
-> **Spec:** DRAFT 1 (2026-11-25) — 2 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kerr.py`](../../probes/basic/spec/kerr.py), with ERROR's, ERR's, ERL's and RESUME's
-> cases together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish
-> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 0 more cases); not yet
-> re-reviewed ([the keyword plan](spec-plan.md)).
+`ev_f_erlfn` in [basic/expr.asm](../../basic/expr.asm) returns the line that `record_errline` in [basic/interp.asm](../../basic/interp.asm) stored.
 
-Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
-(`zerobas_MSX1_EU`).
+The tests are `make error-trap-acceptance onerr0-acceptance kwsweep kwram`.
 
-**How to read the rules below.** Every rule is a sentence AND a check
-([`probes/basic/spec/erl_rules.py`](../../probes/basic/spec/erl_rules.py), loader in
-[`kerr_model.py`](../../probes/basic/spec/kerr_model.py), run by
-[`tools/spec_rules.py`](../../tools/spec_rules.py); [docs/spec-method.md](../spec-method.md) §3a,
-[the keyword plan](spec-plan.md)) over the measured cases it names.
-- **reference:** ✓ means the check holds on EVERY case it selects of the VG-8020's run.
-- **zerobas:** the cases where zerobas fails it, which are its differences.
+## Not measured
 
-The tables are generated from the checks, so a sentence here cannot say more than the data does.
+- Errors inside a GOSUB or a FOR in the handler, ERR / ERL after RUN and CLEAR, an error trap
+  (ON KEY ...) firing inside an error handler.
 
-**Evidence.** One probe, [`probes/basic/spec/kerr.py`](../../probes/basic/spec/kerr.py). A probe that records into RAM
-catches every error with ON ERROR / RESUME NEXT -- the keywords under test -- so this one reads the SCREEN, as
-[`kstop.py`](../../probes/basic/spec/kstop.py) does: each case starts with `NEW` and `CLS`, types a short program and
-the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
-ONE interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen, every prompt
-included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON, 2026-11-25).
-- **[KER FX *i*]** (ERL), the lines typed after NEW / CLS:
-  16: `PRINT 1/0` / `PRINT ERR;ERL`
-  17: `10 X=1/0` / `RUN` / `PRINT 1/0` / `PRINT ERR;ERL`
+## How it was measured
 
-**Controls** ([`kerr_controls.py`](../../probes/basic/spec/kerr_controls.py)): each changes ONE law of the interpreter and runs over the reference's cases; every rule has at least one of its own: “an error typed at the prompt leaves ERL 0” is FALSE on 2 of the 2 cases R-ERL-LINE selects (e.g. KER FX 16).
+> **Spec:** DRAFT 1 (2026-11-25)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/basic/spec/erl_rules.py -- do not edit; `python3 tools/spec_rules.py probes/basic/spec/erl_rules.py --write` -->
@@ -126,42 +107,14 @@ included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON,
 
 <!-- RULES END -->
 
-## Open (not measured)
+### The runs
 
-- [A] Errors inside a GOSUB or a FOR in the handler, ERR / ERL after RUN and CLEAR, an error trap
-  (ON KEY ...) firing inside an error handler.
-
-## What we found, and how
-
-- **`ERL` arrived with error trapping on 2026-07-19**, together with the rule
-  that `RESUME` keeps it:
-  [spec-basic-error-handling.md](../spec-basic-error-handling.md).
-- **`No RESUME` named the wrong line** in its first write-up: the handler's
-  line instead of the last line that ran (corrected before it shipped,
-  2026-07-31, D-ERR21). The program it had been measured on ended on the
-  handler's line, so the two answers could not be told apart:
-  [spec-basic-err21-no-resume.md](../spec-basic-err21-no-resume.md).
-- **A line refused by the editor left `ERL` stale** (fixed 2026-08-30,
-  D-ERLENTRY): `ERL` kept whatever the last run had left, where both
-  references read 65535. Ten older test rows had been carrying this as a
-  second, unnoticed difference: [spec-basic-erlentry.md](../spec-basic-erlentry.md).
-- **The test rows read `ERR` and `ERL` together** (2026-09-14, D-KWBREADTH),
-  so "the right error" and "an error on the right line" are checked
-  separately.
-
-## Where it lives
-
-`ev_f_erlfn` in [basic/expr.asm](../../basic/expr.asm) returns the line that
-`record_errline` in [basic/interp.asm](../../basic/interp.asm) stored. It is
-returned as an unsigned number, so 65535 prints as 65535 rather than −1. The
-editor's case is `dl_direct` in
-[basic/program.asm](../../basic/program.asm).
-
-## Tests that cover it
-
-- `make error-trap-acceptance` — `ERL` inside handlers, after `RESUME`, and
-  for `No RESUME`.
-- `make onerr0-acceptance` — `ERL` after each way a handler can end.
-- `make kwsweep` — the everyday row (reads 10, the failing line) and the error
-  row `A=ERL 1` (2).
-- `make kwram` — the RAM-usage comparison.
+One probe, [`probes/basic/spec/kerr.py`](../../probes/basic/spec/kerr.py). A probe that records into RAM
+catches every error with ON ERROR / RESUME NEXT -- the keywords under test -- so this one reads the SCREEN, as
+[`kstop.py`](../../probes/basic/spec/kstop.py) does: each case starts with `NEW` and `CLS`, types a short program and
+the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
+ONE interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen, every prompt
+included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON, 2026-11-25).
+- **[KER FX *i*]** (ERL), the lines typed after NEW / CLS:
+  16: `PRINT 1/0` / `PRINT ERR;ERL`
+  17: `10 X=1/0` / `RUN` / `PRINT 1/0` / `PRINT ERR;ERL`

@@ -10,10 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`MOTOR ON` and `MOTOR OFF` switch the relay that drives the cassette
-recorder's motor; a bare `MOTOR` flips it.
-zerobas behaves like the Philips VG-8020 in every case we have measured,
-errors included.
+`MOTOR ON` and `MOTOR OFF` switch the relay that drives the cassette recorder's motor; a bare `MOTOR` flips it.
 
 ## Syntax
 
@@ -30,10 +27,7 @@ MOTOR [ON|OFF]
   other statements that take `ON`/`OFF`/`STOP` — `MOTOR STOP`.
 - **The rest of the line runs**: `MOTOR ON:A=INP(&HAA) AND 16` works.
 - **The motor line can be read back.** It is bit 4 of port `&HAA`:
-  `INP(&HAA) AND 16` is 16 with the motor off and 0 with it on, on both
-  machines. The machine starts with the motor off. The other bits of that
-  port differ between the two machines and have nothing to do with `MOTOR`,
-  so only bit 4 is compared.
+  `INP(&HAA) AND 16` is 16 with the motor off and 0 with it on. The machine starts with the motor off.
 
 | you write | the motor bit then reads |
 |---|---|
@@ -42,8 +36,6 @@ MOTOR [ON|OFF]
 | `MOTOR` from off | 0 |
 | `MOTOR:MOTOR` from off | 16 |
 | `MOTOR ON:MOTOR` | 16 |
-
-The error set the tier sweep checks is {2}, the same on both machines.
 
 ## Example
 
@@ -65,15 +57,13 @@ Error 2
 Line 30's bare `MOTOR` finds the motor off and starts it; line 40 stops it
 again.
 
-Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_motor.out`](../../evidence/kwdoc_motor.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_motor.out)).
 
 ## Differences from the reference
 
 None known.
 
-`MOTOR` takes the same amount of free memory on both machines.
+It takes as much memory as on the original machine.
 
 ## On a turbo R
 
@@ -84,31 +74,8 @@ A turbo R has no cassette port: `MOTOR` is a `Syntax error` there, on the FS-A1G
 
 - [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 
-## What we found, and how
+## In zerobas
 
-- **`MOTOR` arrived on 2026-07-27**, with `LOCATE`, `SWAP`, `TRON` and
-  `TROFF`, after its forms were measured on the VG-8020 first
-  ([spec-basic-missing-class.md](../spec-basic-missing-class.md) §3.5). The
-  measurement is where `MOTOR STOP` being an error came from; zerobas's shared
-  `ON`/`OFF`/`STOP` reader accepts `STOP` for every other statement, so
-  `MOTOR` turns it away itself.
-- **The first tests could not see the motor.** They checked only that each
-  form was accepted, which a `MOTOR` that did nothing would also pass. Reading
-  the relay back through port `&HAA` from BASIC, on both machines, turned
-  them into real checks; a do-nothing `MOTOR` fails six of the eight.
-- **The sweep row printed a constant** until 2026-09-15 (D-KWMOTOR); it now
-  reads the motor bit for each of the three forms.
+`ex_motor` in [basic/program.asm](../../basic/program.asm) calls the BIOS entry `STMOTR`.
 
-## Where it lives
-
-`ex_motor` in [basic/cload.asm](../../basic/cload.asm) reads the form with
-the shared `onoff_decode` in [basic/program.asm](../../basic/program.asm) and
-calls the BIOS entry `STMOTR`, which `stmotr` in
-[tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm) provides.
-
-## Tests that cover it
-
-- `make missing-acceptance` — the accepted forms, every `Syntax error` form,
-  and the motor bit read back after each form, against the VG-8020.
-- `make kwsweep` — one motor-bit row per form, and the error rows for {2}.
-- `make kwram` — the RAM-usage comparison.
+The tests are `make missing-acceptance kwsweep kwram`.
