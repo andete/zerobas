@@ -1,4 +1,4 @@
-- [ ] **D-RECHOLE — A never-written random record reads the CF-3300's stale sector buffer; here it blanks**
+- [x] **D-RECHOLE — A never-written random record reads the CF-3300's stale sector buffer; here it blanks**
       (Found 2026-11-07 by typed session S14_diskbin.)
       🎚️ TIER 6 — what an undefined read returns.
       🤖 **AUTONOMOUS** — measured; read the buffer's provenance before deciding.
@@ -20,3 +20,5 @@
       🧭 **JOOST 2026-12-08:** a divergence nobody has ruled on follows the rule (closest to the reference,
       efficiently), so chase the reference's buffer: start with the cases a program can see (the last sector
       the buffer held), price each, and file the rest with its price.
+      ✅ **CLOSED 2026-12-28**: zerobas answers the same as five original machines after nine different uses of the disk, an unused one included
+        ([`unwritten_probe.out`](../../evidence/unwritten_probe.out), `make seqpos-acceptance`): its data buffer is used as theirs is.

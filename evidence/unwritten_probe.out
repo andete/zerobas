@@ -1,0 +1,10 @@
+# command: python3 evidence/unwritten_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX
+T=1 ??3   nothing
+T=2 KK3   the first sector of a file read
+T=3 KK3   800 bytes of a file read
+T=4 LL3   a text file of 600 bytes written
+T=5 MM3   one of 100 bytes written
+T=6 MLL3  the same file's records 1 to 3 and 200 written
+T=7 LLL3  a text file of 600 bytes written and still open
+T=8 KKK3  the same file's records 1 to 64 and 66 written
+T=9 MM3   BSAVE of 1024 bytes
