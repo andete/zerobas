@@ -92,8 +92,7 @@ def main():
     # starting `DIFF ` as one more DIVERGING ROW, so a summary in that shape
     # inflates the count -- and with a colon it matches NOTHING and the sweep
     # reads the probe's pinned rows as no longer diverging. Fourth, fifth and
-    # sixth instances of a class that had already bitten three times;
-    # `rowshape-check` enforces it now (D-MARKERWORD).
+    # sixth instances of a class that had already bitten three times.
     print(f"\n{len(diff)}/{len(CASES)} rows diverging"
           + ("  " + " ".join(diff) if diff else ""))
     print("READ u.cat AS A COUNT: 0 = never evaluated (a lower-priority arm "

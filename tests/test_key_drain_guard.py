@@ -47,9 +47,7 @@ def check(label, got, want):
 
 
 # THE WRITE FORMAT IS NOT THIS FILE'S TO RESTATE (D-INJSINK,
-# docs/spec-probe-injsink.md §3.2). Spelling the injector's own vocabulary out
-# here is what made `make injector-check` classify this test as an injector;
-# naming the predicate its owner publishes is the non-evasive close. R4 below
+# docs/spec-probe-injsink.md §3.2): the predicate is its owner's. R4 below
 # still knifes the predicate, so moving it did not move the judgement.
 writes = omsx_repl.tcl_writes
 

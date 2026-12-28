@@ -1,5 +1,7 @@
 # D-ROWSHAPE — one row GRAMMAR on every exit path
 
+> The static check this page describes was dropped on 2026-12-28. The rule it states is advice now.
+
 **Status:** ✅ CLOSED 2026-08-07. Spec written before implementation; §11 is as-built.
 **Base:** `fca8799` (D-CASSAVE), branch `main`.
 **Subject:** the probe-side half of the D-CASOPEN residual in

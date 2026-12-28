@@ -5,7 +5,7 @@
       body **undelimited**: no `repr()`, so a value containing a space cannot be
       recovered from the line by any parser, whatever the layout. It is
       therefore **out of the row-grammar contract by definition, not by
-      exemption**, and `make rowshape-check` does not watch it.
+      exemption**.
       Its `return 2` block prints `    {k:9} {n} chars` — a *probe-defect* table
       (keywords whose direct-mode exec line exceeds one screen row), not its
       readings — so a runner holding a `kwsweep` baseline sees **zero** rows

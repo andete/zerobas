@@ -711,9 +711,7 @@ def main() -> int:
 
     # Floor the denominator: an emptied row set would print a clean 0/0
     # and exit 0.
-    # The refusal path prints report rows deliberately:
-    # `check_report_shape.py` only checks a probe's grammar when it
-    # prints report rows on the exit-2 path and on another one.
+    # The refusal path prints report rows deliberately, in the grammar of probe_report.
     W0 = max((len(l) for l in labels), default=12)
     bad = None
     # An empty selection is a refusal, not a crash: `--only nosuchrow`

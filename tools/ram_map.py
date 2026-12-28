@@ -3,8 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """RAM map: where is the BASIC workspace actually free?
 
-A free-space figure in a comment is a reading, and RAM figures have no gate
-(`make wall-assertion-check` polices ROM claims only), so the map is walked,
+A free-space figure in a comment is an old reading, so the map is walked,
 never read. `basic/sysvars.inc` once advertised 376 B spare below the disk WBUF
 wall at $E560 when ten bytes were free.
 

@@ -1,5 +1,7 @@
 # D-LASTINJ — the last injector copy, and the suite nobody priced
 
+> The static check this page describes was dropped on 2026-12-28. The rule it states is advice now.
+
 Apparatus slice. **Touches no `basic/`, no `sub/`, no `disk/`, no `tape/` source**
 — one probe file, one new checker, one new Makefile target, and one long
 standing-corpus run — so no sign-off gate applies. Written up as a slice anyway,

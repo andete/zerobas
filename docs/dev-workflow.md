@@ -267,7 +267,7 @@ landed defect, not advice.
 * ✅ **AND SINCE D-ROWSHAPE (2026-08-07) YOU DO NOT HAVE TO WRITE THAT PARSER.**
   `docs/spec-probe-rowshape.md` closed the probe-side half: the five probes that
   print report rows on more than one exit path now print **one grammar** on all
-  of them, gated statically by `make rowshape-check`, and the parser ships:
+  of them, and the parser ships:
 
   ```python
   sys.path.insert(0, "probes/lib")
@@ -283,7 +283,7 @@ landed defect, not advice.
   reading a **count** the probe states, instead of by guessing a layout. Use it;
   a hand-rolled row regex is how both faults above were re-derived.
   ⚠️ **Only 5 probes are in that contract** (the ones with rows on an exit-2 path
-  *and* another path — `make rowshape-check LIST=1` prints the walk). For any
+  *and* another path). For any
   other probe you are still on your own, and every rule above still applies.
 * **A failed build ABORTS rather than scoring** — a knife scored against a stale
   ROM reads as a CUT.

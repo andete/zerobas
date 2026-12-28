@@ -344,8 +344,7 @@ DEFERRED: dict[str, str] = {
     # and sharing the bound through C brought the arm itself from 12 B to 11.
     # ⚠️ So the lesson kept from the old note is the one that was right:
     # A DEFERRAL RESTING ON A PRICE IS A DEFERRAL RESTING ON A WALL READING, and
-    # `make wall-assertion-check` polices TODO.md, not a probe. Nothing here
-    # would have said this became affordable. Read the live figure with
+    # nothing here would have said this became affordable. Read the live figure with
     # `make basic-reloc`.
 }
 

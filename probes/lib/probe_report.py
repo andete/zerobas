@@ -17,7 +17,7 @@ it was defeated by the report's SHAPE rather than by its content:
 ⚠️ NEITHER FAULT CAN BE SEEN BY A GREEN RUN. A probe's failure-formatting branch
 only ever executes under a knife, so four probes carried this for months while
 every acceptance gate passed. That is the whole reason the rules below are
-mechanised here and gated statically by tools/check_report_shape.py, instead of
+mechanised here, instead of
 being written down again in docs/dev-workflow.md and re-derived one runner at a
 time.
 

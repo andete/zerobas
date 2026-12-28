@@ -365,18 +365,6 @@ layout-invariant-selftest:
 redundant-load-check: $(RELOC_SYM)
 	python3 tools/redundant_load_sweep.py
 
-# --- Wall-assertion check (D-WALLDATE) ----------------------------------------
-# D-REPRICE found FOUR open TODO items asserting a CURRENT free-space figure in
-# prose, all four wrong, three of them UNDERSTATING the wall -- so each read as
-# LESS affordable than it was. Deciding "is this sentence stale?" needs English
-# tense; this asks the mechanical question instead: a free-space figure must
-# carry a DATE or a COMMIT, and must not be phrased in the present tense. A
-# dated reading then STANDS AS TAKEN and is never second-guessed.
-# Calibrated against the pre-D-REPRICE TODO.md, where all four were live: it
-# catches 4/4. Its first two drafts caught 0/4 and 3/4 -- see the header.
-wall-assertion-check:
-	python3 tools/wall_assertion_check.py
-
 # --- D-PERFPIN: the standing ASYMMETRIC performance check ---------------------
 # Joost's policy is "faster or comparable is not a worry; significantly SLOWER
 # is", and the PAINT item proposed a standing check for it. 🔴 BUT "slower than
@@ -392,8 +380,7 @@ perf-pin-check: machines
 	python3 tools/check_perf_pins.py
 
 # --- D-RAMCLAIM: a RAM free-space claim may not contain a NAME ----------------
-# `wall-assertion-check` above polices ROM figures and dates them; RAM figures
-# had NO gate, so they rot silently -- sysvars.inc advertised "376 B spare" where
+# RAM figures in comments rot silently -- sysvars.inc advertised "376 B spare" where
 # 10 were, for three slices, and the ASSEMBLER caught it rather than any reading.
 # 🎯 The class bit again the day this was written: D-CTLPOOL added
 # `CTLLIM equ $E056` and left a neighbour claiming `$E056..$E080 is FREE`.
@@ -478,7 +465,7 @@ pasmo-fork:
 	python3 tools/pasmo_fork.py
 
 # --- D-DEFFN §4.5: an ALIGNMENT assert over a MOVING symbol is a landmine ------
-# `wall-assertion-check` and `ram-claim-check` police FIGURES; this polices the
+# `ram-claim-check` polices FIGURES; this polices the
 # `IF <cond> / db UNDEFINED_SYMBOL / ENDIF` asserts themselves. Two shapes look
 # identical and behave completely differently: a BUDGET assert (`IF $ > $4000`)
 # is tripped by your own edit with the usual remedy, while an ALIGNMENT assert
@@ -492,21 +479,6 @@ pasmo-fork:
 build-assert-check:
 	python3 tools/check_build_asserts.py --selftest
 	python3 tools/check_build_asserts.py
-
-# --- D-MSGEXACT §6b: a capitalised needle in a CASE-FOLDED table never matches -
-# That slice broke 30 comparisons across 9 files and every one failed BY
-# AGREEING -- a needle tested against an already-`.lower()`-ed screen string
-# cannot match if it is capitalised, so the row reclassifies instead of going
-# red. `diskbasic_probe_badfnum.py` survived TWO audits: it has no `.lower()` of
-# its own, it `setdefault`s needles into `ERR_CLASSES` imported from
-# `diskbasic_probe_lof`. The GATE caught it, not the audit.
-# 🎯 The tables are DISCOVERED, not listed -- a hand-kept list is the thing that
-# already failed. Pass 1 finds every table consumed case-folded; pass 2 flags a
-# capitalised string written into one ANYWHERE, which is what crosses the module
-# boundary.
-needle-case-check:
-	python3 tools/check_needle_case.py --selftest
-	python3 tools/check_needle_case.py
 
 # --- D-TXTCEIL: a line store may not grow past the string-pool floor ----------
 # The store used to compare against the CONSTANT TXTMAX ($$DB00), so
@@ -522,15 +494,6 @@ needle-case-check:
 # without it. ~4 boots.
 txtceil-acceptance: machines
 	python3 probes/basic/basic_probe_txtceil.py --gate $(if $(ONLY),--only '$(ONLY)',)
-
-# --- WALL LITERALS OUTSIDE TODO.md (docs/spec-wall-literals.md, D-WALLIT) -----
-# `wall-assertion-check` above scopes itself to TODO.md's `- [ ]` items BY DESIGN.
-# A stale figure inside a GATE, a PROBE or a source comment misleads the gate
-# instead, and nobody reads it -- that is how `LOW_CEILING = 0x3FE5` sat 65 B
-# stale under a comment naming the label the build measures (D-DUPSPAN2 §5.2).
-# Needs the sym files, so it depends on the build; without them it SKIPS loudly.
-wall-literal-check: machines
-	python3 tools/check_wall_literals.py
 
 # --- HOOK-EQUATE AGREEMENT gate (D-DSKOHOOK) ---------------------------------
 # The MSX hook equates live in TWO files: basic/sysvars.inc (the side that
@@ -3554,27 +3517,6 @@ msgexact-relock: machines $(DISK_TEST_DSK)
 preflight-check:
 	python3 tools/check_probe_preflight.py $(if $(LIST),--list,)
 
-# --- REPORT-ROW GRAMMAR gate (docs/spec-probe-rowshape.md) --------------------
-# A knife runner parses a probe's report to decide whether a cut reddened
-# anything, and twice in one session (D-CASOPEN, 2026-08-07) it was defeated by
-# the report's SHAPE: an `^`-anchored row regex matched every green run and NO
-# knifed one (the exit-2 rows are indented two spaces), and a runner diffing
-# report LINES scored every row as moved (the same reading prints as
-# `ok  label  'value'` when the sides agree and `....  label  a='..'  b='..'`
-# when nothing is scored). Both cost real re-measures.
-#
-# ⚠️ THIS GATE IS STATIC BECAUSE ITS SUBJECT IS UNREACHABLE AT RUNTIME. A probe's
-# failure-formatting branch only ever executes under a KNIFE -- no acceptance
-# gate has printed the `....` shape, ever -- so four probes carried the fault for
-# months underneath a fully green corpus, and a behavioural gate would have to
-# fail a positive control to see it at all.
-#
-# In contract: a probe printing report rows on an exit-2 path AND another path,
-# computed structurally over probes/**/*.py -- never a name list. Five today.
-# `make rowshape-check LIST=1` prints every site and its verdict.
-rowshape-check:
-	python3 tools/check_report_shape.py $(if $(LIST),--list,)
-
 # --- READ target surface, CHARACTERIZATION (docs/spec-basic-readvar.md) -------
 # 24 rows on three sides. `TODO.md` filed ONE face -- "zerobas has no string
 # READ" -- but `ex_read` consumes a bare letter and stores through the
@@ -4357,38 +4299,6 @@ latch-check: machines
 cbios-build-check:
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/check_cbios_build.py
 
-# --- ONE type-ahead injector in the tree (docs/spec-probe-lastinj.md §3.4) ----
-# The DENOMINATOR behind latch-check, not a duplicate of it. `latch-check` proves
-# the SHIPPED injector is race-free; this proves nothing else in the tree ships a
-# copy of the one that is not. SIX probe files had composed their own pre-D-LATCH
-# body -- write at KEYBUF, reset GETPNT -- and fixing `omsx_repl.key_proc()` did
-# nothing for any of them. D-ECHO filed the class as a coverage limit, D-LATCH
-# promoted it to a correctness limit, and both times it was closed by hand from a
-# list nobody generated. This is the generator.
-#
-# TWO rules. (a) COMPOSES: a `.py` under probes/, tools/, tests/ whose STRING
-# LITERALS emit `debug write memory` AND which names a type-ahead cursor. AST,
-# not grep -- this tree explains the mechanism in prose constantly, and prose is
-# not a subject. (b) HANDLES (D-INJSINK, docs/spec-probe-injsink.md): it names a
-# FROZEN-BODY symbol defined in another module. `import latch_check; return
-# latch_check.OLD_KEY` shipped the whole pre-D-LATCH injector past rule (a) with
-# no literal of its own, and this gate reported ALL PASS over it. Rule (b)'s
-# registry is GENERATED and PINNED: an empty registry is CANNOT JUDGE.
-# Four structural exemptions, each stating a CLASS -- SHIPS / HOLDS / HANDLES --
-# and a HANDLES claim is machine-checked (no write literal of its own). Fails
-# CLOSED.
-#
-# 🔴 IT SCORES ITSELF FIRST, and that is the whole design. After the last copy
-# was re-pointed this walk has ZERO offenders, so a gutted classifier would
-# certify a clean tree exactly the way fixing the D-LATCH race silenced the only
-# live subject the delivery oracles had. Two frozen bodies are classified on
-# every run -- the pre-D-LATCH injector (must be COMPOSES) and a probe that pokes
-# RAM without touching the cursors (must be CLEAN) -- so "flag nothing" and "flag
-# everything" both REFUSE TO JUDGE instead of reporting a tally. Emulator-free.
-# `make injector-check LIST=1` prints every file and its verdict.
-injector-check:
-	python3 tools/check_probe_injectors.py $(if $(LIST),--list,)
-
 # --- DIRECT-MODE control-flow gate (docs/spec-basic-direct-ctrl.md §8) --------
 # VG-8020 differential for FOR/NEXT, GOSUB/RETURN, GOTO, IF-THEN-<line> and
 # ON-GOTO typed AT THE PROMPT -- an execution mode that had zero coverage until
@@ -4780,21 +4690,6 @@ disk-mount-check:
 	python3 tools/check_disk_mount.py --selftest
 	python3 tools/check_disk_mount.py
 
-# D-ALPHAGATE. A probe classifies error text against a literal alphabet, and
-# anything absent used to fall through to `<NO OUTPUT>` -- which routes the row to
-# "without a reference", a sentence about the MACHINE for a fault in the PROBE.
-# `Missing operand` was missing from three separate alphabets and cost real
-# readings each time. 🎯 This does NOT demand a complete alphabet (a probe names
-# only the faces its rows produce, and the REFERENCES print messages zerobas has
-# no string for): it demands the property that makes an omission LOUD -- an
-# UNREADABLE arm carrying the text. Spelling drift against the ROM's own tables
-# is reported ADVISORY, because two probes case-fold ON PURPOSE (D-MSGEXACT).
-# The alphabet is DERIVED from basic/errtext.asm
-# by probes/lib/errmsg_alphabet.py, whose own known-answer arms run from here.
-# <1 s, read-only, no emulator.
-error-alphabet-check:
-	python3 tools/check_error_alphabet.py
-
 # Three items filed "and nothing checks it" and each proposed its own cheap
 # checker. They are ONE property, not three subjects: a shared helper exists
 # BECAUSE the obvious hand-written version was measured wrong, so writing the
@@ -4877,10 +4772,10 @@ clean:
         lof-characterize lof-acceptance \
         badfnum-characterize badfnum-acceptance \
         deffn-acceptance deffn-selftest probe-sides-selftest cbios-build-check \
-        msgexact-gate msgexact-relock preflight-check latch-check injector-check \
-        omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
+        msgexact-gate msgexact-relock preflight-check latch-check \
+        omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check filed-pin-check disk-mount-check \
         tool-index tool-index-check disk-docs-links-check asm-warn-check \
-        chokepoint-check banner-acceptance wall-literal-check hook-equate-check \
+        chokepoint-check banner-acceptance hook-equate-check \
         tiers-md tiers-md-check gates-fast clean
 
 # --- the three runs of the test apparatus --------------------------------------

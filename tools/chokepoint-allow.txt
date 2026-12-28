@@ -34,16 +34,6 @@ READER:evidence/sweep_tranche16.py  one-shot sweep instrument; output is the rec
 READER:evidence/sweep_tranche17.py  one-shot sweep instrument; output is the record
 #
 # --- ROOT: a FROZEN characterization RECORD -----------------------------------
-# 🔴 FOUND BY BREAKING IT. The 2026-08-26 portability sweep rewrote this file's
-# hardcoded REPO along with 23 others -- and `make injector-check` went RED,
-# because this file is one of three FROZEN records pinned by digest in
-# tools/injector-record-allow.txt: "a RECORD's whole claim is that it is FROZEN".
-# It composes the pre-D-LATCH injector body that `make latch-check` row A
-# requires to MANGLE, and it is cited by basic/PROVENANCE.md and
-# docs/spec-basic-input-devices.md as evidence of what the apparatus WAS.
-# Restored to its frozen contents; the portability defect is real and is
-# outranked by the freeze. ⚠️ RETIRE THIS PIN ONLY BY RETIRING THE RECORD.
-# 🎯 A MECHANICAL FIX CAN BE CORRECT BY ITS OWN RULE AND STILL BREAK A DIFFERENT
-# INVARIANT -- no sweep of "hardcoded paths" could have known this, and only the
-# OTHER gate caught it.
-ROOT:evidence/i1_input_char2.py  frozen injector RECORD; contents are pinned by digest elsewhere
+# It composes an earlier injector body that `make latch-check` row A requires to MANGLE, and
+# basic/PROVENANCE.md and docs/spec-basic-input-devices.md cite it as evidence of what the apparatus was.
+ROOT:evidence/i1_input_char2.py  frozen injector RECORD

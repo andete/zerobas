@@ -18,7 +18,8 @@ python3 tools/ship.py -F message.txt FILE...   # commit, push
 python3 tools/ship.py --local [SUITE...]       # after the push: what GitHub can't run, on that commit, in a copy of its own
 ```
 
-`ship.py --local` refuses a suite that is in `ci.yml`.
+`ship.py --local` refuses a suite that is in `ci.yml`. Without names it leaves out the suites marked `hand-over:` in
+`tests/local-suites.txt`: GitHub runs those on zerobas-dos's disk, and `make local` runs them here before a hand-over.
 
 ## The static tier (`tools/run_gates.py`)
 

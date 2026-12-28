@@ -1,7 +1,9 @@
 # D-WALLIT — a wall figure hardcoded outside `TODO.md` is unpoliced by design
 
+> The static check this page describes was dropped on 2026-12-28. The rule it states is advice now.
+
 **2026-08-27.** Closes the open class filed 2026-08-22 by D-DUPSPAN2 §5.2.
-New gate: `make wall-literal-check` ([`tools/check_wall_literals.py`](../tools/check_wall_literals.py)).
+New gate: `make wall-literal-check` (`tools/check_wall_literals.py`).
 
 ## 1. The filed claim, run before it was built on
 
@@ -10,7 +12,7 @@ Both halves check out.
 * [`tools/gen_resident_abi.py low_ceiling`](../tools/gen_resident_abi.py) now reads
   `syms.get("__MEAS_LOW_END", LOW_CEILING_FALLBACK)`. The `0x3FE5` is gone; only
   a `0x4000` page-1 fallback remains, and it is documented as always-fatal.
-* [`tools/wall_assertion_check.py`](../tools/wall_assertion_check.py) states its
+* `tools/wall_assertion_check.py` states its
   scope in the docstring — "only `- [ ]` items in TODO.md" — so the class
   genuinely has no gate outside that file.
 

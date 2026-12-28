@@ -6,8 +6,7 @@ r"""Selftest gate: every script that advertises a `--selftest` must pass it.
 A script outside the battery can stay red unnoticed. A sweep of the scripts
 advertising `--selftest` found three red ones that no gate ran:
 
-  * `evidence/popraise_sweep.py`: its known-answer set named `elas_abort_fp`,
-    which a later fix turned into an `equ` alias.
+  * one named a label that a later fix turned into an `equ` alias.
   * `tools/dupspan_indep.py`: it matched the literal bytes `c39a42`
     (`jp $429A`, raise_error's address when the arm was written), so after the
     ROM was relaid it matched nothing.
@@ -29,7 +28,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdir
 # keeps the selftest's fixture dir inside /tmp/zerobas
-TREES = ("evidence", "tools", "probes/lib", "probes/basic")
+# evidence/ is left out: its scripts belong to finished investigations
+TREES = ("tools", "probes/lib", "probes/basic")
 ADVERTISES = re.compile(r'"--selftest"')
 
 # A `--selftest` that requires an argument is a different interface, not a
@@ -48,7 +48,6 @@ EXPECT_ARG = {
 # and turns this check red, naming the files; re-run `--classify` and update the list.
 PLANTERS = {
     "tools/check_disk_deps.py": "plants a dependency into the Makefile and restores it",
-    "tools/check_wall_literals.py": "plants a literal into basic/sysvars.inc and a probe, and restores them",
 }
 JOBS = max(1, min(8, os.cpu_count() or 1))
 

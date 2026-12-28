@@ -46,7 +46,7 @@ import omsx_repl                                             # noqa: E402
 
 def _sym(name):
     # READ, never copied: hand copies went stale on D-RAMSHIFT (+$0B00) and again on
-    # D-STRSCRBUF's one-page shift (2026-10-14); wall-literal-check rule A caught both.
+    # D-STRSCRBUF's one-page shift (2026-10-14).
     import re as _re
     _repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     for ln in open(os.path.join(_repo, "build", "basic-reloc.sym")):

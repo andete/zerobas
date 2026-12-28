@@ -96,6 +96,9 @@ check(M.manual_suites("# c\nx-acceptance  # why\n\ny-check\n") == {"x-acceptance
       "manual_suites reads name and reason")
 check(M.policed_targets("a-acceptance:\n\tx\nb-acceptance: c\nd-check:\n\ty\n.PHONY: e-check\n") == {"a-acceptance", "d-check"},
       "policed_targets takes the targets that have a recipe")
+check([x[0] for x in M.after_a_push([("a", ["a"], "why"), ("b", ["b"], "hand-over: why")])] == ["a"],
+      "a hand-over suite is left out after a push")
+check(0 < len(M.after_a_push(M.local_suites())) < len(M.local_suites()), "the real list has suites of both kinds")
 real = M.list_problems()
 check(not real, "the real lists are sound" + (": " + "; ".join(real) if real else ""))
 realm = M.membership_problems()

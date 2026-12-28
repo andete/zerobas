@@ -272,5 +272,5 @@ believing it.
   is touched for another reason, never in a sweep.
 - **Name every outcome** ([X-AN-UNNAMED-OUTCOME-READS-AS-NO](../todo/done/X-AN-UNNAMED-OUTCOME-READS-AS-NO.md)): a
   readout gives an unmodelled result a self-describing sentinel (`<UNREADABLE: …>` with the screen text), never a
-  bucket that reads as "nothing"; `make error-alphabet-check` enforces it for error-alphabet classifiers. Existing
+  bucket that reads as "nothing". Existing
   sentinels convert when touched, never in a sweep.

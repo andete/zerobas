@@ -7,7 +7,7 @@
 🔴 THIS EXISTS BECAUSE THE CODE IT TESTS ONLY RUNS WHEN SOMETHING IS ALREADY
 WRONG. A missing-capture diagnosis is a failure-formatting branch: no healthy
 run ever executes it, so it can rot for months while every gate stays green --
-the same reason `tools/check_report_shape.py` exists for the report grammar.
+the same reason the report grammar has one home, probes/lib/probe_report.py.
 
 ⛔ NOT IN `make gates`, AND IT CANNOT BE. Two of its cases SIGKILL/SIGTERM
 `openmsx` by name, which in a parallel battery would hit a neighbour. It refuses

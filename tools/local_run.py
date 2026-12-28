@@ -103,6 +103,11 @@ def local_suites(text: str | None = None) -> list[tuple[str, list[str], str]]:
     return out
 
 
+def after_a_push(suites) -> list:
+    """The suites of a run after a push: without those whose reason starts with `hand-over:`."""
+    return [x for x in suites if not x[2].startswith("hand-over:")]
+
+
 def makefile_targets(text: str | None = None) -> set[str]:
     if text is None:
         with open(os.path.join(ROOT, "Makefile"), encoding="utf-8") as fh:
@@ -337,6 +342,8 @@ def plan(a) -> dict:
     if unknown:
         sys.exit(f"local run: --only names no suite of ci.yml or tests/local-suites.txt: {' '.join(unknown)}")
     pick = (lambda n: n in only) if only else (lambda n: True)
+    if a.suites and not only:
+        local = after_a_push(local)
     why = ("named" if only else "asked for" if a.verify else
            "" if a.suites else verify_due(verify_state(), openmsx_build(), time.time()))
     p = {"ci": [n for n in ci if pick(n)] if why and not a.suites else [], "verify_why": why,
@@ -407,7 +414,7 @@ def main() -> int:
     ap.add_argument("--no-knives", action="store_true")
     ap.add_argument("--no-sweeps", action="store_true")
     ap.add_argument("--no-static", action="store_true", help="leave out the static checks")
-    ap.add_argument("--suites", action="store_true", help="only the suites of tests/local-suites.txt")
+    ap.add_argument("--suites", action="store_true", help="only the suites of tests/local-suites.txt that a push needs")
     ap.add_argument("--verify", action="store_true", help="compare every recorded answer with the real machine, due or not")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and stop")
     ap.add_argument("--jobs", type=int, default=4)

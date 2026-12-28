@@ -1,5 +1,7 @@
 # D-INJSINK — emitted or matched against, and the hole the false positive was hiding
 
+> The static check this page describes was dropped on 2026-12-28. The rule it states is advice now.
+
 Apparatus slice. **Touches no `basic/`, no `sub/`, no `disk/`, no `tape/` source**
 — one checker, one library helper, one host test — so no sign-off gate applies.
 Written up as a slice anyway, with predicted RED/GREEN sets fixed at exact values

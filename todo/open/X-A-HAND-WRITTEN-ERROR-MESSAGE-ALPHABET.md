@@ -54,7 +54,7 @@
       cut of the advisory printed all 58** — an advisory that loud is one nobody
       reads, which is the same instrument failure by another route
       [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
-      🔒 `make error-alphabet-check` keeps both halves: RED on a classifier with
+      🔒 `error-alphabet-check` kept both halves until it was dropped on 2026-12-28: RED on a classifier with
       no UNREADABLE arm (6 arms, two of which are the shape that was broken),
       ADVISORY on spelling. 💰 0 ROM bytes.
       ⚠️ **NOT DONE: the 12 existing classifiers still each own their own list.**

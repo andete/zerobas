@@ -8,6 +8,8 @@
 
 # D-INJJUDGE — the split literal, judged; and the tree the gate never walked
 
+> The static check this page describes was dropped on 2026-12-28. The rule it states is advice now.
+
 Apparatus slice. **Touches no `basic/`, no `sub/`, no `disk/`, no `tape/` source**
 — one checker and its documentation — so no ROM sign-off gate applies. It is
 nevertheless proved ROM-neutral by hash (§4).

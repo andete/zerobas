@@ -175,7 +175,7 @@ def main():
                   f"{'CF-3300' if ref is None else 'zerobas'}")
             return 2
         show(title, slots, ref, zb)
-    print(f"\n{len(DIFFS)} rows diverging  " + " ".join(DIFFS))   # not `DIFF:` -- rowshape-check
+    print(f"\n{len(DIFFS)} rows diverging  " + " ".join(DIFFS))   # not `DIFF:`, which a row starts with
     return 1 if DIFFS else 0
 
 

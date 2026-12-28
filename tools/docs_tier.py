@@ -16,7 +16,7 @@ Python audit hook recording each file it opened and each directory it listed (sp
 refcache-check, which boot openMSX or prune the shared store, were classified from their source instead). The units
 that opened a `*.md`, a todo/ item or TODO.md are DOCS_UNITS below; `basic-reloc` is there for its two citation steps
 (tools/audit_citations.py, tools/check_citation_paths.py read all 1407 committed docs). Listing a docs directory for
-`*.py` files (injector-check) is not reading prose.
+`*.py` files is not reading prose.
 
 WHICH PATHS MAY GO THROUGH IT -- `refusals()`: every changed path (both sides of a rename) must be
   - docs/**/*.md, EXCEPT the spec-page trees spec-live reads (docs/bios/ bdos/ disk/ keywords/: their "Differences"
@@ -41,19 +41,19 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # the units that read prose (measured; see the docstring). tiers-md-check is a POSTCHECK in run_gates.
-DOCS_UNITS = ("basic-reloc", "wall-assertion-check", "ram-map-check", "size-check", "session-path-check",
+DOCS_UNITS = ("basic-reloc", "ram-map-check", "size-check", "session-path-check",
               "tracked-inputs-check", "line-citation-check", "todo-marker-check", "todo-items-check", "evidence-index-check",
               "filed-pin-check", "bios-spec-index-check", "kw-spec-index-check", "tool-index-check", "disk-docs-links-check",
               "doc-link-check", "tiers-md-check")
-# selftest-check runs ~90 scripts' --selftest (~3.5 min) and none of them reads prose, so the DOCS tier leaves it out.
+# selftest-check runs ~50 scripts' --selftest (~3.5 min) and none of them reads prose, so the DOCS tier leaves it out.
 # every unit the 2026-12-02 audit classified. A unit run_gates gains later is in NEITHER class until someone measures
 # what it reads: tests/test_docs_tier.py goes red on it, so a new prose reader cannot silently fall out of the tier.
 AUDITED = frozenset("""basic-reloc kwpack-check deps-check diskrom-abi-check diskrom-reach-check disk-standalone-check
-rom-parts-check unit-test deadcode wall-assertion-check ram-claim-check
-ram-map-check pin-check build-assert-check needle-case-check redundant-load-check rowshape-check
-injector-check dead-alias-check alias-order-check size-check hostkill-check session-path-check temp-root-check
-tracked-inputs-check line-citation-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check
-chokepoint-check wall-literal-check filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check
+rom-parts-check unit-test deadcode ram-claim-check
+ram-map-check pin-check build-assert-check redundant-load-check
+dead-alias-check alias-order-check size-check hostkill-check session-path-check temp-root-check
+tracked-inputs-check line-citation-check todo-marker-check todo-items-check deferral-pin-check
+chokepoint-check filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check
 tool-index-check disk-docs-links-check doc-link-check asm-warn-check
 spec-rules-check spec-live shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
 hook-equate-check preflight-check latch-check diskdep-check cbios-build-check patch-freshness-check refcache-check

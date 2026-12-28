@@ -1616,7 +1616,7 @@ point into it are checked by `make todo-citation-check`.
 - [x] ✅ **~~AN ITEM THAT STATES THE WALL INLINE GOES STALE SILENTLY~~ — GATED
       2026-08-19 (D-WALLDATE), `make wall-assertion-check`, 0 ROM bytes.**
       [`docs/spec-basic-walldate.md`](spec-basic-walldate.md),
-      [`tools/wall_assertion_check.py`](../tools/wall_assertion_check.py). The rule
+      `tools/wall_assertion_check.py`. The rule
       is mechanical because the stale/not-stale question is not: **a free-space
       figure must carry a DATE or a COMMIT, and must not be in the present
       tense.** A dated reading then STANDS AS TAKEN and is never second-guessed.

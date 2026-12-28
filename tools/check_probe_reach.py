@@ -6,8 +6,7 @@ r"""probe-reach-check — which probes does no `make` target ever run?
 WHY THIS EXISTS. D-WALLIT (docs/spec-wall-literals.md §3.1) found
 `basic_probe_cas_verbs.py` failing two cases "for an unknown number of months":
 it returns an honest `rc=1`, it is documented in README.md, and **nothing ever
-ran it**. `wall-literal-check` covers the CAUSE of that particular break; this
-covers the SHAPE. A probe outside every battery fails silently for any reason.
+ran it**. A probe outside every battery fails silently for any reason.
 
 🔴 THREE STATES, NOT TWO, AND THE MIDDLE ONE IS WHY A NAIVE COUNT LIES:
   * INVOKED   -- a `make` recipe runs it by path.

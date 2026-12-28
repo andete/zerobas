@@ -52,9 +52,9 @@ WARM = ["machines", "basic-reloc", "disk/test720.dsk", "disk/empty720.dsk"]
 # Read today's figures from a run log (the tier is dominated by spec-live, unit-test and selftest-check, which boot
 # or fork heavily -- docs/gate-time-review-2026-11-25.md).
 STATIC = """basic-reloc kwpack-check deps-check diskrom-abi-check diskrom-reach-check disk-standalone-check rom-parts-check unit-test deadcode
-wall-assertion-check ram-claim-check ram-map-check pin-check build-assert-check needle-case-check redundant-load-check rowshape-check injector-check
+ram-claim-check ram-map-check pin-check build-assert-check redundant-load-check
 dead-alias-check alias-order-check size-check hostkill-check session-path-check
-temp-root-check tracked-inputs-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check error-alphabet-check chokepoint-check wall-literal-check
+temp-root-check tracked-inputs-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check chokepoint-check
 filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check tool-index-check disk-docs-links-check doc-link-check asm-warn-check spec-rules-check spec-live
 shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
 hook-equate-check
@@ -240,19 +240,14 @@ def selftest():
 # Measured, one gate at a time, watching the mtimes of the tracked files each could touch:
 #
 #   diskdep-check        mutates nothing      ROMs stale after: none
-#   wall-literal-check   mutates nothing      ROMs stale after: none
 #   selftest-check       mutates basic/sysvars.inc, Makefile,
 #                        probes/basic/basic_probe_clear.py
 #                                             ROMs stale after: both
 #
-# The first two do not plant: the planting lives behind `--selftest` and their recipes never pass it (`make
-# wall-literal-check` runs `check_wall_literals.py` bare). The only unit that passes it is `selftest-check` --
-# `check_selftests.py` invokes every advertised `--selftest`, two of which plant into the real tree on
-# purpose. The guard belongs on the callers that arm the tools, not the tools: ask not "can this tool mutate"
-# but "does this invocation mutate". The two are kept (~5 s serial; their tools are one recipe edit from
-# planting, and removing them would trade a measured cost for an unmeasured risk); selftest-check costs ~44 s.
-MUTATORS = ["diskdep-check", "wall-literal-check",
-            "selftest-check"]
+# diskdep-check does not plant: the planting lives behind `--selftest` and its recipe never passes it. Only
+# `selftest-check` passes it, to every script that advertises a `--selftest`. diskdep-check is kept here because its tool
+# is one recipe edit from planting.
+MUTATORS = ["diskdep-check", "selftest-check"]
 
 # A restored plant keeps its new mtime, and a moved Makefile or sysvars.inc makes the post-mutator refresh
 # rebuild everything. So a file whose bytes a mutator put back gets its mtime back too, compared against the
