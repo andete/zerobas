@@ -36,7 +36,7 @@ A disk whose first FAT sector cannot be read: the reference raises 69 (Disk I/O 
 
 ## Evidence
 
-[the DSKI$ page, with its measurements](https://github.com/andete/zerobas/blob/28ad84546cd7/docs/keywords/DSKI$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
+[the DSKI$ page, with its measurements](https://github.com/andete/zerobas/blob/a9d28d1adcbe/docs/keywords/DSKI$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
 
 ## Not yet measured
 

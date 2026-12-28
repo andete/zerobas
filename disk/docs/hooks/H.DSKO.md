@@ -31,7 +31,7 @@ The buffer is the one [DSKI$](H.DSKI.md) reads into (the word at $F351). It writ
 
 ## Evidence
 
-[the DSKO$ page, with its measurements](https://github.com/andete/zerobas/blob/28ad84546cd7/docs/keywords/DSKO$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
+[the DSKO$ page, with its measurements](https://github.com/andete/zerobas/blob/a9d28d1adcbe/docs/keywords/DSKO$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
 
 ## Not yet measured
 
