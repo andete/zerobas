@@ -16,9 +16,6 @@
 k47b2_body:
                 call    fcb_ix              ; selects the FCB's drive (mnt_if may mount)
                 push    de                  ; save the FCB ptr (RR write-back, IY return)
-                push    hl
-                call    fcb_rs              ; DE = the record size (FCB+14..15, 0 -> 128)
-                pop     hl
                 call    k47b2_init
                 ; position from the FCB
                 ; No re-mount, re-find or per-byte skip: the CF-3300 keeps a running cluster in the FCB (published layout, read
@@ -29,7 +26,7 @@ k47b2_body:
                 ; mounted only when it has never been read.
                 call    dev_seek            ; Cy = 1 -> nothing to deliver (CON: typed lines)
                 ld      a, 1
-                call    nc, k47b2_xfer
+                call    nc, k47b2_xfer_fcb
                 ld      e, a                ; E = the 0/1 result (A is clobbered by the 24-bit add)
                 ; RR (FCB+33..35, untouched during the call) += the delivered count, 24 bits; a count of 0 leaves RR unchanged (§3.2
                 ; step 9). The entry FCB ptr is popped into IY: the IY-return contract (§5.4/§8.50), and iy+33..35 addressing.
@@ -48,19 +45,25 @@ k47b2_body:
 ; record of 128 bytes through the loop below. Out: A = 0, Cy = 0.
 bsr_have:
                 ld      hl, 1
-                ld      de, RECSIZE
                 call    k47b2_init
-; k47b2_xfer -- the transfer loop, for k47b2_init's cells and a position (BDOS_BYTESLEFT, RDBLK_BUFPOS, FAT_CURCLUS).
+                ld      de, RECSIZE
+                jr      k47b2_xfer
+; k47b2_xfer_fcb -- the transfer loop with the record size of the FCB at IX (+14..15, 0 -> 128).
+; k47b2_xfer -- DE = the record size; for k47b2_init's cells and a position (BDOS_BYTESLEFT, RDBLK_BUFPOS, FAT_CURCLUS).
 ; Out: A = 0 every record delivered / 1 the end came first; RDBLK_DONE = the count.
+k47b2_xfer_fcb:
+                call    fcb_rs              ; (Cy = 0)
 k47b2_xfer:
+                push    de                  ; [the record size] until the loop ends
                 ; A partial record (>= 1 byte already copied) is recovered by comparing RDBLK_CNT (bytes still owed) against
-                ; BLK_RS: CNT < RECSIZE iff a byte already landed, so no flag cell is needed.
+                ; the record size: CNT < RECSIZE iff a byte already landed, so no flag cell is needed.
 k47b2_xfer_rec:                             ; no `or a`: CF = 0 on both entries
                 ld      hl, (RDBLK_DONE)    ; (fall-through after `jr c, k47b2_eof`; recdone
                 ld      de, (RDBLK_REQ)     ; via `jr z` after `or l`)
                 sbc     hl, de
                 jr      z, k47b2_ok         ; all requested records delivered -> A=0
-                ld      hl, (BLK_RS)
+                pop     hl
+                push    hl
                 ld      (RDBLK_CNT), hl     ; bytes still to copy for this record
 k47b2_xfer_byteloop:
                 ld      hl, (RDBLK_CNT)
@@ -87,7 +90,8 @@ k47b2_xfer_eofcheck:
                 ; EOF or chain end, treated alike. A partial record (CNT < RECSIZE: a byte already copied) is zero-padded and counted
                 ; as any record; a clean boundary (CNT == RECSIZE, no bytes copied) is EOF, uncounted.
                 ld      hl, (RDBLK_CNT)
-                ld      de, (BLK_RS)
+                pop     de
+                push    de                  ; the record size
                 or      a
                 sbc     hl, de
                 jr      z, k47b2_eof        ; clean boundary -> EOF, uncounted
@@ -108,9 +112,11 @@ k47b2_xfer_recdone:
                 ld      (RDBLK_DONE), hl
                 jr      k47b2_xfer_rec
 k47b2_ok:
+                pop     de
                 xor     a                   ; A = $00: all requested records delivered
                 ret
 k47b2_eof:
+                pop     de
                 ld      a, 1                ; A = $01: EOF first
                 ret
 
@@ -138,7 +144,10 @@ k47b2_run:
                 ld      b, a
 kr_lim:
                 call    kr_avail            ; n <= BYTESLEFT, n <= 512 - RDBLK_BUFPOS
-                ld      hl, (BLK_RS)
+                pop     de
+                pop     hl                  ; the record size, under this routine's return
+                push    hl
+                push    de
                 dec     hl
                 ld      a, h
                 or      l                   ; Z: RS = 1; Cy = 0

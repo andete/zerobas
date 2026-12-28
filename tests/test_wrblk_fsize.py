@@ -111,7 +111,7 @@ def run():
     # === wrblk_mul_rr_rs: 24-bit RR * 16-bit RS -> 32-bit WRBLK_MULACC =========
     def mul_case(rr, rs):
         m.poke(FCB + 33, struct.pack("<I", rr)[:3])
-        m.poke_w(m.addr("BLK_RS"), rs)
+        m.poke_w(FCB + 14, rs)
         m.call("wrblk_mul_rr_rs", ix=FCB)
         got = struct.unpack("<I", m.peek(m.addr("WRBLK_MULACC"), 4))[0]
         want = (rr * rs) & 0xFFFFFFFF

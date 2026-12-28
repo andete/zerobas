@@ -456,7 +456,6 @@ BSV_VERB        equ     $F5B7   ; bit 7 = BSAVE, else BLOAD (1 B), in BUF
 ; Evidence: evidence/copyslow_overlay_plan.md.
 WRBLK_REC       equ     $F2F4   ; the 24-bit BYTE offset of the next write (3 bytes)
 WRBLK_RECSEC    equ     $F2DC   ; wrblk_seek's sector-in-cluster (1 B)
-BLK_RS          equ     $F2CD   ; resolved record size (FCB+14..15, 0 -> 128) of a block read or write (word)
 WRBLK_CNT       equ     $F2DE   ; BYTES still to write this call (word, counts down to 0)
 WRBLK_REQ       equ     $F2E8   ; the ORIGINAL requested count (word; WRBLK returns HL = requested,
                                 ; not actual)

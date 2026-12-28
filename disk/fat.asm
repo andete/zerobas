@@ -113,11 +113,10 @@ rr_add_bc:
                 adc     a, 0
                 ld      (ix+35), a
                 ret
-; k47b2_init -- the transfer loop's cells: HL = the records asked for, DE = the record size, the DTA from DOS_DTAPTR,
-; none delivered yet.
+; k47b2_init -- the transfer loop's cells: HL = the records asked for, the DTA from DOS_DTAPTR, none delivered yet.
+; Clobbers HL.
 k47b2_init:
                 ld      (RDBLK_REQ), hl
-                ld      (BLK_RS), de
                 ld      hl, (DOS_DTAPTR)
                 ld      (RDBLK_DST), hl
                 ld      hl, 0

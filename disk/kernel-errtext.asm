@@ -766,7 +766,7 @@ ci_cache:
                 ret
 
 ; k47b2_seek -- RDBLK's positioning.
-;   in:  IX = the FCB, BLK_RS resolved
+;   in:  IX = the FCB
 ;   out: Cy = 1 nothing to deliver (unreadable disk, or RR x RS past the end);
 ;        Cy = 0 positioned -- BDOS_BYTESLEFT, FAT_CURCLUS/FAT_CLUSSEC,
 ;        RDBLK_BUFPOS primed, FCB +28..31 := the cluster holding O and its index

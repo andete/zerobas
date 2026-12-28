@@ -68,7 +68,7 @@ agree on every cell of ours below. The FS-A1GT has the MSX-DOS 2 kernel, with a 
 | Ours | What | On the five |
 |---|---|---|
 | `$F2C4` | the first byte of what is left to read | written by the calls that look for a name |
-| `$F2C5`-`$F2C7`, `$F2CD`-`$F2CE` | what is left to read, the record size of a block call | written by none of these calls; in Disk BASIC only by `NAME` ([diskbasic_cells_ref.out](diskbasic_cells_ref.out)) |
+| `$F2C5`-`$F2C7` | what is left to read | written by none of these calls; in Disk BASIC only by `NAME` ([diskbasic_cells_ref.out](diskbasic_cells_ref.out)) |
 | `$F2DC` | the sector in the cluster | written by the calls that look for a name |
 | `$F2DE`-`$F2E1`, `$F2E6`-`$F2E7` | a block write: what is left to write, the cluster before, the clusters to keep; a block read: the records delivered, the bytes left in the record, the place in the sector | written by every read and write of a file |
 

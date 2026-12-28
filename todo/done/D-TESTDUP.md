@@ -1,4 +1,4 @@
-- [ ] **D-TESTDUP — the test code: one launcher, programs from disk, no scripts that nothing runs**
+- [x] **D-TESTDUP — the test code: one launcher, programs from disk, no scripts that nothing runs**
       🎚️ TIER 5 — our own tools: no user sees a difference.
       🤖 **AUTONOMOUS** — the removal list goes to Joost first.
       Joost 2026-12-28: "maybe it is a good point to step back and reduce the amount of duplicate test code?", and on the plan: "yes. One thing to keep in
@@ -62,3 +62,6 @@
          `biosl_run`: 0.45 s of processor time went to starting it for each of 98 MSX2 probes (Python, `git`, `make` for each machine). It takes several probes now,
          and `msx2stage_acceptance` gives it four at a time: 73 -> 66 s for a sixth of them, the same answers. What is left is the probes' own work, and in
          `screensweep` too: 4,378 statements, already a third of what it was.
+      ✅ **CLOSED 2026-12-28**: the shared launchers are in use and GitHub is green with them, on the older openMSX there too. That one once stopped halfway through `devcart`; the launcher
+         reports how openMSX ended and runs the missing sessions again, each with its own start. It has not happened since, so the cause is not known. A script that still starts openMSX
+         itself moves when it is changed for another reason.
