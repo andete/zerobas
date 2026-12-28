@@ -224,6 +224,14 @@ str_target_parse:
 ; VALTYP 4. A disk ROM's LOF / LOC (the NMS 1200's) builds a file's size through it (CALBAS).
 ; Measured on the reference: evidence/AE_nmscalbas_ref.out. IX and ARG are kept, as there: the NMS 1200 calls it
 ; twice with one IX (CALBAS's address), and its LOF keeps a product in ARG between the two.
+; PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    39
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $46FF - $, $00
 ms_uhl_ent:                                 ; $46FF
                 jp      uhl_sng             ; (basic/float-arith.asm)

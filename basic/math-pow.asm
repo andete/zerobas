@@ -30,8 +30,8 @@ fpw_whole:
                 ld      c,0
                 call    domain_convert_core
                 jr      c,fpw_frac
+                ld      (TEMP8),de          ; the whole exponent, where the references have it
                 ld      a,d
-                ld      (MATH_J),a
                 rla
                 call    c,neg_de
                 ld      (MATH_N),de
@@ -61,7 +61,7 @@ fpw_no_mul:
                 db      M_ST+M_A,M_LD+M_T,M_MUL+M_T,M_ST+M_T,M_LD+M_A,0
                 jr      fpw_lp
 fpw_done:
-                ld      a,(MATH_J)
+                ld      a,(TEMP8+1)
                 rla
                 ret     nc
                 ld      a,(DAC)             ; y < 0: 1/x

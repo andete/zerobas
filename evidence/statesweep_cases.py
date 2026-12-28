@@ -10,11 +10,11 @@ SKIP = {
     "working memory of the maths routines":
         "DAC ARG HOLD HOLD2 HOLD8 DECTMP DECTM2 DECCNT FBUFFR FBUFF",
     "working memory while an expression or a name is read: ours keeps the constant and the cursor elsewhere":
-        "CONTXT CONSAV CONTYP CONLO TEMP2 TEMP3 TEMP8 TEMP9 TEMPST DSCTMP DORES ARYTA2",
+        "CONTXT CONSAV CONTYP CONLO TEMP2 TEMP3 TEMPST DSCTMP DORES ARYTA2",
     "after an error the originals name the failed statement until the handler's first one begins, ours the handler's line; CONT and RESUME agree":
         "SAVTXT",
-    "a call of a DEF FN function: ours keeps its block on the stack only":
-        "PRMDRV PRMLN2 PARM2 PRMFLG",
+    "what a DEF FN call left behind, and two bytes of our disk ROM's":
+        "PARM2",
     "text left behind in the line buffers":
         "KBUF BUFMIN BUF L_OP SX SY DX DY NX NY CDUMMY ARG_ LINWRK PATWRK FSTPOS",
     "working memory of a drawing statement":
@@ -41,17 +41,17 @@ SKIP_2P = {
 GROUPS = {
     "vars": (["CLEAR300:DEFSTRS:DIMA(5)"], [
         "REM", "I=1", "I%=2", "I!=1.5", "I#=1.25", "A$=\"AB\"", "B$=A$+\"C\"", "A(3)=7", "DIMB%(3,2)", "ERASEB%", "SWAPI,A(3)", "LETJ=I",
-        "FORI=1TO2", "NEXT", "GOSUB7000", "IFI=1THENJ=2ELSEJ=3", "ONIGOTO{next},{next},{next}", "RESTORE", "READD,D$", "DATA5,XY", "DEFFNA(X)=X*2",
+        "FORI=1TO2", "NEXT", "GOSUB7000", "IFI=1THENJ=2ELSEJ=3", "ONIGOTO{next},{next},{next}", "RESTORE", "READD,D$", "DATA5,XY", "DEFFNB=5", "PRINTFNB", "DEFFNC(X)=5", "PRINTFNC(3)", "DEFFND(X)=I", "PRINTFND(3)", "DEFFNE(X,Y$)=X+LEN(Y$)", "PRINTFNE(3,\"AB\")", "DEFFNA(X)=X*2",
         "PRINTFNA(3)", "DEFINTZ", "DEFSNGZ", "DEFDBLZ", "DEFSTRZ", "MID$(B$,1,1)=\"Z\"", "ERROR5", "ERROR200", "J=1/0", "J=\"A\"", "TRON", "TROFF",
         "DEFUSR=&HC100", "POKE&HC100,201", "J=USR(5)", "K=49408", "DEFUSR=K", "J%=K-49400.5", "SWAPI%,J%", "K=15", "COLORK", "IFKTHENJ=2", "FORI=1TO2STEP.5", "NEXT", "FORI%=1.5TO2", "NEXT",
-        "OUT&HA8,INP(&HA8)", "WAIT&HA8,255", "GOTO{next}", "J=FRE(0)", "CLEAR200,&HD000", "ONERRORGOTO9000"]),
+        "OUT&HA8,INP(&HA8)", "WAIT&HA8,255", "GOTO{next}", "J=FRE(0)", "J=FRE(\"\")", "B$=A$+B$", "J=FRE(\"\")", "CLEAR200,&HD000", "ONERRORGOTO9000"]),
     "funcs": (["CLEAR300:A$=\"HELLO\""], [
         "J=ABS(-3)", "J=ASC(A$)", "J=ATN(1)", "J$=BIN$(5)", "J=CDBL(1)", "J$=CHR$(65)", "J=CINT(3.6)", "J=COS(1)", "J=CSNG(1.23456789)", "J=CSRLIN",
         "J=EXP(1)", "J=FIX(-2.5)", "J=FRE(\"\")", "J$=HEX$(255)", "J$=INKEY$", "J=INP(&HA8)", "J=INSTR(A$,\"L\")", "J=INSTR(3,A$,\"L\")", "J=INT(-2.5)",
         "J$=LEFT$(A$,2)", "J=LEN(A$)", "J=LOG(2)", "J=LPOS(0)", "J$=MID$(A$,2,2)", "J$=OCT$(8)", "J=PAD(0)", "J=PDL(1)", "J=PEEK(&HC000)", "J=POS(0)",
         "J$=RIGHT$(A$,2)", "J=RND(1)", "J=RND(-1)", "J=SGN(-2)", "J=SIN(1)", "J$=SPACE$(3)", "J=SQR(2)", "J=STICK(0)", "J$=STR$(12.5)", "J=STRIG(0)",
         "J$=STRING$(3,\"A\")", "J$=STRING$(3,65)", "J=TAN(1)", "J=TIME", "J=VAL(\"12.5\")", "J=VARPTR(A$)", "J=VPEEK(0)", "J=VDP(1)", "J=BASE(0)", "J=POINT(0,0)",
-        "J=3*4+2^3", "J=7\\2MOD3", "J=NOT1AND3OR4XOR5EQV6IMP7", "J=1<2", "J=A$<\"B\"", "J$=A$+J$", "J=ERR+ERL", "J=PLAY(0)"]),
+        "J=2^5", "J=2^-4", "J=2^2.5", "J=1.5^6", "J=2^40", "J=0^7", "J=3*4+2^3", "J=7\\2MOD3", "J=NOT1AND3OR4XOR5EQV6IMP7", "J=1<2", "J=A$<\"B\"", "J$=A$+J$", "J=ERR+ERL", "J=PLAY(0)"]),
     "screen": ([], [
         "CLS", "PRINT\"AB\"", "PRINT1;2,3", "PRINTTAB(5);\"X\";SPC(3);\"Y\"", "PRINTUSING\"##.#\";1.5", "LOCATE3,4", "LOCATE3,4,0", "LOCATE,,1", "WIDTH30", "WIDTH37",
         "COLOR15,4,4", "COLOR,1", "KEY1,\"AB\"", "KEYOFF", "KEYON", "BEEP", "SCREEN1", "PRINT\"Q\"", "WIDTH28", "VPOKE0,1", "SCREEN2", "PSET(10,20)", "PRESET(10,20)",

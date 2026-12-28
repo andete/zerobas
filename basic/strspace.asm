@@ -8,7 +8,7 @@
 ; it is on the VG-8020, and takes no memory. Evidence: evidence/gcwalk_probe.out.
 ; A descriptor counts when its bytes lie above STKTOP: a literal, a DATA item and a FIELDed variable have theirs elsewhere.
 ;
-; CLEAN-ROOM: own code; the times are measured, and the cells are published (TEMP9 is MS-BASIC's own for this).
+; CLEAN-ROOM: own code; the times are measured, and the cells are published: ARYTA2, where a walk ends, and TEMP9, the FN call it is at.
 
 ; --- str_gc: FRETOP as high as it can be. Clobbers everything but IY. Runs with interrupts on, in page 0.
 ; BC = the lowest string that has been moved, where it was; DE = the highest one found below that, IX = its descriptor's end.
@@ -20,7 +20,8 @@ sgc_next:
                 ld      b,h
                 ld      c,l
                 ld      hl,(TEMPPT)
-                ld      (TEMP9),hl
+                ld      (ARYTA2),hl
+                ld      hl,TEMPPOOL
                 ; The word at $39AE is PLAY's address in the reference's table of statements. Color Tochika and
                 ; Color Midway fetch it and jump there. Here it is the operand of a load without effect.
     IF $ > $39AD
@@ -29,16 +30,15 @@ sgc_next:
                 ds      $39AD - $, $00              ; run through
                 ld      de,$73E5
                 ld      de,(STKTOP)
-                ld      hl,TEMPPOOL
                 call    sgc_run
                 ld      hl,(ARYTAB)
-                ld      (TEMP9),hl
+                ld      (ARYTA2),hl
                 ld      hl,(VARTAB)
                 call    sgc_vars
                 ; the arguments of the FN calls that run
                 ld      hl,PRMSTK
 sgc_fn:                                     ; HL = a call's block: [the next one:2][its length:2][the formals]
-                push    hl
+                ld      (TEMP9),hl
                 inc     hl
                 inc     hl
                 ld      a,(hl)
@@ -50,10 +50,10 @@ sgc_fn:                                     ; HL = a call's block: [the next one
                 jr      nc,sgc_fnend
                 inc     h
 sgc_fnend:
-                ld      (TEMP9),hl
+                ld      (ARYTA2),hl
                 pop     hl
                 call    sgc_vars
-                pop     hl
+                ld      hl,(TEMP9)
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
@@ -76,7 +76,7 @@ sgc_array:
                 inc     hl
                 push    hl
                 add     hl,de
-                ld      (TEMP9),hl          ; the next array
+                ld      (ARYTA2),hl          ; the next array
                 pop     hl
                 ld      e,(hl)              ; the number of dimensions, 2 bytes each
                 ld      d,0
@@ -86,7 +86,7 @@ sgc_array:
                 pop     de
                 cp      3
                 call    z,sgc_run
-                ld      hl,(TEMP9)
+                ld      hl,(ARYTA2)
                 jr      sgc_array
 sgc_move:
                 pop     de
@@ -108,17 +108,17 @@ sgc_move:
                 pop     hl
                 jp      sgc_next
 
-; --- sgc_vars: the strings of the variables from HL up to (TEMP9). --- sgc_run: of the descriptors from HL up to there.
+; --- sgc_vars: the strings of the variables from HL up to (ARYTA2). --- sgc_run: of the descriptors from HL up to there.
 sgcv_other:
                 add     a,l
                 ld      l,a
                 jr      nc,sgc_vars
                 inc     h
 sgc_vars:
-                ld      a,(TEMP9)
+                ld      a,(ARYTA2)
                 cp      l
                 jr      nz,sgcv_one
-                ld      a,(TEMP9+1)
+                ld      a,(ARYTA2+1)
                 cp      h
                 ret     z
 sgcv_one:
@@ -131,10 +131,10 @@ sgcv_one:
                 call    sgc_see
                 jr      sgc_vars
 sgc_run:
-                ld      a,(TEMP9)
+                ld      a,(ARYTA2)
                 cp      l
                 jr      nz,sgcr_one
-                ld      a,(TEMP9+1)
+                ld      a,(ARYTA2+1)
                 cp      h
                 ret     z
 sgcr_one:

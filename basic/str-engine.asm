@@ -215,7 +215,7 @@ str_hold:
                 rst     $20
                 pop     hl
                 ret     c                   ; an element
-shl_other:                                  ; a temp or a work cell
+shl_other:                                  ; a temp or a work cell; an FN call's argument (basic/deffn.asm)
                 ld      hl,(STRPTR)
                 call    desc_in_text
                 jp      nz,str_own

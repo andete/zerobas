@@ -19,6 +19,9 @@ var_find_typed:
                 add     hl,de
                 ex      de,hl
                 call    vt_find             ; empty when no FN call is running
+                sbc     a,a
+                neg                         ; (CF stays)
+                ld      (PRMFLG),a          ; 1: a formal, the published switch as the references leave it
                 ret     c
                 ld      hl,(VARTAB)
                 ld      de,(ARYTAB)
@@ -80,9 +83,7 @@ var_room:
                 ld      b,h
                 ld      c,l                 ; BC = the bytes to move
                 pop     hl
-                ld      a,b
-                or      c
-                jr      z,vr_zero
+                jr      z,vr_zero           ; (none: the difference was 0)
                 dec     hl
                 dec     de
                 lddr

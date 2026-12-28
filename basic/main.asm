@@ -262,8 +262,12 @@ MCL_PART        defl    23
 ; it is assembled before them.
                 include "basic/fat.asm"
 
-; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both.
+; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both. PRMDRV, where the chain of FN calls begins, never changes.
 mem_set:
+                push    hl
+                ld      hl,PRMSTK
+                ld      (PRMDRV),hl
+                pop     hl
                 ld      (STKTOP),hl
                 ld      (MEMSIZ),de
                 ret

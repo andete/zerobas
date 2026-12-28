@@ -113,6 +113,17 @@ MCL_PART        defl    51
 MCL_PART        defl    34
                 include "basic/mcl.asm"
     ENDIF
+; rnd_ext -- the file whose block is at HL is open for neither INPUT nor OUTPUT: Bad file mode for a disk's. A cartridge reads and
+; writes it, and so do the screens and the printer, as far as they can. Out: A = 0, Z.
+; Evidence: evidence/fileflow_probe.out, probes/basic/basic_probe_opengrp.py.
+rnd_ext:
+                call    blk_dev
+                jr      c,rnx_ok
+                call    blk_ext
+                jp      nc,gp_bfm
+rnx_ok:
+                xor     a
+                ret
                 ds      $54F7 - $, $00
                 ret
 dfv_close:
@@ -218,7 +229,7 @@ CIRCLE_PART     defl    4
                 ret
 fn_arg_str:
                 push    hl
-                call    str_own             ; HL = its temporary
+                call    shl_other           ; HL = its temporary; a text in the program is not copied
                 ex      de,hl
                 pop     hl
                 ld      (hl),e
@@ -332,6 +343,7 @@ fn_bind_next:
                 inc     c
                 inc     c
                 ldir
+                ld      (PRMLN2),bc         ; 0: PARM2 is free again
                 exx
                 push    hl
                 exx

@@ -59,11 +59,6 @@ tk_next:
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    31
                 include "basic/mcl.asm"
-MCL_PART        defl    39
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    45
-                include "basic/mcl.asm"
     ENDIF
                 ds      $0C00 - $           ; a page of its own
                 include "basic/math-coeffs.inc"

@@ -250,7 +250,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7CE` | 8 B | `basic` | `MATH_A` | the reduced argument (8) |  |
 | `$F7D6` | 8 B | `basic` | `MATH_X` | SQR's argument, TAN's other half, ^'s y while LOG runs (8) |  |
 | `$F7EA` | 2 B | `basic` | `MATH_N` | ^'s exponent (int16); the sign of ATN's argument (2) |  |
-| `$F7EC` | 1 B | `basic` | `MATH_J` | a polynomial's coefficients left, ^'s mode (1) |  |
+| `$F7EC` | 1 B | `basic` | `MATH_J` | a polynomial's coefficients left (1) |  |
 | `$F7F4` | 1 B | `basic` | `FPD_N/NF_END` | where the text ends (its 0). It has room down to FBUFFR; the longest one is 46 |  |
 | `$F7F6` |  | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |

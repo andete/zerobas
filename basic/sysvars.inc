@@ -1386,7 +1386,7 @@ MATH_T          equ     FOUTBUF         ; a passing double; the polynomials' var
 MATH_A          equ     FOUTBUF+8       ; the reduced argument (8)
 MATH_X          equ     FOUTBUF+16      ; SQR's argument, TAN's other half, ^'s y while LOG runs (8)
 MATH_N          equ     FBUFFR+37       ; ^'s exponent (int16); the sign of ATN's argument (2)
-MATH_J          equ     FBUFFR+39       ; a polynomial's coefficients left, ^'s mode (1)
+MATH_J          equ     FBUFFR+39       ; a polynomial's coefficients left (1)
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. C-BIOS writes it on an MSX2;
 ; both MSX1 references leave it 0. Kept as a documented address (MSX2 TH work-area map).
 ; Evidence: evidence/subsig_probe.out.
