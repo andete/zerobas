@@ -484,6 +484,24 @@ def _wants_date_answer(machine: str, has_diska: bool) -> bool:
             and os.environ.get("ZEROBAS_DATE_PROMPT") != "keep")
 
 
+# A launch without a window runs at full speed unless it says otherwise: openMSX starts at the speed of a real MSX, and a runner that forgets
+# `set throttle off` waits out every emulated second (ctrlkeys-acceptance took four minutes that way). A script or argument that names
+# `throttle` itself, or uses `after realtime`, is left alone.
+FULL_SPEED = "set throttle off"
+
+
+def _wants_full_speed(argv: list[str]) -> bool:
+    said = " ".join(argv)
+    for i, a in enumerate(argv[:-1]):
+        if a == "-script":
+            try:
+                with open(argv[i + 1], encoding="utf-8", errors="replace") as f:
+                    said += "\n" + f.read()
+            except OSError:
+                pass
+    return "renderer none" in said and "throttle" not in said and "after realtime" not in said
+
+
 def isolate(cmd):
     """`cmd` with NO_SAVE and UNARM_HOOK added as `-command`s ahead of `-machine`
     on every openMSX launch (one naming -machine). A list stays a (new) list, a
@@ -504,6 +522,8 @@ def isolate(cmd):
     mi = s.index("-machine")
     if mi + 1 < len(s) and _wants_date_answer(s[mi + 1], "-diska" in s):
         add += ["-command", DATE_ANSWER]
+    if _wants_full_speed(s):
+        add += ["-command", FULL_SPEED]
     i = s.index("-machine")
     return argv[:i] + add + argv[i:]
 
@@ -536,6 +556,15 @@ def _selftest() -> int:
         ("...and not on a reference (its prompt is the runner's business)",
          ["om", "-machine", "National_CF-3300"],
          ["om", "-command", NO_SAVE, "-command", UNARM_HOOK, "-machine", "National_CF-3300"]),
+        ("no window and nothing said about the speed: full speed",
+         ["om", "-machine", "M", "-command", "set renderer none"],
+         ["om", "-command", NO_SAVE, "-command", UNARM_HOOK, "-command", FULL_SPEED, "-machine", "M", "-command", "set renderer none"]),
+        ("...but a launch that names the speed keeps its own",
+         ["om", "-machine", "M", "-command", "set renderer none; set throttle on"],
+         ["om", "-command", NO_SAVE, "-command", UNARM_HOOK, "-machine", "M", "-command", "set renderer none; set throttle on"]),
+        ("...and so does one that works by real time",
+         ["om", "-machine", "M", "-command", "set renderer none; after realtime 1 x"],
+         ["om", "-command", NO_SAVE, "-command", UNARM_HOOK, "-machine", "M", "-command", "set renderer none; after realtime 1 x"]),
         ("a shell string is handled as text",
          "om -machine M -cassetteplayer t.cas",
          f"om -command '{NO_SAVE}' -command '{UNARM_HOOK}' -machine M -cassetteplayer t.cas"),
