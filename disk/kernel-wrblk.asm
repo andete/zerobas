@@ -56,9 +56,9 @@ wrblk_body:
                 ld      (WRBLK_REQ), hl     ; the requested count first: everything below clobbers HL
                 call    dev_wr              ; IX = the kernel's FCB copy ($DA40), its drive selected (a device: answered there)
                 ; No mount and no find per call: FOPEN / FMAKE fill the FCB and wrblk_fcb_keep keeps it, so
-                ; wrblk_fcbstate takes everything from there (a mount and a root-directory walk per call made
+                ; everything is taken from there (a mount and a root-directory walk per call made
                 ; a 32 KB write in 256 B blocks take 8.8x the CF-3300's time, measured).
-                call    wrblk_fcbstate
+                call    mnt_if
                 jp      c, wrblk_ioerr
                 ; the kernel's SETDTA touches only DOS_DTAPTR, never BDOS_DTA: reseed ours
                 call    dta_from_dos
@@ -191,7 +191,7 @@ wzp_dirupdate:
 ; wrblk_fits: does the whole request fit, before a byte is written? The CF-3300 checks first: a WRBLK / WRRND that cannot
 ; fit writes nothing, claims nothing, answers A 1, HL 0 and leaves the file's own clusters as they were; writing sector
 ; by sector would leave claimed clusters in the FAT with no entry pointing at them.
-; in: WRBLK_REC (the 24-bit offset), WRBLK_CNT (bytes, > 0), IX = the FCB, the image mounted (wrblk_fcbstate).
+; in: WRBLK_REC (the 24-bit offset), WRBLK_CNT (bytes, > 0), IX = the FCB, the image mounted (mnt_if).
 ; out: CF = it does not fit. Clobbers AF, BC, DE, HL.
 ; Evidence: evidence/AE_g8_twice.out, evidence/AE_g8_wrblk_img.out.
 wrblk_fits:

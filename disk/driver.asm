@@ -694,12 +694,13 @@ bdos_close:
                 and     $C0                 ; Cy = 0
                 jr      nz, cr_end          ; not written, or a device
                 call    dbuf_flush
-                call    wrblk_fcbstate      ; a mount if one is due; FWR_DIRSEC / FWR_DIROFF = the entry
+                call    mnt_if              ; a mount if one is due
                 jr      c, cr_end
-                ld      de, (FWR_DIRSEC)
+                call    root_pos_ix         ; the entry's sector and its place in it
+                push    hl
                 call    rs_mbuf
+                pop     hl
                 jr      c, cr_end
-                ld      hl, (FWR_DIROFF)
                 call    fre_mbuf            ; HL = the entry
                 push    ix
                 pop     de
@@ -727,7 +728,8 @@ ccd_lp:
                 ld      bc, -12
                 add     hl, bc
                 call    copy4               ; +16: the size
-                call    fdir_wrback
+                call    root_pos_ix         ; DE = the entry's sector again
+                call    fws_mbuf
                 call    nc, img_flush
 cr_end:
                 sbc     a, a                ; A = $00, or $FF with the carry
@@ -737,13 +739,6 @@ cr_end:
 ; bdos_create already expects (DE = FCB pointer, FCB+1 = 11-byte 8.3 name; pinned black-box,
 ; ret = $D88A dispatcher class, DE = IY = $DA40), so the body is a direct tail call.
                 include "kernel-sysstmt.asm"  ; sys_stmt: CALL SYSTEM under another BASIC
-; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, its low three bytes: the same product.
-wrblk_off24:
-                call    wmr_core
-                ld      (WRBLK_REC), hl
-                ld      a, e
-                ld      (WRBLK_REC + 2), a
-                ret
 ; fdc_seekrdy -- seek, then the write path's NOT READY test: the write path's and Write Track's first two
 ; steps. Out: Cy and A = 2 when not ready, else NC.
 fdc_seekrdy:

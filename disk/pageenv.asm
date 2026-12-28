@@ -199,11 +199,11 @@ set_rr:
                 ld      (ix+34), h
                 ret
 
-; fwr_sec -- DE = the absolute sector of the write cursor (FWR_CLUS / FWR_SECIDX); falls into
+; fwr_sec -- DE = the absolute sector of the write cursor (FAT_CURCLUS / FAT_CLUSSEC); falls into
 ; clus_sec. Also entered by ffds_haveclus (basic/fat-prim-body.inc, disk.rom).
 fwr_sec:
-                ld      hl, (FWR_CLUS)
-                ld      a, (FWR_SECIDX)
+                ld      hl, (FAT_CURCLUS)
+                ld      a, (FAT_CLUSSEC)
 ; clus_sec -- DE = the absolute sector of sector A of cluster HL:
 ; FIRSTDATA + (cluster - 2) * secPerClus + A. Clobbers A, B, HL.
 clus_sec:

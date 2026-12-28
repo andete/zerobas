@@ -656,7 +656,7 @@ bget_w:
                 ret
 FAR_PART        defl    5
                 include "far.asm"
-; dout_secread -- FAT_DBUF := the sector at (FWR_CLUS, FWR_SECIDX). Cy = I/O error. The address
+; dout_secread -- FAT_DBUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC). Cy = I/O error. The address
 ; arithmetic is clus_sec, shared with the random record engine's chain walk (frnd_locate).
 dout_secread:
                 call    fwr_sec             ; DE = the sector

@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **183** in the MSX standard work area at or above `$F380`.
-* **disk** — 79 declared addresses in this project's own workspace `$E000..$F37F` (74 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
+* **disk** — 78 declared addresses in this project's own workspace `$E000..$F37F` (73 with a machine-readable width), plus **98** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -76,9 +76,8 @@ second one is the question a per-component map cannot answer.
 | `$F2C8` | 2 B | `disk` | `WRBLK_RS` | resolved record size (FCB+14..15, 0 -> 128) (word) |  |
 | `$F2CA` | 1 B | `disk` | `WRBLK_CURVALID` | byte: 0 = iterator not yet positioned this call (1 B) |  |
 | `$F2CB` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
-| `$F2CD` | 2 B | `disk` | `BDOS_WRCLUS/FWR_CLUS/RDBLK_RECSIZE` | chain-tail cluster currently being filled (word) |  |
+| `$F2CD` | 2 B | `disk` | `RDBLK_RECSIZE` | record size from FCB+14 (word) |  |
 | `$F2CF` | 2 B | `disk` | `RDBLK_CNT` | bytes left in the current record (word) |  |
-| `$F2D1` | 1 B | `disk` | `BDOS_WRSECIDX/FWR_SECIDX` | sector index within the current cluster (byte) |  |
 | `$F2D2` | 2 B | `disk` | `BDOS_WRBUFLEN/FWR_BUFLEN` | bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already |  |
 | `$F2D4` | 4 B | `disk` | `BDOS_WRBYTES/FWR_BYTES/RDBLK_BUFPOS` | total bytes written so far = final file size, $F2D4..$F2D7 |  |
 | `$F2D8` | 2 B | `disk` | `BDOS_DIRSEC/FWR_DIRSEC/RDBLK_DONE` | logical sector holding the open file's dir entry (word) |  |

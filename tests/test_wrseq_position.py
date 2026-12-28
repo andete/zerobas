@@ -52,7 +52,7 @@ SECPERCLUS = 2                      # 1024-byte cluster -> recPerClus = 8
 RECPERCLUS = SECPERCLUS * RECPERSEC
 
 FIRST_CLUS = 0x0152                 # file's first cluster (FCB +26)
-CUR_CLUS = 0x0153                   # write iterator's current cluster (BDOS_WRCLUS)
+CUR_CLUS = 0x0153                   # write iterator's current cluster (FAT_CURCLUS)
 
 
 def build():
@@ -79,7 +79,7 @@ def run():
         m.poke(FCB, bytes(37))                                  # FMAKE leaves a zeroed FCB
         m.poke(FCB + 32, bytes([(k - 1) % 128]))                # CR of this record
         m.poke(FCB + 12, bytes([(k - 1) // 128]))               # EX of this record
-        m.poke_w(m.addr("BDOS_WRCLUS"), CUR_CLUS)
+        m.poke_w(m.addr("FAT_CURCLUS"), CUR_CLUS)
         m.poke_w(FCB + 26, FIRST_CLUS)            # bsw_first's, at the first record
         m.poke(m.addr("BDOS_WRBYTES"), struct.pack("<I", wrbytes))
         m.seed_spc(SECPERCLUS)

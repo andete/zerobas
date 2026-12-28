@@ -181,7 +181,7 @@ def run():
     check(img_st() == 0 and geo()["FATCNT"] == 2,
           f"a failed DSKIO: IMG_ST {img_st()} (want 0), FAT copies {geo()['FATCNT']} (want 2, kept)")
 
-    # 8. mnt_if (wrblk_fcbstate / k47b2_at): geometry there + A's image valid -> no mount, even past 2 s (the
+    # 8. mnt_if: geometry there + A's image valid -> no mount, even past 2 s (the
     #    old rule); invalidated -> a mount (full); drive B -> the old rule (no mount while the geometry is there)
     clock(6000, 6000)
     mount()

@@ -396,7 +396,7 @@ df_crlf:
 ;   +20..23, +24      := fcb_mark_written (BDOSX8)
 ;   +16..19           := BDOS_WRBYTES, the size so far (FMAKE zeroed it; stock keeps it)
 ;   +26/27            set by bsw_first on the first record
-;   +28/29, +30/31    := BDOS_WRCLUS, the cluster just written, and ITS index in the chain:
+;   +28/29, +30/31    := FAT_CURCLUS, the cluster just written, and ITS index in the chain:
 ;                        WRBLK_CURSEC = n, the sector swr_pos placed the record in, through
 ;                        wfk_cache (spc_div(n)), so a later RDBLK / WRBLK walks from the
 ;                        right base through ci_cache.
@@ -408,8 +408,6 @@ wrseq_wr_writeback:
                 call    fcb_next            ; CR / EX := R + 1
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared (BDOSX8)
                 call    fcb_size_keep       ; +16..19
-                ld      hl, (BDOS_WRCLUS)
-                ld      (FAT_CURCLUS), hl   ; wfk_cache's source: the cluster just written
                 call    wfk_cache           ; +28/29 := it, +30/31 := spc_div(WRBLK_CURSEC)
 wfk_pops:                                   ; (the disk banner's exit too)
                 pop     hl

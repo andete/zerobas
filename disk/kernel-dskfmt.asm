@@ -341,9 +341,6 @@ fmt_t_drive:    db      "Drive name? (",0
 fmt_t_paren:    db      ") ",0
 fmt_t_done:     db      "Format complete",13,10,0
 fmt_t_abort:    db      13,10,"Aborted",0
-    IF (BDOS_WRBYTES + 4 - BDOS_WRCLUS - 11) or (BDOS_WRSECIDX - BDOS_WRCLUS - 4) or (BDOS_WRBUFLEN - BDOS_WRCLUS - 5)
-                db      WR_RESET_NEEDS_WRCLUS_TO_WRBYTES_CONTIGUOUS
-    ENDIF
 ; --- BUFIN's control keys under MSX-DOS, as the CF-3300 ------------------
 ; Measured on the CF-3300, one key between `AB` and `CD`: Ctrl-C echoes ^C and the program is
 ; abandoned (a warm boot here: see cc_break); Ctrl-P / Ctrl-N set / clear the printer echo
@@ -546,7 +543,7 @@ iw_w:
                 pop     af
                 or      a                   ; Cy = 0
                 ret
-; mnt_if -- the mount test wrblk_fcbstate and k47b2_at both make. Drive A: mount when its image is not valid
+; mnt_if -- the mount test of FCLOSE, SEQWRITE, WRBLK and k47b2_at. Drive A: mount when its image is not valid
 ; (IMG_ST bit 0) -- so a swap, FORMAT, WRABS, DSKO$, an outside write or a failed transfer between two RDBLK /
 ; WRBLK calls costs a mount (which then loads in full) instead of a write-back from a FAT image that is not the
 ; disk's; a failed mount clears the bit too. Drive B: mount only after a failed mount (DIR_LAST = $FF): the

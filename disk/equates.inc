@@ -415,8 +415,6 @@ BDOS_BYTESLEFT  equ     $F2C4   ; bytes of the open file not yet delivered (4-by
 ; contiguous. No call holds both live; DIRSEC / DIROFF
 ; lie behind the counters, DIRSEC over RDBLK_DONE (disk/disk.asm asserts).
 ; Evidence: evidence/copyslow_s6e_overlay.md.
-BDOS_WRCLUS     equ     $F2CD   ; chain-tail cluster currently being filled (word)
-BDOS_WRSECIDX   equ     $F2D1   ; sector index within the current cluster (byte)
 BDOS_WRBUFLEN   equ     $F2D2   ; bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already
 BDOS_WRBYTES    equ     $F2D4   ; total bytes written so far = final file size, $F2D4..$F2D7
 BDOS_DIRSEC     equ     $F2D8   ; logical sector holding the open file's dir entry (word)
@@ -434,8 +432,6 @@ BDOS_DIROFF     equ     $F2DA   ; byte offset of that dir entry within its secto
 ; FAT_DBUF / FAT_MBUF, and each ROM binds those to its own cells.
 FAT_DBUF        equ     SECTOR_BUF      ; the body's data/sector buffer
 FAT_MBUF        equ     WBUF            ; the body's FAT/dir metadata buffer
-FWR_CLUS        equ     BDOS_WRCLUS     ; chain-tail cluster being filled
-FWR_SECIDX      equ     BDOS_WRSECIDX   ; sector index within the cluster
 FWR_BUFLEN      equ     BDOS_WRBUFLEN   ; bytes buffered
 FWR_BYTES       equ     BDOS_WRBYTES    ; total bytes written
 FWR_DIRSEC      equ     BDOS_DIRSEC     ; dir entry's sector

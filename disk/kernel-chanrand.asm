@@ -80,7 +80,7 @@ kr_clip:
                 ld      b, a
                 ret
 ; swr_pos -- SEQWRITE positions itself from ITS FCB on every call, as WRBLK does
-; (bdos_seqwrite_body ran wrblk_fcbstate just before). WRBYTES := the size, WRBLK_CURSEC := n, the sector the
+; (bdos_seqwrite_body ran mnt_if just before). WRBYTES := the size, WRBLK_CURSEC := n, the sector the
 ; record goes to (wrseq_wr_writeback's +30 is n's cluster index, through wfk_cache), and
 ; wrblk_seek walks to n: FAT_CURCLUS / FAT_CLUSSEC = n's cluster and sector in it, or the
 ; chain's last cluster and SPC ("exhausted": the flush extends) when n starts a cluster the
@@ -338,6 +338,13 @@ bin_run:
                 ld      de,(SAVENT)
                 push    de
                 jp      hfx_page
+; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, its low three bytes: the same product.
+wrblk_off24:
+                call    wmr_core
+                ld      (WRBLK_REC), hl
+                ld      a, e
+                ld      (WRBLK_REC + 2), a
+                ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

@@ -148,7 +148,7 @@ fat_mount:
 ; Retry / Ignore / Abort under MSX-DOS and dc_result's DISKOP_ERR mapping apply); not
 ; through read_sector, since no PUT-held sector can be one of these. A FAT of 0 or over 3
 ; sectors is refused as a bad geometry. Any failure zeroes FAT_SECPERCLUS, so the paths
-; that skip the mount when the geometry is there (wrblk_fcbstate, k47b2_seek) mount
+; that skip the mount when the geometry is there (mnt_if, k47b2_seek) mount
 ; again rather than use an image that does not hold this disk's FAT (a write-back would
 ; put it on the disk).
 ; Out: A = 0 / Cy = 0 as fat_mount always returned; Cy = 1 refused / the read failed.
@@ -670,7 +670,7 @@ ffds_padloop:                               ; counts UP to the buffer's end, a
                 jr      ffds_padloop
 ffds_nopad:
                 ; ensure we have a data cluster to write into.
-                ld      hl, (FWR_CLUS)
+                ld      hl, (FAT_CURCLUS)
                 ld      a, h
                 or      l
                 jr      z, ffds_alloc       ; no cluster yet -> allocate the first
@@ -680,32 +680,32 @@ ffds_nopad:
                 ld      a, (FAT_SECPERCLUS)
     ENDIF
                 ld      d, a
-                ld      a, (FWR_SECIDX)
+                ld      a, (FAT_CLUSSEC)
                 cp      d
                 jr      c, ffds_haveclus    ; room in the current cluster
 ffds_alloc:
                 ; allocate a new cluster (first one, or chain extension). The mark and
-                ; the link only dirty the image (fat_write_fat_entry). HL = FWR_CLUS, the file's
+                ; the link only dirty the image (fat_write_fat_entry). HL = FAT_CURCLUS, the file's
                 ; last cluster (0: a new file), on both ways here.
-                call    alloc_link          ; HL = the new cluster, linked from FWR_CLUS's
+                call    alloc_link          ; HL = the new cluster, linked from FAT_CURCLUS's
                 ret     c                   ; disk full / I/O
-                ld      de, (FWR_CLUS)      ; (fat_alloc_cluster does not write FWR_CLUS)
+                ld      de, (FAT_CURCLUS)   ; (fat_alloc_cluster does not write it)
                 ld      a, d
                 or      e
                 jr      nz, ffds_setclus
                 call    set_hl_first        ; the file's first cluster, in its FCB (IX)
 ffds_setclus:
-                ld      (FWR_CLUS), hl
+                ld      (FAT_CURCLUS), hl
                 xor     a
-                ld      (FWR_SECIDX), a     ; start at sector 0 of the new cluster
+                ld      (FAT_CLUSSEC), a     ; start at sector 0 of the new cluster
 ffds_haveclus:
                 ; absolute sector = firstData + (cluster-2)*secPerClus + WRSECIDX: clus_sec
                 ; (disk/kernel.asm)
     IF DISK_BUILD
                 call    fwr_sec             ; DE = sector (disk/kernel.asm)
     ELSE
-                ld      hl, (FWR_CLUS)
-                ld      a, (FWR_SECIDX)
+                ld      hl, (FAT_CURCLUS)
+                ld      a, (FAT_CLUSSEC)
                 call    clus_sec            ; DE = sector
     ENDIF
                 ; WRSEQ (wrseq_flush) sets DBUF_HELD $FF: HOLD the sector instead of writing it
@@ -720,7 +720,7 @@ ffds_wr:
                 call    fatprim_write_sector
                 ret     c
 ffds_inc:
-                ld      hl, FWR_SECIDX      ; `inc (hl)`: Cy = 0
+                ld      hl, FAT_CLUSSEC      ; `inc (hl)`: Cy = 0
                 inc     (hl)                ; still (the `ret c` above; `inc` keeps it); A / HL
                 ret                         ; differ, and all 6 callers test Cy only
 ; (A failure leaves the image dirty; the operation's end, or the next, writes it.)
@@ -769,7 +769,6 @@ fdcr_zero:
                 pop     hl                  ; HL = the slot
                 call    dir_stamp_date      ; +22..25 := the time and date
                 ; write the dir sector back.
-fdir_wrback:                                ; (FCLOSE's too)
                 ld      de, (FWR_DIRSEC)
                 jp      fws_mbuf            ; a tail jump: dc_result's success exit is `xor a`
                                             ; (A = 0, Z, Cy = 0); its error exit is the same Cy = 1

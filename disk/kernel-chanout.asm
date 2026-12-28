@@ -243,20 +243,7 @@ wr_blk0:
                 ret
 
 
-; wrblk_fcbstate -- WRBLK's per-call state from the FCB instead of a mount and a find. The geometry
-; is mounted only when mnt_if says so (never read, or drive A's image invalidated since: img_inval).
-; The first cluster (+26) and the size (+16) stay in the FCB, where wrblk_fcb_keep keeps them; the directory entry
-; for bdos_close from +25, the root index -- sector FIRSTROOT + index / 16, offset (index mod
-; 16) x 32.
-;   in: IX = the FCB copy; out: CF = the mount failed
-wrblk_fcbstate:
-                call    mnt_if
-                ret     c
-                call    root_pos_ix         ; the entry's root index (ix+25)
-                ld      (BDOS_DIRSEC), de
-                ld      (BDOS_DIROFF), hl
-                ret                         ; CF = 0: hl_x32 of an index below 16 does not carry
-
+; root_pos_ix -- where the entry of the FCB at IX is, from its root index (+25): DE = its sector, HL = its offset in it. NC.
 root_pos_ix:
                 ld      a, (ix+25)
                 push    af

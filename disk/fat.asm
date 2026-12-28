@@ -803,7 +803,7 @@ msb_err:
 ; byte, and wzg_pos (disk/pageenv.asm) walks there, extending. Size > the old one >= 0, so
 ; size - 1 does not wrap. A size of 16 MB or more is disk full (wh_full drops this call's return
 ; and answers A = 1, wrblk_huge's exit) -- no floppy holds it, and the sector would not fit in BC.
-;   in: WRBLK_MULACC = the new size; IX = the FCB; the file's state from wrblk_fcbstate
+;   in: WRBLK_MULACC = the new size; IX = the FCB, the disk mounted (mnt_if)
 ;   out: Cy = 1 disk full / I/O (the caller's `jp c, wrblk_full`)
 wzp_grow:
                 ld      a, (WRBLK_MULACC + 3)

@@ -162,7 +162,7 @@ G_DRV_FOLLOWS_DRV_SEL: equ drv_find_clears_the_four_cells_from_DRV_SEL
                 db      DISK_XFER_BLOCK_PAST_F118
     ENDIF
     ; (FAT_B1 - FAT_B0 = 1, fnc_combine's: gone with both cells, D-COPYSLOW step 3 S1.)
-    IF (BDOS_WRCLUS - RDBLK_RECSIZE) or (BDOS_WRBYTES + 4 - BDOS_DIRSEC)  ; S6e: the writer block over RDBLK's
+    IF (BDOS_WRBYTES + 4 - BDOS_DIRSEC) or (BDOS_WRBUFLEN - RDBLK_CNT - 3)  ; the writer block over RDBLK's
                 db      DISK_WRITER_BLOCK_MUST_OVERLAY_THE_RDBLK_BLOCK
     ENDIF
     IF (BDOS_DIRSEC - RDBLK_DONE)   ; S6e: never RECSIZE / CNT / BUFPOS (din_fill)

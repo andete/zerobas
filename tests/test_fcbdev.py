@@ -33,7 +33,7 @@ DATE = 0x5A21
 DIR_LAST_SEED = 0x2B                   # the carried directory index a device open copies to +25 (DLOC)
 DEVICES = {"CON": 0xFF, "AUX": 0xFE, "NUL": 0xFD, "LST": 0xFC, "PRN": 0xFB}
 DISK_DOORS = ("fat_mount", "mnt_find", "mnt_if", "dskio", "read_sector", "write_sector",
-              "fmk_dir", "wrblk_fcbstate", "rrnd_position")
+              "fmk_dir", "mnt_if", "rrnd_position")
 
 
 def build():
@@ -180,7 +180,7 @@ def run():
     f[24] = 0x00
     r.fcb(bytes(f))
     r.call("bdos_close")
-    check(r.disk == ["wrblk_fcbstate"], f"bdos_close of a written file writes its entry ({r.disk})")
+    check(r.disk == ["mnt_if"], f"bdos_close of a written file writes its entry ({r.disk})")
 
     # RDBLK from CON: whole typed lines, each delivered with CR LF, until the count; a ^Z first on a line is
     # the last byte (counted) and clears +24's $40; then CON is at its end. DEVNX2's row: 10 asked, "AB" and

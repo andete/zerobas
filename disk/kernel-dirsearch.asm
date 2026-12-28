@@ -331,22 +331,17 @@ drt_bnc:
 ; into bsw_ok/bsw_full/bsw_err/wrbytes_add_recsize's middle.
 ; Evidence: evidence/diskngram.py.
 bdos_seqwrite_body:
-                ; The writer's state comes from this FCB, per call, as WRBLK's (wrblk_fcbstate + wrblk_seek): a
-                ; mount if never mounted, the entry from +25; then swr_pos
-                ; (disk/driver.asm) walks to sector n. Nothing of a writer survives in BDOS_WR* between calls:
-                ; two FMAKE'd writers alternate, and a BASIC disk operation in between rewrites FWR_*
-                ; harmlessly.
+                ; The writer's state comes from this FCB, per call, as WRBLK's (mnt_if + wrblk_seek): a
+                ; mount if never mounted; then swr_pos
+                ; (disk/driver.asm) walks to sector n. Nothing of a writer survives in a cell between calls:
+                ; two FMAKE'd writers alternate, with BASIC's disk operations in between.
                 ; No write mode: the CF-3300 takes SEQWRITE on an FCB that FOPEN opened, and writes at the FCB's
                 ; record R (EX * 128 + CR), not at the size. The record goes to sector n = R >> 2 at
                 ; (R AND 3) * 128; the sector is read first when it holds file bytes, and the size becomes
                 ; max(size, (R + 1) * 128).
-                call    wrblk_fcbstate      ; IX = the FCB (wrseq_body)
+                call    mnt_if              ; IX = the FCB (wrseq_body)
                 jp      c, bsw_err          ; the mount failed
                 call    swr_pos
-                ld      hl, (FAT_CURCLUS)
-                ld      (BDOS_WRCLUS), hl
-                ld      a, (FAT_CLUSSEC)
-                ld      (BDOS_WRSECIDX), a  ; SPC when n starts a cluster not yet chained
                 ; HL = BDOS_WRBUFLEN := the file's bytes in sector n
 ; swr_have -- BDOS_WRBUFLEN := HL := the file's bytes in sector n (WRBLK_CURSEC, swr_pos's):
 ; 512 before the size's sector, size AND 511 in it, 0 past it. bdos_seqwrite_body reads the
@@ -375,13 +370,13 @@ sh_set:
                 ld      a, h                ; HL = BDOS_WRBUFLEN (just stored)
                 or      l
                 jr      nz, bsw_mid         ; mid-sector: cluster already validated
-                ld      hl, (BDOS_WRCLUS)
+                ld      hl, (FAT_CURCLUS)
                 ld      a, h
                 or      l
                 jr      z, bsw_first        ; no cluster yet (fresh file)
                 call    spc_a
                 dec     a
-                ld      hl, BDOS_WRSECIDX
+                ld      hl, FAT_CLUSSEC
                 cp      (hl)
                 jr      nc, bsw_m34_buffer  ; sector index < sectors per cluster: room in the current cluster
 bsw_m34_needclus:
@@ -391,7 +386,7 @@ bsw_full:                                   ; disk full before any buffering: A 
                 ld      a, $01
                 ret
                 ; The FIRST cluster is claimed at record 0, not at the first sector flush: the CF-3300's FCB has
-                ; +26 / +28 from its first SEQWRITE. The flush then finds BDOS_WRCLUS set and BDOS_WRSECIDX 0
+                ; +26 / +28 from its first SEQWRITE. The flush then finds FAT_CURCLUS set and FAT_CLUSSEC 0
                 ; (FMAKE's) and writes into it. No free cluster: A = 1 before any buffering.
                 ; Evidence: evidence/bdosfcb_run5.out.
 bsw_first:
@@ -399,7 +394,7 @@ bsw_first:
                 call    fat_alloc_cluster   ; HL = the cluster, marked end-of-chain
                 jr      c, bsw_full
                 call    set_hl_first
-                ld      (BDOS_WRCLUS), hl
+                ld      (FAT_CURCLUS), hl
                 jr      bsw_m34_buffer
                 ; The writer keeps nothing in the shared buffer between calls: a record buffered here would be
                 ; overwritten by another file's RDBLK (SECTOR_BUF is everyone's). Every record is written
@@ -407,7 +402,7 @@ bsw_first:
                 ; pattern); BDOS_WRBUFLEN is "bytes of this sector on disk".
                 ; Evidence: evidence/seqmix_run1.out.
 bsw_mid:
-                call    dout_secread        ; (FWR_CLUS, FWR_SECIDX) -> FAT_DBUF
+                call    dout_secread        ; (FAT_CURCLUS, FAT_CLUSSEC) -> FAT_DBUF
                 jr      c, bsw_full
 bsw_m34_buffer:
                 ; copy RECSIZE bytes DTA -> SECTOR_BUF + (R AND 3) * 128 (the record's place in sector n, not
@@ -434,7 +429,7 @@ bsw_m34_buffer:
                 ; DSKRST or WRBLK. Full or not (the pad zeros the rest).
                 call    wrseq_flush
                 jr      c, bsw_full         ; disk full / write error
-                ; (no post-write fix-up: the next call re-derives BDOS_WRBUFLEN and BDOS_WRSECIDX)
+                ; (no post-write fix-up: the next call re-derives BDOS_WRBUFLEN and FAT_CLUSSEC)
 bsw_ok:
                 xor     a                   ; A = $00 success
                 ret
@@ -474,7 +469,7 @@ wrrnd_ok:                                   ; (RDRND's and WRZER's success too)
 wrrnd_zero:                                 ; (RDRND's success exit too)
                 jp      fw_hl0              ; A = HL = 0, $F306 := 0, an `xor a`'s flags: rrnd_finish's own result for these
 ; wrrnd_ext: WRRND / WRZER past the end of the file. rrnd_position refuses there, yet the CF-3300 writes it.
-; WRBLK already grows a file from the FCB's own state (wrblk_fcbstate / wroe_ext) and leaves the sectors an
+; WRBLK already grows a file from the FCB's own state (mnt_if / wroe_ext) and leaves the sectors an
 ; extension skips unwritten, which is WRRND's face on the CF-3300 (the disk's bytes kept). So: one record
 ; of 128 bytes by wrblk_body -- FCB +14..15 := 0 for it (WRBLK's 128 default), +14 left 0 after and +15 put
 ; back, as the CF-3300 leaves them -- with RR put back after (WRBLK advances it, WRRND does not), then
