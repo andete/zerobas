@@ -10,42 +10,31 @@ CLEAN-ROOM: the characters at CHPUT's hook and which published hooks are called.
 """
 import os
 import re
-import subprocess
 import sys
-import tempfile
-from concurrent.futures import ThreadPoolExecutor
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
-import probe_tmp  # noqa: E402,F401
-import omsx_preflight  # noqa: E402
-import omsx_repl  # noqa: E402
+import msxrun  # noqa: E402
 
 CASES = ['ERROR5', 'PRINT"A";:ERROR5', 'PRINT"A";:STOP', 'PRINT"A";:CLS:ERROR5', 'LOCATE5,5:ERROR5', 'PRINT"A";:LOCATE0:ERROR5',
          'PRINT"A";:POKE&HF661,0:ERROR5', 'POKE&HF661,3:ERROR5', 'PRINT"A";:SCREEN0:ERROR5', 'PRINT"A";:POKE&HF661,0:STOP', 'POKE&HF661,3:STOP']
 HOOKS = {"ERRP": 0xFEFD, "ERRF": 0xFF02}
 
 
-def one(a):
-    m, case = a
-    d = tempfile.mkdtemp()
-    out, t = os.path.join(d, "o"), 8.0 if m.startswith("zerobas") else 22.0
-    s = ["set renderer none; set throttle off; set save_settings_on_exit false",
-         "set f [open {%s} w]; fconfigure $f -buffering line; set on 0" % out, omsx_repl.key_proc(),
-         'debug set_bp 0xFDA4 {} {if {$on} {puts -nonewline $f [format "%02X" [reg A]]}}']
-    s += ["debug set_bp 0x%04X {} {if {$on} {puts -nonewline $f [%s]}}" % (v, "list <%s>" % k) for k, v in HOOKS.items()]
-    s += ['after time %g {__key {10 %s}}' % (t, case), 'after time %g {__key "\\r"}' % (t + 1), 'after time %g {__key "RUN"}' % (t + 1.5),
-          'after time %g {set on 1; __key "\\r"}' % (t + 2), "after time %g {exit}" % (t + 4)]
-    open(os.path.join(d, "t.tcl"), "w").write("\n".join(s))
-    subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", m, "-script", os.path.join(d, "t.tcl")]), capture_output=True, timeout=200)
-    w = open(out).read().replace("<", " <").replace(">", "> ")
-    w = "".join(x if x.startswith("<") else bytes.fromhex(x).decode("latin-1") for x in w.split())
-    w = re.sub(r"\x1b[xy].", "", re.sub(r"\x1b[Kk]", "", re.sub(r"\x1bY..", "@", w)))
-    return w.replace("\r\n", "/").replace("\n\r", "").replace("\x07", "*").replace("\x0c", "^")
-
-
 def read(m):
-    with ThreadPoolExecutor(5) as ex:
-        return dict(zip(CASES, ex.map(one, [(m, c) for c in CASES])))
+    """all cases in one start"""
+    before = "set on 0\ndebug set_bp 0xFDA4 {} {if {$on} {mr_note [format %02X [reg A]]}}\n"
+    before += "".join("debug set_bp 0x%04X {} {if {$on} {mr_note <%s>}}\n" % (v, k) for k, v in HOOKS.items())
+    lines = []
+    for case in CASES:
+        lines += ["CLS", "10 " + case, "!set on 1", "RUN", "!set on 0; mr_note |"]
+    got = msxrun.session(m, lines, before=before)
+    out = dict.fromkeys(CASES, got.messages)
+    for case, w in zip(CASES, got.notes.split("|")[:-1]):
+        w = w.replace("<", " <").replace(">", "> ")
+        w = "".join(x if x.startswith("<") else bytes.fromhex(x).decode("latin-1") for x in w.split())
+        w = re.sub(r"\x1b[xy].", "", re.sub(r"\x1b[Kk]", "", re.sub(r"\x1bY..", "@", w)))
+        out[case] = w.replace("\r\n", "/").replace("\n\r", "").replace("\x07", "*").replace("\x0c", "^").removeprefix("RUN")
+    return out
 
 
 def key(w):

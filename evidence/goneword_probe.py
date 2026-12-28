@@ -13,14 +13,11 @@ CLEAN-ROOM: hooks, which are RAM and published, the registers at them, and the t
 """
 import concurrent.futures
 import os
-import subprocess
 import sys
-import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "probes", "lib"))
-import probe_tmp  # noqa: E402,F401
-import omsx_preflight  # noqa: E402
+import msxrun  # noqa: E402
 
 REFS, OURS = ("Philips_VG_8020", "Philips_NMS_8250"), ("zerobas_MSX1_EU", "zerobas_MSX2_EU")
 SKIP = [0xF1, 0x7E, 0xB7, 0xC8, 0xFE, 0x3A, 0xC8, 0x23, 0x18, 0xF8]       # pop af; to the end of the statement at HL; ret
@@ -40,41 +37,43 @@ CASES = {
 }
 
 
-def run(tmp, machine, n):
-    line, code = list(CASES.values())[n]
-    base = os.path.join(tmp, f"{machine}_{n}")
-    poke = []
-    if code:
-        for at, data in ((0xD000, SKIP), (0xD020, code), (0xFE0D, [0xC3, 0x00, 0xD0]), (0xFF43, [0xC3, 0x20, 0xD0])):
-            poke += [f"{at + i} {b}" for i, b in enumerate(data)]
-    with open(base + ".tcl", "w") as f:
-        f.write(f"""set save_settings_on_exit false; set renderer none; set throttle off
-set said {{}}
-proc say {{text}} {{ global said; lappend said $text }}
-after time 13 {{ type "CLS:NEW\\r" }}
-after time 14 {{ type "{line}\\r" }}
-after time 16 {{
-    foreach {{a b}} {{{' '.join(poke)}}} {{ debug write memory $a $b }}
-    debug set_bp 0xFF43 {{}} {{ say [format %02X [reg A]] }}
-    debug set_bp 0xFE0D {{}} {{ say CMD }}
-    debug set_bp 0xFFB1 {{}} {{ say "error [reg E]" }}
-    type "GOTO 10\\r"
-}}
-after time 19 {{
-    foreach w {{" 0" " 5" "Syntax error in 10"}} {{ if {{[regexp -line "^ *$w *$" [get_screen]]}} {{ say "'$w'" }} }}
-    set f [open {{{base}.out}} w]; puts $f [join $said " "]; close $f; exit
-}}
-""")
-    subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-script", base + ".tcl"]), capture_output=True, timeout=100)
-    return open(base + ".out").read().strip()
+HOOKS = """set on 0
+proc say {text} { if {$::on} { mr_note "$text " } }
+debug set_bp 0xFF43 {} { say [format %02X [reg A]] }
+debug set_bp 0xFE0D {} { say CMD }
+debug set_bp 0xFFB1 {} { say "error [reg E]" }
+"""
+
+
+# the cases of one start; with CMD's token the machine does not come back, so those are alone
+STARTS = ((0, 1, 4), (2,), (3,))
+
+
+def run(machine, cases):
+    """{case: answer}; the hooks get their own bytes back after each"""
+    lines = ["!set was [debug read_block memory 0xFE0D 3][debug read_block memory 0xFF43 3]"]
+    for line, code in [list(CASES.values())[n] for n in cases]:
+        poke = []
+        if code:
+            for at, data in ((0xD000, SKIP), (0xD020, code), (0xFE0D, [0xC3, 0x00, 0xD0]), (0xFF43, [0xC3, 0x20, 0xD0])):
+                poke += [f"{at + i} {b}" for i, b in enumerate(data)]
+        lines += ["CLS:NEW", line, f"!foreach {{a b}} {{{' '.join(poke)}}} {{ debug write memory $a $b }}; set on 1", "GOTO 10",
+                  "!set on 0; mr_note |; debug write_block memory 0xFE0D [string range $was 0 2]; debug write_block memory 0xFF43 [string range $was 3 5]"]
+    got = msxrun.session(machine, lines, before=HOOKS, limit=20 + 15 * len(cases))
+    answers = {}
+    for k, n in enumerate(cases):
+        said = (got.notes + "|" * len(cases)).split("|")[k].split()
+        rows = [x.strip() for x in got.screens[5 * k + 4]] if len(got.screens) > 5 * k + 4 else []
+        answers[n] = " ".join(said + [f"'{w}'" for w in (" 0", " 5", "Syntax error in 10") if w.strip() in rows]) or got.messages
+    return answers
 
 
 def main():
     check = "--check" in sys.argv
     machines = OURS if check else REFS + OURS
-    with tempfile.TemporaryDirectory(prefix="goneword_") as tmp, concurrent.futures.ThreadPoolExecutor(5) as pool:
-        jobs = [(m, n) for m in machines for n in range(len(CASES))]
-        got = dict(zip(jobs, pool.map(lambda j: run(tmp, *j), jobs)))
+    with concurrent.futures.ThreadPoolExecutor(5) as pool:
+        jobs = [(m, cases) for m in machines for cases in STARTS]
+        got = {(m, n): x for (m, _), answers in zip(jobs, pool.map(lambda j: run(*j), jobs)) for n, x in answers.items()}
     if check:
         for line in open(os.path.join(HERE, "goneword_probe.out")):
             if line.startswith(REFS):

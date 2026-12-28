@@ -4,14 +4,15 @@
 """msxrun -- start openMSX for a test: with a script, or with lines that are typed one after the other.
 
     start(machine, script, disks={"a": disk({"T.BAS": text})}, ...)    -> Run(out, messages, disks, printer)
-    session(machine, ["FILES", 'RUN"T.BAS"'], disks=..., ...)          -> Session(screens, messages, disks, printer)
+    session(machine, ["FILES", 'RUN"T.BAS"'], disks=..., ...)          -> Session(screens, messages, disks, printer, notes)
 
 MACHINE may name extensions: "Philips_VG_8020+Sony_HBD-F1", or as a list when the machine's own name has a "+". A disk is given as its bytes or as the path of an image; every run works on a copy, and
 `disks` gives it back as the machine left it. disk(files) makes one of 720 KB. `printer` is what the machine printed, as bytes.
 
 A session answers the question for the date and types a line as soon as the prompt is back: `Ok`, `A>` or `A:\\>` at the bottom of a screen that has
 stopped changing, with nothing left in the keyboard buffer; a line that doesn't show on the screen is typed once more; after a program line (a number and a word) it doesn't wait for a prompt. A line that ends in a question gets no prompt: the next one is typed when the screen has
-not changed for `silent` seconds, which must be longer than any line works without showing anything. "~" in front of a line: these keys, without Enter. "!" in front: a command for openMSX, such as "!diska eject".
+not changed for `silent` seconds, which must be longer than any line works without showing anything. "~" in front of a line: these keys, without Enter. "!" in front: a command for openMSX, such as "!diska eject";
+what a script of the test's own passes to `mr_note TEXT` comes back as `notes`.
 
 CLEAN-ROOM: it reads the text screen, and the two pointers of the keyboard buffer; no breakpoint, no register, no ROM.
 """
@@ -29,12 +30,14 @@ import omsx_repl  # noqa: E402
 from disk_probe_bdos import fat12_add  # noqa: E402
 
 Run = collections.namedtuple("Run", "out messages disks printer")
-Session = collections.namedtuple("Session", "screens messages disks printer")
+Session = collections.namedtuple("Session", "screens messages disks printer notes")
 SETTINGS = "set save_settings_on_exit false\nset renderer none\nset throttle off\n"
 # without the functions min() and max(): the openMSX of a Linux distribution may lack the Tcl library they come from
 SESSION = r"""
 set ::lines [list %(lines)s]
-set ::n -1; set ::rest ""; set ::last ""; set ::since 0; set ::typed 0; set ::dated 0; set ::again 0
+set ::n -1; set ::rest ""; set ::last ""; set ::since 0; set ::typed 0; set ::dated 0; set ::again 0; set ::notes ""
+proc mr_note {text} { append ::notes $text }
+proc mr_end {} { puts $::out "=== notes"; puts -nonewline $::out $::notes; close $::out; exit }
 proc mr_screen {} { if {[catch {get_screen} s]} { set s "" }; return $s }
 proc mr_prompt {s} {
   set row ""
@@ -47,14 +50,14 @@ proc mr_prompt {s} {
 proc mr_taken {} { expr {[debug read_block memory 0xF3F8 2] eq [debug read_block memory 0xF3FA 2]} }
 # nothing on the screen changed since the line was typed
 proc mr_unseen {} { expr {$::n >= 0 && $::since < $::typed && [string match "?*\r" [lindex $::lines $::n]] && ![string match "!*" [lindex $::lines $::n]]} }
-proc mr_look {} { if {[catch mr_step e]} { puts stderr "the script failed: $e"; close $::out; exit } }
+proc mr_look {} { if {[catch mr_step e]} { puts stderr "the script failed: $e"; mr_end } }
 proc mr_step {} {
   set t [machine_info time]
   set s [mr_screen]
   if {$s ne $::last} { set ::last $s; set ::since $t }
   set quiet [expr {$t - ($::since > $::typed ? $::since : $::typed)}]
   if {$::n < 0 && !$::dated && [regexp -nocase {enter date|current date|\u65e5\u4ed8} $s]} { set ::dated 1; __key "\r"; set ::typed $t }
-  if {$t > %(limit)s} { puts $::out "=== limit"; puts $::out $s; close $::out; exit }
+  if {$t > %(limit)s} { puts $::out "=== limit"; puts $::out $s; mr_end }
   if {$::rest ne "" && [mr_taken]} {
     # the keyboard buffer holds 39 keys
     __key [string range $::rest 0 37]
@@ -67,7 +70,7 @@ proc mr_step {} {
   } elseif {[mr_taken] && (($quiet >= 0.4 && ![mr_unseen] && ([mr_prompt $s] || ($::n >= 0 && [regexp {^[0-9]+ *[A-Za-z?']} [lindex $::lines $::n]]))) || ($::n >= 0 && $quiet >= %(silent)s))} {
     if {$::n >= 0} { puts $::out "=== $::n"; puts $::out $s }
     incr ::n; set ::again 0
-    if {$::n == [llength $::lines]} { close $::out; exit }
+    if {$::n == [llength $::lines]} { mr_end }
     set line [lindex $::lines $::n]
     if {[string index $line 0] eq "!"} { uplevel #0 [string range $line 1 end] } else { set ::rest $line }
     set ::typed $t
@@ -143,10 +146,11 @@ def session(machine, lines, silent=6, limit=300, before="", **more):
     script = SESSION % {"lines": " ".join(map(quoted, keys)), "silent": silent, "limit": limit}
     got = start(machine, before + script, **more)
     screens, messages = [], got.messages
-    for part in got.out.split("=== ")[1:]:
+    text, _, notes = got.out.partition("=== notes\n")
+    for part in text.split("=== ")[1:]:
         how, _, text = part.partition("\n")
         if how == "limit":
             messages += f"\nnot done after {limit} s, {len(screens)} of {len(lines)} lines; the screen:\n{text}"
         else:
             screens.append(text.rstrip("\n").split("\n"))
-    return Session(screens, messages, got.disks, got.printer)
+    return Session(screens, messages, got.disks, got.printer, notes)

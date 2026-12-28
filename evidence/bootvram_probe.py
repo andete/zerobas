@@ -16,14 +16,11 @@ CLEAN-ROOM: video memory is read at the prompt, and the VDP's registers during t
 import collections
 import concurrent.futures
 import os
-import subprocess
 import sys
-import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "probes", "lib"))
-import probe_tmp  # noqa: E402,F401
-import omsx_preflight  # noqa: E402
+import msxrun  # noqa: E402
 
 REFS = ("Philips_VG_8020", "Philips_NMS_8250", "Philips_VG_8230", "Sony_HB-F700P", "Sony_HB-F1XD", "Panasonic_FS-A1", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT")
 OURS = (("zerobas_MSX1_EU", "Philips_VG_8020"), ("zerobas_MSX2_EU", "Philips_NMS_8250"), ("zerobas_MSX2_JP", "Sony_HB-F1XD"), ("zerobas_MSX2P_JP", "Panasonic_FS-A1WSX"),
@@ -32,21 +29,17 @@ OURS = (("zerobas_MSX1_EU", "Philips_VG_8020"), ("zerobas_MSX2_EU", "Philips_NMS
 MSX1 = ("Philips_VG_8020", "zerobas_MSX1_EU")
 
 
-def one(tmp, machine):
-    script, out = (os.path.join(tmp, f"{machine}.{x}") for x in ("tcl", "out"))
+def one(machine):
     read = ("debug read_block {physical VRAM} 0x8000 0x8001" if machine not in MSX1 else "debug read_block VRAM 0x2020 0x7E0")
     slide = "" if machine in MSX1 else "if {([vdpreg 25] & 3) == 3} { set ::slide 1 }"
-    with open(script, "w") as f:
-        f.write(f"""set save_settings_on_exit false; set renderer none; set throttle off
-set logo 0; set first 0; set slide 0
+    got = msxrun.start(machine, f"""set logo 0; set first 0; set slide 0
 proc look {{}} {{ if {{[vdpreg 0] & 0x0E}} {{ set ::logo 1 }}; {slide}; after time 0.05 look }}
 after time 0.2 look
-after time 19 {{ set ::first $::logo; set ::logo 0; set ::v [{read}]; type "DEFUSR=0:A=USR(0)\\r" }}
-after time 32 {{ set f [open {{{out}}} wb]; puts -nonewline $f "$::first$::logo$::slide$::v"; close $f; exit }}
+after time 19 {{ set ::first $::logo; set ::logo 0; set ::v [{read}]; __key "DEFUSR=0:A=USR(0)\\r" }}
+after time 32 {{ binary scan $::v H* h; puts $::out "$::first$::logo$::slide $h"; close $::out; exit }}
 """)
-    subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-script", script]), capture_output=True, timeout=120)
-    with open(out, "rb") as f:
-        return f.read()
+    flags, _, data = got.out.strip().partition(" ")
+    return flags.encode() + bytes.fromhex(data)
 
 
 def describe(b):
@@ -61,8 +54,8 @@ def describe(b):
 def main():
     check = "--check" in sys.argv
     machines = tuple(m for m, _ in OURS) + (() if check else REFS)
-    with tempfile.TemporaryDirectory(prefix="bootvram_") as tmp, concurrent.futures.ThreadPoolExecutor(6) as pool:
-        got = dict(zip(machines, pool.map(lambda m: describe(one(tmp, m)), machines)))
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+        got = dict(zip(machines, pool.map(lambda m: describe(one(m)), machines)))
     if check:
         with open(os.path.join(HERE, "bootvram_probe.out")) as f:
             got.update(line.rstrip("\n").split(None, 1) for line in f if line.startswith(REFS))
