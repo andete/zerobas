@@ -65,16 +65,17 @@ lpe_loop:
 ; (docs/tier2-m22-cpmver-spec.md §4.1).
 ; wzp_seed -- the end of every WRBLK with HL = 0 (wrblk_zero_path, disk/kernel.asm), grow, hold or shrink:
 ; the FCB's cluster cache +28/+29 := its first
-; cluster, +30/+31 := 0, as the VG-8020 + NMS 1200 and the CF-3300 both leave it (measured). WRBLK_CURVALID := 0, so
+; cluster, +30/+31 := 0, as the VG-8020 + NMS 1200 and the CF-3300 both leave it (measured). WRBLK_CURSEC := $FFFF, so
 ; wrblk_fcb_keep keeps its hands off +28..+31 (a grow's positioning set it). IX = the FCB. Clobbers A, HL.
 wzp_seed:
+                ld      hl, $FFFF
+                ld      (WRBLK_CURSEC), hl
                 call    fcb_first
 wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 -- fopen's too)
                 call    set_c28
                 xor     a
                 ld      (ix+30), a
                 ld      (ix+31), a
-                ld      (WRBLK_CURVALID), a
                 ret
 ; cinl_echo -- conin_line_body's echo of a STORED key (E): a control key shows as caret + letter (^E, ^S),
 ; under MSX-DOS and under Disk BASIC alike as on the CF-3300; TAB and printable keys as they are.

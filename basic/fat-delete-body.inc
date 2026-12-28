@@ -12,11 +12,13 @@
 ; Clean-room: our own code, extracted verbatim from basic/fat.asm (see that
 ; file's header for the full FAT12/DSKIO provenance / oracle citations).
 
-; ff_free -- find the 8.3 name at HL (fat_find: the entry, FWR_DIRSEC / FWR_DIROFF) and free its cluster chain;
-; FMAKE's over an existing file (disk/driver.asm). Cy = 1: not found, or an I/O error. Falls into fat_free_chain.
+; ff_free -- find the 8.3 name at HL (fat_find) and free its cluster chain; DIR_FREE := its entry, which
+; FMAKE uses again (disk/driver.asm). Cy = 1: not found, or an I/O error. Falls into fat_free_chain.
 ff_free:
                 call    fat_find
                 ret     c
+                ld      a, (DIR_LAST)
+                ld      (DIR_FREE), a
                 call    ent_first           ; HL = its first cluster
 
 ; fat_free_chain -- write 0 to every FAT entry of the chain from HL (in the image:

@@ -613,12 +613,11 @@ fcb_mark_written:
                 ret
 
 ; fmake_fcb_fill -- FMAKE's FCB fields as the CF-3300 fills them: +20..21 the date 0821h, +24 40h, +25 the
-; entry's index in the root directory. in: IX = the FCB, FWR_DIRSEC/FWR_DIROFF from
-; fmk_dir.
+; entry's index in the root directory. in: IX = the FCB, DIR_FREE from fmk_dir.
 fmake_fcb_fill:
                 call    fcb_mark_written    ; +20..23 the date and time
                 ld      (ix+24), $40
-                call    dir_index_fwr
+                ld      a, (DIR_FREE)
                 ld      (DIR_LAST), a       ; the new entry is where the search stopped (DLOC step 6)
 ; fcb_dirloc -- FOPEN's FCB +25 := the found entry's index (as the CF-3300): DIR_LAST, which fat_find's
 ; found exit has just set (dl_here). IX = the FCB; trashes A.
@@ -627,11 +626,6 @@ fcb_dirloc:
                 ld      (ix+25), a
                 ret
 
-; dir_index_fwr -- dir_index of the entry an open-for-write file located
-; (FWR_DIRSEC / FWR_DIROFF).
-dir_index_fwr:
-                ld      de, (FWR_DIRSEC)
-                ld      hl, (FWR_DIROFF)
 ; dir_index -- A := a root-directory entry's index: (sector - first root
 ; sector) x 16 + offset / 32. in: DE = its sector, HL = its byte offset (< 512).
 dir_index:
@@ -736,12 +730,14 @@ ws_tail:
 ; wrblk_fcb_keep -- after a WRBLK, the FCB carries what the CF-3300's does: +16..19 the size, +26 the first
 ; cluster, +28/+30 the cluster last written and its index in the chain.
 ;   in:  IX = the FCB, its +26 set; BDOS_WRBYTES = the new size; and, when the
-;        call positioned (WRBLK_CURVALID), FAT_CURCLUS / WRBLK_CURSEC
+;        call positioned (WRBLK_CURSEC not $FFFF), FAT_CURCLUS / WRBLK_CURSEC
 wrblk_fcb_keep:
                 call    fcb_size_keep       ; +16..19
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared
-                ld      a, (WRBLK_CURVALID)
-                or      a
+                ld      hl, (WRBLK_CURSEC)
+                inc     hl
+                ld      a, h
+                or      l
                 ret     z                   ; nothing positioned this call
 wfk_cache:                                  ; rdrnd_ex enters here
                 ld      hl, (FAT_CURCLUS)
@@ -983,6 +979,19 @@ mt_chain:
                 jp      CALSLT
 FAR_PART        defl    14
                 include "far.asm"
+; ff_slot -- fat_find's free-slot note: the first $E5 or $00 entry its walk passes goes to DIR_FREE, so FMAKE writes
+; its entry there without a second walk, as both references (evidence/AE_dirkeepdos.out, DKM). HL = the entry.
+; Keeps every register.
+ff_slot:
+                push    af
+                ld      a, (DIR_FREE)
+                inc     a
+                jr      nz, ffs_have        ; noted already
+                call    entry_idx
+                ld      (DIR_FREE), a
+ffs_have:
+                pop     af
+                ret
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

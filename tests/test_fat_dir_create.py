@@ -6,13 +6,13 @@ fmk_dir scans the root directory for the first usable 32-byte slot — a
 $00 end-marker OR a $E5 deleted entry OR an existing same-name entry — stamps the
 11-byte 8.3 name into it, sets the attribute byte (+11), zeros the rest
 (+12..31) and stamps the date 0821h at +24..25 (as the CF-3300; Joost
-2026-10-01), records the slot's location in BDOS_DIRSEC/BDOS_DIROFF (for the later
+2026-10-01), records the slot's index in DIR_FREE (for the later
 Close-time fat_dir_update), and writes the sector back. read_sector/write_sector
 are MOCKED against a synthetic root-dir image; the scan + stamp run for real.
 
 Checks: a fresh file lands in the first $00 slot; a delete leaves a $E5 slot that
 is REUSED ahead of later free slots; the stamped bytes (name, +11, zeroed tail)
-and the recorded BDOS_DIRSEC/BDOS_DIROFF are correct.
+and the recorded DIR_FREE is correct.
 
 Clean-room: our own routine (fat.asm/runtime.asm), our own dir image, public
 MSX-DOS 32-byte dir-entry layout — no stock disassembly.
@@ -111,7 +111,7 @@ def run():
         return m.call("fmk_dir", hl=NAME_PTR)
 
     def assert_slot(m, img, name, exp_index):
-        """Verify the stamped slot at exp_index + the BDOS_DIRSEC/DIROFF record."""
+        """Verify the stamped slot at exp_index + the DIR_FREE record."""
         off = exp_index * 32
         stamped = bytes(img[off:off + 11])
         check(stamped == n83(name), f"  name stamped at slot {exp_index}: "
@@ -122,10 +122,8 @@ def run():
         want_tail = b"\x00" * 12 + b"\x21\x08" + b"\x00" * 6
         check(bytes(img[off + 12:off + 32]) == want_tail,
               "  tail (+12..31) zeroed but for the date 0821h at +24..25")
-        ds = m.mem[m.addr("BDOS_DIRSEC")] | (m.mem[m.addr("BDOS_DIRSEC") + 1] << 8)
-        do = m.mem[m.addr("BDOS_DIROFF")] | (m.mem[m.addr("BDOS_DIROFF") + 1] << 8)
-        check(ds == FIRSTROOT, f"  BDOS_DIRSEC = {ds} (want {FIRSTROOT})")
-        check(do == off, f"  BDOS_DIROFF = {do} (want {off})")
+        free = m.mem[m.addr("DIR_FREE")]
+        check(free == exp_index, f"  DIR_FREE = {free} (want {exp_index})")
 
     # --- case 1: first free ($00) slot after two used entries -> index 2 ------
     m, img = make_machine([used_entry("COMMAND.COM"), used_entry("AUTOEXEC.BAT")])

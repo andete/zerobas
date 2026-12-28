@@ -55,7 +55,7 @@ hk_name:
                 jr      c,hkn_io            ; no disk / bad BPB
                 call    hkk_open_check      ; CF=1: the old name is open
                 jr      c,hkn_open
-                call    ff_name             ; locate the old file: FWR_DIRSEC / DIROFF
+                call    ff_name             ; locate the old file
                 jp      c,hkn_nf
                 ; The rename is the kernel's FREN, as the CF-3300's NAME enters SFIRST and then FREN
                 ; (evidence/AE_basdup.out). Its FCB is the name's block, as there: the old name, and the new one 16

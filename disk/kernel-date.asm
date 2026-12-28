@@ -191,6 +191,12 @@ dta_rec_w:
 ; stopped, carried between calls as the CF-3300 carries it (evidence/DLOC_run.out). Keeps every register.
 dl_here:
                 push    af
+                call    entry_idx
+                ld      (DIR_LAST), a
+                pop     af
+                ret
+; entry_idx -- A := the index of the directory entry at HL. Keeps BC, DE, HL.
+entry_idx:
                 push    bc
                 push    de
                 push    hl
@@ -199,8 +205,10 @@ dl_here:
                 sbc     hl, de              ; HL = the entry's byte offset
                 ld      de, (FAT_DIRSEC)
                 call    dir_index
-                ld      (DIR_LAST), a
-                jp      wfk_pops
+                pop     hl
+                pop     de
+                pop     bc
+                ret
 dxw_bad:
                 pop     af
                 ld      a, 2

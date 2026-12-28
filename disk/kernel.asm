@@ -228,18 +228,6 @@ dskio_verify:
                 ld      hl, $4000           ; into this ROM: the bytes are dropped
                 jp      fdc_read_phys
 
-; ff_slot -- fat_find's free-slot note: the first $E5 or $00 entry its walk passes goes to FWR_DIRSEC /
-; FWR_DIROFF (slot_rec), so FMAKE writes its entry there without a second walk, as both references
-; (evidence/AE_dirkeepdos.out, DKM). A found entry overwrites it (ff_found). HL = the entry; AF, BC and HL
-; kept, DE clobbered.
-ff_slot:
-                push    af
-                ld      de, (FWR_DIRSEC)
-                ld      a, d
-                or      e
-                call    z, slot_rec
-                pop     af
-                ret
 ; g_chg -- DSKCHG: B = 1 (unchanged) for the drive in the mechanism within 60 interrupts of its last transfer, else 0
 ; (unknown). The DPB is left alone: a DOS 2 kernel reads the boot sector itself.
 g_chg:

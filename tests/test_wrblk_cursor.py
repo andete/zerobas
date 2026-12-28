@@ -5,7 +5,7 @@
 tier2-m29-wrblk-position-cursor-spec.md: the pre-M29 wrblk_position_ext
 re-fat_open'd and re-walked the chain from the head on EVERY record, making a
 sequential N-record WRBLK O(N^2) in sector reads. M29 keeps a cursor
-(WRBLK_CURVALID/WRBLK_CURSEC) across calls within one wrblk_body invocation so
+(WRBLK_CURSEC) across calls within one wrblk_body invocation so
 a same-sector call (3 of every 4 records, given the 4-records/512B-sector
 convention) needs NO positioning I/O at all, and a next-sector call advances
 by exactly one step instead of re-walking from the start.
@@ -165,7 +165,7 @@ def run():
         want = bytes([0x40 + i] * 128)
         check(got == want, f"  record {i} bytes correct in cluster {clus} slot {slot}")
     # I/O shape: with the cursor, each wrblk_body call is now a FRESH call (new
-    # invocation -> WRBLK_CURVALID reset to 0), so each one still does its own
+    # invocation -> WRBLK_CURSEC reset to $FFFF), so each one still does its own
     # single from-head walk -- that per-call walk is the accepted O(1)-per-call
     # (amortized) shape from the spec, NOT the fix target. The fix target is
     # MULTIPLE records within the SAME wrblk_body call, exercised below. Sanity

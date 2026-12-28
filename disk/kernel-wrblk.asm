@@ -67,8 +67,8 @@ wrblk_body:
                 call    wrblk_huge          ; BLK_RS := DE; 1 MB on -> full
                 ; clear the cursor before the zero-count branch: the zero path must not inherit the previous
                 ; WRBLK's cursor, which wrblk_fcb_keep would stamp into this FCB's +28..+31
-                xor     a
-                ld      (WRBLK_CURVALID), a
+                ld      hl, $FFFF           ; no sector yet
+                ld      (WRBLK_CURSEC), hl
                 ; HL_requested == 0 ? -> size-only / shrink path (no per-record loop)
                 ld      hl, (WRBLK_REQ)
                 ld      a, h
@@ -217,7 +217,7 @@ wf_walk:                                    ; less the ones the chain has
                 call    fat_next_cluster    ; (BC kept)
                 jr      wf_walk
 ; wrblk_position_sec: position (or extend) the file's iterator at sector-in-file BC, which the caller computes from the
-; byte offset WRBLK_REC. The cursor (WRBLK_CURVALID / WRBLK_CURSEC) persists across the sectors of one wrblk_body call;
+; byte offset WRBLK_REC. The cursor (WRBLK_CURSEC, $FFFF = none yet) persists across the sectors of one wrblk_body call;
 ; WRBLK_REC never decreases, so the target is at or past the cursor and only new sectors are walked
 ; (tier2-m29-wrblk-position-cursor-spec.md). Unlike rrnd_position, extends the chain contiguously through any gap
 ; instead of returning EOF.
@@ -228,12 +228,14 @@ wf_walk:                                    ; less the ones the chain has
 ;        SECTOR_BUF unchanged.
 ;        Cy = 1 disk full / I/O error
 wrblk_position_sec:
-                ld      a, (WRBLK_CURVALID)
-                or      a
-                jr      z, wpe_fresh
-                ; --- cursor valid: incremental path, no walk from the head -----
                 ld      hl, (WRBLK_CURSEC)
                 ld      (WRBLK_CURSEC), bc  ; the target becomes the cursor
+                inc     hl
+                ld      a, h
+                or      l
+                jr      z, wpe_fresh        ; none yet
+                dec     hl
+                ; --- cursor valid: incremental path, no walk from the head -----
                 ld      a, c
                 sub     l
                 ld      c, a
@@ -246,9 +248,6 @@ wrblk_position_sec:
 wpe_fresh:
                 call    fcb_first
                 call    fat_open_at         ; iterator -> the first cluster, clussec 0
-                ld      (WRBLK_CURSEC), bc
-                ld      a, 1
-                ld      (WRBLK_CURVALID), a
                 ; A file that already has a cluster seeks by clusters from the FCB's running cluster (wrblk_seek, no data reads),
                 ; as the CF-3300; an empty one keeps the head walk, which allocates its first cluster.
                 ld      a, l                ; (HL = the first cluster still: fat_open_at)

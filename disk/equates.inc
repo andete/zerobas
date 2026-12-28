@@ -267,6 +267,9 @@ SECTOR_BUF      equ     $ED95   ; 512-byte sector buffer ($ED95..$EF94) = main F
 ; The disk's layout has no cells: it is read from the drive's DPB (dpb_w), as on the references. fat_mount fills the DPB in
 ; from the media ID; the file iterator walks the cluster chain with it.
 DIR_LAST        equ     $F2B8   ; the carried directory index (byte)
+; DIR_FREE, the references' own cell too: the first free entry a search passed, for FMAKE; $FF = none.
+; Evidence: evidence/doscells.out.
+DIR_FREE        equ     $F2FE   ; its index (byte)
 ; The offsets of the published DPB that dpb_w is given.
 DPB_MEDIA       equ     1       ; NOT-A-CELL: the media ID (byte)
 DPB_CLUMSK      equ     6       ; NOT-A-CELL: sectors per cluster - 1 (byte)
@@ -412,13 +415,10 @@ BDOS_BYTESLEFT  equ     $F2C4   ; bytes of the open file not yet delivered (4-by
 ; Every one of these is per call: each entry seeds them before it reads them, and
 ; SAVE ,A reloads its cursor from FCB #0 at every crossing. So they overlay the
 ; per-call RDBLK block $F2CD-$F2DB (disk/init.asm, reordered for it), the 11 B run kept
-; contiguous. No call holds both live; DIRSEC / DIROFF
-; lie behind the counters, DIRSEC over RDBLK_DONE (disk/disk.asm asserts).
+; contiguous. No call holds both live (disk/disk.asm asserts).
 ; Evidence: evidence/copyslow_s6e_overlay.md.
 BDOS_WRBUFLEN   equ     $F2D2   ; bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already
 BDOS_WRBYTES    equ     $F2D4   ; total bytes written so far = final file size, $F2D4..$F2D7
-BDOS_DIRSEC     equ     $F2D8   ; logical sector holding the open file's dir entry (word)
-BDOS_DIROFF     equ     $F2DA   ; byte offset of that dir entry within its sector (word)
 
 ; --- the shared FAT body's names, bound to THIS ROM's cells -
 ; disk/docs/overview/fat-engine.md. The FAT bodies under basic/ spell their
@@ -434,8 +434,6 @@ FAT_DBUF        equ     SECTOR_BUF      ; the body's data/sector buffer
 FAT_MBUF        equ     WBUF            ; the body's FAT/dir metadata buffer
 FWR_BUFLEN      equ     BDOS_WRBUFLEN   ; bytes buffered
 FWR_BYTES       equ     BDOS_WRBYTES    ; total bytes written
-FWR_DIRSEC      equ     BDOS_DIRSEC     ; dir entry's sector
-FWR_DIROFF      equ     BDOS_DIROFF     ; dir entry's offset within it
 
 ; A SECOND 512-byte sector buffer used by the WRITE-BACK FAT/dir helpers. The
 ; data being accumulated for a Sequential Write lives in SECTOR_BUF; allocating a
@@ -494,11 +492,10 @@ WRBLK_KEEPCNT   equ     $F2E6   ; shrink path: clusters-to-keep walk countdown (
 ; persists wrblk_position_ext's iterator ACROSS calls within one wrblk_body loop
 ; (WRBLK_REC is strictly non-decreasing, kernel-wrblk.asm `wrblk_loop`) so a same-sector or
 ; next-sector call can skip the walk from the head. Cross-call lifetime
-; WITHIN a single wrblk_body invocation only -- wrblk_body clears CURVALID once
+; WITHIN a single wrblk_body invocation only -- wrblk_body sets CURSEC to $FFFF once
 ; before wrblk_loop.
-WRBLK_CURVALID  equ     $F2CA   ; byte: 0 = iterator not yet positioned this call (1 B)
 WRBLK_CURSEC    equ     $F2EE   ; word: sector-in-file the iterator currently sits
-                                ; on (meaningful only when CURVALID=1)
+                                ; on; $FFFF = none yet in this call
 ; FAT allocator: allocation starts from the caller's last cluster, as the CF-3300's,
 ; so there is no allocation-hint cell (fat_alloc_cluster is reached from
 ; WRBLK/WRSEQ/create-then-write).

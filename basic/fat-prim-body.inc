@@ -207,8 +207,8 @@ ff_name:
                 ld      hl, DISK_FCB_NAME
 fat_find:
                 call    name_set
-                ld      hl, 0               ; no free slot seen yet (sector 0 is never a root sector): ff_slot
-                ld      (FWR_DIRSEC), hl    ; keeps the first one the walk passes, for FMAKE (fmk_dir)
+                ld      a, $FF              ; no free slot seen yet: ff_slot
+                ld      (DIR_FREE), a       ; keeps the first one the walk passes, for FMAKE (fmk_dir)
                 ld      e, DPB_FIRDIR
                 call    dpb_w
 ff_secloop:
@@ -250,26 +250,8 @@ ff_found:
     IF DISK_BUILD
                 call    dl_here             ; the search stopped here (disk/kernel-errtext.asm)
     ENDIF
-                ; record the entry's location (sector + byte offset) for fat_delete.
-                ; FWR_DIRSEC/FWR_DIROFF are write-side scratch the read path ignores
-                ; and the write path re-sets, so reusing them here is safe.
-                call    slot_rec
                 or      a                   ; Cy = 0 found
                 ret
-; slot_rec -- record a directory slot's place for fat_delete:
-; FWR_DIRSEC := FAT_DIRSEC, FWR_DIROFF := HL - FAT_MBUF (the slot's offset in the
-; sector buffer).
-;   in HL = the slot; out HL kept, DE = FAT_DIRSEC, A kept
-slot_rec:
-                push    hl
-                ld      de, -FAT_MBUF
-                add     hl, de              ; HL = the offset within the sector
-                ld      (FWR_DIROFF), hl
-                ld      de, (FAT_DIRSEC)
-                ld      (FWR_DIRSEC), de
-                pop     hl
-                ret
-
 ; name_cmp — compare a directory entry's 8.3 name with a search name, case-insensitive, and on a match
 ; ask attr_hl whether the entry is one the operation sees.
 ;   in:  HL = directory entry name, DE = search name
@@ -726,7 +708,7 @@ ffds_inc:
 ; (A failure leaves the image dirty; the operation's end, or the next, writes it.)
 
 ; fmk_dir -- find/make a root-directory slot for an 8.3 name and write a
-; fresh entry; record the slot's sector + offset in FWR_DIRSEC/FWR_DIROFF.
+; fresh entry; DIR_FREE = the slot's index.
 ;   in:  HL = 11-byte 8.3 name field
 ;   out: Cy = 0 ok, Cy = 1 = directory full / I/O error, the code in DISKOP_ERR
 ; (Microsoft FAT spec §3.4. Date 0821h, time 0: as the CF-3300.)
@@ -739,15 +721,13 @@ fmk_dir:
                 call    ff_free
                 call    nc, img_flush       ; something freed: the FAT out first
     IF DISK_BUILD
-                ld      de, (FWR_DIRSEC)    ; the slot ff_free's walk found (the file's own, or the first free
-                ld      a, d                ; one, ff_slot): no second walk, as both references
-                or      e
+                ld      a, (DIR_FREE)       ; the slot ff_free's walk found (the file's own, or the first free
+                ld      l, a                ; one, ff_slot): no second walk, as both references
+                inc     a
                 jp      z, fmk_full         ; none noted: the root is full, or a read error
-                call    rs_mbuf             ; its sector (held when it was the walk's last)
+                ld      h, 0
+                call    fr_entry            ; HL = it, its sector read (held when it was the walk's last)
                 ret     c
-                ld      hl, (FWR_DIROFF)
-                ld      de, FAT_MBUF
-                add     hl, de              ; HL = the slot
     ENDIF
                 ; write the 11-byte name, UPPER-CASED here: the caller's name keeps
                 ; the typed case, and the CF-3300 writes an upper-case entry from
@@ -769,7 +749,7 @@ fdcr_zero:
                 pop     hl                  ; HL = the slot
                 call    dir_stamp_date      ; +22..25 := the time and date
                 ; write the dir sector back.
-                ld      de, (FWR_DIRSEC)
+                ld      de, (FAT_DIRSEC)
                 jp      fws_mbuf            ; a tail jump: dc_result's success exit is `xor a`
                                             ; (A = 0, Z, Cy = 0); its error exit is the same Cy = 1
 

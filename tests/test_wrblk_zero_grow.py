@@ -6,7 +6,7 @@ seeds the FCB's cluster cache.
 BDOS WRBLK ($26) with a record count of 0 sets the file's size to RR x RS. The
 zero path held the chain when the size grew ("grow-or-hold, no chain change"):
 a size with no clusters behind it. And it stamped the PREVIOUS WRBLK's cursor
-(WRBLK_CURVALID / FAT_CURCLUS / WRBLK_CURSEC, possibly another file's) into this
+(FAT_CURCLUS / WRBLK_CURSEC, possibly another file's) into this
 FCB's +28..+31. Measured 2026-12-02 on the VG-8020 + NMS 1200 and the CF-3300
 (1024 B clusters): both allocate the chain the new size needs (empty -> 100 B:
 one cluster, +26 = it; 100 -> 3000: 3; a 4-cluster file -> 6000: 6), and both
@@ -188,7 +188,6 @@ def run():
         m = new_machine()
         disk.install(m)
         setup_fcb(m, "A.BIN", rs=1, rr=0, disk=disk)
-        m.poke(m.addr("WRBLK_CURVALID"), bytes([1]))
         m.poke_w(m.addr("FAT_CURCLUS"), 0x123)
         m.poke_w(m.addr("WRBLK_CURSEC"), 0x44)
         cpu = zero(m, target)

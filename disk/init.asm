@@ -130,10 +130,8 @@ BOOT_SV_SEC     equ     $F2FA   ; saved slot secondary ($FFFF) live value (1 B)
 ; BDOS $27 (Random Block Read) scratch, transient within one RDBLK call, in free page-3 RAM. Only the
 ; DOS-boot path (on a real-BIOS host) calls $27, so this never collides with the zerobas-BASIC host
 ; buffers (which use the standard DSKIO path, not bdos_entry). (disk/PROVENANCE.md §BDOS interface)
-; The RDBLK block is per call, so the sequential writer's block (BDOS_WR* / FWR_* + BDOS_DIRSEC /
-; DIROFF, disk/equates.inc) overlays it: no call holds a writer cell and a reader cell live at once.
-; DIRSEC lies over DONE, neither over RECSIZE / CNT / BUFPOS: OPEN FOR INPUT keeps the entry
-; across din_fill, which writes those three (disk/disk.asm asserts).
+; The RDBLK block is per call, so the sequential writer's block (BDOS_WR* / FWR_*, disk/equates.inc) overlays it:
+; no call holds a writer cell and a reader cell live at once.
 ; Evidence: evidence/copyslow_s6e_overlay.md.
 RDBLK_CNT       equ     $F2CF   ; bytes left in the current record (word)
 RDBLK_BUFPOS    equ     $F2D4   ; byte offset into SECTOR_BUF (word, 0..512)

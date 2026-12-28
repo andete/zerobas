@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **183** in the MSX standard work area at or above `$F380`.
-* **disk** — 77 declared addresses in this project's own workspace `$E000..$F37F` (72 with a machine-readable width), plus **93** in the MSX standard work area at or above `$F380`.
+* **disk** — 76 declared addresses in this project's own workspace `$E000..$F37F` (71 with a machine-readable width), plus **93** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -73,14 +73,12 @@ second one is the question a per-component map cannot answer.
 | `$F2B8` | 1 B | `disk` | `DIR_LAST/RES_STUBS_END` | one past the last stub ($F2B7); $F2B8+ = kernel data (§8.61) |  |
 | `$F2B9` | 11 B | `disk` | `SRCH_NAME` | the 8.3 name a directory search looks for (11 B) |  |
 | `$F2C4` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE); per call |  |
-| `$F2CA` | 1 B | `disk` | `WRBLK_CURVALID` | byte: 0 = iterator not yet positioned this call (1 B) |  |
 | `$F2CB` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
 | `$F2CD` | 2 B | `disk` | `BLK_RS` | resolved record size (FCB+14..15, 0 -> 128) of a block read or write (word) |  |
 | `$F2CF` | 2 B | `disk` | `RDBLK_CNT` | bytes left in the current record (word) |  |
 | `$F2D2` | 2 B | `disk` | `BDOS_WRBUFLEN/FWR_BUFLEN` | bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already |  |
 | `$F2D4` | 4 B | `disk` | `BDOS_WRBYTES/FWR_BYTES/RDBLK_BUFPOS` | total bytes written so far = final file size, $F2D4..$F2D7 |  |
-| `$F2D8` | 2 B | `disk` | `BDOS_DIRSEC/FWR_DIRSEC/RDBLK_DONE` | logical sector holding the open file's dir entry (word) |  |
-| `$F2DA` | 2 B | `disk` | `BDOS_DIROFF/FWR_DIROFF` | byte offset of that dir entry within its sector (word) |  |
+| `$F2D8` | 2 B | `disk` | `RDBLK_DONE` | records delivered so far (word; = HL on return) |  |
 | `$F2DC` | 1 B | `disk` | `WRBLK_RECSEC` | wrblk_seek's sector-in-cluster (1 B) |  |
 | `$F2DD` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
 | `$F2DE` | 2 B | `disk` | `WRBLK_CNT` | BYTES still to write this call (word, counts down to 0) |  |
@@ -93,6 +91,7 @@ second one is the question a per-component map cannot answer.
 | `$F2F4` | 3 B | `disk` | `WRBLK_REC` | the 24-bit BYTE offset of the next write (3 bytes) |  |
 | `$F2F9` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
 | `$F2FA` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
+| `$F2FE` | 1 B | `disk` | `DIR_FREE` | its index (byte) |  |
 | `$F30B` | 1 B | `disk` | `BDOS_SRCHIDX` | the directory index where SFIRST / SNEXT stopped; the next one goes on behind it ($FF: from the start) (1 B) |  |
 | `$F30D` | 1 B | `disk` | `VERIFY_F` | (1 B) BDOS VERIFY: 0 off, else on, where the references keep it (evidence/doscells.out) -- verify_body |  |
 | `$F313` | 1 B | `basic` | `DOSVER` | PUBLISHED, DISK-ONLY: the version of the MSX-DOS 2 kernel, 0 without one (1) |  |

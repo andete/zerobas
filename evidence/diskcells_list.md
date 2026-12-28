@@ -47,6 +47,7 @@ Ours had them somewhere else until 2026-12-27. The same run on ours now gives th
 | the sector of the file | `$F2EE` | 55h, 0Fh at a read; at a write it is one more than ours, and a block read leaves ours alone |
 | the directory sector in the buffer | `$F245`, `$F246` | 1 for entry 15h, 0 for entry 2 |
 | the name that is looked for | `$F2B9`-`$F2C3` | the name itself |
+| the free directory entry for a new file | `$F2FE` | 16h after making a file there. After "search first" the originals have FFh; ours leaves the cell alone, its search does not look for a free entry |
 
 ## disk.rom: the references have no such cell
 

@@ -1283,8 +1283,7 @@ ffb_ex0:
                 ; +26/27 top cluster, +28/29 last cluster (fresh open: both = first)
                 pop     hl
                 call    set_hl_first        ; +26 / +27
-                call    wzp_c28             ; +28/29 := it, +30/31 := 0, A = 0 (disk/pageenv.asm;
-                                            ; WRBLK_CURVALID := 0 too, read only inside WRBLK, which clears it)
+                call    wzp_c28             ; +28/29 := it, +30/31 := 0, A = 0 (disk/pageenv.asm)
                 ; No read-iterator state is seeded here: SEQREAD positions itself from the FCB
                 ; on every call (srd_pos, kernel.asm), so an OPEN has no global state to prime.
                 ; SEQWRITE's count is seeded by FMAKE (bdos_create_body).
