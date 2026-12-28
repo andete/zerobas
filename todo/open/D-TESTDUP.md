@@ -27,7 +27,7 @@
          `closefail` waited 30 s after every step, now until BASIC's prompt is back: 79 s of processor time on GitHub -> 1.4 s in all here.
          Compare processor time (`tools/launch_report.py`), not a job's minutes: those differ by a factor of two between GitHub's machines. recorded-a: 2,181 ->
          1,437 s with the 2 s lines.
-         Next, the driver itself: it types by a timetable (`after time`), whatever the machine is doing. On our own machines it can go on as soon as BASIC waits for
-         a key: direct mode (`CURLIN` $FFFF), an empty key buffer and a call of `H.CHGE` ($FDC2) since the last key. The timetable stays as the upper limit, and stays
-         as it is for the originals (their answers are recorded) and for cases that hold a key, count time or read their timings. A case must give the same answer both
-         ways: compare every suite once with and without before it becomes the rule.
+         The driver typed by a timetable, whatever the machine was doing. On our own machines it now goes on as soon as BASIC waits for a key: direct mode (`CURLIN`
+         $FFFF), an empty key buffer and a call of `H.CHGE` ($FDC2) since the last key (`EARLY_TCL`). The timetable stays as the upper limit, for the originals, and for
+         cases that hold a key, read their timings or have a clock of their own; `ZEROBAS_EARLY=0` gives it back everywhere. `idioms`: 219 -> 142 s, five small cases in
+         one start 0.52 -> 0.14 s, the same answers.

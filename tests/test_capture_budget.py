@@ -124,6 +124,28 @@ check("...and reports the value the knob asked for, not a fixed one",
       round(cap_time(cap_gap=2.5, run_gap=90.0)
             - cap_time(cap_gap=2.5, run_gap=60.0), 6), 30.0)
 
+print("R6  the early timetable: the same events, and only where it may run")
+early = omsx_repl._tcl("/dev/null", CASES, BOOT, STEP, 2.5, (), early=True)
+plain = omsx_repl._tcl("/dev/null", CASES, BOOT, STEP, 2.5, ())
+times = [float(x) for x in re.findall(r"lappend ::__evt ([0-9.]+);", early)]
+check("every timed event of the plain script is in the early list, in order of time",
+      times, sorted(float(x) for x in re.findall(r"^after time ([0-9.]+) \{", plain, re.M)))
+
+
+def may(machine="zerobas_MSX1_EU", lines=("PRINT 1",), prologue=(), holds=None, settle_n=0, watch=()):
+    return omsx_repl._may_be_early(machine, [("direct", list(lines))], prologue, holds, settle_n, None, False, watch)
+
+
+os.environ.pop("ZEROBAS_EARLY", None)
+check("our machine, a plain case: early", may(), True)
+check("an original keeps the timetable", may(machine="Philips_VG_8020"), False)
+check("a held key keeps the timetable", may(holds=["x"]), False)
+check("a run that reads its timings keeps it", may(settle_n=3), False)
+check("a prologue with its own clock keeps it", may(prologue=["after time 3 {}"]), False)
+os.environ["ZEROBAS_EARLY"] = "0"
+check("ZEROBAS_EARLY=0 keeps it everywhere", may(), False)
+del os.environ["ZEROBAS_EARLY"]
+
 print()
 if fails:
     print(f"{len(fails)} FAILED:")

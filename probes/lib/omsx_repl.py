@@ -201,6 +201,48 @@ ECHO_GAP = 0.8
 # gets after RUN, so a case with step=60 waited a minute after each of its lines.
 LINE_GAP = 1.0
 
+# The timetable run early: the same events in the same order, each at its planned distance from the one before, or as soon
+# as BASIC has waited READY_FOR emulated seconds for a key. It waits when CHGET was called (its hook H.CHGE, $FDC2) with
+# an empty key buffer (GETPNT = PUTPNT) in direct mode (CURLIN $FFFF). Only on our own machines: the originals' answers
+# are recorded. ZEROBAS_EARLY=0 keeps the timetable everywhere.
+READY_FOR = 0.1
+EARLY_TCL = r"""
+set ::__k 0; set ::__w 0; set ::__wt 0; set ::__hard 0
+proc __idle {} { expr {[debug read memory 0xF41C] == 255 && [debug read memory 0xF41D] == 255 &&
+  [debug read memory 0xF3F8] == [debug read memory 0xF3FA] && [debug read memory 0xF3F9] == [debug read memory 0xF3FB]} }
+debug set_bp 0xFDC2 {} { set ::__w [__idle]; set ::__wt [machine_info time] }
+proc __next {} {
+  set i $::__k; incr ::__k; set c [lindex $::__evc $i]
+  if {[string match {*__inj *} $c] || [string match {*__key *} $c]} { set ::__w 0 }
+  if {[catch {uplevel #0 $c} e]} { puts stderr "omsx_repl: $e" }
+  if {$::__k >= [llength $::__evt]} { return }
+  set ::__due [expr {[machine_info time] + [lindex $::__evt $::__k] - [lindex $::__evt $i]}]
+  __go }
+proc __go {} {
+  set n [machine_info time]; set left [expr {$::__due - $n}]
+  if {$left < 0.001 || ($::__w && $n - $::__wt >= @READY@ && $n >= $::__hard && [__idle])} { __next; return }
+  after time [expr {$left < 0.05 ? $left : 0.05}] __go }
+set ::__due [lindex $::__evt 0]
+__go
+"""
+_EVENT = re.compile(r"after time ([0-9.]+) (\{.*\})\s*$", re.S)
+
+
+def _early(body: list[str]) -> list[str]:
+    """The body's `after time` events as a list that EARLY_TCL walks through; what is no such event stays."""
+    ev = [(float(m[1]), m[2]) for m in map(_EVENT.match, body) if m]
+    ev.sort(key=lambda e: e[0])                      # stable: events of one instant keep their order
+    return ([x for x in body if not _EVENT.match(x)] + ["set ::__evt {}; set ::__evc {}"]
+            + [f"lappend ::__evt {t}; lappend ::__evc {c}" for t, c in ev] + [EARLY_TCL.replace("@READY@", str(READY_FOR))])
+
+
+def _may_be_early(machine, cases, prologue, holds, settle_n, sentinel, sentinel_capture, watch_values) -> bool:
+    """Whether a run may leave the timetable: not when it holds a key, reads its own timings or has a clock of its own."""
+    return (machine.startswith("zerobas_") and os.environ.get("ZEROBAS_EARLY", "1") != "0"
+            and not (any(holds or ()) or settle_n or watch_values or (sentinel and not sentinel_capture))
+            and not any("after " in p or "machine_info time" in p for p in prologue)
+            and not any(is_break(ln) for _m, lines in cases for ln in lines))
+
 
 def echo_guard_on() -> bool:
     """False when `ZEROBAS_ECHOGUARD=off`: emission and judgement are skipped and
@@ -508,7 +550,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
          # would shift every positional argument after it (tests/test_echo_oracle.py
          # passes `..., None, 12.0, (), slots_out` positionally).
          hold_lead: float | None = None,
-         watch_values: tuple[tuple[int, int], ...] = ()) -> str:
+         watch_values: tuple[tuple[int, int], ...] = (), early: bool = False) -> str:
     """Build the whole-batch Tcl timeline. Each scheduled action gets its own
     emulated-time slot spaced by `step`, so the previous chunk is fully consumed
     (CHGET drains KEYBUF into the line editor) before the next write overwrites
@@ -574,6 +616,8 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
         ROM line editor accumulates them into its own (~255-byte) buffer, so an
         arbitrarily long direct line works without a tokeniser or TXTTAB."""
         if is_wait(s):
+            if early:
+                body.append(f'after time {t:.1f} {{ set ::__hard [expr {{[machine_info time] + {float(s[len(WAIT_PREFIX):])}}}] }}')
             return t + float(s[len(WAIT_PREFIX):])   # advance the clock, type nothing
         if is_break(s):
             for row, mask in BREAK_KEYS:
@@ -929,7 +973,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
            f" puts $__h [machine_info time]; close $__h}};"
            f" after realtime {HB_WALL:g} __hb }}\n" if hb_path else "")
         + "".join(f"{p}\n" for p in pre)
-        + "\n".join(body) + "\n")
+        + "\n".join(_early(body) if early else body) + "\n")
 
 
 BOOT_PER_CASE_JOBS = 1     # workers for a boot-per-case run_cases call (a caller may raise it)
@@ -1193,6 +1237,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
                          settle_n=settle_n, sentinel=sentinel, run_gap=run_gap,
                          sentinel_capture=sentinel_capture,
                          watch_values=watch_values,
+                         early=settle_out is None and _may_be_early(machine, cases, prologue, holds, settle_n, sentinel, sentinel_capture, watch_values),
                          boot_lines=(("",) if diska else ()) + first))
         for p in (out, hb):
             if os.path.exists(p):
