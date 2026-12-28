@@ -1,0 +1,66 @@
+# command: python3 evidence/dosbasic_name_probe.py DOS-DISK National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Philips_VG_8020+Philips_NMS_1200
+# DOS-DISK: a 720 KB disk with Microsoft's MSX-DOS 1.03 / COMMAND 1.08. Machines emulated in openMSX. BUF+9 on is hex; the name in it is what the file open left there.
+## National_CF-3300
+  BASIC                            Ok
+  BASIC HELLO.BAS                  45 0 48 45 4C 4C 4F 20 20 20 | 42 41 53 | HELLO RAN | Ok
+  BASIC   HELLO.BAS                45 0 48 45 4C 4C 4F 20 20 20 | 42 41 53 | HELLO RAN | Ok
+  basic hello.bas                  45 0 68 65 6C 6C 6F 20 20 20 | 62 61 73 | HELLO RAN | Ok
+  BASIC HELLO                      File not found | Ok
+  BASIC NOPE.BAS                   File not found | Ok
+  BASIC A:HELLO.BAS                45 1 48 45 4C 4C 4F 20 20 20 | 42 41 53 | HELLO RAN | Ok
+  BASIC HELLO.BAS FOO              45 0 48 45 4C 4C 4F 20 20 20 | 42 41 53 | HELLO RAN | Ok
+  BASIC HELLO.BAS                  45 0 48 45 4C 4C 4F 20 20 20 | 42 41 53 | HELLO RAN | Ok
+  BASIC "HELLO.BAS"                Bad file name | Ok
+  BASIC AB.BAS,R                   0 0 41 42 20 20 20 20 20 20 4 | 2 41 53 | AB RAN | Ok
+  BASIC AB.BAS:PRINT 5             Bad file name | Ok
+  BASIC/HELLO.BAS                  Bad file name | Ok
+  BASIC 1234567890123456789012     File not found | Ok
+  BASIC AUTOEXEC.BAS               AUTO RAN | Ok
+## Philips_NMS_8250
+  BASIC                            Ok
+  BASIC HELLO.BAS                  45 0 48 45 4C 4C 4F 20 20 20 42 41 53 | HELLO RAN | Ok
+  BASIC   HELLO.BAS                45 0 48 45 4C 4C 4F 20 20 20 42 41 53 | HELLO RAN | Ok
+  basic hello.bas                  45 0 68 65 6C 6C 6F 20 20 20 62 61 73 | HELLO RAN | Ok
+  BASIC HELLO                      File not found | Ok
+  BASIC NOPE.BAS                   File not found | Ok
+  BASIC A:HELLO.BAS                45 1 48 45 4C 4C 4F 20 20 20 42 41 53 | HELLO RAN | Ok
+  BASIC HELLO.BAS FOO              45 0 48 45 4C 4C 4F 20 20 20 42 41 53 | HELLO RAN | Ok
+  BASIC HELLO.BAS                  45 0 48 45 4C 4C 4F 20 20 20 42 41 53 | HELLO RAN | Ok
+  BASIC "HELLO.BAS"                Bad file name | Ok
+  BASIC AB.BAS,R                   0 0 41 42 20 20 20 20 20 20 42 41 53 | AB RAN | Ok
+  BASIC AB.BAS:PRINT 5             Bad file name | Ok
+  BASIC/HELLO.BAS                  Bad file name | Ok
+  BASIC 1234567890123456789012     File not found | Ok
+  BASIC AUTOEXEC.BAS               AUTO RAN | Ok
+## Panasonic_FS-A1WSX
+  BASIC                            Ok
+  BASIC HELLO.BAS                  45 0 48 45 4C 4C 4F 20 20 20 | 42 41 53 | HELLO RAN | Ok
+  BASIC   HELLO.BAS                45 0 48 45 4C 4C 4F 20 20 20 | 42 41 53 | HELLO RAN | Ok
+  basic hello.bas                  45 0 68 65 6C 6C 6F 20 20 20 | 62 61 73 | HELLO RAN | Ok
+  BASIC HELLO                      File not found | Ok
+  BASIC NOPE.BAS                   File not found | Ok
+  BASIC A:HELLO.BAS                45 1 48 45 4C 4C 4F 20 20 20 | 42 41 53 | HELLO RAN | Ok
+  BASIC HELLO.BAS FOO              45 0 48 45 4C 4C 4F 20 20 20 | 42 41 53 | HELLO RAN | Ok
+  BASIC HELLO.BAS                  45 0 48 45 4C 4C 4F 20 20 20 | 42 41 53 | HELLO RAN | Ok
+  BASIC "HELLO.BAS"                Bad file name | Ok
+  BASIC AB.BAS,R                   1C 0 41 42 20 20 20 20 20 20 | 42 41 53 | AB RAN | Ok
+  BASIC AB.BAS:PRINT 5             Bad file name | Ok
+  BASIC/HELLO.BAS                  Bad file name | Ok
+  BASIC 1234567890123456789012     File not found | Ok
+  BASIC AUTOEXEC.BAS               AUTO RAN | Ok
+## Philips_VG_8020+Philips_NMS_1200
+  BASIC                            Ok
+  BASIC HELLO.BAS                  45 0 48 45 4C 4C 4F 20 20 20 42 41 53 | HELLO RAN | Ok
+  BASIC   HELLO.BAS                45 0 48 45 4C 4C 4F 20 20 20 42 41 53 | HELLO RAN | Ok
+  basic hello.bas                  45 0 68 65 6C 6C 6F 20 20 20 62 61 73 | HELLO RAN | Ok
+  BASIC HELLO                      File not found | Ok
+  BASIC NOPE.BAS                   File not found | Ok
+  BASIC A:HELLO.BAS                45 1 48 45 4C 4C 4F 20 20 20 42 41 53 | HELLO RAN | Ok
+  BASIC HELLO.BAS FOO              45 0 48 45 4C 4C 4F 20 20 20 42 41 53 | HELLO RAN | Ok
+  BASIC HELLO.BAS                  45 0 48 45 4C 4C 4F 20 20 20 42 41 53 | HELLO RAN | Ok
+  BASIC "HELLO.BAS"                Bad file name | Ok
+  BASIC AB.BAS,R                   0 0 41 42 20 20 20 20 20 20 42 41 53 | AB RAN | Ok
+  BASIC AB.BAS:PRINT 5             Bad file name | Ok
+  BASIC/HELLO.BAS                  Bad file name | Ok
+  BASIC 1234567890123456789012     File not found | Ok
+  BASIC AUTOEXEC.BAS               AUTO RAN | Ok

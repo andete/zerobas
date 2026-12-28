@@ -55,7 +55,7 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
 
 | From | To | How | What happens |
 |---|---|---|---|
-| `A>` | Disk BASIC | `BASIC` | [$4022 BASENT](../fixed/4022.md): BASIC starts, no date question, the DOS date kept for SAVE |
+| `A>` | Disk BASIC | `BASIC`, or `BASIC PROGRAM.BAS` | [$4022 BASENT](../fixed/4022.md): BASIC starts, no date question, the DOS date kept for SAVE |
 | Disk BASIC | `A>` | `CALL SYSTEM` | closes every open file, reloads MSXDOS.SYS and COMMAND.COM, straight to `A>`: no banner, no date, no AUTOEXEC.BAT |
 
 CALL SYSTEM works only when MSX-DOS ran before: it reads $F346 (0 after a data-disk boot, 255 once MSX-DOS
@@ -65,7 +65,7 @@ ran). After a data-disk boot it is Illegal function call. Anything after the nam
 
 - **AUTOEXEC.BAT** is COMMAND.COM's: it runs it at a cold start.
 - **AUTOEXEC.BAS** is Disk BASIC's: it runs when BASIC starts and MSX-DOS did not. On a system disk DOS boots
-  and AUTOEXEC.BAS does not run.
+  and AUTOEXEC.BAS does not run, also not after `A>BASIC` ([$4022](../fixed/4022.md)).
 
 ## Evidence
 
@@ -74,7 +74,6 @@ ran). After a data-disk boot it is Illegal function call. Anything after the nam
 
 ## Not yet measured
 
-- Whether AUTOEXEC.BAS runs after `A>BASIC`.
 - MSX-DOS addressing drive B: on the one mechanism.
 
 **See also:** [Boot and INIT](boot-and-init.md) · [The FCB](fcb.md) · [The work area](work-area.md) · [Index by address](../index-by-address.md)
