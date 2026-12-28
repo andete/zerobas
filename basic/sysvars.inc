@@ -601,7 +601,6 @@ BASETAB         equ     $F3B3   ; BASE(0..19): 20 LE words, 4 groups of 5 (name,
 ; (1 at boot, 3 after MAXFILES=3).
 ; Evidence: evidence/officialcell_probe.out.
 MAXF            equ     $F85F   ; = MAXFIL: current MAXFILES ceiling (0..FCH_CEIL); default 1 (1)
-MRG_PTR         equ     $F7B4   ; MERGE: write cursor into LINEBUF for the current line (2)
 ; Random-access (FIELD/LSET/RSET) transient parse/store scratch, dead outside a
 ; single FIELD or LSET/RSET statement. See basic/field.asm + PROVENANCE.md §random-access
 ; records.
@@ -1023,10 +1022,6 @@ DISKSLOT_OK     equ     $FB21   ; nonzero = DISKSLOT valid (1 B; the disk ROM's 
 ; data bytes stream to/from VRAM (RDVRM/WRTVRM) instead of RAM, and the $FE header
 ; start/end/exec are VRAM addresses. Cleared at the top of every BSAVE/BLOAD parse.
 VRAM_FLAG       equ     $F664   ; 1 = ",S" VRAM save/load (1) -- published DORES, idle
-; SAVE / BSAVE program-image source-walk pointers; dead outside a SAVE/BSAVE. They
-; drive do_save's source walk and disk_putword's word-emit.
-DSV_PTR         equ     $EFE6   ; DISK-ONLY: SAVE: current source byte pointer (2)
-DSV_END         equ     $EFE8   ; DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2)
 SCAN_K          equ     FILNAM+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it
 ; Disk BASIC FILES scratch; dead outside a FILES listing. The disk ROM's own cell, inside
 ; its claim: under MS-BASIC the selector must not sit in a system variable ($FCAC is
@@ -1236,17 +1231,9 @@ FCH_CTXSZ       equ     FCH_BLKSZ + 2               ; 267: what MAXFILES charges
 ; Evidence: evidence/clearmax_run.out, evidence/fieldram_run.out.
 FLD_END         equ     $F019   ; DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2)
 ; --- Phase 2c slice 2: GET/PUT random-record I/O scratch -------------------
-; Transient scratch for one GET/PUT statement (one runs at a time, so it is not
-; per-channel). The disk-position walk keeps its loop state here because
-; read_sector/CALSLT clobber every register. Only disk.rom's record engine (hk_dget)
-; uses these, through the generated disk/basic-resident-abi.inc; they are declared here
-; so the RAM map has one owner.
-GP_SEC          equ     $F07B   ; DISK-ONLY: file logical-sector index of the record (2)
-GP_WITHIN       equ     $F07D   ; DISK-ONLY: byte offset of the record within its sector (0/256, 2) (2 B)
-GP_CLUS         equ     $F07F   ; DISK-ONLY: current cluster during the chain walk (2)
-GP_CLIDX        equ     $F081   ; DISK-ONLY: cluster steps still to walk (2)
-GP_SECINCL      equ     $F083   ; DISK-ONLY: sector index within the final cluster (1)
-GP_PHYS         equ     $F084   ; DISK-ONLY: resolved absolute physical sector (2)
+; Transient scratch for one GET/PUT statement (one runs at a time, so it is not per-channel). Only disk.rom's
+; record engine (ms_dget) uses it, through the generated disk/basic-resident-abi.inc; declared here so the RAM map
+; has one owner.
 GP_FLAGS        equ     $F088   ; DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1)
 ; --- Phase 2c: random-record LEN= (OPEN..AS #n LEN=r) ----------------------
 ; The random record length, per channel. FCH_RECLENS is a per-channel word array
@@ -1330,12 +1317,6 @@ COPY_SRC        equ     $EFD6   ; DISK-ONLY: the source's 11-byte 8.3 name field
 ; 0 write protected -> 68, else 69), cleared by every successful DSKIO and at every disk
 ; statement; the disk ROM raises it. (docs/spec-basic-diskerr.md)
 DISKOP_ERR      equ     $FC9A   ; DISK-ONLY: ERR code of the last DSKIO failure, 0 = none (1)
-; --- D-STRADDLE: the random-record PASS cursor (2026-09-06) -----------------
-; A record whose span crosses a 512-byte sector boundary is written in TWO passes, and
-; these two words are the state that has to survive `frnd_locate`, `read_sector` and
-; `write_sector`, which clobber every register.
-GP_SRC          equ     $EFC7   ; DISK-ONLY: pass cursor into FSECTOR_BUF (2)
-GP_LEFT         equ     $EFC9   ; DISK-ONLY: record bytes still to move (2 B)
 ; --- DEF FN: the running call's formals ---------------------------------------
 ; They live in PARM1 ($F6E8), not in the variable table: `X=5 : P=VARPTR(X) : DEF FNA(X)=PEEK(P)` reads 5 on both
 ; references. PRMSTK ($F6E4), PRMLEN ($F6E6), PRMLN2 ($F74E) and PARM2 ($F750) are used as there too
@@ -1390,17 +1371,10 @@ MP_T            equ     HOLD8   ; fp_mul: DAC's digits times 1, 2, 4 and 8, pack
 MP_ACC          equ     MP_T+32 ; fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift)
 FO_DIG          equ     HOLD8   ; basic/numtext.asm: the digits, one a byte (14), the format byte and the exponent
 FPD_N           equ     $F7DE   ; fp_div: how many of the eight bytes take part (1)
-; Small general scratch cells, grouped so each use is documented once (float-arith.asm
-; headers name which routine owns which cell).
-MULCAND         equ     $F82A   ; mul16x16_32: multiplicand operand (2)
-MULTPLR         equ     $F82C   ; mul16x16_32: multiplier operand, shifted in place (2)
-MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
-                                ; (low16 then high16) (4)
                                 ; $FD09, slot 0's own SLTWRK page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), is the MSX2's
                                 ; RAM disk's: MEM_SLOT, cbios/src/basic_ramdisk.asm. Its second byte is ours:
 ZB_HOST         equ     $FD0A   ; ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B)
 ZB_HOST_SIG     equ     $42     ; NOT-A-CELL: "B"
-SUBSLOT2        equ     $FD0B   ; unused: no code reads or writes it (1 B)
 GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws
                                 ; glyph byte-64), or held back by OUTDLP for a non-MSX printer. Cleared by OPEN
                                 ; "GRP:"; GRPPRT and bios_outdlp keep it. One flag, shared with CHPUT's

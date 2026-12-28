@@ -20,3 +20,6 @@
         VG-8020 + NMS 1200, the NMS 8250 and the FS-A1WSX ([dosbasic_name_ref.out](../../evidence/dosbasic_name_ref.out)). Ours makes that block in `DISK_FCB`, `$EF9B`.
       🧭 **JOOST 2026-12-28:** "We probably still use some own inventions and it would be good to match the references where possible."
       📏 **2026-12-27:** the job of most of these reference cells is measured: [diskcells_list.md](../../evidence/diskcells_list.md) (D-DOS2KCELLS). Left here: Disk BASIC's own cells in `$EF9B`-`$F09D`.
+      📋 **THE LIST FOR DISK BASIC (2026-12-28):** [diskbasic_cells.md](../../evidence/diskbasic_cells.md), from runs already recorded: the references keep the typed name at `$F568`, the found entry at
+        `$F5B2` and COPY's destination file at `$F5D7`, all in `BUF`; the record length and the record number are in the file's own block when GET and PUT call the kernel. 15 names of ours that no code
+        used are gone. Three things are not measured; reading them on a machine with a maker's disk ROM needs Joost's word, and so does the first move (COPY and the names).

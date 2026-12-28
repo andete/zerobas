@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
+* **basic** — 16 declared addresses in this project's own workspace `$E000..$F37F` (15 with a machine-readable width), plus **184** in the MSX standard work area at or above `$F380`.
 * **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **86** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -55,8 +55,6 @@ second one is the question a per-component map cannot answer.
 | `$EF9C` | 11 B | `disk` | `DISK_FCB_NAME` | DISK-ONLY: +1..+11: 8.3 name field (11 bytes) |  |
 | `$EFA7` | 32 B | `basic` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EFA7..$EFC6) |  |
 | `$EFA7` | 32 B | `disk` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EFA7..$EFC6) |  |
-| `$EFC7` | 2 B | `basic` | `GP_SRC` | DISK-ONLY: pass cursor into FSECTOR_BUF (2) |  |
-| `$EFC9` | 2 B | `basic` | `GP_LEFT` | DISK-ONLY: record bytes still to move (2 B) |  |
 | `$EFCB` | 4 B | `basic` | `GP_RECNO` | DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number, |  |
 | `$EFCB` | 4 B | `disk` | `GP_RECNO` | DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number, |  |
 | `$EFCF` | 2 B | `basic` | `FLD_CUROFF` | DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2) |  |
@@ -67,8 +65,6 @@ second one is the question a per-component map cannot answer.
 | `$EFD6` | 11 B | `basic` | `COPY_SRC` | DISK-ONLY: the source's 11-byte 8.3 name field |  |
 | `$EFD6` | 11 B | `disk` | `COPY_SRC` | DISK-ONLY: the source's 11-byte 8.3 name field |  |
 | `$EFE5` | 1 B | `disk` | `COPY_DSTDRV` | DISK-ONLY: the destination's drive code (1 B) |  |
-| `$EFE6` | 2 B | `basic` | `DSV_PTR` | DISK-ONLY: SAVE: current source byte pointer (2) |  |
-| `$EFE8` | 2 B | `basic` | `DSV_END` | DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2) |  |
 | `$EFEB` | 1 B | `basic` | `FILES_OP` | DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1) |  |
 | `$EFEB` | 1 B | `disk` | `FILES_OP` | DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1) |  |
 | `$EFF2` | 1 B | `disk` | `BSV_DRV` | the drive, 0 = the default (1 B) |  |
@@ -77,12 +73,6 @@ second one is the question a per-component map cannot answer.
 | `$F019` | 2 B | `basic` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
 | `$F019` | 2 B | `disk` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
 | `$F01B` | 37 B | `disk` | `SLOT6_CTRL` | CTRL boot: disk file #6's FCB, $F01B..$F03F |  |
-| `$F07B` | 2 B | `basic` | `GP_SEC` | DISK-ONLY: file logical-sector index of the record (2) |  |
-| `$F07D` | 2 B | `basic` | `GP_WITHIN` | DISK-ONLY: byte offset of the record within its sector (0/256, 2) (2 B) |  |
-| `$F07F` | 2 B | `basic` | `GP_CLUS` | DISK-ONLY: current cluster during the chain walk (2) |  |
-| `$F081` | 2 B | `basic` | `GP_CLIDX` | DISK-ONLY: cluster steps still to walk (2) |  |
-| `$F083` | 1 B | `basic` | `GP_SECINCL` | DISK-ONLY: sector index within the final cluster (1) |  |
-| `$F084` | 2 B | `basic` | `GP_PHYS` | DISK-ONLY: resolved absolute physical sector (2) |  |
 | `$F088` | 1 B | `basic` | `GP_FLAGS` | DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1) |  |
 | `$F088` | 1 B | `disk` | `GP_FLAGS` | DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1) |  |
 | `$F09A` | 2 B | `basic` | `GP_RECLEN` | DISK-ONLY: active channel's record length (word), loaded per calc |  |
@@ -251,7 +241,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
 | `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | published value type: 2 int / 4 single / 8 double (1) |  |
 | `$F663` | 1 B | `disk` | `FACTYP` | 2=int / 4=single / 8=double (1) |  |
-| `$F664` | 2 B | `basic` | `VRAM_FLAG` | 1 = ",S" VRAM save/load (1) -- published DORES, idle |  |
+| `$F664` |  | `basic` | `VRAM_FLAG` | 1 = ",S" VRAM save/load (1) -- published DORES, idle |  |
 | `$F667` | 2 B | `basic` | `TGT_ADDR` | $F667: the value's address (2) |  |
 | `$F672` | 2 B | `basic` | `MEMSIZ` | MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2) |  |
 | `$F672` |  | `disk` | `MEMSIZ` | PUBLISHED: top of string space |  |
@@ -286,7 +276,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7A3` | 2 B | `disk` | `INT_SP_SAVE` | caller SP during the handler (word) |  |
 | `$F7A5` | 2 B | `disk` | `CONIN_BUF` | CONIN: buffer base (word) |  |
 | `$F7A7` | 1 B | `disk` | `ED_TLEN` | BUFIN: the template's length (1 B) |  |
-| `$F7B4` | 2 B | `basic` | `MRG_PTR` | MERGE: write cursor into LINEBUF for the current line (2) |  |
 | `$F7C4` | 1 B | `basic` | `TRACEFLAG` | = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (1 B) |  |
 | `$F7C5` |  | `basic` | `FBUFFR` | published: number-conversion buffer (43 B) |  |
 | `$F7C6` |  | `basic` | `FOUTBUF/MATH_T` | HEX$, OCT$ and BIN$ make their digits here; the maths' three doubles (24) |  |
@@ -303,9 +292,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F814` |  | `basic` | `NF_FORM` | the format byte |  |
 | `$F815` |  | `basic` | `NF_EXP` | the exponent to show |  |
 | `$F826` |  | `basic` | `MP_ACC` | fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift) |  |
-| `$F82A` | 2 B | `basic` | `MULCAND` | mul16x16_32: multiplicand operand (2) |  |
-| `$F82C` | 2 B | `basic` | `MULTPLR` | mul16x16_32: multiplier operand, shifted in place (2) |  |
-| `$F82E` | 4 B | `basic` | `MUL32` | mul16x16_32: 32-bit unsigned product, LE |  |
 | `$F847` | 8 B | `disk` | `ARG` | PUBLISHED: the math pack's second operand (8 B) |  |
 | `$F84F` |  | `basic` | `ARGG` |  |  |
 | `$F857` |  | `basic` | `RNDX` | published 8 B seed; byte 0 reads 00 (1) |  |
@@ -381,7 +367,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FD09` |  | `disk` | `SLTWRK` | PUBLISHED: 2 B per slot x page, a ROM's work-area pointer (MSX2 TH work area) |  |
 | `$FD0A` | 1 B | `basic` | `ZB_HOST` | ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B) |  |
 | `$FD0A` | 1 B | `disk` | `ZB_HOST` | ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B) |  |
-| `$FD0B` | 1 B | `basic` | `SUBSLOT2` | unused: no code reads or writes it (1 B) |  |
 | `$FD0E` | 2 B | `basic` | `STRPTR` | pointer to the [len][bytes] descriptor (2 bytes) |  |
 | `$FD89` | 16 B | `basic` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated, for an expansion ROM (16) |  |
 | `$FD89` |  | `disk` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler) |  |
