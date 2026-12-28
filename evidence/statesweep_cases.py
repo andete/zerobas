@@ -10,7 +10,7 @@ SKIP = {
     "working memory of the maths routines":
         "DAC ARG HOLD HOLD2 HOLD8 DECTMP DECTM2 DECCNT FBUFFR FBUFF",
     "working memory while an expression or a name is read: ours keeps the constant and the cursor elsewhere":
-        "CONTXT CONSAV CONTYP CONLO TEMP2 TEMP3 TEMP8 TEMP9 TEMPST DSCTMP DIMFLG DORES ARYTA2 SWPTMP FLKINP",
+        "CONTXT CONSAV CONTYP CONLO TEMP2 TEMP3 TEMP8 TEMP9 TEMPST DSCTMP DORES ARYTA2",
     "after an error the originals name the failed statement until the handler's first one begins, ours the handler's line; CONT and RESUME agree":
         "SAVTXT",
     "a call of a DEF FN function: ours keeps its block on the stack only":
@@ -43,7 +43,7 @@ GROUPS = {
         "REM", "I=1", "I%=2", "I!=1.5", "I#=1.25", "A$=\"AB\"", "B$=A$+\"C\"", "A(3)=7", "DIMB%(3,2)", "ERASEB%", "SWAPI,A(3)", "LETJ=I",
         "FORI=1TO2", "NEXT", "GOSUB7000", "IFI=1THENJ=2ELSEJ=3", "ONIGOTO{next},{next},{next}", "RESTORE", "READD,D$", "DATA5,XY", "DEFFNA(X)=X*2",
         "PRINTFNA(3)", "DEFINTZ", "DEFSNGZ", "DEFDBLZ", "DEFSTRZ", "MID$(B$,1,1)=\"Z\"", "ERROR5", "ERROR200", "J=1/0", "J=\"A\"", "TRON", "TROFF",
-        "DEFUSR=&HC100", "POKE&HC100,201", "J=USR(5)", "K=49408", "DEFUSR=K", "J%=K-49400.5", "K=15", "COLORK", "IFKTHENJ=2", "FORI=1TO2STEP.5", "NEXT", "FORI%=1.5TO2", "NEXT",
+        "DEFUSR=&HC100", "POKE&HC100,201", "J=USR(5)", "K=49408", "DEFUSR=K", "J%=K-49400.5", "SWAPI%,J%", "K=15", "COLORK", "IFKTHENJ=2", "FORI=1TO2STEP.5", "NEXT", "FORI%=1.5TO2", "NEXT",
         "OUT&HA8,INP(&HA8)", "WAIT&HA8,255", "GOTO{next}", "J=FRE(0)", "CLEAR200,&HD000", "ONERRORGOTO9000"]),
     "funcs": (["CLEAR300:A$=\"HELLO\""], [
         "J=ABS(-3)", "J=ASC(A$)", "J=ATN(1)", "J$=BIN$(5)", "J=CDBL(1)", "J$=CHR$(65)", "J=CINT(3.6)", "J=COS(1)", "J=CSNG(1.23456789)", "J=CSRLIN",

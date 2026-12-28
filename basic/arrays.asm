@@ -61,7 +61,7 @@ say_in_line:
                 jp      repl
 
 
-; --- ary_parse_call: BC = the name, D = the type, E = the op (0 use, 1 DIM), HL at the '(' ---
+; --- ary_parse_call: BC = the name, D = the type, E = the op (0 use, else DIM), HL at the '(' ---
 ; Evaluates the subscript list and applies it (ary_apply, basic/files.asm): out as there.
 ; Each subscript is stored as `\` and MOD convert theirs (rounded toward zero; past an integer is
 ; Overflow), and a negative one is Illegal function call at once, before the next is read, as on the
@@ -123,7 +123,7 @@ ex_dim:
                 jr      nz,ed_next          ; no bound list: nothing is made
                 ld      a,(FACTYP)
                 ld      d,a
-                ld      e,1                 ; op = DIM
+                ld      e,$EF               ; op = DIM, the value DIMFLG has on the references
                 push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
                 call    ary_parse_call
                 pop     de

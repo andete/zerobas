@@ -42,6 +42,10 @@ ex_swap:
                 call    ptr_named           ; operand 1 not a name -> Syntax error
                 push    de                  ; [value 1]
                 push    af                  ; [value 1][type 1]
+                push    hl
+                ld      hl,SWPTMP           ; the first value, as the references leave it there
+                call    ms_vmove
+                pop     hl
                 rst     $08
                 db      ','
                 call    req_letter          ; operand 2 not a name -> Syntax error

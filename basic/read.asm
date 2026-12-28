@@ -7,13 +7,13 @@
 
 ; --- ex_read: READ <var> [, <var> ...] ---
 ; Each variable takes the next item, read where it stands: in the program's DATA for READ, in the typed line for INPUT (basic/input.asm),
-; which lies in BUF behind the comma that BUFMIN always holds. FLKINP tells them apart: 0 = INPUT, else a `:`, which ends a DATA
-; item. The variable's type decides: a number goes through VAL's parse, a string of DATA is taken by reference.
+; which lies in BUF behind the comma that BUFMIN always holds. FLKINP tells them apart: 0 = INPUT, $EF = READ, whose items a `:` ends
+; too. The variable's type decides: a number goes through VAL's parse, a string of DATA is taken by reference.
 ; The variable comes before the item: a wrong subscript is an error before INPUT asks for more.
 ; Evidence: evidence/inputbuf_probe.out, docs/spec-basic-readvar.md, docs/spec-basic-arylv.md.
 ex_read:
                 ld      de,(DATPTR)
-                ld      a,COLON
+                ld      a,$EF
 rdi_start:                                  ; HL = the first variable, DE = where reading goes on, A = FLKINP
                 ld      (FLKINP),a
 rdi_lp:

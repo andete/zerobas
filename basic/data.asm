@@ -42,6 +42,10 @@ di_seek:
                 jr      di_seek
 di_item:
                 ld      a,(FLKINP)
+                or      a
+                jr      z,di_input
+                ld      a,COLON
+di_input:
                 ld      c,a                 ; C = what ends an item besides a comma and a 0
                 rst     $10                 ; past the comma or DATA, and any spaces
                 ld      b,0

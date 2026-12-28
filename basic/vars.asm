@@ -113,6 +113,7 @@ MCL_PART        defl    26
 var_name_key:
                 call    H_PTRG
                 ld      a,(hl)
+                and     $DF                 ; a letter: upper case
                 jr      vnk_rest
                 ds      $4601 - $, $00
 newstt:
@@ -129,10 +130,11 @@ newstt:
 ; In the crunched stream a name's letters are already upcased and its digits are
 ; kept verbatim (see the tokeniser's identifier path), so this walks plain ASCII.
 vnk_rest:
-                and     $DF                 ; a letter: upper case
                 ld      b,a                 ; name0
                 inc     hl
-                ld      c,0                 ; name1 default (single-char name)
+                xor     a
+                ld      (DIMFLG),a          ; a name outside DIM; the published flag, as on the references
+                ld      c,a                 ; name1 default (single-char name)
                 call    is_ident_cont       ; skips spaces first
                 jr      nc,vnk_suffix       ; so `A B` gives name1 = 'B'
                 call    upcase              ; a digit stays as it is
