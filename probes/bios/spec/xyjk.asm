@@ -23,6 +23,7 @@
 ; @caplen 22A0
 ; @vdpfull E8F0 E900
 ; @timeout 5000
+; @hostvram patt
 
 CHGMOD  equ     $005F
 EXTROM  equ     $015F
@@ -445,6 +446,7 @@ f_byte:
                 ld      a, c
                 cp      8
                 jr      nz, f_block
+f_end:
                 xor     a
                 ld      hl, 0
                 jr      vaddr
@@ -458,9 +460,9 @@ vsum:
                 ld      (sum), hl
                 ld      c, 0
 v_block:
+                ld      hl, 0                   ; before vaddr: a read address, so that the VDP fetches ahead
                 ld      a, c
                 call    vaddr
-                ld      hl, 0
 v_page:
                 call    patt
 v_byte:
@@ -475,6 +477,7 @@ v_next:
                 inc     h
                 bit     6, h
                 jr      z, v_page
+v_end:
                 inc     c
                 ld      a, c
                 cp      8

@@ -24,6 +24,7 @@
 ; @caplen 1620
 ; @vdpfull E8F0 E900
 ; @timeout 900
+; @hostvram 5A cnt sumn
 
 CHGMOD  equ     $005F
 EXTROM  equ     $015F
@@ -322,6 +323,7 @@ f_byte:
                 ld      a, c
                 cp      8
                 jr      nz, f_block
+f_end:
                 xor     a
                 ld      hl, 0
                 jr      vaddr
@@ -336,6 +338,7 @@ vsum:
 v_block:
                 ld      hl, 0
                 ld      (cnt), hl
+v_sum:
                 ld      a, c
                 call    vaddr
                 ld      hl, 0
@@ -411,6 +414,7 @@ v_next:
                 inc     hl
                 bit     6, h
                 jp      z, v_byte
+v_end:
                 pop     de
                 ld      hl, cnt
                 ldi

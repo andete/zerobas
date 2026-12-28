@@ -64,6 +64,7 @@ Its header comment may carry the harness settings, one per line:
     ;                   as PS-SS, SS `X` = not expanded) and the emulated time -- where a machine that never set DONE
     ;                   is (registers and slot state only: no ROM byte)
     ; @timeout SECONDS  emulated seconds to wait for DONE (default 30)
+    ; @hostvram patt|HEX COUNT SUM  the emulator fills the video memory for the probe (host_vram)
     ; @cap ADDR         DONE's address (hex, default E000): CAP = +1, KEYREADY = +$100
     ; @caplen LEN       the capture block's length (hex, default FF). D-SPECMETHOD (2026-11-17):
                         a matrix rung records more than FF bytes. KEYREADY / TAPEREADY sit at
@@ -211,7 +212,7 @@ def settings(asm_text: str) -> dict:
          "cap": DONE, "type_at": None, "tape": False, "caplen": CAPLEN, "printer": False,
          "vdpsnap": None, "keyset": None, "type_ready": None, "vdpfull": None, "portlog": [],
          "psglog": None, "plug": [], "cpusnap": [], "iffsnap": [], "dumpstate": False, "wavin": None,
-         "opllog": None}
+         "opllog": None, "hostvram": None}
     # one directive per line: `[ \t]` never crosses a newline (an argument-less @printer / @tape would
     # otherwise take the next line as its value)
     for m in re.finditer(r"^;[ \t]*@([\w-]+)(?:[ \t]+(.*?))?[ \t]*$", asm_text, re.M):
@@ -289,6 +290,8 @@ def settings(asm_text: str) -> dict:
             if len(f) != 2:
                 sys.exit(f"FAIL: @keyset wants ADDR LIST, got {v!r}")
             s["keyset"] = (int(f[0], 16), int(f[1], 16))
+        elif k == "hostvram":               # patt, or a byte (hex): the emulator does the video memory's fill (host_vram)
+            s["hostvram"] = v
         elif k == "vram":
             a, n = v.split(":")
             s["vram"].append((int(a, 16), int(n, 16)))
@@ -303,10 +306,58 @@ def asm_path(rung: str) -> str:
     return rung if rung.endswith(".asm") else os.path.join(HERE, rung + ".asm")
 
 
+def host_vram(kind: str, rom: str) -> str:
+    """The Tcl of `@hostvram`: 128 KB of video memory filled and looked through by the emulator instead of the CPU, which
+    takes seconds a case. The probe's own routines are taken over at their labels, by the values of its symbol file:
+      vfill  the whole memory is written at once, and the routine goes on at `f_end`;
+      v_page (kind `patt`: the byte at page H of block C is L XOR the page's key) pages that still hold the pattern are
+             skipped: the probe goes on at the first changed page, through its own `vaddr`, or at `v_end` after the last.
+    Every changed page is still read by the CPU. The breakpoints count only in the cartridge's slot.
+    Kind `HEX COUNT SUM`: a fill with that byte. The CPU adds up every byte, from `v_sum` to `v_end`, into the words at the two
+    labels; for a 16 KB block (not block 0) with the contents and the SUM at the start of an earlier one, the CPU's own
+    answer of that time is put back."""
+    sym = {m[1]: int(m[2], 16) for m in re.finditer(r"^(\w+)\s+EQU 0([0-9A-F]+)H", open(rom[:-4] + ".sym").read(), re.M)}
+    if kind != "patt":
+        byte, count, total = kind.split()
+        return (f"set ::hv [string repeat [binary format H2 {byte}] 131072]\n"
+                f"debug set_bp {sym['vfill']} {{[pc_in_slot 1]}} {{debug write_block VRAM 0 $::hv; reg PC {sym['f_end']}}}\n"
+                "set ::hvk {}\narray set ::hvm {}\n"
+                "proc biosl_sum {} {\n"
+                "  set c [reg C]; set ::hvk {}\n  if {$c == 0} { return }\n"
+                f"  set k [debug read_block memory {sym[total]} 2][debug read_block VRAM [expr {{$c * 16384}}] 16384]$c\n"
+                "  if {![info exists ::hvm($k)]} { set ::hvk $k; return }\n"
+                f"  debug write_block memory {sym[count]} [lindex $::hvm($k) 0]\n"
+                f"  debug write_block memory {sym[total]} [lindex $::hvm($k) 1]\n"
+                f"  reg PC {sym['v_end']}\n}}\n"
+                f"debug set_bp {sym['v_sum']} {{[pc_in_slot 1]}} biosl_sum\n"
+                f"debug set_bp {sym['v_end']} {{[pc_in_slot 1]}} {{if {{$::hvk ne {{}}}} {{\n"
+                f"  set ::hvm($::hvk) [list [debug read_block memory {sym[count]} 2] [debug read_block memory {sym[total]} 2]]; set ::hvk {{}} }}}}\n")
+    return ("set ::hvp {}\n"
+            "for {set i 0} {$i < 512} {incr i} {\n"
+            "  set k [expr {((($i & 63) * 5) ^ ($i >> 6) ^ 0x5A) & 255}]; set l {}\n"
+            "  for {set j 0} {$j < 256} {incr j} { lappend l [expr {$j ^ $k}] }\n"
+            "  lappend ::hvp [binary format c* $l]\n}\n"
+            "set ::hv [join $::hvp {}]\n"
+            f"debug set_bp {sym['vfill']} {{[pc_in_slot 1]}} {{debug write_block VRAM 0 $::hv; reg PC {sym['f_end']}}}\n"
+            "proc biosl_page {} {\n"
+            "  set c [reg C]; set h [reg H]; set n $h\n"
+            "  while {$n < 64} {\n"
+            "    set p [expr {$c * 64 + $n}]\n"
+            "    if {[debug read_block VRAM [expr {$p * 256}] 256] ne [lindex $::hvp $p]} { break }\n"
+            "    incr n\n  }\n"
+            "  if {$n == $h} { return }\n"
+            "  reg H $n\n"
+            f"  if {{$n == 64}} {{ reg PC {sym['v_end']}; return }}\n"
+            "  set sp [expr {([reg SP] - 2) & 0xFFFF}]; reg SP $sp; reg A $c\n"
+            f"  debug write memory $sp {sym['v_page'] & 255}; debug write memory [expr {{$sp + 1}}] {sym['v_page'] >> 8}\n"
+            f"  reg PC {sym['vaddr']}\n}}\n"
+            f"debug set_bp {sym['v_page']} {{[pc_in_slot 1]}} biosl_page\n")
+
+
 def build(rung: str, td: str) -> str:
     asm = asm_path(rung)
     rom = os.path.join(td, os.path.basename(asm)[:-4] + ".rom")
-    subprocess.run(["pasmo", "--bin", asm, rom], check=True,
+    subprocess.run(["pasmo", "--bin", asm, rom, rom[:-4] + ".sym"], check=True,
                    stdout=subprocess.DEVNULL)
     blob = open(rom, "rb").read()
     if len(blob) > 0x4000 or blob[:2] != b"AB":
@@ -416,6 +467,8 @@ def run(machine: str, rom: str, st: dict, td: str, disk: bool = False, cpuinfo: 
                  "  debug watchpoint create -type write_io -address 0xa0 -command biosl_psgsel\n"
                  "  debug watchpoint create -type write_io -address 0xa1 -command biosl_psglog\n}\n"
                  f"debug set_bp {arm} {{}} biosl_psgarm\n")
+    if st["hostvram"]:
+        snap += host_vram(st["hostvram"], rom)
     if st["opllog"]:
         lp, arm, tag = st["opllog"]
         snap += ("set ::opll_reg 0\nset ::opll_armed 0\n"

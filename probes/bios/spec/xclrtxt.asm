@@ -18,6 +18,7 @@
 ; @cap C000
 ; @caplen 1880
 ; @timeout 900
+; @hostvram 5A cnt sum
 
 CHGMOD  equ     $005F
 EXTROM  equ     $015F
@@ -280,6 +281,7 @@ f_byte:
                 ld      a, c
                 cp      8
                 jr      nz, f_block
+f_end:
                 xor     a
                 ld      hl, 0
                 jr      vaddr
@@ -292,6 +294,7 @@ v_block:
                 ld      hl, 0
                 ld      (cnt), hl
                 ld      (sum), hl
+v_sum:
                 ld      a, c
                 call    vaddr
                 ld      hl, 0
@@ -342,6 +345,7 @@ v_next:
                 inc     hl
                 bit     6, h
                 jr      z, v_byte
+v_end:
                 pop     de
                 push    bc
                 ld      hl, cnt

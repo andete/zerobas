@@ -17,6 +17,7 @@
 ; @cap C000
 ; @caplen 15B0
 ; @timeout 900
+; @hostvram patt
 
 CHGMOD  equ     $005F
 EXTROM  equ     $015F
@@ -265,6 +266,7 @@ f_byte:
                 ld      a, c
                 cp      8
                 jr      nz, f_block
+f_end:
                 xor     a
                 ld      hl, 0
                 jr      vaddr
@@ -294,6 +296,7 @@ v_next:
                 inc     h
                 bit     6, h
                 jr      z, v_page
+v_end:
                 pop     de
                 push    bc
                 ld      hl, cnt
