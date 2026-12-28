@@ -2935,6 +2935,8 @@ evidence/diskalias_probe.out	e98624bdadc5				unknown
 evidence/diskbasic2_probe.out	b0274c85910e	evidence/diskbasic2_probe.py			stated	file
 evidence/diskbasic2_probe.py	b0274c85910e				n/a	
 evidence/diskbasic_cells.md	c8d18a97a274				n/a	
+evidence/diskbasic_cells_probe.py					n/a	
+evidence/diskbasic_cells_ref.out		evidence/diskbasic_cells_probe.py			stated	file
 evidence/diskcarve_dupspan.out	10cc15b3e407				unknown	
 evidence/diskcarve_jr.out	68a6d298679e				unknown	
 evidence/diskcarve_ngram.out	b11c502366f8				unknown	

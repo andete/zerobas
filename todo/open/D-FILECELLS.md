@@ -22,4 +22,5 @@
       📏 **2026-12-27:** the job of most of these reference cells is measured: [diskcells_list.md](../../evidence/diskcells_list.md) (D-DOS2KCELLS). Left here: Disk BASIC's own cells in `$EF9B`-`$F09D`.
       📋 **THE LIST FOR DISK BASIC (2026-12-28):** [diskbasic_cells.md](../../evidence/diskbasic_cells.md), from runs already recorded: the references keep the typed name at `$F568`, the found entry at
         `$F5B2` and COPY's destination file at `$F5D7`, all in `BUF`; the record length and the record number are in the file's own block when GET and PUT call the kernel. 15 names of ours that no code
-        used are gone. Three things are not measured; reading them on a machine with a maker's disk ROM needs Joost's word, and so does the first move (COPY and the names).
+        used are gone.         Measured the same day on six machines of four generations, as Joost asked ([diskbasic_cells_ref.out](../../evidence/diskbasic_cells_ref.out)): they agree in every statement above `$F39A`.
+        LEFT: Joost's word on the moves, the names and COPY first.
