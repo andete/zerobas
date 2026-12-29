@@ -161,8 +161,6 @@ the hooks of this page in the same order, but:
 - zerobas does not call H.ISFL and H.OUTD for the characters the line editor shows
   while you type.
 - At H.SCNE, for a number, `HL` is on its token in the line. On the original machines it is a fixed address in the ROM.
-- From MSX2 on, zerobas does not call H.FRET (`$FF9D`) for the `Ok`, and `WIDTH` calls H.DSPF once, the original machines
-  twice.
 
 ## Evidence
 
@@ -174,4 +172,4 @@ the VG-8020, NMS 8250, HB-F700P and FS-A1GT) ·
 47 lines) ·
 [`hookset_probe.out`](../../evidence/hookset_probe.out) (which hooks 90 typed lines
 call) ·
-[`hooksweep.py`](../../evidence/hooksweep.py) (the order of the calls for 236 typed lines: on an MSX1 the same as on the VG-8020)
+[`hooksweep.py`](../../evidence/hooksweep.py) (the order of the calls for 236 typed lines: the same as on the VG-8020, and on an MSX2 the same as on the NMS 8250 for all but the disk statements and `CALL MEMINI`)

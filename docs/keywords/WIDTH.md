@@ -24,9 +24,9 @@ One numeric argument, always.
 ## Details
 
 - **The limit depends on the screen mode**: 1..32 in `SCREEN 1`, and 1..40 in
-  every other mode, the graphics modes included.
-- **Each text mode remembers its own width.** `WIDTH` in `SCREEN 1` is kept in
-  `LINL32` (`&HF3AF`), in any other mode in `LINL40` (`&HF3AE`); the width in
+  `SCREEN 0`. On a graphics screen the text mode you came from counts.
+- **Each text mode remembers its own width.** The width of `SCREEN 1` is kept in
+  `LINL32` (`&HF3AF`), that of `SCREEN 0` in `LINL40` (`&HF3AE`); the width in
   force is `LINLEN` (`&HF3B0`). Going back to a mode brings back that mode's
   width: `SCREEN 0:WIDTH 32:SCREEN 1:SCREEN 0` is at width 32 again.
 - **A new width clears the screen; the same width does not.** After

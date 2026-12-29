@@ -3013,8 +3013,7 @@ prompt:
                 ld      c,$30
                 call    redclk
                 cp      2
-                ld      hl,prompt_ok
-                jp      nz,print_line
+                jr      nz,prompt_default
                 ld      b,6
 prompt_lp:
                 inc     c
@@ -3024,6 +3023,11 @@ prompt_lp:
                 djnz    prompt_lp
 prompt_end:
                 ld      hl,prompt_crlf
+                jp      print_line
+prompt_default:
+                ld      de,TEMPST               ; BASIC prints the Ok as a string, a kept prompt not
+                call    H_FRET
+                ld      hl,prompt_ok
                 jp      print_line
 
 ;-------------------------------------

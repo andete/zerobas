@@ -684,6 +684,7 @@ bas_width_normal:
                 ld      e,a
                 ld      a,(SCRMOD)
                 ld      d,a
+                ld      a,(OLDSCR)              ; the text mode there is, or the last one on a graphics screen
                 dec     a
                 ld      bc,LINL40
                 ld      a,80
@@ -700,6 +701,8 @@ bas_width_max:
                 cp      e
                 ret     z
                 push    hl                      ; [the text]
+                call    bas_width_clear         ; as on the references: cleared at the old width and at the new one, and once more by a
+                ld      a,(LINLEN)              ; switch between 40 and 80 columns
                 sub     41
                 ld      l,a                     ; bit 7: up to 40 columns until now
                 ld      a,e
@@ -719,20 +722,31 @@ bas_width_max:
                 ld      d,0
                 ld      l,$80
 bas_width_text:
+                call    bas_width_clear
                 bit     7,l
-                jr      z,bas_width_clear
+                jr      z,bas_width_done
                 ld      a,d
                 call    chgmod
                 ei
                 call    iniplt                  ; the palette's copy in VRAM is at another place
-                jr      bas_width_done
-bas_width_clear:
-                call    clrtxt
 bas_width_done:
                 pop     hl
                 ld      a,(LINLEN)
                 ld      b,a
                 jp      set_clmlst
+
+bas_width_clear:                                ; a text mode's screen; keeps BC, DE and HL
+                ld      a,(SCRMOD)
+                cp      2
+                ret     nc
+                push    hl
+                push    de
+                push    bc
+                call    clrtxt
+                pop     bc
+                pop     de
+                pop     hl
+                ret
 
 ;-------------------------------------
 ; $0161 VDP
@@ -1261,10 +1275,11 @@ bas_set_beep:
 ; SET PAGE [shown][,drawn in]: from SCREEN 5 on
 bas_set_page:
                 jp      z,bas_missing
+                ld      bc,0                    ; a text mode has no pages: the first number there is wrong
                 ld      a,(SCRMOD)
-                ld      bc,4*256
                 sub     5
-                jr      c,bas_set_illegal
+                jr      c,bas_set_page_get
+                ld      b,4
                 sub     2
                 jr      c,bas_set_page_get
                 ld      b,2

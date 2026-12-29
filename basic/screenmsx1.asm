@@ -114,7 +114,7 @@ ex_width:
                 call    H_WIDT
                 ld      bc,LINL40
                 ld      d,40
-                ld      a,(SCRMOD)
+                ld      a,(OLDSCR)          ; the text mode there is, or the last one on a graphics screen
                 dec     a
                 jr      nz,scw_bound
                 inc     bc
