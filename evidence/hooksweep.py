@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Which hooks BASIC calls, and in which order, for 236 typed lines.
 
-    python3 evidence/hooksweep.py OUTDIR MACHINE [MACHINE...]     OUTDIR/MACHINE.json: for each line the list of hooks called
+    python3 evidence/hooksweep.py [--disk | --devices] OUTDIR MACHINE [MACHINE...]     OUTDIR/MACHINE.json: for each line the list of hooks called
+--disk: 40 lines with a disk in the drive; --devices: 34 with a file on GRP:, CRT:, LPT: and CAS:
 
 Each line goes through the keyboard buffer into a machine at its prompt, after a NEW and with a small program where one is needed. A breakpoint on
 each hook's own address in RAM ($FD9A-$FFC5) notes the call.
@@ -38,16 +39,27 @@ LINES += ["CSAVE \"A\"", "BSAVE \"CAS:A\",40000,40001", "SAVE \"GRP:\"", "SAVE \
  "PRINT DSKF(0)", "BLOAD \"A\"", "RUN \"A\"", "LOAD \"A\"", "PRINT CVS(\"AAAA\")", "PRINT CVD(\"AAAAAAAA\")", "PRINT MKS$(1)", "PRINT MKD$(1)", "RSET A$=\"A\"", "PUT #1", "CALL FORMAT", "FORMAT", "30", "5 B=1", "10 PRINT", "RUN 20", "RUN 99", "REM", "'X", "DATA 1", ":", "",
  " 1", "?1", "PRINT 1:PRINT 2", "PRINT 1,", "PRINT 1;", "PRINT ;", "COLOR=(1,1,1)", "SET PAGE 0,0", "SCREEN 5:COPY(0,0)-(9,9)TO(9,9)", "SCREEN 8", "SCREEN 5:LINE(0,0)-(9,9),1,BF", "WIDTH 80", "GET DATE A$", "SET BEEP 1,1", "CALL MEMINI", "SPRITE ON", "INTERVAL OFF",
  "KEY(1) STOP", "PRINT PEEK(-1)", "PRINT -2", "PRINT +2", "PRINT \"A\";", "PRINT FNA(1)", "DEF FNB(X)=X:PRINT FNB(1)", "CLOAD?", "NEW:LIST", "LLIST 10", "LPRINT", "LPRINT 1,2", "PLAY\"C\",\"E\"", "DIM C$(2):C$(1)=\"A\":PRINT C$(1)", "ERASE A", "PRINT PLAY(1)", "MOTOR OFF"]
+DISKLINES = ["FILES", "FILES \"*.BAS\"", "LFILES", "PRINT DSKF(0)", "PRINT DSKI$(0,0)", "OPEN \"A\" FOR INPUT AS #1", "OPEN \"N\" FOR OUTPUT AS #1", "OPEN \"A\" FOR APPEND AS #1", "OPEN \"A\" AS #1 LEN=8",
+ "OPEN \"A\" AS #1:FIELD #1,1 AS B$:GET #1,1", "OPEN \"A\" AS #1:FIELD #1,1 AS B$:LSET B$=\"Z\":PUT #1,1", "OPEN \"A\" FOR INPUT AS #1:INPUT #1,B$", "OPEN \"A\" FOR INPUT AS #1:LINE INPUT #1,B$",
+ "OPEN \"A\" FOR INPUT AS #1:PRINT INPUT$(2,#1)", "OPEN \"A\" FOR INPUT AS #1:PRINT EOF(1);LOF(1);LOC(1)", "OPEN \"N\" FOR OUTPUT AS #1:PRINT #1,1:CLOSE", "OPEN \"A\" FOR INPUT AS #1:CLOSE #1", "LOAD \"A\"",
+ "RUN \"P.BAS\"", "LOAD \"P.BAS\",R", "MERGE \"P.BAS\"", "MERGE \"A\"", "BLOAD \"M.BIN\"", "BLOAD \"M.BIN\",R", "BSAVE \"X\",40000,40001", "SAVE \"S\"", "SAVE \"S\",A", "LOAD \"S\"", "COPY \"A\" TO \"C\"", "NAME \"C\" AS \"D\"",
+ "KILL \"D\"", "KILL \"ZZ\"", "NAME \"A\" AS \"S\"", "OPEN \"ZZ\" FOR INPUT AS #1", "CALL SYSTEM", "DSKO$ 0,99", "MAXFILES=3", "OPEN \"A:A\" FOR INPUT AS #1", "FILES \"ZZ\"", "PRINT MKI$(1);CVI(\"AA\")"]
+DEVLINES = ["OPEN \"GRP:\" FOR OUTPUT AS #1:PRINT #1,1:CLOSE #1", "OPEN \"GRP:\" AS #1:PRINT #1,1", "OPEN \"GRP:\" AS #1:INPUT #1,A", "OPEN \"CRT:\" FOR OUTPUT AS #1:PRINT #1,\"A\";:CLOSE",
+ "OPEN \"LPT:\" FOR OUTPUT AS #1:PRINT #1,\"A\";1", "OPEN \"CAS:A\" FOR OUTPUT AS #1", "OPEN \"CAS:A\" FOR OUTPUT AS #1:PRINT #1,1", "OPEN \"CAS:A\" FOR OUTPUT AS #1:CLOSE #1", "OPEN \"CAS:A\" FOR OUTPUT AS #1:END",
+ "OPEN \"GRP:\" AS #1:PRINT LOF(1)", "OPEN \"GRP:\" AS #1:PRINT LOC(1)", "OPEN \"GRP:\" AS #1:PRINT EOF(1)", "OPEN \"GRP:\" AS #1:PRINT INPUT$(1,#1)", "OPEN \"GRP:\" AS #1:PRINT #1,USING\"##\";1", "OPEN \"GRP:\" AS #1:OPEN \"GRP:\" AS #1",
+ "OPEN \"GRP:\" AS #1:FIELD #1,1 AS B$", "OPEN \"GRP:\" AS #1:GET #1", "OPEN \"GRP:\" AS #1:LINE INPUT #1,B$", "OPEN \"GRP:\" AS #1:MAXFILES=2", "OPEN \"GRP:\" AS #1:CLEAR", "OPEN \"GRP:\" AS #1:NEW", "SAVE \"CAS:A\"", "SAVE \"LPT:\"", "SAVE \"CRT:\"",
+ "SAVE \"GRP:\"", "BSAVE \"CAS:A\",40000,40001", "CSAVE \"A\"", "OPEN \"CAS:A\" FOR APPEND AS #1", "OPEN \"GRP:\" AS #2", "PRINT #1,1", "CLOSE #1", "CLOSE #1,#2", "OPEN \"NUL:\" AS #1", "LIST ,\"CRT:\""]
+FILES = {"A": "hello,you\nthere\n", "P.BAS": "10 A=1\n20 PRINT A\n", "M.BIN": bytes([0xFE, 0, 0xC0, 3, 0xC0, 0, 0xC0, 0xC9, 0xC9, 0xC9, 0xC9])}
 PROG = ["10 A=1:B=2", "20 REM", "30 PRINT A", "40 RETURN"]
 
 
-def run(machine):
+def run(machine, lines=LINES, disk=False, wait=1.2):
     td = tempfile.mkdtemp(prefix="hookset_")
     state = os.path.basename(td)
     out, tcl = os.path.join(td, "o"), os.path.join(td, "s.tcl")
     with open(tcl, "w") as f:
         f.write("set throttle off\nset ::n {" + " ".join(NAMES) + "}\nset ::l {}\n")
-        for ln in LINES:
+        for ln in lines:
             b = " ".join(str(c) for c in (ln + "\r").encode())
             f.write(f"lappend ::l {{{b}}}\n")
         f.write("set ::p {}\n" + "".join(f"lappend ::p {{{' '.join(str(c) for c in (x + chr(13)).encode())}}}\n" for x in PROG))
@@ -59,14 +71,18 @@ set ::i 0
 proc __line {} {
   if {$::i >= [llength $::l]} { close $::f; exit }
   set ::q {}; set ::on 1
-  __put [lindex $::l $::i]; after time 1.2 __done }
+  __put [lindex $::l $::i]; after time WAIT __done }
 proc __done {} { set ::on 0; puts $::f "$::i $::q"; flush $::f; incr ::i; store_back }
 proc store_back {} { reload hookset_start {after time 0.2 __line} }
 proc __prog {k} { if {$k >= [llength $::p]} { savestate hookset_start; __line; return }; __put [lindex $::p $k]; after time 0.6 "__prog [expr {$k+1}]" }
-after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr a 5 }; __prog 0 }
-""".replace("hookset_start", state))
+after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr a 5 }; __key "DATE"; after time 6 {__prog 0} }
+""".replace("hookset_start", state).replace("WAIT", str(wait)).replace("DATE", "\\r" if disk else ""))
+    extra = []
+    if disk:
+        import msxrun
+        dsk = os.path.join(td, "a.dsk"); open(dsk, "wb").write(msxrun.disk(FILES)); extra = ["-diska", dsk]
     try:
-        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-command", omsx_repl.RELOAD, "-script", tcl]),
+        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, *extra, "-command", "set renderer none", "-command", omsx_repl.RELOAD, "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=150)
     except subprocess.TimeoutExpired:
         print(f"{machine}: stopped after 150 s, incomplete", file=sys.stderr)
@@ -79,8 +95,14 @@ after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr
 
 
 REFS = ("Philips_VG_8020", "Philips_NMS_8250", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT", "National_CF-3300")
-import json
 if __name__ == "__main__":
-    ms = sys.argv[2:]
-    with concurrent.futures.ThreadPoolExecutor(5) as ex: res = dict(zip(ms, ex.map(run, ms)))
-    for m in ms: print(m, len(res[m]), len(LINES)); json.dump({LINES[i]: v for i, v in res[m].items()}, open(os.path.join(sys.argv[1], m + ".json"), "w"))
+    import json
+    args = sys.argv[1:]
+    disk = "--disk" in args
+    dev = "--devices" in args
+    args = [a for a in args if a not in ("--disk", "--devices")]
+    lines, wait, end = (DISKLINES, 14, "_d") if disk else (DEVLINES, 9, "_f") if dev else (LINES, 1.2, "")
+    with concurrent.futures.ThreadPoolExecutor(5) as ex: res = dict(zip(args[1:], ex.map(lambda m: run(m, lines, disk, wait), args[1:])))
+    for m, r in res.items():
+        print(m, len(r), "of", len(lines))
+        json.dump({lines[i]: v for i, v in r.items()}, open(os.path.join(args[0], m + end + ".json"), "w"))

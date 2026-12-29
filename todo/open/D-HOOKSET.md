@@ -9,8 +9,16 @@
       SAVD is called since 2026-12-27, at the start of LOC, LOF, EOF and FPOS.
       GEND ($FEC6) and SCNE ($FF98) are called since 2026-12-27, with the references' contract
       ([`devhook_probe.out`](../../evidence/devhook_probe.out), 49 cases, `make devhook-acceptance`). SCNE is not called at the end of a line.
-      Called by both references and not by ours: MKIS and CVI without a disk ROM.
-      The characters the line editor echoes go past OUTD and ISFL on ours.
+      Without a file the order is right too: 236 typed lines call the same hooks as the VG-8020, and on an MSX2 as the NMS 8250 but for
+      `CALL MEMINI` ([`hooksweep.py`](../../evidence/hooksweep.py); 2026-12-29).
+      Left, all of it around files (`hooksweep.py --devices`, 34 lines, 13 differ; `--disk`, 40 lines, 24 differ; the originals agree with each other):
+      - main ROM: SETF when a statement names its file (`PRINT #1,`), and GETP before it for a drive's file; GETP before NTFL when a file is
+        closed; GETP, SETF, and DSKC behind MAIN for each line of a LOAD or MERGE in ASCII; GEND for each character written to the tape and at its
+        close; CLEAR and NEW close the files after CLEA and LOPD, ours before; BLOAD and BSAVE of a drive's file pass NULO, FINP, GETP and NTFL.
+      - disk ROM: PARD and NODE for the names of KILL, NAME, COPY and FILES (POSD for a `*`); PHYD for DSKI$ and DSKO$; CRDO and FINP at the end of FILES.
+        The disk ROM is full: what does not fit goes to Joost first.
+      The characters the line editor echoes go past OUTD and ISFL on ours, and SCNE is not called at the end of a line.
+      Then: record the originals' lists and let GitHub check ours against them; the FS-A1WSX and the FS-A1GT are not compared yet.
       By the ruling our set is the reference's, each contract measured (registers in and out, and what an extension may change). Some sit in
       the statement loop and the evaluator: measure the speed before and after, never slower than the reference.
       On a turbo R BASIC does not call H.OKNO and H.FRQI, which are MSX-MIDI's there (measured on the FS-A1GT).
