@@ -95,16 +95,18 @@ init_usr:
                 ; Evidence: MSX2 Technical Handbook ch. 2; measured on the VG-8020.
                 ; zerobas's raise_error takes A: zb_error (basic/files.asm) moves it.
                 ; Evidence: evidence/AE_fbkill_err.out.
-; --- list_num: DE as a line number, without blanks. ln_div_entry: the same for HL.
-ln_div_entry:
-                ex      de,hl
-list_num:
-                call    line_text
-                jp      print_string
+; --- eval_any: eval for a caller that takes either type ---------------------
+; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
+eval_any:
+                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
+                ret
+
+lg_and:         and     e
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    37
+MCL_PART        defl    10
                 include "basic/mcl.asm"
     ENDIF
                 ds      $406F - $, $00
@@ -134,10 +136,10 @@ pch_grp:
                 jp      $008D               ; GRPPRT
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    31
+MCL_PART        defl    22
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    35
+MCL_PART        defl    19
                 include "basic/mcl.asm"
     ENDIF
                 ds      $409B - $, $00
@@ -333,25 +335,19 @@ is_direct:
                 ret
                 include "basic/tapehead.asm"
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
-; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
-; and the place goes there. Out: Z iff a comma follows, HL on it.
-psp_merge:
-                call    RDVRM
-                and     c
-                or      b
-                call    WRTVRM
+; --- list_num: DE as a line number, without blanks. ln_div_entry: the same for HL.
+ln_div_entry:
                 ex      de,hl
-                pop     bc
-                pop     hl
-                push    de
-                push    bc
-                ld      a,(hl)
-                cp      ','
-                ret
+list_num:
+                call    line_text
+                jp      print_string
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    14
+MCL_PART        defl    53
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    17
                 include "basic/mcl.asm"
     ENDIF
                 ds      $4173 - $, $00
@@ -543,37 +539,32 @@ elt_str:
                 ret
 ; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
 ; program's end) set; every line's link is rebuilt.
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
-                inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
-                push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
-                pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
+; --- auto_num: the number of the next line, for AUTO --------------------------
+; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
+; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
+; `*`. Clobbers all.
+auto_num:
+                ld      de,(AUTLIN)
+                push    de
+                call    list_num
+                pop     bc
+                call    find_line_bc        ; CF set = that line exists
+                ld      a,' '
+                jr      nc,an_mark
+                ld      a,'*'
+an_mark:
+                ld      (AUTFLG),a
+                rst     $18
+                ret
 
-tap_wordout:                                ; the two bytes of HL
-                ld      a,l
-                call    tap_out
-                ld      a,h
-                jp      tap_out
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+SCREEN_PART     defl    5
+                include "basic/screenmsx1.asm"
+    ELSE
+MCL_PART        defl    10
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink

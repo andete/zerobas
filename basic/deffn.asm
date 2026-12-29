@@ -100,26 +100,23 @@ dfv_next:
                 jr      dfv_close
 ; $54F7: where MS-BASIC turns the program's line addresses into numbers for a tokenised save; a disk ROM's SAVE calls it.
 ; Ours has done that before H.BINS.
-; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
-dl_crunch:
-                call    curlin_direct
-                ld      hl,LINEBUF
-                ld      de,0                ; H.CRUN's line number
-                jp      tokenise
-
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers A, HL.
-; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
-; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
-; array area's "no arrays" sentinel (docs/concepts/variables.md;
-; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
-
-; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
-; a constant may hold a 0. relink_from: only from the line at HL on.
-relink:
-                ld      hl,(TXTTAB)
-                call    relink_from
-                jp      vars_reset
+; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
+; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
+; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
+; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
+; Clobbers A, BC, DE, IX.
+zb_frmevl:
+                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
+                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
+                rst     $28
+                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
+zf_int:                                     ; DAC := the integer DE; keeps A and HL
+                push    hl
+                ld      hl,0
+                ld      (DAC),hl
+                pop     hl
+                ld      (DAC+2),de
+                ret
 
 ; rnd_ext -- the file whose block is at HL is open for neither INPUT nor OUTPUT: Bad file mode for a disk's. A cartridge reads and
 ; writes it, and so do the screens and the printer, as far as they can. Out: A = 0, Z.
@@ -238,39 +235,35 @@ fn_formal:
                 jr      fn_arg_done
 
 ; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
-; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
-; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
-; statement. Measured on both references (docs/spec-basic-playfn.md):
-;
-;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
-;   PLAY(1..3)  -1 iff THAT voice is, else 0
-;   PLAY(4), PLAY(-1)               ERR 5
-;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
-;
-; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
-; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
-; The mask is a table, not a shift loop, because n=0 means all three voices.
-ev_f_play:
-                rst     $10                 ; past the PLAY token
-                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
-                push    hl                  ; [the text]
-                ld      a,$FC               ; 0..3: only the low two bits may be set
-                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
-                ld      hl,pl_fn_mask
-                add     hl,de               ; D is 0, checked above
-                ld      a,(hl)
-                ld      hl,MUSICF
-                and     (hl)                ; the voices asked about that are sounding
-                add     a,255               ; CF iff any of them is
-                sbc     a,a                 ; $FF (playing) / $00 (idle)
-                ld      e,a
-                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
-                pop     hl
-                jp      set_factyp2
+; math_const: HL := the address of number A; 0..2 are the passing doubles. Clobbers DE.
+math_const:
+                ld      l,a
+                ld      h,0
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                ld      de,MATH_T
+                cp      M_X+1
+                jr      c,mc_add
+                ld      de,MATH_K - 8*(M_X+1)
+mc_add:
+                add     hl,de
+                ret
+
+; ev_hook: H.EVAL, for an operand that is neither a number nor a variable: A = its first byte, HL on it. An extension that takes it drops
+; the word under the hook and returns as one for H.ATTR does.
+ev_hook:
+                ld      bc,evh_done
+                push    bc
+                call    H_EVAL
+                pop     bc
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    41
+MCL_PART        defl    18
+                include "basic/mcl.asm"
+MCL_PART        defl    5
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    41

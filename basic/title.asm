@@ -7,7 +7,7 @@
 
     IF NOT DEFINED MSX2_BASIC
 show_title:                                 ; HL = banner_text
-                call    prn_text            ; C-BIOS's
+                call    print_string
     ELSE
 show_free:                                  ; C-BIOS's SETSCR has printed the first two lines (cbios/src/basic_sub.asm)
     ENDIF
@@ -18,7 +18,7 @@ show_free:                                  ; C-BIOS's SETSCR has printed the fi
                 sbc     hl,de               ; what FRE(0) says at the prompt: its evaluation takes 12 bytes of the stack
                 call    ln_div_entry
                 ld      hl,free_text
-                jp      prn_text
+                jp      print_string
     IF NOT DEFINED MSX2_BASIC
 banner_text:
                 db      "C-BIOS BASIC version 1.0",13,10

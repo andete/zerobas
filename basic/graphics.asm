@@ -70,198 +70,73 @@ gfx_bitmap_sub:
                 jp      exc_sub
     ENDIF
 
-; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
-; from Ctrl-C and Ctrl-STOP.
-inp_question:
-                call    inp_qinlin          ; basic/basicrom.asm
-                push    hl
+; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
+ex_open:
+                call    file_name
+                ld      a,(hl)
+                ld      e,4                 ; D stays the device
+                cp      FOR_TOKEN
+                jr      nz,opn_as
                 rst     $10
+                ld      e,1
+                cp      INPUT_TOKEN
+                jr      z,opn_mode
+                inc     e
+                cp      OUT_TOKEN
+                jr      z,opn_out
+                ld      e,8
+                ld      bc,opn_app
+opn_char:
+                ld      a,(bc)
                 or      a
-                pop     hl
-                ret
-
-clear_1:                                    ; what goes before the layout can change: the files are closed where they are
-                call    H_CLEA
-                call    clear_2
-; what clears the variables closes the files too, and then NLONLY is 0 again, unless a load is going on
-fch_clear:
-                call    fch_close_all
-                ld      hl,NLONLY
-                ld      a,(hl)
-                and     1
-                ret     nz
-                ld      (hl),a
-                ret
-
-ex_print_using:
-                inc     hl                      ; past USING
-                call    req_operand
-                call    str_eval
-                rst     $08
-                db      ';'
-                push    hl
-                ld      hl,(STRPTR)
-                ex      (sp),hl                 ; [the format]
-                xor     a
-                push    af                      ; [the format][state]
-pu_again:
-                push    hl                      ; [the format][state][cursor]
-                ld      b,0
-pu_resume:                                      ; B = what is left of the format, 0 for all of it
-                ld      hl,4
-                add     hl,sp
-                ld      a,(hl)
+                jr      z,opn_as
+                cp      (hl)
+                jr      nz,opn_wrong
+                inc     bc
+                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
+                jr      opn_char
+opn_out:                                    ; OUTPUT is OUT and PUT
+                rst     $10
+                cp      PUT_TOKEN
+                jr      nz,opn_wrong
+opn_mode:
                 inc     hl
-                ld      h,(hl)
-                ld      l,a
-                ld      a,b
-                or      a
-                ld      a,(hl)                  ; its length
-                jr      nz,pu_from
-                ld      b,a
-pu_from:
-                sub     b
-                call    pu_deref_body
-                add     a,l
-                ld      l,a
-                jr      nc,pu_scan
-                inc     h
-pu_scan:
-                ld      a,b
-                or      a
-                jp      z,pu_end
-                push    hl
-                push    bc
-; A number's field? D = num_fmt's format, E and C = its columns and places, B = what is left.
-                ld      de,$8000
-                ld      c,e
-                ld      a,(hl)
-                cp      '+'
-                jr      nz,pu_first
-                ld      de,$8801
-                call    pu_next
-pu_first:
-                cp      '#'
-                jr      z,pu_digits
-                cp      '.'
-                jr      nz,pu_twice
-                call    pu_next                 ; .#
-                cp      '#'
-                jr      nz,pu_nonumber
-                inc     c
-                jr      pu_places
-pu_twice:                                       ; ** $$ **$
-                cp      '*'
-                jr      z,pu_star
-                cp      PU_CURRENCY
-                jr      nz,pu_nonumber
-                call    pu_next
-                cp      PU_CURRENCY
-                jr      nz,pu_nonumber
-                inc     e
-                jr      pu_dollar
-pu_star:
-                call    pu_next
-                cp      '*'
-                jr      nz,pu_nonumber
-                set     5,d
-                inc     e
-                inc     e
-                call    pu_next
-                cp      PU_CURRENCY
-                jr      nz,pu_columns
-pu_dollar:
-                set     4,d
-                jr      pu_digits
-pu_comma:
-                set     6,d
-pu_digits:
-                inc     e
-                call    pu_next
-pu_columns:
-                cp      '#'
-                jr      z,pu_digits
-                cp      ','
-                jr      z,pu_comma
-                cp      '.'
-                jr      nz,pu_carets
-pu_places:
-                inc     c
-                call    pu_next
-                cp      '#'
-                jr      z,pu_places
-pu_carets:                                      ; ^^^^
-                push    hl
-                push    bc
-                ld      c,4
-pu_caretlp:
-                cp      '^'
-                jr      nz,pu_nocarets
-                call    pu_next
-                dec     c
-                jr      nz,pu_caretlp
-                ex      (sp),hl
-                ld      c,l                     ; the places again
-                pop     hl
-                pop     af
-                inc     d
-                jr      pu_sign
-pu_nocarets:
-                pop     bc
-                pop     hl
-pu_sign:                                        ; a sign behind, if there is none in front
-                bit     3,d
-                jr      nz,pu_width
-                call    pu_char
-                cp      '-'
-                jr      z,pu_behind
-                cp      '+'
-                jr      nz,pu_width
-                set     3,d
-pu_behind:
-                set     2,d
-                dec     b
-                jr      pu_width
-pu_nonumber:
-                pop     bc
-                pop     hl
-                push    hl
-                push    bc
-                ld      a,(hl)
-                ld      de,1                    ; D = 0: a string, E = its columns
-                cp      '!'
-                jr      z,pu_string
-                dec     e                       ; 0: as long as it is
-                cp      PU_WHOLE
-                jr      z,pu_string
-                cp      PU_FIELD
-                jr      nz,pu_literal
-pu_blanks:
-                inc     e
-                call    pu_next
-                cp      ' '
-                jr      z,pu_blanks
-                inc     e
-                cp      PU_FIELD
-                jr      z,pu_string
-pu_literal:
-                pop     bc
-                pop     hl
-                ld      a,(hl)
-                rst     $18
-                inc     hl
-                dec     b
-                jp      pu_scan
-pu_string:
-                dec     b
-pu_width:
-                jp      pu_field
+opn_as:
+                push    de                  ; [D = the device, E = the mode]
+                dec     hl
+                rst     $10
+                call    upcase
+                cp      'A'
+                jr      nz,opn_wrong
+                rst     $10
+                call    upcase
+                cp      'S'
+opn_wrong:
+                jp      nz,err_syntax
+                rst     $10
+                call    file_num
+                jp      z,err_badfnum_raise ; file 0 is BASIC's own
+                pop     bc                  ; C = the mode
+                push    de
+                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
+                call    H_NOFO
+                ei
+                call    stmt_must_end
+                pop     de                  ; D = the device, E = the mode
+                pop     bc                  ; C = the file number
+                ld      a,c
+                call    file_open
+                jp      exp_done
 
+                include "basic/traps.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    34
+CIRCLE_PART     defl    2
+                include "basic/circle.asm"
+    ELSE
+MCL_PART        defl    50
                 include "basic/mcl.asm"
-MCL_PART        defl    5
+MCL_PART        defl    38
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
@@ -297,33 +172,14 @@ paint_border:
 ; err_illegal is an alias of interp.asm's err_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
-; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
-inp_console:
-                push    hl
-                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
-                pop     hl
-                call    inp_prompt
-                push    hl
-                call    inp_question
-                ex      de,hl               ; DE = the comma in front of the line
-                pop     hl
-                jr      z,inp_blank
-                xor     a
-                jp      rdi_start
-; inp_more -- the typed line is used up (data_item): `?? ` and another one.
-inp_more:
-                ld      a,'?'
-                rst     $18
-                call    inp_question
-                jp      nz,di_item
-                pop     hl                  ; data_item's return
-                pop     hl                  ; the target
-                pop     hl                  ; the text cursor
-; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
-inp_blank:
-                ld      c,COLON
-                jp      tok_skip_to
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    49
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+    ENDIF
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
                 ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.

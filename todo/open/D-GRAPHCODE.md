@@ -1,0 +1,3 @@
+- [ ] **D-GRAPHCODE — GRAPH, CODE and the accent key type nothing of their own**
+      🎚️ TIER 1 — happy path: typing.
+      🤖 **AUTONOMOUS** — A key with GRAPH or CODE held gives its plain letter on ours. On the originals the 48 keys give four more characters each, the accent key puts its accent on the next letter, and CAPS makes capitals of accented letters too (the VG-8020, the NMS 8250 and the HB-F700P alike). The four tables are 192 bytes and the MSX1 main ROM has about 40 free, so first look for the room. The Japanese machines have KANA, in two orders: the CF-3300's and the Panasonic turbo R's. All tables are on record in [keystates_probe.out](../../evidence/keystates_probe.out); a state that works goes into `BUILT` of its script.

@@ -11,7 +11,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 ### TIER 1 (18)
 
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
-- [ ] **D-BIOS0F36 — A disk calls `$0F36` in the BIOS** -> [D-BIOS0F36](todo/open/D-BIOS0F36.md) <!-- item:open/D-BIOS0F36 -->
+- [ ] **D-GRAPHCODE — GRAPH, CODE and the accent key type nothing of their own** -> [D-GRAPHCODE](todo/open/D-GRAPHCODE.md) <!-- item:open/D-GRAPHCODE -->
 - [ ] **D-SSFINAL — ss-final starts again and again at "Loading"** -> [D-SSFINAL](todo/open/D-SSFINAL.md) <!-- item:open/D-SSFINAL -->
 - [ ] **D-FRAYENG2 — frayeng2 crashes after its last disk read** -> [D-FRAYENG2](todo/open/D-FRAYENG2.md) <!-- item:open/D-FRAYENG2 -->
 - [ ] **D-IC1RESTART — ic1 and ic1a start again for up to a minute before they run** -> [D-IC1RESTART](todo/open/D-IC1RESTART.md) <!-- item:open/D-IC1RESTART -->
@@ -138,8 +138,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (408)
+## Done (410)
 
+- [x] **D-BIOS0F36 — A disk calls `$0F36` in the BIOS** -> [D-BIOS0F36](todo/done/D-BIOS0F36.md) <!-- item:done/D-BIOS0F36 -->
+- [x] **D-CAPSLOCK — The CAPS key does nothing** -> [D-CAPSLOCK](todo/done/D-CAPSLOCK.md) <!-- item:done/D-CAPSLOCK -->
 - [x] **D-CIRCLENEG — `CIRCLE` with a negative radius and angle, or far off the screen** -> [D-CIRCLENEG](todo/done/D-CIRCLENEG.md) <!-- item:done/D-CIRCLENEG -->
 - [x] **D-SWAPMEM — `SWAP` of two new variables with little memory** -> [D-SWAPMEM](todo/done/D-SWAPMEM.md) <!-- item:done/D-SWAPMEM -->
 - [x] **D-COPYTOERR — `COPY"A"TO(B$` gives error 5, the originals 13** -> [D-COPYTOERR](todo/done/D-COPYTOERR.md) <!-- item:done/D-COPYTOERR -->

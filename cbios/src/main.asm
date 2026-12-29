@@ -647,21 +647,6 @@ romid:
                 include "video_main.asm"
                 include "video_shared.asm"
 
-;--------------------------------
-; $0132 CHGCAP
-; Function : Alternates the CAP lamp status
-; Input    : A  - #00 is lamp on
-;             not #00 is lamp off
-; Registers: AF
-; Output   : A  - the PPI command written: $0C (lamp on) or $0D (lamp off)
-chgcap:
-                and     a
-                ld      a,$0C           ; PPI command: reset port C bit 6, lamp on
-                jr      z,chgcap_out
-                inc     a               ; $0D: set bit 6, lamp off
-chgcap_out:     out     (PPI_REGS),a
-                ret
-
 
 ; $0000 CHKRAM
 ; Function : Tests RAM and sets RAM slot for the system
@@ -738,18 +723,13 @@ chkram_find:
                 dec     h
                 jr      chkram_find
 chkram_find_end:
-                inc     h
-                ; Update the best values.
+                ; H is the last page without RAM. Update the best values if the
+                ; RAM starts no higher than theirs.
                 ld      a,h
-                or      a
-                jr      z,chkram_sslot_end
                 exx
                 cp      h
-                jr      c,chkram_update
-                jr      z,chkram_update
-                exx
-                jr      chkram_sslot_end
-chkram_update:
+                jr      nc,chkram_worse
+                inc     a
                 ld      l,0             ; Fix the L register to indicate that
                 ld      h,a             ; RAM is found.
                 exx
@@ -760,6 +740,7 @@ chkram_update:
                 ld      a,c
                 exx
                 ld      c,a
+chkram_worse:
                 exx
 chkram_sslot_end:
                 ld      a,c
@@ -775,10 +756,7 @@ chkram_pslot_end:
                 exx
                 ld      a,l
                 or      a
-                jr      z,chkram_select
-                ld      de,str_memory_err
-                jp      print_error
-chkram_select:
+                jp      nz,print_error
                 ld      a,b
                 out     (PSL_STAT),a
                 ld      a,c
@@ -1112,28 +1090,6 @@ chkram_done:
 
                 call    logo_find
                 jr      nz,logo_none
-                jr      logo_found
-logo_find:                              ; Z: there is a logo ROM
-                ld      b,15
-                ld      de,logo_ident
-                ld      hl,$8000
-logo_check:
-                push    bc
-                push    hl
-                push    de
-                ld      a,(EXPTBL)
-                call    rdslt
-                pop     hl
-                pop     de
-                pop     bc
-                cp      (hl)
-                ret     nz
-                ex      de,hl
-                inc     de
-                inc     hl
-                djnz    logo_check
-                ret
-logo_found:
 
                 ld      ix,$8010
                 ld      iy,(EXPTBL -1)
@@ -1208,6 +1164,27 @@ vramsize_done:
 ; BASIC in this ROM starts here. It looks for the other ROMs itself (search_roms_lp) and never returns.
                 ld      ix,init         ; page 1 still holds the RAM
                 jp      $0159           ; CALBAS brings BASIC there
+
+logo_find:                              ; Z: there is a logo ROM
+                ld      b,15
+                ld      de,logo_ident
+                ld      hl,$8000
+logo_check:
+                push    bc
+                push    hl
+                push    de
+                ld      a,(EXPTBL)
+                call    rdslt
+                pop     hl
+                pop     de
+                pop     bc
+                cp      (hl)
+                ret     nz
+                ex      de,hl
+                inc     de
+                inc     hl
+                djnz    logo_check
+                ret
 
 logo_ident:
                 db      "C-BIOS Logo ROM"
@@ -1454,38 +1431,52 @@ init_ram:
 
                 ret
 
-; The cells from LINL40 to ASPCT2 at the start.
-init_cells:
-        IF LOCALE_BASIC = LOCAL_BASIC_JP
-                db      39              ; LINL40
-        ELSE
-                db      37
-        ENDIF
-                db      32,32           ; LINL32 (29 after the splash screen), LINLEN
-                db      24,14           ; CRTCNT, CLMLST
-                dw      $0000,$0000,$0800,$0000,$0000   ; screen 0: TXTNAM, TXTCOL, TXTCGP, TXTATR, TXTPAT
-                dw      $1800,$2000,$0000,$1B00,$3800   ; screen 1: T32NAM and on
-                dw      $1800,$2000,$0000,$1B00,$3800   ; screen 2: GRPNAM and on
-                dw      $0800,$0000,$0000,$1B00,$3800   ; screen 3: MLTNAM and on
-                db      1               ; CLIKSW
-                db      1,1             ; CSRY, CSRX
-                db      0               ; CNSDFG
-                db      0,$A0,0,0,0,0,0,0               ; RG0SAV-RG7SAV
-                db      0,0             ; STATFL, TRGFLG
-                db      COLOR_FORE,COLOR_BACK,COLOR_BORDER
-                db      0,0,0,0,0,0     ; MAXUPD, MINUPD
-                db      0               ; ATRBYT
-                dw      QUETAB          ; QUEUES: queues 0-2 are set up by GICINI, through INITIO
-                db      $FF             ; FRCNEW
-                db      1,0             ; SCNCNT: the keyboard is read at the first interrupt; REPCNT
-                dw      KEYBUF,KEYBUF   ; PUTPNT, GETPNT
-                db      83,92,38,45,15  ; the tape: CS120 (1200 baud)
-                db      37,45,14,22,31  ; CS240 (2400 baud)
-                db      83,92,38,45,15  ; the current speed, LOW_, HIGH_ and HEADER: 1200 baud
         IF VDP = TMS99X8
-                dw      $0100,$0100     ; ASPCT1, ASPCT2, for GTASPC. On MSX2 CHGMOD sets them.
+                include "init_cells.asm"        ; just fits in front of $0F36
+        ELSE
+; Reads a byte of the slot in C, for chk_subpos.
+rd_subpos:
+                ld      a,c
+                push    bc
+                push    hl
+                call    rdslt
+                pop     hl
+                pop     bc
+                ret
         ENDIF
-init_cells_end:
+
+;--------------------------------
+; $0F36
+; Not a documented entry, but a music player's start-up program calls it.
+; Function : Switches CAPS LOCK, as the CAPS key does: CAPST and the lamp
+; Output   : HL - CAPST
+; Registers: AF, HL
+CAPS_TOGGLE:    equ     $0F36
+                ds      CAPS_TOGGLE - $
+caps_toggle:
+                ld      hl,CAPST
+                ld      a,(hl)
+                cpl
+                ld      (hl),a
+                cpl                     ; 0 when it is on now: the lamp on
+;--------------------------------
+; $0132 CHGCAP
+; Function : Alternates the CAP lamp status
+; Input    : A  - #00 is lamp on
+;             not #00 is lamp off
+; Registers: AF
+; Output   : A  - the PPI command written: $0C (lamp on) or $0D (lamp off)
+chgcap:
+                and     a
+                ld      a,$0C           ; PPI command: reset port C bit 6, lamp on
+                jr      z,chgcap_out
+                inc     a               ; $0D: set bit 6, lamp off
+chgcap_out:     out     (PPI_REGS),a
+                ret
+
+        IF VDP != TMS99X8
+                include "init_cells.asm"
+        ENDIF
 
 ;----------------------
 ; Check which slots are expanded.
@@ -1612,14 +1603,6 @@ chk_subpos_notfound:
                 or      a
                 ret
 
-rd_subpos:
-                ld      a,c
-                push    bc
-                push    hl
-                call    rdslt
-                pop     hl
-                pop     bc
-                ret
         ENDIF
 
 ;------------------------
@@ -1630,34 +1613,6 @@ wait_b:
                 halt
                 djnz    wait_b
                 ret
-
-;------------------------
-;prn_text
-; HL = string with null termination
-
-prn_text:
-        IF VDP != TMS99X8
-                ld      a,(SCRMOD)
-                cp      5
-                jr      nc,prn_text_graph
-        ENDIF
-prn_text_char:
-                ld      a,(hl)
-                or      a
-                ret     z
-                call    chput
-                inc     hl
-                jr      prn_text_char
-        IF VDP != TMS99X8
-prn_text_graph:
-                ld      a,(hl)
-                or      a
-                ret     z
-                ld      ix,$0089
-                call    extrom
-                inc     hl
-                jr      prn_text_graph
-        ENDIF
 
 ;--------------------------------
 ; Determine bytes per line in the current text mode.
@@ -3128,11 +3083,10 @@ key_row_next:
 
 key_row_skip:
                 ; Step the table pointer past the row's 8 keys.
-                ld      a,l
-                add     a,$08
-                ld      l,a
-                jr      nc,key_row_next
-                inc     h
+                ld      a,c
+                ld      c,8             ; (B = 0)
+                add     hl,bc
+                ld      c,a
                 jr      key_row_next
 
 key_store:
@@ -3211,6 +3165,9 @@ key_ascii:
                 rrca                    ; carry set: SHIFT not pressed
                 sbc     a,a             ; A := $FF if not pressed, else $00
                 add     a,$0C
+        IF LOCALE_KBD = LOCAL_KBD_JP
+                jr      key_ascii_put
+        ENDIF
 key_ascii_stop:
                 ; STOP is $03. CTRL+STOP queues ^C and sets INTFLG to 3,
                 ; STOP alone queues nothing and sets INTFLG to 4.
@@ -3223,8 +3180,24 @@ key_ascii_intflg:
                 ld      (INTFLG),a      ; (keeps the flags)
                 jr      nz,key_store_end2
 key_ascii_chk:
-                and     a               ; dead key?
-                jr      z,key_store_end2
+                and     a
+                jr      z,key_dead
+        IF LOCALE_KBD = LOCAL_KBD_JP
+                ; CAPS LOCK swaps capitals and small letters.
+                and     $DF
+                sub     'A'
+                cp      26
+                ld      a,(hl)
+        ELSE
+                ; CAPS LOCK makes a capital of a-z; SHIFT leaves it one.
+                cp      'a'
+                jr      c,key_ascii_put
+                cp      'z' + 1
+        ENDIF
+                jr      nc,key_ascii_put
+                ld      a,(CAPST)
+                and     $20
+                xor     (hl)
 key_ascii_put:
                 ; Store ASCII value in key buffer.
                 ; Since a full buffer is indicated by PUTPNT == GETPNT - 1,
@@ -3233,6 +3206,14 @@ key_ascii_put:
 
                 push    hl
                 call    key_put_into_buf
+                jr      key_ascii_done
+key_dead:
+                ; A key without a character. Row 6 bit 3 is CAPS: C = 5 = B there,
+                ; and nowhere else among these keys.
+                push    hl
+                ld      a,b
+                cp      c
+                call    z,caps_toggle
 key_ascii_done:
                 pop     hl
 key_store_end2:
@@ -3412,14 +3393,11 @@ wrres:
                 ret
         ENDIF
 ;------------------------------------
-;Display error
-;in DE= message address
-
+;There is no RAM: say so.
 print_error:
                 in      a,(VDP_STAT) ; reset Latch
                 ld      hl,vdp_bios
-                ld      b,$0C
-                ld      c,VDP_ADDR
+                ld      bc,$0C00 + VDP_ADDR
                 otir
 
                 ld      bc,$0800
@@ -3443,28 +3421,14 @@ lp_fontset:
                 jr      nz,lp_fontset
 
 ;set cursor to (0,0)
-                ld      a,$00
+                xor     a
                 out     (VDP_ADDR),a
                 ld      a,$40
                 out     (VDP_ADDR),a
 
-                ld      hl,str_error_prompt
-
-                ld      a,(hl)
-lp_errprn:
-                out     (VDP_DATA),a
-                inc     hl
-                ld      a,(hl)
-                and     a
-                jr      nz,lp_errprn
-
-                ld      a,(de)
-lp_strprn:
-                out     (VDP_DATA),a
-                inc     de
-                ld      a,(de)
-                and     a
-                jr      nz,lp_strprn
+                ld      hl,str_memory_err
+                ld      bc,256 * (str_memory_err_end - str_memory_err) + VDP_DATA
+                otir
 
                 jp      hang_up_mode
 
@@ -3607,11 +3571,9 @@ LOGO_CLEAN:     equ     $BF80           ; logo_clean in the logo ROM (logo.asm)
 
 ;-------------------------------------
 ; error messages
-str_error_prompt:
-                db      "ERROR:",$00
-
 str_memory_err:
-                db      "MEMORY NOT FOUND.",$00
+                db      "ERROR:MEMORY NOT FOUND."
+str_memory_err_end:
 
 ;-------------------------------------
 ; scan code tables

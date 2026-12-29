@@ -474,17 +474,17 @@ flt_neg:
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    4
+SCREEN_PART     defl    1
                 include "basic/screenmsx1.asm"
-MCL_PART        defl    7
+MCL_PART        defl    3
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    3
-                include "basic/circle.asm"
+MCL_PART        defl    48
+                include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    22
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    6
+CIRCLE_PART     defl    8
                 include "basic/circle.asm"
+MCL_PART        defl    37
+                include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
 ; cartridge in page 1 can read it.
@@ -626,14 +626,16 @@ ms_strini:
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    46
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
+MCL_PART        defl    47
                 include "basic/mcl.asm"
-MCL_PART        defl    6
+MCL_PART        defl    16
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-MCL_PART        defl    51
+MCL_PART        defl    34
+                include "basic/mcl.asm"
+MCL_PART        defl    12
                 include "basic/mcl.asm"
     ENDIF
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
@@ -752,14 +754,14 @@ ems_end:
 ; The body is basic/pubent-math.inc's; 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    38
-                include "basic/mcl.asm"
 MCL_PART        defl    21
                 include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    5
+MCL_PART        defl    37
                 include "basic/mcl.asm"
-MCL_PART        defl    44
+    ELSE
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF
                 ds      $3042 - $, $00

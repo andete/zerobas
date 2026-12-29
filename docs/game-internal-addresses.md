@@ -72,7 +72,7 @@ work-area cells in, the same out) and given its own entry at that address
 | PERT | $411D, as the target of the hook at $FF89 | BASIC ROM |
 | M-droid | $FFFF: it runs through the unused bytes behind the hooks and returns on the $F0 that an MSX1's start-up leaves in $FFFF | RAM |
 | Professional Mahjong (cartridge) | $0F74 | BIOS |
-| A music player's start-up program on disk (MSX2) | $0F36, by `USR` with the interrupt hook switched off; ours restarts | BIOS |
+| A music player's start-up program on disk (MSX2) | $0F36, by `USR` with the interrupt hook switched off (supported): it switches CAPS LOCK | BIOS |
 | Ski Command (cartridge) | $0042: it jumps to `LDIRVM` with a left-over word on the stack, so it "returns" into the address part of the jump at $0041 | BIOS |
 
 **$2010 is a special case.** The font is already where the VG-8020 has it

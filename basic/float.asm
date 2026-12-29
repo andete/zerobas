@@ -11,19 +11,21 @@
 ; BC:DE (a single), a double. The body is basic/pubent-math.inc's.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    2
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    19
+MCL_PART        defl    45
                 include "basic/mcl.asm"
-SCREEN_PART     defl    5
-                include "basic/screenmsx1.asm"
+MCL_PART        defl    41
+                include "basic/mcl.asm"
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+MCL_PART        defl    52
+                include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    18
+MCL_PART        defl    7
                 include "basic/mcl.asm"
-MCL_PART        defl    47
+MCL_PART        defl    1
                 include "basic/mcl.asm"
-MCL_PART        defl    43
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
     ENDIF
                 ds      $325C - $, $00
 ms_smul_ent:                                ; $325C
