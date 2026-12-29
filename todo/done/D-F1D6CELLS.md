@@ -1,4 +1,4 @@
-- [ ] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares**
+- [x] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares**
       🎚️ TIER 6 — nothing visible breaks today; an undeclared cell is a trap for the next thing placed there.
       🤖 **AUTONOMOUS** — measure, then declare the cell or move what uses it.
       (Found 2026-12-17, D-DISKVEWINDOW.) RES_PRINT's RAM copy at $F1C9 grew from 13 to 16 bytes, and spec-live's
@@ -9,3 +9,4 @@
       ➡️ When picked up: rebuild with RES_PRINT padded to 16 bytes in a worktree, run xbblk4.asm (tools/spec_live.py
       probes/bios/spec/xbblk_rules.py) with a read / write watchpoint on $F1D6..$F1D8, record each PC (our code: trace
       it; a reference's: the address only), then name the cell in disk/init.asm and the RAM map.
+      ✅ **CLOSED 2026-12-30**: nothing uses them. A read and write watch on `$F1CF`-`$F1D8` stayed silent during the block functions (xbblk1, xbblk4) and a session of MSX-DOS and back to BASIC, while the same watch saw our writes at `$F1C9`-`$F1CE`.
