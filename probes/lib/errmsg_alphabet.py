@@ -3,8 +3,8 @@
 """errmsg_alphabet -- the messages this ROM can print, read from its source.
 
 A probe that names the message on a screen by a list of its own goes wrong in silence: a message the list
-lacks, or spells another way, reads as an empty screen. So the list comes from the source: the error texts of
-basic/errtext.asm and INPUT's two messages in basic/str-engine.asm.
+lacks, or spells another way, reads as an empty screen. So the list comes from the source: the error texts, which are
+packed (err_texts, with the words of et_words and the keywords' tokens), and INPUT's two messages in basic/str-engine.asm.
 
     errmsg_alphabet.MESSAGES          # tuple, longest first
     errmsg_alphabet.classify(text)    # "<Type mismatch>", "<UNREADABLE: ...>" with the text, or "" for a blank screen
@@ -13,6 +13,7 @@ One-word messages (`Overflow`) are not in it: they would match a program's own o
 """
 from __future__ import annotations
 
+import glob
 import os
 import re
 
@@ -20,13 +21,32 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 _DB = re.compile(r'^\s*(?:\w+\s*:)?\s*db\s+"([^"]*)",0\s*(?:;.*)?$', re.M)
 
 
+_PART = re.compile(r'"([^"]*)"|(\w+)')
+
+
+def _packed(source, label):
+    """The texts of the list at `label`, each as its parts: (text, None) or (None, name)."""
+    at = re.search(rf"^{label}:\s*db\s+0\s*$\n((?:\s+db\s.*\n)+)", source, re.M)
+    return [[(t, n or None) for t, n in _PART.findall(re.sub(r"\s;.*", "", line).split("db", 1)[1])][:-1]
+            for line in at[1].splitlines()] if at else []
+
+
 def _derive():
-    out = set()
-    for rel in ("basic/errtext.asm", "basic/str-engine.asm"):
-        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
-            out.update(s for s in _DB.findall(f.read()) if " " in s and s == s.strip() and re.search(r"[a-z]", s))
+    source = ""
+    for path in sorted(glob.glob(os.path.join(ROOT, "basic", "*.asm"))):    # the parts of BASIC move between the files
+        with open(path, encoding="utf-8") as f:
+            source += f.read() + "\n"
+    words, number = _packed(source, "et_words"), dict(re.findall(r"^(EW_\w+)\s+equ\s+(\d+)", source, re.M))
+
+    def text(parts):
+        return "".join(t if name is None else name[:-6] if name.endswith("_TOKEN") else text(words[int(number[name]) - 1])
+                       for t, name in parts)
+
+    out = {text(parts) for parts in _packed(source, "err_texts")}
+    with open(os.path.join(ROOT, "basic/str-engine.asm"), encoding="utf-8") as f:
+        out.update(_DB.findall(f.read()))
     # Longest first: `File not found` before any shorter part of it.
-    return tuple(sorted(out, key=lambda s: (-len(s), s)))
+    return tuple(sorted((s for s in out if " " in s and s == s.strip() and re.search(r"[a-z]", s)), key=lambda s: (-len(s), s)))
 
 
 MESSAGES = _derive()
