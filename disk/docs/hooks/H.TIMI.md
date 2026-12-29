@@ -58,7 +58,8 @@ INIT puts the slot and the address of an earlier inter-slot call in DRVINT (`tim
 from a running program keeps the hooks and then reruns every cartridge INIT (MemMan's installer does this on a machine with
 no mapper), and a copy of the claim would make `ms_timi` run itself ([TIMIRERUN_run.out](https://github.com/andete/zerobas/blob/96c68a2926ca/evidence/TIMIRERUN_run.out)).
 `ms_timi` in [disk/kernel-errtext.asm](../../kernel-errtext.asm) counts
-`MOTOR_CNT` ($F1BF, the CF-3300's cell) down and calls MTOFF at 0, then calls the routine in DRVINT, if there is one. `fdc_prep` clears the
+`MOTOR_CNT` ($F1BF, the CF-3300's cell) down and calls MTOFF at 0, then calls the routine in DRVINT, if there is one. It works in the
+Z80's second register set, so an interrupt takes no more stack than on the reference machines: 48 bytes. `fdc_prep` clears the
 count when the motor starts and DSKIO's end loads 120, the CF-3300's constant (2.0 s at 60 Hz, 2.4 s at 50 Hz), in
 [disk/driver.asm](../../driver.asm). FORMAT's error exit still turns the motor off at once.
 

@@ -6,15 +6,14 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (98)
+## Open (97)
 
-### TIER 1 (15)
+### TIER 1 (14)
 
 - [ ] **D-GRAPHCODE — GRAPH, CODE and the accent key type nothing of their own** -> [D-GRAPHCODE](todo/open/D-GRAPHCODE.md) <!-- item:open/D-GRAPHCODE -->
 - [ ] **D-SSFINAL — ss-final starts again and again at "Loading"** -> [D-SSFINAL](todo/open/D-SSFINAL.md) <!-- item:open/D-SSFINAL -->
 - [ ] **D-FRAYENG2 — frayeng2 crashes after its last disk read** -> [D-FRAYENG2](todo/open/D-FRAYENG2.md) <!-- item:open/D-FRAYENG2 -->
-- [ ] **D-IC1RESTART — ic1 and ic1a start again for up to a minute before they run** -> [D-IC1RESTART](todo/open/D-IC1RESTART.md) <!-- item:open/D-IC1RESTART -->
-- [ ] **D-MBLINE20 — mb stops with `Illegal function call in 20`** -> [D-MBLINE20](todo/open/D-MBLINE20.md) <!-- item:open/D-MBLINE20 -->
+- [ ] **D-IC1RESTART — ic1 and ic1a: the machine starts again, or stays blue on MSX2+** -> [D-IC1RESTART](todo/open/D-IC1RESTART.md) <!-- item:open/D-IC1RESTART -->
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
 - [ ] **D-MSX2SPEC — The MSX2 and MSX2+ BIOS pages: a second review, then final** -> [D-MSX2SPEC](todo/open/D-MSX2SPEC.md) <!-- item:open/D-MSX2SPEC -->
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
@@ -133,8 +132,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (431)
+## Done (433)
 
+- [x] **D-INTSTACK — An interrupt takes 56 bytes of stack on our machines with a drive, 48 on the originals** -> [D-INTSTACK](todo/done/D-INTSTACK.md) <!-- item:done/D-INTSTACK -->
+- [x] **D-MBLINE20 — mb stops with `Illegal function call in 20`** -> [D-MBLINE20](todo/done/D-MBLINE20.md) <!-- item:done/D-MBLINE20 -->
 - [x] **D-ISRPAGE0 — A check that the interrupt routine only reaches code in page 0** -> [D-ISRPAGE0](todo/done/D-ISRPAGE0.md) <!-- item:done/D-ISRPAGE0 -->
 - [x] **D-SAVSTKSTMT — A BASIC compiler started in a subroutine ends in `RETURN without GOSUB`** -> [D-SAVSTKSTMT](todo/done/D-SAVSTKSTMT.md) <!-- item:done/D-SAVSTKSTMT -->
 - [x] **D-RECNUMVAR — `GET #1,I` hangs with another maker's disk ROM when I is not an integer** -> [D-RECNUMVAR](todo/done/D-RECNUMVAR.md) <!-- item:done/D-RECNUMVAR -->

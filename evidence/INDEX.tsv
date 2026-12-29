@@ -3415,6 +3415,8 @@ evidence/intfast_before.out	508043a20674				unknown
 evidence/intflg_isr_probe.py	e86da8e7d36e				n/a	
 evidence/intflg_isr_run6.out	e86da8e7d36e	intflg_isr_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
 evidence/intflg_left_run.out	e86da8e7d36e				unknown	
+evidence/intstack_probe.out		evidence/intstack_probe.py	--record		stated	file
+evidence/intstack_probe.py					n/a	
 evidence/ipe_after_run.out	17576a9e0fb2	evidence/ipe_probe.py			inferred	cite:basic/PROVENANCE.md
 evidence/ipe_probe.py	6918e1bb7b58				n/a	
 evidence/ipe_run.out	6918e1bb7b58				unknown	

@@ -931,10 +931,8 @@ dnb_line:
 ; (DRVINT), with A, BC, DE and HL as the interrupt passed them.
 ; Evidence: evidence/AE_motorram.out.
 ms_timi:
-                push    af
-                push    bc
-                push    de
-                push    hl
+                ex      af, af'             ; the second set, as the interrupt has saved it and CALSLT uses it: a program
+                exx                         ; may leave the interrupt little stack. Evidence: evidence/intstack_probe.out.
                 ld      hl, MOTOR_CNT
                 call    gate
                 call    nz, g_adr           ; behind another disk ROM the counters are in our own RAM
@@ -958,10 +956,8 @@ mt_chain:
                 call    str_at
                 push    hl
                 pop     ix
-                pop     hl
-                pop     de
-                pop     bc
-                pop     af
+                exx
+                ex      af, af'
                 inc     iyh
                 dec     iyh
                 ret     z                   ; there was none
