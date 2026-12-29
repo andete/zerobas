@@ -4432,7 +4432,7 @@ evidence/slotregs_wr.out	74cff8533603				unknown
 evidence/sncap/emutotal.py	11a1722fb256				n/a	
 evidence/sncap/rowdiff.py	11a1722fb256				n/a	
 evidence/sndvar_probe.py	601a44c9fdc4				n/a	
-evidence/snext_dos.asm					n/a	
+evidence/snext_dos.asm	ed5b3f907d64				n/a	
 evidence/soundreset_probe.out	a7f431bd5892	evidence/soundreset_probe.py			stated	file
 evidence/soundreset_probe.py	a7f431bd5892				n/a	
 evidence/space_place.py	98af2b723474				n/a	
