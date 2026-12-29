@@ -50,9 +50,9 @@ proc look {} {
   if {[catch {get_screen} s]} { set s "" }
   if {$s ne $::last} { set ::last $s; set ::since $t }
   if {!$::dated && [regexp -nocase {enter date|日付} $s]} { set ::dated 1; __key "\r" }
-  if {$::typed ne "" && [regexp -nocase {bytes free *\n *Ok *\n} $s]} { __key "$::typed\r"; set ::typed "" }
+  if {$::typed ne "" && [regexp {version[^\n]*\n(.*\n)? *Ok *\n} $s]} { __key "$::typed\r"; set ::typed ""; set ::since $t }
   # only BASIC's prompt answers this line; a program that printed `Ok` goes on
-  if {!$::asked && $t - $::since > 1 && [regexp {(^|\n) *Ok *$} [string trimright $s]] && ![regexp -nocase {bytes free|enter date} $s]} {
+  if {!$::asked && $t - $::since > 1 && [regexp {(^|\n) *Ok *$} [string trimright $s]] && ![regexp -nocase {basic version|enter date} $s]} {
     set ::asked 1; __key "?\"%(mark)s\"\r"
   }
   if {[regexp {\n *%(mark)s *\n} $s]} { finish done }

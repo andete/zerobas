@@ -9,32 +9,34 @@
                 include "basic/numtext.asm"
 ; $325C, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC (a single) times
 ; BC:DE (a single), a double. The body is basic/pubent-math.inc's.
-; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
-; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
-; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
-; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
-; Clobbers A, BC, DE, IX.
-zb_frmevl:
-                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
-                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
-                rst     $28
-                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
-zf_int:                                     ; DAC := the integer DE; keeps A and HL
-                push    hl
-                ld      hl,0
-                ld      (DAC),hl
-                pop     hl
-                ld      (DAC+2),de
+; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
+; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
+; are Syntax errors (measured) because the cursor is left on the argument and
+; exec_stmt's no-entry path rejects it.
+ex_tron:
+                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
+                jr      tr_set
+ex_troff:
+                xor     a
+tr_set:
+                ld      (TRACEFLAG),a
                 ret
+
+; ms_posint -- MS-BASIC's $4756, the number at HL as 0..32767: DE = it, HL past it. A disk ROM's OPEN ,LEN= calls it.
+; Negative: Illegal function call.
+ms_posint:
+                call    eval_int16_checked
+de_posint:                                  ; DE negative: Illegal function call
+                bit     7,d
+                ret     z
+                jp      err_illegal
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    49
+MCL_PART        defl    2
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    48
-                include "basic/mcl.asm"
-MCL_PART        defl    6
+MCL_PART        defl    2
                 include "basic/mcl.asm"
     ENDIF
 ; IMOD, the math pack's published entry: HL := the remainder of DE divided by HL, two integers, FACTYP 2, with DE's sign; DE = twice the
@@ -44,29 +46,33 @@ MCL_PART        defl    6
                 ex      de,hl
                 ret
 
-; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
-inp_end:
-                call    isflio              ; its hook once more, as on the references
+; inp_prompt -- the optional prompt literal and its `;`. Out: HL behind them.
+; The separator is checked BEFORE the prompt is shown: a `,` after the literal is a Syntax error, with nothing
+; printed first.
+; Evidence: evidence/inputcomma_measure.out.
+inp_prompt:
+                dec     hl
+                rst     $10
+                cp      '"'
+                ret     nz
+                call    str_eval_lit
+                dec     hl
+                rst     $10
+                rst     $08
+                db      ';'                 ; an unterminated literal has none either
                 push    hl
-                ld      a,(de)
-                or      a
-                ld      hl,msg_extra        ; `?Extra ignored`
-                call    nz,print_string
+                call    print_strval
                 pop     hl
-                jp      H_FINP
-
-; dac_below: CF := |DAC| < .nn, A = nn packed
-dac_below:
-                ld      hl,(DAC)            ; L = the lead byte, H = two digits
-                ld      b,a
-                ld      a,l
-                and     $7F
-                cp      64
-                ret     nz                  ; another scale tells
-                ld      a,h
-                cp      b
                 ret
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+SCREEN_PART     defl    5
+                include "basic/screenmsx1.asm"
+    ELSE
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $325C - $, $00
 ms_smul_ent:                                ; $325C
                 jp      ms_smul
@@ -108,16 +114,17 @@ nf_sign:                                        ; A = '-', '+' if the format wan
 ; $3297 must hold `pop hl / ret` (Punch & Judy and Harry Fox call it, docs/
 ; game-internal-addresses.md): a fixed address (tools/pin_plan.py), placed after an
 ; unconditional `ret`; the `ds` pads up to it.
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
+; --- op_rel2: FACTYP := 2; DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C, else 0.
+; Clobbers A, B. A comparison's op_int, op_dbl or str_cmp_bits returns here.
+op_rel2:
+                ld      b,a
+                call    set_factyp2
+                ld      a,b
+                ld      de,0
+                and     c
+                ret     z
+                dec     de
+                ret
 
                 ds      $3297 - $, $00
 basicint_3297:

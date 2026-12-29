@@ -2784,9 +2784,10 @@ seqpos-acceptance: machines
 # references' recorded answers.
 bootset-acceptance: machines
 	python3 -u evidence/bootset_probe.py --check zerobas_MSX2_EU zerobas_MSX2_EU_DISK
-bootorder-acceptance: machines
+bootorder-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/bootorder_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
 	python3 -u evidence/startfree_probe.py --check
+	python3 -u evidence/stkeboot_probe.py --check
 hookorder-acceptance: machines
 	python3 -u evidence/hookorder_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 

@@ -27,227 +27,199 @@ EW_AL           equ     16
 EW_LE           equ     17
 EW_ILLEGAL      equ     18
 
-; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
-; With a program from a cartridge (BASROM) it counts as an empty line.
-inp_inlin:
-                call    INLIN
-                jr      inp_brk
-inp_qinlin:
-                call    QINLIN
-inp_brk:
-                ret     nc
-                ld      a,(BASROM)
-                or      a
-                ret     nz
-                jp      isc_brk
+; --- fn_int: INT(x) -> the largest whole number not above x, of x's own type; a negative single that lost a fraction
+; becomes a double, as on the references ---
+fn_int:
+                call    num_only
+                ret     m                   ; an integer is whole already
+                jp      ms_int
 
-; --- eval_any: eval for a caller that takes either type ---------------------
-; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
-eval_any:
-                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
-                ret
-
-; A field takes the next value. [the format][state][cursor][2 words]
-pu_field:
-                pop     af
-                pop     af
-                pop     hl
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                jr      z,pu_last
-                ld      a,d
-                or      a
-                jr      z,pu_narrow             ; a string field: any width
-                ld      a,e
-                add     a,c
-                cp      25
-                jp      nc,err_illegal
-pu_narrow:
-                pop     af
-                ld      a,c
-                ld      c,d
-                ld      d,e
-                ld      e,a
-                push    bc                      ; [the format][what is left, num_fmt's format]
-                push    de
-                call    eval_any                ; (an integer is in DE)
-                pop     bc                      ; the columns and the places
-                ex      (sp),hl
-                push    hl                      ; [the format][cursor][what is left, num_fmt's format]
-                ld      a,l
-                or      a
-                jr      z,pu_strval
-                call    num_fmt
-                call    print_string
-                jr      pu_sep
-pu_strval:
-                call    str_only
-                ld      e,b
-                ld      hl,(STRPTR)
-                ld      b,(hl)
-                call    pu_deref_body
-                ld      a,e
-                or      a
-                jr      nz,pu_strlp
-                ld      e,b
-                or      b
-                jr      z,pu_strend
-pu_strlp:                                       ; E columns, B characters
-                ld      a,b
-                or      a
-                ld      a,' '
-                jr      z,pu_strput
-                ld      a,(hl)
-                inc     hl
-                dec     b
-pu_strput:
-                rst     $18
-                dec     e
-                jr      nz,pu_strlp
-pu_strend:
-                call    str_release_top
-pu_sep:
-                pop     bc
-                pop     hl
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                ld      c,1
-                jr      z,pu_state
-                inc     c
-                cp      ';'
-                jr      z,pu_sepok
-                cp      ','
-                jp      nz,err_syntax
-pu_sepok:
-                inc     hl
-pu_state:
-                ld      a,c
-                push    af
-                push    hl                      ; [the format][state][cursor]
-                ld      a,b
-                or      a
-                jp      nz,pu_resume
-pu_end:                                         ; the format's end
-                pop     hl
-                pop     af
-                or      a
-                jp      z,err_illegal
-                push    af
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                jp      nz,pu_again
-pu_last:                                        ; no value left: [the format][state]
-                pop     af
-                or      a
-                jp      z,req_operand           ; there was none at all
-                dec     a
-                call    z,print_crlf
-                ex      (sp),hl
-                call    str_drop                ; the format's temporary goes
-                pop     hl
-                jp      exp_done
-
-; Z: the statement ends at HL.
-
-pu_next:
-                inc     hl
-                dec     b
-; A = the character at HL, 0 when the format is at its end (B = 0).
-pu_char:
-                ld      a,b
-                or      a
-                ret     z
-                ld      a,(hl)
-                ret
-
-; --- str_gc: FRETOP as high as it can be. Clobbers everything but IY. Runs with interrupts on, in page 0.
-; BC = the lowest string that has been moved, where it was; DE = the highest one found below that, IX = its descriptor's end.
-str_gc:
-                ld      hl,(MEMSIZ)
-                ld      (FRETOP),hl
-                inc     hl
-sgc_next:
-                ld      b,h
-                ld      c,l
-                ld      hl,(TEMPPT)
-                ld      (ARYTA2),hl
-                ld      hl,TEMPPOOL
-                ld      de,(STKTOP)
-                call    sgc_run
-                ld      hl,(ARYTAB)
-                ld      (ARYTA2),hl
-                ld      hl,(VARTAB)
-                call    sgc_vars
-                ; the arguments of the FN calls that run
-                ld      hl,PRMSTK
-sgc_fn:                                     ; HL = a call's block: [the next one:2][its length:2][the formals]
-                ld      (TEMP9),hl
-                inc     hl
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                inc     hl
+; --- BEEP: the BIOS's BEEP, which stops the music and resets the PSG and PLAY's settings (GICINI), as on the
+; references. On MSX2 it sounds what SET BEEP chose.
+; Evidence: evidence/soundreset_probe.out.
+ex_beep:
                 push    hl
-                add     a,l
-                ld      l,a
-                jr      nc,sgc_fnend
-                inc     h
-sgc_fnend:
-                ld      (ARYTA2),hl
+                call    BEEP
                 pop     hl
-                call    sgc_vars
-                ld      hl,(TEMP9)
+                ret
+
+tap_wordout:                                ; the two bytes of HL
+                ld      a,l
+                call    tap_out
+                ld      a,h
+                jp      tap_out
+
+ex_print_using:
+                inc     hl                      ; past USING
+                call    req_operand
+                call    str_eval
+                rst     $08
+                db      ';'
+                push    hl
+                ld      hl,(STRPTR)
+                ex      (sp),hl                 ; [the format]
+                xor     a
+                push    af                      ; [the format][state]
+pu_again:
+                push    hl                      ; [the format][state][cursor]
+                ld      b,0
+pu_resume:                                      ; B = what is left of the format, 0 for all of it
+                ld      hl,4
+                add     hl,sp
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
                 ld      l,a
-                or      h
-                jr      nz,sgc_fn
-                ld      hl,(ARYTAB)
-sgc_array:
-                push    de
-                ld      de,(STREND)
-                rst     $20
-                jr      nc,sgc_move
-                ld      a,(hl)
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
+                ld      a,b
+                or      a
+                ld      a,(hl)                  ; its length
+                jr      nz,pu_from
+                ld      b,a
+pu_from:
+                sub     b
+                call    pu_deref_body
+                add     a,l
+                ld      l,a
+                jr      nc,pu_scan
+                inc     h
+pu_scan:
+                ld      a,b
+                or      a
+                jp      z,pu_end
                 push    hl
-                add     hl,de
-                ld      (ARYTA2),hl          ; the next array
+                push    bc
+; A number's field? D = num_fmt's format, E and C = its columns and places, B = what is left.
+                ld      de,$8000
+                ld      c,e
+                ld      a,(hl)
+                cp      '+'
+                jr      nz,pu_first
+                ld      de,$8801
+                call    pu_next
+pu_first:
+                cp      '#'
+                jr      z,pu_digits
+                cp      '.'
+                jr      nz,pu_twice
+                call    pu_next                 ; .#
+                cp      '#'
+                jr      nz,pu_nonumber
+                inc     c
+                jr      pu_places
+pu_twice:                                       ; ** $$ **$
+                cp      '*'
+                jr      z,pu_star
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                inc     e
+                jr      pu_dollar
+pu_star:
+                call    pu_next
+                cp      '*'
+                jr      nz,pu_nonumber
+                set     5,d
+                inc     e
+                inc     e
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_columns
+pu_dollar:
+                set     4,d
+                jr      pu_digits
+pu_comma:
+                set     6,d
+pu_digits:
+                inc     e
+                call    pu_next
+pu_columns:
+                cp      '#'
+                jr      z,pu_digits
+                cp      ','
+                jr      z,pu_comma
+                cp      '.'
+                jr      nz,pu_carets
+pu_places:
+                inc     c
+                call    pu_next
+                cp      '#'
+                jr      z,pu_places
+pu_carets:                                      ; ^^^^
+                push    hl
+                push    bc
+                ld      c,4
+pu_caretlp:
+                cp      '^'
+                jr      nz,pu_nocarets
+                call    pu_next
+                dec     c
+                jr      nz,pu_caretlp
+                ex      (sp),hl
+                ld      c,l                     ; the places again
                 pop     hl
-                ld      e,(hl)              ; the number of dimensions, 2 bytes each
-                ld      d,0
+                pop     af
+                inc     d
+                jr      pu_sign
+pu_nocarets:
+                pop     bc
+                pop     hl
+pu_sign:                                        ; a sign behind, if there is none in front
+                bit     3,d
+                jr      nz,pu_width
+                call    pu_char
+                cp      '-'
+                jr      z,pu_behind
+                cp      '+'
+                jr      nz,pu_width
+                set     3,d
+pu_behind:
+                set     2,d
+                dec     b
+                jr      pu_width
+pu_nonumber:
+                pop     bc
+                pop     hl
+                push    hl
+                push    bc
+                ld      a,(hl)
+                ld      de,1                    ; D = 0: a string, E = its columns
+                cp      '!'
+                jr      z,pu_string
+                dec     e                       ; 0: as long as it is
+                cp      PU_WHOLE
+                jr      z,pu_string
+                cp      PU_FIELD
+                jr      nz,pu_literal
+pu_blanks:
+                inc     e
+                call    pu_next
+                cp      ' '
+                jr      z,pu_blanks
+                inc     e
+                cp      PU_FIELD
+                jr      z,pu_string
+pu_literal:
+                pop     bc
+                pop     hl
+                ld      a,(hl)
+                rst     $18
                 inc     hl
-                add     hl,de
-                add     hl,de
-                pop     de
-                cp      3
-                call    z,sgc_run
-                ld      hl,(ARYTA2)
-                jr      sgc_array
-sgc_move:
-                pop     de
-                ld      hl,(STKTOP)
-                rst     $20
-                ret     z                   ; none was found: done
-                push    de                  ; [the string]
-                ld      c,(ix-2)
-                ld      b,0
-                ex      de,hl
-                add     hl,bc
-                dec     hl
-                ld      de,(FRETOP)
-                lddr
-                ld      (FRETOP),de
-                inc     de
-                ld      (ix-1),e
-                ld      (ix+0),d
-                pop     hl
-                jp      sgc_next
+                dec     b
+                jp      pu_scan
+pu_string:
+                dec     b
+pu_width:
+                jp      pu_field
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
+    ELSE
+MCL_PART        defl    24
+                include "basic/mcl.asm"
+    ENDIF

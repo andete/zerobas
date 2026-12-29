@@ -442,6 +442,26 @@ sp_drop:
                 ld      sp,hl
                 push    bc
                 ret
+; cart_basic -- NZ: a cartridge is what the machine starts, so nothing starts from the disk, no date is asked and BASIC starts by
+; itself, without our line and AUTOEXEC.BAS. That is one that has taken H.STKE, which BASIC calls when its start-up is over, or one
+; with a BASIC program (bit 7, the TEXT word, of a slot's page 2 in SLTATR, the published table the slot scan fills).
+; Clobbers AF, B, DE, HL. Evidence: evidence/stkeboot_probe.out.
+cart_basic:
+                call    basent_pending
+                jr      z, cb_prog          ; BASIC is started anew: H.STKE belongs to the program that does it
+                ld      a, (H_STKE)
+                cp      $C9
+                ret     nz
+cb_prog:
+                ld      hl, SLTATR + 2
+                ld      de, 4
+                ld      b, 16
+cb_lp:
+                bit     7, (hl)
+                ret     nz
+                add     hl, de
+                djnz    cb_lp
+                ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---

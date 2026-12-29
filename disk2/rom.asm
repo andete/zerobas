@@ -339,7 +339,7 @@ mo_2:   inc hl
         djnz mo_1
         ret
 
-; The first H.RUNC: the kernel's start. The hook is given back first, and called, for who had it before.
+; The first H.RUNC: the kernel's start. The hook is given back first, for the DOS 1 mode and a cartridge that BASIC starts.
 start:  push af
         push bc
         push de
@@ -379,7 +379,7 @@ st_dev: xor a
         jr c,st_dos2
         bit 6,c                 ; its Z: INIT has looked already
         jr nz,st_r800
-        call bascart            ; a turbo R has a DOS 1 mode, for a BASIC program in a cartridge too
+        call bascart            ; a turbo R has a DOS 1 mode, for what starts from a cartridge too
         jp nz,st_dos1
         call dos1disk
         jp c,st_dos1
@@ -436,12 +436,10 @@ st_dos2:
         or a
         jr z,st_dos             ; a machine without BASIC
         call hooks
-        call bascart            ; BASIC runs it by itself
+        ld a,0C9h
+        ld (H_RUNC),a           ; who had it before is not called, and the hook is free
+        call bascart            ; BASIC sees to it by itself
         jr nz,st_end
-        ld a,(H_STKE)           ; a cartridge that wants to start after Disk BASIC: BASIC calls it when it runs our line
-        cp 0C9h
-        ld a,2
-        jr nz,st_bas
 st_dos: ld a,7                  ; the bell, and an empty screen
         rst 18h                 ; OUTDO, as 2.20
         ld a,12
@@ -453,10 +451,7 @@ st_dos: ld a,7                  ; the bell, and an empty screen
         or a
         jr z,st_end
         ld a,1
-st_bas: push af
-        ei
-        call H_RUNC             ; who had it before
-        pop af
+st_bas: ei
         jp hkent + 3 * H_DBASIC
 st_dos1:
         call dos1mode
@@ -468,8 +463,12 @@ st_end: pop iy
         pop af
         jp H_RUNC
 
-; NZ: there is a BASIC program in a cartridge. Changes AF, B, DE, HL.
+; NZ: a cartridge is what the machine starts: it has taken H.STKE, or it has a BASIC program. Changes AF, B, DE, HL.
+; Evidence: evidence/stkeboot_probe.out.
 bascart:
+        ld a,(H_STKE)
+        cp 0C9h
+        ret nz
         ld b,16
         ld de,4
         ld hl,SLTATR + 2

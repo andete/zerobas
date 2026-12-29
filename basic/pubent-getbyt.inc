@@ -38,13 +38,10 @@ ems_bad:
                 dec     hl
                 rst     $10
                 ret
-; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
-; pointer); A preserved.
-is_lref:
-                cp      LINENO_TOKEN
-                ret     z
-                cp      LINEADDR_TOKEN
-                ret
+; get_byte2 -- get_byte_arg, and the value in hand is an integer.
+get_byte2:
+                call    get_byte_arg
+                jp      set_factyp2
 
                 ds      $521B - $, $00
                 rst     $10                 ; $521B: past the next character first (a disk ROM's FIELD)

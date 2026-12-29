@@ -117,8 +117,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (467)
+## Done (470)
 
+- [x] **D-RUNCOWNER — The MSX-DOS 2 kernel called whoever had `H.RUNC` before it; the originals do not** -> [D-RUNCOWNER](todo/done/D-RUNCOWNER.md) <!-- item:done/D-RUNCOWNER -->
+- [x] **D-STARTCLEA — Without a drive the start-up did not call `H.CLEA`, `H.LOPD` and `H.FINP`** -> [D-STARTCLEA](todo/done/D-STARTCLEA.md) <!-- item:done/D-STARTCLEA -->
+- [x] **D-STKEBOOT — A cartridge that starts through `H.STKE` waited for the disk; on a turbo R it ran on the wrong...** -> [D-STKEBOOT](todo/done/D-STKEBOOT.md) <!-- item:done/D-STKEBOOT -->
 - [x] **D-SWEEPNODRIVE — BASIC's work area after every statement on machines without a drive** -> [D-SWEEPNODRIVE](todo/done/D-SWEEPNODRIVE.md) <!-- item:done/D-SWEEPNODRIVE -->
 - [x] **D-STARTFREE — The European MSX2 machines do not print the free memory at the start; ours did** -> [D-STARTFREE](todo/done/D-STARTFREE.md) <!-- item:done/D-STARTFREE -->
 - [x] **D-TAPECLOSE — `CLOSE` of a tape file leaves the byte read last and the buffer; the originals clear both** -> [D-TAPECLOSE](todo/done/D-TAPECLOSE.md) <!-- item:done/D-TAPECLOSE -->

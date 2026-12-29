@@ -195,6 +195,8 @@ W50A9_RET_HL    equ     $F359   ; HL on return: disk work-area pointer (DRVTBL+$
 ; Evidence: evidence/AE_drvtbl.out.
 DOS_RESV_TOP    equ     $DF93   ; top-of-reserved-RAM advertised in DRVTBL+1 (not the lever)
 boot_disk:                              ; (BASENT is tested in init_p2)
+                call    cart_basic
+                ret     nz              ; a cartridge starts, not the disk
 boot_disk_go:
                 call    boot_rd         ; drive A's sector 0 -> $C000, its signature
                 jp      c, bd_ask_date  ; no disk / read error -> the date, then BASIC

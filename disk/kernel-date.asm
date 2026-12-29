@@ -450,19 +450,3 @@ hkc_dta:
                 ret
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
                 jr      hkc_out
-
-; cart_basic -- NZ: a cartridge has a BASIC program (bit 7, the TEXT word, of a slot's page 2 in SLTATR, the
-; published table the slot scan fills). Clobbers AF, B, DE, HL.
-SLTATR          equ     $FCC9               ; MSX2 TH work area: a byte for each page of each slot
-cart_basic:
-                ld      hl, SLTATR + 2
-                ld      de, 4
-                ld      b, 16
-cb_lp:
-                bit     7, (hl)
-                ret     nz
-                add     hl, de
-                djnz    cb_lp
-                ret
-
-

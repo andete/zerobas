@@ -129,7 +129,7 @@ def main():
     check = args[:1] == ["--check"]
     machines = args[1:] if check else args or REFS
     CART = bootorder_probe.cartridge()
-    jobs = [(m, c) for m in machines for c in CASES if not check or "DISK" in m or c[0] == "no disk"]
+    jobs = [(m, c) for m in machines for c in CASES if not check or "DISK" in m or c == ("no disk", "")]     # a cartridge without a drive: stkeboot_probe.py
     with concurrent.futures.ThreadPoolExecutor(4) as ex:
         res = dict(zip(jobs, ex.map(run, jobs)))
     want = {}

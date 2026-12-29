@@ -151,7 +151,7 @@ hrunc_tail:
                 ld      a, (TXTTAB + 1)     ; 0: a main ROM without BASIC (C-BIOS), so nothing to start. It
                 or      a                   ; goes on by itself: C-BIOS tells that there is no cartridge
                 ret     z
-                call    cart_basic          ; a cartridge's BASIC program: the host runs it, without a banner and
+                call    cart_basic          ; a cartridge that starts: the host sees to it, without a banner and
                 ret     nz                  ; without AUTOEXEC.BAS (evidence/bootorder_probe.out)
                 ; BUF+9 := 0, RUN"AUTOEXEC.BAS, 0 (BASIC reads to the 0), for either host, as the references' hand-over;
                 ; the quote zeroed (plain RUN) when there is no AUTOEXEC.BAS, and after a running program's restart (the

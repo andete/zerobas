@@ -2451,7 +2451,7 @@ evidence/cassayprog_probe.out	6a78195dfa62				unknown
 evidence/castrace_lead.py	fbeed94545fe				n/a	
 evidence/castype_after.out	734d39f39c71				unknown	
 evidence/caswbrk_diag4.out	c6b706b4bc5a				unknown	
-evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/interp.asm
+evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/files.asm
 evidence/caswbrk_knives.py	c6b706b4bc5a				n/a	
 evidence/catalias_design.md	51c771cb7160				n/a	
 evidence/catalias_probe.py	161963cd0440				n/a	
@@ -3802,7 +3802,7 @@ evidence/loc_probe.py	ecb27e0f2f7a				n/a
 evidence/loflive_run.out	f2f0dd329c8a				unknown	
 evidence/loopprof_1108.out	ac116f7f8663				unknown	
 evidence/loopprof_1111.out	ada5cd6fc52c				unknown	
-evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	cite:basic/str-engine.asm
+evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	cite:basic/drawentry.asm
 evidence/loopprof_nxi.out	ac116f7f8663				unknown	
 evidence/loops4_n3000.out	2c8d1cde5c7a	evidence/loops4_run.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/loops4_n3000b.out	2c8d1cde5c7a				unknown	
@@ -4481,8 +4481,8 @@ evidence/stackpool_probe.py	8c72e4ad709c				n/a
 evidence/starsh2_p1.out	c5ff1966fb23				unknown	
 evidence/startentry_probe.out	e50077903a8b	evidence/startentry_probe.py	--record		stated	file
 evidence/startentry_probe.py	e50077903a8b				n/a	
-evidence/startfree_probe.out		evidence/startfree_probe.py	--record		stated	file
-evidence/startfree_probe.py					n/a	
+evidence/startfree_probe.out	7b76db8d1e91	evidence/startfree_probe.py	--record		stated	file
+evidence/startfree_probe.py	7b76db8d1e91				n/a	
 evidence/statesweep.py	e6a817f44966				n/a	
 evidence/statesweep_cases.py	e6a817f44966				n/a	
 evidence/statesweep_ref.out	e6a817f44966	evidence/statesweep.py	--record		stated	file
@@ -4499,6 +4499,8 @@ evidence/stke_when.out	f067c19c4b61				unknown
 evidence/stke_when2.out	00f0caf42491				unknown	
 evidence/stke_when3.out	00f0caf42491				unknown	
 evidence/stke_when_zb.out	00f0caf42491	tests/test_hstke.py			inferred	cite:docs/TODO-done.md
+evidence/stkeboot_probe.out		evidence/stkeboot_probe.py	--record		stated	file
+evidence/stkeboot_probe.py					n/a	
 evidence/stkedrv_after.out	7f5dbf5b91ed				unknown	
 evidence/stkedrv_before.out	7f5dbf5b91ed	stkedrv_probe.py			inferred	cite:todo/done/D-STKEDRV.md
 evidence/stkerestart_probe.out	e7b5cebcc8c7	evidence/stkerestart_probe.py	--record		stated	file
@@ -4538,7 +4540,7 @@ evidence/strscrbuf_fremem.out	870a60049367				unknown
 evidence/strscrbuf_knife.out	870a60049367	evidence/strscrbuf_knife.py			inferred	name
 evidence/strscrbuf_knife.py	870a60049367				n/a	
 evidence/strspace_probe.py	6b4059f6800d				n/a	
-evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/interp.asm
+evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/files.asm
 evidence/strtemp_p2.out	92ad8fb07878				unknown	
 evidence/strtemp_pol.out	9caa9383ed81				unknown	
 evidence/strtemp_probe.py	e4dc715e3796				n/a	

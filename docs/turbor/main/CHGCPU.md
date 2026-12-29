@@ -174,7 +174,8 @@ A disk without MSX-DOS 2 starts on the Z80 [M]: the boot sector's second call ($
 FS-A1GT, with zerobas-dos and three games' disks ([evidence/AE_trdiskboot_tr.out](../../../evidence/AE_trdiskboot_tr.out)).
 BASIC follows the drive [M]: the switch to DRAM mode comes just before its title, and only when no MSX-DOS 1 disk is in the drive (none, one
 that is not formatted, or one with an MSX-DOS 2 boot sector, which has `VOL_ID` at 20h: [evidence/dos2k_boot_probe.out](../../../evidence/dos2k_boot_probe.out)). With an MSX-DOS 1 disk the prompt and the program on the disk are on the Z80, and so is a cartridge's BASIC program, disk or no
-disk ([evidence/trbasiccpu.out](../../../evidence/trbasiccpu.out)).
+disk ([evidence/trbasiccpu.out](../../../evidence/trbasiccpu.out)). A cartridge that has taken `H.STKE` ($FEDA) also keeps the Z80. With the disk ROM
+kept out (SHIFT at power-on) both kinds of cartridge get the R800 ([evidence/stkeboot_probe.out](../../../evidence/stkeboot_probe.out)).
 
 **The memory side of R800 DRAM mode** [M] (`[XD]` = xtrdram: in each mode, DRAM first, then R800 ROM, then the Z80,
 the slot registers and EXPTBL, what IN $FE reads back after OUT $FE,s for s = 0-63, and a write test per segment:

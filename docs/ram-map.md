@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **182** in the MSX standard work area at or above `$F380`.
-* **disk** — 69 declared addresses in this project's own workspace `$E000..$F37F` (64 with a machine-readable width), plus **94** in the MSX standard work area at or above `$F380`.
+* **disk** — 69 declared addresses in this project's own workspace `$E000..$F37F` (64 with a machine-readable width), plus **95** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -395,6 +395,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FECB` |  | `basic` | `H_RUNC` | BASIC clears its program state: NEW / a typed line / RUN / the cold start |  |
 | `$FECB` |  | `disk` | `H_RUNC` | BASIC clears its program state (NEW / a typed line / RUN / the cold start): |  |
 | `$FEDA` |  | `basic` | `H_STKE` | BASIC reset its stack (MSX2 TH hook list) |  |
+| `$FEDA` |  | `disk` | `H_STKE` | BASIC's start-up is over, and each reset of its stack |  |
 | `$FEE4` |  | `basic` | `H_OUTD` | published hook OUTDO calls first (MSX2 TH hook table) |  |
 | `$FEFD` |  | `basic` | `H_ERRP` | error-print hook |  |
 | `$FEFD` |  | `disk` | `H_ERRP` | error-print hook: this ROM prints ERR 60..71 |  |

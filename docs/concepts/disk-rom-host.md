@@ -53,6 +53,9 @@ tape files, which takes ten seconds.
 
 The drives have to work as soon as the disk ROM has started: a cartridge can use `H.STKE` to begin when the disk system is ready, and C-BIOS without BASIC calls that one first.
 
+A cartridge that has taken `H.STKE` when BASIC starts, or that holds a BASIC program, goes before the disk: the disk ROM then starts nothing from the disk and asks no date, and on a turbo R
+the Z80 stays on.
+
 ## 4. A routine for the start-up screen
 
 Before MSX-DOS or the date question the disk ROM wants a clean text screen. It reads a word at `$7D2F` in the main ROM and calls that address. The routine there sets up the machine's own

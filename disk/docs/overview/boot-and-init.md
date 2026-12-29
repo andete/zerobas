@@ -65,11 +65,15 @@ BASIC calls H.RUNC once in its cold start, after the cartridge scan (and again o
 program line, which the disk ROM ignores by putting the hook back to `ret`). In the first call the disk ROM:
 
 1. lowers HIMEM the rest of the way ($DF93 on the CF-3300: the value MSX-DOS runs with) and rebuilds the layout;
-2. calls the main ROM's start-up screen routine (the word at $7D2F, through RDSLT and CALSLT): TEXT1 with 37
+2. returns at once when a cartridge is what the machine starts: one that has put something other than `ret` in H.STKE
+   ($FEDA), or that holds a BASIC program. No boot sector is read, no date is asked, no banner is printed and no
+   AUTOEXEC.BAS runs; BASIC sees to the cartridge;
+3. calls the main ROM's start-up screen routine (the word at $7D2F, through RDSLT and CALSLT): TEXT1 with 37
    columns on the European MSX1 machines, SCREEN 1 on the Japanese ones, and from MSX2 on the screen the clock chip keeps;
-3. reads the boot sector (logical sector 0) to $C000;
-4. when the disk starts nothing and a cartridge holds a BASIC program, returns without asking for the date or printing a
-   banner, and BASIC runs that program.
+4. reads the boot sector (logical sector 0) to $C000.
+
+The turbo R's MSX-DOS 2 kernel makes the same test before its own start. It then takes its MSX-DOS 1 mode, so the
+cartridge runs on the Z80, with the memory of Disk BASIC 1.0.
 
 | | HIMEM at INIT | after H.RUNC | Disk BASIC | FRE(0) in Disk BASIC |
 |---|---|---|---|---|

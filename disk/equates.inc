@@ -78,6 +78,8 @@ DSKIO_ENTRY     equ     $4010   ; our DSKIO ($4000 + $10)
 ; The conversion and verb hooks below are among those 35 slots; the hookrow table
 ; (disk/kernel-rdblk.asm) lists everything this ROM claims.
 ; Evidence: probes/basic/basic_probe_nodisk.py, disk/docs/overview/basic-hooks.md.
+SLTATR          equ     $FCC9               ; MSX2 TH work area: a byte for each page of each slot
+H_STKE          equ     $FEDA   ; BASIC's start-up is over, and each reset of its stack
 H_DSKF          equ     $FE12   ; DSKF
 H_MKI           equ     $FE30   ; MKI$
 H_MKS           equ     $FE35   ; MKS$

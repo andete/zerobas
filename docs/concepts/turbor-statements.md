@@ -60,9 +60,9 @@ A turbo R has a Z80, as every MSX, and an R800 that is several times as fast. BA
 | no disk in the drive, or one that is not formatted | the R800 |
 | a disk made for MSX-DOS 2 | the R800 |
 | any other disk | the Z80, so that older programs keep their speed |
-| a cartridge with a BASIC program | the Z80 |
+| a cartridge with a BASIC program, or one that [starts through `H.STKE`](disk-rom-host.md) | the Z80; without a disk ROM the R800 |
 
-[Measured](../../evidence/trbasiccpu.out) on the FS-A1GT and the FS-A1ST; that is the choice between [MSX-DOS 2 and MSX-DOS 1](../../disk2/docs/start.md#on-a-turbo-r).
+Measured ([disks](../../evidence/trbasiccpu.out), [cartridges](../../evidence/stkeboot_probe.out)) on the FS-A1GT and the FS-A1ST; that is the choice between [MSX-DOS 2 and MSX-DOS 1](../../disk2/docs/start.md#on-a-turbo-r).
 
 ## No tape
 

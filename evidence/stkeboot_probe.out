@@ -1,0 +1,56 @@
+# command: python3 evidence/stkeboot_probe.py --record
+# kind, cartridge, in the drive, machine, what is on the screen at the first prompt | the hooks up to it
+MSX1	H.STKE	nothing	National_CF-3300	the title | RUNC CLEA LOPD STKE READ PINL
+MSX1	H.STKE	nothing	Philips_VG_8020+Sony_HBD-F1	the title | RUNC CLEA LOPD STKE READ PINL
+MSX1	H.STKE	AUTOEXEC.BAS	National_CF-3300	the title | RUNC CLEA LOPD STKE READ PINL
+MSX1	H.STKE	AUTOEXEC.BAS	Philips_VG_8020+Sony_HBD-F1	the title | RUNC CLEA LOPD STKE READ PINL
+MSX1	H.STKE	MSX-DOS	National_CF-3300	the title | RUNC CLEA LOPD STKE READ PINL
+MSX1	H.STKE	MSX-DOS	Philips_VG_8020+Sony_HBD-F1	the title | RUNC CLEA LOPD STKE READ PINL
+MSX1	BASIC program	nothing	National_CF-3300	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX1	BASIC program	nothing	Philips_VG_8020+Sony_HBD-F1	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX1	BASIC program	AUTOEXEC.BAS	National_CF-3300	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX1	BASIC program	AUTOEXEC.BAS	Philips_VG_8020+Sony_HBD-F1	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX1	BASIC program	MSX-DOS	National_CF-3300	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX1	BASIC program	MSX-DOS	Philips_VG_8020+Sony_HBD-F1	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2	H.STKE	nothing	Philips_NMS_8250	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2	H.STKE	nothing	Sony_HB-F700P	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2	H.STKE	AUTOEXEC.BAS	Philips_NMS_8250	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2	H.STKE	AUTOEXEC.BAS	Sony_HB-F700P	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2	H.STKE	MSX-DOS	Philips_NMS_8250	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2	H.STKE	MSX-DOS	Sony_HB-F700P	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2	BASIC program	nothing	Philips_NMS_8250	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2	BASIC program	nothing	Sony_HB-F700P	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2	BASIC program	AUTOEXEC.BAS	Philips_NMS_8250	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2	BASIC program	AUTOEXEC.BAS	Sony_HB-F700P	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2	BASIC program	MSX-DOS	Philips_NMS_8250	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2	BASIC program	MSX-DOS	Sony_HB-F700P	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2+	H.STKE	nothing	Panasonic_FS-A1WSX	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2+	H.STKE	AUTOEXEC.BAS	Panasonic_FS-A1WSX	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2+	H.STKE	MSX-DOS	Panasonic_FS-A1WSX	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2+	BASIC program	nothing	Panasonic_FS-A1WSX	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2+	BASIC program	AUTOEXEC.BAS	Panasonic_FS-A1WSX	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2+	BASIC program	MSX-DOS	Panasonic_FS-A1WSX	nothing | RUNC CLEA LOPD STKE READ PINL
+turbo R	H.STKE	nothing	Panasonic_FS-A1GT	the title | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	H.STKE	nothing	Panasonic_FS-A1ST	the title | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	H.STKE	AUTOEXEC.BAS	Panasonic_FS-A1GT	the title | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	H.STKE	AUTOEXEC.BAS	Panasonic_FS-A1ST	the title | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	H.STKE	MSX-DOS	Panasonic_FS-A1GT	the title | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	H.STKE	MSX-DOS	Panasonic_FS-A1ST	the title | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	BASIC program	nothing	Panasonic_FS-A1GT	nothing | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	BASIC program	nothing	Panasonic_FS-A1ST	nothing | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	BASIC program	AUTOEXEC.BAS	Panasonic_FS-A1GT	nothing | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	BASIC program	AUTOEXEC.BAS	Panasonic_FS-A1ST	nothing | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	BASIC program	MSX-DOS	Panasonic_FS-A1GT	nothing | RUNC CLEA LOPD STKE READ PINL Z80
+turbo R	BASIC program	MSX-DOS	Panasonic_FS-A1ST	nothing | RUNC CLEA LOPD STKE READ PINL Z80
+MSX1, no drive	H.STKE	nothing	Philips_VG_8020	the title | RUNC CLEA LOPD STKE READ PINL
+MSX1, no drive	BASIC program	nothing	Philips_VG_8020	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2, no drive	H.STKE	nothing	Philips_NMS_8250	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2, no drive	H.STKE	nothing	Sony_HB-F700P	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2, no drive	BASIC program	nothing	Philips_NMS_8250	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2, no drive	BASIC program	nothing	Sony_HB-F700P	nothing | RUNC CLEA LOPD STKE READ PINL
+MSX2+, no drive	H.STKE	nothing	Panasonic_FS-A1WSX	the title | RUNC CLEA LOPD STKE READ PINL
+MSX2+, no drive	BASIC program	nothing	Panasonic_FS-A1WSX	nothing | RUNC CLEA LOPD STKE READ PINL
+turbo R, no drive	H.STKE	nothing	Panasonic_FS-A1GT	the title | RUNC CLEA LOPD STKE READ PINL R800
+turbo R, no drive	H.STKE	nothing	Panasonic_FS-A1ST	the title | RUNC CLEA LOPD STKE READ PINL R800
+turbo R, no drive	BASIC program	nothing	Panasonic_FS-A1GT	nothing | RUNC CLEA LOPD STKE READ PINL R800
+turbo R, no drive	BASIC program	nothing	Panasonic_FS-A1ST	nothing | RUNC CLEA LOPD STKE READ PINL R800

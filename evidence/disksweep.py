@@ -26,7 +26,9 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(R, d) for d in ("probes/lib", "tools", "probes/dos2", "evidence")]
 from dos2calls import fat12_add, omsx_preflight as op, omsx_repl  # noqa: E402
 from disksweep_cases import GROUPS, UNWRITTEN, prepare  # noqa: E402
-from statesweep import GEN  # noqa: E402
+from statesweep import GEN as KINDS  # noqa: E402
+
+GEN = {k: v for k, v in KINDS.items() if not k.endswith("n")}       # the machines with a drive
 
 REF = os.path.join(R, "evidence/disksweep_ref.out")
 DATA = 14 * 512                                 # the first data sector of a 720 KB disk
@@ -116,6 +118,8 @@ def run(spec, group):
             err = subprocess.run(op.guarded(cmd), capture_output=True, timeout=170, text=True).stderr[-300:]
         except subprocess.TimeoutExpired:
             err = "timeout"
+        if not os.path.exists(d + "/o"):
+            raise SystemExit(f"disksweep: openMSX gave nothing for {spec}, {group}: {err}")
         out = open(d + "/o", errors="replace").read()
         slack = Slack()
         got, prev = {}, slack.blank(img)
