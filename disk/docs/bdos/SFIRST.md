@@ -39,7 +39,7 @@ sequenceDiagram
     D-->>P: A = $FF (no more)
 ```
 
-A hidden, system or directory entry is found only when the drive byte has bit 7 set; otherwise it is skipped ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
+A hidden, system or directory entry, or the volume label, is found only when the drive byte has bit 7 set; otherwise it is skipped ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
 
 ## Errors
 
@@ -74,9 +74,5 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 
 Gated rows of `make bdos-acceptance`, against the CF-3300: BDOSX9 (both DTAs, all 33 bytes), DOSL-D4 (a
 DIR of `*.COM`), BDOSXB (drive B).
-
-## Not yet measured
-
-- The volume label with drive byte $80 (skipped by ours either way).
 
 **See also:** [SNEXT](SNEXT.md) · [The FCB and the DTA](../overview/fcb.md)

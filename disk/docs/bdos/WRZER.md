@@ -34,6 +34,7 @@ reached last: the record's own, or, when it zero-filled a gap, the one holding t
 | Condition | What happens |
 |---|---|
 | no such drive (the drive byte) | A = 1 |
+| the disk has no room up to the record | A = 1, the file as it was; +12, +14 and +32 hold the record asked for ([measured on six machines](../../../evidence/fcbcall_probe.out)) |
 | the disk is write-protected | [When the disk fails](../overview/fcb.md#when-the-disk-fails). Without a handler ours answers A = 2 when it is refused while filling with zeros |
 
 ## Our implementation
@@ -56,9 +57,5 @@ Measured on the NMS 1200 and the CF-3300. Gated rows of `make bdos-acceptance`, 
 Raw logs, for checking the tables above. Each holds one hex record per call (A, F, HL, the FCB, the DTA bytes the call touched), the reference's line first; the record layout is in the probe's header comment.
 - Zero fill: [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK10_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK10_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbblk10.asm)
 - Past 16 KB: the extent split: [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK7_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK7_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbblk7.asm)
-
-## Not yet measured
-
-- A full disk.
 
 **See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDBLK](RDBLK.md) · [WRBLK](WRBLK.md) · [WRZER](WRZER.md) · [FSIZE](FSIZE.md)

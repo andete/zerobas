@@ -18,8 +18,7 @@
 ;     (DIR issues all-? and lists every entry) (§2.3/§4.5).
 ;   - the runtime DTA base is the kernel's current-DTA pointer, the work-area word DOS_DTAPTR ($F23D),
 ;     read fresh each call (§4.1). It receives one drive byte (current drive + 1) then the entry (§4.4).
-;   - no attribute filter except the volume label (dirscan_match skips it, as the CF-3300): every other
-;     non-$E5, non-$00 entry, subdirectories ($10) included, is returned; COMMAND.COM's formatter does the
+;   - which entries are seen by their attribute: attr_hl's rule. COMMAND.COM's formatter does the
 ;     "nn files" count (§4.4/§7).
 ; CLEAN-ROOM: our own dir walk over our own fat_* layer and the published FCB / directory-entry /
 ; SFIRST-SNEXT contract; the stock routine's internals were never decoded, only entry/exit registers, call
@@ -61,9 +60,9 @@ dirscan_match:
                 cp      $E5
                 jr      z, dirscan_match    ; deleted entry -> skip
                 push    hl                  ; Z if the 8.3 name matches the pattern and attr_hl lets the entry
-                call    nc_ptr              ; by: the volume label is not a file (the CF-3300's SFIRST
-                pop     hl                  ; "????????.???" skips it), nor a hidden / system one unless the
-                jr      nz, dirscan_match   ; FCB asked for them
+                call    nc_ptr              ; by: not the volume label, nor a hidden, system or
+                pop     hl                  ; directory entry, unless the FCB asked for them
+                jr      nz, dirscan_match
                 call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
                 jr      dsm_found           ; sf_dev's made-up device entry does not pass here
 dsm_end:

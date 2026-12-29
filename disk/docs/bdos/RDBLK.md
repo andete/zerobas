@@ -27,7 +27,8 @@ straight after FOPEN uses records of (+15 × 256) bytes.
 
 The random record advances by the records read. A partial last record counts as read: HL includes it, and
 its tail past the end of the file is **zeros** in the DTA. RDBLK does not use or change the extent (+12) or
-the current record (+32).
+the current record (+32). A sector that [WRSEQ](WRSEQ.md) still holds is read with what was written into it
+([measured on six machines](../../../evidence/fcbcall_probe.out)).
 
 ## Errors
 
@@ -51,9 +52,5 @@ size 64) in `make bdos-acceptance`.
 Raw logs, for checking the tables above. Each holds one hex record per call (A, F, HL, the FCB, the DTA bytes the call touched), the reference's line first; the record layout is in the probe's header comment.
 - Reads and the end: [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbblk1.asm)
 - The record size straight after FOPEN: [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbblk3.asm)
-
-## Not yet measured
-
-- A read that crosses from a held [WRSEQ](WRSEQ.md) sector into the disk.
 
 **See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDBLK](RDBLK.md) · [WRBLK](WRBLK.md) · [WRZER](WRZER.md) · [FSIZE](FSIZE.md)

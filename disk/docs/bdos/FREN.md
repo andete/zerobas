@@ -33,7 +33,7 @@ A hidden, system or directory entry is renamed only when the drive byte has bit 
 | no file matches the old name | $FF | set |
 | no such drive (either drive byte) | $FF | set |
 | the disk is write-protected | [When the disk fails](../overview/fcb.md#when-the-disk-fails) | |
-| the new name already exists | $FF | **clear**; both files left as they were (BDOSX7) |
+| the new name already exists | $FF | **clear**; both files left as they were (BDOSX7). With a wildcard the files before it in the directory have their new name, those after it keep the old one ([measured on six machines](../../../evidence/fcbcall_probe.out)) |
 
 ## Our implementation
 
@@ -54,9 +54,5 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 - Onto a name that exists: [NMS 1200](https://github.com/andete/zerobas/blob/c8a043d86983/scratchpad/XBFILE2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/c8a043d86983/scratchpad/XBFILE2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbfile2.asm)
 - A missing file: [NMS 1200](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbfile3.asm)
 - Wildcards, against the CF-3300: [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/disk/dosl/d5rendel.asm).
-
-## Not yet measured
-
-- Some renames of a wildcard set done before one is refused: what is left.
 
 **See also:** [FDEL](FDEL.md) · [The FCB](../overview/fcb.md)

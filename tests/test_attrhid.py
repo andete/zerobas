@@ -3,8 +3,8 @@
 """Host test for attr_hl (basic/fat-prim-body.inc): which directory entries a disk operation sees.
 
 Measured on the CF-3300 (evidence/AE_fcbhid.out, evidence/AE_basfcbhid.out): an entry with attribute 02h (hidden),
-04h (system) or 10h (directory) is passed by unless the FCB's drive byte had bit 7 (DK_FCB_DRV bit 7, kept by
-fcb_drv under MSX-DOS); read-only (01h) and archive (20h) are no barrier; the volume label (08h) is never a file.
+04h (system), 08h (the volume label) or 10h (directory) is passed by unless the FCB's drive byte had bit 7 (DK_FCB_DRV bit 7, kept by
+fcb_drv under MSX-DOS); read-only (01h) and archive (20h) are no barrier. The label: evidence/fcbcall_probe.out.
 attr_hl (HL = the attribute byte) answers Z for an entry the operation sees, NZ for one it skips.
 """
 
@@ -30,9 +30,7 @@ def build():
 
 
 def want_seen(attr, drv):
-    if attr & 0x08:
-        return False
-    if attr & 0x16:
+    if attr & 0x1E:
         return bool(drv & 0x80)
     return True
 
@@ -53,7 +51,7 @@ def run():
             if not ok:
                 print(f"FAIL  attr {attr:02X}h, DK_FCB_DRV {drv:02X}h: {'seen' if seen else 'skipped'}")
     print()
-    print("ALL PASS -- attr_hl sees hidden / system / directory entries only with drive bit 7, never the label"
+    print("ALL PASS -- attr_hl sees hidden / system / directory entries and the label only with drive bit 7"
           if not fails else f"{fails} CHECK(S) FAILED")
     return fails
 

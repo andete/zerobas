@@ -245,7 +245,7 @@ nc_wild:
                 inc     de
                 djnz    nc_loop             ; a match: falls into attr_hl with HL = the attribute
 ; attr_hl -- whether a directory entry's attribute (at HL) is a file the operation sees: Z yes,
-; NZ skip. A volume label (08h) never; a hidden (02h), system (04h) or directory (10h) entry only when the FCB's
+; NZ skip. A hidden (02h), system (04h) or directory (10h) entry and the volume label (08h) only when the FCB's
 ; drive byte had bit 7 (DK_FCB_DRV bit 7, kept by fcb_drv under MSX-DOS). Disk BASIC's names never set it. Read-only
 ; (01h) is no barrier. As the CF-3300: FOPEN, FDEL, FREN and SFIRST pass such entries by with the drive byte
 ; 00h-02h and find them with 80h (FOPEN opens a directory entry then); FMAKE then makes a second entry of the name;
@@ -256,11 +256,9 @@ attr_hl:
                 ld      a, (hl)
                 and     $1E
                 ret     z                   ; a plain file (read-only and archive bits ignored)
-                and     $08
-                ret     nz                  ; the volume label
                 ld      a, (DK_FCB_DRV)
                 or      $7F
-                inc     a                   ; Z iff bit 7: hidden / system asked for
+                inc     a                   ; Z iff bit 7: these asked for
                 ret
 
 ; toupper — fold a..z to A..Z; all other bytes unchanged.   in: A, out: A

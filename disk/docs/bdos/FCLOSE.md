@@ -39,7 +39,7 @@ flowchart LR
 
 ## Errors
 
-FCLOSE answers 0 in every case measured but a wrong drive. After a write that failed, it answers 0 with the carry **set**.
+FCLOSE answers 0 in every case measured but a wrong drive and a file that is not open. After a write that failed, it answers 0 with the carry **set**.
 
 | Condition | What happens |
 |---|---|
@@ -47,6 +47,7 @@ FCLOSE answers 0 in every case measured but a wrong drive. After a write that fa
 | the disk is write-protected, the file written | the disk-error handler is called for each write FCLOSE makes: the data still held from the last sequential write, then the directory entry. After Ignore, A = 0 |
 | the same from BASIC, without a handler | BASIC's error 68: [When the disk fails](../overview/fcb.md#when-the-disk-fails) |
 | no such drive (the drive byte) | A = $FF |
+| a file that was never opened, whether it exists or not | A = $FF, the FCB left ([measured on six machines](../../../evidence/fcbcall_probe.out)) |
 | the disk filled up during the writes | A = 0 |
 
 ## Our implementation
@@ -73,9 +74,5 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 
 Gated rows of `make bdos-acceptance`, each comparing ours with the CF-3300 byte for byte: BDOSXW (a
 write-protected disk; [which call makes which write](https://github.com/andete/zerobas/blob/90858b699f51/scratchpad/AE_wps4v_steps.out)) and BDOSX4 (a full disk).
-
-## Not yet measured
-
-- FCLOSE of a file that was never opened.
 
 **See also:** [FOPEN](FOPEN.md) · [FMAKE](FMAKE.md) · [The FCB](../overview/fcb.md)

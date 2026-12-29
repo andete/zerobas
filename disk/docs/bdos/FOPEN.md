@@ -48,6 +48,9 @@ FOPEN looks the name up in the directory of the drive in +0 (0 = the current dri
 records from the start of that extent to the end of the file, at most 128: for the 16384-byte file 128 at extent 0 and
 0 at extent 1.
 
+It does not clear the FCB: +13 and +32 to +36 keep what the program left there, so a program sets the current record
+(+32) itself ([measured on six machines](../../../evidence/fcbcall_probe.out)).
+
 ```mermaid
 flowchart LR
     A[FOPEN] --> B{name in directory?}
@@ -88,10 +91,5 @@ Measured on the NMS 1200 and the CF-3300; every rule holds on both.
 - [Open, close, make: round 1](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE1_run2.out)
 - [Extents and the carry: round 3](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE3_run2.out)
 - [A 16384-byte file at extents 0 and 1: round 4](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE4_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE4_run2.out)
-
-## Not yet measured
-
-- FOPEN over an FCB pre-filled with other bytes.
-- FOPEN at a middle extent of a file of three extents or more.
 
 **See also:** [FCLOSE](FCLOSE.md) · [FMAKE](FMAKE.md) · [The FCB](../overview/fcb.md)

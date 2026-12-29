@@ -753,6 +753,10 @@ const_take:
 ;
 ; Exit: A = 0, HL = 0 on success. Both set CR := r0 MOD 128 and EX := RR >> 7, as the references do.
 rrnd_position:
+                ld      a, (ix+35)          ; a third byte: 8 MB or more, past the end of any file
+                or      a
+                scf
+                ret     nz
                 call    get_rr              ; HL = the record (r0 / r1)
                 jp      srd_hl
                 ds      $8000 - $, $00

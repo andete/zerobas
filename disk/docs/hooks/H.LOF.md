@@ -20,7 +20,8 @@ Answers the length of a file.
 
 ## Behaviour
 
-The file's size; for a file being written, whole records so far (as [H.LOC](H.LOC.md)).
+The file's size; for a file being written, whole records so far (as [H.LOC](H.LOC.md)). For a random file the size in bytes, which a `PUT` past the end raises at once
+([measured on six machines](../../../evidence/fcbcall_probe.out)).
 
 ## Errors
 
@@ -33,9 +34,5 @@ None measured.
 ## Evidence
 
 [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [in expressions](https://github.com/andete/zerobas/blob/81801632947e/scratchpad/AE_outfam_acc.out)
-
-## Not yet measured
-
-- A random file.
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

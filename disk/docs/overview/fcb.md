@@ -67,7 +67,8 @@ is passed by:
 | [FREN](../bdos/FREN.md) | $FF, not renamed | renamed |
 | [FMAKE](../bdos/FMAKE.md) | a second entry of the same name | the entry is made again |
 
-The volume label (bit 3) is never found. Read-only (bit 0) stops nothing: FDEL deletes such a file, WRSEQ and
+The volume label (bit 3) follows the same rule: with $80 SFIRST finds it, FOPEN opens it and FDEL deletes it
+([measured](../../../evidence/fcbcall_probe.out)). Read-only (bit 0) stops nothing: FDEL deletes such a file, WRSEQ and
 WRRND write into it, FREN renames it, and FMAKE or COPY over it makes a new file, its attribute byte 0
 ([measured](https://github.com/andete/zerobas/blob/c8fef5d8f938/evidence/AE_rowrite.out)). Plain writes and a rename keep the read-only bit.
 

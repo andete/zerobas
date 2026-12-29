@@ -111,8 +111,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (481)
+## Done (483)
 
+- [x] **D-VOLLABEL — With drive byte $80 the volume label was not found** -> [D-VOLLABEL](todo/done/D-VOLLABEL.md) <!-- item:done/D-VOLLABEL -->
+- [x] **D-RECOVER8MB — A random record number of 8 MB and more read and wrote at the start of the file** -> [D-RECOVER8MB](todo/done/D-RECOVER8MB.md) <!-- item:done/D-RECOVER8MB -->
 - [x] **D-SNEXTFCB — Two searches with SFIRST and SNEXT from BASIC mixed up their names** -> [D-SNEXTFCB](todo/done/D-SNEXTFCB.md) <!-- item:done/D-SNEXTFCB -->
 - [x] **D-SAVEFULL — After `SAVE` stopped on a full disk the next `SAVE` said File already open** -> [D-SAVEFULL](todo/done/D-SAVEFULL.md) <!-- item:done/D-SAVEFULL -->
 - [x] **D-F37DERR — A disk error in a call through `$F37D` is BASIC's error on the originals, an answer in A on ours** -> [D-F37DERR](todo/done/D-F37DERR.md) <!-- item:done/D-F37DERR -->

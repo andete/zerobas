@@ -20,15 +20,15 @@ Reads the record the FCB's random record names into the DTA.
 
 ## Behaviour
 
-RDRND reads record +33 and sets the current record (+32) and the extent (+12, and 0 at +14) to it, so a [RDSEQ](RDSEQ.md) after it continues
-from there. The random record itself is not advanced. A record inside the file that was never written reads
+RDRND reads record +33 and sets the current record (+32) and the extent (+12 the low byte, +14 the high byte) to it, so a [RDSEQ](RDSEQ.md) after it continues
+from there. The record number has three bytes, +33 to +35; +36 is not looked at. The random record itself is not advanced. A record inside the file that was never written reads
 back whatever the disk held.
 
 ## Errors
 
 | Condition | A | DTA | Current record |
 |---|---|---|---|
-| the record lies past the end of the file | 1 | left | set to the record anyway, and the extent |
+| the record lies past the end of the file | 1 | left | set to the record anyway, and the extent (record 65537: +32 = 1, +12 = 0, +14 = 2; [measured on six machines](../../../evidence/fcbcall_probe.out)) |
 
 ## Our implementation
 
@@ -48,9 +48,5 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 Records past 255 (32 KB) are their own records, read and written back as such:
 [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XRRND1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XRRND1_run2.out) ·
 [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xrrnd1.asm).
-
-## Not yet measured
-
-- Record numbers with +35 or +36 set (past 8 MB).
 
 **See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDRND](RDRND.md) · [WRRND](WRRND.md) · [SETRND](SETRND.md) · [FSIZE](FSIZE.md)

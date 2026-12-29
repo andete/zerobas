@@ -25,7 +25,7 @@ In CP/M, SETRND turns the sequential position into a random record number. MSX-D
 
 With the record size at +14 left 0, as FOPEN leaves it, SETRND sets the random record to **1**, whatever the
 current record and whatever the size of the file: after FOPEN, after two writes, after a read to the end, on
-an empty file and on a 6-record one. A program that uses SETRND the CP/M way, to continue randomly where it
+an empty file, on a 6-record one and past the first extent ([measured on six machines](../../../evidence/fcbcall_probe.out)). A program that uses SETRND the CP/M way, to continue randomly where it
 was reading sequentially, gets record 1.
 
 The DTA is left alone.
@@ -55,9 +55,5 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 - After a read to the end: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbrec1.asm)
 - After writes, after FOPEN, after a read: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbrec2.asm)
 - Empty and 6-record files; +36: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbrec3.asm)
-
-## Not yet measured
-
-- Past the first extent.
 
 **See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDRND](RDRND.md) · [WRRND](WRRND.md) · [SETRND](SETRND.md) · [FSIZE](FSIZE.md)

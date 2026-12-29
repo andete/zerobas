@@ -25,6 +25,9 @@ high byte. The end of the file is the size in the FCB
 (+16), not the record count at +15: a file grown by a random write reads to its new end. A record inside the
 file that was never written reads back whatever the disk held.
 
+When the file ends inside a record, the rest of the DTA is zero. After record 127 comes record 0 of the next extent: +12
+counts up and +32 is 0 ([measured on six machines](../../../evidence/fcbcall_probe.out)).
+
 ## Errors
 
 | Condition | A | DTA, current record |
@@ -46,10 +49,5 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 - Read to the end: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbrec1.asm)
 - The end is the size, not +15: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbrec2.asm)
 - Past the end at record 10: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbrec3.asm)
-
-## Not yet measured
-
-- A partial last record (a size not a multiple of 128): what the tail of the DTA holds.
-- Records past the first extent.
 
 **See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDSEQ](RDSEQ.md) · [WRSEQ](WRSEQ.md) · [FCLOSE](FCLOSE.md)

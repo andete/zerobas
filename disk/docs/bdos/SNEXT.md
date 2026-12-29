@@ -32,7 +32,7 @@ on how the call is made:
 Other calls in between (opening, closing, reading, making or deleting a file) do not end the search. Without an SFIRST
 first, SNEXT finds nothing. BASIC's `FILES` and `COPY` search too, so they end a search the program had going.
 
-A hidden, system or directory entry is found only when the search FCB's drive byte has bit 7 set ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
+A hidden, system or directory entry, or the volume label, is found only when the search FCB's drive byte has bit 7 set ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
 
 ## Errors
 

@@ -397,8 +397,8 @@ hl_at:                                      ; HL := the word at HL
                 ld      l, a
                 ret
 
-; fcb_setrec -- CR (+32) := HL AND $7F, EX := HL >> 7, its high byte at +14 (IX = the FCB; HL kept, A
-; clobbered). HL = the random record (rr_rec).
+; fcb_setrec -- CR (+32) := HL AND $7F, EX := HL >> 7, the bits above it at +14, those of the record's third byte (+35)
+; included (IX = the FCB; HL kept, A clobbered). HL = the random record's low word (rr_rec).
 fcb_setrec:
                 ld      a, l
                 and     $7F
@@ -408,7 +408,7 @@ fcb_setrec:
                 ld      a, h                ; (HL kept; neither caller tests a flag)
                 rla
                 ld      (ix+12), a
-                ld      a, 0
+                ld      a, (ix+35)
                 rla
                 ld      (ix+14), a
                 ret
