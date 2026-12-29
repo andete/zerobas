@@ -2261,8 +2261,8 @@ evidence/bdosfcb_run2.out	d0d2984d6a7b				unknown
 evidence/bdosfcb_run3.out	d0d2984d6a7b				unknown	
 evidence/bdosfcb_run4.out	d96655583370				unknown	
 evidence/bdosfcb_run5.out	ba7204d79eb1				unknown	
-evidence/bdosprot_probe.out		evidence/bdosprot_probe.py	National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/bdosprot_probe.py					n/a	
+evidence/bdosprot_probe.out	eaf53715300e	evidence/bdosprot_probe.py	National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/bdosprot_probe.py	eaf53715300e				n/a	
 evidence/bdosset_probe.py	e567317e7d07				n/a	
 evidence/bdosset_run.out	e567317e7d07				unknown	
 evidence/bdosunop_run3.out	6313e5bdb619				unknown	
@@ -4432,6 +4432,7 @@ evidence/slotregs_wr.out	74cff8533603				unknown
 evidence/sncap/emutotal.py	11a1722fb256				n/a	
 evidence/sncap/rowdiff.py	11a1722fb256				n/a	
 evidence/sndvar_probe.py	601a44c9fdc4				n/a	
+evidence/snext_dos.asm					n/a	
 evidence/soundreset_probe.out	a7f431bd5892	evidence/soundreset_probe.py			stated	file
 evidence/soundreset_probe.py	a7f431bd5892				n/a	
 evidence/space_place.py	98af2b723474				n/a	

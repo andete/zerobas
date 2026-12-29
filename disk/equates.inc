@@ -321,6 +321,7 @@ DPBLIST         equ     $F355   ; (2 B) the published DPB-pointer list's drive-A
 ; SNEXT reads it, so no init-time build is needed. See disk/PROVENANCE.md §BDOS.
 ; Where the references keep it, and with their value (evidence/diskcells_list.md).
 ; Evidence: evidence/AE_drvswap.out.
+SRCH_FCB        equ     $F307   ; word -> the FCB of the last SFIRST through $F37D, the search SNEXT goes on with (2 B)
 BDOS_SRCHIDX    equ     $F30B   ; the directory index where SFIRST / SNEXT stopped; the next one goes on behind it ($FF: from the start) (1 B)
 ; The runtime DTA base (where SFIRST/SNEXT write the found 32-byte dir image) is
 ; the disk work-area's current-DTA cache at the fixed address $F23D. The stock

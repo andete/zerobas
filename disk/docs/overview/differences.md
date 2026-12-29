@@ -34,6 +34,7 @@ that a program could see are listed first.
 - **[GETDPB](../bios/GETDPB.md):** A, C and HL come back with other values. Tracked as D-GETDPBMEDIA.
 - **[FCLOSE](../bdos/FCLOSE.md):** The flags other than the carry (zero, sign, parity) differ after FCLOSE. Nothing known reads them.
 - **[SETDTA](../bdos/SETDTA.md):** The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.
+- **[SNEXT](../bdos/SNEXT.md):** BASIC's `OPEN`, `SAVE`, `BSAVE` and `NAME` end or move a search a program has going on the originals; on ours it goes on.
 - **[WRBLK](../bdos/WRBLK.md):** 
   - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never writes the FAT chain); ours closes it. A deliberate difference.
 - **A file longer than its chain of clusters:** `COPY` on the originals reads the last, partly filled sector even when the chain has ended, from a place outside the disk. Ours stops at the end of the chain. A deliberate difference.

@@ -405,8 +405,8 @@ bdos_tab:
                 dw      seldsk_set          ; $0E
                 dw      bdos_open           ; $0F
                 dw      bdos_close          ; $10
-                dw      sfirst_body         ; $11
-                dw      snext_body          ; $12
+                dw      bb_sfirst           ; $11
+                dw      bb_snext            ; $12
                 dw      fdel_body           ; $13
                 dw      wrseq_rd            ; $14
                 dw      wrseq_body          ; $15

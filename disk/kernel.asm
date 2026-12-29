@@ -465,6 +465,12 @@ dcu_fail:
                 ld      hl, DSKCHG_CNT
                 ld      (hl), 0
                 ret
+; bb_sfirst / bb_snext -- SFIRST and SNEXT through $F37D. SNEXT has no FCB of its own: it goes on with the last SFIRST's, where
+; that one is, whatever DE holds. MSX-DOS's kernel passes it in DE. The cell is where the original machines write at an SFIRST
+; (evidence/doscells_writes.out). Evidence: evidence/bdosprot_probe.out.
+bb_sfirst:
+                ld      (SRCH_FCB), de
+                jp      sfirst_body
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---

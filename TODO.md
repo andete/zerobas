@@ -111,8 +111,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (479)
+## Done (481)
 
+- [x] **D-SNEXTFCB — Two searches with SFIRST and SNEXT from BASIC mixed up their names** -> [D-SNEXTFCB](todo/done/D-SNEXTFCB.md) <!-- item:done/D-SNEXTFCB -->
+- [x] **D-SAVEFULL — After `SAVE` stopped on a full disk the next `SAVE` said File already open** -> [D-SAVEFULL](todo/done/D-SAVEFULL.md) <!-- item:done/D-SAVEFULL -->
 - [x] **D-F37DERR — A disk error in a call through `$F37D` is BASIC's error on the originals, an answer in A on ours** -> [D-F37DERR](todo/done/D-F37DERR.md) <!-- item:done/D-F37DERR -->
 - [x] **D-FCBDRIVE — A disk call for a drive that does not exist works on drive A, and deletes there** -> [D-FCBDRIVE](todo/done/D-FCBDRIVE.md) <!-- item:done/D-FCBDRIVE -->
 - [x] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/done/D-F1D6CELLS.md) <!-- item:done/D-F1D6CELLS -->

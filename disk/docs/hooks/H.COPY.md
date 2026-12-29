@@ -58,6 +58,10 @@ name on the other drive is not a copy onto itself.
 | anything after the destination's name (looked at after the open files, before any disk is read) | 2 Syntax error; nothing is copied |
 | a number instead of a name | 13 Type mismatch |
 | no disk in the drive | 70 Disk offline |
+| the destination's disk is write-protected | 68 Disk write protected |
+| the disk fills up | 66 Disk full; the destination stays, empty |
+| to or from `CRT:` or `CAS:` | 62 Bad drive name |
+| to or from `LPT1:` | 56 Bad file name |
 
 ## Our implementation
 
@@ -71,10 +75,5 @@ name on the other drive is not a copy onto itself.
 - [the swap prompts by file size](https://github.com/andete/zerobas/blob/ef4c28522804/evidence/AE_copyab_swaps.out) and [with two diskettes](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyab2_twodisks.out)
 - [device names](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copydev.out)
 - [where the CF-3300 keeps the buffer](https://github.com/andete/zerobas/blob/9757c52bc11e/evidence/AE_copyram_cf.out)
-
-## Not yet measured
-
-- A disk that fills up during the copy; a write-protected disk; the devices `CRT:` and `LPT:` as source or
-  destination.
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

@@ -455,7 +455,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F302-$F303` | 2 |   | I:D D:D B:D | I:D B:D | I:D D:D B:D | I:D B:D |   | b:D H:D D:D B:D | b:D H:D B:D |  |
 | `$F304-$F305` | 2 |   | I:D D:R B:R | I:D | I:D D:R B:R | I:D |   | D:R B:R |   |  |
 | `$F306-$F306` | 1 |   | I:D H:D D:DR B:DR | I:D B:D | I:D H:D D:DR B:DR | I:D B:D |   | H:D D:DR B:DR | B:D |  |
-| `$F307-$F308` | 2 |   | I:D D:R | I:D | I:D D:R | I:D |   | D:R |   |  |
+| `$F307-$F308` | 2 |   | I:D D:R | I:D | I:D D:R | I:D |   | D:R |   | SRCH_FCB |
 | `$F309-$F30A` | 2 |   | I:D D:D | I:D | I:D D:D B:D | I:D B:D |   |   |   |  |
 | `$F30B-$F30B` | 1 |   | I:D D:D B:D | I:D B:D | I:D D:D B:D | I:D B:D |   | D:D |   | BDOS_SRCHIDX |
 | `$F30C-$F30C` | 1 |   | I:D H:D D:D B:D | I:D H:D B:D | I:D H:D D:D B:D | I:D H:D B:D |   |   |   |  |

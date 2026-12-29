@@ -2778,7 +2778,7 @@ hooksweep-acceptance: machines
 	python3 -u evidence/hooksweep.py --check
 dskierr-acceptance: machines
 	python3 -u evidence/dskierr_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
-seqpos-acceptance: machines
+seqpos-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/seqpos_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 	python3 -u evidence/unwritten_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 	python3 -u evidence/bdosprot_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK

@@ -113,6 +113,11 @@ FAR_PART        defl    17
                 include "far.asm"
 jp_iy:
                 jp      (iy)
+; ix_close -- FCLOSE of the FCB at IX, for BASIC's files.
+ix_close:
+                push    ix
+                pop     de
+                jp      bdos_close
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;

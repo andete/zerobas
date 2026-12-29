@@ -207,6 +207,10 @@ fb_keep:
                 ld      (hl),a              ; $F576
                 pop     hl
                 ret
+; bb_snext: disk/kernel.asm, bb_sfirst.
+bb_snext:
+                ld      de, (SRCH_FCB)
+                jp      snext_body
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,

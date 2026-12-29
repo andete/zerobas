@@ -209,9 +209,9 @@ dwr_fail:
                 ld      l,a
                 ld      h,0
                 call    nz,dout_write       ; what the record holds: BSAVE's Ctrl-Z (wr_head)
-                push    ix
-                pop     de
-                call    bdos_close          ; (its DSKIO clears the code)
+                call    ix_close            ; (its DSKIO clears the code)
+                ld      hl,(PTRFIL)
+                ld      (hl),0              ; and #0 is closed: the next SAVE opens it. Evidence: evidence/bdosprot_probe.out
 dwf_66:
                 ld      a,66
                 jp      hk_err_exit
@@ -528,9 +528,7 @@ msc_ent:
                 call    derr
                 ld      hl,DBUF_HELD
                 jr      nz,msc_held
-                push    ix
-                pop     de
-                call    bdos_close          ; FCLOSE: the directory entry, then the FAT (CF = a failure)
+                call    ix_close            ; FCLOSE: the directory entry, then the FAT (CF = a failure)
                 ret     nc
                 ; FCLOSE answers $FF also when the entry no longer carries the file's name (it was killed or
                 ; renamed while open): the CF-3300's CLOSE says nothing then. A disk error has left its code.

@@ -25,7 +25,7 @@ from msxtest import Machine  # noqa: E402
 DISK_BASE = 0x4000
 ROM = tp("zb_bdosbasic_ut.rom")
 SYM = tp("zb_bdosbasic_ut.sym")
-RES_PRINT, DOS_DTAPTR = 0xF1C9, 0xF23D
+RES_PRINT, DOS_DTAPTR, SRCH_FCB = 0xF1C9, 0xF23D, 0xF307
 
 
 def build():
@@ -48,7 +48,8 @@ def run():
         seen = []
         for name in (RES_PRINT, "sfirst_body", "snext_body"):
             m.trap(name, lambda mach, name=name: seen.append((name, mach.cpu.de)))
-        m.call("bdos_entry", c=fn, de=0xC0DA)
+        m.poke(SRCH_FCB, bytes(((0x34, 0x12), (0xDA, 0xC0))[fn == 0x12]))        # the last SFIRST's FCB: SNEXT takes it, not DE
+        m.call("bdos_entry", c=fn, de=0xC0DA if fn != 0x12 else 0x5678)
         check(seen == [(target, 0xC0DA)],
               f"BDOS ${fn:02X} -> {seen} (want {target} with DE = $C0DA)")
 
