@@ -23,9 +23,38 @@ Cartridges are started on the Z80.
 
 Any other value of A does nothing. The program simply goes on after the call, on the other processor. On an MSX2 or lower there is no such call: look at the byte `$002D` in ROM first, which is 3 on a turbo R.
 
+## A program that switches by itself
+
+A program can also write the S1990 chip's register 6 through ports `$E4` and `$E5`. The other processor then goes on where it stopped, and that is inside `CHGCPU`. It takes the stack pointer from `$FFFD`, then the registers from the stack, and returns. So the program lays the same frame before it switches:
+
+```asm
+        ld   hl,awake       ; where the other processor goes on
+        push hl
+        push hl
+        push de
+        push bc
+        push af
+        push ix
+        push iy
+        ex   af,af'
+        exx
+        push hl
+        push de
+        push bc
+        push af
+        ld   a,i
+        push af
+        ld   ($FFFD),sp
+        ld   a,6
+        out  ($E4),a
+        ld   a,$40          ; the R800, BIOS in ROM; $60 is the Z80
+        out  ($E5),a
+```
+
+Interrupts are on when the other processor comes out, whatever the frame holds. The first processor waits behind its own `OUT`. Measured on both turbo R machines: [chgcpuframe_probe.out](../../../evidence/chgcpuframe_probe.out).
+
 ## Differences from the reference
 
-- In mode 2 the BIOS stays in ROM, so no part of the memory mapper is protected.
 - While the cartridges are started, the word at `$FFFD` has another value.
 
 ## Not measured
@@ -36,9 +65,6 @@ Any other value of A does nothing. The program simply goes on after the call, on
 - A stack in pages 0-1; CHGCPU called from code in page 0-2 or from another slot.
 - The interrupt mode across the switch (IM 1 / IM 2 set on one CPU, tested on the other after CHGCPU: needs a probe
   that takes an interrupt in IM 2 with a vector table of its own).
-- Direct R#6 write vs CHGCPU — rules (1) and (2) above. Separating case: switch by a direct write, then count passes
-  in RAM (a counter incremented right after the OUT, and a marker per pass) to see where each CPU resumes after a later
-  CHGCPU.
 - CHGCPU's own duration and stack depth; whether interrupts are taken during the switch; the pause key and port $A7
   bit 0.
 - The LED itself (openMSX's LED state was not read; only the OUT to $A7 and $FCB1).

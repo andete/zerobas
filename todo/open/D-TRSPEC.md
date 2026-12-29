@@ -5,7 +5,7 @@
       behaviour), plus the MSX1 / MSX2 / MSX2+ calls re-measured on it (D-MSX1ON2's rule). Reference machine: openMSX's
       generic `turbor` links to the Panasonic FS-A1GT (checked 2026-11-23; Joost installed its ROMs the same day; it BOOTS
       -- HIMEM $E7B5, EXBRSA $87, read from RAM only) -- the same rule Joost set for MSX2.
-      C-BIOS has no turbo R build: the subject is TBD (pages first, as the MSX2 ones were).
+      The subject is our turbo R build (`make msxtr-acceptance`).
       2026-11-23 (isolated agent tr1): biosl_run `--row turbor` = FS-A1GT vs FS-A1ST (a DIFF is the two references
       disagreeing), `@cpusnap`; docs/turbor/index.md (MAP: no new sub-ROM call; $FFFD the CHGCPU stack cell; $FCB1 found
       by measurement); CHGCPU / GETCPU DRAFT 1 (xchgcpu / xgetcpu / xtrboot.asm): A AND $7F in 0-2 accepted, anything

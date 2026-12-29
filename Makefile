@@ -3051,6 +3051,7 @@ $(ZEROBAS_DOS_DSK): tools/zerobas-dos.pin tools/fetch_zerobas_dos.py
 msxtr-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 probes/bios/msxtr_acceptance.py --selftest
 	python3 probes/bios/msxtr_acceptance.py
+	python3 evidence/chgcpuframe_probe.py --check zerobas_MSXTR_JP
 # --- fmcart-acceptance: our FM music cartridge's registers and SRAM against an FM-PAC's recorded answers ---
 fmcart-acceptance: machines
 	python3 evidence/fmpac_probe.py check

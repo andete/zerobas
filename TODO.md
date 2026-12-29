@@ -117,8 +117,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (462)
+## Done (463)
 
+- [x] **D-CPUFRAME — A turbo R program that switches the CPU itself gets its registers mixed up** -> [D-CPUFRAME](todo/done/D-CPUFRAME.md) <!-- item:done/D-CPUFRAME -->
 - [x] **D-START7D17 — A homemade disk ROM starts BASIC at $7D17, where ours had other code** -> [D-START7D17](todo/done/D-START7D17.md) <!-- item:done/D-START7D17 -->
 - [x] **D-FNRESULT — A function's result was copied to the string space each time** -> [D-FNRESULT](todo/done/D-FNRESULT.md) <!-- item:done/D-FNRESULT -->
 - [x] **D-STAGEGROWN — Seven rows of the MSX2 BIOS check differ in more bytes than when they were recorded** -> [D-STAGEGROWN](todo/done/D-STAGEGROWN.md) <!-- item:done/D-STAGEGROWN -->

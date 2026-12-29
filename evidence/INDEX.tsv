@@ -2486,6 +2486,8 @@ evidence/chanswitch_kwsweep_full.out	59a5a1d22dc6	tools/install-repack-machine.p
 evidence/chanswitch_kwtime.out	59a5a1d22dc6	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/chanswitch_walls.out	59a5a1d22dc6	tools/check_reloc.py	build/basic-reloc.rom build/basic-reloc.sym		stated	file
 evidence/chdir_run.out	2cb9aba061ee	probes/basic/basic_probe_casprdir.py			inferred	cite:basic/print.asm
+evidence/chgcpuframe_probe.out		evidence/chgcpuframe_probe.py	--record		stated	file
+evidence/chgcpuframe_probe.py					n/a	
 evidence/chips_probe.out	3e0568ffe7ef	evidence/chips_probe.py	--record		stated	file
 evidence/chips_probe.py	3e0568ffe7ef				n/a	
 evidence/chrgtrnum_probe.out	539514f14239	evidence/chrgtrnum_probe.py	--record		stated	file
