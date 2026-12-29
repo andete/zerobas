@@ -349,6 +349,7 @@ str_get_key:
 ; Clobbers A, BC, HL.
 clear_vars:
                 call    H_CLEA
+clear_vars_2:                               ; MAXFILES: without H.CLEA
                 ; Disarm the event traps too: an armed ON INTERVAL trap does not
                 ; fire after CLEAR on the VG-8020. trap_init already runs on cold boot and RUN, so this adds NEW
                 ; and CLEAR and is idempotent on the others.
@@ -382,7 +383,9 @@ cv_deftbl:                                  ; (RUN clears here first, then the p
                 ldir
                 ; ERR and ERL stay: NEW, CLEAR and RUN leave them as the references do.
                 ; At the start VARTAB is not set yet; new_prog sets it and comes back to vars_reset.
-                jp      vars_reset
+                call    vars_reset
+                call    hstke
+                jp      H_FINP
 
 ; --- RND_S0_PACKED: the RND power-on/reset seed -------------------------------
 ; (recovered black-box from the VG-8020, §15.1.)

@@ -158,15 +158,15 @@ the hooks of this page in the same order, but:
 
 - H.FING for `LEFT$`, `RIGHT$` and `MID$` comes before the arguments, not after them.
 - `ON … GOTO` does not call H.GONE a second time for its `GOTO`.
-- `CLEAR`, `NEW` and `RUN` close the files first (H.FINP), then clear the variables.
-- `MAXFILES` calls H.CLEA too.
 - What lies on the stack at H.FRME and H.PTRG differs, so an extension there should
   only look, and return with a plain `RET`.
 - zerobas does not call H.ISFL and H.OUTD for the characters the line editor shows
   while you type.
 - At H.SCNE, for a number, `HL` is on its token in the line. On the original machines it is a fixed address in the ROM.
-- H.FRET (`$FF9D`), which the original machines call after nearly every expression, is only
-  called for a string that is used up.
+- `LIST` calls H.FRET (`$FF9D`) for a line's number and for its text, the original machines for the number only.
+- `WIDTH` calls H.INIP; the original machines call H.DSPF twice.
+- `DRAW` does not call H.DOGR, nor `INPUT$` H.DSPC, nor `OPEN`, `RUN` and `LOAD` of a tape file H.GEND.
+- Without a disk ROM, `MKI$`, `MKS$`, `MKD$`, `CVI`, `CVS` and `CVD` give their error without calling their hook.
 
 ## Evidence
 

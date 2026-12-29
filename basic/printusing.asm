@@ -39,16 +39,6 @@ ex_print_using:
                 db      ';'
                 push    hl
                 ld      hl,(STRPTR)
-                ld      de,RVDESC
-                rst     $20
-                jr      nz,pu_held
-                ld      a,(hl)                  ; a constant: its descriptor is the next constant's too
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                call    str_push
-pu_held:
                 ex      (sp),hl                 ; [the format]
                 xor     a
                 push    af                      ; [the format][state]
@@ -235,7 +225,7 @@ pu_narrow:
                 or      a
                 jr      z,pu_strval
                 call    num_fmt
-                call    print_as_str
+                call    print_string
                 jr      pu_sep
 pu_strval:
                 call    str_only

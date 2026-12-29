@@ -24,36 +24,36 @@ zb_frestr:
                 rst     $28
                 jp      nz,err_type
                 ld      hl,(DAC+2)
-; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Clobbers A, DE.
+; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Keeps HL; clobbers A, DE.
+; H.FRET finds the string in DE, as on the references (evidence/hooksweep.py).
 str_drop:
-                ld      de,(TEMPPT)
+                ex      de,hl
                 call    H_FRET
-                dec     de
-                dec     de
-                dec     de
+                ld      hl,(TEMPPT)
+                dec     hl
+                dec     hl
+                dec     hl
                 rst     $20
+                ex      de,hl
                 ret     nz
                 ld      (TEMPPT),hl
                 ret
 
-; --- str_is_temp: CF iff HL is a temporary. Clobbers A, DE.
-str_is_temp:
-                ld      de,TEMPPOOL
-                rst     $20
-                ccf
-                ret     nc
-                ld      de,TEMPBASE
-                rst     $20
-                ret
-
-; --- str_store: HL = a string, DE = a variable's descriptor: the variable gets it. A
-; temporary's bytes change owner and are charged once, as on the VG-8020; any other string
-; is copied. Clobbers everything.
+; --- str_store: HL = a string, DE = a variable's descriptor: the variable gets it. The bytes of a
+; temporary in the string space change owner and are charged once, as on the VG-8020; any other string
+; is copied, also a constant of the typed line, whose bytes are in a buffer of the work area. Clobbers everything.
 str_store:
                 push    de
                 call    str_is_temp
-                ld      a,(hl)
                 jr      nc,sst_copy
+                inc     hl
+                inc     hl
+                ld      a,(hl)
+                dec     hl
+                dec     hl
+                cp      high TOKBUF
+                jr      nc,sst_copy
+                ld      a,(hl)
                 ld      (hl),0              ; the temporary keeps nothing
                 inc     hl
                 ld      e,(hl)
@@ -69,6 +69,7 @@ sst_put:                                    ; the string A, DE into HL; HL behin
                 inc     hl
                 ret
 sst_copy:
+                ld      a,(hl)
                 push    hl
                 call    str_room
                 pop     hl

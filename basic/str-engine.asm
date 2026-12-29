@@ -70,13 +70,14 @@ let_ref_at:
                 call    desc_in_text        ; Z: the bytes are in the program text
                 pop     hl
                 pop     de
+                push    hl
                 jr      nz,lra_copy
                 ld      bc,3
                 ldir
-                ret
+                jr      lra_drop
 lra_copy:
-                push    hl
                 call    str_store
+lra_drop:
                 pop     hl
                 jp      str_drop            ; the string's temporary goes
 
@@ -128,10 +129,9 @@ sel_close_q:
 sel_close:
                 ; HL = cursor past the operand
                 ld      a,b                 ; A = length
-                pop     de                  ; DE = literal start (RVDESC.ptr target)
+                pop     de                  ; DE = the literal's bytes
                 push    hl                  ; guard the advanced cursor
-                ex      de,hl               ; HL = literal start (mk_rvdesc's body)
-                call    mk_rvdesc           ; RVDESC := [len][ptr]; HL = RVDESC
+                call    str_push            ; a temporary, as on the references: eleven of them open are too many
                 jp      sfi_done
 
 
@@ -139,7 +139,7 @@ sel_close:
 ; print.asm / printusing reach it by in-slot call.
 ; Clobbers A, B, HL.
 print_strval:
-                ld      hl,(STRPTR)
+                call    fn_str
                 ld      b,(hl)              ; B = length
                 ld      a,b
                 or      a
@@ -193,8 +193,7 @@ skipsp_test:
 ; str_hold: (STRPTR) = the operand -> HL = the one word to keep. A scalar or a temp
 ; stays put, so the word is its descriptor's address. An array element moves when a
 ; new scalar shifts the arrays, but never within them: the word is its distance from
-; ARYTAB, below $8000. A literal's descriptor (RVDESC) is every literal's, so it goes
-; on the temp stack, pointing at the program text: no copy. Anything else is copied.
+; ARYTAB, below $8000. A literal is a temporary. Anything else is copied.
 ; Clobbers A, BC, DE; a copy clobbers everything.
 ; str_resolve: that word -> HL = the descriptor now. Clobbers flags.
 str_hold:
@@ -215,21 +214,8 @@ str_hold:
                 rst     $20
                 pop     hl
                 ret     c                   ; an element
-shl_other:                                  ; a temp or a work cell; an FN call's argument (basic/deffn.asm)
-                ld      hl,(STRPTR)
-                call    desc_in_text
-                jp      nz,str_own
-                ld      de,(TEMPPT)
-                ld      hl,TEMPBASE-3
-                rst     $20
-                jp      c,err_formula
-                ld      hl,(STRPTR)
-                ld      bc,3
-                push    de                  ; the slot
-                ldir
-                ld      (TEMPPT),de
-                pop     hl
-                ret
+shl_other:                                  ; a temp stays; a work cell and an FN call's argument (basic/deffn.asm) are copied
+                jp      str_own
 str_resolve:
                 bit     7,h
                 ret     nz
@@ -313,14 +299,16 @@ fn_chr:
 fn_strd:
                 call    num_text
 fn_text:                                    ; the text at HL, up to its 0, as a new string
-                call    text_len
-                push    hl
-                call    str_temp_alloc      ; DE = its bytes
-                pop     hl
-                ld      c,a
-                ld      b,0
-                ldir
+                call    str_text            ; a temporary for it where it is, and one with a copy
+                ld      e,a
+                ld      d,0
+                call    str_piece
                 jp      str_is
+; str_text: the text at HL, up to its 0 -> HL = a temporary for it, A = its length
+str_text:
+                call    text_len
+                ex      de,hl
+                jp      str_push
 ; text_len: A = the length of the text at HL, up to its 0. Clobbers BC; HL is kept.
 text_len:
                 push    hl
@@ -552,6 +540,20 @@ neg_de:
                 sub     d
                 ld      d,a
                 ret
+; --- a ,R program that loads a BASIC program ---------------------------------
+; Such a program is machine code that loads its BASIC program itself and sets the
+; published VARTAB to the program's end. ARYTAB would still sit at the old end, inside
+; the new program's text, so when it lies below VARTAB there are no variables and no
+; arrays. (On the VG-8020 the variables are unusable after such a move too, until the
+; RUN resets them.) The $6CF3 pin comes here too (it jumps to lh_back).
+lh_adopt:                                   ; HL = the statement cursor
+                push    hl
+                ld      hl,(ARYTAB)
+                ld      de,(VARTAB)
+                rst     $20
+                call    c,vars_empty
+                pop     hl
+                ret
                 ds      $2EF3 - $, $00
 ms_vmove:                                   ; $2EF3: (DE) to (HL)
                 ld      a,(VALTYP_PUB)
@@ -703,8 +705,7 @@ ms_makint:
 ex_mid_stmt:                                ; HL behind the token, from ex_ff_stmt
                 rst     $08
                 db      '('
-                call    ptr_named           ; it exists from here on, whatever fails below
-                call    str_only
+                call    str_target_parse    ; the variable exists from here on, whatever fails below
                 push    de                  ; [the target]
                 rst     $08
                 db      ','
@@ -763,6 +764,7 @@ ems_count:                                  ; C = how many
                 ld      a,c
                 or      a
                 call    nz,str_copy_n
+                call    fn_str              ; B$'s temporary goes
                 jp      pop_exec
 
 
@@ -955,11 +957,10 @@ efi_have_a:
                 db      ')'
                 ; Nothing is evaluated after b$, so its descriptor is used where it is.
                 ex      (sp),hl
-                call    str_resolve         ; HL = a$'s descriptor, where it is now
                 pop     de                  ; the text
                 pop     bc                  ; C = p
                 push    de
-                ld      de,(STRPTR)         ; DE = b$'s
+                call    str_two             ; HL = a$'s descriptor, DE = b$'s
                 call    instr_search        ; HL = the 1-based match, or 0
                 ex      de,hl
                 pop     hl

@@ -16,7 +16,7 @@
 ; leading zeros, and a trailing space (public MSX-BASIC language reference).
 ; Their text is num_text's (basic/numtext.asm), for all three types. String items may be literals, string variables
 ; or string expressions; temporaries are released after printing
-; (print_strval_rel).
+; (print_strval).
 ;
 ; The file also holds the output path: pchar (one character to the current sink:
 ; screen, printer, or a file channel), print_crlf, the tab and zone helpers (exp_tab,
@@ -84,14 +84,14 @@ exp_loop:
                 push    hl                  ; the token cursor
                 rst     $28
                 jr      nz,exp_num
-                call    print_strval_rel    ; print, then pop the item's temp
+                call    print_strval
                 pop     hl
                 jr      exp_loop
 exp_num:
                 call    num_text
                 call    H_PRTF
                 call    pnum_fit            ; a new line first if it does not fit
-                call    print_as_str
+                call    print_string
                 ld      a,' '
                 rst     $18
                 pop     hl
@@ -196,11 +196,6 @@ pchar:
                 call    cas_wbyte
                 jr      pch_done
                 include "basic/pubent-coord.inc"
-
-; a PRINT item (ems_print): print it, then release it
-print_strval_rel:
-                call    print_strval
-                jp      str_release_top
 
 ; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
 ; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has

@@ -53,14 +53,6 @@
 ; statement; continues the line.
 ; Evidence: probes/basic/basic_probe_deffn.py.
 ex_deffn:
-                ; Direct mode is `Illegal direct` (ERR 12), for DEF FN only:
-                ; `DEF USR=&HC000` and a bare `A=1` at the prompt are both OK on
-                ; both references.
-                call    is_direct
-                jr      nz,exdf_run
-                ld      a,12                ; Illegal direct
-                jp      raise_error
-exdf_run:
                 inc     hl                  ; past the FN token
                 call    req_letter          ; the one thing a DEF validates: `DEF FN1(X)` /
                                             ; `DEF FN(X` -> ERR 2
@@ -68,6 +60,9 @@ exdf_run:
                                             ; FNA / FNA% / FNA! / FNA$ are four distinct
                                             ; functions, as for variables
                 push    hl                  ; [defptr] -- the body starts HERE
+                call    is_direct           ; a name that is none is a Syntax error first, as on the references. Not for DEF USR
+                ld      a,12                ; Illegal direct
+                jp      z,raise_error
                 set     7,b                 ; the FN namespace
                 call    var_alloc_or_find   ; HL = the entry (created if new)
                 pop     de                  ; DE = the text pointer to record

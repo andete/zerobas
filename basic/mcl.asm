@@ -153,7 +153,7 @@ mcl_x:
 mcl_string:
                 call    str_eval
                 push    hl
-                ld      hl,(STRPTR)
+                call    fn_str
                 ld      de,MCLLEN
                 ld      bc,3
                 ldir

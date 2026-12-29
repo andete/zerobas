@@ -57,7 +57,6 @@ def run():
     # pointing at a heap body -- NOT [len][bytes] inline.
     STRMAX   = s["STRMAX"]     # 255
     STRSCR   = s["STRSCR"]     # scratch BODY buffer for literals
-    RVDESC   = s["RVDESC"]     # the [len][ptr] descriptor that wraps STRSCR
     STRPTR   = s["STRPTR"]     # pointer word -> active descriptor
 
     SRCDESC = 0xC300           # our own [len][ptr] source descriptor
@@ -141,10 +140,8 @@ def run():
     # ==================================================================
     # Case 4: str_eval of a quoted literal "HELLO".
     # We place the operand `"HELLO"` as ASCII in TOKBUF (including quotes).
-    # str_eval_lit reads past the opening '"', copies bytes into STRSCR as a
-    # [len][bytes] descriptor, and sets STRPTR = STRSCR, FACTYP = 3.
-    # Oracle: strvar.asm str_eval_lit inline comments + STRSCR/STRPTR/VALTYP sysvars.
-    # Expected: STRSCR[0] = 5, STRSCR[1..5] = b"HELLO".
+    # str_eval_lit reads past the opening '"' and makes the text a
+    # temporary in the pool, and sets STRPTR to it, FACTYP = 3.
     # ==================================================================
     # Clear STRPTR first (VALTYP, write-only, went in D-WSZERO S9).
     m.poke_w(STRPTR, 0)
@@ -154,22 +151,22 @@ def run():
     val_strptr = m.mem[STRPTR] | (m.mem[STRPTR + 1] << 8)
     desc_len, desc_bytes = deref(val_strptr)
     # Two facts, both measured.
-    # (a) STRPTR points at RVDESC, not at STRSCR: RVDESC is the [len][ptr]
-    #     descriptor (str-engine.asm mk_rvdesc), STRSCR is a body buffer.
+    # (a) STRPTR points at the pool's first temporary: a literal is one, as on the
+    #     references (eleven nested literals are String formula too complex).
     # (b) A LITERAL IS NOT COPIED AT ALL. The descriptor's pointer aims straight
     #     into the token stream at the literal's first byte (TOKBUF+1, past the
     #     opening quote) -- STRSCR is not involved on this path. Asserting
     #     `== STRSCR` here would be asserting a copy that the engine deliberately
     #     does not make. Pinned to TOKBUF+1 so the no-copy property is what is
     #     actually gated.
-    lit_ptr = m.mem[RVDESC + 1] | (m.mem[RVDESC + 2] << 8)
+    lit_ptr = m.mem[val_strptr + 1] | (m.mem[val_strptr + 2] << 8)
     ok_eval = (m.raised == 0
-               and val_strptr == RVDESC
+               and val_strptr == s["TEMPPOOL"]
                and lit_ptr == TOKBUF + 1
                and desc_len == 5 and desc_bytes == b"HELLO")
     fails += not ok_eval
     print(f"{'PASS' if ok_eval else 'FAIL'}  str_eval '\"HELLO\"': ERR={m.raised}, "
-          f"STRPTR={val_strptr:#06x}(RVDESC), "
+          f"STRPTR={val_strptr:#06x}(TEMPPOOL), "
           f"body@{lit_ptr:#06x}(TOKBUF+1={TOKBUF+1:#06x}, no copy), "
           f"len={desc_len}, bytes={desc_bytes!r}")
 

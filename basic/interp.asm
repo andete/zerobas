@@ -637,7 +637,7 @@ raise_error:
                 ; name reading a dead slot. Free of register cost: record_errline
                 ; clobbers A anyway and rerr_msg below reloads it from (ERRFLG).
                 ; Evidence: evidence/deffn_knives.py@75c35e018.
-                call    fn_none             ; (the saved ones went with the stack)
+                call    err_clean           ; no function runs (the saved ones went with the stack), and no temporary string is left
                 call    record_errline
 ; --- raise_again: the trap decision, ERRFLG and ERRLIN already set. `ON ERROR GOTO 0` inside a handler
 ; raises the error that entered it again and enters here: ERR and ERL stay the original ones. The trap is taken

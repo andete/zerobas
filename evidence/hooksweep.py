@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+"""Which hooks BASIC calls, and in which order, for 236 typed lines.
+
+    python3 evidence/hooksweep.py OUTDIR MACHINE [MACHINE...]     OUTDIR/MACHINE.json: for each line the list of hooks called
+
+Each line goes through the keyboard buffer into a machine at its prompt, after a NEW and with a small program where one is needed. A breakpoint on
+each hook's own address in RAM ($FD9A-$FFC5) notes the call.
+CLEAN-ROOM: the hooks are published RAM addresses; nothing of the ROM is read.
+"""
+import os, sys, tempfile, subprocess, concurrent.futures
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, "probes", "lib")]
+import omsx_preflight  # noqa: E402
+import omsx_repl  # noqa: E402
+import probe_tmp  # noqa: E402,F401
+NAMES = ("KEYI TIMI CHPU DSPC ERAC DSPF ERAF TOTE CHGE INIP KEYC KYEA NMI PINL QINL INLI ONGO DSKO SETS NAME KILL IPL COPY CMD DSKF DSKI ATTR LSET RSET "
+         "FIEL MKIS MKSS MKDS CVI CVS CVD GETP SETF NOFO NULO NTFL MERG SAVE BINS BINL FILE DGET FILO INDS RSLF SAVD LOC LOF EOF FPOS BAKU PARD NODE POSD "
+         "DEVN GEND RUNC CLEA LOPD STKE ISFL OUTD CRDO DSKC DOGR PRGE ERRP ERRF READ MAIN DIRD FINI FINE CRUN CRUS ISRE NTFN NOTR SNGF NEWS GONE CHRG "
+         "RETU PRTF COMP FINP TRMN FRME NTPL EVAL OKNO FING ISMI WIDT LIST BUFL FRQI SCNE FRET PTRG PHYD FORM ERRO LPTO LPTS SCRE PLAY").split()
+SKIP = {"KEYI", "TIMI", "NMI"}
+LINES = ["A=1", "PRINT 1", "PRINT A$", "PRINT 1;2,3", "PRINT USING \"##\";5", "PRINT 1+2*3", "PRINT SIN(1)", "PRINT 1>2", "PRINT -1", "PRINT (1)", "PRINT &H10",
+         "PRINT NOT 1", "PRINT PEEK(0)", "PRINT CHR$(65)", "A$=\"A\"+\"B\"", "DIM B(3)", "FOR I=1 TO 3:NEXT", "IF 1 THEN A=2", "NEW", "CLEAR", "RUN", "GOTO 10", "GOSUB 20",
+         "LIST", "LLIST", "LPRINT 1", "10 A=1", "10", "RENUM", "DELETE 10", "AUTO", "INPUT A", "LINE INPUT A$", "READ A", "RESTORE", "CLS", "SCREEN 0", "SCREEN 1",
+         "SCREEN 2:SCREEN 0", "WIDTH 30", "COLOR 15", "KEY OFF", "KEY ON", "LOCATE 1,1", "BEEP", "SOUND 0,0", "PLAY \"C\"", "ERROR 5", "XYZZY", "STOP", "END", "CONT", "SWAP A,B",
+         "POKE 40000,0", "OUT 170,0", "OPEN \"GRP:\" AS #1", "OPEN \"CRT:\" FOR OUTPUT AS #1", "CLOSE", "MAXFILES=2", "PRINT EOF(1)", "SAVE \"CRT:\"", "MOTOR", "INTERVAL ON", "ON INTERVAL=9 GOSUB 10",
+         "DEFINT A", "DEF FNA(X)=X", "RANDOMIZE", "FILES", "NAME \"A\" AS \"B\"", "KILL \"A\"", "SET", "IPL", "CMD", "PRINT ATTR$(1)", "PRINT DSKI$(0,0)", "DSKO$ 0,0", "COPY \"A\"", "LSET A$=\"A\"",
+         "PRINT MKI$(1)", "PRINT CVI(\"AA\")", "GET #1", "FIELD #1,1 AS A$", "MERGE \"CAS:\"+CHR$(1)", "PRINT INPUT$(1)", "PRINT INKEY$", "PRINT USR(0)", "PRINT VARPTR(A)", "PRINT FRE(0)", "TIME=0", "ERASE B"]
+LINES += ["CSAVE \"A\"", "BSAVE \"CAS:A\",40000,40001", "SAVE \"GRP:\"", "SAVE \"LPT:\"", "PRINT#1,1", "INPUT#1,A", "LINE(0,0)-(9,9)", "SCREEN 2:LINE(0,0)-(9,9),1,BF",
+ "SCREEN 2:PSET(1,1):PRESET(1,1)", "SCREEN 2:CIRCLE(9,9),5", "SCREEN 2:PAINT(9,9)", "SCREEN 2:DRAW\"U5\"", "SCREEN 1:PUT SPRITE 0,(1,1)", "SCREEN 1:SPRITE$(0)=\"A\"", "SCREEN 3",
+ "PRINT POINT(1,1)", "PRINT VPEEK(0)", "VPOKE 0,0", "PRINT VDP(1)", "VDP(1)=224", "PRINT BASE(0)", "PRINT STICK(0);STRIG(0);PDL(1);PAD(0)", "PRINT PLAY(0)", "PRINT CSRLIN;POS(0);LPOS(0)", "PRINT TIME",
+ "PRINT ERR;ERL", "PRINT INP(170)", "PRINT INSTR(\"AB\",\"B\")", "PRINT LEFT$(\"AB\",1)", "PRINT RIGHT$(\"AB\",1)", "PRINT MID$(\"AB\",1)", "A$=\"AB\":MID$(A$,1)=\"C\"", "PRINT STRING$(3,65)", "PRINT SPACE$(3)",
+ "PRINT STR$(1);VAL(\"1\")", "PRINT HEX$(9);OCT$(9);BIN$(9)", "PRINT ASC(\"A\");LEN(\"A\")", "PRINT TAB(3);SPC(3);1", "PRINT CINT(1);CSNG(1);CDBL(1);FIX(1);INT(1)", "PRINT RND(1)", "PRINT 1/0", "PRINT 5 MOD 3;5\\3",
+ "PRINT 2^3", "PRINT 1 AND 1", "PRINT \"A\"<\"B\"", "PRINT \"A\"+\"B\"", "PRINT A(1)", "B(1)=1", "LET A=1", "A%=1.5", "ON 1 GOTO 10", "ON 1 GOSUB 20", "ON ERROR GOTO 10", "ON KEY GOSUB 10", "KEY(1) ON", "ON STOP GOSUB 10", "STOP ON",
+ "ON STRIG GOSUB 10", "ON SPRITE GOSUB 10", "KEY 1,\"A\"", "KEY LIST", "TRON:RUN", "TROFF", "LIST 10-20", "LIST .", "SAVE", "LOAD", "CALL XYZ", "_XYZ", "DEFUSR=0", "DEFSTR S", "WHILE 1", "FOR I=1 TO 1 STEP 2:NEXT I", "NEXT", "RETURN",
+ "RESUME", "IF 0 THEN 1 ELSE A=1", "IF A$=\"\" THEN A=1", "IF 1 THEN 10", "WAIT 170,0", "WIDTH 40", "CLEAR 200,50000", "OPEN \"CAS:A\" FOR XX", "OPEN \"XXX:A\" AS #1", "OPEN \"A\" AS #1", "CLOSE #1", "MAXFILES=0", "PRINT LOC(1)", "PRINT LOF(1)", "PRINT FPOS(1)",
+ "PRINT DSKF(0)", "BLOAD \"A\"", "RUN \"A\"", "LOAD \"A\"", "PRINT CVS(\"AAAA\")", "PRINT CVD(\"AAAAAAAA\")", "PRINT MKS$(1)", "PRINT MKD$(1)", "RSET A$=\"A\"", "PUT #1", "CALL FORMAT", "FORMAT", "30", "5 B=1", "10 PRINT", "RUN 20", "RUN 99", "REM", "'X", "DATA 1", ":", "",
+ " 1", "?1", "PRINT 1:PRINT 2", "PRINT 1,", "PRINT 1;", "PRINT ;", "COLOR=(1,1,1)", "SET PAGE 0,0", "SCREEN 5:COPY(0,0)-(9,9)TO(9,9)", "SCREEN 8", "SCREEN 5:LINE(0,0)-(9,9),1,BF", "WIDTH 80", "GET DATE A$", "SET BEEP 1,1", "CALL MEMINI", "SPRITE ON", "INTERVAL OFF",
+ "KEY(1) STOP", "PRINT PEEK(-1)", "PRINT -2", "PRINT +2", "PRINT \"A\";", "PRINT FNA(1)", "DEF FNB(X)=X:PRINT FNB(1)", "CLOAD?", "NEW:LIST", "LLIST 10", "LPRINT", "LPRINT 1,2", "PLAY\"C\",\"E\"", "DIM C$(2):C$(1)=\"A\":PRINT C$(1)", "ERASE A", "PRINT PLAY(1)", "MOTOR OFF"]
+PROG = ["10 A=1:B=2", "20 REM", "30 PRINT A", "40 RETURN"]
+
+
+def run(machine):
+    td = tempfile.mkdtemp(prefix="hookset_")
+    state = os.path.basename(td)
+    out, tcl = os.path.join(td, "o"), os.path.join(td, "s.tcl")
+    with open(tcl, "w") as f:
+        f.write("set throttle off\nset ::n {" + " ".join(NAMES) + "}\nset ::l {}\n")
+        for ln in LINES:
+            b = " ".join(str(c) for c in (ln + "\r").encode())
+            f.write(f"lappend ::l {{{b}}}\n")
+        f.write("set ::p {}\n" + "".join(f"lappend ::p {{{' '.join(str(c) for c in (x + chr(13)).encode())}}}\n" for x in PROG))
+        f.write(f"set ::f [open {{{out}}} w]\n" + omsx_repl.key_proc() + """
+set ::on 0; array set ::c {}; set ::o {}
+set ::q {}; proc __h {n} { if {$::on} { lappend ::q $n } }
+proc __put {b} { set s {}; foreach c $b { append s [format %c $c] }; __key $s }
+set ::i 0
+proc __line {} {
+  if {$::i >= [llength $::l]} { close $::f; exit }
+  set ::q {}; set ::on 1
+  __put [lindex $::l $::i]; after time 1.2 __done }
+proc __done {} { set ::on 0; puts $::f "$::i $::q"; flush $::f; incr ::i; store_back }
+proc store_back {} { reload hookset_start {after time 0.2 __line} }
+proc __prog {k} { if {$k >= [llength $::p]} { savestate hookset_start; __line; return }; __put [lindex $::p $k]; after time 0.6 "__prog [expr {$k+1}]" }
+after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr a 5 }; __prog 0 }
+""".replace("hookset_start", state))
+    try:
+        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none", "-command", omsx_repl.RELOAD, "-script", tcl]),
+                       stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=150)
+    except subprocess.TimeoutExpired:
+        print(f"{machine}: stopped after 150 s, incomplete", file=sys.stderr)
+    e = open(os.path.join(td, "e")).read()
+    if e: print(machine, e[:300], file=sys.stderr)
+    r = {}
+    for ln in open(out) if os.path.exists(out) else ():
+        w = ln.split(); r[int(w[0])] = [x for x in w[1:] if x not in SKIP]
+    return r
+
+
+REFS = ("Philips_VG_8020", "Philips_NMS_8250", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT", "National_CF-3300")
+import json
+if __name__ == "__main__":
+    ms = sys.argv[2:]
+    with concurrent.futures.ThreadPoolExecutor(5) as ex: res = dict(zip(ms, ex.map(run, ms)))
+    for m in ms: print(m, len(res[m]), len(LINES)); json.dump({LINES[i]: v for i, v in res[m].items()}, open(os.path.join(sys.argv[1], m + ".json"), "w"))

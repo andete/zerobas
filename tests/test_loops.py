@@ -6,7 +6,8 @@
      and a seeded random set: how often the body runs, the variable afterwards, and the
      Overflow. The model is the measured behaviour (docs/keywords/FOR.md): a `%` loop cuts
      all three toward zero at the FOR and raises Overflow for what it cannot hold; the body
-     runs at least once; STEP 0 never ends; a single is rounded as it is stored.
+     runs at least once; STEP 0 never ends; a single is rounded at the FOR, and NEXT cuts it off
+     after six digits.
   A  `X op Y` with X and Y of every pair of types: the exact decimal answer to 14 digits.
 
 LOOPS_RANDOM sets the number of random cases of each kind (default 150).
@@ -30,6 +31,7 @@ GUARD = 12                      # a loop is stopped in its GUARD-th run
 OVERFLOW = 6
 SIZE = {"": 8, "#": 8, "!": 4, "%": 2}
 HALF_UP = {n: Context(prec=n, rounding=ROUND_HALF_UP) for n in (6, 14)}
+CUT = Context(prec=6, rounding=ROUND_DOWN)
 
 
 class Overflow(Exception):
@@ -66,7 +68,7 @@ def model(suffix, start, limit, step):
             runs += 1
             if runs == GUARD:
                 return runs, v, 0
-            v = stored(v + step, suffix)
+            v = CUT.plus(HALF_UP[14].plus(v + step)) if suffix == "!" else stored(v + step, suffix)
             if step > 0 and v > limit or step < 0 and v < limit:
                 return runs, v, 0
     except Overflow:

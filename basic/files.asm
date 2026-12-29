@@ -104,12 +104,12 @@ ex_lfiles:
 
 ; --- new_prog: clear the stored program (NEW) --------------------------------
 ; Empty program = a $0000 link word at the text base. Clobbers everything.
-; Every open file is closed first, but not file 0, from which LOAD reads. NEW and LOAD each call H.STKE once; the cold boot's early reset enters at
-; new_prog_quiet, where H.STKE is boot_main's.
-; Evidence: tools/pin_plan.py.
+; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
 new_prog:
                 call    fch_close_all
-                call    hrunc_stke          ; NEW (and LOAD's ASCII path)
+                call    new_prog_quiet
+                call    hrunc
+                jp      clear_vars
 new_prog_quiet:
                 xor     a
                 ld      h,a                 ; A = 0
@@ -117,6 +117,7 @@ new_prog_quiet:
                 ld      (OLDTXT),hl         ; NEW wipes the program -> no CONT resume
                 ld      (TRACEFLAG),a       ; NEW is the only thing that clears TRON
                 ld      (PTRFLG),a          ; no line addresses in an empty program
+                ld      (ONEFLG),a          ; and no error handler that runs
                 ; The base is TXTTAB as it stands: a program may have moved it
                 ; (`POKE &HF677,&HC0:POKE &HC000,0:NEW` puts the program at $C001).
                 ; The cold start seeds $8001.
@@ -141,10 +142,11 @@ hrunc:
                 push    hl
                 ld      hl,H_RUNC
                 jr      hook_call
-; NEW, a typed program line and RUN call both, H.RUNC first.
-; Evidence: evidence/hookorder_probe.out.
-hrunc_stke:
-                call    hrunc
+; err_clean -- an error: the pool of temporary strings is empty, for the message or the handler, as on the references; then fn_none.
+err_clean:
+                ld      hl,TEMPPOOL
+                ld      (TEMPPT),hl
+                jp      fn_none
 hstke:
                 push    hl
                 ld      hl,H_STKE
@@ -245,16 +247,6 @@ pnum_fit:
                 include "basic/strjoin.asm"
 CIRCLE_PART     defl    8
                 include "basic/circle.asm"
-; zf_string -- DE = the descriptor of the string in hand, for zb_frmevl. HL is kept.
-zf_string:
-                push    hl
-                ld      hl,(STRPTR)
-                ld      de,RVDESC           ; one cell for all constants, and STRINI's
-                rst     $20
-                call    z,str_hold          ; HL = its temporary
-                ex      de,hl
-                pop     hl
-                ret
                 ds      $6A0E - $, $00
 ms_namfil:                                  ; $6A0E
                 jp      file_name
@@ -267,6 +259,10 @@ ex_strig_stmt:
                 cp      5                   ; triggers 0..4
                 jp      nc,err_illegal       ; STRIG(5..255) -> ERR 5
                 add     a,ZTI_STRIG0
+                push    af
+                rst     $08
+                db      ')'
+                pop     af
                 call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
                 jp      trap_state_done     ; set_state, then the rest of the line
 vlf_found_int:
@@ -523,22 +519,17 @@ mem_boot:
 ; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
 ; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
 ; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
-; A constant gets a temporary of its own, as in the reference: the caller may make strings before it reads it.
 ; Clobbers A, BC, DE, IX.
 zb_frmevl:
                 call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
                 call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
                 rst     $28
-                jp      m,zf_int
-                ret     nz                  ; a float is already in DAC
-                call    zf_string
-                jr      zf_word
-zf_int:
+                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
+zf_int:                                     ; DAC := the integer DE; keeps A and HL
                 push    hl
                 ld      hl,0
                 ld      (DAC),hl
                 pop     hl
-zf_word:
                 ld      (DAC+2),de
                 ret
 ; fn_dskf -- DSKF(d)'s evaluator side. in: DE = the drive. out: DE = the free clusters, FACTYP 2.
@@ -877,7 +868,7 @@ fch_close_all:
 fcla_lp:
                 ld      a,(MAXF)
                 cp      b
-                jp      c,H_FINP            ; PTRFIL stays: a LOAD in ASCII stores a line and reads on
+                ret     c                   ; PTRFIL stays: a LOAD in ASCII stores a line and reads on
                 push    bc
                 ld      a,b
                 call    ms_blk
@@ -909,7 +900,8 @@ ex_new:
                 ; program survives. The check comes FIRST, before anything is cleared.
                 ; Evidence: evidence/newarg_before.out.
                 jp      nz,err_syntax
-                call    clear_vars
                 call    new_prog
-                jp      repl
+                ld      hl,(TXTTAB)         ; the run goes on at the end of the empty program, as on the references: CONT answers Ok
+                dec     hl
+                ret
 

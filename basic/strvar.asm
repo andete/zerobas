@@ -164,14 +164,3 @@ relink_from:
                 ld      (hl),d
                 ex      de,hl
                 jr      relink_from
-; trace_line is described where it is used: basic/program.asm.
-trace_line:
-                push    hl                  ; guard the token cursor
-                ld      a,'['
-                rst     $18
-                ld      hl,(CURLIN)
-                call    ln_div_entry
-                ld      a,']'
-                rst     $18
-                pop     hl
-                ret

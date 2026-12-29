@@ -101,9 +101,13 @@ clr_chk:                                    ; both arms: [new] stacked, HL = cur
                 pop     hl
                 ld      (HIMEM),hl
                 pop     hl
-                jr      clr_wipe
+                jr      clr_clea
 clr_done:                                   ; a bare CLEAR: nothing moved yet
                 call    cls_all
+clr_clea:
+                push    hl
+                call    H_CLEA
+                pop     hl
 clr_wipe:                                   ; HL = the text behind the statement
                 ; Every FOR and GOSUB ends and STKTOP may have moved, so the stack starts anew there. It goes first:
                 ; what is wiped below may be where it was.
@@ -113,8 +117,7 @@ clr_wipe:                                   ; HL = the text behind the statement
                 dec     hl
                 ld      sp,hl
                 push    de
-                call    hstke
-                call    clear_vars
+                call    clear_vars_2
                 call    fch_zero            ; the blocks may stand somewhere new: every mode 0, closed
                                             ; Evidence: evidence/clearmode_ref.out.
                 pop     hl

@@ -302,7 +302,9 @@ spr_assign:
     ENDIF
                 pop     de
                 pop     bc
-                ld      hl,(STRPTR)
+                push    de
+                call    fn_str
+                pop     de
                 ld      a,(hl)              ; the string's length: a longer one is cut
                 or      a
                 jr      z,spa_done

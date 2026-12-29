@@ -308,13 +308,7 @@ ms_xora:                                    ; $4AFF
 cl_red_str:
                 call    str_only            ; the right side must be one too
                 pop     hl
-                call    str_resolve         ; HL = the left descriptor, where it is now
-                ld      de,(STRPTR)
-                ; both are used up: the newer temporary goes first (only the stack entry
-                ; and the heap's edge move, the bytes stay)
-                call    str_release_top
-                ld      (STRPTR),hl
-                call    str_release_top
+                call    str_two
                 jp      str_cmp_bits        ; A = the actual relation bit; BC kept
 ; AND OR XOR EQV IMP MOD \, C = the id
 cl_red_int:
@@ -525,6 +519,17 @@ exc_open:
                 and     2+4                 ; the screens and the printer: out, or no mode at all
                 jp      z,pdf_badname
                 ld      (hl),e
+                ret
+; trace_line is described where it is used: basic/program.asm.
+trace_line:
+                push    hl                  ; guard the token cursor
+                ld      a,'['
+                rst     $18
+                ld      hl,(CURLIN)
+                call    ln_div_entry
+                ld      a,']'
+                rst     $18
+                pop     hl
                 ret
                 ds      $4C5F - $, $00
                 rst     $08                 ; SYNCHR
@@ -1012,6 +1017,7 @@ fre_done:
                 sbc     hl,de
                 jp      uhl_sng
 fre_pool:
+                call    fn_str
                 call    str_gc
                 ld      hl,(FRETOP)
                 ld      de,(STKTOP)

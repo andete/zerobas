@@ -134,5 +134,22 @@ SCREEN_PART     defl    4
 MCL_PART        defl    14
                 include "basic/mcl.asm"
     ENDIF
+; --- str_is_temp: CF iff HL is a temporary. Clobbers A, DE.
+str_is_temp:
+                ld      de,TEMPPOOL
+                rst     $20
+                ccf
+                ret     nc
+                ld      de,TEMPBASE
+                rst     $20
+                ret
+; str_two: two strings are used up, the newer temporary first. HL = the word that keeps the left one (str_hold), (STRPTR) = the right one
+; -> HL, DE = their descriptors; only the stack's entry and the heap's edge move, the bytes stay. Keeps BC.
+str_two:
+                call    str_resolve
+                ld      de,(STRPTR)
+                call    str_release_top
+                ld      (STRPTR),hl
+                jp      str_release_top
                 ds      $5EA4 - $, $00
 ptrget_ent:     jp      zb_ptrget           ; fixed address $5EA4

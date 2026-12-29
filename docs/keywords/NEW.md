@@ -27,7 +27,8 @@ No arguments, ever.
 - **The string-space size set by `CLEAR` stays**: after `CLEAR 500` and `NEW`,
   `FRE("")` still reads 500.
 - **Inside a running program `NEW` erases the program and stops**, with no
-  error. The rest of the line, and anything after it, never runs.
+  error. The rest of the line, and anything after it, never runs. `CONT` then
+  answers `Ok` and does nothing; after a `NEW` you type it is `Can't CONTINUE`.
 - **Anything after `NEW` is `Syntax error`** (error 2) — `NEW 1`, `NEW "A"` —
   and then **nothing is erased**.
 

@@ -30,8 +30,7 @@ ex_interval:                                    ; A = (HL)
 ; --- KEY(n) ON | OFF | STOP -------------------------------------------------------
 ; ex_key (basic/key.asm) comes here with HL on the `(`.
 ex_key_stmt:
-                call    inc_eval            ; DE = n; HL past the expression
-                call    get_byte_arg        ; A = E = n
+                call    eval_byte_arg       ; A = E = n; the bracket is the expression's: KEY(1)+1 ON is key 2
                 dec     a                   ; 1..10 -> slot 0..9; KEY(0) wraps to 255
                 cp      10
                 jp      nc,err_illegal       ; KEY(0) and KEY(11..255) -> ERR 5
@@ -55,8 +54,7 @@ ex_key_stmt:
                 ld      l,a                 ; FNKFLG..FNKFLG+9 on one page (guard below)
                 ld      (hl),c
 eks_flag:
-                pop     hl
-                ret
+                jp      tsd_next
     IF (high FNKFLG) != (high (FNKFLG+9))
                 db      EX_KEY_STMT_ASSUMES_FNKFLG_ON_ONE_PAGE
     ENDIF
@@ -71,8 +69,7 @@ tt_entry_paren:
                 add     a,low ZTRAP
                 ld      e,a
                 ld      d,high ZTRAP        ; DE = the entry pointer, kept to the end
-                rst     $08
-                db      ')'
+                ld      a,(hl)
 ; tt_onoff: A = the word at HL: ON, OFF or STOP -> A = the state (ZTS_ON, ZTS_OFF, ZTS_STOP), DE = the cursor behind it,
 ; HL = DE as it was. Anything else is a Syntax error. Clobbers B. STOP, SPRITE, INTERVAL and MOTOR come in here.
 tt_onoff:

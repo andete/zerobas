@@ -143,6 +143,7 @@ sav_list:
                 ld      e,2
                 call    file_open0
                 call    curlin_direct
+                call    H_LIST
                 call    list_all
                 xor     a
                 call    fch_do_close_ch

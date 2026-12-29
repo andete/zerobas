@@ -44,7 +44,7 @@ repl_ok:
                 ld      (FACTYP),a
     ELSE
                 ld      hl,prompt_text
-                call    print_as_str
+                call    print_string
     ENDIF
 repl_read:
                 call    H_MAIN              ; a line is about to be read -- also
@@ -86,19 +86,13 @@ repl_abort:
                 ld      (AUTFLG),a
                 jr      repl_read
 
-; --- print_as_str: print_string for a number's text and for the prompt: the type in hand is a string's then, as on the references.
+; --- print_string: the text at HL, up to its 0, as a string: a temporary while it is printed, as on the references, and the type
+; in hand is a string's then. Clobbers all.
 ; Evidence: evidence/statesweep_ref.out.
-print_as_str:
-                ld      a,3
-                ld      (FACTYP),a
-; --- print_string: CHPUT a 0-terminated string at (HL) --------------------
 print_string:
-                ld      a,(hl)
-                or      a
-                ret     z
-                rst     $18                 ; screen, printer or file; preserves HL
-                inc     hl
-                jr      print_string
+                call    str_text
+                call    str_is
+                jp      print_strval
 
 ; --- txt_mode: back to the last text mode if a graphics mode is up ------------
 ; Measured on both references (docs/spec-basic-screditor.md §7): the prompt after

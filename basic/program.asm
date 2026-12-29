@@ -123,7 +123,6 @@ run_reset:
                 ; RUN closes every open file first, as CLEAR, NEW, LOAD, DELETE, END and a typed line do;
                 ; RENUM does not (evidence/devcart_probe.py).
                 call    fch_close_all
-                call    hstke               ; RUN, once
                 call    clear_vars
                 xor     a
                 ld      (ONEFLG),a          ; not inside a handler at RUN start
@@ -156,6 +155,8 @@ go_stmt:
                 jp      exec_stmt
 rp_end:
                 call    H_PRGE
+                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
+                call    ms_crdonz
                 call    is_direct
                 jp      z,repl
                 ld      a,(ONEFLG)
@@ -317,9 +318,10 @@ ex_stop:
 trap_state_done:
                 push    de
                 call    set_state
+tsd_next:                                   ; [the cursor][the statement's return]: the line goes on, without H.NEWS, as on the references
                 pop     hl
-                ret                         ; continue the line (a bare `ret` would
-                                            ; swallow the rest of the line)
+                pop     bc
+                jp      es_typed
 ; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
 ; If a CONT resume point is live (recorded by cont_record at the last run stop,
 ; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
@@ -818,21 +820,6 @@ ex_troff:
                 xor     a
 tr_set:
                 ld      (TRACEFLAG),a
-                ret
-
-; --- a ,R program that loads a BASIC program ---------------------------------
-; Such a program is machine code that loads its BASIC program itself and sets the
-; published VARTAB to the program's end. ARYTAB would still sit at the old end, inside
-; the new program's text, so when it lies below VARTAB there are no variables and no
-; arrays. (On the VG-8020 the variables are unusable after such a move too, until the
-; RUN resets them.) The $6CF3 pin comes here too (it jumps to lh_back).
-lh_adopt:                                   ; HL = the statement cursor
-                push    hl
-                ld      hl,(ARYTAB)
-                ld      de,(VARTAB)
-                rst     $20
-                call    c,vars_empty
-                pop     hl
                 ret
 
 ; ===========================================================================
