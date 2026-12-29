@@ -38,12 +38,12 @@ ems_bad:
                 dec     hl
                 rst     $10
                 ret
-; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
-; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
-; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
-ms_clsall:
-                call    cls_all
-                jp      out_nofile          ; PTRFIL := 0, without H.FINP, as on the references
+; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
+; caller's return address, THEN the sentinel, then the loop, which returns at it)
+evnf_rel:
+                ld      b,CL_REL-1          ; a relational and tighter join
+                push    bc                  ; [sentinel]
+                jp      cl_opnd
 
                 ds      $521B - $, $00
                 rst     $10                 ; $521B: past the next character first (a disk ROM's FIELD)

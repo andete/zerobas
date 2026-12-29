@@ -352,33 +352,29 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-rp_end:
-                call    H_PRGE
-                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
-                call    ms_crdonz
-                call    is_direct
-                jp      z,repl
-                ld      a,(ONEFLG)
-                or      a
-                ld      a,21                ; No RESUME
-                jp      nz,raise_error
-                ld      hl,(SAVTXT)
-                call    cont_record
-                jp      repl
+; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
+; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
+; distinguishes the six operators. `ld e,d` slides the rhs high byte into E so
+; every leaf can name its operand as `e` in both passes.
+lg_apply:
+                ld      a,l
+                call    lg_go
+                ld      l,a
+                ld      a,h
+                ld      e,d
+                call    lg_go
+                ld      h,a
+                ex      de,hl               ; DE = result
+                ret
 
-; --- end_line_end: the run or the typed line is over ------------------------
-; From any depth: to the prompt, which takes the stack back.
-; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
-; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
-; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
-; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
-; program that no longer exists. Sited immediately above `end_line_end` so the stop
-; is a fall-through.
-; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
-                                            ; (ex_new and the end_line_end it falls
-                                            ; into live in basic/files.asm in the
-                                            ; shipping build)
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
                 ld      a,(TTYPOS)
@@ -412,35 +408,31 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-lg_imp:         cpl
-                or      e                   ; IMP = (NOT a) OR b
-                ret
+; exec_stmt's: a STOP or CTRL-STOP was pressed
+es_bl:
+                call    es_latch            ; basic/keytrap.asm
+                jp      es_next             ; no trap test at this boundary
 
-hook_jp:        jp      (hl)
-; arl_getbyte -- the next byte of the file in use, whose block it is, on
-; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
-arl_getbyte:
-                ld      hl,(PTRFIL)
-arl_file:                                   ; HL = the block
-; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                call    din_inds
-                ei                          ; a hook is a CALLF
+; --- fn_int: INT(x) -> floor toward -infinity, same FACTYP as x ---
+; fp_trunc truncates toward 0; if a fraction was dropped and x was negative, one
+; more subtraction of 1 makes it a floor.
+fn_int:
+                call    num_only
+                ret     m                   ; already int: INT(x)=x
+                ld      a,(DAC)
+                push    af                  ; [the sign]
+                call    fix_real            ; CF set iff a fraction was dropped
+                pop     bc
+                ret     nc
+                bit     7,b
+                ret     z                   ; positive: truncate == floor already
+                ld      a,(FACTYP)          ; negative and a fraction dropped: one less
+                push    af
+                call    math_steps
+                db      M_SUB+K_ONE,0
+                pop     af
+                ld      (FACTYP),a          ; six digits hold a single's floor: nothing to round
                 ret
-
-; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
-inp_end:
-                call    isflio              ; its hook once more, as on the references
-                push    hl
-                ld      a,(de)
-                or      a
-                ld      hl,msg_extra        ; `?Extra ignored`
-                call    nz,print_string
-                pop     hl
-                jp      H_FINP
 
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
@@ -459,37 +451,17 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-ex_lfiles:
-                ld      bc,err_illegal
-                push    bc
-                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
-                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
-                jp      H_FILE
-; ===========================================================================
-; Sequential file channel. Verbs:
-;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
-;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
-;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
-;   LINE INPUT #n, A$                  read one line (to CR) into a string var
-;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
-;                                      string variables
-;   PRINT #n, <items>                  write PRINT-formatted items to the file
-;   CLOSE [#n]                         close the channel
-; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
-; sends to the file PTRFIL names. Every disk channel's
-; bytes live in disk.rom (its FCB, one row per channel).
-;
-; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
-; read+write model from the public MSX-BASIC language reference and the black-box
-; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
-; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
-;
-; Divergences (own design, quarantined; documented in PROVENANCE.md):
-;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
-;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
-;     267 B of FRE(0) a channel, the reference's figure
-;     (evidence/fcbs12_chancost.out).
-;   * a value longer than STRMAX is truncated (the string layer's own limit).
+evh_done:
+                pop     bc                  ; the operand is done: back to who asked for it
+                jr      eva_value
+ev_f_attr:
+                call    attr_hook
+eva_value:
+                push    hl
+usr_ret:
+                call    usr_value
+                pop     hl                  ; the text
+                ret
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -500,53 +472,51 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
-; Reached from expr.asm's function dispatch (HL on the word). No SCREEN-mode precheck
-; (works in any mode). Off-screen -> -1. POINT is read-only: it resolves STEP
-; against the last point but does not move it. Returns DE = value with FACTYP int.
-ev_f_point:
-                inc     hl                  ; past the POINT token
-                push    af                  ; five words as the references hold: FRE(0) in a coordinate counts the stack
-                push    af
-                push    af
-                push    af
-                push    af
-                call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
-                pop     af
-                pop     af
-                pop     af
-                pop     af
-                pop     af
-                push    hl                  ; save the advanced cursor across the call
-                call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
-                jr      nc,pt_offscreen     ; leave GXPOS / GYPOS and GRPAC alone, as both references do
-                call    $0111               ; MAPXYC
-                call    $011D               ; READC
-                ld      e,a
-                ld      d,0
-                jr      pt_return
-pt_offscreen:
-                ld      de,$FFFF            ; off-screen POINT -> -1 (signed int16)
-pt_return:
-                ld      a,2
-                ld      (FACTYP),a          ; result is an int16
-                pop     hl                  ; HL = advanced cursor
-                ret
+; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
+inp_console:
+                push    hl
+                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
+                pop     hl
+                call    inp_prompt
+                push    hl
+                call    inp_question
+                ex      de,hl               ; DE = the comma in front of the line
+                pop     hl
+                jr      z,inp_blank
+                xor     a
+                jp      rdi_start
+; inp_more -- the typed line is used up (data_item): `?? ` and another one.
+inp_more:
+                ld      a,'?'
+                rst     $18
+                call    inp_question
+                jp      nz,di_item
+                pop     hl                  ; data_item's return
+                pop     hl                  ; the target
+                pop     hl                  ; the text cursor
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
 
-; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
-tap_ins:
-                call    tap_in
-                ld      (hl),a
-                inc     hl
-                djnz    tap_ins
+; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
+; str_copy_n: only its first C bytes, C not 0.
+str_copy:
+                ld      a,(hl)
+                or      a
+                ret     z
+                ld      c,a
+str_copy_n:
+                ld      b,0
+                call    pu_deref_body
+                ldir
                 ret
 
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      ex_play             ; basic/mcl.asm
-    IF NOT DEFINED MSX2_BASIC
-                jp      ex_play             ; $73E8, past the hook's call: Buck Rogers and Congo Bongo
-    ENDIF
+                jp      ex_play             ; $73E8, past the hook's call: some tapes and cartridges
+                                            ; Evidence: evidence/cartentry_probe.out.
 
 
 ; cl_leaf -- the evaluator's leaf for each operator on integers alone, by id (token - GT_TOKEN, 8..14), read only by

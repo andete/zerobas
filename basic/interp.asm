@@ -24,9 +24,10 @@ init:
                 ; Evidence: evidence/cartentry_probe.out.
                 ds      $401B - $, $00
                 ret
-                ; $401C: a disk that starts by itself reads this byte of the BASIC ROM and does not start when it
-                ; is below $90. A `call` ($CD) satisfies it.
-                ; Evidence: evidence/byte401c.out.
+                ; $401C: WAIT, HL at its text; a cartridge calls it. A disk that starts by itself reads this byte of
+                ; the BASIC ROM and does not start when it is below $90; a `jp` ($C3) satisfies it.
+                ; Evidence: evidence/cartentry_probe.out, evidence/byte401c.out.
+                jp      ex_wait
                 ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
                 ; runs, and the scan runs on a stack under STKTOP, below the RAM a disk
                 ; ROM claims. `init` never returns, so dropping the boot stack loses
@@ -95,15 +96,16 @@ init_usr:
                 ; Evidence: MSX2 Technical Handbook ch. 2; measured on the VG-8020.
                 ; zerobas's raise_error takes A: zb_error (basic/files.asm) moves it.
                 ; Evidence: evidence/AE_fbkill_err.out.
-; exec_stmt's: a STOP or CTRL-STOP was pressed
-es_bl:
-                call    es_latch            ; basic/keytrap.asm
-                jp      es_next             ; no trap test at this boundary
+; --- eval_any: eval for a caller that takes either type ---------------------
+; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
+eval_any:
+                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    16
-                include "basic/mcl.asm"
+SCREEN_PART     defl    5
+                include "basic/screenmsx1.asm"
     ENDIF
                 ds      $406F - $, $00
 error_ent:      jp      zb_error            ; $406F
@@ -132,10 +134,10 @@ pch_grp:
                 jp      $008D               ; GRPPRT
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    5
+MCL_PART        defl    31
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    38
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ENDIF
                 ds      $409B - $, $00
@@ -331,15 +333,20 @@ is_direct:
                 ret
                 include "basic/tapehead.asm"
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
-lg_and:         and     e
-                ret
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers everything.
+; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
+new_prog:
+                call    new_prog_quiet
+                call    hrunc
+                jp      clear_vars
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    9
+MCL_PART        defl    34
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    5
+MCL_PART        defl    39
                 include "basic/mcl.asm"
     ENDIF
                 ds      $4173 - $, $00
@@ -531,88 +538,118 @@ elt_str:
                 ret
 ; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
 ; program's end) set; every line's link is rebuilt.
-; --- ex_dim: DIM statement. HL enters on the DIM token. ---------------------
-; For each comma-separated NAME[(b0[,b1...])]: parse the name (a `$` string name
-; is live: docs/spec-basic-arrays-slice3-strings.md §5.2), then the bound
-; list via ary_parse_call (a DIM bound list has the same shape as a subscript
-; list), which also makes the array. Loops on ','.
-; An item with no `(` is accepted and ignored: it creates nothing, so
-; `DIM A:DIM A(2)` reports no Redimensioned array (as both references;
-; docs/spec-basic-dimbare.md). Only
-; the missing bound list is tolerated: `DIM A,`, a bare `DIM`, `DIM 1` and
-; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
+ex_lfiles:
+                ld      bc,err_illegal
+                push    bc
+                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
+                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
+                jp      H_FILE
+; ===========================================================================
+; Sequential file channel. Verbs:
+;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
+;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
+;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
+;   LINE INPUT #n, A$                  read one line (to CR) into a string var
+;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
+;                                      string variables
+;   PRINT #n, <items>                  write PRINT-formatted items to the file
+;   CLOSE [#n]                         close the channel
+; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
+; sends to the file PTRFIL names. Every disk channel's
+; bytes live in disk.rom (its FCB, one row per channel).
 ;
-ex_dim:
-                call    req_letter          ; a name, or Syntax error
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type
-                jr      nz,ed_next          ; no bound list: nothing is made
-                ld      a,(FACTYP)
-                ld      d,a
-                ld      e,$EF               ; op = DIM, the value DIMFLG has on the references
-                push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
-                call    ary_parse_call
-                pop     de
-ed_next:                                    ; also behind a name with no bound list
-                call    skip_comma
-                jr      z,ex_dim
-                ret
+; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
+; read+write model from the public MSX-BASIC language reference and the black-box
+; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
+; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
+;
+; Divergences (own design, quarantined; documented in PROVENANCE.md):
+;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
+;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
+;     267 B of FRE(0) a channel, the reference's figure
+;     (evidence/fcbs12_chancost.out).
+;   * a value longer than STRMAX is truncated (the string layer's own limit).
 
-; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
-; a constant may hold a 0. relink_from: only from the line at HL on.
-relink:
-                ld      hl,(TXTTAB)
-                call    relink_from
-                jp      vars_reset
+din_len:
+                ld      bc,din_out
+                push    bc                  ; where the handler returns
+                cp      6
+                jr      z,din_lof
+                jr      nc,din_loc
+                call    H_EOF
+                ret                         ; unclaimed: to din_out
+din_lof:
+                call    H_LOF
+                ret
+din_loc:
+                call    H_LOC
+                ret
 
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
-ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
-                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
-                                            ; 256..: ERR 5); E = N.
-                                            ; ON 0 is a valid no-branch (falls through).
-                ld      a,(hl)
-                ld      d,a
-                cp      GOTO_TOKEN
-                jr      z,eon_list
-                cp      GOSUB_TOKEN
-                jp      nz,err_syntax
-; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
-; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
-eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
-                dec     e
-                jr      z,eon_jump
-                rst     $10
-                call    is_lref
-                ret     nz
-                call    lref_bc
-                call    skip_comma
-                ret     nz
-                dec     hl
-                jr      eon_list
-eon_jump:
-                ld      a,d
-                jp      es_word
+; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
+exc_tape:
+                ld      a,b
+                cp      8
+                jp      z,cas_get           ; the next byte
+                cp      6
+                jp      z,ext_write
+                cp      14
+                jp      z,ext_eof2
+                cp      2
+                jp      z,ext_close
+                jp      err_illegal         ; LOC, LOF, FPOS
 
-; --- BEEP: the BIOS's BEEP, which stops the music and resets the PSG and PLAY's settings (GICINI), as on the
-; references. On MSX2 it sounds what SET BEEP chose.
-; Evidence: evidence/soundreset_probe.out.
-ex_beep:
-                push    hl
-                call    BEEP
-                pop     hl
+; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
+fn_fpos:
+                add     a,a
+                call    H_SAVD
+                call    get_byte2
+                ld      a,d
+                or      e
+                call    nz,fch_check        ; 5 / 52
+                ld      a,e
+                call    ms_blk              ; HL = the block, Z = closed
+                jr      z,fps_hook
+                ld      c,2                 ; ext_fn asks 18 - C
+                call    ext_fn
+fps_hook:
+                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
+                call    set_factyp2
+                call    H_FPOS
+                ld      a,51                ; Internal error
+                jp      raise_error
+
+; --- sub_first ---------------------------------------------------------------
+; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
+; Evidence: probes/bios/biosl/b5sound.asm.
+sub_first:
+                ld      a,1                 ; key scan on from here
+                ld      (SCNCNT),a
+                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
+                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
+                                            ; boot has scanned by then; ours scans from
+                                            ; here; docs/bios/INITIO.md case XI 1)
+                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
+                out     ($A0),a             ; cartridge starts; its GICINI does not write
+                out     ($A1),a             ; R11, so it is set once, at boot. Register
+                                            ; and value are both 11. No PSG writer runs
+                                            ; from the interrupt yet.
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    11
-                include "basic/circle.asm"
-MCL_PART        defl    13
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    24
-                include "basic/mcl.asm"
-    ENDIF
+dskf_hook:
+                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      err_illegal          ; no disk ROM -> Illegal function call
+                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
+                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
+
+ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
+                call    ms_get
+                ld      (PTRFIL),hl
+                ret
+
                 ds      $42B2 - $, $00
 ; MS-BASIC's tokeniser, for a disk ROM that loads a program saved as text. In: HL = the text, 0-terminated. Out: KBUF, HL = the
 ; byte before it, DE = the line's last zero, BC = the line's length in a program: link, number, tokens and one zero; A = 0, Z, NC.

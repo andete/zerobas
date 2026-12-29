@@ -99,18 +99,12 @@ parse_lineno:
                 include "basic/linerefs.asm"
 
                 include "basic/read.asm"
-; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
-ex_interval:                                    ; A = (HL)
-                call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
-                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
-                jp      trap_state_done     ; set_state, then the rest of the line
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    36
+MCL_PART        defl    7
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    51
+MCL_PART        defl    22
                 include "basic/mcl.asm"
     ENDIF
 ; var_name_key's first instructions, for the room behind the pin
@@ -188,8 +182,10 @@ msc0_back:                                  ; where ms_close_a's work ends, for 
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    49
+MCL_PART        defl    17
                 include "basic/mcl.asm"
+CIRCLE_PART     defl    9
+                include "basic/circle.asm"
     ELSE
 MCL_PART        defl    28
                 include "basic/mcl.asm"
@@ -202,40 +198,16 @@ chrgtr_ent:     jp      chrgtr              ; $4666
 ; as the references do (evidence/progflow_probe.out: PTRGET comes first in LET, FOR, READ, SWAP, MID$). Its address stays
 ; good until the store: working out a value makes no variable, and an array it makes goes behind the others.
 
-; --- fn_int: INT(x) -> floor toward -infinity, same FACTYP as x ---
-; fp_trunc truncates toward 0; if a fraction was dropped and x was negative, one
-; more subtraction of 1 makes it a floor.
-fn_int:
-                call    num_only
-                ret     m                   ; already int: INT(x)=x
-                ld      a,(DAC)
-                push    af                  ; [the sign]
-                call    fix_real            ; CF set iff a fraction was dropped
-                pop     bc
-                ret     nc
-                bit     7,b
-                ret     z                   ; positive: truncate == floor already
-                ld      a,(FACTYP)          ; negative and a fraction dropped: one less
-                push    af
-                call    math_steps
-                db      M_SUB+K_ONE,0
-                pop     af
-                ld      (FACTYP),a          ; six digits hold a single's floor: nothing to round
-                ret
-
-; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
-; str_copy_n: only its first C bytes, C not 0.
-str_copy:
-                ld      a,(hl)
-                or      a
-                ret     z
-                ld      c,a
-str_copy_n:
-                ld      b,0
-                call    pu_deref_body
-                ldir
-                ret
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+MCL_PART        defl    29
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    2
+                include "basic/mcl.asm"
+    ENDIF
 ; --- str_target_parse: ptr_named for a string target; any other is Type mismatch.
 str_target_parse:
                 call    ptr_named
@@ -273,35 +245,41 @@ trap_init:
 ; $4756, MS-BASIC's "a number 0..32767" (a disk ROM's OPEN ,LEN=)
 KEY_PART        defl    1
                 include "basic/key.asm"
-; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
-fch_use:
-                ld      a,e
-                call    ms_blkptr
-                jp      z,err_notopen_raise
-                jp      H_SETF              ; A = the mode, HL = the block
+; --- ex_dim: DIM statement. HL enters on the DIM token. ---------------------
+; For each comma-separated NAME[(b0[,b1...])]: parse the name (a `$` string name
+; is live: docs/spec-basic-arrays-slice3-strings.md §5.2), then the bound
+; list via ary_parse_call (a DIM bound list has the same shape as a subscript
+; list), which also makes the array. Loops on ','.
+; An item with no `(` is accepted and ignored: it creates nothing, so
+; `DIM A:DIM A(2)` reports no Redimensioned array (as both references;
+; docs/spec-basic-dimbare.md). Only
+; the missing bound list is tolerated: `DIM A,`, a bare `DIM`, `DIM 1` and
+; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
+;
+ex_dim:
+                call    req_letter          ; a name, or Syntax error
+                call    vnk_paren           ; BC = the name, (FACTYP) = its type
+                jr      nz,ed_next          ; no bound list: nothing is made
+                ld      a,(FACTYP)
+                ld      d,a
+                ld      e,$EF               ; op = DIM, the value DIMFLG has on the references
+                push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
+                call    ary_parse_call
+                pop     de
+ed_next:                                    ; also behind a name with no bound list
+                call    skip_comma
+                jr      z,ex_dim
+                ret
 
-; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
-; If a CONT resume point is live (recorded by cont_record at the last run stop,
-; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
-; go on at OLDTXT. Otherwise report "Can't CONTINUE".
-; Reached as a direct-mode statement from the REPL.
-; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
-; re-resumes the
-; same point, and after a run that has finished that point is the $0000 end
-; marker, so it resumes past the end, runs nothing and returns silently to Ok.
-ex_cont:
-                ld      hl,(OLDTXT)
-                ld      a,h
-                or      l
-                jr      z,ex_cont_no        ; nothing to continue
-                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
-                ; line, as the VG-8020 does.
-                ld      de,(OLDLIN)
-                ld      (CURLIN),de
-                jp      go_stmt
-ex_cont_no:
-                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
-                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
+; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
+; from Ctrl-C and Ctrl-STOP.
+inp_question:
+                call    inp_qinlin          ; basic/basicrom.asm
+                push    hl
+                rst     $10
+                or      a
+                pop     hl
+                ret
 
                 ds      $4756 - $, $00
                 jp      ms_posint

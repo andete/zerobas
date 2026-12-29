@@ -474,16 +474,16 @@ flt_neg:
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    4
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    15
+CIRCLE_PART     defl    2
+                include "basic/circle.asm"
+MCL_PART        defl    11
                 include "basic/mcl.asm"
-MCL_PART        defl    2
+MCL_PART        defl    25
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    50
+MCL_PART        defl    20
                 include "basic/mcl.asm"
-MCL_PART        defl    41
+MCL_PART        defl    33
                 include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
@@ -575,8 +575,11 @@ ex_wait:
                                             ; Evidence: evidence/t6enum_b9.out.
                 ld      d,e                 ; D = mask
                 ld      e,0                 ; E = xor, defaulted
-                call    skip_comma
-                jr      nz,wt_go            ; two-argument form
+                dec     hl
+                rst     $10
+                jr      z,wt_go             ; two-argument form
+                rst     $08                 ; else a comma, checked before the wait
+                db      ','
                 push    de                  ; guard mask+default across the eval
                 call    eval_byte_arg   ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
                 ld      a,e
@@ -626,16 +629,18 @@ ms_strini:
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    46
+SCREEN_PART     defl    4
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    19
                 include "basic/mcl.asm"
-MCL_PART        defl    7
-                include "basic/mcl.asm"
-MCL_PART        defl    37
+MCL_PART        defl    51
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    9
+MCL_PART        defl    41
                 include "basic/mcl.asm"
-MCL_PART        defl    6
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+MCL_PART        defl    18
                 include "basic/mcl.asm"
     ENDIF
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
@@ -754,14 +759,14 @@ ems_end:
 ; The body is basic/pubent-math.inc's; 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    18
+MCL_PART        defl    44
                 include "basic/mcl.asm"
-MCL_PART        defl    22
-                include "basic/mcl.asm"
-MCL_PART        defl    35
+MCL_PART        defl    5
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    2
+MCL_PART        defl    14
+                include "basic/mcl.asm"
+MCL_PART        defl    52
                 include "basic/mcl.asm"
     ENDIF
                 ds      $3042 - $, $00

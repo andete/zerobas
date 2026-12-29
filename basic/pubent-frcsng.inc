@@ -10,14 +10,14 @@
 ; integer in DAC is MS-BASIC's shape (the value at DAC+2), a float the whole DAC; out: DAC the single, VALTYP 4.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    39
-                include "basic/mcl.asm"
-SCREEN_PART     defl    5
-                include "basic/screenmsx1.asm"
-    ELSE
-MCL_PART        defl    23
-                include "basic/mcl.asm"
 MCL_PART        defl    35
+                include "basic/mcl.asm"
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+MCL_PART        defl    16
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2FB2 - $, $00

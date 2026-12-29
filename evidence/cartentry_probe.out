@@ -5,6 +5,19 @@
 FE00000000000000 ->FE00000000000000
 40E0010F88E7F3C0 ->40E0010F88E7F3C0
 01FFFFFFFFFFFFC0 ->01FFFFFFFFFFFFC0
+== $401C: the WAIT statement. In: HL = its text
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+170,255 -> BC 170 DE FF00 HL + 7
+170,255,0 -> BC 170 DE FF00 HL + 9
+170,3,1: -> BC 170 DE 301 HL + 7
+170,255) ERR 2
+170 ERR 2
+170, ERR 24
+170,255 X ERR 2
+: ERR 24
+A$,1 ERR 13
+170,256 ERR 5
+) ERR 2
 == $5F5D: a variable's place, not made. In: HL = the name
 -- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
 E%      HL + 2  made 0  type 2  DE -> 5  0
@@ -53,6 +66,14 @@ HL = NULBUF-18969
 MEMSIZ - STKTOP 300
 HIMEM - MEMSIZ 803
 FILTAB CA00
+== $73E5: the PLAY statement. In: HL = its text
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+ 0  0  0
+-1 -1 -1  HL + 17
+== $73E8: the PLAY statement, behind its hook
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+ 0  0  0
+-1 -1 -1  HL + 17
 == $7E6B: MAXFILES's layout, A = 0
 -- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
 SP = STKTOP-2

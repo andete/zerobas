@@ -93,8 +93,8 @@ PINS = [
     Pin(0x3042, 3, "jp", "ms_todbl", "D-IFACEVALID DAC to double (zero DAC+4..7, VALTYP 8): jp ms_todbl"),
     Pin(0x325C, 3, "jp", "ms_smul", "D-IFACEVALID DAC single x BC:DE single -> double: jp ms_smul"),
     Pin(0x3297, 2, bytes([0xE1, 0xC9]), None, "D-BASICINT pop hl / ret"),
-    # $401C: a byte a self-starting disk reads and wants at $90 or more (evidence/byte401c.out).
-    Pin(0x401C, 1, bytes.fromhex("CD"), None, "a disk's check of the BASIC ROM: any byte from $90 up (call clear_vars)"),
+    # $401C: WAIT's statement; a self-starting disk also reads this byte and wants $90 or more (evidence/byte401c.out).
+    Pin(0x401C, 3, "jp", "ex_wait", "WAIT, HL = its text: jp ex_wait"),
     # What cartridges with a compiled BASIC program call (docs/game-internal-addresses.md).
     Pin(0x401B, 1, bytes.fromhex("C9"), None, "D-CARTCOLL $401B: ret, every register kept"),
     Pin(0x5F5D, 3, "call", "req_letter", "D-CARTCOLL a variable's place, not made: call req_letter ..."),

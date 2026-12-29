@@ -58,6 +58,22 @@ NAMES = """10 ON ERROR GOTO 900:E%=5:HS%=7:AB!=2:P#=3:A$="X"
 110 DATA "E%","HS%","HS%)","E %","AB!","P#","A$","NEW%","ZZ","P%","P%(1)","N$","5","*"
 900 LPRINT T$;TAB(8);"error";ERR:RESUME 20
 """
+# WAIT's statement, HL at its text: with a bit that comes at once, and with what is wrong behind it
+WAITS = HEAD + """10 ON ERROR GOTO 900
+20 READ A$:IF A$="*" THEN END
+30 FOR I=0 TO 7:POKE &HC8F0+I,0:NEXT:POKE &HC8F6,&HD0:POKE &HC8F7,&HCA
+40 FOR I=1 TO LEN(A$):POKE &HCACF+I,ASC(MID$(A$,I,1)):NEXT:POKE &HCAD0+LEN(A$),0:X=USR(0)
+50 LPRINT A$;" -> BC";PEEK(&HC8E2)+256*PEEK(&HC8E3);"DE ";HEX$(PEEK(&HC8E4)+256!*PEEK(&HC8E5));" HL +";PEEK(&HC8E6)-&HD0:GOTO 20
+90 DATA @CODE@
+100 DATA "170,255","170,255,0","170,3,1:","170,255)","170","170,","170,255 X",":","A$,1","170,256",")","*"
+900 LPRINT A$;" ERR";ERR:RESUME 20
+"""
+# PLAY's statement: the queues before and after, and how far HL went
+PLAYS = HEAD + """10 FOR I=0 TO 7:POKE &HC8F0+I,0:NEXT:POKE &HC8F6,&HD0:POKE &HC8F7,&HCA
+20 A$=CHR$(34)+"T32L1C"+CHR$(34)+","+CHR$(34)+"T32L1E"+CHR$(34):FOR I=1 TO LEN(A$):POKE &HCACF+I,ASC(MID$(A$,I,1)):NEXT:POKE &HCAD0+LEN(A$),0
+30 LPRINT PLAY(0);PLAY(1);PLAY(2):X=USR(0):LPRINT PLAY(0);PLAY(1);PLAY(2);" HL +";PEEK(&HC8E6)-&HD0:END
+90 DATA @CODE@
+"""
 # RUN's clearing: the program is run on at NEWSTT, and line 200 shows what was copied right behind the call
 CLEAR = HEAD + """10 A=5:B$="ABC"+CHR$(65):DIM C(9):GOSUB 20
 20 FOR I=0 TO 7:POKE &HC8F0+I,&H55:NEXT:@BEFORE@:X=USR(0)
@@ -85,11 +101,14 @@ MANY = """1 IF PEEK(&HC8DF)=1 THEN 200
 """
 CASES = {
     "$401B: what the registers are after it": KEPT.replace("@CODE@", code(0x401B, BACK)),
+    "$401C: the WAIT statement. In: HL = its text": WAITS.replace("@CODE@", code(0x401C, BACK)),
     "$5F5D: a variable's place, not made. In: HL = the name": HEAD.replace("MAXFILES=2:", "") + NAMES.replace("@CODE@", code(0x5F5D, BACK)),
     "$629A: clear as RUN does": CLEAR.replace("@CODE@", code(0x629A, RERUN)).replace("@BEFORE@", "Y=1").replace("@AFTER@", "END"),
     "$629A: with the files' table somewhere else": CLEAR.replace("@CODE@", code(0x629A, RERUN)).replace(
         "@BEFORE@", "POKE &HF860,0:POKE &HF861,&HCA:POKE &HF862,&H19:POKE &HF863,&HCA:FOR I=0 TO 5 STEP 2:POKE &HCA00+I,&H10:POKE &HCA01+I,&HCA:NEXT:POKE &HCA10,0").replace(
         "@AFTER@", "LPRINT \"FILTAB \";HEX$(FNW(&H90)):END"),
+    "$73E5: the PLAY statement. In: HL = its text": PLAYS.replace("@CODE@", code(0x73E5, BACK)),
+    "$73E8: the PLAY statement, behind its hook": PLAYS.replace("@CODE@", code(0x73E8, BACK)),
     "$7E6B: MAXFILES's layout, A = 0": CLEAR.replace("@CODE@", code(0x7E6B, RERUN)).replace("@BEFORE@", "POKE &HC8F1,0").replace("@AFTER@", "END"),
     "$7E6B: MAXFILES's layout, A = 3": CLEAR.replace("@CODE@", code(0x7E6B, RERUN)).replace("@BEFORE@", "POKE &HC8F1,3").replace("@AFTER@", "END"),
     "$7E6B: A = 208: one block and one word in the files' table": MANY.replace("@CODE@", code(0x7E6B, RERUN)),
