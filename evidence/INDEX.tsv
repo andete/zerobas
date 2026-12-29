@@ -4300,8 +4300,8 @@ evidence/romsize_report.md	29c455086e15				n/a
 evidence/rowrite.asm	c8fef5d8f938				n/a	
 evidence/runcells_probe.out	542fe306ecca	evidence/runcells_probe.py			stated	file
 evidence/runcells_probe.py	542fe306ecca				n/a	
-evidence/runclayout_probe.out		evidence/runclayout_probe.py	--record		stated	file
-evidence/runclayout_probe.py					n/a	
+evidence/runclayout_probe.out	0ab7953d39c0	evidence/runclayout_probe.py	--record		stated	file
+evidence/runclayout_probe.py	0ab7953d39c0				n/a	
 evidence/runclose_run.out	4dbb6dfb6fed				unknown	
 evidence/runsq_triage.out	9cef66baa1e9	runsq_triage.py			inferred	cite:todo/done/D-TAPELOAD.md
 evidence/s10b_ship_measure.out	c6d03ec815a6	scratchpad/s10b_stopwatch.py			stated	file

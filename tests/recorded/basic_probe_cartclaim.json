@@ -4,43 +4,7 @@
   "National_CF-3300":[
    {
     "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
-    ],
-    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"df4c581062c04170524001b1c86320258747ef9ade39e3346dd35da072d81f0d"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     " Ok                                      RUN                                     [DE77 8000 8001 0 DC5F  1274 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
-    ],
-    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"cf50c1ad7ec7bdfcf777051f7f210a0ad3f7c72dafbe58c3d670ed25f3072af7"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     " Ok                                      RUN                                     [DE67 8000 8001 0 DC4F  1274 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
-    ],
-    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"aa0304e62bdc4bacf8eb3233fbfa270dc124120ffe34e199e69fd302a4a29dec"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     " Ok                                      RUN                                     [DE77 8040 8041 0 DC5F  2040 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
-    ],
-    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"4431675a29604e5eadf308a9594b6ba6d74ee878b203c20e645f5e4aecd05eb8"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     " Ok                                      RUN                                     [DE67 8040 8041 0 DC4F  2040 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
+     ["direct",["NEW","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"6d91701d012551f3d40479e45131f8473ce32522fe2c4cc94dabc61ab3fe6a0b"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
     "result":[
@@ -49,7 +13,7 @@
    },
    {
     "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
+     ["direct",["NEW","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"4cfb9c4195964bb442225e771367f1b8169a3191f8432ea652f586941a91cdb3"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
     "result":[
@@ -58,7 +22,7 @@
    },
    {
     "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
+     ["direct",["NEW","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"6a535222cfe25f4cab685427900933b2131ac950618135b0195185278d4f7cd4"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
     "result":[
@@ -67,72 +31,18 @@
    },
    {
     "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
+     ["direct",["NEW","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"962304274b235e06a8edbcc56e813c3c27ec4389d2ba2f84dd561fe82ea7c75e"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
     "result":[
      " Ok                                      RUN                                     [DE67 8040 8041 0 DC4F  2040 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run    "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
-    ],
-    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"d23b70f989270ebbbe26c591d9df36e6fd0e7a45d99b013a356f1edcb112949d"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     "        ~B~B~B    T (D      4R      8T   (| 8T     |    ~BB~BB~ @~H<(~                  (D < $L ( \\ l P | |D|D|  p      ~   \"D   |(((N                                                                                           B$  $B  |  (D            TT  0                 PPP     PP P PP  x p(       @   @ @   `   @       @@@   @     @   p p                  @   x         ``      @  p     p  `      p   `   p  0  p  0P             0@    p         p  p  p p  x  `                @ 0` `0           `0 0`  p       p  h  p  P       HHpHH  0H   H0  PHHHP                  p     p         p     p 8     `                                 p     p         p     h         p  p  p               p     PP            P P      p        @   p@@@@@p  P p p  p     p  P              @         p x x           p   p   h   h   p   p  (        h  h p          `   p   0    `@@HP`PH `     p                   p   p           h  h            x     @@ @@H0       h      P        P "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
-    ],
-    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"9c46cbd7ae6b0a1d957e6592f8b598b474527884eb7e54561a2362f19ec3afd4"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     "        ~B~B~B    T (D      4R      8T   (| 8T     |    ~BB~BB~ @~H<(~                  (D < $L ( \\ l P | |D|D|  p      ~   \"D   |(((N                                                                                           B$  $B  |  (D            TT  0                 PPP     PP P PP  x p(       @   @ @   `   @       @@@   @     @   p p                  @   x         ``      @  p     p  `      p   `   p  0  p  0P             0@    p         p  p  p p  x  `                @ 0` `0           `0 0`  p       p  h  p  P       HHpHH  0H   H0  PHHHP                  p     p         p     p 8     `                                 p     p         p     h         p  p  p               p     PP            P P      p        @   p@@@@@p  P p p  p     p  P              @         p x x           p   p   h   h   p   p  (        h  h p          `   p   0    `@@HP`PH `     p                   p   p           h  h            x     @@ @@H0       h      P        P "
     ]
    }
   ],
   "Philips_VG_8020":[
    {
     "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
-    ],
-    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"df4c581062c04170524001b1c86320258747ef9ade39e3346dd35da072d81f0d"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     "  Ok                                      RUN                                     [F380 8000 8001 0 F168  1274 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
-    ],
-    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"cf50c1ad7ec7bdfcf777051f7f210a0ad3f7c72dafbe58c3d670ed25f3072af7"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     "  Ok                                      RUN                                     [F370 8000 8001 0 F158  1274 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
-    ],
-    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"aa0304e62bdc4bacf8eb3233fbfa270dc124120ffe34e199e69fd302a4a29dec"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     "  Ok                                      RUN                                     [F380 8040 8041 0 F168  2040 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
-    ],
-    "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"4431675a29604e5eadf308a9594b6ba6d74ee878b203c20e645f5e4aecd05eb8"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     "  Ok                                      RUN                                     [F370 8040 8041 0 F158  2040 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
+     ["direct",["NEW","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"6d91701d012551f3d40479e45131f8473ce32522fe2c4cc94dabc61ab3fe6a0b"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
     "result":[
@@ -141,16 +51,16 @@
    },
    {
     "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
+     ["direct",["NEW","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"4cfb9c4195964bb442225e771367f1b8169a3191f8432ea652f586941a91cdb3"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
     "result":[
-     "  Ok                                      RUN                                     [F370 8000 8001 0 F158  1274 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+     "  Ok                                      RUN                                     [F370 8000 8001 0 F168  1274 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
     ]
    },
    {
     "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
+     ["direct",["NEW","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"6a535222cfe25f4cab685427900933b2131ac950618135b0195185278d4f7cd4"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
     "result":[
@@ -159,29 +69,29 @@
    },
    {
     "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
+     ["direct",["NEW","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"962304274b235e06a8edbcc56e813c3c27ec4389d2ba2f84dd561fe82ea7c75e"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
     "result":[
-     "  Ok                                      RUN                                     [F370 8040 8041 0 F158  2040 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+     "  Ok                                      RUN                                     [F370 8040 8041 0 F168  2040 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
     ]
    },
    {
     "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
+     ["direct",["NEW","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"d23b70f989270ebbbe26c591d9df36e6fd0e7a45d99b013a356f1edcb112949d"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
     "result":[
-     "  Ok                                      RUN                                     [F2AF 8000 8001 0 F097  1274 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+     "  Ok                                      RUN                                     [F2AF 8000 8001 0 F168  1274 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
     ]
    },
    {
     "cases":[
-     ["direct",["NEW","CLEAR 200","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
+     ["direct",["NEW","10 S=0:FORI=0TO15:S=S+PEEK(&H8000+I):NEXT","20 DEFFNW$(A)=HEX$(PEEK(A)+256*PEEK(A+1))","30 T=PEEK(&HF676)+256*PEEK(&HF677)","40 PRINT\"[\";FNW$(&HFC4A);\" \";FNW$(&HFC48);\" \";FNW$(&HF676);PEEK(T-1);FNW$(&HF672);\" \";S;\"]\"","SCREEN 0","RUN"]]
     ],
     "params":{"batch":false,"boot":14.0,"cap_gap":2.5,"capture":"screen","cart":{"sha256":"9c46cbd7ae6b0a1d957e6592f8b598b474527884eb7e54561a2362f19ec3afd4"},"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
     "result":[
-     "  Ok                                      RUN                                     [F1A6 8000 8001 0 EF8E  1274 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+     "  Ok                                      RUN                                     [F1A6 8000 8001 0 F168  1274 ]          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
     ]
    }
   ]
