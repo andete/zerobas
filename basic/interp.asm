@@ -99,7 +99,7 @@ init_usr:
                 ; Evidence: evidence/AE_fbkill_err.out.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    5
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ENDIF
                 ds      $406F - $, $00
@@ -127,22 +127,12 @@ pch_grp:
                 jp      c,err_illegal
                 ld      a,c
                 jp      $008D               ; GRPPRT
-; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
-; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
-; are Syntax errors (measured) because the cursor is left on the argument and
-; exec_stmt's no-entry path rejects it.
-ex_tron:
-                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
-                jr      tr_set
-ex_troff:
-                xor     a
-tr_set:
-                ld      (TRACEFLAG),a
-                ret
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    48
+MCL_PART        defl    5
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    36
                 include "basic/mcl.asm"
     ENDIF
                 ds      $409B - $, $00
@@ -183,12 +173,24 @@ boot_main:
     ENDIF
                 call    init_ceil
                 jp      repl
+evnf_not:
+; NOT where an operand of another operator begins: `2*NOT 0`, `2+NOT 0=0`, `-NOT 0=1`. The VG-8020
+; takes NOT there as at an expression's start (over a whole comparison-level expression) and its
+; result is the operand: -2, 2, 1.
+; Evidence: evidence/KOP_run1.out.
+                inc     hl                  ; past NOT
+                call    evnf_rel            ; DE / FAC = the comparison-level operand
+                call    get_int16_checked   ; -> int16 (else Overflow), FACTYP 2
+                call    neg_de              ; NOT x = -x - 1
+                dec     de
+                ret
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    4
-                include "basic/screenmsx1.asm"
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
     ELSE
-MCL_PART        defl    30
+MCL_PART        defl    52
                 include "basic/mcl.asm"
     ENDIF
 ; --- is_letter: CF set if A is 'A'..'Z' or 'a'..'z' (A preserved) ----------
@@ -475,39 +477,42 @@ ex_end:
                 call    oneflg_0
                 call    fch_close_all       ; END closes the files; running off the program's end does not
                 jp      repl        ; the run stops
-; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
-; Evidence: evidence/hooksweep.out.
-fn_chan:
-                add     a,a                 ; an extension finds twice the function's row, as on the references
-                call    H_SAVD
-                call    get_byte2
-                jp      fch_check           ; 5 / 59 / 52
-
-; prg_next: a comma, then as prg_num.
-prg_next:
-                cp      ','
-                ret     nz
-                rst     $10
-; prg_num: A = the character at HL. A line number, or `.` for the last line listed, stored or refused: CF set, DE = it, HL and A
-; behind it. Else CF clear and nothing changed.
-prg_num:
-                cp      '.'
-                jr      nz,prn_token
-                ld      de,(DOT)
-                jr      prn_yes
-prn_token:
-                cp      LINENO_TOKEN
-                jr      z,prn_num
-                or      a
+; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
+; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
+; are Syntax errors (measured) because the cursor is left on the argument and
+; exec_stmt's no-entry path rejects it.
+ex_tron:
+                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
+                jr      tr_set
+ex_troff:
+                xor     a
+tr_set:
+                ld      (TRACEFLAG),a
                 ret
-prn_num:
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-prn_yes:
-                rst     $10
-                scf
+
+evh_done:
+                pop     bc                  ; the operand is done: back to who asked for it
+                jr      eva_value
+ev_f_attr:
+                call    attr_hook
+eva_value:
+                push    hl
+usr_ret:
+                call    usr_value
+                pop     hl                  ; the text
+                ret
+
+clear_1:                                    ; what goes before the layout can change: the files are closed where they are
+                call    H_CLEA
+                call    clear_2
+; what clears the variables closes the files too, and then NLONLY is 0 again, unless a load is going on
+fch_clear:
+                call    fch_close_all
+                ld      hl,NLONLY
+                ld      a,(hl)
+                and     1
+                ret     nz
+                ld      (hl),a
                 ret
 
 dat_str:
@@ -532,56 +537,21 @@ elt_str:
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
-; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
-fch_use:
-                ld      a,e
-                call    ms_blkptr
-                jp      z,err_notopen_raise
-                jp      H_SETF              ; A = the mode, HL = the block
-
-; --- sub_first ---------------------------------------------------------------
-; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
-; Evidence: probes/bios/biosl/b5sound.asm.
-sub_first:
-                ld      a,1                 ; key scan on from here
-                ld      (SCNCNT),a
-                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
-                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
-                                            ; boot has scanned by then; ours scans from
-                                            ; here; docs/bios/INITIO.md case XI 1)
-                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
-                out     ($A0),a             ; cartridge starts; its GICINI does not write
-                out     ($A1),a             ; R11, so it is set once, at boot. Register
-                                            ; and value are both 11. No PSG writer runs
-                                            ; from the interrupt yet.
-                ret
-
-; --- ptr_get: the variable or array element named at HL, made if it does not exist ---
-; in:  HL = the name's first letter.
-; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
-; Clobbers BC, IX.
-ptr_get:
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type; Z: `(` follows
-                jr      z,ptg_ary
-ptg_scalar:                                 ; FOR's, which takes no element: BC, (FACTYP) as var_name_key leaves them
-                push    hl
-                call    var_alloc_or_find
-                ex      de,hl
-                pop     hl
-                jr      ptg_type
-ptg_ary:
-                call    ary_op0_vt          ; makes the array on its first use
-ptg_type:
-                ld      a,(FACTYP)
-                ret
+; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
+ex_interval:                                    ; A = (HL)
+                call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
+                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
+                jp      trap_state_done     ; set_state, then the rest of the line
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    46
+SCREEN_PART     defl    4
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    52
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    43
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    2
+                include "basic/circle.asm"
     ENDIF
                 ds      $42B2 - $, $00
 ; MS-BASIC's tokeniser, for a disk ROM that loads a program saved as text. In: HL = the text, 0-terminated. Out: KBUF, HL = the
@@ -908,42 +878,48 @@ tok_skip_to:                                ; C = the terminator token
                 call    tok_skip
                 jr      tok_skip_to
 
-; --- brom_run: RUN a cartridge's program, whose H.RUNC has been called (boot_lay) -------------
-; Returns at once without one; its end is the prompt.
-brom_run:
-                call    brom_find
-                ret     z
-                call    run_reset
-                ld      hl,(DATPTR)         ; the end byte before the program
-                jp      go_stmt
-
-evabs_float:
-                ld      a,(FAC)
-                and     $7F
-                ld      (FAC),a
-                ret
-
-; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
-; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
-; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
-str_temp_alloc:
-                call    str_room
-str_push:
-                ld      hl,(TEMPPT)
-                ld      bc,-(TEMPBASE-2)
-                add     hl,bc
-                ld      hl,(TEMPPT)
-                jp      c,err_formula
+; HL = a descriptor: if its bytes lie between DE and BC it is the best so far. HL ends behind it.
+sgc_see:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                ld      a,(hl)
+                inc     hl
+                jr      z,sgcs_next          ; an empty one has no bytes
                 push    hl
-                call    sst_put
-                ld      (TEMPPT),hl
+                ld      h,(hl)
+                ld      l,a
+                rst     $20
+                jr      c,sgcs_no
+                push    hl
+                or      a
+                sbc     hl,bc
                 pop     hl
-                ld      (STRPTR),hl
+                jr      nc,sgcs_no
+                ex      de,hl
+                pop     ix
+                push    ix
+sgcs_no:
+                pop     hl
+sgcs_next:
+                inc     hl
                 ret
+
+; out_of_memory: every Out of memory a statement or an expression runs into, as on the
+; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
+; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
+; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
+out_of_memory:
+                call    ctl_reset
+                ld      a,ERRNO_OOM
+                jp      raise_error
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    51
+MCL_PART        defl    34
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    22
                 include "basic/mcl.asm"
     ENDIF
 ; --- tok_skip: advance HL past one token, including its operand bytes ------

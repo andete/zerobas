@@ -34,46 +34,52 @@ stmt_must_end:                              ; HL is where the last value ended: 
                 rst     $10
                 ret     z
                 jp      err_syntax
-; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
-; the one under it). D = the device, HL = the text, which H.BINS gets as well.
-sav_tokens:
-                ld      e,$80
-                call    file_open0
-                push    hl
-                ld      bc,stk_back
-                push    bc
-                call    H_BINS
-                pop     bc                  ; unclaimed: the continuation is still stacked
-stk_back:
-                ei
-                pop     hl
-                ret
-; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
-
-; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
-; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
-; Evidence: evidence/cstables.out.
-cas_sel:
-                push    hl
-                ld      hl,CS240_LOW
+; prg_next: a comma, then as prg_num.
+prg_next:
+                cp      ','
+                ret     nz
+                rst     $10
+; prg_num: A = the character at HL. A line number, or `.` for the last line listed, stored or refused: CF set, DE = it, HL and A
+; behind it. Else CF clear and nothing changed.
+prg_num:
+                cp      '.'
+                jr      nz,prn_token
+                ld      de,(DOT)
+                jr      prn_yes
+prn_token:
+                cp      LINENO_TOKEN
+                jr      z,prn_num
                 or      a
-                jr      nz,css_cp
-                ld      hl,CS120_LOW
-css_cp:
-                ld      de,ACT_LOW
-                ld      bc,5
-                ldir
-                pop     hl
+                ret
+prn_num:
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+prn_yes:
+                rst     $10
+                scf
                 ret
 
-; ms_posint -- MS-BASIC's $4756, the number at HL as 0..32767: DE = it, HL past it. A disk ROM's OPEN ,LEN= calls it.
-; Negative: Illegal function call.
-ms_posint:
-                call    eval_int16_checked
-de_posint:                                  ; DE negative: Illegal function call
-                bit     7,d
-                ret     z
-                jp      err_illegal
+ex_out:
+                call    eval_addr
+                call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
+                                            ; guard around `out (c),a` (out preserves HL).
+                ld      a,e                 ; A = low byte of value
+                out     (c),a               ; raw Z80 port write
+                ret                         ; HL still the cursor (out preserves it)
+
+; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
+; The bytes decide, as on the VG-8020: a 0 inside a REM ends the line there. BC and DE kept.
+ex_rem:
+                push    bc
+                xor     a
+                ld      b,a
+                ld      c,a
+                cpir
+                dec     hl
+                pop     bc
+                ret
 
 ; --- DELETE: the last line has to be there, and not in front of the first one: else ERR 5.
 ex_delete:

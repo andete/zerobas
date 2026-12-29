@@ -14,7 +14,7 @@ some test if needed" -- and it lets several agents probe at once, each in its ow
     python3 tools/agent_wt.py NAME --rm                                   # remove the instance
 
 The instance lives at ../zerobas-iso-NAME (a detached worktree at REV, default HEAD; created once, kept between
-runs; --reset re-checks it out at REV). Its openMSX home is <worktree>/.omsx-home: `share/` seeded by tools/gate_wt.py (machine configs rewritten to the worktree's own build, settings.xml copied, the rest linked) and an
+runs; --reset re-checks it out at REV; without it, a REV other than the instance's own is refused). Its openMSX home is <worktree>/.omsx-home: `share/` seeded by tools/gate_wt.py (machine configs rewritten to the worktree's own build, settings.xml copied, the rest linked) and an
 EMPTY `persistent/`, so nothing a run saves reaches the user's ~/.openMSX or another instance. --fresh empties it
 again (the old one moves to persistent.prev): a run that must not see what an earlier run saved -- an MSX2's
 clock-chip settings decide its boot screen -- starts from it. A launch through
@@ -53,7 +53,7 @@ def git(*a, cwd=ROOT):
     return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True)
 
 
-def ensure(name, rev, reset, fresh=False):
+def ensure(name, rev, reset, fresh=False, asked=False):
     wt, home, tmp = paths(name)
     if not os.path.isdir(wt):
         r = git("worktree", "add", "--detach", wt, rev)
@@ -62,6 +62,8 @@ def ensure(name, rev, reset, fresh=False):
     elif reset:
         git("checkout", "-q", "--detach", "-f", rev, cwd=wt)
         git("reset", "-q", "--hard", rev, cwd=wt)
+    elif asked and git("rev-parse", "HEAD", cwd=wt).stdout.strip() != rev:
+        sys.exit(f"agent_wt: {wt} is at another commit than --rev {rev[:9]}. Add --reset to move it there, and build (`make machines`).")
     share = os.path.join(home, "share")
     if not os.path.isdir(share):
         os.makedirs(home, exist_ok=True)
@@ -101,7 +103,7 @@ def main(argv):
     if r.returncode:
         sys.exit(f"agent_wt: no such revision: {rev}")
     rev = r.stdout.strip()
-    wt, home, tmp = ensure(name, rev, "--reset" in opts, "--fresh" in opts)
+    wt, home, tmp = ensure(name, rev, "--reset" in opts, "--fresh" in opts, "--rev" in opts)
     env = env_of(home, tmp)
     if "--env" in opts:
         for k, v in env.items():

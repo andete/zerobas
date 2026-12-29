@@ -180,6 +180,7 @@ The recurring jobs and the library each one uses (all in `probes/lib/`):
 | Job | Use |
 |---|---|
 | Run a BASIC program on the references and zerobas, compare | `basrun`: `python3 probes/lib/basrun.py PROGRAM.BAS [refs\|ours\|all\|tape]` |
+| Look for new differences with random BASIC programs | [`random_programs.py`](../probes/programs/random_programs.py): `python3 probes/programs/random_programs.py --hunt KIND 7001-7010`; its recorded programs run on every push |
 | Run typed BASIC lines (direct mode, the line editor), compare | `omsx_repl`, `probe_sides`, `probe_report` |
 | Time a program in emulated time | `omsx_repl`'s `sentinel=` stopwatch and `probe_signal` ([spec-probe-mark.md](spec-probe-mark.md)) |
 | Boot headless and capture machine state or work-area RAM | `omsx_run`, `omsx_repl` |

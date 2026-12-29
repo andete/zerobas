@@ -117,8 +117,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (460)
+## Done (461)
 
+- [x] **D-FNRESULT — A function's result was copied to the string space each time** -> [D-FNRESULT](todo/done/D-FNRESULT.md) <!-- item:done/D-FNRESULT -->
 - [x] **D-STAGEGROWN — Seven rows of the MSX2 BIOS check differ in more bytes than when they were recorded** -> [D-STAGEGROWN](todo/done/D-STAGEGROWN.md) <!-- item:done/D-STAGEGROWN -->
 - [x] **D-CALLINTS — a disk call from a program with interrupts off kept them off; the originals turn them on** -> [D-CALLINTS](todo/done/D-CALLINTS.md) <!-- item:done/D-CALLINTS -->
 - [x] **D-ENASLTSUB — `ENASLT` switched the sub-slots of slot 3 only** -> [D-ENASLTSUB](todo/done/D-ENASLTSUB.md) <!-- item:done/D-ENASLTSUB -->

@@ -133,7 +133,7 @@ Nothing in the tree runs these; the usage is in each tool's docstring.
 
 The shared modules in `probes/lib/`. A new probe or knife imports these instead of repeating their setup; each line says how many files in tools/, probes/ and tests/ import it.
 
-- [basrun.py](../probes/lib/basrun.py) -- Run one BASIC program on several machines and show where their answers differ. *imported by 2 files: probes/basic 1, tests 1*
+- [basrun.py](../probes/lib/basrun.py) -- Run one BASIC program on several machines and show where their answers differ. *imported by 3 files: probes/basic 1, probes/programs 1, tests 1*
 - [cas_decode.py](../probes/lib/cas_decode.py) -- Decode an MSX cassette FSK recording (WAV) back to bytes. *imported by 9 files: probes/basic 7, probes/tape 2*
 - [cas_encode.py](../probes/lib/cas_encode.py) -- Encode a logical .cas file containing a BSAVE-format binary block. *imported by 33 files: probes/basic 29, probes/programs 2, probes/lib 1, probes/tape 1*
 - [emu_slot.py](../probes/lib/emu_slot.py) -- Hold one of N host-wide emulator slots for as long as one openMSX runs. *imported by 1 file: probes/lib 1*

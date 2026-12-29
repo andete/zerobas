@@ -2734,6 +2734,10 @@ basicrows-acceptance: machines
 answers-acceptance: machines
 	python3 -u probes/basic/answers.py --check
 
+# --- random-acceptance: BASIC programs made with random numbers; each answer has to be one of an original of the same generation.
+random-acceptance: machines
+	python3 -u probes/programs/random_programs.py --check
+
 # --- openfile-, filename-, saveerr-, blankname-, dos2names-, dskierr-, seqpos-, diskspeed-acceptance: KILL, NAME and COPY of an open file, what a file's name becomes, SAVE that fails (the file is closed again), a name that
 # starts with a blank, names under the MSX-DOS 2 kernel, DSKI$ / DSKO$ on a protected, a damaged and no disk, and where the
 # disk calls go when the FCB names a record at or past the file's end (and what a record never written holds), and how long Disk BASIC's statements take, against the references' recorded answers.

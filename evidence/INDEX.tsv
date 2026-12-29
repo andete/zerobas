@@ -2451,7 +2451,7 @@ evidence/cassayprog_probe.out	6a78195dfa62				unknown
 evidence/castrace_lead.py	fbeed94545fe				n/a	
 evidence/castype_after.out	734d39f39c71				unknown	
 evidence/caswbrk_diag4.out	c6b706b4bc5a				unknown	
-evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/vars.asm
+evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/errtext.asm
 evidence/caswbrk_knives.py	c6b706b4bc5a				n/a	
 evidence/catalias_design.md	51c771cb7160				n/a	
 evidence/catalias_probe.py	161963cd0440				n/a	
@@ -3140,15 +3140,15 @@ evidence/fileflow_probe.out	52c2a7b9c614	evidence/fileflow_probe.py	Philips_VG_8
 evidence/fileflow_probe.py	52c2a7b9c614				n/a	
 evidence/filename_probe.out	9796fb30d298	evidence/filename_probe.py	Philips_VG_8020 Philips_NMS_8250 REF_VG_8020_NMS_1200		stated	file
 evidence/filename_probe.py	9796fb30d298				n/a	
-evidence/filesbare_after.out	5e532aaf0213				unknown	
+evidence/filesbare_after.out	5e532aaf0213	probes/programs/random_basic/files.py			inferred	name
 evidence/filesguard2_knife.py	95834e5f95d8				n/a	
 evidence/filesinp_knife.py	2859acac5bff				n/a	
-evidence/filesnl_gate.out	40296831312b				unknown	
-evidence/filesnl_run.out	7d1e86fbcc71				unknown	
-evidence/filesnoext_run.out	54ad23292391	filesnoext_probe.py			inferred	cite:docs/TODO-done.md
-evidence/filestmt_knife_c1.out	adaa22e8cf3f				unknown	
-evidence/filestmt_knife_c2.out	adaa22e8cf3f				unknown	
-evidence/filestmt_run.out	adaa22e8cf3f				unknown	
+evidence/filesnl_gate.out	40296831312b	probes/programs/random_basic/files.py			inferred	name
+evidence/filesnl_run.out	7d1e86fbcc71	probes/programs/random_basic/files.py			inferred	name
+evidence/filesnoext_run.out	54ad23292391	probes/programs/random_basic/files.py			inferred	name
+evidence/filestmt_knife_c1.out	adaa22e8cf3f	probes/programs/random_basic/files.py			inferred	name
+evidence/filestmt_knife_c2.out	adaa22e8cf3f	probes/programs/random_basic/files.py			inferred	name
+evidence/filestmt_run.out	adaa22e8cf3f	probes/programs/random_basic/files.py			inferred	name
 evidence/filtab_probe.py	39eefeaefe98				n/a	
 evidence/filtab_run.out	39eefeaefe98				unknown	
 evidence/findquiet.out	3f8141492f84				unknown	
@@ -3163,8 +3163,8 @@ evidence/floatspeed_run.out	227b0e57db41	evidence/floatspeed_probe.py		Philips_V
 evidence/floorcensus_s15.out	518f0fccbbfd				unknown	
 evidence/floorcensus_s15_fail.out	518f0fccbbfd				unknown	
 evidence/flowspeed_run.out	2d8ff6cd421f	evidence/flowspeed_probe.py		Philips_VG_8020	stated	file
-evidence/flowtail_after.out	44ab6477bbb5				unknown	
-evidence/flowtail_sep.out	ebac843547ee				unknown	
+evidence/flowtail_after.out	44ab6477bbb5	probes/programs/random_basic/flow.py			inferred	name
+evidence/flowtail_sep.out	ebac843547ee	probes/programs/random_basic/flow.py			inferred	name
 evidence/fmbasic_probe.out	b0274c85910e	evidence/fmbasic_probe.py	Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250 zerobas_MSX2P_JP zerobas_MSXTR_JP		stated	file
 evidence/fmpac_probe.out	1989bad72dc7	evidence/fmpac_probe.py			stated	file
 evidence/fmpac_probe.py	1989bad72dc7				n/a	
@@ -3800,7 +3800,7 @@ evidence/loc_probe.py	ecb27e0f2f7a				n/a
 evidence/loflive_run.out	f2f0dd329c8a				unknown	
 evidence/loopprof_1108.out	ac116f7f8663				unknown	
 evidence/loopprof_1111.out	ada5cd6fc52c				unknown	
-evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	cite:basic/str-engine.asm
+evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	cite:basic/expr.asm
 evidence/loopprof_nxi.out	ac116f7f8663				unknown	
 evidence/loops4_n3000.out	2c8d1cde5c7a	evidence/loops4_run.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/loops4_n3000b.out	2c8d1cde5c7a				unknown	
@@ -4056,17 +4056,17 @@ evidence/pinstale_fast1.out	874942675319	tools/run_gates.py	--static		stated	fil
 evidence/pinstale_fast2.out	874942675319	tools/run_gates.py	--static		stated	file
 evidence/pixcalltime_probe.out	c5a12235fa0f	evidence/pixcalltime_probe.py			stated	file
 evidence/playarr_measure.bas	8b2f527d407a				n/a	
-evidence/playarr_measure.out	8b2f527d407a				unknown	
+evidence/playarr_measure.out	8b2f527d407a	probes/programs/random_basic/play.py			inferred	name
 evidence/playbeepstate_measure.bas	fad8757d358b				n/a	
-evidence/playbeepstate_measure.out	fad8757d358b				unknown	
+evidence/playbeepstate_measure.out	fad8757d358b	probes/programs/random_basic/play.py			inferred	name
 evidence/playeq_measure.bas	c7742c2e786e				n/a	
-evidence/playeq_measure.out	c7742c2e786e				unknown	
+evidence/playeq_measure.out	c7742c2e786e	probes/programs/random_basic/play.py			inferred	name
 evidence/playeq_probe.bas	442e16094fa8				n/a	
 evidence/playfn_fixture_probe.py	84c0a49b7481				n/a	
 evidence/playfn_impl.patch	e0829059a818				n/a	
-evidence/playfn_recheck.out	06f571a97999				unknown	
-evidence/playfn_recheck2.out	06f571a97999				unknown	
-evidence/playlit_probe.out	6958b32d42ec				unknown	
+evidence/playfn_recheck.out	06f571a97999	probes/programs/random_basic/play.py			inferred	name
+evidence/playfn_recheck2.out	06f571a97999	probes/programs/random_basic/play.py			inferred	name
+evidence/playlit_probe.out	6958b32d42ec	probes/programs/random_basic/play.py			inferred	name
 evidence/playmml_probe.py	9fe552e453c7				n/a	
 evidence/plaympend_measure.bas	fad8757d358b				n/a	
 evidence/playmusicf_probe.py	3eb2e3f23108				n/a	
@@ -4074,42 +4074,42 @@ evidence/playnlen_measure.bas	96c752d24eab				n/a
 evidence/playnlen_measure.out	96c752d24eab	the program evidence/playnlen_measure.bas from disk, its printer output			stated	file
 evidence/playnlen_probe.bas	96c752d24eab				n/a	
 evidence/playnote_probe.py	9fe552e453c7				n/a	
-evidence/playnote_run.out	fc86b2c11a3e				unknown	
-evidence/playphase_k.out	5366794b066c				unknown	
-evidence/playphase_k_after.out	5366794b066c				unknown	
+evidence/playnote_run.out	fc86b2c11a3e	probes/programs/random_basic/play.py			inferred	name
+evidence/playphase_k.out	5366794b066c	probes/programs/random_basic/play.py			inferred	name
+evidence/playphase_k_after.out	5366794b066c	probes/programs/random_basic/play.py			inferred	name
 evidence/playpkt_gate.bas	24667db22c02				n/a	
-evidence/playpkt_knife1.out	24667db22c02				unknown	
+evidence/playpkt_knife1.out	24667db22c02	probes/programs/random_basic/play.py			inferred	name
 evidence/playpsg_probe.py	9fe552e453c7				n/a	
 evidence/playq_probe.py	6b4059f6800d				n/a	
-evidence/playq_run.out	6b4059f6800d				unknown	
-evidence/playq_run2.out	90f52ad74c8d				unknown	
-evidence/playq_run4.out	90f52ad74c8d				unknown	
-evidence/playq_run5.out	90f52ad74c8d				unknown	
-evidence/playq_run6.out	24667db22c02				unknown	
-evidence/playq_run7.out	24667db22c02				unknown	
-evidence/playq_run8.out	24667db22c02				unknown	
-evidence/playq_run9.out	ea2a3eadef76				unknown	
+evidence/playq_run.out	6b4059f6800d	probes/programs/random_basic/play.py			inferred	name
+evidence/playq_run2.out	90f52ad74c8d	probes/programs/random_basic/play.py			inferred	name
+evidence/playq_run4.out	90f52ad74c8d	probes/programs/random_basic/play.py			inferred	name
+evidence/playq_run5.out	90f52ad74c8d	probes/programs/random_basic/play.py			inferred	name
+evidence/playq_run6.out	24667db22c02	probes/programs/random_basic/play.py			inferred	name
+evidence/playq_run7.out	24667db22c02	probes/programs/random_basic/play.py			inferred	name
+evidence/playq_run8.out	24667db22c02	probes/programs/random_basic/play.py			inferred	name
+evidence/playq_run9.out	ea2a3eadef76	probes/programs/random_basic/play.py			inferred	name
 evidence/playqbytes2_measure.bas	e37600c3433a				n/a	
 evidence/playqbytes_measure.bas	e37600c3433a				n/a	
 evidence/playqueue_gate.bas	fad8757d358b				n/a	
 evidence/playqueue_measure.bas	e37600c3433a				n/a	
-evidence/playqueue_measure.out	e37600c3433a				unknown	
+evidence/playqueue_measure.out	e37600c3433a	probes/programs/random_basic/play.py			inferred	name
 evidence/playrate60.out	c579b1aac8ca	evidence/playrate60_probe.py			stated	file
-evidence/playrate_dots2.out	89af5cdfdd1c				unknown	
-evidence/playrate_grid_3way.out	c3555311736e				unknown	
-evidence/playrate_rdot.out	7fe97cae071d				unknown	
-evidence/playrate_rest_after.out	7fe97cae071d				unknown	
+evidence/playrate_dots2.out	89af5cdfdd1c	probes/programs/random_basic/play.py			inferred	name
+evidence/playrate_grid_3way.out	c3555311736e	probes/programs/random_basic/play.py			inferred	name
+evidence/playrate_rdot.out	7fe97cae071d	probes/programs/random_basic/play.py			inferred	name
+evidence/playrate_rest_after.out	7fe97cae071d	probes/programs/random_basic/play.py			inferred	name
 evidence/playspeed_probe.out	7158346b8ce6	evidence/playspeed_probe.py			stated	file
 evidence/playspeed_probe.py	7158346b8ce6				n/a	
-evidence/playstart_grid.out	788b1f1021c7				unknown	
+evidence/playstart_grid.out	788b1f1021c7	probes/programs/random_basic/play.py			inferred	name
 evidence/playswitch.out	c579b1aac8ca	evidence/playswitch_probe.py			stated	file
 evidence/playtemp.out	6492ace752a7	evidence/playtemp_probe.py			stated	file
 evidence/playtrace_run1.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
 evidence/playtrace_run2.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
 evidence/playwait_probe.out	7158346b8ce6	evidence/playwait_probe.py			stated	file
 evidence/playwait_probe.py	7158346b8ce6				n/a	
-evidence/playx_after.out	b7864309fba8				unknown	
-evidence/playxyz_20261104.out	81c990f010cf				unknown	
+evidence/playx_after.out	b7864309fba8	probes/programs/random_basic/play.py			inferred	name
+evidence/playxyz_20261104.out	81c990f010cf	probes/programs/random_basic/play.py			inferred	name
 evidence/plotclip_knife.out	582e1e7c09ff				unknown	
 evidence/plycnt_probe.py	ea2a3eadef76				n/a	
 evidence/plycnt_run.out	ea2a3eadef76				unknown	
@@ -4346,7 +4346,7 @@ evidence/scrbaud_knife_base.out	ab27657c00c8	tools/install-repack-machine.py	--m
 evidence/screen3_knives.py	abeccc2c3a72				n/a	
 evidence/screen_timeline.py	617cdb8d2c22				n/a	
 evidence/screencsr_measure.bas	fed975298dd5				n/a	
-evidence/screencsr_measure.out	fed975298dd5				unknown	
+evidence/screencsr_measure.out	fed975298dd5	probes/programs/random_basic/screen.py			inferred	name
 evidence/screensweep.py	7fe7df630fd0				n/a	
 evidence/screensweep_cases.py	7fe7df630fd0				n/a	
 evidence/screensweep_ref.out	7fe7df630fd0	evidence/screensweep.py	--record		stated	file
@@ -4532,7 +4532,7 @@ evidence/strscrbuf_fremem.out	870a60049367				unknown
 evidence/strscrbuf_knife.out	870a60049367	evidence/strscrbuf_knife.py			inferred	name
 evidence/strscrbuf_knife.py	870a60049367				n/a	
 evidence/strspace_probe.py	6b4059f6800d				n/a	
-evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/vars.asm
+evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/errtext.asm
 evidence/strtemp_p2.out	92ad8fb07878				unknown	
 evidence/strtemp_pol.out	9caa9383ed81				unknown	
 evidence/strtemp_probe.py	e4dc715e3796				n/a	
@@ -4730,8 +4730,8 @@ evidence/ur1_nms8250_90.out	2bcea3beddee				unknown
 evidence/ur1_rst8_zb.out	b77e1f642f31				unknown	
 evidence/ur1_trans_cf90.out	b77e1f642f31				unknown	
 evidence/ur1_trans_zb.out	b77e1f642f31				unknown	
-evidence/using_err.out	1dfbfe2fa3a7				unknown	
-evidence/using_run.out	1dfbfe2fa3a7				unknown	
+evidence/using_err.out	1dfbfe2fa3a7	probes/programs/random_basic/using.py			inferred	name
+evidence/using_run.out	1dfbfe2fa3a7	probes/programs/random_basic/using.py			inferred	name
 evidence/usingmany_probe.out	ad0de9fb0079	evidence/usingmany_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
 evidence/usingmany_probe.py	ad0de9fb0079				n/a	
 evidence/usingregion.out	c579b1aac8ca	evidence/usingregion_probe.py			stated	file
