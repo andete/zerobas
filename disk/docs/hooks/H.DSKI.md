@@ -37,7 +37,7 @@ None known. [Six machines](https://github.com/andete/zerobas/blob/main/evidence/
 
 ## Evidence
 
-[the DSKI$ page, with its measurements](https://github.com/andete/zerobas/blob/a9d28d1adcbe/docs/keywords/DSKI$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
+[the DSKI$ page, with its measurements](https://github.com/andete/zerobas/blob/a58ad0c52243/docs/keywords/DSKI$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
 
 ## Not yet measured
 
