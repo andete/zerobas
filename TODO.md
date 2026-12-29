@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (83)
+## Open (82)
 
 ### TIER 1 (7)
 
@@ -41,9 +41,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **D-LONGLOAD — `LOAD` of a long program from disk: is it as fast as on the CF-3300** -> [D-LONGLOAD](todo/open/D-LONGLOAD.md) <!-- item:open/D-LONGLOAD -->
 
-### TIER 6 (40)
+### TIER 6 (39)
 
-- [ ] **D-STAGEGROWN — Seven rows of the MSX2 BIOS check differ in more bytes than when they were recorded** -> [D-STAGEGROWN](todo/open/D-STAGEGROWN.md) <!-- item:open/D-STAGEGROWN -->
 - [ ] **D-KWPROVEN-2 — Error rows still missing for some BASIC words** -> [D-KWPROVEN-2](todo/open/D-KWPROVEN-2.md) <!-- item:open/D-KWPROVEN-2 -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
@@ -58,7 +57,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FRESUB — `FRE(0)` inside `VPOKE`'s or `COLOR`'s argument is 34 bytes lower than on an MSX2** -> [D-FRESUB](todo/open/D-FRESUB.md) <!-- item:open/D-FRESUB -->
 - [ ] **D-F37DDTA — The DTA cell starts at $0080 and DSKRST does not reset it; the references differ on both** -> [D-F37DDTA](todo/open/D-F37DDTA.md) <!-- item:open/D-F37DDTA -->
 - [ ] **D-F37DREGS — The $F37D BDOS returns other working registers than both references** -> [D-F37DREGS](todo/open/D-F37DREGS.md) <!-- item:open/D-F37DREGS -->
-- [ ] **D-F37DSETDTAA — $F37D SETDTA returns A = $E1 (references $08); interrupt state after a call differs** -> [D-F37DSETDTAA](todo/open/D-F37DSETDTAA.md) <!-- item:open/D-F37DSETDTAA -->
+- [ ] **D-F37DSETDTAA — $F37D SETDTA returns A = $E1 (references $08)** -> [D-F37DSETDTAA](todo/open/D-F37DSETDTAA.md) <!-- item:open/D-F37DSETDTAA -->
 - [ ] **D-DSKFMTREGS — DSKFMT returns other working registers than the CF-3300's (the disks are the same)** -> [D-DSKFMTREGS](todo/open/D-DSKFMTREGS.md) <!-- item:open/D-DSKFMTREGS -->
 - [ ] **D-DSKCHGTIME — DSKCHG's unchanged window is about 3 s here, under 2 s on the reference** -> [D-DSKCHGTIME](todo/open/D-DSKCHGTIME.md) <!-- item:open/D-DSKCHGTIME -->
 - [ ] **D-DSKCHGREGS — DSKCHG's unknown answer returns working values; the reference returns the media byte** -> [D-DSKCHGREGS](todo/open/D-DSKCHGREGS.md) <!-- item:open/D-DSKCHGREGS -->
@@ -118,8 +117,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (459)
+## Done (460)
 
+- [x] **D-STAGEGROWN — Seven rows of the MSX2 BIOS check differ in more bytes than when they were recorded** -> [D-STAGEGROWN](todo/done/D-STAGEGROWN.md) <!-- item:done/D-STAGEGROWN -->
 - [x] **D-CALLINTS — a disk call from a program with interrupts off kept them off; the originals turn them on** -> [D-CALLINTS](todo/done/D-CALLINTS.md) <!-- item:done/D-CALLINTS -->
 - [x] **D-ENASLTSUB — `ENASLT` switched the sub-slots of slot 3 only** -> [D-ENASLTSUB](todo/done/D-ENASLTSUB.md) <!-- item:done/D-ENASLTSUB -->
 - [x] **D-DOSLOWMOVED — our MSX-DOS 2 kernel lost its own RAM when a program lowered `$F349`** -> [D-DOSLOWMOVED](todo/done/D-DOSLOWMOVED.md) <!-- item:done/D-DOSLOWMOVED -->

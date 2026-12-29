@@ -1,0 +1,5 @@
+- [x] **D-STAGEGROWN — Seven rows of the MSX2 BIOS check differ in more bytes than when they were recorded**
+      🎚️ TIER 6 — every edge.
+      🤖 **AUTONOMOUS** — `make msx2stage-acceptance` compares our BIOS calls with originals; more differing bytes are reported there, but do not turn it red. These grew at some time before 2026-12-29: on the MSX2 of Japan `xsubpmt` 170 to 581, `xwv` 692 to 1106, `xsubbeep` 4703 to 7476, `xsubpads` 1548 to 1859 and `xf4reset` 3 to 14; on all generations `xsubset` by about 175; on the turbo R `xva16` 652 to 1336.
+      ✅ **CLOSED 2026-12-29**: no call got worse. On the MSX2 of Japan the probes carry RAM along that nobody has written, and since 2026-12-27 our machines start with other values there; without those bytes `xsubpmt` is at 170 again, `xsubbeep` at 4630, `xsubpads` at 1547, `xf4reset` at 3, `xwv` at 647. The rest are moments: which frame the probe caught.
+      One value did change: B after `SDFSCR` ($0185), $70 where the originals have 0. The call is documented to change every register but IY.
