@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Lists the names of the files on the disk, all or those matching a pattern, on the screen (FILES) or the printer (LFILES).
 
-**Called by:** MS-BASIC; a statement hook: HL is the text just past the keyword, A the next character. The handler leaves by the statement exit (NEWSTT) or the error exit; see [how a hook works](../overview/basic-hooks.md#statement-and-function-hooks).
+**Called by:** MS-BASIC; a statement hook: HL is the text just past the keyword, A the next character. The handler leaves by the statement exit, back to whoever called the statement, or the error exit; see [how a hook works](../overview/basic-hooks.md#statement-and-function-hooks).
 
 ## Behaviour
 

@@ -128,21 +128,28 @@ rdr_2:   call delfib
         ld c,41h
         call dosq
         jr z,rd_3
-fibdone:                        ; the search is over: A = why
-        cp E_NOFIL
+rd_end: cp E_NOFIL              ; the search is over: A = why
         jp nz,raise1
         ld hl,FIBLEN
         add hl,sp
         ld sp,hl
         pop hl
         jp stmtend
+fibdone:                        ; the same for KILL, NAME and COPY, which are hooks
+        cp E_NOFIL
+        jp nz,raise1
+        ld hl,FIBLEN
+        add hl,sp
+        ld sp,hl
+        pop hl
+        jp stmtret
 rd_3:   ld a,(ix+F_ATTR)
         and A_DIR
         jr nz,rdr_2
         ld c,41h                ; a file between them stays
         call dosq
         jr z,rd_3
-        jr fibdone
+        jr rd_end
 raise1: call basicerr
         jp raise
 delfib: push ix
@@ -493,7 +500,7 @@ h_dsko: ei
         ld a,30h
         call sector
         pop hl
-        jp stmtend
+        jp stmtret
 
 ; H.PHYD, the BIOS's PHYDIO: the driver of the drive A, 0 for A:, does it, with all registers as they are.
 h_phyd: push hl
@@ -703,7 +710,7 @@ fi_next:
         add hl,sp
         ld sp,hl
         pop hl
-        jp finend
+        jp finret
 fi_att: db 10h,'d',1,'r',2,'h',4,'s',20h,'a'
 
 ; NZ: to the printer. Changes AF.

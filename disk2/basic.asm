@@ -115,8 +115,7 @@ X_DRIVE   equ 62
 
 ; --- the ways back to BASIC ---
 
-; A statement is done: HL = the text behind it.
-finend: call finprt
+; BASIC goes on with the text at HL, whatever is on the stack: the end of a CALL statement, and LOAD's last line.
 stmtend:
         ld sp,(SAVSTK)
         ld de,B_NEWSTT
@@ -129,9 +128,21 @@ tobasic:
         ld d,a
         jp RDPRIM
 
+; A statement's hook is done: HL = the text behind the statement, SP as at the start. It goes back to whoever called the statement: BASIC's
+; loop, or a program's own machine code (evidence/stmtcall_probe.out).
+finret: call finprt
+stmtret:
+        ex de,hl
+        ei
 ; A function's value is in DAC. The inter-slot call's frame and BASIC's own return word go. DE = BASIC's HL.
 fnend:  call frame
         add a,2
+        jr dropframe
+; BSAVE and BLOAD: their hooks have no such word on the stack.
+binend: ex de,hl
+        ei
+        call frame
+dropframe:
         ld l,a
         ld h,0
         add hl,sp

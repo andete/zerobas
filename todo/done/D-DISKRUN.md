@@ -532,4 +532,4 @@
       shows the originals' picture), mb on MSX1 (`Illegal function call in 20`, the CF-3300 an empty screen).
       The counts can hide a fault: our start-up logo counts as running, and FILES-SAME compares names only.
       ✅ **CLOSED 2026-12-29**: the run is done; what it left has items of its own: [D-LINKZERO](D-LINKZERO.md), [D-BIOS0F36](D-BIOS0F36.md), [D-SSFINAL](../open/D-SSFINAL.md), [D-FRAYENG2](../open/D-FRAYENG2.md),
-      [D-IC1RESTART](../open/D-IC1RESTART.md), [D-MBLINE20](D-MBLINE20.md), [D-NEWSTTCALL](../open/D-NEWSTTCALL.md). The next run is [D-COLLAGAIN](../open/D-COLLAGAIN.md).
+      [D-IC1RESTART](../open/D-IC1RESTART.md), [D-MBLINE20](D-MBLINE20.md), [D-NEWSTTCALL](D-NEWSTTCALL.md). The next run is [D-COLLAGAIN](../open/D-COLLAGAIN.md).

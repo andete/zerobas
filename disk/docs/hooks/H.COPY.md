@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Copies a file, or every file matching a pattern, under a new name: `COPY "source" TO "destination"`.
 
-**Called by:** MS-BASIC; a statement hook: HL is the text just past the keyword, A the next character. The handler leaves by the statement exit (NEWSTT) or the error exit; see [how a hook works](../overview/basic-hooks.md#statement-and-function-hooks).
+**Called by:** MS-BASIC; a statement hook: HL is the text just past the keyword, A the next character. The handler leaves by the statement exit, back to whoever called the statement, or the error exit; see [how a hook works](../overview/basic-hooks.md#statement-and-function-hooks).
 
 ## Behaviour
 

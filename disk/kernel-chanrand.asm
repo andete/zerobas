@@ -314,11 +314,13 @@ bin_fin:                                    ; BASIC's $4AFF (H.FINP), and what i
                 push    de
                 ei
                 jp      hfx_page
-; fb_fin_end -- fb_stmt_end after BASIC's $4AFF (H.FINP), as FILES ends on the references.
+; fb_fin_end -- stmt_ret by way of BASIC's $4AFF (H.FINP), as FILES ends on the references.
 fb_fin_end:
-                ld      ix,$4AFF
-                call    hkd_calbas
-                jp      fb_stmt_end
+                ex      de,hl
+                call    sp_drop
+                pop     hl                  ; BASIC's word
+                ex      de,hl
+                jr      bin_fin
 ; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of the selected drive, through H.PHYD as on the references, so an
 ; extension that takes the hook has these two as well. HL, BC and A as they pass them.
 dsk_phyd:

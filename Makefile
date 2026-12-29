@@ -2750,6 +2750,7 @@ saveerr-acceptance: machines
 blankname-acceptance: machines
 	python3 -u evidence/blankname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 	python3 -u evidence/bloadcall_probe.py --check
+	python3 -u evidence/stmtcall_probe.py --check
 dos2names-acceptance: machines
 	python3 -u evidence/dos2names_probe.py --check zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 diskspeed-acceptance: machines $(DISK_TEST_DSK)
@@ -3103,6 +3104,7 @@ cartentry-acceptance: machines
 	python3 evidence/idiv_probe.py --mod --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/dblentry_probe.py --check
 	python3 evidence/dbldiv_probe.py --check
+	python3 -u evidence/newsttcall_probe.py --check
 	python3 evidence/savstk_probe.py --check
 	python3 evidence/frcint_probe.py --check
 	python3 evidence/chrgtrnum_probe.py --check

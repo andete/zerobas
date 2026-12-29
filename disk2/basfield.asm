@@ -43,7 +43,11 @@ fd_1:   call getbyt
         push de                 ; [the end]
 fd_lp:  call blanks
         cp ','
-        jp nz,stmtend
+        jr z,fd_field
+        pop de
+        pop de
+        jp stmtret
+fd_field:
         inc hl
         call getbyt
         push de                 ; [E = the width]
@@ -117,7 +121,7 @@ ls_3:   dec c
         jr nz,ls_2
         call ls_bl
         pop hl
-        jp stmtend
+        jp stmtret
 ls_bl:  inc b
 ls_4:   dec b
         ret z

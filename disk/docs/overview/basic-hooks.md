@@ -54,13 +54,12 @@ frame, then BASIC's own return.
 
 | Outcome | What the handler does |
 |---|---|
-| statement done | SP := SAVSTK ($F6B1), HL := the text past the statement, page 1 back on BASIC, jump to NEWSTT ($4601) |
-| BSAVE or BLOAD done | the disk ROM's own words off the stack, HL := the text past the statement, page 1 back on BASIC, `ret` to whoever called the statement: BASIC's loop, or a program in machine code |
+| statement done | drop the call frame (3 words, 7 from an expanded slot) and BASIC's return word; HL := the text past the statement; page 1 back on BASIC; `ret` to whoever called the statement: BASIC's loop, or a program in machine code |
 | function done | the result in DAC and VALTYP; drop the call frame (3 words, 7 from an expanded slot) and BASIC's return word; page 1 back on BASIC; `ret` |
 | error | E := the error code, jump to ERROR ($406F) |
 
-SAVSTK holds the right SP at every hook, in direct mode and in a program, so a statement inside a FOR loop
-goes on with the next iteration. Page 1 goes back on BASIC through RDPRIM ($F380), which serves both exits on
+LOAD ends differently: its last step is a line that BASIC has to run, `CLEAR` or `RUN`. For that, SP := SAVSTK ($F6B1),
+HL := the line, then NEWSTT ($4601) with page 1 on BASIC. Page 1 goes back on BASIC through RDPRIM ($F380), which serves both exits on
 any BIOS.
 
 ## A string result
@@ -92,7 +91,7 @@ zerobas's BASIC.
 
 | Name | Address | Use |
 |---|---|---|
-| NEWSTT | $4601 | the statement exit |
+| NEWSTT | $4601 | run the text at HL |
 | ERROR | $406F | the error exit, E = the code |
 | FRMEVL | $4C64 | evaluate an expression at HL |
 | FRESTR | $67D0 | free a string argument |
@@ -101,7 +100,7 @@ zerobas's BASIC.
 | RDPRIM | $F380 | page 1 back on BASIC at the exits |
 | FRETOP | $F69B | the top of string space |
 | TEMPPT | $F678 | the temporary-descriptor pointer |
-| SAVSTK | $F6B1 | the SP a statement leaves with |
+| SAVSTK | $F6B1 | the SP before NEWSTT |
 | PTRFIL | $F864 | the current file block; 0 for the screen |
 
 ## Our implementation

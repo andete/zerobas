@@ -50,7 +50,13 @@ hk_dski:
                 ld      (hl), 0
                 ld      a, 3
                 ld      (FACTYP), a         ; VALTYP 3
-                pop     de                  ; DE = the text past `)`: hk_fn_exit hands it to BASIC in HL
+                pop     hl                  ; the text past `)`
+; stmt_ret: a STATEMENT hook's end: HL = the text past the statement, SP = the handler's entry SP. It goes back to
+; whoever called the statement: BASIC's loop, or a program's own machine code.
+; Evidence: evidence/stmtcall_probe.out.
+stmt_ret:
+                ex      de, hl
+                ei
 ; hk_fn_exit: a FUNCTION hook's exit under any BASIC. The result is in DAC typed by VALTYP; SP = the
 ; handler's entry SP. Drops the CALLF frame (3 words, 7 when this ROM's slot is expanded, as the
 ; references) and BASIC's own `call` word (MS-BASIC's), then RDPRIM ($F380, page-3 RAM on every BIOS:
@@ -72,15 +78,7 @@ hk_dsko:
                 scf                         ; a write
                 call    dsk_phyd
                 pop     hl
-; fb_stmt_end -- a STATEMENT hook's exit on any BASIC: HL = the text past the statement. SP := (SAVSTK),
-; then NEWSTT ($4601) with page 1 := BASIC through RDPRIM (hfx_page), as measured on the VG-8020.
-; Evidence: evidence/AE_fb_gt2_newstt.out.
-fb_stmt_end:
-                ld      sp, (SAVSTK)
-                ld      de, $4601           ; NEWSTT
-                push    de
-                ei
-                jr      hfx_page
+                jr      stmt_ret
 
 ; ms_fiel -- H.FIELD. Contract and errors: disk/docs/hooks/H.FIELD.md. HL and A go to BASIC's GETBYT as they
 ; came (a numeric constant already read is BASIC's to resume). Each v$ points into the record at block+9 on.
@@ -116,7 +114,7 @@ filo_mode:
 mfl_item:
                 call    skip_sp
                 cp      ','
-                jr      nz,fb_stmt_end      ; the end of the list
+                jr      nz,stmt_ret         ; the end of the list
                 inc     hl
                 call    hkd_byt             ; E = the width
                 push    de
@@ -216,7 +214,7 @@ mls_copy:
 mls_end:
                 call    mls_bl              ; LSET: the blanks after the bytes
                 pop     hl                  ; the text past the statement
-                jp      fb_stmt_end
+                jp      stmt_ret
 ; mls_bl -- B blanks at DE (DE advances; B := 0).
 mls_bl:
                 inc     b

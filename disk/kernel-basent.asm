@@ -568,6 +568,14 @@ db_fail:
                 ld      a, h
                 scf
                 ret
+; fb_stmt_end -- BASIC runs the text at HL: SP := (SAVSTK), then NEWSTT ($4601) with page 1 := BASIC, as measured on the
+; VG-8020. Evidence: evidence/AE_fb_gt2_newstt.out.
+fb_stmt_end:
+                ld      sp,(SAVSTK)
+                ld      de,$4601            ; NEWSTT
+                push    de
+                ei
+                jp      hfx_page
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---

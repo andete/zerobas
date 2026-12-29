@@ -20,7 +20,7 @@
 ;   BSAVE name, start, end [, exec | , S]
 ;   BLOAD name [, R | , S] [, offset]
 ; A letter is an option in that one place only: `BSAVE "A",S,E` has two variables. An address is FRMQNT's (-32768..65535).
-; The statement ends through fb_stmt_end. Evidence: evidence/binform_probe.out (every form on five reference machines).
+; The statement ends as bin_fin says (disk/kernel-chanrand.asm). Evidence: evidence/binform_probe.out (every form on five reference machines).
 bsv_go:
                 ei
                 ld      a,(BSV_VERB)

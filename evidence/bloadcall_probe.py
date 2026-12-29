@@ -16,7 +16,8 @@ import basrun  # noqa: E402
 
 OUT = os.path.join(HERE, "bloadcall_probe.out")
 REFS = ["National_CF-3300", "Philips_NMS_8250", "Sony_HB-F700P", "Sony_HB-F900", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"]
-OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]
+OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK",
+        "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk"]
 BLOAD, BSAVE = "C66E", "926E"
 ROWS = [(BLOAD, "D.BIN", ""), (BLOAD, "D.BIN", ",&H100"), (BLOAD, "R.BIN", ",R"), (BLOAD, "D.BIN", ",S"), (BSAVE, "E.BIN", ",&HD100,&HD10F"),
         (BSAVE, "F.BIN", ",0,15,S"), (BLOAD, "D.BIN", ":REM")]

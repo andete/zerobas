@@ -217,7 +217,8 @@ bs_7:   call bclose
         add hl,sp
         ld sp,hl
         pop hl
-        jp finend
+        call finprt
+        jp binend
 bs_vram:
         ld a,h                  ; 256 bytes at a time, through the buffer of file 0
         or l
@@ -332,13 +333,16 @@ bl_end: call finprt
         pop hl
         ld iy,(SECBUF)
         bit 0,(iy-NV_FL)
-        jp z,stmtend
-        ld (iy-NV_STUB),0E1h    ; R: the program runs with BASIC in page 1; then POP HL, RET go on with the next statement
+        jp z,binend
+        ld (iy-NV_STUB),0E1h    ; R: the program runs with BASIC in page 1; then POP HL, RET go back to the statement's caller
         ld (iy-NV_STUB1),0C9h
-        ld sp,(SAVSTK)
-        ld de,B_NEWSTT
+        ex de,hl
+        call frame
+        ld l,a
+        ld h,0
+        add hl,sp
+        ld sp,hl
         push de
-        push hl
         ld hl,(SECBUF)
         ld de,CV_STUB
         add hl,de

@@ -1,0 +1,3 @@
+- [ ] **D-RUNCLAYOUT — Has BASIC laid out the files anew when H.RUNC is called for the first time?**
+      🎚️ TIER 3 — edge case: a cartridge or disk ROM that lowers HIMEM in its INIT and reads the files' table at H.RUNC.
+      🤖 **AUTONOMOUS** — On the NMS 8250 the table was right at that moment after a cartridge had lowered HIMEM; ours writes it only after H.RUNC (`boot_lay`, [basicrom.asm](../../basic/basicrom.asm)). It may also have been the machine's own disk ROM that wrote it. Measure with our own cartridge on originals without a drive: the published cells and the table, at INIT and at H.RUNC.

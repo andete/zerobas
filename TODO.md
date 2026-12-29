@@ -22,11 +22,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/open/D-CLEARHIGH.md) <!-- item:open/D-CLEARHIGH -->
 - [ ] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/open/D-COLLAGAIN.md) <!-- item:open/D-COLLAGAIN -->
 
-### TIER 2 (3)
+### TIER 2 (2)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
-- [ ] **D-STMTCALL — Disk statements called by machine code do not all come back** -> [D-STMTCALL](todo/open/D-STMTCALL.md) <!-- item:open/D-STMTCALL -->
 
 ### TIER 3 (6)
 
@@ -34,7 +33,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PRINTFILECOL — The column `,` and `TAB(` count from in `PRINT#` to a file** -> [D-PRINTFILECOL](todo/open/D-PRINTFILECOL.md) <!-- item:open/D-PRINTFILECOL -->
 - [ ] **D-VPEEKROUND — `VPEEK(100.9999999#)` reads another address on the NMS 8250** -> [D-VPEEKROUND](todo/open/D-VPEEKROUND.md) <!-- item:open/D-VPEEKROUND -->
 - [ ] **D-DOS2DOTNAME — MSX-DOS 2's Disk BASIC and a name that starts with a point** -> [D-DOS2DOTNAME](todo/open/D-DOS2DOTNAME.md) <!-- item:open/D-DOS2DOTNAME -->
-- [ ] **D-NEWSTTCALL — `$4601` called on a text in RAM: does it come back** -> [D-NEWSTTCALL](todo/open/D-NEWSTTCALL.md) <!-- item:open/D-NEWSTTCALL -->
+- [ ] **D-RUNCLAYOUT — Has BASIC laid out the files anew when H.RUNC is called for the first time?** -> [D-RUNCLAYOUT](todo/open/D-RUNCLAYOUT.md) <!-- item:open/D-RUNCLAYOUT -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (6)
@@ -97,11 +96,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/open/D-F1D6CELLS.md) <!-- item:open/D-F1D6CELLS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 
-### APPARATUS (10)
+### APPARATUS (11)
 
 - [ ] **D-ERRLISTS — Sixteen test scripts keep their own list of error messages** -> [D-ERRLISTS](todo/open/D-ERRLISTS.md) <!-- item:open/D-ERRLISTS -->
 - [ ] **D-DEADIF — The check for unused code does not see through every `IF`** -> [D-DEADIF](todo/open/D-DEADIF.md) <!-- item:open/D-DEADIF -->
 - [ ] **D-MERGEROW — The test of `MERGE` from disk needs `SAVE ,A` to work first** -> [D-MERGEROW](todo/open/D-MERGEROW.md) <!-- item:open/D-MERGEROW -->
+- [ ] **D-DEADSCRIPTS — Eleven old scripts import a file that is gone, so they cannot start** -> [D-DEADSCRIPTS](todo/open/D-DEADSCRIPTS.md) <!-- item:open/D-DEADSCRIPTS -->
 - [ ] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
 - [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
 - [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
@@ -130,8 +130,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (437)
+## Done (439)
 
+- [x] **D-STMTCALL — Disk statements called by machine code do not all come back** -> [D-STMTCALL](todo/done/D-STMTCALL.md) <!-- item:done/D-STMTCALL -->
+- [x] **D-NEWSTTCALL — `$4601` called on a text in RAM: does it come back** -> [D-NEWSTTCALL](todo/done/D-NEWSTTCALL.md) <!-- item:done/D-NEWSTTCALL -->
 - [x] **D-KANAKEYS — GRAPH and KANA type nothing of their own on a Japanese keyboard** -> [D-KANAKEYS](todo/done/D-KANAKEYS.md) <!-- item:done/D-KANAKEYS -->
 - [x] **D-GRAPHCODE — GRAPH, CODE and the accent key type nothing of their own** -> [D-GRAPHCODE](todo/done/D-GRAPHCODE.md) <!-- item:done/D-GRAPHCODE -->
 - [x] **D-CARTMUSIC — A cartridge whose music routine goes wrong** -> [D-CARTMUSIC](todo/done/D-CARTMUSIC.md) <!-- item:done/D-CARTMUSIC -->

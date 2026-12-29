@@ -18,7 +18,6 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("probes/basic", "tools", "probes/lib", "probes/disk")]
 import probe_tmp  # noqa: E402,F401
-import basic_probe_loader as L  # noqa: E402
 import omsx_preflight  # noqa: E402
 
 MACHINES = {"NMS 1200": "REF_VG_8020_NMS_1200", "CF-3300": "National_CF-3300", "zerobas": "zerobas_MSX1_EU_DISK"}
@@ -118,8 +117,8 @@ def run(job):
     tmp, i, statement, machine = job
     d = os.path.join(tmp, f"{i}_{machine}")
     os.makedirs(d)
-    program = L.bas("SCREEN 0:WIDTH 37:KEY OFF", "ON ERROR GOTO 60", statement + ':PRINT "OK"', 'FILES "A:":PRINT', "GOTO 50",
-                    "PRINT ERR;ERL:RESUME NEXT")
+    lines = ["SCREEN 0:WIDTH 37:KEY OFF", "ON ERROR GOTO 60", statement + ':PRINT "OK"', 'FILES "A:":PRINT', "GOTO 50", "PRINT ERR;ERL:RESUME NEXT"]
+    program = "".join(f"{10 * k} {text}\r\n" for k, text in enumerate(lines, 1)).encode()
     files = {"AUTOEXEC.BAS": program, **FILES}
     for n, b in files.items():
         open(os.path.join(d, n), "wb").write(b)

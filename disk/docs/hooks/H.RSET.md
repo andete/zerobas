@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Copies a string into the bytes a string variable already has, right-justified, filling the rest with spaces.
 
-**Called by:** MS-BASIC; a statement hook: HL is the text just past the keyword, A the next character. The handler leaves by the statement exit (NEWSTT) or the error exit; see [how a hook works](../overview/basic-hooks.md#statement-and-function-hooks).
+**Called by:** MS-BASIC; a statement hook: HL is the text just past the keyword, A the next character. The handler leaves by the statement exit, back to whoever called the statement, or the error exit; see [how a hook works](../overview/basic-hooks.md#statement-and-function-hooks).
 
 ## Behaviour
 

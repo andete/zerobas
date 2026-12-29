@@ -167,12 +167,12 @@ hkc_done:
                 ; hkc_body returns its disposition in A rather than storing it (see hkn_done).
                                             ; 0 / 1 / 2 / 3
 hkn_done:
-                ; The end of KILL, NAME and COPY. A = 1 done: the next statement (fb_stmt_end);
+                ; The end of KILL, NAME and COPY. A = 1 done: the statement's end (stmt_ret);
                 ; 0 -> 53 File not found; 2 -> the code pending in DISKOP_ERR; 3 -> 5 Illegal
                 ; function call, raised through ERROR. The text cursor is the slot on the stack.
                 pop     hl
                 dec     a
-                jp      z, fb_stmt_end      ; 1
+                jp      z, stmt_ret         ; 1
                 ld      b, a                ; 0 / 2 / 3 -> -1 / 1 / 2
                 ld      a, 53
                 inc     b
@@ -285,10 +285,8 @@ hkf_run:
                 push    af                  ; [0 = found]
                 jr      nz,hfb_end
                 ; The screen's listing starts on a fresh row: after `PRINT "AB";` the CF-3300 puts the first name
-                ; under AB, not beside it. The printer's goes on where the head is.
-                ; Evidence: probes/disk/disk_probe_filesnl.py.
-                call    hkf_prt
-                jr      nz,hfb_lp
+                ; under AB, not beside it. The printer's gets that new line too, whatever its own head says.
+                ; Evidence: probes/disk/disk_probe_filesnl.py, probes/basic/answers/lfilesrow.
                 ld      a,(TTYPOS)
                 or      a
                 call    nz,df_crlf          ; mid-row -> a new line first

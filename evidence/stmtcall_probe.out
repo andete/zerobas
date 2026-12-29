@@ -1,0 +1,18 @@
+# command: python3 evidence/stmtcall_probe.py --record
+# the same on: National_CF-3300, Philips_VG_8020+Sony_HBD-F1, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
+KILL"K1": hook 1, back 1, error 0, went on 1
+KILL"NONE": hook 1, back 0, error 53, went on 1
+NAME"N1"AS"N2": hook 1, back 1, error 0, went on 1
+NAME"NONE"AS"N3": hook 1, back 0, error 53, went on 1
+COPY"C1"TO"C2": hook 1, back 1, error 0, went on 1
+COPY"NONE"TO"C3": hook 1, back 0, error 53, went on 1
+FILES: hook 1, back 1, error 0, went on 1
+FILES"N2": hook 1, back 1, error 0, went on 1
+FILES"NONE": hook 1, back 0, error 53, went on 1
+LFILES"N2": hook 1, back 1, error 0, went on 1
+FIELD#1,4 AS A$: hook 1, back 1, error 0, went on 1
+FIELD#1,2 AS A$,2 AS B$: hook 1, back 1, error 0, went on 1
+LSET A$="ab": hook 1, back 1, error 0, went on 1
+RSET A$="ab": hook 1, back 1, error 0, went on 1
+DSKO$ 0,700: hook 1, back 1, error 0, went on 1
+SAVE"S1": hook 1, back 1, error 0, went on 1

@@ -198,29 +198,32 @@ lower:  push iy
         sbc hl,bc
         push hl
         pop iy                  ; IY = -BC, for lo_get
-        ld de,(FILTAB)          ; the table, to its new place
-        ld h,d
-        ld l,e
-        or a
-        sbc hl,bc
+        ld de,(FILTAB)          ; the table is written anew at its new place: stackdown has copied over the old one. A block takes 265 bytes,
+        add hl,de               ; and NULBUF is 9 into the first
+        push hl
+        ld hl,(NULBUF)
+        push iy
+        pop de
+        add hl,de
+        ld de,-9
+        add hl,de
         ex de,hl
+        pop hl                  ; HL = the table, DE = the first block
         ld a,(MAXFIL)
         and 15
         inc a
         ld b,a
-lo_lp:  push bc
-        push de
-        call lo_get
-        ld (hl),0               ; closed
-        ld b,h
-        ld c,l
-        pop hl
-        ld (hl),c
+lo_lp:  ld (hl),e
         inc hl
-        ld (hl),b
+        ld (hl),d
         inc hl
+        xor a
+        ld (de),a               ; closed
+        push hl
+        ld hl,265
+        add hl,de
         ex de,hl
-        pop bc
+        pop hl
         djnz lo_lp
         ld hl,HIMEM
         call lo_one

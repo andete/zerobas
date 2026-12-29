@@ -148,7 +148,7 @@ def name_row(label, entries, text, want_status, want_err=None, fail=(),
     m.poke(s["DISKOP_ERR"], 0)
     # 🔁 D-FOREIGNBASIC step 3b (2026-12-03): hk_name is MS-BASIC's statement hook now -- HL = the text, the names
     # through fb_fname (FRMEVL / FRESTR / the disk ROM's parser: modelled here, a literal only), the end decoded in
-    # the handler: fb_stmt_end (done; reached by a `jp` after hkn_done's `pop`) or hk_err_exit (A = the code). The old status (0 / 1 / 2 / 4) maps to that outcome.
+    # the handler: stmt_ret (done; reached by a `jp` after hkn_done's `pop`) or hk_err_exit (A = the code). The old status (0 / 1 / 2 / 4) maps to that outcome.
     out = {}
 
     def fb_fname(mm):
@@ -171,7 +171,7 @@ def name_row(label, entries, text, want_status, want_err=None, fail=(),
         mm.cpu.sp = 0xD000 - 2              # ERROR lets the statement's stack go: back to this harness's own call
 
     m.trap("fb_fname", fb_fname)
-    m.trap("fb_stmt_end", stmt_end)
+    m.trap("stmt_ret", stmt_end)
     m.trap("hk_err_exit", err_exit)
     # BASIC's own stack, below the disk work area: the harness's default ($F380) is inside the system area, where
     # NAME's FREN FCB (28 B on the stack) and FREN's frame would overwrite the mount's cells ($F340-$F355).

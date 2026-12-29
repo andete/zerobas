@@ -8,7 +8,7 @@ Also the FAT12 disk model and the hook-exit harness the LOAD and SAVE tests buil
 bsv_go is entered as the name's parse returns into it: HL on the text after the name,
 FILNAM holding the name, the drive and BSV_VERB as H.PARD left them. It reads the addresses
 itself (FRMQNT through CALBAS, modelled here), opens file 0 through bin_open / msn_open,
-moves the bytes and ends through fb_stmt_end; an error leaves through hk_err_exit with
+moves the bytes and ends through BASIC's own end of the statement; an error leaves through hk_err_exit with
 its code in A. Both exits are trapped. The disk is a FAT12 model served by trapping
 read_sector; fat_mount, ff_name, the chain walk and the byte reader run for real.
 
@@ -224,7 +224,6 @@ def machine(disk):
         mm.abort_call()
 
     trap_sector_io(m, read_sector, write_sector)
-    m.trap("fb_stmt_end", stmt_end)
     m.trap(0xEEEE, stmt_end)            # hook_frame's return word: BSAVE goes back to whoever called the statement
     m.trap("hk_err_exit", err_exit)
     m.poke(s["DISKSLOT_OK"], 1)

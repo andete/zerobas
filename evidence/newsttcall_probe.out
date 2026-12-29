@@ -1,0 +1,21 @@
+# command: python3 evidence/newsttcall_probe.py --record
+# the same on: Philips_VG_8020, Philips_NMS_8250, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
+# mark 0: the call did not come back; behind it X
+RUN, :X=5: Ok | mark 0  5 | Ok
+RUN, :X=5:X=6: Ok | mark 0  6 | Ok
+RUN, :REM: Ok | mark 0  0 | Ok
+RUN, nothing: Ok | mark 0  0 | Ok
+RUN, :END: Ok | mark 0  0 | Ok
+RUN, :): Syntax error in 20 | Ok | mark 0  0 | Ok
+RUN, :CALL NONAME: Syntax error in 20 | Ok | mark 0  0 | Ok
+RUN, :GOTO 40: line 40 | Ok | mark 0  0 | Ok
+RUN, :GOSUB 50:X=7: line 50 | Ok | mark 0  7 | Ok
+A=USR(0), :X=5: Ok | mark 0  5 | Ok
+A=USR(0), :X=5:X=6: Ok | mark 0  6 | Ok
+A=USR(0), :REM: Ok | mark 0  0 | Ok
+A=USR(0), nothing: Ok | mark 0  0 | Ok
+A=USR(0), :END: Ok | mark 0  0 | Ok
+A=USR(0), :): Syntax error | Ok | mark 0  0 | Ok
+A=USR(0), :CALL NONAME: Syntax error | Ok | mark 0  0 | Ok
+A=USR(0), :GOTO 40: line 40 | Ok | mark 0  0 | Ok
+A=USR(0), :GOSUB 50:X=7: line 50 | Ok | mark 0  7 | Ok
