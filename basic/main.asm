@@ -168,129 +168,166 @@ ms_todbl:
     ENDIF
 ; Measurement label: low-region free = $4000 - __MEAS_LOW_END. Emits no bytes.
 __MEAS_LOW_END:
-; --- err_text: HL = the text of the error in ERRFLG, which ends in a 0 ---
-; H.ERRP gets E = the code and HL = the 0 in front of the list. Its handler may change both: the text printed is
-; then number E, from 1, behind the 0 it leaves HL at; a text in RAM is printed as it is. The list is packed (et_put), and the text
-; comes back written out in the line buffer, where the disk ROM puts its own. Clobbers A, B, DE.
-err_text:
-                ld      a,(ERRFLG)
-                ld      e,a
-                ld      hl,err_texts
-                call    H_ERRP
-                ld      a,e
-                cp      26
-                jr      c,et_go
-                cp      60
-                jr      nc,et_none
-                cp      50
-                jr      nc,et_files
-et_none:
-    IF DEFINED MSX2_BASIC
-                ld      ix,SUB_ERRTEXT      ; the RAM disk's texts are the sub-ROM's: CF = 1, HL = a copy of one in BUF
-                call    $015F               ; EXTROM; else HL and E are kept
-                ret     c
-    ENDIF
-                ld      a,23 + 24
-et_files:
-                sub     24                  ; 50 follows 25
-et_go:
-                call    et_find
-                bit     7,h
-                ret     nz                  ; a handler's own text, in RAM: as it is
-                ld      de,BUF+$A6
-                push    de
-                call    et_put              ; A = 0
-                ld      (de),a
+; math_const: HL := the address of number A; 0..2 are the passing doubles. Clobbers DE.
+math_const:
+                ld      l,a
+                ld      h,0
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                ld      de,MATH_T
+                cp      M_X+1
+                jr      c,mc_add
+                ld      de,MATH_K - 8*(M_X+1)
+mc_add:
+                add     hl,de
+                ret
+
+; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
+; If a CONT resume point is live (recorded by cont_record at the last run stop,
+; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
+; go on at OLDTXT. Otherwise report "Can't CONTINUE".
+; Reached as a direct-mode statement from the REPL.
+; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
+; re-resumes the
+; same point, and after a run that has finished that point is the $0000 end
+; marker, so it resumes past the end, runs nothing and returns silently to Ok.
+ex_cont:
+                ld      hl,(OLDTXT)
+                ld      a,h
+                or      l
+                jr      z,ex_cont_no        ; nothing to continue
+                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
+                ; line, as the VG-8020 does.
+                ld      de,(OLDLIN)
+                ld      (CURLIN),de
+                jp      go_stmt
+ex_cont_no:
+                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
+                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
+
+; --- str_gc: FRETOP as high as it can be. Clobbers everything but IY. Runs with interrupts on, in page 0.
+; BC = the lowest string that has been moved, where it was; DE = the highest one found below that, IX = its descriptor's end.
+str_gc:
+                ld      hl,(MEMSIZ)
+                ld      (FRETOP),hl
+                inc     hl
+sgc_next:
+                ld      b,h
+                ld      c,l
+                ld      hl,(TEMPPT)
+                ld      (ARYTA2),hl
+                ld      hl,TEMPPOOL
+                ld      de,(STKTOP)
+                call    sgc_run
+                ld      hl,(ARYTAB)
+                ld      (ARYTA2),hl
+                ld      hl,(VARTAB)
+                call    sgc_vars
+                ; the arguments of the FN calls that run
+                ld      hl,PRMSTK
+sgc_fn:                                     ; HL = a call's block: [the next one:2][its length:2][the formals]
+                ld      (TEMP9),hl
+                inc     hl
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                inc     hl
+                push    hl
+                add     a,l
+                ld      l,a
+                jr      nc,sgc_fnend
+                inc     h
+sgc_fnend:
+                ld      (ARYTA2),hl
                 pop     hl
-                ret
-
-et_words:       db      0
-                db      " ",EW_ER,"ror",0                       ; ' error'
-                db      "Ou",EW_T,"of ",0                       ; 'Out of '
-                db      " withou",EW_T,0                        ; ' without '
-                db      "v",EW_ER,"flow",0                      ; 'verflow'
-                db      "i",EW_LE," ",0                         ; 'ile '
-                db      "tr",EW_IN,"g ",0                       ; 'tring '
-                db      "Undef",EW_IN,"ed ",0                   ; 'Undefined '
-                db      " function",0                           ; ' function'
-                db      "Bad f",EW_ILE,"n",0                    ; 'Bad file n'
-                db      "F",EW_ILE,"no",EW_T,0                  ; 'File not '
-                db      "irect",0                               ; 'irect'
-                db      "umb",EW_ER,0                           ; 'umber'
-                db      "er",0                                  ; 'er'
-                db      "t ",0                                  ; 't '
-                db      "in",0                                  ; 'in'
-                db      "al",0                                  ; 'al'
-                db      "le",0                                  ; 'le'
-                db      "Il",EW_LE,"g",EW_AL,0                  ; 'Illegal'
-
-; --- skip_stmt_tail: advance HL to this statement's ':' or EOL --------------
-; `GOSUB <line> ZZ` is accepted and the tail is never executed; the resume point is
-; after the statement (not after the line): `GOSUB 100 ZZ:A=A+10` still runs the
-; `:` statement.
-; It preserves BC because BC is the branch target (req_lineno returns
-; the target line there), and tok_skip_to takes its terminator in C.
-;   in:  HL -> the rest of the statement.   out: HL on ':' or the 0 terminator.
-;   clobbers A (tok_skip's own; HL is the point).
-; Evidence: `GOSUB <line> ZZ` is accepted on both references.
-skip_stmt_tail:
-                push    bc
-                ld      c,COLON
-                call    tok_skip_to
-                pop     bc
-                ret
+                call    sgc_vars
+                ld      hl,(TEMP9)
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                or      h
+                jr      nz,sgc_fn
+                ld      hl,(ARYTAB)
+sgc_array:
+                push    de
+                ld      de,(STREND)
+                rst     $20
+                jr      nc,sgc_move
+                ld      a,(hl)
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                push    hl
+                add     hl,de
+                ld      (ARYTA2),hl          ; the next array
+                pop     hl
+                ld      e,(hl)              ; the number of dimensions, 2 bytes each
+                ld      d,0
+                inc     hl
+                add     hl,de
+                add     hl,de
+                pop     de
+                cp      3
+                call    z,sgc_run
+                ld      hl,(ARYTA2)
+                jr      sgc_array
+sgc_move:
+                pop     de
+                ld      hl,(STKTOP)
+                rst     $20
+                ret     z                   ; none was found: done
+                push    de                  ; [the string]
+                ld      c,(ix-2)
+                ld      b,0
+                ex      de,hl
+                add     hl,bc
+                dec     hl
+                ld      de,(FRETOP)
+                lddr
+                ld      (FRETOP),de
+                inc     de
+                ld      (ix-1),e
+                ld      (ix+0),d
+                pop     hl
+                jp      sgc_next
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    11
-                include "basic/circle.asm"
-MCL_PART        defl    50
+MCL_PART        defl    12
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    51
-                include "basic/mcl.asm"
-MCL_PART        defl    7
-                include "basic/mcl.asm"
-MCL_PART        defl    47
+MCL_PART        defl    12
                 include "basic/mcl.asm"
     ENDIF
                 ds      $4000 - $, $00
 
 ; This ROM has no cartridge header, and the byte at $4000 must not be $41 ("A"): a cartridge that looks for its own slot
 ; takes the first one with an "A" there. Puzzle Panic does. tools/check_reloc.py checks the byte.
-; --- relop_bit: A = token -> CF set & B = relation bit, else CF clear -------
-; '<' -> 1 (less), '=' -> 2 (equal), '>' -> 4 (greater). --- relop_id: A = the token - GT_TOKEN, one of the three.
-relop_bit:
-                sub     GT_TOKEN
-                cp      3
-                ret     nc
-relop_id:
-                ld      b,a
-                inc     b
-                ld      a,8
-rb_down:
-                rrca
-                djnz    rb_down
-                ld      b,a
-                scf
-                ret
-
-; --- cmp16_bits: signed compare HL(lhs) vs DE(rhs) -> A = 1/2/4 -------------
-; 1 = lhs<rhs, 2 = equal, 4 = lhs>rhs. Clobbers A, HL, flags (DE preserved).
-;
-; Lives in basic/float-arith.asm (page-0 low region), so the page-0 float core can reach it
-; while main-ROM page 1 is switched out; callers here resolve to it by label.
-
-; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
-; The bytes decide, as on the VG-8020: a 0 inside a REM ends the line there. BC and DE kept.
-ex_rem:
-                push    bc
-                xor     a
-                ld      b,a
-                ld      c,a
-                cpir
+; --- zb_frestr: FRESTR ($67D0), for code outside BASIC: VALTYP must be 3, or Type mismatch; DAC+2 = a string's descriptor,
+; which goes if it is the newest temporary. Out: HL = the descriptor. Clobbers A, DE.
+zb_frestr:
+                rst     $28
+                jp      nz,err_type
+                ld      hl,(DAC+2)
+; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Keeps HL; clobbers A, DE.
+; H.FRET finds the string in DE, as on the references (evidence/hooksweep.py).
+str_drop:
+                ex      de,hl
+                call    H_FRET
+                ld      hl,(TEMPPT)
                 dec     hl
-                pop     bc
+                dec     hl
+                dec     hl
+                rst     $20
+                ex      de,hl
+                ret     nz
+                ld      (TEMPPT),hl
                 ret
 
 
@@ -516,248 +553,96 @@ __MEAS_PAGE1_END:
 
 ; --- pad to the $8000 page ceiling -----------------------------------------
 ; The rest of page 1 is $00.
-; --- PDL(n) / PAD(n): analog input devices ------------------------------
-; Evidence: docs/spec-basic-input-devices.md §9.
-; Thin wrappers over C-BIOS's GTPDL ($00DE) / GTPAD ($00DB), which keep no register.
-fn_pdl:                                     ; PDL(n): 0..255 paddle dial position
-                ld      b,13                ; 1..12
-                call    fn_max
-                or      a
-                jp      z,err_illegal
-                call    GTPDL
-                jp      ev_ret_e
-
-; math_const: HL := the address of number A; 0..2 are the passing doubles. Clobbers DE.
-math_const:
-                ld      l,a
-                ld      h,0
-                add     hl,hl
-                add     hl,hl
-                add     hl,hl
-                ld      de,MATH_T
-                cp      M_X+1
-                jr      c,mc_add
-                ld      de,MATH_K - 8*(M_X+1)
-mc_add:
-                add     hl,de
-                ret
-
-; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
-; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
-; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
-; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
-; continues the line.
-ex_def:
-                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
-                jp      z,ex_deffn
-                rst     $08                 ; DEF USR -> machine-code vector
-                db      USR_TOKEN
-                call    usr_index           ; A = vector index 0..9 (HL advanced)
+; RUN name, LOAD name [,R] and MERGE name.
+ex_run_file:                                ; HL = the name
+                or      1
                 push    af
-                dec     hl
-                rst     $10
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_addr           ; POKE's address reader: Overflow outside
-                                            ; -32768..65535, raised before the store
-                pop     af                  ; A = index
-                push    hl                  ; guard cursor across the store
-                call    usr_setslot         ; USRTAB[index] = DE
-                pop     hl
-                ret                         ; continue the line
-
-ex_print_using:
-                inc     hl                      ; past USING
-                call    req_operand
-                call    str_eval
-                rst     $08
-                db      ';'
-                push    hl
-                ld      hl,(STRPTR)
-                ex      (sp),hl                 ; [the format]
-                xor     a
-                push    af                      ; [the format][state]
-pu_again:
-                push    hl                      ; [the format][state][cursor]
-                ld      b,0
-pu_resume:                                      ; B = what is left of the format, 0 for all of it
-                ld      hl,4
-                add     hl,sp
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                ld      a,b
+                call    lod_name
+                dec     e                   ; $FF: run it
+                jr      lod_opt
+ex_merge:
+                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
+ex_load:
                 or      a
-                ld      a,(hl)                  ; its length
-                jr      nz,pu_from
-                ld      b,a
-pu_from:
-                sub     b
-                call    pu_deref_body
-                add     a,l
-                ld      l,a
-                jr      nc,pu_scan
-                inc     h
-pu_scan:
-                ld      a,b
-                or      a
-                jp      z,pu_end
-                push    hl
-                push    bc
-; A number's field? D = num_fmt's format, E and C = its columns and places, B = what is left.
-                ld      de,$8000
-                ld      c,e
-                ld      a,(hl)
-                cp      '+'
-                jr      nz,pu_first
-                ld      de,$8801
-                call    pu_next
-pu_first:
-                cp      '#'
-                jr      z,pu_digits
-                cp      '.'
-                jr      nz,pu_twice
-                call    pu_next                 ; .#
-                cp      '#'
-                jr      nz,pu_nonumber
-                inc     c
-                jr      pu_places
-pu_twice:                                       ; ** $$ **$
-                cp      '*'
-                jr      z,pu_star
-                cp      PU_CURRENCY
-                jr      nz,pu_nonumber
-                call    pu_next
-                cp      PU_CURRENCY
-                jr      nz,pu_nonumber
-                inc     e
-                jr      pu_dollar
-pu_star:
-                call    pu_next
-                cp      '*'
-                jr      nz,pu_nonumber
-                set     5,d
-                inc     e
-                inc     e
-                call    pu_next
-                cp      PU_CURRENCY
-                jr      nz,pu_columns
-pu_dollar:
-                set     4,d
-                jr      pu_digits
-pu_comma:
-                set     6,d
-pu_digits:
-                inc     e
-                call    pu_next
-pu_columns:
-                cp      '#'
-                jr      z,pu_digits
-                cp      ','
-                jr      z,pu_comma
-                cp      '.'
-                jr      nz,pu_carets
-pu_places:
-                inc     c
-                call    pu_next
-                cp      '#'
-                jr      z,pu_places
-pu_carets:                                      ; ^^^^
-                push    hl
-                push    bc
-                ld      c,4
-pu_caretlp:
-                cp      '^'
-                jr      nz,pu_nocarets
-                call    pu_next
-                dec     c
-                jr      nz,pu_caretlp
-                ex      (sp),hl
-                ld      c,l                     ; the places again
-                pop     hl
+                push    af                  ; a disk ROM's loader looks at this word
+                call    lod_name
+lod_opt:
+                call    skip_comma
+                jr      z,lod_run
+                call    stmt_must_end
+                ld      a,1                 ; NLONLY's: file 0 stays open while it is read
+                jr      lod_open
+lod_run:
                 pop     af
-                inc     d
-                jr      pu_sign
-pu_nocarets:
-                pop     bc
-                pop     hl
-pu_sign:                                        ; a sign behind, if there is none in front
-                bit     3,d
-                jr      nz,pu_width
-                call    pu_char
-                cp      '-'
-                jr      z,pu_behind
-                cp      '+'
-                jr      nz,pu_width
-                set     3,d
-pu_behind:
-                set     2,d
-                dec     b
-                jr      pu_width
-pu_nonumber:
-                pop     bc
-                pop     hl
-                push    hl
-                push    bc
-                ld      a,(hl)
-                ld      de,1                    ; D = 0: a string, E = its columns
-                cp      '!'
-                jr      z,pu_string
-                dec     e                       ; 0: as long as it is
-                cp      PU_WHOLE
-                jr      z,pu_string
-                cp      PU_FIELD
-                jr      nz,pu_literal
-pu_blanks:
-                inc     e
-                call    pu_next
-                cp      ' '
-                jr      z,pu_blanks
-                inc     e
-                cp      PU_FIELD
-                jr      z,pu_string
-pu_literal:
-                pop     bc
-                pop     hl
-                ld      a,(hl)
-                rst     $18
-                inc     hl
-                dec     b
-                jp      pu_scan
-pu_string:
-                dec     b
-pu_width:
-                jp      pu_field
+                push    af
+                jp      z,err_syntax        ; MERGE has no `,R`
+                ld      a,'R'
+                call    opt_letter
+                ld      e,$FF
+                ld      a,$81               ; and with ,R the other files too
+lod_open:
+                ld      (NLONLY),a
+                push    de
+                ld      e,1
+                call    file_open0
+                pop     de
+                ld      a,e
+                ld      (FILNAM),a          ; the mark the end of the file looks at
+                ld      hl,(PTRFIL)
+                ld      de,7
+                add     hl,de
+                bit     7,(hl)
+                jr      z,lod_lines
+                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
+                jr      z,lod_badmode
+                push    af
+                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
+                jr      lod_lines
+lod_badmode:
+                xor     a
+                call    fch_do_close_ch
+                jp      gp_bfm              ; Bad file mode
+lod_lines:
+                pop     af
+                call    nz,new_prog
+                ld      e,0
+                call    fch_use
+                call    curlin_direct
+repl_file:
+                jp      repl_quiet          ; the prompt reads the lines
 
-; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
-; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
-; Evidence: evidence/cstables.out.
-cas_sel:
-                push    hl
-                ld      hl,CS240_LOW
+; et_find: HL = text number A, from 1, of the list whose first 0 HL is at. Clobbers A, B.
+et_find:
+                ld      b,a
+et_skip:
+                ld      a,(hl)
+                inc     hl
                 or      a
-                jr      nz,css_cp
-                ld      hl,CS120_LOW
-css_cp:
-                ld      de,ACT_LOW
-                ld      bc,5
-                ldir
+                jr      nz,et_skip
+                djnz    et_skip
+                ret
+
+; --- ex_restore: RESTORE [<line>] --------------------------------------------
+; Set the DATA position to the program start, or to a given line. The optional
+; line arrives as the $0E line-number reference (branch_lineno tokenises it).
+ex_restore:
+                jr      z,ers_bare
+                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
+                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
+                call    z,lref_bc           ; BC = the line
+                push    hl                  ; keep the exec cursor
+                call    goto_find
+                jr      restore_done
+ers_bare:
+                push    hl
+                ld      hl,(TXTTAB)          ; HL = the program start
+restore_done:
+                dec     hl                  ; the zero in front of the line: READ searches from there
+                ld      (DATPTR),hl
                 pop     hl
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    14
-                include "basic/mcl.asm"
-MCL_PART        defl    40
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    5
-                include "basic/mcl.asm"
-MCL_PART        defl    35
-                include "basic/mcl.asm"
-    ENDIF
+                include "basic/numwrite.asm"
                 ds      $8000 - $, $00
 
 

@@ -9,42 +9,89 @@
 ; CLEAN-ROOM: own code. The hooks, their registers and their order were measured on the VG-8020 and the NMS 8250
 ; (evidence/fileflow_probe.py and .out).
 
-err_texts:      db      0
-                db      NEXT_TOKEN,EW_WITHOUT,FOR_TOKEN,0       ; 1 NEXT without FOR
-                db      "Syntax",EW_ERROR,0                     ; 2 Syntax error
-                db      RETURN_TOKEN,EW_WITHOUT,GOSUB_TOKEN,0   ; 3 RETURN without GOSUB
-                db      EW_OUTOF,DATA_TOKEN,0                   ; 4 Out of DATA
-                db      EW_ILLEGAL,EW_FUNCTION," c",EW_AL,"l",0 ; 5 Illegal function call
-                db      "O",EW_VERFLOW,0                        ; 6 Overflow
-                db      EW_OUTOF,"memory",0                     ; 7 Out of memory
-                db      EW_UNDEFINED,"l",EW_IN,"e n",EW_UMBER,0 ; 8 Undefined line number
-                db      "Subscrip",EW_T,"ou",EW_T,"of range",0  ; 9 Subscript out of range
-                db      "Redimensioned array",0                 ; 10 Redimensioned array
-                db      "Division by z",EW_ER,"o",0             ; 11 Division by zero
-                db      EW_ILLEGAL," d",EW_IRECT,0    ; 12 Illegal direct
-                db      "Type mismatch",0                       ; 13 Type mismatch
-                db      EW_OUTOF,"s",EW_TRING,"space",0         ; 14 Out of string space
-                db      "S",EW_TRING,"too long",0               ; 15 String too long
-                db      "S",EW_TRING,"formula too comp",EW_LE,"x",0 ; 16 String formula too complex
-                db      "Can'",EW_T,CONT_TOKEN,"INUE",0         ; 17 Can't CONTINUE
-                db      EW_UNDEFINED,"us",EW_ER,EW_FUNCTION,0   ; 18 Undefined user function
-                db      "Device I/O",EW_ERROR,0                 ; 19 Device I/O error
-                db      "V",EW_ER,"ify",EW_ERROR,0              ; 20 Verify error
-                db      "No ",RESUME_TOKEN,0                    ; 21 No RESUME
-                db      RESUME_TOKEN,EW_WITHOUT,EW_ER,"ror",0   ; 22 RESUME without error
-                db      "Unpr",EW_IN,"tab",EW_LE,EW_ERROR,0     ; 23 Unprintable error
-                db      "Miss",EW_IN,"g op",EW_ER,"and",0       ; 24 Missing operand
-                db      "L",EW_IN,"e buff",EW_ER," o",EW_VERFLOW,0 ; 25 Line buffer overflow
-                db      FIELD_TOKEN," o",EW_VERFLOW,0           ; 50 FIELD overflow
-                db      "Int",EW_ER,"n",EW_AL,EW_ERROR,0        ; 51 Internal error
-                db      EW_BADFILE,EW_UMBER,0                   ; 52 Bad file number
-                db      EW_FILENOT,"found",0                    ; 53 File not found
-                db      "F",EW_ILE,EW_AL,"ready open",0         ; 54 File already open
-                db      "Inpu",EW_T,"pas",EW_T,"end",0          ; 55 Input past end
-                db      EW_BADFILE,"ame",0                      ; 56 Bad file name
-                db      "D",EW_IRECT," statemen",EW_T,EW_IN," fi",EW_LE,0 ; 57 Direct statement in file
-                db      "Sequenti",EW_AL," I/O only",0          ; 58 Sequential I/O only
-                db      EW_FILENOT,OPEN_TOKEN,0                 ; 59 File not OPEN
+; --- ex_dim: DIM statement. HL enters on the DIM token. ---------------------
+; For each comma-separated NAME[(b0[,b1...])]: parse the name (a `$` string name
+; is live: docs/spec-basic-arrays-slice3-strings.md §5.2), then the bound
+; list via ary_parse_call (a DIM bound list has the same shape as a subscript
+; list), which also makes the array. Loops on ','.
+; An item with no `(` is accepted and ignored: it creates nothing, so
+; `DIM A:DIM A(2)` reports no Redimensioned array (as both references;
+; docs/spec-basic-dimbare.md). Only
+; the missing bound list is tolerated: `DIM A,`, a bare `DIM`, `DIM 1` and
+; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
+;
+ex_dim:
+                call    req_letter          ; a name, or Syntax error
+                call    vnk_paren           ; BC = the name, (FACTYP) = its type
+                jr      nz,ed_next          ; no bound list: nothing is made
+                ld      a,(FACTYP)
+                ld      d,a
+                ld      e,$EF               ; op = DIM, the value DIMFLG has on the references
+                push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
+                call    ary_parse_call
+                pop     de
+ed_next:                                    ; also behind a name with no bound list
+                call    skip_comma
+                jr      z,ex_dim
+                ret
+
+; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
+ex_open:
+                call    file_name
+                ld      a,(hl)
+                ld      e,4                 ; D stays the device
+                cp      FOR_TOKEN
+                jr      nz,opn_as
+                rst     $10
+                ld      e,1
+                cp      INPUT_TOKEN
+                jr      z,opn_mode
+                inc     e
+                cp      OUT_TOKEN
+                jr      z,opn_out
+                ld      e,8
+                ld      bc,opn_app
+opn_char:
+                ld      a,(bc)
+                or      a
+                jr      z,opn_as
+                cp      (hl)
+                jr      nz,opn_wrong
+                inc     bc
+                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
+                jr      opn_char
+opn_out:                                    ; OUTPUT is OUT and PUT
+                rst     $10
+                cp      PUT_TOKEN
+                jr      nz,opn_wrong
+opn_mode:
+                inc     hl
+opn_as:
+                push    de                  ; [D = the device, E = the mode]
+                dec     hl
+                rst     $10
+                call    upcase
+                cp      'A'
+                jr      nz,opn_wrong
+                rst     $10
+                call    upcase
+                cp      'S'
+opn_wrong:
+                jp      nz,err_syntax
+                rst     $10
+                call    file_num
+                jp      z,err_badfnum_raise ; file 0 is BASIC's own
+                pop     bc                  ; C = the mode
+                push    de
+                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
+                call    H_NOFO
+                ei
+                call    stmt_must_end
+                pop     de                  ; D = the device, E = the mode
+                pop     bc                  ; C = the file number
+                ld      a,c
+                call    file_open
+                jp      exp_done
 
 ; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
 dl_crunch:
@@ -60,60 +107,126 @@ dl_crunch:
 ; array area's "no arrays" sentinel (docs/concepts/variables.md;
 ; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
 
-; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
-; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
-; are Syntax errors (measured) because the cursor is left on the argument and
-; exec_stmt's no-entry path rejects it.
-ex_tron:
-                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
-                jr      tr_set
-ex_troff:
-                xor     a
-tr_set:
-                ld      (TRACEFLAG),a
+ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
+                call    ms_get
+                ld      (PTRFIL),hl
                 ret
 
-; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
-; the one under it). D = the device, HL = the text, which H.BINS gets as well.
-sav_tokens:
-                ld      e,$80
-                call    file_open0
-                push    hl
-                ld      bc,stk_back
-                push    bc
-                call    H_BINS
-                pop     bc                  ; unclaimed: the continuation is still stacked
-stk_back:
-                ei
+                include "basic/screen.asm"
+                include "basic/traps.asm"
+; A field takes the next value. [the format][state][cursor][2 words]
+pu_field:
+                pop     af
+                pop     af
                 pop     hl
-                ret
-; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
-
-clear_1:                                    ; what goes before the layout can change: the files are closed where they are
-                call    H_CLEA
-                call    clear_2
-; what clears the variables closes the files too, and then NLONLY is 0 again, unless a load is going on
-fch_clear:
-                call    fch_close_all
-                ld      hl,NLONLY
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
+                jr      z,pu_last
+                ld      a,d
+                or      a
+                jr      z,pu_narrow             ; a string field: any width
+                ld      a,e
+                add     a,c
+                cp      25
+                jp      nc,err_illegal
+pu_narrow:
+                pop     af
+                ld      a,c
+                ld      c,d
+                ld      d,e
+                ld      e,a
+                push    bc                      ; [the format][what is left, num_fmt's format]
+                push    de
+                call    eval_any                ; (an integer is in DE)
+                pop     bc                      ; the columns and the places
+                ex      (sp),hl
+                push    hl                      ; [the format][cursor][what is left, num_fmt's format]
+                ld      a,l
+                or      a
+                jr      z,pu_strval
+                call    num_fmt
+                call    print_string
+                jr      pu_sep
+pu_strval:
+                call    str_only
+                ld      e,b
+                ld      hl,(STRPTR)
+                ld      b,(hl)
+                call    pu_deref_body
+                ld      a,e
+                or      a
+                jr      nz,pu_strlp
+                ld      e,b
+                or      b
+                jr      z,pu_strend
+pu_strlp:                                       ; E columns, B characters
+                ld      a,b
+                or      a
+                ld      a,' '
+                jr      z,pu_strput
                 ld      a,(hl)
-                and     1
-                ret     nz
-                ld      (hl),a
+                inc     hl
+                dec     b
+pu_strput:
+                rst     $18
+                dec     e
+                jr      nz,pu_strlp
+pu_strend:
+                call    str_release_top
+pu_sep:
+                pop     bc
+                pop     hl
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
+                ld      c,1
+                jr      z,pu_state
+                inc     c
+                cp      ';'
+                jr      z,pu_sepok
+                cp      ','
+                jp      nz,err_syntax
+pu_sepok:
+                inc     hl
+pu_state:
+                ld      a,c
+                push    af
+                push    hl                      ; [the format][state][cursor]
+                ld      a,b
+                or      a
+                jp      nz,pu_resume
+pu_end:                                         ; the format's end
+                pop     hl
+                pop     af
+                or      a
+                jp      z,err_illegal
+                push    af
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
+                jp      nz,pu_again
+pu_last:                                        ; no value left: [the format][state]
+                pop     af
+                or      a
+                jp      z,req_operand           ; there was none at all
+                dec     a
+                call    z,print_crlf
+                ex      (sp),hl
+                call    str_drop                ; the format's temporary goes
+                pop     hl
+                jp      exp_done
+
+; Z: the statement ends at HL.
+
+pu_next:
+                inc     hl
+                dec     b
+; A = the character at HL, 0 when the format is at its end (B = 0).
+pu_char:
+                ld      a,b
+                or      a
+                ret     z
+                ld      a,(hl)
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    49
-                include "basic/mcl.asm"
-MCL_PART        defl    52
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    8
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    11
-                include "basic/circle.asm"
-    ENDIF
 opn_app:        db      "APP",END_TOKEN,0
 
 ; file_num -- [#]n at HL. Out: A = E = the number, D = 0, Z when it is 0; HL behind it.

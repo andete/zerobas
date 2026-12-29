@@ -9,22 +9,39 @@
                 include "basic/numtext.asm"
 ; $325C, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC (a single) times
 ; BC:DE (a single), a double. The body is basic/pubent-math.inc's.
-; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
-; pointer); A preserved.
-is_lref:
-                cp      LINENO_TOKEN
-                ret     z
-                cp      LINEADDR_TOKEN
+; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
+inp_end:
+                call    isflio              ; its hook once more, as on the references
+                push    hl
+                ld      a,(de)
+                or      a
+                ld      hl,msg_extra        ; `?Extra ignored`
+                call    nz,print_string
+                pop     hl
+                jp      H_FINP
+
+; --- list_num: DE as a line number, without blanks. ln_div_entry: the same for HL.
+ln_div_entry:
+                ex      de,hl
+list_num:
+                call    line_text
+                jp      print_string
+
+; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
+; FILNAM. in: D = the drive, E = NULO's mode (1 reads, 2 writes); PTRFIL = the block after it. HL and DE kept.
+; Evidence: evidence/xdiskentries_regs.out.
+ms_open0:
+                push    de
+                call    file_open0
+                pop     de
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    51
-                include "basic/mcl.asm"
-MCL_PART        defl    43
+MCL_PART        defl    52
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    3
+MCL_PART        defl    8
                 include "basic/mcl.asm"
     ENDIF
 ; IMOD, the math pack's published entry: HL := the remainder of DE divided by HL, two integers, FACTYP 2, with DE's sign; DE = twice the
@@ -34,55 +51,27 @@ MCL_PART        defl    3
                 ex      de,hl
                 ret
 
-; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
-; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
-; expr.asm, right after var_name_key; ev_f reaches that only for a plain
-; letter, never a function token, so a '(' after a plain name is a subscript).
-; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
-; FACTYP and FAC or DE like var_load_fac's value-field read.
-; An error in a subscript or in the resolve raises and does not return here.
-ev_f_arr:
-                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
-                push    hl
-                ex      de,hl               ; HL = elem addr = the value field (DE dead)
-                ld      a,(FACTYP)
-                call    vlf_value           ; var_load_fac's value-field read:
-                pop     hl                  ; FACTYP, then DE = int16 or FAC
+lg_and:         and     e
                 ret
 
-; =============================================================================
-; String arrays (docs/spec-basic-arrays-slice3-strings.md).
-; A string element is a 3-byte descriptor, stored like a string variable's. What is
-; here is the glue at the two dispatch sites, reached from page-1 call sites through a
-; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
-; ev_f_svar), both built on ary_op0_vt.
-; =============================================================================
-
-; ---------------------------------------------------------------------------------------
-; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
-; The VG-8020 calls the published error hook H.ERRO ($FFB1) once on every error --
-; trapped or not, from ERROR or BASIC itself -- before ERR is stored, with E = the code,
-; and takes the code back from E (a hook doing `ld e,5` turns ERROR 7 into Illegal
-; function call). Every site that records an error calls this instead of storing
-; ERRFLG directly. The editor rejects that print a fixed message (line too large,
-; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
-; Out: A = the (possibly rewritten) code. Clobbers DE.
-; Evidence: evidence/catalias_design.md, evidence/herro_probe.py@75c35e018, evidence/strspace_run5.out.
-set_errflg:
-                ld      e,a
-                call    H_ERRO              ; RET unless something hooked it
-                ld      a,e
-                ; A Device I/O error (19) waits for Ctrl-STOP to be released: the tape BIOS
-                ; returns at the press with the key down, and the run loop polls the key's
-                ; level, so an ON ERROR handler entered with it down would break at its first
-                ; statement, where the VG-8020 runs it. Done here, which every raise
-                ; passes. F is preserved.
-                ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
-                push    af
-                cp      19
-                call    z,brk_release
-                pop     af
-                ld      (ERRFLG),a
+; file_close0 -- the prompt closes file 0 when it is still open, as the references do after the error's text. A file that was
+; being written is closed as a random one (mode 4): what is in its record goes to the disk, no Ctrl-Z behind it. When that is an
+; error too (a full disk), the second time only marks it closed.
+; Evidence: evidence/saveerr_probe.out.
+file_close0:
+                xor     a
+                call    ms_blk
+                ret     z
+                sub     4
+                jr      z,fc0_mark
+                cp      $FE                 ; 2, less the 4
+                jr      nz,fc0_close        ; one that is read
+                ld      (hl),4
+fc0_close:
+                xor     a
+                jp      fch_do_close_ch
+fc0_mark:
+                ld      (hl),a
                 ret
 
                 ds      $325C - $, $00
@@ -126,14 +115,17 @@ nf_sign:                                        ; A = '-', '+' if the format wan
 ; $3297 must hold `pop hl / ret` (Punch & Judy and Harry Fox call it, docs/
 ; game-internal-addresses.md): a fixed address (tools/pin_plan.py), placed after an
 ; unconditional `ret`; the `ds` pads up to it.
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    35
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    38
-                include "basic/mcl.asm"
-    ENDIF
+; out_scr without its hook
+scr_plain:
+                xor     a
+                ld      (PRTFLG),a
+; out_scr's end: PRINT goes to no file
+out_nofile:
+                xor     a
+                ld      (PTRFIL),a
+                ld      (PTRFIL+1),a
+                ret
+
                 ds      $3297 - $, $00
 basicint_3297:
                 pop     hl

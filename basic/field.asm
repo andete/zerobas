@@ -228,38 +228,40 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
-; caller's return address, THEN the sentinel, then the loop, which returns at it)
-evnf_rel:
-                ld      b,CL_REL-1          ; a relational and tighter join
-                push    bc                  ; [sentinel]
-                jp      cl_opnd
+; get_byte2 -- get_byte_arg, and the value in hand is an integer.
+get_byte2:
+                call    get_byte_arg
+                jp      set_factyp2
 
-; inp_prompt -- the optional prompt literal and its `;`. Out: HL behind them.
-; The separator is checked BEFORE the prompt is shown: a `,` after the literal is a Syntax error, with nothing
-; printed first.
-; Evidence: evidence/inputcomma_measure.out.
-inp_prompt:
-                dec     hl
-                rst     $10
-                cp      '"'
-                ret     nz
-                call    str_eval_lit
-                dec     hl
-                rst     $10
-                rst     $08
-                db      ';'                 ; an unterminated literal has none either
-                push    hl
-                call    print_strval
+; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
+; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
+; statement. Measured on both references (docs/spec-basic-playfn.md):
+;
+;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
+;   PLAY(1..3)  -1 iff THAT voice is, else 0
+;   PLAY(4), PLAY(-1)               ERR 5
+;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
+;
+; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
+; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
+; The mask is a table, not a shift loop, because n=0 means all three voices.
+ev_f_play:
+                rst     $10                 ; past the PLAY token
+                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
+                push    hl                  ; [the text]
+                ld      a,$FC               ; 0..3: only the low two bits may be set
+                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
+                ld      hl,pl_fn_mask
+                add     hl,de               ; D is 0, checked above
+                ld      a,(hl)
+                ld      hl,MUSICF
+                and     (hl)                ; the voices asked about that are sounding
+                add     a,255               ; CF iff any of them is
+                sbc     a,a                 ; $FF (playing) / $00 (idle)
+                ld      e,a
+                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
                 pop     hl
-                ret
-
-; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
-; a constant may hold a 0. relink_from: only from the line at HL on.
-relink:
-                ld      hl,(TXTTAB)
-                call    relink_from
-                jp      vars_reset
+                jp      set_factyp2
 
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
@@ -294,26 +296,16 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-; MAXFILES = n
-ex_maxfiles:
-                rst     $08
-                db      FILES_TOKEN
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_byte_arg
-                cp      FCH_CEIL+1
-                jp      nc,err_illegal
-                call    stmt_must_end
-                push    de
-                ld      (TEMP),hl           ; the stack goes
-                call    fch_clear
-                pop     de
-                ld      a,e
-                call    ms_maxf
-                call    clear_2
-                ld      hl,(TEMP)
-                jp      clr_restart
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+CIRCLE_PART     defl    11
+                include "basic/circle.asm"
+    ELSE
+MCL_PART        defl    18
+                include "basic/mcl.asm"
+MCL_PART        defl    33
+                include "basic/mcl.asm"
+    ENDIF
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
 ; Evidence: evidence/tokraw_probe.out.
@@ -331,18 +323,16 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-lg_imp:         cpl
-                or      e                   ; IMP = (NOT a) OR b
-                ret
-
-; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
-; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
-; Evidence: tools/pin_plan.py.
-eval_addr:
-                call    eval_any            ; a string is refused after H.FRQI, as on the references
-                push    hl
-                call    fac_to_int_addr
-                pop     hl
+; --- op_rel2: FACTYP := 2; DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C, else 0.
+; Clobbers A, B. A comparison's op_int, op_dbl or str_cmp_bits returns here.
+op_rel2:
+                ld      b,a
+                call    set_factyp2
+                ld      a,b
+                ld      de,0
+                and     c
+                ret     z
+                dec     de
                 ret
 
                 ds      $73AC - $, $00
@@ -354,51 +344,14 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; out_scr without its hook
-scr_plain:
-                xor     a
-                ld      (PRTFLG),a
-; out_scr's end: PRINT goes to no file
-out_nofile:
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
-                ret
-
-fn_eof:                                     ; EOF(n): -1 at end of the input file n
-                ; The disk ROM says whether the file's next byte is the end (fat_io_eof, H.EOF), asked with its
-                ; block: PTRFIL stays what it is, as on the references (a PRINT#1,EOF(2) goes on in file 1).
-                call    fn_chan             ; 5 / 59 / 52
-                call    fch_mode_class      ; device/cassette channels have no length
-                ; An open device channel is a function-domain error, not a syntax one:
-                ; `OPEN"CRT:"FOR OUTPUT AS#1:A=EOF(1)` is ERR 5. A tape opened FOR
-                ; INPUT answers EOF on the CF-3300 (0, 0, then -1 after the last line).
-                ; Evidence: evidence/eofcas_run.out.
-                ld      c,4
-                call    ext_fn              ; a cartridge's file answers itself, and so do the screens, the printer and the tape
-                ; A disk channel answers EOF only when it is open FOR INPUT:
-                ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
-                ; A = the mode, INPUT = 1. INPUT$'s own 61
-                ; raise is the tail.
-                ; Evidence: evidence/eofmode_run.out.
-                dec     a
-                jp      nz,gp_bfm
-                call    fat_io_eof          ; H.EOF: DAC+2 = -1 at the end (a Ctrl-Z next
-                                            ; counts), else 0. Only mode 1 gets here
-                ld      a,(FAC+3)
-                add     a,a                 ; CF = at the end
-                sbc     a,a
-                inc     a                   ; Z iff at the end
-                ld      de,0
-                ret     nz                  ; bytes remain -> not EOF -> 0
-                dec     de                  ; all delivered -> EOF -> -1 ($FFFF)
-                ret
-
-ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
-                call    ms_get
-                ld      (PTRFIL),hl
-                ret
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
+    ELSE
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
+    ENDIF
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      ex_play             ; basic/mcl.asm

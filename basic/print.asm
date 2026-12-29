@@ -138,49 +138,47 @@ pch_done:
                 pop     de
                 pop     hl
                 ret
-; --- sub_first ---------------------------------------------------------------
-; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
-; Evidence: probes/bios/biosl/b5sound.asm.
-sub_first:
-                ld      a,1                 ; key scan on from here
-                ld      (SCNCNT),a
-                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
-                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
-                                            ; boot has scanned by then; ours scans from
-                                            ; here; docs/bios/INITIO.md case XI 1)
-                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
-                out     ($A0),a             ; cartridge starts; its GICINI does not write
-                out     ($A1),a             ; R11, so it is set once, at boot. Register
-                                            ; and value are both 11. No PSG writer runs
-                                            ; from the interrupt yet.
+; --- for_push: the value in hand onto the stack in the loop's type, 2 or 8 bytes. Out: A = its sign in bit 7, Z = it is 0,
+; HL = the text behind it. Clobbers BC, DE.
+for_push:
+                call    for_type
+                cp      2
+                jr      z,fpu_int
+                call    vsf_float_coerce    ; a single variable's loop: the limit and the step are rounded to a single too
+                call    dac_dbl
+                pop     bc
+                ld      hl,DAC+7
+                ld      a,4
+fpu_lp:
+                ld      d,(hl)
+                dec     hl
+                ld      e,(hl)
+                dec     hl
+                push    de
+                dec     a
+                jr      nz,fpu_lp
+                or      e                   ; the lead byte: 0, or the sign in bit 7
+                jr      fpu_end
+fpu_int:
+                call    fac_to_int_strict
+                pop     bc
+                push    de
+                ld      a,d
+                or      e
+                ld      a,d
+fpu_end:
+                push    bc
+                ld      hl,(TEMP2)
                 ret
 
-ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
-                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
-                                            ; 256..: ERR 5); E = N.
-                                            ; ON 0 is a valid no-branch (falls through).
+; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
+nr_skip:
+                inc     hl
+nr_char:
                 ld      a,(hl)
-                ld      d,a
-                cp      GOTO_TOKEN
-                jr      z,eon_list
-                cp      GOSUB_TOKEN
-                jp      nz,err_syntax
-; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
-; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
-eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
-                dec     e
-                jr      z,eon_jump
-                rst     $10
-                call    is_lref
-                ret     nz
-                call    lref_bc
-                call    skip_comma
-                ret     nz
-                dec     hl
-                jr      eon_list
-eon_jump:
-                ld      a,d
-                jp      es_word
+                call    nr_blank
+                jr      z,nr_skip
+                jp      upcase
 
 ; cas_say -- "Found:" or "Skip :", the text at HL, and the name of the file found on the tape, for a typed line only.
 cas_say:

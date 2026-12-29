@@ -2852,9 +2852,10 @@ freshline-acceptance: machines
 # --- tapeload-acceptance: CLOAD and CLOAD? at their edges, as the VG-8020 or the NMS 8250 ---
 tapeload-acceptance: machines
 	python3 -u evidence/tapeload_probe.py --check zerobas_MSX1_EU
-# --- errtext-acceptance: the text of each error code and what a handler at H.ERRP or H.ERRF may change, as the VG-8020 and the NMS 8250 -------
+# --- errtext-acceptance: the text of each error code, what a handler at H.ERRP or H.ERRF may change, and when the text screen comes back
 errtext-acceptance: machines
 	python3 -u evidence/errtext_probe.py --check zerobas_MSX1_EU
+	python3 -u evidence/errmode_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 
 # --- inputtyped-acceptance: what a typed answer does in INPUT and LINE INPUT, and odd numbers and long items in a file, as on the VG-8020.
 .PHONY: inputtyped-acceptance

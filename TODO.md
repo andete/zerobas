@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (84)
+## Open (83)
 
 ### TIER 1 (7)
 
@@ -41,9 +41,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **D-LONGLOAD — `LOAD` of a long program from disk: is it as fast as on the CF-3300** -> [D-LONGLOAD](todo/open/D-LONGLOAD.md) <!-- item:open/D-LONGLOAD -->
 
-### TIER 6 (41)
+### TIER 6 (40)
 
-- [ ] **D-ERRHOOKMODE — After an error in SCREEN 2, `H.STKE` and `H.ERRF` find our screen already in text** -> [D-ERRHOOKMODE](todo/open/D-ERRHOOKMODE.md) <!-- item:open/D-ERRHOOKMODE -->
 - [ ] **D-STAGEGROWN — Seven rows of the MSX2 BIOS check differ in more bytes than when they were recorded** -> [D-STAGEGROWN](todo/open/D-STAGEGROWN.md) <!-- item:open/D-STAGEGROWN -->
 - [ ] **D-KWPROVEN-2 — Error rows still missing for some BASIC words** -> [D-KWPROVEN-2](todo/open/D-KWPROVEN-2.md) <!-- item:open/D-KWPROVEN-2 -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
@@ -119,8 +118,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (454)
+## Done (455)
 
+- [x] **D-ERRHOOKMODE — After an error in SCREEN 2, `H.STKE` and `H.ERRF` find our screen already in text** -> [D-ERRHOOKMODE](todo/done/D-ERRHOOKMODE.md) <!-- item:done/D-ERRHOOKMODE -->
 - [x] **D-PLAYWORD — A cartridge calls the word of `PLAY` in the statement table through `CALBAS`; ours was in page 0** -> [D-PLAYWORD](todo/done/D-PLAYWORD.md) <!-- item:done/D-PLAYWORD -->
 - [x] **D-LINE593C — 35 Arabic cartridges call `$593C`, a line; ours had other code there** -> [D-LINE593C](todo/done/D-LINE593C.md) <!-- item:done/D-LINE593C -->
 - [x] **D-POSBYTEDOC — Three pages say that a file's position byte stays 0; the code moves it** -> [D-POSBYTEDOC](todo/done/D-POSBYTEDOC.md) <!-- item:done/D-POSBYTEDOC -->

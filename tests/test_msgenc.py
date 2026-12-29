@@ -44,10 +44,8 @@ def main():
         if got != want:
             fails += 1
             print(f"FAIL  {name}: {got!r}, not {want!r}")
-    m.mem[m.sym["H_ERRP"]] = 0xC9
     for code in range(1, 256):
-        m.mem[m.sym["ERRFLG"]] = code
-        cpu = m.call("err_text")
+        cpu = m.call("err_text", e=code, hl=m.sym["err_texts"])     # as H.ERRP leaves them
         got = text(m, cpu.hl)
         if got != EXPECT.get(code, NONE):
             fails += 1

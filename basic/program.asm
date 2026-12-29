@@ -125,8 +125,6 @@ do_break:
                 ld      sp,(SAVSTK)
                 call    cont_record         ; the shared record (below); a DIRECT-mode
                                             ; break records and invalidates nothing
-                call    txt_mode            ; `Break in 10` on the TEXT screen (as the VG-8020),
-                                            ; as ra_abort does for an error, not into the bitmap
                 call    scr_plain
                 call    ms_crdonz
                 ld      hl,brk_msg
