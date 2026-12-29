@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **183** in the MSX standard work area at or above `$F380`.
-* **disk** — 69 declared addresses in this project's own workspace `$E000..$F37F` (64 with a machine-readable width), plus **93** in the MSX standard work area at or above `$F380`.
+* **disk** — 69 declared addresses in this project's own workspace `$E000..$F37F` (64 with a machine-readable width), plus **94** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -257,6 +257,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F866` |  | `basic` | `FILNAM` | MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
 | `$F866` | 11 B | `disk` | `FILNAM` | PUBLISHED: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
 | `$F867` | 7 B | `basic` | `SCAN_K` | SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it | `disk` FILNAM |
+| `$F87C` |  | `disk` | `NLONLY` | PUBLISHED: not 0 while a program is loaded |  |
 | `$F87D` |  | `disk` | `SAVEND` | PUBLISHED: BSAVE / BLOAD's end address |  |
 | `$F91F` | 1 B | `basic` | `CGPNT` | published: the font's slot (1 B) then address (2 B) |  |
 | `$F922` |  | `basic` | `NAMBAS` | name-table base of the current text mode (MSX work area) |  |

@@ -139,6 +139,8 @@ ms_loc:
 ms_lof:
                 ld      a,16
                 push    af
+                call    ms_chn
+                call    ms_blk              ; the file looked up again, as on the references
                 call    ms_row
                 pop     af
                 push    ix

@@ -79,36 +79,16 @@ ft_blk:
 ; out: the drive and DISK_FCB_NAME, FILNAM = the name; HL = the text past the expression.
 ; Evidence: evidence/copydrive_probe.py, probes/disk/disk_probe_filesbare.py, evidence/blankname_probe.out.
 hk_patarg:
-                call    fb_fstr             ; HL = the name in SECTOR_BUF, up to the end of the page; DE = the text past it
-                push    de
-                call    hkp_name
-                pop     hl
-                jp      fb_keep             ; FILNAM too
-hkp_name:
-                push    hl
-                call    fb_parse
-                pop     hl
-                ret     nc
-                cp      ' '                 ; a blank when the whole name was read and its first field is empty
-                jr      nz,hkp_none
+                call    fb_name
+                jp      nc,fb_keep          ; FILNAM too
                 ld      a,(DISK_FCB_NAME + 8)
                 cp      ' '
-                jr      nz,hkp_none
-                ld      a,l
-                or      a
-                jr      z,hkp_none          ; "": 56
-                push    hl
-                call    drv_pfx
-                ld      a,(hl)
-                pop     hl
-                cp      '.'
-                jr      nz,fcb_all
-hkp_none:
-                jp      fbf_dev
-; fcb_all -- DISK_FCB_NAME := every file, eleven `?`; fcb_fill: eleven times A. Clobbers A, B, DE; HL kept.
+                jp      nz,fbf_bad
+                call    fcb_all
+                jp      fb_keep
+; fcb_all -- DISK_FCB_NAME := every file, eleven `?`. Clobbers A, B, DE; HL kept.
 fcb_all:
                 ld      a,'?'
-fcb_fill:
                 ld      de,DISK_FCB_NAME
                 ld      b,11
 fca_lp:
@@ -318,13 +298,8 @@ msn_open:
                 push    af
                 push    bc
                 push    de
-                ld      hl,FILNAM
-                ld      de,DISK_FCB_NAME - 1
-                ld      a,b
-                ld      (de),a              ; the drive
-                ld      (DK_FCB_DRV),a      ; and the mount's
-                inc     de
-                call    ldir_11
+                ld      a,b                 ; the drive
+                call    nm_take
                 call    msn_nowild          ; a wildcard or a malformed name is Bad file name, in every mode
                 ; A file open under another number is 54 in every mode, two INPUTs too (the VG-8020 + NMS 1200).
                 ; Before this block is marked open, so its row's old name is not looked at.
@@ -522,8 +497,8 @@ ms_ntfl:
                 call    msc_out             ; writes the entry only (the CF-3300; evidence/AE_fix3_before.out)
                 jr      mnt_cls
 mnt_rnd:
-                cp      4
-                call    z,msc_rnd
+                cp      4                   ; a random file, and SAVE's in tokens ($80): the entry
+                call    nc,msc_rnd
 mnt_cls:
                 call    ms_close
                 ld      iy,6

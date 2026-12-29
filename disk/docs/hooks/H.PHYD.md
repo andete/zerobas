@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Passes the BIOS's PHYDIO ($0144) on to the disk ROM's [DSKIO](../bios/DSKIO.md).
 
-**Called by:** MS-BASIC; the main BIOS, for every PHYDIO call.
+**Called by:** the main BIOS, for every PHYDIO call; a disk ROM, for the sector of [DSKI$](H.DSKI.md) and [DSKO$](H.DSKO.md).
 
 ## Behaviour
 
@@ -19,7 +19,8 @@ DSKIO's.
 
 ## Our implementation
 
-The cell points straight at the $4010 entry (`DSKIO_ENTRY`).
+The cell leads to the $4010 entry (`DSKIO_ENTRY`). DSKI$ and DSKO$ call the hook in `dsk_phyd`
+([disk/kernel-chanrand.asm](../../kernel-chanrand.asm)): A = the drive from 0, B = 1, C = the media ID, DE = the sector, HL = the buffer, carry set for a write.
 
 ## Evidence
 

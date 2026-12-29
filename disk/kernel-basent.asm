@@ -596,12 +596,6 @@ db_fail:
 ; --- the RANDOM record writer (own code) ---
 ; IX = the channel's FCB row throughout.
 
-; f83_end -- A = (HL); Z when HL is past the name (fb_fstr).
-f83_end:
-                ld      a, l
-                or      a
-                ld      a, (hl)
-                ret
 wz_out:                                     ; WRZER's zero fill failed
                 pop     hl
                 ret

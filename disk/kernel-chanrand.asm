@@ -102,14 +102,11 @@ swr_pos:
                 jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
 ; bin_open -- file 0 (BASIC's own for LOAD / SAVE) opened in mode A on the drive H.PARD left in DISK_FCB: msn_open. IX = its row.
 bin_open:
-                ld      hl,(FILTAB)
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ex      de,hl
-                ld      e,a                 ; the mode asked: the mode it gets
-                ld      bc,(DISK_FCB_NAME-2) ; B = the drive
-                call    msn_open
+                ld      de,(DISK_FCB_NAME-2) ; D = the drive
+                ld      e,a
+                xor     a                   ; file 0
+                ld      ix,$6AFA            ; BASIC's own open: H.NULO
+                call    hkd_calbas
 ; ms_rowp -- ms_row for the block PTRFIL names.
 ms_rowp:
                 ld      hl,(PTRFIL)
@@ -293,38 +290,45 @@ bv_done:
 bin_end:
                 call    bin_wr
                 jr      z,bin_ld
-                call    msc_ent             ; BSAVE: FCLOSE
-                call    ms_close
-                jr      bin_x
-bin_ld:
-                call    ms_close
-                ld      a,(RUNBNF)
-                or      a
-                jr      nz,bin_run
-bin_x:
+                ld      (hl),4              ; nothing but the entry left to write
+                call    bin_cls
                 pop     hl
-                jp      fb_stmt_end         ; all but BLOAD ,R
-; ,R: the program runs with BASIC in page 1 and returns to eight bytes on the stack, `di`, five times `pop hl` (four
-; for the bytes themselves, one for the text), `ei`, `ret` to the statement's end: no cell that the loaded bytes can cover.
-bin_run:
+; fb_fin_end -- fb_stmt_end after BASIC's $4AFF (H.FINP), as BSAVE and FILES end on the references.
+fb_fin_end:
+                ld      ix,$4AFF
+                call    hkd_calbas
+                jp      fb_stmt_end
+; BLOAD: BASIC's $4AFF (H.FINP; A = 0), then its own end of a BLOAD, which closes file 0, calls the loaded code for `,R` and goes on
+; with the line.
+bin_ld:
                 pop     hl
                 ld      sp,(SAVSTK)
                 ld      de,$4601            ; NEWSTT
                 push    de
                 push    hl
-                ld      de,$C9FB
+                ld      de,$6EF4
                 push    de
-                ld      de,$E1E1
+                ld      de,$4AFF
                 push    de
-                push    de
-                ld      e,$F3
-                push    de
-                ld      hl,0
-                add     hl,sp
-                push    hl
-                ld      de,(SAVENT)
-                push    de
+                ei
                 jp      hfx_page
+; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of the selected drive, through H.PHYD as on the references, so an
+; extension that takes the hook has these two as well. HL, BC and A as they pass them.
+dsk_phyd:
+                push    af
+                ld      bc, $0100
+                call    med_c
+                pop     af
+                ld      hl, DSK_CURDRV
+                ld      a, (hl)
+                ld      hl, (DSKBUF_PTR)
+                call    HPHYD
+                jp      hkd_xfr
+; bin_cls -- file 0 closed by BASIC's own routine: H.GETP, H.NTFL.
+bin_cls:
+                xor     a
+                ld      ix,$6B24
+                jp      hkd_calbas
 ; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, its low three bytes: the same product.
 wrblk_off24:
                 call    wmr_core

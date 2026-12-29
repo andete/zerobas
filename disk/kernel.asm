@@ -209,8 +209,7 @@ ms_bins:
                 or      a
                 sbc     hl,de
                 call    wr_blk              ; the text, one WRBLK straight from TXTTAB
-                call    msc_ent
-                call    ms_close
+                call    bin_cls
                 pop     hl
                 jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks
 ; dskio_verify -- with VERIFY on (VERIFY_F), read the sector just written back and hand its

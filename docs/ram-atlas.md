@@ -639,7 +639,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F864-$F865` | 2 |   | B:MD | B:MD | B:MD | B:MD |   | B:MD | B:MD | PTRFIL |
 | `$F866-$F870` | 11 |   | B:M | B:M | B:MD | B:MD |   | B:M | B:M | FILNAM, SCAN_K |
 | `$F871-$F87B` | 11 |   |   |   |   |   |   |   |   |  |
-| `$F87C-$F87C` | 1 |   | B:M | B:M | B:M | B:M |   |   | B:M |  |
+| `$F87C-$F87C` | 1 |   | B:M | B:M | B:M | B:M |   |   | B:M | NLONLY |
 | `$F87D-$F921` | 165 |   |   |   |   |   |   |   |   | CGPNT, SAVEND |
 | `$F922-$F925` | 4 |   | H:M | H:M | H:M | H:M |   | H:M B:M | H:M | NAMBAS |
 | `$F926-$F929` | 4 |   |   |   | H:M | H:M |   |   |   | PATBAS, ATRBAS |

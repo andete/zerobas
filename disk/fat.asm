@@ -8,7 +8,7 @@
 ; sector read/write (rdabs_body, wrabs_body), getdpb, the FDC command's
 ; data phase (fdc_xfer), the INPUT-channel record reader (din_open_fcb, din_fill
 ; and friends), the boot-time date prompt (boot_date), the 8.3 file-name
-; parser for BASIC statements (fb_fname, fb_fstr, fb_83), the canonical-address
+; names of BASIC statements (fb_fname, nm_take), the canonical-address
 ; jump veneers for several BDOS entries (k_4775, k_4788, k_4793 ...), and the
 ; page-3 slot-bridge templates (br2_tmpl).
 ; The FAT chain, directory and allocation primitives themselves are shared with
@@ -788,21 +788,23 @@ gate:
                 pop     hl
                 ret
 
-; ms_blk -- HL = the block of file A (FILTAB's list): past MAXFIL is Bad file number (52), a closed one File
-; not open (59). Clobbers DE.
+; ms_blk -- HL = the block of file A, by BASIC's own lookup ($6A6D: H.GETP). Past MAXFILES is Bad file number (52), a closed one
+; File not open (59).
 ms_blk:
-                ld      d,a
-                ld      a,(MAXFIL)
-                cp      d
-                ld      a,52
-                jr      c,msb_err
-                ld      a,d
-                call    ft_blk              ; HL = the block (disk/kernel-chanout.asm)
+                ld      hl,MAXFIL
+                cp      (hl)
+                jr      z,msb_ok
+                ld      e,52                ; Bad file number
+                jr      nc,msb_err
+msb_ok:
+                ld      ix,$6A6D
+                call    hkd_calbas
                 ld      a,(hl)
                 or      a
                 ret     nz
-                ld      a,59                ; File not open
+                ld      e,59                ; File not open
 msb_err:
+                ld      a,e
                 jr      err_exit_x
 ; wzp_grow -- WRBLK with HL = 0 to a size past the old one (wrblk_zero_path,
 ; disk/kernel.asm) grows the chain to ceil(size / cluster bytes) clusters, as
@@ -843,92 +845,79 @@ wzg_pos:
                 dec     hl
                 ld      (WRBLK_CNT), hl     ; >= 512 bytes "to write"
                 jp      wrblk_position_sec
-; --- fb_fname: a statement's file-name argument, MS-BASIC style ---------------------------------------------------
-; in   HL = the text at the expression (a statement hook's entry). FRMEVL ($4C64) evaluates it, FRESTR ($67D0)
-;      frees the temporary and gives its descriptor [len][addr] (MSX2 TH); FRESTR raises 13 for a number.
-; out  DISK_FCB_DRV / DISK_FCB_NAME, FILNAM = the name; HL = the text past the expression.
-;      56 / 62 raised. The string is copied to the end of a page (fb_fstr).
+; --- fb_fname: a statement's file-name argument ---------------------------------------------------------------------
+; in   HL = the text at the expression (a statement hook's entry). BASIC's own name routine ($6A0E) evaluates it, finds the device
+;      (H.PARD and H.NODE, H.POSD for a `*`) and leaves the eleven characters in FILNAM; it raises 13 and 56 itself.
+; out  DISK_FCB_DRV / DISK_FCB_NAME, FILNAM = the name, a `*` as `?`s; HL = the text past the expression. 56 / 62 raised.
 ; Evidence: disk/docs/overview/basic-hooks.md.
 fb_fname:
-                call    fb_fstr             ; HL = the name, DE = the text past the expression
-                push    de
-                push    hl
-                call    fb_parse
-                pop     de
-                pop     hl
-                jp      nc, fb_keep         ; a name: FILNAM too
-                ex      de, hl
-; fbf_dev -- the text at HL, as fb_fstr left it, is no name: Bad drive name when it is on another device (`CAS:`, `LPT:`, a cartridge's),
-; which BASIC's own name routine tells, else 56. Evidence: evidence/diskdevname_probe.out.
-fbf_dev:
-                dec     hl                  ; the `"` in front: a string constant
-                ld      ix, $6A0E           ; (raises 56 itself for a device it does not know)
-                call    hkd_calbas          ; A = the device, a drive up to 8
-                cp      9
-                jr      nc, fbp_baddrv
+                call    fb_name
+                jp      nc, fb_keep         ; FILNAM too
 fbf_bad:
                 ld      a, 56               ; Bad file name
 fbf_raise:
 err_exit_x:
                 jp      hk_err_exit
-; msn_nowild -- 56, Bad file name, when the name in DISK_FCB_NAME has a `?` or `*`, a character that is not allowed,
-; a blank before another character of its field, or a blank or $FF as its first character, as the VG-8020 + NMS 1200 answers OPEN
-; (every mode), SAVE, LOAD, BSAVE and BLOAD of such a name. MS-BASIC's own parse leaves all of them in FILNAM.
-; Evidence: evidence/AE_fix3_before.out; probes/disk/foreignbasic_acceptance.py (names).
-msn_nowild:
-                ld      hl, DISK_FCB_NAME
-                call    f83_done
-                jr      c, fbf_bad
-                ld      b, 8
-                call    mnw_field
-                ld      b, 3
-mnw_field:
-                ld      c, b                ; no blank before the first one
-mnw_lp:
-                ld      a, (hl)
-                call    f83_char
-                jr      c, fbf_bad
-                cp      '?'
-                jr      z, fbf_bad
-                cp      '*'
-                jr      z, fbf_bad
-                ld      c, a
-                inc     hl
-                djnz    mnw_lp
-                ret
-; fb_fstr -- fb_fname's first half (FILES parses the name its own way): FRMEVL / FRESTR at HL, the string
-; copied between two `"` so that it ends where SECTOR_BUF crosses a page: a character is past its end when L = 0, whatever
-; the string holds. out HL = the copy, DE = the text past the expression.
-fb_fstr:
-                call    hkd_frm             ; FRMEVL (disk/kernel.asm)
-                push    hl
-                call    hkd_frestr          ; HL = the descriptor; the clock runs during KILL / NAME / COPY /
-                                            ; FILES, as on the CF-3300
-                ld      c, (hl)
-                ld      b, 0
-                call    str_at                ; HL = the bytes, BC = the length
-                ld      de, $FF00 & (SECTOR_BUF + 511) ; 256 bytes or more behind the buffer's start
-                ld      a, '"'
-                ld      (de), a
-                ex      de, hl
-                or      a
-                sbc     hl, bc
-                dec     hl
-                ld      (hl), a
-                inc     hl
-                ex      de, hl
-                push    de
-                ld      a, c
-                or      a
-                jr      z, fbf_empty        ; (ldir with BC = 0 would copy 64 KB)
-                ldir
-fbf_empty:
-                pop     hl                  ; HL = the name
-                pop     de                  ; DE = the text past the expression
-                ret
 fbp_baddrv:
                 ld      a, 62               ; Bad drive name
                 jr      fbf_raise
+; fb_name -- the name at HL into DISK_FCB_NAME. Out: CF = it begins with a blank.
+fb_name:
+                ld      ix, $6A0E
+                call    hkd_calbas          ; D = the device, a drive up to 8
+                ld      a, d
+                cp      9
+                jr      nc, fbp_baddrv      ; BASIC's own (`CAS:`, `LPT:`), a cartridge's
+                push    hl
+                call    nm_take
+                pop     hl
+f83_done:                                   ; CF = the name in DISK_FCB_NAME begins with a blank
+                ld      a, (DISK_FCB_NAME)
+                sub     ' '
+                sub     1
+                ret
+; nm_take -- the drive A and FILNAM's name into DISK_FCB_NAME. In each field a `*` becomes `?`s up to the field's end; a character that
+; is not allowed, or one behind a blank, is Bad file name.
+nm_take:
+                ld      hl, FILNAM
+                ld      de, DISK_FCB_NAME - 1
+                ld      (de), a
+                ld      (DK_FCB_DRV), a     ; the mount's
+                inc     de
+                call    ldir_11
+                ld      hl, DISK_FCB_NAME
+                ld      b, 8
+                call    nm_field
+                ld      b, 3
+nm_field:
+                ld      c, b                ; no blank before the first one
+nmf_lp:
+                ld      a, (hl)
+                call    f83_char
+                jr      c, fbf_bad
+                cp      '*'
+                jr      z, nmf_star
+                ld      c, a
+                inc     hl
+                djnz    nmf_lp
+                ret
+nmf_star:
+                ld      (hl), '?'
+                inc     hl
+                djnz    nmf_star
+                ret
+; msn_nowild -- 56, Bad file name, when the name in DISK_FCB_NAME has a `?` or begins with a blank, as the VG-8020 + NMS 1200 answers
+; OPEN (every mode), SAVE, LOAD, BSAVE and BLOAD of such a name.
+; Evidence: evidence/AE_fix3_before.out; probes/disk/foreignbasic_acceptance.py (names).
+msn_nowild:
+                call    f83_done
+                jr      c, fbf_bad
+                ld      hl, DISK_FCB_NAME
+                ld      bc, 11
+                ld      a, '?'
+                cpir
+                jr      z, fbf_bad
+                ret
 ; drv_pfx -- HL at "X:": Z, A = the drive (1 on, or 0 for `@:`, the default drive), HL past it; "::" raises 56, one past the last
 ; drive 62. Else NZ, A = (HL+1), cp ':'.
 drv_pfx:
@@ -952,101 +941,6 @@ drv_pfx:
                 inc     hl
                 inc     hl
                 cp      a
-                ret
-; fb_parse -- an optional "X:" (A / B, case-insensitive; else 62), then fb_83 (falls into it).
-; out CF = a malformed name (fb_fname raises 56).
-fb_parse:
-                ld      a, l
-                or      a
-                jr      z, fb_83            ; an empty name: fb_83's CF (Bad file name); the byte past it is stale
-                call    drv_pfx
-                jr      z, fbp_drv
-                xor     a                   ; no drive typed
-fbp_drv:
-                ld      (DISK_FCB_NAME - 1), a
-                ld      (DK_FCB_DRV), a     ; and the mount's
-; fb_83 -- an 8.3 name: HL = the name, up to the end of the page -> DISK_FCB_NAME,
-; 11 bytes, blank-padded, the typed case kept; `*` fills its field with `?`; an illegal character (f83_bad),
-; a blank before another character of its field, or a second `.` is CF; a name full at 8 goes on into the extension; an extension full at 3
-; swallows the rest, but for a `:` when no drive was typed; an empty name is CF, and so is one that begins with $FF.
-fb_83:
-                ld      a, ' '
-                call    fcb_fill
-                ld      de, DISK_FCB_NAME
-                ld      bc, $0800           ; 8 places; C = 0, no character before
-                call    f83_fld
-f83_dots:
-                cp      '.'                 ; `A..B` is A.B
-                jr      nz, f83_ext
-                inc     hl
-                ld      a, (hl)
-                jr      f83_dots
-f83_ext:
-                ld      de, DISK_FCB_NAME + 8
-                ld      bc, $0300
-                call    f83_fld
-                inc     b
-                dec     b
-                jr      z, f83_skip         ; full: swallow the rest
-                cp      '.'
-                scf
-                ret     z                   ; a second `.` while filling
-f83_skip:
-                call    f83_end
-                jr      z, f83_done
-                inc     hl
-                cp      ':'
-                jr      nz, f83_skip
-                ld      a, (DISK_FCB_NAME - 1)
-                sub     1
-                jr      nc, f83_skip
-                ret                         ; no drive typed, so what is in front of the `:` is a device's name: CF
-f83_done:                                   ; CF = the name in DISK_FCB_NAME begins with a blank or $FF
-                ld      a, (DISK_FCB_NAME)
-                cp      ' '
-                scf
-                ret     z
-                add     a, 1
-                ret
-; f83_fld -- one field of the name: HL -> DE, at most B characters, C = the character before. Ends at the closing
-; mark, at a `.` or when the field is full, HL and A on the character it ends at. A blank stands only at a field's
-; end. A `*` fills the field with `?` and skips up to a `.`; B = 1 when that `.` follows at once, which the
-; extension refuses like a second one (`A.*.C`). An illegal character leaves fb_83 with CF.
-f83_fld:
-                call    f83_end
-                ret     z
-                cp      '.'
-                ret     z
-                inc     b
-                dec     b
-                ret     z
-                call    f83_char
-                jr      c, f83_rej
-                cp      '*'
-                jr      z, f83_star
-                ld      (de), a
-                ld      c, a
-                inc     de
-                inc     hl
-                dec     b
-                jr      f83_fld
-f83_star:
-                ld      a, '?'
-f83_sfill:
-                ld      (de), a
-                inc     de
-                djnz    f83_sfill
-                inc     b
-f83_sskip:
-                inc     hl
-                call    f83_end
-                ret     z
-                cp      '.'
-                ret     z
-                ld      b, 0
-                jr      f83_sskip
-f83_rej:
-                pop     de                  ; CF is f83_char's
                 ret
 ; ms_dget -- H.DGET, GET / PUT. Contract: disk/docs/hooks/H.DGET.md. The verb, bit 7 of slot 2 (set for PUT), is
 ; kept on the stack until the transfer. `,n` is read with FRMEVL, then rnd_parse's domain; none is the next record, LOC + 1; record 0

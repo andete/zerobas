@@ -93,7 +93,6 @@ hkd_num          CLOBBER  returns DE = the number (FRMEVL through CALBAS, then f
 dout_pos         POINTER  returns HL = the channel block's +6 (disk/kernel.asm, S10.B); the load reads the record position (2026-10-06)
 din_held         POINTER  returns HL = the channel block's +3, the read-ahead byte (disk/fat.asm, D-COPYSLOW step 1a slice 4); din_peek's load reads it (2026-11-28)
 fat_entaddr      POINTER  returns HL = the FAT entry's low byte in the image (FAT_IMG + cluster * 3/2; basic/fat-prim-body.inc, D-COPYSLOW step 3 S1), A = the cluster's low byte rotated right (rra), not the entry; fat_next_cluster's load reads the entry (2026-12-01, found red at S1 by step 3 S2)
-ft_blk           POINTER  returns HL = file A's block (FILTAB; disk/kernel-chanout.asm); A is the block's low byte, never (HL): the load reads its mode byte
 H_PARD           POINTER  a hook: HL = the name in and out; A is its length, never the byte the load reads (2026-12-25)
 ptr_named          CLOBBER  returns DE = the variable's or element's address and A = its type, never (HL): the load reads the text behind the name (basic/deffn.asm, 2026-12-25)
 set_factyp2      CLOBBER  writes FACTYP and leaves A = 2: the load reads the text behind the value (basic/fat.asm, 2026-12-25)
@@ -101,4 +100,4 @@ file_name        CLOBBER  returns D = the device, HL behind the name; A is lost 
 pl_p_start       POINTER  returns HL = the voice's packet buffer (IX + 3), A as it came; the load reads the buffer (basic/mcl.asm)
 pl_string        POINTER  returns HL = the voice's string cells (the BIOS's GETVC2, $0153); A is its loop count; the load reads the length there
 H_PTRG           CLOBBER  an extension's hook: A is anything after it; the load reads the name's first letter (basic/vars.asm, 2026-12-26)
-drv_pfx          CLOBBER  A = the drive (Z) or the character behind HL (NZ); hkp_name (disk/kernel-chanout.asm) wants the one at HL
+hkd_calbas       CLOBBER  a call into BASIC: A and HL are that routine's; ms_blk reads the mode at the block it returns (disk/fat.asm)

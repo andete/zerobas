@@ -890,7 +890,6 @@ fn_eof:                                     ; EOF(n): -1 at end of the input fil
                                             ; counts), else 0. Only mode 1 gets here
                 ld      a,(FAC+3)
                 add     a,a                 ; CF = at the end
-eof_answer:
                 sbc     a,a
                 inc     a                   ; Z iff at the end
                 ld      de,0

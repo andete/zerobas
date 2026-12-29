@@ -38,6 +38,11 @@ name parse returns into the disk ROM, which then reads the statement's arguments
 
 `ms_pard` in [disk/kernel-errtext.asm](../../kernel-errtext.asm).
 
+KILL, NAME, COPY and FILES take their names through BASIC's own routine at $6A0E, which calls this hook, [H.POSD](H.POSD.md) for a `*`
+and [H.NODE](H.NODE.md). An extension that takes a device name in OPEN therefore gets it in these four as well.
+BSAVE and BLOAD open and close their file through BASIC ($6AFA and $6B24, for BLOAD $6EF4), so [H.NULO](H.NULO.md),
+[H.GETP](H.GETP.md) and [H.NTFL](H.NTFL.md) are called for them.
+
 ## Differences
 
 None measured. BSAVE writes its header in one WRBLK and the RAM in a second, straight from the start address;

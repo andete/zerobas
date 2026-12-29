@@ -39,6 +39,10 @@ The disk's own (Disk full, 66; Disk write protected, 68), as above.
 so a failing flush leaves exactly that; the entry goes through FCLOSE (`bdos_close`), whose name check ignores case:
 Disk BASIC's FCB keeps the name as typed.
 
+## Differences
+
+At the end of a BSAVE the mode is 4 on ours, 2 on the references; the file is the same.
+
 ## Evidence
 
 [A CLOSE on a full disk](https://github.com/andete/zerobas/blob/b51907e14cfe/scratchpad/AE_fix3_close_after.out) · [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out)

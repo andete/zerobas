@@ -19,6 +19,7 @@ ms_close_a:
                 jp      c,ext_call
                 push    de
                 push    hl
+                ld      a,(hl)              ; the mode
                 call    H_NTFL              ; a disk ROM drops this frame and returns to msc0_back
 ; (ms_close_a sits here for room.)
 

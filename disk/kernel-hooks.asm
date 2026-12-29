@@ -315,12 +315,17 @@ ms_binl:
 ; the variables and close the files as the reference's LOAD does; RUN then runs the program. (The
 ; reference's LOAD ,R keeps other open files open, which RUN does not.)
 hd_line:
-                call    ms_close            ; A = 0, HL = 0
-                dec     hl                  ; $FFFF: direct mode
+                push    bc
+                xor     a
+                ld      (NLONLY),a          ; the load is done: MS-BASIC keeps file 0 open while this is set
+                call    bin_cls
+                pop     bc
+                ld      hl,$FFFF            ; direct mode
                 ld      (CURLIN),hl
                 ld      h,b
                 ld      l,':'
                 ld      (BUF),hl
+                xor     a
                 ld      l,a
                 ld      h,a
                 ld      (BUF+2),a           ; the statement's end

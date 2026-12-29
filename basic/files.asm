@@ -297,8 +297,8 @@ fmz_lp:
                 ret
 ; MS-BASIC's "the block of file A" location ($6A6D): in A = the file number; out HL = its block, A = the
 ; mode byte at it, flags `and a`'s (Z: not open), BC kept. A disk ROM's LOF / LOC (the NMS 1200's) calls it
-; (CALBAS). Measured on the reference: evidence/AE_nmscalbas_ref.out (DE comes back 4 there, kept here).
-; Body: ms_blk (basic/nisrc.inc). The blocks around it are ordered to put a boundary here.
+; (CALBAS). Measured on the reference: evidence/AE_nmscalbas_ref.out. H.GETP is called.
+; Body: ms_get (basic/nisrc.inc). The blocks around it are ordered to put a boundary here.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    12
@@ -309,7 +309,7 @@ MCL_PART        defl    30
     ENDIF
                 ds      $6A6D - $, $00
 ms_filidx:                                  ; $6A6D
-                jp      ms_blk
+                jp      ms_get
 ; vlf_value: A = type (2/4/8), HL = a value field -> FACTYP = A, DE = the int16
 ; (type 2) or FAC = the float. ev_f_arr (arrays.asm) joins
 ; here with an array element's address.
@@ -436,7 +436,7 @@ MCL_PART        defl    51
                 jp      ms_close_a          ; $6B24
 msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's
                 ei
-                jp      ms_xora             ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
+                jp      out_nofile          ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
 
 ; Reached only from ex_on (basic/program.asm, page 1) by `jp z`.
 ; --- ON INTERVAL = <expr> GOSUB [<line>] -----------------------------------------

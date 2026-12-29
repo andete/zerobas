@@ -157,6 +157,7 @@ H_FILO          equ     $FE85   ; MS-BASIC: one byte to an output file (the byte
 H_NOFO          equ     $FE58   ; MS-BASIC: OPEN's mode known (C), the text after `AS n` at HL
 SAVEND          equ     $F87D   ; PUBLISHED: BSAVE / BLOAD's end address
 SAVENT          equ     $FCBF   ; PUBLISHED: BSAVE / BLOAD's execution address
+NLONLY          equ     $F87C   ; PUBLISHED: not 0 while a program is loaded
 FLBMEM          equ     $FCAE   ; PUBLISHED: 0 at a BLOAD, and at a BSAVE from RAM
 RUNBNF          equ     $FCBE   ; PUBLISHED: BLOAD's ,R: its letter, else 0
 H_PARD          equ     $FEB2   ; MS-BASIC: a file name's device prefix

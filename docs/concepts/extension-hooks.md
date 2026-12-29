@@ -172,4 +172,4 @@ the VG-8020, NMS 8250, HB-F700P and FS-A1GT) ·
 47 lines) ·
 [`hookset_probe.out`](../../evidence/hookset_probe.out) (which hooks 90 typed lines
 call) ·
-[`hooksweep.py`](../../evidence/hooksweep.py) (the order of the calls for 236 typed lines: the same as on the VG-8020, and on an MSX2 the same as on the NMS 8250 for all but the disk statements and `CALL MEMINI`)
+[`hooksweep.py`](../../evidence/hooksweep.py) (the order of the calls for 236 typed lines: the same as on the VG-8020, and on an MSX2 the same as on the NMS 8250 for all but `CALL MEMINI`; and for 65 lines with a disk: the same as on the CF-3300)

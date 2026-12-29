@@ -30,7 +30,7 @@ None measured.
 ## Our implementation
 
 `ms_bins` in [disk/kernel.asm](../../kernel.asm). As the CF-3300's Disk BASIC: two random block writes
-([WRBLK](../bdos/WRBLK.md)), the $FF marker alone, then the whole text straight from TXTTAB; then FCLOSE.
+([WRBLK](../bdos/WRBLK.md)), the $FF marker alone, then the whole text straight from TXTTAB; then BASIC's own close at $6B24, which calls [H.GETP](H.GETP.md) and [H.NTFL](H.NTFL.md).
 
 A SAVE that fills the disk raises 66 (Disk full) and leaves the file holding only the $FF, on both
 ([the files left](https://github.com/andete/zerobas/blob/59b41eec9dc1/evidence/AE_diskfullstamp.out)). A 3.5 KB SAVE takes 1.80 s, the CF-3300's 3.60 s

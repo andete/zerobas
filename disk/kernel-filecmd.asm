@@ -247,16 +247,17 @@ hk_files:
                 ; Evidence: evidence/AE_fbfiles_entry.out, evidence/diskbasic_bin_ref.out.
                 ei                          ; the hook arrives DI (CALSLT)
                 xor     a
-                ld      (DISK_FCB_NAME-1),a ; the default drive (A:) and every file, until a name is typed
+                ld      (DISK_FCB_NAME-1),a ; the default drive (A:)
+                call    skip_sp             ; skip blanks before the filespec
+                or      a
+                jr      z,hkf_all           ; end of statement -> whole directory
+                cp      COLON
+                jr      z,hkf_all           ; `FILES:...` -> ditto
+                call    hk_patarg           ; HL = the text past the pattern
+                jr      hkf_run
+hkf_all:
                 call    fcb_all
                 call    fb_keep
-                call    skip_sp             ; skip blanks before the filespec
-hkf_chk:
-                or      a
-                jr      z,hkf_run           ; end of statement -> whole directory
-                cp      COLON
-                jr      z,hkf_run           ; `FILES:...` -> ditto
-                call    hk_patarg           ; HL = the text past the pattern
 hkf_run:
                 push    hl                  ; hkn_done's slot: the cursor
 
@@ -307,11 +308,11 @@ hfb_end:
                 ld      (DOS_DTAPTR),hl     ; the DTA as it was
                 ld      a,2                 ; hkn_done raises the pending disk code
                 jr      nz,hkf_x
-                dec     a                   ; 1: listed
-                inc     b
-                dec     b
-                jr      z,hkf_x
                 xor     a                   ; File not found
+                cp      b
+                jr      nz,hkf_x
+                pop     hl
+                jp      fb_fin_end
 hkf_x:
                 jp      hkc_done            ; (-> hkn_done)
 ; hkf_prt -- NZ: the listing goes to the printer.
@@ -381,11 +382,8 @@ df_room:                                    ; df_emit's pre-check calls here
 
 ; df_crlf -- end the current line on the active sink.
 df_crlf:
-                ld      a,13
-                rst     $18
-                ld      a,10
-                rst     $18                 ; OUTDO (published): the screen, or the printer by PRTFLG; all registers kept
-                ret
+                ld      ix,$7328            ; BASIC's new line (H.CRDO), to the screen, or the printer by PRTFLG
+                jp      hkd_calbas
 
 ; wrseq_wr_writeback -- the FCB (IX) after a WRITTEN sequential record (wrseq_body calls this
 ; only on A=$00; spec-diskbasic-option-closure.md item 5). Fully register-transparent:

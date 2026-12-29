@@ -43,9 +43,8 @@ hk_dski:
                 call    hkd_chr             ; past `)`
                 push    hl
                 call    dtag_clr            ; the buffer is FAT_MBUF (FWBUF), the reference's own geometry
-                ld      hl, (DSKBUF_PTR)    ; HL = the buffer, DE = the sector
-                call    read_sector
-                call    hkd_xfr             ; no disk raises its code
+                or      a                   ; a read
+                call    dsk_phyd
                 ld      hl, FAC + 4         ; "": a length-0 descriptor in DAC itself
                 ld      (FAC + 2), hl
                 ld      (hl), 0
@@ -74,10 +73,8 @@ hfx_page:                                   ; also the tail of fb_stmt_end
 hk_dsko:
                 call    hkd_ds              ; DE = the sector, HL at the statement's end (NEWSTT checks it)
                 push    hl
-                ld      hl, (DSKBUF_PTR)    ; HL = the buffer, DE = the sector
-                call    img_inval           ; DSKO$ may write the FAT (A, F only)
-                call    fatprim_write_sector
-                call    hkd_xfr
+                scf                         ; a write
+                call    dsk_phyd
                 pop     hl
 ; fb_stmt_end -- a STATEMENT hook's exit on any BASIC: HL = the text past the statement. SP := (SAVSTK),
 ; then NEWSTT ($4601) with page 1 := BASIC through RDPRIM (hfx_page), as measured on the VG-8020.

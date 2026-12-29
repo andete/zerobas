@@ -31,7 +31,7 @@ or a blank pattern is every file; `FILES ""` and a blank before the drive are 56
 [SFIRST](../bdos/SFIRST.md) and [SNEXT](../bdos/SNEXT.md), as the CF-3300's FILES does ([the kernel calls per
 statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)): the search FCB is the parse's name block (all `?` for a bare FILES) and
 the DTA they fill is at $F5B2 in BASIC's line buffer, as on the references, the DTA pointer put back after. The names go through
-OUTDO ($0018), which sends them to the printer when `PRTFLG` ($F416) is set, as BASIC sets it for LFILES. So the volume label, hidden and system
+OUTDO ($0018) and BASIC's new line ($7328, H.CRDO), which send them to the printer when `PRTFLG` ($F416) is set, as BASIC sets it for LFILES. A listing ends with BASIC's $4AFF (H.FINP), as on the references. So the volume label, hidden and system
 files are left out, and a device name is listed: `FILES "CON"` prints `CON` on both references and on ours
 ([device names](https://github.com/andete/zerobas/blob/0e4851c60f9e/evidence/AE_filesdev.out)).
 

@@ -123,7 +123,7 @@ PINS = [
     Pin(0x54F7, 1, bytes([0xC9]), None, "line addresses to numbers for a disk ROM's SAVE: ret, SAVE has done it"),
     Pin(0x521F, 3, "jp", "conint_body", "D-IFACEVALID CONINT: jp conint_body (ld de,(DAC+2), into get_byte_arg)"),
     Pin(0x6627, 3, "jp", "ms_strini", "D-IFACEVALID STRINI (A bytes below FRETOP, RVDESC): jp ms_strini"),
-    Pin(0x6A6D, 3, "jp", "ms_blk", "D-IFACEVALID FILIDX: jp ms_blk (HL = file A's block, A = its mode)"),
+    Pin(0x6A6D, 3, "jp", "ms_get", "D-IFACEVALID FILIDX: jp ms_get (H.GETP; HL = file A's block, A = its mode)"),
     Pin(0x6A0E, 3, "jp", "file_name", "D-IFACEVALID file-name parse: jp file_name"),
     Pin(0x6F1D, 3, "jp", "fdv_name", "after H.POSD (the NMS 1200 jumps here): jp fdv_name"),
     Pin(0x6E41, 3, "jp", "din_bk", "D-IFACEVALID past H.BAKU (the NMS 1200 jumps here): jp din_bk"),
