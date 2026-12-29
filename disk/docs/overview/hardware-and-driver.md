@@ -64,7 +64,7 @@ of one transfer. Only a wait of more than 4.4 ms for a sector's first byte lets 
 An interrupt that does meet the first byte loses the sector, which is read again a turn later; an MSX1 lets interrupts in during the first 140 ms of that turn.
 That way a line typed while the disk works mostly arrives: of 22 characters 21 or 22 on our MSX1 (9 to 12 on the CF-3300) and 14 to 18 on
 our MSX2 (14 to 21 on the NMS 8250). Measured: [the waits and the keys](https://github.com/andete/zerobas/blob/78ba40830142/evidence/diskwait_probe.out),
-[the time of each disk statement](https://github.com/andete/zerobas/blob/df4f97075e47/evidence/diskstmtspeed_probe.out).
+[the time of each disk statement](https://github.com/andete/zerobas/blob/4bd0993ee787/evidence/diskstmtspeed_probe.out).
 
 The motor stays on after a transfer: DSKIO's end starts a 2-second count that [H.TIMI](../hooks/H.TIMI.md) runs down,
 so a file read sector by sector spins the drive up once, as on the CF-3300.
