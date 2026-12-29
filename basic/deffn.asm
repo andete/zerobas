@@ -100,25 +100,22 @@ dfv_next:
                 jr      dfv_close
 ; $54F7: where MS-BASIC turns the program's line addresses into numbers for a tokenised save; a disk ROM's SAVE calls it.
 ; Ours has done that before H.BINS.
-ev_f_paren:
-                rst     $08
-                db      '('
-ev_f_inner:                                 ; behind the `(`
-                call    ev_logic            ; DE = inner value (full expression)
-                rst     $08                 ; the `)` must follow
-                db      ')'
-                ret
-
-; dac_below: CF := |DAC| < .nn, A = nn packed
-dac_below:
-                ld      hl,(DAC)            ; L = the lead byte, H = two digits
-                ld      b,a
-                ld      a,l
-                and     $7F
-                cp      64
-                ret     nz                  ; another scale tells
-                ld      a,h
-                cp      b
+; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
+; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
+; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
+; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
+; Clobbers A, BC, DE, IX.
+zb_frmevl:
+                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
+                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
+                rst     $28
+                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
+zf_int:                                     ; DAC := the integer DE; keeps A and HL
+                push    hl
+                ld      hl,0
+                ld      (DAC),hl
+                pop     hl
+                ld      (DAC+2),de
                 ret
 
 ; rnd_ext -- the file whose block is at HL is open for neither INPUT nor OUTPUT: Bad file mode for a disk's. A cartridge reads and
@@ -238,58 +235,57 @@ fn_formal:
                 jr      fn_arg_done
 
 ; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
-; --- ex_dim: DIM statement. HL enters on the DIM token. ---------------------
-; For each comma-separated NAME[(b0[,b1...])]: parse the name (a `$` string name
-; is live: docs/spec-basic-arrays-slice3-strings.md §5.2), then the bound
-; list via ary_parse_call (a DIM bound list has the same shape as a subscript
-; list), which also makes the array. Loops on ','.
-; An item with no `(` is accepted and ignored: it creates nothing, so
-; `DIM A:DIM A(2)` reports no Redimensioned array (as both references;
-; docs/spec-basic-dimbare.md). Only
-; the missing bound list is tolerated: `DIM A,`, a bare `DIM`, `DIM 1` and
-; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
-;
-ex_dim:
-                call    req_letter          ; a name, or Syntax error
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type
-                jr      nz,ed_next          ; no bound list: nothing is made
-                ld      a,(FACTYP)
-                ld      d,a
-                ld      e,$EF               ; op = DIM, the value DIMFLG has on the references
-                push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
-                call    ary_parse_call
-                pop     de
-ed_next:                                    ; also behind a name with no bound list
-                call    skip_comma
-                jr      z,ex_dim
+; dac_below: CF := |DAC| < .nn, A = nn packed
+dac_below:
+                ld      hl,(DAC)            ; L = the lead byte, H = two digits
+                ld      b,a
+                ld      a,l
+                and     $7F
+                cp      64
+                ret     nz                  ; another scale tells
+                ld      a,h
+                cp      b
                 ret
 
-; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
-fch_use:
-                ld      a,e
-                call    ms_blkptr
-                jp      z,err_notopen_raise
-                jp      H_SETF              ; A = the mode, HL = the block
-
-; runc_reset: H.RUNC first.
-runc_reset:
-                call    hrunc
-; run_reset: what RUN does before the first line, and before RUN <lineno> looks for its line.
-run_reset:
-                ; RUN closes every open file first, as CLEAR, NEW, LOAD, DELETE, END and a typed line do;
-                ; RENUM does not (evidence/devcart_probe.py). clear_vars closes them.
-                call    clear_vars
-oneflg_0:
-                xor     a
-                ld      (ONEFLG),a          ; not inside a handler
+; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
+; the one under it). D = the device, HL = the text, which H.BINS gets as well.
+sav_tokens:
+                ld      e,$80
+                call    file_open0
+                push    hl
+                ld      bc,stk_back
+                push    bc
+                call    H_BINS
+                pop     bc                  ; unclaimed: the continuation is still stacked
+stk_back:
+                ei
+                pop     hl
                 ret
+; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
 
-; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
-; a constant may hold a 0. relink_from: only from the line at HL on.
-relink:
-                ld      hl,(TXTTAB)
-                call    relink_from
-                jp      vars_reset
+; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
+; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
+; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
+; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
+; continues the line.
+ex_def:
+                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
+                jp      z,ex_deffn
+                rst     $08                 ; DEF USR -> machine-code vector
+                db      USR_TOKEN
+                call    usr_index           ; A = vector index 0..9 (HL advanced)
+                push    af
+                dec     hl
+                rst     $10
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_addr           ; POKE's address reader: Overflow outside
+                                            ; -32768..65535, raised before the store
+                pop     af                  ; A = index
+                push    hl                  ; guard cursor across the store
+                call    usr_setslot         ; USRTAB[index] = DE
+                pop     hl
+                ret                         ; continue the line
 
                 ds      $5597 - $, $00
                 rst     $28

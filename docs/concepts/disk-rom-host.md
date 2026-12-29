@@ -65,9 +65,9 @@ When MSX-DOS does not start, the disk ROM does not simply return from `H.RUNC`. 
 1. puts `RUN"AUTOEXEC.BAS` at `BUF` + 10, or `RUN` when there is no such file;
 2. empties the program: the first three bytes from `TXTTAB` − 1 are 0;
 3. sets `CURLIN` to `$FFFF` and `CNSDFG` to `$FF`, and the stack to `STKTOP`;
-4. clears the screen with `CHR$(12)` and calls `$7D31` in the main ROM, which prints BASIC's title;
+4. clears the screen with `CHR$(12)` and calls `$7D31` in the main ROM, which prints BASIC's title and leaves the memory layout alone;
 5. prints its own line, `Disk BASIC version 1.0`;
-6. switches the main ROM in and jumps to `$4173` with HL = `BUF` + 9. BASIC then runs the line at `BUF` + 10.
+6. switches the main ROM in and jumps to `$4173` with HL = `BUF` + 9. BASIC then runs the line at `BUF` + 10. It may be as long as the buffer: MSX-DOS 2's is longer than `RUN"AUTOEXEC.BAS`.
 
 `$7D31` and `$4173` were never published, but they are the same on every machine measured. zerobas's main ROM has both, so another maker's disk interface works with it, and its own disk ROM uses them, so
 it works on another maker's machine.
@@ -79,7 +79,8 @@ BASIC's side is in [basic/files.asm](../../basic/files.asm) (`hrunc`), [basic/in
 [The high RAM atlas](../ram-atlas.md) shows who writes what above `$C000`, and when.
 
 The measurements: [the cells at the start](../../evidence/AE_nmshost_sysdata.out), [when `H.RUNC` is called](../../evidence/AE_hrunc_when.out), [the steps of `HIMEM`](../../evidence/AE_diskhost2_ref.out),
-[the start-up screen on five machines](../../evidence/AE_dosref_msx1.out) and [the way into BASIC](../../evidence/AE_banner_handback_ref.out).
+[the start-up screen on five machines](../../evidence/AE_dosref_msx1.out) and [the way into BASIC](../../evidence/AE_banner_handback_ref.out),
+and [a long line and the layout](../../evidence/handoverline_probe.out).
 
 ## Not measured
 

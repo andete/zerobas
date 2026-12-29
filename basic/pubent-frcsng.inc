@@ -13,7 +13,9 @@
 SCREEN_PART     defl    3
                 include "basic/screenmsx1.asm"
     ELSE
-MCL_PART        defl    7
+MCL_PART        defl    10
+                include "basic/mcl.asm"
+MCL_PART        defl    39
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2FB2 - $, $00

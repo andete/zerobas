@@ -1,0 +1,13 @@
+# command: python3 evidence/handoverline_probe.py --record
+== Philips_VG_8020
+68F1A0F06AF177F1theendofalongline
+== National_CF-3300
+68F1A0F06AF177F1theendofalongline
+== Philips_NMS_8250
+68F1A0F06AF177F1theendofalongline
+== Sony_HB-F700P
+68F1A0F06AF177F1theendofalongline
+== Panasonic_FS-A1WSX
+68F1A0F06AF177F1theendofalongline
+== Panasonic_FS-A1GT
+68F1A0F06AF177F1theendofalongline

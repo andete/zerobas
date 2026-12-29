@@ -50,13 +50,13 @@ frestr_ent:     jp      zb_frestr           ; $67D0
 
 ; --- autoexec_run: cold-start AUTOEXEC.BAS auto-run ---
 ; Called once from interp.asm's boot_run, before `jp repl`. A disk ROM's hand-over at the cold H.RUNC has written
-; BUF+10 as every disk ROM does: RUN"AUTOEXEC.BAS when the file is there, RUN with the quote zeroed when not
+; BUF+10 as every disk ROM does: RUN"AUTOEXEC.BAS, or a longer name, when the file is there, RUN with the quote zeroed when not
 ; (docs/concepts/disk-rom-host.md, step 1). Main runs it as a typed line; RUN alone clears the memory.
 ; Evidence: evidence/AE_autoexec_ref.out.
 autoexec_run:
                 call    ctl_reset           ; a disk ROM may have moved STKTOP since
                 ld      hl,LINEBUF + 10
                 ld      de,LINEBUF
-                ld      bc,17               ; RUN"AUTOEXEC.BAS and its 0
+                ld      bc,248              ; the rest of the buffer: a disk ROM may name a drive or a directory too
                 ldir
                 jp      dispatch_line

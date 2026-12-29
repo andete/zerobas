@@ -476,14 +476,14 @@ flt_neg:
     IF NOT DEFINED MSX2_BASIC
 SCREEN_PART     defl    4
                 include "basic/screenmsx1.asm"
-CIRCLE_PART     defl    6
+CIRCLE_PART     defl    10
                 include "basic/circle.asm"
-MCL_PART        defl    52
+MCL_PART        defl    51
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    8
+CIRCLE_PART     defl    6
                 include "basic/circle.asm"
-MCL_PART        defl    36
+MCL_PART        defl    31
                 include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
@@ -629,14 +629,16 @@ ms_strini:
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    45
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
+MCL_PART        defl    7
                 include "basic/mcl.asm"
-MCL_PART        defl    3
+MCL_PART        defl    23
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    8
+MCL_PART        defl    12
                 include "basic/mcl.asm"
-MCL_PART        defl    9
+MCL_PART        defl    45
                 include "basic/mcl.asm"
     ENDIF
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
@@ -755,12 +757,14 @@ ems_end:
 ; The body is basic/pubent-math.inc's; 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    27
+MCL_PART        defl    4
+                include "basic/mcl.asm"
+MCL_PART        defl    31
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    32
+MCL_PART        defl    5
                 include "basic/mcl.asm"
-MCL_PART        defl    1
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF
                 ds      $3042 - $, $00

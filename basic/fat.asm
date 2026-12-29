@@ -109,45 +109,26 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
-                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
-                                            ; 256..: ERR 5); E = N.
-                                            ; ON 0 is a valid no-branch (falls through).
-                ld      a,(hl)
-                ld      d,a
-                cp      GOTO_TOKEN
-                jr      z,eon_list
-                cp      GOSUB_TOKEN
-                jp      nz,err_syntax
-; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
-; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
-eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
-                dec     e
-                jr      z,eon_jump
-                rst     $10
-                call    is_lref
-                ret     nz
-                call    lref_bc
-                call    skip_comma
-                ret     nz
-                dec     hl
-                jr      eon_list
-eon_jump:
-                ld      a,d
-                jp      es_word
+lg_and:         and     e
+                ret
+
+lg_or:          or      e
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
+SCREEN_PART     defl    2
+                include "basic/screenmsx1.asm"
+    ELSE
+MCL_PART        defl    14
+                include "basic/mcl.asm"
 CIRCLE_PART     defl    5
                 include "basic/circle.asm"
-MCL_PART        defl    38
+MCL_PART        defl    21
                 include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    44
+MCL_PART        defl    3
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    3
-                include "basic/circle.asm"
-MCL_PART        defl    4
+MCL_PART        defl    18
                 include "basic/mcl.asm"
 MCL_PART        defl    43
                 include "basic/mcl.asm"
