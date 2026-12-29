@@ -27,7 +27,7 @@ In the text modes it clears the table that the screen mode was set up with: chan
 
 ## Differences from the reference
 
-The values left in A and F, by `CLS` and by [POSIT](POSIT.md) (rule R-CP-AF, D-TEXTAF). They are not documented.
+The values left in A and F by `CLS` (rule R-CP-AF, D-TEXTAF). They are not documented.
 
 ## On later generations (MSX2, MSX2+)
 
@@ -95,7 +95,7 @@ all of them. The results are the reference's first, then zerobas's.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-CP-STATE** Neither changes CRTCNT, LINLEN or SCRMOD. | 39 | ✓ | ✓ |
-| **R-CP-AF** A / F on return (not published): the reference's values -- CLS 00 / 54 in SCREEN 0 / 1 without the key line, 00 / 44 with it and in SCREEN 2, 66 / 24 in SCREEN 3, A / F unchanged when Z was clear; POSIT 24 / 30 in SCREEN 0 / 1, 22 / 30 in SCREEN 2 / 3, 48 / 18 with A / F 00 / 00 on entry. | 38 | ✓ | ✗ 35: XS 27, XS 29, XS 31, XS 32, XS 33, XS 34 … (+29) |
+| **R-CP-AF** A / F on return (not published): the reference's values -- CLS 00 / 54 in SCREEN 0 / 1 without the key line, 00 / 44 with it and in SCREEN 2, 66 / 24 in SCREEN 3, A / F unchanged when Z was clear; POSIT 24 / 30 in SCREEN 0 / 1, 22 / 30 in SCREEN 2 / 3, 48 / 18 with A / F 00 / 00 on entry. | 38 | ✓ | ✗ 18: XS 27, XS 29, XS 31, XS 32, XS 33, XS 34 … (+12) |
 
 Declared NOT evidence (7 cases: XC 12, XC 13, XC 14, XC 25 … (+3)): linlen — SCREEN 2 cases: the setup does not set LINLEN there (INIGRP does not), so its value is the previous case's
 

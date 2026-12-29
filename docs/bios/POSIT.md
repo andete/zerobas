@@ -22,11 +22,14 @@ SPDX-License-Identifier: BSD-2-Clause
 A column of 0 or beyond the width becomes the last column. A row of 0 or below the screen becomes the last row, which is the one above the function keys when
 those are shown. In SCREEN 2 and 3 nothing happens.
 
+`POSIT` sends four characters through [OUTDO](OUTDO.md) (`$0018`), and so through [CHPUT](CHPUT.md): 27, `Y`, the row + 31 and the column + 31. A routine
+on `H.OUTD` or `H.CHPU` sees them. That is also why nothing happens in SCREEN 2 and 3: `CHPUT` leaves those modes alone.
+
 It was measured together with [CLS](CLS.md), and the rules are on that page.
 
 ## Differences from the reference
 
-The values left in A and F, as on [CLS's page](CLS.md#differences-from-the-reference). They are not documented.
+None known.
 
 ## How it was measured
 

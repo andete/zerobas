@@ -21,4 +21,5 @@
       `$58FC` `$5912` `$58C1` `$59E3` `$5B19`: [cartentry2_probe.out](../../evidence/cartentry2_probe.out). None of the 43 is worse than on
       the original now: 29 images of the 48 looked at show the same screens, 16 run on both, 3 on neither. A number with zeros in front
       and an E format (`^^^^`) still gives another text through `$3426`; no cartridge asks for it.
-      Still to do for five of them: text in `SCREEN 2` through `H.CHPU`.
+      Five of them write text in `SCREEN 2`: their routine on `H.CHPU` comes back behind `CHPUT`'s test of the screen mode, five bytes on,
+      and `POSIT` must go through `CHPUT` for it, as `ESC Y`. Both are so now, and the five show the original's screens.

@@ -58,6 +58,22 @@ EQUALS = HEAD + """10 FOR I=0 TO 4:READ J:POKE &HC900+I,J:NEXT:X=USR(0):LPRINT "
 95 DATA 239,22,241,19,0
 """ + data(h("2100C9" + call(0x4C5F) + AFTER + "3A63F6 32D0C8 3AF8F7 32D1C8" + BACK), 90) + TAIL
 
+# C880 and C890 on H.CHPU and H.OUTD note the character and which of the two it was
+NOTE = "E5 F5 2AFCC8 77 23 36{:02X} 23 22FCC8 F1 E1 C9"
+POSIT = HEAD + """10 FOR S=0 TO 2:RESTORE 300:FOR T=1 TO 4:READ H,L:SCREEN S:POKE &HC8F6,L:POKE &HC8F7,H:POKE &HC8FC,0:POKE &HC8FD,&HC9
+20 POKE &HF3DC,3:POKE &HF3DD,4:POKE &HFEE5,&H90:POKE &HFEE6,&HC8:POKE &HFDA5,&H80:POKE &HFDA6,&HC8:POKE &HFEE4,&HC3:POKE &HFDA4,&HC3
+30 X=USR(0):POKE &HFDA4,&HC9:POKE &HFEE4,&HC9:Y=PEEK(&HF3DC):Z=PEEK(&HF3DD):N=PEEK(&HC8FC):P=PEEK(&HF661)
+40 LPRINT "SCREEN";S;"H";H;"L";L;":";:IF N THEN FOR I=0 TO N-1 STEP 2:LPRINT MID$("CHPUT OUTD ",PEEK(&HC901+I)*6-5,6);HEX$(PEEK(&HC900+I));" ";:NEXT
+50 LPRINT "row";Y;"column";Z;:IF S<2 THEN LPRINT "TTYPOS";P;
+60 LPRINT "A ";HEX$(PEEK(&HC8E1)):NEXT:NEXT:SCREEN 0:END
+300 DATA 5,7,1,1,60,30,0,0
+""" + data(h("2AF6C8 3E9A 013412 117856 CDC600" + AFTER + BACK).ljust(0x80, b"\0") + h(NOTE.format(1)).ljust(0x10, b"\0") + h(NOTE.format(2)), 90) + TAIL
+# text in SCREEN 2: a routine on H.CHPU that comes back five bytes further on, behind CHPUT's test of the screen mode
+IN_SCREEN_2 = HEAD + """10 SCREEN 1:SCREEN 2:POKE &HF922,0:POKE &HF923,&H18:POKE &HFDA5,&H80:POKE &HFDA6,&HC8:POKE &HFDA4,&HC3:X=USR(0):POKE &HFDA4,&HC9
+20 FOR I=0 TO 767:IF VPEEK(6144+I)<>(I AND 255) THEN LPRINT "row";I\\32+1;"cell";I AND 31;":";VPEEK(6144+I)
+30 NEXT:SCREEN 0:END
+""" + data(h("210203 CDC600 3E41 CDA200 3E42 CDA200" + BACK).ljust(0x80, b"\0") + h("E1 110500 19 E9"), 90) + TAIL
+
 NUMBERS = ["4E 00 00 00 00 00 12 34", "4E 00 00 00 00 00 00 00", "4E 00 00 00 00 00 00 07", "42 00 12 34 56 78 00 00", "44 01 23 45 67 89 00 00",
            "CE 00 00 00 00 00 12 34", "44 12 34 56 78 90 12 34", "00 12 34 00 00 00 00 00", "41 00 00 00 00 00 00 00"]
 NORMAL = HEAD + """10 READ D$:IF D$="*" THEN END
@@ -140,6 +156,8 @@ CASES = {
     "$3425: a number's text, whatever format A names": text(0x3425, [(0x80, 5, 0)]),
     "$3426: a number's text in a format": text(0x3426, FORMATS),
     "$7810: the event ON names": ON,
+    "POSIT, seen from H.CHPU and H.OUTD": POSIT,
+    "SCREEN 2: AB at column 3, row 2 with H.CHPU behind the test of the screen mode": IN_SCREEN_2,
     "drawing in SCREEN 2": draw(2),
     "MSX2: drawing in SCREEN 5": draw(5),
 }

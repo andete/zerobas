@@ -1839,8 +1839,7 @@ chsns:
                 ld      a,(CNSDFG)
                 or      a
                 jr      z,chsns_buffer
-                ld      a,(SCRMOD)
-                cp      2
+                call    text_mode
                 jr      nc,chsns_buffer
                 ld      a,(NEWKEY+6)
                 ld      hl,FNKSWI
@@ -2127,36 +2126,19 @@ breakx:
 ;          L = row
 ; Output:  TTYPOS = the column, from 0
 ; Changes: AF
-; A column of 0 or past LINLEN becomes LINLEN, a row of 0 or past
-; CRTCNT + CNSDFG (mod 256) becomes that sum: with the function key line
-; on (CNSDFG = $FF) the cursor stays off its row. In SCREEN 2 and up
-; POSIT does nothing.
+; It goes out as ESC, Y, the row and the column through OUTDO, so a hook of
+; OUTDO or CHPUT sees it. In SCREEN 2 and up CHPUT, and so POSIT, does nothing.
 posit:
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc              ; graphic modes: the cursor stays
-                push    de
-                push    hl
-                ld      de,(LINLEN)     ; E = LINLEN, D = CRTCNT
-                ld      a,(CNSDFG)
-                add     a,d
-                ld      d,a             ; D = the row limit
+                ld      a,27
+                rst     $18
+                ld      a,'Y'
+                rst     $18
+                ld      a,l
+                add     a,$1F
+                rst     $18
                 ld      a,h
-                dec     a
-                cp      e               ; Cy: 1 <= column <= LINLEN
-                jr      c,posit_x
-                ld      h,e
-posit_x:        ld      a,l
-                dec     a
-                cp      d               ; Cy: 1 <= row <= the limit
-                jr      c,posit_y
-                ld      l,d
-posit_y:        ld      (CSRY),hl       ; CSRX follows CSRY
-                ld      a,h
-                dec     a
-                ld      (TTYPOS),a      ; BASIC's print column, from 0
-                pop     hl
-                pop     de
+                add     a,$1F
+                rst     $18
                 ret
 
 ;--------------------------------
@@ -2322,8 +2304,7 @@ fnk_span_text:
 ; Input: SCRMOD, OLDSCR
 ; Changes: all
 totext:
-                ld      a,(SCRMOD)
-                cp      2
+                call    text_mode
                 ret     c
                 ld      a,(OLDSCR)
                 call    H_TOTE

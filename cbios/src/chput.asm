@@ -38,9 +38,10 @@ chput:
         ELSE
                 call    H_CHPU                  ; call hook
         ENDIF
-                ld      a,(SCRMOD)              ; this only works in
-                cp      2                       ; screen modes 0 and 1
-                jr      nc,chput_exit
+; Programs that write text in SCREEN 2 come back from H.CHPU five bytes
+; further on, behind this test.
+                call    text_mode               ; this only works in
+                jr      nc,chput_exit           ; screen modes 0 and 1
                 pop     af                      ; restore char to put in A
                 push    af
                 call    chput_remove_cursor
@@ -301,7 +302,7 @@ chput_escape_3: ; ----------------------------
                 ; -- ESCCNT == 3: 'ESC Y <n> <m>', the column
                 sub     $1F
                 ld      h,a
-                call    posit                   ; out of range: clamped as by POSIT
+                call    set_cursor
 chput_escape_reset:
                 xor     a
                 jr      chput_escape_set
@@ -312,9 +313,37 @@ chput_escape_4: ; ----------------------------
                 ; -- ESCCNT == 4: 'ESC Y <n>', the row
                 sub     $1F
                 ld      l,a
-                call    posit                   ; out of range: clamped as by POSIT
+                call    set_cursor
                 ld      a,3
                 jr      chput_escape_set
+
+; -- the cursor to column H, row L
+; A column of 0 or past LINLEN becomes LINLEN, a row of 0 or past
+; CRTCNT + CNSDFG (mod 256) becomes that sum: with the function key line
+; on (CNSDFG = $FF) the cursor stays off its row.
+set_cursor:
+                ld      de,(LINLEN)             ; E = LINLEN, D = CRTCNT
+                ld      a,(CNSDFG)
+                add     a,d
+                ld      d,a                     ; D = the row limit
+                ld      a,h
+                dec     a
+                cp      e                       ; Cy: 1 <= column <= LINLEN
+                jr      c,set_cursor_x
+                ld      h,e
+set_cursor_x:   ld      a,l
+                dec     a
+                cp      d                       ; Cy: 1 <= row <= the limit
+                jr      c,set_cursor_y
+                ld      l,d
+set_cursor_y:   ld      (CSRY),hl               ; CSRX follows CSRY
+                ret
+
+; -- C: a text screen (SCRMOD 0 or 1). Changes A
+text_mode:
+                ld      a,(SCRMOD)
+                cp      2
+                ret
 
 ; -- ESCCNT := 1, 2 or 4
 chput_esc_x:
@@ -552,8 +581,7 @@ chput_undraw_cursor:
                 jp      kt_undraw_cursor
         ELSE
                 call    H_ERAC
-                ld      a,(SCRMOD)              ; Are we in text mode?
-                cp      2
+                call    text_mode
                 ret     nc
 
                 ld      a,(CURSAV)              ; get saved character
@@ -572,8 +600,7 @@ chput_draw_cursor:
                 jp      kt_draw_cursor
         ELSE
                 call    H_DSPC
-                ld      a,(SCRMOD)
-                cp      2
+                call    text_mode
                 ret     nc
 
                 call    curs2hl                 ; get character at cursor

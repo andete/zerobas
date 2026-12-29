@@ -73,12 +73,16 @@ MSX2, MSX2+ and turbo R do the same.
 
 `CHPUT` also keeps `TTYPOS` (`$F661`), the cursor's column counted from 0, on MSX1 to turbo R ([measured](../../evidence/ttypos_probe.out)).
 
+The hook `H.CHPU` comes first, and behind it a test of the screen mode of exactly five bytes. Programs that want text in SCREEN 2 use that: their routine on
+the hook goes back five bytes further on, and `CHPUT` writes the character's number into the name table at `NAMBAS`, which they set themselves
+([measured](../../evidence/cartentry2_probe.out)).
+
 ## Not measured
 
 - Widths other than 40, and the graphic screen modes.
 - `CSRX` outside the screen when `CHPUT` is called.
 - Editing with the function keys shown from rows other than 11, and `J` or `K` with a row below that continues.
-- The hook `H.CHPU`, the interrupts, how the cursor is drawn, and the sound of code 7.
+- The interrupts, how the cursor is drawn, and the sound of code 7.
 
 ## How it was measured
 

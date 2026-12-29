@@ -82,7 +82,6 @@ B_CLS:          equ     $00C3
 B_CHGMOD:       equ     $005F
 B_CHGET:        equ     $009F
 B_BEEP:         equ     $00C0
-B_POSIT:        equ     $00C6
 
 ;--------------------------------
 ; CALL KANJI, KANJI0 to KANJI3. As CALL MUSIC does (fmbasic.asm), it has a CLEAR done first: that takes the work area off
@@ -779,7 +778,6 @@ kt_do_eraf:                             ; the function key line off
 chget:          equ     kt_chget
 cls:            equ     kt_clear
 beep:           equ     B_BEEP
-posit:          equ     B_POSIT
 
 ; CHGET for the line editor: the rows it has changed are drawn first.
 kt_chget:

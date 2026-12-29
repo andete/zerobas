@@ -224,9 +224,8 @@ inlin_ins:
 
 ; TAB: spaces up to the next tab stop.
 inlin_tab:
-                ld      a,(SCRMOD)
-                cp      2
-                jr      nc,inlin_loop   ; no text screen
+                call    text_mode
+                jr      nc,inlin_loop
 inlin_tab_lp:
                 call    chput_remove_cursor ; CHPUT put it back
                 ld      a,' '
