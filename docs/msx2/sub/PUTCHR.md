@@ -5,19 +5,48 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PUTCHR` (sub-ROM $0139) — put a character into the key buffer
 
-`PUTCHR` puts a character in the keyboard buffer, as if it had been typed. [CHGET](../../bios/CHGET.md) then returns it. On the European Philips NMS 8250 it does nothing at all.
+`PUTCHR` puts a character in the keyboard buffer, as if it had been typed. [CHGET](../../bios/CHGET.md) then returns it. On a Japanese machine it can also turn Latin letters into kana. On the European Philips NMS 8250 it does nothing at all.
 
 | | |
 |---|---|
-| **In** | A: the character |
+| **In** | A: the character. Z flag set: put it in as it is. Z clear: turn it into kana when bit 0 of `MODE` is set |
 | **Out** | nothing. Interrupts are on |
 | **Changed** | AF, HL |
 | **Kept** | BC, DE, IX, IY |
-| **Uses** | `KEYBUF` (`$FBF0`), `PUTPNT` (`$F3F8`), `GETPNT` (`$F3FA`) |
+| **Uses** | `KEYBUF` (`$FBF0`), `PUTPNT` (`$F3F8`), `GETPNT` (`$F3FA`); for kana also `MODE` (`$FAFC`), `CHRCNT` (`$FAF9`), `ROMA` (`$FAFA`, two bytes) and `KANAMD` (`$FCAD`) |
 
 When the buffer is full the new character is lost. The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$0139`, in IX and call [EXTROM](../main/EXTROM.md).
+
+## Kana from Latin letters
+
+With SHIFT held, the KANA key of a Japanese MSX2 or later starts a mode in which Latin letters type kana. The machine sets bit 0 of `MODE` and sends each typed character through `PUTCHR` with the Z flag clear.
+
+A vowel gives its kana at once. A consonant waits until the syllable is complete: `K` puts nothing in the buffer, and the `A` after it gives か. `CHRCNT` holds how many letters wait and `ROMA` holds which ones, as capitals.
+
+| Typed | Result |
+|---|---|
+| `KA` `SI` `TU` `HU` | か し つ ふ |
+| `SHI` `CHI` `TSU` `FU` `JI` | し ち つ ふ じ |
+| `KYA` `SHU` `CHO` `JA` | きゃ しゅ ちょ じゃ |
+| `FA` `VI` `THI` `DHI` | ふぁ う゛ぃ てぃ て゛ぃ |
+| `LA` `LYA` | the small ぁ ゃ |
+| `KKA` | っか: the same consonant twice gives a small っ |
+| `NN`, or `N` before another consonant | ん |
+| `NYA` | にゃ |
+| `X` | the long vowel sign ー, whatever waits |
+
+The case of the last letter decides between hiragana (`a`) and katakana (`A`); bit 7 of `MODE` remembers it. The voiced and half-voiced marks are characters of their own, so が is two characters.
+
+At most two letters wait. When a third consonant comes, the first one is dropped. Any character that isn't a letter drops all of them, and a few signs change:
+
+| | Becomes |
+|---|---|
+| `KANAMD` not 0 (a JIS keyboard) | `@` ゛, `[` ゜, `\` ー, `{` 「, `}` 」, `<` 、, `>` 。, `?` ・ |
+| `KANAMD` 0 (a keyboard with the kana in dictionary order) | `:` ゛, `]` 。, `{` 「, `*` ー, `}` 」, `>` 、, `?` ゜, `_` ・ |
+
+The function keys don't go through `PUTCHR`, so their texts stay as they are. The whole table, each waiting state with each character, is in [romaji_probe.out](../../../evidence/romaji_probe.out).
 
 ## Differences from the reference
 
@@ -33,6 +62,7 @@ On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on b
   gave no change there.
 - Hooks: whether the routine passes through a hook (none watched).
 - Stack depth and time.
+- The registers after a character that was turned into kana.
 
 ## Related pages
 
@@ -94,9 +124,15 @@ interrupt state is kept (off when entered with DI, on with EI), and KEYBUF, PUTP
 above are unchanged [M xsubpch 0-19; xsubpch2 0-10; xsubpch3 0-3] — the capture is byte-identical to C-BIOS's on every case
 (`SAME` in the msx2eu row of all three run files).
 
+**Kana from Latin letters** (HB-F1XD, FS-A1WSX and FS-A1GT; the same on all three) [M
+[romaji_probe.out](../../../evidence/romaji_probe.out)]. The probe sets CHRCNT, ROMA, MODE and KANAMD, calls PUTCHR through EXTROM and
+reads the key buffer and those cells: 50 waiting states with each of the 52 letters, two with each other character. With the Z
+flag set, or with bit 0 of MODE clear, the character goes in as it is and the waiting letters stay. The keys themselves, with SHIFT, CTRL,
+GRAPH and CAPS and the ways to start and end the mode, are in [kanakey_probe.out](../../../evidence/kanakey_probe.out).
+
 **The last round** [M] (2026-12-22, 35 cases over KYKLOK and PUTCHR, [xkana.asm](../../../probes/bios/spec/xkana.asm),
 [evidence/AE_xkana_msx2_decoded.out](../../../evidence/AE_xkana_msx2_decoded.out)) confirms the rules above:
 
 - The NMS 8250 (European) does nothing for KYKLOK and for PUTCHR; the two Japanese machines do both.
 
-The test is `make msx2stage-acceptance`.
+The tests are `make msx2stage-acceptance` and `make keytrap-acceptance`.

@@ -2760,6 +2760,7 @@ keytrap-acceptance: machines
 	python3 -u evidence/keystates_probe.py --check
 	python3 -u evidence/accentkey_probe.py --check
 	python3 -u evidence/kanakey_probe.py --check
+	python3 -u evidence/romaji_probe.py --check
 	python3 -u evidence/cursorfont_probe.py --check
 	python3 -u evidence/chips_probe.py --check
 dskibuf-acceptance: machines

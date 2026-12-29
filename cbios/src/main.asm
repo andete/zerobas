@@ -3077,10 +3077,13 @@ kb_row6:
                 cp      51 - 58         ; CAPS; the others here only change what a key types
                 call    z,caps_toggle
         IF KEY_KANA
-                ; KANA: the lock KANAST, $FF or 0, and its lamp, on when bit 7 of R15 is 0.
                 ld      a,e
                 cp      52
+        IF VDP != TMS99X8
+                jr      z,kb_kana_key
+        ELSE
                 jr      nz,kb_done
+                ; KANA: the lock KANAST, $FF or 0, and its lamp, on when bit 7 of R15 is 0.
                 ld      hl,KANAST
                 ld      a,(hl)
                 cpl
@@ -3090,6 +3093,7 @@ kb_row6:
                 ld      e,a
                 ld      d,$7F
                 call    trg_read
+        ENDIF
         ENDIF
                 jr      kb_done
 
@@ -3164,7 +3168,7 @@ kb_symbol:
                 ; $01-$1F are typed as $01 and the character + $40.
                 push    af
                 ld      a,1
-                call    key_put_into_buf
+                call    key_put_typed
                 pop     af
                 add     a,$40
                 jr      kb_put
@@ -3212,12 +3216,37 @@ kb_kana_caps:
                 jr      kb_plain
         ENDIF
 kb_put:
-                call    key_put_into_buf
+                call    key_put_typed
 kb_done:
                 pop     de
                 pop     bc
                 pop     af
                 ret
+
+        IF KEY_KANA
+        IF VDP != TMS99X8
+kb_kana_key:
+                ; KANA: the sub-ROM's KYKLOK does the lock KANAST and its lamp. Locked with SHIFT held:
+                ; kana in Latin letters, bit 0 of MODE, with KANAST 0. KYKLOK ends that too.
+                push    bc
+                ld      ix,$0135
+                call    extrom
+                di
+                pop     bc
+                ld      hl,KANAST
+                ld      a,(hl)
+                inc     a
+                or      b               ; bit 0 of B: SHIFT is not held
+                rrca
+                jr      c,kb_done
+                xor     a
+                ld      (hl),a
+                ld      (CHRCNT),a      ; no letter waits
+                ld      hl,MODE
+                inc     (hl)
+                jr      kb_done
+        ENDIF
+        ENDIF
 
 kb_plain:
                 ; The letters stand in order at the end.
@@ -3336,6 +3365,20 @@ kb_caps_az:
         ENDIF
 
 ;--------------------------------
+; A typed character A goes into the key buffer. While kana are typed in Latin letters (bit 0 of MODE) the sub-ROM's
+; PUTCHR puts it there, converted.
+key_put_typed:
+        IF KEY_KANA
+        IF VDP != TMS99X8
+                ld      hl,MODE
+                bit     0,(hl)
+                jr      z,key_put_into_buf
+                ld      ix,$0139
+                call    extrom
+                di
+                ret
+        ENDIF
+        ENDIF
 key_put_into_buf:
                 ld      hl,(PUTPNT)
                 ld      (hl),a

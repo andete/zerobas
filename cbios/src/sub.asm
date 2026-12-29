@@ -2180,13 +2180,36 @@ wrtvdp_sub:
 ; $0139 PUTCHR
 ; Function : Puts a character in the key buffer, as if it was typed. Does
 ;            nothing outside Japan.
-; Input    : A - the character
-;            Z - put it in as it is; NZ - convert from romaji to kana first
-; Output   : Z - the buffer is full, the character is lost
+; Input    : A  - the character
+;            Z  - put it in as it is
+;            NZ - with bit 0 of MODE set: a letter waits until it makes a
+;                 syllable, which goes in as kana, and a few signs become
+;                 Japanese ones. With that bit clear: as it is.
+; Output   : Z - put in as it is: the buffer is full, the character is lost
 ; Registers: AF, HL
-; TODO     : The conversion: with NZ the character goes in as it is too.
+; Cells    : CHRCNT: how many letters wait; ROMA: which, as capitals;
+;            bit 7 of MODE: the last letter was a capital, so katakana
 putchr:
                 call    japanese_only
+                jr      z,putchr_as_is
+                ld      hl,MODE
+                bit     0,(hl)
+                jr      z,putchr_as_is
+                push    de
+                push    bc
+                call    romaji
+                pop     bc
+                pop     de
+                ei
+                ret
+putchr_as_is:
+                call    putchr_put
+                ei
+                ret
+
+; Puts A in the key buffer. Z: it was full.
+; Registers: AF, HL
+putchr_put:
                 ld      hl,(PUTPNT)
                 ld      (hl),a
                 inc     hl
@@ -2197,15 +2220,320 @@ putchr:
 putchr_next:
                 ld      a,(GETPNT)
                 cp      l
-                jr      z,putchr_full
+                ret     z
                 ld      (PUTPNT),hl
-putchr_full:
-                ei
                 ret
+
+; Puts A in the key buffer: hiragana ($80-$9F, $E0-$FF), which becomes
+; katakana when the last letter was a capital, or a sign ($A0-$DF).
+; Registers: AF
+kana_put:
+                push    hl
+                ld      hl,MODE
+                bit     7,(hl)
+                jr      z,kana_put_it
+                ld      h,a
+                add     a,a
+                xor     h
+                and     $40             ; bits 5 and 6 differ: a sign
+                ld      a,h
+                jr      nz,kana_put_it
+                xor     $20
+kana_put_it:
+                call    putchr_put
+                pop     hl
+                ret
+
+; The character A is typed in Latin letters, to become kana.
+; Registers: AF, BC, DE, HL
+romaji:
+                ld      e,a
+                and     $DF
+                cp      'A'
+                jr      c,romaji_sign
+                cp      'Z' + 1
+                jr      nc,romaji_sign
+                ld      hl,MODE
+                res     7,(hl)
+                bit     5,e
+                jr      nz,romaji_letter
+                set     7,(hl)
+romaji_letter:
+                ld      e,a
+                ld      hl,romaji_vowels
+                ld      bc,5
+                cpir
+                ld      hl,CHRCNT
+                jr      z,romaji_vowel  ; C = 0-4 for A I U E O
+
+                ; A consonant. X is the long vowel sign, whatever waits.
+                cp      'X'
+                jr      z,romaji_long
+                ld      a,(hl)
+                inc     hl              ; ROMA
+                and     a
+                jr      nz,romaji_waits
+                ld      a,e
+                cp      'Q'             ; does not start a syllable
+                ret     z
+                jr      romaji_first
+romaji_waits:
+                dec     a
+                jr      z,romaji_second
+                ; Two wait: the first of them is dropped.
+                inc     hl
+                ld      a,(hl)
+                dec     hl
+                ld      (hl),a
+romaji_second:
+                ld      a,(hl)
+                cp      'N'
+                jr      nz,romaji_not_n
+                ; N without a vowel or Y behind it is a syllable; NN makes one.
+                ld      a,e
+                cp      'Y'
+                jr      z,romaji_two
+                ld      a,$FD
+                call    kana_put
+                ld      a,e
+                cp      'N'
+                jr      nz,romaji_first
+                xor     a
+                ld      (CHRCNT),a
+                ret
+romaji_not_n:
+                cp      e
+                jr      nz,romaji_two
+                ld      a,$8F           ; the same letter twice: the small TU
+                call    kana_put
+romaji_first:
+                ld      (hl),e
+                dec     hl
+                ld      (hl),1
+                ret
+romaji_two:
+                inc     hl
+                ld      (hl),e
+                dec     hl
+                dec     hl
+                ld      (hl),2
+                ret
+romaji_long:
+                ld      (hl),0
+                ld      a,$B0
+                jp      kana_put
+
+; No letter: what waits is dropped.
+romaji_sign:
+                xor     a
+                ld      (CHRCNT),a
+                ld      hl,romaji_signs_jis
+                ld      a,(KANAMD)
+                and     a
+                jr      nz,romaji_sign_get
+                ld      hl,romaji_signs
+romaji_sign_get:
+                ld      a,e
+                ld      bc,8
+                cpir
+                jp      nz,putchr_put
+                ld      c,7
+                add     hl,bc
+                ld      a,(hl)
+                jp      putchr_put
+
+; A vowel: C = 0-4 for A I U E O, HL = CHRCNT. B and E become the letters
+; that wait, 0 for none.
+romaji_vowel:
+                ld      a,(hl)
+                ld      (hl),b          ; B = 0
+                inc     hl
+                ld      e,b
+                and     a
+                jr      z,romaji_pair
+                dec     a
+                jr      z,romaji_one
+                ld      b,(hl)
+                inc     hl
+romaji_one:
+                ld      e,(hl)
+romaji_pair:
+                ; TSU is TU; before the other vowels the T is dropped.
+                ld      a,b
+                cp      'T'
+                jr      nz,romaji_find
+                ld      a,e
+                cp      'S'
+                jr      nz,romaji_find
+                ld      a,c
+                cp      2
+                jr      nz,romaji_find
+                ld      e,'T'
+                ld      b,0
+romaji_find:
+                ld      hl,romaji_pairs
+romaji_find_lp:
+                ld      a,(hl)
+                inc     hl
+                inc     a
+                jr      z,romaji_plain  ; the end of the list: only E counts
+                dec     a
+                cp      b
+                ld      a,(hl)
+                inc     hl
+                jr      nz,romaji_find_no
+                cp      e
+                jr      z,romaji_small_y
+romaji_find_no:
+                inc     hl
+                inc     hl
+                jr      romaji_find_lp
+
+romaji_small_y:
+                ; Another syllable with a small YA, YI, YU, YE or YO behind it.
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)          ; its vowel; bit 7: with I it stays alone
+                push    bc
+                ld      a,d
+                and     $7F
+                ld      c,a
+                ld      a,e
+                and     a
+                call    nz,romaji_plain
+                pop     bc
+                ld      a,d
+                add     a,a
+                jr      nc,romaji_small_y_put
+                ld      a,c
+                dec     a
+                ret     z
+romaji_small_y_put:
+                ld      hl,romaji_small
+                ld      b,0
+                add     hl,bc
+                ld      a,(hl)
+                jp      kana_put
+
+; One consonant E (0: none) and the vowel C.
+; Registers: AF, B, HL
+romaji_plain:
+                ld      a,e
+                ld      hl,romaji_y
+                cp      'Y'
+                jr      z,romaji_word
+                ld      hl,romaji_w
+                cp      'W'
+                jr      z,romaji_word
+                cp      'F'
+                ld      a,$EC
+                jr      z,romaji_f
+                ld      a,e
+                cp      'V'
+                jr      z,romaji_v
+                ld      hl,romaji_rows
+                ld      b,ROMAJI_ROWS
+romaji_rows_lp:
+                ld      a,(hl)
+                inc     hl
+                cp      e
+                jr      z,romaji_row
+                inc     hl
+                inc     hl
+                djnz    romaji_rows_lp
+                ret
+romaji_row:
+                ld      a,(hl)
+                add     a,c
+                call    kana_put
+                inc     hl
+romaji_mark:
+                ld      a,(hl)
+                and     a
+                ret     z
+                jp      kana_put
+romaji_word:
+                ld      b,0
+                add     hl,bc
+                add     hl,bc
+                ld      a,(hl)
+                call    kana_put
+                inc     hl
+                jr      romaji_mark
+romaji_v:
+                ld      a,$93
+                call    kana_put
+                ld      a,$DE
+romaji_f:
+                call    kana_put
+                ld      a,c
+                cp      2
+                ret     z               ; U needs no small vowel
+                add     a,$87
+                jp      kana_put
+
+romaji_vowels:  db      "OEUIA"
+; The signs that change, then what they become: for KANAMD other than 0, and 0.
+romaji_signs_jis:
+                db      $40,$5B,$5C,$7B,$7D,$3C,$3E,$3F
+                db      $DE,$DF,$B0,$A2,$A3,$A4,$A1,$A5
+romaji_signs:
+                db      $3A,$5D,$7B,$2A,$7D,$3E,$3F,$5F
+                db      $DE,$A1,$A2,$B0,$A3,$A4,$DF,$A5
+; Two letters (0: one letter only), the syllable that stands for them before
+; the small YA (0: none) and its vowel, bit 7: with I nothing small behind it.
+romaji_pairs:
+                db      0,"JZ",$81
+                db      "CHT",$81
+                db      "SHS",$81
+                db      "THT",3
+                db      "DHD",3
+                db      "BYB",1
+                db      "CYT",1
+                db      "DYD",1
+                db      "FYF",2
+                db      "GYG",1
+                db      "HYH",1
+                db      "JYZ",1
+                db      "KYK",1
+                db      "LY",0,0
+                db      "MYM",1
+                db      "NYN",1
+                db      "PYP",1
+                db      "QYQ",1
+                db      "RYR",1
+                db      "SYS",1
+                db      "TYT",1
+                db      "VYV",1
+                db      "ZYZ",1
+                db      $FF
+romaji_small:   db      $8C,$88,$8D,$8A,$8E
+; A consonant, its kana with A (the other vowels follow) and the mark behind it.
+romaji_rows:
+                db      0,$91,0
+                db      "C",$91,0
+                db      "Q",$91,0
+                db      "K",$96,0
+                db      "G",$96,$DE
+                db      "S",$9B,0
+                db      "Z",$9B,$DE
+                db      "T",$E0,0
+                db      "D",$E0,$DE
+                db      "N",$E5,0
+                db      "H",$EA,0
+                db      "B",$EA,$DE
+                db      "P",$EA,$DF
+                db      "M",$EF,0
+                db      "R",$F7,0
+                db      "L",$87,0
+ROMAJI_ROWS:    equ     ($ - romaji_rows) / 3
+; Y and W with the five vowels.
+romaji_y:       db      $F4,0,$92,0,$F5,0,$92,$8A,$F6,0
+romaji_w:       db      $FC,0,$93,$88,$93,0,$93,$8A,$86,0
 
 ; Returns if the main ROM's character set (the low 4 bits
 ; of $002B) is Japanese; else it returns to the caller's caller.
-; Registers: F
+; Registers: none
 japanese_only:
                 push    hl
                 push    de
@@ -2215,12 +2543,17 @@ japanese_only:
                 ld      a,(EXPTBL)
                 call    rdslt
                 and     $0F
-                pop     bc
-                ld      a,b
+                jr      nz,japanese_only_no
+                pop     af
                 pop     bc
                 pop     de
                 pop     hl
-                ret     z
+                ret
+japanese_only_no:
+                pop     af
+                pop     bc
+                pop     de
+                pop     hl
                 inc     sp              ; the caller's own return address
                 inc     sp
                 ret

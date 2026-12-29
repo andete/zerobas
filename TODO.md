@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (90)
+## Open (88)
 
 ### TIER 1 (11)
 
@@ -31,19 +31,17 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (6)
+### TIER 4 (5)
 
-- [ ] **D-ROMAJIKEYS — SHIFT with the KANA key: Latin letters type kana (MSX2+ and turbo R)** -> [D-ROMAJIKEYS](todo/open/D-ROMAJIKEYS.md) <!-- item:open/D-ROMAJIKEYS -->
 - [ ] **D-KWPROVEN — Which words change the same RAM cells as the original: measure again** -> [D-KWPROVEN](todo/open/D-KWPROVEN.md) <!-- item:open/D-KWPROVEN -->
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (4)
+### TIER 5 (3)
 
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
-- [ ] **D-PUTCHRKANA — sub-ROM PUTCHR with the Z flag clear converts romaji to kana; ours puts the letter in as it is** -> [D-PUTCHRKANA](todo/open/D-PUTCHRKANA.md) <!-- item:open/D-PUTCHRKANA -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **D-LONGLOAD — `LOAD` of a long program from disk: is it as fast as on the CF-3300** -> [D-LONGLOAD](todo/open/D-LONGLOAD.md) <!-- item:open/D-LONGLOAD -->
 
@@ -125,8 +123,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (445)
+## Done (447)
 
+- [x] **D-PUTCHRKANA — sub-ROM PUTCHR with the Z flag clear converts romaji to kana; ours puts the letter in as it is** -> [D-PUTCHRKANA](todo/done/D-PUTCHRKANA.md) <!-- item:done/D-PUTCHRKANA -->
+- [x] **D-ROMAJIKEYS — SHIFT with the KANA key: Latin letters type kana (MSX2+ and turbo R)** -> [D-ROMAJIKEYS](todo/done/D-ROMAJIKEYS.md) <!-- item:done/D-ROMAJIKEYS -->
 - [x] **D-DEADSCRIPTS — Eleven old scripts import a file that is gone, so they cannot start** -> [D-DEADSCRIPTS](todo/done/D-DEADSCRIPTS.md) <!-- item:done/D-DEADSCRIPTS -->
 - [x] **D-DOS2DOTNAME — MSX-DOS 2's Disk BASIC and a name that starts with a point** -> [D-DOS2DOTNAME](todo/done/D-DOS2DOTNAME.md) <!-- item:done/D-DOS2DOTNAME -->
 - [x] **D-VPEEKROUND — `VPEEK(100.9999999#)` reads another address on the NMS 8250** -> [D-VPEEKROUND](todo/done/D-VPEEKROUND.md) <!-- item:done/D-VPEEKROUND -->

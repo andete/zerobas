@@ -7,7 +7,8 @@
 
 An interrupt comes at any moment, also while a disk ROM or a cartridge is in $4000-$7FFF. A `call` or `jp` from there to a BASIC routine
 runs whatever that other ROM has at the address, and only now and then, so a run seldom shows it. Here every call, jump and branch is
-followed in the built ROM from $0038 on. A jump through a register cannot be followed and is a fault too.
+followed in the built ROM from $0038 on. A jump through a register cannot be followed and is a fault too, except in the inter-slot call
+CALSLT: that puts the right ROM in place itself (a Japanese keyboard's KANA key and kana in Latin letters are done by the sub-ROM).
 """
 import bisect
 import os
@@ -63,7 +64,8 @@ def check(name, rom, sym):
 
     seen, bad, through = walk(rom)
     out = [f"{name}: {near(a)} (${a:04X}) goes to {near(b)} (${b:04X}), which is not in page 0" for a, b in bad]
-    out += [f"{name}: {near(a)} (${a:04X}) jumps through a register: the check cannot follow it" for a in through]
+    out += [f"{name}: {near(a)} (${a:04X}) jumps through a register: the check cannot follow it" for a in through
+            if not near(a).startswith("calslt+")]
     out += [f"{name}: the walk never came to {k}" for k in PASSED if sym.get(k) not in seen]
     return out, len(seen)
 

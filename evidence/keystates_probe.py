@@ -27,8 +27,8 @@ STATES = {
     "plain": (0, 0), "shift": (0, SHIFT), "ctrl": (0, CTRL), "caps": (1, 0), "caps+shift": (1, SHIFT),
     "graph": (0, GRAPH), "graph+shift": (0, GRAPH + SHIFT), "code": (0, CODE), "code+shift": (0, CODE + SHIFT), "code+caps": (1, CODE),
 }
-# Not compared: typing kana in Latin letters is not built yet, and our machine files have a keyboard without phantom keys, which
-# the originals show with SHIFT and GRAPH held (kanakey_probe.py has GRAPH without them).
+# Not compared: our machine files have a keyboard without phantom keys, which the originals show with SHIFT and GRAPH or
+# KANA held (kanakey_probe.py has GRAPH, and kana in Latin letters, without them).
 LEFT_OUT = {("zerobas_MSXTR_JP", "code+shift"), ("zerobas_MSXTR_JP", "graph+shift")}
 ACCENT = (2, 32)                                                # the accent key: pressed last, it changes the next letter
 KEYS = [(r, 1 << b) for r in range(6) for b in range(8) if (r, 1 << b) != ACCENT] + [ACCENT]

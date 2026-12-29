@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Changed** | AF, B, HL |
 | **Uses** | `KANAST` (`$FCAC`): 0 or `$FF`; `MODE` (`$FAFC`) bit 0 |
 
-When bit 0 of `MODE` is set, the call only clears that bit and turns the lamp off. It doesn't look at the keyboard itself. The handbook doesn't list this entry.
+Bit 0 of `MODE` is set while Latin letters type kana ([PUTCHR](PUTCHR.md)). The call then only clears that bit and turns the lamp off. It doesn't look at the keyboard itself. The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$0135`, in IX and call [EXTROM](../main/EXTROM.md).
 

@@ -21,10 +21,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "probes", "lib"))
 import msxrun  # noqa: E402
 
 OUT = os.path.join(HERE, "kanakey_probe.out")
-REFS = ["National_CF-3300", "Panasonic_FS-A1WSX", "Panasonic_FS-A1FX", "Panasonic_FS-A1GT"]
-OURS = {"zerobas_MSX1_JP": "National_CF-3300", "zerobas_MSXTR_JP": "Panasonic_FS-A1GT"}
+REFS = ["National_CF-3300", "Sony_HB-F1XD", "Panasonic_FS-A1WSX", "Panasonic_FS-A1FX", "Panasonic_FS-A1GT"]
+OURS = {"zerobas_MSX1_JP": "National_CF-3300", "zerobas_MSX2_JP": "Sony_HB-F1XD", "zerobas_MSXTR_JP": "Panasonic_FS-A1GT"}
 MOD = {"s": 1, "c": 2, "g": 4}                  # SHIFT, CTRL, GRAPH: bits of row 6
-NAMED = {"kana": (6, 16), "caps": (6, 8), "ret": (7, 128), "spc": (8, 1), "f1": (6, 32), "home": (8, 2)}
+NAMED = {"kana": (6, 16), "caps": (6, 8), "ret": (7, 128), "spc": (8, 1), "f1": (6, 32), "home": (8, 2), "bs": (7, 32), **{f"n{i}": (9 + i // 8, 1 << i % 8) for i in range(16)}}
 ALL = [str(n) for n in range(48)]
 
 
@@ -35,6 +35,7 @@ def place(name):
 
 CASES = {f"{lock} {w}": [None, *(["caps"] if lock == "caps" else []), "kana", *(w + ":" + k if w != "plain" else k for k in ALL)]
          for lock in ("kana", "caps") for w in ("plain", "s", "c", "g")}
+CASES.update({f"Latin {w}": [None, "s:kana", *(w + ":" + k if w != "plain" else k for k in ALL)] for w in ("plain", "s", "c", "g")})
 CASES["the key"] = "kana 22 kana 22 c:kana 22 c:kana 22 g:kana 22 g:kana 22".split()
 CASES["SHIFT and the key"] = "s:kana 22 s:kana 22 sc:kana 22 sc:kana 22".split()
 CASES["others while locked"] = "kana ret spc f1 home s:home caps caps 24 kana 24".split()
@@ -43,8 +44,16 @@ PROGRAM = """10 K=0:DEFINT A-Z:%sPOKE &HC000,0:POKE &HC001,77
 30 P=PEEK(&HC000):IF P=K THEN 20
 40 K=P:LPRINT "/";HEX$(PEEK(&HFCAC));",";HEX$(PEEK(&HFCAD));",";HEX$(PEEK(&HC002));";":IF K<255 THEN 20
 RUN"""
-LATER = {("zerobas_MSXTR_JP", "SHIFT and the key")}      # typing kana in Latin letters: not built yet
+# Kana in Latin letters: SHIFT and KANA (MSX2 and up), then words, the keys behind the letters, and what ends it.
+WORDS = "kyakkanna nyaxtsufugyoqashichijadhivyuw1k k"
+CASES["Latin: words"] = ["s:kana", *(str(22 + ord(c) - 97) if c.isalpha() else "spc" if c == " " else c for c in WORDS)]
+CASES["Latin: capitals"] = "s:kana s:22 s:32 s:22 22 s:32 22 32 s:22 s:39 s:46 s:22 caps 22 32 s:22 s:32 22 caps 22".split()
+CASES["Latin: other keys"] = "s:kana 32 f1 22 32 ret 22 32 home 22 32 s:home 22 32 c:23 22 32 g:22 22 35 spc 22 32 bs 22".split()
+CASES["Latin: how it ends"] = ("s:kana 32 kana 22 s:kana 22 32 kana kana 22 kana 22 s:kana 32 s:kana 22 sc:kana 22 c:kana 22 "
+                               "s:kana g:kana 22 kana s:kana 22 s:kana 22").split()
+CASES["Latin: the number keys"] = ["s:kana", *(f"n{i}" for i in range(16))]
 JOBS = [(c, "own") for c in CASES] + [(c, m) for c in CASES if CASES[c][0] is None for m in ("0", "255")]
+LEFT_OUT = {("National_CF-3300", (c, "own")) for c in CASES if c.startswith("Latin: the n")}     # its number keys have an order of their own
 
 
 def keys(steps):
@@ -72,6 +81,8 @@ debug set_watchpoint write_mem 0xC001 {} { if {!$::gone && $::wp_last_value==77 
 def run(job):
     machine, (case, mode) = job
     steps = [s for s in CASES[case] if s]
+    if machine == "zerobas_MSX2_JP" and mode == "own":
+        mode = 64               # its keyboard is the older kind, KANAMD 0; the original's is not
     program = (PROGRAM % ("" if mode == "own" else f"POKE &HFCAD,{mode}:")).split("\n")
     text = msxrun.session(machine, program, limit=70, silent=30, before=keys(steps)).printer.decode("latin1")
     parts = "".join(text.split()).split(";")[:-1]
@@ -86,15 +97,15 @@ def run(job):
 def main(argv):
     record = argv[:1] == ["--record"]
     machines = REFS if record else argv[1:] or list(OURS)
-    jobs = [(m, j) for m in machines for j in JOBS if (m, j[0]) not in LATER]
+    jobs = [(m, j) for m in machines for j in JOBS if (OURS.get(m, m), j) not in LEFT_OUT]
     with concurrent.futures.ThreadPoolExecutor(6) as ex:
         got = dict(zip(jobs, ex.map(run, jobs)))
     if record:
         with open(OUT, "w") as f:
             f.write("# command: python3 evidence/kanakey_probe.py --record\n")
             for j in JOBS:
-                for text in dict.fromkeys(got[m, j] for m in REFS):
-                    f.write(",".join(m for m in REFS if got[m, j] == text) + f"|{j[0]}, KANAMD {j[1]}|{text}\n")
+                for text in dict.fromkeys(got[m, j] for m in REFS if (m, j) in got):
+                    f.write(",".join(m for m in REFS if got.get((m, j)) == text) + f"|{j[0]}, KANAMD {j[1]}|{text}\n")
         return 0
     want = {}
     for x in open(OUT).read().split("\n"):
