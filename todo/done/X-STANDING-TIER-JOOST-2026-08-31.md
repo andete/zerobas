@@ -1,4 +1,4 @@
-- [ ] **Standing tier: when the autonomous queue drains, review each statement's implementation in full** The
+- [x] **Standing tier: when the autonomous queue drains, review each statement's implementation in full** The
       calibration: PLAY was picked at RANDOM for review and yielded D-MUSICF (a
       stuck-voice bug both references separate,
       [`docs/spec-basic-musicf.md`](../../docs/spec-basic-musicf.md)) plus
@@ -869,3 +869,4 @@
       measures.
       🧭 **JOOST 2026-12-08** ("standing items: move them to the roadmap"): the standing rule is now in
         [docs/roadmap.md](../../docs/roadmap.md) §6; this item stays open only for the work it still lists.
+      ✅ **CLOSED 2026-12-29**: what is left is D-STMTREVIEW.

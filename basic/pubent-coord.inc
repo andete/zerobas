@@ -9,46 +9,62 @@
 
 ; $579C: the first point of LINE, CIRCLE, PAINT and PUT SPRITE. An `@` in front is allowed. At a `-` it is the last point,
 ; and HL stays there.
-evnf_not:
-; NOT where an operand of another operator begins: `2*NOT 0`, `2+NOT 0=0`, `-NOT 0=1`. The VG-8020
-; takes NOT there as at an expression's start (over a whole comparison-level expression) and its
-; result is the operand: -2, 2, 1.
-; Evidence: evidence/KOP_run1.out.
-                inc     hl                  ; past NOT
-                call    evnf_rel            ; DE / FAC = the comparison-level operand
-                call    get_int16_checked   ; -> int16 (else Overflow), FACTYP 2
-                call    neg_de              ; NOT x = -x - 1
-                dec     de
-                ret
+; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
+; With a program from a cartridge (BASROM) it counts as an empty line.
+inp_inlin:
+                call    INLIN
+                jr      inp_brk
+inp_qinlin:
+                call    QINLIN
+inp_brk:
+                ret     nc
+                ld      a,(BASROM)
+                or      a
+                ret     nz
+                jp      isc_brk
 
-; math_const: HL := the address of number A; 0..2 are the passing doubles. Clobbers DE.
-math_const:
-                ld      l,a
-                ld      h,0
-                add     hl,hl
-                add     hl,hl
-                add     hl,hl
-                ld      de,MATH_T
-                cp      M_X+1
-                jr      c,mc_add
-                ld      de,MATH_K - 8*(M_X+1)
-mc_add:
-                add     hl,de
-                ret
+; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
+; caller's return address, THEN the sentinel, then the loop, which returns at it)
+evnf_rel:
+                ld      b,CL_REL-1          ; a relational and tighter join
+                push    bc                  ; [sentinel]
+                jp      cl_opnd
 
-; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
-dl_crunch:
-                call    curlin_direct
-                ld      hl,LINEBUF
-                ld      de,0                ; H.CRUN's line number
-                jp      tokenise
+; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
+; (docs/spec-basic-lineerr.md.) The ordering rule:
+;
+;   a graphics statement moves the work area to the point its mandatory
+;   arguments resolve to, and refuses a wrong SCREEN mode immediately after
+;   that -- after every fault the mandatory arguments can raise, and before the
+;   first optional argument is looked at.
+;
+; Measured on the VG-8020 and the CF-3300 at all five verbs that have a precheck:
+; in SCREEN 0 `PSET((Q$<5),21)` is ERR 13 and `PSET(20,21),0*(1/0)` is ERR 5, so
+; the gate lies strictly between the coordinate and the colour; the second also
+; leaves GRPACX/GRPACY and GXPOS/GYPOS on (20,21), so the work-area write lies
+; before the gate. The same holds for LINE, for CIRCLE across its two mandatory
+; arguments (a bad radius is ERR 13, a bad colour ERR 5) and for PAINT.
+;
+; parse_coord and coord_first (basic/pubent-coord.inc) move the work area; the gate is called behind them, and for
+; CIRCLE behind the radius. That site gates on every int request, not just the first: gating twice is the same as
+; gating once (the second test can only pass).
+;
+; BC, DE and HL are all preserved --
+; every caller still holds the cursor in HL, and PSET's caller still needs the
+; point in BC/DE for its own range test. Clobbers A only.
+gfx_mode_gate:
+                ld      a,(SCRMOD)
+                cp      2
+                ret     nc
+                jp      err_illegal            ; SCREEN 0/1 -> Illegal function call
 
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers A, HL.
-; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
-; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
-; array area's "no arrays" sentinel (docs/concepts/variables.md;
-; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+ex_out:
+                call    eval_addr
+                call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
+                                            ; guard around `out (c),a` (out preserves HL).
+                ld      a,e                 ; A = low byte of value
+                out     (c),a               ; raw Z80 port write
+                ret                         ; HL still the cursor (out preserves it)
 
 ; cl_red_op -- + - * / ^ or a comparison of numbers is worked out (cl_red_num, basic/expr.asm): DORES := its number, 0 to 5.
 ; C = the operator's id: 3 to 7, or $10 on for a comparison.

@@ -154,7 +154,7 @@ tk_basenum:
                 push    de
                 push    bc                  ; [the token]
                 call    num_base
-                jp      c,tk_error
+                jr      c,tk_error
                 pop     af
 tk_word2:                                   ; a token and the two bytes of DE; [where they go]
                 ld      b,d

@@ -28,42 +28,53 @@
 ; language reference; tokens from Table 2.20; USRTAB from C-BIOS sysvars. No
 ; disassembly.
 
-; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
-; With a program from a cartridge (BASROM) it counts as an empty line.
-inp_inlin:
-                call    INLIN
-                jr      inp_brk
-inp_qinlin:
-                call    QINLIN
-inp_brk:
-                ret     nc
-                ld      a,(BASROM)
-                or      a
-                ret     nz
-                jp      isc_brk
+; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
+; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
+; no limit, whatever the width. Clobbers A, B, C.
+; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
+print_comma_zone:
+                call    sink_col            ; A = the sink's column, B = its limit
+                jr      nc,pcz_mod          ; a file
+                cp      b
+                jp      nc,print_crlf
+pcz_mod:
+                sub     14
+                jr      nc,pcz_mod
+                neg                         ; spaces to the next zone (1..14)
+                ld      b,a
+pcz_pad:
+                ld      a,' '
+                rst     $18                 ; screen, printer or file; preserves BC
+                djnz    pcz_pad
+                ret
 
-; ev_hook: H.EVAL, for an operand that is neither a number nor a variable: A = its first byte, HL on it. An extension that takes it drops
-; the word under the hook and returns as one for H.ATTR does.
-ev_hook:
-                ld      bc,evh_done
-                push    bc
-                call    H_EVAL
-                pop     bc
+; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
+; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
+; Evidence: evidence/cstables.out.
+cas_sel:
+                push    hl
+                ld      hl,CS240_LOW
+                or      a
+                jr      nz,css_cp
+                ld      hl,CS120_LOW
+css_cp:
+                ld      de,ACT_LOW
+                ld      bc,5
+                ldir
+                pop     hl
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    11
-                include "basic/circle.asm"
-MCL_PART        defl    11
+MCL_PART        defl    23
+                include "basic/mcl.asm"
+MCL_PART        defl    43
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    16
+MCL_PART        defl    30
                 include "basic/mcl.asm"
-MCL_PART        defl    24
-                include "basic/mcl.asm"
-MCL_PART        defl    4
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    11
+                include "basic/circle.asm"
     ENDIF
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------
 ; out: A = index (0 if none present); HL advanced past a digit token if taken.
@@ -104,7 +115,8 @@ zb_error:
                 jp      raise_error
 ; $5439: the value in DAC, of type VALTYP; out: HL = it as an address. Errors as FRMQNT's. The MSX2's sub-ROM calls it.
 ; Evidence: evidence/mainentry_probe.out (the same on MSX1).
-lg_and:         and     e
+lg_eqv:         xor     e
+                cpl                         ; EQV = NOT (a XOR b)
                 ret
 
                 ds      $5439 - $, $00

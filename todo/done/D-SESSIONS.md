@@ -1,4 +1,4 @@
-- [ ] **D-SESSIONS — Typed sessions as integration tests: the prompt, not a loaded program**
+- [x] **D-SESSIONS — Typed sessions as integration tests: the prompt, not a loaded program**
       🎚️ TIER 1 — happy path: what a user does AT THE PROMPT (typing lines in, AUTO, RENUM,
       DELETE, LIST, retyping a line, STOP / CONT, NEW, MERGE) was never exercised end to end:
       the ladder loads a finished program from tape. 20 of 161 keywords appear in no ladder
@@ -311,3 +311,4 @@
       (2026-11-07): the screen after the break shows WHERE LIST was cut, which is each
       machine's LIST speed, so a screen-compared session would read the speed, not the
       break -- that needs a row that reads the break's outcome without the cut point.
+      ✅ **CLOSED 2026-12-29**: twenty sessions exist, and both tape differences are repaired (evidence/tapewave_probe.out).

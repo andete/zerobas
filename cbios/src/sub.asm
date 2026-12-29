@@ -2428,10 +2428,14 @@ chgmod_normal:
         IF COMPILE_FONT != NO
                 call    init_font       ; last: it stays whole if tables overlap
         ENDIF
-                ld      hl,(CGPNT+1)    ; DE and HL as the MSX2 machines leave them
+                ; DE and HL as the MSX2 machines leave them: HL behind the font, E 0,
+                ; D the primary slots the main ROM runs with.
+                ld      hl,(CGPNT+1)
                 ld      de,$0800
                 add     hl,de
-                ld      d,$F0           ; $F000
+                in      a,(PSL_STAT)
+                and     $FC             ; it is in slot 0
+                ld      d,a
                 jr      chgmod_end
 chgmod_graphic:
                 cp      5

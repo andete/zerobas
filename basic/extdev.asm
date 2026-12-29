@@ -23,14 +23,13 @@
 ; (evidence/devcart_probe.py). See basic/PROVENANCE.md.
 
 
-lg_imp:         cpl
-                or      e                   ; IMP = (NOT a) OR b
+lg_or:          or      e
                 ret
 
                 include "basic/errtext.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    44
+MCL_PART        defl    41
                 include "basic/mcl.asm"
     ENDIF
 ; slt_word -- HL = an entry of SLTATR, A = 4 or 6: IX = that word of the ROM's header, IYh = its slot, for CALSLT.

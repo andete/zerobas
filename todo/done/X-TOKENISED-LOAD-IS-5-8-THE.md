@@ -1,4 +1,4 @@
-- [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap**
+- [x] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap**
       🎚️ TIER 5 — on-par speed, on `LOAD`.
       📏 **RE-MEASURED 2026-11-08, AFTER D-LOADDIRECT + D-KEYSKIP** ([`loadclock_ab_persec.out`](../../evidence/loadclock_ab_persec.out), both
       machines, outside the guest): **0.188 ms/byte here, 0.119 on the CF-3300 -- 1.58x, down
@@ -77,3 +77,4 @@
       ⚠️ **AND WHATEVER IS FOUND, RE-MEASURE — DO NOT QUOTE THE FIGURES ABOVE.**
       They were taken before step 9 moved `dpl_*` anywhere, and step 9 adds an
       inter-slot call at the top of exactly this path.
+      ✅ **CLOSED 2026-12-29**: what is left is D-LONGLOAD.

@@ -157,6 +157,7 @@ PINS = [
     Pin(0x4601, 3, "jp", "newstt_go", "NEWSTT: jp newstt_go"),
     Pin(0x3193, 3, "call", "set_factyp2", "IMULT: HL := DE * HL, page 0 alone: call set_factyp2 ..."),
     Pin(0x31E6, 3, "call", "signed_div", "IDIV: HL := DE / HL, page 0 alone: call signed_div ..."),
+    Pin(0x323A, 3, "call", "signed_mod", "IMOD: HL := the remainder of DE / HL, page 0 alone: call signed_mod ..."),
     Pin(0x4666, 3, "jp", "chrgtr", "CHRGTR: jp chrgtr"),
     Pin(0x4C64, 3, "jp", "zb_frmevl", "FRMEVL: jp zb_frmevl"),
     Pin(0x542F, 3, "jp", "eval_addr", "FRMQNT: jp eval_addr"),

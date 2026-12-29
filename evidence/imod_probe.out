@@ -1,0 +1,68 @@
+# command: python3 evidence/idiv_probe.py --mod
+# IMOD, $323A: Philips_VG_8020, Philips_NMS_8250, National_CF-3300, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
+# Philips_VG_8020: 60 rows, the same as Philips_VG_8020
+# Philips_NMS_8250: 60 rows, the same as Philips_VG_8020
+# National_CF-3300: 60 rows, the same as Philips_VG_8020
+# Sony_HB-F700P: 60 rows, the same as Philips_VG_8020
+# Panasonic_FS-A1WSX: 60 rows, the same as Philips_VG_8020
+# Panasonic_FS-A1GT: 60 rows, the same as Philips_VG_8020
+page 1 BASIC 13 MOD 5: HL=3 DE=6 type 2
+page 1 BASIC 13 MOD 13: HL=0 DE=0 type 2
+page 1 BASIC 13 MOD 14: HL=13 DE=26 type 2
+page 1 BASIC 5 MOD 13: HL=5 DE=10 type 2
+page 1 BASIC 0 MOD 5: HL=0 DE=0 type 2
+page 1 BASIC 0 MOD -5: HL=0 DE=0 type 2
+page 1 BASIC 7 MOD 1: HL=0 DE=0 type 2
+page 1 BASIC 7 MOD -1: HL=0 DE=0 type 2
+page 1 BASIC -7 MOD 1: HL=0 DE=0 type 2
+page 1 BASIC -7 MOD -1: HL=0 DE=0 type 2
+page 1 BASIC 7 MOD 2: HL=1 DE=2 type 2
+page 1 BASIC -7 MOD 2: HL=-1 DE=2 type 2
+page 1 BASIC 7 MOD -2: HL=1 DE=2 type 2
+page 1 BASIC -7 MOD -2: HL=-1 DE=2 type 2
+page 1 BASIC 100 MOD 10: HL=0 DE=0 type 2
+page 1 BASIC 32767 MOD 2: HL=1 DE=2 type 2
+page 1 BASIC 32767 MOD 32767: HL=0 DE=0 type 2
+page 1 BASIC 32767 MOD -1: HL=0 DE=0 type 2
+page 1 BASIC 1 MOD 32767: HL=1 DE=2 type 2
+page 1 BASIC -32768 MOD 1: HL=0 DE=0 type 2
+page 1 BASIC -32768 MOD 2: HL=0 DE=0 type 2
+page 1 BASIC -32768 MOD -2: HL=0 DE=0 type 2
+page 1 BASIC -32768 MOD 32767: HL=-1 DE=2 type 2
+page 1 BASIC 32767 MOD -32768: HL=32767 DE=-2 type 2
+page 1 BASIC -32768 MOD -32768: HL=0 DE=0 type 2
+page 1 BASIC 1 MOD -32768: HL=1 DE=2 type 2
+page 1 BASIC 1000 MOD 3: HL=1 DE=2 type 2
+page 1 BASIC -1000 MOD 7: HL=-6 DE=12 type 2
+page 1 BASIC 255 MOD 256: HL=255 DE=510 type 2
+page 1 BASIC -32768 MOD -1: HL=0 DE=0 type 2
+page 1 RAM   13 MOD 5: HL=3 DE=6 type 2
+page 1 RAM   13 MOD 13: HL=0 DE=0 type 2
+page 1 RAM   13 MOD 14: HL=13 DE=26 type 2
+page 1 RAM   5 MOD 13: HL=5 DE=10 type 2
+page 1 RAM   0 MOD 5: HL=0 DE=0 type 2
+page 1 RAM   0 MOD -5: HL=0 DE=0 type 2
+page 1 RAM   7 MOD 1: HL=0 DE=0 type 2
+page 1 RAM   7 MOD -1: HL=0 DE=0 type 2
+page 1 RAM   -7 MOD 1: HL=0 DE=0 type 2
+page 1 RAM   -7 MOD -1: HL=0 DE=0 type 2
+page 1 RAM   7 MOD 2: HL=1 DE=2 type 2
+page 1 RAM   -7 MOD 2: HL=-1 DE=2 type 2
+page 1 RAM   7 MOD -2: HL=1 DE=2 type 2
+page 1 RAM   -7 MOD -2: HL=-1 DE=2 type 2
+page 1 RAM   100 MOD 10: HL=0 DE=0 type 2
+page 1 RAM   32767 MOD 2: HL=1 DE=2 type 2
+page 1 RAM   32767 MOD 32767: HL=0 DE=0 type 2
+page 1 RAM   32767 MOD -1: HL=0 DE=0 type 2
+page 1 RAM   1 MOD 32767: HL=1 DE=2 type 2
+page 1 RAM   -32768 MOD 1: HL=0 DE=0 type 2
+page 1 RAM   -32768 MOD 2: HL=0 DE=0 type 2
+page 1 RAM   -32768 MOD -2: HL=0 DE=0 type 2
+page 1 RAM   -32768 MOD 32767: HL=-1 DE=2 type 2
+page 1 RAM   32767 MOD -32768: HL=32767 DE=-2 type 2
+page 1 RAM   -32768 MOD -32768: HL=0 DE=0 type 2
+page 1 RAM   1 MOD -32768: HL=1 DE=2 type 2
+page 1 RAM   1000 MOD 3: HL=1 DE=2 type 2
+page 1 RAM   -1000 MOD 7: HL=-6 DE=12 type 2
+page 1 RAM   255 MOD 256: HL=255 DE=510 type 2
+page 1 RAM   -32768 MOD -1: HL=0 DE=0 type 2

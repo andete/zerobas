@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""idiv_probe.py -- the math pack's IDIV ($31E6): what a call gives back.
+"""idiv_probe.py -- the math pack's IDIV ($31E6) and IMOD ($323A): what a call gives back.
 
     python3 evidence/idiv_probe.py [MACHINE...]           the answers of the references
     python3 evidence/idiv_probe.py --check MACHINE...     those machines against the VG-8020's recorded answers
+    python3 evidence/idiv_probe.py --mod ...              IMOD instead of IDIV, recorded in imod_probe.out
 
-The MSX2 Technical Handbook publishes IDIV: HL = DE divided by HL. A machine-code routine of our own calls it with these pairs, once with BASIC in
+The MSX2 Technical Handbook publishes IDIV, HL = DE divided by HL, and IMOD, HL = the remainder. A machine-code routine of our own calls it with these pairs, once with BASIC in
 page 1 and once with RAM there, as a cartridge that owns page 1 would, and keeps HL, DE, VALTYP ($F663) and the eight bytes of DAC ($F7F6) as
 they are after the return; VALTYP is 8 before each call. DAC is shown only when VALTYP says the result went there.
 CLEAN-ROOM: only the published entry's result is read; the reference's code is neither read nor followed.
@@ -16,20 +17,22 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "probes", "lib")]
 import omsx_preflight  # noqa: E402
 import probe_tmp  # noqa: E402,F401
-OUT = os.path.join(ROOT, "evidence", "idiv_probe.out")
-REFS = ["Philips_VG_8020", "Philips_NMS_8250"]
+MOD = "--mod" in sys.argv
+NAME, ENTRY, OP = ("IMOD", 0x323A, "MOD") if MOD else ("IDIV", 0x31E6, "\\")
+OUT = os.path.join(ROOT, "evidence", "imod_probe.out" if MOD else "idiv_probe.out")
+REFS = ["Philips_VG_8020", "Philips_NMS_8250", "National_CF-3300", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"] if MOD else ["Philips_VG_8020", "Philips_NMS_8250"]
 PAIRS = [(13, 5), (13, 13), (13, 14), (5, 13), (0, 5), (0, -5), (7, 1), (7, -1), (-7, 1), (-7, -1), (7, 2), (-7, 2), (7, -2), (-7, -2), (100, 10),
          (32767, 2), (32767, 32767), (32767, -1), (1, 32767), (-32768, 1), (-32768, 2), (-32768, -2), (-32768, 32767), (32767, -32768),
          (-32768, -32768), (1, -32768), (1000, 3), (-1000, 7), (255, 256), (-32768, -1)]
 
 
 def code():
-    """At $C000: per pair HL and DE from the table, VALTYP=8, CALL $31E6, store HL, VALTYP, DAC, DE. DI outside the call is not needed."""
+    """At $C000: per pair HL and DE from the table, VALTYP=8, CALL ENTRY, store HL, VALTYP, DAC, DE. DI outside the call is not needed."""
     t, r = 0xC200, 0xC400
     a = [0xDD, 0x21, t & 255, t >> 8, 0xFD, 0x21, r & 255, r >> 8, 0x06, len(PAIRS)]          # ld ix,t / ld iy,r / ld b,n
     loop = len(a)
     a += [0xC5, 0xDD, 0xE5, 0xFD, 0xE5, 0x3E, 8, 0x32, 0x63, 0xF6,                            # push bc,ix,iy / VALTYP=8
-          0xDD, 0x5E, 0, 0xDD, 0x56, 1, 0xDD, 0x6E, 2, 0xDD, 0x66, 3, 0xCD, 0xE6, 0x31,       # DE, HL / call $31E6
+          0xDD, 0x5E, 0, 0xDD, 0x56, 1, 0xDD, 0x6E, 2, 0xDD, 0x66, 3, 0xCD, ENTRY & 255, ENTRY >> 8,       # DE, HL / call ENTRY
           0xFD, 0xE1, 0xFD, 0x73, 11, 0xFD, 0x72, 12, 0xFD, 0x75, 0, 0xFD, 0x74, 1, 0x3A, 0x63, 0xF6, 0xFD, 0x77, 2,          # pop iy / DE / HL / VALTYP
           0xFD, 0xE5, 0xD1, 0x13, 0x13, 0x13, 0x21, 0xF6, 0xF7, 0x01, 8, 0, 0xED, 0xB0,       # DAC to iy+3
           0x11, 16, 0, 0xFD, 0x19, 0xDD, 0xE1, 0x11, 4, 0, 0xDD, 0x19, 0xC1]                  # iy+=16 / pop ix / ix+=4 / pop bc
@@ -77,12 +80,12 @@ after time 24 exit
         de = v[12] + 256 * v[13]
         de -= 65536 * (de > 32767)
         res = f"HL={hl} DE={de} type 2" if v[3] == 2 else f"type {v[3]} DAC=" + " ".join("%02X" % x for x in v[4:4 + v[3]])
-        rows.append(f"{'page 1 RAM  ' if v[0] else 'page 1 BASIC'} {d} \\ {h}: {res}")
+        rows.append(f"{'page 1 RAM  ' if v[0] else 'page 1 BASIC'} {d} {OP} {h}: {res}")
     return rows
 
 
 def main():
-    args = sys.argv[1:]
+    args = [a for a in sys.argv[1:] if a != "--mod"]
     if args[:1] == ["--check"]:
         want = [x.rstrip("\n") for x in open(OUT) if x.startswith("page 1")]
         bad = 0
@@ -97,7 +100,7 @@ def main():
         return bool(bad)
     all_ = {m: run(m) for m in args or REFS}
     first = next(iter(all_))
-    print("# command: python3 evidence/idiv_probe.py\n# IDIV, $31E6:", ", ".join(all_))
+    print(f"# command: python3 evidence/idiv_probe.py{' --mod' if MOD else ''}\n# {NAME}, ${ENTRY:04X}:", ", ".join(all_))
     for m, r in all_.items():
         print(f"# {m}: {len(r)} rows, {'the same' if r == all_[first] else 'NOT the same'} as {first}")
     print("\n".join(all_[first]))

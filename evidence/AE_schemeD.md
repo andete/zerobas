@@ -1,7 +1,7 @@
 # D-DISKROMHOST step 4 (d): scheme D, built
 
 Built from the sizing in [AE_wasize.md](AE_wasize.md) and the step 4 ruling in
-[todo/open/D-DISKROMHOST.md](../todo/open/D-DISKROMHOST.md): "match the references exactly on the outside, do better
+[todo/done/D-DISKROMHOST.md](../todo/done/D-DISKROMHOST.md): "match the references exactly on the outside, do better
 inside". On 2026-11-26 the owner added a second ruling: publish SLTWRK as the references do.
 
 No git operations were made. Raw outputs are the `scratchpad/AE_schemeD_*.out` files.
@@ -200,6 +200,6 @@ Results: dosctl PASS (every row SAME), bufinctl PASS (11 of 11 SAME), dossession
 * [probes/disk/disk_probe_guard.py](../probes/disk/disk_probe_guard.py) (rewritten)
 * [Makefile](../Makefile) (the target's comment)
 * [docs/disk/port-readiness.md](../docs/disk/port-readiness.md) (row 4c)
-* [todo/open/D-DISKROMHOST.md](../todo/open/D-DISKROMHOST.md) (a new block)
+* [todo/done/D-DISKROMHOST.md](../todo/done/D-DISKROMHOST.md) (a new block)
 
 `probes/disk/claimer.asm` is kept but no gate uses it any more.

@@ -1,4 +1,4 @@
-- [ ] **A linear predecessor walk stops at ENDIF and calls it an instruction** Filed 2026-08-22 by D-DUPSPAN,
+- [x] **A linear predecessor walk stops at ENDIF and calls it an instruction** Filed 2026-08-22 by D-DUPSPAN,
       [`docs/spec-basic-dupspan.md`](../../docs/spec-basic-dupspan.md) §2.1.
       D-DUPSPAN's fallthrough survey reported `gfx_syntax` as a fallthrough
       target because the line above it is `ENDIF`, which
@@ -74,3 +74,4 @@
       ✅ **2026-12-12 (D-DEADSEED):** check_dead_code's `_last_code` now decides an `IF`/`ELSE`/`ENDIF` that opens and
         closes inside the span by its arms (fix 21). Still open: the conditionals that open in an EARLIER span keep
         their edge; deciding them needs the file-level walk.
+      ✅ **CLOSED 2026-12-29**: what is left is D-DEADIF.

@@ -1,4 +1,4 @@
-- [ ] **Every hook-implementable keyword uses its hook; every disk command's implementation is in disk.rom**
+- [x] **Every hook-implementable keyword uses its hook; every disk command's implementation is in disk.rom**
       🎚️ STANDING — a ruling, not a task; the tasks it creates are listed below.
       🤖 AUTONOMOUS — the ruling is given; each step below is ordinary work.
       Verbatim, in three messages: *"every one of the hook implementable
@@ -189,3 +189,4 @@
       📜 History (the D-CFARCH record: how the CF-3300 wires Disk BASIC, observed): [todo/history/D-CFARCH.md](../history/D-CFARCH.md)
       🧭 **JOOST 2026-12-08** ("standing items: move them to the roadmap"): the standing rule is now in
         [docs/roadmap.md](../../docs/roadmap.md) §6; this item stays open only for the work it still lists.
+      ✅ **CLOSED 2026-12-29**: all hooks are called (D-HOOKSET) and the disk statements are in the disk ROM; the rule is in the roadmap.

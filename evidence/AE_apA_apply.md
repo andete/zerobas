@@ -53,7 +53,7 @@ No candidate was reverted.
 Builds: `make -s build/disk.rom` rc 0 after every step. `make -s build/sub.rom` rc 0.
 `make -s basic-reloc` rc 2, but every ROM/ABI check in it is OK; the one FAIL is the
 citation audit: untracked `scratchpad/AE_bufinctl_keys.out`, cited by the owner's
-uncommitted `todo/open/D-BUFINCTL.md` -- not from this slice.
+uncommitted `todo/done/D-BUFINCTL.md` -- not from this slice.
 `python3 tests/run.py`: ALL 100 TEST FILE(S) PASSED.
 
 Files touched: disk/init.asm, disk/driver.asm, disk/fat.asm, disk/runtime.asm,

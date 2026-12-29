@@ -1,4 +1,4 @@
-- [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** Joost's 2026-09-12 ruling drains the
+- [x] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** Joost's 2026-09-12 ruling drains the
       "no known gap" list to ZERO before TIER 4, and the drain has run from 114 to
       these three. Every one of them now needs APPARATUS rather than a cleverer
       row, and the ruling was about draining EVIDENCE — whether that evidence is
@@ -22,3 +22,4 @@
       different pieces of it, so it is his call rather than a loop tick's.
       📌 Owns the pinned `CLOAD` row of [`bareform_probe`](../../evidence/bareform_probe.py): both references read
       `<none>` because `CLOAD` waits for tape, so it stays apparatus-bounded until this item's apparatus exists.
+      ✅ **CLOSED 2026-12-29**: `CLOAD`, `CSAVE` and `INKEY$` are at level 3 in docs/tier-status.md.

@@ -1,4 +1,4 @@
-- [ ] **D-FCBSHAPE — Adopt the MSX FCB layout for file channels (unlocks VARPTR(#n))**
+- [x] **D-FCBSHAPE — Adopt the MSX FCB layout for file channels (unlocks VARPTR(#n))**
       🎚️ TIER 6 — re-tagged 2026-10-10 from TIER 4: the RAM half is DONE. A
       channel costs 267 B on both references and here (S1+S2, 2026-09-30; FCB #0
       2026-10-10), and `VARPTR(#n)` shipped (D-VARPTRCH). What is left is the
@@ -250,3 +250,4 @@
       ⚠️ **NOTED, NOT STARTED** (*"just note it, you don't need to do anything now"*). ➡️ **FILED 2026-09-26 as the
       TIER 4 item D-FCBSHAPE** (Joost: *"file it as a tier 4 item"*) — the open work
       lives there now; this paragraph is its measurement record.
+      ✅ **CLOSED 2026-12-29**: the layout is the original's. The pages about the position byte: D-POSBYTEDOC.

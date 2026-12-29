@@ -228,7 +228,7 @@ RAM divergence that breaks an ordinary program (`PEEK(VARPTR(A$))`) takes the ti
 reference RAM-resident code is reported as belonging to it, never read. Moves follow
 [sysvar-rehoming-decisions.md](sysvar-rehoming-decisions.md).
 
-### Disk keywords go through the hook to the disk ROM ([X-JOOST-RULED-2026-09-17-EVERY](../todo/open/X-JOOST-RULED-2026-09-17-EVERY.md))
+### Disk keywords go through the hook to the disk ROM ([X-JOOST-RULED-2026-09-17-EVERY](../todo/done/X-JOOST-RULED-2026-09-17-EVERY.md))
 
 Joost 2026-09-17: *"every one of the hook implementable keywords must use its hook obviously"*; *"any keyword
 implemented by the disk rom should go via the hook to the disk rom"*. 2026-09-18: *"Lets consider main + sub our
@@ -248,7 +248,7 @@ measures is declared NO-VERDICT with its reason. The correctness queue counts wh
 never decrement it. A row parked NO-ORACLE is unmeasured, not clean; a pin whose reason is a cost is re-priced when
 the budget moves.
 
-### When the queue drains: the statement review ([X-STANDING-TIER-JOOST-2026-08-31](../todo/open/X-STANDING-TIER-JOOST-2026-08-31.md))
+### When the queue drains: the statement review ([D-STMTREVIEW](../todo/open/D-STMTREVIEW.md))
 
 Review each statement's implementation in full: read every layer, review the mechanism, then write differential
 rows and fix against them (worklist [review-tier-worklist.md](review-tier-worklist.md)). Before that, Joost

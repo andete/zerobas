@@ -29,7 +29,7 @@ Measured consequences:
 
 | | reference | zerobas (before) | zerobas (now, ✅) |
 |---|---|---|---|
-| per channel | **267 B** | 562 B | **50 B** *(later: 267 B, [D-FCBSHAPE](../todo/open/D-FCBSHAPE.md))* |
+| per channel | **267 B** | 562 B | **50 B** *(later: 267 B, [D-FCBSHAPE](../todo/done/D-FCBSHAPE.md))* |
 | ceiling | **15** | 2 | **15** |
 | `FRE(0)` vs `MAXFILES` | −267/channel | **does not move** (13875 at 0, 1 and 2) | **−50/channel** (14899 → 14149) |
 | charged when | at `MAXFILES` time | always | **at `MAXFILES` time** |

@@ -1,4 +1,4 @@
-- [ ] **Per-keyword table (implementation, error handling, performance): parked, feasibility measured** Asked for as
+- [x] **Per-keyword table (implementation, error handling, performance): parked, feasibility measured** Asked for as
       three columns over every BASIC keyword. The row denominator is solid —
       **155 entries in [`basic/kwtable.inc`](../../basic/kwtable.inc)** plus the ~8 the
       reference tokenises and zerobas does not — but the three columns are not
@@ -106,3 +106,4 @@
       list [[gateblind-slice]]. Spec §2.
       🤖 AUTONOMOUS — the instrument is built and the list is measured.
       🤖 AUTONOMOUS — the denominator is MEASURED now (D-KWCOVER); the subject tags are the remainder.
+      ✅ **CLOSED 2026-12-29**: the table exists: docs/tier-status.md.

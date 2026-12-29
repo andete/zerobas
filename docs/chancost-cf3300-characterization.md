@@ -102,7 +102,7 @@ drift, 0 unfiled divergence, `KNOWN_DIVERGE` empty**, both machines per-channel
 and linear with ceiling 15, headline 267 B (ref) / 50 B (zb) — identical to
 before. That is the control on the change itself.
 
-> **Later (measured):** the 50 B block is superseded. A channel now costs **267 B**, as on both references (FCH_CTXSZ = 9-byte FCB header + 256-byte record + 2, [`basic/sysvars.inc`](../basic/sysvars.inc); [D-FCBSHAPE](../todo/open/D-FCBSHAPE.md), [spec-fcbshape](spec-fcbshape.md) §7). Every "50 B" below is the state at the time.
+> **Later (measured):** the 50 B block is superseded. A channel now costs **267 B**, as on both references (FCH_CTXSZ = 9-byte FCB header + 256-byte record + 2, [`basic/sysvars.inc`](../basic/sysvars.inc); [D-FCBSHAPE](../todo/done/D-FCBSHAPE.md), [spec-fcbshape](spec-fcbshape.md) §7). Every "50 B" below is the state at the time.
 
 ### 0.2 `NOREAD` — the third thing wearing a reading's face (D-MFDOM, 2026-07-31)
 
@@ -254,7 +254,7 @@ cache (S-FCH-1) — so it charges what it uses. Padding to 267 for numeric parit
 would reserve 217 B per channel that nothing reads; see
 [`spec-basic-filechan-alloc.md` §6](spec-basic-filechan-alloc.md).
 
-> **Later (measured):** the 50 B reading is superseded (the argument above held while the block carried no record). A channel now costs **267 B**, as on both references (FCH_CTXSZ = 9-byte FCB header + 256-byte record + 2, [`basic/sysvars.inc`](../basic/sysvars.inc); [D-FCBSHAPE](../todo/open/D-FCBSHAPE.md), [spec-fcbshape](spec-fcbshape.md) §7). Every "50 B" below is the state at the time.
+> **Later (measured):** the 50 B reading is superseded (the argument above held while the block carried no record). A channel now costs **267 B**, as on both references (FCH_CTXSZ = 9-byte FCB header + 256-byte record + 2, [`basic/sysvars.inc`](../basic/sysvars.inc); [D-FCBSHAPE](../todo/done/D-FCBSHAPE.md), [spec-fcbshape](spec-fcbshape.md) §7). Every "50 B" below is the state at the time.
 
 Note zerobas's private 512 B per channel is **purely a save area**: a single
 global `FSECTOR_BUF` (`$E5C0..$E7BF`) is the working buffer, and the context

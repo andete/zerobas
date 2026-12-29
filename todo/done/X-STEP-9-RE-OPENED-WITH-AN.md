@@ -1,4 +1,4 @@
-- [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape**
+- [x] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape**
       🎚️ TIER 5 — on-par speed, on `LOAD`. ⏱ **RE-TAGGED 2026-10-10 FROM TIER 2:
       REASONABLE TIME ON `LOAD` IS MEASURED MET.** A 14 KB `LOAD"x",R`, timed
       OUTSIDE the guest (emulated time between two `CURLIN` writes,
@@ -122,7 +122,7 @@
       ([`isrprof_probe.py`](../../evidence/isrprof_probe.py) -> [`isrprof_runs.out`](../../evidence/isrprof_runs.out)) put **~3 ms of a scan interrupt in C-BIOS's
       key_cmp bit walk** (all 88 bits, twice a scan -- the repeat path runs it again on an
       empty buffer; C-BIOS's own `TODO: Optimise scanning if no keys are pressed`).
-      ✅ **D-KEYSKIP (cbios-repack patch #14, [`keyscan-skip.patch`](cbios-repack/keyscan-skip.patch)):** a row with no newly
+      ✅ **D-KEYSKIP (cbios-repack patch #14, [`keyscan-skip.patch`]):** a row with no newly
       pressed key skips its walk; paid for by computing the F-key index instead of five
       compare arms (13 B over: island 1's pad grows by 13 B, which D-STOPKEY3 wanted).
       🔴 The full battery caught a first cut: the skip left B = 8 where the walk's djnz
@@ -776,3 +776,4 @@
       ➡️ **Still left:** BSAVE to disk runs the overflow ROM tenant's copy of the
       engine (no hook -- a foreign disk ROM would still get ours, the reason
       D-SAVEPORT moved tokenised SAVE), the input side (S10.C), the speed.
+      ✅ **CLOSED 2026-12-29**: `LOAD` reads the whole file in one call now, and channels and `BSAVE` go through the hooks. Long programs: D-LONGLOAD.

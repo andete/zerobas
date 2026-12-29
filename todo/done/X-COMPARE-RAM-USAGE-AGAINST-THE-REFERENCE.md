@@ -1,4 +1,4 @@
-- [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map**
+- [x] **Compare RAM usage against the reference, cell by cell, over the whole RAM map**
       🎚️ TIER 4 — RAM usage: this item is the measurement the RAM rung is
       derived from (re-tagged 2026-09-24, D-TIERSWAP; it had read TIER 2 —
       *"a cost comparison that feeds the eviction's remaining RAM blockers"* —
@@ -1327,3 +1327,4 @@
       the copy CUT formats longer than 32. Fixed by reading the format in
       place: 27 B of the block given up (`; FREE-RAM $EFDB..$EFF5`, a HOLE in
       the workspace until a layout move takes it; not program RAM yet).
+      ✅ **CLOSED 2026-12-29**: the comparison is done; its leftovers were closed as D-OWNCELLS, D-DOS2KCELLS and D-LEFTCELLS.

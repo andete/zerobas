@@ -29,7 +29,7 @@ disk/pageenv.asm, rt = disk/runtime.asm, fpb = basic/fat-prim-body.inc.
     FAT_FIRSTCLUS, which is excluded.
   - FREAD_LEFT / FREAD_OFF. They are persistent and are excluded. They must become literals at their current
     addresses so they do not travel with RDBLK.
-- **Two cells must not share an address until [D-WRBLK0STALE](../todo/open/D-WRBLK0STALE.md) is fixed:**
+- **Two cells must not share an address until [D-WRBLK0STALE](../todo/done/D-WRBLK0STALE.md) is fixed:**
   WRBLK_CURVALID and WRBLK_CURSEC. They are read before they are written on the zero-count WRBLK path.
 
 ## 1. The target bytes: who else writes them (measured)
@@ -255,7 +255,7 @@ machine-readable width, `(n B)`, for `make ram-map-check`.
    is live in COPY.
 3. **The overlay pairs.** Write them as aliases, `WRBLK_REQ equ RDBLK_REQ` and so on. They must be equal width (2
    B each).
-4. **WRBLK_CURVALID / WRBLK_CURSEC stay unshared** until [D-WRBLK0STALE](../todo/open/D-WRBLK0STALE.md) is fixed.
+4. **WRBLK_CURVALID / WRBLK_CURSEC stay unshared** until [D-WRBLK0STALE](../todo/done/D-WRBLK0STALE.md) is fixed.
    - The candidate fix is to move `xor a / ld (WRBLK_CURVALID),a` (k:4399-4400) ahead of the zero-count branch at
      k:4365. Its behaviour against the CF-3300 has not been measured.
    - Moving the cells also changes their **power-on value**. Today it is whatever $ED97 held; at $F2CA it is

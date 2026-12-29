@@ -1,4 +1,4 @@
-- [ ] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** Found 2026-09-02 by D-LSETTM
+- [x] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** Found 2026-09-02 by D-LSETTM
       ([`docs/spec-basic-lsettm.md`](../../docs/spec-basic-lsettm.md) §5).
       `basic_probe_lrvar.bracket()` classifies a screen against a literal list of
       error strings; anything absent reads `<NO OUTPUT>`, which routes to
@@ -62,3 +62,4 @@
       bounded fix; a single shared `classify()` now exists for the next probe to
       use, and retrofitting the 12 is unpriced. **The item stays open for that.**
       [[a-coverage-row-whose-geometry-cannot-reach-the-case]]
+      ✅ **CLOSED 2026-12-29**: what is left is D-ERRLISTS.

@@ -12,7 +12,7 @@ a file and a STABLE ANCHOR instead:
     asm / inc    the LABEL            basic/interp.asm `raise_error_hl`
     python       the def / class      tools/run_gates.py `main`
     markdown     the HEADING          docs/roadmap.md "Standing rules"
-    todo item    the item FILE / id   todo/open/D-NOLINECITE.md
+    todo item    the item FILE / id   todo/done/D-NOLINECITE.md
     anything     a commit-PINNED line `basic/main.asm@3f41291:620` (an `@<sha>` makes the  NOT-A-CITATION
                  reference immutable -- the one allowed form for a line with no anchor)
 

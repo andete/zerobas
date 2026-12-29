@@ -209,6 +209,20 @@ chgcpu_end:
                 ret
 
 ;--------------------------------
+; The interrupt routine's read of the VDP's status register.
+; Output   : A  - status register 0, acknowledged
+; Registers: AF
+; A cartridge adapted to the turbo R copies the first three bytes over the
+; call in the interrupt routine, in the BIOS copy in RAM: they have to work
+; there too. A handler at H.KEYI that adds 2 to its return address, to skip
+; an IN A,($99), comes back in the call's last byte: at $29xx that is
+; ADD HL,HL, which does no harm.
+vdp_status:
+                in      a,(VDP_STAT)
+                or      a
+                ret
+
+;--------------------------------
 ; $0183 GETCPU
 ; Function : Tells which CPU runs
 ; Input    : None

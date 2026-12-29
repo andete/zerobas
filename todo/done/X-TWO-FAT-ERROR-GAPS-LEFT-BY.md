@@ -1,4 +1,4 @@
-- [ ] **Two fat-error gaps left by the 8-of-8 closure** — (1) no knife
+- [x] **Two fat-error gaps left by the 8-of-8 closure** — (1) no knife
       separates `bload-alive`, `open-alive` or `append-alive` from the shared
       `fat_io_getbyte` layer, so each is shown to see its READ PATH die but not
       proven verb-specific; (2) `merge-alive`, `append-alive` and `kill-alive`
@@ -67,3 +67,4 @@
       scored, ALL PASS** on the pinned run.
       🎚️ APPARATUS — fat-error knife gaps
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).
+      ✅ **CLOSED 2026-12-29**: what is left is D-MERGEROW.

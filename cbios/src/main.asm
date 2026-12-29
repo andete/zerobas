@@ -149,7 +149,8 @@ romid:
 ; and asks for a disk in kanji.
 
 ; $0038 KEYINT   Interrupt routines(RST38,VBlank,Timer...)
-                ds      $0038 - $
+KEYINT_ENTRY:   equ     $0038           ; by name: no piece of BASIC may be put in front of it
+                ds      KEYINT_ENTRY - $
                 jp      keyint
 
 ; $003B INITIO  Initialize I/O
@@ -983,7 +984,8 @@ gtpad_out:
                 ds      $0D01 - $
 ; for all wrong jumper,put RET instruction there
                 ret
-                pop     ix  ; $0D02
+int_end:                                ; $0D02, and the end of keyint
+                pop     ix
                 pop     iy
                 pop     af
                 pop     bc
@@ -1327,7 +1329,7 @@ search_roms_init_variables:
                 pop     hl
                 ld      (hl),c
                 ex      de,hl
-                jp      search_roms_page_done
+                jr      search_roms_page_done
 
                 ; HL = the entry in SLTATR of page 2 of slot A if H is $80 or more, of page 1 otherwise. B = A, which is kept.
 search_roms_entry:
@@ -2882,7 +2884,11 @@ keyint:
                 call    nz,H_MDTM
         ENDIF
                 call    H_KEYI
+        IF MODEL_MSX = MODEL_MSXTR
+                call    vdp_status      ; a call: a cartridge looks for one behind H.KEYI's (turbor.asm)
+        ELSE
                 in      a,(VDP_STAT)
+        ENDIF
                 or      a
                 ld      (STATFL),a      ; save status
                 jp      p,int_end       ; exit if this is not the VDP int
@@ -2931,7 +2937,7 @@ int_cnt:
                 ld      a,(SCNCNT)
                 dec     a
                 ld      (SCNCNT),a
-                jr      nz,int_end
+                jp      nz,int_end
                 ld      a,KEY_SCAN
                 ld      (SCNCNT),a
 
@@ -2981,11 +2987,11 @@ int_strig:
                 ld      hl,(PUTPNT)
                 ld      de,(GETPNT)
                 rst     $20
-                jr      nz,int_end
+                jp      nz,int_end
                 ld      a,(REPCNT)
                 dec     a
                 ld      (REPCNT),a
-                jr      nz,int_end
+                jp      nz,int_end
                 ld      hl,OLDKEY
                 ld      bc,$0BFF
 clear_oldkey:
@@ -2999,21 +3005,7 @@ clear_oldkey:
                 ld      a,KEY_REPEAT
                 ld      (REPCNT),a
 
-int_end:
-                pop     ix
-                pop     iy
-                pop     af
-                pop     bc
-                pop     de
-                pop     hl
-                exx
-                ex      af,af'
-                pop     af
-                pop     bc
-                pop     de
-                pop     hl
-                ei
-                ret
+                jp      int_end         ; at its fixed place, $0D02
 
 ;--------------------------------
 ; 0066h NMI interrupt
@@ -3436,7 +3428,7 @@ lp_fontset:
                 ld      bc,256 * (str_memory_err_end - str_memory_err) + VDP_DATA
                 otir
 
-                jp      hang_up_mode
+                jr      hang_up_mode
 
 ; The padding up to the font.
 pad_font:
@@ -3456,7 +3448,7 @@ pad_font:
 ; SCREEN mode (3, bit 0), width (4 and 5, low and high), colours, beep. They
 ; are valid with the ID 10 in register 0 and a width of 1-80, or 1-32 in
 ; SCREEN 1. If not, writes this region's defaults and clears block 3 (title,
-; password or prompt). Then sets the screen's position, VDP R#18.
+; password or prompt) and the alarm. Then sets the screen's position, VDP R#18.
 ; Registers: AF, BC, HL
 init_clock:
                 ld      a,13
@@ -3486,7 +3478,7 @@ init_clock_width:
                 jr      init_clock_adjust
 init_clock_set:
                 ld      hl,clock_defaults
-                ld      bc,13*256 + RTC_DATA
+                ld      bc,16*256 + RTC_DATA
 init_clock_lp:
                 ld      a,b
                 dec     a
@@ -3530,14 +3522,15 @@ clock_read:
                 and     15
                 ret
 
-; Registers 12-0: one more, title colour, beep, switches (key line and click
+; Registers 15-0: the alarm to 0 and the pulses off, no test, the clock runs with
+; block 2; one more, title colour, beep, switches (key line and click
 ; on), border, background, foreground, width (high, low), mode, adjust Y and X,
 ; the ID.
 clock_defaults:
         IF LOCALE_CHSET = LOCAL_CHSET_JP
-                db      0,0,0,3,7,4,15,1,13,1,0,0,10    ; SCREEN 1, width 29
+                db      13,0,10,0,0,0,3,7,4,15,1,13,1,0,0,10    ; SCREEN 1, width 29
         ELSE
-                db      2,0,1,3,4,4,15,2,5,0,0,0,10     ; SCREEN 0, width 37
+                db      13,0,10,2,0,1,3,4,4,15,2,5,0,0,0,10     ; SCREEN 0, width 37
         ENDIF
         ENDIF
 ;

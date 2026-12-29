@@ -1,6 +1,6 @@
 # D-DISKROMHOST step 4 (d): SIZING the base-addressed work area
 
-The SIZE step that Joost ruled on 2026-11-26 in [todo/open/D-DISKROMHOST.md](../todo/open/D-DISKROMHOST.md). Nothing was
+The SIZE step that Joost ruled on 2026-11-26 in [todo/done/D-DISKROMHOST.md](../todo/done/D-DISKROMHOST.md). Nothing was
 built and no tracked file changed. Symbol values come from [build/disk.sym](../build/disk.sym), dated 2026-11-26 18:19.
 That build is current: it is newer than every `disk/*` source, and the 18:35 HEAD commit touched no disk source after it.
 The probe and count scripts were kept out of the repo in the session scratchpad. Their raw outputs are the

@@ -632,24 +632,26 @@ opd_zleft:
 ; --- signed_div: DE = dividend, HL = divisor, both int16 -> DE = the quotient, cut toward 0, HL = twice the remainder
 ; without a sign, FACTYP 2.
 ; -32768\-1 is +32768, which fits no int16: a single, no error (int_signed).
-; --- signed_mod: the same -> DE = the remainder, with the dividend's sign.
+; --- signed_mod: the same -> DE = the remainder, with the dividend's sign, HL and FACTYP as signed_div's.
 ; Divisor 0: Division by zero. Clobber A, B, C, D, E, H, L.
 signed_div:
-                call    set_factyp2
                 ld      a,h
                 xor     d
                 call    sdivmod
-                add     hl,hl               ; for IDIV, the published entry (basic/numtext.asm)
+sdiv_end:
+                add     hl,hl               ; for IDIV and IMOD, the published entries (basic/numtext.asm, basic/float.asm)
                 jp      int_signed
 signed_mod:
                 ld      a,d
                 call    sdivmod
-                ex      de,hl
-                jp      int_signed
+                ld      e,l
+                ld      d,h
+                jr      sdiv_end
 ; sdivmod: DE, HL = the magnitudes of the quotient and the remainder; A = the sign in A's bit 7, as int_signed takes it.
 sdivmod:
                 and     $80
                 push    af
+                call    set_factyp2
                 ld      a,h
                 or      l
                 jp      z,err_div0

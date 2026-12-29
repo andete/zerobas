@@ -40,6 +40,8 @@ work-area cells in, the same out) and given its own entry at that address
 | Head over Heels | $4EF8 | BASIC ROM | reached by a `ret` from the game's own code |
 | Animal Land | $3193 | BASIC ROM | IMULT, published in the MSX2 Technical Handbook: HL = DE times HL |
 | A ray-tracing demo on disk (MSX2) | $31E6 | BASIC ROM | IDIV, published in the MSX2 Technical Handbook: HL = DE divided by HL |
+| A cartridge from a private collection (it fails on a turbo R) | $323A | BASIC ROM | IMOD, published in the MSX2 Technical Handbook: HL = the remainder of DE divided by HL. DE = twice the remainder, on six originals ([imod_probe.out](../evidence/imod_probe.out)) |
+| A cartridge adapted to the turbo R | the target of $0038 | BIOS | looks for `CALL $FD9A` (H.KEYI) in the first 256 bytes of the interrupt routine, takes the address in the instruction behind it, and copies three bytes from there over that instruction. So there has to be a `CALL` to a routine that starts with `IN A,($99)`: zerobas has that on the turbo R only |
 | MSX-FAN Fandom Library 1, 2, 3 | $6B9C, $6C1C, $4253, $6AFA, $4AFF | BASIC ROM | a CALL statement and a device of the cartridge's own, which load programs in tokens |
 | Buzz Off, Shark Hunter | $0D12 | BIOS | the reference's keyboard scan |
 | Color Tochika, Color Midway, Gokiburi Daisakusen (cartridges, one maker) | $39AE | BASIC ROM | the word for `PLAY` in the reference's table of statement addresses ($392E and up). The game fetches it and jumps there with HL at its string. zerobas has the address $73E5 there, its `PLAY`; the rest of the table is not there |

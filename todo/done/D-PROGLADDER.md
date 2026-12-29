@@ -1,4 +1,4 @@
-- [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests**
+- [x] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests**
       (Joost's idea, 2026-10-28.)
       🎚️ TIER 1 — it finds what a real user hits first, so its findings are
       ranked by the tier they land in, not by this item's tier.
@@ -312,3 +312,4 @@
       ⚠️ RESIDUAL, NOT MEASURED: the other DI tenants (PRINT USING, READ/DATA,
       LIST's detokeniser, PLAY parse, FILES, ...) -- the ladder's gap watch is the
       instrument.
+      ✅ **CLOSED 2026-12-29**: the programs run in `make programs-acceptance`, and no gap is known.

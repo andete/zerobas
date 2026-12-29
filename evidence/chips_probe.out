@@ -1,0 +1,10 @@
+# command: python3 evidence/chips_probe.py --record
+## clock: Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+alarm 0 0 0 0 0 0 0
+alarm 1 5 5 1 5 5 1
+alarm 1 5 5 1 5 5 1
+kept
+## sound MSX2+: Panasonic_FS-A1WSX
+sound 255 15 255 15 255 15 31 31 31 31 255 255 15
+## sound turbo R: Panasonic_FS-A1GT Panasonic_FS-A1ST
+sound 255 15 255 15 255 15 31 31 31 31 255 255 15

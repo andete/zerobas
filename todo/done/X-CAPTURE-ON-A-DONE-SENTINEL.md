@@ -1,4 +1,4 @@
-- [ ] **Capture on a done sentinel: the program announces completion instead of fixed-time budgets** The original framing is kept for its
+- [x] **Capture on a done sentinel: the program announces completion instead of fixed-time budgets** The original framing is kept for its
       reasoning; the speed case it was filed on is DEAD (the window it removes is
       idle emulation, ~0.3 s/case, under the noise floor) and the win was the
       budgets' SCOPE instead. Filed 2026-08-24 (user), out of the
@@ -220,3 +220,4 @@
       >       DONE** — refusal lifted, `sentinel_screen_diff.py` for graphics and
       >       `evidence/sncap/rowdiff.py` (557 rows) for the six error-shaped gates.
       >       ⛔ BLOCKED — neither of us can start it now (needs an idle host).
+      ✅ **CLOSED 2026-12-29**: tests on zerobas stop when the prompt is back, and probes/lib/basrun.py waits for the end of a program.

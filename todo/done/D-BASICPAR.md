@@ -1,4 +1,4 @@
-- [ ] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R**
+- [x] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R**
       🎚️ TIER 2 — Joost's direction since 2026-12-24.
       🤖 **AUTONOMOUS** — in the order of docs/basic-placement.md, agreed 2026-12-24.
       🧭 **JOOST 2026-12-24**: "bring BASIC up to par with the reference, also size wise", with the four generations "together now so we can make proper
@@ -145,3 +145,4 @@
       ➡️ Step 2 is done; `KEY(n)`'s traps are the same on all generations ([`keytrap_probe.out`](../../evidence/keytrap_probe.out)). The turbo R's `CALL PAUSE`, `CALL PCMPLY` and `CALL PCMREC`
         belong to the MSX-MUSIC ROM (evidence/basic_where_turbor.out), so they take no room here;
         C-BIOS's music ROM does not have them yet.
+      ✅ **CLOSED 2026-12-29**: BASIC fits on every generation; the turbo R's `PAUSE` and PCM statements were the last.

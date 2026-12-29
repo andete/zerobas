@@ -1,4 +1,4 @@
-- [ ] **D-ASCTAPESPD — SAVE ,A on a disk takes 5.7 s where the CF-3300 takes 1.5**
+- [x] **D-ASCTAPESPD — SAVE ,A on a disk takes 5.7 s where the CF-3300 takes 1.5**
       (Found 2026-10-27 by D-TAPELOAD's corpus.)
       🎚️ TIER 5 — on-par speed of loading an ASCII program from tape (within T2's 10×)
       ⛔ **BLOCKED** — waits for the merge of the branch `dos2-kernel`: what is left is in the disk ROM, with the other slow disk statements.
@@ -281,3 +281,4 @@
       D-SEPONCE / D-ESIDXAL / D-ESINLINE):** the 150-line program 119.2 s, with SAVE ,A 125.1 --
       **the SAVE 5.9 s** (5.7 on 11-12; CF-3300 1.5): unchanged within a run's spread, as
       expected -- the statement dispatch is not SAVE ,A's path. The levers above stand.
+      ✅ **CLOSED 2026-12-29**: `SAVE ,A` and `LOAD ,A` are faster than on the CF-3300 (evidence/diskstmtspeed_probe.out).
