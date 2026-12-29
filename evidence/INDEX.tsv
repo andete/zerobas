@@ -2602,8 +2602,8 @@ evidence/coshalfpi_measure.out	d8a9dacdc00d				unknown
 evidence/country_probe.out	416276446016	evidence/country_probe.py	Philips_VG_8020 Canon_V-20_JP Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/country_probe.py	416276446016				n/a	
 evidence/crossreg_probe.py	0b93cb4babc4				n/a	
-evidence/crunchentry_probe.out		evidence/crunchentry_probe.py	--record		stated	file
-evidence/crunchentry_probe.py					n/a	
+evidence/crunchentry_probe.out	3f0fd74a33f0	evidence/crunchentry_probe.py	--record		stated	file
+evidence/crunchentry_probe.py	3f0fd74a33f0				n/a	
 evidence/crunchflow_probe.out	4e4ff8e50587	evidence/crunchflow_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/crunchflow_probe.py	4e4ff8e50587				n/a	
 evidence/csavetail_probe.out	ca76bbeb83af				unknown	

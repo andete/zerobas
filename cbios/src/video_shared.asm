@@ -167,8 +167,33 @@ getpat_loop:
 font_byte:
                 push    bc
                 push    de
+        IF MODEL_MSX = MODEL_SUBROM
+                ; A font in another subslot of the sub-ROM's own slot, in the RAM for
+                ; instance: selecting it here would take the sub-ROM out of page 0, so
+                ; the main ROM reads it.
                 ld      a,(CGPNT)
+                ld      e,a
+                ld      a,(EXBRSA)
+                xor     e
+                and     $83             ; expanded, and the primary slot
+                ld      a,e
+                jr      nz,font_byte_here
+                push    ix
+                push    iy
+                push    hl
+                ld      ix,$000C        ; RDSLT
+                ld      iy,(EXPTBL-1)
+                call    calslt
+                pop     hl
+                pop     iy
+                pop     ix
+                jr      font_byte_done
+font_byte_here:
+        ELSE
+                ld      a,(CGPNT)
+        ENDIF
                 call    rdslt
+font_byte_done:
                 pop     de
                 pop     bc
                 ret
