@@ -25,8 +25,9 @@ import omsx_repl  # noqa: E402
 from biossweep_cases import EXCEPT, GROUPS, OUT  # noqa: E402
 from statesweep import GEN, HI, LO, NAMES, SPANS  # noqa: E402
 
-# Counters of the interrupt, text left in line buffers, a letter's shape, and the arithmetic's registers.
-SKIP = {"LINWRK", "L_OP", "FSTPOS", "CLIKFL", "SCNCNT", "REPCNT", "JIFFY", "INTCNT", "PATWRK", "FNKSTR", "DAC", "ARG", "HOLD", "HOLD2", "HOLD8", "DECTMP", "DECTM2", "DECCNT", "FBUFFR"}
+# Counters of the interrupt and the sprite status it reads (a second CHGMOD runs with the first one's cells put back, and a frame in the middle of it
+# shows sprites or not by chance), text left in line buffers, a letter's shape, and the arithmetic's registers.
+SKIP = {"LINWRK", "L_OP", "FSTPOS", "CLIKFL", "SCNCNT", "REPCNT", "JIFFY", "INTCNT", "STATFL", "PATWRK", "FNKSTR", "DAC", "ARG", "HOLD", "HOLD2", "HOLD8", "DECTMP", "DECTM2", "DECCNT", "FBUFFR"}
 
 REF = os.path.join(R, "evidence/biossweep_ref.out")
 ORDER = ["1", "2", "2p", "r"]
