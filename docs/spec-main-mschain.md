@@ -21,7 +21,7 @@ blocks and published entries. The hook contracts are measured in
 
 An inventory of main's channel layer (2026-12-09, by reading) found most of MS-BASIC's layout in place:
 
-- **The file area.** `mem_set` (basic/main.asm) keeps FILTAB ($F860) and NULBUF; `filtab_fill` / `ftf_a`
+- **The file area.** `file_tab` (basic/main.asm) keeps FILTAB ($F860) and NULBUF; `filtab_fill` / `ftf_a`
   (basic/float.asm) write one block pointer per file. The blocks are 265 B (a 9 B header and the 256 B buffer) and
   cost 267 B each with the pointer, as MS-BASIC's. File number n is block n; MAXF ($F85F) is MAXFIL; PRDEST ($F864)
   is PTRFIL's low byte.

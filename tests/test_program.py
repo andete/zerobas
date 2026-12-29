@@ -597,12 +597,11 @@ def test_store_line_invalidates_cont(m, fails):
 def _store_line_dot(m, prgend, lineno, token_bytes):
     """Set VARTAB-2, store a line, and report (DOT, raised, chain).
 
-    `raise_error` is trapped: store_line's OOM arm reaches it with `jp`, so the
-    trap's RET returns to this call's own frame -- which is how the refused case
-    can be measured at all without running the REPL's error machinery."""
+    `raise_error` is trapped and ends the call there: what store_line has on the
+    stack at that point is thrown away by the real one."""
     s = m.sym
     raised = []
-    m.trap("raise_error", lambda mm: raised.append(mm.cpu.a))
+    m.trap("raise_error", lambda mm: (raised.append(mm.cpu.a), mm.abort_call()))
     m.poke_w(s["VARTAB"], prgend + 2)
     call_store_line(m, lineno=lineno, token_bytes=token_bytes)
     dot = m.mem[s["DOT"]] | (m.mem[s["DOT"] + 1] << 8)

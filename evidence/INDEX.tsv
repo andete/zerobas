@@ -3344,8 +3344,8 @@ evidence/imult_probe.py	96c752d24eab				n/a
 evidence/initio_cf.out	d5a7316d5008				unknown	
 evidence/initio_run4.out	d5a7316d5008	make initio-acceptance			inferred	cite:docs/TODO-done.md
 evidence/initslot_probe.py	6365bc1c840e				n/a	
-evidence/initstack_probe.out		evidence/initstack_probe.py	--record		stated	file
-evidence/initstack_probe.py					n/a	
+evidence/initstack_probe.out	835b636000f6	evidence/initstack_probe.py	--record		stated	file
+evidence/initstack_probe.py	835b636000f6				n/a	
 evidence/initstate.out	94144f8de335				unknown	
 evidence/inkeycmp_measure.bas	84084f595fb3				n/a	
 evidence/inkeycmp_measure.out	84084f595fb3				unknown	

@@ -91,12 +91,10 @@ ex_out:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    4
+MCL_PART        defl    45
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    21
-                include "basic/mcl.asm"
-MCL_PART        defl    16
+MCL_PART        defl    15
                 include "basic/mcl.asm"
     ENDIF
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------
@@ -138,6 +136,10 @@ zb_error:
                 jp      raise_error
 ; $5439: the value in DAC, of type VALTYP; out: HL = it as an address. Errors as FRMQNT's. The MSX2's sub-ROM calls it.
 ; Evidence: evidence/mainentry_probe.out (the same on MSX1).
+lg_eqv:         xor     e
+                cpl                         ; EQV = NOT (a XOR b)
+                ret
+
                 ds      $5439 - $, $00
                 ld      de,(DAC+2)          ; where an integer is
                 call    fac_to_int_addr

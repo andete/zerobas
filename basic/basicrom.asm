@@ -17,8 +17,8 @@
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
-MCL_PART     defl    38
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
 ; --- brom_find: the slot of a cartridge with a BASIC program at $8000 ---------
 ; The boot scan (C-BIOS's search_roms) marks it in SLTATR, the published table: a byte for each
 ; page of each slot, bit 7 = a TEXT word. MS-BASIC's table is the same (measured:
@@ -67,53 +67,6 @@ inp_brk:
                 or      a
                 ret     nz
                 jp      isc_brk
-
-; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
-; exception for channel 0.
-fch_check:
-                ld      a,e
-                or      a
-                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
-                                            ; merely not open
-; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
-; of channel 0 themselves. Falls in from fch_check above.
-fch_check_nz:
-                ld      b,a
-                ld      a,(MAXF)
-                cp      b                   ; CF set iff ch > MAXF
-                jp      c,oo_fail_bfn       ; -> ERR 52
-                ld      a,b
-                ret
-
-; fch_close_all -- close every open channel (flushing OUTPUT ones). Used by bare
-; CLOSE and by MAXFILES (which reinitialises the channel table). Guard HL caller-
-; side (CALSLT). Clobbers everything.
-fch_close_all:
-                ld      b,1                 ; files 1..MAXFILES
-fcla_lp:
-                ld      a,(MAXF)
-                cp      b
-                ret     c                   ; PTRFIL stays: a LOAD in ASCII stores a line and reads on
-                push    bc
-                ld      a,b
-                call    fch_do_close_ch
-                pop     bc
-                inc     b
-                jr      fcla_lp
-
-; --- KILL "name" -- delete a file -------------------------------------------
-; The body is `hk_kill` in disk.rom, reached through H_KILL. The hook is called the
-; way MS-BASIC does: HL = the text past the token, A = its first byte (CHRGTR's).
-; The disk ROM does the rest: the names (FRMEVL / FRESTR), the errors (ERROR), the
-; exit (NEWSTT). A claimed cell never returns here; an unclaimed one is a bare `ret`,
-; so with no disk ROM the verb answers ERR 5 before any filename is evaluated.
-; See basic/PROVENANCE.md §KILL.
-; --- NAME "old" AS "new" -- rename a file -----------------------------------
-; The body is `hk_name` in disk/kernel.asm, reached through H_NAME, with the same
-; hook protocol as KILL. The disk ROM looks the OLD file up first, then evaluates
-; the NEW name (`NAME"X.DAT"AS 5` is ERR 53 with the old file absent, ERR 13 with it
-; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
-; Evidence: evidence/nameexist_probe.py@75c35e018, evidence/sweep_tranche65.py@75c35e018.
 
 ; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
 ex_interval:                                    ; A = (HL)

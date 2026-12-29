@@ -104,6 +104,7 @@ clr_chk:                                    ; both arms: [new] stacked, HL = cur
                 pop     de
                 pop     hl
                 call    mem_set
+                call    lay_files
                 push    bc
                 jr      clr_text
 clr_done:                                   ; a bare CLEAR

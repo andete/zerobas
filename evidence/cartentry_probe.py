@@ -74,7 +74,7 @@ CASES = {
     "$5F5D: a variable's place, not made. In: HL = the name": HEAD.replace("MAXFILES=2:", "") + NAMES.replace("@CODE@", code(0x5F5D, BACK)),
     "$629A: clear as RUN does": CLEAR.replace("@CODE@", code(0x629A, RERUN)).replace("@BEFORE@", "Y=1").replace("@AFTER@", "END"),
     "$629A: with the files' table somewhere else": CLEAR.replace("@CODE@", code(0x629A, RERUN)).replace(
-        "@BEFORE@", "POKE &HF860,&H40:POKE &HF861,&HC9:POKE &HF862,&H50:POKE &HF863,&HC9:FOR I=0 TO 5 STEP 2:POKE &HC940+I,&H50:POKE &HC941+I,&HC9:NEXT").replace(
+        "@BEFORE@", "POKE &HF860,0:POKE &HF861,&HCA:POKE &HF862,&H19:POKE &HF863,&HCA:FOR I=0 TO 5 STEP 2:POKE &HCA00+I,&H10:POKE &HCA01+I,&HCA:NEXT:POKE &HCA10,0").replace(
         "@AFTER@", "LPRINT \"FILTAB \";HEX$(FNW(&H90)):END"),
     "$7E6B: MAXFILES's layout, A = 0": CLEAR.replace("@CODE@", code(0x7E6B, RERUN)).replace("@BEFORE@", "POKE &HC8F1,0").replace("@AFTER@", "END"),
     "$7E6B: MAXFILES's layout, A = 3": CLEAR.replace("@CODE@", code(0x7E6B, RERUN)).replace("@BEFORE@", "POKE &HC8F1,3").replace("@AFTER@", "END"),
