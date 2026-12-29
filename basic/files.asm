@@ -432,6 +432,10 @@ MCL_PART        defl    19
 MCL_PART        defl    51
                 include "basic/mcl.asm"
     ENDIF
+fn_len:
+                call    fn_str
+                ld      a,(hl)
+                jp      ev_ret_e
                 ds      $6B24 - $, $00
                 jp      ms_close_a          ; $6B24
 msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's

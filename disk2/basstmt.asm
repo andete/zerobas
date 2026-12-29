@@ -703,7 +703,7 @@ fi_next:
         add hl,sp
         ld sp,hl
         pop hl
-        jp stmtend
+        jp finend
 fi_att: db 10h,'d',1,'r',2,'h',4,'s',20h,'a'
 
 ; NZ: to the printer. Changes AF.
@@ -717,7 +717,14 @@ fi_col: call fi_prt
         ld a,(CSRX)
         dec a
         ret
-fi_nl:  ld a,13
+fi_nl:  call fi_prt
+        jr nz,fi_nlp
+        push ix
+        ld ix,B_CRDO
+        call calb
+        pop ix
+        ret
+fi_nlp: ld a,13
         call fi_out
         ld a,10
 ; Prints A. Changes AF.

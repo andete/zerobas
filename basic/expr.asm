@@ -309,8 +309,7 @@ text_line:
 out_scr:
                 xor     a
                 ld      (PRTFLG),a
-ms_xora:                                    ; $4AFF
-                call    H_FINP
+                call    H_FINP              ; $4AFF
                 jp      out_nofile          ; basic/cload.asm
 ; two strings: the word that keeps the left one is on the stack
 cl_red_str:
@@ -532,6 +531,11 @@ trace_line:
                 rst     $18
                 pop     hl
                 ret
+; ff_ext -- a statement that starts with a function's token and is none of BASIC's: an extension may have it. A = the
+; token's second byte, HL behind it.
+ff_ext:
+                call    H_ISMI
+                jp      err_syntax
                 ds      $4C5F - $, $00
                 rst     $08                 ; SYNCHR
                 db      EQ_TOKEN

@@ -862,7 +862,7 @@ ex_ff_stmt:
                 jp      z,ex_mid_stmt
                 call    iv_match            ; INTERVAL ON|OFF|STOP
                 jp      z,ex_interval
-                jp      err_syntax
+                jp      ff_ext              ; basic/expr.asm
 
 ; --- the event-trap statements, in main's low region --------------------------
 ; INTERVAL ON|OFF|STOP, STRIG(n) ON|OFF|STOP and KEY(n) ON|OFF|STOP live in basic/trapstmt.asm. The trap

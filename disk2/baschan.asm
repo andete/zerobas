@@ -359,6 +359,41 @@ closeblk:
         ld c,45h
         jp dos
 
+; BSAVE and BLOAD open file 0 by BASIC's own routine, for the hooks it calls. E = the mode. The handle goes to CV_H1. Out: IX = the block.
+bopen:  ld hl,(SECBUF)          ; it wants the end of a statement at HL
+        ld bc,CV_ZERO
+        add hl,bc
+        xor a
+        ld d,a
+        ld ix,B_NULOPN
+        call calb
+        ld ix,(PTRFIL)
+        jr ownit
+; File 0, whose handle is in CV_H1, is closed by BASIC's own routine. What BLOAD has read may lie over the block: it stays, but for the mode.
+bclose: ld hl,(NULBUF)
+        ld de,-BK_BUF
+        add hl,de
+        push hl
+        pop ix
+        ld l,(ix+1)
+        ld h,(ix+4)
+        push hl
+        push ix
+        ld a,CV_H1
+        call handle
+        ld (ix+1),b
+        ld (ix+0),4             ; nothing is left to write
+        xor a
+        ld (ix+4),a
+        ld (NLONLY),a
+        ld ix,B_CLOSF
+        call calb
+        pop ix
+        pop hl
+        ld (ix+1),l
+        ld (ix+4),h
+        ret
+
 ; H.EOF: -1 or 0.
 h_eof:  ei
         push hl
@@ -372,17 +407,37 @@ h_eof:  ei
         dec hl
 ef_1:   call 2F99h
         jr fnret
-; H.LOF: the length. H.LOC: the place, or the last record.
-h_lof:  ei
+; IX = the block at HL, which BASIC looks up a second time, for H.GETP.
+again:  ld b,h
+        ld c,l
+        ld hl,(FILTAB)
+        xor a
+ag_1:   ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ex de,hl
+        or a
+        sbc hl,bc
+        ex de,hl
+        jr z,block
+        inc a
+        jr ag_1
+; IX = the block of file A.
+block:  ld ix,B_FILBLK
+        call calb
         push hl
         pop ix
+        ret
+; H.LOF: the length. H.LOC: the place, or the last record.
+h_lof:  ei
+        call again
         call getsize
 lo_1:   call todouble
 fnret:  ld iy,2
         jp chret
 h_loc:  ei
-        push hl
-        pop ix
+        call again
         call where
         ld a,(ix+0)
         cp 4
@@ -556,7 +611,7 @@ h_bins: ei
         ld b,(ix+1)
         ld c,49h
         call dos
-        call closeblk
+        call bclose
         pop hl
         jp fnret
 

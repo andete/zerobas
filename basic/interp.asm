@@ -170,12 +170,11 @@ boot_main:
                 call    init_ceil
                 jp      repl
 ; boot_run -- $4173's routine, where a disk ROM's hand-over jumps after its banner (page 1 = main, the line it
-; wrote at BUF+10): the stack from STKTOP, H.STKE (MemMan's message lands there), then the hand-over line
-; (AUTOEXEC.BAS) and the prompt.
+; wrote at BUF+10): the stack from STKTOP, then the hand-over line, RUN or RUN"AUTOEXEC.BAS, whose RUN calls
+; H.STKE (MemMan's message lands there), and the prompt.
 ; Evidence: docs/archive/disk/disk-basic-hooks.md "The hand-over at boot", evidence/AE_zbnms_boot.out.
 boot_run:
                 ld      sp,(SAVSTK)
-                call    hstke
                 call    autoexec_run        ; the hand-over's RUN"AUTOEXEC.BAS (cload.asm)
                 jp      repl                ; read/eval loop (never returns)
 

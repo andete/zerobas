@@ -39,6 +39,10 @@ MCL_PART        defl    48
 MCL_PART        defl    33
                 include "basic/mcl.asm"
     ENDIF
+; ems_bad -- MID$'s position is behind the end of the string to change (ex_mid_stmt): the new text is given back first.
+ems_bad:
+                call    fn_str
+                jp      err_illegal
                 ds      $520F - $, $00
                 call    eval_int16_checked
                 dec     hl

@@ -61,7 +61,8 @@ MID$(<string variable>,<position>[,<count>])=<string>    statement
   in `A$` from position `p`. Characters outside that span are untouched.
   `A$="HELLO":MID$(A$,4)="WXYZ"` makes `"HELWX"`.
 - **`p` must be 1 to 255 and no more than `LEN(A$)`**; a position past the end
-  of `A$` is error 5. The count must be 0 to 255.
+  of `A$` is error 5. The count must be 0 to 255. With a count of 0 nothing
+  happens and `p` may be past the end: `MID$(A$,200,0)="X"` is no error.
 - **The target can be an array element**: `MID$(A$(1),1,2)="XY"` works.
 - **A string that came from `READ` is copied before it is changed**, so the
   `DATA` line in the program is left as it was.
@@ -73,7 +74,7 @@ MID$(<string variable>,<position>[,<count>])=<string>    statement
 | situation | error |
 |---|---|
 | truncated position 0, negative, or 256 and up; truncated count negative or 256 and up | 5 `Illegal function call` |
-| statement: position past the end of `A$` (`A$="AB":MID$(A$,3)="X"`) | 5 `Illegal function call` |
+| statement: position past the end of `A$` (`A$="AB":MID$(A$,3)="X"`), unless the count is 0 | 5 `Illegal function call` |
 | a number outside −32768 to 32767 (`MID$(a$,70000,1)`) | 6 `Overflow` |
 | a number where a string belongs, or a string where a number belongs | 13 `Type mismatch` |
 | statement: the target is a numeric variable (`MID$(A,1,1)="X"`) | 13 `Type mismatch` |

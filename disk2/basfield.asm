@@ -16,16 +16,8 @@ fd_1:   call getbyt
         ld a,X_FNUM
         jp c,raise
         push hl
-        ld e,d
-        ld d,0
-        ld hl,(FILTAB)
-        add hl,de
-        add hl,de
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        push de
-        pop ix                  ; the block
+        ld a,d
+        call block
         pop hl
         ld a,(ix+0)
         or a

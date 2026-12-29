@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Which hooks BASIC calls, and in which order, for 236 typed lines.
 
-    python3 evidence/hooksweep.py [--disk | --devices] OUTDIR MACHINE [MACHINE...]     OUTDIR/MACHINE.json: for each line the list of hooks called
---disk: 65 lines with a disk in the drive; --devices: 43 with a file on GRP:, CRT:, LPT: and CAS:
+    python3 evidence/hooksweep.py [--disk | --dos2 | --devices] OUTDIR MACHINE [MACHINE...]     OUTDIR/MACHINE.json: for each line the list of hooks called
+--disk: 65 lines with a disk in the drive; --devices: 43 with a file on GRP:, CRT:, LPT: and CAS:;
+--dos2: --disk's lines, the disk put in after the start, so that a turbo R or a cartridge with MSX-DOS 2 is in that mode
 
 Each line goes through the keyboard buffer into a machine at its prompt, after a NEW and with a small program where one is needed. A breakpoint on
 each hook's own address in RAM ($FD9A-$FFC5) notes the call.
@@ -62,7 +63,7 @@ FILES = {"A": "hello,you\nthere\n", "P.BAS": "10 A=1\n20 PRINT A\n", "M.BIN": by
 PROG = ["10 A=1:B=2", "20 REM", "30 PRINT A", "40 RETURN"]
 
 
-def run(machine, lines=LINES, disk=False, wait=1.2):
+def run(machine, lines=LINES, disk=False, wait=1.2, dos2=False):
     td = tempfile.mkdtemp(prefix="hookset_")
     state = os.path.basename(td)
     out, tcl = os.path.join(td, "o"), os.path.join(td, "s.tcl")
@@ -91,7 +92,7 @@ after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr
     if disk:
         import msxrun
         for n in ("o.dsk", "a.dsk"): open(os.path.join(td, n), "wb").write(msxrun.disk(FILES))
-        extra = ["-diska", os.path.join(td, "a.dsk")]
+        extra = [] if dos2 else ["-diska", os.path.join(td, "a.dsk")]
     try:
         subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, *extra, "-command", "set renderer none", "-command", omsx_repl.RELOAD, "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=150)
@@ -111,9 +112,10 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     disk = "--disk" in args
     dev = "--devices" in args
-    args = [a for a in args if a not in ("--disk", "--devices")]
-    lines, wait, end = (DISKLINES, 14, "_d") if disk else (DEVLINES, 9, "_f") if dev else (LINES, 1.2, "")
-    with concurrent.futures.ThreadPoolExecutor(5) as ex: res = dict(zip(args[1:], ex.map(lambda m: run(m, lines, disk, wait), args[1:])))
+    dos2 = "--dos2" in args
+    args = [a for a in args if a not in ("--disk", "--devices", "--dos2")]
+    lines, wait, end = (DISKLINES, 14, "_2" if dos2 else "_d") if disk or dos2 else (DEVLINES, 9, "_f") if dev else (LINES, 1.2, "")
+    with concurrent.futures.ThreadPoolExecutor(5) as ex: res = dict(zip(args[1:], ex.map(lambda m: run(m, lines, disk or dos2, wait, dos2), args[1:])))
     for m, r in res.items():
         print(m, len(r), "of", len(lines))
         json.dump({lines[i]: v for i, v in r.items()}, open(os.path.join(args[0], m + end + ".json"), "w"))

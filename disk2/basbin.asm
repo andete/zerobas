@@ -80,7 +80,10 @@ pa_x:   pop de
         jr nz,pa_3
         ld a,(hl)
         and 0DFh
-        sub 'A' - 1
+        sub 'A'
+        cp 26
+        jp nc,nameerr
+        inc a
         cp 9
         jr nc,pa_8              ; the kernel will say that there is no such drive
         ld c,a
@@ -92,6 +95,12 @@ pa_8:
 pa_3:   push hl
         ld b,e
         inc b
+        ld a,e
+        or a
+        jr z,pa_5
+        ld a,(hl)
+        cp '.'                  ; . and .. too
+        jr z,pa_6
         jr pa_5
 pa_4:   ld a,(hl)
         inc hl
@@ -186,13 +195,8 @@ bs_6:   inc hl
         ex de,hl
         push hl
         push de                 ; [the length] [the start] [the head]
-        call openchk
-        ld de,(SECBUF)
-        ld bc,0044h
-        xor a
-        call dos
-        ld de,CV_H1
-        call keephandle
+        ld e,2
+        call bopen
         ld hl,4
         add hl,sp
         ex de,hl
@@ -208,13 +212,12 @@ bs_6:   inc hl
         call handle
         ld c,49h
         call dos
-bs_7:   ld de,CV_H1
-        call closehandle
+bs_7:   call bclose
         ld hl,7
         add hl,sp
         ld sp,hl
         pop hl
-        jp stmtend
+        jp finend
 bs_vram:
         ld a,h                  ; 256 bytes at a time, through the buffer of file 0
         or l
@@ -267,12 +270,14 @@ bload:  ld a,b
         pop de
 bl_1:   push hl                 ; [the text]
         push de                 ; [the offset]
-        ld de,(SECBUF)
-        ld a,1
-        ld c,43h
-        call dos
-        ld de,CV_H1
-        call keephandle
+        ld e,1
+        call bopen
+        xor a                   ; back to the start: the first bytes are in the buffer already
+        ld h,a
+        ld l,a
+        ld d,a
+        ld e,a
+        call seek
         ld hl,-8
         add hl,sp
         ld sp,hl
@@ -282,11 +287,12 @@ bl_1:   push hl                 ; [the text]
         ld c,48h
         call dos
         pop ix
-        ld a,X_MODE
-        ld c,(ix+0)
-        inc c
-        inc c
-        jp nz,raise
+        ld a,(ix+0)
+        cp 0FEh
+        jr z,bl_2
+        call bclose
+        jp moderr
+bl_2:
         ld l,(ix+8)
         ld h,(ix+9)
         push hl
@@ -318,8 +324,8 @@ bl_1:   push hl                 ; [the text]
         jr z,bl_end
         cp E_EOF
         jp nz,raise1
-bl_end: ld de,CV_H1
-        call closehandle
+bl_end: call finprt
+        call bclose
         ld hl,10
         add hl,sp
         ld sp,hl

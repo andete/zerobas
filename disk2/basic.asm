@@ -22,6 +22,11 @@ B_PTRGET  equ 5EA4h
 B_STRINI  equ 6627h
 B_FRESTR  equ 67D0h
 B_LINKER  equ 4253h             ; the lines' links from DE on
+B_NULOPN  equ 6AFAh             ; opens file A, D = the device, E = the mode
+B_FILBLK  equ 6A6Dh             ; HL = the block of file A
+B_CLOSF   equ 6B24h             ; closes file A
+B_FINPRT  equ 4AFFh             ; output goes to the screen again
+B_CRDO    equ 7328h             ; a new line
 B_CLSALL  equ 6C1Ch             ; closes every file
 B_VERSION equ 7D31h             ; prints BASIC's own first lines
 B_RUNLINE equ 4173h             ; runs the text behind HL as a typed line
@@ -43,6 +48,8 @@ VALTYP  equ 0F663h
 TEMPPT  equ 0F678h
 DSCTMP  equ 0F698h
 STREND  equ 0F6C6h
+ARYTAB  equ 0F6C4h
+NLONLY  equ 0F87Ch             ; not 0 while BASIC reads a program: then it does not close file 0
 VARTAB  equ 0F6C2h
 DAC     equ 0F7F6h
 ARG     equ 0F847h
@@ -110,6 +117,7 @@ X_DRIVE   equ 62
 ; --- the ways back to BASIC ---
 
 ; A statement is done: HL = the text behind it.
+finend: call finprt
 stmtend:
         ld sp,(SAVSTK)
         ld de,B_NEWSTT
@@ -278,6 +286,8 @@ getbyt: ld ix,B_GETBYT
         jr calb
 frestr: ld ix,B_FRESTR
         jr calb
+finprt: ld ix,B_FINPRT
+        jr calb
 
 ; A = the character at HL that is no blank. Changes HL.
 blanks: ld a,(hl)
@@ -325,10 +335,15 @@ strexp: call frmevl
         pop hl
         or a
         ret
-; The same for a file name, which goes to (SECBUF). An empty one is an error.
+; A file name at HL, by BASIC's own routine, which calls H.PARD: h_pard puts it in (SECBUF). Out: HL behind it. A device's name is an error.
 nameexp:
-        call strexp
-        call devname
+        ld ix,B_FILEVL
+        call calb
+        ld a,d
+        cp 9
+        ret c
+        ld a,X_DRIVE
+        jp raise
 ; DE = a name, A = its length, Z: 0. To (SECBUF), with a 0 behind it. It is read as the 8 and 3 places of a directory entry: blanks behind a short name,
 ; or a point, end the name; blanks at the end go. Behind a full extension the kernels differ, see sn_9 (evidence/dos2names_probe.out). What
 ; does not read so is an error, but with a directory in it, or a point in front, it goes to the kernel as it is, without blanks. Keeps HL.
@@ -513,70 +528,6 @@ sn_put: ld (de),a
 sn_no:  pop af
         jr sn_raw
 sn_bad: jp nameerr
-
-; What is before a colon must be one letter, and there is no second colon. Otherwise the name of a device BASIC knows is "Bad drive name", and all else
-; "Bad file name", whatever is in the drive (evidence/diskdevname_probe.out). Only what is before the first blank counts. DE = the name, A = its length. Keeps A, DE, HL and Z.
-devname:
-        or a
-        ret z
-        push hl
-        push af
-        push de
-        ld b,a
-        ld c,1
-dn_1:   ld a,(de)
-        cp ':'
-        jr z,dn_2
-        cp ' '
-        jr z,dn_ok
-        inc de
-        dec c
-        djnz dn_1
-        jr dn_ok
-dn_2:   ld a,c
-        or a
-        jr nz,dn_dev
-        dec de
-        ld a,(de)
-        inc de
-        and 0DFh
-        sub 'A'
-        cp 26
-        jr nc,sn_bad
-dn_3:   dec b
-        jr z,dn_ok
-        inc de
-        ld a,(de)
-        cp ' '
-        jr z,dn_ok
-        cp ':'
-        jr nz,dn_3
-        jr sn_bad
-dn_ok:  pop de
-        pop af
-        pop hl
-        ret
-dn_dev: pop hl                  ; BASIC's own routine wants it as program text
-        pop bc
-        ld de,(SECBUF)
-        push de
-        ld a,'"'
-        ld (de),a
-        inc de
-        ld c,b
-        ld b,0
-        ldir
-        ld (de),a
-        inc de
-        xor a
-        ld (de),a
-        pop hl
-        ld ix,B_FILEVL
-        call calb
-        cp 9
-        jr c,sn_bad
-        ld a,X_DRIVE
-        jp raise
 
 ; ( a file name ) and the statement's end, for the CALL statements.
 nameparen:

@@ -249,10 +249,6 @@ fn_str:
                 call    str_only
                 ld      hl,(STRPTR)
                 jp      str_release_top     ; keeps HL
-fn_len:
-                call    fn_str
-                ld      a,(hl)
-                jp      ev_ret_e
 fn_asc:
                 call    fn_first
                 jp      ev_ret_e
@@ -735,12 +731,15 @@ ex_mid_stmt:                                ; HL behind the token, from ex_ff_st
                                             ; B$; HL = post-B$ cursor, CF=ok
                 ; n characters in, as many as m, the rest of A$ and B$ allow are written over A$'s bytes; its length stays.
                 pop     de
-                ld      c,d                 ; C = m, E = n
                 ex      (sp),hl             ; [the cursor], HL = the target
+                ld      a,d
+                ld      c,a                 ; C = m, E = n
+                or      a
+                jr      z,ems_end           ; m = 0: nothing is done, wherever n is
                 push    hl
                 ld      a,(hl)
                 sub     e
-                jp      c,err_illegal        ; n is behind A$'s end
+                jp      c,ems_bad            ; n is behind A$'s end
                 inc     a                   ; the characters from n on
                 cp      c
                 jr      nc,ems_cap
@@ -756,10 +755,7 @@ ems_count:                                  ; C = how many
                 push    bc
                 dec     e
                 push    de                  ; [B$][how many][n-1]
-                push    hl
-                call    mid_own             ; a string in the program's text gets a copy first
-                pop     hl
-                call    pu_deref_body
+                call    mid_own             ; HL = its bytes; a string in the program's text gets a copy first
                 pop     de
                 ld      d,0
                 add     hl,de
@@ -769,6 +765,7 @@ ems_count:                                  ; C = how many
                 ld      a,c
                 or      a
                 call    nz,str_copy_n
+ems_end:
                 call    fn_str              ; B$'s temporary goes
                 pop     hl
                 ret
@@ -784,15 +781,19 @@ ms_todbl_ent:                               ; $3042
 
 ; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
 ; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
-; HL = the string. Clobbers everything.
+; HL = the string. Out: HL = its bytes. Clobbers everything.
 mid_own:
                 push    hl
                 call    desc_in_text
                 pop     hl
-                ret     nz
+                push    hl
+                jr      nz,mo_body
                 ld      d,h
                 ld      e,l
-                jp      str_store
+                call    str_store
+mo_body:
+                pop     hl
+                jp      pu_deref_body
 ; ===========================================================================
 ; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
 ; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per

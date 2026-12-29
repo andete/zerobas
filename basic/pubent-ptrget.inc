@@ -58,7 +58,7 @@ mdc_end:
 ; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
 ms_clsall:
                 call    cls_all
-                jp      ms_xora             ; PTRFIL := 0
+                jp      out_nofile          ; PTRFIL := 0, without H.FINP, as on the references
 
 ; vsf_float_coerce: var_store_fac's (basic/vars.asm) coercion of FAC to a single
 ; (A = 4) or double (A = 8) target; here where there is room. Out: FAC packed in
