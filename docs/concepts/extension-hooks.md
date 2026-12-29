@@ -98,15 +98,15 @@ that come back do not matter ([`goneword_probe.out`](../../evidence/goneword_pro
 for `ATTR$`: drop one word, put the value in `DAC` and its type in `VALTYP`, and
 return with `HL` on the next character that is not a blank.
 
-## Files on the screen and the printer
+## Files on the screen, the printer and the tape
 
-H.GEND (`$FEC6`) is called before each action on a file on `GRP:`, `CRT:` or `LPT:`, not for `CAS:`, a disk file,
+H.GEND (`$FEC6`) is called before each action on a file on `GRP:`, `CRT:`, `LPT:` or `CAS:`, not for a disk file,
 `LPRINT` or `LLIST`. `HL` is the file's block and `A` says what is asked, with the numbers the
 [handler of a cartridge's device](slots.md) gets:
 
 | `A` | Action | Goes in | An extension that does it gives back |
 |---|---|---|---|
-| 0 | `OPEN`, `SAVE`, `LOAD`, `MERGE` | `D` = the device: `$FC` `GRP:`, `$FD` `CRT:`, `$FE` `LPT:`; `E` = the mode: 1 input, 2 output, 4 none given, 8 append | the mode in the first byte of the block, and `PTRFIL` (`$F864`) = `HL` |
+| 0 | `OPEN`, `SAVE`, `LOAD`, `MERGE` | `D` = the device: `$FC` `GRP:`, `$FD` `CRT:`, `$FE` `LPT:`, `$FF` `CAS:`; `E` = the mode: 1 input, 2 output, 4 none given, 8 append | the mode in the first byte of the block, and `PTRFIL` (`$F864`) = `HL` |
 | 2 | close, by `NEW`, `END`, `RUN` and `MAXFILES=` too | | |
 | 4 | `GET`, `PUT` | `B` = 0 `GET`, `$80` `PUT`; `DE` = the text behind the file number | `HL` = the end of the statement |
 | 6 | write a byte | `C` = the byte | |
@@ -114,11 +114,11 @@ H.GEND (`$FEC6`) is called before each action on a file on `GRP:`, `CRT:` or `LP
 | `$0A` `$0C` `$0E` `$10` | `LOC`, `LOF`, `EOF`, `FPOS` | | the value in `DAC`, its type in `VALTYP` |
 
 To do the action itself the extension drops one word from the stack (`POP AF`) and returns. After a plain `RET` BASIC
-goes on as without one: reading, appending and the four functions are errors then. So an extension can add what these devices lack,
+goes on as without one: on the screen and the printer reading, appending and the four functions are errors then. So an extension can add what these devices lack,
 such as `INPUT$` from the screen, or send what is written elsewhere:
 
 ```
-; what is written to a file on GRP:, CRT: or LPT: goes to the screen
+; what is written to a file on GRP:, CRT:, LPT: or CAS: goes to the screen
 gend:   CP   6
         RET  NZ         ; only the writing of a byte
         POP  AF         ; this one is ours

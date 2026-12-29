@@ -151,5 +151,9 @@ str_two:
                 call    str_release_top
                 ld      (STRPTR),hl
                 jp      str_release_top
+ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
+                call    ms_get
+                ld      (PTRFIL),hl
+                ret
                 ds      $5EA4 - $, $00
 ptrget_ent:     jp      zb_ptrget           ; fixed address $5EA4

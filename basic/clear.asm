@@ -12,7 +12,7 @@
 ; <string-space> is range-checked as an int16 (negative is Illegal function
 ; call), <memory-top> by clr_chk, and both must leave room above the program
 ; (mem_fit), else Out of memory. An accepted CLEAR wipes the variables, closes
-; every open file (cls_all) and starts the stack anew under STKTOP. A rejected one leaves the variables, the files and the layout.
+; every open file and starts the stack anew under STKTOP. A rejected one leaves the variables, the files and the layout.
 ;
 ; Each argument passes through the checked evaluators (docs/spec-basic-evalchk.md), so a malformed
 ; expression is not swallowed; trailing garbage falls through to `err_syntax`
@@ -92,23 +92,26 @@ clr_chk:                                    ; both arms: [new] stacked, HL = cur
                 call    mem_layout
                 ld      bc,CLR_ROOM
                 call    mem_fit
-                push    hl
+                pop     bc
+                ex      (sp),hl
                 push    de
-                call    cls_all           ; they close where they still are: FILTAB is the old one
+                push    bc
+                push    hl                  ; [STKTOP][MEMSIZ][ceiling][cursor]
+                call    clear_1
+                pop     bc
+                pop     hl
+                ld      (HIMEM),hl
                 pop     de
                 pop     hl
                 call    mem_set
-                pop     hl
-                ld      (HIMEM),hl
-                pop     hl
-                jr      clr_clea
-clr_done:                                   ; a bare CLEAR: nothing moved yet
-                call    cls_all
-clr_clea:
+                push    bc
+                jr      clr_text
+clr_done:                                   ; a bare CLEAR
                 push    hl
-                call    H_CLEA
+                call    clear_1
+clr_text:
                 pop     hl
-clr_wipe:                                   ; HL = the text behind the statement
+clr_restart:                                ; HL = the text behind the statement
                 ; Every FOR and GOSUB ends and STKTOP may have moved, so the stack starts anew there. It goes first:
                 ; what is wiped below may be where it was.
                 ex      de,hl
@@ -117,7 +120,7 @@ clr_wipe:                                   ; HL = the text behind the statement
                 dec     hl
                 ld      sp,hl
                 push    de
-                call    clear_vars_2
+                call    clear_end
                 call    fch_zero            ; the blocks may stand somewhere new: every mode 0, closed
                                             ; Evidence: evidence/clearmode_ref.out.
                 pop     hl

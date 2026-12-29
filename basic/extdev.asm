@@ -69,13 +69,12 @@ slt_word:
                 pop     iy
                 ret
 
-; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT: or LPT:. All
+; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT:, LPT: or CAS:. All
 ; registers are kept.
 blk_ext:
                 push    bc
                 ld      b,a
                 call    blk_dev
-                cp      3
                 jr      c,bex_yes
                 cp      (16 + 1) * 4 + 4    ; page 1 of slot 1
                 ccf
@@ -86,7 +85,7 @@ bex_yes:
 
 ; ext_call -- the handler of the file whose block is at HL: A = the function, C, B, DE as it wants them. Out: what
 ; it returns; IX and IY are lost. PTRFIL is the block while a byte goes or comes or the file is closed, as in MS-BASIC, and what
-; it was after that. For GRP:, CRT: and LPT: it is H.GEND that is called, with the same registers. An extension that drops one word has
+; it was after that. For GRP:, CRT:, LPT: and CAS: it is H.GEND that is called, with the same registers. An extension that drops one word has
 ; done it; else BASIC does it: OPEN sets the mode, CLOSE has nothing to do, a byte is printed, and the rest is an error.
 ; Evidence: evidence/devhook_probe.out.
 ext_call:
@@ -101,7 +100,6 @@ ext_call:
                 ld      (PTRFIL),hl
 exc_ptr:
                 call    blk_dev             ; its number + 4, so the same low two bits, and the rest one more
-                cp      3
                 jr      c,exc_own
                 push    bc
                 push    de
@@ -180,8 +178,6 @@ fn_fpos:
                 jr      z,fps_hook
                 ld      c,2                 ; ext_fn asks 18 - C
                 call    ext_fn
-                call    blk_dev
-                jp      c,err_illegal       ; a built-in device
 fps_hook:
                 ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
                 call    set_factyp2
@@ -197,6 +193,5 @@ gp_ext:
                 cpl                         ; GP_VERB_GET has bit 7, GP_VERB_PUT not
                 and     $80
                 ld      b,a
-                ld      (PTRFIL),hl         ; the file in use from here on, for a PRINT behind it too
                 ld      a,4
                 jp      ext_call            ; HL = the text, as the handler leaves it

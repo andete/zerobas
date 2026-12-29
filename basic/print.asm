@@ -189,12 +189,7 @@ pchar:
                 ld      a,h
                 or      l
                 jr      z,pch_scr
-                call    blk_dev
-                cp      3
-                jr      nz,pch_disk         ; not the tape
-                ld      a,c
-                call    cas_wbyte
-                jr      pch_done
+                jr      pch_disk
                 include "basic/pubent-coord.inc"
 
 ; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------

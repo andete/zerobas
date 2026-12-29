@@ -4,7 +4,7 @@
 """Which hooks BASIC calls, and in which order, for 236 typed lines.
 
     python3 evidence/hooksweep.py [--disk | --devices] OUTDIR MACHINE [MACHINE...]     OUTDIR/MACHINE.json: for each line the list of hooks called
---disk: 40 lines with a disk in the drive; --devices: 34 with a file on GRP:, CRT:, LPT: and CAS:
+--disk: 65 lines with a disk in the drive; --devices: 43 with a file on GRP:, CRT:, LPT: and CAS:
 
 Each line goes through the keyboard buffer into a machine at its prompt, after a NEW and with a small program where one is needed. A breakpoint on
 each hook's own address in RAM ($FD9A-$FFC5) notes the call.
@@ -32,23 +32,32 @@ LINES += ["CSAVE \"A\"", "BSAVE \"CAS:A\",40000,40001", "SAVE \"GRP:\"", "SAVE \
  "SCREEN 2:PSET(1,1):PRESET(1,1)", "SCREEN 2:CIRCLE(9,9),5", "SCREEN 2:PAINT(9,9)", "SCREEN 2:DRAW\"U5\"", "SCREEN 1:PUT SPRITE 0,(1,1)", "SCREEN 1:SPRITE$(0)=\"A\"", "SCREEN 3",
  "PRINT POINT(1,1)", "PRINT VPEEK(0)", "VPOKE 0,0", "PRINT VDP(1)", "VDP(1)=224", "PRINT BASE(0)", "PRINT STICK(0);STRIG(0);PDL(1);PAD(0)", "PRINT PLAY(0)", "PRINT CSRLIN;POS(0);LPOS(0)", "PRINT TIME",
  "PRINT ERR;ERL", "PRINT INP(170)", "PRINT INSTR(\"AB\",\"B\")", "PRINT LEFT$(\"AB\",1)", "PRINT RIGHT$(\"AB\",1)", "PRINT MID$(\"AB\",1)", "A$=\"AB\":MID$(A$,1)=\"C\"", "PRINT STRING$(3,65)", "PRINT SPACE$(3)",
- "PRINT STR$(1);VAL(\"1\")", "PRINT HEX$(9);OCT$(9);BIN$(9)", "PRINT ASC(\"A\");LEN(\"A\")", "PRINT TAB(3);SPC(3);1", "PRINT CINT(1);CSNG(1);CDBL(1);FIX(1);INT(1)", "PRINT RND(1)", "PRINT 1/0", "PRINT 5 MOD 3;5\\3",
+ "PRINT STR$(1);VAL(\"1\")", "PRINT HEX$(9);OCT$(9);BIN$(9)", "PRINT ASC(\"A\");LEN(\"A\")", "PRINT TAB(3);SPC(3);1", "PRINT CINT(1);CSNG(1);CDBL(1);FIX(1)", "PRINT RND(1)", "PRINT 1/0", "PRINT 5 MOD 3;5\\3",
  "PRINT 2^3", "PRINT 1 AND 1", "PRINT \"A\"<\"B\"", "PRINT \"A\"+\"B\"", "PRINT A(1)", "B(1)=1", "LET A=1", "A%=1.5", "ON 1 GOTO 10", "ON 1 GOSUB 20", "ON ERROR GOTO 10", "ON KEY GOSUB 10", "KEY(1) ON", "ON STOP GOSUB 10", "STOP ON",
  "ON STRIG GOSUB 10", "ON SPRITE GOSUB 10", "KEY 1,\"A\"", "KEY LIST", "TRON:RUN", "TROFF", "LIST 10-20", "LIST .", "SAVE", "LOAD", "CALL XYZ", "_XYZ", "DEFUSR=0", "DEFSTR S", "WHILE 1", "FOR I=1 TO 1 STEP 2:NEXT I", "NEXT", "RETURN",
  "RESUME", "IF 0 THEN 1 ELSE A=1", "IF A$=\"\" THEN A=1", "IF 1 THEN 10", "WAIT 170,0", "WIDTH 40", "CLEAR 200,50000", "OPEN \"CAS:A\" FOR XX", "OPEN \"XXX:A\" AS #1", "OPEN \"A\" AS #1", "CLOSE #1", "MAXFILES=0", "PRINT LOC(1)", "PRINT LOF(1)", "PRINT FPOS(1)",
  "PRINT DSKF(0)", "BLOAD \"A\"", "RUN \"A\"", "LOAD \"A\"", "PRINT CVS(\"AAAA\")", "PRINT CVD(\"AAAAAAAA\")", "PRINT MKS$(1)", "PRINT MKD$(1)", "RSET A$=\"A\"", "PUT #1", "CALL FORMAT", "FORMAT", "30", "5 B=1", "10 PRINT", "RUN 20", "RUN 99", "REM", "'X", "DATA 1", ":", "",
  " 1", "?1", "PRINT 1:PRINT 2", "PRINT 1,", "PRINT 1;", "PRINT ;", "COLOR=(1,1,1)", "SET PAGE 0,0", "SCREEN 5:COPY(0,0)-(9,9)TO(9,9)", "SCREEN 8", "SCREEN 5:LINE(0,0)-(9,9),1,BF", "WIDTH 80", "GET DATE A$", "SET BEEP 1,1", "CALL MEMINI", "SPRITE ON", "INTERVAL OFF",
  "KEY(1) STOP", "PRINT PEEK(-1)", "PRINT -2", "PRINT +2", "PRINT \"A\";", "PRINT FNA(1)", "DEF FNB(X)=X:PRINT FNB(1)", "CLOAD?", "NEW:LIST", "LLIST 10", "LPRINT", "LPRINT 1,2", "PLAY\"C\",\"E\"", "DIM C$(2):C$(1)=\"A\":PRINT C$(1)", "ERASE A", "PRINT PLAY(1)", "MOTOR OFF"]
-DISKLINES = ["FILES", "FILES \"*.BAS\"", "LFILES", "PRINT DSKF(0)", "PRINT DSKI$(0,0)", "OPEN \"A\" FOR INPUT AS #1", "OPEN \"N\" FOR OUTPUT AS #1", "OPEN \"A\" FOR APPEND AS #1", "OPEN \"A\" AS #1 LEN=8",
- "OPEN \"A\" AS #1:FIELD #1,1 AS B$:GET #1,1", "OPEN \"A\" AS #1:FIELD #1,1 AS B$:LSET B$=\"Z\":PUT #1,1", "OPEN \"A\" FOR INPUT AS #1:INPUT #1,B$", "OPEN \"A\" FOR INPUT AS #1:LINE INPUT #1,B$",
- "OPEN \"A\" FOR INPUT AS #1:PRINT INPUT$(2,#1)", "OPEN \"A\" FOR INPUT AS #1:PRINT EOF(1);LOF(1);LOC(1)", "OPEN \"N\" FOR OUTPUT AS #1:PRINT #1,1:CLOSE", "OPEN \"A\" FOR INPUT AS #1:CLOSE #1", "LOAD \"A\"",
- "RUN \"P.BAS\"", "LOAD \"P.BAS\",R", "MERGE \"P.BAS\"", "MERGE \"A\"", "BLOAD \"M.BIN\"", "BLOAD \"M.BIN\",R", "BSAVE \"X\",40000,40001", "SAVE \"S\"", "SAVE \"S\",A", "LOAD \"S\"", "COPY \"A\" TO \"C\"", "NAME \"C\" AS \"D\"",
- "KILL \"D\"", "KILL \"ZZ\"", "NAME \"A\" AS \"S\"", "OPEN \"ZZ\" FOR INPUT AS #1", "CALL SYSTEM", "DSKO$ 0,99", "MAXFILES=3", "OPEN \"A:A\" FOR INPUT AS #1", "FILES \"ZZ\"", "PRINT MKI$(1);CVI(\"AA\")"]
-DEVLINES = ["OPEN \"GRP:\" FOR OUTPUT AS #1:PRINT #1,1:CLOSE #1", "OPEN \"GRP:\" AS #1:PRINT #1,1", "OPEN \"GRP:\" AS #1:INPUT #1,A", "OPEN \"CRT:\" FOR OUTPUT AS #1:PRINT #1,\"A\";:CLOSE",
- "OPEN \"LPT:\" FOR OUTPUT AS #1:PRINT #1,\"A\";1", "OPEN \"CAS:A\" FOR OUTPUT AS #1", "OPEN \"CAS:A\" FOR OUTPUT AS #1:PRINT #1,1", "OPEN \"CAS:A\" FOR OUTPUT AS #1:CLOSE #1", "OPEN \"CAS:A\" FOR OUTPUT AS #1:END",
- "OPEN \"GRP:\" AS #1:PRINT LOF(1)", "OPEN \"GRP:\" AS #1:PRINT LOC(1)", "OPEN \"GRP:\" AS #1:PRINT EOF(1)", "OPEN \"GRP:\" AS #1:PRINT INPUT$(1,#1)", "OPEN \"GRP:\" AS #1:PRINT #1,USING\"##\";1", "OPEN \"GRP:\" AS #1:OPEN \"GRP:\" AS #1",
- "OPEN \"GRP:\" AS #1:FIELD #1,1 AS B$", "OPEN \"GRP:\" AS #1:GET #1", "OPEN \"GRP:\" AS #1:LINE INPUT #1,B$", "OPEN \"GRP:\" AS #1:MAXFILES=2", "OPEN \"GRP:\" AS #1:CLEAR", "OPEN \"GRP:\" AS #1:NEW", "SAVE \"CAS:A\"", "SAVE \"LPT:\"", "SAVE \"CRT:\"",
- "SAVE \"GRP:\"", "BSAVE \"CAS:A\",40000,40001", "CSAVE \"A\"", "OPEN \"CAS:A\" FOR APPEND AS #1", "OPEN \"GRP:\" AS #2", "PRINT #1,1", "CLOSE #1", "CLOSE #1,#2", "OPEN \"NUL:\" AS #1", "LIST ,\"CRT:\""]
+# at most 39 characters: the keyboard buffer holds no more
+DISKLINES = ['FILES', 'FILES"*.BAS"', 'FILES"ZZ"', '?DSKF(0)', '?DSKI$(0,0)', 'DSKO$0,99', 'OPEN"A"FORINPUTAS#1', 'OPEN"N"FOROUTPUTAS#1',
+ 'OPEN"A"FORAPPENDAS#1', 'OPEN"A"AS#1:?1', 'OPEN"A"AS#1LEN=8', 'OPEN"A"AS#1:FIELD#1,1ASB$', 'OPEN"A"AS#1:FIELD#1,1ASB$:GET#1,1', 'OPEN"A"AS#1:GET#1,1',
+ 'OPEN"A"AS#1:PUT#1,1', 'FIELD#1,1ASB$:LSETB$="Z"', 'OPEN"A"FORINPUTAS#1:INPUT#1,B$', 'OPEN"A"FORINPUTAS#1:LINEINPUT#1,B$',
+ 'OPEN"A"FORINPUTAS#1:?INPUT$(2,#1)', 'OPEN"A"FORINPUTAS#1:?EOF(1)', 'OPEN"A"FORINPUTAS#1:?LOF(1)', 'OPEN"A"FORINPUTAS#1:?LOC(1)',
+ 'OPEN"A"AS#1:?LOC(1);LOF(1)', 'OPEN"N"FOROUTPUTAS#1:PRINT#1,1', 'OPEN"N"FOROUTPUTAS#1:?#1,1;:CLOSE', 'OPEN"N"FOROUTPUTAS#1:?#1,USING"#";1',
+ 'OPEN"N"FOROUTPUTAS#1:END', 'OPEN"N"FOROUTPUTAS#1:CLEAR', 'OPEN"N"FOROUTPUTAS#1:NEW', 'OPEN"N"FOROUTPUTAS#1:MAXFILES=2', 'OPEN"A"FORINPUTAS#1:CLOSE#1',
+ 'OPEN"A"FORINPUTAS#1:CLOSE', 'OPEN"A"FORINPUTAS#1:OPEN"A"FORINPUTAS#1', 'OPEN"A"AS#1:?#1,1', 'OPEN"A"FORINPUTAS#1:?#1,1', 'LOAD"A"', 'LOAD"P.BAS"',
+ 'RUN"P.BAS"', 'LOAD"P.BAS",R', 'LOAD"T.BAS"', 'RUN"T.BAS"', 'MERGE"P.BAS"', 'MERGE"A"', 'MERGE"T.BAS"', 'LOAD"ZZ"', 'BLOAD"M.BIN"', 'BLOAD"M.BIN",R',
+ 'BLOAD"M.BIN",S', 'BLOAD"ZZ"', 'BSAVE"X",40000,40001', 'SAVE"S"', 'SAVE"S",A', 'COPY"A"TO"C"', 'COPY"ZZ"TO"C"', 'NAME"A"AS"D"', 'NAME"ZZ"AS"D"', 'KILL"A"',
+ 'KILL"ZZ"', 'KILL"*.*"', 'CALLSYSTEM', 'MAXFILES=3', 'OPEN"A:A"FORINPUTAS#1', 'OPEN"ZZ"FORINPUTAS#1', '?MKI$(1);CVI("AA")', 'CALLFORMAT']
+DEVLINES = ['OPEN"GRP:"AS#1:?#1,1', 'OPEN"GRP:"AS#1:INPUT#1,A', 'OPEN"GRP:"AS#1:LINEINPUT#1,B$', 'OPEN"GRP:"AS#1:?LOF(1)', 'OPEN"GRP:"AS#1:?LOC(1)',
+ 'OPEN"GRP:"AS#1:?EOF(1)', 'OPEN"GRP:"AS#1:?INPUT$(1,#1)', 'OPEN"GRP:"AS#1:?#1,USING"#";1', 'OPEN"GRP:"AS#1:OPEN"GRP:"AS#1', 'OPEN"GRP:"AS#1:FIELD#1,1ASB$',
+ 'OPEN"GRP:"AS#1:GET#1', 'OPEN"GRP:"AS#1:PUT#1', 'OPEN"GRP:"AS#1:MAXFILES=2', 'OPEN"GRP:"AS#1:CLEAR', 'OPEN"GRP:"AS#1:NEW', 'OPEN"GRP:"AS#1:RUN',
+ 'OPEN"GRP:"AS#1:END', 'OPEN"GRP:"AS#1:CLOSE', 'OPEN"GRP:"AS#1:?FPOS(1)', 'OPEN"CRT:"FOROUTPUTAS#1:?#1,"A";:CLOSE', 'OPEN"LPT:"FOROUTPUTAS#1:?#1,"A";1',
+ 'OPEN"CAS:A"FOROUTPUTAS#1', 'OPEN"CAS:A"FOROUTPUTAS#1:?#1,1', 'OPEN"CAS:A"FOROUTPUTAS#1:CLOSE#1', 'OPEN"CAS:A"FOROUTPUTAS#1:END',
+ 'OPEN"CAS:A"FOROUTPUTAS#1:CLEAR', 'OPEN"CAS:A"FOROUTPUTAS#1:?EOF(1)', 'OPEN"CAS:A"FOROUTPUTAS#1:INPUT#1,A', 'OPEN"CAS:A"FOROUTPUTAS#1:GET#1',
+ 'OPEN"CAS:A"FORAPPENDAS#1', 'OPEN"CAS:A"AS#1', 'SAVE"CAS:A"', 'SAVE"LPT:"', 'SAVE"CRT:"', 'SAVE"GRP:"', 'BSAVE"CAS:A",40000,40001', 'CSAVE"A"',
+ 'OPEN"GRP:"AS#2', 'PRINT#1,1', 'CLOSE#1', 'CLOSE#1,#2', 'OPEN"NUL:"AS#1', 'LIST,"CRT:"']
 FILES = {"A": "hello,you\nthere\n", "P.BAS": "10 A=1\n20 PRINT A\n", "M.BIN": bytes([0xFE, 0, 0xC0, 3, 0xC0, 0, 0xC0, 0xC9, 0xC9, 0xC9, 0xC9])}
 PROG = ["10 A=1:B=2", "20 REM", "30 PRINT A", "40 RETURN"]
 
@@ -73,14 +82,16 @@ proc __line {} {
   set ::q {}; set ::on 1
   __put [lindex $::l $::i]; after time WAIT __done }
 proc __done {} { set ::on 0; puts $::f "$::i $::q"; flush $::f; incr ::i; store_back }
-proc store_back {} { reload hookset_start {after time 0.2 __line} }
+proc store_back {} { reload hookset_start {after time 0.2 __again} }
+proc __again {} { FRESH; __line }
 proc __prog {k} { if {$k >= [llength $::p]} { savestate hookset_start; __line; return }; __put [lindex $::p $k]; after time 0.6 "__prog [expr {$k+1}]" }
 after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr a 5 }; __key "DATE"; after time 6 {__prog 0} }
-""".replace("hookset_start", state).replace("WAIT", str(wait)).replace("DATE", "\\r" if disk else ""))
+""".replace("hookset_start", state).replace("WAIT", str(wait)).replace("DATE", "\\r" if disk else "").replace("FRESH", f"diska eject; file copy -force {{{td}/o.dsk}} {{{td}/a.dsk}}; diska {{{td}/a.dsk}}" if disk else ""))
     extra = []
     if disk:
         import msxrun
-        dsk = os.path.join(td, "a.dsk"); open(dsk, "wb").write(msxrun.disk(FILES)); extra = ["-diska", dsk]
+        for n in ("o.dsk", "a.dsk"): open(os.path.join(td, n), "wb").write(msxrun.disk(FILES))
+        extra = ["-diska", os.path.join(td, "a.dsk")]
     try:
         subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, *extra, "-command", "set renderer none", "-command", omsx_repl.RELOAD, "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=150)

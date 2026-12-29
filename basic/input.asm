@@ -316,7 +316,7 @@ inp_redo:
                 ld      hl,(SAVTXT)
                 jp      go_stmt
 ; chan_use -- `#n,` of PRINT, INPUT and LINE INPUT, HL on the `#`: PTRFIL = the file's block, A = its mode, HL behind
-; the comma. RANDOM: 61, or Z and A = 0 for a device that takes it. A bad number 5 or 52, not open 59.
+; the comma, DE = the block. A bad number 5 or 52, not open 59.
 chan_use:
                 call    file_num
                 rst     $08                 ; ERR 2 before the channel is looked at: `PRINT#1` alone, `PRINT#1;A`
@@ -324,8 +324,7 @@ chan_use:
                 call    fch_check
                 push    hl
                 call    fch_use
-                cp      4
-                call    z,rnd_ext
+                ex      de,hl
                 pop     hl
                 ret
                 include "basic/renum.asm"

@@ -112,13 +112,16 @@ MCL_PART        defl    34
 ; writes it, and so do the screens and the printer, as far as they can. Out: A = 0, Z.
 ; Evidence: evidence/fileflow_probe.out, probes/basic/basic_probe_opengrp.py.
 rnd_ext:
-                call    blk_dev
-                jr      c,rnx_ok
                 call    blk_ext
                 jp      nc,gp_bfm
-rnx_ok:
                 xor     a
                 ret
+; exc_tape's EOF: only a file that is read has an end
+ext_eof:
+                ld      a,(hl)
+                dec     a
+                jp      nz,err_illegal
+                jp      ext_eof2
                 ds      $54F7 - $, $00
                 ret
 dfv_close:

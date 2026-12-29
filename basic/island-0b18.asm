@@ -43,6 +43,15 @@ tk_drop:
 tk_next:
                 jp      tk_loop
 
+; --- str_get_key: BC = key -> HL = descriptor [len][ptr] ---------------------
+; Read-only: op=4 (SCALAR_FIND) never inserts, so a read never creates an unset
+; variable. Returns HL -> STR_EMPTY (a len-0 descriptor) on a miss, so the
+; caller always has a printable/copyable value. Clobbers A, B, C, D, E, H, L.
+str_get_key:
+                call    var_find_typed      ; CF and HL = the descriptor, or unset
+                ret     c
+                ld      hl,STR_EMPTY        ; len-0 descriptor (uninitialised = "")
+                ret
                 ds      $0B18 - $          ; the island's start: the addresses the layout was measured on
 
 ; C-BIOS src/main.asm pads `ds $0D01 - $` from the code before it up to its

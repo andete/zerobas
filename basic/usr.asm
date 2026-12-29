@@ -119,6 +119,11 @@ MCL_PART        defl    37
                 ds      $542F - $, $00
 zb_frmqnt:
                 jp      eval_addr
+; zb_error -- ERROR ($406F) for code outside BASIC: the code comes in E (MS-BASIC's), raise_error
+; takes A. Never returns.
+zb_error:
+                ld      a,e
+                jp      raise_error
 ; $5439: the value in DAC, of type VALTYP; out: HL = it as an address. Errors as FRMQNT's. The MSX2's sub-ROM calls it.
 ; Evidence: evidence/mainentry_probe.out (the same on MSX1).
                 ds      $5439 - $, $00

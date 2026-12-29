@@ -42,37 +42,20 @@ file_open:
                 pop     hl
                 push    hl
                 ld      (GRP_HDR),a
-                inc     d
-    IF DEFINED TURBOR_BASIC
-                jr      z,fop_bad           ; no cassette
-    ELSE
-                jr      z,fop_cas
-    ENDIF
-                dec     d
-                xor     a
-                call    ext_call            ; GRP:, CRT:, LPT: or a cartridge's: the mode is set there
+                call    ext_call            ; GRP:, CRT:, LPT:, CAS: or a cartridge's: the mode is set there
                 pop     hl
-                jr      fop_ptr
-fop_bad:
-                jp      pdf_badname
-fop_done:
-                pop     hl
-                ld      (hl),e
-fop_ptr:
                 ld      (PTRFIL),hl
                 pop     hl
 fop_back:
                 ei
                 ret
     IF NOT DEFINED TURBOR_BASIC
+; exc_open's for the tape: E = the mode, HL = the block. The tape is read or written, nothing else.
 fop_cas:
-                dec     d
-                push    de
-                call    H_GEND              ; A = 0, as for the other devices
-                pop     de
                 ld      a,e
                 cp      4
-                jr      nc,fop_bad          ; the tape is read or written
+                jp      nc,pdf_badname
+                push    hl
                 push    de
                 dec     e
                 jr      nz,fop_caso
@@ -87,5 +70,7 @@ fop_caso:
                 call    cas_head
 fop_casx:
                 pop     de
-                jr      fop_done
+                pop     hl
+                ld      (hl),e
+                ret
     ENDIF

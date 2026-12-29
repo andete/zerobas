@@ -106,7 +106,6 @@ ex_lfiles:
 ; Empty program = a $0000 link word at the text base. Clobbers everything.
 ; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
 new_prog:
-                call    fch_close_all
                 call    new_prog_quiet
                 call    hrunc
                 jp      clear_vars
@@ -166,9 +165,6 @@ hook_jp:        jp      (hl)
 arl_getbyte:
                 ld      hl,(PTRFIL)
 arl_file:                                   ; HL = the block
-                call    blk_dev
-                cp      3
-                jp      z,cas_get
 ; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
 ; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
                 ld      a,8
@@ -247,6 +243,12 @@ pnum_fit:
                 include "basic/strjoin.asm"
 CIRCLE_PART     defl    8
                 include "basic/circle.asm"
+exc_write:                                  ; exc_hook's byte: E = the device
+                ld      a,c
+                dec     e
+                jp      m,pch_grp           ; the graphics screen, the byte in C
+                jp      z,CHPUT
+                jp      bios_outdlp         ; the printer: a TAB as spaces, LPTPOS counted, a failure raised
                 ds      $6A0E - $, $00
 ms_namfil:                                  ; $6A0E
                 jp      file_name
@@ -401,8 +403,11 @@ arye_add:
                 jr      arye_lp
 CIRCLE_PART     defl    5
                 include "basic/circle.asm"
+dr_line:                                    ; DRAW's
+                call    H_DOGR
+                jp      gr_c_line
                 ds      $6AFA - $, $00
-                jp      ms_open0            ; $6AFA: file 0 opened for a disk ROM (basic/mschan.inc)
+                jp      ms_open0            ; $6AFA: file 0 opened for a disk ROM (basic/program.asm)
 arye_size:
                 ld      a,(FACTYP)         ; the element's size
                 ld      b,a                 ; HL is behind the last bound: element 0
@@ -558,40 +563,52 @@ MCL_PART        defl    48
 MCL_PART        defl    50
                 include "basic/mcl.asm"
     ENDIF
+; --- usr_setslot: USRTAB[A] = DE -------------------------------------------
+; Clobbers A, HL. (Caller guards the token cursor.)
+;
+; The index add is 8-bit: the index is 0..9 (usr_index clamps it to the
+; digit tokens), so the offset is 0..18, and USRTAB's low byte $9A + 18 = $AC stays
+; inside the page. H is left as USRTAB's own (ev_usr has the same sequence). The
+; assert below fails the build if USRTAB moves to a low byte above $ED.
+    IF (low USRTAB) + 18 > 255
+                db      USRTAB_TOO_CLOSE_TO_A_PAGE_END__8BIT_SLOT_INDEX_WOULD_CARRY
+    ENDIF
+usr_setslot:
+                add     a,a                 ; index * 2 (0..18)
+                ld      hl,USRTAB
+                add     a,l                 ; low byte only -- cannot carry (assert)
+                ld      l,a                 ; HL = slot address
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                ret
                 ds      $6C1C - $, $00
 ms_ptrfil0:                                 ; $6C1C
                 jp      ms_clsall
 
-; fch_mode_class -- file E: HL = its block, A = its mode, CF set when it is on a built-in device (GRP:, CRT:, LPT:,
-; CAS:) and not a disk's or a cartridge's. Not open: ERR 59, trappable. Keeps E and IX. The caller has refused file 0
-; (fch_check). EOF, LOF, LOC, INPUT$, GET and PUT ask it: a built-in device has no size or position, and the disk ROM's
-; hooks must never be asked about one.
+; fch_mode_class -- file E, for EOF, LOF and LOC: HL = its block, A = its mode. Not open: ERR 59, trappable. Keeps DE and IX. The
+; caller has refused file 0 (fch_check).
 ; Evidence: docs/spec-basic-chan-notopen-err59.md; measured on the CF-3300
 ; (a never-opened channel raises 59 and traps).
 fch_mode_class:
                 ld      a,e
-                call    ms_blk              ; HL = the block
+                push    de
+                call    ms_get              ; HL = the block
+                pop     de
                 jp      z,err_notopen_raise ; ERR 59, trappable
-                call    blk_dev             ; CF set = GRP:, CRT:, LPT: or CAS:, not a disk's file
-                ld      a,(hl)              ; A = the mode
                 ret
                 include "basic/nisrc.inc"
-; zb_error -- ERROR ($406F) for code outside BASIC: the code comes in E (MS-BASIC's), raise_error
-; takes A. Never returns.
-zb_error:
-                ld      a,e
-                jp      raise_error
-
-
                 include "basic/strstore.asm"
 CIRCLE_PART     defl    2
                 include "basic/circle.asm"
+ext_write:                                  ; exc_tape's byte
+                ld      a,c
+                jp      cas_wbyte
                 ds      $6CF3 - $, $00
 basicint_6cf3:
                 jp      lh_back
 
                 include "basic/fileopen.inc"
-                include "basic/mschan.inc"
 
 ; --- LINE: disambiguate LINE INPUT (file/console) from graphics LINE ------
 ; Evidence: docs/spec-basic-graphics-g3.md §7, measured §11.1.
@@ -656,8 +673,12 @@ inp_done:
 ; Evidence: evidence/chdir_run.out.
 inp_chan:
                 call    chan_use
-                ret     z
                 dec     a                   ; it must be open for INPUT (1)
+                ret     z
+                cp      4-1
+                ex      de,hl               ; HL = the block, DE = the text
+                call    z,rnd_ext
+                ex      de,hl
                 ret     z
                 jp      err_badfnum_raise
 CIRCLE_PART     defl    7
@@ -687,6 +708,20 @@ sub_first:
                                             ; from the interrupt yet.
                 ret
 
+; exc_open -- OPEN on GRP:, CRT:, LPT: or CAS:, the end of exc_hook (basic/main.asm); here for room
+exc_open:
+                ld      a,d
+                inc     a
+    IF DEFINED TURBOR_BASIC
+                jp      z,pdf_badname       ; no cassette
+    ELSE
+                jp      z,fop_cas
+    ENDIF
+                ld      a,e
+                and     2+4                 ; the screens and the printer: out, or no mode at all
+                jp      z,pdf_badname
+                ld      (hl),e
+                ret
                 ds      $6E41 - $, $00
 ms_bakuback:                                ; $6E41: past MS-BASIC's H.BAKU call (basic/fileitem.asm)
                 jp      din_bk
@@ -815,28 +850,14 @@ fch_check_nz:
                 ld      a,b
                 ret
 
-; fch_do_close_ch -- close the open file A: a tape's or a disk's output is written out. PTRFIL is the block meanwhile
+; fch_do_close_ch -- close file A, if it is open: a tape's or a disk's output is written out. PTRFIL is the block meanwhile
 ; and what it was after that: LOAD and MERGE close the others while they read file 0. A hook or a
 ; tape call clobbers everything incl. IX / IY -- the caller must guard its HL cursor.
 fch_do_close_ch:
                 ld      hl,(PTRFIL)
                 push    hl
                 call    ms_blkptr           ; PTRFIL = HL = the block, A = the mode
-                ld      b,a
-                call    blk_dev
-                jr      nc,fdcc_disk
-                cp      3
-                jr      nz,fdcc_disk        ; GRP:, CRT:, LPT:: H.GEND, in ext_call
-                dec     b
-                call    nz,cas_ascii_finish ; a tape written: Ctrl-Z and the last block
-                call    TAPIOF              ; motor off
-                ld      hl,(PTRFIL)
-fdcc_done:
-                ld      (hl),0              ; closed
-                pop     hl
-                ld      (PTRFIL),hl
-                ret
-fdcc_disk:
+                jr      z,fdcc_done         ; it is not open
                 ; Every disk file is closed through H.NTFL, INPUT too, as MS-BASIC does:
                 ; HL = PTRFIL = the block. The handler (an output file's Ctrl-Z, last
                 ; record and directory entry; a random file's entry) drops its return
@@ -847,7 +868,7 @@ fdcc_disk:
                 push    bc
                 call    blk_ext
                 ld      a,2
-                jp      c,ext_call          ; the cartridge closes it
+                jp      c,ext_call          ; a cartridge or BASIC itself closes it
                 push    hl
                 push    hl
                 call    H_NTFL
@@ -859,7 +880,11 @@ fdcc_clear:
                 ; a channel that reuses the block silently rebinds it.
                 ; Evidence: evidence/flddesc_run.out.
                 pop     hl                  ; the block
-                jr      fdcc_done
+                ld      (hl),0              ; closed
+fdcc_done:
+                pop     hl
+                ld      (PTRFIL),hl
+                ret
 ; fch_close_all -- close every open channel (flushing OUTPUT ones). Used by bare
 ; CLOSE and by MAXFILES (which reinitialises the channel table). Guard HL caller-
 ; side (CALSLT). Clobbers everything.
@@ -871,11 +896,7 @@ fcla_lp:
                 ret     c                   ; PTRFIL stays: a LOAD in ASCII stores a line and reads on
                 push    bc
                 ld      a,b
-                call    ms_blk
-                jr      z,fcla_next         ; not open -> skip
-                ld      a,b
                 call    fch_do_close_ch
-fcla_next:
                 pop     bc
                 inc     b
                 jr      fcla_lp

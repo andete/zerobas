@@ -54,7 +54,7 @@ sl_there:
                 add     hl,de
                 ld      de,(STKTOP)
                 rst     $20
-                jr      nc,sl_full
+                jp      nc,sl_full
                 pop     de
                 ld      (VARTAB),de
                 pop     hl
@@ -97,9 +97,6 @@ prg_changed:
                 call    run_reset
                 ld      hl,(TXTTAB)
                 jp      H_FINE
-sl_full:                                    ; (the links are right again before the error)
-                call    relink
-                jp      out_of_memory
 
 ; prg_cut: the text from DE to the program's end moves down to HL. Keeps HL.
 prg_cut:

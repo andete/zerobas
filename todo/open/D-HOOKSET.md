@@ -11,11 +11,12 @@
       ([`devhook_probe.out`](../../evidence/devhook_probe.out), 49 cases, `make devhook-acceptance`). SCNE is not called at the end of a line.
       Without a file the order is right too: 236 typed lines call the same hooks as the VG-8020, and on an MSX2 as the NMS 8250 but for
       `CALL MEMINI` ([`hooksweep.py`](../../evidence/hooksweep.py); 2026-12-29).
-      Left, all of it around files (`hooksweep.py --devices`, 34 lines, 13 differ; `--disk`, 40 lines, 24 differ; the originals agree with each other):
-      - main ROM: SETF when a statement names its file (`PRINT #1,`), and GETP before it for a drive's file; GETP before NTFL when a file is
-        closed; GETP, SETF, and DSKC behind MAIN for each line of a LOAD or MERGE in ASCII; GEND for each character written to the tape and at its
-        close; CLEAR and NEW close the files after CLEA and LOPD, ours before; BLOAD and BSAVE of a drive's file pass NULO, FINP, GETP and NTFL.
-      - disk ROM: PARD and NODE for the names of KILL, NAME, COPY and FILES (POSD for a `*`); PHYD for DSKI$ and DSKO$; CRDO and FINP at the end of FILES.
+      Around files (`hooksweep.py`; the originals agree with each other) main is done: `--devices` 43 lines, all as on the VG-8020 but `?EOF(1)` of a
+      tape file open for output (the original waits for the tape there, ours says Illegal function call). `--disk`, 65 lines, 42 as on the CF-3300.
+      What is left of those is the disk ROM's:
+      - PARD and NODE for the names of KILL, NAME, COPY and FILES (POSD for a `*`); PHYD for DSKI$ and DSKO$; CRDO and FINP at the end of FILES.
+      - BLOAD, BSAVE and SAVE in tokens: NULO, FINP, GETP and NTFL. FIELD, LOF and LOC: GETP again.
+      - `BSAVE"CAS:A",a,b` on a turbo R reads its two numbers before the error, ours after the name; and the drives' FIELD on a file on GRP: likewise.
         The disk ROM is full: what does not fit goes to Joost first.
       The characters the line editor echoes go past OUTD and ISFL on ours, and SCNE is not called at the end of a line.
       Then: record the originals' lists and let GitHub check ours against them; the FS-A1WSX and the FS-A1GT are not compared yet.

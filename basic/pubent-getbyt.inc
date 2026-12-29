@@ -20,7 +20,7 @@ ms_close_a:
                 push    de
                 push    hl
                 call    H_NTFL              ; a disk ROM drops this frame and returns to msc0_back
-; (ms_close_a belongs with basic/mschan.inc; it sits here for room.)
+; (ms_close_a sits here for room.)
 
 ; GETBYT ($521C), MS-BASIC's "evaluate a byte" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the text; out: A = E = the value 0..255, HL past the expression, Z at the statement's end (CHRGTR's flags for

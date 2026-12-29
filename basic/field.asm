@@ -128,16 +128,13 @@ gp_common:
                 call    fch_check
                 ; the file must be open RANDOM: not open is 59, open but not RANDOM 61, a built-in device's 58.
                 push    hl                  ; the text at `,r` or the statement's end
-                call    fch_mode_class      ; HL = the block, A = the mode; CF = a device
+                call    fch_use             ; PTRFIL = HL = the block, A = the mode
                 ld      c,a
                 call    blk_ext
                 jp      c,gp_ext
-                call    blk_dev
-                jr      c,gp_dev            ; a tape
                 ld      a,c
                 cp      4
                 jr      nz,gp_bfm           ; a disk channel must be RANDOM -> ERR 61
-                ld      (PTRFIL),hl
                 pop     de
                 pop     af
                 ld      bc,gp_back

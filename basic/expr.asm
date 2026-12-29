@@ -256,8 +256,8 @@ cls_rel:                                    ; [cl_after][op_rel2][the word that 
 fch_use:
                 ld      a,e
                 call    ms_blkptr
-                ret     nz
-                jp      err_notopen_raise
+                jp      z,err_notopen_raise
+                jp      H_SETF              ; A = the mode, HL = the block
 ; blk_dev -- the device of the file whose block is at HL (+4): A = 0 GRP:, 1 CRT:, 2 LPT:, 3 CAS:, with CF set;
 ; anything else is a disk's (4 .. 12) or a cartridge's ($48 on) and CF is clear. The rest is kept.
 blk_dev:
@@ -521,13 +521,6 @@ ec_evh:
                 ; $4C5F: `=` and then an expression, for a disk ROM's LSET and RSET.
 KEY_PART        defl    2
                 include "basic/key.asm"
-; exc_open -- OPEN on GRP:, CRT: or LPT:, the end of exc_hook (basic/main.asm); here for room
-exc_open:
-                ld      a,e
-                and     2+4                 ; the screens and the printer: out, or no mode at all
-                jp      z,pdf_badname
-                ld      (hl),e
-                ret
 ; trace_line is described where it is used: basic/program.asm.
 trace_line:
                 push    hl                  ; guard the token cursor
@@ -885,8 +878,7 @@ fn_eof:                                     ; EOF(n): -1 at end of the input fil
                 ; INPUT answers EOF on the CF-3300 (0, 0, then -1 after the last line).
                 ; Evidence: evidence/eofcas_run.out.
                 ld      c,4
-                call    ext_fn              ; a cartridge's file answers itself, and so may a screen's or the printer's
-                jr      c,eof_dev
+                call    ext_fn              ; a cartridge's file answers itself, and so do the screens, the printer and the tape
                 ; A disk channel answers EOF only when it is open FOR INPUT:
                 ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
                 ; A = the mode, INPUT = 1. INPUT$'s own 61
@@ -918,7 +910,6 @@ fn_lof:                                     ; LOF(n): length of open input file 
 ev_ff_field:                                ; C = the din_len's op (6 LOF, 8 LOC)
                 call    fch_mode_class      ; device/cassette channels have no length
                 call    ext_fn
-                jp      c,err_illegal       ; a tape: ERR 5, as fn_eof above
                 ld      (FAC+2),de          ; DAC+2 = the file number (fch_check's), VALTYP 2:
                 call    set_factyp2         ; MS-BASIC's shape, where a disk ROM's handler reads
                                             ; it (the NMS 1200's, through CONINT at $521F)
@@ -954,16 +945,18 @@ varptr_chan:
                 ex      de,hl
                 pop     hl
                 ret
-eof_dev:                                    ; A = the mode, HL = the block, not a disk's
-                ; Only a tape open FOR INPUT has an end: its next byte is read and given back.
-                dec     a
-                jp      nz,err_illegal
-                call    blk_dev
-                cp      3
-                jp      nz,err_illegal
-                call    cas_get
-                call    nc,cas_hold
-                jr      eof_answer
+; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
+exc_tape:
+                ld      a,b
+                cp      8
+                jp      z,cas_get           ; the next byte
+                cp      6
+                jp      z,ext_write
+                cp      14
+                jp      z,ext_eof
+                cp      2
+                jp      z,ext_close
+                jp      err_illegal         ; LOC, LOF, FPOS
 ; --- MKI$ MKS$ MKD$ CVI CVS CVD: the disk ROM's work, through a hook each -----------------------
 ; The hook gets the argument as it is, of any type, as on the references: VALTYP, and at DAC+2 the integer or the string's descriptor, or
 ; the float in DAC. The disk ROM looks at the type and the length.

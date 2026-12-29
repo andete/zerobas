@@ -232,6 +232,9 @@ MCL_PART        defl    39
 MCL_PART        defl    45
                 include "basic/mcl.asm"
     ENDIF
+sl_full:                                    ; a line does not fit (basic/linestore.asm; the links are right again before the error)
+                call    relink
+                jp      out_of_memory
                 ds      $46FF - $, $00
 ms_uhl_ent:                                 ; $46FF
                 jp      uhl_sng             ; (basic/float-arith.asm)
@@ -333,59 +336,41 @@ deftbl_lookup:
 ; (docs/spec-basic-arrays-slice4c-string-scalar-unification.md §3c).
 ; The type is part of the name, so `A` and `A$` are independent.
 
-; --- str_get_key: BC = key -> HL = descriptor [len][ptr] ---------------------
-; Read-only: op=4 (SCALAR_FIND) never inserts, so a read never creates an unset
-; variable. Returns HL -> STR_EMPTY (a len-0 descriptor) on a miss, so the
-; caller always has a printable/copyable value. Clobbers A, B, C, D, E, H, L.
-str_get_key:
-                call    var_find_typed      ; CF and HL = the descriptor, or unset
-                ret     c
-                ld      hl,STR_EMPTY        ; len-0 descriptor (uninitialised = "")
-                ret
-
 ; --- clear_vars: empty the numeric AND string tables (called at INIT / RUN) --
 ; Resets the control-flow frames, event traps, DEFtbl, RND state and string heap.
 ; The variables go too: it ends in vars_reset.
 ; Clobbers A, BC, HL.
 clear_vars:
+                call    clear_1
+clear_end:                                  ; no FOR and no GOSUB, no variables
+                call    ctl_reset
+                call    vars_reset
+                call    hstke
+                jp      H_FINP
+clear_1:                                    ; what goes before the layout can change: the files are closed where they are
                 call    H_CLEA
-clear_vars_2:                               ; MAXFILES: without H.CLEA
-                ; Disarm the event traps too: an armed ON INTERVAL trap does not
-                ; fire after CLEAR on the VG-8020. trap_init already runs on cold boot and RUN, so this adds NEW
-                ; and CLEAR and is idempotent on the others.
+                call    clear_2
+                jp      fch_close_all
+clear_2:                                    ; MAXFILES has closed the files by then, and does not call H.CLEA
+                ; An armed ON INTERVAL trap does not fire after CLEAR.
                 ; Evidence: evidence/clrarm_probe.py@75c35e018.
                 call    trap_init
-                ; Evidence: docs/spec-basic-direct-ctrl.md §4.
-                ; Empty the FOR and GOSUB frame stacks. There are exactly four
-                ; call sites (cold boot in interp.asm init, RUN, NEW, CLEAR) and
-                ; the VG-8020 resets on all four: a live direct-mode FOR frame
-                ; does not survive NEW or CLEAR but does survive the end of the
-                ; typed line. One call empties the whole pool from STKTOP
-                ; down, which CLEAR has moved before it comes here
-                ; (docs/control-stack.md §1).
-                call    ctl_reset           ; HL = 0
-                ; CLEAR in direct mode, then CONT, is `Can't CONTINUE` on the
-                ; VG-8020 and the CF-3300. Every caller ends the CONT resume
-                ; point, so it is dropped here once (NEW keeps its own store
-                ; because LOAD reaches new_prog without passing through here).
+                ; CLEAR in direct mode, then CONT, is `Can't CONTINUE`.
+                ld      hl,0
                 ld      (OLDTXT),hl
-                ld      hl,DEFTBL           ; reset every letter's default type
-                ld      b,26                ; to DOUBLE (8) -- DEFINT/SNG/DBL/STR are
+                ld      hl,DEFTBL           ; every letter's type is double (8) again; the program's DEFINT and
+                ld      b,26                ; the others run after this
                 call    H_LOPD
-                ld      a,8                 ; re-established by re-running their statements
-cv_deftbl:                                  ; (RUN clears here first, then the program's
-                ld      (hl),a              ;  DEF lines run); consulted by var_name_key
-                inc     hl                  ;  at every variable reference
+                ld      a,8
+cv_deftbl:
+                ld      (hl),a
+                inc     hl
                 djnz    cv_deftbl
                 ld      hl,RND_S0_PACKED    ; RND begins again
                 ld      de,RND_SEED
                 ld      bc,7
                 ldir
-                ; ERR and ERL stay: NEW, CLEAR and RUN leave them as the references do.
-                ; At the start VARTAB is not set yet; new_prog sets it and comes back to vars_reset.
-                call    vars_reset
-                call    hstke
-                jp      H_FINP
+                ret                         ; ERR and ERL stay, as on the references
 
 ; --- RND_S0_PACKED: the RND power-on/reset seed -------------------------------
 ; (recovered black-box from the VG-8020, §15.1.)

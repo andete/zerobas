@@ -32,6 +32,12 @@ cl_red_op:
 cro_set:
                 ld      (DORES),a
                 jp      cl_red_num
+; exc_tape's CLOSE
+ext_close:
+                ld      a,(hl)
+                dec     a
+                call    nz,cas_ascii_finish ; a file that was written: Ctrl-Z and the last block
+                jp      TAPIOF              ; motor off
                 ds      $579C - $, $00
 coord_first:
                 dec     hl

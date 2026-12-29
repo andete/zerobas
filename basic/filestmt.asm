@@ -88,9 +88,7 @@ cls_next:
                 push    hl
                 jr      z,cls_done          ; CLOSE #0 does nothing
                 call    fch_check_nz
-                call    ms_blk
-                ld      a,b
-                call    nz,fch_do_close_ch
+                call    fch_do_close_ch
 cls_done:
                 pop     hl
                 call    skip_comma
@@ -119,7 +117,10 @@ ex_maxfiles:
                 pop     de
                 ld      a,e
                 call    maxf_set
-                jp      clr_wipe
+                push    hl
+                call    clear_2
+                pop     hl
+                jp      clr_restart
 
 ; SAVE name [,A]. Without `,A` a disk gets the program as it is in memory; everything else gets the text.
 ex_save:
@@ -211,6 +212,8 @@ lod_badmode:
 lod_lines:
                 pop     af
                 call    nz,new_prog
+                ld      e,0
+                call    fch_use
                 call    curlin_direct
 repl_file:
                 jp      repl_quiet          ; the prompt reads the lines
@@ -241,6 +244,7 @@ fc0_mark:
 ; file_line -- a line of the text in file 0 into LINEBUF, and into the program. A line that is too long goes on as another one. At the end
 ; the file is closed, and FILNAM's first byte says whether the program runs.
 file_line:
+                call    H_DSKC
                 ld      hl,LINEBUF
 fll_byte:
                 push    hl
@@ -275,7 +279,7 @@ fll_end:
 fll_close:
                 xor     a
                 call    fch_do_close_ch
-                call    out_scr             ; no file is in use any more
+                call    scr_plain           ; no file is in use any more
                 ld      a,(FILNAM)
                 or      a
                 jp      nz,run_prog
@@ -293,7 +297,6 @@ fll_direct:
                 call    dl_crunch
                 ld      hl,TOKBUF-1
                 ld      (SAVTXT),hl
-                xor     a
-                call    fch_do_close_ch
-                ld      a,57                ; Direct statement in file
+                call    H_DIRD
+                ld      a,57                ; Direct statement in file. The prompt closes the file
                 jp      raise_error

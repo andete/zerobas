@@ -84,7 +84,9 @@ sid_filef:
                 push    hl                  ; guard the eval cursor
                 ; Mode 1 reads, a disk's file or a tape's; RANDOM is ERR 61; every other mode is ERR 55.
                 ; Evidence: evidence/casfch_probe.py.
-                call    fch_mode_class      ; A = the mode, HL = the block; ERR 59 if not open
+                ld      hl,(PTRFIL)
+                push    hl
+                call    fch_use             ; A = the mode, HL = the block; ERR 59 if not open
                 cp      1
                 jr      z,sid_ok
                 cp      4
@@ -94,15 +96,12 @@ sid_ok:
                 ; PTRFIL names this file while it is read and what it named before after that: the INPUT$ of a
                 ; PRINT#1,INPUT$(1,#2) leaves the PRINT# in file 1.
                 ; Evidence: evidence/filecells_probe.out.
+                pop     hl                  ; the PTRFIL before
                 pop     de                  ; the cursor
                 pop     bc                  ; B = n
-                push    hl
-                ld      hl,(PTRFIL)
-                ex      (sp),hl             ; [the PTRFIL before]
+                push    hl                  ; [the PTRFIL before]
                 push    de                  ; [the cursor]
-                push    bc
-                ld      (PTRFIL),hl
-                pop     af
+                ld      a,b
 sid_read:                                   ; A = n; [PTRFIL] [the cursor]
                 ; A count of 0 is ERR 5 on the CF-3300 and VG-8020 (`INPUT$(0)`, and
                 ; `INPUT$(0,#1)` on an open channel). Raised here, at the read,
@@ -133,6 +132,7 @@ sidr_lp:
                 djnz    sidr_lp
                 pop     hl                  ; the cursor
                 ex      (sp),hl
+                call    H_RSLF
                 ld      (PTRFIL),hl
                 jp      sfi_done            ; pop the cursor, then str_is
 ; print_strval (emit the descriptor at STRPTR via CHPUT) is in the low region

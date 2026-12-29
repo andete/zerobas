@@ -25,7 +25,6 @@
 #                    flag), so the load is the caller's first sight of (ptr).
 
 parse_lineno     POINTER  returns HL = the line's body, A undefined; the load looks for a digit left behind the number (2026-12-23)
-blk_dev          CLOBBER  returns the device in A; HL stays the file's block, and the load reads its mode
 nf_digit         POINTER  keeps HL = the packed byte and returns A = one digit of it; the load reads the byte again for the other digit
 str_resolve      POINTER  returns HL = the held string's descriptor address, A untouched; the load reads its length (2026-12-22)
 

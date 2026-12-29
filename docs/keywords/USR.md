@@ -92,7 +92,7 @@ None known.
 ## In zerobas
 
 [basic/usr.asm](../../basic/usr.asm): `ex_def` reads `DEF USR` (and hands
-`DEF FN` to [`FN`](FN.md)'s code), `usr_setslot` ([basic/nisrc.inc](../../basic/nisrc.inc)) stores the address,
+`DEF FN` to [`FN`](FN.md)'s code), `usr_setslot` ([basic/files.asm](../../basic/files.asm)) stores the address,
 `ev_usr` parses a call and performs it.
 
 The tests are `make kwsweep unit-test usrdef-acceptance catusr-acceptance usrstr-acceptance missing-acceptance`.

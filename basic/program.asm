@@ -121,8 +121,7 @@ dl_crunch:
 ; run_reset: what RUN does before the first line, and before RUN <lineno> looks for its line.
 run_reset:
                 ; RUN closes every open file first, as CLEAR, NEW, LOAD, DELETE, END and a typed line do;
-                ; RENUM does not (evidence/devcart_probe.py).
-                call    fch_close_all
+                ; RENUM does not (evidence/devcart_probe.py). clear_vars closes them.
                 call    clear_vars
                 xor     a
                 ld      (ONEFLG),a          ; not inside a handler at RUN start
@@ -901,9 +900,21 @@ mot_go:
 MCL_PART        defl    7
                 include "basic/mcl.asm"
     ENDIF
-dr_line:                                    ; DRAW's
-                call    H_DOGR
-                jp      gr_c_line
+; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
+ni_take:
+                push    hl
+                push    bc
+                call    arl_getbyte
+                pop     bc
+                pop     hl
+                ret
+ext_eof2:                                   ; its next byte is read and given back
+                call    cas_get
+                call    nc,cas_hold
+                sbc     a,a
+                ld      d,a
+                ld      e,a
+                jp      zf_int              ; DAC = 0 or -1
                 ds      $7D2F - $, $00
     IF DEFINED MSX2_BASIC
                 dw      startup_screen      ; $7D2F

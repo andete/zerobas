@@ -308,22 +308,23 @@ mem_set:
                 include "basic/errtext.asm"
 
 
-; exc_hook -- ext_call's (basic/extdev.asm) for a file on GRP:, CRT: or LPT:
+; exc_hook -- ext_call's (basic/extdev.asm) for a file on GRP:, CRT:, LPT: or CAS:
 exc_hook:
                 call    H_GEND
                 or      a
                 jp      z,exc_open
                 cp      4
-                ret     c                   ; CLOSE
                 jp      z,gp_dev            ; GET and PUT: 58
-                cp      6
-                jp      nz,err_illegal
+                ld      b,a
                 call    blk_dev
-                dec     a
-                ld      a,c
-                jp      m,pch_grp           ; the graphics screen, the byte in C
-                jp      z,CHPUT
-                jp      bios_outdlp         ; the printer: a TAB as spaces, LPTPOS counted, a failure raised
+                cp      3
+                jp      z,exc_tape
+                ld      e,a
+                ld      a,b
+                cp      6
+                ret     c                   ; CLOSE
+                jp      nz,err_illegal
+                jp      exc_write
 
 ; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------
 ; Reached from ev_optab; dsk_core is in the
