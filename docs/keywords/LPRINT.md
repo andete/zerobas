@@ -30,6 +30,8 @@ Items and separators are `PRINT`'s: `;`, `,`, `TAB(n)`, `SPC(n)`.
   sign and a trailing space. `LPRINT 5` sends ` 5 `, `LPRINT -5` sends `-5 `.
 - **`;` joins, `,` moves to the next 14-column zone**, counted from the
   printer head's own column: `LPRINT "A","B"` sends `A`, 13 spaces, `B`.
+  The width of the screen does not matter: a new line starts only from
+  column 238 on.
 - **`TAB(n)` pads to column n and `SPC(n)` sends n spaces.** `TAB` counts
   from the printer head's column too, as `,` does.
 - **`LPRINT USING` formats exactly like `PRINT USING`**: `LPRINT USING"##";5`

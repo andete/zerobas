@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+# CLEAN-ROOM: programs of our own go in, what they print comes out (probes/lib/basrun.py); nothing of a ROM is read.
+"""BASIC programs with the originals' printed answers on record: ours has to print the same.
+
+    python3 probes/basic/answers.py --check [NAME...]      ours against the record
+    python3 probes/basic/answers.py --record NAME...       run the originals and write probes/basic/answers/NAME.out
+
+A program is probes/basic/answers/NAME.bas and prints with LPRINT. It is recorded only when all six originals print the same."""
+import concurrent.futures
+import glob
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
+import basrun  # noqa: E402
+
+DIR = os.path.join(HERE, "answers")
+OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK"]
+
+
+def run(name, machines):
+    text = open(os.path.join(DIR, name + ".bas")).read().replace("\n", "\r\n")
+    got = basrun.run(text, machines, limit=60)
+    return {m: a.error or "\n".join(line.rstrip() for line in a.printer).rstrip() + "\n" for m, a in got.items()}
+
+
+def main(argv):
+    record = argv[:1] == ["--record"]
+    names = argv[1:] or sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DIR, "*.bas")))
+    bad = 0
+    with concurrent.futures.ThreadPoolExecutor(2 if record else 4) as ex:
+        for name, got in zip(names, ex.map(lambda n: run(n, basrun.REFS if record else OURS), names)):
+            path = os.path.join(DIR, name + ".out")
+            if record:
+                if len(set(got.values())) > 1:
+                    bad += 1
+                    print(f"{name}: the originals differ, not recorded")
+                    print("\n".join(f"  {m}: {t[:300]!r}" for m, t in got.items()))
+                else:
+                    open(path, "w").write(next(iter(got.values())))
+                    print(f"{name}: recorded")
+                continue
+            want = open(path).read().split("\n")
+            for m, t in got.items():
+                t = t.split("\n")
+                wrong = [(i, w, g) for i, (w, g) in enumerate(zip(want + [""] * len(t), t + [""] * len(want)), 1) if w != g]
+                bad += bool(wrong)
+                for i, w, g in wrong[:5]:
+                    print(f"{name} on {m}, line {i}: {g!r}, the originals {w!r}")
+    if not record:
+        print(f"{len(names) * len(OURS) - bad} of {len(names) * len(OURS)} runs as the originals")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

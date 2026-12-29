@@ -38,6 +38,9 @@ same statement for the printer.
   next zone does not fit on the line, `,` starts a new line instead: at
   `WIDTH 40`, `PRINT "A","B","C"` puts `C` at the start of the next line,
   because the third zone would run from column 28 to 41.
+- **`TAB`, `,` and the place for a number count from `POS(0)`**, BASIC's own column. `CLS` does not reset it: after
+  `PRINT "ABCDE";:CLS`, `TAB(3)` prints nothing.
+- **In a file (`PRINT#`) the column is always 0**: a `,` writes 14 blanks and `TAB(n)` n blanks, and neither starts a new line.
 - **A number that does not fit moves whole to the next line.** If the sign
   and digits would run past the end of the line, the line is ended first; a
   string, by contrast, wraps character by character.

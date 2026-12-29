@@ -621,8 +621,7 @@ nx_real:
                 push    de
                 cp      8
                 jr      z,nx_put
-                call    sng_round           ; a single: compared as it is stored
-                ld      hl,DAC
+                ld      hl,DAC              ; a single: the digits past the sixth are cut off, not rounded, as on the originals
                 call    dbl_tail
 nx_put:
                 pop     de

@@ -2727,6 +2727,10 @@ spritereg-acceptance: machines
 basicrows-acceptance: machines
 	python3 -u evidence/basicrows_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 
+# --- answers-acceptance: whole BASIC programs whose printed answers have to be the six originals'.
+answers-acceptance: machines
+	python3 -u probes/basic/answers.py --check
+
 # --- filename-, saveerr-, blankname-, dos2names-, dskierr-, seqpos-, diskspeed-acceptance: what a file's name becomes, SAVE that fails (the file is closed again), a name that
 # starts with a blank, names under the MSX-DOS 2 kernel, DSKI$ / DSKO$ on a protected, a damaged and no disk, and where the
 # disk calls go when the FCB names a record at or past the file's end (and what a record never written holds), and how long Disk BASIC's statements take, against the references' recorded answers.

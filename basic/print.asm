@@ -203,68 +203,45 @@ print_strval_rel:
                 jp      str_release_top
 
 ; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
-; MSX PRINT comma zones are 14 characters (public language reference). Reads the
-; current column from the active sink (sink_col). Clobbers A, B, C.
-; Measured on the VG-8020 (docs/cursor-vg8020-characterization.md §5): it wraps to a
-; new line rather than advancing when the next zone would not fit entirely -- the
-; rule is `next_zone + 14 <= width`, not `next_zone < width`. Confirmed at WIDTH 28
-; (advances) vs 27 (wraps). A three-item row cannot tell the candidate rules apart
-; (zone 3 starts at 28 and 28+14 exceeds every legal SCREEN 0 width); the two-item
-; row settles it.
+; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
+; no limit, whatever the width. Clobbers A, B, C.
+; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
 print_comma_zone:
-                call    sink_col            ; A = the active sink's 0-based column
-                ld      c,a                 ; C = current column (for the fit test
+                call    sink_col            ; A = the sink's column, B = its limit
+                jr      nc,pcz_mod          ; a file
+                cp      b
+                jp      nc,print_crlf
 pcz_mod:
-                cp      14
-                jr      c,pcz_have
                 sub     14
-                jr      pcz_mod
-pcz_have:
-                ld      b,a                 ; column within the zone (0..13)
-                ld      a,14
-                sub     b                   ; spaces to the next zone (1..14)
+                jr      nc,pcz_mod
+                neg                         ; spaces to the next zone (1..14)
                 ld      b,a
-                add     a,c                 ; A = the NEXT zone's absolute column
-                add     a,14                ; ... and the column just past that zone
-                ld      c,a
-                ld      a,(LINLEN)
-                cp      c                   ; width < zone end -> the zone does not fit
-                jp      c,print_crlf        ; -> newline instead of padding
 pcz_pad:
                 ld      a,' '
                 rst     $18                 ; screen, printer or file; preserves BC
                 djnz    pcz_pad
                 ret
 
-; --- sink_col: A = the 0-based column of the sink PRINT is writing to --------
-; Shared by the comma zones and TAB. Clobbers A and F only.
+; --- sink_col: A = the 0-based column of the sink PRINT is writing to; CF set: B = the column from which a comma starts a new line, CF clear: a file ---
+; Shared by the comma zones and TAB. Clobbers A, B and F only.
+; A file's column is the byte at +8 of its block. No original writes it for a disk's file or CRT:, LPT:, GRP:, so it holds what was in memory there;
+; ours is 0. A cartridge's device keeps its own there.
 sink_col:
-                ; The column is the active sink's, not the screen cursor's: printing
-                ; to the printer moves neither CSRX nor LINLEN, and `LPRINT"A","B"`
-                ; pads 13 spaces on both references (the printer head is at 1).
                 ld      a,(PRTFLG)
                 or      a
-                jr      nz,pcz_lpt
+                ld      a,(LPTPOS)          ; already 0-based
+                ld      b,238
+                scf
+                ret     nz
                 push    hl
                 ld      hl,(PTRFIL)
                 ld      a,h
                 or      l
-                jr      z,pcz_pop
+                jr      z,pcz_scr
                 call    blk_dev
-                jr      nc,pcz_file
-                ; On a GRP: or CRT: file the column stays 0, wherever the cursor is, as on the VG-8020 (other references differ:
-                ; evidence/devtab_probe.out).
-                cp      2
+                cp      (16 + 1) * 4 + 4
                 ld      a,0
                 jr      c,pcz_ret
-                jr      nz,pcz_pop          ; CAS:
-                pop     hl
-pcz_lpt:
-                ld      a,(LPTPOS)          ; already 0-based
-                ret
-pcz_file:                                   ; a disk's file keeps CSRX; a cartridge's has its own column, +8
-                cp      (16 + 1) * 4 + 4
-                jr      c,pcz_pop
                 ld      a,8
                 add     a,l
                 ld      l,a
@@ -274,9 +251,12 @@ pcz_nc:
                 ld      a,(hl)
 pcz_ret:
                 pop     hl
+                or      a
                 ret
-pcz_pop:
+pcz_scr:
                 pop     hl
-                ld      a,(CSRX)
-                dec     a                   ; 0-based column
+                ld      a,(CLMLST)
+                ld      b,a
+                scf
+                ld      a,(TTYPOS)          ; BASIC's own column: CLS leaves it alone
                 ret

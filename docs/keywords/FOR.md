@@ -35,7 +35,8 @@ FOR <variable>=<start> TO <limit> [STEP <step>]
 - **A loop over a single or double variable is real decimal arithmetic.**
   Fractional starts and steps work, and so do values beyond the integer range:
   `FOR A=0 TO 1 STEP .25` runs 0, .25, .5, .75, 1; `FOR A=56700 TO 56702` and
-  `FOR A=-40000 TO -39999` count as written.
+  `FOR A=-40000 TO -39999` count as written. In a single variable `NEXT` cuts the digits past the sixth off, it does not
+  round them: `FOR A!=1000 TO 1002 STEP .666666` runs 1000, 1000.66, 1001.32, 1001.98.
 - **A loop over an integer (`%`) variable is integer arithmetic.** The start,
   the limit and the step are cut towards zero at the `FOR` (`FOR A%=1.7 TO 3`
   starts at 1, `-1.6` is -1) — so `FOR A%=1 TO 3 STEP .5` has a step of 0 and never ends. A start, limit or step outside

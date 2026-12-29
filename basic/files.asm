@@ -216,7 +216,7 @@ srt_keep:
 ; A PRINT number item that does not fit the rest of the screen line goes to the
 ; next one whole (measured on the VG-8020 and CF-3300). Only the space behind it may
 ; wrap alone. The test: the text past
-; LINLEN from the cursor column -> CR LF first. Never at column 1 (a number longer
+; LINLEN from BASIC's column (TTYPOS, which CLS leaves alone) -> CR LF first. Never at column 1 (a number longer
 ; than the line just wraps), and the screen only (no printer, no file).
 ; in: HL = the number's text, 0 at its end. Kept.
 pnum_fit:
@@ -229,8 +229,8 @@ pnum_fit:
                 ret     nz                  ; a file or the printer: not here
                 call    text_len
                 ld      b,a
-                ld      a,(CSRX)
-                dec     a                   ; columns already used
+                ld      a,(TTYPOS)          ; columns already used
+                or      a
                 ret     z                   ; column 1: never a new line
                 add     a,b
                 ld      c,a
