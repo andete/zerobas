@@ -82,11 +82,11 @@ outdo:
     ENDIF
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    11
-                include "basic/mcl.asm"
-MCL_PART        defl    1
-                include "basic/mcl.asm"
-    ELSE
 CIRCLE_PART     defl    10
                 include "basic/circle.asm"
+    ELSE
+MCL_PART        defl    19
+                include "basic/mcl.asm"
+MCL_PART        defl    26
+                include "basic/mcl.asm"
     ENDIF

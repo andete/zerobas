@@ -236,20 +236,27 @@ gr_c_to:
     IF CIRCLE_PART = 7
 gr_c_place:                                 ; A = 1: a line from the centre
                 push    af
+                ld      a,(ASPECT+1)
+                or      a
+                jr      nz,gr_c_offset      ; 256: neither is made shorter
                 ld      a,(CSCLXY)
                 or      a
-                call    z,gr_c_scale
+                jr      z,gr_c_flat
                 push    de
                 ld      d,b
                 ld      e,c
-                ld      a,(CSCLXY)
-                or      a
-                call    nz,gr_c_scale
+                call    gr_c_scale
+                ld      b,d
+                ld      c,e
+                pop     de
+                jr      gr_c_offset
+gr_c_flat:
+                call    gr_c_scale
+gr_c_offset:
                 ld      hl,(GRPACX)
-                add     hl,de
+                add     hl,bc
                 ld      b,h
                 ld      c,l
-                pop     de
                 ld      hl,(GRPACY)
                 add     hl,de
                 ex      de,hl
@@ -288,11 +295,8 @@ gr_cl_low:
     ENDIF
 
     IF CIRCLE_PART = 8
-; DE := DE * ASPECT / 256, rounded, with its sign. Keeps BC. Clobbers AF, HL.
+; DE := DE * ASPECT / 256, ASPECT under 256, rounded, with its sign. Keeps BC. Clobbers AF, HL.
 gr_c_scale:
-                ld      a,(ASPECT+1)
-                or      a
-                ret     nz                  ; 256
                 bit     7,d
                 jr      z,gr_c_mag
                 call    neg_de

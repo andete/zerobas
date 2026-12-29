@@ -2445,7 +2445,7 @@ evidence/cassayprog_probe.out	6a78195dfa62				unknown
 evidence/castrace_lead.py	fbeed94545fe				n/a	
 evidence/castype_after.out	734d39f39c71				unknown	
 evidence/caswbrk_diag4.out	c6b706b4bc5a				unknown	
-evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/interp.asm
+evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/files.asm
 evidence/caswbrk_knives.py	c6b706b4bc5a				n/a	
 evidence/catalias_design.md	51c771cb7160				n/a	
 evidence/catalias_probe.py	161963cd0440				n/a	
@@ -2500,8 +2500,8 @@ evidence/circmiss_siblings.out	e23e350d058c				unknown
 evidence/circneg_run.out	5ada94a36006				unknown	
 evidence/circovf_asmsim.py	d4042404c250				n/a	
 evidence/circovf_calib.py	d4042404c250				n/a	
-evidence/circsum_probe.out		evidence/circsum_probe.py	--record		stated	file
-evidence/circsum_probe.py					n/a	
+evidence/circsum_probe.out	6160811ab821	evidence/circsum_probe.py	--record		stated	file
+evidence/circsum_probe.py	6160811ab821				n/a	
 evidence/circtc_gates.out	11a1722fb256				unknown	
 evidence/citepath_gates.out	11a1722fb256	tools/run_gates.py			stated	file
 evidence/claim_ix_probe.py	1847a8949e86				n/a	
@@ -4497,7 +4497,7 @@ evidence/strscrbuf_fremem.out	870a60049367				unknown
 evidence/strscrbuf_knife.out	870a60049367	evidence/strscrbuf_knife.py			inferred	name
 evidence/strscrbuf_knife.py	870a60049367				n/a	
 evidence/strspace_probe.py	6b4059f6800d				n/a	
-evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/interp.asm
+evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/files.asm
 evidence/strtemp_p2.out	92ad8fb07878				unknown	
 evidence/strtemp_pol.out	9caa9383ed81				unknown	
 evidence/strtemp_probe.py	e4dc715e3796				n/a	
