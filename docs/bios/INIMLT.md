@@ -19,7 +19,7 @@ as they are; [CLRSPR](CLRSPR.md) clears those.
 
 ## Differences from the reference
 
-The screen is the same. DE and HL return other values (rule R-IM-REGS, D-INIREGS). They are not documented.
+The screen is the same. On an MSX1, DE and HL return other values (rule R-IM-REGS, D-INIREGS). They are not documented. On MSX2 and later every register returns what the original's does: A = 0, B = the value of VDP register 1, C = 1. A game that starts with INIGRP uses that 0.
 
 ## On later generations (MSX2, MSX2+)
 

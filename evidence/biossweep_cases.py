@@ -284,7 +284,8 @@ OUT = {"GETYPR": "A CF ZF", "DCOMPR": "CF ZF", "RDVRM": "A", "CHSNS": "ZF", "CHG
        "INLIN": "H L CF", "QINLIN": "H L CF", "BREAKX": "CF", "RSLREG": "A", "RDVDP": "A", "SNSMAT": "A", "ISFLIO": "A ZF", "CALPAT": "H L", "CALATR": "H L", "GSPSIZ": "A CF",
        "RDPSG": "A", "GTSTCK": "A", "GTTRIG": "A", "GTPAD": "A", "GTPDL": "A", "TAPOON": "CF", "TAPOUT": "CF", "LFTQ": "H L", "PUTQ": "ZF", "GETVCP": "H L", "GETVC2": "H L",
        "SCALXY": "B C D E CF", "FETCHC": "A H L", "READC": "A", "GTASPC": "D E H L", "PNTINI": "CF", "SETATR": "CF", "SCANR": "D E H L", "SCANL": "H L", "TUPC": "CF",
-       "TDOWNC": "CF", "NRDVRM": "A", "CHKNEW": "CF", "VDPSTA": "A", "GETPLT": "B C", "REDCLK": "A", "NEWPAD": "A"}
+       "TDOWNC": "CF", "NRDVRM": "A", "CHKNEW": "CF", "VDPSTA": "A", "GETPLT": "B C", "REDCLK": "A", "NEWPAD": "A",
+       **dict.fromkeys(("CHGMOD", "INITXT", "INIT32", "INIGRP", "INIMLT"), "A CF ZF B C D E H L")}
 
 # What ours leaves otherwise, and why it stays: (generations, call and what it is given, register or cell) -> the reason.
 EXCEPT = {
@@ -293,7 +294,8 @@ EXCEPT = {
     ("1 2 2p r", "GTPAD", "B H L IFF"): "the original uses them for no answer; keeping them costs 8 bytes in a full place, and no program is known to need it",
     ("1 2 2p r", "GTPAD SCANR SCANL", "RUNFLG"): "PAINT's and the touch pad's working memory in the file name's cells, read by nothing else",
     ("2 2p r", "SETTXT", "D E"): "as on ours of MSX1, by decision: not documented, and no program is known to read them",
-    ("2 2p r", "CHGMOD CHGCLR", "A"): "chance: the original answers 0 for the 0 it was given",
+    ("1", "CHGMOD INITXT INIT32 INIGRP INIMLT", "D E H L"): "as SETTXT's: no program is known to read them on an MSX1",
+    ("2 2p r", "CHGCLR", "A"): "chance: the original answers 0 for the 0 it was given",
     ("2 2p r", "PUTCHR SETPAG CLS", "F"): "flags without a meaning",
     ("2 2p r", "PROMPT", "VALTYP"): "ours keeps the type of a value elsewhere",
     ("2 2p r", "GRPPRT DSPFNK CHGMDP", "IXH IXL"): "IX is the address of the call itself",

@@ -2428,6 +2428,10 @@ chgmod_normal:
         IF COMPILE_FONT != NO
                 call    init_font       ; last: it stays whole if tables overlap
         ENDIF
+                ld      hl,(CGPNT+1)    ; DE and HL as the MSX2 machines leave them
+                ld      de,$0800
+                add     hl,de
+                ld      d,$F0           ; $F000
                 jr      chgmod_end
 chgmod_graphic:
                 cp      5
@@ -2440,9 +2444,19 @@ chgmod_graphic:
                 pop     af
                 call    c,chgclr        ; which CHGCLR cuts to 4
                 call    clrspr_tables
+                ld      d,0             ; D, HL as the MSX2 machines leave them
+                ld      a,(SCRMOD)
+                cp      3
+                jr      nz,chgmod_end
+                ld      d,$C0
+; Out: A = 0, F = $40, B = the value of R#1, C = 1. A game that starts in
+; SCREEN 2 with INIGRP uses that 0.
 chgmod_end:
                 call    enascr
                 di
+                ld      b,a
+                xor     a
+                add     a,a
                 ret
 
 ; Fills the name table of SCREEN 2-4: 0-255 three times, in SCREEN 3 each four
