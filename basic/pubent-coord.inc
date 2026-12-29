@@ -9,39 +9,38 @@
 
 ; $579C: the first point of LINE, CIRCLE, PAINT and PUT SPRITE. An `@` in front is allowed. At a `-` it is the last point,
 ; and HL stays there.
-; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
-; Reached from expr.asm's function dispatch (HL on the word). No SCREEN-mode precheck
-; (works in any mode). Off-screen -> -1. POINT is read-only: it resolves STEP
-; against the last point but does not move it. Returns DE = value with FACTYP int.
-ev_f_point:
-                inc     hl                  ; past the POINT token
-                push    af                  ; five words as the references hold: FRE(0) in a coordinate counts the stack
+; --- fn_int: INT(x) -> floor toward -infinity, same FACTYP as x ---
+; fp_trunc truncates toward 0; if a fraction was dropped and x was negative, one
+; more subtraction of 1 makes it a floor.
+fn_int:
+                call    num_only
+                ret     m                   ; already int: INT(x)=x
+                ld      a,(DAC)
+                push    af                  ; [the sign]
+                call    fix_real            ; CF set iff a fraction was dropped
+                pop     bc
+                ret     nc
+                bit     7,b
+                ret     z                   ; positive: truncate == floor already
+                ld      a,(FACTYP)          ; negative and a fraction dropped: one less
                 push    af
-                push    af
-                push    af
-                push    af
-                call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
+                call    math_steps
+                db      M_SUB+K_ONE,0
                 pop     af
-                pop     af
-                pop     af
-                pop     af
-                pop     af
-                push    hl                  ; save the advanced cursor across the call
-                call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
-                jr      nc,pt_offscreen     ; leave GXPOS / GYPOS and GRPAC alone, as both references do
-                call    $0111               ; MAPXYC
-                call    $011D               ; READC
-                ld      e,a
-                ld      d,0
-                jr      pt_return
-pt_offscreen:
-                ld      de,$FFFF            ; off-screen POINT -> -1 (signed int16)
-pt_return:
-                ld      a,2
-                ld      (FACTYP),a          ; result is an int16
-                pop     hl                  ; HL = advanced cursor
+                ld      (FACTYP),a          ; six digits hold a single's floor: nothing to round
                 ret
 
+lg_or:          or      e
+                ret
+
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    17
+                include "basic/mcl.asm"
+    ENDIF
 ; cl_red_op -- + - * / ^ or a comparison of numbers is worked out (cl_red_num, basic/expr.asm): DORES := its number, 0 to 5.
 ; C = the operator's id: 3 to 7, or $10 on for a comparison.
 cl_red_op:

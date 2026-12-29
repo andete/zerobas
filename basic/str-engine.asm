@@ -474,15 +474,19 @@ flt_neg:
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    7
-                include "basic/circle.asm"
-MCL_PART        defl    46
+SCREEN_PART     defl    1
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    14
                 include "basic/mcl.asm"
-MCL_PART        defl    37
+MCL_PART        defl    43
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    4
-                include "basic/circle.asm"
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+MCL_PART        defl    46
+                include "basic/mcl.asm"
+MCL_PART        defl    23
+                include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
 ; cartridge in page 1 can read it.
@@ -624,16 +628,16 @@ ms_strini:
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    3
+MCL_PART        defl    25
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    4
                 include "basic/circle.asm"
-MCL_PART        defl    17
-                include "basic/mcl.asm"
-MCL_PART        defl    48
-                include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    9
+MCL_PART        defl    30
                 include "basic/mcl.asm"
-MCL_PART        defl    6
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ENDIF
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
@@ -755,10 +759,8 @@ ems_end:
 MCL_PART        defl    27
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    16
+MCL_PART        defl    2
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
     ENDIF
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042

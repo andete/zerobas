@@ -193,7 +193,7 @@ MCL_PART        defl    39
     ELSE
 CIRCLE_PART     defl    11
                 include "basic/circle.asm"
-MCL_PART        defl    44
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF
     IF NOT DEFINED MSX2_BASIC

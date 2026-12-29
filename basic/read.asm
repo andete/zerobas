@@ -54,6 +54,11 @@ rdi_bad:
 rdi_str:
                 ld      a,b
                 call    buf_store
+                pop     hl                  ; the item's end
+                push    hl
+                call    di_stop
+                call    di_ends
+                jr      nz,rdi_bad
 rdi_next:
                 pop     de
                 pop     hl

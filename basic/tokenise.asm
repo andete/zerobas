@@ -100,6 +100,8 @@ tk_noprint:
                 jp      nz,tk_raw           ; basic/island-0b18.asm
                 ldi
                 jp      tk_state0
+tk_plain:                                   ; the character as it is
+                ld      a,(hl)
 tk_put:
                 ld      (de),a
                 inc     de
@@ -128,16 +130,14 @@ tk_blank:
 tk_copy:
                 ldi
                 jr      tk_again
-tk_string:
+tk_string:                                  ; leaves DONUM alone: in `A"x"5` the 5 still goes on the name
                 ldi
                 ld      a,(hl)
                 or      a
-                jr      z,tk_past
+                jr      z,tk_again
                 cp      '"'
                 jr      nz,tk_string
-tk_plain:
-                ldi
-                jr      tk_past
+                jr      tk_copy
 tk_base:                                    ; `&H` and `&O`; `&B` and a bare `&` stay as they are
                 push    hl
                 inc     hl
@@ -154,7 +154,7 @@ tk_basenum:
                 push    de
                 push    bc                  ; [the token]
                 call    num_base
-                jr      c,tk_error
+                jp      c,tk_error
                 pop     af
 tk_word2:                                   ; a token and the two bytes of DE; [where they go]
                 ld      b,d
@@ -170,7 +170,7 @@ tk_word2:                                   ; a token and the two bytes of DE; [
 tk_number:
                 push    de
                 call    num_read
-                jr      c,tk_error
+                jp      c,tk_error
                 ld      a,(FACTYP)
                 cp      2
                 jr      z,tk_int

@@ -37,12 +37,7 @@ di_seek:
                 ld      (DATLIN),de
                 jr      di_seek
 di_item:
-                ld      a,(FLKINP)
-                or      a
-                jr      z,di_input
-                ld      a,COLON
-di_input:
-                ld      c,a                 ; C = what ends an item besides a comma and a 0
+                call    di_stop
                 rst     $10                 ; past the comma or DATA, and any spaces
                 ld      b,0
                 cp      '"'
@@ -63,11 +58,17 @@ di_quoted:
                 inc     b
                 jr      di_quoted
 di_quote_end:
-                dec     hl                  ; `DATA "A" ,7` is fine, `DATA "A"X` is not
+                dec     hl                  ; `DATA "A" ,7` is fine, `DATA "A"X` is not: rdi_str looks after it has stored it
                 rst     $10
-                call    di_ends
-                ret     z
-                jp      rdi_bad
+                ret
+di_stop:                                    ; C = what ends an item besides a comma and a 0
+                ld      a,(FLKINP)
+                or      a
+                jr      z,di_input
+                ld      a,COLON
+di_input:
+                ld      c,a
+                ret
 di_plain:
                 ld      d,h
                 ld      e,l

@@ -1,0 +1,8 @@
+ERR 2 in 101  1 [a][old]
+ERR 2 in 102  2 [a][old]
+ 3 [a][c]
+ERR 2 in 104  4 [c][a]
+ERR 2 in 105  5 [a][old]
+ 6 [a][a]
+ERR 2 in 108  7 [a][]
+ERR 2 in 108  8 [][old]
