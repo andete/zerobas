@@ -228,30 +228,29 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
+; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
+; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
+; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
+ms_clsall:
+                call    cls_all
+                jp      out_nofile          ; PTRFIL := 0, without H.FINP, as on the references
 
-din_len:
-                ld      bc,din_out
-                push    bc                  ; where the handler returns
-                cp      6
-                jr      z,din_lof
-                jr      nc,din_loc
-                call    H_EOF
-                ret                         ; unclaimed: to din_out
-din_lof:
-                call    H_LOF
-                ret
-din_loc:
-                call    H_LOC
+; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
+; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
+; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
+str_temp_alloc:
+                call    str_room
+str_push:
+                ld      hl,(TEMPPT)
+                ld      bc,-(TEMPBASE-2)
+                add     hl,bc
+                ld      hl,(TEMPPT)
+                jp      c,err_formula
+                push    hl
+                call    sst_put
+                ld      (TEMPPT),hl
+                pop     hl
+                ld      (STRPTR),hl
                 ret
 
                 ds      $7323 - $, $00
@@ -287,39 +286,39 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-fn_eof:                                     ; EOF(n): -1 at end of the input file n
-                ; The disk ROM says whether the file's next byte is the end (fat_io_eof, H.EOF), asked with its
-                ; block: PTRFIL stays what it is, as on the references (a PRINT#1,EOF(2) goes on in file 1).
-                call    fn_chan             ; 5 / 59 / 52
-                call    fch_mode_class      ; device/cassette channels have no length
-                ; An open device channel is a function-domain error, not a syntax one:
-                ; `OPEN"CRT:"FOR OUTPUT AS#1:A=EOF(1)` is ERR 5. A tape opened FOR
-                ; INPUT answers EOF on the CF-3300 (0, 0, then -1 after the last line).
-                ; Evidence: evidence/eofcas_run.out.
-                ld      c,4
-                call    ext_fn              ; a cartridge's file answers itself, and so do the screens, the printer and the tape
-                ; A disk channel answers EOF only when it is open FOR INPUT:
-                ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
-                ; A = the mode, INPUT = 1. INPUT$'s own 61
-                ; raise is the tail.
-                ; Evidence: evidence/eofmode_run.out.
-                dec     a
-                jp      nz,gp_bfm
-                call    fat_io_eof          ; H.EOF: DAC+2 = -1 at the end (a Ctrl-Z next
-                                            ; counts), else 0. Only mode 1 gets here
-                ld      a,(FAC+3)
-                add     a,a                 ; CF = at the end
-                sbc     a,a
-                inc     a                   ; Z iff at the end
-                ld      de,0
-                ret     nz                  ; bytes remain -> not EOF -> 0
-                dec     de                  ; all delivered -> EOF -> -1 ($FFFF)
+; dac_below: CF := |DAC| < .nn, A = nn packed
+dac_below:
+                ld      hl,(DAC)            ; L = the lead byte, H = two digits
+                ld      b,a
+                ld      a,l
+                and     $7F
+                cp      64
+                ret     nz                  ; another scale tells
+                ld      a,h
+                cp      b
                 ret
 
-; get_byte2 -- get_byte_arg, and the value in hand is an integer.
-get_byte2:
-                call    get_byte_arg
-                jp      set_factyp2
+; --- fn_hex / fn_oct / fn_bin: the radix-text family -------------
+; HEX$(n) / OCT$(n) / BIN$(n) -> text of n viewed as an unsigned 16-bit value,
+; base 16 / 8 / 2, no leading zeros, always >=1 digit (HEX$(0)="0",
+; HEX$(-1)="FFFF"). One body, three entries: the only parameter is the mask of a
+; digit's bits, kept across `eval` on the stack.
+fn_hex:
+                ld      c,$0F
+                jr      fn_radix
+fn_oct:
+                ld      c,$07
+                jr      fn_radix
+fn_bin:
+                ld      c,$01
+fn_radix:                                   ; C = the mask
+                push    bc
+                call    fac_to_int_text     ; DE = n: the address domain
+                pop     bc
+                ex      de,hl
+                call    radix_text
+                ex      de,hl
+                jp      fn_text
 
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
@@ -338,19 +337,14 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
-dl_crunch:
-                call    curlin_direct
-                ld      hl,LINEBUF
-                ld      de,0                ; H.CRUN's line number
-                jp      tokenise
-
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers A, HL.
-; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
-; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
-; array area's "no arrays" sentinel (docs/concepts/variables.md;
-; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+; --- ev_f_con: the number CHRGTR ($4666) has read, for an evaluator that starts at $46E6; the text goes on at CONTXT.
+ev_f_con:
+                ld      hl,CONTYP
+                ld      a,(hl)
+                inc     hl
+                call    vlf_value
+                ld      hl,(CONTXT)
+                ret
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -361,16 +355,46 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    34
-                include "basic/mcl.asm"
-MCL_PART        defl    9
-                include "basic/mcl.asm"
-    ELSE
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-    ENDIF
+; --- brom_set: map the cartridge into page 2, and point at its program -------------
+; Returns at once without one.
+brom_set:
+                call    brom_find
+                ret     z
+                ld      h,$80
+                call    ENASLT              ; page 2 := the cartridge, for good
+                ei
+                ld      hl,($8008)          ; its TEXT word
+                inc     hl
+                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
+                ld      a,h
+                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
+                ld      hl,$C000            ; as on the references (measured)
+                ld      (VARTAB),hl
+                ret
+
+; et_find: HL = text number A, from 1, of the list whose first 0 HL is at. Clobbers A, B.
+et_find:
+                ld      b,a
+et_skip:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                jr      nz,et_skip
+                djnz    et_skip
+                ret
+
+pch_filo:
+                push    hl
+                push    de
+                push    bc
+                push    af                  ; the byte, in the high half
+                call    H_FILO
+                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
+                pop     bc                  ; the four words are still stacked
+                pop     de
+                pop     hl
+                ret
+
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      ex_play             ; basic/mcl.asm

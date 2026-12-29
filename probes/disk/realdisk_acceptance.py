@@ -44,6 +44,11 @@ STATEMENTS = {
                'PRINT LOF(1);LOC(1):CLOSE:PRINT "OK"'],
     "random3": ['OPEN "R.DAT" AS #1 LEN=16:FIELD #1,16 AS A$:LSET A$="Q":PUT #1,3:PRINT LOF(1);LOC(1);DSKF(0)',
                 'GET #1,3:PRINT A$;"/":CLOSE #1:NAME "R.DAT" AS "S.DAT":FILES "*.DAT":PRINT', 'KILL "S.DAT":FILES "*.*":PRINT'],
+    # the record's number as a variable of every type, and past an integer
+    "recnum": ['OPEN "R.DAT" AS #1 LEN=4:FIELD #1,4 AS A$:I=3:LSET A$="ABC":PUT #1,I:PRINT LOF(1);LOC(1)',
+               'FOR I=1 TO 2:LSET A$=STR$(I):PUT #1,I:NEXT:PRINT LOC(1)', 'I!=2:GET #1,I!:PRINT A$:I%=1:GET #1,I%:PRINT A$:I#=3:GET #1,I#:PRINT A$',
+               'I=1.7:GET #1,I:PRINT A$;LOC(1):GET #1,I+1:PRINT A$;LOC(1)', "ON ERROR GOTO 90", "I=0:GET #1,I", "I=-1:GET #1,I", "GOTO 100",
+               "PRINT ERR;ERL:RESUME NEXT", 'PRINT "OK"'],
     "openerr": ["ON ERROR GOTO 60", 'OPEN "R.DAT" AS #1 LEN=-1', 'OPEN "R.DAT" AS #1 LEN=8:FIELD #1,9 AS A$', "CLOSE:GOTO 70",
                 "PRINT ERR;ERL:RESUME NEXT", 'PRINT "OK"'],
     "mki": ["PRINT CVI(MKI$(5));CVS(MKS$(1.5));CVD(MKD$(2.5))", "A!=2.5:A%=7:PRINT CVD(MKD$(A!));CVD(MKD$(A%));CVS(MKS$(A%));CVI(MKI$(A!))",

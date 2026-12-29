@@ -571,6 +571,16 @@ inlin_insert:
                 call    rd_curs         ; the line's last cell
                 cp      ' '
                 jr      z,inlin_insert_shift
+        IF MODEL_MSX = MODEL_MSXTR
+        IF NOT DEFINED KANJI_SCREEN
+                jr      inlin_insert_row
+; $289F DECDIV, the math pack's: DAC := DAC / ARG, both doubles. A disk ROM calls it. Evidence: evidence/dbldiv_probe.py.
+                ds      $289F - $
+                call    dac_dbl
+                jp      fp_div
+inlin_insert_row:
+        ENDIF
+        ENDIF
                 call    text_bottom
                 dec     a
                 cp      e

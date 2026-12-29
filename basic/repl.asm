@@ -57,11 +57,6 @@ repl_tape:
                 ld      sp,(SAVSTK)
                 call    repl_out
                 jr      repl_ok             ; the screen mode stays, on every generation: evidence/tapestart_probe.out
-repl_out:
-                call    lpt_flush
-                call    file_close0         ; an error in SAVE or LOAD has left its file open
-                jp      scr_plain           ; the prompt and any output go to the screen
-
 ; prompt: the Ok and a new line; prompt_line: that at the start of a line. Direct mode is on: CURLIN = $FFFF, as the reference shows.
 prompt_line:
                 call    ms_crdonz

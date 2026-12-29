@@ -487,45 +487,18 @@ m32_skip:
                 pop     bc
                 ret
 
-; =============================================================================
-; + - * / ^ and the comparisons
-; =============================================================================
-; --- op_int: HL = the left operand, DE = the right one, both integers; FACTYP 2. C = the operator's id (3..7 + - * / ^,
-; or $10 | the relation bits asked for). Out: the result in DE under FACTYP 2, or in DAC under 4 or 8.
-; Clobbers A, B, C, DE, HL.
-; Evidence: evidence/loopprof_host.out, evidence/loopprof_host.py@75c35e018.
-op_int:
-                ld      a,c
-                sub     PLUS_TOKEN-GT_TOKEN
-                jr      nz,opi_sub
-                adc     hl,de               ; CF = 0
-                jp      pe,opi_undo
-opi_ok:
-                ex      de,hl
-                ret
-opi_undo:                                   ; past the integers: HL = the left operand again
-                or      a
-                sbc     hl,de
-                jr      opi_dbl
-opi_sub:
-                dec     a
-                jr      nz,opi_mul
-                sbc     hl,de               ; CF = 0
-                jp      po,opi_ok
-                ; -32768 on the right: the reference's result wraps (`0-cint(-32768)` is -32768,
-                ; `32767-cint(-32768)` is -1), and is a double. With `+` it does not wrap.
-                ; Evidence: docs/fixpoint8000-msx1-sweep.md §5.4.
-                ld      a,d
-                xor     $80
-                or      e
-                ex      de,hl
-                jp      z,fac_to_dbl
-                ex      de,hl
-                add     hl,de               ; the left operand again
-                jr      opi_dbl
-opi_mul:
-                dec     a
-                jr      nz,opi_rest
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    25
+                include "basic/mcl.asm"
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+MCL_PART        defl    16
+                include "basic/mcl.asm"
+    ENDIF
 opi_times:
                 ; The magnitudes' full 32-bit product, against 32767 or, for a negative one, 32768.
                 push    hl                  ; both, for a product past the integers
@@ -583,21 +556,6 @@ op_dbl:
                 push    bc
                 call    fp_cmp
                 pop     bc
-                ret
-opi_rest:
-                bit     4,c
-                jr      z,opi_dbl           ; `/` and `^` work on doubles
-                jp      cmp16_bits
-; --- op_rel2: FACTYP := 2; DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C, else 0.
-; Clobbers A, B. A comparison's op_int, op_dbl or str_cmp_bits returns here.
-op_rel2:
-                ld      b,a
-                call    set_factyp2
-                ld      a,b
-                ld      de,0
-                and     c
-                ret     z
-                dec     de
                 ret
 opd_div:
                 ld      a,(ARG)

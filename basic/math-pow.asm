@@ -70,12 +70,6 @@ fpw_done:
                 call    math_steps
                 db      M_ST+M_T,M_LD+K_ONE,M_DIV+M_T,0
                 ret
-fpw_half:                                   ; y := y / 2, CF = its lowest bit
-                ld      hl,MATH_N+1
-                srl     (hl)
-                dec     hl
-                rr      (hl)
-                ret
 fpw_one:
                 call    math_steps
                 db      M_LD+K_ONE,0

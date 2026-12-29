@@ -1474,11 +1474,8 @@ caps_toggle:
 ; Output   : A  - the PPI command written: $0C (lamp on) or $0D (lamp off)
 chgcap:
                 and     a
-                ld      a,$0C           ; PPI command: reset port C bit 6, lamp on
-                jr      z,chgcap_out
-                inc     a               ; $0D: set bit 6, lamp off
-chgcap_out:     out     (PPI_REGS),a
-                ret
+                ld      a,$0C           ; PPI command: reset port C bit 6, lamp on; $0D: set it, lamp off
+                jp      chgsnd_ppi
 
         IF VDP != TMS99X8
                 include "init_cells.asm"
@@ -2460,6 +2457,7 @@ rdpsg:
 chgsnd:
                 and     a               ; A = 0: Z, H and P/V set
                 ld      a,$0E           ; $0E = command to reset bit 7
+chgsnd_ppi:                             ; Z: the command A, else the one that sets the bit
                 jr      z,chgsnd_write
                 inc     a               ; $0F = command to set bit 7
 chgsnd_write:
@@ -2869,9 +2867,7 @@ trap_event:
                 set     2,(hl)
                 rrca
                 ret     c
-                ld      a,1
-                ld      (ONGSBF),a
-                ret
+                jp      trap_pend       ; ONGSBF := 1
 
 ; TRGFLG's bits of STRIG 0-4, in TRPTBL's order.
 trg_trap:       db      $01,$10,$40,$20,$80

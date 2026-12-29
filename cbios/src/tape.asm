@@ -88,6 +88,15 @@ CAS_LEADCOMP:   equ     23              ; the leader's end: a byte boundary's ta
 ;            F - $54 when it ends stopped, $10 when a toggle starts it, else
 ;                the flags AND A gives on the input
 ; Registers: AF (BC, DE, HL kept)
+        IF VDP != TMS99X8
+stmotr_off:
+                ld      a,MOTOR_OFF
+                jr      stmotr_out
+; $289F DECDIV, the math pack's: DAC := DAC / ARG, both doubles. A disk ROM calls it. Evidence: evidence/dbldiv_probe.py.
+                ds      $289F - $
+                call    dac_dbl
+                jp      fp_div
+        ENDIF
 stmotr:
                 and     a               ; Z for 0; the flags of a start
                 jr      z,stmotr_off
@@ -100,9 +109,11 @@ stmotr_on:                              ; the toggle falls through to here
 stmotr_out:
                 out     (PPI_REGS),a
                 ret
+        IF VDP = TMS99X8
 stmotr_off:
                 ld      a,MOTOR_OFF
                 jr      stmotr_out
+        ENDIF
 
 ;--------------------------------
 ; Selects PSG register 14, so that IN (PSG_STAT) gives the CAS-in byte, and
@@ -242,6 +253,13 @@ tapion_nocy:
                 or      a
                 sbc     hl,bc           ; 7 x
                 ld      b,4
+        IF VDP = TMS99X8
+                jr      tapion_avg
+; $289F DECDIV, the math pack's: DAC := DAC / ARG, both doubles. A disk ROM calls it. Evidence: evidence/dbldiv_probe.py.
+                ds      $289F - $
+                call    dac_dbl
+                jp      fp_div
+        ENDIF
 tapion_avg:
                 srl     h
                 rr      l

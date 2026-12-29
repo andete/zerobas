@@ -541,11 +541,51 @@ fpd_done:
                 rld
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    45
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    34
-                include "basic/mcl.asm"
+; --- fp_trunc: DAC (a double) := its integer part, toward 0. Out: CF = digits other than 0
+; were dropped. |x| < 1 gives a zero lead byte and keeps the digits. FACTYP and DE are not
+; touched. Clobbers A, B, C, HL.
+fp_trunc:
+                ld      hl,DAC
+                ld      a,(hl)
+                and     $7F
+                sub     65
+                jr      nc,fpt_some
+                add     a,65
+                ld      (hl),0
+                add     a,$FF               ; CF: it was not 0
+                ret
+fpt_some:
+                inc     a                   ; the digits in front of the point
+                cp      14
+                ret     nc
+                ld      b,a
+                srl     a
+                add     a,0 + (low (DAC+1))
+                ld      l,a
+                ld      c,0
+                bit     0,b
+                jr      z,fpt_bytes
+                ld      a,(hl)
+                and     $0F
+                ld      c,a
+                ld      a,(hl)
+                and     $F0
+                ld      (hl),a
+                inc     l
+fpt_bytes:
+                ld      a,l
+                cp      low DACG
+                jr      z,fpt_done
+                ld      a,(hl)
+                or      c
+                ld      c,a
+                ld      (hl),0
+                inc     l
+                jr      fpt_bytes
+fpt_done:
+                ld      a,c
+                add     a,$FF
+                ret
+    IF (high DAC) != (high DACG) || (high ARG) != (high ARGG) || (high MP_T) != (high (MP_ACC+14))
+                db      DACMATH_AN_ARRAY_CROSSES_A_PAGE
     ENDIF

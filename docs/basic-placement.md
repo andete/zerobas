@@ -272,6 +272,7 @@ same on all of them. They belong to MS-BASIC, not to one ROM, and ours has them 
 | `$520F` | the expression at `HL` as an integer | `BASE()=`, `SET ADJUST` | nine machines | yes |
 | `$579C` | `[STEP](x,y)` at `HL`: `BC` = x, `DE` = y, stored as the last point and in `GXPOS`/`GYPOS`; an `@` in front is allowed, and at a `-` it is the last point | `PUT SPRITE` | nine machines | yes |
 | `$57AB` | the same without the `@` and the `-` | `PSET` | nine machines | yes |
+| `$5432` | the value in `DAC` as an address in DE, HL kept | disk ROMs, for `GET` and `PUT` | six machines | yes |
 | `$5439` | the value in `DAC` as an address | `VPEEK` | nine machines | yes |
 | `$4FCF` | the byte in `A` becomes the function's value | `VDP()`, `VPEEK` | nine machines | not yet: the sub-ROM writes `DAC` itself |
 | `$3236` | the word in `HL`, without a sign, becomes the function's value, a single | `BASE()` | nine machines | not yet: the same |
