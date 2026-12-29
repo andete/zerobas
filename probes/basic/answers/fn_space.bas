@@ -1,0 +1,90 @@
+10 CLEAR 300:DEFINT I-N:ON ERROR GOTO 900
+20 DEF FNA$(X$)=X$+X$:DEF FNB$(X$)=X$:DEF FNC$(X$,Y$)=X$+Y$:DEF FND$(X)="AB"+"CD":DEF FNE$(X$)=LEFT$(X$,3):DEF FNF$(X$)=X$+"!"
+30 DEF FNZ(X$)=LEN(X$+X$):DEF FNL(X$)=LEN(X$):DEF FNG$(X$)=X$+"R"
+40 A$="":B$="":C$="":Z$="":T=0:N=0:A=0
+100 N=-1
+101 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+102 IF Q<N THEN PRINT "SMALL"
+103 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+104 A$=FNA$("ABCDE")
+105 IF E THEN V$="":GOTO 101
+106 LPRINT N;:V$="":Z$=""
+110 N=-1
+111 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+112 IF Q<N THEN PRINT "SMALL"
+113 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+114 A$=FNA$("AB"+"CDE")
+115 IF E THEN V$="":GOTO 111
+116 LPRINT N;:V$="":Z$=""
+120 N=-1
+121 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+122 IF Q<N THEN PRINT "SMALL"
+123 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+124 A$=FNA$(B$)
+125 IF E THEN V$="":GOTO 121
+126 LPRINT N;:V$="":Z$=""
+140 N=-1
+141 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+142 IF Q<N THEN PRINT "SMALL"
+143 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+144 A$=FNB$("ABCDE")
+145 IF E THEN V$="":GOTO 141
+146 LPRINT N;:V$="":Z$=""
+160 N=-1
+161 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+162 IF Q<N THEN PRINT "SMALL"
+163 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+164 A$=FNA$(FNB$("ABCDE"))
+165 IF E THEN V$="":GOTO 161
+166 LPRINT N;:V$="":Z$=""
+170 N=-1
+171 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+172 IF Q<N THEN PRINT "SMALL"
+173 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+174 A=FNZ("ABCDE")
+175 IF E THEN V$="":GOTO 171
+176 LPRINT N;:V$="":Z$=""
+190 N=-1
+191 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+192 IF Q<N THEN PRINT "SMALL"
+193 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+194 A=FNL("ABCDE")
+195 IF E THEN V$="":GOTO 191
+196 LPRINT N;:V$="":Z$=""
+210 N=-1
+211 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+212 IF Q<N THEN PRINT "SMALL"
+213 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+214 A$=FNC$("ABCDE","XYZ")
+215 IF E THEN V$="":GOTO 211
+216 LPRINT N;:V$="":Z$=""
+240 N=-1
+241 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+242 IF Q<N THEN PRINT "SMALL"
+243 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+244 A$=FNE$("ABCDE")
+245 IF E THEN V$="":GOTO 241
+246 LPRINT N;:V$="":Z$=""
+250 N=-1
+251 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+252 IF Q<N THEN PRINT "SMALL"
+253 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+254 A$=FNF$("ABCDE")
+255 IF E THEN V$="":GOTO 251
+256 LPRINT N;:V$="":Z$=""
+320 N=-1
+321 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+322 IF Q<N THEN PRINT "SMALL"
+323 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+324 PRINT FNA$("ABCDE");
+325 IF E THEN V$="":GOTO 321
+326 LPRINT N;:V$="":Z$=""
+330 N=-1
+331 N=N+1:E=0:A$="":Z$="":B$="ABCDE":C$="AB"+"CDE":Q=FRE(""):Z$=STRING$(80,"x"):Q=FRE("")
+332 IF Q<N THEN PRINT "SMALL"
+333 V$="":V$=STRING$(Q-N,"x"):Q=FRE("")
+334 A$=FNA$(C$)
+335 IF E THEN V$="":GOTO 331
+336 LPRINT N;:V$="":Z$=""
+800 END
+900 E=1:RESUME NEXT

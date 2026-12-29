@@ -603,8 +603,7 @@ chput_draw_cursor:
                 call    text_mode
                 ret     nc
 
-                call    curs2hl                 ; get character at cursor
-                call    rdvrm                   ; and store at CURSAV
+                call    rd_curs                 ; the character at the cursor goes to CURSAV
                 ld      (CURSAV),a
                 
                 and     a                       ; reset carry

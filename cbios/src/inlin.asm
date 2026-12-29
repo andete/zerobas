@@ -109,8 +109,7 @@ inlin_del_cell:
                 push    hl              ; this cell
                 call    inlin_next
                 jr      z,inlin_del_done
-                call    curs2hl
-                call    rdvrm           ; the next cell's character
+                call    rd_curs         ; the next cell's character
                 ex      (sp),hl
                 call    wrtvrm          ; into this cell
                 pop     hl
@@ -369,8 +368,7 @@ inlin_firstrow:
 ; C if the character at the cursor is not a letter or a digit.
 ; Changes: AF, HL
 inlin_wordc:
-                call    curs2hl
-                call    rdvrm
+                call    rd_curs
                 cp      '0'
                 ret     c
                 cp      '9'+1
@@ -416,6 +414,11 @@ inlin_cursor:
                 jp      dad_norm
         ENDIF
 
+; A = the character at the cursor, HL = its address in VRAM.
+rd_curs:
+                call    curs2hl
+                jp      rdvrm
+
 ; Enter: the logical line under the cursor, rows D to E, goes into BUF.
 inlin_enter:
                 ld      a,','
@@ -426,8 +429,7 @@ inlin_enter:
                 ld      bc,BUF
                 ld      d,254           ; at most 254 characters
 inlin_cell:
-                call    curs2hl
-                call    rdvrm
+                call    rd_curs
                 call    inlin_take
                 jr      z,inlin_trim    ; BUF is full
                 call    inlin_next
@@ -477,8 +479,7 @@ inlin_eol:
                 ld      b,h
                 ld      c,l             ; C, B: the row and column to go to
 inlin_eol_lp:
-                call    curs2hl
-                call    rdvrm
+                call    rd_curs
                 cp      ' '
                 jr      z,inlin_eol_next
                 ld      hl,(CSRY)       ; a character: the cell after it
@@ -520,8 +521,7 @@ inlin_insert:
                 ld      h,a
                 ld      l,e
                 ld      (CSRY),hl
-                call    curs2hl
-                call    rdvrm           ; the line's last cell
+                call    rd_curs         ; the line's last cell
                 cp      ' '
                 jr      z,inlin_insert_shift
                 call    text_bottom
@@ -553,8 +553,7 @@ inlin_insert_shift:
                 push    hl
                 ld      d,' '           ; the cell at the cursor becomes free
 inlin_insert_lp:
-                call    curs2hl
-                call    rdvrm
+                call    rd_curs
                 ld      c,a
                 ld      a,d
                 call    wrtvrm

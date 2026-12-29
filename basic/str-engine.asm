@@ -30,8 +30,7 @@ frame_room:
                 ld      hl,(SAVSTK)
                 rst     $20
                 ret
-; desc_in_text -- Z iff the bytes of the descriptor at HL, an empty string's too, lie below
-; VARTAB, i.e. in the program text (mid_own uses the same rule). Such a string costs
+; desc_in_text -- DE = the bytes of the descriptor at HL; Z iff they lie, an empty string's too, below VARTAB, i.e. in the program text (mid_own uses the same rule). Such a string costs
 ; the string space nothing when assigned, as on the VG-8020: the rule is where the
 ; bytes are, not what kind of operand it was.
 ;   in: HL = a descriptor. Clobbers A, DE, HL.
@@ -211,8 +210,12 @@ str_hold:
                 rst     $20
                 pop     hl
                 ret     c                   ; an element
-shl_other:                                  ; a temp stays; a work cell and an FN call's argument (basic/deffn.asm) are copied
-                jp      str_own
+                ld      hl,(STRPTR)
+                ld      de,PARM1
+                rst     $20                 ; above the temporaries lie only a running call's formals: a call
+                ret     nc                  ; inside it puts them back in their place
+shl_other:
+                jp      str_own             ; a temp stays, a work cell is copied
 str_resolve:
                 bit     7,h
                 ret     nz
@@ -471,14 +474,18 @@ flt_neg:
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    2
-                include "basic/screenmsx1.asm"
-CIRCLE_PART     defl    10
-                include "basic/circle.asm"
-    ELSE
-MCL_PART        defl    22
+MCL_PART        defl    13
                 include "basic/mcl.asm"
-MCL_PART        defl    3
+SCREEN_PART     defl    1
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    11
+                include "basic/mcl.asm"
+SCREEN_PART     defl    5
+                include "basic/screenmsx1.asm"
+    ELSE
+MCL_PART        defl    20
+                include "basic/mcl.asm"
+MCL_PART        defl    33
                 include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
@@ -621,12 +628,8 @@ ms_strini:
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    4
+SCREEN_PART     defl    2
                 include "basic/screenmsx1.asm"
-MCL_PART        defl    32
-                include "basic/mcl.asm"
-MCL_PART        defl    37
-                include "basic/mcl.asm"
     ELSE
 CIRCLE_PART     defl    3
                 include "basic/circle.asm"
@@ -680,10 +683,7 @@ ex_mid_stmt:                                ; HL behind the token, from ex_ff_st
                 call    ptr_named           ; the variable exists from here on, whatever fails below; called from here, not through
                 call    str_only            ; str_target_parse: FRE(0) in a subscript counts the stack
                 push    de                  ; [the target]
-                push    hl
-                ex      de,hl
                 call    mid_own             ; a string in the program's text gets a copy first, whatever fails below
-                pop     hl
                 rst     $08
                 db      ','
                 call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
@@ -750,14 +750,14 @@ ems_end:
 ; The body is basic/pubent-math.inc's; 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    8
+MCL_PART        defl    21
                 include "basic/mcl.asm"
-MCL_PART        defl    38
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    9
+MCL_PART        defl    31
                 include "basic/mcl.asm"
-MCL_PART        defl    38
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF
                 ds      $3042 - $, $00
@@ -766,15 +766,18 @@ ms_todbl_ent:                               ; $3042
 
 ; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
 ; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
-; HL = the string. Clobbers everything.
+; DE = the string. Keeps HL.
 mid_own:
                 push    hl
+                push    de
+                ex      de,hl
                 call    desc_in_text
+                pop     de
+                ld      h,d
+                ld      l,e
+                call    z,str_store
                 pop     hl
-                ret     nz
-                ld      d,h
-                ld      e,l
-                jp      str_store
+                ret
 ; ===========================================================================
 ; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
 ; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per

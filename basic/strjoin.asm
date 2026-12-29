@@ -7,9 +7,19 @@
 
 ; --- str_own: (STRPTR) -> HL = STRPTR = a temporary with its value: itself if it is
 ; one already, else a new one with a copy. Clobbers everything.
+; --- str_own_ref: the same, but a text in the program itself is not copied.
 ; --- str_piece: HL = a string, D = where the piece starts (0 = the first character), E =
 ; its length, both inside the string -> HL = STRPTR = a new temporary.
 ; --- str_join: DE and HL = the left and the right string -> HL = STRPTR = both.
+str_own_ref:
+                ld      hl,(STRPTR)
+                call    str_is_temp
+                ret     c
+                push    hl
+                call    desc_in_text        ; DE = its bytes
+                pop     hl
+                ld      a,(hl)
+                jp      z,str_push
 str_own:
                 ld      hl,(STRPTR)
                 call    str_is_temp

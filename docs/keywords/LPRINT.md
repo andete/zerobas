@@ -25,7 +25,7 @@ Items and separators are `PRINT`'s: `;`, `,`, `TAB(n)`, `SPC(n)`.
 ## Details
 
 - **Each `LPRINT` ends its line with a carriage return and line feed**, unless
-  it ends with `;` or `,`. A bare `LPRINT` prints an empty line.
+  it ends with `;`, `,`, `TAB(n)` or `SPC(n)`. A bare `LPRINT` prints an empty line.
 - **Numbers are printed as on the screen**: a leading space or `-` for the
   sign and a trailing space. `LPRINT 5` sends ` 5 `, `LPRINT -5` sends `-5 `.
 - **`;` joins, `,` moves to the next 14-column zone**, counted from the
@@ -42,6 +42,7 @@ Items and separators are `PRINT`'s: `;`, `,`, `TAB(n)`, `SPC(n)`.
   so the printer does get its carriage return (see [`LPOS`](LPOS.md)). **An
   error finishes it too**, trapped or not: after `LPRINT "A[";1/0` the printer
   gets `A[`, a new line, and then whatever the `ON ERROR` handler prints.
+- **`CLEAR`, `MAXFILES=`, `NEW` and `RUN` finish an open line too.**
 - **There is no `#channel` form.** `LPRINT #1,"A"` is `Syntax error` and
   prints nothing. To print to a numbered channel, open `"LPT:"` with
   [`OPEN`](OPEN.md) and use `PRINT #`.

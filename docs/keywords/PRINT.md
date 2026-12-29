@@ -32,7 +32,7 @@ same statement for the printer.
 - **Numbers** are printed with a leading space (or `-`) and a trailing space:
   `PRINT 1;2` shows ` 1  2 `, `PRINT -5` shows `-5 `.
 - **`;` joins** items with nothing in between. **A trailing `;` or `,`** keeps
-  the cursor on the line, so the next `PRINT` continues it. A bare `PRINT`
+  the cursor on the line, so the next `PRINT` continues it, and so does a `TAB(` or `SPC(` at the end. A bare `PRINT`
   ends the line (an empty line if nothing was printed on it).
 - **`,` moves to the next zone**, zones being 14 columns apart. If the whole
   next zone does not fit on the line, `,` starts a new line instead: at
@@ -42,7 +42,8 @@ same statement for the printer.
   `PRINT "ABCDE";:CLS`, `TAB(3)` prints nothing.
 - **In a file (`PRINT#`) the column is always 0**: a `,` writes 14 blanks and `TAB(n)` n blanks, and neither starts a new line.
 - **A number that does not fit moves whole to the next line.** If the sign
-  and digits would run past the end of the line, the line is ended first; a
+  and digits would run past the end of the line, the line is ended first, even
+  when nothing is on it yet: in `WIDTH 5`, `PRINT 12345` leaves an empty line. A
   string, by contrast, wraps character by character.
 - **`TAB(n)`** pads to column n (0-based). If the cursor is already at or past
   column n it does nothing — no new line either. **`SPC(n)`** prints n spaces.

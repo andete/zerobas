@@ -110,7 +110,6 @@ main basic/files.asm unused ms_bakuback
 main basic/files.asm unused ms_filidx
 main basic/files.asm unused ms_namfil
 main basic/files.asm unused ms_ptrfil0
-main basic/files.asm unused repl_file
 main basic/float.asm unused basicint_3297
 main basic/float.asm unused ms_smul_ent
 main basic/graphics.asm unused ms_ptrval
@@ -134,3 +133,4 @@ main basic/tape.asm unused cld_store
 main basic/vars.asm unused chrgtr_ent
 main basic/vars.asm unused ms_uhl_ent
 main basic/vars.asm unused newstt
+main basic/vars.asm unused repl_file

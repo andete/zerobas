@@ -13,7 +13,7 @@
 MCL_PART        defl    7
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    19
+MCL_PART        defl    10
                 include "basic/mcl.asm"
 MCL_PART        defl    39
                 include "basic/mcl.asm"

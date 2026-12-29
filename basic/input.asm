@@ -158,17 +158,16 @@ exp_tab:
                 ld      b,a
                 ld      a,c
                 sub     b                   ; n - column
-                jp      z,exp_loop          ; already exactly AT n -> nothing
-                jp      c,exp_loop          ; already PAST n -> nothing, no newline
+                jr      nc,exp_pad
+                xor     a                   ; already past n: nothing
                 jr      exp_pad
 exp_spc:
                 call    exp_pos_arg
+exp_pad:                                    ; A = how many spaces
                 or      a
-                jp      z,exp_loop          ; SPC(0) -> nothing
-exp_pad:
                 ld      b,a
-                call    pcz_pad             ; emit B spaces (shared with comma zones)
-                jp      exp_loop
+                call    nz,pcz_pad          ; emit B spaces (shared with comma zones)
+                jp      exp_stmt_end        ; at the end of the statement there is no new line, as after a `;`
 
 ; exp_pos_arg: parse the "(n)" of a TAB(/SPC( item -> A = n, HL past the ')'.
 ; The token includes the '(', so the argument starts immediately after it.

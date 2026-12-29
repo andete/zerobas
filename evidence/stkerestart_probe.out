@@ -1,0 +1,6 @@
+# command: python3 evidence/stkerestart_probe.py --record
+# calls of H.STKE up to the first Ok, high byte of HIMEM at the first call
+Philips_VG_8020+Sony_HBD-F1: # 1  222
+National_CF-3300: # 1  222
+Philips_NMS_8250: # 1  222
+Sony_HB-F700P: # 1  222

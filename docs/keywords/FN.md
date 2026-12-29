@@ -48,6 +48,8 @@ Up to nine parameters. A function with none is called without parentheses.
   `Illegal direct` (error 12). `DEF USR` is not restricted.
 - **Calls nest:** a body may call another function, and an argument may
   itself be a call; `FNA(FNA(…FNA(1)…))` works at depths up to 24, the deepest measured.
+- **Calling a function that is not defined** still makes its name, which takes
+  as much memory as a variable of that type.
 - **Errors, in the order they are checked** — an unknown name wins over
   everything else:
 

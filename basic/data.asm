@@ -33,11 +33,7 @@ di_seek:
                 or      (hl)
                 ld      a,4                 ; Out of DATA: the program ends here
                 jp      z,raise_error
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
+                call    ev_f_word           ; DE = its number
                 ld      (DATLIN),de
                 jr      di_seek
 di_item:

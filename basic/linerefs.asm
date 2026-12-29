@@ -33,11 +33,7 @@ prf_line:
                 inc     hl
                 or      (hl)
                 ret     z
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the line it is in
-                inc     hl
+                call    ev_f_word           ; DE = the line it is in
 prf_text:
                 ld      a,(hl)
                 inc     hl

@@ -521,3 +521,13 @@
       101 BOTH-RUN, 18 FILES-SAME, 14 UNSETTLED, 7 ZB-ONLY, 2 FILES-DIFF, 2 ZB-NOBOOT, 1 FILES-EMPTY. MSX2
       ([diskcorpus_msx2_20261227.out](../../evidence/diskcorpus_msx2_20261227.out)): 107 BOTH-RUN, 20 FILES-SAME, 11 UNSETTLED, 3 ZB-NOBOOT, 3 ZB-ONLY, 1 FILES-DIFF.
       relax runs since `$4029` is there ([mtoff4029_probe.out](../../evidence/mtoff4029_probe.out)). ROBOCOP on MSX1 crashes on the VG-8020 with the NMS 1200 as it does here.
+      📏 The whole collection again, 2026-12-29 (144 disks). MSX1: BOTH-RUN 101, FILES-SAME 19, UNSETTLED 13, ZB-ONLY 5, FILES-DIFF 3, ZB-NOBOOT 2,
+      FILES-EMPTY 1. MSX2: 105, 21, 12, 3, 1, 2, 0. Ours to repair:
+      - no-waste and modedit, MSX1: FIXED the same day. MemMan holds H.STKE and starts BASIC anew, and our start-up called the hook too early
+        ([stkerestart_probe.out](../../evidence/stkerestart_probe.out)).
+      - facdemo2, MSX1: a file whose chain of clusters links to 0 goes on in cluster 0 (sectors 10 and 11) on four originals; ours stops there.
+        Links to 1, `$FEF`, `$FF0` and `$FF7` agree.
+      - ar4: calls `$0F36` in the BIOS ([game-internal-addresses.md](../../docs/game-internal-addresses.md)); on MSX2 it starts again without end.
+      Not settled: ss-final and frayeng2 on MSX1 (only the screen may be looked at), ic1 and ic1a on MSX2 (ours starts again for up to a minute, then
+      shows the originals' picture), mb on MSX1 (`Illegal function call in 20`, the CF-3300 an empty screen).
+      The counts can hide a fault: our start-up logo counts as running, and FILES-SAME compares names only.
