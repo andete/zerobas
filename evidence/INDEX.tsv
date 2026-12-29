@@ -4499,8 +4499,8 @@ evidence/stke_when.out	f067c19c4b61				unknown
 evidence/stke_when2.out	00f0caf42491				unknown	
 evidence/stke_when3.out	00f0caf42491				unknown	
 evidence/stke_when_zb.out	00f0caf42491	tests/test_hstke.py			inferred	cite:docs/TODO-done.md
-evidence/stkeboot_probe.out		evidence/stkeboot_probe.py	--record		stated	file
-evidence/stkeboot_probe.py					n/a	
+evidence/stkeboot_probe.out	5e561f3a2340	evidence/stkeboot_probe.py	--record		stated	file
+evidence/stkeboot_probe.py	5e561f3a2340				n/a	
 evidence/stkedrv_after.out	7f5dbf5b91ed				unknown	
 evidence/stkedrv_before.out	7f5dbf5b91ed	stkedrv_probe.py			inferred	cite:todo/done/D-STKEDRV.md
 evidence/stkerestart_probe.out	e7b5cebcc8c7	evidence/stkerestart_probe.py	--record		stated	file

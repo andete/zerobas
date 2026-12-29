@@ -25,7 +25,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 |---|---|---|---|
 | The start-up text | the maker's version line and copyright | `C-BIOS BASIC version` and the licence, in the same layout | so that it is clear which one is running |
 | Kanji in file names under MSX-DOS 2, on a Japanese MSX2 or MSX2+ | taken as two separate letters | [one character](../disk2/docs/files.md#characters-of-two-bytes), as on the FS-A1GT | the later kernel is the one that has it right |
-| The letters on the screen | the maker's font | C-BIOS's font | a font can be copyrighted |
+| The letters on the screen | the maker's font | C-BIOS's font. A game that finds the font by looking for the shape of a letter in the ROM shows wrong letters | a font can be copyrighted |
 | The last digit of some results: `PRINT 2/1.4142135623731#` | `1.4142135623729` | `1.4142135623731` | zerobas's is the more exact one; so too for [`SQR`, `EXP`, `LOG`, `TAN`](concepts/numbers.md) |
 | A negative result just too small to exist: `PRINT 1E-64-1.1E-64` | `-1E-65`, and `Overflow` for `1E-64-1.01E-64` | 0 | a positive result that small is 0 on both |
 | [`VAL`](keywords/VAL.md) of 192 digits or more | 0 or a very small number | `Overflow` | the real machine counts the digits in one byte |
