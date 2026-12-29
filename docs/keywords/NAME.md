@@ -26,7 +26,11 @@ Both names are string expressions.
 
 - **The new name carries the old file's bytes**: a 5-byte file renamed and
   reopened under its new name still has `LOF` 5.
-- **The old name is looked up first**, before the new name is even read. So
+- **An open file cannot be renamed** (`File still open`, error 64) — under
+  the spelling it was opened with; a different case goes through. This comes
+  before everything behind the old name: `NAME "A"` with no `AS`, a wrong new
+  name and one that exists are all error 64 while `A` is open.
+- **The old name is looked up next**, before the new name is even read. So
   if the old file is missing the answer is `File not found` whatever follows:
   `NAME "X.DAT" AS 5` and `NAME "NOPE.TXT"` (no `AS` at all) are both
   error 53.
@@ -34,8 +38,6 @@ Both names are string expressions.
   AS 5` is `Type mismatch` and `NAME "HI.TXT"` with no `AS` is `Syntax error`.
 - **The new name must be free**: renaming onto an existing file is
   `File already exists` (error 65).
-- **An open file cannot be renamed** (`File still open`, error 64) — under
-  the spelling it was opened with; a different case goes through. When error 65 would also apply, 64 is the one raised.
 
 ### Errors
 
@@ -43,7 +45,7 @@ Both names are string expressions.
 |---|---|
 | the old file does not exist (with or without `AS`) | 53 `File not found` |
 | the new name already exists | 65 `File already exists` |
-| the old file is open | 64 `File still open` |
+| the old file is open, whatever follows its name | 64 `File still open` |
 | a number as the old name (`NAME 5 AS "B"`) | 13 `Type mismatch` |
 | a number as the new name, old file present | 13 `Type mismatch` |
 | no `AS` part, old file present | 2 `Syntax error` |

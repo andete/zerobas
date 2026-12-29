@@ -468,7 +468,7 @@ ms_inds:
                 ld      (hl),0              ; consumed (din_take's work, without a second lookup)
                 jr      msi_out
 msi_z:
-                call    err_pend            ; no byte because the read failed: its own error, not the end
+                jr      nz,err_pend_x       ; no byte because the read failed: its own error, not the end
                 ld      a,$1A
                 scf
 msi_out:

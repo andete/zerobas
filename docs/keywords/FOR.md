@@ -35,13 +35,16 @@ FOR <variable>=<start> TO <limit> [STEP <step>]
 - **A loop over a single or double variable is real decimal arithmetic.**
   Fractional starts and steps work, and so do values beyond the integer range:
   `FOR A=0 TO 1 STEP .25` runs 0, .25, .5, .75, 1; `FOR A=56700 TO 56702` and
-  `FOR A=-40000 TO -39999` count as written. In a single variable `NEXT` cuts the digits past the sixth off, it does not
+  `FOR A=-40000 TO -39999` count as written. With a single variable the limit and the step are rounded to six digits at the `FOR`:
+  `FOR I!=0 TO 300000 STEP 100000.6#` runs 0, 100001, 200002. `NEXT` cuts the digits past the sixth off, it does not
   round them: `FOR A!=1000 TO 1002 STEP .666666` runs 1000, 1000.66, 1001.32, 1001.98.
 - **A loop over an integer (`%`) variable is integer arithmetic.** The start,
   the limit and the step are cut towards zero at the `FOR` (`FOR A%=1.7 TO 3`
   starts at 1, `-1.6` is -1) — so `FOR A%=1 TO 3 STEP .5` has a step of 0 and never ends. A start, limit or step outside
   -32768..32767 is `Overflow` (error 6) at the `FOR`; stepping past 32767 is
   `Overflow` at the `NEXT`.
+- **After an `Overflow` at `NEXT` that a program handles, the loop is gone, and so is every `FOR` and `GOSUB` around it**: a
+  `RETURN` is `RETURN without GOSUB` ([measured](../../probes/basic/answers/next_overflow.out)).
 - **A new loop variable is created before the start value is worked out**, as
   `LET` does: `FOR I=FRE(0) TO 9` with no `I` yet reads `FRE(0)` with I's
   11 bytes already spent.

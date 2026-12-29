@@ -49,9 +49,7 @@ est_go:
                 ret     z
                 push    bc
                 push    de
-                push    hl
                 call    check_traps         ; if one fires, what is pushed here goes with the statement's stack
-                pop     hl
                 pop     de
                 pop     bc
                 ret
@@ -141,9 +139,12 @@ ctf_next:
 ;   OUT: does not return if one fired: a GOSUB frame that names the entry was
 ;        pushed, the entry is SERVICING, and the run loop goes on at the handler's
 ;        line. Returns if nothing fired: HL/CURLIN unchanged,
-;        TRAPPEND cleared.
+;        TRAPPEND cleared (kept while an error handler runs).
 ;   Called from es_trap only when TRAPPEND!=0. Clobbers A, BC, DE.
 check_traps:
+                ld      a,(ONEFLG)          ; an error handler runs: the traps wait for its RESUME, as on the original machines
+                or      a
+                ret     nz
                 push    hl                  ; [S] = resume stmt ptr
                 call    ct_find
                 jr      nc,ct_none
@@ -159,9 +160,8 @@ check_traps:
                 jp      go_line             ; TRAPPEND stays set: a 2nd pending trap fires at the next boundary
 ct_none:
                 pop     hl                  ; restore resume ptr (unchanged)
-                xor     a
-                ld      (TRAPPEND),a        ; nothing firable -> drop the gate
-                ret
+                xor     a                   ; nothing firable -> drop the gate
+                jr      tpd_set
 
 ; trap_return_check: RETURN from a trap's handler: HL = the entry its GOSUB frame names. If the entry is still 03 it is
 ; set back to ON (and TRAPPEND raised if an event came in during the handler). The handler's own OFF or ON stands; its

@@ -28,6 +28,7 @@ One argument, always.
   `HEX$(-1)` and `HEX$(65535)` are both `"FFFF"`.
 - **No leading zeros, at least one digit.** `HEX$(0)` is `"0"`; the longest
   result is four characters.
+- **A positive double is rounded to six digits first**: `HEX$(9.99999999#)` is `"A"` and `HEX$(65535.95#)` is `Overflow`. A negative one is not.
 - **A fraction is truncated toward zero** below 32768: `HEX$(-5.7)` is `"FFFB"`,
   the pattern for −5, and `HEX$(-.9)` is `"0"`. **From 32768 up the number is
   first taken as n − 65536, and then truncated**, so a fraction there moves
@@ -99,7 +100,7 @@ The tests are `make string-acceptance str-domain-acceptance binfre-acceptance kw
 - Direct mode: every case ran inside a program.
 - An argument's own error was measured with one kind (`1/0`, error 11).
 - Error 16 (`String formula too complex`): one call does not reach it; a deep string expression around it is not measured.
-- The "n - 65536, then truncated" rule above 32767 is measured at 32767.5, 32768.5, 65534.5, 65535.5 and 65535.9 (all but 32767.5 as a single too); a double just below 65536 with more digits (65535.99999999) is not.
+- The "n - 65536, then truncated" rule above 32767 is measured at 32767.5, 32768.5, 65534.5, 65535.5 and 65535.9 (all but 32767.5 as a single too). Doubles with more digits: [radix_double.out](../../probes/basic/answers/radix_double.out).
 
 ## How it was measured
 

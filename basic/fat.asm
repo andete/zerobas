@@ -43,9 +43,9 @@
 
 ; --- ex_for: FOR <variable>=<start> TO <limit> [STEP <step>] ---------------------
 ; The variable is made before the start is worked out, as LET does. Start, limit and step become the variable's own type here,
-; once: a `%` loop cuts them toward zero and raises Overflow for what it cannot hold, any other loop keeps limit and step as
-; doubles. So NEXT has nothing to convert. The frame is built on the stack as the values come, as on the references: the text
-; behind the statement and its line, the limit, the step, and the rest when all is well (docs/control-stack.md).
+; once: a `%` loop cuts them toward zero and raises Overflow for what it cannot hold, a single one rounds them to six digits.
+; The frame has them as doubles, so NEXT has nothing to convert. It is built on the stack as the values come, as on the
+; references: the text behind the statement and its line, the limit, the step, and the rest when all is well (docs/control-stack.md).
 ; Whatever stands behind the last value is a Syntax error when the program goes on from there. An expression keeps its end in TEMP2.
 ; A `(` behind the name (`FOR A(1)=`) fails the `=` test. Evidence: evidence/forbuild_probe.out.
 ex_for:
@@ -113,6 +113,7 @@ for_push:
                 call    for_type
                 cp      2
                 jr      z,fpu_int
+                call    vsf_float_coerce    ; a single variable's loop: the limit and the step are rounded to a single too
                 call    dac_dbl
                 pop     bc
                 ld      hl,DAC+7

@@ -18,7 +18,7 @@ The name may contain `?` and `*`; every match is deleted. The disk ends byte for
 | Situation | Error |
 |---|---|
 | no such file | 53 File not found |
-| the file is open | 64 File still open |
+| the file is open (looked at before the disk) | 64 File still open |
 | a drive past B: | 62 Bad drive name |
 | a number instead of a name | 13 Type mismatch |
 | no name at all | 24 Missing operand |
@@ -30,7 +30,7 @@ The name may contain `?` and `*`; every match is deleted. The disk ends byte for
 
 `hk_kill` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm). After the open-file check it deletes through the
 kernel's [FDEL](../bdos/FDEL.md), every match of a wildcard in one call, as the CF-3300's KILL enters FDEL and nothing
-else. It mounts first, so a missing disk answers `Disk offline`: FDEL alone would read that as no match.
+else. It mounts the disk before that, so a missing disk answers `Disk offline`: FDEL alone would read that as no match.
 
 ## Evidence
 

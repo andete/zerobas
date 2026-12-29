@@ -20,15 +20,12 @@ hk_kill:
                 ; name (may raise 13 / 56 / 62); hkn_done ends the statement.
                 call    fb_fname            ; DISK_FCB_NAME; HL = the text past the name
                 call    hkd_end             ; anything more: nothing is deleted
+                call    hkn_closed          ; an open file, also one that a wildcard finds: 64, nothing is deleted
                 push    hl                  ; hkn_done's slot: the cursor
                 ; The delete is the kernel's FDEL, as the CF-3300's KILL (evidence/AE_basdup.out). The mount
                 ; first keeps a disk-offline KILL answering `Disk offline`: FDEL answers a failed mount as no match.
                 call    fat_mount
-                jp      c,hkn_io            ; mount / DSKIO error: main raises it
-                ; An open file is refused before anything is deleted: 64 `File still open`, for a file open for
-; output or input, live or saved channel, and through a wildcard (CF-3300). Returned as DISKOP_ERR + status 2.
-                call    hkk_open_check      ; CF=1: an open file matches the pattern
-                jr      c,hkn_open          ; File still open: NAME's arm
+                jr      c,hkn_io            ; mount / DSKIO error: main raises it
                 ld      de,DISK_FCB_NAME-1  ; the drive byte, then the name: all FDEL reads
                 call    fdel_body           ; every match: A = 0 deleted, $FF none, 2 an I/O error
                 inc     a                   ; -> 1 / 0 / 3
@@ -45,16 +42,13 @@ hk_kill:
 ; `AS` is read straight from the program text (RAM, always mapped), so no call-back.
 hk_name:
                 call    fb_fname            ; the old name; HL past it
+                call    hkn_closed          ; an open old file is 64, before `AS` and the new name are read
                 push    hl                  ; hkn_done's slot (the new name's start goes in at AS)
                 call    skip_as             ; `AS`, blanks before it skipped
                 jr      nz,hkn_noas
                 ex      (sp),hl             ; the new name's text starts here: into the slot
-                ; An open old file is 64 and outranks the new name's 65 (CF-3300). The open check reads only the
-; channel rows' FCB names, so its order against the find does not matter.
                 call    fat_mount
                 jr      c,hkn_io            ; no disk / bad BPB
-                call    hkk_open_check      ; CF=1: the old name is open
-                jr      c,hkn_open
                 call    ff_name             ; locate the old file
                 jp      c,hkn_nf
                 ; The rename is the kernel's FREN, as the CF-3300's NAME enters SFIRST and then FREN
@@ -97,12 +91,20 @@ hkn_fcb:                                    ; A = FDEL's / FREN's answer + 1
                 cp      3
                 jr      nz,hkn_done
                 jr      hkn_io
-hkn_open:                                   ; shared by KILL's and COPY's open arms
+; hkn_closed -- KILL's, NAME's and COPY's look at the file they start from, right behind its name: 64 when an open file has the name,
+; or matches it, in any mode. No disk is read for it, so it comes before 70 as well, as on the original machines. HL kept.
+; Evidence: evidence/openfile_probe.out.
+hkn_closed:
+                push    hl
+                call    hkk_open_check
+                pop     hl
+                ret     nc
+hkn_open:
                 ld      a,64                ; `File still open`
                 db      $01                 ; ld bc,nn: skips the next load (BC is dead to hk_err_exit)
 hkn_exists:
                 ld      a,65                ; `File already exists`
-                ld      (DISKOP_ERR),a      ; main raises it on status 2 (hkn_io)
+                jr      hnd_raise           ; not through DISKOP_ERR: that cell holds a disk's own failure
 hkn_io:
                 ld      a,2                 ; mount / I-O -> the mapped disk code
                 jr      hkn_done
@@ -127,6 +129,7 @@ hkn_noas:
 ; as on the references (evidence/diskbasic_cells_ref.out).
 hk_copy:
                 call    hk_patarg           ; the source; HL past it
+                call    hkn_closed          ; an open source is 64, before `TO` and the destination are read
                 push    hl                  ; hkn_done's slot (the cursor after the destination goes in)
                 call    skip_sp             ; skip blanks before `TO`
 hkc_to:
@@ -139,13 +142,10 @@ hkc_to:
                 ex      (sp),hl             ; the slot := the cursor
                 ld      de,COPY_DST
                 call    nm_swap             ; the source back, the destination at COPY_DST
-                ; An open source or destination is 64 (CF-3300). hoc_name takes the
-; destination's pattern at DE. No disk is read for this, so a machine with one drive does
+                ; An open destination is 64 as well. No disk is read for this, so a machine with one drive does
 ; not ask for a diskette first (evidence/copydrive_probe.py).
-                call    hkk_open_check      ; the source
-                jr      c,hkn_open          ; `File still open`: NAME's arm
                 ld      de,COPY_DST+1
-                call    hoc_name            ; the destination
+                call    hoc_name
                 jr      c,hkn_open
                 pop     hl
                 push    hl

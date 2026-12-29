@@ -29,6 +29,8 @@ The parentheses and one argument are required; the value is ignored.
   `LPRINT TAB(10);:PRINT LPOS(0)` gives 10.
 - **A completed line puts it back to 0.** `LPRINT "ABC":PRINT LPOS(0)` gives 0,
   because the `LPRINT` ended with a carriage return.
+- **A control character takes no place**: after `LPRINT CHR$(27);"E";` it is 1. A TAB counts as the blanks it prints.
+- **It goes on with 0 after 255**, when a line of more than 255 characters is printed.
 - **A half-finished printer line is ended when BASIC returns to the prompt.**
   Typed as two separate commands, `LPRINT "A";` and then `PRINT LPOS(0)` gives
   0, not 1: the line was finished in between. Read `LPOS` in the same line or

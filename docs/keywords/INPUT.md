@@ -101,8 +101,8 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_input.out
 
 ## Differences from the reference
 
-**Blanks at the end of a file.** When all that is left of a disk file is blanks, `INPUT #` into a number is `Input past end` on the CF-3300; zerobas reads 0
-without an error. Blanks with a line end after them read 0 on both ([measured](../../evidence/AE_disknum.out)).
+None known in what is read from a file: 141 files with blanks, line ends, commas and quotes in every place give the same items as on the CF-3300 and
+the NMS 8250 ([measured](../../evidence/inplf_probe.out)).
 
 ## Related concepts
 

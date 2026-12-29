@@ -30,7 +30,8 @@ The name is a string expression and may carry a drive (`"A:HI.TXT"`).
   files and leaves the rest.
 - **An open file cannot be deleted** — open for input, output, append or
   random access, and also when it is only matched by a wildcard. A file that
-  has been `CLOSE`d can be.
+  has been `CLOSE`d can be. The answer is `File still open` even without a disk
+  in the drive, and the open file reads on as if nothing happened.
 - **Deleting another file leaves an open one intact.**
 
 ### Errors

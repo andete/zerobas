@@ -526,8 +526,8 @@ din_open_fcb:
                                             ; (a failed read stays pending; a fetch at
                                             ; 255 retries the fill)
 ; din_peek -- A = the row's next byte, NOT consumed, CF clear; CF set when there
-; is none (the end, a failed read) or it is a Ctrl-Z (which stays held, so a second
-; read still meets it). IX = the row (kept). Out HL = the held byte's cell (block+3), so a caller consumes
+; is none (Z = the end, NZ = a failed read, A = its code) or it is a Ctrl-Z (Z; it stays
+; held, so a second read still meets it). IX = the row (kept). Out HL = the held byte's cell (block+3), so a caller consumes
 ; it with ld (hl),0 and no second lookup of the block. Clobbers BC, DE.
 din_peek:
                 call    din_held            ; HL = &block+3
@@ -561,8 +561,8 @@ hl_3:                                       ; HL += 3
 ; BASIC reads its buffer: the DTA := the record (block+9), DE := the channel's FCB (record size 1, so the random
 ; record is the byte offset), HL = 256. RDBLK delivers what the size leaves, moves the random record past it
 ; and walks the chain from the FCB's running cluster (+28 / +30). The position (+6) is the caller's. out: CF =
-; nothing read -- the end, or a failed read with its code pending (DISKOP_ERR; err_pend raises it). IX = the row (kept here: RDBLK
-; leaves IX on the drive's DPB and IY on the FCB, as both references).
+; nothing read: Z = the end, NZ = this read failed, A = its code. An older failure's code in DISKOP_ERR does not count, so it is
+; cleared first. IX = the row (kept).
 ; Evidence: evidence/AE_basbdos_regs.out (RDBLK HL = 256, DTA = the buffer).
 din_fill:
                 ; The end is answered without a read: the random record never passes the size, so "equal" is the
@@ -571,17 +571,15 @@ din_fill:
                 call    rr_at_size          ; (kernel-errtext.asm)
                 scf
                 ret     z                   ; RR = the size: the end
+                call    dc_ok
                 call    rnd_rec             ; HL = the record
-                ld      (DOS_DTAPTR), hl
-                push    ix
-                pop     de
-                push    ix
+                ex      de, hl
                 ld      hl, 256
-                call    k47b2_body          ; HL = the bytes delivered
-                pop     ix
+                call    rd_blk              ; HL = the bytes delivered
                 ld      a, h
                 or      l
                 ret     nz                  ; CF clear: bytes to read
+                call    derr
                 scf
                 ret
 

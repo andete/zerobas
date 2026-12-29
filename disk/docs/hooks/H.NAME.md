@@ -19,7 +19,7 @@ The file keeps its place in the directory, so it keeps its place in the FILES li
 |---|---|
 | the old file does not exist | 53 File not found |
 | the new name exists | 65 File already exists |
-| the old file is open | 64 File still open |
+| the old file is open (looked at before the disk, `AS` and the new name) | 64 File still open |
 | a number as either name | 13 Type mismatch |
 | no AS part, the old file present | 2 Syntax error |
 | a new name with the other drive (`NAME "A.TXT" AS "B:C.TXT"`) | 71 Rename across disk |

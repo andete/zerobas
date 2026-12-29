@@ -424,14 +424,6 @@ gosub_push:
                 inc     sp
                 ld      (SAVSTK),sp         ; (CF is still clear)
                 jp      (ix)
-; out_of_memory: every Out of memory a statement or an expression runs into, as on the
-; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
-; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
-; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
-out_of_memory:
-                call    ctl_reset
-                ld      a,ERRNO_OOM
-                jp      raise_error
 ; --- ex_gosub: GOSUB <line> --------------------------------------------------
 ex_gosub:                                   ; ON ... GOSUB comes here too: HL on the line
                 ; The line is looked for first: a GOSUB to a line that is not there leaves no frame.
@@ -448,7 +440,7 @@ ex_gosub:                                   ; ON ... GOSUB comes here too: HL on
                 call    skip_stmt_tail      ; HL -> ':' or EOL; BC kept
                 ld      de,0
                 call    gosub_push          ; push frame; BC kept; CF set = full
-                jr      c,out_of_memory
+                jp      c,out_of_memory
                 dec     bc                  ; the end byte before the line
                 ld      h,b
                 ld      l,c
@@ -566,7 +558,8 @@ nx_more:
 nx_found:
                 ld      (SAVSTK),hl
 nx_have:
-                inc     hl
+                ld      (hl),0              ; while the variable is counted on, the frame is no loop: after an Overflow the originals find
+                inc     hl                  ; neither it nor what is under it, though it keeps its space
                 ld      e,(hl)
                 inc     hl
                 ld      d,(hl)              ; DE = the variable's value
@@ -645,6 +638,10 @@ nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, 
                 pop     bc
                 cp      b
                 jr      z,nx_end
+                ex      de,hl
+                ld      hl,(SAVSTK)
+                ld      (hl),FOR_TOKEN
+                ex      de,hl
                 ld      e,(hl)              ; on with the body
                 inc     hl
                 ld      d,(hl)

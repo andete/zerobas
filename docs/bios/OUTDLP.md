@@ -45,7 +45,8 @@ Machine differences, not the call's: the conversion of $85 / $FF follows the mac
 
 - A busy printer, and CTRL + STOP while OUTDLP waits (LPTOUT's abort: [LPTOUT](LPTOUT.md)).
 - Other control bytes ($00-$1F but TAB, CR, LF, $01), the graphic header before CR / TAB or
-  at the end; a TAB past column 255.
+  at the end; a TAB past column 255. In BASIC, any control character leaves the column where it is, and 255 is followed by 0
+  ([printer_column.out](../../probes/basic/answers/printer_column.out)).
 - Which codes after $01 become a space (only $41, $5F yes and $7E no measured); NTMSXP values
   other than 0, $01, $FF.
 - The register markers with a second set of values.

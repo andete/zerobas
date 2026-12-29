@@ -126,7 +126,8 @@ a file to a file back to the disk ROM. The rest of this page is about that form,
 | copying a file onto itself | 5 `Illegal function call` |
 | no `TO` part (`COPY "HI.TXT"`) | 5 `Illegal function call` — but 53 if the source does not exist either, because the source is looked up first |
 | a wildcard copy meets a file it has just made, whose name the source matches | 5 `Illegal function call`, after the other copies |
-| the source or the destination is open (`OPEN`), under the same spelling | 64 `File still open` |
+| the source is open (`OPEN`), under the same spelling, also with no `TO` part or a bad destination name (`COPY "A" TO ".X"`) | 64 `File still open` |
+| the destination is open | 64 `File still open` |
 | a number instead of a name (`COPY 5 TO "B"`) | 13 `Type mismatch` |
 | no disk in the drive | 70 `Disk offline` |
 
@@ -141,7 +142,7 @@ write-protected disk with no file open, and device names (`CRT:`, `LPT:`,
 ## In zerobas
 
 `ex_copy` in [basic/str-engine.asm](../../basic/str-engine.asm) calls the hook H.COPY; without a disk ROM that is `Illegal function call`. In the disk ROM `hk_copy`
-([disk/kernel-filecmd.asm](../../disk/kernel-filecmd.asm)) reads the two names, checks for open files and copies every match, sector by sector. It works under
+([disk/kernel-filecmd.asm](../../disk/kernel-filecmd.asm)) reads the two names, checks behind each that the file is not open, and copies every match. It works under
 MS-BASIC too.
 
 The tests are `make copy-acceptance kwsweep nodisk-acceptance kwram`.

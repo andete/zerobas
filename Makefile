@@ -2731,9 +2731,13 @@ basicrows-acceptance: machines
 answers-acceptance: machines
 	python3 -u probes/basic/answers.py --check
 
-# --- filename-, saveerr-, blankname-, dos2names-, dskierr-, seqpos-, diskspeed-acceptance: what a file's name becomes, SAVE that fails (the file is closed again), a name that
+# --- openfile-, filename-, saveerr-, blankname-, dos2names-, dskierr-, seqpos-, diskspeed-acceptance: KILL, NAME and COPY of an open file, what a file's name becomes, SAVE that fails (the file is closed again), a name that
 # starts with a blank, names under the MSX-DOS 2 kernel, DSKI$ / DSKO$ on a protected, a damaged and no disk, and where the
 # disk calls go when the FCB names a record at or past the file's end (and what a record never written holds), and how long Disk BASIC's statements take, against the references' recorded answers.
+openfile-acceptance: machines
+	python3 -u evidence/openfile_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+inplf-acceptance: machines
+	python3 -u evidence/inplf_probe.py --check zerobas_MSX1_JP_DISK zerobas_MSX2_EU_DISK
 filename-acceptance: machines
 	python3 -u evidence/filename_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
 saveerr-acceptance: machines
@@ -2744,6 +2748,8 @@ dos2names-acceptance: machines
 	python3 -u evidence/dos2names_probe.py --check zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 diskspeed-acceptance: machines $(DISK_TEST_DSK)
 	python3 -u evidence/diskstmtspeed_probe.py --check
+keytrap-acceptance: machines
+	python3 -u evidence/keytrap_probe.py --check
 dskibuf-acceptance: machines
 	python3 -u evidence/dskibuf_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 # --- hooksweep-acceptance: which hooks BASIC calls, and in which order, for 1142 typed lines on the four generations; the originals' lists are on record

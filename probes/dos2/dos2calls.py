@@ -51,6 +51,11 @@ NO_A = (0x02, 0x04, 0x05, 0x09, 0x0A, 0x18, 0x1A, 0x2E, 0x57, 0x58)       # A is
 ASCIIZ = (0x59, 0x5E, 0x66, 0x6B, 0x6D)     # the buffer holds a string: what lies behind its zero is not part of the answer
 
 
+def messages(err):
+    """The end of what openMSX wrote, without its progress in looking for ROM files, which it prints or not."""
+    return " ".join(x for x in err.decode(errors="replace").splitlines() if x.strip() and not x.startswith(("progress: ", "Indexing filepool")))[-300:]
+
+
 def S(s):
     return ("str", s.encode("latin-1") + b"\0")
 
@@ -737,7 +742,7 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
         return raw[-1:] if raw[-1:] == ["END"] else ["NOT FINISHED " + raw[-1][:300] if raw else "NOT FINISHED"], [float(x) for x in open(out + ".t")]
     if not raw or raw[-1] != "END":
         last = raw[-1][:600] if raw and len(raw[-1].split(" ")) != 4 or raw and raw[-1].startswith("TIMEOUT") else ""
-        lines.append(f"NOT FINISHED after {len([x for x in raw if len(x.split(' ')) == 4])} of {len(table)} rows {last} {p.stderr.decode(errors='replace')[-300:]}")
+        lines.append(f"NOT FINISHED after {len([x for x in raw if len(x.split(' ')) == 4])} of {len(table)} rows {last} {messages(p.stderr)}")
     if (which or blocks) and not (which or "").endswith("chars"):
         tail += image(open(dsk, "rb").read())
         if (which or "").startswith("swap"):

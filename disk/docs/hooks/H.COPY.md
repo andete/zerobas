@@ -53,7 +53,8 @@ name on the other drive is not a copy onto itself.
 | a file copied onto itself | 5 Illegal function call |
 | no TO part (53 instead when the source is missing too) | 5 Illegal function call |
 | a wildcard copy meets a file it just made | 5 Illegal function call, after the other copies |
-| the source or the destination is open on that drive (looked at before any disk is read) | 64 File still open |
+| the source is open on that drive (looked at before `TO` and the destination) | 64 File still open |
+| the destination is open on that drive (looked at before any disk is read) | 64 File still open |
 | anything after the destination's name (looked at after the open files, before any disk is read) | 2 Syntax error; nothing is copied |
 | a number instead of a name | 13 Type mismatch |
 | no disk in the drive | 70 Disk offline |

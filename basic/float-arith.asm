@@ -87,12 +87,6 @@ bcd_cmp:
 set_factyp2:                                ; the value in hand is an integer. Out: A = 2
                 ld      a,2
                 jr      fac_is_typ
-fac_is_dbl:
-                ld      a,8
-fac_is_typ:
-                ld      (FACTYP),a
-                ret
-
 ; --- the zero-result tail: FAC+0..7 := 0, FACTYP := A := 8, DE := 0, B = 0, -
 ; HL = FAC+8, C untouched.
 raf_zero_ok:
@@ -101,7 +95,11 @@ raf_zero_ok:
                 call    zero_fill
                 ld      d,b
                 ld      e,b
-                jp      fac_is_dbl
+fac_is_dbl:
+                ld      a,8
+fac_is_typ:
+                ld      (FACTYP),a
+                ret
 
 ; --- domain_convert_core: the whole part of the number in DAC as an integer. C says which ones are allowed: 0 = the int16
 ; (\, MOD, AND, OR, XOR, NOT; -32769<x<32768), 1 = an address (POKE, VPOKE, HEX$, flt_to_int16; -32769<x<65536: one from
@@ -198,6 +196,13 @@ dx_over:
 ; XOR, NOT operands): two entry points (C = 1 / 0) sharing one body. FACTYP=2 ->
 ; pass-through (DE unchanged); else domain_convert_core in the caller's domain, out of
 ; domain -> Overflow raised. FACTYP is 2 then. Clobbers A, B, C, D, E, H, L.
+; --- fac_to_int_text: the same for HEX$, OCT$ and BIN$, which round a positive number to six digits first: `HEX$(9.99999999#)` is A.
+fac_to_int_text:
+                rst     $28
+                jr      c,fac_to_int_addr   ; only a double has more
+                ld      a,(FAC)
+                or      a
+                call    p,fac_to_sng
 fac_to_int_addr:
     IF MODEL_MSX != MODEL_MSXTR
                 rst     $28

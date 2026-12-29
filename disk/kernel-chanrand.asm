@@ -196,7 +196,7 @@ stmt_hdl:
                 ret
 ; din_fetch -- A = an INPUT channel's next record byte, +6 moved onto it; at the record's last index (255, or
 ; (size - 1) mod 256 once the random record has reached the size: the file's last record) the next record is
-; loaded first (din_fill, disk/fat.asm). CF = none (the end, a failed read). In HL = the block's +3 (din_peek's
+; loaded first (din_fill, disk/fat.asm). CF = none (Z and A as din_fill's). In HL = the block's +3 (din_peek's
 ; lookup, so a byte costs one). IX = the row. Clobbers BC, DE, HL.
 ; +6 is the index of the last byte fetched, as on the CF-3300.
 din_fetch:

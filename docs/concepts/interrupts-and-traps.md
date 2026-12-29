@@ -55,6 +55,8 @@ nothing, F3 300. `INTERVAL` is not a keyword on MSX1 — BASIC puts it together 
 - **A trap is suspended while its own handler runs**, and switched back on by
   the handler's `RETURN`. A key or button pressed during the handler is
   remembered and calls it once more after the `RETURN`.
+- **While an `ON ERROR` handler runs, no trap is served.** Its events are remembered, and the trap runs after `RESUME`. An
+  error handler left with `GOTO` keeps all traps waiting ([measured](../../evidence/keytrap_probe.out)).
 - **A handler left without `RETURN`** — by `GOTO`, or an error handled with
   `RESUME <line>` — leaves its trap suspended for good, until the program
   switches it on again.

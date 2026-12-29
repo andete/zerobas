@@ -2116,6 +2116,11 @@ bas_copy_name_array:
 bas_copy_no_to:
                 pop     af
                 jp      c,bas_syntax
+                ld      a,(hl)                  ; a name alone: the statement has to end here
+                or      a
+                jr      z,bas_copy_files
+                cp      ':'
+                jp      nz,bas_syntax
 bas_copy_files:
                 pop     hl
                 scf
