@@ -789,6 +789,7 @@ fn_back:
 ; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
 ; Evidence: evidence/hooksweep.out.
 fn_chan:
+                add     a,a                 ; an extension finds twice the function's row, as on the references
                 call    H_SAVD
                 call    get_byte2
                 jp      fch_check           ; 5 / 59 / 52

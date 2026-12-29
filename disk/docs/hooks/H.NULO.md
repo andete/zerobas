@@ -14,6 +14,7 @@ Opens the file on the disk and fills BASIC's file block for it.
 | | In | Out |
 |---|---|---|
 | A | the device | — |
+| CF | set for a drive, clear for every other device | — |
 | E | the mode (1, 2, 4, 8, or $80 for a tokenised SAVE) | — |
 | HL | a free file block | restored by BASIC |
 | FILNAM ($F866) | the name BASIC parsed, 8.3 in 11 bytes | — |

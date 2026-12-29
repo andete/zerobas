@@ -22,7 +22,7 @@ file_open:
                 push    bc
                 push    af                  ; the file number, which a handler reads here
                 ld      a,d
-                scf                         ; as BASIC calls it; one handler refuses the call otherwise
+                cp      9                   ; CF: a drive. A disk ROM's handler goes by it, not by A
                 call    H_NULO              ; for every device, as on the references; a drive's does not come back
                 pop     af
 ; BASIC's own devices, and the cartridges'.

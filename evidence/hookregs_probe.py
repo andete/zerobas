@@ -16,15 +16,17 @@ import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 OUT = os.path.join(ROOT, "evidence", "hookregs_probe.out")
 HOOKS = {"GONE": 0xFF43, "NEWS": 0xFF3E, "PRGE": 0xFEF8, "FRME": 0xFF66, "EVAL": 0xFF70, "NTPL": 0xFF6B, "OKNO": 0xFF75, "FING": 0xFF7A, "PTRG": 0xFFA2, "FRQI": 0xFF93,
-         "FINP": 0xFF5C, "CRDO": 0xFEE9, "PRTF": 0xFF52, "COMP": 0xFF57, "SCRE": 0xFFC0, "WIDT": 0xFF84, "PLAY": 0xFFC5, "ONGO": 0xFDEA, "RETU": 0xFF4D, "CLEA": 0xFED0, "LOPD": 0xFED5}
-# where an extension looks at the text: the registers that must be the same. HL is no address of the text behind a number, on the references.
-HELD = {"GONE": "A HL", "PRGE": "HL", "EVAL": "A HL", "OKNO": "HL", "FING": "HL", "PTRG": "HL", "COMP": "A HL", "WIDT": "A HL", "PLAY": "A HL", "ONGO": "A", "SCRE": "A", "LOPD": "HL"}
+         "FINP": 0xFF5C, "CRDO": 0xFEE9, "PRTF": 0xFF52, "COMP": 0xFF57, "SCRE": 0xFFC0, "WIDT": 0xFF84, "PLAY": 0xFFC5, "ONGO": 0xFDEA, "RETU": 0xFF4D, "CLEA": 0xFED0, "LOPD": 0xFED5,
+         "NULO": 0xFE5D, "SAVE": 0xFE6C, "MERG": 0xFE67, "SAVD": 0xFE94}
+# where an extension looks at the text, or at the device (C at NULO is a drive, for the makers' disk ROMs): the registers that must be the same. HL is no address of the text behind a number, on the references.
+HELD = {"GONE": "A HL", "PRGE": "HL", "EVAL": "A HL", "OKNO": "HL", "FING": "HL", "PTRG": "HL", "COMP": "A HL", "WIDT": "A HL", "PLAY": "A HL", "ONGO": "A", "SCRE": "A", "LOPD": "HL", "NULO": "A F", "SAVE": "A F", "MERG": "A F", "SAVD": "A"}
 # where ours is known to differ: the order of the calls, or one call less
 KNOWN = {"ON 1 GOTO 9": "GONE is not called a second time, for the GOTO"}
 CASES = ["A=1", "PRINT 1;2,3", "PRINT B$", "A=B", "A=-B", "A=(B)", "A=NOT B", "A=+B", "A=ERL", "A=TIME", "A=CSRLIN", "A=VARPTR(B)", "A=RND(1)", 'A$="X"', "A=LEN(B$)", "A=B(1)", "A=B+C",
          "A=1=2", "A=1 AND 2", "A=2^3", "A=2\\3", "A=B$=C$", "A$=B$+C$", 'A=VAL("&H1")', "A=&H10", "A=INT(2.5)", "A=SGN(1)", "A=ABS(1)", "A=SQR(1)", "A=ATN(1)", 'A=INSTR("A","B")',
          'A$=MID$("ABC",1)', "A$=INKEY$", "FOR I=1 TO 2:NEXT", "SWAP A,B", "POKE 40000,0", "POKE &HA000,0", "A=PEEK(40000)", "A=PEEK(1.5)", "LOCATE 1,1", "IF B THEN A=1 ELSE A=2",
-         "SCREEN B", "WIDTH 30", 'PLAY"C"', "ON 1 GOTO 9", "CLEAR", "10 GOSUB 20:END|20 RETURN|RUN"]
+         "SCREEN B", "WIDTH 30", 'PLAY"C"', "ON 1 GOTO 9", "CLEAR", "10 GOSUB 20:END|20 RETURN|RUN",
+         'OPEN"GRP:"AS#1|A=LOC(1)|A=EOF(1)|CLOSE', 'SAVE"CRT:', 'LOAD"GRP:']
 TCL = r"""
 set throttle off
 set ::f [open {%s} w]; set ::i -1; set ::log {}
@@ -54,10 +56,10 @@ def run(machine):
 def held(calls, midi):
     r = []
     for c in calls:
-        n, a, _, hl = c.split(" ")
+        n, a, fl, hl = c.split(" ")
         if midi and n in ("OKNO", "FRQI"): continue          # MSX-MIDI's hooks there: the FS-A1GT's BASIC does not call them
         want = HELD.get(n, "")
-        r.append(n + (" " + a if "A" in want.split() else "") + (" " + hl if "HL" in want.split() and int(hl[3:], 16) >= 0x8000 else ""))
+        r.append(n + (" " + a if "A" in want.split() else "") + (" " + fl if "F" in want.split() else "") + (" " + hl if "HL" in want.split() and int(hl[3:], 16) >= 0x8000 else ""))
     return r
 
 

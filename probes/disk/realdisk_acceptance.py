@@ -56,9 +56,11 @@ STATEMENTS = {
     "drive": ['FILES "A:":PRINT', 'FILES "A:*.TXT":PRINT', 'COPY "A:A.TXT" TO "A:E.TXT":OPEN "A:E.TXT" FOR INPUT AS #1:PRINT INPUT$(3,1):CLOSE',
               "ON ERROR GOTO 110", 'COPY "A.TXT" TO "A:":PRINT "SAME"', 'NAME "A.TXT" AS "A:"', 'FILES "C:"', 'KILL "A:"', "GOTO 120",
               "PRINT ERR;ERL:RESUME NEXT", 'PRINT "OK"'],
-    "seq": ['OPEN "T.TXT" FOR OUTPUT AS #1:PRINT #1,"AB":PRINT #1,"C,D":CLOSE:PRINT 1',
+    "seq": ['MAXFILES=2:OPEN "T.TXT" FOR OUTPUT AS #1:PRINT #1,"AB":PRINT #1,"C,D":CLOSE:PRINT 1',
             'OPEN "T.TXT" FOR INPUT AS #1:LINE INPUT #1,A$:INPUT #1,B$,C$:PRINT EOF(1);LOF(1);LOC(1);A$;B$;C$:CLOSE',
-            'OPEN "T.TXT" FOR APPEND AS #1:PRINT #1,"X":CLOSE:PRINT DSKF(0)'],
+            'OPEN "T.TXT" FOR APPEND AS #1:PRINT #1,"X":CLOSE:PRINT DSKF(0)',
+            # no drives: the disk ROM has to leave them to BASIC
+            'OPEN "CRT:" AS #1:PRINT #1,"SCR":CLOSE:OPEN "GRP:" FOR OUTPUT AS #1:OPEN "LPT:" FOR OUTPUT AS #2:CLOSE:SAVE "CRT:"'],
     # a line that writes over its own link and number: the program goes on with the line behind it
     "over": ['A=PEEK(&H8001)+256*PEEK(&H8002):FOR I=0 TO 3:POKE A+I,128:NEXT:PRINT "1"', 'PRINT "2"', 'PRINT "3"'],
 }

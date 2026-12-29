@@ -77,6 +77,7 @@ fnm_bad_z:
                 jp      z,pdf_badname
                 pop     af
                 ld      d,a
+                or      a                   ; H.SAVE and H.MERG are called with these flags
                 ld      e,0
                 pop     hl
                 ret
