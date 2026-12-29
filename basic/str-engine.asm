@@ -471,16 +471,14 @@ flt_neg:
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    4
-                include "basic/screenmsx1.asm"
-SCREEN_PART     defl    2
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    48
-                include "basic/mcl.asm"
-    ELSE
-CIRCLE_PART     defl    8
+CIRCLE_PART     defl    7
                 include "basic/circle.asm"
-MCL_PART        defl    33
+CIRCLE_PART     defl    10
+                include "basic/circle.asm"
+    ELSE
+MCL_PART        defl    13
+                include "basic/mcl.asm"
+MCL_PART        defl    26
                 include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
@@ -623,7 +621,9 @@ ms_strini:
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    7
+MCL_PART        defl    25
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    4
                 include "basic/circle.asm"
     ELSE
 CIRCLE_PART     defl    3
@@ -747,10 +747,8 @@ ems_end:
 CIRCLE_PART     defl    6
                 include "basic/circle.asm"
     ELSE
-MCL_PART        defl    52
-                include "basic/mcl.asm"
-MCL_PART        defl    22
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
     ENDIF
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042

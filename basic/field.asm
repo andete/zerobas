@@ -352,32 +352,32 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-din_len:
-                ld      bc,din_out
-                push    bc                  ; where the handler returns
-                cp      6
-                jr      z,din_lof
-                jr      nc,din_loc
-                call    H_EOF
-                ret                         ; unclaimed: to din_out
-din_lof:
-                call    H_LOF
-                ret
-din_loc:
-                call    H_LOC
-                ret
+; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
+; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
+ex_strig_stmt:
+                rst     $08
+                db      '('
+                call    eval_byte_arg
+                cp      5                   ; triggers 0..4
+                jp      nc,err_illegal       ; STRIG(5..255) -> ERR 5
+                add     a,ZTI_STRIG0
+                push    af
+                rst     $08
+                db      ')'
+                pop     af
+                call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
+                jp      trap_state_done     ; set_state, then the rest of the line
 
-evh_done:
-                pop     bc                  ; the operand is done: back to who asked for it
-                jr      eva_value
-ev_f_attr:
-                call    attr_hook
-eva_value:
-                push    hl
-usr_ret:
-                call    usr_value
-                pop     hl                  ; the text
-                ret
+; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
+; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
+; untouched start (exec_stmt captures it on entry), so re-executing it prints the
+; prompt as the first time. A bad field on a `??` line comes here too, and starts
+; over from the first variable. go_stmt sets the stack.
+inp_redo:
+                ld      hl,msg_redo
+                call    print_string        ; "?Redo from start"
+                ld      hl,(SAVTXT)
+                jp      go_stmt
 
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
@@ -412,24 +412,50 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-for_type:                                   ; A = the loop variable's type, from its entry
-                ld      hl,(TEMP)
-                dec     hl
-                dec     hl
-                dec     hl
-                ld      a,(hl)
+; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
+; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
+; expr.asm, right after var_name_key; ev_f reaches that only for a plain
+; letter, never a function token, so a '(' after a plain name is a subscript).
+; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
+; FACTYP and FAC or DE like var_load_fac's value-field read.
+; An error in a subscript or in the resolve raises and does not return here.
+ev_f_arr:
+                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
+                push    hl
+                ex      de,hl               ; HL = elem addr = the value field (DE dead)
+                ld      a,(FACTYP)
+                call    vlf_value           ; var_load_fac's value-field read:
+                pop     hl                  ; FACTYP, then DE = int16 or FAC
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    52
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    5
-                include "basic/mcl.asm"
-MCL_PART        defl    18
-                include "basic/mcl.asm"
-    ENDIF
+; =============================================================================
+; String arrays (docs/spec-basic-arrays-slice3-strings.md).
+; A string element is a 3-byte descriptor, stored like a string variable's. What is
+; here is the glue at the two dispatch sites, reached from page-1 call sites through a
+; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
+; ev_f_svar), both built on ary_op0_vt.
+; =============================================================================
+
+; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
+; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
+; no limit, whatever the width. Clobbers A, B, C.
+; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
+print_comma_zone:
+                call    sink_col            ; A = the sink's column, B = its limit
+                jr      nc,pcz_mod          ; a file
+                cp      b
+                jp      nc,print_crlf
+pcz_mod:
+                sub     14
+                jr      nc,pcz_mod
+                neg                         ; spaces to the next zone (1..14)
+                ld      b,a
+pcz_pad:
+                ld      a,' '
+                rst     $18                 ; screen, printer or file; preserves BC
+                djnz    pcz_pad
+                ret
+
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
 ; Evidence: evidence/tokraw_probe.out.
@@ -447,16 +473,37 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
+ex_lfiles:
+                ld      bc,err_illegal
+                push    bc
+                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
+                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
+                jp      H_FILE
+; ===========================================================================
+; Sequential file channel. Verbs:
+;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
+;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
+;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
+;   LINE INPUT #n, A$                  read one line (to CR) into a string var
+;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
+;                                      string variables
+;   PRINT #n, <items>                  write PRINT-formatted items to the file
+;   CLOSE [#n]                         close the channel
+; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
+; sends to the file PTRFIL names. Every disk channel's
+; bytes live in disk.rom (its FCB, one row per channel).
+;
+; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
+; read+write model from the public MSX-BASIC language reference and the black-box
+; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
+; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
+;
+; Divergences (own design, quarantined; documented in PROVENANCE.md):
+;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
+;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
+;     267 B of FRE(0) a channel, the reference's figure
+;     (evidence/fcbs12_chancost.out).
+;   * a value longer than STRMAX is truncated (the string layer's own limit).
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -478,21 +525,33 @@ fn_pdl:                                     ; PDL(n): 0..255 paddle dial positio
                 call    GTPDL
                 jp      ev_ret_e
 
-; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
-; caller's return address, THEN the sentinel, then the loop, which returns at it)
-evnf_rel:
-                ld      b,CL_REL-1          ; a relational and tighter join
-                push    bc                  ; [sentinel]
-                jp      cl_opnd
+; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
+; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
+; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
+; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
+; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
+ex_ff_stmt:
+                inc     c
+                jp      nz,err_syntax
+                inc     hl                  ; -> the selector byte
+                ld      a,(hl)
+                inc     hl
+                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
+                jp      z,ex_strig_stmt
+                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
+                jp      z,ex_mid_stmt
+                call    iv_match            ; INTERVAL ON|OFF|STOP
+                jp      z,ex_interval
+                jp      ff_ext              ; basic/expr.asm
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    41
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    9
-                include "basic/mcl.asm"
-    ENDIF
+; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
+; ATTR$ is an extension's: HL = the text, on the word, A = the word's token. The extension drops the word under H.ATTR and returns with its
+; value in DAC, the type in VALTYP and HL behind what it read. Evidence: evidence/hookadd_probe.out.
+attr_hook:
+                ld      a,ATTR_TOKEN
+                call    H_ATTR
+                jp      err_illegal
+
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      ex_play             ; basic/mcl.asm

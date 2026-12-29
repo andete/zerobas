@@ -2405,6 +2405,8 @@ evidence/cartentry2_probe.out	7257ffa71e2c	evidence/cartentry2_probe.py	--record
 evidence/cartentry2_probe.py	7257ffa71e2c				n/a	
 evidence/cartentry_probe.out	259c0b18b758	evidence/cartentry_probe.py	--record		stated	file
 evidence/cartentry_probe.py	259c0b18b758				n/a	
+evidence/cartrunc_probe.out		evidence/cartrunc_probe.py	--record		stated	file
+evidence/cartrunc_probe.py					n/a	
 evidence/cartstart_probe.out	5535268c004a	evidence/cartstart_probe.py			stated	file
 evidence/carve2_knife.out	97b3a7b1505c				unknown	
 evidence/carve2_knife_arrays.out	97b3a7b1505c				unknown	
@@ -3345,8 +3347,8 @@ evidence/ifgoto_after.out	d43b2bd398d6				unknown
 evidence/ifgoto_run.out	d43b2bd398d6	ifgoto_probe.py			inferred	cite:docs/TODO-done.md
 evidence/imult_probe.out	96c752d24eab	evidence/imult_probe.py			stated	file
 evidence/imult_probe.py	96c752d24eab				n/a	
-evidence/initcells_probe.out		evidence/initcells_probe.py	--record		stated	file
-evidence/initcells_probe.py					n/a	
+evidence/initcells_probe.out	00ab16eed071	evidence/initcells_probe.py	--record		stated	file
+evidence/initcells_probe.py	00ab16eed071				n/a	
 evidence/initio_cf.out	d5a7316d5008				unknown	
 evidence/initio_run4.out	d5a7316d5008	make initio-acceptance			inferred	cite:docs/TODO-done.md
 evidence/initslot_probe.py	6365bc1c840e				n/a	

@@ -69,6 +69,20 @@ CLEAR = HEAD + """10 A=5:B$="ABC"+CHR$(65):DIM C(9):GOSUB 20
 240 LPRINT "NULBUF = FILTAB";FNW(&H92)-FNW(&H90):LPRINT "HL = NULBUF";PEEK(&HC8E6)+256*PEEK(&HC8E7)-FNW(&H92)
 250 LPRINT "MEMSIZ - STKTOP";FNW(&H12)-FNW(&H14):LPRINT "HIMEM - MEMSIZ";PEEK(&HFC4A)+256*PEEK(&HFC4B)-FNW(&H12):POKE &HC8DF,0:@AFTER@
 """
+# a cartridge calls it with what ENASLT left in A
+MANY = """1 IF PEEK(&HC8DF)=1 THEN 200
+2 CLEAR 300,&HBFFF:DEFINT I-L:MAXFILES=2:POKE &HC8DF,0
+3 READ N:FOR I=0 TO N-1:READ J:POKE &HC800+I,J:NEXT:DEFUSR=&HC800
+4 FOR I=0 TO &H7FF:POKE &HC000+I,&H55:NEXT:FOR I=0 TO 7:POKE &HC8F0+I,&H55:NEXT:POKE &HC8F1,208:X=USR(0)
+90 DATA @CODE@
+200 POKE &HC8DF,0:F!=PEEK(&HF860)+256!*PEEK(&HF861):G!=F!+418:K=0
+205 LPRINT HEX$(F!):IF F!<48640! OR F!>49152! THEN END
+207 B=F!-48640!
+210 D=B+2*K:IF PEEK(&HBE00+D)+256!*PEEK(&HBE01+D)=G!+267*K THEN K=K+1:IF K<200 THEN 210
+220 LPRINT HEX$(F!);" entries";K
+225 N=0:FOR I=0 TO &H7FF:IF PEEK(&HC000+I)<>&H55 THEN N=N+1:IF N<12 THEN LPRINT HEX$(&HC000+I);PEEK(&HC000+I);
+230 NEXT:LPRINT:LPRINT "CHANGED";N
+"""
 CASES = {
     "$401B: what the registers are after it": KEPT.replace("@CODE@", code(0x401B, BACK)),
     "$5F5D: a variable's place, not made. In: HL = the name": HEAD.replace("MAXFILES=2:", "") + NAMES.replace("@CODE@", code(0x5F5D, BACK)),
@@ -78,6 +92,7 @@ CASES = {
         "@AFTER@", "LPRINT \"FILTAB \";HEX$(FNW(&H90)):END"),
     "$7E6B: MAXFILES's layout, A = 0": CLEAR.replace("@CODE@", code(0x7E6B, RERUN)).replace("@BEFORE@", "POKE &HC8F1,0").replace("@AFTER@", "END"),
     "$7E6B: MAXFILES's layout, A = 3": CLEAR.replace("@CODE@", code(0x7E6B, RERUN)).replace("@BEFORE@", "POKE &HC8F1,3").replace("@AFTER@", "END"),
+    "$7E6B: A = 208: one block and one word in the files' table": MANY.replace("@CODE@", code(0x7E6B, RERUN)),
 }
 CASES = {name: p.replace("@WORD@", WORD).replace("@A@", 'LPRINT "A =";PEEK(&HC8E1):' if "$629A" in name else "") for name, p in CASES.items()}
 
