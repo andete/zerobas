@@ -10,7 +10,7 @@
 ; top-to-bottom and feeds each line's token body to `exec`. Around the loop are
 ; the control statements and their bookkeeping:
 ;   * program control and interruption: NEW, STOP, CONT, the break handler
-;     (do_break) and the message printers (print_msg, print_in_line);
+;     (do_break) and the message printer (print_in_line);
 ;   * GOSUB / RETURN and the FOR / NEXT frames (ex_gosub, ex_return, ex_next);
 ;   * READ / RESTORE, ON ... GOTO / GOSUB, and ON ERROR GOTO;
 ;   * the statement heads for the disk, screen and file verbs (ex_save, ex_load,
@@ -53,6 +53,7 @@ dl_cmd:
                 ld      hl,KBFMIN           ; the `:` before the line
                 push    hl
                 call    H_DIRD              ; a typed line is about to run
+                call    isflio              ; (no file is in use here)
                 pop     hl
                 ld      sp,(SAVSTK)         ; takes back room a CLEAR gave; unwinds to the REPL at end of line
                 jp      es_typed
@@ -282,9 +283,12 @@ print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
                 call    pil_say
                 jp      print_crlf
 
-; --- print_msg: the text at HL and a new line ---
-print_msg:      call    print_string
-                jp      print_crlf
+; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
+skipsp_test:
+                dec     hl
+                rst     $10
+                or      a
+                ret
 
 ; --- ex_stop: STOP statement — break and record a CONT resume point ----------
 ; STOP halts the program and records where to continue, so a following CONT
@@ -392,7 +396,8 @@ auto_num:
                 ld      a,'*'
 an_mark:
                 ld      (AUTFLG),a
-                jp      CHPUT
+                rst     $18
+                ret
 
 ; --- gosub_push: a GOSUB frame, for GOSUB and for a trap -----------------------
 ; As on the references (docs/control-stack.md): [GOSUB token][trap entry:2][CURLIN:2][where to go on:2], 7 bytes right
@@ -801,19 +806,6 @@ fat_io_eof:                                 ; EOF of the disk file whose block i
                 include "basic/tokenise.asm"
 
                 include "basic/auto.asm"
-
-; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
-; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
-; are Syntax errors (measured) because the cursor is left on the argument and
-; exec_stmt's no-entry path rejects it.
-ex_tron:
-                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
-                jr      tr_set
-ex_troff:
-                xor     a
-tr_set:
-                ld      (TRACEFLAG),a
-                ret
 
 ; ===========================================================================
 ; INTERVAL (docs/spec-traps-t5-interval.md).

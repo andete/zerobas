@@ -26,7 +26,7 @@ The pattern is a string expression and may carry a drive (`"A:*.BAS"`).
 
 - **Each entry is printed as `NAME    .EXT`** — the name padded to eight
   characters, a dot, the extension — followed by a space. At `WIDTH 40` that
-  makes three entries per row. A name without an extension has a space where the dot would be.
+  makes three entries per row. A name that fills the row to its last column still goes there. A name without an extension has a space where the dot would be.
 - **Entries come in directory order**, not sorted.
 - **A drive alone** lists the whole disk: `FILES "B:"`, and so do blanks alone, `FILES " "`. `@:` is the drive in use. `FILES ""` is
   `Bad file name`.

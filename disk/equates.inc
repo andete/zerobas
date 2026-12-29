@@ -32,8 +32,7 @@ JIFFY           equ     $FC9E   ; MSX software clock, bumped by the timer ISR (M
 ; Under MSX-DOS page 0 is RAM and lstout_body has to page the BIOS in (disk/kernel.asm).
 LPTOUT          equ     $00A5   ; MSX BIOS: send the character in A to the list
                                 ; device (MSX2 TH; same class as CHPUT $00A2)
-CSRX           equ     $F3DD   ; cursor column, 1-based (MSX standard work area;
-                                ; same address basic/sysvars.inc declares)
+TTYPOS          equ     $F661   ; the column, from 0 (MSX standard work area)
 LINLEN          equ     $F3B0   ; current line length = the active width (ditto)
 ; --- D-DISKVERB: the call-back route out of this ROM into main PAGE 1 -------
 ; CALSLT is the BIOS's own inter-slot call (MSX2 TH). Page 0 is never swapped

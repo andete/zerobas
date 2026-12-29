@@ -52,6 +52,7 @@ list_walk:
                 ld      a,d
                 or      e
                 ret     z                   ; the program's end
+                call    isflio              ; its hook, as on the references
                 push    de                  ; [the next line]
                 push    bc                  ; [the last number]
                 ld      e,(hl)

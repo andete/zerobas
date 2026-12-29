@@ -116,6 +116,14 @@ rnd_ext:
                 jp      nc,gp_bfm
                 xor     a
                 ret
+; inp_chan's file (basic/files.asm) that is not open for INPUT: A = its mode - 1, HL = the text, DE = the block.
+inp_notin:
+                cp      4-1
+                jp      nz,err_badfnum_raise
+                ex      de,hl
+                call    rnd_ext
+                ex      de,hl
+                ret
                 ds      $54F7 - $, $00
                 ret
 dfv_close:

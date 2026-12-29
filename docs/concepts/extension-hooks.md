@@ -147,6 +147,18 @@ extension that drops one word ends the renumbering on the original machines.
 | H.INIP | `$FDC7` | before the font is copied to video memory |
 | H.ISFL | `$FEDF` | for each character BASIC prints, behind H.OUTD; and at the start of `ISFLIO` |
 
+BASIC prints through `$0018`, so H.OUTD and H.ISFL see all of it: what `PRINT`, `LIST` and `FILES` show, the
+texts of the errors, `Ok`, and the characters you type. They see these control codes too:
+
+- `LOCATE` with a cursor argument prints `ESC x 5` or `ESC y 5`, and then `ESC Y` with the row and the column.
+- `Enter` in the line editor prints `ESC Y` to the last row of the line, a line feed and a carriage return. `CTRL+STOP`
+  and `CTRL+C` leave the carriage return out.
+- `TAB` in the line editor prints blanks, one by one.
+
+BASIC also asks `ISFLIO` whether a file is in use, and calls H.ISFL for that alone. It does so before it runs a typed
+statement, before it lets you type a line, in the new line after a text, before a number, at a comma and at `TAB(` in
+`PRINT`, at each line of `LIST`, and at each item of `READ` and `INPUT`.
+
 From MSX2 on, H.INIP is called while the sub-ROM is in page 0, the others with the
 main ROM there.
 
@@ -158,8 +170,10 @@ the hooks of this page in the same order, but:
 
 - What lies on the stack at H.FRME and H.PTRG differs, so an extension there should
   only look, and return with a plain `RET`.
-- zerobas does not call H.ISFL and H.OUTD for the characters the line editor shows
-  while you type.
+- H.CHRG is called for each character the interpreter looks at. zerobas looks at some of
+  them more or less often.
+- `CALL SYSTEM` without a system disk, under MSX-DOS 2: BASIC starts again, and the original
+  calls H.FRET for each of its start texts. zerobas does not.
 - At H.SCNE, for a number, `HL` is on its token in the line. On the original machines it is a fixed address in the ROM.
 
 ## Evidence
@@ -170,6 +184,6 @@ NMS 8250, with extensions that do the work; all four generations of zerobas answ
 the VG-8020, NMS 8250, HB-F700P and FS-A1GT) ·
 [`hookregs_probe.out`](../../evidence/hookregs_probe.out) (the registers at each hook,
 47 lines) ·
-[`hooksweep.out`](../../evidence/hooksweep.out) (the hooks and their order for 371 typed lines, without and with a disk, with files on the
+[`hooksweep.out`](../../evidence/hooksweep.out) (the hooks and their order for 403 typed lines, without and with a disk, with files on the
 screen, the printer and the tape, and on the RAM disk; on the VG-8020, NMS 8250, CF-3300, FS-A1WSX and FS-A1GT. zerobas is checked against it with
 `make hooksweep-acceptance`)

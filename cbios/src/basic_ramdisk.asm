@@ -332,8 +332,8 @@ mem_upcase_next:
                 pop     hl
                 ret
 
-; The text of error E is printed when it is one of the RAM disk's: CF = 1. A disk ROM has its own texts, and comes first.
-; HL and DE are kept. Evidence: evidence/ramdiskplace_probe.out.
+; HL = the text of error E when it is one of the RAM disk's: CF = 1. It is a copy in the end of BUF, for the main ROM to print, as a
+; disk ROM has its own there, which come first. Otherwise HL and DE are kept. Evidence: evidence/ramdiskplace_probe.out.
 mem_error_text:
                 push    hl
                 push    de
@@ -352,13 +352,19 @@ mem_error_skip:
                 jr      nz,mem_error_skip
                 jr      mem_error_try
 mem_error_char:
+                ld      de,BUF + $A6
+mem_error_copy:
                 ld      a,(hl)
+                ld      (de),a
                 inc     hl
+                inc     de
                 or      a
+                jr      nz,mem_error_copy
+                pop     de
+                pop     hl
+                ld      hl,BUF + $A6
                 scf
-                jr      z,mem_error_end
-                call    mem_out
-                jr      mem_error_char
+                ret
 mem_error_end:
                 pop     de
                 pop     hl

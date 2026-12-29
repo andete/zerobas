@@ -735,18 +735,9 @@ bas_width_done:
                 ld      b,a
                 jp      set_clmlst
 
-bas_width_clear:                                ; a text mode's screen; keeps BC, DE and HL
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc
-                push    hl
-                push    de
-                push    bc
-                call    clrtxt
-                pop     bc
-                pop     de
-                pop     hl
-                ret
+bas_width_clear:                                ; prints a CLS, which a graphics screen ignores; keeps BC, DE and HL
+                ld      a,12
+                jp      outdo_main
 
 ;-------------------------------------
 ; $0161 VDP

@@ -143,17 +143,10 @@ str_is_temp:
                 ld      de,TEMPBASE
                 rst     $20
                 ret
-; str_two: two strings are used up, the newer temporary first. HL = the word that keeps the left one (str_hold), (STRPTR) = the right one
-; -> HL, DE = their descriptors; only the stack's entry and the heap's edge move, the bytes stay. Keeps BC.
-str_two:
-                call    str_resolve
-                ld      de,(STRPTR)
-                call    str_release_top
-                ld      (STRPTR),hl
-                jp      str_release_top
 ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
                 call    ms_get
                 ld      (PTRFIL),hl
                 ret
+free_text:      db      " Bytes free",0      ; basic/title.asm
                 ds      $5EA4 - $, $00
 ptrget_ent:     jp      zb_ptrget           ; fixed address $5EA4

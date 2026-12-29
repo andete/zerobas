@@ -38,13 +38,11 @@ repl_read:
                 call    H_MAIN              ; a line is about to be read -- also
                                             ; after a stored line, which has no
                                             ; prompt (M alone)
-                ld      hl,(PTRFIL)
-                ld      a,h
-                or      l
-                jp      nz,file_line        ; LOAD, MERGE, RUN: the lines come from file 0
                 ld      a,(AUTFLG)
                 or      a
                 call    nz,auto_num         ; AUTO: the line's number comes first
+                call    isflio
+                jp      nz,file_line        ; LOAD, MERGE, RUN: the lines come from file 0
                 call    PINLIN              ; the BIOS's screen editor: the line at BUF
                 ld      a,0
                 ld      (INTFLG),a          ; a press at the prompt is the prompt's: it must not break the next RUN

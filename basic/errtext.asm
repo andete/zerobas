@@ -24,8 +24,8 @@ err_text:
                 jr      nc,et_files
 et_none:
     IF DEFINED MSX2_BASIC
-                ld      ix,SUB_ERRTEXT      ; the RAM disk's texts are the sub-ROM's: CF = 1, it has printed one
-                call    $015F               ; EXTROM; HL and E are kept, and HL is at a 0
+                ld      ix,SUB_ERRTEXT      ; the RAM disk's texts are the sub-ROM's: CF = 1, HL = a copy of one in BUF
+                call    $015F               ; EXTROM; else HL and E are kept
                 ret     c
     ENDIF
                 ld      a,23 + 24

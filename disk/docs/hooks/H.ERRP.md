@@ -12,9 +12,11 @@ Lets the disk ROM print the text of its own error codes.
 ## Behaviour
 
 Codes 60 to 71 are the disk ROM's; BASIC has no text for them and would print "Unprintable error". For one
-of its codes the handler prints the text itself (through CHPUT) and returns with **E unchanged** and HL at a
-zero byte in its own RAM; BASIC then prints "in 10" when the error came from a program. For any other code it
-returns with E and HL untouched. Setting E to 0 instead hangs the VG-8020 after the text.
+of its codes the handler puts the text at `$F605`, in the end of BASIC's line buffer, with a zero before and
+behind it. It returns with **E = 1** and HL at the first of these zeros (`$F604`). BASIC takes that for a list of texts,
+finds the first one in it and prints it, with "in 10" behind it when the error came from a program. So
+H.ERRF sees a disk error's text as any other. For
+any other code the handler returns with E and HL untouched. E = 0 hangs the VG-8020 after the text.
 
 | Code | Text |
 |---|---|
@@ -41,8 +43,7 @@ None.
 
 ## Differences from the reference
 
-For a code it prints, ours returns E = 1 and HL at two 0 bytes (BASIC skips E strings, then prints an empty
-one); the reference leaves E unchanged. BASIC prints the same either way.
+None found.
 
 ## Evidence
 

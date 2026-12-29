@@ -22,10 +22,9 @@ ms_pard:
                 jp      ms_iy2
 
 ; --- hk_errp: the disk error texts 60..71, on any BASIC (oracle: evidence/AE_errtexts_vg.out) ---
-; Contract and texts: disk/docs/hooks/H.ERRP.md. Here a printed code returns E = 1 and HL at two 0 bytes
-; (BASIC skips E strings first). E must not be zeroed: after the hand-over MS-BASIC hangs on it.
-; The prefix is chosen by range, the suffix is the (code - 60)-th 0-terminated string of dke_txt. CHPUT keeps
-; every register.
+; Contract and texts: disk/docs/hooks/H.ERRP.md. The text goes into the end of BASIC's line buffer, where the
+; originals have it, and BASIC prints it: E = 1, HL at the 0 in front of it (BASIC skips E strings first).
+; The prefix is chosen by range, the suffix is the (code - 60)-th 0-terminated string of dke_txt.
 ; Evidence: disk/docs/hooks/H.ERRP.md.
 hk_errp:
                 ld      a, e
@@ -34,6 +33,11 @@ hk_errp:
                 ret     nc                  ; not 60..71: BASIC prints its own
                 inc     a
                 ld      b, a                ; 1..12
+                ld      de, BUF + $A6
+                xor     a
+                ld      (de), a
+                inc     de
+                ld      a, b
                 ld      hl, dke_bad
                 cp      5
                 jr      c, hke_pre          ; 60..63 "Bad "
@@ -44,7 +48,7 @@ hk_errp:
                 and     3
                 jr      z, hke_txt          ; 67 / 71: the text alone
 hke_pre:
-                call    hke_pr              ; the prefix (66 / 68..70: "Disk ")
+                call    hke_cp              ; the prefix (66 / 68..70: "Disk ")
 hke_txt:
                 ld      hl, dke_txt
                 jr      hke_skip
@@ -56,15 +60,21 @@ hke_skp1:
 hke_skip:
                 djnz    hke_skp1            ; past B - 1 strings: HL = the code's suffix
 hke_last:
-                call    hke_pr              ; the suffix; A = 0
-                ld      hl, DISK_FCB_NAME   ; two 0 bytes: BASIC skips E strings from HL, then prints one
-                ld      (hl), a             ; the name's first byte (every file statement sets it again)
-                dec     hl
-                ld      (hl), a             ; DISK_FCB_DRV := 0, the default drive
-                ld      e, 1                ; E = 1 as on the reference: one empty string skipped, the next
-                                            ; printed (E = 0 hangs BASIC after the hand-over)
+                call    hke_cp              ; the suffix; A = 0
+                ld      (de), a
+                ld      hl, BUF + $A6
+                ld      e, 1                ; E = 0 hangs MS-BASIC
                 ; Evidence: evidence/AE_errphl.out, evidence/AE_errpe_ref.out, evidence/AE_openkill_ref.out.
-                ret                         ; not $FB23 (MS-BASIC hangs on it)
+                ret
+; hke_cp -- the string at HL goes behind what is at DE, without its 0; A = 0, HL past the 0, DE behind the copy.
+hke_cp:
+                ld      a, (hl)
+                inc     hl
+                or      a
+                ret     z
+                ld      (de), a
+                inc     de
+                jr      hke_cp
 dke_file:       db      "File ", 0
 dke_disk:       db      "Disk ", 0
 dke_txt:        db      "FAT", 0            ; 60 (the CF-3300's texts, 60..66 / 68..70)

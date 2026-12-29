@@ -31,7 +31,7 @@ inp_console:
 ; inp_more -- the typed line is used up (data_item): `?? ` and another one.
 inp_more:
                 ld      a,'?'
-                call    CHPUT
+                rst     $18
                 call    inp_question
                 jp      nz,di_item
                 pop     hl                  ; data_item's return
@@ -43,14 +43,14 @@ inp_blank:
                 jp      tok_skip_to
 ; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
 inp_end:
+                call    isflio              ; its hook once more, as on the references
+                push    hl
                 ld      a,(de)
                 or      a
-                ret     z
-                push    hl
                 ld      hl,msg_extra        ; `?Extra ignored`
-                call    print_msg
+                call    nz,print_string
                 pop     hl
-                ret
+                jp      H_FINP
 
 ; --- lin_console: LINE INPUT from the keyboard: the whole typed line into one string variable -------------
 ; Evidence: evidence/crossreg_probe.py.
@@ -74,28 +74,13 @@ inp_prompt:
                 rst     $10
                 cp      '"'
                 ret     nz
-                inc     hl                  ; past the opening quote
-                push    hl                  ; the literal's first char
-ipr_scan:
-                ld      a,(hl)
-                or      a
-                jp      z,err_syntax        ; unterminated prompt literal
-                inc     hl
-                cp      '"'
-                jr      nz,ipr_scan
+                call    str_eval_lit
                 dec     hl
                 rst     $10
                 rst     $08
-                db      ';'
-                ex      (sp),hl
-ipr_show:
-                ld      a,(hl)
-                inc     hl
-                cp      '"'
-                jr      z,ipr_done
-                call    CHPUT               ; echo the prompt char to the screen
-                jr      ipr_show
-ipr_done:
+                db      ';'                 ; an unterminated literal has none either
+                push    hl
+                call    print_strval
                 pop     hl
                 ret
 
@@ -171,7 +156,7 @@ eval_addr:
                 pop     hl
                 ret
 
-msg_extra:      db      "?Extra ignored",0
+msg_extra:      db      "?Extra ignored",13,10,0
 
 ; ary_new: ary_apply's array does not exist (basic/files.asm). Its size first, in 16 bits or Subscript
 ; out of range; then the room; then the header. DIM is done; any other use goes on to the element.
@@ -312,7 +297,7 @@ exp_pos_arg:
 ; over from the first variable. go_stmt sets the stack.
 inp_redo:
                 ld      hl,msg_redo
-                call    print_msg           ; "?Redo from start" (CRLF emitted)
+                call    print_string        ; "?Redo from start"
                 ld      hl,(SAVTXT)
                 jp      go_stmt
 ; chan_use -- `#n,` of PRINT, INPUT and LINE INPUT, HL on the `#`: PTRFIL = the file's block, A = its mode, HL behind
@@ -348,7 +333,14 @@ MCL_PART        defl    24
 MCL_PART        defl    31
                 include "basic/mcl.asm"
     ENDIF
-free_text:      db      " Bytes free",0      ; basic/title.asm
+; str_two: two strings are used up, the newer temporary first. HL = the word that keeps the left one (str_hold), (STRPTR) = the right one
+; -> HL, DE = their descriptors; only the stack's entry and the heap's edge move, the bytes stay. Keeps BC.
+str_two:
+                call    str_resolve
+                ld      de,(STRPTR)
+                call    str_release_top
+                ld      (STRPTR),hl
+                jp      str_release_top
                 ds      $6627 - $, $00
 ms_strini_ent:                              ; $6627: STRINI
                 jp      ms_strini

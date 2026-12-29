@@ -14,12 +14,9 @@
 ; not: a body's address is read after str_room, never before.
 ; What is made of other strings is in basic/strjoin.asm, copying and storing in basic/strstore.asm.
 
-; --- str_room: A = a length -> DE = that many bytes of string space (0 for length 0).
+; --- str_room: A = a length -> DE = that many bytes of string space (for length 0 the lowest one in use).
 ; Keeps A; clobbers BC, HL, IX. Out of string space is raised.
 str_room:
-                or      a
-                ld      de,0
-                ret     z
                 ld      c,a
                 call    srm_try
                 jr      nc,srm_ok
@@ -45,8 +42,8 @@ srm_try:                                    ; C = the length -> DE; CF: no room
                 inc     de                  ; (no string ends at $FFFF: CF stays clear)
                 ret
 
-; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill (0 for
-; length 0). --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
+; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
+; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
 ; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
 str_temp_alloc:
                 call    str_room

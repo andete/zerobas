@@ -22,6 +22,7 @@ rdi_lp:
                 ex      (sp),hl             ; [the text cursor]
                 push    de                  ; [the target]
                 call    data_item
+                call    isflio              ; its hook, as on the references
                 ex      (sp),hl             ; [the item's end]
                 ex      de,hl               ; HL = the item, B = its length, DE = the target
                 ld      a,(FACTYP)
@@ -30,7 +31,7 @@ rdi_lp:
                 push    de
                 push    af                  ; [the target][its type]
                 call    val_read            ; the item as VAL reads it (`1.5`, `2E3`, `&H10`, 40000)
-                jr      c,rdi_nan
+                jp      c,raise_error       ; `1E99` is Overflow, `&` a Syntax error
                 pop     af
                 ex      (sp),hl             ; [where the number ended]
                 call    var_store_val       ; coerced as LET does (`99999` into A% is Overflow)
@@ -38,10 +39,18 @@ rdi_lp:
                 call    nr_char
                 pop     de                  ; the item's end
                 push    de
+                rst     $20
+                jr      z,rdi_next          ; `12X` stores 12 first, as on the VG-8020 (evidence/readamp_run.out)
+; An item that is no number, or has something behind it. INPUT: `?Redo from start`, and the whole statement again. READ: a
+; Syntax error in the DATA line, which is the current line from here on, as on the VG-8020 (evidence/data_error_line.out).
+rdi_bad:
+                call    H_TRMN
+                ld      a,(FLKINP)
                 or      a
-                sbc     hl,de
-                jr      nz,rdi_bad          ; `12X` stores 12 first, as on the VG-8020 (evidence/readamp_run.out)
-                jr      rdi_next
+                jp      z,inp_redo
+                ld      hl,(DATLIN)
+                ld      (CURLIN),hl
+                jp      err_syntax
 rdi_str:
                 ld      a,b
                 call    buf_store
@@ -55,14 +64,3 @@ rdi_next:
                 jp      z,inp_end
                 ld      (DATPTR),de         ; only now: an error leaves the position where the
                 ret                         ; statement found it, as on the VG-8020
-; An item that is no number, or has something behind it. INPUT: `?Redo from start`, and the whole statement again. READ: a
-; Syntax error in the DATA line, which is the current line from here on, as on the VG-8020 (evidence/data_error_line.out).
-rdi_bad:
-                ld      a,(FLKINP)
-                or      a
-                jp      z,inp_redo
-                ld      hl,(DATLIN)
-                ld      (CURLIN),hl
-                ld      a,2
-rdi_nan:                                    ; `1E99` is Overflow, `&` a Syntax error
-                jp      raise_error

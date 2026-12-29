@@ -30,15 +30,12 @@ frame_room:
                 ld      hl,(SAVSTK)
                 rst     $20
                 ret
-; desc_in_text -- Z iff the descriptor at HL has a length and its bytes lie below
+; desc_in_text -- Z iff the bytes of the descriptor at HL, an empty string's too, lie below
 ; VARTAB, i.e. in the program text (mid_own uses the same rule). Such a string costs
 ; the string space nothing when assigned, as on the VG-8020: the rule is where the
 ; bytes are, not what kind of operand it was.
 ;   in: HL = a descriptor. Clobbers A, DE, HL.
 desc_in_text:
-                ld      a,(hl)
-                or      a
-                jr      z,dit_no            ; "" is never stored by reference
                 inc     hl
                 ld      e,(hl)
                 inc     hl
@@ -153,6 +150,8 @@ print_strval:
 psv_lp:
                 ld      a,(hl)
                 rst     $18                 ; screen, printer or file; preserves all
+                cp      13
+                call    z,isflio            ; its hook, as on the references
                 inc     hl
                 djnz    psv_lp
                 ret
@@ -186,13 +185,6 @@ curlin_direct:
                 ld      hl,ENDPRG
                 ld      (SAVTXT),hl
                 ret
-; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
-skipsp_test:
-                dec     hl
-                rst     $10
-                or      a
-                ret
-
 
 ; --- str_hold / str_resolve: a string operand kept while more is evaluated ----
 ; str_hold: (STRPTR) = the operand -> HL = the one word to keep. A scalar or a temp
@@ -495,7 +487,7 @@ ftf_lp:
 
 ; msg_redo: data, read by `ld hl,msg_redo` only (basic/input.asm).
 ; Evidence: tools/pin_plan.py.
-msg_redo:       db      "?Redo from start",0
+msg_redo:       db      "?Redo from start",13,10,0
 ; rn_undefined -- RENUM's report text.
 rn_undefined:   db      "Undefined line ",0
 

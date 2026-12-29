@@ -117,13 +117,6 @@ exp_comma:
                 inc     hl
                 jr      exp_stmt_end
 
-pch_scr:
-                ld      a,c
-                call    CHPUT
-                jr      pch_done
-pch_out:
-                call    bios_outdlp         ; the printer: a TAB as spaces, LPTPOS counted, a failure raised
-                jr      pch_done
 pch_ext:
                 call    ext_call            ; GRP:, CRT:, LPT: or a cartridge's; the byte in C
                 jr      pch_done
@@ -171,24 +164,17 @@ print_crlf:
                 ld      a,13
                 rst     $18
                 ld      a,10
-                ; ...and falls through into pchar
+                rst     $18
+                jp      isflio              ; its hook, as on the references
 
-; pchar -- emit the byte in A: to the printer when PRTFLG is set, to the file whose block PTRFIL names, else to
-; the screen. Every register is kept, so it stands in for `call CHPUT`.
+; pchar -- OUTDO's byte in A, for the file whose block PTRFIL names. Every register is kept.
 pchar:
                 push    hl
                 push    de
                 push    bc
                 push    af
                 ld      c,a
-                ld      a,(PRTFLG)
-                or      a
-                ld      a,c
-                jr      nz,pch_out
                 ld      hl,(PTRFIL)
-                ld      a,h
-                or      l
-                jr      z,pch_scr
                 jr      pch_disk
                 include "basic/pubent-coord.inc"
 
@@ -217,6 +203,7 @@ pcz_pad:
 ; A file's column is the byte at +8 of its block. No original writes it for a disk's file or CRT:, LPT:, GRP:, so it holds what was in memory there;
 ; ours is 0. A cartridge's device keeps its own there.
 sink_col:
+                call    isflio              ; its hook first, as on the references
                 ld      a,(PRTFLG)
                 or      a
                 ld      a,(LPTPOS)          ; already 0-based

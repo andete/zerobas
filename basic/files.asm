@@ -218,13 +218,11 @@ srt_keep:
 ; than the line just wraps), and the screen only (no printer, no file).
 ; in: HL = the number's text, 0 at its end. Kept.
 pnum_fit:
-                push    hl
-                ld      hl,(PTRFIL)
+                call    isflio
+                ret     nz                  ; a file: not here
                 ld      a,(PRTFLG)
-                or      h
-                or      l
-                pop     hl
-                ret     nz                  ; a file or the printer: not here
+                or      a
+                ret     nz                  ; the printer: nor there
                 call    text_len
                 ld      b,a
                 ld      a,(TTYPOS)          ; columns already used
@@ -652,6 +650,7 @@ inf_lp:                                     ; `INPUT #n` takes a list of variabl
                 ld      c,' '
 inf_go:
                 push    af
+                call    isflio              ; its hook for each, and once more behind the last, as on the references
                 call    file_item
                 pop     af
                 jr      z,inf_str
@@ -670,6 +669,7 @@ inf_got:
                 pop     hl
                 call    skip_comma
                 jr      z,inf_lp
+                call    isflio
 inp_done:
                 jp      exp_done            ; no file in use any more; the next statement
 
@@ -679,12 +679,7 @@ inp_chan:
                 call    chan_use
                 dec     a                   ; it must be open for INPUT (1)
                 ret     z
-                cp      4-1
-                ex      de,hl               ; HL = the block, DE = the text
-                call    z,rnd_ext
-                ex      de,hl
-                ret     z
-                jp      err_badfnum_raise
+                jp      inp_notin
 CIRCLE_PART     defl    7
                 include "basic/circle.asm"
 ; DRAW and PLAY's parts here

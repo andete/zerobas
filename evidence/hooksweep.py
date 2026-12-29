@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Which hooks BASIC calls, and in which order, for 236 typed lines.
+"""Which hooks BASIC calls, and in which order, for 371 typed lines.
 
     python3 evidence/hooksweep.py [--disk | --dos2 | --devices] OUTDIR MACHINE [MACHINE...]     OUTDIR/MACHINE.json: for each line the list of hooks called
 --disk: 65 lines with a disk in the drive; --devices: 43 with a file on GRP:, CRT:, LPT: and CAS:;
@@ -41,7 +41,7 @@ LINES += ["CSAVE \"A\"", "BSAVE \"CAS:A\",40000,40001", "SAVE \"GRP:\"", "SAVE \
  "RESUME", "IF 0 THEN 1 ELSE A=1", "IF A$=\"\" THEN A=1", "IF 1 THEN 10", "WAIT 170,0", "WIDTH 40", "CLEAR 200,50000", "OPEN \"CAS:A\" FOR XX", "OPEN \"XXX:A\" AS #1", "OPEN \"A\" AS #1", "CLOSE #1", "MAXFILES=0", "PRINT LOC(1)", "PRINT LOF(1)", "PRINT FPOS(1)",
  "PRINT DSKF(0)", "BLOAD \"A\"", "RUN \"A\"", "LOAD \"A\"", "PRINT CVS(\"AAAA\")", "PRINT CVD(\"AAAAAAAA\")", "PRINT MKS$(1)", "PRINT MKD$(1)", "RSET A$=\"A\"", "PUT #1", "CALL FORMAT", "FORMAT", "30", "5 B=1", "10 PRINT", "RUN 20", "RUN 99", "REM", "'X", "DATA 1", ":", "",
  " 1", "?1", "PRINT 1:PRINT 2", "PRINT 1,", "PRINT 1;", "PRINT ;", "COLOR=(1,1,1)", "SET PAGE 0,0", "SCREEN 5:COPY(0,0)-(9,9)TO(9,9)", "SCREEN 8", "SCREEN 5:LINE(0,0)-(9,9),1,BF", "WIDTH 80", "GET DATE A$", "SET BEEP 1,1", "CALL MEMINI", "SPRITE ON", "INTERVAL OFF",
- "KEY(1) STOP", "PRINT PEEK(-1)", "PRINT -2", "PRINT +2", "PRINT \"A\";", "PRINT FNA(1)", "DEF FNB(X)=X:PRINT FNB(1)", "CLOAD?", "NEW:LIST", "LLIST 10", "LPRINT", "LPRINT 1,2", "PLAY\"C\",\"E\"", "DIM C$(2):C$(1)=\"A\":PRINT C$(1)", "ERASE A", "PRINT PLAY(1)", "MOTOR OFF"]
+ "KEY(1) STOP", "A=PEEK(-1)", "PRINT -2", "PRINT +2", "PRINT \"A\";", "PRINT FNA(1)", "DEF FNB(X)=X:PRINT FNB(1)", "CLOAD?", "NEW:LIST", "LLIST 10", "LPRINT", "LPRINT 1,2", "PLAY\"C\",\"E\"", "DIM C$(2):C$(1)=\"A\":PRINT C$(1)", "ERASE A", "PRINT PLAY(1)", "MOTOR OFF"]
 # at most 39 characters: the keyboard buffer holds no more
 DISKLINES = ['FILES', 'FILES"*.BAS"', 'FILES"ZZ"', '?DSKF(0)', '?DSKI$(0,0)', 'DSKO$0,99', 'OPEN"A"FORINPUTAS#1', 'OPEN"N"FOROUTPUTAS#1',
  'OPEN"A"FORAPPENDAS#1', 'OPEN"A"AS#1:?1', 'OPEN"A"AS#1LEN=8', 'OPEN"A"AS#1:FIELD#1,1ASB$', 'OPEN"A"AS#1:FIELD#1,1ASB$:GET#1,1', 'OPEN"A"AS#1:GET#1,1',
@@ -64,6 +64,10 @@ DEVLINES = ['OPEN"GRP:"AS#1:?#1,1', 'OPEN"GRP:"AS#1:INPUT#1,A', 'OPEN"GRP:"AS#1:
             'BSAVE"CAS:A",1', 'BSAVE"CAS:A"', 'BSAVE"CAS:A","B",2', 'BSAVE"CAS:A",1,2,"C"', 'BSAVE"GRP:",1,2', 'BLOAD"GRP:",1,2', 'BLOAD"CAS:","A"', 'BLOAD"GRP:"', 'FIELD#1,1ASB$']
 FILES = {"A": "hello,you\nthere\n", "P.BAS": "10 A=1\n20 PRINT A\n", "M.BIN": bytes([0xFE, 0, 0xC0, 3, 0xC0, 0, 0xC0, 0xC9, 0xC9, 0xC9, 0xC9])}
 PROG = ["10 A=1:B=2", "20 REM", "30 PRINT A", "40 RETURN"]
+LINES += ["INPUT A\r5", "INPUT A,B\r1\r2", "INPUT A\rX\r3", "INPUT A$,B$\ra,b,c", "INPUT A\r", 'LINEINPUT"X";A$\rX', "100 DATA 5,6\rREAD A,B", "100 DATA A\rREAD A",
+          "LOCATE 5", "LOCATE ,2", "LOCATE ,,1", "LOCATE 1,1,0", "LOCATE 230,3", "LOCATE 1,1,1,1", "LPRINT 1,2", "LPRINT TAB(9);SPC(2);3", "PRINT CHR$(13);1", "\tA=1",
+          "A\x03", "A\x12B\x15", ""]
+DISKLINES += [f"WIDTH {n}:FILES" for n in (11, 12, 13, 24, 25, 26, 28)] + ['OPEN"A"FORINPUTAS#1:INPUT#1,B$,C$', 'OPEN"P.BAS"FORINPUTAS#1:INPUT#1,B', 'FILES"A"', "LFILES"]
 RAMLINES = ['CALL MEMINI', 'CALL MEMINI(1000)', 'CALL MEMINI("A")', 'SAVE"MEM:A.BAS"', 'CALL MFILES', 'CALL MNAME("A.BAS"AS"C")',
             'CALL MNAME("MEM:C"AS"MEM:D")', 'CALL MKILL("MEM:D")', 'CALL MKILL("Q")', 'CALL MKILL("GRP:Q")', 'CALL MNAME("B"AS"GRP:Q")', 'CALL MNAME("B"AS"B")',
             'OPEN"MEM:B"FORINPUTAS#1:?LOF(1);EOF(1)', 'OPEN"MEM:X"FOROUTPUTAS#1:?#1,"A":CLOSE', 'LOAD"MEM:B"', 'CALL MKILL("B")', 'CALL MKILL("*.*")', 'BSAVE"MEM:A",1,2']
@@ -126,21 +130,27 @@ PAIRS = (("typed", "Philips_VG_8020", "zerobas_MSX1_EU"), ("typed", "Philips_NMS
 # the lines, a disk or not, how long a line that does not come back is watched, MSX-DOS 2, and what is typed first
 GROUPS = {"typed": (LINES, False, 9, False, PROG), "disk": (DISKLINES, True, 14, False, PROG), "dos2": (DISKLINES, True, 14, True, PROG), "devices": (DEVLINES, False, 9, False, PROG),
           "ramdisk": (RAMLINES, False, 9, False, RAMPROG)}
-# the line editor's own, per character, which depend on when a key arrives
-ECHO = {"CHGE", "CHPU", "CHRG", "OUTD", "ISFL", "ERAC"}
+# one call for each character the interpreter looks at: its inside
+SKIPPED = {"CHRG"}
 OUT = os.path.join(ROOT, "evidence", "hooksweep.out")
 KNOWN = {("dos2", "CALLSYSTEM", ("Panasonic_FS-A1GT",)): "no MSX-DOS on the disk, so BASIC starts again: the start's texts are strings on the original (H.FRET for each), and it "
-         "switches the function keys on once more before the screen is set up"}
+         "switches the function keys on once more before the screen is set up",
+         ("typed", "CALL MEMINI", ("Philips_NMS_8250",)): "BASIC 2.1's text of what is free has one more character; ours is 2.0's",
+         ("disk", "WIDTH 25:FILES", ("Panasonic_FS-A1WSX",)): "in a row that is exactly full the FS-A1WSX starts a new line one name earlier than the other originals"}
 
 
 def short(hooks):
     out = []
+    hooks = " ".join(h for h in hooks if h not in SKIPPED).replace("OUTD ISFL CHPU", "put").replace("OUTD ISFL", "out").split()
     for h in hooks:
-        if h in ECHO: continue
         if out and out[-1][0] == h: out[-1][1] += 1
         else: out.append([h, 1])
     # a printer that is not there is asked for as long as the line is watched
     return " ".join(h if n == 1 else f"{h}*{n if h != 'LPTS' else 'n'}" for h, n in out)
+
+
+def shown(ln):
+    return ascii(ln)[1:-1]
 
 
 def lists(jobs):
@@ -156,9 +166,9 @@ def lists(jobs):
 def record():
     got = lists([(g, ref, ref) for g, ref, _ in PAIRS])
     with open(OUT, "w") as f:
-        f.write("# command: python3 evidence/hooksweep.py --record\n# the hooks BASIC calls for each typed line, without the line editor's own; X*3: three times in a row\n")
+        f.write("# command: python3 evidence/hooksweep.py --record\n# the hooks BASIC calls for each typed line, without H.CHRG; put: OUTD ISFL CHPU, a character on the screen; out: OUTD ISFL, one that goes elsewhere; X*3: three times in a row\n")
         for (g, ref), rows in got.items():
-            f.write(f"== {g} {ref}\n" + "".join(f"{ln}\t{h}\n" for ln, h in rows.items()))
+            f.write(f"== {g} {ref}\n" + "".join(f"{shown(ln)}\t{h}\n" for ln, h in rows.items()))
     return 0
 
 
@@ -172,11 +182,12 @@ def check(only):
     got, bad = lists(jobs), 0
     for g, ref, ours in jobs:
         a, b = want[g, ref], got[g, ref]
+        b = {shown(ln): h for ln, h in b.items()}
         for ln in a:
             known = any(g == kg and ln == kl and ref in kr for kg, kl, kr in KNOWN)
             if (a[ln] != b[ln]) != known:
                 bad += 1
-                print(f"{'as the original now, take it off KNOWN' if known else 'differs'}: {g}, {ours}: {ln}\n    original {a[ln][:400]}\n    ours     {b[ln][:400]}")
+                print(f"{'as the original now, take it off KNOWN' if known else 'differs'}: {g}, {ours}: {ln}\n    original {a[ln][:900]}\n    ours     {b[ln][:900]}")
         print(f"{g}, {ours}: {sum(a[ln] == b[ln] for ln in a)} of {len(a)} lines as the {ref}")
     print("ALL AS RECORDED" if not bad else f"{bad} lines to look at")
     return 1 if bad else 0

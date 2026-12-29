@@ -3019,16 +3019,30 @@ prompt_lp:
                 inc     c
                 call    redclk_byte
                 jr      z,prompt_end
-                call    chput_main
+                call    outdo_main
                 djnz    prompt_lp
 prompt_end:
-                ld      hl,prompt_crlf
-                jp      print_line
+                call    H_CRDO
+                ld      a,13
+                call    outdo_main
+                ld      a,10
+                call    outdo_main
+isflio_main:
+                ld      ix,$014A
+                jp      call_main
 prompt_default:
                 ld      de,TEMPST               ; BASIC prints the Ok as a string, a kept prompt not
                 call    H_FRET
-                ld      hl,prompt_ok
-                jp      print_line
+                ld      hl,prompt_ok            ; and asks after a CR whether it goes to a file
+prompt_ok_lp:
+                ld      a,(hl)
+                or      a
+                ret     z
+                inc     hl
+                call    outdo_main
+                cp      13
+                call    z,isflio_main
+                jr      prompt_ok_lp
 
 ;-------------------------------------
 ; $0185 SDFSCR
@@ -3121,18 +3135,22 @@ print_line:
                 cp      ' '
                 jr      nz,print_line_chr
                 cp      (hl)
-                jp      z,prompt_end
+                jr      z,print_line_end
 print_line_chr:
-                call    chput_main
+                call    outdo_main
                 jr      print_line
+print_line_end:
+                ld      a,13
+                call    outdo_main
+                ld      a,10
+                ; continue with outdo_main
 
-prompt_ok:      db      "Ok"
-prompt_crlf:    db      $0D,$0A,0
-
-; CHPUT in the main ROM. Registers: IX, IY
-chput_main:
-                ld      ix,$00A2
+; OUTDO in the main ROM. Registers: IX, IY
+outdo_main:
+                ld      ix,$0018
                 jp      call_main
+
+prompt_ok:      db      "Ok",$0D,$0A,0
 
 ; A = the byte in the clock chip's memory at C, low half, and C + 1
 ; Output: Z - it is 0. C := C + 1. Changes: E

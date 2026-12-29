@@ -149,7 +149,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F3DB` | 1 B | `basic` | `CLIKSW` | keyboard click: 0 = off, nonzero = on (1) |  |
 | `$F3DC` |  | `basic` | `CSRY` | cursor row (1-based); the CSRLIN pseudo-variable reads it |  |
 | `$F3DD` |  | `basic` | `CSRX` | cursor column (1-based); C-BIOS sysvars / PRINT comma zones |  |
-| `$F3DD` |  | `disk` | `CSRX` | cursor column, 1-based (MSX standard work area; |  |
 | `$F3DE` |  | `basic` | `CNSDFG` | function-key display flag: $FF = shown, 0 = hidden |  |
 | `$F3DE` |  | `disk` | `CNSDFG` | PUBLISHED (MSX2 TH): the function-key row shown (non-zero) |  |
 | `$F3DF` | 8 B | `basic` | `RG0SAV` | VDP register 0..7 mirrors ($F3DF..$F3E6); RG1SAV = +1 |  |
@@ -197,6 +196,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F5B7` | 1 B | `disk` | `BSV_VERB` | bit 7 = BSAVE, else BLOAD (1 B), in BUF |  |
 | `$F5D7` | 37 B | `disk` | `COPY_DFCB` | MEASURED: COPY's destination FCB (37 B) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
+| `$F661` |  | `disk` | `TTYPOS` | the column, from 0 (MSX standard work area) |  |
 | `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | 2=int / 3=string / 4=single / 8=double; also the type of a name just read (1) |  |
 | `$F663` | 1 B | `disk` | `FACTYP` | 2=int / 3=string / 4=single / 8=double; also the type of a name just read (1) |  |
 | `$F672` | 2 B | `basic` | `MEMSIZ` | MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2) |  |

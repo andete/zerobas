@@ -38,6 +38,40 @@ ext_close:
                 dec     a
                 call    nz,cas_ascii_finish ; a file that was written: Ctrl-Z and the last block
                 jp      TAPIOF              ; motor off
+; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
+; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
+; are Syntax errors (measured) because the cursor is left on the argument and
+; exec_stmt's no-entry path rejects it.
+ex_tron:
+                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
+                jr      tr_set
+ex_troff:
+                xor     a
+tr_set:
+                ld      (TRACEFLAG),a
+                ret
+; loc_next: parse ONE argument position.
+;   out: CF=0 -> A = the argument's byte value (0..255)
+;        CF=1 -> the argument was omitted and its comma has been consumed
+;   Aborts directly on `Missing operand`, `Type mismatch` and either domain error.
+;   HL advances.
+;
+; It is an ordinary call/ret: every abort resets SP from SAVSTK (raise_error_hl's
+; trap arm and fre_abort_low both do), so an error raised from inside a helper
+; cannot land back in the caller and error a second time (docs/spec-basic-abort-depth.md
+; §4, docs/spec-basic-locarg.md §3.1). `make locarg-acceptance`
+; runs every abort class untrapped and reads the whole screen tail to catch that.
+loc_next:
+                call    req_operand         ; A = (HL); ERR 24 if the argument position is
+                                            ; empty (`LOCATE :`, `LOCATE 5,3,:`)
+                cp      ','
+                ; An argument position is a byte argument (docs/spec-basic-locarg.md §4).
+                jp      nz,eval_byte_arg ; A = E = 0..255 and CF = 0, or raises:
+                                            ; ERR 13 string, ERR 6 past int16,
+                                            ; ERR 5 outside 0..255
+                inc     hl                  ; consume the comma
+                scf                         ; CF = 1: omitted
+                ret
                 ds      $579C - $, $00
 coord_first:
                 dec     hl

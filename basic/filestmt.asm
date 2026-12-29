@@ -298,5 +298,6 @@ fll_direct:
                 ld      hl,TOKBUF-1
                 ld      (SAVTXT),hl
                 call    H_DIRD
+                call    isflio
                 ld      a,57                ; Direct statement in file. The prompt closes the file
                 jp      raise_error

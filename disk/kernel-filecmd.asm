@@ -289,8 +289,8 @@ hkf_run:
                 ; Evidence: probes/disk/disk_probe_filesnl.py.
                 call    hkf_prt
                 jr      nz,hfb_lp
-                ld      a,(CSRX)
-                dec     a                   ; 0-based column
+                ld      a,(TTYPOS)
+                or      a
                 call    nz,df_crlf          ; mid-row -> a new line first
 hfb_lp:
                 ld      hl,FND_FCB+1        ; the found name
@@ -323,19 +323,10 @@ hkf_prt:
 ; df_emit -- print one directory entry's 8.3 name field. HL -> the 32-byte
 ; directory entry (name at +0..10). Clobbers regs; the entry index lives in RAM
 ; so the caller re-derives the pointer.
-; The printer form has no separator and no wrap: the wrap decision reads CSRX and LINLEN, the screen
-; cursor and width, which would be an unrelated device there.
+; Behind it on the screen: a blank, or a new line when there is no place for another name and its blank, or nothing in a
+; row that is exactly full. On the printer a blank and a new line.
+; Evidence: evidence/hooksweep.out, probes/disk/disk_probe_filesnl.py.
 df_emit:
-                call    hkf_prt
-                jr      nz,de_field
-                ld      a,(CSRX)
-                dec     a                   ; 0-based column (0 = line start): Z = first
-                ; The space is a trailing one shared with the printer, not a separator emitted
-                ; The space is a trailing one shared with the printer, not a separator before the next field; the
-; two differ only where the cursor comes to rest. df_room's `cp 13` requires field + space to fit,
-; which keeps the trailing space off the last column.
-                call    nz,df_room          ; mid-line: wrap unless 13 columns are left
-de_field:
                 ld      b,8                 ; 8 name chars, raw off the disk
 de_name:
                 ld      a,(hl)
@@ -361,24 +352,23 @@ de_ext:
                 rst     $18
                 inc     hl
                 djnz    de_ext
-                ; The trailing space goes to both sinks; only the CR/LF after it is printer-only.
-                ld      a,' '
-                rst     $18
                 call    hkf_prt
-                jr      nz,df_crlf          ; the printer: CR/LF after every entry
-                ; The screen form ends a full row at once: after a row with no room for another field (3 at WIDTH
-; 40, 2 at WIDTH 37) the CF-3300 starts a new line, so a PRINT after FILES begins on its own row; a
-; partly filled row leaves the cursor on it. Same `cp 13` as the pre-check.
-; Evidence: evidence/filesnl_run.out.
-                ld      a,(CSRX)
-                dec     a                   ; 0-based column
-df_room:                                    ; df_emit's pre-check calls here
+                jr      nz,de_prt
+                ld      a,(TTYPOS)
+                or      a
+                ret     z
                 ld      b,a
                 ld      a,(LINLEN)
                 sub     b                   ; columns left on this line
                 cp      13                  ; need 12 (field) + 1 (its space)
-                ret     nc                  ; room for another field: stay here
-                ; fall through -> CR/LF
+                jr      c,df_crlf
+                ld      a,' '
+                rst     $18
+                ret
+de_prt:
+                ld      a,' '
+                rst     $18
+                ; fall through
 
 ; df_crlf -- end the current line on the active sink.
 df_crlf:

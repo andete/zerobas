@@ -356,7 +356,7 @@ fo_a0:  call crlf
         ld hl,fo_t6
 fo_p:   call print
         jp crlf
-fo_t1:  db 13,10,"Drive name? (",0
+fo_t1:  db "Drive name? (",0
 fo_t2:  db ") ",0
 fo_t3:  db "? ",0
 fo_t4:  db "Strike a key when ready ",0
@@ -728,27 +728,7 @@ fi_nlp: ld a,13
         call fi_out
         ld a,10
 ; Prints A. Changes AF.
-fi_out: push af
-        call fi_prt
-        jr nz,fo_prt
-        pop af
-        rst 18h                 ; OUTDO, as 2.20
-        ret
-fo_prt: pop af
-        push af
-        call LPTOUT
-        ld a,19                 ; Device I/O error
-        jp c,raise
-        pop af
-        push hl
-        ld hl,LPTPOS
-        cp 13
-        jr nz,fo_p1
-        ld (hl),0
-fo_p1:  cp ' '
-        jr c,fo_p2
-        inc (hl)
-fo_p2:  pop hl
+fi_out: rst 18h                 ; OUTDO, as 2.20; the printer by PRTFLG, which BASIC has set
         ret
 ; The name, as 8 and 3 characters with a point between them.
 fi_nam: push ix

@@ -76,6 +76,7 @@ STKTOP    equ 0F674h            ; the stack's top,
 SAVSTK    equ 0F6B1h
 MAXFIL    equ 0F85Fh            ; the highest file number,
 FILTAB    equ 0F860h            ; the table of the file buffers' addresses,
+BUF       equ 0F55Eh            ; BASIC's line buffer
 NULBUF    equ 0F862h            ; and the buffer of file 0
 HOKVLD    equ 0FB20h            ; bit 0: EXTBIO is there
 DRVTBL    equ 0FB21h            ; 4 times: the number of drives, the slot of their disk ROM

@@ -24,7 +24,7 @@ EXPECT = dict(enumerate((
 EXPECT.update(enumerate((
     "FIELD overflow", "Internal error", "Bad file number", "File not found", "File already open", "Input past end",
     "Bad file name", "Direct statement in file", "Sequential I/O only", "File not OPEN"), 50))
-OTHER = {"msg_redo": "?Redo from start", "msg_extra": "?Extra ignored", "brk_msg": "Break", "in_msg": " in "}
+OTHER = {"msg_redo": "?Redo from start\r\n", "msg_extra": "?Extra ignored\r\n", "brk_msg": "Break", "in_msg": " in "}
 
 
 def text(m, at):

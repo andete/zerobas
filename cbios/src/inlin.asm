@@ -22,6 +22,17 @@
 ; (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
 ; THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;
+; What the editor prints goes through OUTDO, so H.OUTD and H.ISFL see it.
+        IF DEFINED KANJI_SCREEN
+INLIN_OUT       MACRO
+                call    chput
+                ENDM
+        ELSE
+INLIN_OUT       MACRO
+                rst     $18
+                ENDM
+        ENDIF
+
 ;--------------------------------
 ; $00B4 QINLIN
 ; Function : Prints "? " and reads a line, as INLIN
@@ -33,9 +44,9 @@ qinlin:
                 call    H_QINL
         ENDIF
                 ld      a,'?'
-                call    chput
+                INLIN_OUT
                 ld      a,' '
-                call    chput
+                INLIN_OUT
                 ; continue with inlin
 
 ;--------------------------------
@@ -162,7 +173,7 @@ inlin_loop:
                 cp      $15
                 jr      z,inlin_clrln   ; CTRL+U
 inlin_put:
-                call    chput
+                INLIN_OUT
                 jr      inlin_loop
         IF VDP != TMS99X8
         IF MODEL_MSX != MODEL_MSXTR
@@ -190,10 +201,7 @@ pinlin:
                 jp      inlin_start
 
 inlin_char:
-                inc     (hl)
-                dec     (hl)
-                jr      z,inlin_put     ; overwrite mode
-                call    inlin_insert
+                call    inlin_type
                 jr      inlin_loop
 
 ; INS: insert mode on or off; the insert cursor shows while it is on.
@@ -207,19 +215,15 @@ inlin_ins:
                 ld      (hl),a          ; CSTYLE
                 jr      inlin_esc
 
-; TAB: in insert mode spaces are inserted up to the next tab stop.
+; TAB: spaces up to the next tab stop.
 inlin_tab:
-                inc     (hl)
-                dec     (hl)
-                jr      z,inlin_put     ; overwrite mode: CHPUT's TAB
                 ld      a,(SCRMOD)
                 cp      2
-                ld      a,9
-                jr      nc,inlin_put    ; no text screen: CHPUT ignores it
+                jr      nc,inlin_loop   ; no text screen
 inlin_tab_lp:
                 call    chput_remove_cursor ; CHPUT put it back
                 ld      a,' '
-                call    inlin_insert
+                call    inlin_type
                 ld      a,(CSRX)
                 dec     a
                 and     7
@@ -265,7 +269,7 @@ inlin_wordr_in:
                 jr      nz,inlin_wordr_in
 inlin_wordr_out:
                 call    inlin_wordc
-                jr      nc,inlin_cursor
+                jp      nc,inlin_cursor
                 call    inlin_next
                 jr      nz,inlin_wordr_out
                 jr      inlin_cursor
@@ -281,6 +285,23 @@ inlin_startpos:
                 jr      z,inlin_startpos_col
                 ld      h,1
 inlin_startpos_col:
+                ld      (CSRY),hl
+                ret
+
+; The cursor one cell back, over the whole screen.
+; Output : Z if it was at row 1, column 1 (and stays there)
+; Changes: AF, HL
+inlin_prev:
+                ld      hl,(CSRY)
+                dec     h
+                jr      nz,inlin_prev_set
+                ld      a,l
+                dec     a
+                ret     z
+                ld      l,a
+                ld      a,(LINLEN)
+                ld      h,a             ; NZ from the DEC A
+inlin_prev_set:
                 ld      (CSRY),hl
                 ret
 
@@ -371,15 +392,21 @@ inlin_end:
                 ld      a,e
                 call    inlin_linttb
                 ld      (hl),$AF        ; the line ends on its last row
-                ld      l,e
-                ld      h,1
-                ld      (CSRY),hl
-                call    chput_ctrl_lf   ; to the next row; on row 24 it scrolls
-                xor     a
-                ld      (TTYPOS),a
-                call    chput_restore_cursor
+                ld      a,$1B           ; ESC Y: to that row
+                INLIN_OUT
+                ld      a,'Y'
+                INLIN_OUT
+                ld      a,e
+                add     a,$1F
+                INLIN_OUT
+                ld      a,' '
+                INLIN_OUT
+                ld      a,10            ; to the next row; on row 24 it scrolls
+                INLIN_OUT
                 ld      hl,BUF-1
                 pop     af
+                ret     c
+                INLIN_OUT               ; the Enter itself
                 ret
 
         IF DEFINED KANJI_SCREEN         ; (in the main ROM it is with BASIC's pieces)
@@ -394,6 +421,13 @@ inlin_break:
                 ld      (BUF),a
                 scf
                 jr      inlin_end
+
+; The character A: over the one at the cursor, or inserted.
+inlin_type:
+                ld      hl,INSFLG
+                inc     (hl)
+                dec     (hl)
+                jr      z,inlin_out
 
 ; Insert A at the cursor: the rest of the logical line moves one cell
 ; right. When the line's last cell is not free, the line first gets a new
@@ -451,7 +485,9 @@ inlin_insert_lp:
                 pop     hl
                 ld      (CSRY),hl
                 pop     af
-                jp      chput           ; the character, as typed
+inlin_out:
+                INLIN_OUT               ; the character, as typed
+                ret
 
 ; The cursor to the next cell of the logical line that ends on row E.
 ; Output : Z if it was on the line's last cell (and stays there)
@@ -481,23 +517,6 @@ inlin_firstrow:
                 call    inlin_linttb
                 ld      a,c
                 jr      z,inlin_firstrow ; the row above continues on this one
-                ret
-
-; The cursor one cell back, over the whole screen.
-; Output : Z if it was at row 1, column 1 (and stays there)
-; Changes: AF, HL
-inlin_prev:
-                ld      hl,(CSRY)
-                dec     h
-                jr      nz,inlin_prev_set
-                ld      a,l
-                dec     a
-                ret     z
-                ld      l,a
-                ld      a,(LINLEN)
-                ld      h,a             ; NZ from the DEC A
-inlin_prev_set:
-                ld      (CSRY),hl
                 ret
 
 ; C if the character at the cursor is not a letter or a digit.
