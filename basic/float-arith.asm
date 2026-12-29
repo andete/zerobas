@@ -489,14 +489,12 @@ m32_skip:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    25
-                include "basic/mcl.asm"
-MCL_PART        defl    48
+MCL_PART        defl    53
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    38
+MCL_PART        defl    37
                 include "basic/mcl.asm"
-MCL_PART        defl    16
+MCL_PART        defl    18
                 include "basic/mcl.asm"
     ENDIF
 opi_times:
@@ -546,7 +544,7 @@ op_dbl:
                 sub     PLUS_TOKEN-GT_TOKEN
                 jp      z,fp_add
                 dec     a
-                jp      z,fp_sub
+                jr      z,fp_sub
                 dec     a
                 jr      z,opd_mul
                 dec     a

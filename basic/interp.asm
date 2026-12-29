@@ -96,13 +96,9 @@ init_usr:
                 ; Evidence: MSX2 Technical Handbook ch. 2; measured on the VG-8020.
                 ; zerobas's raise_error takes A: zb_error moves it.
                 ; Evidence: evidence/AE_fbkill_err.out.
-lg_eqv:         xor     e
-                cpl                         ; EQV = NOT (a XOR b)
-                ret
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    35
+MCL_PART        defl    14
                 include "basic/mcl.asm"
     ENDIF
                 ds      $406F - $, $00
@@ -130,17 +126,37 @@ pch_grp:
                 jp      c,err_illegal
                 ld      a,c
                 jp      $008D               ; GRPPRT
-evh_done:
-                pop     bc                  ; the operand is done: back to who asked for it
-                jr      eva_value
-ev_f_attr:
-                call    attr_hook
-eva_value:
-                push    hl
-usr_ret:
-                call    usr_value
-                pop     hl                  ; the text
-                ret
+ex_lfiles:
+                ld      bc,err_illegal
+                push    bc
+                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
+                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
+                jp      H_FILE
+; ===========================================================================
+; Sequential file channel. Verbs:
+;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
+;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
+;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
+;   LINE INPUT #n, A$                  read one line (to CR) into a string var
+;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
+;                                      string variables
+;   PRINT #n, <items>                  write PRINT-formatted items to the file
+;   CLOSE [#n]                         close the channel
+; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
+; sends to the file PTRFIL names. Every disk channel's
+; bytes live in disk.rom (its FCB, one row per channel).
+;
+; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
+; read+write model from the public MSX-BASIC language reference and the black-box
+; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
+; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
+;
+; Divergences (own design, quarantined; documented in PROVENANCE.md):
+;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
+;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
+;     267 B of FRE(0) a channel, the reference's figure
+;     (evidence/fcbs12_chancost.out).
+;   * a value longer than STRMAX is truncated (the string layer's own limit).
 
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
@@ -180,41 +196,37 @@ boot_main:
     ENDIF
                 call    init_ceil
                 jp      repl
-; prg_next: a comma, then as prg_num.
-prg_next:
-                cp      ','
-                ret     nz
-                rst     $10
-; prg_num: A = the character at HL. A line number, or `.` for the last line listed, stored or refused: CF set, DE = it, HL and A
-; behind it. Else CF clear and nothing changed.
-prg_num:
-                cp      '.'
-                jr      nz,prn_token
-                ld      de,(DOT)
-                jr      prn_yes
-prn_token:
-                cp      LINENO_TOKEN
-                jr      z,prn_num
-                or      a
+; --- str_room: A = a length -> DE = that many bytes of string space (for length 0 the lowest one in use).
+; Keeps A; clobbers BC, HL, IX. Out of string space is raised.
+str_room:
+                ld      c,a
+                call    srm_try
+                jr      nc,srm_ok
+                push    bc
+                call    str_gc
+                pop     bc
+                call    srm_try
+                ld      a,ERRNO_STROOM
+                jp      c,raise_now
+srm_ok:
+                ld      a,c
                 ret
-prn_num:
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-prn_yes:
-                rst     $10
-                scf
+srm_try:                                    ; C = the length -> DE; CF: no room
+                ld      hl,(FRETOP)
+                ld      b,0
+                or      a
+                sbc     hl,bc
+                ld      de,(STKTOP)
+                rst     $20
+                ret     c
+                ld      (FRETOP),hl
+                ex      de,hl
+                inc     de                  ; (no string ends at $FFFF: CF stays clear)
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    5
-                include "basic/circle.asm"
-    ELSE
-MCL_PART        defl    39
-                include "basic/mcl.asm"
-MCL_PART        defl    23
+MCL_PART        defl    18
                 include "basic/mcl.asm"
     ENDIF
 ; --- is_letter: CF set if A is 'A'..'Z' or 'a'..'z' (A preserved) ----------
@@ -355,6 +367,8 @@ stmt_ret:
 ; have NEWSTT there (evidence/progflow_probe.out, H.GONE).
 exec_stmt:
                 call    H_NEWS
+                ld      (SAVSTK),sp         ; at every statement, as on the references: a compiler for BASIC that runs in a
+                                            ; statement leaves its own value. Evidence: evidence/savstk_probe.out.
 es_typed:                                   ; a typed line's first statement: no H.NEWS, as on the references
                 ; HL is where the statement ended, or on a `:` or a line's end byte. The STOP / CTRL-STOP latch and the
                 ; traps are looked at here, between two statements, as on the references. Each is reached by a `call`, so it
@@ -499,41 +513,48 @@ ex_end:
                 call    oneflg_0
                 call    fch_close_all       ; END closes the files; running off the program's end does not
                 jp      repl        ; the run stops
-; --- ex_restore: RESTORE [<line>] --------------------------------------------
-; Set the DATA position to the program start, or to a given line. The optional
-; line arrives as the $0E line-number reference (branch_lineno tokenises it).
-ex_restore:
-                jr      z,ers_bare
-                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
-                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
-                call    z,lref_bc           ; BC = the line
-                push    hl                  ; keep the exec cursor
-                call    goto_find
-                jr      restore_done
-ers_bare:
-                push    hl
-                ld      hl,(TXTTAB)          ; HL = the program start
-restore_done:
-                dec     hl                  ; the zero in front of the line: READ searches from there
-                ld      (DATPTR),hl
-                pop     hl
+; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
+; exception for channel 0.
+fch_check:
+                ld      a,e
+                or      a
+                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
+                                            ; merely not open
+; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
+; of channel 0 themselves. Falls in from fch_check above.
+fch_check_nz:
+                ld      b,a
+                ld      a,(MAXF)
+                cp      b                   ; CF set iff ch > MAXF
+                jp      c,oo_fail_bfn       ; -> ERR 52
+                ld      a,b
                 ret
 
-; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
-tap_ins:
-                call    tap_in
-                ld      (hl),a
-                inc     hl
-                djnz    tap_ins
-                ret
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
 
-; ev_hook: H.EVAL, for an operand that is neither a number nor a variable: A = its first byte, HL on it. An extension that takes it drops
-; the word under the hook and returns as one for H.ATTR does.
-ev_hook:
-                ld      bc,evh_done
-                push    bc
-                call    H_EVAL
-                pop     bc
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+
+; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
+; str_copy_n: only its first C bytes, C not 0.
+str_copy:
+                ld      a,(hl)
+                or      a
+                ret     z
+                ld      c,a
+str_copy_n:
+                ld      b,0
+                call    pu_deref_body
+                ldir
                 ret
 
 dat_str:
@@ -558,20 +579,60 @@ elt_str:
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
+; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
+; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
+; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
+; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
+; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
+ex_ff_stmt:
+                inc     c
+                jp      nz,err_syntax
+                inc     hl                  ; -> the selector byte
+                ld      a,(hl)
+                inc     hl
+                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
+                jp      z,ex_strig_stmt
+                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
+                jp      z,ex_mid_stmt
+                call    iv_match            ; INTERVAL ON|OFF|STOP
+                jp      z,ex_interval
+                jp      ff_ext              ; basic/expr.asm
+
+rp_end:
+                call    H_PRGE
+                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
+                call    ms_crdonz
+                call    is_direct
+                jp      z,repl
+                ld      a,(ONEFLG)
+                or      a
+                ld      a,21                ; No RESUME
+                jp      nz,raise_error
+                ld      hl,(SAVTXT)
+                call    cont_record
+                jp      repl
+
+; --- end_line_end: the run or the typed line is over ------------------------
+; From any depth: to the prompt, which takes the stack back.
+; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
+; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
+; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
+; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
+; program that no longer exists. Sited immediately above `end_line_end` so the stop
+; is a fall-through.
+; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
+                                            ; (ex_new and the end_line_end it falls
+                                            ; into live in basic/files.asm in the
+                                            ; shipping build)
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    14
+MCL_PART        defl    4
                 include "basic/mcl.asm"
-MCL_PART        defl    52
-                include "basic/mcl.asm"
-MCL_PART        defl    3
+MCL_PART        defl    39
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    50
-                include "basic/mcl.asm"
-MCL_PART        defl    17
-                include "basic/mcl.asm"
-MCL_PART        defl    24
+MCL_PART        defl    47
                 include "basic/mcl.asm"
     ENDIF
                 ds      $42B2 - $, $00
@@ -906,42 +967,53 @@ tok_skip_to:                                ; C = the terminator token
                 call    tok_skip
                 jr      tok_skip_to
 
-; CLOSE [[#]n [,[#]n ...]]
-ex_close:
-                jr      z,cls_all
-cls_next:
-                dec     hl
-                rst     $10
-                call    file_num
-                push    hl
-                jr      z,cls_done          ; CLOSE #0 does nothing
-                call    fch_check_nz
-                call    fch_do_close_ch
-cls_done:
-                pop     hl
-                call    skip_comma
-                jr      z,cls_next
-                ret
-cls_all:                                    ; every file closed, HL kept
-                push    hl
-                call    fch_close_any
-                pop     hl
-                ret
+; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
+; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
+; untouched start (exec_stmt captures it on entry), so re-executing it prints the
+; prompt as the first time. A bad field on a `??` line comes here too, and starts
+; over from the first variable. go_stmt sets the stack.
+inp_redo:
+                ld      hl,msg_redo
+                call    print_string        ; "?Redo from start"
+                ld      hl,(SAVTXT)
+                jp      go_stmt
 
-; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
-ex_interval:                                    ; A = (HL)
-                call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
-                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
-                jp      trap_state_done     ; set_state, then the rest of the line
+; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
+; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
+; statement. Measured on both references (docs/spec-basic-playfn.md):
+;
+;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
+;   PLAY(1..3)  -1 iff THAT voice is, else 0
+;   PLAY(4), PLAY(-1)               ERR 5
+;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
+;
+; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
+; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
+; The mask is a table, not a shift loop, because n=0 means all three voices.
+ev_f_play:
+                rst     $10                 ; past the PLAY token
+                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
+                push    hl                  ; [the text]
+                ld      a,$FC               ; 0..3: only the low two bits may be set
+                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
+                ld      hl,pl_fn_mask
+                add     hl,de               ; D is 0, checked above
+                ld      a,(hl)
+                ld      hl,MUSICF
+                and     (hl)                ; the voices asked about that are sounding
+                add     a,255               ; CF iff any of them is
+                sbc     a,a                 ; $FF (playing) / $00 (idle)
+                ld      e,a
+                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
+                pop     hl
+                jp      set_factyp2
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    32
-                include "basic/mcl.asm"
-MCL_PART        defl    51
+MCL_PART        defl    13
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    18
+MCL_PART        defl    19
                 include "basic/mcl.asm"
     ENDIF
 ; --- tok_skip: advance HL past one token, including its operand bytes ------

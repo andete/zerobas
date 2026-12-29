@@ -665,7 +665,7 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; ARYTAB is an equate; vars_reset starts them at VARTAB (on RUN, NEW, CLEAR, MAXFILES,
 ; a program edit), ARYTAB and STREND also by whatever makes or erases a variable or an array.
 ; Evidence: docs/sysvar-msx1-coverage.md, evidence/ptrchain_probe.py.
-; SAVSTK is written where a frame comes or goes (FOR, NEXT, gosub_push, RETURN) and by ctl_reset;
+; SAVSTK is written where a frame comes or goes (FOR, NEXT, gosub_push, RETURN), at every statement and by ctl_reset;
 ; Evidence: docs/sysvar-rehoming-decisions.md §3; docs/spec-basic-error-handling-s2b-packet.md §3.
 ; every reset through it abandons the running statement (unwind)
 ; --- Re-homing decision (docs/sysvar-rehoming-decisions.md) ---------------------

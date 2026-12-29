@@ -113,86 +113,61 @@ arr_open:
                 ret     z
                 cp      '['
                 ret
-; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
-; exception for channel 0.
-fch_check:
-                ld      a,e
-                or      a
-                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
-                                            ; merely not open
-; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
-; of channel 0 themselves. Falls in from fch_check above.
-fch_check_nz:
-                ld      b,a
-                ld      a,(MAXF)
-                cp      b                   ; CF set iff ch > MAXF
-                jp      c,oo_fail_bfn       ; -> ERR 52
-                ld      a,b
-                ret
-
-; --- ptr_get: the variable or array element named at HL, made if it does not exist ---
-; in:  HL = the name's first letter.
-; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
-; Clobbers BC, IX.
-ptr_get:
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type; Z: `(` follows
-                jr      z,ptg_ary
-ptg_scalar:                                 ; FOR's, which takes no element: BC, (FACTYP) as var_name_key leaves them
+; --- ex_return: RETURN [<line>] -----------------------------------------------
+; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
+; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
+; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
+ex_return:
+                call    H_RETU
                 push    hl
-                call    var_alloc_or_find
-                ex      de,hl
-                pop     hl
-                jr      ptg_type
-ptg_ary:
-                call    ary_op0_vt          ; makes the array on its first use
-ptg_type:
-                ld      a,(FACTYP)
-                ret
-
-; HL = a descriptor: if its bytes lie between DE and BC it is the best so far. HL ends behind it.
-sgc_see:
+                ld      hl,(SAVSTK)
+                ld      de,FOR_FRAME
+ret_walk:
                 ld      a,(hl)
-                inc     hl
-                or      a
-                ld      a,(hl)
-                inc     hl
-                jr      z,sgcs_next          ; an empty one has no bytes
+                cp      FOR_TOKEN
+                jr      nz,ret_found
+                add     hl,de
+                jr      ret_walk
+ret_found:
+                ld      (SAVSTK),hl
+                sub     GOSUB_TOKEN
+                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
+                jp      nz,raise_error
+                pop     bc                  ; BC = RETURN's own text
+                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
+                inc     sp
+                pop     hl                  ; the trap's entry, or 0
+                ld      a,h
+                or      l
+                call    nz,trap_return_check
+                pop     de                  ; DE = the line
+                pop     hl                  ; where to go on
+                ld      (SAVSTK),sp
                 push    hl
-                ld      h,(hl)
-                ld      l,a
-                rst     $20
-                jr      c,sgcs_no
+                ld      h,b
+                ld      l,c
+                dec     hl
+                rst     $10                 ; Z iff the statement ends here
+                jp      nz,ex_goto
+                ld      (CURLIN),de
+                pop     hl
+                jp      go_stmt
+
+; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both, and BC. PRMDRV, where the chain of FN calls begins, never changes.
+; The files' table goes with them, FILTAB = MEMSIZ + 2; file_tab fills it, once the stack is not where it comes.
+mem_set:
                 push    hl
-                or      a
-                sbc     hl,bc
-                pop     hl
-                jr      nc,sgcs_no
-                ex      de,hl
-                pop     ix
-                push    ix
-sgcs_no:
-                pop     hl
-sgcs_next:
+                ld      hl,PRMSTK
+                ld      (PRMDRV),hl
+                ld      h,d
+                ld      l,e
+                ld      (MEMSIZ),hl
                 inc     hl
+                inc     hl
+                ld      (FILTAB),hl
+                pop     hl
+                ld      (STKTOP),hl
                 ret
-
-; out_of_memory: every Out of memory a statement or an expression runs into, as on the
-; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
-; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
-; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
-out_of_memory:
-                call    ctl_reset
-                ld      a,ERRNO_OOM
-                jp      raise_error
-
-; boot_run -- $4173's routine, where a disk ROM's hand-over jumps after its banner (page 1 = main, the line it
-; wrote at BUF+10): the stack from STKTOP, then the hand-over line, RUN or RUN"AUTOEXEC.BAS, whose RUN calls
-; H.STKE (MemMan's message lands there), and the prompt.
-; Evidence: docs/archive/disk/disk-basic-hooks.md "The hand-over at boot", evidence/AE_zbnms_boot.out.
-boot_run:
-                ld      sp,(SAVSTK)
-                call    autoexec_run        ; the hand-over's RUN"AUTOEXEC.BAS (cload.asm)
-                jp      repl                ; read/eval loop (never returns)
 
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
 ; docs/spec-basic-arrays-slice2-erase.md §4.1.

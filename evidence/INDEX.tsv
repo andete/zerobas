@@ -2639,8 +2639,8 @@ evidence/datedit_probe.out	767a00ed2014	evidence/datedit_probe.py			stated	file
 evidence/datlin_run.out	b709d62faee6	evidence/datlin_probe.py		Philips_VG_8020	stated	file
 evidence/datptr_probe.out	993a8fd8e82b	evidence/datptr_probe.py			inferred	name
 evidence/datptr_probe.py	993a8fd8e82b				n/a	
-evidence/dbldiv_probe.out		evidence/dbldiv_probe.py	--record		stated	file
-evidence/dbldiv_probe.py					n/a	
+evidence/dbldiv_probe.out	fedbc954bb24	evidence/dbldiv_probe.py	--record		stated	file
+evidence/dbldiv_probe.py	fedbc954bb24				n/a	
 evidence/dblentry_probe.out	ca32da71643e	evidence/dblentry_probe.py	--record		stated	file
 evidence/dblentry_probe.py	ca32da71643e				n/a	
 evidence/dblnorm3_after.out	ca2bbbbb7baf				unknown	
@@ -3792,7 +3792,7 @@ evidence/loc_probe.py	ecb27e0f2f7a				n/a
 evidence/loflive_run.out	f2f0dd329c8a				unknown	
 evidence/loopprof_1108.out	ac116f7f8663				unknown	
 evidence/loopprof_1111.out	ada5cd6fc52c				unknown	
-evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	cite:basic/files.asm
+evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	cite:basic/drawentry.asm
 evidence/loopprof_nxi.out	ac116f7f8663				unknown	
 evidence/loops4_n3000.out	2c8d1cde5c7a	evidence/loops4_run.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/loops4_n3000b.out	2c8d1cde5c7a				unknown	
@@ -4321,6 +4321,8 @@ evidence/saveerr_probe.py	9796fb30d298				n/a
 evidence/savefull_run.out	a10d2fbecfd3				unknown	
 evidence/savetrap_after.out	8ab05e190210				unknown	
 evidence/savetrap_run.out	8ab05e190210				unknown	
+evidence/savstk_probe.out		evidence/savstk_probe.py	--record		stated	file
+evidence/savstk_probe.py					n/a	
 evidence/sc10scan_probe.out	33b78f7d9070	evidence/sc10scan_probe.py			stated	file
 evidence/scankskip_probe.out	863130603116	evidence/scankskip_probe.py		Philips_VG_8020	stated	file
 evidence/scr3sweep_run.out	6fcdeb78bb56				unknown	

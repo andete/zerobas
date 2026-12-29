@@ -120,8 +120,9 @@ def main(a):
     bad = n = 0
     for o in ours:
         rs = [r for r, x in PAIRS if x == o]
-        for k, v in got[o].items():
+        for k in want[rs[0]]:
             n += 1
+            v = got[o].get(k, "(no answer: the machine stopped before it)")
             # the number of repeats while a key is held may be one more or less
             if v not in [want[r][k] for r in rs] and not (k == "held, repeats" and min(abs(len(v) - len(want[r][k])) for r in rs) < 2):
                 bad += 1; print(f"{o}: {k}\n    original {want[rs[0]][k]}\n    ours     {v}")

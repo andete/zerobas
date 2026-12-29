@@ -2867,7 +2867,12 @@ trap_event:
                 set     2,(hl)
                 rrca
                 ret     c
-                jp      trap_pend       ; ONGSBF := 1
+; trap_pend: an event waits: BASIC's run loop looks at the traps. BASIC calls it too; it has to be in page 0, as the
+; interrupt comes while another slot is in page 1. Clobbers A (1); F stays.
+trap_pend:
+                ld      a,1
+                ld      (ONGSBF),a
+                ret
 
 ; TRGFLG's bits of STRIG 0-4, in TRPTBL's order.
 trg_trap:       db      $01,$10,$40,$20,$80

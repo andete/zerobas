@@ -26,7 +26,7 @@ Three published cells ([basic/sysvars.inc](../basic/sysvars.inc)) describe it:
 | cell | holds |
 |---|---|
 | `STKTOP` | the top of the stack |
-| `SAVSTK` | the newest frame, or the zero word when there is none |
+| `SAVSTK` | the newest frame, or the zero word when there is none; set to `SP` again at every statement, behind the hook `H.NEWS`, as on the references ([savstk_probe.out](../evidence/savstk_probe.out)) |
 | `STREND` | the first free byte above the arrays: the floor (section 6) |
 
 Every frame starts with a token: `$82` (`FOR`) or `$8D` (`GOSUB`). A search starts at `SAVSTK` and goes up by the size of each frame it passes; the zero word is neither token and ends it. Each statement starts with `SP` two below `SAVSTK`, its one word being the return to the run loop, at every depth. That, the frames' order and the tokens are the same on the VG-8020, the CF-3300 and the NMS 8250 ([evidence/frames_probe.out](../evidence/frames_probe.out)).

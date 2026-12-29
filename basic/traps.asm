@@ -15,7 +15,7 @@
 ; statements' states), es_trap, ct_find, check_traps (fire the highest-priority
 ; pending trap that is ON) and trap_return_check (the RETURN re-enable).
 ; check_traps is called only when TRAPPEND is non-zero, so the per-statement cost
-; is one RAM load. trap_pend sets that byte, and so does set_state's end.
+; is one RAM load. trap_pend (cbios/src/main.asm) sets that byte, and so does set_state's end.
 ;
 ; INTERVAL is an MSX1 statement (it works on the VG-8020); it is not a keyword
 ; but a reserved-word compound INT+"ER"+VAL (docs/spec-basic-interrupt-traps.md
@@ -177,9 +177,7 @@ trap_return_check:
     ENDIF
                 bit     2,(hl)              ; an event while the handler ran?
                 ret     z
-; --- trap_pend: raise TRAPPEND ---------------------------------------------
-; Flag-transparent (neither `ld` nor `ret` writes F); A is left holding 1.
-trap_pend:
+                                            ; (then as trap_pend, cbios/src/main.asm)
                 ld      a,1
 tpd_set:
                 ld      (TRAPPEND),a

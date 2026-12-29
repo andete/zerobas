@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (98)
+## Open (99)
 
 ### TIER 1 (15)
 
@@ -26,8 +26,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/open/D-CLEARHIGH.md) <!-- item:open/D-CLEARHIGH -->
 - [ ] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/open/D-COLLAGAIN.md) <!-- item:open/D-COLLAGAIN -->
 
-### TIER 2 (3)
+### TIER 2 (4)
 
+- [ ] **D-ISRPAGE0 — A check that the interrupt routine only reaches code in page 0** -> [D-ISRPAGE0](todo/open/D-ISRPAGE0.md) <!-- item:open/D-ISRPAGE0 -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-STMTCALL — Disk statements called by machine code do not all come back** -> [D-STMTCALL](todo/open/D-STMTCALL.md) <!-- item:open/D-STMTCALL -->
@@ -133,8 +134,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (429)
+## Done (430)
 
+- [x] **D-SAVSTKSTMT — A BASIC compiler started in a subroutine ends in `RETURN without GOSUB`** -> [D-SAVSTKSTMT](todo/done/D-SAVSTKSTMT.md) <!-- item:done/D-SAVSTKSTMT -->
 - [x] **D-RECNUMVAR — `GET #1,I` hangs with another maker's disk ROM when I is not an integer** -> [D-RECNUMVAR](todo/done/D-RECNUMVAR.md) <!-- item:done/D-RECNUMVAR -->
 - [x] **D-CARTBANKS — Large cartridges tried with the wrong bank type** -> [D-CARTBANKS](todo/done/D-CARTBANKS.md) <!-- item:done/D-CARTBANKS -->
 - [x] **D-CARTLATER — The cartridges that go wrong only on MSX2 and later** -> [D-CARTLATER](todo/done/D-CARTLATER.md) <!-- item:done/D-CARTLATER -->

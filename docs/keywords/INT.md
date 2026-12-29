@@ -83,8 +83,8 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_int.out))
 
 ## Differences from the reference
 
-- **The type of the result, for a negative number with a fraction.** The VG-8020 gives an integer between -1 and 0 and a double below -1; zerobas keeps the
-  type of the argument. The value is the same, and stored in a variable nothing differs (rules R-INT-NEGFRAC, R-INT-ODD, R-INT-NEST, R-INT-FORMS).
+- **The type of the result for a number between -1 and 0.** The VG-8020 gives the integer -1; zerobas gives -1 as a double. The value is the same, and
+  stored in a variable nothing differs (rules R-INT-NEGFRAC, R-INT-ODD).
 
 It takes as much memory as on the original machine.
 
@@ -131,15 +131,15 @@ first column of results is the Philips VG-8020, the second zerobas.
 |---|---|---|---|
 | **R-INT-INT** An integer is returned unchanged, as an integer (-32768% included). | 19 | ✓ | ✓ |
 | **R-INT-DOWN** A single or a double that is zero, positive, or negative and whole gives what FIX gives (FIX's page, its first three rules): its own type, the digits after the point 0 -- so INT(.5!) is 00 50 00 00, a zero with its digit bytes. | 85 | ✓ | ✓ |
-| **R-INT-NEGFRAC** A negative single or double with digits after the point gives the next whole number DOWN, and NOT in the argument's type: between -1 and 0 (-.5, -1E-64) it is the INTEGER -1 (FF FF); from -1 down it is a DOUBLE -- INT(-1.5!) is the double -2, INT(-32768.5!) the double -32769, INT(-9999999999999.5#) -10000000000000. | 33 | ✓ | ✗ 24: KMA MS INT -.5, KMA MS INT -.4, KMA MS INT -.6, KMA MS INT -.9, KMA MS INT -.1, KMA MS INT -1.5 … (+18) |
+| **R-INT-NEGFRAC** A negative single or double with digits after the point gives the next whole number DOWN, and NOT in the argument's type: between -1 and 0 (-.5, -1E-64) it is the INTEGER -1 (FF FF); from -1 down it is a DOUBLE -- INT(-1.5!) is the double -2, INT(-32768.5!) the double -32769, INT(-9999999999999.5#) -10000000000000. | 33 | ✓ | ✗ 16: KMA MS INT -.5, KMA MS INT -.4, KMA MS INT -.6, KMA MS INT -.9, KMA MS INT -.1, KMA MS INT -.999999 … (+10) |
 | **R-INT-ODD** On a non-canonical single: 00 10 00 00 gives 00 10 00 00; 80 10 00 00 (negative, exponent 0) is a negative number above -1 and gives the integer -1. | 2 | ✓ | ✗ 1: KMA FX 68 |
 | **R-INT-ZEROUSE** The exponent-0 zero INT(.5!) returns (00 50 00 00) is 0 to arithmetic, comparison, SGN and STR$: INT(.5!)+1 is 1 (a double), INT(.5!)=0 is true, >0 and <0 false, SGN gives 0, STR$ gives " 0". INT(.5!)*3 is a double whose exponent byte is 0 (the value 0) and whose digit bytes are 30 00 00 00 00 00 00 -- the other operand's (one case). | 8 | ✓ | ✓ |
 | **R-INT-TYPE** A string as the argument (a literal or a variable) is error 13 (Type mismatch), and so is assigning the result to a string variable: the result is a number. | 3 | ✓ | ✓ |
 | **R-INT-OWNERR** An argument that fails to compute raises its own error (1/0: error 11). | 1 | ✓ | ✓ |
 | **R-INT-SYNTAX** No argument, a second argument, no closing parenthesis, or the name without a parenthesis is error 2 (Syntax error); so are `PRINT INT` and `INT(1,2)`, the forms this page quotes. | 6 | ✓ | ✓ |
 | **R-INT-ORDER** The argument is evaluated before the call's shape is checked, and its type after: INT(1/0 (no `)`) and INT(1/0,2) raise the argument's own error 11, but INT("A" (no `)`) and INT("A",2) are error 2 (Syntax error), not 13 -- the `)` is required before the string is refused. | 4 | ✓ | ✓ |
-| **R-INT-NEST** INT nested 16 and 32 deep (INT(INT(...(-2.5)...))) gives what the rules above give applied that many times, with no error. | 2 | ✓ | ✗ 2: KMA FZ 4, KMA FZ 5 |
-| **R-INT-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's: 2.5 and -2.5 are singles, 7 an integer, 7% / 2.5! / 2.5# what they say, &H8000 the integer -32768, -32768 a single (a minus on the single 32768), -0 the integer 0, 1/4 a double; INT of INT(2.25) is INT of that result. Each gives what the rules above say for that type and value; so does INT(-1E38), a single. These types are MEASURED: each literal alone, `R=<literal>` / `Q=USR(<literal>)`, gives that type and value on both machines (KMA FY 70-92; the loader refuses a run where it does not). | 14 | ✓ | ✗ 1: KMA FX 55 |
+| **R-INT-NEST** INT nested 16 and 32 deep (INT(INT(...(-2.5)...))) gives what the rules above give applied that many times, with no error. | 2 | ✓ | ✓ |
+| **R-INT-FORMS** Spaces before the parenthesis and around the argument are allowed, and a literal's own type is the argument's: 2.5 and -2.5 are singles, 7 an integer, 7% / 2.5! / 2.5# what they say, &H8000 the integer -32768, -32768 a single (a minus on the single 32768), -0 the integer 0, 1/4 a double; INT of INT(2.25) is INT of that result. Each gives what the rules above say for that type and value; so does INT(-1E38), a single. These types are MEASURED: each literal alone, `R=<literal>` / `Q=USR(<literal>)`, gives that type and value on both machines (KMA FY 70-92; the loader refuses a run where it does not). | 14 | ✓ | ✓ |
 | **R-INT-ASSIGN** `R=INT(x)` with R a double stores the result's value -- an integer by its value, a single's own 4 bytes then four zero bytes, its exponent byte and digit bytes as they are (so INT(.5!)'s exponent-0 result keeps its digit bytes in R: 00 50 00 00 00 00 00 00) -- and an error stores nothing (R keeps its sentinel). Read in every case that assigns R. | 177 | ✓ | ✓ |
 | **R-INT-TARGET** Stored in an INTEGER variable, INT's result loses its fraction -- truncated, not rounded (SQR(3) stores 1) -- and a value outside -32768..32767 is error 6 (Overflow), the variable unchanged; stored in a SINGLE, a single keeps its own 4 bytes (an exponent-0 one its digit bytes too), an integer becomes its value, a double is cut to 6 digits (SQR(2): 1.41421). Read back through USR(T%) / USR(T!). | 5 | ✓ | ✓ |
 

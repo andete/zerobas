@@ -3097,6 +3097,7 @@ cartentry-acceptance: machines
 	python3 evidence/idiv_probe.py --mod --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/dblentry_probe.py --check
 	python3 evidence/dbldiv_probe.py --check
+	python3 evidence/savstk_probe.py --check
 	python3 evidence/frcint_probe.py --check
 	python3 evidence/chrgtrnum_probe.py --check
 	python3 evidence/hookadd_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
