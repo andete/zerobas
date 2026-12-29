@@ -120,7 +120,7 @@ fcb_mount:
 fat_mount:
                 call    mnt_keep        ; drive select; Cy = 0: kept
                 jr      nc, fm_keep
-                call    fat_geom_read   ; FAT_MBUF = BPB fields (disk/fat.asm)
+                call    fat_geom_read   ; B = the media ID (disk/kernel.asm)
                 jr      c, fat_mount_bad    ; no media / unreadable: DIR_LAST := $FF too (evidence/MSTATE_cf.out)
                 call    dpb_mnt             ; the mounted drive's DPB, by the media ID (disk/kernel.asm)
 ; img_load -- the disk's whole FAT, copy 0, into FAT_IMG at every mount, after the geometry

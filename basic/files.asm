@@ -751,11 +751,7 @@ CIRCLE_PART     defl    10
 bsv_name:                                   ; (from ex_bsave, basic/filestmt.asm)
                 call    file_name
                 inc     d                   ; $6E95
-    IF NOT DEFINED TURBOR_BASIC
-                jp      z,tap_bsave
-    ENDIF
-bsv_other:
-                jp      pdf_badname         ; only the tape
+                jp      tap_bsave
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
@@ -769,12 +765,7 @@ MCL_PART        defl    2
 ex_bload:
                 call    file_name
                 inc     d                   ; $6EC9
-                jr      nz,bsv_other
-    IF DEFINED TURBOR_BASIC
-                jr      bsv_other
-    ELSE
                 jp      tap_bload
-    ENDIF
 CIRCLE_PART     defl    11
                 include "basic/circle.asm"
                 ds      $6EF4 - $, $00

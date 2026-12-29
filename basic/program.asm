@@ -908,7 +908,7 @@ ni_take:
                 pop     bc
                 pop     hl
                 ret
-ext_eof2:                                   ; its next byte is read and given back
+ext_eof2:                                   ; its next byte is read and given back, whatever the file was opened for
                 call    cas_get
                 call    nc,cas_hold
                 sbc     a,a

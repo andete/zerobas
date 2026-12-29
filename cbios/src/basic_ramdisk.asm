@@ -24,7 +24,7 @@ MEM_FILES:      equ     $0100
 MEM_FIRST:      equ     3               ; the first page for files
 BAS_OUTDO:      equ     $0018           ; A to the screen, or where PRINT's output goes
 BAS_CRDONZ:     equ     $7323           ; a new line, unless at the start of one
-BAS_CRDO:       equ     $7328           ; a new line
+BAS_NAMFIL:     equ     $6A0E           ; the file's name at HL, a string expression, into FILNAM
 
 mem_statements:
                 db      "MEMINI",0
@@ -288,60 +288,31 @@ mem_name:
                 call    mem_exists
                 call    bas_next
 mem_name_text:
-                call    bas_string
+                ld      ix,BAS_NAMFIL           ; D = the device
+                call    bas_main
                 push    hl
-                ld      a,b
-                or      a
-                jp      z,mem_bad_name
-                cp      4                       ; "MEM:" may be in front, no other device
-                jr      c,mem_name_plain
-                push    bc
-                push    de
-                ld      hl,mem_device_name
-                ld      b,3
-mem_name_device:
-                ld      a,(de)
-                and     $DF
-                cp      (hl)
-                jr      nz,mem_name_none
-                inc     de
-                inc     hl
-                djnz    mem_name_device
-                ld      a,(de)
-                cp      ':'
-                jr      nz,mem_name_none
-                inc     de
-                pop     bc
-                pop     bc
-                ld      a,b
-                sub     4
-                ld      b,a
-                jr      mem_name_plain
-mem_name_none:
-                pop     de
-                pop     bc
-mem_name_plain:
-                ld      hl,FILNAM
-                ld      c,11                    ; the room left
-mem_name_char:
-                ld      a,b
-                or      a
-                ld      a,' '
-                jr      z,mem_name_put          ; the rest is blank
-                dec     b
-                ld      a,(de)
-                inc     de
-                cp      ' '
+                ld      a,d
+                sub     9
+                cp      $FC - 9
+                jr      nc,mem_name_drive
+                ld      a,$FF                   ; a cartridge's or ours
+                call    mem_device
                 jp      c,mem_bad_name
+                jr      mem_name_ok
+mem_name_drive:                                 ; that is also what a name without a device has: no colon in it
+                ld      hl,(DAC + 2)
+                ld      b,(hl)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+mem_name_char:
+                ld      a,(de)
+                inc     de
                 cp      ':'
                 jp      z,mem_bad_name
-                cp      '.'
-                jr      z,mem_name_point
-mem_name_put:
-                ld      (hl),a
-                inc     hl
-                dec     c
-                jr      nz,mem_name_char
+                djnz    mem_name_char
+mem_name_ok:
                 pop     hl
 mem_upcase:                                     ; the name in FILNAM in capitals; HL is kept
                 push    hl
@@ -360,17 +331,6 @@ mem_upcase_next:
                 djnz    mem_upcase_char
                 pop     hl
                 ret
-mem_name_point:                                 ; blanks up to the extension; a second point is skipped at its start, wrong further on
-                ld      a,c
-                cp      11
-                jp      z,mem_bad_name          ; nothing in front of it
-                cp      3
-                jp      c,mem_bad_name
-                jr      z,mem_name_char
-                ld      (hl),' '
-                inc     hl
-                dec     c
-                jr      mem_name_point
 
 ; The text of error E is printed when it is one of the RAM disk's: CF = 1. A disk ROM has its own texts, and comes first.
 ; HL and DE are kept. Evidence: evidence/ramdiskplace_probe.out.
@@ -624,11 +584,14 @@ mem_text:
                 call    mem_out
                 jr      mem_text
 mem_text_end:
-                ld      ix,BAS_CRDO
-                jp      bas_main
+                ld      a,13
+                call    mem_out
+                ld      a,10
+                jr      mem_out
 
-; HL in decimal
+; HL in decimal, as a string: H.FRET is called, as for a number that PRINT has
 mem_number:
+                ld      ix,FBUFFR
                 ld      de,mem_powers
                 ld      c,0                     ; no digit yet
 mem_number_digit:
@@ -654,14 +617,32 @@ mem_number_count:
                 dec     c
                 jr      z,mem_number_next
 mem_number_print:
-                call    mem_out
-                ld      c,1
+                ld      (ix+0),a
+                inc     ix
+                inc     c
 mem_number_next:
                 ld      a,e
                 pop     de
                 inc     de
                 dec     a                       ; the power was 1
                 jr      nz,mem_number_digit
+                ld      de,FBUFFR
+                push    de                      ; the string: its length and its place
+                ld      b,c
+                push    bc
+                ld      hl,1
+                add     hl,sp
+                ld      (DAC + 2),hl
+                ld      a,3
+                ld      (VALTYP),a
+                call    bas_frestr
+                pop     bc
+                pop     de
+mem_number_char:
+                ld      a,(de)
+                inc     de
+                call    mem_out
+                djnz    mem_number_char
                 ret
 mem_powers:
                 db      high 10000,low 10000,high 1000,low 1000,0,100,0,10,0,1

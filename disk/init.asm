@@ -403,8 +403,8 @@ build_resident:
                 ; boot_disk reads next; DSKIO is already callable here. On a boot-sector read error
                 ; GETDPB returns Cy=1 having written nothing past the id, so a not-ready disk cannot
                 ; leave garbage. Our own code/data; never the stock $F1xx bytes.
-                ld      a, $F9                  ; both drives' DPBs for a 720 KB disk first: DSKI$ and
-                ld      (FAT_MBUF), a           ; the like do not mount, and there may be no disk now
+                ld      b, $F9                  ; both drives' DPBs for a 720 KB disk first: a direct sector
+                                                ; read does not mount, and there may be no disk now
                 call    dpb_mnt
                 call    dpb_boot_b
                 ld      hl, (DPBLIST)           ; the DPB's published address ($F195 / $F194)

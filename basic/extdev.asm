@@ -116,20 +116,13 @@ exc_ptr:
     IF DEFINED MSX2_BASIC
                 push    hl
                 call    slt_slot
+                ld      hl,EXBRSA
+                cp      (hl)
                 pop     hl
-                ld      b,a
-                push    bc
-                pop     iy                  ; IYh = its slot
-                ld      ix,SUB_MEMDEV
-                ld      a,(EXBRSA)
-                cp      b
-                jr      z,exc_go            ; the sub-ROM's RAM disk: no look in the header for each byte
+                jr      z,exc_ramdisk
     ENDIF
                 ld      a,6
                 call    slt_word
-    IF DEFINED MSX2_BASIC
-exc_go:
-    ENDIF
                 pop     hl
                 pop     de
                 pop     bc
@@ -140,6 +133,15 @@ exc_end:
                 pop     ix
                 ld      (PTRFIL),ix
                 ret
+    IF DEFINED MSX2_BASIC
+exc_ramdisk:                                ; the sub-ROM's RAM disk: no look in the header for each byte
+                pop     hl
+                pop     de
+                pop     bc
+                pop     af
+                call    exr_go
+                jr      exc_end
+    ENDIF
 exc_own:
                 pop     af
                 call    exc_hook

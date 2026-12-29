@@ -354,6 +354,32 @@ bin_wr:
                 ld      hl,(PTRFIL)
                 bit     1,(hl)
                 ret
+; fat_geom_read -- fat_mount's read: logical sector 1, whose first byte is the disk's media ID. It goes where the FAT's
+; copy will be read to, so FAT_MBUF, the buffer of DSKI$ and DSKO$, stays as it is; over a copy that is not written yet
+; (IMG_ST bit 7) it goes to FAT_MBUF after all. Out: CF = 1 on a read error or no media ID (DISKOP_ERR set, as a DSKIO
+; "other error"), B = the media ID.
+; The drive is selected by mnt_keep, which runs first: the swap prompt must come before the skip's
+; test (a swap invalidates the image).
+; Evidence: evidence/dskibuf_probe.out.
+fat_geom_read:
+                ld      a, (IMG_ST)
+                rla
+                ld      hl, FAT_MBUF
+                call    dtag_clr            ; whatever it holds is the old disk's (flags kept)
+                jr      c, fgr_read
+                call    img_base
+                ex      de, hl
+fgr_read:
+                ld      de, 1
+                push    hl
+                call    read_sector
+                pop     hl
+                ret     c
+                ld      b, (hl)
+                ld      a, b
+                cp      $F8
+                ret     nc
+                jp      fgr_bad             ; not a media ID
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
@@ -429,6 +455,7 @@ rh_init:
 dpb_boot_b:
                 ld      a, 1
                 ld      (DSK_CURDRV), a
+                ld      b, $F9
                 call    dpb_mnt             ; dpb_ptr -> $F1AA, +0 = 1, the encoding
                 xor     a
                 ld      (DSK_CURDRV), a
@@ -473,20 +500,6 @@ bdos_setdta_body:
 ; A first byte that is no media ID ($00 on an unformatted disk) fails the mount
 ; after that one read, good BPB or not: Disk I/O error on both references
 ; (evidence/AE_zerodisk.out).
-; fat_geom_read -- fat_mount's read: logical sector 1 into FAT_MBUF and its
-; format's BPB fields over it. Out: CF = 1 on a read error or no media ID
-; (DISKOP_ERR set, as a DSKIO "other error").
-; The drive is selected by mnt_keep, which runs first: the swap prompt must come before the skip's
-; test (a swap invalidates the image).
-fat_geom_read:
-                ld      de, 1               ; logical sector 1: the FAT, media ID first
-                call    rs_mbuf             ; the mount's sectors go to FAT_MBUF, not over file data
-                call    dtag_clr            ; no directory sector (flags kept)
-                ret     c
-                ld      a, (FAT_MBUF)
-                cp      $F8
-                jp      c, fgr_bad          ; not a media ID
-                ret
 ; write_sector -- one sector from HL to logical sector DE of drive A. 📍 D-DISKROOM (2026-11-25): moved here from
 ; the $5E10..$5FE5 region (disk/kernel.asm), which needed the bytes for bt_keep's HIMEM reset; 10 B -> 8 B.
 write_sector:
@@ -929,7 +942,7 @@ dpb_mnt:
                 call    dpb_ptr
                 ld      (hl), a             ; +0 = the drive (0 / 1)
                 inc     hl
-                jp      dpb_fm
+                jp      dpb_fill
                 ds      $50D5 - $, $00  ; pinned: SELDSK entry
 seldsk_drv:
                 jp      seldsk_set      ; A = ($F347) drive count

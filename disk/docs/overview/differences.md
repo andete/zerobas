@@ -36,6 +36,5 @@ that a program could see are listed first.
   - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never writes the FAT chain); ours closes it. A deliberate difference.
 - **[H.BINL](../hooks/H.BINL.md):** For LOAD ,R ours goes through RUN, which closes the other open files; the NMS 1200 goes on at MS-BASIC's $739A and keeps them open.
 - **[H.NTFL](../hooks/H.NTFL.md):** At the end of a BSAVE the mode is 4 on ours, 2 on the references; the file is the same.
-- **[H.DSKI](../hooks/H.DSKI.md), [H.DSKO](../hooks/H.DSKO.md):** A disk whose first FAT sector cannot be read: the reference raises 69 (Disk I/O error) for every sector of it, ours reads and writes the good ones.
 
 **See also:** [Index by address](../index-by-address.md) · the README's reference pages

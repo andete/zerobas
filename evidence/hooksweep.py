@@ -5,6 +5,8 @@
 
     python3 evidence/hooksweep.py [--disk | --dos2 | --devices] OUTDIR MACHINE [MACHINE...]     OUTDIR/MACHINE.json: for each line the list of hooks called
 --disk: 65 lines with a disk in the drive; --devices: 43 with a file on GRP:, CRT:, LPT: and CAS:;
+    python3 evidence/hooksweep.py --record                 the originals' lists into evidence/hooksweep.out
+    python3 evidence/hooksweep.py --check [GROUP|MACHINE]  ours against them; KNOWN has the lines that differ, with the reason
 --dos2: --disk's lines, the disk put in after the start, so that a turbo R or a cartridge with MSX-DOS 2 is in that mode
 
 Each line goes through the keyboard buffer into a machine at its prompt, after a NEW and with a small program where one is needed. A breakpoint on
@@ -58,12 +60,18 @@ DEVLINES = ['OPEN"GRP:"AS#1:?#1,1', 'OPEN"GRP:"AS#1:INPUT#1,A', 'OPEN"GRP:"AS#1:
  'OPEN"CAS:A"FOROUTPUTAS#1', 'OPEN"CAS:A"FOROUTPUTAS#1:?#1,1', 'OPEN"CAS:A"FOROUTPUTAS#1:CLOSE#1', 'OPEN"CAS:A"FOROUTPUTAS#1:END',
  'OPEN"CAS:A"FOROUTPUTAS#1:CLEAR', 'OPEN"CAS:A"FOROUTPUTAS#1:?EOF(1)', 'OPEN"CAS:A"FOROUTPUTAS#1:INPUT#1,A', 'OPEN"CAS:A"FOROUTPUTAS#1:GET#1',
  'OPEN"CAS:A"FORAPPENDAS#1', 'OPEN"CAS:A"AS#1', 'SAVE"CAS:A"', 'SAVE"LPT:"', 'SAVE"CRT:"', 'SAVE"GRP:"', 'BSAVE"CAS:A",40000,40001', 'CSAVE"A"',
- 'OPEN"GRP:"AS#2', 'PRINT#1,1', 'CLOSE#1', 'CLOSE#1,#2', 'OPEN"NUL:"AS#1', 'LIST,"CRT:"']
+ 'OPEN"GRP:"AS#2', 'PRINT#1,1', 'CLOSE#1', 'CLOSE#1,#2', 'OPEN"NUL:"AS#1', 'LIST,"CRT:"',
+            'BSAVE"CAS:A",1', 'BSAVE"CAS:A"', 'BSAVE"CAS:A","B",2', 'BSAVE"CAS:A",1,2,"C"', 'BSAVE"GRP:",1,2', 'BLOAD"GRP:",1,2', 'BLOAD"CAS:","A"', 'BLOAD"GRP:"', 'FIELD#1,1ASB$']
 FILES = {"A": "hello,you\nthere\n", "P.BAS": "10 A=1\n20 PRINT A\n", "M.BIN": bytes([0xFE, 0, 0xC0, 3, 0xC0, 0, 0xC0, 0xC9, 0xC9, 0xC9, 0xC9])}
 PROG = ["10 A=1:B=2", "20 REM", "30 PRINT A", "40 RETURN"]
+RAMLINES = ['CALL MEMINI', 'CALL MEMINI(1000)', 'CALL MEMINI("A")', 'SAVE"MEM:A.BAS"', 'CALL MFILES', 'CALL MNAME("A.BAS"AS"C")',
+            'CALL MNAME("MEM:C"AS"MEM:D")', 'CALL MKILL("MEM:D")', 'CALL MKILL("Q")', 'CALL MKILL("GRP:Q")', 'CALL MNAME("B"AS"GRP:Q")', 'CALL MNAME("B"AS"B")',
+            'OPEN"MEM:B"FORINPUTAS#1:?LOF(1);EOF(1)', 'OPEN"MEM:X"FOROUTPUTAS#1:?#1,"A":CLOSE', 'LOAD"MEM:B"', 'CALL MKILL("B")', 'CALL MKILL("*.*")', 'BSAVE"MEM:A",1,2']
+# the RAM disk with two files on it
+RAMPROG = ["10 A=1", "20 PRINT", "_MEMINI", 'OPEN"MEM:A.BAS"FOROUTPUTAS1', '?#1,"QWE":CLOSE', 'OPEN"MEM:B"FOROUTPUTAS1', '?#1,"1":CLOSE']
 
 
-def run(machine, lines=LINES, disk=False, wait=1.2, dos2=False):
+def run(machine, lines=LINES, disk=False, wait=1.2, dos2=False, prog=None):
     td = tempfile.mkdtemp(prefix="hookset_")
     state = os.path.basename(td)
     out, tcl = os.path.join(td, "o"), os.path.join(td, "s.tcl")
@@ -72,20 +80,22 @@ def run(machine, lines=LINES, disk=False, wait=1.2, dos2=False):
         for ln in lines:
             b = " ".join(str(c) for c in (ln + "\r").encode())
             f.write(f"lappend ::l {{{b}}}\n")
-        f.write("set ::p {}\n" + "".join(f"lappend ::p {{{' '.join(str(c) for c in (x + chr(13)).encode())}}}\n" for x in PROG))
+        f.write("set ::p {}\n" + "".join(f"lappend ::p {{{' '.join(str(c) for c in (x + chr(13)).encode())}}}\n" for x in prog or PROG))
         f.write(f"set ::f [open {{{out}}} w]\n" + omsx_repl.key_proc() + """
 set ::on 0; array set ::c {}; set ::o {}
-set ::q {}; proc __h {n} { if {$::on} { lappend ::q $n } }
+set ::q {}; set ::t 0
+# a line is done when BASIC waits for the next one, or after WAIT seconds
+proc __h {n} { if {$::on} { lappend ::q $n; if {$n eq "PINL"} { after cancel $::t; set ::t [after time 0.1 __done] } } }
 proc __put {b} { set s {}; foreach c $b { append s [format %c $c] }; __key $s }
 set ::i 0
 proc __line {} {
   if {$::i >= [llength $::l]} { close $::f; exit }
   set ::q {}; set ::on 1
-  __put [lindex $::l $::i]; after time WAIT __done }
+  __put [lindex $::l $::i]; set ::t [after time WAIT __done] }
 proc __done {} { set ::on 0; puts $::f "$::i $::q"; flush $::f; incr ::i; store_back }
 proc store_back {} { reload hookset_start {after time 0.2 __again} }
 proc __again {} { FRESH; __line }
-proc __prog {k} { if {$k >= [llength $::p]} { savestate hookset_start; __line; return }; __put [lindex $::p $k]; after time 0.6 "__prog [expr {$k+1}]" }
+proc __prog {k} { if {$k >= [llength $::p]} { savestate hookset_start; __line; return }; __put [lindex $::p $k]; after time 0.8 "__prog [expr {$k+1}]" }
 after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr a 5 }; __key "DATE"; after time 6 {__prog 0} }
 """.replace("hookset_start", state).replace("WAIT", str(wait)).replace("DATE", "\\r" if disk else "").replace("FRESH", f"diska eject; file copy -force {{{td}/o.dsk}} {{{td}/a.dsk}}; diska {{{td}/a.dsk}}" if disk else ""))
     extra = []
@@ -106,10 +116,78 @@ after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr
     return r
 
 
+# the originals on record and ours beside each: group, original, ours
+PAIRS = (("typed", "Philips_VG_8020", "zerobas_MSX1_EU"), ("typed", "Philips_NMS_8250", "zerobas_MSX2_EU_DISK"),
+         ("typed", "Panasonic_FS-A1WSX", "zerobas_MSX2P_JP_DISK"), ("typed", "Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK"),
+         ("disk", "National_CF-3300", "zerobas_MSX1_JP_DISK"), ("disk", "Panasonic_FS-A1WSX", "zerobas_MSX2P_JP_DISK"),
+         ("disk", "Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK"), ("dos2", "Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK"),
+         ("devices", "Philips_VG_8020", "zerobas_MSX1_EU"), ("devices", "Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK"),
+         ("ramdisk", "Panasonic_FS-A1WSX", "zerobas_MSX2P_JP_DISK"), ("ramdisk", "Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK"))
+# the lines, a disk or not, how long a line that does not come back is watched, MSX-DOS 2, and what is typed first
+GROUPS = {"typed": (LINES, False, 9, False, PROG), "disk": (DISKLINES, True, 14, False, PROG), "dos2": (DISKLINES, True, 14, True, PROG), "devices": (DEVLINES, False, 9, False, PROG),
+          "ramdisk": (RAMLINES, False, 9, False, RAMPROG)}
+# the line editor's own, per character, which depend on when a key arrives
+ECHO = {"CHGE", "CHPU", "CHRG", "OUTD", "ISFL", "ERAC"}
+OUT = os.path.join(ROOT, "evidence", "hooksweep.out")
+KNOWN = {("dos2", "CALLSYSTEM", ("Panasonic_FS-A1GT",)): "no MSX-DOS on the disk, so BASIC starts again: the start's texts are strings on the original (H.FRET for each), and it "
+         "switches the function keys on once more before the screen is set up"}
+
+
+def short(hooks):
+    out = []
+    for h in hooks:
+        if h in ECHO: continue
+        if out and out[-1][0] == h: out[-1][1] += 1
+        else: out.append([h, 1])
+    # a printer that is not there is asked for as long as the line is watched
+    return " ".join(h if n == 1 else f"{h}*{n if h != 'LPTS' else 'n'}" for h, n in out)
+
+
+def lists(jobs):
+    """{(group, original): {line: hooks}} for the machines in jobs, four at a time."""
+    def one(j):
+        lines, disk, wait, dos2, prog = GROUPS[j[0]]
+        got = run(j[2], lines, disk, wait, dos2, prog)
+        return {ln: short(got[i]) if i in got else "(not reached)" for i, ln in enumerate(lines)}
+    with concurrent.futures.ThreadPoolExecutor(6) as ex:
+        return dict(zip([j[:2] for j in jobs], ex.map(one, jobs)))
+
+
+def record():
+    got = lists([(g, ref, ref) for g, ref, _ in PAIRS])
+    with open(OUT, "w") as f:
+        f.write("# command: python3 evidence/hooksweep.py --record\n# the hooks BASIC calls for each typed line, without the line editor's own; X*3: three times in a row\n")
+        for (g, ref), rows in got.items():
+            f.write(f"== {g} {ref}\n" + "".join(f"{ln}\t{h}\n" for ln, h in rows.items()))
+    return 0
+
+
+def check(only):
+    want, at = {}, None
+    for ln in open(OUT):
+        if ln.startswith("== "): at = want.setdefault(tuple(ln[3:].split()), {})
+        elif at is not None:
+            k, h = ln.rstrip("\n").split("\t"); at[k] = h
+    jobs = [p for p in PAIRS if not only or p[0] in only or p[2] in only]
+    got, bad = lists(jobs), 0
+    for g, ref, ours in jobs:
+        a, b = want[g, ref], got[g, ref]
+        for ln in a:
+            known = any(g == kg and ln == kl and ref in kr for kg, kl, kr in KNOWN)
+            if (a[ln] != b[ln]) != known:
+                bad += 1
+                print(f"{'as the original now, take it off KNOWN' if known else 'differs'}: {g}, {ours}: {ln}\n    original {a[ln][:400]}\n    ours     {b[ln][:400]}")
+        print(f"{g}, {ours}: {sum(a[ln] == b[ln] for ln in a)} of {len(a)} lines as the {ref}")
+    print("ALL AS RECORDED" if not bad else f"{bad} lines to look at")
+    return 1 if bad else 0
+
+
 REFS = ("Philips_VG_8020", "Philips_NMS_8250", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT", "National_CF-3300")
 if __name__ == "__main__":
     import json
     args = sys.argv[1:]
+    if args[:1] == ["--record"]: sys.exit(record())
+    if args[:1] == ["--check"]: sys.exit(check(args[1:]))
     disk = "--disk" in args
     dev = "--devices" in args
     dos2 = "--dos2" in args

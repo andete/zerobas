@@ -546,11 +546,6 @@ fmt_err:
                 call    mtoff
                 pop     af
                 ret
-; dpb_fm -- dpb_fill for the disk that was just mounted: its media byte.
-dpb_fm:
-                ld      a, (FAT_MBUF)       ; the FAT's first byte
-                ld      b, a
-                jp      dpb_fill
 ; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a
 ; floppy file never reaches +19. din_fill's "the end" and din_fetch's last-record test. IX = the row.
 ; Clobbers A.
@@ -573,7 +568,7 @@ ms_close:
                 ld      l,a
                 ld      (PTRFIL),hl
                 ret
-; fgr_bad -- no media ID. Under MSX-DOS (DISKVE's high byte non-zero) the disk-error handler is asked first, as on
+; fgr_bad -- B is no media ID. Under MSX-DOS (DISKVE's high byte non-zero) the disk-error handler is asked first, as on
 ; the references: A = the drive, B = the byte, C = $0A, the VG-8020's and the NMS 8250's "Unsupported media type"
 ; (the CF-3300 passes $0C, "Disk error": a split, the VG-8020's value). Its answer as bdos_dskio's: 1 Retry (the
 ; media sector read again), 2 Abort (the warm boot), 0 Ignore (the mount fails). Then, and under BASIC, the
@@ -582,8 +577,6 @@ fgr_bad:
                 ld      a, (DISKVE + 1)
                 or      a
                 jr      z, fgr_fail
-                ld      a, (FAT_MBUF)
-                ld      b, a
                 ld      c, $0A
                 ld      a, (DSK_CURDRV)     ; the drive the mount selected
                 ld      hl, (DISKVE)

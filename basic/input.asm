@@ -165,7 +165,7 @@ sp_dn:
 ; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
 ; Evidence: tools/pin_plan.py.
 eval_addr:
-                call    eval
+                call    eval_any            ; a string is refused after H.FRQI, as on the references
                 push    hl
                 call    fac_to_int_addr
                 pop     hl

@@ -319,6 +319,14 @@ bin_ld:
 ; extension that takes the hook has these two as well. HL, BC and A as they pass them.
 dsk_phyd:
                 push    af
+                push    de
+                ld      a, (IMG_ST)
+                add     a, a                ; a FAT waits to be written: no look, the buffer holds DSKO$'s sector
+                ccf
+                call    c, drv_aged         ; another disk by now? Then its layout first: no disk and one without a format end here
+                call    c, fat_mount
+                jr      c, dph_bad
+                pop     de
                 ld      bc, $0100
                 call    med_c
                 pop     af
@@ -327,6 +335,8 @@ dsk_phyd:
                 ld      hl, (DSKBUF_PTR)
                 call    HPHYD
                 jp      hkd_xfr
+dph_bad:
+                jp      hkd_chk
 ; bin_cls -- file 0 closed by BASIC's own routine: H.GETP, H.NTFL.
 bin_cls:
                 xor     a

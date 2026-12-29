@@ -555,6 +555,19 @@ lh_adopt:                                   ; HL = the statement cursor
                 call    c,vars_empty
                 pop     hl
                 ret
+; comma_addr -- a comma and an address, BSAVE's (basic/tapefile.asm)
+comma_addr:
+                rst     $08
+                db      ','
+                jp      eval_addr
+    IF DEFINED MSX2_BASIC
+; exr_go -- a function of the sub-ROM's RAM disk (basic/extdev.asm): H.GEND is called for it too, as for GRP:, CRT:, LPT: and CAS:
+exr_go:
+                call    H_GEND
+                ld      ix,SUB_MEMDEV
+                ld      iy,(EXBRSA - 1)     ; IYh = its slot
+                jp      CALSLT
+    ENDIF
                 ds      $2EF3 - $, $00
 ms_vmove:                                   ; $2EF3: (DE) to (HL)
                 ld      a,(VALTYP_PUB)

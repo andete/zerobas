@@ -37,6 +37,8 @@ statement is `Syntax error`.
 - **A string argument** (`DSKI$("A",0)`) is `Type mismatch` (error 13);
   **one argument** (`DSKI$(0)`) is `Syntax error` (error 2).
 - **No disk in the drive** is `Disk offline` (error 70), trappable.
+- **A disk without a format** is `Disk I/O error` (error 69): when the last disk access is a second or more ago, the disk ROM first looks what kind of
+  disk is in the drive. So is a disk whose first FAT sector cannot be read. The sector in the buffer stays as it is.
 - **On a machine without a disk ROM** `DSKI$` is `Illegal
   function call` (error 5), raised before its arguments are read.
 
@@ -70,7 +72,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_dski_s.ou
 
 ## Differences from the reference
 
-**A disk whose first FAT sector cannot be read.** The original machines give `Disk I/O error` for every sector of it. zerobas reads the sectors that are good.
+None known.
 
 ## Related concepts
 

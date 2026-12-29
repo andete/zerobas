@@ -80,9 +80,6 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_eof.out))
 
 None known.
 
-Not measured: `EOF` on a cassette channel open for output — the CF-3300 never came back from opening one with an input
-tape in the recorder.
-
 ## Related concepts
 
 - [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them

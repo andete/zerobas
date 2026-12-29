@@ -170,6 +170,6 @@ NMS 8250, with extensions that do the work; all four generations of zerobas answ
 the VG-8020, NMS 8250, HB-F700P and FS-A1GT) ·
 [`hookregs_probe.out`](../../evidence/hookregs_probe.out) (the registers at each hook,
 47 lines) ·
-[`hookset_probe.out`](../../evidence/hookset_probe.out) (which hooks 90 typed lines
-call) ·
-[`hooksweep.py`](../../evidence/hooksweep.py) (the order of the calls for 236 typed lines: the same as on the VG-8020, and on an MSX2 the same as on the NMS 8250 for all but `CALL MEMINI`; and for 65 lines with a disk: the same as on the CF-3300)
+[`hooksweep.out`](../../evidence/hooksweep.out) (the hooks and their order for 371 typed lines, without and with a disk, with files on the
+screen, the printer and the tape, and on the RAM disk; on the VG-8020, NMS 8250, CF-3300, FS-A1WSX and FS-A1GT. zerobas is checked against it with
+`make hooksweep-acceptance`)

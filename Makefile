@@ -2744,6 +2744,11 @@ dos2names-acceptance: machines
 	python3 -u evidence/dos2names_probe.py --check zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 diskspeed-acceptance: machines $(DISK_TEST_DSK)
 	python3 -u evidence/diskstmtspeed_probe.py --check
+dskibuf-acceptance: machines
+	python3 -u evidence/dskibuf_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+# --- hooksweep-acceptance: which hooks BASIC calls, and in which order, for 1142 typed lines on the four generations; the originals' lists are on record
+hooksweep-acceptance: machines
+	python3 -u evidence/hooksweep.py --check
 dskierr-acceptance: machines
 	python3 -u evidence/dskierr_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 seqpos-acceptance: machines

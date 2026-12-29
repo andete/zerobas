@@ -200,7 +200,7 @@ dx_over:
 ; domain -> Overflow raised. FACTYP is 2 then. Clobbers A, B, C, D, E, H, L.
 fac_to_int_addr:
     IF MODEL_MSX != MODEL_MSXTR
-                call    num_only
+                rst     $28
                 ret     m
                 call    H_FRQI              ; on a turbo R it is MSX-MIDI's
     ENDIF

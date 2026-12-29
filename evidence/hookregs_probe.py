@@ -20,8 +20,7 @@ HOOKS = {"GONE": 0xFF43, "NEWS": 0xFF3E, "PRGE": 0xFEF8, "FRME": 0xFF66, "EVAL":
 # where an extension looks at the text: the registers that must be the same. HL is no address of the text behind a number, on the references.
 HELD = {"GONE": "A HL", "PRGE": "HL", "EVAL": "A HL", "OKNO": "HL", "FING": "HL", "PTRG": "HL", "COMP": "A HL", "WIDT": "A HL", "PLAY": "A HL", "ONGO": "A", "SCRE": "A", "LOPD": "HL"}
 # where ours is known to differ: the order of the calls, or one call less
-KNOWN = {'A$=MID$("ABC",1)': "FING before the arguments, not after them", "ON 1 GOTO 9": "GONE is not called a second time, for the GOTO",
-         "CLEAR": "the files are closed first (FINP), then CLEA and LOPD", "10 GOSUB 20:END|20 RETURN|RUN": "the same, in RUN and NEW"}
+KNOWN = {"ON 1 GOTO 9": "GONE is not called a second time, for the GOTO"}
 CASES = ["A=1", "PRINT 1;2,3", "PRINT B$", "A=B", "A=-B", "A=(B)", "A=NOT B", "A=+B", "A=ERL", "A=TIME", "A=CSRLIN", "A=VARPTR(B)", "A=RND(1)", 'A$="X"', "A=LEN(B$)", "A=B(1)", "A=B+C",
          "A=1=2", "A=1 AND 2", "A=2^3", "A=2\\3", "A=B$=C$", "A$=B$+C$", 'A=VAL("&H1")', "A=&H10", "A=INT(2.5)", "A=SGN(1)", "A=ABS(1)", "A=SQR(1)", "A=ATN(1)", 'A=INSTR("A","B")',
          'A$=MID$("ABC",1)', "A$=INKEY$", "FOR I=1 TO 2:NEXT", "SWAP A,B", "POKE 40000,0", "POKE &HA000,0", "A=PEEK(40000)", "A=PEEK(1.5)", "LOCATE 1,1", "IF B THEN A=1 ELSE A=2",

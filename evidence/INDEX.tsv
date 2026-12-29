@@ -2904,6 +2904,8 @@ evidence/dskiarg/zb.out	3a00e3ab80b6				unknown
 evidence/dskib_run.out	54ad23292391				unknown	
 evidence/dskib_run2.out	0b305b6a177a				unknown	
 evidence/dskib_run3.out	0b305b6a177a				unknown	
+evidence/dskibuf_probe.out		evidence/dskibuf_probe.py	National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/dskibuf_probe.py					n/a	
 evidence/dskibytes_probe.py	aa24b9b888a9				n/a	
 evidence/dskierr_probe.out	a9d28d1adcbe	evidence/dskierr_probe.py	National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/dskierr_probe.py	a9d28d1adcbe				n/a	
@@ -3321,8 +3323,7 @@ evidence/hookregs_probe.out	7c4ef67a4f2f	evidence/hookregs_probe.py	Philips_VG_8
 evidence/hookregs_probe.py	7c4ef67a4f2f				n/a	
 evidence/hookregs_run.out	5d80bc9ab777				unknown	
 evidence/hookscan_probe.py	d368e783534e				n/a	
-evidence/hookset_probe.out	8877138939a2	evidence/hookset_probe.py	MACHINE, once per machine		stated	file
-evidence/hookset_probe.py	8877138939a2				n/a	
+evidence/hooksweep.out		evidence/hooksweep.py	--record		stated	file
 evidence/hooksweep.py	8f1c18c565c7				n/a	
 evidence/hread_hmain.out	d27f8d26437e	evidence/hread_hmain_probe.py	--ref		stated	file
 evidence/hread_hmain_probe.py	d27f8d26437e				n/a	

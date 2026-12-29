@@ -116,12 +116,6 @@ rnd_ext:
                 jp      nc,gp_bfm
                 xor     a
                 ret
-; exc_tape's EOF: only a file that is read has an end
-ext_eof:
-                ld      a,(hl)
-                dec     a
-                jp      nz,err_illegal
-                jp      ext_eof2
                 ds      $54F7 - $, $00
                 ret
 dfv_close:

@@ -122,7 +122,7 @@ def run():
     m = machine()
     m.poke(m.addr("DSK_CURDRV"), 1)
     mock_fat_mount(m)
-    cpu = m.call("dpb_mnt")
+    cpu = m.call("dpb_mnt", b=MEDIA)
     ok = m.mem[DPB_B] == 1 and not carry(cpu)
     fails += not ok
     print(f"{'PASS' if ok else 'FAIL'}  dpb_mnt (drive B): +0 = {m.mem[DPB_B]} (want 1), Cy = {int(carry(cpu))}")

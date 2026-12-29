@@ -24,6 +24,7 @@ string**. A program reads the bytes with PEEK, and writes them back with [DSKO$]
 | drive 2 | the "Insert diskette for drive B:" swap prompt |
 | an argument of five or more integer digits | 6 Overflow |
 | no disk | 70 Disk offline |
+| a disk without a format, or whose first FAT sector cannot be read (looked at after 60 interrupts without a transfer) | 69 Disk I/O error |
 | a sector the disk does not have, or a damaged one | none; past the end the buffer keeps what it held |
 
 ## Our implementation
@@ -32,7 +33,7 @@ string**. A program reads the bytes with PEEK, and writes them back with [DSKO$]
 
 ## Differences from the reference
 
-A disk whose first FAT sector cannot be read: the reference raises 69 (Disk I/O error) for every sector of it, ours reads and writes the good ones. [Six machines](https://github.com/andete/zerobas/blob/main/evidence/dskierr_probe.out) agree on the rest.
+None known. [Six machines](https://github.com/andete/zerobas/blob/main/evidence/dskierr_probe.out) agree.
 
 ## Evidence
 

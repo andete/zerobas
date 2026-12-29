@@ -1,0 +1,5 @@
+# command: python3 evidence/dskibuf_probe.py National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+National_CF-3300: after a pause, at once: kept kept; a disk of zeros: Disk I/O error; a bad FAT sector: Disk I/O error; no disk: Disk offline
+Philips_NMS_8250: after a pause, at once: kept kept; a disk of zeros: Disk I/O error; a bad FAT sector: Disk I/O error; no disk: Disk offline
+Panasonic_FS-A1WSX: after a pause, at once: kept kept; a disk of zeros: Disk I/O error; a bad FAT sector: Disk I/O error; no disk: Disk offline
+Panasonic_FS-A1GT: after a pause, at once: kept kept; a disk of zeros: Disk I/O error; a bad FAT sector: Ok; no disk: Disk offline

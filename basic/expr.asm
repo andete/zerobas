@@ -787,7 +787,7 @@ fn_back:
                 ret
 
 ; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
-; Evidence: evidence/hookset_probe.out.
+; Evidence: evidence/hooksweep.out.
 fn_chan:
                 call    H_SAVD
                 call    get_byte2
@@ -956,7 +956,7 @@ exc_tape:
                 cp      6
                 jp      z,ext_write
                 cp      14
-                jp      z,ext_eof
+                jp      z,ext_eof2
                 cp      2
                 jp      z,ext_close
                 jp      err_illegal         ; LOC, LOF, FPOS
