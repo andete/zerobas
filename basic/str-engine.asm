@@ -710,7 +710,8 @@ ms_makint:
 ex_mid_stmt:                                ; HL behind the token, from ex_ff_stmt
                 rst     $08
                 db      '('
-                call    str_target_parse    ; the variable exists from here on, whatever fails below
+                call    ptr_named           ; the variable exists from here on, whatever fails below; called from here, not through
+                call    str_only            ; str_target_parse: FRE(0) in a subscript counts the stack
                 push    de                  ; [the target]
                 rst     $08
                 db      ','
@@ -724,8 +725,8 @@ ex_mid_stmt:                                ; HL behind the token, from ex_ff_st
                 call    z,eval_byte_arg     ; DE = m, 0..255 (or aborts)
                 pop     bc
                 pop     bc
-                ld      d,c
-                push    de                  ; [the target][n and m]
+                ld      b,e
+                push    bc                  ; [the target][m and n]
                 rst     $08
                 db      ')'
                 rst     $08
@@ -734,8 +735,7 @@ ex_mid_stmt:                                ; HL behind the token, from ex_ff_st
                                             ; B$; HL = post-B$ cursor, CF=ok
                 ; n characters in, as many as m, the rest of A$ and B$ allow are written over A$'s bytes; its length stays.
                 pop     de
-                ld      c,e                 ; C = m
-                ld      e,d                 ; E = n
+                ld      c,d                 ; C = m, E = n
                 ex      (sp),hl             ; [the cursor], HL = the target
                 push    hl
                 ld      a,(hl)
@@ -770,7 +770,8 @@ ems_count:                                  ; C = how many
                 or      a
                 call    nz,str_copy_n
                 call    fn_str              ; B$'s temporary goes
-                jp      pop_exec
+                pop     hl
+                ret
 
 
 ; $3042, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC to a double.

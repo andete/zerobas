@@ -12,9 +12,11 @@
 ; VG-8020 and the NMS 8250 (evidence/tapeskip_probe.out, tapecells2_probe.out, tapeload_probe.out, fileflow_probe.out).
 
 cfd_skip:
-                pop     de
                 ld      hl,cas_s_skip
+                push    bc
                 call    cas_say
+                pop     bc
+                pop     de
 ; cas_find -- the next file of the type in C with the name in FILNAM, a blank for any. The first ten bytes behind a tone must be the
 ; type; at the first that is not, the search goes on at the next tone, so a file's data needs no look. Out: the tape is behind the
 ; header, its name in FILNM2. Keeps DE.
@@ -45,9 +47,10 @@ cfd_name:
                 inc     de
                 djnz    cfd_name
 cfd_found:
-                pop     de
                 ld      hl,cas_s_found
-                jp      cas_say             ; basic/print.asm
+                call    cas_say             ; basic/print.asm
+                pop     de
+                ret
 cas_s_found:    db      "Found:",0
 cas_s_skip:     db      "Skip :",0
 
@@ -104,7 +107,6 @@ cld_end:
                 call    run_reset
                 jp      repl_tape
 cld_full:
-                call    TAPIOF
                 call    new_prog
                 ld      a,7                 ; Out of memory, and no program is left
                 jr      cld_raise
@@ -123,7 +125,9 @@ cvf_byte:
                 jr      nz,cvf_byte
                 jr      cld_end
 cvf_bad:
-                call    TAPIOF
                 ld      a,20                ; Verify error
 cld_raise:
+                push    af
+                call    TAPIOF
+                pop     af
                 jp      raise_error
