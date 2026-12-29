@@ -31,7 +31,10 @@ reached last: the record's own, or, when it zero-filled a gap, the one holding t
 
 ## Errors
 
-None measured: see *Not yet measured*.
+| Condition | What happens |
+|---|---|
+| no such drive (the drive byte) | A = 1 |
+| the disk is write-protected | [When the disk fails](../overview/fcb.md#when-the-disk-fails). Without a handler ours answers A = 2 when it is refused while filling with zeros |
 
 ## Our implementation
 
@@ -56,6 +59,6 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 
 ## Not yet measured
 
-- A full disk; a write-protected disk.
+- A full disk.
 
 **See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDBLK](RDBLK.md) · [WRBLK](WRBLK.md) · [WRZER](WRZER.md) · [FSIZE](FSIZE.md)

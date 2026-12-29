@@ -50,6 +50,8 @@ sequenceDiagram
 
 | Condition | What happens |
 |---|---|
+| no such drive (the drive byte) | A = 1 |
+| the disk is write-protected | nothing at the call itself; the error comes when the held sector is written (at FCLOSE): [When the disk fails](../overview/fcb.md#when-the-disk-fails) |
 | the disk is full | the write is refused and no cluster is claimed: the disk image is the CF-3300's, byte for byte |
 
 ## Our implementation
@@ -81,6 +83,5 @@ Records past 255 (32 KB) are their own records, read and written back as such:
 ## Not yet measured
 
 - The cluster words (+26, +28) after a write to a file of more than one cluster.
-- A write-protected disk.
 
 **See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDRND](RDRND.md) · [WRRND](WRRND.md) · [SETRND](SETRND.md) · [FSIZE](FSIZE.md)

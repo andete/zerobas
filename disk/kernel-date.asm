@@ -191,6 +191,21 @@ fmg_ovf:
 hkn_nf:
                 xor     a                   ; 0 = old file not found -> ERR 53
                 jp      hkn_done
+; bde_err -- A = the disk error's code after a call through $F37D (bde_ret; the answer's AF on the stack). While Disk BASIC runs
+; ($F368 a RET, hrunc_tail's) and no program has put a handler at DISKVE, it is BASIC's error, as on the original machines.
+; Not a full disk (66): that is an answer. Nor in a boot sector or MSX-DOS. Evidence: evidence/bdosprot_probe.out.
+bde_err:
+                cp      66
+                jr      z, bde_no
+                ld      a, (DISKVE + 1)
+                or      a
+                jr      nz, bde_no
+                ld      a, (WA_JMPTAB)
+                cp      $C9
+                jp      z, bde_go
+bde_no:
+                pop     af
+                ret
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
                                         ; BDOS $2C GTIME entry

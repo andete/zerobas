@@ -8,4 +8,4 @@
       ➡️ **STEPS:** (1) what the CF-3300 keeps at $EF95.. -- which writes land there during FILES / LOAD / a BDOS call
         (addresses only); (2) who reads $F34D (a watchpoint on the cell, MSX-DOS 1 + COMMAND.COM + a DOS program); (3) set
         it in install_basic_hooks if a buffer of ours fits the use -- RAM atlas first.
-      ✅ **CLOSED 2026-12-30**: the word holds the address of the disk ROM's sector buffer since 2026-12-28, for a driver to use; ours lies at another address (`$EB95`) than the CF-3300's.
+      ✅ **CLOSED 2026-12-30**: the word holds the address of the disk ROM's sector buffer since 2026-12-27, for a driver to use; ours lies at another address (`$EB95`) than the CF-3300's.

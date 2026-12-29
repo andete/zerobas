@@ -46,10 +46,11 @@ With drive byte 0..2 an existing hidden, system or directory entry of the name i
 
 | Condition | What happens |
 |---|---|
+| no such drive (the drive byte) | A = $FF |
 | the directory is full | A = $FF; no sector of the disk changes |
 | the disk is write-protected | the disk-error handler is called (A = 0 the drive, C = $01 write / write-protect, B = 1), twice, for the directory write; after Ignore, FMAKE answers A = 0 |
 
-On a write-protected disk the program's handler decides: see [the disk-error handler](../overview/msx-dos.md).
+On a write-protected disk the program's handler decides: see [When the disk fails](../overview/fcb.md#when-the-disk-fails).
 Measured on the CF-3300; ours matches both rows byte for byte.
 
 ## Our implementation
@@ -86,6 +87,6 @@ on both: [both machines](https://github.com/andete/zerobas/blob/a6fc3feb2006/evi
 
 ## Not yet measured
 
-- An explicit drive byte in +0.
+Nothing.
 
 **See also:** [FOPEN](FOPEN.md) · [FCLOSE](FCLOSE.md) · [FDEL](FDEL.md) · [The FCB](../overview/fcb.md)

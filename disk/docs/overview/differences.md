@@ -21,6 +21,8 @@ that a program could see are listed first.
 - **A damaged file, its directory size larger than its data:** the originals' COPY makes a file of the wrong size and OPEN … FOR APPEND overwrites
   its last bytes; ours copies the data there is and adds behind it.
 - **As the second disk ROM, under an MSX-DOS 2 cartridge:** DSKCHG does not fill the parameter block again.
+- **FCLOSE after a WRBLK that was refused, on a write-protected disk:** the originals fail again at the close; ours has nothing left to
+  write and answers 0.
 
 ## Per entry
 

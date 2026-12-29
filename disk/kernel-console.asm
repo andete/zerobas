@@ -286,6 +286,13 @@ fmk_full:
                 ld      a,67
                 ld      (DISKOP_ERR),a
                 ret
+; drv_ff -- fcb_drv's check: no such drive is answered here, for the body's caller, as a file that is not there.
+drv_ff:
+                call    drv_chk
+                ret     nc
+                pop     hl
+                pop     hl                  ; the body's own return
+                jp      fren_miss
                 ds      $535D - $, $00  ; entry at $535D
 k_535D:
 ; ctl_echo -- $535D: MSX-DOS's break handler echoes its `^C` here (A = 03): the control character A printed as caret

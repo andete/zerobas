@@ -281,14 +281,16 @@ k_436C:
 ; fat_find keeps its own rules: the name with `?`, and attr_hl's (the label, hidden and system entries).
 ; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_2.out.
 fdel_body:
-                call    fcb_find            ; the first match: HL = it; none: A $FF, carry set, HL $00FF, as the CF-3300
+                call    fcb_ixn             ; IX = the FCB, its drive
+                call    mnt_find            ; the first match: HL = it; none: A $FF, carry set, HL $00FF, as the CF-3300
 fdx_lp:
                 call    fdx_del             ; $E5, the sector written, the chain freed (disk/kernel-date.asm)
-                jp      c, fren_ioerr       ; clr_f306, CF, A = 2
+                jr      c, fdx_err
                 call    ff_resume           ; the walk goes on past it (disk/kernel.asm)
                 jr      nc, fdx_lp
 ; The end after a deletion: the FAT, every copy, once; then A = HL = 0, or the I/O error.
                 call    img_flush
+fdx_err:
                 jp      c, fren_ioerr       ; clr_f306, CF, A = 2
                 jp      fw_hl0              ; $F306 := 0, A = HL = 0
 FAR_PART        defl    10
@@ -427,6 +429,11 @@ dsm_last:
 ; as MSX-DOS keeps it. See disk/PROVENANCE.md §BDOS interface.
 bdos_entry:
                 ei                          ; also for a caller that had interrupts off: evidence/callints_probe.out
+                push    hl
+                ld      hl, bde_ret         ; the function returns there
+                ex      (sp), hl
+                xor     a
+                ld      (DISKOP_ERR), a     ; only this call's disk error counts
                 ld      a, c
                 jp      bdos_more2          ; bdos_tab's scan (kernel.asm)
 ; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).
@@ -636,6 +643,17 @@ fat_total_clusters:
                 inc     de                  ; clusters + 1 -> + 2
                 or      a
                 ret
+; bde_ret -- the end of a call through $F37D, its answer kept. A disk error: bde_err.
+bde_ret:
+                push    af
+                ld      a, (DISKOP_ERR)
+                or      a
+                jp      nz, bde_err
+                pop     af
+                ret
+bde_go:
+                ld      a, (DISKOP_ERR)
+                jp      hk_err_exit         ; ERROR, as a statement's
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.
@@ -675,7 +693,7 @@ k_456F:                                     ; $456F: BDOS $10 FCLOSE canonical e
 ; another name: $FF, nothing written (evidence/bdosunop_run3.out).
 ;   in: DE = the FCB; out: A = $00 ok (or nothing to do) / $FF, with the carry
 bdos_close:
-                call    fcb_ix              ; IX = the FCB, its drive
+                call    fcb_ixn             ; IX = the FCB, its drive
                 ld      a, (ix+24)
                 and     $C0                 ; Cy = 0
                 jr      nz, cr_end          ; not written, or a device

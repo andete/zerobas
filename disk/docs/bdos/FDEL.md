@@ -36,7 +36,8 @@ A hidden, system or directory entry is deleted only when the drive byte has bit 
 | Condition | A | Carry |
 |---|---|---|
 | no file matches | $FF | set |
-| a disk error (ours; not measured on the references) | 2 | |
+| no such drive (the drive byte) | $FF | set |
+| the disk is write-protected | [When the disk fails](../overview/fcb.md#when-the-disk-fails) | |
 
 ## Our implementation
 
@@ -62,7 +63,6 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 
 ## Not yet measured
 
-- A write-protected disk.
-- An explicit drive byte in +0.
+Nothing.
 
 **See also:** [FREN](FREN.md) · [FMAKE](FMAKE.md) · [The FCB](../overview/fcb.md)

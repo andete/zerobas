@@ -2261,6 +2261,8 @@ evidence/bdosfcb_run2.out	d0d2984d6a7b				unknown
 evidence/bdosfcb_run3.out	d0d2984d6a7b				unknown	
 evidence/bdosfcb_run4.out	d96655583370				unknown	
 evidence/bdosfcb_run5.out	ba7204d79eb1				unknown	
+evidence/bdosprot_probe.out		evidence/bdosprot_probe.py	National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/bdosprot_probe.py					n/a	
 evidence/bdosset_probe.py	e567317e7d07				n/a	
 evidence/bdosset_run.out	e567317e7d07				unknown	
 evidence/bdosunop_run3.out	6313e5bdb619				unknown	

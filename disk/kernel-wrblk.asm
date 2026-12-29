@@ -13,7 +13,8 @@
 ; CLEAN-ROOM: uses our own fat_mount/fat_find and the published GET FILE SIZE contract; no stock routine
 ; internals decoded.
 fsize_body:
-                call    fcb_find            ; IX = the kernel's FCB copy, HL = the entry; a miss is answered there
+                call    fcb_ixn             ; IX = the kernel's FCB copy, its drive
+                call    mnt_find            ; HL = the entry; a miss is answered there
                 ; r0..r2 := ceil(size / 128) = (size + 127) >> 7, 24-bit.
                 ld      de, 28
                 add     hl, de

@@ -31,6 +31,8 @@ A hidden, system or directory entry is renamed only when the drive byte has bit 
 | Condition | A | Carry |
 |---|---|---|
 | no file matches the old name | $FF | set |
+| no such drive (either drive byte) | $FF | set |
+| the disk is write-protected | [When the disk fails](../overview/fcb.md#when-the-disk-fails) | |
 | the new name already exists | $FF | **clear**; both files left as they were (BDOSX7) |
 
 ## Our implementation
@@ -56,7 +58,5 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 ## Not yet measured
 
 - Some renames of a wildcard set done before one is refused: what is left.
-- A write-protected disk.
-- An explicit drive byte in +0.
 
 **See also:** [FDEL](FDEL.md) · [The FCB](../overview/fcb.md)

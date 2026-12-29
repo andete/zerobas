@@ -575,15 +575,12 @@ dbuf_chk:
                 jr      nz, dck_go          ; nothing held
                 ld      hl, (DBUF_TAG)
                 sbc     hl, de              ; (Cy = 0: the `cp` found it equal; `dec` keeps it)
-                jr      nz, dck_flush       ; another sector
+                jp      nz, dck_wr          ; another sector: written first
                 pop     hl
                 pop     af                  ; read_sector_nh's return: the buffer holds it already
                 xor     a                   ; A = 0, Cy = 0: DSKIO's success
                 ret
-dck_flush:
-                pop     hl                  ; dbuf_flush keeps HL / DE: the same exit
-; dbuf_flush -- write the held sector, if any (DBUF_HELD := 0 first; a failed write is dropped -- the call that
-; needed the buffer goes on, as after Ignore). Keeps DE, HL; clobbers AF, BC.
+; dbuf_flush -- write the held sector, if any (DBUF_HELD := 0 first; a failed write is dropped). Cy = it failed, when there was one. Keeps DE, HL; clobbers AF, BC.
 dbuf_flush:
                 push    hl
                 push    de

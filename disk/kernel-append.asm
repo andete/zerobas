@@ -117,6 +117,14 @@ bsv_end:
                 cp      ':'
                 ret     z
                 jp      hkd_syn
+; dck_wr -- dbuf_chk's held sector written before a read into its buffer: when that fails, so does the read (Cy = 1).
+dck_wr:
+                pop     hl
+                call    dbuf_flush          ; keeps HL, DE
+                ret     nc
+                inc     sp                  ; the read's own return
+                inc     sp
+                ret
                 ds      $5183 - $, $00  ; entry at $5183
 ; k_5183 -- the kernel's CR LF entry: prints CR, then LF, through CONOUT. MSX-DOS's disk-error handler
 ; calls it straight after the answer key's echo, so the answer ends its row. Out: A = 10, F = $44

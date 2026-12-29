@@ -35,7 +35,8 @@ WRBLK does not use or change the extent (+12) or the current record (+32). It cl
 | Condition | What happens |
 |---|---|
 | the write does not fit on the disk | A = 1, HL = 0, and the whole write is refused: the file stays as it was, no cluster is claimed |
-| the disk is write-protected | the disk-error handler is called for the write |
+| the disk is write-protected | the disk-error handler is called for the write: [When the disk fails](../overview/fcb.md#when-the-disk-fails) |
+| no such drive (the drive byte) | A = 1 |
 
 ## Our implementation
 

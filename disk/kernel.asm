@@ -52,9 +52,6 @@ hsy_name:       db      "SYSTEM",0          ; (the 0 ends sys_stmt's whole-name 
 ; mnt_find: IX = an FCB: fat_mount, then fat_find its name (+1). Found: returns, HL = the entry, Cy = 0.
 ; Unreadable or not found: DROPS its return address and goes to fren_miss (A = $FF, Cy = 1), so the
 ; caller's own caller gets that answer; nothing else may be on the stack.
-; fcb_find: the same for the FCB at DE (IX := it, its drive selected).
-fcb_find:
-                call    fcb_ix
 mnt_find:
                 call    fat_mount
                 jr      c, mf_miss
@@ -736,6 +733,14 @@ ho_stack:
                 push    hl
                 ld      hl, (HIMEM)
                 jp      lr_abs
+; drv_1 -- the same for the calls that read or write a record (fcb_ix): A = 1.
+drv_1:
+                call    drv_chk
+                ret     nc
+                pop     hl
+                pop     hl
+                ld      a, 1
+                ret
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
 sfirst:
                                         ; find the first matching dir entry

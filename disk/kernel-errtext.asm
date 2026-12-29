@@ -411,7 +411,7 @@ dw_chk:
                 pop     ix
                 bit     7, (ix+24)
                 pop     hl                  ; the entry's step
-                jr      z, fcb_drv
+                jr      z, fcb_rdv
                 ex      (sp), hl            ; the body's return out, the step in
                 ret
 ; k5604_body -- the $5604 entry MSXDOS.SYS calls: copy a name from HL to DE as an FCB's, the CF-3300's way
@@ -455,7 +455,8 @@ k56_put:
 ; FREN, FSIZE, SFIRST, RDSEQ / WRSEQ, RDRND / WRRND, RDBLK / WRBLK, WRZER and SNEXT (its DE is the search
 ; FCB the DOS kernel kept from SFIRST, so an FCB call on the other drive in between does not move the
 ; search; the CF-3300 asks for the search's drive again, measured). Not SETRND (no disk access). A
-; drive past B: is stored as it is and dsel_bdos's DOS arm leaves the selection alone.
+; drive that does not exist is answered at once for the body's caller, with nothing done: A = 1 from fcb_ix (the calls for
+; records), $FF from fcb_ixn and fcb_drv (those for a name). Nothing else of the body may be on the stack.
 ; A file open on A: is written there after a use of B: (the swap prompt asks for it), as on both references.
 ; GETALLOC (no FCB) takes its drive from E (getalloc_body).
 ;   in  DE = the FCB. out (fcb_ix) IX = DE. Clobbers AF only.
@@ -463,7 +464,9 @@ k56_put:
 fcb_ix:
                 push    de
                 pop     ix
-fcb_drv:
+fcb_rdv:
+                call    drv_1
+fcb_go:
                 ld      a, (de)             ; n: 0 default, 1 A:, 2 B:; + $80 asks for hidden / system entries
                                             ; too (attr_hl). DK_FCB_DRV := it AND the drive selected there
                                             ; (dsel_bdos drops bit 7), so a call that does not mount asks

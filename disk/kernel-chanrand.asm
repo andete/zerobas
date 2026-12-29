@@ -387,6 +387,21 @@ ff_none:
                 inc     d                   ; NZ (a disk has not that many clusters)
                 pop     de
                 ret
+; drv_chk -- the drive in the FCB at DE: Cy = there is no such drive. B: is there on a machine with one drive too. Clobbers A.
+drv_chk:
+                ld      a, (de)
+                and     $7F
+                ret     z                   ; the current one
+                dec     a
+                cp      2
+                ccf
+                ret     nc
+                push    hl
+                ld      hl, DRVCNT
+                cp      (hl)
+                ccf
+                pop     hl
+                ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

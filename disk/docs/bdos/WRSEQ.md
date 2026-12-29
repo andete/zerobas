@@ -50,7 +50,8 @@ sequenceDiagram
 |---|---|
 | the high byte of the extent, +14, is not 0 | A = 1, nothing written |
 | the disk has no room up to the record (for instance +12 = $FF: 4 MB) | A = 1, nothing written |
-| the disk is write-protected | nothing at the WRSEQ itself; the error comes when the held sector is written (at FCLOSE) |
+| the disk is write-protected | nothing while the records stay in one sector; the error comes when the held sector is written: at the first WRSEQ in another sector, or at FCLOSE. [When the disk fails](../overview/fcb.md#when-the-disk-fails) |
+| no such drive (the drive byte) | A = 1 |
 
 ## Our implementation
 

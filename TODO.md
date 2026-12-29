@@ -111,8 +111,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (477)
+## Done (479)
 
+- [x] **D-F37DERR — A disk error in a call through `$F37D` is BASIC's error on the originals, an answer in A on ours** -> [D-F37DERR](todo/done/D-F37DERR.md) <!-- item:done/D-F37DERR -->
+- [x] **D-FCBDRIVE — A disk call for a drive that does not exist works on drive A, and deletes there** -> [D-FCBDRIVE](todo/done/D-FCBDRIVE.md) <!-- item:done/D-FCBDRIVE -->
 - [x] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/done/D-F1D6CELLS.md) <!-- item:done/D-F1D6CELLS -->
 - [x] **D-SECBUF — SECBUF ($F34D) is 0 on zerobas DISK; the CF-3300 sets $EF95, the NMS 1200 $EF97** -> [D-SECBUF](todo/done/D-SECBUF.md) <!-- item:done/D-SECBUF -->
 - [x] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/done/D-STRPTRDAC.md) <!-- item:done/D-STRPTRDAC -->

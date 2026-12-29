@@ -1,0 +1,142 @@
+# command: python3 evidence/bdosprot_probe.py National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# The five answer alike. The VG-8020 with the HBD-F1 differs in five rows: after a refused deletion or renaming the file is gone for the next
+# FOPEN, and with an empty drive it still answers three searches from what it has in memory.
+== a drive number
+@DA
+D 0 : 1 0 0 0 0 : 0 0 0 0
+O 255 : 1 0 0 0 0 : 0 0 0 0
+@DB
+D 255 : 9 0 0 0 0 : 0 0 0 0
+@DC
+D 255 : 255 0 0 0 0 : 0 0 0 0
+@RA
+R 0 : 1 0 0 0 0 : 0 0 0 0
+O 255 : 1 0 0 0 0 : 0 0 0 0
+@RB
+R 255 : 9 0 0 0 0 : 0 0 0 0
+@RC
+R 255 : 1 0 0 0 0 : 0 0 0 0
+@RD
+R 255 : 0 0 0 0 0 : 0 0 0 0
+@RE
+R 255 : 1 0 0 0 0 : 0 0 0 0
+@MA
+M 0 : 1 0 0 0 0 : 0 0 0 0
+W 0 : 1 0 0 0 0 : 1 0 0 0
+C 0 : 1 0 0 0 0 : 1 0 0 0
+@MB
+M 255 : 9 0 0 0 0 : 0 0 0 0
+@OA
+O 0 : 1 0 0 0 9 : 0 0 0 0
+W 0 : 1 0 0 0 9 : 1 0 0 0
+C 0 : 1 0 0 0 9 : 1 0 0 0
+@OB
+O 255 : 9 0 0 0 0 : 0 0 0 0
+@FA
+F 0 : 1 0 0 0 0 : 0 0 0 0
+@FB
+F 255 : 9 0 0 0 0 : 0 0 0 0
+@GA
+O 0 : 0 0 0 0 9 : 0 0 0 0
+r 1 : 9 0 0 0 9 : 9 0 0 0
+x 1 : 9 0 0 0 9 : 9 9 0 0
+@GB
+O 0 : 0 0 0 0 9 : 0 0 0 0
+g 1 : 9 0 0 128 9 : 0 9 0 0
+@GC
+O 0 : 0 0 0 0 9 : 0 0 0 0
+w 1 : 9 0 0 0 9 : 9 9 0 0
+@GD
+O 0 : 0 0 0 0 9 : 0 0 0 0
+b 1 : 9 0 0 128 9 : 0 9 0 0
+@GE
+O 0 : 0 0 0 0 9 : 0 0 0 0
+z 1 : 9 0 0 0 9 : 9 9 0 0
+@GF
+s 255 : 9 0 0 0 0 : 0 0 0 0
+@OC
+O 0 : 0 0 0 0 9 : 0 0 0 0
+W 1 : 9 0 0 0 9 : 9 0 0 0
+C 255 : 9 0 0 0 9 : 9 0 0 0
+@OD
+O 0 : 0 0 0 0 9 : 0 0 0 0
+W 0 : 1 0 0 0 9 : 1 0 0 0
+C 0 : 1 0 0 0 9 : 1 0 0 0
+END
+disk: DB 1027, DC 1027, FA 1027, FB 1027, GA 1027, GB 1027, GC 1027, GD 1027, GE 1027, GF 1027, MA 128, NEW     TXT 1027, OA 1027, OB 1027, OC 1027, OD 1027, RB 1027, RC 1027, RD 1027, RE 1027
+== a write-protected disk
+@P1
+D E 68 80
+O 0 : 0 0 0 0 9 : 0 0 0 0
+@P2
+R E 68 80
+O 0 : 0 0 0 0 9 : 0 0 0 0
+@P3
+M E 68 80
+@P4
+O 0 : 0 0 0 0 9 : 0 0 0 0
+W 0 : 0 0 0 0 9 : 1 0 0 0
+C E 68 80
+@P5
+O 0 : 0 0 0 0 9 : 0 0 0 0
+w 0 : 0 0 0 0 9 : 0 0 0 0
+C E 68 80
+@P6
+O 0 : 0 0 0 0 9 : 0 0 0 0
+b E 68 80
+C E 68 80
+@P7
+O 0 : 0 0 0 0 9 : 0 0 0 0
+z E 68 80
+C E 68 80
+@P8
+O 0 : 0 0 0 0 9 : 0 0 0 0
+C 0 : 0 0 0 0 9 : 0 0 0 0
+@P9
+O 0 : 0 0 0 0 9 : 0 0 0 0
+z 0 : 0 0 0 0 9 : 0 0 0 0
+C E 68 80
+@PA
+O 0 : 0 0 0 0 9 : 0 0 0 0
+b E 68 80
+C E 68 80
+@PB
+O 0 : 0 0 0 0 9 : 0 0 0 0
+W 0 : 0 0 0 0 9 : 1 0 0 0
+W 0 : 0 0 0 0 9 : 2 0 0 0
+W 0 : 0 0 0 0 9 : 3 0 0 0
+W 0 : 0 0 0 0 9 : 4 0 0 0
+W E 68 80
+C E 68 80
+@PC
+D E 68 80
+D 255 : 0 0 0 0 0 : 0 0 0 0
+@NONE
+D 255 : 0 0 0 0 0 : 0 0 0 0
+@PD
+O 0 : 1 0 0 0 9 : 0 0 0 0
+W 0 : 1 0 0 0 9 : 1 0 0 0
+C E 68 80
+END
+== an empty drive
+@E1
+O E 70 80
+@E2
+M E 70 80
+@E3
+D E 70 80
+@E4
+R E 70 80
+@E5
+F E 70 80
+@E6
+s E 70 80
+@E7
+O 255 : 9 0 0 0 0 : 0 0 0 0
+@E8
+O E 70 80
+@E9
+r 1 : 0 0 0 0 0 : 0 0 0 0
+@EA
+g 1 : 0 0 0 128 0 : 0 0 0 0
+END

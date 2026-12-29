@@ -673,6 +673,13 @@ FAR_PART        defl    13
                 include "far.asm"
 FAR_PART        defl    15
                 include "far.asm"
+; fcb_ixn / fcb_drv -- fcb_ix (disk/kernel-errtext.asm) for the calls that take a name: a drive that does not exist gives A = $FF.
+fcb_ixn:
+                push    de
+                pop     ix
+fcb_drv:
+                call    drv_ff
+                jp      fcb_go
                 ds      $607B - $, $00
                 ret                     ; $607B: BDOS callback (spec §5.2)
 

@@ -33,6 +33,26 @@ is in it.
 The fields from +12 on are the disk ROM's working state. A program fills in +0..+11 (and +12 and +32,
 usually 0), and then leaves the rest alone.
 
+## A drive that does not exist
+
+When +0 names a drive that the machine does not have, nothing is done on any disk. FOPEN, FCLOSE, SFIRST, FDEL, FMAKE,
+FREN and FSIZE answer A = $FF. The calls that read or write a record answer A = 1. B: exists on a machine with one drive too:
+there it is the same drive with another diskette. MSX-DOS programs get the same answers.
+([The calls and their answers, on five machines](https://github.com/andete/zerobas/blob//evidence/bdosprot_probe.out).)
+
+## When the disk fails
+
+A disk that is write-protected, missing or unreadable is not an answer in A. Who hears of it depends on who runs:
+
+| The program runs | What happens |
+|---|---|
+| under MSX-DOS, or it has put its own handler's address at $F323 | the disk-error handler is called, and decides: Ignore, Retry or Abort |
+| under BASIC, without a handler | BASIC's error, as for a statement: 68 for a write-protected disk, 70 for an empty drive. The call does not return, and `ON ERROR GOTO` catches it |
+| in a boot sector, before BASIC has started | the call returns |
+
+WRSEQ, WRRND and WRBLK keep a partly written sector in memory. The error for that sector comes when it is written, which can be at
+a later call.
+
 ## Hidden, system and directory entries
 
 A directory entry whose attribute byte has bit 1 (hidden), bit 2 (system) or bit 4 (directory) set is only

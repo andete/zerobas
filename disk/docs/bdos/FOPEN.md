@@ -64,6 +64,7 @@ A hidden, system or directory entry is opened only when the drive byte has bit 7
 | Condition | A | Carry |
 |---|---|---|
 | no such file | $FF | set |
+| no such drive (the drive byte) | $FF | set |
 | the file does not reach that extent | $FF | **clear** (+14 := 0, the rest of the FCB left) |
 
 The carry tells a missing file apart from a refused extent.

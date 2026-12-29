@@ -39,12 +39,14 @@ flowchart LR
 
 ## Errors
 
-FCLOSE answers 0 in every case measured. After a write that failed, it answers 0 with the carry **set**.
+FCLOSE answers 0 in every case measured but a wrong drive. After a write that failed, it answers 0 with the carry **set**.
 
 | Condition | What happens |
 |---|---|
 | the disk is write-protected, nothing written | nothing: no write, no handler call |
 | the disk is write-protected, the file written | the disk-error handler is called for each write FCLOSE makes: the data still held from the last sequential write, then the directory entry. After Ignore, A = 0 |
+| the same from BASIC, without a handler | BASIC's error 68: [When the disk fails](../overview/fcb.md#when-the-disk-fails) |
+| no such drive (the drive byte) | A = $FF |
 | the disk filled up during the writes | A = 0 |
 
 ## Our implementation
