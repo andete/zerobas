@@ -28,6 +28,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 | The letters on the screen | the maker's font | C-BIOS's font | a font can be copyrighted |
 | [SHIFT with the KANA key, on a Japanese MSX2+ or turbo R](../evidence/kanakey_probe.out) | Latin letters type kana: `A` gives あ | nothing changes: KANA goes on or off as without SHIFT | not built yet |
 | The last digit of some results: `PRINT 2/1.4142135623731#` | `1.4142135623729` | `1.4142135623731` | zerobas's is the more exact one; so too for [`SQR`, `EXP`, `LOG`, `TAN`](concepts/numbers.md) |
+| A negative result just too small to exist: `PRINT 1E-64-1.1E-64` | `-1E-65`, and `Overflow` for `1E-64-1.01E-64` | 0 | a positive result that small is 0 on both |
 | [`VAL`](keywords/VAL.md) of 192 digits or more | 0 or a very small number | `Overflow` | the real machine counts the digits in one byte |
 | `VAL("-32768%")`, and `DATA -32768%` | -32768 | `Overflow` | rare; not repaired |
 | [A blank behind a `&B` number](../evidence/ampb_blank.out): `PRINT &B101 +1` | prints 5 and 1; `IF &B1 THEN` is `Syntax error` | prints 6, and accepts the `IF` | a program that works there works here |

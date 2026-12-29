@@ -210,19 +210,20 @@ dx_over:
 ; XOR, NOT operands): two entry points (C = 1 / 0) sharing one body. FACTYP=2 ->
 ; pass-through (DE unchanged); else domain_convert_core in the caller's domain, out of
 ; domain -> Overflow raised. FACTYP is 2 then. Clobbers A, B, C, D, E, H, L.
-; --- fac_to_int_text: the same for HEX$, OCT$ and BIN$, which round a positive number to six digits first: `HEX$(9.99999999#)` is A.
-fac_to_int_text:
-                rst     $28
-                jr      c,fac_to_int_addr   ; only a double has more
-                ld      a,(FAC)
-                or      a
-                call    p,fac_to_sng
+; An address, and what HEX$, OCT$ and BIN$ take, is rounded to six digits first when it is not negative: `POKE 49152.9999,1` writes
+; at 49153, and `HEX$(9.99999999#)` is A. Evidence: probes/basic/answers/address_round.bas.
 fac_to_int_addr:
     IF MODEL_MSX != MODEL_MSXTR
                 rst     $28
                 ret     m
                 call    H_FRQI              ; on a turbo R it is MSX-MIDI's
     ENDIF
+                rst     $28
+                jr      c,fia_go            ; only a double has more digits
+                ld      a,(FAC)
+                or      a
+                call    p,fac_to_sng
+fia_go:
                 ld      c,1
                 jr      fac_to_int_go
 fac_to_int_strict:

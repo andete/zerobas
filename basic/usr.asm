@@ -86,7 +86,7 @@ fn_bin:
                 ld      c,$01
 fn_radix:                                   ; C = the mask
                 push    bc
-                call    fac_to_int_text     ; DE = n: the address domain
+                call    fac_to_int_addr     ; DE = n: the address domain
                 pop     bc
                 ex      de,hl
                 call    radix_text

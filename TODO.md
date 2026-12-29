@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (94)
+## Open (90)
 
 ### TIER 1 (11)
 
@@ -27,12 +27,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
-### TIER 3 (5)
+### TIER 3 (1)
 
-- [ ] **D-NEGTINY — A negative result one power of ten too small is 0 here, and -1E-65 on the originals** -> [D-NEGTINY](todo/open/D-NEGTINY.md) <!-- item:open/D-NEGTINY -->
-- [ ] **D-PRINTFILECOL — The column `,` and `TAB(` count from in `PRINT#` to a file** -> [D-PRINTFILECOL](todo/open/D-PRINTFILECOL.md) <!-- item:open/D-PRINTFILECOL -->
-- [ ] **D-VPEEKROUND — `VPEEK(100.9999999#)` reads another address on the NMS 8250** -> [D-VPEEKROUND](todo/open/D-VPEEKROUND.md) <!-- item:open/D-VPEEKROUND -->
-- [ ] **D-DOS2DOTNAME — MSX-DOS 2's Disk BASIC and a name that starts with a point** -> [D-DOS2DOTNAME](todo/open/D-DOS2DOTNAME.md) <!-- item:open/D-DOS2DOTNAME -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (6)
@@ -129,8 +125,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (440)
+## Done (444)
 
+- [x] **D-DOS2DOTNAME — MSX-DOS 2's Disk BASIC and a name that starts with a point** -> [D-DOS2DOTNAME](todo/done/D-DOS2DOTNAME.md) <!-- item:done/D-DOS2DOTNAME -->
+- [x] **D-VPEEKROUND — `VPEEK(100.9999999#)` reads another address on the NMS 8250** -> [D-VPEEKROUND](todo/done/D-VPEEKROUND.md) <!-- item:done/D-VPEEKROUND -->
+- [x] **D-PRINTFILECOL — The column `,` and `TAB(` count from in `PRINT#` to a file** -> [D-PRINTFILECOL](todo/done/D-PRINTFILECOL.md) <!-- item:done/D-PRINTFILECOL -->
+- [x] **D-NEGTINY — A negative result one power of ten too small is 0 here, and -1E-65 on the originals** -> [D-NEGTINY](todo/done/D-NEGTINY.md) <!-- item:done/D-NEGTINY -->
 - [x] **D-RUNCLAYOUT — Has BASIC laid out the files anew when H.RUNC is called for the first time?** -> [D-RUNCLAYOUT](todo/done/D-RUNCLAYOUT.md) <!-- item:done/D-RUNCLAYOUT -->
 - [x] **D-STMTCALL — Disk statements called by machine code do not all come back** -> [D-STMTCALL](todo/done/D-STMTCALL.md) <!-- item:done/D-STMTCALL -->
 - [x] **D-NEWSTTCALL — `$4601` called on a text in RAM: does it come back** -> [D-NEWSTTCALL](todo/done/D-NEWSTTCALL.md) <!-- item:done/D-NEWSTTCALL -->

@@ -345,7 +345,7 @@ def run_f2(m, s, ck):
     # D-TRAPCOST (2026-11-05): domain_convert_core reads a 1..4-digit integer part
     # straight from the packed bytes. Sweep that window and its edges in both
     # domains -- each digit count, fractions, negatives, the 9999.x / 10000 seam,
-    # and the |x| < 1 / zero fall-throughs -- against plain truncation.
+    # and the |x| < 1 / zero fall-throughs -- against truncation.
     import random
     rng = random.Random(20261105)
     sweep = ["0", "0.5", "-0.99", "1", "-1", "9", "9.99", "10", "-10.5", "99.5",
@@ -367,7 +367,10 @@ def run_f2(m, s, ck):
             cpu = m.call(conv)
             if m.raised:
                 bad.append((t, "ERR"))
-            elif cpu.de & 0xFFFF != int(value) & 0xFFFF:
+            want = value
+            if conv == "fac_to_int_addr" and value > 0:     # an address is rounded to six digits first
+                want = value.quantize(D(1).scaleb(value.adjusted() - 5), rounding="ROUND_HALF_UP")
+            if not m.raised and cpu.de & 0xFFFF != int(want) & 0xFFFF:
                 bad.append((t, cpu.de))
         ckf(f"{conv} truncation sweep ({len(sweep)} values, first bad {bad[:2]})", len(bad), 0)
 
