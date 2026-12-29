@@ -74,7 +74,7 @@ Work-area bytes that differ without a program noticing. Register values left beh
 - The start-up text is in the originals' layout, with the licence where they have the copyright line. The version follows the machine: 1.0, 2.0, 3.0, 4.0.
 
   ```
-  C-BIOS BASIC version 2.0
+  C-BIOS BASIC version 1.0
   Free software, BSD licence
   23430 Bytes free
   ```

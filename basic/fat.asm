@@ -109,76 +109,47 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
-                inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
-                push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
-                pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
-
-; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
-; exception for channel 0.
-fch_check:
+; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
+fn_fpos:
+                add     a,a
+                call    H_SAVD
+                call    get_byte2
+                ld      a,d
+                or      e
+                call    nz,fch_check        ; 5 / 52
                 ld      a,e
-                or      a
-                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
-                                            ; merely not open
-; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
-; of channel 0 themselves. Falls in from fch_check above.
-fch_check_nz:
-                ld      b,a
-                ld      a,(MAXF)
-                cp      b                   ; CF set iff ch > MAXF
-                jp      c,oo_fail_bfn       ; -> ERR 52
-                ld      a,b
-                ret
+                call    ms_blk              ; HL = the block, Z = closed
+                jr      z,fps_hook
+                ld      c,2                 ; ext_fn asks 18 - C
+                call    ext_fn
+fps_hook:
+                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
+                call    set_factyp2
+                call    H_FPOS
+                ld      a,51                ; Internal error
+                jp      raise_error
 
-; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both, and BC. PRMDRV, where the chain of FN calls begins, never changes.
-; The files' table goes with them, FILTAB = MEMSIZ + 2; file_tab fills it, once the stack is not where it comes.
-mem_set:
+; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
+; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
+; Evidence: tools/pin_plan.py.
+eval_addr:
+                call    eval_any            ; a string is refused after H.FRQI, as on the references
                 push    hl
-                ld      hl,PRMSTK
-                ld      (PRMDRV),hl
-                ld      h,d
-                ld      l,e
-                ld      (MEMSIZ),hl
-                inc     hl
-                inc     hl
-                ld      (FILTAB),hl
+                call    fac_to_int_addr
                 pop     hl
-                ld      (STKTOP),hl
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    19
+MCL_PART        defl    41
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    15
+MCL_PART        defl    8
                 include "basic/mcl.asm"
-MCL_PART        defl    16
-                include "basic/mcl.asm"
-MCL_PART        defl    34
-                include "basic/mcl.asm"
-MCL_PART        defl    24
+CIRCLE_PART     defl    10
+                include "basic/circle.asm"
+MCL_PART        defl    43
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

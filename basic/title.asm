@@ -11,6 +11,7 @@ show_title:                                 ; HL = banner_text
     ELSE
 show_free:                                  ; C-BIOS's SETSCR has printed the first two lines (cbios/src/basic_sub.asm)
     ENDIF
+    IF NOT DEFINED NO_FREE_LINE
                 ld      hl,-11
                 ld      de,(SAVSTK)
                 add     hl,de               ; CF set
@@ -19,6 +20,7 @@ show_free:                                  ; C-BIOS's SETSCR has printed the fi
                 call    ln_div_entry
                 ld      hl,free_text
                 jp      print_string
+    ENDIF
     IF NOT DEFINED MSX2_BASIC
 banner_text:
                 db      "C-BIOS BASIC version 1.0",13,10

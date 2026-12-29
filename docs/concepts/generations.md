@@ -35,6 +35,7 @@ European MSX2.
 | [`PLAY`](../keywords/PLAY.md): a quarter note at `T120` | 25 ticks | 30 ticks, the same half second |
 | The first screen | `SCREEN 0` (the Philips VG-8230: `SCREEN 1`) | `SCREEN 1` |
 | `WIDTH` of `SCREEN 0` at the start | 37 | 39 |
+| The start-up text names the free memory | on MSX1, not on MSX2 | yes |
 | [`GET DATE`](../keywords/GET.md) | day/month/year (the NMS 8250: month/day/year) | year/month/day |
 | Border colour at the start, and the text of F6 | 4, `color 15,4,4` | 7, `color 15,4,7` |
 
@@ -69,7 +70,7 @@ at 60 Hz; the Brazilian one has some other characters on the screen.
 No MSX2+ or turbo R was sold outside Japan, so for those there is nothing to compare
 with. What the hardware decides is as on the FS-A1WSX and the FS-A1GT: the statements,
 the kanji font, F7. What the country decides is as on the European MSX2: `PRINT
-USING`, the colours, 50 or 60 Hz, the first screen and its width.
+USING`, the colours, 50 or 60 Hz, the first screen, its width and its text.
 
 ## The generation
 

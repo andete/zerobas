@@ -138,40 +138,25 @@ pch_done:
                 pop     de
                 pop     hl
                 ret
-; out_scr without its hook
-scr_plain:
-                xor     a
-                ld      (PRTFLG),a
-; out_scr's end: PRINT goes to no file
-out_nofile:
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
-                ret
-
-; inp_prompt -- the optional prompt literal and its `;`. Out: HL behind them.
-; The separator is checked BEFORE the prompt is shown: a `,` after the literal is a Syntax error, with nothing
-; printed first.
-; Evidence: evidence/inputcomma_measure.out.
-inp_prompt:
-                dec     hl
-                rst     $10
-                cp      '"'
-                ret     nz
-                call    str_eval_lit
-                dec     hl
-                rst     $10
-                rst     $08
-                db      ';'                 ; an unterminated literal has none either
-                push    hl
-                call    print_strval
-                pop     hl
-                ret
-
-ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
-                call    ms_get
-                ld      (PTRFIL),hl
-                ret
+; AND OR XOR EQV IMP MOD \, C = the id
+cl_red_int:
+                push    bc
+                call    fac_to_int_strict ; DE = the right operand; FACTYP := 2
+                pop     bc
+                ld      a,c
+                ld      b,0
+                ld      hl,cl_leaf-16
+                add     hl,bc
+                add     hl,bc
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the leaf
+                pop     hl                  ; HL = the left operand
+                cp      MOD_TOKEN-GT_TOKEN
+                jp      c,lg_apply
+                push    bc
+                ex      de,hl               ; DE = the dividend, HL = the divisor
+                ret                         ; to signed_mod or signed_div
 
 ; cas_say -- "Found:" or "Skip :", the text at HL, and the name of the file found on the tape, for a typed line only.
 cas_say:

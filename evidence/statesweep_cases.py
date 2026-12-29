@@ -26,9 +26,15 @@ SKIP = {
 EXCEPT = {
     ("", "RUN 100", "TEMP"): "the place in the program, which the originals have in their ROM after a line number",
     ("1", "CLEAR200,&HD000", "FRETOP"): "the MSX1 machines give one byte too many here, the MSX2 machines and ours do not",
+    ("1n", "CLEAR200,&HD000", "FRETOP"): "the same",
+    **{(g, 'LOAD"Q"', "NLONLY"): "the tape is still being searched: ours marks the load at once, the originals when the file is found" for g in ("1n", "2n", "2pn")},
     ("", "J=PAD(0)", "RUNFLG"): "working memory of the BIOS's GTPAD",
     ("", "PAINT(100,90),15", "RUNFLG"): "working memory of the BIOS's SCANR",
 }
+# without a drive, where the program comes from tape
+SKIP_N = {"the last byte of the keyboard buffer": "LIMPNT", "the slots of the machine": "SLTTBL", "SHIFT is held at the start, which chooses the function keys shown": "FNKSWI",
+          "the length of a tape's cycles, which our BIOS measures in its own units": "LOWLIM WINWID",
+          "HOKVLD, the last byte of this span: an original's disk ROM and the Panasonic's own programs set it": "LOGOPR"}
 # on the MSX2+ and the turbo R also: where one machine has its slots and its disk ROM's memory, and the pin for the kana layout
 SKIP_2P = {
     "the machine's slots": "EXPTBL SLTTBL SLTATR SLTWRK EXBRSA DRVINF",

@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_preflight  # noqa: E402
 
 MACHINES = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]
-WANT = "Bytes free"
+WANT = "Disk BASIC version"
 
 TCL = r'''set throttle off
 set o [open {@OUT@} w]

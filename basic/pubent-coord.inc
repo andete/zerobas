@@ -20,11 +20,18 @@ cl_red_op:
 cro_set:
                 ld      (DORES),a
                 jp      cl_red_num
-; exc_tape's CLOSE
+; exc_tape's CLOSE: HL = the block. The byte given back and the buffer are 0 afterwards, as on the references.
+; Evidence: evidence/tapecells_probe.out.
 ext_close:
+                push    hl
                 ld      a,(hl)
                 dec     a
                 call    nz,cas_ascii_finish ; a file that was written: Ctrl-Z and the last block
+                pop     hl
+                ld      bc,9
+                add     hl,bc               ; the buffer; B = 0 for 256
+                call    zero_fill           ; A = 0
+                ld      (CASPRV),a
                 jp      TAPIOF              ; motor off
 ; loc_next: parse ONE argument position.
 ;   out: CF=0 -> A = the argument's byte value (0..255)

@@ -8,14 +8,15 @@ SPDX-License-Identifier: BSD-2-Clause
 
 This release adds BASIC to C-BIOS, on MSX1, MSX2, MSX2+ and turbo R. A machine without a cartridge now starts like this:
 
-    C-BIOS BASIC version 2.0
+    C-BIOS BASIC version 1.0
     Free software, BSD licence
     23430 Bytes free
     Disk BASIC version 1.0
     Ok
 
 MSX1 gets version 1.0, MSX2 2.0, MSX2+ 3.0 and turbo R 4.0. Each has all the statements and functions of the MSX BASIC with that number. BIOS and BASIC
-fit together in the usual 32 KB ROM. You also get the same amount of free memory: 28815 bytes without a disk drive, 23430 with one.
+fit together in the usual 32 KB ROM. You also get the same amount of free memory: 28815 bytes without a disk drive, 23430 with one. (The European MSX2 leaves out the line with the free memory, as the
+original machines do.)
 
 BASIC and the disk ROMs come from [zerobas](https://github.com/andete/zerobas). They were written from published documentation, and by running the original
 machines in openMSX and watching what they do. The original ROMs were not read or disassembled ([details](clean-room.md)).

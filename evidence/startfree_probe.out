@@ -1,0 +1,20 @@
+# command: python3 evidence/startfree_probe.py --record
+# the rows of the start-up header above the prompt; a machine with / was started without its drive
+MSX1	Philips_VG_8020	text text free
+MSX1	Toshiba_HX-10	text text free
+MSX2 Europe	Philips_NMS_8250/	text text
+MSX2 Europe	Sony_HB-F700P/	text text
+MSX2 Europe, drive	Philips_NMS_8250	text text - disk
+MSX2 Europe, drive	Sony_HB-F700P	text text - disk
+MSX2 Europe, drive	Philips_VG_8230	text text - disk
+MSX2 Europe, drive	Philips_NMS_8255	text text - disk
+MSX2 Japan	Sony_HB-F1XD/	text text free
+MSX2 Japan	Sony_HB-F900/	text text free
+MSX2 Japan, drive	Sony_HB-F1XD	text text free disk
+MSX2 Japan, drive	Sony_HB-F900	text text free disk
+MSX2+	Panasonic_FS-A1WSX/	text text free
+MSX2+	Panasonic_FS-A1FX/	text text free
+MSX2+, drive	Panasonic_FS-A1WSX	text text free disk
+MSX2+, drive	Panasonic_FS-A1FX	text text free disk
+turbo R, drive	Panasonic_FS-A1ST	text text free disk
+turbo R, drive	Panasonic_FS-A1GT	text text free disk

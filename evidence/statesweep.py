@@ -21,14 +21,19 @@ from concurrent.futures import ThreadPoolExecutor
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(R, d) for d in ("probes/lib", "tools", "probes/dos2", "evidence")]
+import cas_encode  # noqa: E402
 from dos2calls import fat12_add, omsx_preflight as op, omsx_repl  # noqa: E402
-from statesweep_cases import EXCEPT, GROUPS, MSX2, SKIP, SKIP_2P, TYPED  # noqa: E402
+from statesweep_cases import EXCEPT, GROUPS, MSX2, SKIP, SKIP_2P, SKIP_N, TYPED  # noqa: E402
 
 LO, HI = 0xF39A, 0xFD98
 GEN = {"1": (["National_CF-3300", "Philips_VG_8020+Sony_HBD-F1"], "zerobas_MSX1_EU_DISK"),
        "2": (["Philips_NMS_8250", "Sony_HB-F700P"], "zerobas_MSX2_EU_DISK"),
        "2p": (["Panasonic_FS-A1WSX"], "zerobas_MSX2P_JP_DISK"),
-       "r": (["Panasonic_FS-A1GT"], "zerobas_MSXTR_JP_DISK")}
+       "r": (["Panasonic_FS-A1GT"], "zerobas_MSXTR_JP_DISK"),
+       # without a drive: the program comes from tape, and SHIFT at power-on keeps an original's own disk ROM out
+       "1n": (["Philips_VG_8020"], "zerobas_MSX1_EU"),
+       "2n": (["Philips_NMS_8250", "Sony_HB-F700P"], "zerobas_MSX2_EU"),
+       "2pn": (["Panasonic_FS-A1WSX"], "zerobas_MSX2P_JP")}
 REF = os.path.join(R, "evidence/statesweep_ref.out")
 TCL = r"""
 set save_settings_on_exit false
@@ -45,6 +50,7 @@ proc on_line {} {
   if {$l == 9999} { puts $::o "END"; close $::o; exit }
 }
 set ::typed {@TYPED@}
+@BOOT@
 proc typed {n} {
   if {$n > 0} { binary scan [debug read_block memory 0xF39A 0x9FF] H* h; puts $::o "L [expr {99 + $n}] 0 $h" }
   if {$n >= [llength $::typed]} { puts $::o "END"; close $::o; exit }
@@ -57,8 +63,8 @@ proc look {} {
     close [open {@D@/prn} w]; set ::printerlogfilename {@D@/prn}; plug printerport logger
     if {[llength $::typed]} { typed 0; return }
     debug set_watchpoint write_mem 0xF41D {$::wp_last_value < 255} on_line
-    __key "RUN\"T.BAS\"\r"
-    after time 170 { catch {puts $::o "X [get_screen]"}; close $::o; exit }
+    __key "RUN\"@FROM@\"\r"
+    after time @LIMIT@ { catch {puts $::o "X [get_screen]"}; close $::o; exit }
     return
   }
   if {[machine_info time] > 90} { puts $::o "X $s"; exit }
@@ -79,7 +85,7 @@ def cells():
     return sorted(seen.items())
 
 
-def run(spec, group):
+def run(gen, spec, group):
     prep, steps = ([], TYPED[group]) if group in TYPED else {**GROUPS, **MSX2}[group]
     m, *ext = spec.split("+")
     prog = ["1 REM"] + [f"{2 + i} {x}" for i, x in enumerate(prep)]
@@ -88,11 +94,16 @@ def run(spec, group):
         img = bytearray(open(os.path.join(R, "disk/empty720.dsk"), "rb").read())
         fat12_add(img, "T", "BAS", ("\r\n".join(prog) + "\r\n\x1a").encode())
         fat12_add(img, "S1", "TXT", b"HELLO,12\r\nWORLD\r\n\x1a")
-        open(d + "/a.dsk", "wb").write(img)
-        open(d + "/t", "w").write(TCL.replace("@D@", d).replace("@KEY@", omsx_repl.key_proc())
+        tape, limit = gen.endswith("n"), 170
+        if tape:
+            img = cas_encode.build_cas_ascii("T", "\r\n".join(prog) + "\r\n")
+            limit += len(img) // 80                 # the tape's own time
+        open(d + ("/a.cas" if tape else "/a.dsk"), "wb").write(img)
+        open(d + "/t", "w").write(TCL.replace("@D@", d).replace("@FROM@", "CAS:" if tape else "T.BAS").replace("@LIMIT@", str(limit))
+                                  .replace("@BOOT@", "after time 0.5 { keymatrixdown 6 1 }\nafter time 12 { keymatrixup 6 1 }" if tape else "").replace("@KEY@", omsx_repl.key_proc())
                                   .replace("@TYPED@", " ".join('"' + x.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$").replace("[", "\\[")
                                                                .replace("\r", "\\r").replace("\x03", "\\x03") + '"' for x in steps if group in TYPED)))
-        cmd = [op.find_omsx(), "-machine", m] + [x for e in ext for x in ("-ext", e)] + ["-diska", d + "/a.dsk", "-script", d + "/t"]
+        cmd = [op.find_omsx(), "-machine", m] + [x for e in ext for x in ("-ext", e)] + ["-cassetteplayer", d + "/a.cas"] * tape + ["-diska", d + "/a.dsk"] * (not tape) + ["-script", d + "/t"]
         try:
             p = subprocess.run(op.guarded(cmd), capture_output=True, timeout=110, text=True)
             err = p.stderr[-300:]
@@ -113,16 +124,17 @@ def run(spec, group):
 
 
 def groups_of(gen):
-    return {**GROUPS, **({} if gen == "1" else MSX2), **{k: ([], v) for k, v in TYPED.items()}}
+    out = {**GROUPS, **({} if gen in ("1", "1n") else MSX2), **{k: ([], v) for k, v in TYPED.items()}}
+    return {k: v for k, v in out.items() if k != "disk"} if gen.endswith("n") else out
 
 
 def skipped(gen):
-    return {n for d in (SKIP, SKIP_2P if gen in ("2p", "r") else {}) for v in d.values() for n in v.split()}
+    return {n for d in (SKIP, SKIP_2P if gen in ("2p", "r", "2pn") else {}, SKIP_N if gen.endswith("n") else {}) for v in d.values() for n in v.split()}
 
 
 def sweep(jobs):
     with ThreadPoolExecutor(int(os.environ.get("SWEEP_JOBS", "4"))) as pool:
-        return dict(zip(jobs, pool.map(lambda j: run(j[1], j[2]), jobs)))
+        return dict(zip(jobs, pool.map(lambda j: run(*j), jobs)))
 
 
 def agreed(gen, res, grp, i, names):

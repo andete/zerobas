@@ -69,6 +69,7 @@ EXPECT = {
 
 
 def check(m):
+    """EXPECT's steps, and after every CLOSE no byte given back and an empty buffer"""
     bad = 0
     with cf.ThreadPoolExecutor(3) as p: got = dict(zip(GROUPS, p.map(run, [(m, g) for g in GROUPS])))
     for g, rows in EXPECT.items():
@@ -76,7 +77,12 @@ def check(m):
             L = got[g][i] if i < len(got[g]) else ""; f = L.split("|")
             ok = len(f) == 4 and f[0].split()[6] == pos and f[2].strip() == held and text in f[3]; bad += not ok
             if not ok: print(f"FAIL {g}: {GROUPS[g][i][1]}\n     want +6 {pos}, CASPRV {held}, {text}\n     got  {L or got[g][-1:]}")
-    print(f"RESULT: {sum(map(len, EXPECT.values()))} steps, {bad} differ"); return bool(bad)
+    closed = [(g, i) for g in GROUPS for i, x in enumerate(GROUPS[g]) if x[1] == "CLOSE"]
+    for g, i in closed:
+        f = [x.strip() for x in (got[g][i] if i < len(got[g]) else "").split("|")]
+        ok = f[1:3] == ["00 00 00 00 00 00 00", "00"]; bad += not ok
+        if not ok: print(f"FAIL {g}: CLOSE leaves {f[1:3]}")
+    print(f"RESULT: {sum(map(len, EXPECT.values())) + len(closed)} steps, {bad} differ"); return bool(bad)
 
 
 def main():

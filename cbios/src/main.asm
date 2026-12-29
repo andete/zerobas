@@ -40,6 +40,13 @@ MSX2_BASIC:     equ     1
         IF MODEL_MSX = MODEL_MSXTR
 TURBOR_BASIC:   equ     1
         ENDIF
+; The start-up header names the free memory on every original but the MSX2 machines made for Europe; the Japanese MSX2 machines do.
+; A European MSX2+ or turbo R, which no maker sold, follows the European MSX2. Evidence: evidence/startfree_probe.out.
+        IF MODEL_MSX != MODEL_MSX1
+        IF LOCALE_BASIC != LOCAL_BASIC_JP
+NO_FREE_LINE:   equ     1
+        ENDIF
+        ENDIF
 
 ;---------------------
 ; Jump table

@@ -2660,7 +2660,7 @@ screensweep-acceptance: machines
 biossweep-acceptance: machines
 	python3 -u evidence/biossweep.py --check
 
-# --- statesweep-acceptance: BASIC's work area after each of 300 statements and functions, on the test machines of the four generations, as six
+# --- statesweep-acceptance: BASIC's work area after each of 300 statements and functions, on the test machines of the four generations and three without a drive, as six
 # original machines leave it (evidence/statesweep_ref.out); the cells left out and why: evidence/statesweep_cases.py -------
 statesweep-acceptance: machines
 	python3 -u evidence/statesweep.py --check
@@ -2786,6 +2786,7 @@ bootset-acceptance: machines
 	python3 -u evidence/bootset_probe.py --check zerobas_MSX2_EU zerobas_MSX2_EU_DISK
 bootorder-acceptance: machines
 	python3 -u evidence/bootorder_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
+	python3 -u evidence/startfree_probe.py --check
 hookorder-acceptance: machines
 	python3 -u evidence/hookorder_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 

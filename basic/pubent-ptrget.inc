@@ -102,6 +102,9 @@ str_is_temp:
                 ld      de,TEMPBASE
                 rst     $20
                 ret
-free_text:      db      " Bytes free",0      ; basic/title.asm
+free_text:                                  ; basic/title.asm
+    IF NOT DEFINED NO_FREE_LINE
+                db      " Bytes free",0
+    ENDIF
                 ds      $5EA4 - $, $00
 ptrget_ent:     jp      zb_ptrget           ; fixed address $5EA4
