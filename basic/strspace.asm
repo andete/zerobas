@@ -129,6 +129,6 @@ stmt_table:
     IF ($ - stmt_table) != 2 * STMT_TABLE_ROWS
                 db      STMT_TABLE_IS_NOT_ONE_ROW_PER_TOKEN_81_TO_D8__A_ROW_IS_MISSING_OR_DOUBLED
     ENDIF
-    IF (low stmt_table) + 2 * STMT_TABLE_ROWS - 2 > 255
+    IF $2E + 2 * STMT_TABLE_ROWS - 2 > 255     ; from $392E
                 db      STMT_TABLE_ROWS_CROSS_A_PAGE__ES_IDX_WOULD_CARRY
     ENDIF

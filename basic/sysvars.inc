@@ -451,6 +451,8 @@ INKEY_TOKEN     equ     $EC     ; INKEY$ -> $EC (single-byte reserved word; '$' 
 ; Single/double float-literal tokens (MSX2 TH Table 2.20 lists $1D/$1F alongside the
 ; $11-$1C int forms; e.g. `a=1.5` -> 1D 41 15.., `a=1#` -> 1F 41 10..).
 ; Evidence: docs/concepts/numbers.md; VG-8020 crunch.
+CONX_TOKEN      equ     $10     ; not in a program: at $46E7, go on at CONTXT
+CON_TOKEN       equ     $1E     ; not in a program: at $46E6, the number in CONTYP and CONLO
 SNG_TOKEN       equ     $1D     ; single-precision float literal: token + 4 value bytes
 DBL_TOKEN       equ     $1F     ; double-precision float literal: token + 8 value bytes
 ; Math functions (docs/spec-basic-math-pack.md): ABS/SGN/INT/FIX/CINT/CSNG/CDBL are
@@ -1420,4 +1422,21 @@ MATH_J          equ     FBUFFR+39       ; a polynomial's coefficients left (1)
     ENDIF
 ; --- D-WSZERO S14d (2026-10-16): the BUFTX guards --------------------------------
 
-
+; --- FILES, LFILES and the other statements a disk ROM does -----------------------
+; Their rows in the statement table are the hooks themselves: H.FIELD, H.FILE, H.NAME, H.KILL, H.DSKO, H.LSET, H.RSET and,
+; on an MSX1, H.COPY. The run loop puts Illegal function call under the hook, for a machine with no disk ROM. A real disk
+; ROM drops that word, does the statement and leaves through the word below it (NEWSTT in MS-BASIC); ours leaves through
+; NEWSTT itself. FILES and LFILES share H.FILE: LFILES has A = 1 and CHRGTR's flags, FILES CHRGTR's A.
+; Evidence: evidence/AE_fbfiles_entry.out, evidence/nodiskgap_probe.py.
+ex_files        equ     H_FILE
+ex_name         equ     H_NAME
+ex_kill         equ     H_KILL
+ex_field        equ     H_FIELD
+ex_dsko         equ     H_DSKO
+ex_lset         equ     H_LSET
+ex_rset         equ     H_RSET
+ex_ipl          equ     H_IPL               ; IPL, CMD and an MSX1's SET are an extension's (evidence/hookadd_probe.out)
+ex_cmd          equ     H_CMD
+    IF NOT DEFINED MSX2_BASIC
+ex_set          equ     H_SETS
+    ENDIF

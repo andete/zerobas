@@ -543,7 +543,7 @@ fpd_done:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    34
+MCL_PART        defl    45
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    34

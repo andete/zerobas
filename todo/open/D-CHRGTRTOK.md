@@ -1,6 +1,5 @@
-- [ ] **D-CHRGTRTOK — CHRGTR treats numeric tokens $0B-$1F as plain characters; the VG-8020's decodes them**
-      🎚️ TIER 6 — every edge (machine code -- a USR routine or a CALL handler -- walking program text with CHRGTR across
-      a constant; zerobas's own interpreter reads constants without it; filed 2026-11-18).
+- [ ] **D-CHRGTRTOK — CHRGTR at $0010 treats numeric tokens as plain characters; the VG-8020's decodes them**
+      🎚️ TIER 6 — reason: `$4666` does it since 2026-12-29; left are a cartridge's statement that reads a number with `$0010`, and RESUME NEXT behind leftover text.
       🤖 **AUTONOMOUS** — docs/bios/CHRGTR.md R-C-NUM / R-C-CONST / R-C-10 / R-C-1E / R-C-CHAIN
       ([`XCHRGTR_run4.out`](../../evidence/XCHRGTR_run4.out), [`XCHRGTR2_run1.out`](../../evidence/XCHRGTR2_run1.out)): on a numeric token the VG-8020 writes CONTXT ($F666) := the
       text after the constant, CONSAV ($F668) := the token, CONTYP ($F669) := 2 / 4 / 8, CONLO ($F66A..) := the value,
@@ -14,3 +13,6 @@
       wherever CONTXT points. A handler that reads a constant of its own (`90 N=1:RESUME NEXT`) moves CONTXT, so RESUME NEXT goes
       on inside the handler: `RESUME without error in 20`, or the program just ends (`IF 1 THEN RESUME NEXT`). zerobas goes on
       after line 20's statement. Matching it means a CONTXT write for every constant a program reads.
+      ✅ `$4666`, 2026-12-29: as on six originals, with the evaluator behind it ([`chrgtrnum_probe.out`](../../evidence/chrgtrnum_probe.out)). A game's music driver needed it: it
+      calls `$4666` to the end of its statement, and stopped at a 0 inside `&HC000`. BASIC's own `RST $10` is the same code as a cartridge's call of `$0010`, so that one can only change
+      together with every place in BASIC that reads a number.

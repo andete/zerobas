@@ -19,8 +19,9 @@ into the BASIC ROM, and the next `CHRGTR` goes on behind the number.
 
 ## Differences from the reference
 
-zerobas does not know numbers here: it returns their code as an ordinary character, leaves the four cells alone, and goes on with the bytes of the value (rules R-C-NUM, R-C-CONST,
-R-C-10, R-C-1E, R-C-CHAIN, D-CHRGTRTOK). A BASIC statement in a cartridge that reads a number itself with this call goes wrong. One that uses the evaluator at `$4C64` does not.
+At `$0010` zerobas does not know numbers: it returns their code as an ordinary character, leaves the four cells alone, and goes on with the bytes of the value (rules R-C-NUM,
+R-C-CONST, R-C-10, R-C-1E, R-C-CHAIN, D-CHRGTRTOK). A BASIC statement in a cartridge that reads a number itself with this call goes wrong. One that uses the evaluator at `$4C64`
+does not. BASIC's own address of this call, `$4666`, does as the reference does ([evidence/chrgtrnum_probe.out](../../evidence/chrgtrnum_probe.out)).
 
 ## On later generations (MSX2, MSX2+)
 

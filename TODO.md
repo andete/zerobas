@@ -81,7 +81,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)** -> [D-TAPEPHASE](todo/open/D-TAPEPHASE.md) <!-- item:open/D-TAPEPHASE -->
 - [ ] **D-INIREGS — INIGRP / INIMLT return other DE and HL on zerobas** -> [D-INIREGS](todo/open/D-INIREGS.md) <!-- item:open/D-INIREGS -->
 - [ ] **D-TAPECORPUSNOISE — Tape corpus per-title difference counts swing with timing, not only correctness** -> [D-TAPECORPUSNOISE](todo/open/D-TAPECORPUSNOISE.md) <!-- item:open/D-TAPECORPUSNOISE -->
-- [ ] **D-CHRGTRTOK — CHRGTR treats numeric tokens $0B-$1F as plain characters; the VG-8020's decodes them** -> [D-CHRGTRTOK](todo/open/D-CHRGTRTOK.md) <!-- item:open/D-CHRGTRTOK -->
+- [ ] **D-CHRGTRTOK — CHRGTR at $0010 treats numeric tokens as plain characters; the VG-8020's decodes them** -> [D-CHRGTRTOK](todo/open/D-CHRGTRTOK.md) <!-- item:open/D-CHRGTRTOK -->
 - [ ] **D-DATARESUME — After a bad DATA item, RESUME to a READ that starts its line keeps the DATA line's number** -> [D-DATARESUME](todo/open/D-DATARESUME.md) <!-- item:open/D-DATARESUME -->
 - [ ] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's** -> [D-TEXTAF](todo/open/D-TEXTAF.md) <!-- item:open/D-TEXTAF -->
 - [ ] **D-SLACK — A new file's never-written records hold different garbage** -> [D-SLACK](todo/open/D-SLACK.md) <!-- item:open/D-SLACK -->

@@ -474,9 +474,11 @@ flt_neg:
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    2
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    41
+MCL_PART        defl    21
+                include "basic/mcl.asm"
+MCL_PART        defl    3
+                include "basic/mcl.asm"
+MCL_PART        defl    5
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    2
@@ -625,9 +627,9 @@ ms_strini:
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    16
+MCL_PART        defl    14
                 include "basic/mcl.asm"
-MCL_PART        defl    39
+MCL_PART        defl    48
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2F5C - $, $00
@@ -640,13 +642,13 @@ MCL_PART        defl    39
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
-MCL_PART        defl    37
+MCL_PART        defl    49
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    11
-                include "basic/circle.asm"
+MCL_PART        defl    17
+                include "basic/mcl.asm"
+MCL_PART        defl    41
+                include "basic/mcl.asm"
     ENDIF
                 ds      $2F8A - $, $00
                 jp      ms_frcint           ; $2F8A: FRCINT (basic/pubent-math.inc)
@@ -766,14 +768,12 @@ ems_end:
 ; The body is basic/pubent-math.inc's; 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    21
-                include "basic/mcl.asm"
-MCL_PART        defl    17
+MCL_PART        defl    27
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    17
-                include "basic/mcl.asm"
-MCL_PART        defl    15
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
+MCL_PART        defl    16
                 include "basic/mcl.asm"
     ENDIF
                 ds      $3042 - $, $00

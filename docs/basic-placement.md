@@ -199,7 +199,7 @@ where it stops. The run loop alone looks at whether the statement ended there: `
 ([135 statements](../evidence/stmtend_probe.out)); ours carried out both. The statements a disk ROM does (`FILES`, `KILL`, `FIELD` and so on) have their hook itself in
 the table. `DEFINT` and its like are in the main ROM. This part is at 4,340 bytes against a target of 3,100.
 
-The error texts are one list in the main ROM, walked from its start, as on the references ([registers and texts](../evidence/errtext_probe.out)): `H.ERRP` and `H.ERRF` are called for
+The error texts are one list in the main ROM, walked from its start, as on the references; ours is packed, and written out in the line buffer to be printed ([registers and texts](../evidence/errtext_probe.out)): `H.ERRP` and `H.ERRF` are called for
 every error with the list and the text in HL, so a handler can put its own text there. Ours had three tables in two ROMs and never called `H.ERRF`.
 
 ### Functions and `FRE(0)`

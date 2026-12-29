@@ -360,7 +360,7 @@ evidence/AE_fberr2_bisect.out	f222c7872a58				unknown
 evidence/AE_fberr2_fixed.out	f222c7872a58				unknown	
 evidence/AE_fberr2_variants.out	f222c7872a58				unknown	
 evidence/AE_fberrp.out	4a6bb090e40f				unknown	
-evidence/AE_fbfiles_entry.out	cf7944b0b44b	evidence/nodiskgap_probe.py			inferred	cite:basic/files.asm
+evidence/AE_fbfiles_entry.out	cf7944b0b44b	evidence/nodiskgap_probe.py			inferred	cite:basic/sysvars.inc
 evidence/AE_fbfiles_vg.out	cf7944b0b44b				unknown	
 evidence/AE_fbfin_all.out	cdd4b610ccdb				unknown	
 evidence/AE_fbfin_loop.out	cdd4b610ccdb				unknown	
@@ -2447,7 +2447,7 @@ evidence/cassayprog_probe.out	6a78195dfa62				unknown
 evidence/castrace_lead.py	fbeed94545fe				n/a	
 evidence/castype_after.out	734d39f39c71				unknown	
 evidence/caswbrk_diag4.out	c6b706b4bc5a				unknown	
-evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/drawentry.asm
+evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/graphics.asm
 evidence/caswbrk_knives.py	c6b706b4bc5a				n/a	
 evidence/catalias_design.md	51c771cb7160				n/a	
 evidence/catalias_probe.py	161963cd0440				n/a	
@@ -2484,6 +2484,8 @@ evidence/chanswitch_walls.out	59a5a1d22dc6	tools/check_reloc.py	build/basic-relo
 evidence/chdir_run.out	2cb9aba061ee	probes/basic/basic_probe_casprdir.py			inferred	cite:basic/print.asm
 evidence/chips_probe.out	3e0568ffe7ef	evidence/chips_probe.py	--record		stated	file
 evidence/chips_probe.py	3e0568ffe7ef				n/a	
+evidence/chrgtrnum_probe.out		evidence/chrgtrnum_probe.py	--record		stated	file
+evidence/chrgtrnum_probe.py					n/a	
 evidence/chsnskey_probe.out	a7f431bd5892	evidence/chsnskey_probe.py			stated	file
 evidence/chsnskey_probe.py	a7f431bd5892				n/a	
 evidence/circcells_probe.out	c5a12235fa0f	evidence/circcells_probe.py			stated	file
@@ -4512,7 +4514,7 @@ evidence/strscrbuf_fremem.out	870a60049367				unknown
 evidence/strscrbuf_knife.out	870a60049367	evidence/strscrbuf_knife.py			inferred	name
 evidence/strscrbuf_knife.py	870a60049367				n/a	
 evidence/strspace_probe.py	6b4059f6800d				n/a	
-evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/drawentry.asm
+evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/graphics.asm
 evidence/strtemp_p2.out	92ad8fb07878				unknown	
 evidence/strtemp_pol.out	9caa9383ed81				unknown	
 evidence/strtemp_probe.py	e4dc715e3796				n/a	

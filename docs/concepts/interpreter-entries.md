@@ -29,7 +29,10 @@ A number in a program is a token from `$0B` to `$1F` and its value. The original
 | `$F669` | `CONTYP` | the type: 2 integer, 4 single, 8 double |
 | `$F66A` | `CONLO` | the value |
 
-HL is then `$46E6`, which is no text address, and the next `CHRGTR` goes on behind the number. **zerobas does not do this yet**: it returns the token as an ordinary character.
+HL is then `$46E6`, which is no text address. The next `CHRGTR` goes on behind the number, and the evaluator (`FRMEVL` at `$4C64`, `FRMQNT` at `$542F`, `GETBYT` at `$521C`) starts with that number's value
+([measured](../../evidence/chrgtrnum_probe.out)).
+
+zerobas does this at `$4666`, the address a disk ROM or a program in RAM calls through `CALBAS`. **At `$0010` it does not yet**: that call returns the token as an ordinary character.
 
 `SYNCHR` compares the character at HL with the byte behind the call, and then goes on as `CHRGTR`. When they differ it does not return; BASIC stops with `Syntax error`.
 
