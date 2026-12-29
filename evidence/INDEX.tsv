@@ -4477,8 +4477,8 @@ evidence/stackhwref_after_s2.out	fff84e4d7b23				unknown
 evidence/stackhwref_run.out	8f90058910ee				unknown	
 evidence/stackpool_probe.py	8c72e4ad709c				n/a	
 evidence/starsh2_p1.out	c5ff1966fb23				unknown	
-evidence/startentry_probe.out		evidence/startentry_probe.py	--record		stated	file
-evidence/startentry_probe.py					n/a	
+evidence/startentry_probe.out	e50077903a8b	evidence/startentry_probe.py	--record		stated	file
+evidence/startentry_probe.py	e50077903a8b				n/a	
 evidence/statesweep.py	e6a817f44966				n/a	
 evidence/statesweep_cases.py	e6a817f44966				n/a	
 evidence/statesweep_ref.out	e6a817f44966	evidence/statesweep.py	--record		stated	file
