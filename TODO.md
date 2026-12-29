@@ -6,19 +6,15 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (88)
+## Open (83)
 
-### TIER 1 (11)
+### TIER 1 (7)
 
-- [ ] **D-SSFINAL — ss-final starts again and again at "Loading"** -> [D-SSFINAL](todo/open/D-SSFINAL.md) <!-- item:open/D-SSFINAL -->
-- [ ] **D-FRAYENG2 — frayeng2 crashes after its last disk read** -> [D-FRAYENG2](todo/open/D-FRAYENG2.md) <!-- item:open/D-FRAYENG2 -->
-- [ ] **D-IC1RESTART — ic1 and ic1a: the machine starts again, or stays blue on MSX2+** -> [D-IC1RESTART](todo/open/D-IC1RESTART.md) <!-- item:open/D-IC1RESTART -->
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
 - [ ] **D-MSX2SPEC — The MSX2 and MSX2+ BIOS pages: a second review, then final** -> [D-MSX2SPEC](todo/open/D-MSX2SPEC.md) <!-- item:open/D-MSX2SPEC -->
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Specification pages for the BASIC words: 75 of 153** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-CARTOWNDISK — Cartridges that bring a maker's Disk BASIC along** -> [D-CARTOWNDISK](todo/open/D-CARTOWNDISK.md) <!-- item:open/D-CARTOWNDISK -->
 - [ ] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/open/D-CLEARHIGH.md) <!-- item:open/D-CLEARHIGH -->
 - [ ] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/open/D-COLLAGAIN.md) <!-- item:open/D-COLLAGAIN -->
 
@@ -45,13 +41,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **D-LONGLOAD — `LOAD` of a long program from disk: is it as fast as on the CF-3300** -> [D-LONGLOAD](todo/open/D-LONGLOAD.md) <!-- item:open/D-LONGLOAD -->
 
-### TIER 6 (41)
+### TIER 6 (40)
 
 - [ ] **D-STAGEGROWN — Seven rows of the MSX2 BIOS check differ in more bytes than when they were recorded** -> [D-STAGEGROWN](todo/open/D-STAGEGROWN.md) <!-- item:open/D-STAGEGROWN -->
 - [ ] **D-KWPROVEN-2 — Error rows still missing for some BASIC words** -> [D-KWPROVEN-2](todo/open/D-KWPROVEN-2.md) <!-- item:open/D-KWPROVEN-2 -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
-- [ ] **D-POSBYTEDOC — Three pages say that a file's position byte stays 0; the code moves it** -> [D-POSBYTEDOC](todo/open/D-POSBYTEDOC.md) <!-- item:open/D-POSBYTEDOC -->
 - [ ] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B** -> [D-REFUSALREGS](todo/open/D-REFUSALREGS.md) <!-- item:open/D-REFUSALREGS -->
 - [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths** -> [D-INITEDGES](todo/open/D-INITEDGES.md) <!-- item:open/D-INITEDGES -->
 - [ ] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays** -> [D-DPBMOVE](todo/open/D-DPBMOVE.md) <!-- item:open/D-DPBMOVE -->
@@ -123,8 +118,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (447)
+## Done (452)
 
+- [x] **D-POSBYTEDOC — Three pages say that a file's position byte stays 0; the code moves it** -> [D-POSBYTEDOC](todo/done/D-POSBYTEDOC.md) <!-- item:done/D-POSBYTEDOC -->
+- [x] **D-CARTOWNDISK — Cartridges that bring a maker's Disk BASIC along** -> [D-CARTOWNDISK](todo/done/D-CARTOWNDISK.md) <!-- item:done/D-CARTOWNDISK -->
+- [x] **D-IC1RESTART — ic1 and ic1a: the machine starts again, or stays blue on MSX2+** -> [D-IC1RESTART](todo/done/D-IC1RESTART.md) <!-- item:done/D-IC1RESTART -->
+- [x] **D-FRAYENG2 — frayeng2 crashes after its last disk read** -> [D-FRAYENG2](todo/done/D-FRAYENG2.md) <!-- item:done/D-FRAYENG2 -->
+- [x] **D-SSFINAL — ss-final starts again and again at "Loading"** -> [D-SSFINAL](todo/done/D-SSFINAL.md) <!-- item:done/D-SSFINAL -->
 - [x] **D-PUTCHRKANA — sub-ROM PUTCHR with the Z flag clear converts romaji to kana; ours puts the letter in as it is** -> [D-PUTCHRKANA](todo/done/D-PUTCHRKANA.md) <!-- item:done/D-PUTCHRKANA -->
 - [x] **D-ROMAJIKEYS — SHIFT with the KANA key: Latin letters type kana (MSX2+ and turbo R)** -> [D-ROMAJIKEYS](todo/done/D-ROMAJIKEYS.md) <!-- item:done/D-ROMAJIKEYS -->
 - [x] **D-DEADSCRIPTS — Eleven old scripts import a file that is gone, so they cannot start** -> [D-DEADSCRIPTS](todo/done/D-DEADSCRIPTS.md) <!-- item:done/D-DEADSCRIPTS -->

@@ -106,8 +106,9 @@ the channel number may be left out.
 block: a 9-byte header, then the 256-byte record buffer. After `OPEN`,
 `PEEK` reads the mode at +0 (1 input, 2 output or append, 4 random) and the
 device at +4 (0 for a disk file named without a drive, 1 for `A:`, &HFC
-`GRP:`, &HFD `CRT:`, &HFE `LPT:`, &HFF `CAS:`); +6 is the write position of a disk output
-or append channel.
+`GRP:`, &HFD `CRT:`, &HFE `LPT:`, &HFF `CAS:`); +6 is the position in a disk
+file, modulo 256: on output and append the bytes written, on input the byte read last (0 for the first), and one more
+after an `EOF` call. It stays 0 for a random file ([measured](../../probes/basic/answers/file_position.out)).
 
 ### Errors
 
@@ -154,8 +155,6 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_open.out)
 
 ## Differences from the reference
 
-- **The position byte of an input channel.** On the CF-3300, header +6 of a disk input channel counts the bytes read (modulo 256), and an `EOF` call moves it
-  on by one; here it stays 0.
 - **`GRP:` draws the letters of zerobas's own BIOS font**, as the text screen does.
 
 ## Related concepts

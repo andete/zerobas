@@ -2,4 +2,4 @@
       🎚️ TIER 1 — happy path: starting a disk or a cartridge is the first thing a user does.
       🤖 **AUTONOMOUS** — About 30 in the run of 2026-12-29 ([D-CARTCOLL](../done/D-CARTCOLL.md)), not looked at one by one. Run them again on the ROMs of today; each cause that is left gets an item of its own.
       ✅ **CLOSED 2026-12-29**: thirty looked at. Ours, and repaired: a letter table in RAM in SCREEN 1, the registers after the mode calls, the clock chip's alarm, the CALL in the turbo R's interrupt routine, `$323A`, `$401C`, `$73E8` on every generation, `GTPAD` 8-19 and `CHGMDP` losing IX, and the byte at `$4128` of the music ROM ([chips_probe.py](../../evidence/chips_probe.py), [cartentry_probe.py](../../evidence/cartentry_probe.py)).
-      Not ours: four that go wrong on the original too, one damaged file, and one that needs BASIC in an expanded slot. Left: [D-CARTBANKS](D-CARTBANKS.md), [D-CARTOWNDISK](../open/D-CARTOWNDISK.md).
+      Not ours: four that go wrong on the original too, one damaged file, and one that needs BASIC in an expanded slot. Left: [D-CARTBANKS](D-CARTBANKS.md), [D-CARTOWNDISK](D-CARTOWNDISK.md).

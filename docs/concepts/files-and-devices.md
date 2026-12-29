@@ -127,7 +127,7 @@ header, then the 256-byte record buffer, 265 bytes in all.
 |---|---|---|
 | +0 | the mode | 1 input, 2 output or append, 4 random |
 | +4 | the device | 0 a disk file named without a drive, 1 `A:`, &H44 to &HFB a cartridge, &HFC `GRP:`, &HFD `CRT:`, &HFE `LPT:`, &HFF `CAS:` |
-| +6 | the position | the write position of a disk output or append channel; 0 for a disk input or random channel |
+| +6 | the position | in a disk file, modulo 256: the bytes written, or the byte read last, one more after an `EOF` call; 0 for a random file ([measured](../../probes/basic/answers/file_position.out)) |
 | +9 | the record buffer | 256 bytes |
 
 For a disk file, +1 and +2 hold the address of its file control block in the disk ROM's work area. The 2 bytes of
@@ -164,8 +164,6 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_files-and
 
 ## Differences from the reference
 
-- **The position byte of an input channel.** On the CF-3300, header +6 of a
-  disk input channel counts the bytes read, modulo 256; here it stays 0. Only `PEEK` can see it.
 - **Record number 4294967295**: `PUT #1,4294967295#` is accepted on the CF-3300; here it is `Disk full`.
 
 ## In zerobas

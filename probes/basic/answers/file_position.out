@@ -1,0 +1,46 @@
+out, open 0
+out 1  1
+out 2  2
+out 3  3
+out 254  254
+out 255  255
+out 256  0
+out 257  1
+out 258  2
+out 511  255
+out 512  0
+out 513  1
+out 514  2
+out 515  3
+out 516  4
+out 517  5
+out 518  6
+out 519  7
+out 520  8
+in, open 0
+in 1  0  1
+in 2  1  2
+in 3  2  3
+in 254  253  254
+in 255  254  255
+in 256  255  0
+in 257  0  1
+in 258  1  2
+in 511  254  255
+in 512  255  0
+in 513  0  1
+in 514  1  2
+in 515  2  3
+in 516  3  4
+in 517  4  5
+in 518  5  6
+in 519  6  7
+in 520  7  8
+at the end 8
+in, EOF first 0
+ 255  254
+append 8
+ 13
+random 0
+ 0
+ 0  3

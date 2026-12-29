@@ -83,7 +83,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_varptr.ou
 
 ## Differences from the reference
 
-- **The position byte of a file being read does not move.** On the CF-3300 `PEEK(VARPTR(#n)+6)` counts along as a disk file is read; here it stays 0.
+None known.
 
 ## Related concepts
 

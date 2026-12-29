@@ -4288,8 +4288,8 @@ evidence/roboirq_fix15.out	b727b981f081				unknown
 evidence/roboirq_fix16.out	b727b981f081				unknown	
 evidence/roboirq_fix9.out	b727b981f081				unknown	
 evidence/roboirq_run9.out	655810312a9a				unknown	
-evidence/romaji_probe.out		evidence/romaji_probe.py	--record		stated	file
-evidence/romaji_probe.py					n/a	
+evidence/romaji_probe.out	14056533839b	evidence/romaji_probe.py	--record		stated	file
+evidence/romaji_probe.py	14056533839b				n/a	
 evidence/romsize_report.md	29c455086e15				n/a	
 evidence/rowrite.asm	c8fef5d8f938				n/a	
 evidence/runcells_probe.out	542fe306ecca	evidence/runcells_probe.py			stated	file
