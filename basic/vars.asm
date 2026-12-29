@@ -170,7 +170,7 @@ vnk_types:      db      4,0,8,DEFTBL_STR,2
                 ; for code outside BASIC. Body: cxt, below.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    2
+MCL_PART        defl    27
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    28
@@ -184,23 +184,39 @@ chrgtr_ent:     jp      cxt                 ; $4666
 ; as the references do (evidence/progflow_probe.out: PTRGET comes first in LET, FOR, READ, SWAP, MID$). Its address stays
 ; good until the store: working out a value makes no variable, and an array it makes goes behind the others.
 
-; --- auto_num: the number of the next line, for AUTO --------------------------
-; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
-; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
-; `*`. Clobbers all.
-auto_num:
-                ld      de,(AUTLIN)
-                push    de
-                call    list_num
-                pop     bc
-                call    find_line_bc        ; CF set = that line exists
-                ld      a,' '
-                jr      nc,an_mark
-                ld      a,'*'
-an_mark:
-                ld      (AUTFLG),a
-                rst     $18
+; ---------------------------------------------------------------------------------------
+; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
+; The VG-8020 calls the published error hook H.ERRO ($FFB1) once on every error --
+; trapped or not, from ERROR or BASIC itself -- before ERR is stored, with E = the code,
+; and takes the code back from E (a hook doing `ld e,5` turns ERROR 7 into Illegal
+; function call). Every site that records an error calls this instead of storing
+; ERRFLG directly. The editor rejects that print a fixed message (line too large,
+; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
+; Out: A = the (possibly rewritten) code. Clobbers DE.
+; Evidence: evidence/catalias_design.md, evidence/herro_probe.py@75c35e018, evidence/strspace_run5.out.
+set_errflg:
+                ld      e,a
+                call    H_ERRO              ; RET unless something hooked it
+                ld      a,e
+                ; A Device I/O error (19) waits for Ctrl-STOP to be released: the tape BIOS
+                ; returns at the press with the key down, and the run loop polls the key's
+                ; level, so an ON ERROR handler entered with it down would break at its first
+                ; statement, where the VG-8020 runs it. Done here, which every raise
+                ; passes. F is preserved.
+                ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
+                push    af
+                cp      19
+                call    z,brk_release
+                pop     af
+                ld      (ERRFLG),a
                 ret
+
+; --- fn_int: INT(x) -> the largest whole number not above x, of x's own type; a negative single that lost a fraction
+; becomes a double, as on the references ---
+fn_int:
+                call    num_only
+                ret     m                   ; an integer is whole already
+                jp      ms_int
 
 ; --- str_target_parse: ptr_named for a string target; any other is Type mismatch.
 str_target_parse:
@@ -219,22 +235,14 @@ con_marks:                                  ; $46E6: cxt
 sl_full:                                    ; a line does not fit (basic/linestore.asm; the links are right again before the error)
                 call    relink
                 jp      out_of_memory
-; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
-; the one under it). D = the device, HL = the text, which H.BINS gets as well.
-sav_tokens:
-                ld      e,$80
-                call    file_open0
-                push    hl
-                ld      bc,stk_back
-                push    bc
-                call    H_BINS
-                pop     bc                  ; unclaimed: the continuation is still stacked
-stk_back:
-                ei
-                pop     hl
-                ret
-; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    7
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $46FF - $, $00
 ms_uhl_ent:                                 ; $46FF
                 jp      uhl_sng             ; (basic/float-arith.asm)
@@ -258,35 +266,28 @@ trap_init:
 ; $4756, MS-BASIC's "a number 0..32767" (a disk ROM's OPEN ,LEN=)
 KEY_PART        defl    1
                 include "basic/key.asm"
-; AND OR XOR EQV IMP MOD \, C = the id
-cl_red_int:
-                push    bc
-                call    fac_to_int_strict ; DE = the right operand; FACTYP := 2
-                pop     bc
-                ld      a,c
-                ld      b,0
-                ld      hl,cl_leaf-16
-                add     hl,bc
-                add     hl,bc
-                ld      c,(hl)
+; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
+et_put:
+                ld      a,(hl)
                 inc     hl
-                ld      b,(hl)              ; BC = the leaf
-                pop     hl                  ; HL = the left operand
-                cp      MOD_TOKEN-GT_TOKEN
-                jp      c,lg_apply
-                push    bc
-                ex      de,hl               ; DE = the dividend, HL = the divisor
-                ret                         ; to signed_mod or signed_div
-
-; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
-; from Ctrl-C and Ctrl-STOP.
-inp_question:
-                call    inp_qinlin          ; basic/basicrom.asm
-                push    hl
-                rst     $10
                 or      a
+                ret     z
+                jp      m,et_kw
+                cp      ' '
+                jr      c,et_word
+                ld      (de),a
+                inc     de
+                jr      et_put
+et_kw:
+                call    kw_text
+                jr      et_put
+et_word:
+                push    hl
+                ld      hl,et_words
+                call    et_find
+                call    et_put
                 pop     hl
-                ret
+                jr      et_put
 
                 ds      $4756 - $, $00
                 jp      ms_posint

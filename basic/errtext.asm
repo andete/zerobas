@@ -27,69 +27,36 @@ EW_AL           equ     16
 EW_LE           equ     17
 EW_ILLEGAL      equ     18
 
-; ext_ask -- each ROM with a DEVICE word, in slot order: is the name in PROCNM yours? CF = 1: A = the block's value.
-ext_ask:
-                ld      hl,SLTATR
-exk_lp:
-                bit     6,(hl)
-                jr      z,exk_next
-                push    hl
-                ld      a,6
-                call    slt_word
-                ld      a,$FF
-                call    CALSLT
-                ei
-                pop     hl
-                jr      c,exk_next
-                and     3
-                ld      (DEVICE),a
-                ld      e,a
-                ld      a,l
-                sub     low SLTATR
-                add     a,a
-                add     a,a
-                add     a,e
-                scf
-                ret
-exk_next:
-                inc     hl
-                ld      a,l
-                cp      low (SLTATR + 64)
-                jr      nz,exk_lp
-                ret                         ; CF = 0
+; --- PDL(n) / PAD(n): analog input devices ------------------------------
+; Evidence: docs/spec-basic-input-devices.md §9.
+; Thin wrappers over C-BIOS's GTPDL ($00DE) / GTPAD ($00DB), which keep no register.
+fn_pdl:                                     ; PDL(n): 0..255 paddle dial position
+                ld      b,13                ; 1..12
+                call    fn_max
+                or      a
+                jp      z,err_illegal
+                call    GTPDL
+                jp      ev_ret_e
 
-hook_jp:        jp      (hl)
-; arl_getbyte -- the next byte of the file in use, whose block it is, on
-; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
-arl_getbyte:
-                ld      hl,(PTRFIL)
-arl_file:                                   ; HL = the block
-; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                call    din_inds
-                ei                          ; a hook is a CALLF
-                ret
-
-; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
-; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
-; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
-; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
-; Clobbers A, BC, DE, IX.
-zb_frmevl:
-                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
-                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
-                rst     $28
-                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
-zf_int:                                     ; DAC := the integer DE; keeps A and HL
-                push    hl
-                ld      hl,0
-                ld      (DAC),hl
-                pop     hl
-                ld      (DAC+2),de
-                ret
+et_words:       db      0
+                db      " ",EW_ER,"ror",0                       ; ' error'
+                db      "Ou",EW_T,"of ",0                       ; 'Out of '
+                db      " withou",EW_T,0                        ; ' without '
+                db      "v",EW_ER,"flow",0                      ; 'verflow'
+                db      "i",EW_LE," ",0                         ; 'ile '
+                db      "tr",EW_IN,"g ",0                       ; 'tring '
+                db      "Undef",EW_IN,"ed ",0                   ; 'Undefined '
+                db      " function",0                           ; ' function'
+                db      "Bad f",EW_ILE,"n",0                    ; 'Bad file n'
+                db      "F",EW_ILE,"no",EW_T,0                  ; 'File not '
+                db      "irect",0                               ; 'irect'
+                db      "umb",EW_ER,0                           ; 'umber'
+                db      "er",0                                  ; 'er'
+                db      "t ",0                                  ; 't '
+                db      "in",0                                  ; 'in'
+                db      "al",0                                  ; 'al'
+                db      "le",0                                  ; 'le'
+                db      "Il",EW_LE,"g",EW_AL,0                  ; 'Illegal'
 
 ; --- dispatch_line: decide what to do with the freshly read LINEBUF ----------
 ; Called by the REPL after read_line. Leading digit -> store/replace/delete a
@@ -166,44 +133,49 @@ dl_next:
 dl_put:
                 jp      store_line          ; (basic/linestore.asm)
 
-; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
-; FILNAM. in: D = the drive, E = NULO's mode (1 reads, 2 writes); PTRFIL = the block after it. HL and DE kept.
-; Evidence: evidence/xdiskentries_regs.out.
-ms_open0:
-                push    de
-                call    file_open0
-                pop     de
+; HL = a descriptor: if its bytes lie between DE and BC it is the best so far. HL ends behind it.
+sgc_see:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                ld      a,(hl)
+                inc     hl
+                jr      z,sgcs_next          ; an empty one has no bytes
+                push    hl
+                ld      h,(hl)
+                ld      l,a
+                rst     $20
+                jr      c,sgcs_no
+                push    hl
+                or      a
+                sbc     hl,bc
+                pop     hl
+                jr      nc,sgcs_no
+                ex      de,hl
+                pop     ix
+                push    ix
+sgcs_no:
+                pop     hl
+sgcs_next:
+                inc     hl
                 ret
 
-; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
-; The bytes decide, as on the VG-8020: a 0 inside a REM ends the line there. BC and DE kept.
-ex_rem:
-                push    bc
-                xor     a
-                ld      b,a
-                ld      c,a
-                cpir
-                dec     hl
-                pop     bc
-                ret
+; out_of_memory: every Out of memory a statement or an expression runs into, as on the
+; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
+; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
+; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
+out_of_memory:
+                call    ctl_reset
+                ld      a,ERRNO_OOM
+                jp      raise_error
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    4
-                include "basic/circle.asm"
-MCL_PART        defl    1
+MCL_PART        defl    41
+                include "basic/mcl.asm"
+MCL_PART        defl    7
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    14
+MCL_PART        defl    43
                 include "basic/mcl.asm"
-MCL_PART        defl    10
-                include "basic/mcl.asm"
-MCL_PART        defl    38
-                include "basic/mcl.asm"
-MCL_PART        defl    22
-                include "basic/mcl.asm"
-MCL_PART        defl    6
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
     ENDIF

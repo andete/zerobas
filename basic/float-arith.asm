@@ -487,16 +487,28 @@ m32_skip:
                 pop     bc
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    53
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    37
-                include "basic/mcl.asm"
-MCL_PART        defl    18
-                include "basic/mcl.asm"
-    ENDIF
+; --- fn_hex / fn_oct / fn_bin: the radix-text family -------------
+; HEX$(n) / OCT$(n) / BIN$(n) -> text of n viewed as an unsigned 16-bit value,
+; base 16 / 8 / 2, no leading zeros, always >=1 digit (HEX$(0)="0",
+; HEX$(-1)="FFFF"). One body, three entries: the only parameter is the mask of a
+; digit's bits, kept across `eval` on the stack.
+fn_hex:
+                ld      c,$0F
+                jr      fn_radix
+fn_oct:
+                ld      c,$07
+                jr      fn_radix
+fn_bin:
+                ld      c,$01
+fn_radix:                                   ; C = the mask
+                push    bc
+                call    fac_to_int_text     ; DE = n: the address domain
+                pop     bc
+                ex      de,hl
+                call    radix_text
+                ex      de,hl
+                jp      fn_text
+
 opi_times:
                 ; The magnitudes' full 32-bit product, against 32767 or, for a negative one, 32768.
                 push    hl                  ; both, for a product past the integers

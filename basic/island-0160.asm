@@ -87,8 +87,8 @@ SCREEN_PART     defl    4
 MCL_PART        defl    17
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-MCL_PART        defl    31
+SCREEN_PART     defl    6
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    47
                 include "basic/mcl.asm"
     ENDIF
