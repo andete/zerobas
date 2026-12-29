@@ -24,7 +24,7 @@ Answers the date.
 
 With a clock chip (every MSX2 and later, or an MSX1 with one added) the date is the chip's at each call. The chip keeps two
 digits of the year, counted from 1980. Without one the date is 1984-01-01 after start-up, then whatever [SDATE](SDATE.md) set. The
-day of the week is computed from the date. Files written get this date ([FCLOSE](FCLOSE.md)). Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+day of the week is computed from the date. Files written get this date ([FCLOSE](FCLOSE.md)). Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

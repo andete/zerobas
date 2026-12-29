@@ -18,7 +18,7 @@ Answers the current drive.
 
 ## Behaviour
 
-Drive A after start-up and after [DSKRST](DSKRST.md); otherwise the last [SELDSK](SELDSK.md). Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+Drive A after start-up and after [DSKRST](DSKRST.md); otherwise the last [SELDSK](SELDSK.md). Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

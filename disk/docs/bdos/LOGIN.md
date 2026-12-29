@@ -19,7 +19,7 @@ Answers a bit map of the drives that exist.
 
 ## Behaviour
 
-A one-drive machine answers 3: drive A and its phantom B. DSKRST does not change it. Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+A one-drive machine answers 3: drive A and its phantom B. DSKRST does not change it. Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

@@ -19,7 +19,7 @@ Sets the memory the record and search functions read from and write to.
 ## Behaviour
 
 The DTA lives in the work-area cell $F23D. Through $F37D from BASIC it is **$0000** until the first SETDTA
-or DSKRST; under MSX-DOS a program starts with it at $0080. See [the DTA](../overview/fcb.md#the-dta). Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+or DSKRST; under MSX-DOS a program starts with it at $0080. See [the DTA](../overview/fcb.md#the-dta). Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

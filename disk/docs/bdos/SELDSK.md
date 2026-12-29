@@ -20,7 +20,7 @@ Makes a drive the current one.
 ## Behaviour
 
 The current drive is the one an FCB's drive byte 0 means. A one-drive machine answers **2**: drive A and its
-**phantom drive B**, the same physical drive. Using B: makes MSX-DOS ask the user to swap disks ([SFIRST](SFIRST.md)). Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+**phantom drive B**, the same physical drive. Using B: makes MSX-DOS ask the user to swap disks ([SFIRST](SFIRST.md)). Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

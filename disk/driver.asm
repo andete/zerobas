@@ -426,6 +426,7 @@ dsm_last:
 ; scan's -- every handler loads them before use. The file state lives in the caller's FCB,
 ; as MSX-DOS keeps it. See disk/PROVENANCE.md §BDOS interface.
 bdos_entry:
+                ei                          ; also for a caller that had interrupts off: evidence/callints_probe.out
                 ld      a, c
                 jp      bdos_more2          ; bdos_tab's scan (kernel.asm)
 ; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).

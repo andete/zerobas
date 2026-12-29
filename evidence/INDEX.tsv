@@ -2391,6 +2391,8 @@ evidence/calculus_regs.out	617cdb8d2c22	scratchpad/screen_timeline.py			stated	f
 evidence/calculus_timeline.out	617cdb8d2c22	screen_timeline.py			inferred	cite:todo/done/D-DISKRUN.md
 evidence/callattr_probe.out	da52fb340aef	evidence/callattr_probe.py		Philips_VG_8020,Panasonic_FS-A1WSX,zerobas_MSX1_EU,zerobas_MSX2P_JP	stated	file
 evidence/callfmt_lowmem.out	28ba70613fd4				unknown	
+evidence/callints_probe.out		evidence/callints_probe.py	--record		stated	file
+evidence/callints_probe.py					n/a	
 evidence/callregs_probe.out	96c752d24eab	evidence/callregs_probe.py			stated	file
 evidence/callregs_probe.py	96c752d24eab				n/a	
 evidence/callsystem_after.out	aa2385286106				unknown	
@@ -2957,8 +2959,8 @@ evidence/editclear_a.ses	5d295b775647				unknown
 evidence/editclear_a2.out	72c96aa9e6da	tests/test_program.py			inferred	cite:todo/done/D-SESSIONS.md
 evidence/editline_probe.py	6345ffba9ac2				n/a	
 evidence/ejectsweep_run.out	38ef2589ae27				unknown	
-evidence/enasltsub_probe.out		evidence/enasltsub_probe.py	--record		stated	file
-evidence/enasltsub_probe.py					n/a	
+evidence/enasltsub_probe.out	878c28550adb	evidence/enasltsub_probe.py	--record		stated	file
+evidence/enasltsub_probe.py	878c28550adb				n/a	
 evidence/engrow0_run.out	639e3778cbb0				unknown	
 evidence/eofcas_run.out	e4e46bbfa930				unknown	
 evidence/eofmode_run.out	e4e46bbfa930				unknown	

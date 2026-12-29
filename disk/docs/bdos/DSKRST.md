@@ -21,7 +21,7 @@ Resets the disk system: the DTA back to $0080, drive A current, buffers written.
 DSKRST sets the DTA to $0080 and makes drive A the current drive, whatever E holds. A sector still held from
 a sequential write ([WRSEQ](WRSEQ.md)) is written to the disk, and so is a FAT changed since it was last
 written, marked clean first (see [$50A9](../fixed/50A9.md)). Under MSX-DOS the kernel's DSKRST sets the DTA at
-$509F and runs into $50A9, the entry the kernel also calls at every warm start. Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+$509F and runs into $50A9, the entry the kernel also calls at every warm start. Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

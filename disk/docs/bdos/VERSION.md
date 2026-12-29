@@ -20,7 +20,7 @@ Answers which CP/M version the BDOS imitates.
 
 ## Behaviour
 
-MSX-DOS 1 answers CP/M 2.2. A program that needs MSX-DOS 2 calls function $6F instead: MSX-DOS 1 answers A = 0 to it (see below). Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+MSX-DOS 1 answers CP/M 2.2. A program that needs MSX-DOS 2 calls function $6F instead: MSX-DOS 1 answers A = 0 to it (see below). Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

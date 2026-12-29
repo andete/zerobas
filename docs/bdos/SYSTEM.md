@@ -30,12 +30,12 @@ and ROM programs call it without MSX-DOS loaded. Through it:
   day past the month's own length (32, November 31) with A $FF, writing no field of the stored date. **GTIME** reads 0:00:00 -- an MSX1 has no clock -- and stays 0 after **STIME**,
   which takes a valid time (A 0; 23:59:59 included) and refuses hours 24 and 25, minute 60 and
   second 60 (A $FF).
-- Interrupts are off after every call.
+- Interrupts are off after every call. Called from a BASIC program with interrupts off, they are on during the call on every machine measured, and only
+  the CF-3300 returns with them off ([callints_probe.out](../../evidence/callints_probe.out)).
 
 zerobas answers VERSION, CURDRV, SELDSK, LOGIN, ALLOC's numbers, GDATE, GTIME and DSKRST's drive the
 same, and SDATE / STIME too (taking a valid date / time and refusing the rest, since D-F37DSETDATE,
-2026-11-22: they refused every one), and leaves interrupts off as both references do (since D-COPYSLOW step
-2.1, 2026-11-28: $F37D is the CF-3300's 5-byte CALLF door; the old stub ended in EI -- D-F37DEI). ALLOC
+2026-11-22: they refused every one). It leaves interrupts on, as the MSX2 machines and the VG-8020 with an HBD-F1 do. ALLOC
 answers IX at the drive's DPB and IY at its FAT (since D-DOSDEFACTO, 2026-12-18: it left them as entered).
 Through $F37D it returns other working registers (D-F37DREGS); its DTA
 cell starts at $0000 and DSKRST resets it to $0080 as the references' (D-F37DDTA, fixed 2026-12-02).
@@ -84,7 +84,7 @@ state, IX, IY, the DTA cell. Every case enters with IX $1111, IY $2222, interrup
 | **R-BS-ALLOC** ALLOC ($1B) with E 0 or 1 on the empty 720 KB disk: A 2 (sectors per cluster), BC 512 (bytes per sector), DE 713 (clusters), HL 713 (free clusters), IX and IY pointing into the disk ROM's work area (the DPB and the FAT buffer: $F197 / $E597 on the VG-8020 + NMS 1200, $F195 / $E595 on the CF-3300). | 6 | ✓ | ✓ |
 | **R-BS-DATE** GDATE ($2A) after start-up: 1984-01-01 (HL 1984, D 1, E 1) and A 0, the day of the week (Sunday). SDATE ($2B) of 2026-11-22 answers A 0, and GDATE then returns it (HL 2026, D 11, E 22, A 0: also a Sunday). SDATE with month 13 answers A $FF. | 10 | ✓ | ✓ |
 | **R-BS-TIME** GTIME ($2C): A 0 and HL, DE 0 (no clock on an MSX1). STIME ($2D) of 12:34:56 answers A 0 -- and GTIME still reads 0. STIME with hour 25 answers A $FF. | 8 | ✓ | ✓ |
-| **R-BS-DI** Every call leaves interrupts off (entered off). | 138 | ✓ | ✓ |
+| **R-BS-DI** Every call leaves interrupts off (entered off). | 138 | ✓ | ✗ 138: XS D00, XS D01, XS D02, XS D03, XS D04, XS D05 … (+132) |
 | **R-BS-WORK** The registers the published contract leaves open -- F, and the rest of A, BC, DE, HL, IX and IY -- and the DTA cell are the SAME on both references, but for the values that are addresses in the disk ROM's work area or carry its slot (ALLOC's IX / IY, DSKRST's DE / IX, and IY, which R-BS-ALLOC and R-BS-SLOT state). | 138 | ✓ | ✗ 132: XS D00, XS D01, XS D02, XS D03, XS D04, XS D06 … (+126) |
 | **R-BS-SLOT** IY after a call is the inter-slot call's leftover, a value of the interface: $0110 on the VG-8020 + NMS 1200, $0314 on the CF-3300 (its high byte the slot: 1 / 3); after DSKRST, DE = IX, an address in the work area. | 132 | ✓ | ✗ 132: XS D00, XS D01, XS D02, XS D03, XS D04, XS D06 … (+126) |
 
@@ -95,6 +95,7 @@ state, IX, IY, the DTA cell. Every case enters with IX $1111, IY $2222, interrup
 | TODO item | rules zerobas fails |
 |---|---|
 | **D-F37DREGS** (other working A / F / BC / DE / HL values, IX / IY as entered) | R-BS-WORK, R-BS-SLOT |
+| none: a program with interrupts off needs the clock to run during a call | R-BS-DI |
 
 ## On later generations (MSX2, MSX2+)
 

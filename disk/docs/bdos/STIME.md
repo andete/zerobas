@@ -22,7 +22,7 @@ Sets the clock chip's time. Without a chip the time is accepted and forgotten.
 ## Behaviour
 
 A valid time (up to 23:59:59) is accepted with A = 0 and goes to the clock chip. Without a chip [GTIME](GTIME.md) still reads
-00:00:00. Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+00:00:00. Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

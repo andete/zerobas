@@ -54,6 +54,9 @@ connected to the Z80, so the driver polls. The controller does not wait: a byte 
 data**. So the transfer runs with interrupts off — the 50 Hz video interrupt that MSX-DOS runs with would
 otherwise steal the time — and the caller's interrupt state is put back after the last sector.
 
+A program may call the BDOS with interrupts off. The BDOS turns them on, as on the references: a program that keeps them off after the call as well would
+meet the waiting interrupt later, in a place that does not expect it.
+
 **Between two sectors there is little time.** On a 720 KB disk the next sector's data starts about 4.5 ms after the last byte of
 the one before, and the command for it has to be out after about 3 ms. An interrupt takes up to 2.5 ms on an MSX2, where it reads the keyboard
 every time, so one in between can cost a whole turn of the disk: 0.2 seconds. zerobas therefore keeps interrupts off over all sectors

@@ -1,0 +1,187 @@
+# command: python3 evidence/callints_probe.py --record
+== National_CF-3300
+0B console status: called off: off, clock stood; called on : off
+0C version: called off: off, clock stood; called on : off
+0D disk reset: called off: off, clock stood; called on : off
+0E select disk: called off: off, clock stood; called on : off
+18 login vector: called off: off, clock stood; called on : off
+19 current drive: called off: off, clock stood; called on : off
+1A transfer address: called off: off, clock stood; called on : off
+1B allocation: called off: off, clock ran ; called on : off
+11 search first: called off: off, clock ran ; called on : off
+12 search next: called off: off, clock stood; called on : off
+16 make: called off: off, clock ran ; called on : off
+15 write next: called off: off, clock ran ; called on : off
+22 write random: called off: off, clock stood; called on : off
+28 write with zeros: called off: off, clock stood; called on : off
+26 write block: called off: off, clock ran ; called on : off
+10 close: called off: off, clock ran ; called on : off
+0F open: called off: off, clock stood; called on : off
+14 read next: called off: off, clock ran ; called on : off
+21 read random: called off: off, clock stood; called on : off
+27 read block: called off: off, clock stood; called on : off
+24 set random: called off: off, clock stood; called on : off
+23 file size: called off: off, clock ran ; called on : off
+13 delete: called off: off, clock ran ; called on : off
+2A date: called off: off, clock stood; called on : off
+2C time: called off: off, clock stood; called on : off
+2E verify: called off: off, clock stood; called on : off
+2F read a sector: called off: off, clock ran ; called on : off
+2F read 10 sectors: called off: off, clock ran ; called on : off
+30 write a sector: called off: off, clock ran ; called on : off
+end
+== Philips_VG_8020+Sony_HBD-F1
+0B console status: called off: on , clock stood; called on : on
+0C version: called off: on , clock stood; called on : on
+0D disk reset: called off: on , clock stood; called on : on
+0E select disk: called off: on , clock stood; called on : on
+18 login vector: called off: on , clock stood; called on : on
+19 current drive: called off: on , clock stood; called on : on
+1A transfer address: called off: on , clock stood; called on : on
+1B allocation: called off: on , clock ran ; called on : on
+11 search first: called off: on , clock stood; called on : on
+12 search next: called off: on , clock stood; called on : on
+16 make: called off: on , clock ran ; called on : on
+15 write next: called off: on , clock ran ; called on : on
+22 write random: called off: on , clock ran ; called on : on
+28 write with zeros: called off: on , clock ran ; called on : on
+26 write block: called off: on , clock ran ; called on : on
+10 close: called off: on , clock ran ; called on : on
+0F open: called off: on , clock ran ; called on : on
+14 read next: called off: on , clock ran ; called on : on
+21 read random: called off: on , clock stood; called on : on
+27 read block: called off: on , clock stood; called on : on
+24 set random: called off: on , clock stood; called on : on
+23 file size: called off: on , clock stood; called on : on
+13 delete: called off: on , clock ran ; called on : on
+2A date: called off: on , clock stood; called on : on
+2C time: called off: on , clock stood; called on : on
+2E verify: called off: on , clock stood; called on : on
+2F read a sector: called off: on , clock ran ; called on : on
+2F read 10 sectors: called off: on , clock ran ; called on : on
+30 write a sector: called off: on , clock ran ; called on : on
+end
+== Philips_NMS_8250
+0B console status: called off: on , clock stood; called on : on
+0C version: called off: on , clock stood; called on : on
+0D disk reset: called off: on , clock stood; called on : on
+0E select disk: called off: on , clock stood; called on : on
+18 login vector: called off: on , clock stood; called on : on
+19 current drive: called off: on , clock stood; called on : on
+1A transfer address: called off: on , clock stood; called on : on
+1B allocation: called off: on , clock ran ; called on : on
+11 search first: called off: on , clock ran ; called on : on
+12 search next: called off: on , clock stood; called on : on
+16 make: called off: on , clock ran ; called on : on
+15 write next: called off: on , clock ran ; called on : on
+22 write random: called off: on , clock ran ; called on : on
+28 write with zeros: called off: on , clock stood; called on : on
+26 write block: called off: on , clock ran ; called on : on
+10 close: called off: on , clock ran ; called on : on
+0F open: called off: on , clock stood; called on : on
+14 read next: called off: on , clock ran ; called on : on
+21 read random: called off: on , clock stood; called on : on
+27 read block: called off: on , clock stood; called on : on
+24 set random: called off: on , clock stood; called on : on
+23 file size: called off: on , clock stood; called on : on
+13 delete: called off: on , clock ran ; called on : on
+2A date: called off: on , clock stood; called on : on
+2C time: called off: on , clock stood; called on : on
+2E verify: called off: on , clock stood; called on : on
+2F read a sector: called off: on , clock ran ; called on : on
+2F read 10 sectors: called off: on , clock ran ; called on : on
+30 write a sector: called off: on , clock ran ; called on : on
+end
+== Sony_HB-F700P
+0B console status: called off: on , clock ran ; called on : on
+0C version: called off: on , clock stood; called on : on
+0D disk reset: called off: on , clock stood; called on : on
+0E select disk: called off: on , clock stood; called on : on
+18 login vector: called off: on , clock stood; called on : on
+19 current drive: called off: on , clock stood; called on : on
+1A transfer address: called off: on , clock stood; called on : on
+1B allocation: called off: on , clock ran ; called on : on
+11 search first: called off: on , clock ran ; called on : on
+12 search next: called off: on , clock stood; called on : on
+16 make: called off: on , clock ran ; called on : on
+15 write next: called off: on , clock ran ; called on : on
+22 write random: called off: on , clock stood; called on : on
+28 write with zeros: called off: on , clock stood; called on : on
+26 write block: called off: on , clock ran ; called on : on
+10 close: called off: on , clock ran ; called on : on
+0F open: called off: on , clock ran ; called on : on
+14 read next: called off: on , clock ran ; called on : on
+21 read random: called off: on , clock stood; called on : on
+27 read block: called off: on , clock stood; called on : on
+24 set random: called off: on , clock stood; called on : on
+23 file size: called off: on , clock ran ; called on : on
+13 delete: called off: on , clock ran ; called on : on
+2A date: called off: on , clock stood; called on : on
+2C time: called off: on , clock stood; called on : on
+2E verify: called off: on , clock stood; called on : on
+2F read a sector: called off: on , clock ran ; called on : on
+2F read 10 sectors: called off: on , clock ran ; called on : on
+30 write a sector: called off: on , clock ran ; called on : on
+end
+== Panasonic_FS-A1WSX
+0B console status: called off: on , clock stood; called on : on
+0C version: called off: on , clock stood; called on : on
+0D disk reset: called off: on , clock stood; called on : on
+0E select disk: called off: on , clock stood; called on : on
+18 login vector: called off: on , clock stood; called on : on
+19 current drive: called off: on , clock stood; called on : on
+1A transfer address: called off: on , clock stood; called on : on
+1B allocation: called off: on , clock ran ; called on : on
+11 search first: called off: on , clock ran ; called on : on
+12 search next: called off: on , clock stood; called on : on
+16 make: called off: on , clock ran ; called on : on
+15 write next: called off: on , clock ran ; called on : on
+22 write random: called off: on , clock stood; called on : on
+28 write with zeros: called off: on , clock stood; called on : on
+26 write block: called off: on , clock ran ; called on : on
+10 close: called off: on , clock ran ; called on : on
+0F open: called off: on , clock ran ; called on : on
+14 read next: called off: on , clock ran ; called on : on
+21 read random: called off: on , clock stood; called on : on
+27 read block: called off: on , clock ran ; called on : on
+24 set random: called off: on , clock stood; called on : on
+23 file size: called off: on , clock stood; called on : on
+13 delete: called off: on , clock ran ; called on : on
+2A date: called off: on , clock stood; called on : on
+2C time: called off: on , clock stood; called on : on
+2E verify: called off: on , clock stood; called on : on
+2F read a sector: called off: on , clock ran ; called on : on
+2F read 10 sectors: called off: on , clock ran ; called on : on
+30 write a sector: called off: on , clock ran ; called on : on
+end
+== Panasonic_FS-A1GT
+0B console status: called off: on , clock stood; called on : on
+0C version: called off: on , clock stood; called on : on
+0D disk reset: called off: on , clock stood; called on : on
+0E select disk: called off: on , clock stood; called on : on
+18 login vector: called off: on , clock stood; called on : on
+19 current drive: called off: on , clock stood; called on : on
+1A transfer address: called off: on , clock stood; called on : on
+1B allocation: called off: on , clock ran ; called on : on
+11 search first: called off: on , clock ran ; called on : on
+12 search next: called off: on , clock stood; called on : on
+16 make: called off: on , clock ran ; called on : on
+15 write next: called off: on , clock ran ; called on : on
+22 write random: called off: on , clock stood; called on : on
+28 write with zeros: called off: on , clock stood; called on : on
+26 write block: called off: on , clock ran ; called on : on
+10 close: called off: on , clock ran ; called on : on
+0F open: called off: on , clock ran ; called on : on
+14 read next: called off: on , clock ran ; called on : on
+21 read random: called off: on , clock stood; called on : on
+27 read block: called off: on , clock stood; called on : on
+24 set random: called off: on , clock stood; called on : on
+23 file size: called off: on , clock stood; called on : on
+13 delete: called off: on , clock ran ; called on : on
+2A date: called off: on , clock stood; called on : on
+2C time: called off: on , clock stood; called on : on
+2E verify: called off: on , clock stood; called on : on
+2F read a sector: called off: on , clock ran ; called on : on
+2F read 10 sectors: called off: on , clock ran ; called on : on
+30 write a sector: called off: on , clock ran ; called on : on
+end

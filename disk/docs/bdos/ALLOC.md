@@ -28,7 +28,7 @@ An empty 720 KB disk answers A = 2, BC = 512, DE = 713 and HL = 713. So the free
 HL × A × BC. IX and IY point into the disk ROM's own work area, so their values differ between interfaces; a
 program may read through them but should not keep them. On the CF-3300 IX is $F195 for drive A and $F1AA for B
 (each DPB starts with its drive number and media byte), and IY is $E595 for A and $DF94 for B (each starts
-with the FAT's media byte). The same holds through $0005 and through $F37D. Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+with the FAT's media byte). The same holds through $0005 and through $F37D. Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

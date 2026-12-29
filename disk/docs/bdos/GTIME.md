@@ -24,7 +24,7 @@ Answers the time of day.
 ## Behaviour
 
 With a clock chip the time is the chip's at each call, and a file written gets it in steps of two seconds. Without one the time is
-always 00:00:00, even after [STIME](STIME.md), and files get time 0. Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+always 00:00:00, even after [STIME](STIME.md), and files get time 0. Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

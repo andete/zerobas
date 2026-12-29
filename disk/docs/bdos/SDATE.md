@@ -23,7 +23,7 @@ Sets the date.
 
 A date is accepted when the month is 1–12 and the day 1 up to that month's own length. A date accepted also goes to the clock chip when there
 is one; the chip's day of the week is left as it is. A = 0 means
-accepted; it is not the day of the week ([GDATE](GDATE.md) answers that). Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+accepted; it is not the day of the week ([GDATE](GDATE.md) answers that). Through $F37D, interrupts are on during every call and when it returns, also for a program that had them off; only the CF-3300 returns with them off ([measured](https://github.com/andete/zerobas/blob/main/evidence/callints_probe.out)).
 
 ## Errors
 

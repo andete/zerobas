@@ -2740,6 +2740,7 @@ answers-acceptance: machines
 openfile-acceptance: machines
 	python3 -u evidence/openfile_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 	python3 evidence/intstack_probe.py --check
+	python3 evidence/callints_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/zerolink_probe.py --check
 inplf-acceptance: machines
 	python3 -u evidence/inplf_probe.py --check zerobas_MSX1_JP_DISK zerobas_MSX2_EU_DISK
