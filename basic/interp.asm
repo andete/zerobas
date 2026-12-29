@@ -96,14 +96,16 @@ init_usr:
                 ; Evidence: MSX2 Technical Handbook ch. 2; measured on the VG-8020.
                 ; zerobas's raise_error takes A: zb_error moves it.
                 ; Evidence: evidence/AE_fbkill_err.out.
-msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's
-                ei
-                jp      out_nofile          ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
+; --- eval_any: eval for a caller that takes either type ---------------------
+; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
+eval_any:
+                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    37
-                include "basic/mcl.asm"
+SCREEN_PART     defl    5
+                include "basic/screenmsx1.asm"
     ENDIF
                 ds      $406F - $, $00
 error_ent:      jp      zb_error            ; $406F
@@ -130,11 +132,11 @@ pch_grp:
                 jp      c,err_illegal
                 ld      a,c
                 jp      $008D               ; GRPPRT
-evabs_float:
-                ld      a,(FAC)
-                and     $7F
-                ld      (FAC),a
-                ret
+; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
+ex_interval:                                    ; A = (HL)
+                call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
+                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
+                jp      trap_state_done     ; set_state, then the rest of the line
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
@@ -179,19 +181,51 @@ boot_main:
     ENDIF
                 call    init_ceil
                 jp      repl
-; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
-fch_use:
-                ld      a,e
-                call    ms_blkptr
-                jp      z,err_notopen_raise
-                jp      H_SETF              ; A = the mode, HL = the block
+; out_scr without its hook
+scr_plain:
+                xor     a
+                ld      (PRTFLG),a
+; out_scr's end: PRINT goes to no file
+out_nofile:
+                xor     a
+                ld      (PTRFIL),a
+                ld      (PTRFIL+1),a
+                ret
+
+; --- ptr_get: the variable or array element named at HL, made if it does not exist ---
+; in:  HL = the name's first letter.
+; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
+; Clobbers BC, IX.
+ptr_get:
+                call    vnk_paren           ; BC = the name, (FACTYP) = its type; Z: `(` follows
+                jr      z,ptg_ary
+ptg_scalar:                                 ; FOR's, which takes no element: BC, (FACTYP) as var_name_key leaves them
+                push    hl
+                call    var_alloc_or_find
+                ex      de,hl
+                pop     hl
+                jr      ptg_type
+ptg_ary:
+                call    ary_op0_vt          ; makes the array on its first use
+ptg_type:
+                ld      a,(FACTYP)
+                ret
+
+; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
+; The bytes decide, as on the VG-8020: a 0 inside a REM ends the line there. BC and DE kept.
+ex_rem:
+                push    bc
+                xor     a
+                ld      b,a
+                ld      c,a
+                cpir
+                dec     hl
+                pop     bc
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    46
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    29
+MCL_PART        defl    13
                 include "basic/mcl.asm"
     ENDIF
 ; --- is_letter: CF set if A is 'A'..'Z' or 'a'..'z' (A preserved) ----------
@@ -478,39 +512,31 @@ ex_end:
                 call    oneflg_0
                 call    fch_close_all       ; END closes the files; running off the program's end does not
                 jp      repl        ; the run stops
-; --- brom_run: RUN a cartridge's program, whose H.RUNC has been called (boot_lay) -------------
-; Returns at once without one; its end is the prompt.
-brom_run:
-                call    brom_find
-                ret     z
-                call    run_reset
-                ld      hl,(DATPTR)         ; the end byte before the program
-                jp      go_stmt
+; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
+nr_skip:
+                inc     hl
+nr_char:
+                ld      a,(hl)
+                call    nr_blank
+                jr      z,nr_skip
+                jp      upcase
 
-; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
-; With a program from a cartridge (BASROM) it counts as an empty line.
-inp_inlin:
-                call    INLIN
-                jr      inp_brk
-inp_qinlin:
-                call    QINLIN
-inp_brk:
-                ret     nc
-                ld      a,(BASROM)
-                or      a
-                ret     nz
-                jp      isc_brk
-
-; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
-; The bytes decide, as on the VG-8020: a 0 inside a REM ends the line there. BC and DE kept.
-ex_rem:
-                push    bc
-                xor     a
-                ld      b,a
-                ld      c,a
-                cpir
-                dec     hl
-                pop     bc
+; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
+; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
+; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
+str_temp_alloc:
+                call    str_room
+str_push:
+                ld      hl,(TEMPPT)
+                ld      bc,-(TEMPBASE-2)
+                add     hl,bc
+                ld      hl,(TEMPPT)
+                jp      c,err_formula
+                push    hl
+                call    sst_put
+                ld      (TEMPPT),hl
+                pop     hl
+                ld      (STRPTR),hl
                 ret
 
 dat_str:
@@ -535,35 +561,34 @@ elt_str:
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
-; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
-; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
-; statement. Measured on both references (docs/spec-basic-playfn.md):
-;
-;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
-;   PLAY(1..3)  -1 iff THAT voice is, else 0
-;   PLAY(4), PLAY(-1)               ERR 5
-;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
-;
-; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
-; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
-; The mask is a table, not a shift loop, because n=0 means all three voices.
-ev_f_play:
-                rst     $10                 ; past the PLAY token
-                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
-                push    hl                  ; [the text]
-                ld      a,$FC               ; 0..3: only the low two bits may be set
-                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
-                ld      hl,pl_fn_mask
-                add     hl,de               ; D is 0, checked above
-                ld      a,(hl)
-                ld      hl,MUSICF
-                and     (hl)                ; the voices asked about that are sounding
-                add     a,255               ; CF iff any of them is
-                sbc     a,a                 ; $FF (playing) / $00 (idle)
-                ld      e,a
-                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
-                pop     hl
-                jp      set_factyp2
+; --- isc_brk: Ctrl-C or Ctrl-STOP while INPUT waits ------------------------
+; Answers `Break in <line>` as the VG-8020 does, and CONT asks the question again.
+; The break is taken at the INPUT statement's own start (SAVTXT), and from any depth
+; the way the error funnel leaves: SP back to the run loop's anchor (SAVSTK, set in
+; program and direct mode), do_break's record and message, then the anchor's `ret`.
+; isc_slow -- ISCNTC / CKCNTC with INTFLG != 0 (the page-0 front is iscntc,
+; basic/biosfnk.asm). 3 -> the break, through isc_brk below (`Break in <line>` with
+; SAVTXT, as the VG-8020 does at the USR line). 4 -> STOP's pause: first wait for the
+; key UP (NEWKEY row 7, STOP = bit 4; INTFLG re-latches every frame it is down, and
+; the VG-8020 does not return from one long press), then INTFLG is cleared and
+; waited on: STOP again -> return A = 4 with INTFLG 0, CTRL-STOP -> the break. Any
+; other value is returned as read. Interrupts are left ENABLED: the wait needs the
+; keyboard interrupt.
+; Evidence: evidence/stopinput_a.out.
+isc_slow:
+                cp      3
+                jr      z,isc_brk
+                cp      4
+                ret     nz
+                call    stop_pause          ; A = 4 (resumed, INTFLG 0) or 3 (CTRL-STOP)
+                cp      3
+                ret     nz                  ; A = 4
+isc_brk:
+                xor     a
+                ld      (INTFLG),a          ; consumed, as the VG-8020's interpreter does
+                call    KILBUF
+                ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
+                jp      do_break            ; record, `Break in <line>`, the run over
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
@@ -572,9 +597,11 @@ CIRCLE_PART     defl    5
 CIRCLE_PART     defl    11
                 include "basic/circle.asm"
     ELSE
-MCL_PART        defl    3
+MCL_PART        defl    32
                 include "basic/mcl.asm"
-MCL_PART        defl    18
+MCL_PART        defl    46
+                include "basic/mcl.asm"
+MCL_PART        defl    36
                 include "basic/mcl.asm"
     ENDIF
                 ds      $42B2 - $, $00
@@ -909,32 +936,40 @@ tok_skip_to:                                ; C = the terminator token
                 call    tok_skip
                 jr      tok_skip_to
 
-; --- auto_num: the number of the next line, for AUTO --------------------------
-; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
-; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
-; `*`. Clobbers all.
-auto_num:
-                ld      de,(AUTLIN)
-                push    de
-                call    list_num
-                pop     bc
-                call    find_line_bc        ; CF set = that line exists
-                ld      a,' '
-                jr      nc,an_mark
-                ld      a,'*'
-an_mark:
-                ld      (AUTFLG),a
-                rst     $18
+; CLOSE [[#]n [,[#]n ...]]
+ex_close:
+                jr      z,cls_all
+cls_next:
+                dec     hl
+                rst     $10
+                call    file_num
+                push    hl
+                jr      z,cls_done          ; CLOSE #0 does nothing
+                call    fch_check_nz
+                call    fch_do_close_ch
+cls_done:
+                pop     hl
+                call    skip_comma
+                jr      z,cls_next
                 ret
+cls_all:                                    ; every file closed, HL kept
+                push    hl
+                call    fch_close_any
+                pop     hl
+                ret
+
+tap_wordout:                                ; the two bytes of HL
+                ld      a,l
+                call    tap_out
+                ld      a,h
+                jp      tap_out
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    15
-                include "basic/mcl.asm"
+SCREEN_PART     defl    3
+                include "basic/screenmsx1.asm"
     ELSE
-MCL_PART        defl    31
-                include "basic/mcl.asm"
-MCL_PART        defl    35
+MCL_PART        defl    51
                 include "basic/mcl.asm"
     ENDIF
 ; --- tok_skip: advance HL past one token, including its operand bytes ------

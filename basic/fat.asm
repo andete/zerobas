@@ -109,59 +109,43 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; --- brom_set: map the cartridge into page 2, and point at its program -------------
-; Returns at once without one.
-brom_set:
-                call    brom_find
-                ret     z
-                ld      h,$80
-                call    ENASLT              ; page 2 := the cartridge, for good
-                ei
-                ld      hl,($8008)          ; its TEXT word
-                inc     hl
-                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
-                ld      a,h
-                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
-                ld      hl,$C000            ; as on the references (measured)
-                ld      (VARTAB),hl
+; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
+; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
+; no limit, whatever the width. Clobbers A, B, C.
+; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
+print_comma_zone:
+                call    sink_col            ; A = the sink's column, B = its limit
+                jr      nc,pcz_mod          ; a file
+                cp      b
+                jp      nc,print_crlf
+pcz_mod:
+                sub     14
+                jr      nc,pcz_mod
+                neg                         ; spaces to the next zone (1..14)
+                ld      b,a
+pcz_pad:
+                ld      a,' '
+                rst     $18                 ; screen, printer or file; preserves BC
+                djnz    pcz_pad
                 ret
 
-; get_byte2 -- get_byte_arg, and the value in hand is an integer.
-get_byte2:
-                call    get_byte_arg
-                jp      set_factyp2
-
-; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
-; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
-fn_fpos:
-                add     a,a
-                call    H_SAVD
-                call    get_byte2
-                ld      a,d
-                or      e
-                call    nz,fch_check        ; 5 / 52
-                ld      a,e
-                call    ms_blk              ; HL = the block, Z = closed
-                jr      z,fps_hook
-                ld      c,2                 ; ext_fn asks 18 - C
-                call    ext_fn
-fps_hook:
-                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
-                call    set_factyp2
-                call    H_FPOS
-                ld      a,51                ; Internal error
-                jp      raise_error
-
 ; DRAW and PLAY's parts here
-    IF DEFINED MSX2_BASIC
-MCL_PART        defl    8
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    40
                 include "basic/mcl.asm"
-MCL_PART        defl    16
+MCL_PART        defl    50
                 include "basic/mcl.asm"
-MCL_PART        defl    20
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    9
+    ELSE
+CIRCLE_PART     defl    2
                 include "basic/circle.asm"
+MCL_PART        defl    34
+                include "basic/mcl.asm"
+MCL_PART        defl    13
+                include "basic/mcl.asm"
+MCL_PART        defl    47
+                include "basic/mcl.asm"
+MCL_PART        defl    33
+                include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies

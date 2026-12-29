@@ -84,11 +84,13 @@ outdo:
     IF NOT DEFINED MSX2_BASIC
 SCREEN_PART     defl    4
                 include "basic/screenmsx1.asm"
-MCL_PART        defl    17
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ELSE
-SCREEN_PART     defl    6
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    47
+MCL_PART        defl    39
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
+MCL_PART        defl    18
                 include "basic/mcl.asm"
     ENDIF

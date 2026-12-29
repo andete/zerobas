@@ -283,16 +283,12 @@ clrspr:
 ; Clear sprite attribute table, also in SCREEN 0.
 ; Out: E = FORCLR, D kept, HL = ATRBAS + $80, BC = $0020 or $0080.
 clrspr_attr_spritemode1:
-                ld      a,(FORCLR)
-                ld      e,a
-                push    de
-                ld      d,209           ; D = Y coordinate
                 ld      hl,(ATRBAS)
                 call    setwrt
                 ld      bc,$2000        ; B = 32 = counter, C = pattern index
                 di
 clrspr_attr_lp:
-                ld      a,d
+                ld      a,209
                 out     (VDP_DATA),a    ; Y coordinate
                 inc     hl              ; wait between VRAM accesses: at least
                 inc     hl              ; 29 t-states
@@ -311,10 +307,9 @@ clrspr_attr_lp:
                 inc     c
                 inc     c
 clrspr_attr_8:
-                ld      a,e
+                ld      a,(FORCLR)
                 out     (VDP_DATA),a    ; color
                 djnz    clrspr_attr_lp
-                pop     de
                 ei
                 ret
 
@@ -423,25 +418,22 @@ inimlt:
 
                 ld      hl,(MLTNAM)
                 call    setwrt
-                xor     a
-                ld      c,6
+                ld      e,0                     ; the row
                 di
 inimlt_loop1:
-                push    af
-                ld      e,4
-inimlt_loop2:
-                push    af
+                ld      a,e
+                and     $1C                     ; four rows alike
+                add     a,a
+                add     a,a
+                add     a,a
                 ld      b,32
-inimlt_loop3:
+inimlt_loop2:
                 out     (VDP_DATA),a
                 inc     a
-                djnz    inimlt_loop3
-                pop     af
-                dec     e
-                jr      nz,inimlt_loop2
-                pop     af
-                add     a,32
-                dec     c
+                djnz    inimlt_loop2
+                inc     e
+                ld      a,e
+                cp      24
                 jr      nz,inimlt_loop1
                 ei
 
@@ -695,20 +687,11 @@ grpprt_move:
 ;                and 3, where a glyph pixel is a 4x4 block
 ; Registers: AF
 grpprt_step:
-                ld      a,(SCRMOD)
-                cp      2               ; MSX1: SCREEN 0-3 only
+                call    text_mode       ; MSX1: SCREEN 0-3 only
                 ld      a,8
                 ret     z
                 ld      a,32
                 ret
-
-;--------------------
-;Initializes VDP routine
-;--------------------
-
-init_vdp:
-                in      a,(VDP_STAT)    ; reset latch
-                jp      init32
 
 ;------------------------------
 ; Initialise font.
@@ -725,7 +708,7 @@ init_font:
                 jr      nz,init_font_lp
                 ld      a,h
                 cp      $38
-                jr      c,init_font_rom
+                jp      c,ldirvm
 init_font_lp:
                 call    font_byte
                 ex      de,hl
@@ -735,8 +718,6 @@ init_font_lp:
                 cpi                     ; INC HL, DEC BC; P/V: BC is not 0
                 jp      pe,init_font_lp
                 ret
-init_font_rom:
-                jp      ldirvm
 
 ;--------------------------------
 ; $00C3 CLS
@@ -756,8 +737,7 @@ cls:
                 push    hl
                 ld      hl,cls_table
                 call    jump_table
-                ld      a,(SCRMOD)
-                cp      2
+                call    text_mode
                 call    c,fnksb         ; SCREEN 0, 1: the function key line
                 pop     hl
                 ret
@@ -1305,8 +1285,7 @@ gc_cell:
 ;            after the row. In SCREEN 5-8 that is of little use, as RIGHTC
 ;            there moves the cursor as in SCREEN 3.
 nsetcx:
-                ld      a,(SCRMOD)
-                cp      2               ; MSX1: blocks in every mode but
+                call    text_mode       ; MSX1: blocks in every mode but
                 jr      nz,nsetcx_px    ; SCREEN 2
                 ex      de,hl           ; DE = the count
                 call    fetchc          ; HL = the byte's address
@@ -1405,8 +1384,7 @@ nsetcx_less:
 ; Registers: AF
 pntini:
                 push    af
-                ld      a,(SCRMOD)
-                cp      2
+                call    text_mode
                 jr      z,pntini_atrbyt
                 pop     af
                 ld      (BRDATR),a

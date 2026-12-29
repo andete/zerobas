@@ -27,7 +27,7 @@ STATES = {
     "plain": (0, 0), "shift": (0, SHIFT), "ctrl": (0, CTRL), "caps": (1, 0), "caps+shift": (1, SHIFT),
     "graph": (0, GRAPH), "graph+shift": (0, GRAPH + SHIFT), "code": (0, CODE), "code+shift": (0, CODE + SHIFT), "code+caps": (1, CODE),
 }
-BUILT = ["plain", "shift", "ctrl", "caps", "caps+shift"]        # what zerobas has
+JAPANESE = ["plain", "shift", "ctrl", "caps", "caps+shift"]     # what zerobas has on a Japanese keyboard; on the others all
 ACCENT = (2, 32)                                                # the accent key: pressed last, it changes the next letter
 KEYS = [(r, 1 << b) for r in range(6) for b in range(8) if (r, 1 << b) != ACCENT] + [ACCENT]
 PROGRAM = """10 K=0:DEFINT A-Z:POKE &HC000,0:POKE &HC001,77
@@ -80,7 +80,7 @@ def run(job):
 def main(argv):
     record = argv[:1] == ["--record"]
     machines = REFS if record else argv[1:] or list(OURS)
-    jobs = [(m, s) for m in machines for s in (list(STATES) if record else BUILT) + ["$0F36"]]
+    jobs = [(m, s) for m in machines for s in (list(STATES) if record or not m.endswith("_JP") else JAPANESE) + ["$0F36"]]
     with concurrent.futures.ThreadPoolExecutor(6) as ex:
         got = dict(zip(jobs, ex.map(run, jobs)))
     if record:

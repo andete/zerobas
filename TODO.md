@@ -8,9 +8,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 ## Open (95)
 
-### TIER 1 (12)
+### TIER 1 (11)
 
-- [ ] **D-GRAPHCODE — GRAPH, CODE and the accent key type nothing of their own** -> [D-GRAPHCODE](todo/open/D-GRAPHCODE.md) <!-- item:open/D-GRAPHCODE -->
 - [ ] **D-SSFINAL — ss-final starts again and again at "Loading"** -> [D-SSFINAL](todo/open/D-SSFINAL.md) <!-- item:open/D-SSFINAL -->
 - [ ] **D-FRAYENG2 — frayeng2 crashes after its last disk read** -> [D-FRAYENG2](todo/open/D-FRAYENG2.md) <!-- item:open/D-FRAYENG2 -->
 - [ ] **D-IC1RESTART — ic1 and ic1a: the machine starts again, or stays blue on MSX2+** -> [D-IC1RESTART](todo/open/D-IC1RESTART.md) <!-- item:open/D-IC1RESTART -->
@@ -23,8 +22,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/open/D-CLEARHIGH.md) <!-- item:open/D-CLEARHIGH -->
 - [ ] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/open/D-COLLAGAIN.md) <!-- item:open/D-COLLAGAIN -->
 
-### TIER 2 (3)
+### TIER 2 (4)
 
+- [ ] **D-KANAKEYS — GRAPH and KANA type nothing of their own on a Japanese keyboard** -> [D-KANAKEYS](todo/open/D-KANAKEYS.md) <!-- item:open/D-KANAKEYS -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-STMTCALL — Disk statements called by machine code do not all come back** -> [D-STMTCALL](todo/open/D-STMTCALL.md) <!-- item:open/D-STMTCALL -->
@@ -130,8 +130,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (435)
+## Done (436)
 
+- [x] **D-GRAPHCODE — GRAPH, CODE and the accent key type nothing of their own** -> [D-GRAPHCODE](todo/done/D-GRAPHCODE.md) <!-- item:done/D-GRAPHCODE -->
 - [x] **D-CARTMUSIC — A cartridge whose music routine goes wrong** -> [D-CARTMUSIC](todo/done/D-CARTMUSIC.md) <!-- item:done/D-CARTMUSIC -->
 - [x] **D-CARTSCREEN2 — A cartridge leaves its `SCREEN 2` picture after 18 seconds** -> [D-CARTSCREEN2](todo/done/D-CARTSCREEN2.md) <!-- item:done/D-CARTSCREEN2 -->
 - [x] **D-INTSTACK — An interrupt takes 56 bytes of stack on our machines with a drive, 48 on the originals** -> [D-INTSTACK](todo/done/D-INTSTACK.md) <!-- item:done/D-INTSTACK -->

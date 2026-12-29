@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-IMAGES = {"build/zerobas-main-eu.rom": ["basic/main.asm", "basic/island-0160.asm", "basic/island-0b18.asm", "basic/island-font.asm"],
+IMAGES = {"build/zerobas-main-eu.rom": ["basic/main.asm", "basic/island-0160.asm", "basic/island-0b18.asm", "basic/island-0f36.asm", "basic/island-font.asm"],
           "build/disk.rom": ["disk/disk.asm"]}
 INCLUDE = re.compile(r'^[^;"]*\binclude\s+"([^"]+)"', re.I)
 GENERATED = "cbios/derived/"

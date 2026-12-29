@@ -1,0 +1,4 @@
+# command: python3 evidence/cursorfont_probe.py --record
+# the same on: Philips_VG_8020, National_CF-3300, Philips_NMS_8250, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
+SCREEN 0 $07FF 3 $0FFF 3 $1FFF 199
+SCREEN 1 $07FF 3 $0FFF 3 $1FFF 199

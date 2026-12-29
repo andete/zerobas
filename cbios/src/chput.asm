@@ -99,13 +99,9 @@ chput_advance:
                 ret
 
 chput_continue_line:
-                ld      de,LINTTB-1             ; make logical line continue
-                ld      h,0
-                add     hl,de
-                xor     a
-                ld      (hl),a
-
-                ld      hl,(CSRY)               ; move cursor to start of
+                ld      a,l                     ; make logical line continue
+                call    inlin_linttb
+                ld      (hl),0                  ; move cursor to start of
                 call    chput_ctrl_cr           ; new line
                 jr      chput_ctrl_lf
 
@@ -187,13 +183,8 @@ chput_ctrl_esc:
 
 ; -- Cursor right
 chput_ctrl_right:
-                ld      a,(CSRX)
-                ld      hl,LINLEN
-                cp      (hl)
-                jr      nc,chput_ctrl_right_next
-                inc     a
-                jr      chput_right_left_ok
-chput_ctrl_right_next:
+                call    chput_esc_c             ; C: moved
+                ret     c
                 call    chput_esc_b
                 ret     z                       ; on the bottom row: stays
                 jr      chput_ctrl_cr           ; else column 1 of the next
@@ -201,9 +192,8 @@ chput_ctrl_right_next:
 ; -- Cursor left
 chput_ctrl_bs:
 chput_ctrl_left:
-                ld      a,(CSRX)
-                dec     a
-                jr      nz,chput_right_left_ok
+                call    chput_esc_d             ; NZ: moved
+                ret     nz
                 call    chput_esc_a             ; the row above
                 ret     z
                 ld      a,(LINLEN)
@@ -282,20 +272,15 @@ chput_escape_2: ; ----------------------------
                 ld      c,1                     ; CSTYLE/CSRSW := 1
 
 chput_esc_xy:
+                ld      hl,CSTYLE
                 cp      '4'
-                jr      z,chput_esc_xy_4
+                jr      z,chput_esc_xy_set
+                dec     hl                      ; CSRSW
                 cp      '5'
-                jr      z,chput_esc_xy_5
+                jr      nz,chput_escape_reset
+chput_esc_xy_set:
+                ld      (hl),c
                 jr      chput_escape_reset
-chput_esc_xy_4:
-                ld      a,c
-                ld      (CSTYLE),a
-                jr      chput_escape_reset
-chput_esc_xy_5:
-                ld      a,c
-                ld      (CSRSW),a
-                jr      chput_escape_reset
-
 chput_escape_3: ; ----------------------------
                 djnz    chput_escape_4
 
@@ -606,60 +591,44 @@ chput_draw_cursor:
                 call    rd_curs                 ; the character at the cursor goes to CURSAV
                 ld      (CURSAV),a
                 
-                and     a                       ; reset carry
-                ld      d,0                     ; de := 8 * a
-                ld      e,a
-                rl      e
-                rl      d
-                rl      e
-                rl      d
-                rl      e
-                rl      d
-                xor     a                       ; get pattern table address
-                ld      hl,SCRMOD
-                cp      (hl)
-                jr      nz,chput_restore_cursor_t32
-
-                ld      hl,(TXTCGP)
-                jr      chput_restore_cursor_getpattern
-
-chput_restore_cursor_t32:
-                ld      hl,(T32CGP)
-
-chput_restore_cursor_getpattern:
-                push    hl
-                add     hl,de                   ; add offset of character
+                ld      l,a                     ; its pattern: CGPBAS + 8 * A
+                ld      h,0
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                ld      de,(CGPBAS)
+                push    de
+                add     hl,de
                 ld      de,LINWRK               ; copy pattern to LINWRK
+                push    de
                 ld      bc,8
+                push    bc
                 call    ldirmv
-
-                ld      a,(CSTYLE)              ; depending on CSTYLE
-                cp      0
-                jr      nz,chput_restore_cursor_ins
                 ld      hl,LINWRK               ; invert the complete pattern
                 ld      b,8
-                jr      chput_restore_cursor_invert
-chput_restore_cursor_ins:
+                ld      a,(CSTYLE)
+                or      a
+                jr      z,chput_restore_cursor_invert
                 ld      hl,LINWRK+6             ; or only the lower 2 lines
                 ld      b,2
-
 chput_restore_cursor_invert:
                 ld      a,(hl)                  ; invert!
                 cpl
                 ld      (hl),a
                 inc     hl
                 djnz    chput_restore_cursor_invert
-                pop     hl                      ; copy inverted pattern to
-                ld      de,255*8                ; pattern 255
+                pop     bc                      ; copy inverted pattern to
+                pop     de                      ; pattern 255
+                pop     hl
+                push    de
+                ld      de,255*8
                 add     hl,de
                 ex      de,hl
-                ld      hl,LINWRK
-                ld      bc,8
+                pop     hl
                 call    ldirvm
-
                 call    curs2hl                 ; place char 255 at cursor pos
                 ld      a,255
-                jp      wrtvrm
+jp      wrtvrm
         ENDIF
 
 ; -- Control character search table

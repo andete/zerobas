@@ -1,0 +1,3 @@
+- [ ] **D-KANAKEYS — GRAPH and KANA type nothing of their own on a Japanese keyboard**
+      🎚️ TIER 2 — reason: typing on the Japanese machines only.
+      🤖 **AUTONOMOUS** — On ours a key with GRAPH or KANA gives its plain letter. KANA comes in two orders, the CF-3300's and the Panasonic turbo R's; what each key types is on record in [keystates_probe.out](../../evidence/keystates_probe.out). The Japanese ROMs have room: their BIOS part ends about 200 bytes before the international one's. Still to measure: the KANA key itself (it locks, and has a lamp), and the small tsu and the marks behind a letter. A state that works goes into `JAPANESE` of the probe.

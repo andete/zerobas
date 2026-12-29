@@ -4264,6 +4264,140 @@ set_clmlst:
                 ld      (CLMLST),a
                 ret
 
+; Once, when the machine starts: the AV control port, the size of the video memory in MODE (bit 1: 64 KB, bit 2: 128 KB),
+; and the clock's settings.
+start_msx2:
+                ld      e,a                     ; the main ROM's character set, for the clock's defaults
+                ld      a,$D3                   ; the AV control port and its copy, as MSX2 machines start with
+                ld      (AVCSAV),a
+                out     ($F7),a
+                call    start_bank4             ; write at $10000: does it stay?
+                ld      a,$76
+                out     (VDP_DATA),a
+                xor     a
+                out     (VDP_ADDR),a
+                out     (VDP_ADDR),a
+                in      a,(VDP_DATA)
+                cp      $76
+                ld      hl,MODE
+                set     2,(hl)
+                jr      z,start_vram
+                res     2,(hl)
+                set     1,(hl)
+start_vram:
+                call    start_bank4
+                xor     a
+                out     (VDP_DATA),a
+                out     (VDP_ADDR),a
+                ld      a,$8E
+                out     (VDP_ADDR),a
+                ei
+; The settings in the clock chip, block 2: adjust X and Y (registers 1 and 2),
+; SCREEN mode (3, bit 0), width (4 and 5, low and high), colours, beep. They
+; are valid with the ID 10 in register 0 and a width of 1-80, or 1-32 in
+; SCREEN 1. If not, writes this region's defaults and clears block 3 (title,
+; password or prompt) and the alarm. Then sets the screen's position, VDP R#18.
+; Registers: AF, BC, HL
+start_clock:
+                ld      a,13
+                out     (RTC_ADDR),a
+                ld      a,8+2           ; the clock runs, block 2
+                out     (RTC_DATA),a
+                xor     a
+                call    clock_read
+                cp      10
+                jr      nz,start_clock_set
+                ld      a,5
+                call    clock_byte
+                ld      b,a
+                dec     b               ; width - 1
+                ld      a,3
+                call    clock_read
+                rra
+                ld      a,79
+                jr      nc,start_clock_width
+                ld      a,31
+start_clock_width:
+                cp      b
+                jr      c,start_clock_set
+                ld      a,2
+                call    clock_byte
+                ld      b,a
+                jr      start_clock_adjust
+start_clock_set:
+                ld      hl,clock_defaults_jp
+                ld      a,e
+                cp      LOCAL_CHSET_JP
+                jr      z,start_clock_out
+                ld      hl,clock_defaults
+start_clock_out:
+                ld      bc,16*256 + RTC_DATA
+start_clock_lp:
+                ld      a,b
+                dec     a
+                out     (RTC_ADDR),a
+                outi                    ; B := B - 1
+                jr      nz,start_clock_lp
+                ld      a,13
+                out     (RTC_ADDR),a
+                ld      b,a
+                ld      a,8+3           ; block 3
+                out     (RTC_DATA),a
+start_clock_clr:
+                ld      a,b
+                dec     a
+                out     (RTC_ADDR),a
+                xor     a
+                out     (RTC_DATA),a
+                djnz    start_clock_clr
+start_clock_adjust:                      ; B = Y and X, 0 with the defaults
+                ld      c,18
+                jp      wrtvdp
+
+; A = the byte in registers A (high half) and A - 1. Changes: BC
+clock_byte:
+                ld      c,a
+                call    clock_read
+                rlca
+                rlca
+                rlca
+                rlca
+                ld      b,a
+                ld      a,c
+                dec     a
+                call    clock_read
+                or      b
+                ret
+
+; A = the clock's register A
+clock_read:
+                out     (RTC_ADDR),a
+                in      a,(RTC_DATA)
+                and     15
+                ret
+
+; Registers 15-0: the alarm to 0 and the pulses off, no test, the clock runs with
+; block 2; one more, title colour, beep, switches (key line and click
+; on), border, background, foreground, width (high, low), mode, adjust Y and X,
+; the ID.
+clock_defaults:
+                db      13,0,10,2,0,1,3,4,4,15,2,5,0,0,0,10     ; SCREEN 0, width 37
+clock_defaults_jp:
+                db      13,0,10,0,0,0,3,7,4,15,1,13,1,0,0,10    ; SCREEN 1, width 29
+
+; Video memory from $10000 on, written from its first byte.
+start_bank4:
+                di
+                ld      a,4
+                out     (VDP_ADDR),a
+                ld      a,$8E
+                out     (VDP_ADDR),a
+                xor     a
+                out     (VDP_ADDR),a
+                ld      a,$40
+                out     (VDP_ADDR),a
+                ret
+
                 include "basic_sub.asm"
 
         IF TURBO_R = YES
@@ -4271,7 +4405,8 @@ set_clmlst:
         ENDIF
 
 ; C-BIOS's own entries, for its main ROM only
-                ds      SUB_MEMDEV - $
+                ds      SUB_START - $
+                jp      start_msx2
                 jp      mem_device
                 jp      mem_error_text
         IF TURBO_R = YES

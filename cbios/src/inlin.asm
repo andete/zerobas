@@ -290,36 +290,6 @@ inlin_clreol_lp:
         ENDIF
         ENDIF
 
-        IF VDP != TMS99X8
-        IF NOT DEFINED KANJI_SCREEN
-        IF MODEL_MSX = MODEL_MSXTR
-; A = the byte in registers A (high half) and A - 1. Changes: BC
-clock_byte:
-                ld      c,a
-                call    clock_read
-                rlca
-                rlca
-                rlca
-                rlca
-                ld      b,a
-                ld      a,c
-                dec     a
-                call    clock_read
-                or      b
-                ret
-
-        ELSE
-; A = the clock's register A
-clock_read:
-                out     (RTC_ADDR),a
-                in      a,(RTC_DATA)
-                and     15
-                ret
-
-        ENDIF
-        ENDIF
-        ENDIF
-
 ; CTRL+F: to the start of the next word, over the whole screen. Words are
 ; runs of letters and digits.
 inlin_wordr:

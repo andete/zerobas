@@ -5,7 +5,7 @@ init_cells:
         ELSE
                 db      37
         ENDIF
-                db      32,32           ; LINL32 (29 after the splash screen), LINLEN
+                db      29,32           ; LINL32, LINLEN
                 db      24,14           ; CRTCNT, CLMLST
                 dw      $0000,$0000,$0800,$0000,$0000   ; screen 0: TXTNAM, TXTCOL, TXTCGP, TXTATR, TXTPAT
                 dw      $1800,$2000,$0000,$1B00,$3800   ; screen 1: T32NAM and on
@@ -18,7 +18,7 @@ init_cells:
                 db      0,0             ; STATFL, TRGFLG
                 db      COLOR_FORE,COLOR_BACK,COLOR_BORDER
                 db      0,0,0,0,0,0     ; MAXUPD, MINUPD
-                db      0               ; ATRBYT
+                db      COLOR_FORE      ; ATRBYT
                 dw      QUETAB          ; QUEUES: queues 0-2 are set up by GICINI, through INITIO
                 db      $FF             ; FRCNEW
                 db      1,0             ; SCNCNT: the keyboard is read at the first interrupt; REPCNT

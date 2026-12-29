@@ -26,7 +26,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 | The start-up text | the maker's version line and copyright | `C-BIOS BASIC version` and the licence, in the same layout | so that it is clear which one is running |
 | Kanji in file names under MSX-DOS 2, on a Japanese MSX2 or MSX2+ | taken as two separate letters | [one character](../disk2/docs/files.md#characters-of-two-bytes), as on the FS-A1GT | the later kernel is the one that has it right |
 | The letters on the screen | the maker's font | C-BIOS's font | a font can be copyrighted |
-| [Keys pressed with GRAPH, CODE or KANA](../evidence/keystates_probe.out), and the accent key | drawing characters, accented letters, kana | the plain letter; the accent key does nothing | not built yet |
+| [Keys pressed with GRAPH or KANA on a Japanese keyboard](../evidence/keystates_probe.out) | drawing characters, kana | the plain letter | not built yet |
 | The last digit of some results: `PRINT 2/1.4142135623731#` | `1.4142135623729` | `1.4142135623731` | zerobas's is the more exact one; so too for [`SQR`, `EXP`, `LOG`, `TAN`](concepts/numbers.md) |
 | [`VAL`](keywords/VAL.md) of 192 digits or more | 0 or a very small number | `Overflow` | the real machine counts the digits in one byte |
 | `VAL("-32768%")`, and `DATA -32768%` | -32768 | `Overflow` | rare; not repaired |

@@ -683,11 +683,10 @@ chkram_z80:
                 out     (PSL_STAT),a
                 xor     a
                 ld      (SSL_REGS),a
-                ld      hl,$8000        ; for BOTTOM
+                ld      d,$80           ; for BOTTOM
         ELSE
                 ; Select the longest contiguous memory area for pages 3 and 2.
-                ld      hl,$FFFF        ; Keep the current best values in the
-                exx                     ; alternative register set (HL and BC).
+                ld      d,$FF           ; The best so far: D = its first page with RAM, IX = its slots.
                 ; For each primary slot:
                 in      a,(PSL_STAT)
                 or      $F0
@@ -727,22 +726,12 @@ chkram_find_end:
                 ; H is the last page without RAM. Update the best values if the
                 ; RAM starts no higher than theirs.
                 ld      a,h
-                exx
-                cp      h
-                jr      nc,chkram_worse
+                cp      d
+                jr      nc,chkram_sslot_end
                 inc     a
-                ld      l,0             ; Fix the L register to indicate that
-                ld      h,a             ; RAM is found.
-                exx
-                ld      a,b
-                exx
-                ld      b,a
-                exx
-                ld      a,c
-                exx
-                ld      c,a
-chkram_worse:
-                exx
+                ld      d,a
+                ld      ixh,b
+                ld      ixl,c
 chkram_sslot_end:
                 ld      a,c
                 sub     $10
@@ -754,15 +743,19 @@ chkram_pslot_end:
                 ld      b,a
                 jr      nc,chkram_pslot
                 ; Select the longest contiguous memory area.
-                exx
-                ld      a,l
-                or      a
-                jp      nz,print_error
-                ld      a,b
+                ld      a,d
+                inc     a               ; 0: there is no RAM
+                jr      nz,chkram_found
+                                        ; A = 0: the logo ROM, in page 2 of the BIOS's slot, says so
                 out     (PSL_STAT),a
-                ld      a,c
                 ld      (SSL_REGS),a
-                ; HL contains the start of the memory area (for BOTTOM variable).
+                jp      LOGO_NO_RAM
+chkram_found:
+                ld      a,ixh
+                out     (PSL_STAT),a
+                ld      a,ixl
+                ld      (SSL_REGS),a
+                                        ; D = the start of the memory area / 256 (for BOTTOM)
         ENDIF
                 exx
                 jp      chkram_done
@@ -1005,13 +998,7 @@ int_end:                                ; $0D02, and the end of keyint
 ; Registers: AF BC DE HL
                 ds      $0D12 - $
 kscan:
-                push    ix
-                ex      af,af'
-                push    af
                 call    key_in          ; returns DE = NEWKEY + 11 = KEYBUF, B = 0
-                pop     af
-                ex      af,af'
-                pop     ix
                 ld      hl,(GETPNT)
                 ld      a,(PUTPNT)
                 sub     l
@@ -1071,86 +1058,37 @@ chkram_done:
                 call    chksubpos
         ENDIF
 
+        IF VDP = TMS99X8
+                in      a,(VDP_STAT)    ; reset latch
+                call    init32
+        ELSE
                 call    init_vdp
+        ENDIF
 
                 ei
 
                 call    initio
                 call    inifnk
         IF VDP != TMS99X8
-                call    init_clock
-                ld      a,$D3                   ; the AV control port and its copy, as MSX2 machines start with them
-                ld      (AVCSAV),a
-                out     ($F7),a
+                ld      a,LOCALE_CHSET  ; for the clock's defaults
+                ld      ix,SUB_START    ; the clock's settings, the AV port, the size of the video memory
+                call    extrom
         ENDIF
 
-                call    logo_find
+                ; The logo ROM, when there is one: it starts with "C-BIOS Logo ROM". It shows the logo, waits, and leaves
+                ; the screen and the cells as they were.
+                ld      hl,$8000
+                ld      a,(EXPTBL)
+                call    search_roms_read ; DE = the two bytes
+                ld      hl,'-' * 256 + 'C'
+                rst     $20
                 jr      nz,logo_none
-
                 ld      ix,$8010
                 ld      iy,(EXPTBL -1)
                 call    calslt
-                jr      logo_done
-
 logo_none:
-                ld      a,5
-                ld      (BAKCLR),a
-                ld      (BDRCLR),a
-                call    init32
-
-logo_done:
-        IF VDP != TMS99X8
-                di
-                ld      a,4
-                out     (VDP_ADDR),a
-                ld      a,$8E
-                out     (VDP_ADDR),a
-                xor     a
-                out     (VDP_ADDR),a
-                or      $40
-                out     (VDP_ADDR),a
-                ld      a,$76
-                out     (VDP_DATA),a
-                xor     a
-                out     (VDP_ADDR),a
-                ld      hl,MODE
-                out     (VDP_ADDR),a
-                in      a,(VDP_DATA)
-                cp      $76
-                jr      z,vramsize_128K
-                set     1,(hl)
-                jr      vramsize_done
-vramsize_128K:
-                set     2,(hl)
-vramsize_done:
-                xor     a
-                out     (VDP_ADDR),a
-                ld      a,$8E
-                out     (VDP_ADDR),a
-        ENDIF
-
                 ei
-                ld      b,120
-                call    wait_b
                 call    kilbuf          ; keys typed during the logo are dropped
-
-        IF VDP != TMS99X8
-                call    vram_clear
-        ENDIF
-
-                ld      a,COLOR_BORDER
-                ld      (BDRCLR),a
-                ld      a,COLOR_BACK
-                ld      (BAKCLR),a
-                ld      a,COLOR_FORE
-                ld      (FORCLR),a
-                ld      (ATRBYT),a
-                ld      a,29
-                ld      (LINL32),a
-                call    logo_find
-                ld      ix,LOGO_CLEAN
-                ld      iy,(EXPTBL -1)
-                call    z,calslt
                 call    init32
         IF VDP != TMS99X8
                 ld      ix,$0141 ; call INIPLT: its copy in video memory is where the screen mode has it
@@ -1160,30 +1098,6 @@ vramsize_done:
 ; BASIC in this ROM starts here. It looks for the other ROMs itself (search_roms_lp) and never returns.
                 ld      ix,init         ; page 1 still holds the RAM
                 jp      $0159           ; CALBAS brings BASIC there
-
-logo_find:                              ; Z: there is a logo ROM
-                ld      b,15
-                ld      de,logo_ident
-                ld      hl,$8000
-logo_check:
-                push    bc
-                push    hl
-                push    de
-                ld      a,(EXPTBL)
-                call    rdslt
-                pop     hl
-                pop     de
-                pop     bc
-                cp      (hl)
-                ret     nz
-                ex      de,hl
-                inc     de
-                inc     hl
-                djnz    logo_check
-                ret
-
-logo_ident:
-                db      "C-BIOS Logo ROM"
 
 ;----------------------
 ; Search for any extension ROMs and initialize them.
@@ -1388,12 +1302,12 @@ init_ram:
                 ldir
 
 ; Initialize key matrix
-                ld      a,$FF
                 ld      hl,OLDKEY
-                ld      (hl),a
-                ld      de,OLDKEY+1
-                ld      bc,21
-                ldir
+                ld      b,22
+init_ram_keys:
+                ld      (hl),$FF
+                inc     hl
+                djnz    init_ram_keys
 
 ; The cells from LINL40 up; the workarea fill above has already cleared KEYBUF and
 ; RG9SAV-RG23SAV.
@@ -1408,27 +1322,25 @@ init_ram:
 
 ;                ld      hl,$8000
                 exx
-                ld      (BOTTOM),hl     ; Page1 and 2 is ROM,Page3 and 4 is RAM.
+                ld      a,d
                 exx
+                ld      (BOTTOM+1),a    ; Page1 and 2 is ROM,Page3 and 4 is RAM.
 
                 ; I don't know exactly what is stored between $F168 and $F380,
                 ; but the disk ROM needs some space there, so I'll just
                 ; reserve all of it.
-                ld      hl,$F380        ; was $F168, but needs to be changed by disk ROM
-                ld      (HIMEM),hl      ; limit of usable memory
+                ld      de,$F380        ; was $F168, but needs to be changed by disk ROM
+                ld      (HIMEM),de      ; limit of usable memory
                 ld      hl,MAXFIL       ; 0 from the work-area fill
                 inc     (hl)            ; MAXFILES=1: files 0 and 1
 
 ;Transmit RDPRIM to RAM.
 
                 ld      hl,m_rdprim
-                ld      de,$F380
-                ld      bc,m_prim_end-m_rdprim
+                ld      bc,m_prim_end-m_rdprim ; to DE = $F380
                 ldir
 
-                ld      a,(EXPTBL)
-                ld      (CGPNT),a
-                ld      hl,(4)
+                ld      hl,(4)          ; the font; its slot, CGPNT, is 0 from the fill
                 ld      (CGPNT+1),hl
 
                 ret
@@ -1458,6 +1370,7 @@ dcompr:
 ; Output   : HL - CAPST
 ; Registers: AF, HL
 CAPS_TOGGLE:    equ     $0F36
+                include "basic/island-0f36.asm" ; BASIC's code in this padding
                 ds      CAPS_TOGGLE - $
 caps_toggle:
                 ld      hl,CAPST
@@ -1498,34 +1411,24 @@ check_expanded_lp:
                 cpl
                 ld      e,a             ; E = saved SSL value
 
-                ; Test whether $0x is read back as complement.
+                ; Test whether $0x is read back as complement, then $5x.
                 and     $0F
+check_expanded_test:
                 ld      (SSL_REGS),a
                 ld      b,a
                 ld      a,(SSL_REGS)
                 cpl
                 cp      b
                 jr      nz,check_expanded_not
-
-                ; Test whether $5x is read back as complement.
-                ld      a,e
-                and     $0F
-                or      $50
-                ld      (SSL_REGS),a
-                ld      b,a
-                ld      a,(SSL_REGS)
-                cpl
-                cp      b
-                jr      nz,check_expanded_not
-
-                ; SSL register present -> slot expanded.
-                ld      b,$80
-                ld      a,e
-                jr      check_expanded_next
+                xor     $50
+                bit     4,a
+                jr      nz,check_expanded_test
 check_expanded_not:
-                ; SSL register present -> slot expanded.
-                ld      b,$00
+                ; Z: SSL register present -> slot expanded.
                 ld      a,e             ; E = saved SSL value
+                ld      b,$80
+                jr      z,check_expanded_next
+                ld      b,0
                 cpl                     ; not SSL -> back to original
 check_expanded_next:
                 ld      (SSL_REGS),a
@@ -1616,15 +1519,6 @@ rd_subpos:
                 ret
 
         ENDIF
-
-;------------------------
-; wait routine
-; caution,already EI when call the rouine
-; B = frequency of loop
-wait_b:
-                halt
-                djnz    wait_b
-                ret
 
 ;--------------------------------
 ; Determine bytes per line in the current text mode.
@@ -2069,8 +1963,7 @@ breakx:
                 ret     nz              ; some programs like to return with $10
 
                 in      a,(GIO_REGS)
-                and     $F0
-                or      $06
+                dec     a               ; row 6
                 out     (GIO_REGS),a
                 in      a,(KBD_STAT)
                 and     $02             ; check CTRL, also resets CF
@@ -2575,15 +2468,18 @@ gtstck:
                 and     $0F             ; 0000RDUL
 
                 push    hl
-                ld      hl,joypos_kbd_tbl
                 ld      d,0
                 ld      e,a
-                add     hl,de
-                ld      a,(hl)
-                pop     hl
-                pop     bc
-                and     a
-                ret
+                push    de
+                ; The joystick's order, 0000RLDU.
+                rrca                    ; L0000RDU
+                ld      c,a
+                and     $04
+                add     a,c             ; L000R0DU
+                jp      p,gtstck_get
+                sub     $80 - $04       ; L to bit 2
+                jr      gtstck_get
+
 joy_stc1:
 ;PSG reg 15h
 ;0J001111
@@ -2597,23 +2493,15 @@ joy_stc1:
                 jr      nz,sel_stc1     ; port 1 but for A = 2
                 set     6,e             ; select stick 2
 sel_stc1:
-                ld      a,$0F
+                ld      d,$BF
                 di
-                call    rdpsg
-                ei
-                and     $BF
-                or      e
-                ld      e,a
-                ld      a,$0F
-                call    wrtpsg
-                ld      a,$0E
-                di
-                call    rdpsg
+                call    trg_read
                 ei
                 cpl
                 and     $0F             ; 0000RLDU
 
-                ld      hl,joypos_joy_tbl
+gtstck_get:
+                ld      hl,joypos_tbl
                 ld      b,0
                 ld      c,a
                 add     hl,bc
@@ -2625,17 +2513,11 @@ sel_stc1:
                 and     a
                 ret
 
-joypos_joy_tbl:
+joypos_tbl:
                 ;         0   1   2   3   4   5   6   7
                 db      $00,$01,$05,$00,$07,$08,$06,$07
                 ;         8   9   A   B   C   D   E   F
                 db      $03,$02,$04,$03,$00,$01,$05,$00
-
-joypos_kbd_tbl:
-                ;         0   1   2   3   4   5   6   7
-                db      $00,$07,$01,$08,$05,$06,$00,$07
-                ;         8   9   A   B   C   D   E   F
-                db      $03,$00,$02,$01,$04,$05,$03,$00
 
 
 ;--------------------------------
@@ -2678,23 +2560,14 @@ gttrig:
                 jr      z,sel_trig1
                 ld      e,$4C   ; enable trig A+B of stick 2 and select stick 2
 sel_trig1:
-                ld      a,$0F
-                call    rdpsg
-                and     $BF
-                or      e
-                ld      e,a
-                ld      a,$0F
-                call    wrtpsg
-
                 ld      a,b
                 ld      b,$10           ; button A for 1 and 2
                 cp      $02
                 jr      c,istrg_a
                 ld      b,$20           ; button B for 3 and up
 istrg_a:
-                ld      a,$0E
-                di
-                call    rdpsg
+                ld      d,$BF
+                call    trg_read
                 ei
                 pop     de
                 and     b               ; Z: pressed
@@ -2857,6 +2730,20 @@ KEY_REPEAT:     equ     1
         ENDIF
         ENDIF
 
+; The keyboard: the number of the first of the letters a-z, when they stand in order, and whether there is an accent
+; key, with GRAPH and CODE beside it.
+        IF LOCALE_KBD = LOCAL_KBD_US OR LOCALE_KBD = LOCAL_KBD_UK
+SCODE_LETTERS:  equ     22
+KEY_ACCENTS:    equ     1
+        ELSE
+KEY_ACCENTS:    equ     0
+        IF LOCALE_KBD = LOCAL_KBD_JP
+SCODE_LETTERS:  equ     22
+        ELSE
+SCODE_LETTERS:  equ     48              ; their tables have all 48 keys
+        ENDIF
+        ENDIF
+
 ; The trap at HL (a TRPTBL entry), when on, had its event: when it is not
 ; stopped or in its handler either, BASIC runs the handler (ONGSBF := 1).
 ; Changes: AF
@@ -2953,12 +2840,10 @@ int_cnt:
                 ld      (CLIKFL),a
 
                 ; Scan the keyboard every KEY_SCAN interrupts.
-                ld      a,(SCNCNT)
-                dec     a
-                ld      (SCNCNT),a
+                ld      hl,SCNCNT
+                dec     (hl)
                 jp      nz,int_end
-                ld      a,KEY_SCAN
-                ld      (SCNCNT),a
+                ld      (hl),KEY_SCAN
 
                 ; TRGFLG: bit 0 the space bar, bits 4 and 5 port 1's
                 ; triggers A and B, bits 6 and 7 port 2's; 1 = released.
@@ -3007,9 +2892,8 @@ int_strig:
                 ld      de,(GETPNT)
                 rst     $20
                 jp      nz,int_end
-                ld      a,(REPCNT)
-                dec     a
-                ld      (REPCNT),a
+                ld      hl,REPCNT
+                dec     (hl)
                 jp      nz,int_end
                 ld      hl,OLDKEY
                 ld      bc,$0BFF
@@ -3050,64 +2934,39 @@ key_in_lp:
                 djnz    key_in_lp
 
 key_cmp:
-                ld      ix,OLDKEY
                 ld      de,NEWKEY
-                ; Use plain or SHIFT version of rows 0-5?
-                ; Note that while we have tables for GRAPH and CODE variants,
-                ; those are not used yet by this routine.
-                ld      a,(NEWKEY + 6)
-                rrca
-                ld      hl,scode_tbl
-                jr      c,scan_start
-                ld      hl,scode_tbl_shift
-scan_start:
                 ld      c,11
 key_chk_lp:
-                ; B = 0 here: the previous row's walk or skip leaves it so.
+                ld      hl,OLDKEY - NEWKEY
+                add     hl,de
                 ld      a,(de)
-                cp      (ix+0)
-                jr      z,key_row_skip  ; Row unchanged: no new key.
+                cp      (hl)
+                jr      z,key_row_next  ; Row unchanged: no new key.
+                ld      b,a
                 ; Row changed: set the auto-repeat delay.
                 ld      a,KEY_DELAY
                 ld      (REPCNT),a
-                ld      a,(de)
+                ld      a,b
                 cpl
-                and     (ix+0)
-                ex      af,af'                          ; Update OLDKEY.
-                ld      a,(de)
-                ld      (ix+0),a
-                ex      af,af'
+                and     (hl)            ; the keys just pressed
+                ld      (hl),b
                 ld      b,$08
 key_bit_lp:
                 rrca
-                jr      c,key_store
-key_bit_next:
-                inc     hl
+                call    c,key_store
                 djnz    key_bit_lp
 key_row_next:
-                inc     ix
                 inc     de
                 dec     c
-                ret     z
-                ld      a,c
-                cp      5
                 jr      nz,key_chk_lp
-                ; Switch to new table for rows 6-11.
-                ; These rows produce the same characters regardless of which
-                ; modifier keys are held.
-                ld      hl,scode_tbl_otherkeys
-                jr      key_chk_lp
+                ld      b,c             ; (KSCAN gives B = 0)
+                ret
 
-key_row_skip:
-                ; Step the table pointer past the row's 8 keys.
-                ld      a,c
-                ld      c,8             ; (B = 0)
-                add     hl,bc
-                ld      c,a
-                jr      key_row_next
-
+; A key was pressed: row 11 - C, bit 8 - B. Keeps AF, BC, DE.
 key_store:
                 push    af
+                push    bc
+                push    de
                 ; 8 * C + B numbers the keys in scan order: F1-F3 (row 6 bits
                 ; 5-7) and F4-F5 (row 7 bits 0-1) are 43 down to 39.
                 ld      a,c
@@ -3118,8 +2977,7 @@ key_store:
                 cpl
                 add     a,44            ; F1-F5: 0-4
                 cp      5
-                jr      nc,key_ascii
-                push    hl
+                jr      nc,kb_other
                 ld      hl,NEWKEY+6
                 bit     0,(hl)
                 jr      nz,put_key_fnk
@@ -3147,7 +3005,7 @@ put_key_fnk_run:
                 ld      l,a
                 inc     h               ; (always a carry)
                 call    trap_event
-                jr      key_ascii_done
+                jp      kb_done
 put_key_fnk_type:
                 add     a,a
                 add     a,a
@@ -3161,99 +3019,233 @@ put_key_fnk_type:
 put_key_fnk_lp:
                 ld      a,(hl)
                 and     a
-                jr      z,key_ascii_done
+                jp      z,kb_done
                 push    hl
                 call    key_put_into_buf
                 pop     hl
                 inc     hl
                 jr      put_key_fnk_lp
 
-; Check scan table
-key_ascii:
-                ld      a,c
-                cp      6
-                ld      a,(hl)          ; get ASCII value (keeps the flags)
-                jr      nc,key_ascii_ctrl       ; C >= 6: rows 0-5
-                ; Rows 6-11. HOME is $0B, SHIFT+HOME is $0C (CLS). The table
-                ; for these rows has no SHIFT variant, so handle that one key.
+; Not F1-F10. A + 53 is the key's number, 8 * row + bit.
+kb_other:
+                add     a,53
+                ld      e,a
+                ld      d,0
+                ld      a,(NEWKEY + 6)
+                ld      b,a             ; bit 0 SHIFT, 1 CTRL, 2 GRAPH, 4 CODE: 0 when held
+                ld      a,e
+                sub     48
+                jr      c,kb_char
+                sub     10
+                jr      c,kb_row6
+                ; Rows 7-10. HOME is $0B, SHIFT+HOME is $0C (CLS): the one key
+                ; here with a SHIFT variant.
+                ld      e,a
+                ld      hl,scode_tbl_otherkeys
+                add     hl,de
+                ld      a,(hl)
                 cp      $0B
-                jr      nz,key_ascii_stop
-                ld      a,(NEWKEY + 6)  ; SHIFT is row 6 bit 0, active low
-                rrca                    ; carry set: SHIFT not pressed
+                jr      nz,kb_stop
+                rr      b               ; carry set: SHIFT not pressed
                 sbc     a,a             ; A := $FF if not pressed, else $00
                 add     a,$0C
-        IF LOCALE_KBD = LOCAL_KBD_JP
-                jr      key_ascii_put
-        ENDIF
-key_ascii_stop:
+kb_stop:
                 ; STOP is $03. CTRL+STOP queues ^C and sets INTFLG to 3,
                 ; STOP alone queues nothing and sets INTFLG to 4.
                 cp      $03
-                jr      nz,key_ascii_chk
-                bit     1,(ix-1)        ; CTRL: row 6, already in OLDKEY
-                jr      z,key_ascii_intflg
+                jr      nz,kb_put
+                bit     1,b
+                jr      z,kb_intflg
                 inc     a
-key_ascii_intflg:
+kb_intflg:
                 ld      (INTFLG),a      ; (keeps the flags)
-                jr      nz,key_store_end2
-key_ascii_chk:
-                and     a
-                jr      z,key_dead
-        IF LOCALE_KBD = LOCAL_KBD_JP
-                ; CAPS LOCK swaps capitals and small letters.
-                and     $DF
-                sub     'A'
-                cp      26
-                ld      a,(hl)
-        ELSE
-                ; CAPS LOCK makes a capital of a-z; SHIFT leaves it one.
-                cp      'a'
-                jr      c,key_ascii_put
-                cp      'z' + 1
-        ENDIF
-                jr      nc,key_ascii_put
-                ld      a,(CAPST)
-                and     $20
-                xor     (hl)
-key_ascii_put:
-                ; Store ASCII value in key buffer.
-                ; Since a full buffer is indicated by PUTPNT == GETPNT - 1,
-                ; it is always safe to store a character, but if the buffer
-                ; is full, PUTPNT cannot be increased.
+                jr      nz,kb_done
+                jr      kb_put
 
-                push    hl
-                call    key_put_into_buf
-                jr      key_ascii_done
-key_dead:
-                ; A key without a character. Row 6 bit 3 is CAPS: C = 5 = B there,
-                ; and nowhere else among these keys.
-                push    hl
-                ld      a,b
-                cp      c
+kb_row6:
+                cp      51 - 58         ; CAPS; the others here only change what a key types
                 call    z,caps_toggle
-key_ascii_done:
-                pop     hl
-key_store_end2:
-                pop     af
-                jp      key_bit_next
+                jr      kb_done
 
-key_ascii_ctrl:
-                ; Rows 0-5. With CTRL held, a key gives its control code:
+; Rows 0-5: E = the key's number.
+kb_char:
+        IF KEY_ACCENTS
+                ld      a,e
+                cp      21
+                jr      nz,kb_no_accent
+                ; The accent key: KANAST := 1, 1 more with SHIFT, 2 more with CODE.
+                ; The next letter gets the accent.
+                ld      a,b
+                cpl
+                and     $11
+                cp      $10
+                jr      c,kb_accent
+                sub     $0E
+kb_accent:
+                inc     a
+                ld      (KANAST),a
+                jr      kb_done
+kb_no_accent:
+                ; GRAPH or CODE, which count without CTRL only: the character with this key
+                ; stands in a table by character. GRAPH goes before CODE.
+                bit     1,b
+                jr      z,kb_plain
+                ld      a,b
+                and     $14
+                cp      $14
+                jr      z,kb_plain
+                ld      a,e
+                bit     2,b
+                jr      z,kb_graph
+                add     a,96
+kb_graph:
+                bit     0,b
+                jr      nz,kb_find
+                add     a,48
+kb_find:
+                ld      hl,scode_tbl_char
+                ld      bc,158
+                cpir
+                jr      nz,kb_done     ; no character has it
+                ld      a,c             ; 157 is $FE, 31 is $80, 30 is $1F, 0 is $01
+                inc     a
+                cp      $20
+                jr      c,kb_symbol
+                add     a,$60
+                jr      kb_case
+kb_symbol:
+                ; $01-$1F are typed as $01 and the character + $40.
+                push    af
+                ld      a,1
+                call    key_put_into_buf
+                pop     af
+                add     a,$40
+        ELSE
+                jr      kb_plain
+        ENDIF
+kb_put:
+                call    key_put_into_buf
+kb_done:
+                pop     de
+                pop     bc
+                pop     af
+                ret
+
+kb_plain:
+                ; The letters stand in order at the end.
+                ld      a,e
+                sub     SCODE_LETTERS
+                jr      c,kb_sign
+                add     a,'a'
+                bit     0,b
+                jr      nz,kb_plain_ctrl
+                sub     $20
+                jr      kb_plain_ctrl
+kb_sign:
+                ld      hl,scode_tbl
+                bit     0,b
+                jr      nz,kb_sign_get
+                ld      hl,scode_tbl_shift
+kb_sign_get:
+                add     hl,de
+                ld      a,(hl)
+kb_plain_ctrl:
+                ; With CTRL held, a key gives its control code:
                 ; a character of $40 or more becomes char AND $1F (which is
                 ; stored even when it is 0). Anything below $40 gives nothing
                 ; on international machines and itself on Japanese ones.
-                ld      a,(NEWKEY + 6)
-                and     $02             ; CTRL is row 6 bit 1, active low
-                ld      a,(hl)          ; (keeps the flags)
-                jr      nz,key_ascii_chk
+                bit     1,b
+                jr      nz,kb_case
                 cp      $40
         IF LOCALE_KBD = LOCAL_KBD_JP
-                jr      c,key_ascii_chk
+                jr      c,kb_case
         ELSE
-                jr      c,key_store_end2
+                jr      c,kb_done
         ENDIF
                 and     $1F
-                jr      key_ascii_put
+                jr      kb_put
+
+; A is the character: the accent that waits, and CAPS LOCK.
+kb_case:
+                ld      e,a
+                ld      a,(CAPST)
+                ld      d,a
+        IF LOCALE_KBD = LOCAL_KBD_JP
+                ; CAPS LOCK swaps capitals and small letters.
+                ld      a,e
+                and     a
+                jr      z,kb_done      ; a key without a character
+                and     $DF
+                sub     'A'
+                cp      26
+                ld      a,e
+                jr      nc,kb_put
+                ld      a,d
+                and     $20
+                xor     e
+                jr      kb_put
+        ELSE
+        IF KEY_ACCENTS
+                ld      a,e
+                cp      $80
+                jr      nc,kb_caps
+                or      $20
+                ld      hl,scode_tbl_accent
+                ld      bc,scode_tbl_accent_end - scode_tbl_accent
+                cpir
+                jr      nz,kb_caps
+                bit     5,e
+                jr      nz,kb_accent_get
+                ld      a,d             ; a capital: with CAPS LOCK it stays without,
+                and     a
+                jr      nz,kb_caps
+                dec     d               ; else it becomes a capital with an accent
+kb_accent_get:
+                ld      a,(KANAST)
+                ld      c,a             ; (B = 0)
+                dec     hl
+                add     hl,bc
+                ld      e,(hl)
+        ENDIF
+kb_caps:
+                ; CAPS LOCK makes a capital of a small letter; SHIFT leaves it one.
+                ld      a,d
+                and     a
+                ld      a,e
+                jr      z,kb_put
+                cp      'a'
+                jr      c,kb_put
+                cp      'z' + 1
+                jr      c,kb_caps_az
+        IF KEY_ACCENTS
+                ld      hl,scode_tbl_small
+                ld      bc,scode_tbl_capital - scode_tbl_small
+                cpir
+                jr      nz,kb_caps_vowel
+                ld      c,scode_tbl_capital - scode_tbl_small - 1
+                add     hl,bc
+                ld      a,(hl)
+                jr      kb_put
+kb_caps_vowel:
+                ; The other letters with an accent lose it: their own letter is before them.
+                ld      hl,scode_tbl_accent
+                ld      c,scode_tbl_accent_end - scode_tbl_accent
+                cpir
+                jr      nz,kb_put
+                dec     hl
+kb_caps_back:
+                dec     hl
+                ld      a,(hl)
+                add     a,a
+                jr      c,kb_caps_back
+                ld      a,(hl)
+        ELSE
+                jr      kb_put
+        ENDIF
+kb_caps_az:
+                and     $DF
+                jp      kb_put
+        ENDIF
 
 ;--------------------------------
 key_put_into_buf:
@@ -3271,14 +3263,21 @@ key_put_into_buf:
                 jr      nz,key_store_nowrap
                 ld      hl,KEYBUF
 key_store_nowrap:
+        IF KEY_ACCENTS
+                xor     a               ; whatever was typed, no accent waits now
+                ld      (KANAST),a
+        ENDIF
                 ; Check whether the buffer is full.
-                push    de
                 ld      de,(GETPNT)
                 rst     $20
-                pop     de
                 ret     z
                 ld      (PUTPNT),hl
                 ret
+
+; The keys with signs. On MSX2 and up they stand further on, to fill the space before the slot routines.
+        IF VDP = TMS99X8
+                include "scancodes_signs.asm"
+        ENDIF
 
 
         IF VDP != TMS99X8
@@ -3346,10 +3345,6 @@ extrom_skip_ei:
         ENDIF
 
 ;------------------------------------
-hang_up_mode:
-                jr      $
-
-;------------------------------------
 ; $0159 CALBAS
 ; Function : Calls the routine at IX in the main ROM's slot (the BASIC
 ;            interpreter's), from any slot: CALSLT with IYH = EXPTBL's first
@@ -3409,46 +3404,6 @@ wrres:
                 out     ($f4),a
                 ret
         ENDIF
-;------------------------------------
-;There is no RAM: say so.
-print_error:
-                in      a,(VDP_STAT) ; reset Latch
-                ld      hl,vdp_bios
-                ld      bc,$0C00 + VDP_ADDR
-                otir
-
-                ld      bc,$0800
-lp_clearmem:
-                xor     a
-                out     (VDP_DATA),a
-                dec     bc
-                ld      a,b
-                or      c
-                jr      nz,lp_clearmem
-
-                ld      hl,B_Font
-                ld      bc,$0800
-lp_fontset:
-                ld      a,(hl)
-                out     (VDP_DATA),a
-                inc     hl
-                dec     bc
-                ld      a,b
-                or      c
-                jr      nz,lp_fontset
-
-;set cursor to (0,0)
-                xor     a
-                out     (VDP_ADDR),a
-                ld      a,$40
-                out     (VDP_ADDR),a
-
-                ld      hl,str_memory_err
-                ld      bc,256 * (str_memory_err_end - str_memory_err) + VDP_DATA
-                otir
-
-                jr      hang_up_mode
-
 ; The padding up to the font.
 pad_font:
                 include "basic/island-font.asm" ; BASIC's code in this padding
@@ -3462,117 +3417,19 @@ pad_font:
                 jp      BDOS            ; $23BF: the disk ROM needs page 0 here
                 ld      ix,zb_error     ; $23C2: E = a BASIC error number. Page 1 may hold the caller, a cartridge:
                 jp      $0159           ; CALBAS brings BASIC there
-
-; The settings in the clock chip, block 2: adjust X and Y (registers 1 and 2),
-; SCREEN mode (3, bit 0), width (4 and 5, low and high), colours, beep. They
-; are valid with the ID 10 in register 0 and a width of 1-80, or 1-32 in
-; SCREEN 1. If not, writes this region's defaults and clears block 3 (title,
-; password or prompt) and the alarm. Then sets the screen's position, VDP R#18.
-; Registers: AF, BC, HL
-init_clock:
-                ld      a,13
-                out     (RTC_ADDR),a
-                ld      a,8+2           ; the clock runs, block 2
-                out     (RTC_DATA),a
-                xor     a
-                call    clock_read
-                cp      10
-                jr      nz,init_clock_set
-                ld      a,5
-                call    clock_byte
-                ld      b,a
-                dec     b               ; width - 1
-                ld      a,3
-                call    clock_read
-                rra
-                ld      a,79
-                jr      nc,init_clock_width
-                ld      a,31
-init_clock_width:
-                cp      b
-                jr      c,init_clock_set
-                ld      a,2
-                call    clock_byte
-                ld      b,a
-                jr      init_clock_adjust
-init_clock_set:
-                ld      hl,clock_defaults
-                ld      bc,16*256 + RTC_DATA
-init_clock_lp:
-                ld      a,b
-                dec     a
-                out     (RTC_ADDR),a
-                outi                    ; B := B - 1
-                jr      nz,init_clock_lp
-                ld      a,13
-                out     (RTC_ADDR),a
-                ld      b,a
-                ld      a,8+3           ; block 3
-                out     (RTC_DATA),a
-init_clock_clr:
-                ld      a,b
-                dec     a
-                out     (RTC_ADDR),a
-                xor     a
-                out     (RTC_DATA),a
-                djnz    init_clock_clr
-init_clock_adjust:                      ; B = Y and X, 0 with the defaults
-                ld      c,18
-                jp      wrtvdp
-
-        IF MODEL_MSX != MODEL_MSXTR
-; A = the byte in registers A (high half) and A - 1. Changes: BC
-clock_byte:
-                ld      c,a
-                call    clock_read
-                rlca
-                rlca
-                rlca
-                rlca
-                ld      b,a
-                ld      a,c
-                dec     a
-                call    clock_read
-                or      b
-                ret
-
-        ELSE
-clock_read:
-                out     (RTC_ADDR),a
-                in      a,(RTC_DATA)
-                and     15
-                ret
-
         ENDIF
-; Registers 15-0: the alarm to 0 and the pulses off, no test, the clock runs with
-; block 2; one more, title colour, beep, switches (key line and click
-; on), border, background, foreground, width (high, low), mode, adjust Y and X,
-; the ID.
-clock_defaults:
-        IF LOCALE_CHSET = LOCAL_CHSET_JP
-                db      13,0,10,0,0,0,3,7,4,15,1,13,1,0,0,10    ; SCREEN 1, width 29
-        ELSE
-                db      13,0,10,2,0,1,3,4,4,15,2,5,0,0,0,10     ; SCREEN 0, width 37
-        ENDIF
-        ENDIF
-;
-; This routine is called just after displaying the logo.
-; This fixes the Mirai sprite garbage bug.
-;
+
+;-------------------------------------
+; The keyboard's tables on MSX2 and up: here they keep the slot routines, and the fixed addresses after them, in place.
         IF VDP != TMS99X8
-vram_clear:     xor     a
-                out     (VDP_ADDR),a
-                or      $40
-                out     (VDP_ADDR),a
-
-                ld      bc,$4000
-vram_clear_lp:  xor     a
-                out     (VDP_DATA),a
-                dec     bc
-                ld      a,b
-                or      c
-                jr      nz,vram_clear_lp
-                ret
+                include "scancodes_signs.asm"
+                include "scancodes.asm"
+        IF MODEL_MSX = MODEL_MSXTR
+SLOT_PLACE:     equ     $2446
+        ELSE
+SLOT_PLACE:     equ     $244F
+        ENDIF
+                ds      SLOT_PLACE - $
         ENDIF
 
                 include "slot.asm"
@@ -3584,47 +3441,14 @@ vram_clear_lp:  xor     a
         ENDIF
                 include "player.asm"     ; behind the font: the music player
 
-;---------------------------------
-; system messages
-;---------------------------------
+LOGO_NO_RAM:    equ     $BF00           ; logo_no_ram in the logo ROM (logo.asm)
 
-LOGO_CLEAN:     equ     $BF80           ; logo_clean in the logo ROM (logo.asm)
-
-;-------------------------------------
-; error messages
-str_memory_err:
-                db      "ERROR:MEMORY NOT FOUND."
-str_memory_err_end:
-
-;-------------------------------------
-; scan code tables
-        IF LOCALE_KBD = LOCAL_KBD_US
-                        include "scancodes_us.asm"
+        IF VDP = TMS99X8
+                include "scancodes.asm"
         ENDIF
-        IF LOCALE_KBD = LOCAL_KBD_UK
-                        include "scancodes_uk.asm"
+        IF KEY_ACCENTS
+                include "scancodes_graph.asm"
         ENDIF
-        IF LOCALE_KBD = LOCAL_KBD_FR
-                        include "scancodes_fr.asm"
-        ENDIF
-        IF LOCALE_KBD = LOCAL_KBD_DE
-                        include "scancodes_de.asm"
-        ENDIF
-        IF LOCALE_KBD = LOCAL_KBD_JP
-                        include "scancodes_jp.asm"
-        ENDIF
-; the last rows are not locale specific
-scode_tbl_otherkeys:
-                db      $00,$00,$00,$00,$00,$00,$00,$00 ;06
-                db      $00,$00,$1B,$09,$03,$08,$18,$0D ;07: SELECT is $18
-                db      $20,$0B,$12,$7F,$1D,$1E,$1F,$1C ;08
-                db      "*+/01234"                      ;09
-                db      "56789-,."                      ;0a
-
-;-------------------------------------
-vdp_bios:
-                db      $00,$80,$70,$81,$00,$82,$01,$84
-                db      $F5,$87,$00,$40
 
 ; BASIC has the rest of the ROM, up to $7FFF, and pieces in the padding above.
                 include "basic/main.asm"
