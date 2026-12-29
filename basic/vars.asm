@@ -170,10 +170,8 @@ vnk_types:      db      4,0,8,DEFTBL_STR,2
                 ; for code outside BASIC. Body: cxt, below.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    16
+MCL_PART        defl    2
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
     ELSE
 MCL_PART        defl    28
                 include "basic/mcl.asm"
@@ -186,28 +184,24 @@ chrgtr_ent:     jp      cxt                 ; $4666
 ; as the references do (evidence/progflow_probe.out: PTRGET comes first in LET, FOR, READ, SWAP, MID$). Its address stays
 ; good until the store: working out a value makes no variable, and an array it makes goes behind the others.
 
-; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
-dl_crunch:
-                call    curlin_direct
-                ld      hl,LINEBUF
-                ld      de,0                ; H.CRUN's line number
-                jp      tokenise
+; --- auto_num: the number of the next line, for AUTO --------------------------
+; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
+; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
+; `*`. Clobbers all.
+auto_num:
+                ld      de,(AUTLIN)
+                push    de
+                call    list_num
+                pop     bc
+                call    find_line_bc        ; CF set = that line exists
+                ld      a,' '
+                jr      nc,an_mark
+                ld      a,'*'
+an_mark:
+                ld      (AUTFLG),a
+                rst     $18
+                ret
 
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers A, HL.
-; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
-; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
-; array area's "no arrays" sentinel (docs/concepts/variables.md;
-; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
-
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    10
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    39
-                include "basic/mcl.asm"
-    ENDIF
 ; --- str_target_parse: ptr_named for a string target; any other is Type mismatch.
 str_target_parse:
                 call    ptr_named
@@ -225,21 +219,25 @@ con_marks:                                  ; $46E6: cxt
 sl_full:                                    ; a line does not fit (basic/linestore.asm; the links are right again before the error)
                 call    relink
                 jp      out_of_memory
-; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
-; the one under it). D = the device, HL = the text, which H.BINS gets as well.
-sav_tokens:
-                ld      e,$80
-                call    file_open0
-                push    hl
-                ld      bc,stk_back
-                push    bc
-                call    H_BINS
-                pop     bc                  ; unclaimed: the continuation is still stacked
-stk_back:
-                ei
-                pop     hl
+; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
+tap_ins:
+                call    tap_in
+                ld      (hl),a
+                inc     hl
+                djnz    tap_ins
                 ret
-; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
+
+; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
+; The bytes decide, as on the VG-8020: a 0 inside a REM ends the line there. BC and DE kept.
+ex_rem:
+                push    bc
+                xor     a
+                ld      b,a
+                ld      c,a
+                cpir
+                dec     hl
+                pop     bc
+                ret
 
                 ds      $46FF - $, $00
 ms_uhl_ent:                                 ; $46FF
@@ -264,21 +262,29 @@ trap_init:
 ; $4756, MS-BASIC's "a number 0..32767" (a disk ROM's OPEN ,LEN=)
 KEY_PART        defl    1
                 include "basic/key.asm"
-; exec_stmt's: a STOP or CTRL-STOP was pressed
-es_bl:
-                call    es_latch            ; basic/keytrap.asm
-                jp      es_next             ; no trap test at this boundary
+; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
+et_put:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                ret     z
+                jp      m,et_kw
+                cp      ' '
+                jr      c,et_word
+                ld      (de),a
+                inc     de
+                jr      et_put
+et_kw:
+                call    kw_text
+                jr      et_put
+et_word:
+                push    hl
+                ld      hl,et_words
+                call    et_find
+                call    et_put
+                pop     hl
+                jr      et_put
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    41
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    18
-                include "basic/mcl.asm"
-MCL_PART        defl    36
-                include "basic/mcl.asm"
-    ENDIF
                 ds      $4756 - $, $00
                 jp      ms_posint
 ; --- usr_fcerr: $475A, the published "Illegal function call" entry ----------------

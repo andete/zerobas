@@ -6,26 +6,20 @@
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    47
-                include "basic/mcl.asm"
 MCL_PART        defl    4
                 include "basic/mcl.asm"
 MCL_PART        defl    36
                 include "basic/mcl.asm"
-MCL_PART        defl    18
+MCL_PART        defl    46
                 include "basic/mcl.asm"
-MCL_PART        defl    22
+MCL_PART        defl    7
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-CIRCLE_PART     defl    5
-                include "basic/circle.asm"
-MCL_PART        defl    17
+MCL_PART        defl    50
                 include "basic/mcl.asm"
-MCL_PART        defl    44
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    6
+CIRCLE_PART     defl    10
                 include "basic/circle.asm"
+MCL_PART        defl    20
+                include "basic/mcl.asm"
     ENDIF
                 ds      $0F36 - $
