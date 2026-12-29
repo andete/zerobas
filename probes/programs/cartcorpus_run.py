@@ -19,7 +19,7 @@ game at the same moment, so the last screens are compared with all the other's.
 The collection is private: its place and the names in it stay out of the repository. A file that is only in iCloud is skipped, not fetched.
 CLEAN-ROOM: the cartridges are run as black boxes; nothing in them is decoded.
 """
-import argparse, json, os, shutil, signal, subprocess, sys, tempfile, time
+import argparse, hashlib, json, os, shutil, signal, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(ROOT, "probes", "lib")]
@@ -33,6 +33,12 @@ SETS = {"msx1": ("zerobas_MSX1_EU", "Philips_VG_8020"), "msx2": ("zerobas_MSX2_E
         "msx2p": ("zerobas_MSX2P_JP", "Panasonic_FS-A1WSX"), "msxtr": ("zerobas_MSXTR_JP", "Panasonic_FS-A1GT")}
 TIMES = list(range(9, 43, 3))
 SF_DATALESS = 0x40000000
+
+
+# Cartridges whose bank type is wrong in openMSX's own list: with these they run, with the listed one they do not.
+TYPES = {"cc5cd994b44366c0984e59316602b95c008eca03": "ASCII16", "dc26c994cc0914854fd747869bcaafb98d4e3063": "ASCII16",
+         "6d7da988b966a2928b6c37a2307dcbb4bcd92539": "KonamiSCC", "be7183464a0959bc70475571f16bac864723249a": "Konami",
+         "8d02421692cb8e7449eae060a8b54734078fc15c": "KonamiSCC", "d5fefdce2c3ab28e8a0e335f8421e39b0f62ce97": "KonamiSCC"}
 
 
 def complete(path):
@@ -55,7 +61,8 @@ def run_one(machine, image):
             "proc __space {} { keymatrixdown 8 1; after time 0.3 { keymatrixup 8 1 } }",
             "after time 20 __space", "after time 26 __space"]
             + [f"after time {t} __cap" for t in TIMES] + [f"after time {TIMES[-1] + 1} exit"]) + "\n")
-    cmd = [omsx_preflight.find_omsx(), "-machine", machine, "-cart", rom, "-command", "set renderer none; set sound_driver null",
+    kind = TYPES.get(hashlib.sha1(open(rom, "rb").read()).hexdigest())
+    cmd = [omsx_preflight.find_omsx(), "-machine", machine, "-cart", rom, *(["-romtype", kind] if kind else []), "-command", "set renderer none; set sound_driver null",
            "-script", tcl]
 
     def run():
