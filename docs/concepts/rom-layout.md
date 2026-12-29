@@ -17,7 +17,7 @@ On an MSX1 the BIOS and BASIC share one ROM of 32 KB in slot 0, and a disk drive
 ## The main ROM
 
 C-BIOS's own code comes first. BASIC goes from `$2B5C` (MSX1; a little higher on later machines) to `$7FFF`, and also fills three holes in C-BIOS's part.
-Its header `AB` is at `$4000`, as in every BASIC ROM. The source is one program: [cbios/src/main.asm](../../cbios/src/main.asm) includes [basic/main.asm](../../basic/main.asm).
+It has no `AB` header at `$4000`: that is for cartridges and disk ROMs. The source is one program: [cbios/src/main.asm](../../cbios/src/main.asm) includes [basic/main.asm](../../basic/main.asm).
 [Where BASIC sits](../basic-placement.md) has the sizes.
 
 ## Starting up

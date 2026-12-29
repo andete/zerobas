@@ -23,3 +23,13 @@
       and an E format (`^^^^`) still gives another text through `$3426`; no cartridge asks for it.
       Five of them write text in `SCREEN 2`: their routine on `H.CHPU` comes back behind `CHPUT`'s test of the screen mode, five bytes on,
       and `POSIT` must go through `CHPUT` for it, as `ESC Y`. Both are so now, and the five show the original's screens.
+      🔧 One cartridge clears with bit 7 of `NLONLY` set, which leaves all files open; `LOAD` and `RUN` with `,R` use the same bit. Built:
+      [nlonly_probe.out](../../evidence/nlonly_probe.out). Files now also close from the highest number down, as on the originals.
+      📏 Not a fault of ours: one game made for Japanese machines stops at `PRINT USING"@"` on the VG-8020 too; one leaves its interval trap
+      on at the game-over screen and stops on the original as well, only later; one adds numbers to the BIOS's letter shapes and goes over 255
+      with our own letters.
+      ❓ One game looks for the slot of the BASIC ROM by three bytes at `$4000`, which its own code names. It finds them in slot 0 of the
+      VG-8020, CF-3300, NMS 8250, HB-F700P and FS-A1GT; the FS-A1WSX was not settled. Ours has a word of our own there: `$4002` is where our
+      disk ROM starts BASIC again, so that word would have to move. Whether ours may carry the three bytes is Joost's decision.
+      Still open: one that leaves its `SCREEN 2` picture after 18 seconds where the original stays, one whose music routine goes wrong, and
+      the ones on later generations; then the whole set once more.

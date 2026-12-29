@@ -217,7 +217,7 @@ dos2-check-dos1: $(DOS2_ROM)
 # up to six disk interfaces, by way of two slot expanders
 dos2-check-eight: $(DOS2_ROM)
 	python3 probes/dos2/dos2eight.py --rom $(DOS2_ROM)
-dos2-check-second: machines
+dos2-check-second: machines disk/empty720.dsk
 	python3 probes/dos2/dos2second.py
 
 # --- disk-standalone-check: disk.rom builds from disk/ + the COMMITTED ABI include alone (C-BIOS step 2) ---
