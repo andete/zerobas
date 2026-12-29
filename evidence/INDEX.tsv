@@ -3899,8 +3899,8 @@ evidence/narrow_exp_fields.rows	5e1bce359b6b	evidence/before_error_files.py	Phil
 evidence/newarg_after.out	f0b3a7c3cadf				unknown	
 evidence/newarg_before.out	f0b3a7c3cadf				unknown	
 evidence/newer_entries.out	daf15c8de46e	evidence/newer_entries_probe.py			stated	file
-evidence/newsttcall_probe.out		evidence/newsttcall_probe.py	--record		stated	file
-evidence/newsttcall_probe.py					n/a	
+evidence/newsttcall_probe.out	922cdd442e26	evidence/newsttcall_probe.py	--record		stated	file
+evidence/newsttcall_probe.py	922cdd442e26				n/a	
 evidence/nextcost_counts.out	2c7e3d9e6e42				unknown	
 evidence/ngram13_probe.py	9696f2eb58a1				n/a	
 evidence/ngram_carve.out	2ea1fd3b0c5d				unknown	
@@ -4300,6 +4300,8 @@ evidence/romsize_report.md	29c455086e15				n/a
 evidence/rowrite.asm	c8fef5d8f938				n/a	
 evidence/runcells_probe.out	542fe306ecca	evidence/runcells_probe.py			stated	file
 evidence/runcells_probe.py	542fe306ecca				n/a	
+evidence/runclayout_probe.out		evidence/runclayout_probe.py	--record		stated	file
+evidence/runclayout_probe.py					n/a	
 evidence/runclose_run.out	4dbb6dfb6fed				unknown	
 evidence/runsq_triage.out	9cef66baa1e9	runsq_triage.py			inferred	cite:todo/done/D-TAPELOAD.md
 evidence/s10b_ship_measure.out	c6d03ec815a6	scratchpad/s10b_stopwatch.py			stated	file
@@ -4496,8 +4498,8 @@ evidence/stkedrv_after.out	7f5dbf5b91ed				unknown
 evidence/stkedrv_before.out	7f5dbf5b91ed	stkedrv_probe.py			inferred	cite:todo/done/D-STKEDRV.md
 evidence/stkerestart_probe.out	e7b5cebcc8c7	evidence/stkerestart_probe.py	--record		stated	file
 evidence/stkerestart_probe.py	e7b5cebcc8c7				n/a	
-evidence/stmtcall_probe.out		evidence/stmtcall_probe.py	--record		stated	file
-evidence/stmtcall_probe.py					n/a	
+evidence/stmtcall_probe.out	922cdd442e26	evidence/stmtcall_probe.py	--record		stated	file
+evidence/stmtcall_probe.py	922cdd442e26				n/a	
 evidence/stmtend_probe.out	4300032713d6	evidence/stmtend_probe.py		Philips_NMS_8250	stated	file
 evidence/stmtend_probe.py	4300032713d6				n/a	
 evidence/stmteq_after.out	dfa5dfb86430				unknown	

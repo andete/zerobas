@@ -1,3 +1,4 @@
-- [ ] **D-RUNCLAYOUT — Has BASIC laid out the files anew when H.RUNC is called for the first time?**
+- [x] **D-RUNCLAYOUT — Has BASIC laid out the files anew when H.RUNC is called for the first time?**
       🎚️ TIER 3 — edge case: a cartridge or disk ROM that lowers HIMEM in its INIT and reads the files' table at H.RUNC.
       🤖 **AUTONOMOUS** — On the NMS 8250 the table was right at that moment after a cartridge had lowered HIMEM; ours writes it only after H.RUNC (`boot_lay`, [basicrom.asm](../../basic/basicrom.asm)). It may also have been the machine's own disk ROM that wrote it. Measure with our own cartridge on originals without a drive: the published cells and the table, at INIT and at H.RUNC.
+      ✅ **CLOSED 2026-12-29**: on six originals BASIC does not lay the memory out again after the cartridges' INIT or after H.RUNC, also when HIMEM is lower. It takes the stack from STKTOP and the string space from MEMSIZ, wherever a cartridge put them ([runclayout_probe.out](../../evidence/runclayout_probe.out)). Ours did it all anew under HIMEM, over a cartridge's own layout; now it leaves it alone too.

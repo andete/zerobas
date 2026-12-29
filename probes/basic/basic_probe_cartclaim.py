@@ -9,9 +9,7 @@ them), both, or neither; and two exact amounts that put a file buffer on the sta
 and the sum of the 16 bytes at $8000 (the pattern, or the program itself). zerobas without a disk
 ROM is compared with the VG-8020, zerobas with one with the CF-3300.
 
-`CLEAR 200` comes first, because of one difference kept on purpose: with HIMEM lowered and no disk ROM, the VG-8020 lays out
-MEMSIZ and STKTOP under the old HIMEM until the next `CLEAR n` or `MAXFILES`, so its file buffers overlap the cartridge's RAM.
-zerobas lays them out under the new HIMEM at once.
+With HIMEM lowered, MEMSIZ stays where it was until the next `CLEAR n` or `MAXFILES`, on the originals and on ours alike.
 
 CLEAN-ROOM: typed BASIC in, the screen out; the bytes summed are the cartridge's pattern or the typed program. Exit 0 when
 every row agrees, 1 otherwise, 2 without a reading.
@@ -89,7 +87,7 @@ def cart(top, bot):
 
 
 def reading(machine, top, bot):
-    raw = omsx_repl.run_cases(machine, [("direct", ["NEW", "CLEAR 200", *PROG, "SCREEN 0", "RUN"])], batch=False, cart=cart(top, bot),
+    raw = omsx_repl.run_cases(machine, [("direct", ["NEW", *PROG, "SCREEN 0", "RUN"])], batch=False, cart=cart(top, bot),
                               boot=14.0, reset=("", "SCREEN 0"), step=3.0)[0]
     m = re.findall(r"\[([0-9A-F ]+)\]", (raw or "").replace("\n", ""))
     return m[-1].split() if m and len(m[-1].split()) == len(NAMES) else None

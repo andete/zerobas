@@ -190,9 +190,9 @@ MCL_PART        defl    16
 MCL_PART        defl    13
                 include "basic/mcl.asm"
     ENDIF
-; boot_lay -- the start-up from H.RUNC on. The memory is laid out again, for a disk ROM or a cartridge may have lowered HIMEM, and the
-; rest runs on a stack below what it now owns. The stack of before is where file buffers may come now, and clearing those would
-; change a return address, so the stack is in the line buffer meanwhile (probes/basic/basic_probe_cartclaim.py).
+; boot_lay -- the start-up from H.RUNC on. The memory is not laid out again, as on the references: a cartridge or a disk ROM that lowers
+; HIMEM lays out what is below it too, or leaves BASIC's files where they are. The stack goes under STKTOP and the string space under
+; MEMSIZ, wherever they are now. Evidence: evidence/runclayout_probe.out.
 ; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower. mem_layout (basic/main.asm) keeps BASIC below the disk ROM's cells
 ; when CLEAR raises HIMEM. Evidence: evidence/himem_probe.py@75c35e018.
 boot_lay:
@@ -201,8 +201,10 @@ boot_lay:
                 ; hook again, as on the references: a cartridge may put VARTAB elsewhere there. Evidence: evidence/cartrunc_probe.out.
                 call    brom_set
                 call    hrunc
-                ld      sp,BUF + 258
-                call    mem_boot
-                ld      sp,(SAVSTK)         ; 2 under STKTOP, for the zero word is there that ends the search for a frame
+                call    heap_reset
+                ld      hl,(STKTOP)
+                dec     hl
+                dec     hl
+                ld      sp,hl               ; 2 under STKTOP, for the zero word is there that ends the search for a frame
                 call    ctl_reset
                 jp      boot_main
