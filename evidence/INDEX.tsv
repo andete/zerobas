@@ -3347,8 +3347,8 @@ evidence/inkeycmp_measure.bas	84084f595fb3				n/a
 evidence/inkeycmp_measure.out	84084f595fb3				unknown	
 evidence/inpeof_probe.out	d5d8b7269d67				unknown	
 evidence/inplf_grid2.out	3383fb2a75e5				unknown	
-evidence/inplf_probe.out		evidence/inplf_probe.py	--record		stated	file
-evidence/inplf_probe.py					n/a	
+evidence/inplf_probe.out	86547aca7c1a	evidence/inplf_probe.py	--record		stated	file
+evidence/inplf_probe.py	86547aca7c1a				n/a	
 evidence/inpnum_run.out	0e9dcaa091d2				unknown	
 evidence/inpnum_run2.out	0e9dcaa091d2	evidence/val_probe.py			inferred	cite:basic/number.asm
 evidence/inpnum_run3.out	59a5a1d22dc6				unknown	
@@ -3430,8 +3430,8 @@ evidence/keyshift_wait.out	a173e3ec2060				unknown
 evidence/keystmt2_probe.out	a7f431bd5892	evidence/keystmt2_probe.py			stated	file
 evidence/keystmt2_probe.py	a7f431bd5892				n/a	
 evidence/keystr_recheck.out	dffc389154f1				unknown	
-evidence/keytrap_probe.out		evidence/keytrap_probe.py	--record		stated	file
-evidence/keytrap_probe.py					n/a	
+evidence/keytrap_probe.out	86547aca7c1a	evidence/keytrap_probe.py	--record		stated	file
+evidence/keytrap_probe.py	86547aca7c1a				n/a	
 evidence/keytrapref_vg2.out	368fc19db617				unknown	
 evidence/keytrapref_vg3.out	368fc19db617				unknown	
 evidence/keytrapref_vg4.out	368fc19db617				unknown	
@@ -3905,8 +3905,8 @@ evidence/open2_recheck.out	dffc389154f1				unknown
 evidence/open_buckets.json	c93edf74fac9				unknown	
 evidence/openbusy_knife.out	280c5db0d94c				unknown	
 evidence/openbusy_kwsweep.out	280c5db0d94c				unknown	
-evidence/openfile_probe.out		evidence/openfile_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT		stated	file
-evidence/openfile_probe.py					n/a	
+evidence/openfile_probe.out	86547aca7c1a	evidence/openfile_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT		stated	file
+evidence/openfile_probe.py	86547aca7c1a				n/a	
 evidence/opengrp2_probe.out	2a7dde020b48				unknown	
 evidence/opengrp3_probe.out	2a7dde020b48				unknown	
 evidence/opengrp4_probe.out	2a7dde020b48				unknown	
