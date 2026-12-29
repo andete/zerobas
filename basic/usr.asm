@@ -28,16 +28,61 @@
 ; language reference; tokens from Table 2.20; USRTAB from C-BIOS sysvars. No
 ; disassembly.
 
-                include "basic/onerror.asm"
+for_type:                                   ; A = the loop variable's type, from its entry
+                ld      hl,(TEMP)
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      a,(hl)
+                ret
+
+; --- ex_return: RETURN [<line>] -----------------------------------------------
+; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
+; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
+; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
+ex_return:
+                call    H_RETU
+                push    hl
+                ld      hl,(SAVSTK)
+                ld      de,FOR_FRAME
+ret_walk:
+                ld      a,(hl)
+                cp      FOR_TOKEN
+                jr      nz,ret_found
+                add     hl,de
+                jr      ret_walk
+ret_found:
+                ld      (SAVSTK),hl
+                sub     GOSUB_TOKEN
+                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
+                jp      nz,raise_error
+                pop     bc                  ; BC = RETURN's own text
+                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
+                inc     sp
+                pop     hl                  ; the trap's entry, or 0
+                ld      a,h
+                or      l
+                call    nz,trap_return_check
+                pop     de                  ; DE = the line
+                pop     hl                  ; where to go on
+                ld      (SAVSTK),sp
+                push    hl
+                ld      h,b
+                ld      l,c
+                dec     hl
+                rst     $10                 ; Z iff the statement ends here
+                jp      nz,ex_goto
+                ld      (CURLIN),de
+                pop     hl
+                jp      go_stmt
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    46
+MCL_PART        defl    8
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    23
-                include "basic/mcl.asm"
-MCL_PART        defl    26
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    11
+                include "basic/circle.asm"
     ENDIF
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------
 ; out: A = index (0 if none present); HL advanced past a digit token if taken.

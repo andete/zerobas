@@ -6,55 +6,22 @@
 ; stores ERR), brk_release (waits for Ctrl-STOP to be released), scr_mode (the
 ; MSX1's SCREEN and WIDTH).
 
-; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
-; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
-; expr.asm, right after var_name_key; ev_f reaches that only for a plain
-; letter, never a function token, so a '(' after a plain name is a subscript).
-; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
-; FACTYP and FAC or DE like var_load_fac's value-field read.
-; An error in a subscript or in the resolve raises and does not return here.
-ev_f_arr:
-                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
+; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
+; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
+; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
+str_temp_alloc:
+                call    str_room
+str_push:
+                ld      hl,(TEMPPT)
+                ld      bc,-(TEMPBASE-2)
+                add     hl,bc
+                ld      hl,(TEMPPT)
+                jp      c,err_formula
                 push    hl
-                ex      de,hl               ; HL = elem addr = the value field (DE dead)
-                ld      a,(FACTYP)
-                call    vlf_value           ; var_load_fac's value-field read:
-                pop     hl                  ; FACTYP, then DE = int16 or FAC
-                ret
-
-; =============================================================================
-; String arrays (docs/spec-basic-arrays-slice3-strings.md).
-; A string element is a 3-byte descriptor, stored like a string variable's. What is
-; here is the glue at the two dispatch sites, reached from page-1 call sites through a
-; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
-; ev_f_svar), both built on ary_op0_vt.
-; =============================================================================
-
-; --- PDL(n) / PAD(n): analog input devices ------------------------------
-; Evidence: docs/spec-basic-input-devices.md §9.
-; Thin wrappers over C-BIOS's GTPDL ($00DE) / GTPAD ($00DB), which keep no register.
-fn_pdl:                                     ; PDL(n): 0..255 paddle dial position
-                ld      b,13                ; 1..12
-                call    fn_max
-                or      a
-                jp      z,err_illegal
-                call    GTPDL
-                jp      ev_ret_e
-
-; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
-; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
-; Evidence: evidence/cstables.out.
-cas_sel:
-                push    hl
-                ld      hl,CS240_LOW
-                or      a
-                jr      nz,css_cp
-                ld      hl,CS120_LOW
-css_cp:
-                ld      de,ACT_LOW
-                ld      bc,5
-                ldir
+                call    sst_put
+                ld      (TEMPPT),hl
                 pop     hl
+                ld      (STRPTR),hl
                 ret
 
 ; --- cxt: CHRGTR for code outside BASIC, docs/bios/CHRGTR.md. A number in the text is read as a whole, as on the originals: CONSAV := the
@@ -119,49 +86,14 @@ cxt_con:
                 or      a
                 ret
 
-; ms_posint -- MS-BASIC's $4756, the number at HL as 0..32767: DE = it, HL past it. A disk ROM's OPEN ,LEN= calls it.
-; Negative: Illegal function call.
-ms_posint:
-                call    eval_int16_checked
-de_posint:                                  ; DE negative: Illegal function call
-                bit     7,d
-                ret     z
-                jp      err_illegal
-
-pch_filo:
-                push    hl
-                push    de
-                push    bc
-                push    af                  ; the byte, in the high half
-                call    H_FILO
-                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
-                pop     bc                  ; the four words are still stacked
-                pop     de
-                pop     hl
-                ret
-
-; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both, and BC. PRMDRV, where the chain of FN calls begins, never changes.
-; The files' table goes with them, FILTAB = MEMSIZ + 2; file_tab fills it, once the stack is not where it comes.
-mem_set:
-                push    hl
-                ld      hl,PRMSTK
-                ld      (PRMDRV),hl
-                ld      h,d
-                ld      l,e
-                ld      (MEMSIZ),hl
-                inc     hl
-                inc     hl
-                ld      (FILTAB),hl
-                pop     hl
-                ld      (STKTOP),hl
-                ret
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    23
-                include "basic/mcl.asm"
+SCREEN_PART     defl    2
+                include "basic/screenmsx1.asm"
     ELSE
-MCL_PART        defl    4
+SCREEN_PART     defl    6
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    26
                 include "basic/mcl.asm"
     ENDIF
 ; brk_release -- return once Ctrl-STOP is up, the whole hold consumed: BREAKX marks the

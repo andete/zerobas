@@ -109,33 +109,44 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
-; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
-; Evidence: tools/pin_plan.py.
-eval_addr:
-                call    eval_any            ; a string is refused after H.FRQI, as on the references
+; lh_jphl -- the loaded code of a BLOAD ,R (basic/tapefile.asm), with the registers it gets on every generation.
+; Evidence: evidence/tapestart_probe.out.
+lh_jphl:
+                ld      bc,0
+                ld      de,7
+                ld      a,b
+                add     a,b                 ; F = $40
+                jp      (hl)
+; --- newstt ($4601): the next statement, for code outside BASIC -------------------
+; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement (its ':' or the line's end), `jp $4601`
+; (measured on the VG-8020). The address and contract are the MSX2 Technical Handbook's (ch.2); the code is our own.
+; Such code may have loaded a program first (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253). Then the statement
+; runs, and what follows it in memory, a typed line's too.
+; Evidence: evidence/AE_fbsavstk_vg.out.
+newstt_go:
                 push    hl
-                call    fac_to_int_addr
+                ld      hl,(ARYTAB)
+                ld      de,(VARTAB)
+                rst     $20
+                call    c,relink            ; one that left that out: the variables still begin inside its text
                 pop     hl
-                ret
+                jp      exec_stmt
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    13
+MCL_PART        defl    11
                 include "basic/mcl.asm"
-MCL_PART        defl    3
+MCL_PART        defl    31
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    5
-                include "basic/circle.asm"
-MCL_PART        defl    29
+MCL_PART        defl    15
                 include "basic/mcl.asm"
-SCREEN_PART     defl    6
-                include "basic/screenmsx1.asm"
-CIRCLE_PART     defl    6
-                include "basic/circle.asm"
-MCL_PART        defl    12
+MCL_PART        defl    46
                 include "basic/mcl.asm"
+MCL_PART        defl    7
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    1
+                include "basic/circle.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies

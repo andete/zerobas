@@ -407,6 +407,25 @@ ext_eof2:                                   ; its next byte is read and given ba
                 ld      d,a
                 ld      e,a
                 jp      zf_int              ; DAC = 0 or -1
+                ds      $7D17 - $, $00
+; boot_lay -- the start-up from H.RUNC on, at the fixed address $7D17: a disk ROM jumps there from its H.RUNC when it has laid out its memory. The memory is not laid out again, as on the references: a cartridge or a disk ROM that lowers
+; HIMEM lays out what is below it too, or leaves BASIC's files where they are. The stack goes under STKTOP and the string space under
+; MEMSIZ, wherever they are now. Evidence: evidence/runclayout_probe.out.
+; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower. mem_layout (basic/main.asm) keeps BASIC below the disk ROM's cells
+; when CLEAR raises HIMEM. Evidence: evidence/himem_probe.py@75c35e018.
+boot_lay:
+                call    boot_prog           ; once more, as an INIT may have raised BOTTOM
+                ; The cold start's H.RUNC, after the scan. A cartridge's program is in place by then, and running it does not call the
+                ; hook again, as on the references: a cartridge may put VARTAB elsewhere there. Evidence: evidence/cartrunc_probe.out.
+                call    brom_set
+                call    hrunc
+                call    heap_reset
+                ld      hl,(STKTOP)
+                dec     hl
+                dec     hl
+                ld      sp,hl               ; 2 under STKTOP, for the zero word is there that ends the search for a frame
+                call    ctl_reset
+                jp      boot_main
                 ds      $7D2F - $, $00
     IF DEFINED MSX2_BASIC
                 dw      startup_screen      ; $7D2F

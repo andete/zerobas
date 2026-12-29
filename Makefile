@@ -3102,6 +3102,7 @@ cartentry-acceptance: machines
 	python3 evidence/runclayout_probe.py --check
 	python3 evidence/cartrunc_probe.py --check
 	python3 evidence/handoverline_probe.py --check
+	python3 evidence/startentry_probe.py --check
 	python3 evidence/nlonly_probe.py --check
 	python3 evidence/closeorder_probe.py --check
 	python3 evidence/lsetown_probe.py --check

@@ -152,6 +152,7 @@ PINS = [
     Pin(0x39AE, 2, "dw", "basicint_73e5", "the same table, PLAY's word, which cartridges fetch: dw basicint_73e5"),
     Pin(0x39C0, 2, "dw", "ex_call", "the same table, CALL's word, which a disk game fetches: dw ex_call"),
     Pin(0x73E5, 3, "jp", "ex_play", "D-AVTAK PLAY body: jp basicint_play (run PLAY, return)"),
+    Pin(0x7D17, 3, "call", "boot_prog", "the start-up from H.RUNC on (boot_lay): evidence/startentry_probe.out"),
     # $7D2F: the word MSX1 disk ROMs CALSLT from H.RUNC -- the start-up screen; EU:
     # INITXT $006C (basic/program.asm, skipped as the operand of a `ld de,nn`)
     Pin(0x7D2F, 2, bytes.fromhex("6C00"), None, "D-NMSHOST start-up screen word: dw INITXT (EU locale)"),

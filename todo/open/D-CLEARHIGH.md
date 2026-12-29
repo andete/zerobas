@@ -4,3 +4,4 @@
       A game that compiles itself with BASIC-kun needs the memory and stops with "Out of memory"; it never touches the disk again.
       A second game, seen as a cartridge with a disk ROM in it, does the same `CLEAR` and copies code to `$E290`-`$E77D`; our stack is there, so our machine starts again, on every generation.
       Proposal: give the memory as the originals do, and let our disk ROM refuse every disk statement with an error while `HIMEM` is above `$E595`. Then the game runs and the disk stays safe. Costs a few bytes in the disk ROM, saves some in BASIC.
+      Our limit works for every disk ROM that is there, also for a homemade one in a cartridge that keeps no FAT at that place: `CLEAR 200,&HEF40` gives such a program 2.4 KB less than on the NMS 8250.
