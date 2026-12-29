@@ -129,6 +129,7 @@ PINS = [
     # $7323 is a body, checked by its address-free head (
     # PTRFIL $F864, TTYPOS $F661 are fixed cells).
     Pin(0x4253, 3, "jp", "relink", "D-IFACEVALID relink: jp relink"),
+    Pin(0x42B2, 3, "call", "tokenise", "the tokeniser, for a disk ROM that loads a text file"),
     Pin(0x6B24, 3, "jp", "ms_close_a", "D-IFACEVALID close file A: jp ms_close_a"),
     Pin(0x6B9C, 1, bytes.fromhex("AF"), None, "an extension has loaded a program in tokens: file 0 is read on"),
     Pin(0x6C1C, 3, "jp", "ms_clsall", "D-IFACEVALID close-all (every file written and closed, PTRFIL := 0, HL kept): jp ms_clsall"),

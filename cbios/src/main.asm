@@ -1379,9 +1379,15 @@ init_ram:
 
 ; Initialize the hook area with $C9 (RET). $F300-$F37F stay: a disk ROM keeps
 ; a mark there over a restart.
+        IF VDP = TMS99X8
+                inc     hl              ; HL = H_KEYI
+                ld      (hl),$C9
+                inc     de
+        ELSE
                 ld      hl,H_KEYI
                 ld      (hl),$C9
                 ld      de,H_KEYI+1
+        ENDIF
                 ld      bc,$FFD8 - H_KEYI
                 ldir
 
@@ -1433,17 +1439,21 @@ init_ram:
 
         IF VDP = TMS99X8
                 include "init_cells.asm"        ; just fits in front of $0F36
-        ELSE
-; Reads a byte of the slot in C, for chk_subpos.
-rd_subpos:
-                ld      a,c
-                push    bc
-                push    hl
-                call    rdslt
-                pop     hl
-                pop     bc
-                ret
         ENDIF
+
+;--------------------------------
+; $0020 DCOMPR
+; Function : Compared HL to DE
+; Output   : flags influenced like CP instruction
+;            A = H - D, or L - E if H = D
+; Registers: A
+dcompr:
+                ld      a,h
+                sub     d
+                ret     nz
+                ld      a,l
+                sub     e
+                ret
 
 ;--------------------------------
 ; $0F36
@@ -1603,6 +1613,15 @@ chk_subpos_notfound:
                 or      a
                 ret
 
+rd_subpos:
+                ld      a,c
+                push    bc
+                push    hl
+                call    rdslt
+                pop     hl
+                pop     bc
+                ret
+
         ENDIF
 
 ;------------------------
@@ -1702,19 +1721,6 @@ curs2hl_mult_skip:
 ; Remark   : On a mismatch it is a Syntax error.
 ; The body is BASIC's (basic/).
 
-;--------------------------------
-; $0020 DCOMPR
-; Function : Compared HL to DE
-; Output   : flags influenced like CP instruction
-;            A = H - D, or L - E if H = D
-; Registers: A
-dcompr:
-                ld      a,h
-                sub     d
-                ret     nz
-                ld      a,l
-                sub     e
-                ret
 
 ;--------------------------------
 ; $0028 GETYPR

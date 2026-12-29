@@ -99,86 +99,25 @@ parse_lineno:
                 include "basic/linerefs.asm"
 
                 include "basic/read.asm"
-; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
-; from Ctrl-C and Ctrl-STOP.
-inp_question:
-                call    inp_qinlin          ; basic/basicrom.asm
-                push    hl
-                rst     $10
-                or      a
-                pop     hl
+; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
+; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
+; are Syntax errors (measured) because the cursor is left on the argument and
+; exec_stmt's no-entry path rejects it.
+ex_tron:
+                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
+                jr      tr_set
+ex_troff:
+                xor     a
+tr_set:
+                ld      (TRACEFLAG),a
                 ret
-
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
-
-; --- ex_on: ON <expr> GOTO/GOSUB <line>[,<line>...] -------------------------
-; Evaluates expr (1-based index N). Finds the Nth branch target in the
-; comma-separated $0E list and branches (GOTO) or calls (GOSUB) to it.
-; N=0 or N > count of targets falls through to the next statement.
-; Source: public MSX-BASIC language reference (ON...GOTO/GOSUB semantics).
-ex_on:
-                cp      ERROR_TOKEN         ; ON ERROR GOTO / GOTO 0
-                jp      z,ex_on_error       ; (not an <expr> ON...GOTO/GOSUB list)
-                call    ms_ongotp
-                jp      c,ex_on_expr
-                ld      a,b                 ; B = how many lines its list may have, C = where in TRPTBL the first goes
-                add     a,a
-                add     a,b
-                add     a,low (ZTRAP+1)
-                ld      b,c
-                ld      c,a
-; ON KEY / STRIG / STOP / SPRITE / INTERVAL GOSUB: each line goes into its event's entry of TRPTBL, and an empty place
-; in the list clears one.
-; Evidence: docs/spec-traps-t3-key.md, docs/spec-traps-t2-strig.md.
-                rst     $10
-                rst     $08
-                db      GOSUB_TOKEN
-one_lp:
-                dec     hl
-                rst     $10
-                push    bc
-                ld      de,0
-                call    is_lref
-                jr      nz,one_put
-                call    lref_bc
-                push    hl
-                call    goto_find
-                ex      de,hl
-                pop     hl
-one_put:
-                pop     bc
-                push    hl
-                ld      h,high ZTRAP
-                ld      l,c
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                inc     hl
-                inc     hl
-                ld      c,l
-                pop     hl
-                call    skip_comma
-                ret     nz
-                djnz    one_lp
-                jp      err_syntax          ; one line too many
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    25
-                include "basic/mcl.asm"
-MCL_PART        defl    9
+MCL_PART        defl    17
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    2
+MCL_PART        defl    51
                 include "basic/mcl.asm"
     ENDIF
 ; var_name_key's first instructions, for the room behind the pin
@@ -250,15 +189,17 @@ vnk_types:      db      4,0,8,DEFTBL_STR,2
 
                 ; CHRGTR ($4666), MS-BASIC's published text walker (MSX2 Technical Handbook, ch.2),
                 ; for code outside BASIC. Body: basic/files.asm.
-lg_eqv:         xor     e
-                cpl                         ; EQV = NOT (a XOR b)
+; --- eval_any: eval for a caller that takes either type ---------------------
+; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
+eval_any:
+                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    15
+MCL_PART        defl    36
                 include "basic/mcl.asm"
-MCL_PART        defl    23
+MCL_PART        defl    41
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    28
@@ -272,38 +213,38 @@ chrgtr_ent:     jp      chrgtr              ; $4666
 ; as the references do (evidence/progflow_probe.out: PTRGET comes first in LET, FOR, READ, SWAP, MID$). Its address stays
 ; good until the store: working out a value makes no variable, and an array it makes goes behind the others.
 
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers everything.
-; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
-new_prog:
-                call    new_prog_quiet
-                call    hrunc
-                jp      clear_vars
+dskf_hook:
+                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      err_illegal          ; no disk ROM -> Illegal function call
+                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
+                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
 
-; --- ex_restore: RESTORE [<line>] --------------------------------------------
-; Set the DATA position to the program start, or to a given line. The optional
-; line arrives as the $0E line-number reference (branch_lineno tokenises it).
-ex_restore:
-                jr      z,ers_bare
-                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
-                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
-                call    z,lref_bc           ; BC = the line
-                push    hl                  ; keep the exec cursor
-                call    goto_find
-                jr      restore_done
-ers_bare:
-                push    hl
-                ld      hl,(TXTTAB)          ; HL = the program start
-restore_done:
-                dec     hl                  ; the zero in front of the line: READ searches from there
-                ld      (DATPTR),hl
-                pop     hl
-                ret
-
-ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
-                call    ms_get
-                ld      (PTRFIL),hl
-                ret
+ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
+                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
+                                            ; 256..: ERR 5); E = N.
+                                            ; ON 0 is a valid no-branch (falls through).
+                ld      a,(hl)
+                ld      d,a
+                cp      GOTO_TOKEN
+                jr      z,eon_list
+                cp      GOSUB_TOKEN
+                jp      nz,err_syntax
+; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
+; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
+eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
+                dec     e
+                jr      z,eon_jump
+                rst     $10
+                call    is_lref
+                ret     nz
+                call    lref_bc
+                call    skip_comma
+                ret     nz
+                dec     hl
+                jr      eon_list
+eon_jump:
+                ld      a,d
+                jp      es_word
 
 ; --- str_target_parse: ptr_named for a string target; any other is Type mismatch.
 str_target_parse:
@@ -342,40 +283,38 @@ trap_init:
 ; $4756, MS-BASIC's "a number 0..32767" (a disk ROM's OPEN ,LEN=)
 KEY_PART        defl    1
                 include "basic/key.asm"
-; --- ex_dim: DIM statement. HL enters on the DIM token. ---------------------
-; For each comma-separated NAME[(b0[,b1...])]: parse the name (a `$` string name
-; is live: docs/spec-basic-arrays-slice3-strings.md §5.2), then the bound
-; list via ary_parse_call (a DIM bound list has the same shape as a subscript
-; list), which also makes the array. Loops on ','.
-; An item with no `(` is accepted and ignored: it creates nothing, so
-; `DIM A:DIM A(2)` reports no Redimensioned array (as both references;
-; docs/spec-basic-dimbare.md). Only
-; the missing bound list is tolerated: `DIM A,`, a bare `DIM`, `DIM 1` and
-; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
-;
-ex_dim:
-                call    req_letter          ; a name, or Syntax error
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type
-                jr      nz,ed_next          ; no bound list: nothing is made
-                ld      a,(FACTYP)
-                ld      d,a
-                ld      e,$EF               ; op = DIM, the value DIMFLG has on the references
-                push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
-                call    ary_parse_call
-                pop     de
-ed_next:                                    ; also behind a name with no bound list
-                call    skip_comma
-                jr      z,ex_dim
+ev_f_paren:
+                rst     $08
+                db      '('
+ev_f_inner:                                 ; behind the `(`
+                call    ev_logic            ; DE = inner value (full expression)
+                rst     $08                 ; the `)` must follow
+                db      ')'
                 ret
 
-; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
-ni_take:
-                push    hl
-                push    bc
-                call    arl_getbyte
-                pop     bc
+; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
+; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
+; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
+; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
+; continues the line.
+ex_def:
+                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
+                jp      z,ex_deffn
+                rst     $08                 ; DEF USR -> machine-code vector
+                db      USR_TOKEN
+                call    usr_index           ; A = vector index 0..9 (HL advanced)
+                push    af
+                dec     hl
+                rst     $10
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_addr           ; POKE's address reader: Overflow outside
+                                            ; -32768..65535, raised before the store
+                pop     af                  ; A = index
+                push    hl                  ; guard cursor across the store
+                call    usr_setslot         ; USRTAB[index] = DE
                 pop     hl
-                ret
+                ret                         ; continue the line
 
                 ds      $4756 - $, $00
                 jp      ms_posint

@@ -42,18 +42,27 @@ inp_brk:
                 ret     nz
                 jp      isc_brk
 
+; ev_hook: H.EVAL, for an operand that is neither a number nor a variable: A = its first byte, HL on it. An extension that takes it drops
+; the word under the hook and returns as one for H.ATTR does.
+ev_hook:
+                ld      bc,evh_done
+                push    bc
+                call    H_EVAL
+                pop     bc
+                ret
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    7
+CIRCLE_PART     defl    11
                 include "basic/circle.asm"
+MCL_PART        defl    11
+                include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    52
+MCL_PART        defl    16
                 include "basic/mcl.asm"
-MCL_PART        defl    47
+MCL_PART        defl    24
                 include "basic/mcl.asm"
-MCL_PART        defl    45
-                include "basic/mcl.asm"
-MCL_PART        defl    33
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------
@@ -95,8 +104,7 @@ zb_error:
                 jp      raise_error
 ; $5439: the value in DAC, of type VALTYP; out: HL = it as an address. Errors as FRMQNT's. The MSX2's sub-ROM calls it.
 ; Evidence: evidence/mainentry_probe.out (the same on MSX1).
-lg_imp:         cpl
-                or      e                   ; IMP = (NOT a) OR b
+lg_and:         and     e
                 ret
 
                 ds      $5439 - $, $00

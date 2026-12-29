@@ -31,7 +31,7 @@ def tokenise(m, text):
     """The stored form of `text`, with its end byte (a line ends with that and a link of 0)."""
     m.poke(SRC, text.encode("ascii") + b"\x00")
     cpu = m.call("tk_state0", hl=SRC, de=TOK)
-    return bytes(m.mem[TOK:cpu.de - 2])
+    return bytes(m.mem[TOK:cpu.de - 1])
 
 
 def listed(m, body):

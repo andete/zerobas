@@ -2445,7 +2445,7 @@ evidence/cassayprog_probe.out	6a78195dfa62				unknown
 evidence/castrace_lead.py	fbeed94545fe				n/a	
 evidence/castype_after.out	734d39f39c71				unknown	
 evidence/caswbrk_diag4.out	c6b706b4bc5a				unknown	
-evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/expr.asm
+evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/files.asm
 evidence/caswbrk_knives.py	c6b706b4bc5a				n/a	
 evidence/catalias_design.md	51c771cb7160				n/a	
 evidence/catalias_probe.py	161963cd0440				n/a	
@@ -2602,6 +2602,8 @@ evidence/coshalfpi_measure.out	d8a9dacdc00d				unknown
 evidence/country_probe.out	416276446016	evidence/country_probe.py	Philips_VG_8020 Canon_V-20_JP Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/country_probe.py	416276446016				n/a	
 evidence/crossreg_probe.py	0b93cb4babc4				n/a	
+evidence/crunchentry_probe.out		evidence/crunchentry_probe.py	--record		stated	file
+evidence/crunchentry_probe.py					n/a	
 evidence/crunchflow_probe.out	4e4ff8e50587	evidence/crunchflow_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/crunchflow_probe.py	4e4ff8e50587				n/a	
 evidence/csavetail_probe.out	ca76bbeb83af				unknown	
@@ -3443,8 +3445,8 @@ evidence/keyrepaint_measure.bas	84084f595fb3				n/a
 evidence/keyshift_probe.py	b2b5ad38cfd1				n/a	
 evidence/keyshift_run.out	b2b5ad38cfd1				unknown	
 evidence/keyshift_wait.out	a173e3ec2060				unknown	
-evidence/keystates_probe.out		evidence/keystates_probe.py	--record		stated	file
-evidence/keystates_probe.py					n/a	
+evidence/keystates_probe.out	078477951f1a	evidence/keystates_probe.py	--record		stated	file
+evidence/keystates_probe.py	078477951f1a				n/a	
 evidence/keystmt2_probe.out	a7f431bd5892	evidence/keystmt2_probe.py			stated	file
 evidence/keystmt2_probe.py	a7f431bd5892				n/a	
 evidence/keystr_recheck.out	dffc389154f1				unknown	
@@ -4499,7 +4501,7 @@ evidence/strscrbuf_fremem.out	870a60049367				unknown
 evidence/strscrbuf_knife.out	870a60049367	evidence/strscrbuf_knife.py			inferred	name
 evidence/strscrbuf_knife.py	870a60049367				n/a	
 evidence/strspace_probe.py	6b4059f6800d				n/a	
-evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/expr.asm
+evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/files.asm
 evidence/strtemp_p2.out	92ad8fb07878				unknown	
 evidence/strtemp_pol.out	9caa9383ed81				unknown	
 evidence/strtemp_probe.py	e4dc715e3796				n/a	

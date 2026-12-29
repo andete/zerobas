@@ -19,7 +19,7 @@ into a scratch RAM address, `call("tk_state0", hl=SRC, de=DST)` (`tokenise` behi
 token bytes back out of RAM.
 
 THE END: `tokenise` closes the line with three zeros, the end byte and a link of 0,
-and leaves DE behind them, so the body including its own 0x00 is `mem[DST : cpu.de - 2]`.
+and leaves DE on the last of them, so the body including its own 0x00 is `mem[DST : cpu.de - 1]`.
 Checked against tools/make_test_dsk.py's prog_bas_body() for `POKE &HD002,123`. Do NOT scan for a 0x00
 terminator instead: interior token streams legitimately contain 0x00 operand
 bytes (e.g. a HEX_TOKEN's zero high byte), which a scan would truncate.
@@ -78,7 +78,7 @@ class Tokeniser:
         # visible rather than masquerading as an early terminator.
         m.mem[DST_ADDR:DST_ADDR + 256] = b"\xEE" * 256
         m.call("tk_state0", hl=SRC_ADDR, de=DST_ADDR)
-        body = bytes(m.mem[DST_ADDR:m.cpu.de - 2])
+        body = bytes(m.mem[DST_ADDR:m.cpu.de - 1])
         assert body and body[-1] == 0x00, (
             f"tokenise({body_text!r}) did not end in 0x00: {body.hex()}")
         return body

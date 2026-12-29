@@ -273,10 +273,10 @@ class Machine:
         self.poke_w(0xF69B, top)
 
     def store_line(self, number, tokens=None):
-        """Store a line as the prompt does: `tokens`, or without them what tokenise just left in TOKBUF (DE behind it)."""
+        """Store a line as the prompt does: `tokens`, or without them what tokenise just left in TOKBUF (DE = its last zero)."""
         if tokens is not None:
             self.poke(self.sym["TOKBUF"], bytes(tokens) + b"\x00\x00\x00")
-            self.cpu.de = self.sym["TOKBUF"] + len(tokens) + 3
+            self.cpu.de = self.sym["TOKBUF"] + len(tokens) + 2
         self.call("store_line", bc=number, de=self.cpu.de)
 
     def poke_w(self, a, v):

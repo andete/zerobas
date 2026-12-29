@@ -3078,6 +3078,7 @@ speedrest-acceptance: machines
 cartentry-acceptance: machines
 	python3 evidence/cartentry_probe.py --check
 	python3 evidence/cartentry2_probe.py --check
+	python3 evidence/crunchentry_probe.py --check
 	python3 evidence/arrbracket_probe.py --check
 	python3 evidence/initcells_probe.py --check
 	python3 evidence/cartrunc_probe.py --check
