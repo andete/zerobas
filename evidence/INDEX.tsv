@@ -4321,8 +4321,8 @@ evidence/saveerr_probe.py	9796fb30d298				n/a
 evidence/savefull_run.out	a10d2fbecfd3				unknown	
 evidence/savetrap_after.out	8ab05e190210				unknown	
 evidence/savetrap_run.out	8ab05e190210				unknown	
-evidence/savstk_probe.out		evidence/savstk_probe.py	--record		stated	file
-evidence/savstk_probe.py					n/a	
+evidence/savstk_probe.out	896b8d178175	evidence/savstk_probe.py	--record		stated	file
+evidence/savstk_probe.py	896b8d178175				n/a	
 evidence/sc10scan_probe.out	33b78f7d9070	evidence/sc10scan_probe.py			stated	file
 evidence/scankskip_probe.out	863130603116	evidence/scankskip_probe.py		Philips_VG_8020	stated	file
 evidence/scr3sweep_run.out	6fcdeb78bb56				unknown	

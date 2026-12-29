@@ -577,7 +577,9 @@ $(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD) $(MAIN_ROM)
 	@touch $@
 machines: $(BUILD)/machines.stamp
 $(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(DOS2_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp tools/install_machines.py \
-                         tools/openmsx_paths.py $(wildcard cbios/configs/openMSX/*.xml cbios/configs/openMSX/extensions/*.xml)
+                         tools/check_isr_page0.py tools/openmsx_paths.py $(wildcard cbios/configs/openMSX/*.xml cbios/configs/openMSX/extensions/*.xml)
+	python3 tools/check_isr_page0.py
+	python3 tools/check_isr_page0.py --selftest
 	python3 tools/install_machines.py
 	@touch $@
 
