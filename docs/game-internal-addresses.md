@@ -46,6 +46,7 @@ work-area cells in, the same out) and given its own entry at that address
 | MSX-FAN Fandom Library 1, 2, 3 | $6B9C, $6C1C, $4253, $6AFA, $4AFF | BASIC ROM | a CALL statement and a device of the cartridge's own, which load programs in tokens |
 | Buzz Off, Shark Hunter | $0D12 | BIOS | the reference's keyboard scan |
 | Color Tochika, Color Midway, Gokiburi Daisakusen (cartridges, one maker) | $39AE | BASIC ROM | the word for `PLAY` in the reference's table of statement addresses ($392E and up). The game fetches it and jumps there with HL at its string. zerobas has its own table at the same place, a word for each token $81 to $D8 |
+| Double Rainbow (cartridge) | $39AE | BASIC ROM | the same word, called through `CALBAS`. That puts the BASIC ROM in $4000-$7FFF only for an address in that range, so the words for `PLAY` and `CALL` are always addresses there |
 | A disk game of 2017, on MSX2 | $39C0 | BASIC ROM | the word for `CALL` in the same table. The game calls that address through `CALBAS`, with HL at the text of a statement of its own |
 | The same game | $268C, $2F5C, $2F8A | BASIC ROM | the math pack's `DECSUB` (`DAC` minus `ARG`), `XDCOMP` (`DAC` against `ARG`: A = $FF, 0 or 1) and `FRCINT` (`DAC` to an integer): [dblentry_probe.out](../evidence/dblentry_probe.out), [frcint_probe.out](../evidence/frcint_probe.out) |
 | The same game | $6EC6 | BASIC ROM | the `BLOAD` statement, HL at its text in the line buffer. It comes back to its caller, and so does `BSAVE` ($6E92): [bloadcall_probe.out](../evidence/bloadcall_probe.out) |

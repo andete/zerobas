@@ -100,7 +100,6 @@ main basic/drawentry.asm unused repl_file
 main basic/expr.asm unused basicint_4d86
 main basic/expr.asm unused basicint_4ef8
 main basic/expr.asm unused frmevl_ent
-main basic/field.asm unused basicint_73e5
 main basic/field.asm unused binl_run
 main basic/field.asm unused gp_raise
 main basic/field.asm unused ms_crdo

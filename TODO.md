@@ -119,8 +119,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (453)
+## Done (454)
 
+- [x] **D-PLAYWORD — A cartridge calls the word of `PLAY` in the statement table through `CALBAS`; ours was in page 0** -> [D-PLAYWORD](todo/done/D-PLAYWORD.md) <!-- item:done/D-PLAYWORD -->
 - [x] **D-LINE593C — 35 Arabic cartridges call `$593C`, a line; ours had other code there** -> [D-LINE593C](todo/done/D-LINE593C.md) <!-- item:done/D-LINE593C -->
 - [x] **D-POSBYTEDOC — Three pages say that a file's position byte stays 0; the code moves it** -> [D-POSBYTEDOC](todo/done/D-POSBYTEDOC.md) <!-- item:done/D-POSBYTEDOC -->
 - [x] **D-CARTOWNDISK — Cartridges that bring a maker's Disk BASIC along** -> [D-CARTOWNDISK](todo/done/D-CARTOWNDISK.md) <!-- item:done/D-CARTOWNDISK -->

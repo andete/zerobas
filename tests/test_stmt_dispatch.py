@@ -55,7 +55,7 @@ from msxtest import MAIN_BASE, Machine, StackLost, assemble_main  # noqa: E402
 # to appear in the dispatch without the gate being told.
 EXPECTED = [
     # WAIT is not in the old chain: the statement did not exist then.
-    ('WAIT_TOKEN', 'ex_wait'),
+    ('WAIT_TOKEN', 'ms_wait'),
     ('BLOAD_TOKEN', 'ex_bload'),
     ('CLOAD_TOKEN', 'ex_cload'),
     ('LOAD_TOKEN', 'ex_load'),
@@ -134,7 +134,7 @@ EXPECTED = [
     ('ERROR_TOKEN', 'ex_error'),
     ('RESUME_TOKEN', 'ex_resume'),
     ('SOUND_TOKEN', 'ex_sound'),
-    ('PLAY_TOKEN', 'ex_play'),
+    ('PLAY_TOKEN', 'basicint_73e5'),
     ('BEEP_TOKEN', 'ex_beep'),
     ('PSET_TOKEN', 'ex_pset'),
     ('PRESET_TOKEN', 'ex_preset'),
@@ -199,12 +199,16 @@ def read_table(m):
     return out
 
 
+# words that name a fixed address in page 1 which jumps to the handler: programs fetch the word and call it from another slot
+PAGE1_ENTRIES = ("ms_wait", "basicint_73e5")
+
+
 def handler_names(m):
-    """address -> the ex_* label(s) at it, from the symbol file. An address with
+    """address -> the ex_* label(s) (and PAGE1_ENTRIES) at it, from the symbol file. An address with
     no label means the table points somewhere that is not a statement handler."""
     byaddr = {}
     for name, addr in m.sym.items():
-        if name.startswith("ex_"):
+        if name.startswith("ex_") or name in PAGE1_ENTRIES:
             byaddr.setdefault(addr, []).append(name)
     return byaddr
 

@@ -50,7 +50,7 @@ stmt_table:
                 dw      ex_list           ; $93 LIST_TOKEN
                 dw      ex_new            ; $94 NEW_TOKEN
                 dw      ex_on             ; $95 ON_TOKEN
-                dw      ex_wait           ; $96 WAIT_TOKEN
+                dw      ms_wait           ; $96 WAIT_TOKEN
                 dw      ex_def            ; $97 DEF_TOKEN
                 dw      ex_poke           ; $98 POKE_TOKEN
                 dw      ex_cont           ; $99 CONT_TOKEN
@@ -98,7 +98,7 @@ stmt_table:
                 dw      ex_draw           ; $BE DRAW_TOKEN
                 dw      ex_paint          ; $BF PAINT_TOKEN
                 dw      ex_beep           ; $C0 BEEP_TOKEN
-                dw      ex_play           ; $C1 PLAY_TOKEN
+                dw      basicint_73e5     ; $C1 PLAY_TOKEN: programs fetch this word and call it through CALBAS, so it must be in page 1
                 dw      ex_pset           ; $C2 PSET_TOKEN
                 dw      ex_preset         ; $C3 PRESET_TOKEN
                 dw      ex_sound          ; $C4 SOUND_TOKEN

@@ -149,7 +149,7 @@ PINS = [
     Pin(0x7323, 5, bytes.fromhex("3A61F6B7C8"), None, "D-IFACEVALID newline unless TTYPOS is 0"),
     Pin(0x7328, 3, "jp", "print_crlf", "D-IFACEVALID newline: jp print_crlf"),
     Pin(0x392E, 2, "dw", "ex_end", "the table of statements, a word for each token from $81: dw ex_end"),
-    Pin(0x39AE, 2, "dw", "ex_play", "the same table, PLAY's word, which three cartridges fetch: dw ex_play"),
+    Pin(0x39AE, 2, "dw", "basicint_73e5", "the same table, PLAY's word, which cartridges fetch: dw basicint_73e5"),
     Pin(0x39C0, 2, "dw", "ex_call", "the same table, CALL's word, which a disk game fetches: dw ex_call"),
     Pin(0x73E5, 3, "jp", "ex_play", "D-AVTAK PLAY body: jp basicint_play (run PLAY, return)"),
     # $7D2F: the word MSX1 disk ROMs CALSLT from H.RUNC -- the start-up screen; EU:

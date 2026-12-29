@@ -27,6 +27,7 @@ init:
                 ; $401C: WAIT, HL at its text; a cartridge calls it. A disk that starts by itself reads this byte of
                 ; the BASIC ROM and does not start when it is below $90; a `jp` ($C3) satisfies it.
                 ; Evidence: evidence/cartentry_probe.out, evidence/byte401c.out.
+ms_wait:
                 jp      ex_wait
                 ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
                 ; runs, and the scan runs on a stack under STKTOP, below the RAM a disk
