@@ -70,154 +70,177 @@ gfx_bitmap_sub:
                 jp      exc_sub
     ENDIF
 
-; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
-; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
-; distinguishes the six operators. `ld e,d` slides the rhs high byte into E so
-; every leaf can name its operand as `e` in both passes.
-lg_apply:
-                ld      a,l
-                call    lg_go
-                ld      l,a
-                ld      a,h
-                ld      e,d
-                call    lg_go
-                ld      h,a
-                ex      de,hl               ; DE = result
-                ret
-
-; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
-; from Ctrl-C and Ctrl-STOP.
-inp_question:
-                call    inp_qinlin          ; basic/basicrom.asm
-                push    hl
-                rst     $10
-                or      a
-                pop     hl
-                ret
-
-; A field takes the next value. [the format][state][cursor][2 words]
-pu_field:
-                pop     af
-                pop     af
-                pop     hl
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                jr      z,pu_last
-                ld      a,d
-                or      a
-                jr      z,pu_narrow             ; a string field: any width
-                ld      a,e
-                add     a,c
-                cp      25
-                jp      nc,err_illegal
-pu_narrow:
-                pop     af
-                ld      a,c
-                ld      c,d
-                ld      d,e
-                ld      e,a
-                push    bc                      ; [the format][what is left, num_fmt's format]
-                push    de
-                call    eval_any                ; (an integer is in DE)
-                pop     bc                      ; the columns and the places
-                ex      (sp),hl
-                push    hl                      ; [the format][cursor][what is left, num_fmt's format]
-                ld      a,l
-                or      a
-                jr      z,pu_strval
-                call    num_fmt
-                call    print_string
-                jr      pu_sep
-pu_strval:
-                call    str_only
-                ld      e,b
-                ld      hl,(STRPTR)
-                ld      b,(hl)
-                call    pu_deref_body
-                ld      a,e
-                or      a
-                jr      nz,pu_strlp
-                ld      e,b
-                or      b
-                jr      z,pu_strend
-pu_strlp:                                       ; E columns, B characters
-                ld      a,b
-                or      a
-                ld      a,' '
-                jr      z,pu_strput
-                ld      a,(hl)
-                inc     hl
-                dec     b
-pu_strput:
-                rst     $18
-                dec     e
-                jr      nz,pu_strlp
-pu_strend:
-                call    str_release_top
-pu_sep:
+; AND OR XOR EQV IMP MOD \, C = the id
+cl_red_int:
+                push    bc
+                call    fac_to_int_strict ; DE = the right operand; FACTYP := 2
                 pop     bc
-                pop     hl
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                ld      c,1
-                jr      z,pu_state
-                inc     c
-                cp      ';'
-                jr      z,pu_sepok
-                cp      ','
-                jp      nz,err_syntax
-pu_sepok:
-                inc     hl
-pu_state:
                 ld      a,c
-                push    af
-                push    hl                      ; [the format][state][cursor]
-                ld      a,b
-                or      a
-                jp      nz,pu_resume
-pu_end:                                         ; the format's end
-                pop     hl
-                pop     af
-                or      a
-                jp      z,err_illegal
-                push    af
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                jp      nz,pu_again
-pu_last:                                        ; no value left: [the format][state]
-                pop     af
-                or      a
-                jp      z,req_operand           ; there was none at all
-                dec     a
-                call    z,print_crlf
-                ex      (sp),hl
-                call    str_drop                ; the format's temporary goes
-                pop     hl
-                jp      exp_done
-
-; Z: the statement ends at HL.
-
-pu_next:
+                ld      b,0
+                ld      hl,cl_leaf-16
+                add     hl,bc
+                add     hl,bc
+                ld      c,(hl)
                 inc     hl
-                dec     b
-; A = the character at HL, 0 when the format is at its end (B = 0).
-pu_char:
-                ld      a,b
+                ld      b,(hl)              ; BC = the leaf
+                pop     hl                  ; HL = the left operand
+                cp      MOD_TOKEN-GT_TOKEN
+                jp      c,lg_apply
+                push    bc
+                ex      de,hl               ; DE = the dividend, HL = the divisor
+                ret                         ; to signed_mod or signed_div
+
+; RUN name, LOAD name [,R] and MERGE name.
+ex_run_file:                                ; HL = the name
+                or      1
+                push    af
+                call    lod_name
+                dec     e                   ; $FF: run it
+                jr      lod_opt
+ex_merge:
+                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
+ex_load:
                 or      a
-                ret     z
+                push    af                  ; a disk ROM's loader looks at this word
+                call    lod_name
+lod_opt:
+                call    skip_comma
+                jr      z,lod_run
+                call    stmt_must_end
+                jr      lod_open
+lod_run:
+                pop     af
+                push    af
+                jp      z,err_syntax        ; MERGE has no `,R`
+                ld      a,'R'
+                call    opt_letter
+                ld      e,$FF
+lod_open:
+                push    de
+                ld      e,1
+                call    file_open0
+                pop     de
+                ld      a,e
+                ld      (FILNAM),a          ; the mark the end of the file looks at
+                ld      hl,(PTRFIL)
+                ld      de,7
+                add     hl,de
+                bit     7,(hl)
+                jr      z,lod_lines
+                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
+                jr      z,lod_badmode
+                push    af
+                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
+                jr      lod_lines
+lod_badmode:
+                xor     a
+                call    fch_do_close_ch
+                jp      gp_bfm              ; Bad file mode
+lod_lines:
+                pop     af
+                call    nz,new_prog
+                ld      e,0
+                call    fch_use
+                call    curlin_direct
+repl_file:
+                jp      repl_quiet          ; the prompt reads the lines
+
+; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
+; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
+; statement. Measured on both references (docs/spec-basic-playfn.md):
+;
+;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
+;   PLAY(1..3)  -1 iff THAT voice is, else 0
+;   PLAY(4), PLAY(-1)               ERR 5
+;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
+;
+; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
+; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
+; The mask is a table, not a shift loop, because n=0 means all three voices.
+ev_f_play:
+                rst     $10                 ; past the PLAY token
+                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
+                push    hl                  ; [the text]
+                ld      a,$FC               ; 0..3: only the low two bits may be set
+                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
+                ld      hl,pl_fn_mask
+                add     hl,de               ; D is 0, checked above
                 ld      a,(hl)
+                ld      hl,MUSICF
+                and     (hl)                ; the voices asked about that are sounding
+                add     a,255               ; CF iff any of them is
+                sbc     a,a                 ; $FF (playing) / $00 (idle)
+                ld      e,a
+                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
+                pop     hl
+                jp      set_factyp2
+
+; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
+; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
+; no limit, whatever the width. Clobbers A, B, C.
+; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
+print_comma_zone:
+                call    sink_col            ; A = the sink's column, B = its limit
+                jr      nc,pcz_mod          ; a file
+                cp      b
+                jp      nc,print_crlf
+pcz_mod:
+                sub     14
+                jr      nc,pcz_mod
+                neg                         ; spaces to the next zone (1..14)
+                ld      b,a
+pcz_pad:
+                ld      a,' '
+                rst     $18                 ; screen, printer or file; preserves BC
+                djnz    pcz_pad
+                ret
+
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+
+; --- ex_restore: RESTORE [<line>] --------------------------------------------
+; Set the DATA position to the program start, or to a given line. The optional
+; line arrives as the $0E line-number reference (branch_lineno tokenises it).
+ex_restore:
+                jr      z,ers_bare
+                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
+                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
+                call    z,lref_bc           ; BC = the line
+                push    hl                  ; keep the exec cursor
+                call    goto_find
+                jr      restore_done
+ers_bare:
+                push    hl
+                ld      hl,(TXTTAB)          ; HL = the program start
+restore_done:
+                dec     hl                  ; the zero in front of the line: READ searches from there
+                ld      (DATPTR),hl
+                pop     hl
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    2
+SCREEN_PART     defl    1
                 include "basic/screenmsx1.asm"
-CIRCLE_PART     defl    7
-                include "basic/circle.asm"
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+MCL_PART        defl    17
+                include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    2
-                include "basic/circle.asm"
-MCL_PART        defl    44
+MCL_PART        defl    17
+                include "basic/mcl.asm"
+MCL_PART        defl    26
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
@@ -253,44 +276,39 @@ paint_border:
 ; err_illegal is an alias of interp.asm's err_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers everything.
-; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
-new_prog:
-                call    new_prog_quiet
-                call    hrunc
-                jp      clear_vars
+; Evidence: evidence/uplus_probe.py@75c35e018.
+ev_f_neg:
+                inc     hl
+                call    ev_pw               ; DE = operand (`^` binds tighter
+                                            ; than unary minus: -2^2=-4 and
+                                            ; 2^-3^2=2^-(3^2) fall out)
+                push    hl
+                ld      bc,fn_back
+                push    bc                  ; HL comes back there
+                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
+                                            ; the int16 operand $8000, which is its
+                                            ; own negation: 0-(-32768) = +32768 is
+                                            ; out of range
+                push    af                  ; carry P/V across the FACTYP read --
+                                            ; `cp 2` overwrites it with parity
+                ex      de,hl
+                rst     $28
+                jp      z,err_type
+                jp      p,evfn_flt
+                pop     af
+                ret     po                  ; int, no overflow -> DE is the answer
+                jp      sng_32768           ; int $8000: the true value is +32768,
+                                            ; which fits no int16: a single
+                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
 
-; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
-; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
-; statement. Measured on both references (docs/spec-basic-playfn.md):
-;
-;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
-;   PLAY(1..3)  -1 iff THAT voice is, else 0
-;   PLAY(4), PLAY(-1)               ERR 5
-;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
-;
-; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
-; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
-; The mask is a table, not a shift loop, because n=0 means all three voices.
-ev_f_play:
-                rst     $10                 ; past the PLAY token
-                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
-                push    hl                  ; [the text]
-                ld      a,$FC               ; 0..3: only the low two bits may be set
-                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
-                ld      hl,pl_fn_mask
-                add     hl,de               ; D is 0, checked above
-                ld      a,(hl)
-                ld      hl,MUSICF
-                and     (hl)                ; the voices asked about that are sounding
-                add     a,255               ; CF iff any of them is
-                sbc     a,a                 ; $FF (playing) / $00 (idle)
-                ld      e,a
-                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
-                pop     hl
-                jp      set_factyp2
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+SCREEN_PART     defl    5
+                include "basic/screenmsx1.asm"
+    ELSE
+MCL_PART        defl    10
+                include "basic/mcl.asm"
+    ENDIF
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
                 ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.

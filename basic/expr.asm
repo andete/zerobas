@@ -56,65 +56,60 @@ num_only:
                 ret     nz
                 jp      err_type   ; a string where a number is needed
 
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
-
-; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
-nr_skip:
-                inc     hl
-nr_char:
-                ld      a,(hl)
-                call    nr_blank
-                jr      z,nr_skip
-                jp      upcase
-
-; --- sink_col: A = the 0-based column of the sink PRINT is writing to; CF set: B = the column from which a comma starts a new line, CF clear: a file ---
-; Shared by the comma zones and TAB. Clobbers A, B and F only.
-; A file's column is the byte at +8 of its block. No original writes it for a disk's file or CRT:, LPT:, GRP:, so it holds what was in memory there;
-; ours is 0. A cartridge's device keeps its own there.
-sink_col:
-                call    isflio              ; its hook first, as on the references
-                ld      a,(PRTFLG)
-                or      a
-                ld      a,(LPTPOS)          ; already 0-based
-                ld      b,238
-                scf
-                ret     nz
+; CLOSE [[#]n [,[#]n ...]]
+ex_close:
+                jr      z,cls_all
+cls_next:
+                dec     hl
+                rst     $10
+                call    file_num
                 push    hl
-                ld      hl,(PTRFIL)
-                ld      a,h
-                or      l
-                jr      z,pcz_scr
-                call    blk_dev
-                cp      (16 + 1) * 4 + 4
-                ld      a,0
-                jr      c,pcz_ret
-                ld      a,8
-                add     a,l
-                ld      l,a
-                jr      nc,pcz_nc
-                inc     h
-pcz_nc:
+                jr      z,cls_done          ; CLOSE #0 does nothing
+                call    fch_check_nz
+                call    fch_do_close_ch
+cls_done:
+                pop     hl
+                call    skip_comma
+                jr      z,cls_next
+                ret
+cls_all:                                    ; every file closed, HL kept
+                push    hl
+                call    fch_close_all
+                pop     hl
+                ret
+
+; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
+; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
+; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
+; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
+; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
+ex_ff_stmt:
+                inc     c
+                jp      nz,err_syntax
+                inc     hl                  ; -> the selector byte
                 ld      a,(hl)
-pcz_ret:
-                pop     hl
-                or      a
-                ret
-pcz_scr:
-                pop     hl
-                ld      a,(CLMLST)
-                ld      b,a
-                scf
-                ld      a,(TTYPOS)          ; BASIC's own column: CLS leaves it alone
-                ret
+                inc     hl
+                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
+                jp      z,ex_strig_stmt
+                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
+                jp      z,ex_mid_stmt
+                call    iv_match            ; INTERVAL ON|OFF|STOP
+                jp      z,ex_interval
+                jp      ff_ext              ; basic/expr.asm
+
+; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
+ex_interval:                                    ; A = (HL)
+                call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
+                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
+                jp      trap_state_done     ; set_state, then the rest of the line
+
+ex_out:
+                call    eval_addr
+                call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
+                                            ; guard around `out (c),a` (out preserves HL).
+                ld      a,e                 ; A = low byte of value
+                out     (c),a               ; raw Z80 port write
+                ret                         ; HL still the cursor (out preserves it)
 
 ; --- str_eval: a string expression at HL ------------------------------------
 ; out: STRPTR -> its descriptor, HL past it; a number is Type mismatch.
@@ -343,40 +338,44 @@ cl_red_str:
                 pop     hl
                 call    str_two
                 jp      str_cmp_bits        ; A = the actual relation bit; BC kept
-new_prog_quiet:
-                xor     a
-                ld      h,a                 ; A = 0
-                ld      l,a
-                ld      (OLDTXT),hl         ; NEW wipes the program -> no CONT resume
-                ld      (TRACEFLAG),a       ; NEW is the only thing that clears TRON
-                ld      (PTRFLG),a          ; no line addresses in an empty program
-                ld      (ONEFLG),a          ; and no error handler that runs
-                ; The base is TXTTAB as it stands: a program may have moved it
-                ; (`POKE &HF677,&HC0:POKE &HC000,0:NEW` puts the program at $C001).
-                ; The cold start seeds $8001.
-                ld      hl,(TXTTAB)
-                ld      (hl),a              ; $0000 end marker at the base (A = 0)
-                inc     hl
-                ld      (hl),a
-                inc     hl
-                ld      (VARTAB),hl
-                jp      vars_reset          ; rebase the scalar and array regions
+evnf_not:
+; NOT where an operand of another operator begins: `2*NOT 0`, `2+NOT 0=0`, `-NOT 0=1`. The VG-8020
+; takes NOT there as at an expression's start (over a whole comparison-level expression) and its
+; result is the operand: -2, 2, 1.
+; Evidence: evidence/KOP_run1.out.
+                inc     hl                  ; past NOT
+                call    evnf_rel            ; DE / FAC = the comparison-level operand
+                call    get_int16_checked   ; -> int16 (else Overflow), FACTYP 2
+                call    neg_de              ; NOT x = -x - 1
+                dec     de
+                ret
 
-; ev_hook: H.EVAL, for an operand that is neither a number nor a variable: A = its first byte, HL on it. An extension that takes it drops
-; the word under the hook and returns as one for H.ATTR does.
-ev_hook:
-                ld      bc,evh_done
-                push    bc
-                call    H_EVAL
-                pop     bc
+; file_close0 -- the prompt closes file 0 when it is still open, as the references do after the error's text. A file that was
+; being written is closed as a random one (mode 4): what is in its record goes to the disk, no Ctrl-Z behind it. When that is an
+; error too (a full disk), the second time only marks it closed.
+; Evidence: evidence/saveerr_probe.out.
+file_close0:
+                xor     a
+                call    ms_blk
+                ret     z
+                cp      4
+                jr      z,fc0_mark
+                cp      2
+                jr      nz,fc0_close        ; one that is read
+                ld      (hl),4
+fc0_close:
+                xor     a
+                jp      fch_do_close_ch
+fc0_mark:
+                ld      (hl),0
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    8
+MCL_PART        defl    21
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    52
+MCL_PART        defl    21
                 include "basic/mcl.asm"
     ENDIF
 ; --- shift: B = the incoming code, C = its id, HL = the top (it goes back) --
@@ -701,33 +700,40 @@ ev_f_float:                                 ; A = SNG_TOKEN ($1D) / DBL_TOKEN ($
 ; so the recursion is bounded by the line. It is the identity on a string too.
 ; Evidence: unary plus measured on both references, all ten rows agree.
 
-; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
-exc_tape:
-                ld      a,b
-                cp      8
-                jp      z,cas_get           ; the next byte
-                cp      6
-                jp      z,ext_write
-                cp      14
-                jp      z,ext_eof2
-                cp      2
-                jp      z,ext_close
-                jp      err_illegal         ; LOC, LOF, FPOS
-
-; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
-; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
-; are Syntax errors (measured) because the cursor is left on the argument and
-; exec_stmt's no-entry path rejects it.
-ex_tron:
-                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
-                jr      tr_set
-ex_troff:
-                xor     a
-tr_set:
-                ld      (TRACEFLAG),a
+; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
+; Reached from expr.asm's function dispatch (HL on the word). No SCREEN-mode precheck
+; (works in any mode). Off-screen -> -1. POINT is read-only: it resolves STEP
+; against the last point but does not move it. Returns DE = value with FACTYP int.
+ev_f_point:
+                inc     hl                  ; past the POINT token
+                push    af                  ; five words as the references hold: FRE(0) in a coordinate counts the stack
+                push    af
+                push    af
+                push    af
+                push    af
+                call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
+                pop     af
+                pop     af
+                pop     af
+                pop     af
+                pop     af
+                push    hl                  ; save the advanced cursor across the call
+                call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
+                jr      nc,pt_offscreen     ; leave GXPOS / GYPOS and GRPAC alone, as both references do
+                call    $0111               ; MAPXYC
+                call    $011D               ; READC
+                ld      e,a
+                ld      d,0
+                jr      pt_return
+pt_offscreen:
+                ld      de,$FFFF            ; off-screen POINT -> -1 (signed int16)
+pt_return:
+                ld      a,2
+                ld      (FACTYP),a          ; result is an int16
+                pop     hl                  ; HL = advanced cursor
                 ret
 
-                include "basic/screen.asm"
+                include "basic/onerror.asm"
 evfn_flt:
                 pop     af
                 jp      flt_neg             ; float: the sign lives in FAC
@@ -779,14 +785,23 @@ fn_back:
 basicint_4d86:
                 jp      (hl)
 
+lg_or:          or      e
+                ret
+
+tap_wordout:                                ; the two bytes of HL
+                ld      a,l
+                call    tap_out
+                ld      a,h
+                jp      tap_out
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    11
-                include "basic/circle.asm"
-MCL_PART        defl    48
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+MCL_PART        defl    53
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    29
+MCL_PART        defl    45
                 include "basic/mcl.asm"
     ENDIF
 fn_peek:
@@ -861,6 +876,23 @@ basicint_4ef8:
                 sub     c
                 cpl
                 ret
+; --- sub_first ---------------------------------------------------------------
+; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
+; Evidence: probes/bios/biosl/b5sound.asm.
+sub_first:
+                ld      a,1                 ; key scan on from here
+                ld      (SCNCNT),a
+                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
+                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
+                                            ; boot has scanned by then; ours scans from
+                                            ; here; docs/bios/INITIO.md case XI 1)
+                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
+                out     ($A0),a             ; cartridge starts; its GICINI does not write
+                out     ($A1),a             ; R11, so it is set once, at boot. Register
+                                            ; and value are both 11. No PSG writer runs
+                                            ; from the interrupt yet.
+                ret
+
 ; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
 inp_end:
                 call    isflio              ; its hook once more, as on the references
@@ -872,35 +904,46 @@ inp_end:
                 pop     hl
                 jp      H_FINP
 
-; math_const: HL := the address of number A; 0..2 are the passing doubles. Clobbers DE.
-math_const:
-                ld      l,a
-                ld      h,0
-                add     hl,hl
-                add     hl,hl
-                add     hl,hl
-                ld      de,MATH_T
-                cp      M_X+1
-                jr      c,mc_add
-                ld      de,MATH_K - 8*(M_X+1)
-mc_add:
-                add     hl,de
+; ev_hook: H.EVAL, for an operand that is neither a number nor a variable: A = its first byte, HL on it. An extension that takes it drops
+; the word under the hook and returns as one for H.ATTR does.
+ev_hook:
+                ld      bc,evh_done
+                push    bc
+                call    H_EVAL
+                pop     bc
+                ret
+
+clear_1:                                    ; what goes before the layout can change: the files are closed where they are
+                call    H_CLEA
+                call    clear_2
+                jp      fch_close_all
+
+; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
+; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
+; Evidence: evidence/cstables.out.
+cas_sel:
+                push    hl
+                ld      hl,CS240_LOW
+                or      a
+                jr      nz,css_cp
+                ld      hl,CS120_LOW
+css_cp:
+                ld      de,ACT_LOW
+                ld      bc,5
+                ldir
+                pop     hl
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    53
-                include "basic/mcl.asm"
-MCL_PART        defl    44
-                include "basic/mcl.asm"
-MCL_PART        defl    43
+SCREEN_PART     defl    3
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    2
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    10
+CIRCLE_PART     defl    5
                 include "basic/circle.asm"
-MCL_PART        defl    38
-                include "basic/mcl.asm"
-MCL_PART        defl    7
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF
 fn_lof:                                     ; LOF(n): length of open input file n

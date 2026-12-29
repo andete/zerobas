@@ -114,44 +114,57 @@ arr_open:
                 ret     z
                 cp      '['
                 ret
-; --- brom_find: the slot of a cartridge with a BASIC program at $8000 ---------
-; The boot scan (C-BIOS's search_roms) marks it in SLTATR, the published table: a byte for each
-; page of each slot, bit 7 = a TEXT word. MS-BASIC's table is the same (measured:
-; probes/basic/basic_probe_basicrom.py). The table stays valid, so BASIC can start a second time: a disk ROM
-; does that when a program restarts it.
-; out: Z = none; NZ, A = the slot id. Clobbers BC, DE, HL.
-brom_find:
-                ld      hl,SLTATR + 2       ; page 2 of slot 0
-brf_lp:
-                bit     7,(hl)
-                jp      nz,slt_slot
-                ld      de,4
-                add     hl,de
-                ld      a,l
-                cp      low (SLTATR + 66)
-                jr      nz,brf_lp
-                ret                         ; Z
+; ---------------------------------------------------------------------------------------
+; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
+; The VG-8020 calls the published error hook H.ERRO ($FFB1) once on every error --
+; trapped or not, from ERROR or BASIC itself -- before ERR is stored, with E = the code,
+; and takes the code back from E (a hook doing `ld e,5` turns ERROR 7 into Illegal
+; function call). Every site that records an error calls this instead of storing
+; ERRFLG directly. The editor rejects that print a fixed message (line too large,
+; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
+; Out: A = the (possibly rewritten) code. Clobbers DE.
+; Evidence: evidence/catalias_design.md, evidence/herro_probe.py@75c35e018, evidence/strspace_run5.out.
+set_errflg:
+                ld      e,a
+                call    H_ERRO              ; RET unless something hooked it
+                ld      a,e
+                ; A Device I/O error (19) waits for Ctrl-STOP to be released: the tape BIOS
+                ; returns at the press with the key down, and the run loop polls the key's
+                ; level, so an ON ERROR handler entered with it down would break at its first
+                ; statement, where the VG-8020 runs it. Done here, which every raise
+                ; passes. F is preserved.
+                ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
+                push    af
+                cp      19
+                call    z,brk_release
+                pop     af
+                ld      (ERRFLG),a
+                ret
 
-; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
-; ATTR$ is an extension's: HL = the text, on the word, A = the word's token. The extension drops the word under H.ATTR and returns with its
-; value in DAC, the type in VALTYP and HL behind what it read. Evidence: evidence/hookadd_probe.out.
-attr_hook:
-                ld      a,ATTR_TOKEN
-                call    H_ATTR
-                jp      err_illegal
+; --- auto_num: the number of the next line, for AUTO --------------------------
+; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
+; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
+; `*`. Clobbers all.
+auto_num:
+                ld      de,(AUTLIN)
+                push    de
+                call    list_num
+                pop     bc
+                call    find_line_bc        ; CF set = that line exists
+                ld      a,' '
+                jr      nc,an_mark
+                ld      a,'*'
+an_mark:
+                ld      (AUTFLG),a
+                rst     $18
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    22
-                include "basic/mcl.asm"
-MCL_PART        defl    50
+MCL_PART        defl    12
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    34
-                include "basic/mcl.asm"
-MCL_PART        defl    13
-                include "basic/mcl.asm"
-MCL_PART        defl    18
+MCL_PART        defl    30
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------

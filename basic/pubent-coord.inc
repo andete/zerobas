@@ -9,43 +9,30 @@
 
 ; $579C: the first point of LINE, CIRCLE, PAINT and PUT SPRITE. An `@` in front is allowed. At a `-` it is the last point,
 ; and HL stays there.
-; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
-; With a program from a cartridge (BASROM) it counts as an empty line.
-inp_inlin:
-                call    INLIN
-                jr      inp_brk
-inp_qinlin:
-                call    QINLIN
-inp_brk:
-                ret     nc
-                ld      a,(BASROM)
-                or      a
-                ret     nz
-                jp      isc_brk
+; get_byte2 -- get_byte_arg, and the value in hand is an integer.
+get_byte2:
+                call    get_byte_arg
+                jp      set_factyp2
 
-hook_jp:        jp      (hl)
-; arl_getbyte -- the next byte of the file in use, whose block it is, on
-; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
-arl_getbyte:
-                ld      hl,(PTRFIL)
-arl_file:                                   ; HL = the block
-; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                call    din_inds
-                ei                          ; a hook is a CALLF
-                ret
-
-; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
-ni_take:
-                push    hl
-                push    bc
-                call    arl_getbyte
-                pop     bc
-                pop     hl
-                ret
+; MAXFILES = n
+ex_maxfiles:
+                rst     $08
+                db      FILES_TOKEN
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_byte_arg
+                cp      FCH_CEIL+1
+                jp      nc,err_illegal
+                call    stmt_must_end
+                push    de
+                ld      (TEMP),hl           ; the stack goes
+                call    fch_close_all
+                pop     de
+                ld      a,e
+                call    ms_maxf
+                call    clear_2
+                ld      hl,(TEMP)
+                jp      clr_restart
 
 ; cl_red_op -- + - * / ^ or a comparison of numbers is worked out (cl_red_num, basic/expr.asm): DORES := its number, 0 to 5.
 ; C = the operator's id: 3 to 7, or $10 on for a comparison.

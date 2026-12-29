@@ -73,6 +73,9 @@ init_usr:
                 ld      (KBFMIN),a          ; the `:` SAVTXT names when a typed line begins, as MS-BASIC keeps it
                 ld      (ENDPRG),a          ; and four zeros: a line with nothing on it
                 call    sub_first           ; SCNCNT := 1
+                ; The empty program is there before the cartridges, as on the references: one of them may run BASIC from its INIT and never
+                ; come back. Evidence: evidence/initcells_probe.out.
+                call    boot_prog
                 ; The scan for other ROMs, C-BIOS's: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
                 ; entries in SLTATR; from MSX2+ on those in the rest of slot 0 first, where the music ROM is.
                 ; A cartridge's INIT finds the cursor on row 15, as on the VG-8020 and the CF-3300.
@@ -87,34 +90,20 @@ init_usr:
     ENDIF
                 call    trap_init           ; what an INIT or the RAM left must not look like an armed trap
                 ei
-                ; The program starts above BOTTOM, which a cartridge's INIT raises to keep RAM for itself.
-                ; Evidence: probes/basic/basic_probe_cartclaim.py.
-                ld      hl,(BOTTOM)
-                ld      (hl),b              ; the 0 before the first line (trap_init leaves B = 0)
-                inc     hl
-                jr      ie_go               ; (over ERROR's pinned entry)
+                call    boot_prog           ; once more, as an INIT may have raised BOTTOM
+                jp      boot_lay            ; no disk ROM took the hand-over: main's own start (basic/basicrom.asm)
                 ; ERROR, MS-BASIC's published error entry: E = the code, page 1 =
                 ; BASIC. A Disk BASIC handler raises its errors through it.
                 ; Evidence: MSX2 Technical Handbook ch. 2; measured on the VG-8020.
                 ; zerobas's raise_error takes A: zb_error (basic/files.asm) moves it.
                 ; Evidence: evidence/AE_fbkill_err.out.
-lg_eqv:         xor     e
-                cpl                         ; EQV = NOT (a XOR b)
-                ret
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    5
-                include "basic/screenmsx1.asm"
+MCL_PART        defl    35
+                include "basic/mcl.asm"
     ENDIF
                 ds      $406F - $, $00
 error_ent:      jp      zb_error            ; $406F
-ie_go:
-                ld      (TXTTAB),hl         ; new_prog keeps the base it finds
-                call    new_prog_quiet      ; empty stored program; no H.STKE yet -- it
-                                            ; comes after the banner
-                call    hrunc               ; the cold start's H.RUNC, after the scan (as the VG-8020)
-                jp      boot_lay            ; no disk ROM took the hand-over: main's own start (basic/basicrom.asm)
                 ; READYR, MS-BASIC's published warm start: back to the prompt from
                 ; anywhere, the stack rebuilt. A disk ROM's ^C under Disk BASIC
                 ; leaves a program through it, and so does ours (disk/kernel.asm).
@@ -138,6 +127,14 @@ pch_grp:
                 jp      c,err_illegal
                 ld      a,c
                 jp      $008D               ; GRPPRT
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    22
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    16
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
 ; init_ceil -- the start-up's second half, $7D31's routine: MS-BASIC's version line and the function-key line, which a disk
@@ -331,25 +328,25 @@ is_direct:
                 ret
                 include "basic/tapehead.asm"
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
-; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
-; the one under it). D = the device, HL = the text, which H.BINS gets as well.
-sav_tokens:
-                ld      e,$80
-                call    file_open0
-                push    hl
-                ld      bc,stk_back
-                push    bc
-                call    H_BINS
-                pop     bc                  ; unclaimed: the continuation is still stacked
-stk_back:
-                ei
-                pop     hl
+ev_f_paren:
+                rst     $08
+                db      '('
+ev_f_inner:                                 ; behind the `(`
+                call    ev_logic            ; DE = inner value (full expression)
+                rst     $08                 ; the `)` must follow
+                db      ')'
                 ret
-; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
+
+tap_wordin:                                 ; HL = the next two bytes
+                call    tap_in
+                ld      l,a
+                call    tap_in
+                ld      h,a
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    23
+MCL_PART        defl    18
                 include "basic/mcl.asm"
     ENDIF
                 ds      $4173 - $, $00
@@ -542,48 +539,31 @@ elt_str:
                 ret
 ; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
 ; program's end) set; every line's link is rebuilt.
-; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
-; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
-; expr.asm, right after var_name_key; ev_f reaches that only for a plain
-; letter, never a function token, so a '(' after a plain name is a subscript).
-; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
-; FACTYP and FAC or DE like var_load_fac's value-field read.
-; An error in a subscript or in the resolve raises and does not return here.
-ev_f_arr:
-                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
+; --- gosub_push: a GOSUB frame, for GOSUB and for a trap -----------------------
+; As on the references (docs/control-stack.md): [GOSUB token][trap entry:2][CURLIN:2][where to go on:2], 7 bytes right
+; under the frame before it, on the machine stack.
+;   IN:  HL = where to go on, a `:` or an end byte; CURLIN = the line; DE = the entry of the trap, 0 for GOSUB.
+;   OUT: CF set = no room, nothing done. CF clear = pushed, and the stack starts anew under the frame.
+;        BC kept. Clobbers A, DE, HL, IX.
+gosub_push:
                 push    hl
-                ex      de,hl               ; HL = elem addr = the value field (DE dead)
-                ld      a,(FACTYP)
-                call    vlf_value           ; var_load_fac's value-field read:
-                pop     hl                  ; FACTYP, then DE = int16 or FAC
-                ret
-
-; =============================================================================
-; String arrays (docs/spec-basic-arrays-slice3-strings.md).
-; A string element is a 3-byte descriptor, stored like a string variable's. What is
-; here is the glue at the two dispatch sites, reached from page-1 call sites through a
-; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
-; ev_f_svar), both built on ary_op0_vt.
-; =============================================================================
-
-; --- ptr_get: the variable or array element named at HL, made if it does not exist ---
-; in:  HL = the name's first letter.
-; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
-; Clobbers BC, IX.
-ptr_get:
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type; Z: `(` follows
-                jr      z,ptg_ary
-ptg_scalar:                                 ; FOR's, which takes no element: BC, (FACTYP) as var_name_key leaves them
-                push    hl
-                call    var_alloc_or_find
-                ex      de,hl
+                push    de
+                ld      de,GOSUB_ROOM
+                call    frame_room
+                pop     de
                 pop     hl
-                jr      ptg_type
-ptg_ary:
-                call    ary_op0_vt          ; makes the array on its first use
-ptg_type:
-                ld      a,(FACTYP)
-                ret
+                ret     c
+                pop     ix                  ; the way back
+                ld      sp,(SAVSTK)
+                push    hl
+                ld      hl,(CURLIN)
+                push    hl
+                push    de
+                ld      a,GOSUB_TOKEN
+                push    af
+                inc     sp
+                ld      (SAVSTK),sp         ; (CF is still clear)
+                jp      (ix)
 
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
