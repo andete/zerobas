@@ -91,6 +91,9 @@ COPY <array> TO <file name>
 COPY <file name> TO <array>
 ```
 
+With a file it is much faster when there is free memory: the picture then goes to or from the disk in large pieces, otherwise in pieces smaller than a sector
+([measured](../../evidence/copyfiletime_probe.out)).
+
 - **The rectangle** goes from the first corner to the second, and is drawn in that order: `COPY(9,9)-(0,0) TO (20,20)` puts dot (9,9) at (20,20)
   and works up and to the left. A corner outside the screen becomes the nearest dot on it. `STEP` works in the second corner only.
 - **The page** is the active one when left out: 0 to 3, or 0 and 1 in `SCREEN 7` and `8`.

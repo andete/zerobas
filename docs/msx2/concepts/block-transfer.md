@@ -40,6 +40,7 @@ The parameters are in memory from `$F562`, and HL points there. Each is a word, 
 - **ARG** is the direction: bit 2 goes left, bit 3 goes up, 0 is right and down.
 - **LOGOP** is the logical operation: 0 a plain copy, 1 AND, 2 OR, 3 XOR, 4 NOT. Add 8 to skip dots of colour 0.
 - The block lies in BASIC's buffer for typed lines, so fill it just before the call.
+- In zerobas the calls with a disk file go through a small buffer behind the block. `COPY` in BASIC uses BASIC's free memory instead, which is several times as fast.
 
 ## The array
 

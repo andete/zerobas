@@ -3521,11 +3521,15 @@ bltmv_fill:
 ; The calls that copy to and from a disk file. A file name is a quoted string,
 ; "D:NAME.EXT", and a 0. An error goes to H.ERRO with BASIC's number in E: 13 no
 ; quote, 53 not found, 55 the file ends too soon, 56 bad name, 62 bad drive,
-; 66 disk full, 67 directory full. In BUF, after the block, are the FCB and a
-; buffer.
+; 66 disk full, 67 directory full. In BUF, after the block, are the FCB, the
+; place of the buffer and a small buffer. BASIC's COPY takes BASIC's free memory
+; as the buffer when there is enough, as the original machines do: with a small
+; one the disk turns once for every sector.
 BLT_FCB:        equ     SX + 15
-BLT_BUF:        equ     BLT_FCB + 37
-BLT_END:        equ     ENDBUF                  ; less than 256 bytes further
+BLT_TOP:        equ     BLT_FCB + 37            ; the buffer's first byte
+BLT_END:        equ     BLT_TOP + 2             ; the byte behind it: its low byte is that of ENDBUF
+BLT_BUF:        equ     BLT_END + 2             ; the small buffer, up to ENDBUF
+BLT_STACK:      equ     512                     ; free memory left for the stack
 BLT_BDOS:       equ     $23BF                   ; in the main ROM
 BLT_ERROR:      equ     $23C2
 
@@ -3537,6 +3541,8 @@ BLT_ERROR:      equ     $23C2
 ;            C-flag set if NX or NY is 0
 ; Registers: All
 bltvd:
+                call    blt_small
+bltvd_buffer:                                   ; with the buffer of blt_small or blt_free
                 ld      de,(SX)
                 ld      c,$0F
                 call    blt_open
@@ -3547,10 +3553,46 @@ bltvd:
 ; bltvm_byte read C from HL - 1: was that past the buffer?
 blt_in:
                 ld      a,l
-                cp      (BLT_END + 1) & $FF
+                cp      (ENDBUF + 1) & $FF
+                jp      nz,bltvm_dot
+                ld      a,(BLT_END + 1)
+                cp      h
                 jp      nz,bltvm_dot
                 call    blt_fill
                 jp      bltvm_byte
+
+; The buffer: the rest of BUF
+; Registers: AF, HL
+blt_small:
+                ld      hl,BLT_BUF
+                ld      (BLT_TOP),hl
+                ld      hl,ENDBUF
+                ld      (BLT_END),hl
+                ret
+
+; The buffer: BASIC's free memory, in sectors, or the rest of BUF when less than one fits
+; Registers: AF, DE, HL
+blt_free:
+                ld      hl,-(BLT_STACK + 256)
+                add     hl,sp
+                ld      l,ENDBUF & $FF
+                ld      (BLT_END),hl
+                ld      de,(STREND)
+                ld      a,h
+                or      a
+                sbc     hl,de
+                jr      c,blt_small
+                ld      e,a
+                ld      a,h
+                and     $FE
+                jr      z,blt_small
+                ld      h,a
+                ld      a,e
+                sub     h
+                ld      h,a
+                ld      l,ENDBUF & $FF
+                ld      (BLT_TOP),hl
+                ret
 
 ;-------------------------------------
 ; $01A1 BLTDV
@@ -3560,10 +3602,12 @@ blt_in:
 ;            C-flag set if NX or NY is 0
 ; Registers: All
 bltdv:
+                call    blt_small
+bltdv_buffer:                                   ; with the buffer of blt_small or blt_free
                 ld      de,(DX)
                 ld      c,$16
                 call    blt_open
-                ld      hl,BLT_BUF
+                ld      hl,(BLT_TOP)
                 ld      ix,blt_out
                 call    bltmv_to
                 push    af
@@ -3574,7 +3618,10 @@ bltdv:
 
 blt_out:
                 ld      a,l
-                cp      BLT_END & $FF
+                cp      ENDBUF & $FF
+                jp      nz,bltmv_stored
+                ld      a,(BLT_END + 1)
+                cp      h
                 call    z,blt_flush
                 jp      bltmv_stored
 
@@ -3678,22 +3725,37 @@ blt_bdos:
 blt_fill:
                 push    de
                 push    bc
-                ld      hl,BLT_END - BLT_BUF
-                ld      de,BLT_BUF
+                ld      hl,(BLT_END)
+                ld      de,(BLT_TOP)
+                or      a
+                sbc     hl,de
+                push    hl
                 ld      c,$27                   ; random block read
                 call    blt_io
-                ld      b,h
-                ld      c,l
-                ld      hl,BLT_BUF - 1
-                add     hl,bc
-                ld      de,BLT_END - 1
+                pop     bc
+                ld      d,h                     ; DE = how many came
+                ld      e,l
+                ld      h,b
+                ld      l,c
+                or      a
+                sbc     hl,de                   ; HL = how many are missing
+                ld      b,d
+                ld      c,e
+                ex      de,hl
+                ld      hl,(BLT_TOP)
+                jr      z,blt_filled
+                add     hl,bc                   ; the last bytes go to the buffer's end
+                dec     hl
+                ld      de,(BLT_END)
+                dec     de
                 ld      a,b
                 or      c
-                jr      z,blt_filled
+                jr      z,blt_fill_none
                 lddr
-blt_filled:
+blt_fill_none:
                 ex      de,hl
                 inc     hl
+blt_filled:
                 pop     bc
                 pop     de
                 ret
@@ -3705,13 +3767,13 @@ blt_flush:
                 push    de
                 push    bc
                 ld      c,$26                   ; random block write
-                ld      de,BLT_BUF
+                ld      de,(BLT_TOP)
                 or      a
                 sbc     hl,de
                 call    blt_io
                 pop     bc
                 pop     de
-                ld      hl,BLT_BUF
+                ld      hl,(BLT_TOP)
                 ret
 
 ; Reads (C = $27) or writes (C = $26) HL bytes at DE

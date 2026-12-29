@@ -2698,6 +2698,7 @@ sprstmt2-acceptance: machines
 copystmt2-acceptance: machines disk/empty720.dsk
 	python3 -u evidence/copystmt2_probe.py --check zerobas_MSX2_EU
 	python3 -u evidence/copydisk2_probe.py --check zerobas_MSX2_EU_DISK
+	python3 -u evidence/copyfiletime_probe.py --check zerobas_MSX2_EU_DISK
 
 # --- paintorder-acceptance: the order in which PAINT goes through a picture, call by call, and the free memory it needs, against the
 # VG-8020's recorded answers.

@@ -2484,8 +2484,8 @@ evidence/chanswitch_walls.out	59a5a1d22dc6	tools/check_reloc.py	build/basic-relo
 evidence/chdir_run.out	2cb9aba061ee	probes/basic/basic_probe_casprdir.py			inferred	cite:basic/print.asm
 evidence/chips_probe.out	3e0568ffe7ef	evidence/chips_probe.py	--record		stated	file
 evidence/chips_probe.py	3e0568ffe7ef				n/a	
-evidence/chrgtrnum_probe.out		evidence/chrgtrnum_probe.py	--record		stated	file
-evidence/chrgtrnum_probe.py					n/a	
+evidence/chrgtrnum_probe.out	539514f14239	evidence/chrgtrnum_probe.py	--record		stated	file
+evidence/chrgtrnum_probe.py	539514f14239				n/a	
 evidence/chsnskey_probe.out	a7f431bd5892	evidence/chsnskey_probe.py			stated	file
 evidence/chsnskey_probe.py	a7f431bd5892				n/a	
 evidence/circcells_probe.out	c5a12235fa0f	evidence/circcells_probe.py			stated	file
@@ -2573,6 +2573,8 @@ evidence/copydisk2_probe.out	511630a23b3d	evidence/copydisk2_probe.py	Philips_NM
 evidence/copydisk2_probe.py	511630a23b3d				n/a	
 evidence/copydrive_probe.out	87bf68ca0f25	evidence/copydrive_probe.py			stated	file
 evidence/copydrive_probe.py	87bf68ca0f25				n/a	
+evidence/copyfiletime_probe.out		evidence/copyfiletime_probe.py	--record		stated	file
+evidence/copyfiletime_probe.py					n/a	
 evidence/copymulti_run1.out	1ecac26f86c2				unknown	
 evidence/copymulti_run2.out	1ecac26f86c2				unknown	
 evidence/copymulti_run3.out	1ecac26f86c2				unknown	

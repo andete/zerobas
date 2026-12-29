@@ -2001,7 +2001,8 @@ bas_copy_from_screen:
                 jr      c,bas_copy_to_array
                 ld      (DX),bc
                 push    hl
-                call    bltdv
+                call    blt_free
+                call    bltdv_buffer
                 jr      bas_copy_done
 
 ; The dots need less room than the array has: it takes a picture only with a byte to spare.
@@ -2084,7 +2085,8 @@ bas_copy_named_screen:
                 pop     af
                 push    hl
                 jr      c,bas_copy_array_screen
-                call    bltvd
+                call    blt_free
+                call    bltvd_buffer
                 jr      bas_copy_done_far
 bas_copy_array_screen:
                 call    bltvm

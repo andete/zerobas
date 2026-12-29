@@ -1,0 +1,12 @@
+# command: python3 evidence/copyfiletime_probe.py --record
+# free memory, SCREEN, statement, seconds on: Philips_NMS_8250 Sony_HB-F700P Sony_HB-F900 Panasonic_FS-A1WSX
+much	8	COPY(0,0)-(255,39) TO "A.PIC"	3.50	4.30	4.18	5.44
+much	8	COPY"A.PIC" TO (0,40)	1.92	2.73	2.60	2.32
+much	8	COPY"A.PIC" TO (0,40),,XOR	1.93	2.73	2.67	2.56
+much	5	COPY(0,0)-(255,79) TO "B.PIC"	4.82	5.81	5.49	6.82
+much	5	COPY"B.PIC" TO (0,40)	3.76	4.12	4.19	3.57
+little	8	COPY(0,0)-(255,39) TO "A.PIC"	5.92	6.39	6.20	12.74
+little	8	COPY"A.PIC" TO (0,40)	4.70	5.16	5.17	5.80
+little	8	COPY"A.PIC" TO (0,40),,XOR	4.73	5.19	5.27	5.77
+little	5	COPY(0,0)-(255,79) TO "B.PIC"	6.12	6.78	6.66	13.80
+little	5	COPY"B.PIC" TO (0,40)	4.82	5.16	5.17	7.05

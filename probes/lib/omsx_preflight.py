@@ -94,9 +94,11 @@ import hashlib
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -348,6 +350,34 @@ def _log_end(t0: float) -> None:
 # Registered here and not at the first start: that may happen in a process of a pool, which ends without its exit handlers.
 if os.environ.get("ZEROBAS_LAUNCH_LOG"):
     atexit.register(_log_end, time.time())
+
+
+def _stopped(sig, _frame):
+    """A script stopped from outside (a time limit, a `kill`) takes the emulators it started along: they would run on by themselves, for hours."""
+    try:
+        rows = subprocess.run(["ps", "-Ao", "pid=,ppid=,command="], capture_output=True, text=True).stdout.splitlines()
+        rows = [(int(a), int(b), c) for a, b, c in (r.split(None, 2) for r in rows if len(r.split(None, 2)) == 3)]
+        mine, n = {os.getpid()}, 0
+        while len(mine) != n:
+            n = len(mine)
+            mine |= {pid for pid, parent, _ in rows if parent in mine}
+        for pid, _, command in rows:
+            if pid in mine and "openmsx" in os.path.basename(command.split()[0]).lower():
+                os.kill(pid, signal.SIGKILL)
+    finally:
+        signal.signal(sig, signal.SIG_DFL)
+        os.kill(os.getpid(), sig)
+
+
+def _watch_signals():
+    """Only where nothing else handles the signal, and only from the main thread, as Python asks."""
+    if threading.current_thread() is threading.main_thread():
+        for sig in (signal.SIGALRM, signal.SIGTERM, signal.SIGHUP):
+            if signal.getsignal(sig) is signal.SIG_DFL:
+                signal.signal(sig, _stopped)
+
+
+_watch_signals()     # on import: the launches themselves are often on other threads
 
 
 def guarded(cmd):
