@@ -18,16 +18,13 @@ FRE and DSKF are POKEd to $A000 / $A002 by typed lines and read back from RAM ($
 Disk BASIC); openMSX's get_screen reads nothing on zerobas after BASIC at A> (a probe artefact, D-DISKROMHOST).
 
 Rows: N = 0, 16, 300, 439, 456, 473 (the CF-3300's largest, CLAIM_NMAX) and 474 must ALL be SAME as the CF-3300
-(D-CLAIM473, 2026-11-27: zerobas follows up to 473 and declines at 474 as the CF-3300 does -- at the
-end HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive; until then it declined from 440, a KNOWN
-row). Past NMAX the two 20 s readings (HIMEM and $0006 at A>) are left out: the CF-3300 is mid-decline then (HIMEM
+(zerobas follows up to 473 and declines at 474 as the CF-3300 does: at the end HIMEM is the cartridge's $F380 - N, SLTWRK is empty and
+there is no drive). Past NMAX the two 20 s readings (HIMEM and $0006 at A>) are left out: the CF-3300 is mid-decline then (HIMEM
 $F1BF - N, $0006 garbage, AE_claim473_guard1.out), a transient. Instrument checks: up to NMAX the CF-3300 must
 install and read HIMEM $F195 - N at its H.RUNC entry; past NMAX it must DECLINE with HIMEM $F380 - N there (the
-claimer claimed exactly N), else exit 2. The 474 rows are KNOWN: the disk ROM declines as the CF-3300 does (FB21,
-HIMEM at H.RUNC and at the end, SLTWRK all SAME), and then the CF-3300 starts again and again (measured
-2026-12-27; probably because a file buffer's first byte then falls on a return address of its start-up). zerobas starts BASIC, laid out under the claim
-(cartclaim-acceptance), as the VG-8020 starts with the same cartridge -- so MEMSIZ, STKTOP and FRE differ, and the row FAILS if
-anything else does.
+claimer claimed exactly N), else exit 2. After a decline the CF-3300 starts again and again (probably because a file buffer's
+first byte then falls on a return address of its start-up); zerobas starts BASIC, as the VG-8020 does with the same cartridge
+(cartclaim-acceptance). FRE and DSKF read $FFFF there on both: without the disk ROM RAMAD0 names no slot to read them from.
 
 Clean room: typed keys in; only RAM cells out -- published work-area cells, MSX-DOS's $0006 and the two POKEd
 words, read from the RAM slot RAMAD0 ($F341) names. Breakpoints sit on RAM addresses only (the H.RUNC hook $FECB,
@@ -220,16 +217,6 @@ def main():
                         for k in ("HIMEM@DOS", "HIMEM@A>", "$0006@A>"):
                             r.pop(k, None)
                 same = cf == zb
-                if n > NMAX:
-                    diff = sorted(k for k in cf if cf[k] != zb.get(k))
-                    v = ("KNOWN" if diff and set(diff) <= {"FRE", "MEMSIZ", "STKTOP"}
-                         and str(zb.get("MEMSIZ")) == f"{0xF168 - n:04X}" else "BROKEN-PIN")
-                    if v != "KNOWN":
-                        bad.append(tag)
-                    print(f"ROW {tag} {v:10s} CF=[{show(cf)}]\n{'':16s} ZB=[{show(zb)}]\n{'':16s} (the disk ROM "
-                          f"declines as the CF-3300; zerobas lays out below the claim at once; differs: "
-                          f"{', '.join(diff) or '-'})", flush=True)
-                    continue
                 if not same:
                     bad.append(tag)
                 print(f"ROW {tag} {'SAME' if same else 'DIVERGES':10s} CF=[{show(cf)}]"
@@ -242,7 +229,7 @@ def main():
         print(f"\nINSTRUMENT FAULT: {', '.join(fault)}")
         return 2
     print(f"\ndiskguard: {'RED' if bad else 'GREEN'}" + (f" -- {', '.join(bad)}" if bad else
-          f" ({len(NS) * 2} rows: {len(NS) * 2 - 2} SAME as the CF-3300, 2 KNOWN at N={NMAX + 1})"))
+          f" ({len(NS) * 2} rows: all SAME as the CF-3300)"))
     return 1 if bad else 0
 
 

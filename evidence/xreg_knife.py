@@ -6,7 +6,7 @@ BLIND to a cross-region `equ` alias, because D-PINDATA's rule filters `equ` name
 as VALUES rather than LOCATIONS. If that were true, 46 B of this carve would be
 ungated and the slice could not stand.
 
-So: alias the ONE label scratchpad/crossreg_probe.py calls FATAL -- `affn_found`,
+So: alias the ONE label evidence/crossreg_probe.py@664c0bb87 calls FATAL -- `affn_found`,
 a basic/float-arith.asm exit moved into page 1, where a page-1 tenant has main
 page 1 switched OUT -- and require `make basic-reloc` to go RED.
 
@@ -58,7 +58,7 @@ NEW = """                jp      nz,affn_found
                 ret
 ; K-XR1 KNIFE (not for shipping): a LOW label aliased onto a PAGE-1 address.
 ; A page-1 tenant runs with main page 1 switched OUT, so any tenant that reaches
-; here now jumps into bytes that are not mapped.  scratchpad/crossreg_probe.py
+; here now jumps into bytes that are not mapped.  evidence/crossreg_probe.py@664c0bb87
 ; says this one IS reached; the closure gate must say so too.
 affn_found      equ     cal_srv_ret"""
 assert OLD in ORIG

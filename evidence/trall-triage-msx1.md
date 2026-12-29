@@ -1,6 +1,6 @@
 # D-TRSPEC triage: MSX1 non-disk probes on the turbo R
 
-The probes come from `scratchpad/trall_cmp.py`'s list. Each one either differs from the FS-A1WSX (MSX2+) reading or has
+The probes come from `evidence/trall_cmp.py@56ad77fd1`'s list. Each one either differs from the FS-A1WSX (MSX2+) reading or has
 the A1GT and the A1ST disagreeing. That covers 25 MSX1 probes, plus the three MSX2 probes whose verdict was "SAME +
 GT/ST DIFF" (xva, xva2, xva14). The disk / BDOS probes belong to another triage, except xrrnd1, which was in this
 list.
@@ -8,7 +8,7 @@ list.
 Sources:
 - the turbo R run: `scratchpad/AE_trall/<probe>.out` (`CAP ref` = A1GT, `CAP ours` = A1ST);
 - the A1WSX reading: `scratchpad/AE_m1on2/<probe>.out` (row `msx2p`, current probe), or `AE_<probe>_msx2.out`;
-- the VG-8020's committed reading, which `trall_cmp.py` picks.
+- the VG-8020's committed reading, which `trall_cmp.py@56ad77fd1` picks.
 
 Each byte is decoded by case and field from the probe's header and case table or its `*_cases.py` decoder. The
 D-MSX1ON2 triage files (`m1on2-triage-{vdp,gfx,slots}.md`) were reused. Clean room: captures and probe sources only,
@@ -33,7 +33,7 @@ Counts: 28 probes. Classes are combined per probe, and each probe counts once un
 - **AS-MSX2+: 4** (xpsgr7, xva, xva2, xva14; their only A1GT-vs-A1ST byte is POWER-ON)
 - UNKNOWN: 0
 - STALE-BASELINE: none affects this triage. It was done against the A1WSX reading, which was run with the current
-  probes; several VG-8020 baselines are flagged "probe newer than baseline" by trall_cmp.py.
+  probes; several VG-8020 baselines are flagged "probe newer than baseline" by trall_cmp.py@56ad77fd1.
 
 **The new turbo R differences (the BIOS, not the machine):**
 1. **The cassette entries are stubs** (xtap2 / xtap3 / xtap4). Pages: docs/bios/STMOTR.md, TAPOON.md, TAPOOF.md,

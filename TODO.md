@@ -96,7 +96,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ERRLISTS — Sixteen test scripts keep their own list of error messages** -> [D-ERRLISTS](todo/open/D-ERRLISTS.md) <!-- item:open/D-ERRLISTS -->
 - [ ] **D-DEADIF — The check for unused code does not see through every `IF`** -> [D-DEADIF](todo/open/D-DEADIF.md) <!-- item:open/D-DEADIF -->
 - [ ] **D-MERGEROW — The test of `MERGE` from disk needs `SAVE ,A` to work first** -> [D-MERGEROW](todo/open/D-MERGEROW.md) <!-- item:open/D-MERGEROW -->
-- [ ] **D-DEADSCRIPTS — Eleven old scripts import a file that is gone, so they cannot start** -> [D-DEADSCRIPTS](todo/open/D-DEADSCRIPTS.md) <!-- item:open/D-DEADSCRIPTS -->
+- [ ] **D-SPACEPLACE — `evidence/space_place.py` cannot start: it needs a script that is gone** -> [D-SPACEPLACE](todo/open/D-SPACEPLACE.md) <!-- item:open/D-SPACEPLACE -->
 - [ ] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
 - [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
 - [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
@@ -125,8 +125,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (444)
+## Done (445)
 
+- [x] **D-DEADSCRIPTS — Eleven old scripts import a file that is gone, so they cannot start** -> [D-DEADSCRIPTS](todo/done/D-DEADSCRIPTS.md) <!-- item:done/D-DEADSCRIPTS -->
 - [x] **D-DOS2DOTNAME — MSX-DOS 2's Disk BASIC and a name that starts with a point** -> [D-DOS2DOTNAME](todo/done/D-DOS2DOTNAME.md) <!-- item:done/D-DOS2DOTNAME -->
 - [x] **D-VPEEKROUND — `VPEEK(100.9999999#)` reads another address on the NMS 8250** -> [D-VPEEKROUND](todo/done/D-VPEEKROUND.md) <!-- item:done/D-VPEEKROUND -->
 - [x] **D-PRINTFILECOL — The column `,` and `TAB(` count from in `PRINT#` to a file** -> [D-PRINTFILECOL](todo/done/D-PRINTFILECOL.md) <!-- item:done/D-PRINTFILECOL -->

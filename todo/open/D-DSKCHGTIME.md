@@ -19,5 +19,5 @@
         DSKCHG.md / GETDPB.md (xdent_common.py keys its steps by run-file name).
       🔨 **THE GETDPB HALF (2026-12-03):** gdp_ext, the $4016 entry, keeps DSK_STAMP across getdpb (DSKCHG's own read
         through dc_unk still restarts the count). XDENT3 on the CF-3300 row: every B now the CF-3300's, XE3 7 included
-        ([`XDENT3_cf3300_gdp.out`](../../evidence/XDENT3_cf3300_gdp.out); predicted: hit). 14 B in front of $7F7C (evidence/gdpstamp_edit.py). LEFT: a FAILED
+        ([`XDENT3_cf3300_gdp.out`](../../evidence/XDENT3_cf3300_gdp.out); predicted: hit). 14 B in front of $7F7C (evidence/gdpstamp_edit.py@56ad77fd1). LEFT: a FAILED
         read restarts zerobas's count (XDENT5 / 6), and the re-render of DSKCHG.md / GETDPB.md from new row-D runs.

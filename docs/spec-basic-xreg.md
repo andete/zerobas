@@ -75,7 +75,7 @@ callers. A `jp`-only caller sails past the assembler and needs the closure gate.
 
 ---
 
-## 3. The pre-flight — [`evidence/crossreg_probe.py`](../evidence/crossreg_probe.py)
+## 3. The pre-flight — [`evidence/crossreg_probe.py`](https://github.com/andete/zerobas/blob/664c0bb870f503516683a15c25da5264c403e0e0/evidence/crossreg_probe.py)
 
 Not a second opinion competing with the gate: a way to know which aliases to
 WRITE before spending a build on each. It uses the gate's own graph builders.

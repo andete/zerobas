@@ -94,7 +94,7 @@
       ➕ **zerobas also writes `SLTTBL3` (`$FCC8`) and the secondary-slot
       register `$FFFF` on most ops** — its overflow ROM tenant calls; the reference
       writes neither for any of the 16.
-      🏷 **NAMED (`evidence/ramfoot_names.py` → `evidence/ramfoot_names.out`,
+      🏷 **NAMED (`evidence/ramfoot_names.py@c69f01aa2` → `evidence/ramfoot_names.out`,
       offline, names from C-BIOS's `systemvars.asm` — sysvarsweep's own
       generator):** **186 reference-only documented bytes in 29 published
       variables.** Three kinds, by what a program can SEE:
@@ -1273,7 +1273,7 @@
       results straight in the string space on BOTH machines (the VG-8020 also
       writes FBUFFR for STR$) -- zerobas writes NOTHING in STRSCR for them.
       🔮 "zerobas stages them in STRSCR": MISS (arrays slice-4a moved the engine
-      to the heap). [`strscr_census.py`](../../evidence/strscr_census.py) ->
+      to the heap). [`strscr_census.py`](https://github.com/andete/zerobas/blob/09c47668b24a91ac9bc3a3069c587a3703dad151/evidence/strscr_census.py) ->
       [`strscr_census.out`](../../evidence/strscr_census.out), writers by PC: only
       READ of string DATA (`rovs_put`), INPUT / LINE INPUT / INPUT$
       (`read_into_strscr`, `sidr_lp`), and KEY (`fname_expr`, the shared
@@ -1283,7 +1283,7 @@
       items straight from the typed line in BUF; (3b) READ straight from the
       program text; (3c) file names into the official FILNAM ($F866); (3d) KEY
       strings straight into the function-key table. Then STRSCR's 256 B go, on
-      both builds. Re-run strscr_census.py after each: its writer list is the
+      both builds. Re-run strscr_census.py@09c47668b after each: its writer list is the
       denominator.
       📐 Part (c), the cassette pair, PRICED: CAL_BUF / CAL_BUF2 / CAS_WBUF are
       live while a PROGRAM runs (INPUT# from "CAS:" reads through cal_getbyte,

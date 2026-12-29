@@ -5,7 +5,7 @@
 on the two turbo R references (biosl_run.py --row turbor: FS-A1GT = "ref", FS-A1ST = "ours"), one output file per
 probe in scratchpad/AE_trall/.
 
-Joost 2026-11-23: nothing is assumed unchanged from an earlier generation. scratchpad/trall_cmp.py sets each probe's
+Joost 2026-11-23: nothing is assumed unchanged from an earlier generation. evidence/trall_cmp.py@56ad77fd1 sets each probe's
 A1GT `CAP ref` against the reading the page it serves is based on (the VG-8020 for an MSX1 probe, the FS-A1WSX for
 an MSX2 / MSX2+ probe). The turbo R twin of scratchpad/m1on2_run.py.
 

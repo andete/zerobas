@@ -30,7 +30,7 @@
         > 0 and (size + 127) >> 14 < EX answers as a miss (ds_none: A $FF, HL $00FF). R127 / R128 / E0 at EX 1 and
         X16KM at EX 2: 0 of 8 bytes different from the CF-3300 ([`AE_fcbex_fix_R127_1.out`](../../evidence/AE_fcbex_fix_R127_1.out), [`AE_fcbex_fix_R128_1.out`](../../evidence/AE_fcbex_fix_R128_1.out),
         [`AE_fcbex_fix_E0_1.out`](../../evidence/AE_fcbex_fix_E0_1.out), [`AE_fcbex_fix_X16KM_2.out`](../../evidence/AE_fcbex_fix_X16KM_2.out); predicted: hit). Room: nine carves in $47D1..$4C29 / $4C29..$4E4B
-        (evidence/fcbex_edit.py). docs/bdos/FILES.md and BLOCKS.md: spec_live OK.
+        (evidence/fcbex_edit.py@56ad77fd1). docs/bdos/FILES.md and BLOCKS.md: spec_live OK.
       ➡️ LEFT: WRSEQ past the end (the gap fill and the disk-full answer, R-BF-SEQ3 / R-BF-EXTENT's WRSEQ half).
       ✅ **CLOSED 2026-12-28**: WRSEQ takes the whole 16-bit extent (+12 and +14) and grows the file up to a record past the end, or answers 1; FOPEN's +15 counts
         the records in the extent it opens. Five original machines and zerobas agree on 324 rows

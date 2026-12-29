@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 D-RAMFOOT (`evidence/ramfoot_probe.py`, `evidence/ramfoot_run.out`) ran 16
 one-line operations on the VG-8020 and on zerobas and recorded every address
-each one writes. The naming pass (`evidence/ramfoot_names.py`,
+each one writes. The naming pass (`evidence/ramfoot_names.py@c69f01aa2`,
 `evidence/ramfoot_names.out`) found **29 published work-area variables (186
 bytes)** that the VG-8020 writes for those operations and zerobas never
 touches. Asked which of them zerobas should maintain at the published address,

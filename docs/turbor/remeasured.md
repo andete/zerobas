@@ -88,7 +88,7 @@ BIOS probe — `probes/bios/spec/*.asm` (MSX1, MSX2 and MSX2+) and `probes/bios/
 both turbo R references with [`biosl_run.py --row turbor`](../../probes/bios/biosl_run.py) ("ref" = FS-A1GT,
 "ours" = FS-A1ST), one file per probe in [evidence/AE_trall/](../../evidence/AE_trall/), by
 [evidence/trall_run.py](../../evidence/trall_run.py) (each run in an isolated instance with empty clock-chip state).
-[evidence/trall_cmp.py](../../evidence/trall_cmp.py) sets the A1GT's capture against the reading the page is based
+[evidence/trall_cmp.py](https://github.com/andete/zerobas/blob/56ad77fd15cd2169401858547e981c1c18011524/evidence/trall_cmp.py) sets the A1GT's capture against the reading the page is based
 on — the VG-8020's committed run for an MSX1 probe (the `disk` row, VG-8020 + NMS 1200, for a `; @disk` probe), the
 FS-A1WSX's committed run for an MSX2 / MSX2+ probe — and, for an MSX1 probe, also against the FS-A1WSX's reading of
 the same probe source ([evidence/AE_m1on2/](../../evidence/AE_m1on2/)), so a difference the MSX2+
@@ -137,7 +137,7 @@ A1GT, "256" on the A1ST), the disk work area's position (5 bytes lower on the A1
 version 4.1" on the A1GT, "4.0" on the A1ST).
 
 What to keep in mind: 26 disk-probe VG-8020 baselines and several MSX1 ones are older than their probe source
-(`trall_cmp.py` flags "probe newer than baseline"); for those the A1WSX column (same source, run the same day) is the
+(`trall_cmp.py@56ad77fd1` flags "probe newer than baseline"); for those the A1WSX column (same source, run the same day) is the
 reliable one. xdent5 / xdent6 (drive A deliberately empty, no `; @disk`) are set against the diskless VG-8020 row by
 `m1on2_cmp.py@75c35e018`'s rule; their right baseline is the `disk` row of XDENT5_run1.out / XDENT6_run1.out (against which the
 A1GT differs only where the A1WSX does). Times of day come from the host clock: a rule that pins a time must compare

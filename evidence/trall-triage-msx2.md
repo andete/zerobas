@@ -1,10 +1,10 @@
 # D-TRSPEC triage: the MSX2 / MSX2+ probes on the turbo R
 
 Source: the per-probe file in `scratchpad/AE_trall/` (`trall_run.py`: FS-A1GT = "gt", FS-A1ST = "st"), set against the
-newest committed FS-A1WSX reading (`msx2p` row, picked by `scratchpad/trall_cmp.py`), and, to see what a byte does on
+newest committed FS-A1WSX reading (`msx2p` row, picked by `evidence/trall_cmp.py@56ad77fd1`), and, to see what a byte does on
 the MSX2s, the same file's NMS 8250 (eu) and HB-F900 (jp) rows. Values below are written eu/jp/wsx | gt/st. Each byte
 was decoded by case and field from the probe's header. Clean room: captures and probe sources only; nothing was run.
-`trall_cmp.py` counts raw bytes; most of them are not BIOS differences, and this file says which ones are.
+`trall_cmp.py@56ad77fd1` counts raw bytes; most of them are not BIOS differences, and this file says which ones are.
 
 ## Summary
 

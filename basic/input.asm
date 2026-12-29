@@ -16,7 +16,7 @@
 ; MSX-BASIC language reference. No disassembly.
 
 ; --- lin_console: LINE INPUT from the keyboard: the whole typed line into one string variable -------------
-; Evidence: evidence/crossreg_probe.py.
+; Evidence: evidence/crossreg_probe.py@664c0bb87.
 lin_console:
                 call    inp_prompt
                 call    str_target_parse
