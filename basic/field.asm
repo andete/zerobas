@@ -352,36 +352,27 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
+; --- brom_set: map the cartridge into page 2, and point at its program -------------
+; Returns at once without one.
+brom_set:
+                call    brom_find
+                ret     z
+                ld      h,$80
+                call    ENASLT              ; page 2 := the cartridge, for good
+                ei
+                ld      hl,($8008)          ; its TEXT word
                 inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
-                push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
-                pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
-
-tap_wordout:                                ; the two bytes of HL
-                ld      a,l
-                call    tap_out
+                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
                 ld      a,h
-                jp      tap_out
+                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
+                ld      hl,$C000            ; as on the references (measured)
+                ld      (VARTAB),hl
+                ret
+
+; get_byte2 -- get_byte_arg, and the value in hand is an integer.
+get_byte2:
+                call    get_byte_arg
+                jp      set_factyp2
 
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
@@ -416,25 +407,38 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-; MAXFILES = n
-ex_maxfiles:
+; inp_prompt -- the optional prompt literal and its `;`. Out: HL behind them.
+; The separator is checked BEFORE the prompt is shown: a `,` after the literal is a Syntax error, with nothing
+; printed first.
+; Evidence: evidence/inputcomma_measure.out.
+inp_prompt:
+                dec     hl
+                rst     $10
+                cp      '"'
+                ret     nz
+                call    str_eval_lit
+                dec     hl
+                rst     $10
                 rst     $08
-                db      FILES_TOKEN
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_byte_arg
-                cp      FCH_CEIL+1
-                jp      nc,err_illegal
-                call    stmt_must_end
-                push    de
-                ld      (TEMP),hl           ; the stack goes
-                call    fch_clear
-                pop     de
-                ld      a,e
-                call    ms_maxf
-                call    clear_2
-                ld      hl,(TEMP)
-                jp      clr_restart
+                db      ';'                 ; an unterminated literal has none either
+                push    hl
+                call    print_strval
+                pop     hl
+                ret
+
+tap_wordout:                                ; the two bytes of HL
+                ld      a,l
+                call    tap_out
+                ld      a,h
+                jp      tap_out
+
+ex_out:
+                call    eval_addr
+                call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
+                                            ; guard around `out (c),a` (out preserves HL).
+                ld      a,e                 ; A = low byte of value
+                out     (c),a               ; raw Z80 port write
+                ret                         ; HL still the cursor (out preserves it)
 
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
@@ -453,37 +457,18 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-ex_lfiles:
-                ld      bc,err_illegal
-                push    bc
-                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
-                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
-                jp      H_FILE
-; ===========================================================================
-; Sequential file channel. Verbs:
-;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
-;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
-;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
-;   LINE INPUT #n, A$                  read one line (to CR) into a string var
-;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
-;                                      string variables
-;   PRINT #n, <items>                  write PRINT-formatted items to the file
-;   CLOSE [#n]                         close the channel
-; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
-; sends to the file PTRFIL names. Every disk channel's
-; bytes live in disk.rom (its FCB, one row per channel).
-;
-; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
-; read+write model from the public MSX-BASIC language reference and the black-box
-; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
-; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
-;
-; Divergences (own design, quarantined; documented in PROVENANCE.md):
-;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
-;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
-;     267 B of FRE(0) a channel, the reference's figure
-;     (evidence/fcbs12_chancost.out).
-;   * a value longer than STRMAX is truncated (the string layer's own limit).
+; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
+; str_copy_n: only its first C bytes, C not 0.
+str_copy:
+                ld      a,(hl)
+                or      a
+                ret     z
+                ld      c,a
+str_copy_n:
+                ld      b,0
+                call    pu_deref_body
+                ldir
+                ret
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -503,39 +488,41 @@ ev_f_inner:                                 ; behind the `(`
                 db      ')'
                 ret
 
-; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
-; ATTR$ is an extension's: HL = the text, on the word, A = the word's token. The extension drops the word under H.ATTR and returns with its
-; value in DAC, the type in VALTYP and HL behind what it read. Evidence: evidence/hookadd_probe.out.
-attr_hook:
-                ld      a,ATTR_TOKEN
-                call    H_ATTR
-                jp      err_illegal
-
-; --- gosub_push: a GOSUB frame, for GOSUB and for a trap -----------------------
-; As on the references (docs/control-stack.md): [GOSUB token][trap entry:2][CURLIN:2][where to go on:2], 7 bytes right
-; under the frame before it, on the machine stack.
-;   IN:  HL = where to go on, a `:` or an end byte; CURLIN = the line; DE = the entry of the trap, 0 for GOSUB.
-;   OUT: CF set = no room, nothing done. CF clear = pushed, and the stack starts anew under the frame.
-;        BC kept. Clobbers A, DE, HL, IX.
-gosub_push:
+; CLOSE [[#]n [,[#]n ...]]
+ex_close:
+                jr      z,cls_all
+cls_next:
+                dec     hl
+                rst     $10
+                call    file_num
                 push    hl
-                push    de
-                ld      de,GOSUB_ROOM
-                call    frame_room
-                pop     de
+                jr      z,cls_done          ; CLOSE #0 does nothing
+                call    fch_check_nz
+                call    fch_do_close_ch
+cls_done:
                 pop     hl
-                ret     c
-                pop     ix                  ; the way back
-                ld      sp,(SAVSTK)
+                call    skip_comma
+                jr      z,cls_next
+                ret
+cls_all:                                    ; every file closed, HL kept
                 push    hl
-                ld      hl,(CURLIN)
-                push    hl
-                push    de
-                ld      a,GOSUB_TOKEN
-                push    af
-                inc     sp
-                ld      (SAVSTK),sp         ; (CF is still clear)
-                jp      (ix)
+                call    fch_close_any
+                pop     hl
+                ret
+
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
 
                 ds      $73E5 - $, $00
 basicint_73e5:

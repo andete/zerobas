@@ -734,7 +734,7 @@ fdc_seekrdy:
                 ld      a, 2
                 scf
                 ret
-; dbuf_drop -- forget the held sector unwritten (BASENT's trampoline overwrites FAT_DBUF; the
+; dbuf_drop -- forget the held sector unwritten (BASENT's text overwrites FAT_DBUF; the
 ; unclosed file's last sector is lost there, as ruled). HL kept.
 dbuf_drop:
                 xor     a

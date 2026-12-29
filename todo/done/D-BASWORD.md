@@ -1,4 +1,4 @@
-- [ ] **D-BASWORD — From MSX-DOS back to BASIC without our own word at $4002**
+- [x] **D-BASWORD — From MSX-DOS back to BASIC without our own word at $4002**
       🎚️ TIER 4 — cleaner: it works, but by a link between our two ROMs that the originals don't have.
       🤖 **AUTONOMOUS** — `BASIC` typed in MSX-DOS: our disk ROM starts BASIC again through the word at `$4002` of our main ROM (`bt_boot` in
       [kernel-basent.asm](../../disk/kernel-basent.asm)). The originals have code there, so no other software expects it. Next to another
@@ -15,5 +15,11 @@
       `AUTOEXEC.BAS` and `BASIC T.BAS` are the same as today.
       It also repairs three faults of today's ROM: `$4022` from a BASIC program hangs the turbo R; `CALL SYSTEM` after `BASIC` is Illegal function
       call there; `BASIC NAME` loses the name next to a cartridge that claims 218 to 254 bytes.
-      Before it is built: C-BIOS without BASIC (MSX-DOS would probably start again), a cartridge with a BASIC program of its own, the label
+      C-BIOS without BASIC needs no check: neither this repo nor C-BIOS 0.38 builds one any more.
+      Before it is built: a cartridge with a BASIC program of its own, the label
       `bt_keep` in `tests/test_bootdate.py`. `probes/disk/disk_probe_dosbasic.py` asks for a machine called None and measures nothing.
+      ✅ **CLOSED 2026-12-29**: built. `$4022` goes back into the H.RUNC part of the disk ROM's own start, with every BASIC. The word at `$4002`
+      and the mark `ZB_HOST` ($FD0A) are gone from the main ROM. A cartridge with a BASIC program of its own still gets a restart of the machine,
+      which runs that program. The three faults are repaired and checked: [stkerestart_probe.py](../../evidence/stkerestart_probe.py) and
+      [dosbasic_name_probe.py](../../evidence/dosbasic_name_probe.py) run on the turbo R too, the second one also with a cartridge that claims 240 bytes.
+      `disk_probe_dosbasic.py` needs `ZEROBAS_BASIC_MACHINE`, as its make target sets; run that way it passes.

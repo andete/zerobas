@@ -306,8 +306,7 @@ class Spans:
             edges[a].add(b)
             kinds.setdefault((a, b), kind)
         # (20) An empty label that ends a measured run (`ld bc, x_end - x`) marks an end,
-        # not an entry: nothing runs into the code after it through it. It kept
-        # hk_format live behind basent_tramp_end, after `jp (hl)`.
+        # not an entry: nothing runs into the code after it through it.
         ends = set()
         for lines in self.nodes.values():
             for line in lines:

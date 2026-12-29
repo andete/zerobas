@@ -704,7 +704,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FD04-$FD05` | 2 |   |   |   |   |   |   |   |   |  |
 | `$FD06-$FD07` | 2 |   |   |   | I:M | I:M |   |   |   |  |
 | `$FD08-$FD08` | 1 |   |   |   |   |   |   |   |   |  |
-| `$FD09-$FD0A` | 2 |   |   |   |   |   |   | B:M |   | ZB_HOST, SLTWRK |
+| `$FD09-$FD0A` | 2 |   |   |   |   |   |   | B:M |   | SLTWRK |
 | `$FD0B-$FD0D` | 3 |   |   |   |   |   |   |   |   |  |
 | `$FD0E-$FD0F` | 2 |   |   |   |   |   |   | B:M | B:M |  |
 | `$FD10-$FD2A` | 27 |   |   |   |   |   |   |   |   |  |

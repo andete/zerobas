@@ -170,12 +170,8 @@ then shows "No cartridge found."
 zerobas's own machines all have BASIC since 2026-12-27, so no test here covers this case any more. The last measurements are in
 [evidence/AE_cbios_ext.out](../../evidence/AE_cbios_ext.out).
 
-**With zerobas BASIC:** Disk BASIC works. zerobas BASIC marks itself with **ZB_HOST** before the cartridge scan:
-$FD0A = $42, the second byte of slot 0's own SLTWRK entry (the first, $FD09, is the slot of the MSX2's RAM disk). The disk ROM checks this marker before entering zerobas BASIC
-for the BIOS FORMAT routine ($0147).
-
-**With another BASIC (Microsoft's):** not supported yet. That is D-FOREIGNBASIC: a later step, after the port
-(Joost, 2026-11-27).
+**With a BASIC:** Disk BASIC works, with zerobas BASIC and with Microsoft's. The disk ROM does the same with both and does not
+look which one it is ([foreignbasic_acceptance.py](../../probes/disk/foreignbasic_acceptance.py) runs it next to a VG-8020's BASIC).
 
 ## A boot disk to test with
 

@@ -115,7 +115,7 @@ Each family is one slice: built, its rows on both machines, one gate.
    does on the reference: CALBAS $7D31 (main's init_ceil: the ceiling, heap, control pool, title, key row), its
    own banner, then JP $4173 (main's boot_run: H.STKE, a cartridge's BASIC program, the BUF+10 line, repl); a
    boot no disk ROM takes over runs the two itself (boot_main). The banner CALSLT to $7F7C, the $7F7C entry and
-   hrunc_tail's zb_host_cmp branch are gone (the BASENT restart keeps its own). Pins: $4173 in front of
+   hrunc_tail's zb_host_cmp branch are gone, and since 2026-12-29 the signature too. Pins: $4173 in front of
    exec_stmt (four helpers moved up to fill to it), $7D2F's word and $7D31's `jp` after eon_seek_nth's loop.
    The NMS 1200 now boots zerobas ([AE_zbnms_boot.out](../evidence/AE_zbnms_boot.out)).
 

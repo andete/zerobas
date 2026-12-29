@@ -9,8 +9,6 @@
 ; work area, read out of our own build's symbol file. Nothing here is derived
 ; from a disassembly or byte-copy of any reference ROM.
 
-ZB_HOST equ 0FD0AH   ; ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B)
-ZB_HOST_SIG equ 00042H   ; NOT-A-CELL: "B"
 ONEFLG equ 0F6BBH   ; 1 B: $FF = currently inside a handler (no RESUME
 DISK_FCB_NAME equ 0F569H   ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
 FAC equ 0F7F6H   ; float accumulator = DAC: value bytes as tokenised (8)

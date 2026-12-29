@@ -1342,10 +1342,6 @@ MP_T            equ     HOLD8   ; fp_mul: DAC's digits times 1, 2, 4 and 8, pack
 MP_ACC          equ     MP_T+32 ; fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift)
 FO_DIG          equ     HOLD8   ; basic/numtext.asm: the digits, one a byte (14), the format byte and the exponent
 FPD_N           equ     DECCNT  ; fp_div: how many of the eight bytes take part (1)
-                                ; $FD09, slot 0's own SLTWRK page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), is the MSX2's
-                                ; RAM disk's: MEM_SLOT, cbios/src/basic_ramdisk.asm. Its second byte is ours:
-ZB_HOST         equ     $FD0A   ; ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B)
-ZB_HOST_SIG     equ     $42     ; NOT-A-CELL: "B"
 GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws
                                 ; glyph byte-64), or held back by OUTDLP for a non-MSX printer. Cleared by OPEN
                                 ; "GRP:"; GRPPRT and bios_outdlp keep it. One flag, shared with CHPUT's

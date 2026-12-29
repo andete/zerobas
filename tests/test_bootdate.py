@@ -181,25 +181,21 @@ def run():
         # set_ramad tells a program's restart by A = 'B'
         check(bool(cpu.f & 0x40) == want_z and cpu.hl == val and (cpu.a == ord('B')) == (val == MARK_BB),
               f"basent_pending, mark {val:04X}: Z={bool(cpu.f & 0x40)} HL={cpu.hl:04X} A={cpu.a:02X}")
-    # stop at the trampoline's copy: its first byte wipes the hooks, bt_keep's
-    # copy keeps them: only after MSX-DOS do they go (evidence/basent_hooks.out, basent_boothook.out)
-    sb = m.addr("SECTOR_BUF")
-    keep_at = sb + m.addr("bt_keep") - m.addr("basent_tramp")
+    # stop where the caller's stack is left, with the hooks as they were (evidence/basent_hooks.out, basent_boothook.out)
     entered = []
-    m.trap(sb, lambda mach: entered.append("wipe"))
-    m.trap(keep_at, lambda mach: entered.append("keep"))
-    for val, want, how in ((DOS_SIG, MARK_BS, "wipe"), (DOS_TRY, MARK_BT, "keep"),
-                           (0, MARK_BB, "keep"), (0x1234, MARK_BB, "keep"),
-                           (DOS_SIG & 0xFF00, MARK_BB, "keep")):    # Disk BASIC's start leaves 0 in the first byte
+    m.trap("bb_leave", lambda mach: entered.append("again"))
+    m.trap(m.addr("dbt_clr"), lambda mach: None)
+    m.mem[0xFDA4] = 0xC3
+    for val, want in ((DOS_SIG, MARK_BS), (DOS_TRY, MARK_BT), (0, MARK_BB), (0x1234, MARK_BB),
+                      (DOS_SIG & 0xFF00, MARK_BB)):    # Disk BASIC's start leaves 0 in the first byte
         m.poke_w(req_at, val)
         entered.clear()
         m.call("basent_body")
-        check(mark() == want and entered == [how],
-              f"$4022 with mark {val:04X}: mark {mark():04X}, hooks {entered} "
-              f"(want {want:04X}, {how})")
-    # what was typed behind MSX-DOS's BASIC goes along behind the copy, a 0 after it; a length byte of $FF
+        check(mark() == want and entered == ["again"] and m.mem[0xFDA4] == 0xC3,
+              f"$4022 with mark {val:04X}: mark {mark():04X}, {entered}, H.CHPU {m.mem[0xFDA4]:02X} (want {want:04X}, the hook kept)")
+    # what was typed behind MSX-DOS's BASIC goes along in the sector buffer, a 0 after it; a length byte of $FF
     # (a boot loader's $0080 can hold anything) copies 256 bytes and no more
-    tail = sb + m.addr("basent_tramp_end") - m.addr("basent_tramp")
+    tail = m.addr("SECTOR_BUF")
     for start, text in ((DOS_SIG, b"\x0a HELLO.BAS"), (DOS_SIG, b"\x00"), (DOS_TRY, b"\xff" + bytes(range(1, 256)))):
         for i in range(600):
             m.mem[tail + i] = 0xEE

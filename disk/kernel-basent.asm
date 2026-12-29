@@ -8,10 +8,9 @@
 ; ===== BASENT, "start BASIC" from MSX-DOS ======================================
 ; COMMAND.COM's BASIC command reaches the disk ROM's $4022 (traced on the CF-3300 as a
 ; black box). The CF-3300 then shows a fresh BASIC: the full banner, `Disk BASIC version 1.0`, `Ok`.
-; Ours restarts BASIC the way the BIOS starts it: the main ROM's cartridge INIT (the
-; `AB` header's $4002 word), with the state the BIOS hands it (measured at a normal
-; boot: SP $F2EC, pages 0/1 the main ROM, DI), hooks refilled with RET as at power-on,
-; and a request flag so the disk INIT it reruns keeps the DOS date and does not boot DOS again.
+; Ours goes back into the second half of its own start, what H.RUNC does at power-on: the memory is laid out again, and BASIC
+; begins through its fixed entries, with any BASIC. No INIT runs again and every hook stays, as on the references. A
+; mark says that the date is kept and MSX-DOS not booted again.
 
 ; basent_pending -- Z when a BASENT restart is pending (BASENT_REQ = 'B','S' from
 ; MSX-DOS, 'B','T' from a boot loader's fallback, 'B','B' from a program). All keep the date and skip the
@@ -213,8 +212,7 @@ fb_keep:
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,
 ; which asks the date only when the disk has no AUTOEXEC.BAS.
 mb_5e10:
-; basent_body -- $4022. Runs in page 1 (this ROM), so the switch away from it
-; happens in a copy of basent_tramp placed in page-3 RAM (SECTOR_BUF: scratch).
+; basent_body -- $4022.
 ; When MSX-DOS never started (the mark is not DOS_SIG -- a boot code that could not open
 ; MSXDOS.SYS jumps here from inside dos_go, whose mark is DOS_TRY), the restart asks the
 ; date first, as both references do; MSX-DOS's own `BASIC` (DOS_SIG) does not ask.
@@ -226,7 +224,7 @@ mb_5e10:
 ; Evidence: evidence/basent_autoexec.out, evidence/bootdate_run.out.
 basent_body:
                 di
-                call    dbuf_drop           ; the trampoline goes over the held sector
+                call    dbuf_drop           ; the text goes over the held sector
                 call    dbt_clr             ; and over the sector the tag names (RDBLK's and SEQREAD's cache)
                 ld      hl, BASENT_REQ
                 ld      a, (hl)
@@ -236,60 +234,36 @@ basent_body:
                 jr      z, bb_mark
                 ld      (hl), 'B'           ; from a running program
 bb_mark:
-                ld      a, (hl)             ; (kept across the copy)
-                call    put_block
-                dw      basent_tramp_end - basent_tramp, SECTOR_BUF
-; basent_tramp -- position-independent: no absolute jumps or calls inside it.
-; Evidence: evidence/basent_hooks.out, evidence/basent_boothook.out.
-basent_tramp:
-                ld      hl, $FD9A           ; every hook back to RET, as at power-on:
-                ld      de, $FD9B           ; DOS's must not survive into BASIC; the
-                ld      bc, $FFC9 - $FD9A   ; ROM INITs main reruns put theirs back
-                ld      (hl), $C9
-                ldir
-bt_keep:
-                ; and HIMEM back to $F380, as at power-on. The INITs main reruns claim from it again, and
-                ; init_gate's guard declines a HIMEM that is not $F380: MSX-DOS's $DF93 (or Disk BASIC's, from a
-                ; program) left here reads as "a cartridge claimed before us", and A>BASIC came up with no disk.
-                ; It is $F380, not $F380 - N, with a foreign claim: main reruns every cartridge INIT, the
-                ; foreign one too, which claims again from what it is handed, so $F380 hands it the power-on
-                ; state and init_gate measures the same N (the CF-3300 reruns no INIT and keeps $DE77 - N: the
-                ; same HIMEM). $F380 - N would make a claimer that subtracts from HIMEM take 2N.
-                ; Evidence: evidence/AE_room_dosbasic.out, evidence/AE_schemeD.md.
-                ld      hl, $F380
-                ld      (HIMEM), hl
-                ld      sp, $F2EC           ; the SP the BIOS enters INIT with
-                in      a, ($A8)
-                and     $F0                 ; pages 0/1 -> primary slot 0, the BIOS
-                out     ($A8), a            ; slot; pages 2/3 stay the RAM they are
-bt_boot:
-                ld      hl, ($4002)         ; the main ROM's cartridge INIT
-                jp      (hl)
-basent_tramp_end:
-                ; What was typed behind MSX-DOS's BASIC goes along, behind the trampoline, for hrunc_tail: at $0080 a length
-                ; byte and the text, and a 0 here. RAM from $8010 to $F02F comes through the restart
-                ; (docs/msx2/concepts/start-up-ram.md). From a program or a boot loader nobody reads the copy.
-                ; Evidence: evidence/dosbasic_name_ref.out.
+                ; What was typed behind MSX-DOS's BASIC, for hrunc_tail: a length byte and the text, and a 0 here.
                 ld      hl, $0080
-                ld      c, (hl)             ; (B = 0 from the copy before)
+                ld      de, SECTOR_BUF
+                ld      c, (hl)
+                ld      b, 0
                 inc     bc                  ; not `inc c`: from a boot loader $0080 can be anything, $FF too
                 ldir
                 ex      de, hl
                 ld      (hl), b
-                ; Under another BASIC the main ROM's $4002 is not a cartridge INIT, so the restart is the host's
-                ; own reset: its BIOS reruns every cartridge INIT, ours too, which finds the mark (kept across the
-                ; reset) and comes back with the date kept and no DOS boot.
-                ld      b, a
-                ld      a, (ZB_HOST)        ; does zerobas BASIC host this ROM? Evidence: evidence/AE_msx2host_boottrace.out
-                cp      ZB_HOST_SIG
-                ld      a, b
-                jr      z, bb_zb
-                ld      hl, SECTOR_BUF + (bt_boot - basent_tramp)
-                ld      (hl), $C7           ; rst 0 over the copy's `ld hl,($4002)`
-bb_zb:
-                cp      high DOS_SIG        ; from a program or a boot loader the hooks stay, as on the
-                jp      nz, SECTOR_BUF + (bt_keep - basent_tramp) ; references (a game's loader takes the
-                jp      SECTOR_BUF          ; machine back through H.CHPU); after MSX-DOS they go
+bb_leave:
+                ld      sp, $F2EC           ; the caller's stack may lie where BASIC comes
+                in      a, ($A8)
+                and     $FC                 ; page 0: the BIOS
+                out     ($A8), a
+                call    cart_basic          ; a cartridge with a BASIC program: the machine starts again and runs it; the mark keeps
+                jp      nz, 0               ; MSX-DOS away
+                ld      l, b
+                ld      h, b
+                ld      (DISKVE), hl        ; no disk-error handler of MSX-DOS's
+                ld      (BREAKV), hl
+                ld      hl, (TXTTAB)        ; an empty program: hrunc_tail writes its two zeros
+                inc     hl
+                inc     hl
+                ld      (VARTAB), hl
+                ld      (STREND), hl        ; the number of free bytes on the screen counts from here
+                ld      hl, (DRVTBL + 1)
+                call    lr_abs
+                ld      sp, (STKTOP)
+                ei
+                jp      hr_again            ; H.RUNC's part once more: no INIT runs, and every hook stays
 ; ho_run -- the end of hrunc_tail (disk/kernel-errtext.asm): the banner at HL printed, then BASIC runs the line at BUF+9,
 ; HL and A as both references leave them. Never returns.
 ho_run:

@@ -498,7 +498,7 @@ dpb_boot_b:
 ; dbt_clr: the data buffer's tag := nothing ($FFxx: no logical sector reaches it), unless a sector is held there
 ; (DBUF_HELD 1: a read into the buffer writes it first, dbuf_chk). The tag names the sector SECTOR_BUF holds for
 ; fat_read_file_sector (RDBLK, SEQREAD, LOAD's last sector): called by dskio at every transfer, and by bb_mark,
-; which overwrites SECTOR_BUF with the BASIC-entry trampoline. Trashes AF.
+; which overwrites SECTOR_BUF with the text typed behind it. Trashes AF.
 dbt_clr:
                 ld      a, (DBUF_HELD)
                 dec     a
@@ -535,8 +535,7 @@ bdos_setdta_body:
 ; A first byte that is no media ID ($00 on an unformatted disk) fails the mount
 ; after that one read, good BPB or not: Disk I/O error on both references
 ; (evidence/AE_zerodisk.out).
-; write_sector -- one sector from HL to logical sector DE of drive A. 📍 D-DISKROOM (2026-11-25): moved here from
-; the $5E10..$5FE5 region (disk/kernel.asm), which needed the bytes for bt_keep's HIMEM reset; 10 B -> 8 B.
+; write_sector -- one sector from HL to logical sector DE of drive A.
 write_sector:
                 jp      fatprim_write_sector    ; drive 0, Cy = 1 (write), BC = $0100 (media 0: the mounted disk's),
                                                 ; then dskio_calslt: DISKVE's handler on an error, the code in DISKOP_ERR

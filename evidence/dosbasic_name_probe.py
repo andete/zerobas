@@ -9,6 +9,8 @@ python3 evidence/dosbasic_name_probe.py DOS-DISK MACHINE[+EXT]...   (a 720 KB MS
 The disk gets AUTOEXEC.BAS (prints AUTO RAN), HELLO.BAS and AB.BAS: both print BUF+9 up to the 0 of the line, in hex, then their name.
 Each command line is typed at A> after a CALL SYSTEM. Output: per machine and command, the screen under the start-up lines.
 --check in front: which program ran, or the error, against the four machines in dosbasic_name_ref.out; exit 1 when one differs.
+(An FS-A1GT, dosbasic_name_gt.out, words two errors otherwise; our one disk ROM follows the four, on a turbo R too.)
++claim behind a machine: a cartridge of our own that takes 240 bytes under HIMEM at the start.
 """
 import os
 import re
@@ -39,9 +41,16 @@ def lister(name):
     return out + b"\x00\x00"
 
 
+def claim():
+    """A 32 KB cartridge whose INIT lowers HIMEM ($FC4A) by 240: LD HL,(HIMEM) / LD DE,-240 / ADD HL,DE / LD (HIMEM),HL / RET."""
+    return b"AB\x10\x40".ljust(16, b"\0") + bytes.fromhex("2a4afc1110ff19224afcc9").ljust(32752, b"\xff")
+
+
 def run(job):
     spec, disk, cmds = job
     m, *ext = spec.split("+")
+    cart = "claim" in ext
+    ext = [e for e in ext if e != "claim"]
     two = ext and ("DISK" in m or m.startswith("Philips_NMS_8250"))  # two interfaces: the disk in both, whichever is A:
     with tempfile.TemporaryDirectory(prefix="dbn_") as d:
         img = bytearray(open(disk, "rb").read())
@@ -65,7 +74,9 @@ def run(job):
             at += 12
         t += "after time %s { close $::o; exit }\n" % at
         open(d + "/t", "w").write(t)
-        cmd = [op.find_omsx(), "-machine", m] + [x for e in ext for x in ("-ext", e)] + ["-diska", d + "/a.dsk"] + (["-diskb", d + "/a.dsk"] if two else []) + ["-script", d + "/t"]
+        if cart:
+            open(d + "/c.rom", "wb").write(claim())
+        cmd = [op.find_omsx(), "-machine", m] + [x for e in ext for x in ("-ext", e)] + ["-diska", d + "/a.dsk"] + (["-diskb", d + "/a.dsk"] if two else []) + (["-cart", d + "/c.rom"] if cart else []) + ["-script", d + "/t"]
         try:
             subprocess.run(op.guarded(cmd), capture_output=True, timeout=110)
         except subprocess.TimeoutExpired:

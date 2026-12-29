@@ -20,7 +20,7 @@ import msxrun  # noqa: E402
 
 OUT = os.path.join(HERE, "stkerestart_probe.out")
 REFS = ["Philips_VG_8020+Sony_HBD-F1", "National_CF-3300", "Philips_NMS_8250", "Sony_HB-F700P"]
-OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK"]
+OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSXTR_JP_DISK"]
 # $C000, the hook: count at $C060, the first call's HIMEM at $C061
 HOOK = [0xF5, 0xE5, 0x21, 0x60, 0xC0, 0x34, 0x35, 0x34, 0x7E, 0x3D, 0x20, 0x06, 0x2A, 0x4A, 0xFC, 0x22, 0x61, 0xC0, 0xE1, 0xF1, 0xC9]
 # $C040: the main disk ROM's slot (MASTER, $F348) in IY, $4022 in IX, CALSLT

@@ -120,6 +120,7 @@ main basic/interp.asm unused readyr
 main basic/interp.asm unused stmt_ret
 main basic/main.asm unused __MEAS_LOW_END
 main basic/main.asm unused __MEAS_PAGE1_END
+main basic/main.asm unused repl_file
 main basic/program.asm unused rp_brk_run
 main basic/pubent-frcsng.inc unused zb_frcsng
 main basic/pubent-getbyt.inc unused conint_ent
@@ -133,4 +134,3 @@ main basic/tape.asm unused cld_store
 main basic/vars.asm unused chrgtr_ent
 main basic/vars.asm unused ms_uhl_ent
 main basic/vars.asm unused newstt
-main basic/vars.asm unused repl_file

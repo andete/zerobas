@@ -129,10 +129,8 @@ install_basic_hooks:
                 call    lr_stk              ; the boot's stack goes down with HIMEM, as the references move it
                 ld      hl, FWBUF           ; publish the DSKI$/DSKO$ buffer at the
                 ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (disk/docs/hooks/H.DSKI.md)
-                ; H.TIMI as found: ms_timi ends by running it. A rerun of this INIT (BASENT from a running program keeps
-                ; the hooks, then main reruns every cartridge INIT) finds its own claim there, and DRVINT still holds
-                ; the earlier one: copying ms_timi over it would make ms_timi chain to itself (MemMan's installer, which
-                ; calls $4022 on a machine with no mapper, then never got past its first interrupt).
+                ; H.TIMI as found: ms_timi ends by running it. A second ROM of this kind finds the first one's claim there, and DRVINT
+                ; still holds the earlier one: copying ms_timi over it would make ms_timi chain to itself.
                 ; Evidence: evidence/TIMIRERUN_run.out.
                 ld      hl, (H_TIMI + 2)
                 ld      de, ms_timi

@@ -23,8 +23,6 @@ import ram_map  # noqa: E402
 from asmsrc import load_syms  # noqa: E402
 
 NAMES = [
-    "ZB_HOST",
-    "ZB_HOST_SIG",
     "ONEFLG",
     "DISK_FCB_NAME",
     "FAC",

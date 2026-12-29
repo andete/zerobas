@@ -91,8 +91,8 @@ dke_txt:        db      "FAT", 0            ; 60 (the CF-3300's texts, 60..66 / 
                 db      "Rename across disk", 0 ; 71 (the NMS 1200's text)
 ; hrunc_h: the H.RUNC ($FECB) handler INIT claims (hook_tab's H_RUNC row): this ROM's phase 2 and the DOS
 ; boot, once. The hook goes back to five RETs first (its RST 30h has run already, and the CALLF returns to the
-; stub's own RET at $FECF), so later H.RUNC calls find a plain RET and phase 2 never repeats. A BASENT restart
-; reruns INIT, which claims the hook again.
+; stub's own RET at $FECF), so later H.RUNC calls find a plain RET and phase 2 never repeats.
+; $4022 enters at hr_again.
 ; Before phase 2 it calls the main ROM's start-up-screen routine and makes the second HIMEM claim.
 hrunc_h:
                 ld      hl, (STKTOP)
@@ -108,6 +108,7 @@ hrunc_h:
                 ; (EXPTBL) and CALSLT it there, as the HBD-F1 / NMS 1200 do. It sets up the machine's start-up screen
                 ; (TEXT1 on the VG-8020, SCREEN 1 on the Japanese machines) before MSX-DOS starts. RDSLT keeps HL and IX.
                 ; Evidence: evidence/AE_dosref_zbcalls.out.
+hr_again:
                 ld      hl, STARTUP_WORD + 1
                 call    hr_rdmain           ; A = the high byte
                 ld      ixh, a
@@ -167,7 +168,7 @@ ho_tpl_end:
                 jr      z, hrt_plain
                 cp      low DOS_SIG
                 jr      nz, hrt_find
-                ld      hl, SECTOR_BUF + (basent_tramp_end - basent_tramp) + 1  ; basent_body's copy, past the length
+                ld      hl, SECTOR_BUF + 1  ; basent_body's copy, past the length
                 call    skip_sp
                 or      a
                 jr      z, hrt_plain
