@@ -292,8 +292,7 @@ clrspr_attr_lp:
                 out     (VDP_DATA),a    ; Y coordinate
                 inc     hl              ; wait between VRAM accesses: at least
                 inc     hl              ; 29 t-states
-                nop
-                nop
+                cp      (hl)            ; only for its 8 t-states
                 in      a,(VDP_DATA)    ; skip the X coordinate: it is kept
                 ld      a,c
                 inc     hl
@@ -310,6 +309,7 @@ clrspr_attr_8:
                 ld      a,(FORCLR)
                 out     (VDP_DATA),a    ; color
                 djnz    clrspr_attr_lp
+                ld      e,a             ; E = FORCLR on return
                 ei
                 ret
 
