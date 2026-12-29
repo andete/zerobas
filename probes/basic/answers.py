@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
 import basrun  # noqa: E402
 
 DIR = os.path.join(HERE, "answers")
-OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK"]
+OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSXTR_JP_DISK"]     # the turbo R in its MSX-DOS 1 mode, as the originals
 
 
 def run(name, machines):

@@ -187,6 +187,9 @@ stmt_hdl:
                 ld      de,fmt_word
                 call    nm_cmp
                 jp      nz,sys_stmt         ; (which answers CF = 1 for any other name)
+                pop     hl
+                push    hl
+                call    call_end
                 call    fmt_basic
                 pop     hl
                 or      a                   ; done, even if the format failed

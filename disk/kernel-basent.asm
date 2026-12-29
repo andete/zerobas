@@ -381,15 +381,7 @@ bv_adv:
 ;   out  never returns: MSX-DOS, or an error raised in main (DISKOP_ERR)
 ; Evidence: evidence/callsystem_gate_noseed.out, evidence/callsystem_run.out.
 hsy_end:
-                ld      a,(hl)              ; the name must END the statement
-                inc     hl
-                cp      ' '
-                jr      z,hsy_end
-                or      a
-                jr      z,hsy_ok
-                cp      ':'
-                jr      nz,hsy_syn
-hsy_ok:
+                call    call_end
                 ; The CF-3300 goes by the work-area cell $F346 -- 0 after a data-disk boot, 255
                 ; once MSX-DOS ran; POKE 1 then CALL SYSTEM boots DOS, POKE 0 after a
                 ; DOS boot is Illegal function call.
@@ -420,6 +412,17 @@ hsy_ok:
                 call    dos_go
                 call    boot_back
                 ei
+                jr      hsy_syn
+; call_end -- CALL FORMAT's and CALL SYSTEM's name must end the statement: anything else at HL is a Syntax error. Changes A, HL.
+call_end:
+                ld      a,(hl)
+                inc     hl
+                cp      ' '
+                jr      z,call_end
+                or      a
+                ret     z
+                cp      ':'
+                ret     z
 hsy_syn:
                 ld      a,2                 ; Syntax error
 hsy_err:

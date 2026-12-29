@@ -20,8 +20,12 @@ newfib: pop hl
 
 ; --- CALL ---
 
-; PROCNM = the name, HL = the text behind it. Carry: not ours.
-h_stmt: push hl
+; PROCNM = the name, HL = the text behind it. Carry: not ours. In the DOS 1 mode of a turbo R (dos1.asm) none is: there is no kernel.
+h_stmt: ld a,(DOSVER)
+        or a
+        scf
+        ret z
+        push hl
         ld hl,stmttab
 st_1:   ld de,PROCNM
 st_2:   ld a,(de)

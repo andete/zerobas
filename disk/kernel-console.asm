@@ -18,7 +18,7 @@
 ; It returns with interrupts ON: CALSLT returns DI and the FDC driver keeps the caller's state per
 ; sector, so without the `ei` every disk verb that called back would run masked to its end (TIME
 ; stands still, typed keys are lost). Every caller is a BASIC-facing hook handler; the one that hands
-; over to MSX-DOS masks again itself (hsy_ok).
+; over to MSX-DOS masks again itself (hsy_end).
 ; Evidence: evidence/verbclock_run.out, evidence/xslot_abi.py@75c35e018.
 calbak:
                 ld      iy,(EXPTBL-1)   ; IYh = main-ROM slot id (MSX2 TH idiom)
