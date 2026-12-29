@@ -9,6 +9,7 @@
 #
 # MSX-DOS and disk suites
 realdisk-acceptance      # our BASIC with five makers' own disk ROMs, which GitHub does not have
+dos2-check-second        # our disk ROM next to an original MSX-DOS 2.20 cartridge, which GitHub does not have
 foreignbasic-acceptance  # foreign BASIC machines installed from the user's own reference ROMs
 bufinctl-acceptance      # hand-over: MSX-DOS buffered input, needs an MSX-DOS disk
 dossession-acceptance    # hand-over: MSX-DOS commands typed at A>

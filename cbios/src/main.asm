@@ -144,9 +144,9 @@ romid:
                 ds      $0030 - $
                 jp      callf
 
-; INIFNK goes through here, so that the last byte of its jump at $003E is 0: a game calls $0040 for DISSCR.
-inifnk_low:
-                jp      inifnk
+; $0033 Reserved
+; These bytes stay 0: with a value in $0034, $0035 or $0037 the MSX-DOS 2.20 cartridge takes the machine for a Japanese one,
+; and asks for a disk in kanji.
 
 ; $0038 KEYINT   Interrupt routines(RST38,VBlank,Timer...)
                 ds      $0038 - $
@@ -158,7 +158,7 @@ inifnk_low:
 
 ; $003E INIFNK
                 ds      $003E - $
-                jp      inifnk_low
+                jp      inifnk
 
 ; $0041 DISSCR  Disable screen display
                 ds      $0041 - $
@@ -1044,6 +1044,40 @@ kscan:
                 ld      c,$FF
                 ret
 
+;--------------------------------
+; $003E INIFNK
+; Function : Writes the ten default function key texts into FNKSTR, each
+;            padded with 0 to its 16 bytes; the key line is not redrawn
+; Registers: AF, BC, DE, HL
+; It stands here for the high byte of its address, $0D: that is the byte at $0040, and a game calls $0040 for DISSCR. As an
+; instruction it is `dec c`, which does no harm there.
+inifnk:
+                ld      hl,inifnk_texts
+                ld      de,FNKSTR
+                ld      b,10
+inifnk_key:
+                ld      c,16
+inifnk_char:
+                ld      a,(hl)
+                and     $7F
+                ld      (de),a
+                inc     de
+                dec     c
+                cp      (hl)            ; NZ: bit 7 set, the text's last byte
+                inc     hl
+                jr      z,inifnk_char
+                xor     a
+inifnk_pad:
+                ld      (de),a          ; 0 up to 16 bytes
+                inc     de
+                dec     c
+                jr      nz,inifnk_pad
+                djnz    inifnk_key
+                ret
+        IF inifnk / 256 != $0D
+                ERROR "INIFNK's address must begin with $0D"
+        ENDIF
+
 chkram_done:
 ;----------------------
 ; User interface
@@ -1778,35 +1812,6 @@ initio:
                 and     0               ; returns F = $54 (Z, H, P/V), A = $FF,
                 ld      a,$FF           ; E = $0B; GICINI keeps them
                 jp      gicini
-
-;--------------------------------
-; $003E INIFNK
-; Function : Writes the ten default function key texts into FNKSTR, each
-;            padded with 0 to its 16 bytes; the key line is not redrawn
-; Registers: AF, BC, DE, HL
-inifnk:
-                ld      hl,inifnk_texts
-                ld      de,FNKSTR
-                ld      b,10
-inifnk_key:
-                ld      c,16
-inifnk_char:
-                ld      a,(hl)
-                and     $7F
-                ld      (de),a
-                inc     de
-                dec     c
-                cp      (hl)            ; NZ: bit 7 set, the text's last byte
-                inc     hl
-                jr      z,inifnk_char
-                xor     a
-inifnk_pad:
-                ld      (de),a          ; 0 up to 16 bytes
-                inc     de
-                dec     c
-                jr      nz,inifnk_pad
-                djnz    inifnk_key
-                ret
 
 ; The ten texts; the last byte of each has bit 7 set.
 inifnk_texts:

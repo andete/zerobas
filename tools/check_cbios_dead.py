@@ -32,7 +32,10 @@ def condition(word, e):
         return (d[2] in CONST) != bool(d[1])
     if word.upper() != "IF":
         return (e.strip() in CONST) == (word.upper() == "IFDEF")
-    return bool(value(e))
+    try:
+        return bool(value(e))
+    except NameError:       # an address, not a constant: a check that stops the build when a routine has moved
+        return False
 
 
 def load(name, on, out):

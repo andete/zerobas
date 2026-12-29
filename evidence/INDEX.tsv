@@ -2531,8 +2531,8 @@ evidence/cloadverr_gate.out	66f4b6d3eb86				unknown
 evidence/cloadverr_knife.out	66f4b6d3eb86				unknown	
 evidence/cloadverr_run.out	66f4b6d3eb86	cloadverr_probe.py			inferred	cite:todo/done/X-ERR-VERIFY-AND-BRK-MSG-ARE.md
 evidence/clockvalid_probe.out	c7145e4d44da	evidence/clockvalid_probe.py		Philips_NMS_8250,Sony_HB-F1XD,Panasonic_FS-A1WX,zerobas_CBIOS_MSX2_EU,zerobas_CBIOS_MSX2+_JP	stated	file
-evidence/closeorder_probe.out		evidence/closeorder_probe.py	--record		stated	file
-evidence/closeorder_probe.py					n/a	
+evidence/closeorder_probe.out	e3ea1e9d3e56	evidence/closeorder_probe.py	--record		stated	file
+evidence/closeorder_probe.py	e3ea1e9d3e56				n/a	
 evidence/clrfix_before.out	649b548c265f				unknown	
 evidence/clrfix_char_before.out	649b548c265f				unknown	
 evidence/clrfix_himem_before2.out	649b548c265f				unknown	
@@ -3873,8 +3873,8 @@ evidence/nkscan_a.asm	4f311aad873e				n/a
 evidence/nkscan_b.asm	4f311aad873e				n/a	
 evidence/nkscan_phase.out	4f311aad873e	evidence/nkscan_phase.py		Philips_VG_8020	stated	file
 evidence/nkscan_phase.py	4f311aad873e				n/a	
-evidence/nlonly_probe.out		evidence/nlonly_probe.py	--record		stated	file
-evidence/nlonly_probe.py					n/a	
+evidence/nlonly_probe.out	e3ea1e9d3e56	evidence/nlonly_probe.py	--record		stated	file
+evidence/nlonly_probe.py	e3ea1e9d3e56				n/a	
 evidence/nmshost_probe.py	30e1d102ed75				n/a	
 evidence/noasto_after.out	caae71d36a4c				unknown	
 evidence/noasto_knife.out	caae71d36a4c				unknown	

@@ -50,7 +50,7 @@ work-area cells in, the same out) and given its own entry at that address
 | Programs compiled with a BASIC compiler in a cartridge (`CALL TURBO ON`) | $5F5D, $401B | BASIC ROM | $5F5D finds a variable by its name without making it; $401B comes back at once, with every register kept |
 | Five of the same cartridges | five bytes behind `CHPUT`'s call of `H.CHPU` | BIOS | they go on there from the hook, past the test of the screen mode, to write text in `SCREEN 2` |
 | BeeZ | stack | start of a cartridge | takes its entry in `SLTATR` ($FCC9) from the stack when its INIT is called, 10 bytes above the stack pointer, to give itself a `CALL` statement: [initstack_probe.out](../evidence/initstack_probe.out) |
-| GraCo | $0040 | BIOS | calls the last byte of the `INIFNK` jump for `DISSCR` ($0041), so that byte must be a harmless instruction; ours is 0 |
+| GraCo | $0040 | BIOS | calls the last byte of the `INIFNK` jump for `DISSCR` ($0041), so that byte must be a harmless instruction; ours is $0D (`dec c`) |
 | 1942 (cartridge) | $016B | BIOS, on an MSX1 only | on an MSX2 this is the published [BIGFIL](msx2/main/BIGFIL.md); the game calls it on an MSX1 too, where the VG-8020 comes back with the stack intact. zerobas has a `ret` there |
 
 ## Recorded, not supported
