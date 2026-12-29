@@ -2128,7 +2128,6 @@ bas_copy_files:
 
 ; "(x,y)[,[page][,operation]]" at HL: DX, DY, L_OP, and LOGOPR as the original machines
 bas_copy_to_screen:
-                call    bas_copy_mode
                 call    bas_point
                 ld      (DX),bc
                 ld      a,(ACPAGE)
@@ -2143,19 +2142,19 @@ bas_copy_to_screen:
                 ld      (DY + 1),a
                 call    bas_copy_more
 bas_copy_operation:
+                call    bas_copy_mode
                 call    bas_next_operation
 bas_copy_set:
                 ld      (L_OP),a
                 ld      (LOGOPR),a
                 ret
 
-; Back only for a comma at HL: at the statement's end the caller is done, and anything else is refused before the copy begins
+; Back only for a comma at HL: at the statement's end the caller is done, and anything else is refused before the copy begins.
+; A screen mode with no pictures to copy is refused here, once the place has been read.
 bas_copy_more:
                 call    bas_comma_end
                 ret     c
                 pop     de
-                ret
-
 bas_copy_mode:
                 ld      a,(SCRMOD)
                 cp      5
@@ -2194,6 +2193,8 @@ bas_copy_operand:
                 sbc     hl,de
                 ex      de,hl
                 pop     hl
+                dec     hl                      ; past blanks behind the name: COPY A% TO
+                call    bas_next
                 scf
                 ret
 bas_copy_string:
