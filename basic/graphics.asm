@@ -70,192 +70,193 @@ gfx_bitmap_sub:
                 jp      exc_sub
     ENDIF
 
-; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
-; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
-ext_fn:
-                push    af
-                ld      a,e
-                call    ms_blk
-                call    blk_ext
-                jr      c,exf_go
-                pop     af
-                ret
-exf_go:
-                pop     af
-                pop     af                  ; the caller
-                ld      (DAC+2),de
-                call    set_factyp2
-                ld      a,18
-                sub     c                   ; 14, 12, 10
-                call    ext_call
-                jp      usr_value           ; the value in DAC, by VALTYP
-
-; --- ex_next: NEXT [<variable>[,<variable>]...] ----------------------------------
-; A loop is found by the address of its variable, so an array element matches none, though
-; its subscript is worked out: `NEXT A(99)` is Subscript out of range. A variable that does
-; not exist is made, as any other target. The search goes up from SAVSTK, the newest frame,
-; as long as the frames are FORs: the innermost GOSUB ends it. The loops inside the one found are closed; if none is, all stay.
-; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
-ex_next:
-                jr      nz,nx_item
-                call    nx_first            ; no variable: the newest loop
-                jr      nx_have
-nx_comma:
-                dec     hl
-                rst     $10
-                ld      de,0                ; `NEXT B,`: matches none
-                jr      z,nx_find
-nx_item:
-                call    ptr_named           ; DE = the variable's value
-nx_find:                                    ; DE = the variable's value, HL = the cursor
-                call    nx_first
-nx_scan:
+; --- ex_restore: RESTORE [<line>] --------------------------------------------
+; Set the DATA position to the program start, or to a given line. The optional
+; line arrives as the $0E line-number reference (branch_lineno tokenises it).
+ex_restore:
+                jr      z,ers_bare
+                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
+                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
+                call    z,lref_bc           ; BC = the line
+                push    hl                  ; keep the exec cursor
+                call    goto_find
+                jr      restore_done
+ers_bare:
                 push    hl
-                call    pu_deref_body       ; the address of its variable's value
-                rst     $20
+                ld      hl,(TXTTAB)          ; HL = the program start
+restore_done:
+                dec     hl                  ; the zero in front of the line: READ searches from there
+                ld      (DATPTR),hl
                 pop     hl
-                jr      z,nx_found
-                ld      bc,FOR_FRAME
-                add     hl,bc
-                call    nx_more
-                jr      nx_scan
+                ret
 
-; nx_first: the cursor HL waits in TEMP, as on the references; HL = the newest frame, checked as nx_more does. Keeps BC, DE.
-; nx_more: back if a FOR frame is at HL, else NEXT without FOR. Keeps BC, DE, HL.
-nx_first:
-                ld      (TEMP),hl
-                ld      hl,(SAVSTK)
-nx_more:
-                ld      a,(hl)
-                cp      FOR_TOKEN
-                ret     z
-                ld      a,1
-                jp      raise_error
-
-; HL = the frame. Its fields are read in their order.
-nx_found:
-                ld      (SAVSTK),hl
-nx_have:
-                ld      (hl),0              ; while the variable is counted on, the frame is no loop: after an Overflow the originals find
-                inc     hl                  ; neither it nor what is under it, though it keeps its space
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the variable's value
-                inc     hl
-                ld      b,(hl)              ; B = what ends the loop
-                inc     hl
-                ld      a,(hl)              ; A = the type
-                inc     hl
-                push    bc                  ; [what ends it]
-                cp      2
-                jr      nz,nx_real
-                ld      bc,FOR_INT
-                add     hl,bc
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the step
-                inc     hl
-                push    hl                  ; [the limit]
-                ex      de,hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ex      de,hl
-                or      a
-                adc     hl,bc
-                jp      pe,err_overflow     ; past the integers: nothing is stored
-                ex      de,hl
-                ld      (hl),d
-                dec     hl
-                ld      (hl),e
-                pop     hl
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the limit
-                inc     hl
-                push    hl                  ; [the line]
-                ex      de,hl
-                ld      d,b
-                ld      e,c
-                call    cmp16_bits
-                jr      nx_test
-nx_real:
-                push    af
-                push    de
-                call    ld_arg              ; ARG := the step
-                pop     de
-                pop     af
-                push    hl                  ; [the limit]
-                push    af
-                push    de
-                ex      de,hl
-                ld      bc,DAC
-                call    opd_dbl             ; DAC := the variable
-                call    fp_add
-                pop     de
-                pop     af
-                push    af
-                push    de
-                cp      8
-                jr      z,nx_put
-                ld      hl,DAC              ; a single: the digits past the sixth are cut off, not rounded, as on the originals
-                call    dbl_tail
-nx_put:
-                pop     de
-                pop     bc
-                ld      c,b                 ; 4 or 8, its size too
+ex_print_using:
+                inc     hl                      ; past USING
+                call    req_operand
+                call    str_eval
+                rst     $08
+                db      ';'
+                push    hl
+                ld      hl,(STRPTR)
+                ex      (sp),hl                 ; [the format]
+                xor     a
+                push    af                      ; [the format][state]
+pu_again:
+                push    hl                      ; [the format][state][cursor]
                 ld      b,0
-                ld      hl,DAC
-                ldir
-                pop     hl
-                call    ld_arg              ; ARG := the limit
-                push    hl                  ; [the line]
-                call    fp_cmp
-nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, > the limit
-                pop     hl
-                pop     bc
-                cp      b
-                jr      z,nx_end
-                ex      de,hl
-                ld      hl,(SAVSTK)
-                ld      (hl),FOR_TOKEN
-                ex      de,hl
-                ld      e,(hl)              ; on with the body
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      (CURLIN),de
+pu_resume:                                      ; B = what is left of the format, 0 for all of it
+                ld      hl,4
+                add     hl,sp
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
                 ld      l,a
-                jp      go_stmt
-nx_end:
-                ld      de,4                ; the loop is over: its frame goes
-                add     hl,de
-                ld      (SAVSTK),hl
-                ld      hl,(TEMP)
-                call    skip_comma
-                jp      z,nx_comma
-                jp      go_stmt
-
-; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
-ni_take:
+                ld      a,b
+                or      a
+                ld      a,(hl)                  ; its length
+                jr      nz,pu_from
+                ld      b,a
+pu_from:
+                sub     b
+                call    pu_deref_body
+                add     a,l
+                ld      l,a
+                jr      nc,pu_scan
+                inc     h
+pu_scan:
+                ld      a,b
+                or      a
+                jp      z,pu_end
                 push    hl
                 push    bc
-                call    arl_getbyte
+; A number's field? D = num_fmt's format, E and C = its columns and places, B = what is left.
+                ld      de,$8000
+                ld      c,e
+                ld      a,(hl)
+                cp      '+'
+                jr      nz,pu_first
+                ld      de,$8801
+                call    pu_next
+pu_first:
+                cp      '#'
+                jr      z,pu_digits
+                cp      '.'
+                jr      nz,pu_twice
+                call    pu_next                 ; .#
+                cp      '#'
+                jr      nz,pu_nonumber
+                inc     c
+                jr      pu_places
+pu_twice:                                       ; ** $$ **$
+                cp      '*'
+                jr      z,pu_star
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                inc     e
+                jr      pu_dollar
+pu_star:
+                call    pu_next
+                cp      '*'
+                jr      nz,pu_nonumber
+                set     5,d
+                inc     e
+                inc     e
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_columns
+pu_dollar:
+                set     4,d
+                jr      pu_digits
+pu_comma:
+                set     6,d
+pu_digits:
+                inc     e
+                call    pu_next
+pu_columns:
+                cp      '#'
+                jr      z,pu_digits
+                cp      ','
+                jr      z,pu_comma
+                cp      '.'
+                jr      nz,pu_carets
+pu_places:
+                inc     c
+                call    pu_next
+                cp      '#'
+                jr      z,pu_places
+pu_carets:                                      ; ^^^^
+                push    hl
+                push    bc
+                ld      c,4
+pu_caretlp:
+                cp      '^'
+                jr      nz,pu_nocarets
+                call    pu_next
+                dec     c
+                jr      nz,pu_caretlp
+                ex      (sp),hl
+                ld      c,l                     ; the places again
+                pop     hl
+                pop     af
+                inc     d
+                jr      pu_sign
+pu_nocarets:
                 pop     bc
                 pop     hl
-                ret
+pu_sign:                                        ; a sign behind, if there is none in front
+                bit     3,d
+                jr      nz,pu_width
+                call    pu_char
+                cp      '-'
+                jr      z,pu_behind
+                cp      '+'
+                jr      nz,pu_width
+                set     3,d
+pu_behind:
+                set     2,d
+                dec     b
+                jr      pu_width
+pu_nonumber:
+                pop     bc
+                pop     hl
+                push    hl
+                push    bc
+                ld      a,(hl)
+                ld      de,1                    ; D = 0: a string, E = its columns
+                cp      '!'
+                jr      z,pu_string
+                dec     e                       ; 0: as long as it is
+                cp      PU_WHOLE
+                jr      z,pu_string
+                cp      PU_FIELD
+                jr      nz,pu_literal
+pu_blanks:
+                inc     e
+                call    pu_next
+                cp      ' '
+                jr      z,pu_blanks
+                inc     e
+                cp      PU_FIELD
+                jr      z,pu_string
+pu_literal:
+                pop     bc
+                pop     hl
+                ld      a,(hl)
+                rst     $18
+                inc     hl
+                dec     b
+                jp      pu_scan
+pu_string:
+                dec     b
+pu_width:
+                jp      pu_field
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    15
-                include "basic/mcl.asm"
-MCL_PART        defl    44
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    45
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
@@ -291,37 +292,31 @@ paint_border:
 ; err_illegal is an alias of interp.asm's err_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
-evabs_float:
-                ld      a,(FAC)
-                and     $7F
-                ld      (FAC),a
-                ret
-
-; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
-fch_use:
-                ld      a,e
-                call    ms_blkptr
-                jp      z,err_notopen_raise
-                jp      H_SETF              ; A = the mode, HL = the block
-
-; inp_prompt -- the optional prompt literal and its `;`. Out: HL behind them.
-; The separator is checked BEFORE the prompt is shown: a `,` after the literal is a Syntax error, with nothing
-; printed first.
-; Evidence: evidence/inputcomma_measure.out.
-inp_prompt:
-                dec     hl
-                rst     $10
-                cp      '"'
-                ret     nz
-                call    str_eval_lit
-                dec     hl
-                rst     $10
-                rst     $08
-                db      ';'                 ; an unterminated literal has none either
-                push    hl
-                call    print_strval
-                pop     hl
-                ret
+; The empty program above BOTTOM, which a cartridge's INIT raises to keep RAM for itself. No H.STKE yet: it comes after the banner.
+; Evidence: probes/basic/basic_probe_cartclaim.py.
+boot_prog:
+                ld      hl,(BOTTOM)
+                ld      (hl),0              ; the 0 before the first line
+                inc     hl
+                ld      (TXTTAB),hl         ; new_prog_quiet keeps the base it finds
+new_prog_quiet:
+                xor     a
+                ld      h,a                 ; A = 0
+                ld      l,a
+                ld      (OLDTXT),hl         ; NEW wipes the program -> no CONT resume
+                ld      (TRACEFLAG),a       ; NEW is the only thing that clears TRON
+                ld      (PTRFLG),a          ; no line addresses in an empty program
+                ld      (ONEFLG),a          ; and no error handler that runs
+                ; The base is TXTTAB as it stands: a program may have moved it
+                ; (`POKE &HF677,&HC0:POKE &HC000,0:NEW` puts the program at $C001).
+                ; The cold start seeds $8001.
+                ld      hl,(TXTTAB)
+                ld      (hl),a              ; $0000 end marker at the base (A = 0)
+                inc     hl
+                ld      (hl),a
+                inc     hl
+                ld      (VARTAB),hl
+                jp      vars_reset          ; rebase the scalar and array regions
 
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the

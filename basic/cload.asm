@@ -35,8 +35,7 @@ ex_run:
                 push    hl
                 call    run_reset
                 pop     hl
-                call    jump_line
-                jp      go_line
+                jp      ex_goto
 
                 include "basic/arrays.asm"
 

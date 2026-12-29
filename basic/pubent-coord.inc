@@ -32,19 +32,20 @@ newstt_go:
                 pop     hl
                 jp      exec_stmt
 
-hook_jp:        jp      (hl)
-; arl_getbyte -- the next byte of the file in use, whose block it is, on
-; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
-arl_getbyte:
-                ld      hl,(PTRFIL)
-arl_file:                                   ; HL = the block
-; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                call    din_inds
-                ei                          ; a hook is a CALLF
+; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
+; and the place goes there. Out: Z iff a comma follows, HL on it.
+psp_merge:
+                call    RDVRM
+                and     c
+                or      b
+                call    WRTVRM
+                ex      de,hl
+                pop     bc
+                pop     hl
+                push    de
+                push    bc
+                ld      a,(hl)
+                cp      ','
                 ret
 
 ; cl_red_op -- + - * / ^ or a comparison of numbers is worked out (cl_red_num, basic/expr.asm): DORES := its number, 0 to 5.
@@ -106,8 +107,9 @@ crd_last:
                 ld      de,(GRPACY)
 crd_store:
                 ld      (GXPOS),bc
-                ld      (GRPACX),bc
                 ld      (GYPOS),de
+crd_ac:
+                ld      (GRPACX),bc
                 ld      (GRPACY),de
                 ret
 ; The same without storing it: POINT's.

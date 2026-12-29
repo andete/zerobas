@@ -99,7 +99,7 @@ init_usr:
                 ; Evidence: evidence/AE_fbkill_err.out.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    35
+MCL_PART        defl    16
                 include "basic/mcl.asm"
     ENDIF
                 ds      $406F - $, $00
@@ -127,12 +127,15 @@ pch_grp:
                 jp      c,err_illegal
                 ld      a,c
                 jp      $008D               ; GRPPRT
+lg_or:          or      e
+                ret
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    22
+MCL_PART        defl    13
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    35
+MCL_PART        defl    36
                 include "basic/mcl.asm"
     ENDIF
                 ds      $409B - $, $00
@@ -328,21 +331,21 @@ is_direct:
                 ret
                 include "basic/tapehead.asm"
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
-; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
-; and the place goes there. Out: Z iff a comma follows, HL on it.
-psp_merge:
-                call    RDVRM
-                and     c
-                or      b
-                call    WRTVRM
-                ex      de,hl
-                pop     bc
-                pop     hl
-                push    de
+; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
+; the one under it). D = the device, HL = the text, which H.BINS gets as well.
+sav_tokens:
+                ld      e,$80
+                call    file_open0
+                push    hl
+                ld      bc,stk_back
                 push    bc
-                ld      a,(hl)
-                cp      ','
+                call    H_BINS
+                pop     bc                  ; unclaimed: the continuation is still stacked
+stk_back:
+                ei
+                pop     hl
                 ret
+; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
@@ -505,8 +508,7 @@ ex_end:
                 ; reset-scope.md §2, §4). STOP does not come through here (it
                 ; dispatches to ex_stop) and keeps the flag, so CONT can resume
                 ; inside the handler after a Break.
-                xor     a
-                ld      (ONEFLG),a
+                call    oneflg_0
                 call    fch_close_all       ; END closes the files; running off the program's end does not
                 jp      repl        ; the run stops
 ; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
@@ -539,32 +541,46 @@ elt_str:
                 ret
 ; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
 ; program's end) set; every line's link is rebuilt.
-; --- brom_run: RUN a cartridge's program, whose H.RUNC has been called (boot_lay) -------------
-; Returns at once without one; its end is the prompt.
-brom_run:
-                call    brom_find
-                ret     z
-                call    run_reset
-                ld      hl,(DATPTR)         ; the end byte before the program
-                jp      go_stmt
-
-; --- ptr_get: the variable or array element named at HL, made if it does not exist ---
-; in:  HL = the name's first letter.
-; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
-; Clobbers BC, IX.
-ptr_get:
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type; Z: `(` follows
-                jr      z,ptg_ary
-ptg_scalar:                                 ; FOR's, which takes no element: BC, (FACTYP) as var_name_key leaves them
+; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
+; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
+; expr.asm, right after var_name_key; ev_f reaches that only for a plain
+; letter, never a function token, so a '(' after a plain name is a subscript).
+; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
+; FACTYP and FAC or DE like var_load_fac's value-field read.
+; An error in a subscript or in the resolve raises and does not return here.
+ev_f_arr:
+                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
                 push    hl
-                call    var_alloc_or_find
-                ex      de,hl
-                pop     hl
-                jr      ptg_type
-ptg_ary:
-                call    ary_op0_vt          ; makes the array on its first use
-ptg_type:
+                ex      de,hl               ; HL = elem addr = the value field (DE dead)
                 ld      a,(FACTYP)
+                call    vlf_value           ; var_load_fac's value-field read:
+                pop     hl                  ; FACTYP, then DE = int16 or FAC
+                ret
+
+; =============================================================================
+; String arrays (docs/spec-basic-arrays-slice3-strings.md).
+; A string element is a 3-byte descriptor, stored like a string variable's. What is
+; here is the glue at the two dispatch sites, reached from page-1 call sites through a
+; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
+; ev_f_svar), both built on ary_op0_vt.
+; =============================================================================
+
+evabs_float:
+                ld      a,(FAC)
+                and     $7F
+                ld      (FAC),a
+                ret
+
+evnf_not:
+; NOT where an operand of another operator begins: `2*NOT 0`, `2+NOT 0=0`, `-NOT 0=1`. The VG-8020
+; takes NOT there as at an expression's start (over a whole comparison-level expression) and its
+; result is the operand: -2, 2, 1.
+; Evidence: evidence/KOP_run1.out.
+                inc     hl                  ; past NOT
+                call    evnf_rel            ; DE / FAC = the comparison-level operand
+                call    get_int16_checked   ; -> int16 (else Overflow), FACTYP 2
+                call    neg_de              ; NOT x = -x - 1
+                dec     de
                 ret
 
                 ds      $4253 - $, $00
@@ -675,6 +691,8 @@ raise_error:
                 ; clobbers A anyway and rerr_msg below reloads it from (ERRFLG).
                 ; Evidence: evidence/deffn_knives.py@75c35e018.
                 call    err_clean           ; no function runs (the saved ones went with the stack), and no temporary string is left
+                ld      a,h                 ; 0
+                ld      (NLONLY),a          ; no load is going on any more
                 call    record_errline
 ; --- raise_again: the trap decision, ERRFLG and ERRLIN already set. `ON ERROR GOTO 0` inside a handler
 ; raises the error that entered it again and enters here: ERR and ERL stay the original ones. The trap is taken
@@ -689,8 +707,7 @@ raise_again:
                 jr      nz,ra_abort          ; inside a handler, no RESUME -> forced abort
                 ex      de,hl                ; HL = the handler's line
                 ld      a,$FF                ; as the references store here
-                ld      (ONEFLG),a           ; inside a handler now
-                jp      go_line
+                jr      res_line            ; inside a handler now
 
 ; --- ex_resume: RESUME / RESUME 0 / RESUME NEXT / RESUME <line> ------------
 ; ONEFLG=0 (no active trap) -> "RESUME without error"
@@ -728,6 +745,7 @@ ex_resume:
                 ; for ever.
                 call    jump_line
                 xor     a
+res_line:
                 ld      (ONEFLG),a
                 jp      go_line
 ; res_next: RESUME NEXT -> the end of the erroring statement: its `:` or the line's end byte, from where the
@@ -753,8 +771,7 @@ rsn_scan:
 ; a later CONT resumes at the erroring statement.
 ; Evidence: docs/spec-basic-onerr0.md §4.2; docs/onerr0-msx1-characterization.md (rows r.line, k.cont).
 res_ctx:
-                xor     a
-                ld      (ONEFLG),a
+                call    oneflg_0
                 ld      hl,(ERRLIN)
                 ld      (CURLIN),hl
                 ld      hl,(ERRTXT)

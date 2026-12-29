@@ -103,8 +103,7 @@ cld_byte:
                 ld      (VARTAB),hl
 cld_end:
                 call    TAPIOF
-                call    hrunc
-                call    run_reset
+                call    runc_reset
                 jp      repl_tape
 cld_full:
                 call    new_prog

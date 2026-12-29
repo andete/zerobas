@@ -28,6 +28,7 @@ ev_f_svar:
                 ; record (block+9+offset, written by FIELD as on the CF-3300), so
                 ; this one read serves FIELDed and ordinary variables alike.
                 call    str_get_key         ; HL -> [len][ptr] descriptor
+str_ptr_done:
                 ld      (STRPTR),hl
                 jp      sfi_done            ; pop the cursor, then str_is
 

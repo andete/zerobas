@@ -8,10 +8,10 @@
 ; flags `and a`'s. BC kept. MS-BASIC's $6A6D contract (basic/files.asm ms_filidx).
 ms_blk:
                 push    bc
-                add     a,a
-                ld      c,a
-                ld      b,0
-                ld      hl,(FILTAB)
+                ld      l,a
+                ld      h,0
+                add     hl,hl
+                ld      bc,(FILTAB)
                 add     hl,bc
                 ld      a,(hl)
                 inc     hl

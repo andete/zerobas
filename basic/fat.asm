@@ -107,50 +107,32 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
-; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
-; distinguishes the six operators. `ld e,d` slides the rhs high byte into E so
-; every leaf can name its operand as `e` in both passes.
-lg_apply:
-                ld      a,l
-                call    lg_go
-                ld      l,a
-                ld      a,h
-                ld      e,d
-                call    lg_go
-                ld      h,a
-                ex      de,hl               ; DE = result
-                ret
+; exec_stmt's: a STOP or CTRL-STOP was pressed
+es_bl:
+                call    es_latch            ; basic/keytrap.asm
+                jp      es_next             ; no trap test at this boundary
 
-din_len:
-                ld      bc,din_out
-                push    bc                  ; where the handler returns
-                cp      6
-                jr      z,din_lof
-                jr      nc,din_loc
-                call    H_EOF
-                ret                         ; unclaimed: to din_out
-din_lof:
-                call    H_LOF
-                ret
-din_loc:
-                call    H_LOC
-                ret
+; get_byte2 -- get_byte_arg, and the value in hand is an integer.
+get_byte2:
+                call    get_byte_arg
+                jp      set_factyp2
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    38
-                include "basic/mcl.asm"
-MCL_PART        defl    18
-                include "basic/mcl.asm"
-MCL_PART        defl    7
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    5
-                include "basic/circle.asm"
-CIRCLE_PART     defl    7
-                include "basic/circle.asm"
-MCL_PART        defl    52
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+MCL_PART        defl    19
+                include "basic/mcl.asm"
+MCL_PART        defl    50
+                include "basic/mcl.asm"
+MCL_PART        defl    20
+                include "basic/mcl.asm"
+MCL_PART        defl    24
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

@@ -28,7 +28,7 @@ RUN <file name>[,R]
 
 - **Everything is reset first**: variables and arrays, the `DATA` pointer, an
   `ON ERROR GOTO`, and the resume point of [`CONT`](CONT.md).
-- **Open files are closed**: a program that left `#1` open finds it closed after the next `RUN`, and `PRINT #1` is `File not OPEN` (error 59). [`END`](END.md) closes them as well; `STOP` does not.
+- **Open files are closed**: a program that left `#1` open finds it closed after the next `RUN`, and `PRINT #1` is `File not OPEN` (error 59). [`END`](END.md) closes them as well; `STOP` does not, and neither does `RUN "name",R`: the next program can go on with the files.
 - **`RUN 20` starts at line 20**, typed or in a program, with or without the
   space (`RUN20`). A missing line is `Undefined line number` (error 8).
 - **A bare `RUN` inside a program restarts it.** Because the variables are
@@ -73,7 +73,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 
 ## In zerobas
 
-`ex_run` in [basic/cload.asm](../../basic/cload.asm) tells the forms apart. `RUN "name"` is `LOAD "name",R`: `ex_run_file` in [basic/filestmt.asm](../../basic/filestmt.asm). `run_prog` in
+`ex_run` in [basic/cload.asm](../../basic/cload.asm) tells the forms apart. `RUN "name"` is `LOAD "name",R`, but closes the open files: `ex_run_file` in [basic/filestmt.asm](../../basic/filestmt.asm). `run_prog` in
 [basic/program.asm](../../basic/program.asm) closes the files, clears the variables and starts the program.
 
 The tests are `make kwsweep runline-acceptance runtail-acceptance loadtail-acceptance kwram`.

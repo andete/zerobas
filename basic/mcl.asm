@@ -413,9 +413,7 @@ dr_to_at:
                 pop     bc
                 pop     af
                 ret     m                   ; with N the position stays
-                ld      (GRPACX),bc
-                ld      (GRPACY),de
-                ret
+                jp      crd_ac
     ENDIF
 
     IF MCL_PART = 24

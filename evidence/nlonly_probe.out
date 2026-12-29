@@ -1,0 +1,29 @@
+# command: python3 evidence/nlonly_probe.py --record
+# the same on: Philips_VG_8020+Sony_HBD-F1, National_CF-3300, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
+00 CLEAR: closed, 00
+00 LOAD"X.BAS": closed, 00
+00 LOAD"X.BAS",R: open, 00
+00 RUN"X.BAS": closed, 00
+00 RUN"X.BAS",R: open, 00
+00 LOAD"Y.BAS": closed, 00
+00 LOAD"Y.BAS",R: open, 00
+00 RUN"Y.BAS": closed, 00
+00 RUN"Y.BAS",R: open, 00
+00 MERGE"Y.BAS": closed, 00
+01 CLEAR: closed, 01
+01 END: closed, 01
+80 CLOSE: closed, 80
+80 CLEAR: closed, 00
+80 NEW: open, 00
+80 RUN 60: closed, 00
+80 END: open, 80
+80 MAXFILES=2: open, 00
+81 CLOSE: closed, 81
+81 CLEAR: open, 81
+81 NEW: open, 81
+81 RUN 60: open, 81
+81 END: open, 81
+81 MAXFILES=2: open, 81
+81 ERROR 5: open, 00
+81 LOAD"X.BAS": closed, 00
+81 LOAD"Y.BAS": closed, 00

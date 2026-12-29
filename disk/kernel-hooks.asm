@@ -312,12 +312,11 @@ ms_binl:
                 jr      z,hd_line
                 ld      b,$92               ; LOAD: CLEAR
 ; hd_line -- the file closed, then BASIC runs `:RUN` or `:CLEAR` (token B) as a direct-mode line. Both clear
-; the variables and close the files as the reference's LOAD does; RUN then runs the program. (The
-; reference's LOAD ,R keeps other open files open, which RUN does not.)
+; the variables and close the files as the reference's LOAD does; RUN then runs the program. (LOAD ,R leaves the other files open.)
 hd_line:
                 push    bc
-                xor     a
-                ld      (NLONLY),a          ; the load is done: MS-BASIC keeps file 0 open while this is set
+                ld      hl,NLONLY           ; the load is done: MS-BASIC keeps file 0 open while its bit 0 is set, and with bit 7 (,R)
+                res     0,(hl)              ; the other files while it clears for the run
                 call    bin_cls
                 pop     bc
                 ld      hl,$FFFF            ; direct mode

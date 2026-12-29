@@ -93,8 +93,7 @@ prg_changed:
                 call    H_FINI
                 pop     hl
                 call    relink_from
-                call    hrunc
-                call    run_reset
+                call    runc_reset
                 ld      hl,(TXTTAB)
                 jp      H_FINE
 

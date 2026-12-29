@@ -98,7 +98,7 @@ PINS = [
     # What cartridges with a compiled BASIC program call (docs/game-internal-addresses.md).
     Pin(0x401B, 1, bytes.fromhex("C9"), None, "D-CARTCOLL $401B: ret, every register kept"),
     Pin(0x5F5D, 3, "call", "req_letter", "D-CARTCOLL a variable's place, not made: call req_letter ..."),
-    Pin(0x629A, 3, "call", "hrunc", "D-CARTCOLL clear as RUN does: call hrunc ..."),
+    Pin(0x629A, 3, "call", "runc_reset", "D-CARTCOLL clear as RUN does: call runc_reset ..."),
     Pin(0x7E6B, 3, "call", "maxf_set", "D-CARTCOLL MAXFILES's layout: call maxf_set ..."),
     Pin(0x3425, 1, bytes.fromhex("AF"), None, "D-CARTCOLL a number's text: xor a, then $3426"),
     Pin(0x3426, 3, "jp", "pufout", "D-CARTCOLL a number's text in a format: jp pufout"),

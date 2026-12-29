@@ -33,7 +33,8 @@ The file name is a string expression (`LOAD A$` works) and may carry a device:
 - **The only option is `,R`.** Anything else after the name is
   `Syntax error` (2), including `,S`, which belongs to [`BLOAD`](BLOAD.md).
 - **A truncated tokenised file is not an error.** What is there is loaded.
-- **Open files are closed**, once the file is found.
+- **Open files are closed**, once the file is found. With `,R` they stay open, so the next program can go on with
+  them.
 - **No wildcards**: a `*` or `?` in the name is `Bad file name` (56).
 - **A listing from a text editor** loads when each line ends in CR or CR LF. TABs between the words are fine, and
   so are blank lines, lines out of order, small letters and a last line with no end. What does not work: LF alone does not end a line, so a Unix file becomes one long line; a byte order mark in front of

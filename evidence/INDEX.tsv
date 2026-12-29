@@ -2405,8 +2405,8 @@ evidence/cartentry2_probe.out	7257ffa71e2c	evidence/cartentry2_probe.py	--record
 evidence/cartentry2_probe.py	7257ffa71e2c				n/a	
 evidence/cartentry_probe.out	259c0b18b758	evidence/cartentry_probe.py	--record		stated	file
 evidence/cartentry_probe.py	259c0b18b758				n/a	
-evidence/cartrunc_probe.out		evidence/cartrunc_probe.py	--record		stated	file
-evidence/cartrunc_probe.py					n/a	
+evidence/cartrunc_probe.out	e2e8494fda61	evidence/cartrunc_probe.py	--record		stated	file
+evidence/cartrunc_probe.py	e2e8494fda61				n/a	
 evidence/cartstart_probe.out	5535268c004a	evidence/cartstart_probe.py			stated	file
 evidence/carve2_knife.out	97b3a7b1505c				unknown	
 evidence/carve2_knife_arrays.out	97b3a7b1505c				unknown	
@@ -2445,7 +2445,7 @@ evidence/cassayprog_probe.out	6a78195dfa62				unknown
 evidence/castrace_lead.py	fbeed94545fe				n/a	
 evidence/castype_after.out	734d39f39c71				unknown	
 evidence/caswbrk_diag4.out	c6b706b4bc5a				unknown	
-evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/arrays.asm
+evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/linerange.asm
 evidence/caswbrk_knives.py	c6b706b4bc5a				n/a	
 evidence/catalias_design.md	51c771cb7160				n/a	
 evidence/catalias_probe.py	161963cd0440				n/a	
@@ -2531,6 +2531,8 @@ evidence/cloadverr_gate.out	66f4b6d3eb86				unknown
 evidence/cloadverr_knife.out	66f4b6d3eb86				unknown	
 evidence/cloadverr_run.out	66f4b6d3eb86	cloadverr_probe.py			inferred	cite:todo/done/X-ERR-VERIFY-AND-BRK-MSG-ARE.md
 evidence/clockvalid_probe.out	c7145e4d44da	evidence/clockvalid_probe.py		Philips_NMS_8250,Sony_HB-F1XD,Panasonic_FS-A1WX,zerobas_CBIOS_MSX2_EU,zerobas_CBIOS_MSX2+_JP	stated	file
+evidence/closeorder_probe.out		evidence/closeorder_probe.py	--record		stated	file
+evidence/closeorder_probe.py					n/a	
 evidence/clrfix_before.out	649b548c265f				unknown	
 evidence/clrfix_char_before.out	649b548c265f				unknown	
 evidence/clrfix_himem_before2.out	649b548c265f				unknown	
@@ -3871,6 +3873,8 @@ evidence/nkscan_a.asm	4f311aad873e				n/a
 evidence/nkscan_b.asm	4f311aad873e				n/a	
 evidence/nkscan_phase.out	4f311aad873e	evidence/nkscan_phase.py		Philips_VG_8020	stated	file
 evidence/nkscan_phase.py	4f311aad873e				n/a	
+evidence/nlonly_probe.out		evidence/nlonly_probe.py	--record		stated	file
+evidence/nlonly_probe.py					n/a	
 evidence/nmshost_probe.py	30e1d102ed75				n/a	
 evidence/noasto_after.out	caae71d36a4c				unknown	
 evidence/noasto_knife.out	caae71d36a4c				unknown	
@@ -4487,7 +4491,7 @@ evidence/strscrbuf_fremem.out	870a60049367				unknown
 evidence/strscrbuf_knife.out	870a60049367	evidence/strscrbuf_knife.py			inferred	name
 evidence/strscrbuf_knife.py	870a60049367				n/a	
 evidence/strspace_probe.py	6b4059f6800d				n/a	
-evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/arrays.asm
+evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/linerange.asm
 evidence/strtemp_p2.out	92ad8fb07878				unknown	
 evidence/strtemp_pol.out	9caa9383ed81				unknown	
 evidence/strtemp_probe.py	e4dc715e3796				n/a	

@@ -13,9 +13,7 @@
 MCL_PART        defl    43
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    34
-                include "basic/mcl.asm"
-MCL_PART        defl    4
+MCL_PART        defl    46
                 include "basic/mcl.asm"
     ENDIF
     IF NOT DEFINED MSX2_BASIC
@@ -83,7 +81,7 @@ SCREEN_PART     defl    5
     ENDIF
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    32
+MCL_PART        defl    39
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    32
