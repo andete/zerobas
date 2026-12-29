@@ -157,6 +157,10 @@ $57F5: a dot: the statement's picture, AF 9480 BC 0064 DE 6432 HL 1234
 $57F5: a dot past the edge: the statement's picture
 $58FC: a line: the statement's picture, AF 0044 BC 000A DE 0014 HL 0078
 $58FC: a line past the edges: the statement's picture
+$593C: a line: the statement's picture
+$593C: a level line: the statement's picture
+$593C: a line upwards: the statement's picture
+$593C: a line past the edge: the statement's picture
 $5912: a box: the statement's picture, AF 0044 BC 000A DE 0014 HL 0078
 $58C1: a filled box: the statement's picture
 $58C1: one past the edges: the statement's picture
@@ -169,6 +173,10 @@ $57F5: a dot: the statement's picture, AF 5044 BC 0064 DE 0032 HL 1234
 $57F5: a dot past the edge: the statement's picture
 $58FC: a line: the statement's picture, AF 7020 BC 000A DE 0014 HL 0078
 $58FC: a line past the edges: the statement's picture
+$593C: a line: the statement's picture
+$593C: a level line: the statement's picture
+$593C: a line upwards: the statement's picture
+$593C: a line past the edge: the statement's picture
 $5912: a box: the statement's picture, AF 7020 BC 000A DE 0014 HL 0078
 $59E3: paint: the statement's picture
 $5B19: a circle: the statement's picture

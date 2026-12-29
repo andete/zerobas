@@ -28,79 +28,59 @@
 ; language reference; tokens from Table 2.20; USRTAB from C-BIOS sysvars. No
 ; disassembly.
 
-; ext_ask -- each ROM with a DEVICE word, in slot order: is the name in PROCNM yours? CF = 1: A = the block's value.
-ext_ask:
-                ld      hl,SLTATR
-exk_lp:
-                bit     6,(hl)
-                jr      z,exk_next
+; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
+; from Ctrl-C and Ctrl-STOP.
+inp_question:
+                call    inp_qinlin          ; basic/basicrom.asm
                 push    hl
-                ld      a,6
-                call    slt_word
-                ld      a,$FF
-                call    CALSLT
-                ei
+                rst     $10
+                or      a
                 pop     hl
-                jr      c,exk_next
-                and     3
-                ld      (DEVICE),a
-                ld      e,a
-                ld      a,l
-                sub     low SLTATR
-                add     a,a
-                add     a,a
-                add     a,e
-                scf
                 ret
-exk_next:
+
+; --- sgc_vars: the strings of the variables from HL up to (ARYTA2). --- sgc_run: of the descriptors from HL up to there.
+sgcv_other:
+                add     a,l
+                ld      l,a
+                jr      nc,sgc_vars
+                inc     h
+sgc_vars:
+                ld      a,(ARYTA2)
+                cp      l
+                jr      nz,sgcv_one
+                ld      a,(ARYTA2+1)
+                cp      h
+                ret     z
+sgcv_one:
+                ld      a,(hl)              ; the type, which is the value's size
                 inc     hl
-                ld      a,l
-                cp      low (SLTATR + 64)
-                jr      nz,exk_lp
-                ret                         ; CF = 0
-
-evh_done:
-                pop     bc                  ; the operand is done: back to who asked for it
-                jr      eva_value
-ev_f_attr:
-                call    attr_hook
-eva_value:
-                push    hl
-usr_ret:
-                call    usr_value
-                pop     hl                  ; the text
-                ret
-
-; --- fn_hex / fn_oct / fn_bin: the radix-text family -------------
-; HEX$(n) / OCT$(n) / BIN$(n) -> text of n viewed as an unsigned 16-bit value,
-; base 16 / 8 / 2, no leading zeros, always >=1 digit (HEX$(0)="0",
-; HEX$(-1)="FFFF"). One body, three entries: the only parameter is the mask of a
-; digit's bits, kept across `eval` on the stack.
-fn_hex:
-                ld      c,$0F
-                jr      fn_radix
-fn_oct:
-                ld      c,$07
-                jr      fn_radix
-fn_bin:
-                ld      c,$01
-fn_radix:                                   ; C = the mask
-                push    bc
-                call    fac_to_int_addr     ; DE = n: the address domain
-                pop     bc
-                ex      de,hl
-                call    radix_text
-                ex      de,hl
-                jp      fn_text
+                inc     hl
+                inc     hl
+                cp      3
+                jr      nz,sgcv_other
+                call    sgc_see
+                jr      sgc_vars
+sgc_run:
+                ld      a,(ARYTA2)
+                cp      l
+                jr      nz,sgcr_one
+                ld      a,(ARYTA2+1)
+                cp      h
+                ret     z
+sgcr_one:
+                call    sgc_see
+                jr      sgc_run
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    25
+MCL_PART        defl    36
+                include "basic/mcl.asm"
+MCL_PART        defl    29
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    5
+MCL_PART        defl    17
                 include "basic/mcl.asm"
-MCL_PART        defl    22
+MCL_PART        defl    24
                 include "basic/mcl.asm"
     ENDIF
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------

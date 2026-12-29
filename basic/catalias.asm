@@ -6,96 +6,82 @@
 ; stores ERR), brk_release (waits for Ctrl-STOP to be released), scr_mode (the
 ; MSX1's SCREEN and WIDTH).
 
-; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT:, LPT: or CAS:. All
-; registers are kept.
-blk_ext:
-                push    bc
-                ld      b,a
-                call    blk_dev
-                jr      c,bex_yes
-                cp      (16 + 1) * 4 + 4    ; page 1 of slot 1
-                ccf
-bex_yes:
-                ld      a,b
-                pop     bc
+ev_f_paren:
+                rst     $08
+                db      '('
+ev_f_inner:                                 ; behind the `(`
+                call    ev_logic            ; DE = inner value (full expression)
+                rst     $08                 ; the `)` must follow
+                db      ')'
                 ret
 
-; --- ex_on: ON <expr> GOTO/GOSUB <line>[,<line>...] -------------------------
-; Evaluates expr (1-based index N). Finds the Nth branch target in the
-; comma-separated $0E list and branches (GOTO) or calls (GOSUB) to it.
-; N=0 or N > count of targets falls through to the next statement.
-; Source: public MSX-BASIC language reference (ON...GOTO/GOSUB semantics).
-ex_on:
-                cp      ERROR_TOKEN         ; ON ERROR GOTO / GOTO 0
-                jp      z,ex_on_error       ; (not an <expr> ON...GOTO/GOSUB list)
-                call    ms_ongotp
-                jp      c,ex_on_expr
-                ld      a,b                 ; B = how many lines its list may have, C = where in TRPTBL the first goes
-                add     a,a
-                add     a,b
-                add     a,low (ZTRAP+1)
-                ld      b,c
-                ld      c,a
-; ON KEY / STRIG / STOP / SPRITE / INTERVAL GOSUB: each line goes into its event's entry of TRPTBL, and an empty place
-; in the list clears one.
-; Evidence: docs/spec-traps-t3-key.md, docs/spec-traps-t2-strig.md.
-                rst     $10
-                rst     $08
-                db      GOSUB_TOKEN
-one_lp:
+for_type:                                   ; A = the loop variable's type, from its entry
+                ld      hl,(TEMP)
                 dec     hl
-                rst     $10
-                push    bc
-                ld      de,0
-                call    is_lref
-                jr      nz,one_put
-                call    lref_bc
-                push    hl
-                call    goto_find
-                ex      de,hl
-                pop     hl
-one_put:
-                pop     bc
-                push    hl
-                ld      h,high ZTRAP
-                ld      l,c
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                inc     hl
-                inc     hl
-                ld      c,l
-                pop     hl
-                call    skip_comma
-                ret     nz
-                djnz    one_lp
-                jp      err_syntax          ; one line too many
-
-; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
-; str_copy_n: only its first C bytes, C not 0.
-str_copy:
+                dec     hl
+                dec     hl
                 ld      a,(hl)
-                or      a
-                ret     z
-                ld      c,a
-str_copy_n:
-                ld      b,0
-                call    pu_deref_body
-                ldir
+                ret
+
+; --- isc_brk: Ctrl-C or Ctrl-STOP while INPUT waits ------------------------
+; Answers `Break in <line>` as the VG-8020 does, and CONT asks the question again.
+; The break is taken at the INPUT statement's own start (SAVTXT), and from any depth
+; the way the error funnel leaves: SP back to the run loop's anchor (SAVSTK, set in
+; program and direct mode), do_break's record and message, then the anchor's `ret`.
+; isc_slow -- ISCNTC / CKCNTC with INTFLG != 0 (the page-0 front is iscntc,
+; basic/biosfnk.asm). 3 -> the break, through isc_brk below (`Break in <line>` with
+; SAVTXT, as the VG-8020 does at the USR line). 4 -> STOP's pause: first wait for the
+; key UP (NEWKEY row 7, STOP = bit 4; INTFLG re-latches every frame it is down, and
+; the VG-8020 does not return from one long press), then INTFLG is cleared and
+; waited on: STOP again -> return A = 4 with INTFLG 0, CTRL-STOP -> the break. Any
+; other value is returned as read. Interrupts are left ENABLED: the wait needs the
+; keyboard interrupt.
+; Evidence: evidence/stopinput_a.out.
+isc_slow:
+                cp      3
+                jr      z,isc_brk
+                cp      4
+                ret     nz
+                call    stop_pause          ; A = 4 (resumed, INTFLG 0) or 3 (CTRL-STOP)
+                cp      3
+                ret     nz                  ; A = 4
+isc_brk:
+                xor     a
+                ld      (INTFLG),a          ; consumed, as the VG-8020's interpreter does
+                call    KILBUF
+                ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
+                jp      do_break            ; record, `Break in <line>`, the run over
+
+; dac_below: CF := |DAC| < .nn, A = nn packed
+dac_below:
+                ld      hl,(DAC)            ; L = the lead byte, H = two digits
+                ld      b,a
+                ld      a,l
+                and     $7F
+                cp      64
+                ret     nz                  ; another scale tells
+                ld      a,h
+                cp      b
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    3
+CIRCLE_PART     defl    5
                 include "basic/circle.asm"
-MCL_PART        defl    43
+SCREEN_PART     defl    2
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    1
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    9
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
+MCL_PART        defl    19
                 include "basic/mcl.asm"
-MCL_PART        defl    46
+MCL_PART        defl    32
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    6
+MCL_PART        defl    41
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    3
                 include "basic/circle.asm"
     ENDIF
 ; brk_release -- return once Ctrl-STOP is up, the whole hold consumed: BREAKX marks the

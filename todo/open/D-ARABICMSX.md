@@ -10,3 +10,4 @@
       - A program for these machines calls `$4010`, `$4013` and `$4016` (one value in, one out) in the slot at `$F91F`, the slot of the character set.
         Ordinary MSX originals stop dead at the first of these calls.
       The outcome is a short page with the size of the work and a proposal for Joost.
+      Another one, seen 2026-12-29: a cartridge calls `$4019`, `$401C` and `$401F` in the slot at `$F91F` too, and stops with an error on the VG-8020 as well.

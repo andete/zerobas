@@ -108,6 +108,7 @@ PINS = [
     Pin(0x57F5, 4, bytes.fromhex("E5CD0E01"), None, "D-CARTCOLL PSET from BC, DE: push hl / call SCALXY ..."),
     Pin(0x58C1, 2, bytes.fromhex("3E02"), None, "D-CARTCOLL a filled box: ld a,2 ..."),
     Pin(0x58FC, 1, bytes.fromhex("AF"), None, "D-CARTCOLL a line: xor a ..."),
+    Pin(0x593C, 1, bytes.fromhex("AF"), None, "a line, as the Arabic cartridges call it: xor a ..."),
     Pin(0x5912, 2, bytes.fromhex("3E01"), None, "D-CARTCOLL a box: ld a,1 ..."),
     Pin(0x59E3, 3, bytes.fromhex("3AB2FC"), None, "D-CARTCOLL PAINT from BC, DE: ld a,(BRDATR) ..."),
     Pin(0x5B19, 3, "jp", "gr_c_radius", "D-CARTCOLL CIRCLE from its radius on: jp gr_c_radius"),

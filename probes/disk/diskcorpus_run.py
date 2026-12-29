@@ -179,6 +179,8 @@ def files_listed(cap) -> list[str]:
     import re
     names = []
     for line in screen_text(cap):
+        if "BASIC version" in line:         # the start-up text's `2.1` is no file name
+            continue
         for m in re.finditer(r"([A-Z0-9_$#&!%'()@^{}~-]{1,8})\s*\.\s*([A-Z0-9_$#&!%'()@^{}~-]{0,3})", line):
             names.append(f"{m.group(1)}.{m.group(2)}")
     return names
