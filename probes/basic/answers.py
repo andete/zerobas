@@ -24,7 +24,7 @@ OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSXTR_JP_DISK"]
 def run(name, machines):
     text = open(os.path.join(DIR, name + ".bas")).read().replace("\n", "\r\n")
     got = basrun.run(text, machines, limit=60)
-    return {m: a.error or "\n".join(line.rstrip() for line in a.printer).rstrip() + "\n" for m, a in got.items()}
+    return {m: f"NO ANSWER: {a.error}\n" if a.error else "\n".join(line.rstrip() for line in a.printer).rstrip() + "\n" for m, a in got.items()}
 
 
 def main(argv):
@@ -35,9 +35,9 @@ def main(argv):
         for name, got in zip(names, ex.map(lambda n: run(n, basrun.REFS if record else OURS), names)):
             path = os.path.join(DIR, name + ".out")
             if record:
-                if len(set(got.values())) > 1:
+                if len(set(got.values())) > 1 or "NO ANSWER" in "".join(got.values()):
                     bad += 1
-                    print(f"{name}: the originals differ, not recorded")
+                    print(f"{name}: the originals differ or gave no answer, not recorded")
                     print("\n".join(f"  {m}: {t[:300]!r}" for m, t in got.items()))
                 else:
                     open(path, "w").write(next(iter(got.values())))

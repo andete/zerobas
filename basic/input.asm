@@ -96,6 +96,9 @@ aryn_size:
                 jp      c,out_of_memory
                 ld      b,h
                 ld      c,l
+                ld      a,(DIMFLG)
+                and     2                   ; $EF or 0: the word DIM holds for FRE does not count here
+                add     a,low (-STK_ALLOC_RESERVE)
                 ld      hl,(STREND)
                 call    var_room
                 pop     de

@@ -170,33 +170,37 @@ ms_todbl:
 __MEAS_LOW_END:
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    45
-                include "basic/mcl.asm"
-MCL_PART        defl    21
-                include "basic/mcl.asm"
 MCL_PART        defl    51
                 include "basic/mcl.asm"
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+MCL_PART        defl    43
+                include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    4
+MCL_PART        defl    50
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    9
                 include "basic/circle.asm"
     ENDIF
                 ds      $4000 - $, $00
 
 ; This ROM has no cartridge header, and the byte at $4000 must not be $41 ("A"): a cartridge that looks for its own slot
 ; takes the first one with an "A" there. Puzzle Panic does. tools/check_reloc.py checks the byte.
-; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
-exc_tape:
-                ld      a,b
-                cp      8
-                jp      z,cas_get           ; the next byte
-                cp      6
-                jp      z,ext_write
-                cp      14
-                jp      z,ext_eof2
-                cp      2
-                jp      z,ext_close
-                jp      err_illegal         ; LOC, LOF, FPOS
+; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
+; a constant may hold a 0. relink_from: only from the line at HL on.
+relink:
+                ld      hl,(TXTTAB)
+                call    relink_from
+                jp      vars_reset
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    13
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    5
+                include "basic/mcl.asm"
+    ENDIF
 
 ; Interpreter front-end: defines `init`,
 ; the tokeniser, and the executor.
@@ -361,10 +365,184 @@ ftf_lp:
                 include "basic/program.asm"
 
 ; The errors' texts
-; get_byte2 -- get_byte_arg, and the value in hand is an integer.
-get_byte2:
-                call    get_byte_arg
-                jp      set_factyp2
+; AND OR XOR EQV IMP MOD \, C = the id
+cl_red_int:
+                push    bc
+                call    fac_to_int_strict ; DE = the right operand; FACTYP := 2
+                pop     bc
+                ld      a,c
+                ld      b,0
+                ld      hl,cl_leaf-16
+                add     hl,bc
+                add     hl,bc
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the leaf
+                pop     hl                  ; HL = the left operand
+                cp      MOD_TOKEN-GT_TOKEN
+                jp      c,lg_apply
+                push    bc
+                ex      de,hl               ; DE = the dividend, HL = the divisor
+                ret                         ; to signed_mod or signed_div
+
+; --- eval_any: eval for a caller that takes either type ---------------------
+; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
+eval_any:
+                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
+                ret
+
+; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
+; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
+ext_fn:
+                push    af
+                ld      a,e
+                call    ms_blk
+                call    blk_ext
+                jr      c,exf_go
+                pop     af
+                ret
+exf_go:
+                pop     af
+                pop     af                  ; the caller
+                ld      (DAC+2),de
+                call    set_factyp2
+                ld      a,18
+                sub     c                   ; 14, 12, 10
+                call    ext_call
+                jp      usr_value           ; the value in DAC, by VALTYP
+
+; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
+inp_console:
+                push    hl
+                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
+                pop     hl
+                call    inp_prompt
+                push    hl
+                call    inp_question
+                ex      de,hl               ; DE = the comma in front of the line
+                pop     hl
+                jr      z,inp_blank
+                xor     a
+                jp      rdi_start
+; inp_more -- the typed line is used up (data_item): `?? ` and another one.
+inp_more:
+                ld      a,'?'
+                rst     $18
+                call    inp_question
+                jp      nz,di_item
+                pop     hl                  ; data_item's return
+                pop     hl                  ; the target
+                pop     hl                  ; the text cursor
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
+
+                include "basic/numwrite.asm"
+
+; $7E6B, MAXFILES's layout, for a compiled program in a cartridge: A = the number of files; HIMEM, and MEMSIZ - STKTOP as the size of
+; the string space, are the caller's. Out: HL = NULBUF, SP = STKTOP - 2.
+; Evidence: evidence/cartentry_probe.out.
+                ds      $7E6B - $, $00
+ms_maxf:
+                call    maxf_set
+; lay_files: the stack anew under STKTOP, and only then the files' table: it may come where the stack was. Keeps BC.
+lay_files:
+                pop     de
+                ld      hl,(STKTOP)
+                dec     hl
+                dec     hl
+                ld      sp,hl
+                push    de
+                jp      file_tab
+
+
+
+; exc_hook -- ext_call's (basic/extdev.asm) for a file on GRP:, CRT:, LPT: or CAS:
+exc_hook:
+                call    H_GEND
+                or      a
+                jp      z,exc_open
+                cp      4
+                jp      z,gp_dev            ; GET and PUT: 58
+                ld      b,a
+                call    blk_dev
+                cp      3
+                jp      z,exc_tape
+                ld      e,a
+                ld      a,b
+                cp      6
+                ret     c                   ; CLOSE
+                jp      nz,err_illegal
+                jp      exc_write
+
+; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------
+; Reached from ev_optab; dsk_core is in the
+; low region (basic/str-engine.asm). The reference returns the empty string (its
+; descriptor points at a ROM constant) and leaves the data in the buffer named by
+; DSKBUF_PTR; this does the same with STRSCR at length 0.
+; H.DSKI is called as MS-BASIC calls it: at the token, HL on it, A = it. The disk
+; ROM reads `(d,s)`, the sector, and returns past this routine's `call` with HL
+; past `)` (hk_dski).
+; Evidence: evidence/AE_sliceB_hooks2.out.
+str_dski:
+                call    dski_hook           ; HL = the text past `)`
+                ei                          ; a CALLF returns with interrupts OFF
+                push    hl                  ; the cursor past the operand
+                ld      hl,STR_EMPTY
+                jp      str_ptr_done
+
+
+; --- overflow guard: the image must not overrun the $8000 ceiling ----------
+; $8000 is the top of slot-0 page 1. Past it the pad below would be a negative `ds`,
+; which pasmo assembles as a warning with exit 0 (a truncated ROM). So assert
+; first: on overflow this references an undefined symbol, forcing a clean ERROR
+; whose name is the diagnostic. The remedy is to make the code
+; smaller. Two checks: a moderate overrun
+; leaves $ in $8001-$FFFF (first); a catastrophic one wraps $ past 64 KB back below
+; the org (second).
+    IF $ > $8000
+                db      BASIC_IMAGE_OVERRAN_8000_CEILING__TRIM_IT
+    ENDIF
+    IF $ < BASIC_ORG
+                db      BASIC_IMAGE_WRAPPED_PAST_64K__FEATURE_FAR_TOO_LARGE__SPLIT_IT
+    ENDIF
+
+; Measurement label: page-1 free = $8000 - __MEAS_PAGE1_END. Emits no bytes; read
+; from the sym by check_reloc.py.
+__MEAS_PAGE1_END:
+
+; --- pad to the $8000 page ceiling -----------------------------------------
+; The rest of page 1 is $00.
+; --- brom_run: RUN a cartridge's program, whose H.RUNC has been called (boot_lay) -------------
+; Returns at once without one; its end is the prompt.
+brom_run:
+                call    brom_find
+                ret     z
+                call    run_reset
+                ld      hl,(DATPTR)         ; the end byte before the program
+                jp      go_stmt
+
+; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
+fn_fpos:
+                add     a,a
+                call    H_SAVD
+                call    get_byte2
+                ld      a,d
+                or      e
+                call    nz,fch_check        ; 5 / 52
+                ld      a,e
+                call    ms_blk              ; HL = the block, Z = closed
+                jr      z,fps_hook
+                ld      c,2                 ; ext_fn asks 18 - C
+                call    ext_fn
+fps_hook:
+                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
+                call    set_factyp2
+                call    H_FPOS
+                ld      a,51                ; Internal error
+                jp      raise_error
 
 ; --- for_push: the value in hand onto the stack in the loop's type, 2 or 8 bytes. Out: A = its sign in bit 7, Z = it is 0,
 ; HL = the text behind it. Clobbers BC, DE.
@@ -457,269 +635,27 @@ lod_lines:
 repl_file:
                 jp      repl_quiet          ; the prompt reads the lines
 
-; runc_reset: H.RUNC first.
-runc_reset:
-                call    hrunc
-; run_reset: what RUN does before the first line, and before RUN <lineno> looks for its line.
-run_reset:
-                ; RUN closes every open file first, as CLEAR, NEW, LOAD, DELETE, END and a typed line do;
-                ; RENUM does not (evidence/devcart_probe.py). clear_vars closes them.
-                call    clear_vars
-oneflg_0:
-                xor     a
-                ld      (ONEFLG),a          ; not inside a handler
-                ret
-
-                include "basic/screen.asm"
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    34
-                include "basic/mcl.asm"
-MCL_PART        defl    30
-                include "basic/mcl.asm"
-MCL_PART        defl    2
-                include "basic/mcl.asm"
-    ELSE
-CIRCLE_PART     defl    7
-                include "basic/circle.asm"
-    ENDIF
-
-; $7E6B, MAXFILES's layout, for a compiled program in a cartridge: A = the number of files; HIMEM, and MEMSIZ - STKTOP as the size of
-; the string space, are the caller's. Out: HL = NULBUF, SP = STKTOP - 2.
-; Evidence: evidence/cartentry_probe.out.
-                ds      $7E6B - $, $00
-ms_maxf:
-                call    maxf_set
-; lay_files: the stack anew under STKTOP, and only then the files' table: it may come where the stack was. Keeps BC.
-lay_files:
-                pop     de
-                ld      hl,(STKTOP)
-                dec     hl
-                dec     hl
-                ld      sp,hl
-                push    de
-                jp      file_tab
-
-
-
-; exc_hook -- ext_call's (basic/extdev.asm) for a file on GRP:, CRT:, LPT: or CAS:
-exc_hook:
-                call    H_GEND
-                or      a
-                jp      z,exc_open
-                cp      4
-                jp      z,gp_dev            ; GET and PUT: 58
+; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
+; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
+; no limit, whatever the width. Clobbers A, B, C.
+; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
+print_comma_zone:
+                call    sink_col            ; A = the sink's column, B = its limit
+                jr      nc,pcz_mod          ; a file
+                cp      b
+                jp      nc,print_crlf
+pcz_mod:
+                sub     14
+                jr      nc,pcz_mod
+                neg                         ; spaces to the next zone (1..14)
                 ld      b,a
-                call    blk_dev
-                cp      3
-                jp      z,exc_tape
-                ld      e,a
-                ld      a,b
-                cp      6
-                ret     c                   ; CLOSE
-                jp      nz,err_illegal
-                jp      exc_write
-
-; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------
-; Reached from ev_optab; dsk_core is in the
-; low region (basic/str-engine.asm). The reference returns the empty string (its
-; descriptor points at a ROM constant) and leaves the data in the buffer named by
-; DSKBUF_PTR; this does the same with STRSCR at length 0.
-; H.DSKI is called as MS-BASIC calls it: at the token, HL on it, A = it. The disk
-; ROM reads `(d,s)`, the sector, and returns past this routine's `call` with HL
-; past `)` (hk_dski).
-; Evidence: evidence/AE_sliceB_hooks2.out.
-str_dski:
-                call    dski_hook           ; HL = the text past `)`
-                ei                          ; a CALLF returns with interrupts OFF
-                push    hl                  ; the cursor past the operand
-                ld      hl,STR_EMPTY
-                jp      str_ptr_done
-
-
-; --- overflow guard: the image must not overrun the $8000 ceiling ----------
-; $8000 is the top of slot-0 page 1. Past it the pad below would be a negative `ds`,
-; which pasmo assembles as a warning with exit 0 (a truncated ROM). So assert
-; first: on overflow this references an undefined symbol, forcing a clean ERROR
-; whose name is the diagnostic. The remedy is to make the code
-; smaller. Two checks: a moderate overrun
-; leaves $ in $8001-$FFFF (first); a catastrophic one wraps $ past 64 KB back below
-; the org (second).
-    IF $ > $8000
-                db      BASIC_IMAGE_OVERRAN_8000_CEILING__TRIM_IT
-    ENDIF
-    IF $ < BASIC_ORG
-                db      BASIC_IMAGE_WRAPPED_PAST_64K__FEATURE_FAR_TOO_LARGE__SPLIT_IT
-    ENDIF
-
-; Measurement label: page-1 free = $8000 - __MEAS_PAGE1_END. Emits no bytes; read
-; from the sym by check_reloc.py.
-__MEAS_PAGE1_END:
-
-; --- pad to the $8000 page ceiling -----------------------------------------
-; The rest of page 1 is $00.
-; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
-; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
-ex_strig_stmt:
-                rst     $08
-                db      '('
-                call    eval_byte_arg
-                cp      5                   ; triggers 0..4
-                jp      nc,err_illegal       ; STRIG(5..255) -> ERR 5
-                add     a,ZTI_STRIG0
-                push    af
-                rst     $08
-                db      ')'
-                pop     af
-                call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
-                jp      trap_state_done     ; set_state, then the rest of the line
-
-; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
-ex_open:
-                call    file_name
-                ld      a,(hl)
-                ld      e,4                 ; D stays the device
-                cp      FOR_TOKEN
-                jr      nz,opn_as
-                rst     $10
-                ld      e,1
-                cp      INPUT_TOKEN
-                jr      z,opn_mode
-                inc     e
-                cp      OUT_TOKEN
-                jr      z,opn_out
-                ld      e,8
-                ld      bc,opn_app
-opn_char:
-                ld      a,(bc)
-                or      a
-                jr      z,opn_as
-                cp      (hl)
-                jr      nz,opn_wrong
-                inc     bc
-                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
-                jr      opn_char
-opn_out:                                    ; OUTPUT is OUT and PUT
-                rst     $10
-                cp      PUT_TOKEN
-                jr      nz,opn_wrong
-opn_mode:
-                inc     hl
-opn_as:
-                push    de                  ; [D = the device, E = the mode]
-                dec     hl
-                rst     $10
-                call    upcase
-                cp      'A'
-                jr      nz,opn_wrong
-                rst     $10
-                call    upcase
-                cp      'S'
-opn_wrong:
-                jp      nz,err_syntax
-                rst     $10
-                call    file_num
-                jp      z,err_badfnum_raise ; file 0 is BASIC's own
-                pop     bc                  ; C = the mode
-                push    de
-                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
-                call    H_NOFO
-                ei
-                call    stmt_must_end
-                pop     de                  ; D = the device, E = the mode
-                pop     bc                  ; C = the file number
-                ld      a,c
-                call    file_open
-                jp      exp_done
-
-; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
-; If a CONT resume point is live (recorded by cont_record at the last run stop,
-; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
-; go on at OLDTXT. Otherwise report "Can't CONTINUE".
-; Reached as a direct-mode statement from the REPL.
-; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
-; re-resumes the
-; same point, and after a run that has finished that point is the $0000 end
-; marker, so it resumes past the end, runs nothing and returns silently to Ok.
-ex_cont:
-                ld      hl,(OLDTXT)
-                ld      a,h
-                or      l
-                jr      z,ex_cont_no        ; nothing to continue
-                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
-                ; line, as the VG-8020 does.
-                ld      de,(OLDLIN)
-                ld      (CURLIN),de
-                jp      go_stmt
-ex_cont_no:
-                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
-                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
+pcz_pad:
+                ld      a,' '
+                rst     $18                 ; screen, printer or file; preserves BC
+                djnz    pcz_pad
+                ret
 
                 include "basic/traps.asm"
-; --- num_base: the digits behind `&H`, `&O` or `&B`, HL on the `&`. out: as val_read, always an integer.
-num_base:
-                inc     hl
-                call    nr_char             ; blanks may stand before the letter
-                inc     hl
-                ld      bc,$0410            ; B = the bits of a digit, C = the base
-                cp      'H'
-                jr      z,nb_go
-                ld      bc,$0308
-                cp      'O'
-                jr      z,nb_go
-                ld      bc,$0102
-                cp      'B'
-                jr      z,nb_go
-                ld      a,2
-                scf
-                ret
-nb_go:
-                ld      de,0
-nb_digit:
-                ld      a,(hl)
-                call    upcase
-                sub     '0'
-                jr      c,nb_end
-                cp      10
-                jr      c,nb_value
-                sub     'A'-'0'-10
-                cp      10
-                jr      c,nb_end
-nb_value:
-                cp      c
-                jr      nc,nb_end
-                push    bc
-                ex      de,hl
-nb_shift:
-                add     hl,hl
-                jr      c,nb_over
-                djnz    nb_shift
-                or      l
-                ld      l,a
-                ex      de,hl
-                pop     bc
-                inc     hl
-                jr      nb_digit
-nb_over:
-                pop     bc
-                ld      a,6
-                ret                         ; CF set
-nb_end:
-                ld      a,2
-                ld      (FACTYP),a
-                or      a
-                ret
-
-; --- num_read: a number without a sign at HL. out: as val_read. Blanks between its characters are passed over, those
-; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
-; first that is not 0; C = what was seen:
-NRF_POINT       equ     0                   ; a `.`
-NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
-NRF_SINGLE      equ     2                   ; `!`
-NRF_DOUBLE      equ     3                   ; `#` or a D exponent
-NRF_EXP         equ     4                   ; an exponent
-NRF_MINUS       equ     7                   ; the exponent's sign
-
                 ds      $8000 - $, $00
 
 

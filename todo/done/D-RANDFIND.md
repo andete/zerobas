@@ -21,4 +21,4 @@
       Three more look like faults of the originals and stay out: an error stops the video chip's `LINE` or `COPY`; `BLOAD` of a missing file makes
       the next written file empty; the two MSX1 originals spoil strings at the first clean-up after `CLEAR 200,&HD000`.
       ✅ **CLOSED 2026-12-29**: what was left has items of its own: [D-PRINTFILECOL](../open/D-PRINTFILECOL.md), [D-VPEEKROUND](../open/D-VPEEKROUND.md), [D-DOS2DOTNAME](../open/D-DOS2DOTNAME.md), [D-COPYTOERR](D-COPYTOERR.md),
-      [D-READQUOTE](D-READQUOTE.md), [D-LISTNUM](D-LISTNUM.md), [D-SWAPMEM](../open/D-SWAPMEM.md), [D-CIRCLENEG](../open/D-CIRCLENEG.md).
+      [D-READQUOTE](D-READQUOTE.md), [D-LISTNUM](D-LISTNUM.md), [D-SWAPMEM](D-SWAPMEM.md), [D-CIRCLENEG](../open/D-CIRCLENEG.md).

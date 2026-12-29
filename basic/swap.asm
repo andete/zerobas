@@ -52,22 +52,18 @@ ex_swap:
                 ld      de,(ARYTAB)         ; the scalars' end, to see whether operand 2 is new
                 push    de
                 call    ptr_get
-                pop     ix
-                pop     bc                  ; B = type 1
-                cp      b
+                pop     bc                  ; BC = the scalars' end as it was
+                ex      (sp),hl             ; H = type 1, [value 1][cursor]
+                cp      h
                 jp      nz,err_type
-                ex      (sp),hl             ; HL = value 1, [cursor]
-                push    hl
                 ; A new operand 2 is Illegal function call, as on the VG-8020: it has been created
                 ; by then, holding 0 or "", so the same SWAP works the second time. The arrays moved for it.
                 ; Evidence: evidence/swapnew_probe.py@75c35e018.
-                push    ix
-                pop     hl
-                ld      bc,(ARYTAB)
-                or      a
-                sbc     hl,bc
+                ld      hl,(ARYTAB)
+                sbc     hl,bc               ; (no carry from the CP)
                 jp      nz,err_illegal
                 pop     hl
+                ex      (sp),hl             ; HL = value 1, [cursor]
                 ld      b,a                 ; a type is also its size: 2, 3 (a string's descriptor), 4 or 8
                 ; What follows the two operands is the next statement's: `SWAP A,B,C` exchanges A and B, then is a Syntax
                 ; error, as on both references (docs/spec-basic-swap3.md).

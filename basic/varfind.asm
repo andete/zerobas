@@ -12,7 +12,7 @@
 ; --- var_find_typed: BC = the name, (FACTYP) = the type (2 / 3 / 4 / 8) ------
 ; out: CF and HL = the entry, or no carry: there is none. Never makes one: reading an unset variable
 ; must not create it. A formal of the running FN call hides the variable of the same name and type.
-; Keeps BC, IX. Clobbers A, DE, HL.
+; Not found: HL = the variables' end. Keeps BC, IX. Clobbers A, DE, HL.
 var_find_typed:
                 ld      hl,(PRMLEN)
                 ld      de,PARM1
@@ -39,7 +39,7 @@ var_alloc_or_find:
                 add     a,3
                 ld      c,a
                 ld      b,0
-                ld      hl,(ARYTAB)
+                ld      a,low (-STK_SCALAR_RESERVE) ; HL is at the variables' end
                 call    var_room            ; the arrays move up
                 push    hl
                 add     hl,bc
@@ -80,7 +80,7 @@ gty_dbl:
 ; Evidence: evidence/cartentry_probe.py.
 ; DRAW and PLAY's parts here
     IF DEFINED MSX2_BASIC
-MCL_PART        defl    18
+MCL_PART        defl    13
                 include "basic/mcl.asm"
     ENDIF
                 ds      $0B98 - $, $00
@@ -88,8 +88,8 @@ MCL_PART        defl    18
     ENDIF
 ; --- var_room: open BC bytes (at least 2) at HL, between VARTAB and STREND ---
 ; Everything from HL up to STREND moves up and the opening is filled with zeros. HL and BC are kept.
-; The end must stay STK_ALLOC_RESERVE below the machine stack, or Out of memory is raised with nothing
-; changed. Interrupts stay on.
+; The end must stay a number of bytes below the machine stack, or Out of memory is raised with nothing changed: A = the low
+; byte of minus that number. Interrupts stay on.
 var_room:
                 push    bc
                 push    hl
@@ -98,7 +98,8 @@ var_room:
 vr_full:
                 jp      c,out_of_memory
                 ex      de,hl               ; DE = the new end
-                ld      hl,-STK_ALLOC_RESERVE
+                ld      h,$FF
+                ld      l,a
                 add     hl,sp
                 rst     $20
                 jr      c,vr_full
@@ -107,8 +108,7 @@ vr_full:
                 pop     bc
                 push    bc                  ; BC = the opening
                 push    hl
-                or      a
-                sbc     hl,bc
+                sbc     hl,bc               ; (no carry: the RST found room)
                 ld      b,h
                 ld      c,l                 ; BC = the bytes to move
                 pop     hl
@@ -118,13 +118,13 @@ vr_full:
                 lddr
 vr_zero:
                 pop     hl
+                ld      (hl),b              ; (BC = 0)
                 pop     bc
                 push    hl
                 push    bc
                 ld      d,h
                 ld      e,l
                 inc     de
-                ld      (hl),0
                 dec     bc
                 ldir
                 pop     bc
@@ -190,7 +190,7 @@ gty_dbl:
 ; Evidence: evidence/cartentry_probe.py.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    23
+MCL_PART        defl    38
                 include "basic/mcl.asm"
     ENDIF
                 ds      $0BF2 - $, $00

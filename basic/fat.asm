@@ -51,7 +51,9 @@
 ex_for:
                 call    req_letter
                 call    vnk_paren           ; BC = the name, (FACTYP) = its type; an element is a Syntax error at its `(`
+                push    hl                  ; the references have a word more here, which counts for Out of memory
                 call    ptg_scalar          ; DE = the variable's value, A = its type
+                pop     hl
                 cp      DEFTBL_STR
                 jp      z,err_type
                 call    let_val             ; the start, as LET stores it: the references go through LET's code too
@@ -107,26 +109,20 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
-fch_use:
-                ld      a,e
-                call    ms_blkptr
-                jp      z,err_notopen_raise
-                jp      H_SETF              ; A = the mode, HL = the block
-
-                include "basic/onerror.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    31
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    15
-                include "basic/mcl.asm"
-MCL_PART        defl    1
+MCL_PART        defl    21
                 include "basic/mcl.asm"
 CIRCLE_PART     defl    6
                 include "basic/circle.asm"
-MCL_PART        defl    45
+    ELSE
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+MCL_PART        defl    9
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    1
+                include "basic/circle.asm"
+MCL_PART        defl    43
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

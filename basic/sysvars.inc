@@ -1277,6 +1277,8 @@ GOSUB_ROOM      equ     132
 ; (`Z#(1,1)` in 0 / 5 / 15 / 30 parentheses) from 1106 / 1136 / 1196 / 1286. One less or one more moves the first.
 ; Evidence: evidence/autodim_edge_probe.py@75c35e018, evidence/dimedge2_probe.py@75c35e018, evidence/dimedge2_run.out.
 STK_ALLOC_RESERVE equ   110
+; A variable that is no array leaves 12 bytes more. Evidence: probes/basic/answers/room_new.out.
+STK_SCALAR_RESERVE equ  122
 ; --- STK_STORE_RESERVE: what the LINE STORE leaves (D-DIMRESERVE S3) ----------
 ; Measured to the reference's own edge, which is safe because it is above
 ; STK_ALLOC_RESERVE: after lnblank's crf shrink (`CLEAR 300,TXTTAB+1000`, then
