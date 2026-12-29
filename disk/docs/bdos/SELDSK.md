@@ -25,7 +25,7 @@ The current drive is the one an FCB's drive byte 0 means. A one-drive machine an
 ## Errors
 
 A drive number past the last one (E = 2 and up) leaves the current drive as it is; A is the number of drives, as always
-([measured on six machines](../../../evidence/fcbcall_probe.out)).
+([measured on six machines](https://github.com/andete/zerobas/blob/bb7867ff1cb9/evidence/fcbcall_probe.out)).
 
 ## Our implementation
 

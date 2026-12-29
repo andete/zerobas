@@ -34,7 +34,7 @@ reached last: the record's own, or, when it zero-filled a gap, the one holding t
 | Condition | What happens |
 |---|---|
 | no such drive (the drive byte) | A = 1 |
-| the disk has no room up to the record | A = 1, the file as it was; +12, +14 and +32 hold the record asked for ([measured on six machines](../../../evidence/fcbcall_probe.out)) |
+| the disk has no room up to the record | A = 1, the file as it was; +12, +14 and +32 hold the record asked for ([measured on six machines](https://github.com/andete/zerobas/blob/bb7867ff1cb9/evidence/fcbcall_probe.out)) |
 | the disk is write-protected | [When the disk fails](../overview/fcb.md#when-the-disk-fails). Without a handler ours answers A = 2 when it is refused while filling with zeros |
 
 ## Our implementation

@@ -28,7 +28,7 @@ back whatever the disk held.
 
 | Condition | A | DTA | Current record |
 |---|---|---|---|
-| the record lies past the end of the file | 1 | left | set to the record anyway, and the extent (record 65537: +32 = 1, +12 = 0, +14 = 2; [measured on six machines](../../../evidence/fcbcall_probe.out)) |
+| the record lies past the end of the file | 1 | left | set to the record anyway, and the extent (record 65537: +32 = 1, +12 = 0, +14 = 2; [measured on six machines](https://github.com/andete/zerobas/blob/bb7867ff1cb9/evidence/fcbcall_probe.out)) |
 
 ## Our implementation
 

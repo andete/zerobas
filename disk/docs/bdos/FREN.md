@@ -33,7 +33,7 @@ A hidden, system or directory entry is renamed only when the drive byte has bit 
 | no file matches the old name | $FF | set |
 | no such drive (either drive byte) | $FF | set |
 | the disk is write-protected | [When the disk fails](../overview/fcb.md#when-the-disk-fails) | |
-| the new name already exists | $FF | **clear**; both files left as they were (BDOSX7). With a wildcard the files before it in the directory have their new name, those after it keep the old one ([measured on six machines](../../../evidence/fcbcall_probe.out)) |
+| the new name already exists | $FF | **clear**; both files left as they were (BDOSX7). With a wildcard the files before it in the directory have their new name, those after it keep the old one ([measured on six machines](https://github.com/andete/zerobas/blob/bb7867ff1cb9/evidence/fcbcall_probe.out)) |
 
 ## Our implementation
 

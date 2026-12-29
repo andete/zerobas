@@ -49,7 +49,7 @@ records from the start of that extent to the end of the file, at most 128: for t
 0 at extent 1.
 
 It does not clear the FCB: +13 and +32 to +36 keep what the program left there, so a program sets the current record
-(+32) itself ([measured on six machines](../../../evidence/fcbcall_probe.out)).
+(+32) itself ([measured on six machines](https://github.com/andete/zerobas/blob/bb7867ff1cb9/evidence/fcbcall_probe.out)).
 
 ```mermaid
 flowchart LR
