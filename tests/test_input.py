@@ -69,12 +69,11 @@ def run():
     report("typed: a `:` is a character", items(b"A:B,C", STR), ([b"A:B", b"C"], b"\x00"))
     report("DATA: a `:` ends it", items(b"A,B:C", STR, data=True), ([b"A", b"B"], b":"))
     report("DATA: a quoted `:` does not", items(b'"A:B":C', STR, data=True), ([b"A:B"], b":"))
+    # behind a quote only a comma or the end may stand; the item is handed out all the same, for the variable gets it first
     for line in (b'"A"X', b'"A" X,1'):
-        try:
-            got = items(line, STR)
-        except Bad:
-            got = "refused"
-        report(f"behind a quote: {line.decode()}", got, "refused")
+        got, rest = items(line, STR)
+        ends = m.call("di_ends", a=rest[0], c=0).f & 0x40
+        report(f"behind a quote: {line.decode()}", (got, rest, bool(ends)), ([b"A"], b"X", False))
 
     # buf_string: the text up to the 0, whatever its length
     seen = []
