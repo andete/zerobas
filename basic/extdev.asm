@@ -23,14 +23,15 @@
 ; (evidence/devcart_probe.py). See basic/PROVENANCE.md.
 
 
-lg_and:         and     e
-                ret
+msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's
+                ei
+                jp      out_nofile          ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
 
                 include "basic/errtext.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
+MCL_PART        defl    4
+                include "basic/mcl.asm"
     ENDIF
 ; slt_word -- HL = an entry of SLTATR, A = 4 or 6: IX = that word of the ROM's header, IYh = its slot, for CALSLT.
 slt_word:

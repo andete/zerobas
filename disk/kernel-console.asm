@@ -130,24 +130,25 @@ mfl_item:
                 jp      nz,mls_tm           ; not a string
                 pop     bc                  ; C = the width
                 push    hl
+                push    de
                 ld      hl,(FLD_CUROFF)
-                ld      a,c
-                ld      (de),a              ; the descriptor: the width ...
-                inc     de
-                ld      a,l
-                ld      (de),a
-                inc     de
-                ld      a,h
-                ld      (de),a              ; ... and its place in the record
+                push    hl
                 ld      b,0
                 add     hl,bc
-                ld      (FLD_CUROFF),hl
                 ex      de,hl
                 ld      hl,(FLD_END)
                 or      a
-                sbc     hl,de               ; CF iff it runs past the record
+                sbc     hl,de               ; CF iff it runs past the record: the variable stays as it was
                 ld      a,50                ; Field overflow
-                jr      c,hdg_raise
+                jp      c,hdg_raise
+                ld      (FLD_CUROFF),de
+                pop     de                  ; its place in the record
+                pop     hl
+                ld      (hl),c              ; the descriptor: the width ...
+                inc     hl
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d              ; ... and the place
                 pop     hl
                 jr      mfl_item
 mfl_syn:
@@ -188,6 +189,7 @@ ms_lset:
                 ex      (sp),hl
                 push    hl                  ; [the text] [NZ = RSET]
                 push    de
+                call    own_text            ; a target in the program's own text gets a copy first
                 call    hkd_frestr          ; HL = the source's descriptor, its temporary freed
                 pop     de                  ; DE = the target's descriptor
                 ld      c,(hl)              ; C = the source's length

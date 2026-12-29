@@ -471,16 +471,14 @@ flt_neg:
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    4
+SCREEN_PART     defl    2
                 include "basic/screenmsx1.asm"
-MCL_PART        defl    34
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    3
+CIRCLE_PART     defl    10
                 include "basic/circle.asm"
     ELSE
-MCL_PART        defl    35
+MCL_PART        defl    22
                 include "basic/mcl.asm"
-MCL_PART        defl    26
+MCL_PART        defl    3
                 include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
@@ -623,19 +621,15 @@ ms_strini:
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    12
+SCREEN_PART     defl    4
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    32
                 include "basic/mcl.asm"
-MCL_PART        defl    21
-                include "basic/mcl.asm"
-MCL_PART        defl    48
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    14
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    5
+CIRCLE_PART     defl    3
                 include "basic/circle.asm"
-MCL_PART        defl    22
-                include "basic/mcl.asm"
     ENDIF
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
 RND_A:          db      $40,$21,$13,$24,$86,$54,$05,$19
@@ -686,6 +680,10 @@ ex_mid_stmt:                                ; HL behind the token, from ex_ff_st
                 call    ptr_named           ; the variable exists from here on, whatever fails below; called from here, not through
                 call    str_only            ; str_target_parse: FRE(0) in a subscript counts the stack
                 push    de                  ; [the target]
+                push    hl
+                ex      de,hl
+                call    mid_own             ; a string in the program's text gets a copy first, whatever fails below
+                pop     hl
                 rst     $08
                 db      ','
                 call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
@@ -732,7 +730,7 @@ ems_count:                                  ; C = how many
                 push    bc
                 dec     e
                 push    de                  ; [B$][how many][n-1]
-                call    mid_own             ; HL = its bytes; a string in the program's text gets a copy first
+                call    pu_deref_body       ; HL = its bytes
                 pop     de
                 ld      d,0
                 add     hl,de
@@ -752,11 +750,15 @@ ems_end:
 ; The body is basic/pubent-math.inc's; 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    6
-                include "basic/circle.asm"
+MCL_PART        defl    8
+                include "basic/mcl.asm"
+MCL_PART        defl    38
+                include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    6
-                include "basic/circle.asm"
+MCL_PART        defl    9
+                include "basic/mcl.asm"
+MCL_PART        defl    38
+                include "basic/mcl.asm"
     ENDIF
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042
@@ -764,19 +766,15 @@ ms_todbl_ent:                               ; $3042
 
 ; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
 ; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
-; HL = the string. Out: HL = its bytes. Clobbers everything.
+; HL = the string. Clobbers everything.
 mid_own:
                 push    hl
                 call    desc_in_text
                 pop     hl
-                push    hl
-                jr      nz,mo_body
+                ret     nz
                 ld      d,h
                 ld      e,l
-                call    str_store
-mo_body:
-                pop     hl
-                jp      pu_deref_body
+                jp      str_store
 ; ===========================================================================
 ; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
 ; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per

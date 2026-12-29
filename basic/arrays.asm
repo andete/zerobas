@@ -115,15 +115,15 @@ arr_open:
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    6
-                include "basic/mcl.asm"
-MCL_PART        defl    3
-                include "basic/mcl.asm"
-    ELSE
 CIRCLE_PART     defl    11
                 include "basic/circle.asm"
-MCL_PART        defl    43
+MCL_PART        defl    46
                 include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
     ENDIF
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
 ; docs/spec-basic-arrays-slice2-erase.md §4.1.

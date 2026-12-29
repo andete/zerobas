@@ -7,3 +7,18 @@
       2. `VPEEK(100.9999999#)` reads another address on the NMS 8250 than on the VG-8020; ours does as the VG-8020 on every generation. Measure `VPEEK`, `VPOKE` and `BASE` with such numbers on the MSX2 and up.
       3. MSX-DOS 2's Disk BASIC, a name that starts with a point: `KILL".X"` and `COPY".X"TO"C"` are 56 on the FS-A1GT, 53 on ours; `NAME"A"AS".X"` with A open is 56, ours 64; `COPY"A"TO"B:.X"` is 56 at once, ours asks for the disk for B: first (`setname` in disk2/basic.asm).
       4. `COPY"A"TO(B$` on the MSX2 and turbo R: 13 on the originals, 5 on ours.
+      📏 The second round (2026-12-29, 108,236 tests on six originals and our four generations): nothing of the first came back; twelve new causes.
+      Fixed: `LSET` and `RSET` on a constant wrote into the program; `MID$()=` copies the constant before it looks at the rest; a `FIELD` that is
+      too long leaves its variable alone ([lsetown_probe.out](../../evidence/lsetown_probe.out)).
+      Left, by weight (originals -> ours):
+      5. `PRINT`, `LPRINT`, `PRINT#` that end in `TAB(` or `SPC(`: no new line -> a new line. Also with `SPC(0)` and before `'` and `ELSE`.
+      6. A function with a string parameter needs more string space: `DEF FNA$(X$)=X$+X$:A$=FNA$("ABCDE")` runs with `CLEAR 10` -> needs 15.
+      7. `CLEAR`, `MAXFILES=`, `RUN` and `LOAD ,R` with an unfinished line on the printer end that line -> it goes on.
+      8. A number that is wider than the line starts a new line even at the start of one: `WIDTH 7:PRINT 1234567;` leaves the cursor at 2, 2 -> 1, 2.
+      9. `READ X$` of `"a"b`: error 2 on all, and X$ is `a` afterwards -> unchanged.
+      10. `10 LPRINT A"x"65535` lists as typed -> as `65535!`.
+      11. The first call of a function that is not defined takes 11 bytes of `FRE(0)` (6 for a string one) -> none.
+      12. `SWAP` of two new variables with little memory: error 7 where ours gives 5.
+      13. `CIRCLE` with a negative radius and a negative angle, or far off the screen, draws other lines.
+      Three more look like faults of the originals and stay out: an error stops the video chip's `LINE` or `COPY`; `BLOAD` of a missing file makes
+      the next written file empty; the two MSX1 originals spoil strings at the first clean-up after `CLEAR 200,&HD000`.

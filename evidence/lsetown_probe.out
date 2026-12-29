@@ -1,0 +1,30 @@
+# command: python3 evidence/lsetown_probe.py --record
+# string space used, error, LEN(A$), LEN(B$), A$/the DATA line's string/
+# the same on: Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+LSET A$="X": 5  0  5  2 X    /DATAS/
+RSET A$="X": 5  0  5  2     X/DATAS/
+LSET A$=5: 0  13  5  2 HELLO/DATAS/
+LSET A$: 0  2  5  2 HELLO/DATAS/
+LSET A$=: 0  24  5  2 HELLO/DATAS/
+LSET A$="": 5  0  5  2      /DATAS/
+LSET A$=STRING$(256,65): 0  5  5  2 HELLO/DATAS/
+LSET A$=B$: 5  0  5  2 PQ   /DATAS/
+LSET A$="LONGERTEXT": 5  0  5  2 LONGE/DATAS/
+LSET E$="X": 0  0  5  2 HELLO/DATAS/
+LSET D$="X": 5  0  5  2 HELLO/X    /
+MID$(A$,2,0)="XY": 5  0  5  2 HELLO/DATAS/
+MID$(A$,1)=STRING$(256,65): 5  5  5  2 HELLO/DATAS/
+MID$(A$,9)="X": 5  5  5  2 HELLO/DATAS/
+MID$(A$,0)="X": 5  5  5  2 HELLO/DATAS/
+MID$(A$,1,300)="X": 5  5  5  2 HELLO/DATAS/
+MID$(A$,1)=5: 5  13  5  2 HELLO/DATAS/
+MID$(A$,1: 5  2  5  2 HELLO/DATAS/
+MID$(A$: 5  2  5  2 HELLO/DATAS/
+MID$(A$,1): 5  2  5  2 HELLO/DATAS/
+MID$(A$,"X")="A": 5  13  5  2 HELLO/DATAS/
+MID$(A$,2)="": 5  0  5  2 HELLO/DATAS/
+MID$(E$,1)="X": 0  5  5  2 HELLO/DATAS/
+MID$(D$,1)="X": 5  0  5  2 HELLO/XATAS/
+FIELD#1,2 AS A$: 0  50  5  2 /
+FIELD#1,1 AS A$: 0  0  1  2 /
+FIELD#1,1 AS B$,1 AS A$: 0  50  5  1 /

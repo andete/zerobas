@@ -380,6 +380,41 @@ fgr_read:
                 cp      $F8
                 ret     nc
                 jp      fgr_bad             ; not a media ID
+; own_text -- DE = a string variable. When its text lies in the program (below VARTAB), it gets a copy in the string space, so
+; that LSET and RSET don't write into the program: STRINI ($6627), as ms_mkstr. DE and DAC kept.
+; Evidence: evidence/lsetown_probe.out.
+own_text:
+                push    de                  ; [the variable]
+                ex      de,hl
+                ld      a,(hl)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; DE = its text
+                or      a
+                jr      z,own_end           ; an empty string
+                ld      hl,(VARTAB)
+                scf
+                sbc     hl,de
+                jr      c,own_end
+                push    de
+                ld      ix,$6627            ; A bytes: DE = the new place, DSCTMP = [length, place]
+                call    hkd_calbas
+                pop     bc                  ; the old text
+                pop     hl
+                push    hl
+                inc     hl
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                ld      h,b
+                ld      l,c
+                ld      bc,(DSCTMP)
+                ld      b,0
+                ldir
+own_end:
+                pop     de
+                ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---

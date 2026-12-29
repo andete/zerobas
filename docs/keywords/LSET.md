@@ -32,6 +32,8 @@ LSET <string variable> = <string expression>
   elements. On a plain variable it overwrites the variable's current
   characters in place; `LSET A$="HI"` on `A$="XXXXX"` gives `HI   `, still
   five long.
+- **The program itself does not change**: a string that is a constant in the program, as in `A$="HELLO"`, is copied to
+  the string space first. That needs room for it there.
 - **An empty or never-assigned target is left alone**: no error, and its
   length stays 0.
 - **The value must be a string**, and so must the target.
