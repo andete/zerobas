@@ -352,32 +352,36 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-lg_and:         and     e
+; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
+; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
+; no limit, whatever the width. Clobbers A, B, C.
+; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
+print_comma_zone:
+                call    sink_col            ; A = the sink's column, B = its limit
+                jr      nc,pcz_mod          ; a file
+                cp      b
+                jp      nc,print_crlf
+pcz_mod:
+                sub     14
+                jr      nc,pcz_mod
+                neg                         ; spaces to the next zone (1..14)
+                ld      b,a
+pcz_pad:
+                ld      a,' '
+                rst     $18                 ; screen, printer or file; preserves BC
+                djnz    pcz_pad
                 ret
 
-lg_imp:         cpl
-                or      e                   ; IMP = (NOT a) OR b
-                ret
-
-; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
-; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
-ex_strig_stmt:
-                rst     $08
-                db      '('
-                call    eval_byte_arg
-                cp      5                   ; triggers 0..4
-                jp      nc,err_illegal       ; STRIG(5..255) -> ERR 5
-                add     a,ZTI_STRIG0
-                push    af
-                rst     $08
-                db      ')'
-                pop     af
-                call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
-                jp      trap_state_done     ; set_state, then the rest of the line
-
-ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
-                call    ms_get
-                ld      (PTRFIL),hl
+evh_done:
+                pop     bc                  ; the operand is done: back to who asked for it
+                jr      eva_value
+ev_f_attr:
+                call    attr_hook
+eva_value:
+                push    hl
+usr_ret:
+                call    usr_value
+                pop     hl                  ; the text
                 ret
 
                 ds      $7323 - $, $00
@@ -413,43 +417,38 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-; --- isc_brk: Ctrl-C or Ctrl-STOP while INPUT waits ------------------------
-; Answers `Break in <line>` as the VG-8020 does, and CONT asks the question again.
-; The break is taken at the INPUT statement's own start (SAVTXT), and from any depth
-; the way the error funnel leaves: SP back to the run loop's anchor (SAVSTK, set in
-; program and direct mode), do_break's record and message, then the anchor's `ret`.
-; isc_slow -- ISCNTC / CKCNTC with INTFLG != 0 (the page-0 front is iscntc,
-; basic/biosfnk.asm). 3 -> the break, through isc_brk below (`Break in <line>` with
-; SAVTXT, as the VG-8020 does at the USR line). 4 -> STOP's pause: first wait for the
-; key UP (NEWKEY row 7, STOP = bit 4; INTFLG re-latches every frame it is down, and
-; the VG-8020 does not return from one long press), then INTFLG is cleared and
-; waited on: STOP again -> return A = 4 with INTFLG 0, CTRL-STOP -> the break. Any
-; other value is returned as read. Interrupts are left ENABLED: the wait needs the
-; keyboard interrupt.
-; Evidence: evidence/stopinput_a.out.
-isc_slow:
-                cp      3
-                jr      z,isc_brk
-                cp      4
-                ret     nz
-                call    stop_pause          ; A = 4 (resumed, INTFLG 0) or 3 (CTRL-STOP)
-                cp      3
-                ret     nz                  ; A = 4
-isc_brk:
-                xor     a
-                ld      (INTFLG),a          ; consumed, as the VG-8020's interpreter does
-                call    KILBUF
-                ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
-                jp      do_break            ; record, `Break in <line>`, the run over
-
-; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
-nr_skip:
+; Evidence: evidence/uplus_probe.py@75c35e018.
+ev_f_neg:
                 inc     hl
-nr_char:
-                ld      a,(hl)
-                call    nr_blank
-                jr      z,nr_skip
-                jp      upcase
+                call    ev_pw               ; DE = operand (`^` binds tighter
+                                            ; than unary minus: -2^2=-4 and
+                                            ; 2^-3^2=2^-(3^2) fall out)
+                push    hl
+                ld      bc,fn_back
+                push    bc                  ; HL comes back there
+                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
+                                            ; the int16 operand $8000, which is its
+                                            ; own negation: 0-(-32768) = +32768 is
+                                            ; out of range
+                push    af                  ; carry P/V across the FACTYP read --
+                                            ; `cp 2` overwrites it with parity
+                ex      de,hl
+                rst     $28
+                jp      z,err_type
+                jp      p,evfn_flt
+                pop     af
+                ret     po                  ; int, no overflow -> DE is the answer
+                jp      sng_32768           ; int $8000: the true value is +32768,
+                                            ; which fits no int16: a single
+                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
+
+; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
+; Evidence: evidence/hooksweep.out.
+fn_chan:
+                add     a,a                 ; an extension finds twice the function's row, as on the references
+                call    H_SAVD
+                call    get_byte2
+                jp      fch_check           ; 5 / 59 / 52
 
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
@@ -468,37 +467,18 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-ex_lfiles:
-                ld      bc,err_illegal
-                push    bc
-                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
-                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
-                jp      H_FILE
-; ===========================================================================
-; Sequential file channel. Verbs:
-;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
-;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
-;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
-;   LINE INPUT #n, A$                  read one line (to CR) into a string var
-;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
-;                                      string variables
-;   PRINT #n, <items>                  write PRINT-formatted items to the file
-;   CLOSE [#n]                         close the channel
-; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
-; sends to the file PTRFIL names. Every disk channel's
-; bytes live in disk.rom (its FCB, one row per channel).
-;
-; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
-; read+write model from the public MSX-BASIC language reference and the black-box
-; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
-; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
-;
-; Divergences (own design, quarantined; documented in PROVENANCE.md):
-;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
-;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
-;     267 B of FRE(0) a channel, the reference's figure
-;     (evidence/fcbs12_chancost.out).
-;   * a value longer than STRMAX is truncated (the string layer's own limit).
+; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
+; str_copy_n: only its first C bytes, C not 0.
+str_copy:
+                ld      a,(hl)
+                or      a
+                ret     z
+                ld      c,a
+str_copy_n:
+                ld      b,0
+                call    pu_deref_body
+                ldir
+                ret
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -534,7 +514,7 @@ fc0_mark:
 MCL_PART        defl    52
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    52
+MCL_PART        defl    9
                 include "basic/mcl.asm"
     ENDIF
                 ds      $73E5 - $, $00

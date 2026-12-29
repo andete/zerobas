@@ -13,9 +13,9 @@
 MCL_PART        defl    7
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    23
+MCL_PART        defl    19
                 include "basic/mcl.asm"
-MCL_PART        defl    35
+MCL_PART        defl    39
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2FB2 - $, $00

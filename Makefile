@@ -2786,6 +2786,7 @@ rawnum-acceptance: machines
 # --- circcount-acceptance: the eight published cells that CIRCLE counts its dots in, after 126 circles, as the VG-8020 has them -------
 circcount-acceptance: machines
 	python3 -u evidence/circcount_probe.py --check zerobas_MSX1_EU
+	python3 -u evidence/circsum_probe.py --check
 
 # --- circgrp1-acceptance: CIRCLE's radius lines, the last point LINE, DRAW, CIRCLE, PSET and PAINT leave, the default shape, and POINT in every
 # mode, on MSX1: 79 lines as the VG-8020 answers -------

@@ -109,21 +109,79 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+
+; --- ex_on: ON <expr> GOTO/GOSUB <line>[,<line>...] -------------------------
+; Evaluates expr (1-based index N). Finds the Nth branch target in the
+; comma-separated $0E list and branches (GOTO) or calls (GOSUB) to it.
+; N=0 or N > count of targets falls through to the next statement.
+; Source: public MSX-BASIC language reference (ON...GOTO/GOSUB semantics).
+ex_on:
+                cp      ERROR_TOKEN         ; ON ERROR GOTO / GOTO 0
+                jp      z,ex_on_error       ; (not an <expr> ON...GOTO/GOSUB list)
+                call    ms_ongotp
+                jp      c,ex_on_expr
+                ld      a,b                 ; B = how many lines its list may have, C = where in TRPTBL the first goes
+                add     a,a
+                add     a,b
+                add     a,low (ZTRAP+1)
+                ld      b,c
+                ld      c,a
+; ON KEY / STRIG / STOP / SPRITE / INTERVAL GOSUB: each line goes into its event's entry of TRPTBL, and an empty place
+; in the list clears one.
+; Evidence: docs/spec-traps-t3-key.md, docs/spec-traps-t2-strig.md.
+                rst     $10
+                rst     $08
+                db      GOSUB_TOKEN
+one_lp:
+                dec     hl
+                rst     $10
+                push    bc
+                ld      de,0
+                call    is_lref
+                jr      nz,one_put
+                call    lref_bc
+                push    hl
+                call    goto_find
+                ex      de,hl
+                pop     hl
+one_put:
+                pop     bc
+                push    hl
+                ld      h,high ZTRAP
+                ld      l,c
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                inc     hl
+                ld      c,l
+                pop     hl
+                call    skip_comma
+                ret     nz
+                djnz    one_lp
+                jp      err_syntax          ; one line too many
+
 ; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    21
+    IF DEFINED MSX2_BASIC
+MCL_PART        defl    44
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    6
+SCREEN_PART     defl    6
+                include "basic/screenmsx1.asm"
+CIRCLE_PART     defl    3
                 include "basic/circle.asm"
-    ELSE
-MCL_PART        defl    30
-                include "basic/mcl.asm"
-MCL_PART        defl    9
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    1
-                include "basic/circle.asm"
-MCL_PART        defl    43
-                include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies

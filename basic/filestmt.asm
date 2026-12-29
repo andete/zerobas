@@ -9,297 +9,63 @@
 ; CLEAN-ROOM: own code. The hooks, their registers and their order were measured on the VG-8020 and the NMS 8250
 ; (evidence/fileflow_probe.py and .out).
 
-; --- brom_set: map the cartridge into page 2, and point at its program -------------
-; Returns at once without one.
-brom_set:
-                call    brom_find
-                ret     z
-                ld      h,$80
-                call    ENASLT              ; page 2 := the cartridge, for good
-                ei
-                ld      hl,($8008)          ; its TEXT word
-                inc     hl
-                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
-                ld      a,h
-                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
-                ld      hl,$C000            ; as on the references (measured)
-                ld      (VARTAB),hl
+; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
+; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
+; Evidence: tools/pin_plan.py.
+eval_addr:
+                call    eval_any            ; a string is refused after H.FRQI, as on the references
+                push    hl
+                call    fac_to_int_addr
+                pop     hl
                 ret
 
-; --- dispatch_line: decide what to do with the freshly read LINEBUF ----------
-; Called by the REPL after read_line. Leading digit -> store/replace/delete a
-; numbered line; anything else -> direct execution.
-; Tail-calls into a handler that returns to the REPL.
-dispatch_line:
-                ld      hl,LINEBUF
-                call    skipsp_test
-                ret     z                   ; blank line -> nothing to do, no prompt
-                cp      '0'
-                jr      c,dl_cmd
-                cp      '9'+1
-                jr      c,dl_store          ; leading digit -> numbered line
-dl_cmd:
-                ; direct mode: crunch the whole line and execute it now, RUN and NEW as any other
-                ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
-                ; through the run loop, so GOTO, RETURN and NEXT work from it.
-                call    dl_crunch           ; an error here ends the line before it starts
+; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
+inp_console:
+                push    hl
+                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
+                pop     hl
+                call    inp_prompt
+                push    hl
+                call    inp_question
+                ex      de,hl               ; DE = the comma in front of the line
+                pop     hl
+                jr      z,inp_blank
                 xor     a
-                ld      (AUTFLG),a          ; a command ends an AUTO, one that is refused does not
-                ld      hl,KBFMIN           ; the `:` before the line
-                push    hl
-                call    H_DIRD              ; a typed line is about to run
-                call    isflio              ; (no file is in use here)
-                pop     hl
-                ld      sp,(SAVSTK)         ; takes back room a CLEAR gave; unwinds to the REPL at end of line
-                jp      es_typed
-dl_store:
-                call    parse_lineno        ; HL -> first digit; BC = number, HL at the
-                                            ; body (parse_lineno eats the one separator
-                                            ; blank itself, so no skip_spaces here)
-                ; A typed line number past 65529 is refused (as both references): `Syntax error`,
-                ; nothing stored, ERR reads 2. parse_lineno stops in front of the digit that would
-                ; pass it, so a digit is left at HL then and only then.
-                ld      a,(hl)
-                sub     '0'
-                cp      10
-                jr      nc,dl_lnok
-                call    curlin_direct
-                jp      err_syntax
-dl_file:                                    ; a line of a text file, HL on its number: what is left
-                call    parse_lineno        ; of a number past 65529 begins the body
-dl_lnok:
-                push    de                  ; [the line's number]
-                push    hl
-                call    curlin_direct       ; an error in storing the line is a typed line's
-                pop     hl
-                call    tokenise            ; the rest of the line; DE = behind it
-                pop     bc
-                push    de
-                ld      hl,KBFMIN
-                call    H_DIRD              ; the line is crunched, as for one that runs
-                ; AUTLIN is the number of the next line, with or without an AUTO, as on the references. An AUTO
-                ; ends where there is none, past LINENO_CEIL, and does not store a line without text.
-                ; Evidence: evidence/autocells_probe.out.
-                ld      hl,(AUTINC)
-                add     hl,bc
-                jr      c,dl_last
-                ld      (AUTLIN),hl
-                ld      de,-(LINENO_CEIL+1)
-                add     hl,de               ; CF set = past it
-dl_last:
-                ld      hl,AUTFLG
-                ld      a,(hl)
-                jr      nc,dl_next
-                ld      (hl),0
-dl_next:
-                pop     de
-                or      a
-                jr      z,dl_put            ; no AUTO: a number alone deletes the line
-                ld      a,(TOKBUF)
-                or      a
-                ret     z
-dl_put:
-                jp      store_line          ; (basic/linestore.asm)
-
-; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
-; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
-; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
-; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
-; continues the line.
-ex_def:
-                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
-                jp      z,ex_deffn
-                rst     $08                 ; DEF USR -> machine-code vector
-                db      USR_TOKEN
-                call    usr_index           ; A = vector index 0..9 (HL advanced)
-                push    af
-                dec     hl
-                rst     $10
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_addr           ; POKE's address reader: Overflow outside
-                                            ; -32768..65535, raised before the store
-                pop     af                  ; A = index
-                push    hl                  ; guard cursor across the store
-                call    usr_setslot         ; USRTAB[index] = DE
-                pop     hl
-                ret                         ; continue the line
-
-ex_print_using:
-                inc     hl                      ; past USING
-                call    req_operand
-                call    str_eval
-                rst     $08
-                db      ';'
-                push    hl
-                ld      hl,(STRPTR)
-                ex      (sp),hl                 ; [the format]
-                xor     a
-                push    af                      ; [the format][state]
-pu_again:
-                push    hl                      ; [the format][state][cursor]
-                ld      b,0
-pu_resume:                                      ; B = what is left of the format, 0 for all of it
-                ld      hl,4
-                add     hl,sp
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                ld      a,b
-                or      a
-                ld      a,(hl)                  ; its length
-                jr      nz,pu_from
-                ld      b,a
-pu_from:
-                sub     b
-                call    pu_deref_body
-                add     a,l
-                ld      l,a
-                jr      nc,pu_scan
-                inc     h
-pu_scan:
-                ld      a,b
-                or      a
-                jp      z,pu_end
-                push    hl
-                push    bc
-; A number's field? D = num_fmt's format, E and C = its columns and places, B = what is left.
-                ld      de,$8000
-                ld      c,e
-                ld      a,(hl)
-                cp      '+'
-                jr      nz,pu_first
-                ld      de,$8801
-                call    pu_next
-pu_first:
-                cp      '#'
-                jr      z,pu_digits
-                cp      '.'
-                jr      nz,pu_twice
-                call    pu_next                 ; .#
-                cp      '#'
-                jr      nz,pu_nonumber
-                inc     c
-                jr      pu_places
-pu_twice:                                       ; ** $$ **$
-                cp      '*'
-                jr      z,pu_star
-                cp      PU_CURRENCY
-                jr      nz,pu_nonumber
-                call    pu_next
-                cp      PU_CURRENCY
-                jr      nz,pu_nonumber
-                inc     e
-                jr      pu_dollar
-pu_star:
-                call    pu_next
-                cp      '*'
-                jr      nz,pu_nonumber
-                set     5,d
-                inc     e
-                inc     e
-                call    pu_next
-                cp      PU_CURRENCY
-                jr      nz,pu_columns
-pu_dollar:
-                set     4,d
-                jr      pu_digits
-pu_comma:
-                set     6,d
-pu_digits:
-                inc     e
-                call    pu_next
-pu_columns:
-                cp      '#'
-                jr      z,pu_digits
-                cp      ','
-                jr      z,pu_comma
-                cp      '.'
-                jr      nz,pu_carets
-pu_places:
-                inc     c
-                call    pu_next
-                cp      '#'
-                jr      z,pu_places
-pu_carets:                                      ; ^^^^
-                push    hl
-                push    bc
-                ld      c,4
-pu_caretlp:
-                cp      '^'
-                jr      nz,pu_nocarets
-                call    pu_next
-                dec     c
-                jr      nz,pu_caretlp
-                ex      (sp),hl
-                ld      c,l                     ; the places again
-                pop     hl
-                pop     af
-                inc     d
-                jr      pu_sign
-pu_nocarets:
-                pop     bc
-                pop     hl
-pu_sign:                                        ; a sign behind, if there is none in front
-                bit     3,d
-                jr      nz,pu_width
-                call    pu_char
-                cp      '-'
-                jr      z,pu_behind
-                cp      '+'
-                jr      nz,pu_width
-                set     3,d
-pu_behind:
-                set     2,d
-                dec     b
-                jr      pu_width
-pu_nonumber:
-                pop     bc
-                pop     hl
-                push    hl
-                push    bc
-                ld      a,(hl)
-                ld      de,1                    ; D = 0: a string, E = its columns
-                cp      '!'
-                jr      z,pu_string
-                dec     e                       ; 0: as long as it is
-                cp      PU_WHOLE
-                jr      z,pu_string
-                cp      PU_FIELD
-                jr      nz,pu_literal
-pu_blanks:
-                inc     e
-                call    pu_next
-                cp      ' '
-                jr      z,pu_blanks
-                inc     e
-                cp      PU_FIELD
-                jr      z,pu_string
-pu_literal:
-                pop     bc
-                pop     hl
-                ld      a,(hl)
+                jp      rdi_start
+; inp_more -- the typed line is used up (data_item): `?? ` and another one.
+inp_more:
+                ld      a,'?'
                 rst     $18
-                inc     hl
-                dec     b
-                jp      pu_scan
-pu_string:
-                dec     b
-pu_width:
-                jp      pu_field
+                call    inp_question
+                jp      nz,di_item
+                pop     hl                  ; data_item's return
+                pop     hl                  ; the target
+                pop     hl                  ; the text cursor
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
 
+; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
+inp_end:
+                call    isflio              ; its hook once more, as on the references
+                push    hl
+                ld      a,(de)
+                or      a
+                ld      hl,msg_extra        ; `?Extra ignored`
+                call    nz,print_string
+                pop     hl
+                jp      H_FINP
+
+                include "basic/numwrite.asm"
+                include "basic/traps.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    1
-                include "basic/mcl.asm"
-MCL_PART        defl    29
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
     ELSE
-MCL_PART        defl    10
-                include "basic/mcl.asm"
-MCL_PART        defl    26
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
     ENDIF
 opn_app:        db      "APP",END_TOKEN,0
 

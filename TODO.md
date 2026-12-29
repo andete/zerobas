@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (104)
+## Open (103)
 
 ### TIER 1 (18)
 
@@ -36,12 +36,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R** -> [D-BASICPAR](todo/open/D-BASICPAR.md) <!-- item:open/D-BASICPAR -->
 
-### TIER 3 (6)
+### TIER 3 (5)
 
 - [ ] **D-PRINTFILECOL — The column `,` and `TAB(` count from in `PRINT#` to a file** -> [D-PRINTFILECOL](todo/open/D-PRINTFILECOL.md) <!-- item:open/D-PRINTFILECOL -->
 - [ ] **D-VPEEKROUND — `VPEEK(100.9999999#)` reads another address on the NMS 8250** -> [D-VPEEKROUND](todo/open/D-VPEEKROUND.md) <!-- item:open/D-VPEEKROUND -->
 - [ ] **D-DOS2DOTNAME — MSX-DOS 2's Disk BASIC and a name that starts with a point** -> [D-DOS2DOTNAME](todo/open/D-DOS2DOTNAME.md) <!-- item:open/D-DOS2DOTNAME -->
-- [ ] **D-CIRCLENEG — `CIRCLE` with a negative radius and angle, or far off the screen** -> [D-CIRCLENEG](todo/open/D-CIRCLENEG.md) <!-- item:open/D-CIRCLENEG -->
 - [ ] **D-NEWSTTCALL — `$4601` called on a text in RAM: does it come back** -> [D-NEWSTTCALL](todo/open/D-NEWSTTCALL.md) <!-- item:open/D-NEWSTTCALL -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
@@ -139,8 +138,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (407)
+## Done (408)
 
+- [x] **D-CIRCLENEG — `CIRCLE` with a negative radius and angle, or far off the screen** -> [D-CIRCLENEG](todo/done/D-CIRCLENEG.md) <!-- item:done/D-CIRCLENEG -->
 - [x] **D-SWAPMEM — `SWAP` of two new variables with little memory** -> [D-SWAPMEM](todo/done/D-SWAPMEM.md) <!-- item:done/D-SWAPMEM -->
 - [x] **D-COPYTOERR — `COPY"A"TO(B$` gives error 5, the originals 13** -> [D-COPYTOERR](todo/done/D-COPYTOERR.md) <!-- item:done/D-COPYTOERR -->
 - [x] **D-LISTNUM — `LIST` shows some numbers in another way** -> [D-LISTNUM](todo/done/D-LISTNUM.md) <!-- item:done/D-LISTNUM -->

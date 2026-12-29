@@ -11,6 +11,7 @@ A program is probes/basic/answers/NAME.bas and prints with LPRINT. It is recorde
 import concurrent.futures
 import glob
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,7 +24,8 @@ OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSXTR_JP_DISK"]
 
 def run(name, machines):
     text = open(os.path.join(DIR, name + ".bas")).read().replace("\n", "\r\n")
-    got = basrun.run(text, machines, limit=60)
+    longer = re.search(r"limit=(\d+)", text)                  # in a REM: the machine's own seconds
+    got = basrun.run(text, machines, limit=int(longer[1]) if longer else 60)
     return {m: f"NO ANSWER: {a.error}\n" if a.error else "\n".join(line.rstrip() for line in a.printer).rstrip() + "\n" for m, a in got.items()}
 
 
