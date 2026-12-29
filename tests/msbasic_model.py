@@ -10,7 +10,9 @@ behind CALBAS, so each entry is modelled here by the contract measured on the re
   direct:  $2F99 MAKINT, $2F08 / $2F10 / $2EF3 the moves by VALTYP, $325C single x BC:DE to a double,
            $3042 to a double, $269A DAC += ARG
   CALBAS:  $46FF unsigned HL to a single, $6627 STRINI, $4253 relink (recorded in m.relinked: BASIC's
-           own walk is not this ROM's to test)
+           own walk is not this ROM's to test), $6A6D the block of file A, $4AFF FINPRT, $7328 a new line;
+           $6AFA opens and $6B24 closes a file, which run the ROM's own H.NULO and H.NTFL parts
+  by RET:  $4AFF and then $6EF4, the end of a BLOAD, with BASIC in page 1 through RDPRIM
 
 A CALBAS to any other address fails loudly: a test that needs one installs its own trap (FRMQNT's in
 test_hk_dpbload.bload). Floats are MSX BCD: sign | (exponent + 64), then two digits a byte.
@@ -99,6 +101,52 @@ def install(m):
         r = bcd_decode(bytes(mm.mem[dac:dac + 8])) + bcd_decode(bytes(mm.mem[arg:arg + 8]))
         mm.mem[dac:dac + 8] = bcd_encode(r, 8)
 
+    def word(a):
+        return m.mem[a] | m.mem[a + 1] << 8
+
+    def nested(mm, label, frame=False, **regs):
+        """A part of the disk ROM called from inside BASIC's entry, on the stack below. The registers come back as they were; an
+        error in it ends the call around it too. frame: a channel hook, which drops the words BASIC has pushed."""
+        cpu = mm.cpu
+        kept = {k: getattr(cpu, k) for k in ("sp", "hl", "de", "bc", "ix", "iy", "a", "f")}
+        out = mm.__dict__.setdefault("out", {})
+        out.clear()
+        if frame:
+            sp = cpu.sp - 0x60
+            for k, w in enumerate((0xFFFF, 0, 0, 0xEEEE, cpu.bc, cpu.de, cpu.hl)):
+                mm.poke_w(sp + 2 * k, w)
+            for k, v in regs.items():
+                setattr(cpu, k, v)
+            cpu.sp = sp
+            mm._call_sp0.append(sp + 0x40)
+            try:
+                mm._call_run(cpu, sp + 0x40, label, 2_000_000)
+            finally:
+                mm._call_sp0.pop()
+        else:
+            mm.call(label, keep_sp=True, **regs)
+        for k, v in kept.items():
+            setattr(cpu, k, v)
+        if out:
+            mm.abort_call()
+        return not out
+
+    def close(mm):                            # file 0: H.GETP, H.NTFL, then the block is free
+        block = word(word(s["FILTAB"]))
+        if mm.mem[block] and nested(mm, "ms_ntfl", frame=True, hl=block, a=mm.mem[block]):
+            mm.mem[block] = 0
+        mm.poke_w(s["PTRFIL"], 0)
+
+    def bload_end(mm):                        # $6EF4: A = 0, the text on the stack above NEWSTT
+        assert mm.cpu.a == 0
+        close(mm)
+        mm.out.update(end="stmt", hl=mm.cpu.pop())
+        mm.abort_call()
+
+    def finprt(mm):                           # $4AFF: A = 0, no file in use
+        mm.cpu.a = 0
+        mm.poke_w(s["PTRFIL"], 0)
+
     def calbas(mm):
         ix = mm.cpu.ix
         if ix == 0x46FF:                      # unsigned HL -> single, VALTYP 4
@@ -114,6 +162,22 @@ def install(m):
             mm.cpu.de, mm.cpu.hl, mm.cpu.a = body, s["DSCTMP"], n
         elif ix == 0x4253:                    # relink from DE: recorded, not walked
             m.relinked.append(mm.cpu.de)
+        elif ix == 0x6A6D:                    # HL = the block of file A, A = its mode, Z: not open
+            mm.cpu.hl = word(word(s["FILTAB"]) + 2 * mm.cpu.a)
+            mm.cpu.a = mm.mem[mm.cpu.hl]
+            mm.cpu.f = mm.cpu.f & ~0x41 | (0 if mm.cpu.a else 0x40)
+        elif ix == 0x6AFA:                    # file A opened: D = the device, E = the mode
+            assert mm.cpu.a == 0, "only file 0 is opened here"
+            block = word(word(s["FILTAB"]))
+            nested(mm, "msn_open", hl=block, a=mm.cpu.e, e=mm.cpu.e, b=mm.cpu.d)
+        elif ix == 0x6B24:                    # file A closed; A and BC are not kept
+            assert mm.cpu.a == 0, "only file 0 is closed here"
+            close(mm)
+            mm.cpu.a, mm.cpu.bc = 0x55, 0x5555
+        elif ix == 0x4AFF:
+            finprt(mm)
+        elif ix == 0x7328:
+            pass
         else:
             raise AssertionError("unmodelled CALBAS %04X" % ix)
 
@@ -121,3 +185,7 @@ def install(m):
                   (0x325C, smul), (0x3042, todbl), (0x269A, dadd)):
         m.trap(a, fn)
     m.trap("CALBAS", calbas)
+    m.basic_entry = calbas
+    m.trap(0xF380, lambda mm: None)           # RDPRIM: page 1 is BASIC's, and on to what the stack holds
+    m.trap(0x4AFF, finprt)
+    m.trap(0x6EF4, bload_end)

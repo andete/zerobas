@@ -232,6 +232,7 @@ def machine(disk):
     m.poke_w(s["FILTAB"], FILTAB_AT)
     m.poke_w(FILTAB_AT, BLOCK0)
     m.poke_w(s["STKTOP"], STKTOP)
+    m.poke_w(s["SAVSTK"], FRAME_AT + 0x40)
     msbasic_model.install(m)            # MAKINT, the moves, the math entries, CALBAS's targets
     return m
 
@@ -285,7 +286,8 @@ def load(m, name, run=False):
 def calbas(mm):
     """FRMQNT (CALBAS, IX = $542F): the integer at HL (decimal or &H, optionally
     negative) in DE, HL past it at the `,` or the end."""
-    assert mm.cpu.ix == 0x542F, "unexpected CALBAS %04X" % mm.cpu.ix
+    if mm.cpu.ix != 0x542F:
+        return mm.basic_entry(mm)
     hl, t = mm.cpu.hl, bytearray()
     while mm.mem[hl] not in (0, 0x2C):
         t.append(mm.mem[hl])

@@ -3,7 +3,7 @@
 """Unit test, no emulator: file name patterns, as FILES, KILL, NAME and COPY use them.
 
 Two routines of the disk ROM:
-  * fb_83 (disk/fat.asm) makes the 11-byte name field; a `*` fills the rest of its field with `?`.
+  * nm_take (disk/fat.asm) takes the 11 places of a name from BASIC; a `*` fills the rest of its field with `?`.
   * name_cmp (basic/fat-prim-body.inc) compares such a pattern (DE) with a directory entry (HL); `?` is any
     character (Z = match).
 
@@ -26,7 +26,6 @@ DISK_BASE = 0x4000
 
 DISK_ROM = tp("zb_wildcard_disk.rom")
 DISK_SYM = tp("zb_wildcard_disk.sym")
-SRC = 0xC400   # scratch source filename buffer
 
 
 def build():
@@ -48,26 +47,23 @@ def run():
 
     NAME = s["DISK_FCB_NAME"]
 
-    def expand(src):
-        # a name ends where the page does
-        buf = src.encode("ascii")
-        at = SRC + 256 - len(buf)
-        m.mem[at:SRC + 256] = buf
-        cpu = m.call("fb_83", hl=at)
-        from msxtest import carry
-        if carry(cpu):
-            return "<reject>"
+    def expand(field):
+        """BASIC's 11 places, as its parse leaves them in FILNAM."""
+        m.mem[s["FILNAM"]:s["FILNAM"] + 11] = field.encode("ascii")
+        m.mem[NAME:NAME + 11] = b"#" * 11
+        m.call("nm_take", a=1)
         return bytes(m.mem[NAME:NAME + 11]).decode("latin1")
 
-    # fb_83's '*' expansion (and plain names unchanged)
-    report("expand FILE.BAS", expand("FILE.BAS"), "FILE    BAS")
-    report("expand *.BAS",    expand("*.BAS"),    "????????BAS")
-    report("expand *.*",      expand("*.*"),      "???????????")   # all files
-    report("expand A*.*",     expand("A*.*"),     "A??????????")
-    report("expand * (CP/M literal: name wild, ext spaces)", expand("*"), "????????   ")
-    report("expand FOO.B*",   expand("FOO.B*"),   "FOO     B??")
-    report("expand DATA*.TX", expand("DATA*.TX"), "DATA????TX ")
-    report("expand ??.BAS",   expand("??.BAS"),   "??      BAS")   # literal '?' kept
+    m.trap("fbf_bad", lambda mm: (m.mem.__setitem__(slice(NAME, NAME + 11), b"<reject>   "), mm.abort_call()))
+    report("expand FILE.BAS", expand("FILE    BAS"), "FILE    BAS")
+    report("expand *.BAS",    expand("*       BAS"), "????????BAS")
+    report("expand *.*",      expand("*       *  "), "???????????")   # all files
+    report("expand A*.*",     expand("A*      *  "), "A??????????")
+    report("expand * (name wild, no extension)", expand("*          "), "????????   ")
+    report("expand FOO.B*",   expand("FOO     B* "), "FOO     B??")
+    report("expand DATA*.TX", expand("DATA*   TX "), "DATA????TX ")
+    report("expand ??.BAS",   expand("??      BAS"), "??      BAS")   # literal '?' kept
+    report("a character behind a blank", expand("A B     BAS"), "<reject>   ")
 
     # name_cmp wildcard matching: DE = pattern, HL = entry; Z = match.
     PAT = 0xC500

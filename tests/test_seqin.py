@@ -68,6 +68,8 @@ class Rig:
         self.reads = []
         m.poke_w(D.FILTAB_AT + 2 * CHAN, BLOCK)
         m.poke_w(D.FILTAB_AT + 4, BLOCK2)
+        m.poke(s["MAXFIL"], 2)
+        m.poke(BLOCK2, 1)                       # open for input, as BLOCK will be
         orig = m.traps[s["read_sector"]]
 
         def counting(mm):
