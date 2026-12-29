@@ -118,8 +118,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (455)
+## Done (458)
 
+- [x] **D-ENASLTSUB — `ENASLT` switched the sub-slots of slot 3 only** -> [D-ENASLTSUB](todo/done/D-ENASLTSUB.md) <!-- item:done/D-ENASLTSUB -->
+- [x] **D-DOSLOWMOVED — our MSX-DOS 2 kernel lost its own RAM when a program lowered `$F349`** -> [D-DOSLOWMOVED](todo/done/D-DOSLOWMOVED.md) <!-- item:done/D-DOSLOWMOVED -->
+- [x] **D-BOOTREGA — our MSX-DOS 2 kernel started a boot sector with its bank number in A** -> [D-BOOTREGA](todo/done/D-BOOTREGA.md) <!-- item:done/D-BOOTREGA -->
 - [x] **D-ERRHOOKMODE — After an error in SCREEN 2, `H.STKE` and `H.ERRF` find our screen already in text** -> [D-ERRHOOKMODE](todo/done/D-ERRHOOKMODE.md) <!-- item:done/D-ERRHOOKMODE -->
 - [x] **D-PLAYWORD — A cartridge calls the word of `PLAY` in the statement table through `CALBAS`; ours was in page 0** -> [D-PLAYWORD](todo/done/D-PLAYWORD.md) <!-- item:done/D-PLAYWORD -->
 - [x] **D-LINE593C — 35 Arabic cartridges call `$593C`, a line; ours had other code there** -> [D-LINE593C](todo/done/D-LINE593C.md) <!-- item:done/D-LINE593C -->

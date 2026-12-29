@@ -73,7 +73,7 @@ not found, RAM disk already exists. `CALL FORMAT` prints MSX-DOS's own text inst
 
 | Address | Content |
 |---|---|
-| `$F349` | the lowest address the kernel uses in page 3 |
+| `$F349` | the lowest address the kernel uses in page 3. A program that wants to keep memory lowers it and calls `$4022`: BASIC then stays below it |
 | `$F34F` | 512, the bytes of a sector |
 | `$F351` | the address of the sector buffer. File names go there too |
 | `$F353` | the end of the first transfer address's 512 bytes |

@@ -406,11 +406,14 @@ st_dos2:
         or a
         sbc hl,de
         ld (SSECBUF),hl
-        ld de,SLOTS - DTA       ; from here on `down` works
+        ld de,SLOTS - DTA
         add hl,de
         or a
         sbc hl,bc
         ld (DOSLOW),hl
+        ld de,rompage1 - SLOTS
+        add hl,de
+        ld (ROMPAGE1 + 1),hl    ; from here on `down` works
         ld hl,0
         ld (DOSLOW + 2),hl
         ld hl,INITTOP - DOS2TOP
@@ -478,10 +481,7 @@ bc_1:   bit 7,(hl)
 
 ; Disk BASIC's part of page 3, between HIMEM and the kernel's: see equates.inc. Changes AF, BC, DE, HL.
 basicram:
-        ld hl,(DOSLOW)
-        ld de,-512
-        add hl,de
-        ld (SECBUF),hl
+        call secplace
         call basicvar
         ld hl,200h
         ld (SECSIZE),hl
@@ -838,7 +838,7 @@ alters: ld a,(0C000h)
         or a
         ret
 
-; The kernel into its place. C = the slot, D = the segments; (DOSLOW) says where the page-3 part goes (down).
+; The kernel into its place. C = the slot, D = the segments; (ROMPAGE1 + 1) says where the page-3 part goes (down).
 ; That part is made ready in the kernel's data segment, in page 2, 16 KB below its nominal place. The variable table grows upwards there.
 P2      equ 4000h
 TAIL    equ 9000h               ; free until the kernel's own start
@@ -1392,10 +1392,11 @@ re_2:   push hl
         ld (hl),b
         pop hl
         jr reloc
-; HL = where the page-3 part has what lies at HL nominally: as much lower as (DOSLOW) is than SLOTS. Changes BC and carry.
-down:   ld bc,(DOSLOW)
+; HL = where the page-3 part has what lies at HL nominally: as much lower as the routine behind ROMPAGE1 is than its label. Not by DOSLOW: a
+; program that keeps memory for itself lowers that. Changes BC and carry.
+down:   ld bc,(ROMPAGE1 + 1)
         add hl,bc
-        ld bc,0 - SLOTS
+        ld bc,0 - rompage1
         add hl,bc
         ret
 down_de:

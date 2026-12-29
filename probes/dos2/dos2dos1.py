@@ -27,6 +27,8 @@ SESSIONS = {
                ("FORMAT\r", 3), ("a", 2), ("1", 2), (" ", 45), ("DIR\r", 5)),
     "basic": (("BASIC P.BAS\r", 8), ('FILES"P.*"\r', 4), ("CALL SYSTEM\r", 8), ("DIR P.BAS\r", 5), ("BASIC\r", 8), ("PRINT HEX$(PEEK(&HFC4B));FRE(0)\r", 3),
               ('RUN"X.BAS\r', 9), ('FILES"X.*"\r', 4)),
+    "lower": (("BASIC Y.BAS\r", 10), ("PRINT HEX$(PEEK(&HFC4B));FRE(0)\r", 3), ('RUN"Y.BAS\r', 10), ("PRINT HEX$(PEEK(&HFC4B));FRE(0)\r", 3), ('FILES"X.*"\r', 4),
+              ("CALL SYSTEM\r", 8), ("DIR P.BAS\r", 5), ("BASIC P.BAS\r", 8), ("PRINT HEX$(PEEK(&HFC4B));FRE(0)\r", 3)),
     "break": (("\x03", 3), (STOP, 3), ("PAUSE\r", 3), ("\x03", 3), ("PAUSE\r", 3), (STOP, 3), ("COPY CON NEW.TXT\r", 4), ("ONE\r", 2), ("TWO\r", 2), ("\x1a\r", 6), ("A", 4),
               ("TYPE NEW.TXT\r", 4), ("COPY CON X.TXT\r", 4), ("ONE\r", 2), ("\x03", 4), ("DIR X.TXT\r", 5), ("DIR B:\r", 5)),
 }
@@ -48,6 +50,9 @@ def run(args, name):
         # a program that calls $4022, as a memory manager does: Disk BASIC starts again
         e.d.fat12_add(img, "X", "BAS", b'10 FORI=0TO12:READA$:POKE&HD000+I,VAL("&H"+A$):NEXT:DEFUSR=&HD000:PRINT"NOW":A=USR(0):PRINT"BACK"\r\n'
                                        b'20 DATA 3A,48,F3,F5,FD,E1,DD,21,22,40,C3,1C,0\r\n\x1a')
+        # the same, but first it keeps 512 bytes for itself, by lowering the word at $F349
+        e.d.fat12_add(img, "Y", "BAS", b'10 FORI=0TO20:READA$:POKE&HD000+I,VAL("&H"+A$):NEXT:DEFUSR=&HD000:PRINT"NOW":A=USR(0):PRINT"BACK"\r\n'
+                                       b'20 DATA 2A,49,F3,25,25,22,49,F3,3A,48,F3,F5,FD,E1,DD,21,22,40,C3,1C,0\r\n\x1a')
         open(p("d.dsk"), "wb").write(img)
         t, tcl = 18.5, TCL % dict(out=p("o"), key=e.d.omsx_repl.key_proc())
         for i, (keys, wait) in enumerate(SESSIONS[name]):

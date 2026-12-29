@@ -107,10 +107,11 @@ FREE = {"25271": "25333", "25292": "25333", "23409": "23430"}
 
 
 def start(lines, ref=False):
-    """what a start comes to: which Disk BASIC or system, the free memory, how often the boot sector was entered and how. AF and BC mean nothing there"""
+    """what a start comes to: which Disk BASIC or system, the free memory, how often the boot sector was entered and how: its program goes by A
+    and the carry, not by the other flags and BC"""
     s = " / ".join(lines)
     out = [w for w in ("Disk BASIC version 1.0", "Disk BASIC version 2.01", "OWN SYS") if w in s]
-    drop = r" mapper=.*| (AF|BC)=\w+"
+    drop = r" mapper=.*| BC=\w+|(?<= AF=\w\w)\w\w"
     out += [FREE.get(x, x) if ref else x for x in re.findall(r"(\d+) Bytes free", s)]
     return out + [re.sub(drop, "", x.strip()) for x in lines if "boot sector" in x]
 

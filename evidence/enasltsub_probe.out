@@ -1,0 +1,25 @@
+# command: python3 evidence/enasltsub_probe.py --record
+== National_CF-3300+slotexpander: 4 of 4 as named
+slot 1 - 0 : page 1 shows 1 - 0 , SLTTBL 1
+slot 1 - 1 : page 1 shows 1 - 1 , SLTTBL 1
+slot 1 - 2 : page 1 shows 1 - 2 , SLTTBL 1
+slot 1 - 3 : page 1 shows 1 - 3 , SLTTBL 1
+end
+== Philips_NMS_8250+slotexpander: 4 of 4 as named
+slot 1 - 0 : page 1 shows 1 - 0 , SLTTBL 1
+slot 1 - 1 : page 1 shows 1 - 1 , SLTTBL 1
+slot 1 - 2 : page 1 shows 1 - 2 , SLTTBL 1
+slot 1 - 3 : page 1 shows 1 - 3 , SLTTBL 1
+end
+== Panasonic_FS-A1WSX: 4 of 4 as named
+slot 0 - 0 : page 1 shows 0 - 0 , SLTTBL 1
+slot 0 - 1 : page 1 shows 0 - 1 , SLTTBL 1
+slot 0 - 2 : page 1 shows 0 - 2 , SLTTBL 1
+slot 0 - 3 : page 1 shows 0 - 3 , SLTTBL 1
+end
+== Panasonic_FS-A1GT: 4 of 4 as named
+slot 0 - 0 : page 1 shows 0 - 0 , SLTTBL 1
+slot 0 - 1 : page 1 shows 0 - 1 , SLTTBL 1
+slot 0 - 2 : page 1 shows 0 - 2 , SLTTBL 1
+slot 0 - 3 : page 1 shows 0 - 3 , SLTTBL 1
+end

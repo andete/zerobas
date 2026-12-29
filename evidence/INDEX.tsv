@@ -2957,6 +2957,8 @@ evidence/editclear_a.ses	5d295b775647				unknown
 evidence/editclear_a2.out	72c96aa9e6da	tests/test_program.py			inferred	cite:todo/done/D-SESSIONS.md
 evidence/editline_probe.py	6345ffba9ac2				n/a	
 evidence/ejectsweep_run.out	38ef2589ae27				unknown	
+evidence/enasltsub_probe.out		evidence/enasltsub_probe.py	--record		stated	file
+evidence/enasltsub_probe.py					n/a	
 evidence/engrow0_run.out	639e3778cbb0				unknown	
 evidence/eofcas_run.out	e4e46bbfa930				unknown	
 evidence/eofmode_run.out	e4e46bbfa930				unknown	
@@ -2968,8 +2970,8 @@ evidence/errkeep2_run3.out	5da5c0ae03cd	evidence/wptrace_probe.py			inferred	cit
 evidence/errkeep3_probe.py	8074f22b2067				n/a	
 evidence/errkeep3_run.out	8074f22b2067				unknown	
 evidence/errkeep3_run2.out	8074f22b2067				unknown	
-evidence/errmode_probe.out		evidence/errmode_probe.py	--record		stated	file
-evidence/errmode_probe.py					n/a	
+evidence/errmode_probe.out	5dc99a94146c	evidence/errmode_probe.py	--record		stated	file
+evidence/errmode_probe.py	5dc99a94146c				n/a	
 evidence/errorarg_after.out	0c1d92f75bdd				unknown	
 evidence/errorarg_knife.out	0c1d92f75bdd	evidence/errorarg_knife.py			inferred	name
 evidence/errorarg_knife.py	0c1d92f75bdd				n/a	

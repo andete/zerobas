@@ -3088,6 +3088,7 @@ speedrest-acceptance: machines
 	python3 evidence/speedrest_probe.py
 # --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement and of USR, H.DIRD, IMULT ($3193), IDIV ($31E6); an extension's CMD, IPL, SET and ATTR$ ---
 cartentry-acceptance: machines
+	python3 evidence/enasltsub_probe.py --check zerobas_MSX1_EU_DISK+slotexpander zerobas_MSX2_EU_DISK+slotexpander zerobas_MSX2P_JP_DISK+slotexpander zerobas_MSXTR_JP_DISK
 	python3 evidence/cartentry_probe.py --check
 	python3 evidence/cartentry2_probe.py --check
 	python3 evidence/crunchentry_probe.py --check

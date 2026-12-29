@@ -363,7 +363,7 @@ ssl_dup_lp:
 
                 in      a,(PSL_STAT)
                 ld      l,a
-                and     $C0
+                and     $3F             ; page 3 to the slot that is named
                 or      h
                 out     (PSL_STAT),a
 

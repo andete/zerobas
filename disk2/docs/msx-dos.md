@@ -19,7 +19,7 @@ flowchart TD
     G -- returns --> Z
 ```
 
-Only the root of A: is looked at, as kernel 2.20 does ([dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out)). At both calls DE = `$F368` and HL = `$F323`.
+Only the root of A: is looked at, as kernel 2.20 does ([dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out)). At both calls A = 0, DE = `$F368` and HL = `$F323`.
 `HIMEM` is the kernel's lowest address during all this, and is put back for BASIC. `$F349` holds that address too: MSXDOS2.SYS places itself below it.
 
 ## What MSXDOS2.SYS finds
