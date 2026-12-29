@@ -1,0 +1,97 @@
+# command: python3 evidence/bloadcall_probe.py --record
+== National_CF-3300
+ 0 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 0 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 0 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 0 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 1 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 1 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+THE END
+== Philips_NMS_8250
+ 0 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 0 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 0 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 0 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 1 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 1 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+THE END
+== Sony_HB-F700P
+ 0 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 0 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 0 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 0 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 1 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 1 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+THE END
+== Sony_HB-F900
+ 0 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 0 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 0 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 0 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 1 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 1 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+THE END
+== Panasonic_FS-A1WSX
+ 0 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 0 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 0 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 0 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 1 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 1 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+THE END
+== Panasonic_FS-A1GT
+ 0 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 0 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 0 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 0 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 0 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
+ 1 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 
+ 1 C6 R.BIN,R back 1 text 0 stack 0 ran 77 loaded 0  0 
+ 1 C6 D.BIN,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 E.BIN,&HD100,&HD10F back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 92 F.BIN,0,15,S back 1 text 0 stack 0 ran 0 loaded 0  0 
+ 1 C6 D.BIN:REM back 1 text-4 stack 0 ran 0 loaded 1  0 
+THE END

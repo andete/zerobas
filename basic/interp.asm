@@ -104,7 +104,7 @@ eval_any:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    10
+MCL_PART        defl    19
                 include "basic/mcl.asm"
     ENDIF
                 ds      $406F - $, $00
@@ -132,38 +132,14 @@ pch_grp:
                 jp      c,err_illegal
                 ld      a,c
                 jp      $008D               ; GRPPRT
-ex_lfiles:
-                ld      bc,err_illegal
-                push    bc
-                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
-                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
-                jp      H_FILE
-; ===========================================================================
-; Sequential file channel. Verbs:
-;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
-;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
-;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
-;   LINE INPUT #n, A$                  read one line (to CR) into a string var
-;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
-;                                      string variables
-;   PRINT #n, <items>                  write PRINT-formatted items to the file
-;   CLOSE [#n]                         close the channel
-; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
-; sends to the file PTRFIL names. Every disk channel's
-; bytes live in disk.rom (its FCB, one row per channel).
-;
-; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
-; read+write model from the public MSX-BASIC language reference and the black-box
-; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
-; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
-;
-; Divergences (own design, quarantined; documented in PROVENANCE.md):
-;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
-;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
-;     267 B of FRE(0) a channel, the reference's figure
-;     (evidence/fcbs12_chancost.out).
-;   * a value longer than STRMAX is truncated (the string layer's own limit).
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    22
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    35
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
 ; init_ceil -- the start-up's second half, $7D31's routine: MS-BASIC's version line and the function-key line, which a disk
@@ -304,7 +280,6 @@ req_operand:
                 ret     nz
                 jp      err_missop
 
-STMT_TABLE_ROWS equ     LOCATE_TOKEN - END_TOKEN + 1   ; the dense keyword-token range $81..$D8, one dw row each
 
 ; --- skip_comma: Z when a comma is next, and HL goes behind it --------------
 ; Blanks in front of it are skipped, comma or not. NZ: A = the character there. Clobbers A.
@@ -357,22 +332,21 @@ is_direct:
                 ret
                 include "basic/tapehead.asm"
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
-; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
-nr_skip:
-                inc     hl
-nr_char:
-                ld      a,(hl)
-                call    nr_blank
-                jr      z,nr_skip
-                jp      upcase
-
-ex_out:
-                call    eval_addr
-                call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
-                                            ; guard around `out (c),a` (out preserves HL).
-                ld      a,e                 ; A = low byte of value
-                out     (c),a               ; raw Z80 port write
-                ret                         ; HL still the cursor (out preserves it)
+; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
+; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
+; Evidence: evidence/cstables.out.
+cas_sel:
+                push    hl
+                ld      hl,CS240_LOW
+                or      a
+                jr      nz,css_cp
+                ld      hl,CS120_LOW
+css_cp:
+                ld      de,ACT_LOW
+                ld      bc,5
+                ldir
+                pop     hl
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
@@ -568,73 +542,67 @@ elt_str:
                 ret
 ; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
 ; program's end) set; every line's link is rebuilt.
-dskf_hook:
-                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
-                jp      err_illegal          ; no disk ROM -> Illegal function call
-                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
-                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
+; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT:, LPT: or CAS:. All
+; registers are kept.
+blk_ext:
+                push    bc
+                ld      b,a
+                call    blk_dev
+                jr      c,bex_yes
+                cp      (16 + 1) * 4 + 4    ; page 1 of slot 1
+                ccf
+bex_yes:
+                ld      a,b
+                pop     bc
+                ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    5
-                include "basic/circle.asm"
-    ELSE
-MCL_PART        defl    52
-                include "basic/mcl.asm"
-    ENDIF
+; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
+; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
+; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
+; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
+; Clobbers A, BC, DE, IX.
+zb_frmevl:
+                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
+                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
+                rst     $28
+                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
+zf_int:                                     ; DAC := the integer DE; keeps A and HL
+                push    hl
+                ld      hl,0
+                ld      (DAC),hl
+                pop     hl
+                ld      (DAC+2),de
+                ret
+
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
-; The empty program above BOTTOM, which a cartridge's INIT raises to keep RAM for itself. No H.STKE yet: it comes after the banner.
-; Evidence: probes/basic/basic_probe_cartclaim.py.
-boot_prog:
-                ld      hl,(BOTTOM)
-                ld      (hl),0              ; the 0 before the first line
-                inc     hl
-                ld      (TXTTAB),hl         ; new_prog_quiet keeps the base it finds
-new_prog_quiet:
-                xor     a
-                ld      h,a                 ; A = 0
-                ld      l,a
-                ld      (OLDTXT),hl         ; NEW wipes the program -> no CONT resume
-                ld      (TRACEFLAG),a       ; NEW is the only thing that clears TRON
-                ld      (PTRFLG),a          ; no line addresses in an empty program
-                ld      (ONEFLG),a          ; and no error handler that runs
-                ; The base is TXTTAB as it stands: a program may have moved it
-                ; (`POKE &HF677,&HC0:POKE &HC000,0:NEW` puts the program at $C001).
-                ; The cold start seeds $8001.
-                ld      hl,(TXTTAB)
-                ld      (hl),a              ; $0000 end marker at the base (A = 0)
-                inc     hl
-                ld      (hl),a
-                inc     hl
-                ld      (VARTAB),hl
-                jp      vars_reset          ; rebase the scalar and array regions
-
-; --- auto_num: the number of the next line, for AUTO --------------------------
-; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
-; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
-; `*`. Clobbers all.
-auto_num:
-                ld      de,(AUTLIN)
-                push    de
-                call    list_num
-                pop     bc
-                call    find_line_bc        ; CF set = that line exists
-                ld      a,' '
-                jr      nc,an_mark
-                ld      a,'*'
-an_mark:
-                ld      (AUTFLG),a
-                rst     $18
+; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
+; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
+; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
+str_temp_alloc:
+                call    str_room
+str_push:
+                ld      hl,(TEMPPT)
+                ld      bc,-(TEMPBASE-2)
+                add     hl,bc
+                ld      hl,(TEMPPT)
+                jp      c,err_formula
+                push    hl
+                call    sst_put
+                ld      (TEMPPT),hl
+                pop     hl
+                ld      (STRPTR),hl
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    29
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    10
+                include "basic/circle.asm"
     ELSE
-MCL_PART        defl    29
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
+MCL_PART        defl    12
                 include "basic/mcl.asm"
     ENDIF
                 ds      $42B2 - $, $00

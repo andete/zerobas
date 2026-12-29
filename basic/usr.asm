@@ -28,62 +28,61 @@
 ; language reference; tokens from Table 2.20; USRTAB from C-BIOS sysvars. No
 ; disassembly.
 
-; list_all: the whole program, for SAVE ,A.
-list_all:
-                ld      hl,(TXTTAB)         ; the program's start (a cartridge's is TEXT+1)
-                ld      bc,$FFFF
-; --- list_walk: the lines from HL on up to number BC, each as its number, a blank, its text and CR LF, through pchar: on the screen for
-; LIST, on the printer for LLIST (PRTFLG), into file 0 for SAVE ,A (PTRFIL).
-list_walk:
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      a,d
-                or      e
-                ret     z                   ; the program's end
-                call    isflio              ; its hook, as on the references
-                push    de                  ; [the next line]
-                push    bc                  ; [the last number]
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      a,c
-                sub     e
-                ld      a,b
-                sbc     a,d
-                jr      c,lst_stop          ; the lines stand in order
-                push    hl                  ; [its text]
-                ; `.` is the last line listed, by LIST and by SAVE ,A (docs/spec-basic-dotline.md, 2; measured on the CF-3300).
-                ld      (DOT),de
-                call    list_num
-                ld      a,' '
-                rst     $18
+; ext_ask -- each ROM with a DEVICE word, in slot order: is the name in PROCNM yours? CF = 1: A = the block's value.
+ext_ask:
+                ld      hl,SLTATR
+exk_lp:
+                bit     6,(hl)
+                jr      z,exk_next
+                push    hl
+                ld      a,6
+                call    slt_word
+                ld      a,$FF
+                call    CALSLT
+                ei
                 pop     hl
-                call    list_body
-                call    text_line           ; the text is no string for the hooks, only the number is
-                pop     bc
-                pop     hl
-                jr      list_walk
-lst_stop:
-                pop     bc
-                pop     de
+                jr      c,exk_next
+                and     3
+                ld      (DEVICE),a
+                ld      e,a
+                ld      a,l
+                sub     low SLTATR
+                add     a,a
+                add     a,a
+                add     a,e
+                scf
                 ret
+exk_next:
+                inc     hl
+                ld      a,l
+                cp      low (SLTATR + 64)
+                jr      nz,exk_lp
+                ret                         ; CF = 0
 
-; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
-; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
-; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
-ms_clsall:
-                call    cls_all
-                jp      out_nofile          ; PTRFIL := 0, without H.FINP, as on the references
+; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
+; and the place goes there. Out: Z iff a comma follows, HL on it.
+psp_merge:
+                call    RDVRM
+                and     c
+                or      b
+                call    WRTVRM
+                ex      de,hl
+                pop     bc
+                pop     hl
+                push    de
+                push    bc
+                ld      a,(hl)
+                cp      ','
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    30
+MCL_PART        defl    12
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    42
+MCL_PART        defl    23
+                include "basic/mcl.asm"
+MCL_PART        defl    20
                 include "basic/mcl.asm"
     ENDIF
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------
@@ -125,8 +124,8 @@ zb_error:
                 jp      raise_error
 ; $5439: the value in DAC, of type VALTYP; out: HL = it as an address. Errors as FRMQNT's. The MSX2's sub-ROM calls it.
 ; Evidence: evidence/mainentry_probe.out (the same on MSX1).
-lg_eqv:         xor     e
-                cpl                         ; EQV = NOT (a XOR b)
+lg_imp:         cpl
+                or      e                   ; IMP = (NOT a) OR b
                 ret
 
                 ds      $5439 - $, $00

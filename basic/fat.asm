@@ -109,28 +109,58 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-lg_and:         and     e
-                ret
+; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
+inp_end:
+                call    isflio              ; its hook once more, as on the references
+                push    hl
+                ld      a,(de)
+                or      a
+                ld      hl,msg_extra        ; `?Extra ignored`
+                call    nz,print_string
+                pop     hl
+                jp      H_FINP
 
-lg_or:          or      e
-                ret
+rp_end:
+                call    H_PRGE
+                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
+                call    ms_crdonz
+                call    is_direct
+                jp      z,repl
+                ld      a,(ONEFLG)
+                or      a
+                ld      a,21                ; No RESUME
+                jp      nz,raise_error
+                ld      hl,(SAVTXT)
+                call    cont_record
+                jp      repl
+
+; --- end_line_end: the run or the typed line is over ------------------------
+; From any depth: to the prompt, which takes the stack back.
+; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
+; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
+; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
+; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
+; program that no longer exists. Sited immediately above `end_line_end` so the stop
+; is a fall-through.
+; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
+                                            ; (ex_new and the end_line_end it falls
+                                            ; into live in basic/files.asm in the
+                                            ; shipping build)
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    2
-                include "basic/screenmsx1.asm"
+MCL_PART        defl    4
+                include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    14
+MCL_PART        defl    8
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    5
-                include "basic/circle.asm"
-MCL_PART        defl    21
+MCL_PART        defl    9
                 include "basic/mcl.asm"
-MCL_PART        defl    3
+MCL_PART        defl    42
                 include "basic/mcl.asm"
-MCL_PART        defl    18
+MCL_PART        defl    38
                 include "basic/mcl.asm"
-MCL_PART        defl    43
+MCL_PART        defl    22
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

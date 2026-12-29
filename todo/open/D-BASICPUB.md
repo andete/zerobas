@@ -45,3 +45,4 @@
         71 free in 23 gaps; and a fixed address every few bytes cuts the routines around it into pieces. So it needs a round of
         shrinking first.
       Joost, 2026-12-27: the other 59 are not in the first release.
+      Three more are at their address since 2026-12-29, because a disk game calls them: DECSUB `$268C`, XDCOMP `$2F5C` and FRCINT `$2F8A`.

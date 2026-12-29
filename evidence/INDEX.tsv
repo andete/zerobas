@@ -2318,6 +2318,8 @@ evidence/blkio_before.out	7aed9013b47e				unknown
 evidence/blkio_wfat.out	6e3c7c1e6973				unknown	
 evidence/blkio_wrblkdir.out	ad6f298a3b7f				unknown	
 evidence/blkio_wrblkdir3.out	99ccb4d98b2c				unknown	
+evidence/bloadcall_probe.out		evidence/bloadcall_probe.py	--record		stated	file
+evidence/bloadcall_probe.py					n/a	
 evidence/bloaderr_run.out	b9ab333d1824				unknown	
 evidence/bloadofs_after.out	a542a339b57b				unknown	
 evidence/bloadofs_knives_miss.out	a542a339b57b				unknown	
@@ -2445,7 +2447,7 @@ evidence/cassayprog_probe.out	6a78195dfa62				unknown
 evidence/castrace_lead.py	fbeed94545fe				n/a	
 evidence/castype_after.out	734d39f39c71				unknown	
 evidence/caswbrk_diag4.out	c6b706b4bc5a				unknown	
-evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/files.asm
+evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/drawentry.asm
 evidence/caswbrk_knives.py	c6b706b4bc5a				n/a	
 evidence/catalias_design.md	51c771cb7160				n/a	
 evidence/catalias_probe.py	161963cd0440				n/a	
@@ -2633,6 +2635,8 @@ evidence/datedit_probe.out	767a00ed2014	evidence/datedit_probe.py			stated	file
 evidence/datlin_run.out	b709d62faee6	evidence/datlin_probe.py		Philips_VG_8020	stated	file
 evidence/datptr_probe.out	993a8fd8e82b	evidence/datptr_probe.py			inferred	name
 evidence/datptr_probe.py	993a8fd8e82b				n/a	
+evidence/dblentry_probe.out		evidence/dblentry_probe.py	--record		stated	file
+evidence/dblentry_probe.py					n/a	
 evidence/dblnorm3_after.out	ca2bbbbb7baf				unknown	
 evidence/dblnorm3_measure.out	ca2bbbbb7baf				unknown	
 evidence/dbuf_audit.out	ca55add60deb				unknown	
@@ -3214,6 +3218,8 @@ evidence/fray_c01e.out	0b417fb308a2				unknown
 evidence/fray_calls_probe.py	d2c26b0ba41e				n/a	
 evidence/fray_race_probe.py	c2d917481e8d				n/a	
 evidence/fray_write_probe.py	c2d917481e8d				n/a	
+evidence/frcint_probe.out		evidence/frcint_probe.py	--record		stated	file
+evidence/frcint_probe.py					n/a	
 evidence/freabs_run.out	14428e411109				unknown	
 evidence/freemem_probe.out	81e60584c45b	evidence/freemem_probe.py	Philips_VG_8020 zerobas_MSX1_EU National_CF-3300 zerobas_MSX1_EU_DISK Philips_NMS_8250 zerobas_MSX2_EU_DISK Panasonic_FS-A1WSX zerobas_MSX2P_JP_DISK		stated	file
 evidence/fremem_1012.out	705a178478f1				unknown	
@@ -4506,7 +4512,7 @@ evidence/strscrbuf_fremem.out	870a60049367				unknown
 evidence/strscrbuf_knife.out	870a60049367	evidence/strscrbuf_knife.py			inferred	name
 evidence/strscrbuf_knife.py	870a60049367				n/a	
 evidence/strspace_probe.py	6b4059f6800d				n/a	
-evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/files.asm
+evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/drawentry.asm
 evidence/strtemp_p2.out	92ad8fb07878				unknown	
 evidence/strtemp_pol.out	9caa9383ed81				unknown	
 evidence/strtemp_probe.py	e4dc715e3796				n/a	

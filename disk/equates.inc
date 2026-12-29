@@ -430,6 +430,7 @@ DBUF_HELD       equ     $F242   ; (1 B) 1 = held unwritten, else 0
 ; Both cells are spent when the statement's own work begins: its addresses go on the stack and into SAVEND / SAVENT.
 BSV_STUB        equ     $F5B2   ; the CALLF stub to bsv_go the name's parse returns through (5 B), in BUF
 BSV_VERB        equ     $F5B7   ; bit 7 = BSAVE, else BLOAD (1 B), in BUF
+BSV_DRV         equ     $F5B8   ; the drive (1 B), in BUF. Not yet in the name's block: the statement's text may stand there
 
 ; Random-record ($21/$22) positioning scratch — transient within a single
 ; rrnd_position / rrnd_sector call (no cross-call lifetime, no init needed).

@@ -58,12 +58,8 @@ hk_dski:
 ; `ret` lands in BASIC's evaluator.
 ; Evidence: disk/docs/overview/basic-hooks.md, evidence/AE_xcallf.out.
 hk_fn_exit:                                 ; in: DE = the HL BASIC gets back (DSKI$: the text past `)`)
-                call    cf_frame
-                add     a, 2                ; + BASIC's word
-                ld      l, a
-                ld      h, 0
-                add     hl, sp
-                ld      sp, hl
+                call    sp_drop
+                pop     hl                  ; BASIC's word
                 ex      de, hl              ; HL := DE (RDPRIM reads D and (HL), keeps HL)
 hfx_page:                                   ; also the tail of fb_stmt_end
                 in      a, ($A8)

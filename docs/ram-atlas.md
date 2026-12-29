@@ -562,7 +562,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F5A0-$F5A7` | 8 |   | B:M | B:M |   |   |   | B:M | B:M |  |
 | `$F5A8-$F5B1` | 10 |   |   |   |   |   |   |   |   |  |
 | `$F5B2-$F5B2` | 1 |   |   |   | B:D | B:D |   |   |   | BSV_STUB/FND_FCB |
-| `$F5B3-$F5BD` | 11 |   |   |   | B:R | B:R |   |   |   | BSV_VERB |
+| `$F5B3-$F5BD` | 11 |   |   |   | B:R | B:R |   |   |   | BSV_VERB, BSV_DRV |
 | `$F5BE-$F5BF` | 2 |   |   |   | B:DR | B:DR |   |   |   |  |
 | `$F5C0-$F5C1` | 2 |   |   | H:D | B:DR | H:D B:DR |   |   |   |  |
 | `$F5C2-$F5C2` | 1 |   |   | H:D | B:R | H:D B:R |   |   |   |  |

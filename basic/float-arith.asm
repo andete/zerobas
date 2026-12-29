@@ -230,6 +230,7 @@ fac_to_int_strict:
 fac_to_int_go:
                 call    num_only
                 ret     m
+fac_to_int_num:                             ; C = 0: DAC, a single or a double
                 call    domain_convert_core
                 jp      nc,set_factyp2
                 jp      err_overflow        ; raised at once: the error sees the operand's own VALTYP

@@ -1895,6 +1895,21 @@ chget_nowrap:
 ;            an MSX printer (see OUTDLP)
 ; The body is BASIC's (basic/).
 
+        IF VDP != TMS99X8
+;--------------------------------
+; $013B WSLREG
+; Function : Writes value to the primary slot register
+; Input    : A  - value value to (see RSLREG)
+wslreg:
+                out     (PSL_STAT),a
+                ret
+; At $14xx, as on the originals: a program that means the sub-ROM's SETPAG, but calls $013D here, gets the high byte as an INC D and then
+; RDVDP, and comes back.
+        IF ($ / 256) != $14
+                error   "wslreg is not at $14xx"
+        ENDIF
+
+        ENDIF
 ;--------------------------------
 ; $014D OUTDLP
 ; Function : Printer output
@@ -2465,6 +2480,7 @@ rslreg:
                 in      a,(PSL_STAT)
                 ret
 
+        IF VDP = TMS99X8
 ;--------------------------------
 ; $013B WSLREG
 ; Function : Writes value to the primary slot register
@@ -2472,6 +2488,7 @@ rslreg:
 wslreg:
                 out     (PSL_STAT),a
                 ret
+        ENDIF
 
 ;--------------------------------
 ; $013E RDVDP
@@ -3502,6 +3519,7 @@ init_clock_adjust:                      ; B = Y and X, 0 with the defaults
                 ld      c,18
                 jp      wrtvdp
 
+        IF MODEL_MSX != MODEL_MSXTR
 ; A = the byte in registers A (high half) and A - 1. Changes: BC
 clock_byte:
                 ld      c,a
@@ -3517,12 +3535,14 @@ clock_byte:
                 or      b
                 ret
 
+        ELSE
 clock_read:
                 out     (RTC_ADDR),a
                 in      a,(RTC_DATA)
                 and     15
                 ret
 
+        ENDIF
 ; Registers 15-0: the alarm to 0 and the pulses off, no test, the clock runs with
 ; block 2; one more, title colour, beep, switches (key line and click
 ; on), border, background, foreground, width (high, low), mode, adjust Y and X,

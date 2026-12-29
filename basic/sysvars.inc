@@ -904,6 +904,7 @@ TIME_TOKEN      equ     $CB     ; TIME -- the software-clock pseudo-variable, a 
 ; tokeniser is safe (match_kw is full-keyword); LIST must keep the two
 ; apart in both directions.
 LOCATE_TOKEN    equ     $D8     ; LOCATE [col][,[row][,cursor]]
+STMT_TABLE_ROWS equ     LOCATE_TOKEN - END_TOKEN + 1   ; the dense keyword-token range $81..$D8, one dw row each
 SWAP_TOKEN      equ     $A4     ; SWAP a,b   (== PDL_TOKEN's byte, other namespace)
 TRON_TOKEN      equ     $A2     ; TRON       (== STICK_TOKEN's byte, other namespace)
 TROFF_TOKEN     equ     $A3     ; TROFF      (== STRIG_TOKEN's byte, other namespace)

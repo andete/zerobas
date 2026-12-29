@@ -78,7 +78,7 @@ from basic_org import BASIC_ORG  # noqa: E402  (D-CBIOS032: one definition)
 class Pin:
     addr: int
     length: int
-    expect: object          # bytes | "jp" | "call"
+    expect: object          # bytes | "jp" | "call" | "dw" (the target's address, no opcode)
     target: str | None
     note: str
 
@@ -90,6 +90,8 @@ PINS = [
     Pin(0x2F08, 1, bytes.fromhex("EB"), None, "D-IFACEVALID (HL) into DAC by VALTYP (CVI on the NMS 1200): ex de,hl / call mvm_dac ..."),
     Pin(0x2F10, 1, bytes.fromhex("EB"), None, "D-IFACEVALID DAC to (HL) by VALTYP (MKI$ on the NMS 1200): ex de,hl / call mvm_dac ..."),
     Pin(0x2F99, 3, bytes.fromhex("22F8F7"), None, "D-IFACEVALID MAKINT: DAC+2 := HL, VALTYP := A := 2 (page 0: CALLF maps only page 0): ld (DAC+2),hl ..."),
+    Pin(0x2F5C, 3, "call", "fp_cmp", "XDCOMP, DAC against ARG: call fp_cmp ..."),
+    Pin(0x2F8A, 3, "jp", "ms_frcint", "FRCINT, DAC to an integer: jp ms_frcint"),
     Pin(0x3042, 3, "jp", "ms_todbl", "D-IFACEVALID DAC to double (zero DAC+4..7, VALTYP 8): jp ms_todbl"),
     Pin(0x325C, 3, "jp", "ms_smul", "D-IFACEVALID DAC single x BC:DE single -> double: jp ms_smul"),
     Pin(0x3297, 2, bytes([0xE1, 0xC9]), None, "D-BASICINT pop hl / ret"),
@@ -145,7 +147,9 @@ PINS = [
     Pin(0x6E41, 3, "jp", "din_bk", "D-IFACEVALID past H.BAKU (the NMS 1200 jumps here): jp din_bk"),
     Pin(0x7323, 5, bytes.fromhex("3A61F6B7C8"), None, "D-IFACEVALID newline unless TTYPOS is 0"),
     Pin(0x7328, 3, "jp", "print_crlf", "D-IFACEVALID newline: jp print_crlf"),
-    Pin(0x39AD, 3, bytes.fromhex("11E573"), None, "$39AE: PLAY's word in the table of statements, which three cartridges fetch: ld de,$73E5"),
+    Pin(0x392E, 2, "dw", "ex_end", "the table of statements, a word for each token from $81: dw ex_end"),
+    Pin(0x39AE, 2, "dw", "ex_play", "the same table, PLAY's word, which three cartridges fetch: dw ex_play"),
+    Pin(0x39C0, 2, "dw", "ex_call", "the same table, CALL's word, which a disk game fetches: dw ex_call"),
     Pin(0x73E5, 3, "jp", "ex_play", "D-AVTAK PLAY body: jp basicint_play (run PLAY, return)"),
     # $7D2F: the word MSX1 disk ROMs CALSLT from H.RUNC -- the start-up screen; EU:
     # INITXT $006C (basic/program.asm, skipped as the operand of a `ld de,nn`)
@@ -866,6 +870,10 @@ def check(im: Image, pins: list[Pin], rom_path: str, budget: int | None,
         if isinstance(pin.expect, bytes):
             ok = got == pin.expect
             exp = pin.expect.hex(" ").upper()
+        elif pin.expect == "dw":
+            tgt = got[0] | got[1] << 8
+            ok = im.sym.get(pin.target, im.low.get(pin.target)) == tgt
+            exp = f"the address of {pin.target}"
         else:
             tgt = got[1] | got[2] << 8 if len(got) == 3 else -1
             ok = got[:1] == (b"\xCD" if pin.expect == "call" else b"\xC3") and (0 if pin.target else BASE) <= tgt < TOP

@@ -432,6 +432,16 @@ wm16_no:
                 dec     a
                 jr      nz, wm16_lp
                 ret
+; sp_drop -- the CALLF's frame off the stack. DE kept.
+sp_drop:
+                pop     bc
+                call    cf_frame
+                ld      l,a
+                ld      h,0
+                add     hl,sp
+                ld      sp,hl
+                push    bc
+                ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---

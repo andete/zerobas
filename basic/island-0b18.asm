@@ -13,9 +13,7 @@
 SCREEN_PART     defl    1
                 include "basic/screenmsx1.asm"
     ELSE
-MCL_PART        defl    19
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    10
+CIRCLE_PART     defl    4
                 include "basic/circle.asm"
     ENDIF
     IF NOT DEFINED MSX2_BASIC

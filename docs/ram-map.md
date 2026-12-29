@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **182** in the MSX standard work area at or above `$F380`.
-* **disk** — 69 declared addresses in this project's own workspace `$E000..$F37F` (64 with a machine-readable width), plus **93** in the MSX standard work area at or above `$F380`.
+* **disk** — 69 declared addresses in this project's own workspace `$E000..$F37F` (64 with a machine-readable width), plus **94** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -194,6 +194,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F58D` | 12 B | `disk` | `COPY_DST` | MEASURED: COPY's destination as typed, drive first (12 B) |  |
 | `$F5B2` |  | `disk` | `BSV_STUB/FND_FCB` | the CALLF stub to bsv_go the name's parse returns through (5 B), in BUF |  |
 | `$F5B7` | 1 B | `disk` | `BSV_VERB` | bit 7 = BSAVE, else BLOAD (1 B), in BUF |  |
+| `$F5B8` | 1 B | `disk` | `BSV_DRV` | the drive (1 B), in BUF. Not yet in the name's block: the statement's text may stand there |  |
 | `$F5D7` | 37 B | `disk` | `COPY_DFCB` | MEASURED: COPY's destination FCB (37 B) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
 | `$F661` |  | `disk` | `TTYPOS` | the column, from 0 (MSX standard work area) |  |

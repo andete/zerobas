@@ -51,7 +51,7 @@ def bsave(m, name, start, end, exec_=None, vram=False, data=None, tail=None):
         tail = f",{start},{end}" + (f",{exec_}" if exec_ is not None else "") + (",S" if vram else "")
     m.poke(s["FILNAM"], D.name83(name))
     m.poke(TEXT, tail.encode() + b"\x00")
-    m.poke(s["DISK_FCB_NAME"] - 1, 0)           # H.PARD's: the drive
+    m.poke(s["BSV_DRV"], 0)                     # H.PARD's: the drive
     m.poke(s["BSV_VERB"], 0x80)                 # H.PARD's: BSAVE
     m.poke(s["DISKOP_ERR"], 0x55)               # stale: the open must clear it
     if data is not None and not vram:

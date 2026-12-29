@@ -185,7 +185,7 @@ def check(cond, what):
 
 def machine(disk):
     """The disk ROM over `disk`, with the hook exits trapped: m.out holds the last exit,
-    {"end": "stmt", "hl": the text} for fb_stmt_end or {"end": "err", "a": the code} for
+    {"end": "stmt", "hl": the text} for the end of the statement or {"end": "err", "a": the code} for
     hk_err_exit. Both abandon the call, as the jump into BASIC would."""
     m = Machine(DISK_ROM, DISK_SYM, rom_base=DISK_BASE)
     s = m.sym
@@ -225,6 +225,7 @@ def machine(disk):
 
     trap_sector_io(m, read_sector, write_sector)
     m.trap("fb_stmt_end", stmt_end)
+    m.trap(0xEEEE, stmt_end)            # hook_frame's return word: BSAVE goes back to whoever called the statement
     m.trap("hk_err_exit", err_exit)
     m.poke(s["DISKSLOT_OK"], 1)
     m.poke_w(s["CLAIM_D"], s["GETWRK_AREA"])    # the plain boot's claim cells: the FCB rows' base
@@ -303,7 +304,7 @@ def bload(m, name, tail=""):
     m.trap("CALBAS", calbas)
     m.poke(s["FILNAM"], name83(name))
     m.poke(TEXT, tail.encode() + b"\x00")
-    m.poke(s["DISK_FCB_NAME"] - 1, 0)        # H.PARD's: the drive
+    m.poke(s["BSV_DRV"], 0)                  # H.PARD's: the drive
     m.poke(s["BSV_VERB"], 0)                 # H.PARD's: BLOAD
     m.poke(s["DISKOP_ERR"], 0x55)            # stale: the open must clear it
     return hook_frame(m, "bsv_go", hl=TEXT)      # the stack in free RAM, as BASIC's

@@ -100,9 +100,9 @@ swr_pos:
                 ld      c, l
                 ld      (WRBLK_CURSEC), hl  ; for the write-back's +30 (no WRBLK runs between)
                 jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
-; bin_open -- file 0 (BASIC's own for LOAD / SAVE) opened in mode A on the drive H.PARD left in DISK_FCB: msn_open. IX = its row.
+; bin_open -- file 0 (BASIC's own for LOAD / SAVE) opened in mode A on the drive H.PARD left in BSV_DRV: msn_open. IX = its row.
 bin_open:
-                ld      de,(DISK_FCB_NAME-2) ; D = the drive
+                ld      de,(BSV_DRV-1)      ; D = the drive
                 ld      e,a
                 xor     a                   ; file 0
                 ld      ix,$6AFA            ; BASIC's own open: H.NULO
@@ -285,7 +285,8 @@ copy4:
 bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
                 ld      a, $FF
                 ret
-; bin_end -- the end of BSAVE and BLOAD: the file closed, then the next statement; the text on the stack. bv_done: ,S's file
+; bin_end -- the end of BSAVE and BLOAD: the file closed, then back to the statement's caller, machine code or BASIC's loop, the
+; stack as it was (evidence/bloadcall_probe.out); the text on the stack. bv_done: ,S's file
 ; ended before its count, two words above the text.
 bv_done:
                 pop     hl
@@ -295,26 +296,29 @@ bin_end:
                 jr      z,bin_ld
                 ld      (hl),4              ; nothing but the entry left to write
                 call    bin_cls
-                pop     hl
-; fb_fin_end -- fb_stmt_end after BASIC's $4AFF (H.FINP), as BSAVE and FILES end on the references.
-fb_fin_end:
-                ld      ix,$4AFF
-                call    hkd_calbas
-                jp      fb_stmt_end
+                pop     de
+                call    sp_drop
+                ex      de,hl
+                jr      bin_fin
 ; BLOAD: BASIC's $4AFF (H.FINP; A = 0), then its own end of a BLOAD, which closes file 0, calls the loaded code for `,R` and goes on
 ; with the line.
 bin_ld:
-                pop     hl
-                ld      sp,(SAVSTK)
-                ld      de,$4601            ; NEWSTT
-                push    de
+                pop     de
+                call    sp_drop
+                ex      de,hl
                 push    hl
                 ld      de,$6EF4
                 push    de
+bin_fin:                                    ; BASIC's $4AFF (H.FINP), and what is on the stack
                 ld      de,$4AFF
                 push    de
                 ei
                 jp      hfx_page
+; fb_fin_end -- fb_stmt_end after BASIC's $4AFF (H.FINP), as FILES ends on the references.
+fb_fin_end:
+                ld      ix,$4AFF
+                call    hkd_calbas
+                jp      fb_stmt_end
 ; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of the selected drive, through H.PHYD as on the references, so an
 ; extension that takes the hook has these two as well. HL, BC and A as they pass them.
 dsk_phyd:

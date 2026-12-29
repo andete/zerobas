@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (95)
+## Open (98)
 
-### TIER 1 (14)
+### TIER 1 (15)
 
 - [ ] **D-GRAPHCODE — GRAPH, CODE and the accent key type nothing of their own** -> [D-GRAPHCODE](todo/open/D-GRAPHCODE.md) <!-- item:open/D-GRAPHCODE -->
 - [ ] **D-SSFINAL — ss-final starts again and again at "Loading"** -> [D-SSFINAL](todo/open/D-SSFINAL.md) <!-- item:open/D-SSFINAL -->
@@ -23,15 +23,18 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CARTSCREEN2 — A cartridge leaves its `SCREEN 2` picture after 18 seconds** -> [D-CARTSCREEN2](todo/open/D-CARTSCREEN2.md) <!-- item:open/D-CARTSCREEN2 -->
 - [ ] **D-CARTMUSIC — A cartridge whose music routine goes wrong** -> [D-CARTMUSIC](todo/open/D-CARTMUSIC.md) <!-- item:open/D-CARTMUSIC -->
 - [ ] **D-CARTOWNDISK — Cartridges that bring a maker's Disk BASIC along** -> [D-CARTOWNDISK](todo/open/D-CARTOWNDISK.md) <!-- item:open/D-CARTOWNDISK -->
+- [ ] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/open/D-CLEARHIGH.md) <!-- item:open/D-CLEARHIGH -->
 - [ ] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/open/D-COLLAGAIN.md) <!-- item:open/D-COLLAGAIN -->
 
-### TIER 2 (2)
+### TIER 2 (3)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
+- [ ] **D-STMTCALL — Disk statements called by machine code do not all come back** -> [D-STMTCALL](todo/open/D-STMTCALL.md) <!-- item:open/D-STMTCALL -->
 
-### TIER 3 (5)
+### TIER 3 (6)
 
+- [ ] **D-NEGTINY — A negative result one power of ten too small is 0 here, and -1E-65 on the originals** -> [D-NEGTINY](todo/open/D-NEGTINY.md) <!-- item:open/D-NEGTINY -->
 - [ ] **D-PRINTFILECOL — The column `,` and `TAB(` count from in `PRINT#` to a file** -> [D-PRINTFILECOL](todo/open/D-PRINTFILECOL.md) <!-- item:open/D-PRINTFILECOL -->
 - [ ] **D-VPEEKROUND — `VPEEK(100.9999999#)` reads another address on the NMS 8250** -> [D-VPEEKROUND](todo/open/D-VPEEKROUND.md) <!-- item:open/D-VPEEKROUND -->
 - [ ] **D-DOS2DOTNAME — MSX-DOS 2's Disk BASIC and a name that starts with a point** -> [D-DOS2DOTNAME](todo/open/D-DOS2DOTNAME.md) <!-- item:open/D-DOS2DOTNAME -->

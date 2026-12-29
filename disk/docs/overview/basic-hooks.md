@@ -55,6 +55,7 @@ frame, then BASIC's own return.
 | Outcome | What the handler does |
 |---|---|
 | statement done | SP := SAVSTK ($F6B1), HL := the text past the statement, page 1 back on BASIC, jump to NEWSTT ($4601) |
+| BSAVE or BLOAD done | the disk ROM's own words off the stack, HL := the text past the statement, page 1 back on BASIC, `ret` to whoever called the statement: BASIC's loop, or a program in machine code |
 | function done | the result in DAC and VALTYP; drop the call frame (3 words, 7 from an expanded slot) and BASIC's return word; page 1 back on BASIC; `ret` |
 | error | E := the error code, jump to ERROR ($406F) |
 

@@ -486,7 +486,7 @@ dsel_keep:
 mpd_div:
                 push    hl
                 push    de
-                ld      (DISK_FCB_NAME-1),a ; the drive, where the references' block for the name has it
+                ld      (BSV_DRV),a         ; the drive, for bin_open
                 call    cf_frame
                 add     a,8+6+1             ; the handler's entry SP, the inter-slot frame, slots 0..2, high byte
                 ld      l,a

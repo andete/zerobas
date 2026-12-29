@@ -110,7 +110,6 @@ main basic/files.asm unused ms_bakuback
 main basic/files.asm unused ms_filidx
 main basic/files.asm unused ms_namfil
 main basic/files.asm unused ms_ptrfil0
-main basic/files.asm unused repl_file
 main basic/float.asm unused basicint_3297
 main basic/float.asm unused ms_smul_ent
 main basic/graphics.asm unused ms_ptrval
@@ -122,12 +121,12 @@ main basic/interp.asm unused readyr
 main basic/interp.asm unused stmt_ret
 main basic/main.asm unused __MEAS_LOW_END
 main basic/main.asm unused __MEAS_PAGE1_END
+main basic/main.asm unused repl_file
 main basic/program.asm unused rp_brk_run
 main basic/pubent-frcsng.inc unused zb_frcsng
 main basic/pubent-getbyt.inc unused conint_ent
 main basic/pubent-getbyt.inc unused getbyt_ent
 main basic/pubent-ptrget.inc unused ptrget_ent
-main basic/str-engine.asm unused makint
 main basic/str-engine.asm unused ms_movfm
 main basic/str-engine.asm unused ms_movmf
 main basic/str-engine.asm unused ms_todbl_ent

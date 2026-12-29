@@ -115,6 +115,13 @@ inlin_del_cell:
                 pop     hl
                 jr      inlin_del_cell
         IF MODEL_MSX = MODEL_MSXTR
+; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: evidence/dblentry_probe.py.
+                ds      $268C - $
+                call    dac_dbl
+                jp      fp_sub
+inlin_char:
+                call    inlin_type
+                jr      inlin_loop
                 ds      $269A - $       ; a disk ROM calls the double-precision add here
                 jp      ms_dadd
         ENDIF
@@ -177,6 +184,10 @@ inlin_put:
         IF VDP != TMS99X8
         IF MODEL_MSX != MODEL_MSXTR
         IF NOT DEFINED KANJI_SCREEN
+; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: evidence/dblentry_probe.py.
+                ds      $268C - $
+                call    dac_dbl
+                jp      fp_sub
 ; The tape's: a 0 bit, one low cycle, 2 halves
 cas_readbit_0:
                 call    cas_half
@@ -211,9 +222,11 @@ pinlin:
                 inc     a               ; the whole line, from column 1
                 jp      inlin_start
 
+        IF MODEL_MSX != MODEL_MSXTR
 inlin_char:
                 call    inlin_type
                 jr      inlin_loop
+        ENDIF
 
 ; INS: insert mode on or off; the insert cursor shows while it is on.
 inlin_ins:
@@ -277,6 +290,36 @@ inlin_clreol_lp:
         ENDIF
         ENDIF
 
+        IF VDP != TMS99X8
+        IF NOT DEFINED KANJI_SCREEN
+        IF MODEL_MSX = MODEL_MSXTR
+; A = the byte in registers A (high half) and A - 1. Changes: BC
+clock_byte:
+                ld      c,a
+                call    clock_read
+                rlca
+                rlca
+                rlca
+                rlca
+                ld      b,a
+                ld      a,c
+                dec     a
+                call    clock_read
+                or      b
+                ret
+
+        ELSE
+; A = the clock's register A
+clock_read:
+                out     (RTC_ADDR),a
+                in      a,(RTC_DATA)
+                and     15
+                ret
+
+        ENDIF
+        ENDIF
+        ENDIF
+
 ; CTRL+F: to the start of the next word, over the whole screen. Words are
 ; runs of letters and digits.
 inlin_wordr:
@@ -308,6 +351,32 @@ inlin_startpos_col:
                 ld      (CSRY),hl
                 ret
 
+; A = a row (1-24) -> D = the first row of the logical line through it.
+; Changes: AF, C, HL
+inlin_firstrow:
+                ld      d,a
+                dec     a
+                ret     z
+                ld      c,a
+                call    inlin_linttb
+                ld      a,c
+                jr      z,inlin_firstrow ; the row above continues on this one
+                ret
+
+        IF VDP = TMS99X8
+; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: evidence/dblentry_probe.py.
+                ds      $268C - $
+                call    dac_dbl
+                jp      fp_sub
+; The tape's: a 0 bit, one low cycle, 2 halves
+cas_readbit_0:
+                call    cas_half
+                or      a
+                ret
+                ds      $269A - $       ; a disk ROM calls the double-precision add here
+                jp      ms_dadd
+        ENDIF
+
 ; The cursor one cell back, over the whole screen.
 ; Output : Z if it was at row 1, column 1 (and stays there)
 ; Changes: AF, HL
@@ -324,16 +393,6 @@ inlin_prev:
 inlin_prev_set:
                 ld      (CSRY),hl
                 ret
-
-        IF VDP = TMS99X8
-; The tape's: a 0 bit, one low cycle, 2 halves
-cas_readbit_0:
-                call    cas_half
-                or      a
-                ret
-                ds      $269A - $       ; a disk ROM calls the double-precision add here
-                jp      ms_dadd
-        ENDIF
 
 ; The cursor to the next cell of the logical line that ends on row E.
 ; Output : Z if it was on the line's last cell (and stays there)
@@ -353,18 +412,6 @@ inlin_next_col:
                 ld      (CSRY),hl
                 ret
 
-; A = a row (1-24) -> D = the first row of the logical line through it.
-; Changes: AF, C, HL
-inlin_firstrow:
-                ld      d,a
-                dec     a
-                ret     z
-                ld      c,a
-                call    inlin_linttb
-                ld      a,c
-                jr      z,inlin_firstrow ; the row above continues on this one
-                ret
-
 ; C if the character at the cursor is not a letter or a digit.
 ; Changes: AF, HL
 inlin_wordc:
@@ -380,15 +427,6 @@ inlin_wordc:
                 cp      'Z'+1
                 ccf
                 ret
-
-; CTRL+STOP or CTRL+C: an empty line in BUF, C set; the screen stays as
-; it is and the cursor goes to the row after the line, as with Enter.
-inlin_break:
-                call    inlin_lastrow_cur   ; E := the line's last row
-                xor     a
-                ld      (BUF),a
-                scf
-                jr      inlin_end
 
 ; CTRL+B: to the start of the previous word, over the whole screen.
 inlin_wordl:
@@ -418,6 +456,15 @@ inlin_cursor:
 rd_curs:
                 call    curs2hl
                 jp      rdvrm
+
+; CTRL+STOP or CTRL+C: an empty line in BUF, C set; the screen stays as
+; it is and the cursor goes to the row after the line, as with Enter.
+inlin_break:
+                call    inlin_lastrow_cur   ; E := the line's last row
+                xor     a
+                ld      (BUF),a
+                scf
+                jr      inlin_end
 
 ; Enter: the logical line under the cursor, rows D to E, goes into BUF.
 inlin_enter:

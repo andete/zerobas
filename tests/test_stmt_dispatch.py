@@ -190,6 +190,7 @@ def read_table(m):
     fixed row count; a row dropped or doubled would shift every later row one
     token over, and the by-name comparison below then reports the cascade."""
     a = m.addr("stmt_table")
+    assert a == 0x392E, "the table stands where programs look for it (docs/game-internal-addresses.md)"
     n_want = STMT_TOK_HI - STMT_TOK_LO + 1
     out = []
     for i in range(n_want):

@@ -178,130 +178,6 @@ gp_raise:
                 jp      raise_error         ; no `pop` -- raise_error resets SP
                 include "basic/math-log.asm"
 
-; --- stmt_table: statement token -> handler, indexed ---
-; One `dw <handler>` per keyword statement token, IN TOKEN ORDER, $81 (END) to
-; $D8 (LOCATE). The range is dense (88 tokens, no holes), so exec_stmt computes the
-; row from the token: es_idx forms the row's address as H = the table's page,
-; L = low byte + 2 x row. The three non-keyword statement bytes -- ':' (COLON),
-; '_' (the CALL abbreviation, a literal character) and PEEK_PREFIX ($FF, the prefix
-; of a two-byte function token that can START a statement: MID$/STRIG) -- sit far
-; outside the range and are tested in code.
-; Row order is the dispatch: a row at the wrong index silently runs the wrong
-; handler. tests/test_stmt_dispatch.py resolves every row by name and executes it,
-; and the count assert below refuses a table that is not exactly STMT_TABLE_ROWS
-; words (on `$`, not an end label: a 0 B label that no code names reads as an orphan
-; span to tools/check_dead_code.py). A switched-off feature KEEPS its slot
-; (`dw err_syntax`), so no later row moves with a switch.
-; The rows must not cross a page (es_idx's L = low + 2 x row): this pad skips to
-; the page when the table would start past low byte 80 (= 256 - 2 x STMT_TABLE_ROWS);
-; the assert after the table re-proves it.
-    IF (low $) > 80
-                ds      256 - (low $), $00
-    ENDIF
-stmt_table:
-                dw      ex_end            ; $81 END_TOKEN
-                dw      ex_for            ; $82 FOR_TOKEN
-                dw      ex_next           ; $83 NEXT_TOKEN
-                dw      ex_data           ; $84 DATA_TOKEN
-                dw      ex_input          ; $85 INPUT_TOKEN
-                dw      ex_dim            ; $86 DIM_TOKEN
-                dw      ex_read           ; $87 READ_TOKEN
-                dw      ex_let
-                dw      ex_goto           ; $89 GOTO_TOKEN
-                dw      ex_run            ; $8A RUN_TOKEN
-                dw      ex_if             ; $8B IF_TOKEN
-                dw      ex_restore        ; $8C RESTORE_TOKEN
-                dw      ex_gosub          ; $8D GOSUB_TOKEN
-                dw      ex_return         ; $8E RETURN_TOKEN
-                dw      ex_rem            ; $8F REM_TOKEN
-                dw      ex_stop           ; $90 STOP_TOKEN
-                dw      ex_print          ; $91 PRINT_TOKEN
-                dw      ex_clear          ; $92 CLEAR_TOKEN
-                dw      ex_list           ; $93 LIST_TOKEN
-                dw      ex_new            ; $94 NEW_TOKEN
-                dw      ex_on             ; $95 ON_TOKEN
-                dw      ex_wait           ; $96 WAIT_TOKEN
-                dw      ex_def            ; $97 DEF_TOKEN
-                dw      ex_poke           ; $98 POKE_TOKEN
-                dw      ex_cont           ; $99 CONT_TOKEN
-    IF DEFINED TURBOR_BASIC                     ; no cassette port: these words have no statement
-                dw      err_syntax        ; $9A CSAVE_TOKEN
-                dw      err_syntax        ; $9B CLOAD_TOKEN
-    ELSE
-                dw      ex_csave          ; $9A CSAVE_TOKEN
-                dw      ex_cload          ; $9B CLOAD_TOKEN
-    ENDIF
-                dw      ex_out            ; $9C OUT_TOKEN
-                dw      ex_lprint         ; $9D LPRINT_TOKEN
-                dw      ex_llist          ; $9E LLIST_TOKEN
-                dw      ex_cls            ; $9F CLS_TOKEN
-                dw      ex_width          ; $A0 WIDTH_TOKEN
-                dw      ex_else           ; $A1 ELSE_TOKEN
-                dw      ex_tron           ; $A2 TRON_TOKEN
-                dw      ex_troff          ; $A3 TROFF_TOKEN
-                dw      ex_swap           ; $A4 SWAP_TOKEN
-                dw      ex_erase          ; $A5 ERASE_TOKEN
-                dw      ex_error          ; $A6 ERROR_TOKEN
-                dw      ex_resume         ; $A7 RESUME_TOKEN
-                dw      ex_delete         ; $A8 DELETE_TOKEN
-                dw      ex_auto           ; $A9 AUTO_TOKEN
-                dw      ex_renum          ; $AA RENUM_TOKEN
-                dw      ex_deftype        ; $AB DEFSTR_TOKEN
-                dw      ex_deftype        ; $AC DEFINT_TOKEN
-                dw      ex_deftype        ; $AD DEFSNG_TOKEN
-                dw      ex_deftype        ; $AE DEFDBL_TOKEN
-                dw      ex_line           ; $AF LINE_TOKEN
-                dw      ex_open           ; $B0 OPEN_TOKEN
-                dw      ex_field          ; $B1 FIELD_TOKEN
-                dw      ex_get            ; $B2 GET_TOKEN
-                dw      ex_put            ; $B3 PUT_TOKEN
-                dw      ex_close          ; $B4 CLOSE_TOKEN
-                dw      ex_load           ; $B5 LOAD_TOKEN
-                dw      ex_merge          ; $B6 MERGE_TOKEN
-                dw      ex_files          ; $B7 FILES_TOKEN
-                dw      ex_lset           ; $B8 LSET_TOKEN
-                dw      ex_rset           ; $B9 RSET_TOKEN
-                dw      ex_save           ; $BA SAVE_TOKEN
-                dw      ex_lfiles         ; $BB LFILES_TOKEN
-                dw      ex_circle         ; $BC CIRCLE_TOKEN
-                dw      ex_color          ; $BD COLOR_TOKEN
-                dw      ex_draw           ; $BE DRAW_TOKEN
-                dw      ex_paint          ; $BF PAINT_TOKEN
-                dw      ex_beep           ; $C0 BEEP_TOKEN
-                dw      ex_play           ; $C1 PLAY_TOKEN
-                dw      ex_pset           ; $C2 PSET_TOKEN
-                dw      ex_preset         ; $C3 PRESET_TOKEN
-                dw      ex_sound          ; $C4 SOUND_TOKEN
-                dw      ex_screen         ; $C5 SCREEN_TOKEN
-                dw      ex_vpoke          ; $C6 VPOKE_TOKEN
-                dw      ex_sprite         ; $C7 SPRITE_TOKEN
-                dw      ex_vdp_assign     ; $C8 VDP_TOKEN
-                dw      ex_base_assign    ; $C9 BASE_TOKEN
-                dw      ex_call           ; $CA CALL_TOKEN
-                dw      ex_time_assign    ; $CB TIME_TOKEN
-                dw      ex_key            ; $CC KEY_TOKEN
-                dw      ex_maxfiles       ; $CD MAX_TOKEN
-    IF DEFINED TURBOR_BASIC
-                dw      err_syntax        ; $CE MOTOR_TOKEN
-    ELSE
-                dw      ex_motor          ; $CE MOTOR_TOKEN
-    ENDIF
-                dw      ex_bload          ; $CF BLOAD_TOKEN
-                dw      ex_bsave          ; $D0 BSAVE_TOKEN
-                dw      ex_dsko           ; $D1 DSKO_TOKEN
-                dw      ex_set            ; $D2 SET_TOKEN
-                dw      ex_name           ; $D3 NAME_TOKEN
-                dw      ex_kill           ; $D4 KILL_TOKEN
-                dw      ex_ipl            ; $D5 IPL_TOKEN
-                dw      ex_copy           ; $D6 COPY_TOKEN
-                dw      ex_cmd            ; $D7 CMD_TOKEN
-                dw      ex_locate         ; $D8 LOCATE_TOKEN
-    IF ($ - stmt_table) != 2 * STMT_TABLE_ROWS
-                db      STMT_TABLE_IS_NOT_ONE_ROW_PER_TOKEN_81_TO_D8__A_ROW_IS_MISSING_OR_DOUBLED
-    ENDIF
-    IF (low stmt_table) + 2 * STMT_TABLE_ROWS - 2 > 255
-                db      STMT_TABLE_ROWS_CROSS_A_PAGE__ES_IDX_WOULD_CARRY
-    ENDIF
                 include "basic/filename.asm"
                 include "basic/swap.asm"
 ; tap_in ($72D4), tap_read ($72E9), tap_out, tap_write -- a byte from the tape in A, the start of a block to read; the byte in A to the tape,
@@ -352,33 +228,41 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-for_type:                                   ; A = the loop variable's type, from its entry
-                ld      hl,(TEMP)
-                dec     hl
-                dec     hl
-                dec     hl
-                ld      a,(hl)
+; prg_next: a comma, then as prg_num.
+prg_next:
+                cp      ','
+                ret     nz
+                rst     $10
+; prg_num: A = the character at HL. A line number, or `.` for the last line listed, stored or refused: CF set, DE = it, HL and A
+; behind it. Else CF clear and nothing changed.
+prg_num:
+                cp      '.'
+                jr      nz,prn_token
+                ld      de,(DOT)
+                jr      prn_yes
+prn_token:
+                cp      LINENO_TOKEN
+                jr      z,prn_num
+                or      a
+                ret
+prn_num:
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+prn_yes:
+                rst     $10
+                scf
                 ret
 
-; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
-; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
-; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
-; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
-; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
-ex_ff_stmt:
-                inc     c
-                jp      nz,err_syntax
-                inc     hl                  ; -> the selector byte
-                ld      a,(hl)
-                inc     hl
-                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
-                jp      z,ex_strig_stmt
-                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
-                jp      z,ex_mid_stmt
-                call    iv_match            ; INTERVAL ON|OFF|STOP
-                jp      z,ex_interval
-                jp      ff_ext              ; basic/expr.asm
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
                 ld      a,(TTYPOS)
@@ -412,32 +296,30 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
-                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
-                                            ; 256..: ERR 5); E = N.
-                                            ; ON 0 is a valid no-branch (falls through).
-                ld      a,(hl)
-                ld      d,a
-                cp      GOTO_TOKEN
-                jr      z,eon_list
-                cp      GOSUB_TOKEN
-                jp      nz,err_syntax
-; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
-; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
-eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
-                dec     e
-                jr      z,eon_jump
-                rst     $10
-                call    is_lref
-                ret     nz
-                call    lref_bc
-                call    skip_comma
-                ret     nz
-                dec     hl
-                jr      eon_list
-eon_jump:
-                ld      a,d
-                jp      es_word
+; --- brom_set: map the cartridge into page 2, and point at its program -------------
+; Returns at once without one.
+brom_set:
+                call    brom_find
+                ret     z
+                ld      h,$80
+                call    ENASLT              ; page 2 := the cartridge, for good
+                ei
+                ld      hl,($8008)          ; its TEXT word
+                inc     hl
+                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
+                ld      a,h
+                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
+                ld      hl,$C000            ; as on the references (measured)
+                ld      (VARTAB),hl
+                ret
+
+; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
+tap_ins:
+                call    tap_in
+                ld      (hl),a
+                inc     hl
+                djnz    tap_ins
+                ret
 
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
@@ -456,14 +338,18 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    16
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    35
-                include "basic/mcl.asm"
-    ENDIF
+evnf_not:
+; NOT where an operand of another operator begins: `2*NOT 0`, `2+NOT 0=0`, `-NOT 0=1`. The VG-8020
+; takes NOT there as at an expression's start (over a whole comparison-level expression) and its
+; result is the operand: -2, 2, 1.
+; Evidence: evidence/KOP_run1.out.
+                inc     hl                  ; past NOT
+                call    evnf_rel            ; DE / FAC = the comparison-level operand
+                call    get_int16_checked   ; -> int16 (else Overflow), FACTYP 2
+                call    neg_de              ; NOT x = -x - 1
+                dec     de
+                ret
+
                 ds      $73AC - $, $00
 basicint_run:
                 call    ms_linker           ; the links of the game's program rebuilt (basic/interp.asm)
@@ -473,62 +359,45 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; out_scr without its hook
-scr_plain:
-                xor     a
-                ld      (PRTFLG),a
-; out_scr's end: PRINT goes to no file
-out_nofile:
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
-                ret
-
-; NLONLY is a published cell: bit 7 leaves all files open (LOAD and RUN with ,R), bit 0 file 0 (a load is going on).
-; Evidence: evidence/nlonly_probe.out.
-; fch_close_all -- close every open channel (flushing OUTPUT ones), unless NLONLY says not to; bare CLOSE enters at fch_close_any. Used by bare
-; CLOSE and by MAXFILES (which reinitialises the channel table). Guard HL caller-
-; side (CALSLT). Clobbers everything.
-fch_close_all:
-                ld      a,(NLONLY)
-                rla
-                ret     c
-fch_close_any:
-                ld      a,(MAXF)            ; from the last down to 1, as on the references: that is the order in which their last sectors
-fcla_lp:                                    ; get a place on the disk. Evidence: evidence/closeorder_probe.out.
-                or      a
-                jr      nz,fcla_one
-                ld      a,(NLONLY)
-                rra
-                ret     c                   ; file 0 is being loaded, and PTRFIL stays: a LOAD in ASCII stores a line and reads on
-                xor     a
-                jp      fch_do_close_ch
-fcla_one:
-                push    af
-                call    fch_do_close_ch
-                pop     af
+; --- for_push: the value in hand onto the stack in the loop's type, 2 or 8 bytes. Out: A = its sign in bit 7, Z = it is 0,
+; HL = the text behind it. Clobbers BC, DE.
+for_push:
+                call    for_type
+                cp      2
+                jr      z,fpu_int
+                call    vsf_float_coerce    ; a single variable's loop: the limit and the step are rounded to a single too
+                call    dac_dbl
+                pop     bc
+                ld      hl,DAC+7
+                ld      a,4
+fpu_lp:
+                ld      d,(hl)
+                dec     hl
+                ld      e,(hl)
+                dec     hl
+                push    de
                 dec     a
-                jp      p,fcla_lp
+                jr      nz,fpu_lp
+                or      e                   ; the lead byte: 0, or the sign in bit 7
+                jr      fpu_end
+fpu_int:
+                call    fac_to_int_strict
+                pop     bc
+                push    de
+                ld      a,d
+                or      e
+                ld      a,d
+fpu_end:
+                push    bc
+                ld      hl,(TEMP2)
                 ret
 
-; --- KILL "name" -- delete a file -------------------------------------------
-; The body is `hk_kill` in disk.rom, reached through H_KILL. The hook is called the
-; way MS-BASIC does: HL = the text past the token, A = its first byte (CHRGTR's).
-; The disk ROM does the rest: the names (FRMEVL / FRESTR), the errors (ERROR), the
-; exit (NEWSTT). A claimed cell never returns here; an unclaimed one is a bare `ret`,
-; so with no disk ROM the verb answers ERR 5 before any filename is evaluated.
-; See basic/PROVENANCE.md §KILL.
-; --- NAME "old" AS "new" -- rename a file -----------------------------------
-; The body is `hk_name` in disk/kernel.asm, reached through H_NAME, with the same
-; hook protocol as KILL. The disk ROM looks the OLD file up first, then evaluates
-; the NEW name (`NAME"X.DAT"AS 5` is ERR 53 with the old file absent, ERR 13 with it
-; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
-; Evidence: evidence/nameexist_probe.py@75c35e018, evidence/sweep_tranche65.py@75c35e018.
-
-ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
-                call    ms_get
-                ld      (PTRFIL),hl
-                ret
+; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
+; caller's return address, THEN the sentinel, then the loop, which returns at it)
+evnf_rel:
+                ld      b,CL_REL-1          ; a relational and tighter join
+                push    bc                  ; [sentinel]
+                jp      cl_opnd
 
                 ds      $73E5 - $, $00
 basicint_73e5:
