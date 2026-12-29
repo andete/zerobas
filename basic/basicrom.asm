@@ -17,63 +17,86 @@
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
-CIRCLE_PART     defl    6
-                include "basic/circle.asm"
-; --- brom_find: the slot of a cartridge with a BASIC program at $8000 ---------
-; The boot scan (C-BIOS's search_roms) marks it in SLTATR, the published table: a byte for each
-; page of each slot, bit 7 = a TEXT word. MS-BASIC's table is the same (measured:
-; probes/basic/basic_probe_basicrom.py). The table stays valid, so BASIC can start a second time: a disk ROM
-; does that when a program restarts it.
-; out: Z = none; NZ, A = the slot id. Clobbers BC, DE, HL.
-brom_find:
-                ld      hl,SLTATR + 2       ; page 2 of slot 0
-brf_lp:
-                bit     7,(hl)
-                jp      nz,slt_slot
-                ld      de,4
-                add     hl,de
-                ld      a,l
-                cp      low (SLTATR + 66)
-                jr      nz,brf_lp
-                ret                         ; Z
+; --- ex_dim: DIM statement. HL enters on the DIM token. ---------------------
+; For each comma-separated NAME[(b0[,b1...])]: parse the name (a `$` string name
+; is live: docs/spec-basic-arrays-slice3-strings.md §5.2), then the bound
+; list via ary_parse_call (a DIM bound list has the same shape as a subscript
+; list), which also makes the array. Loops on ','.
+; An item with no `(` is accepted and ignored: it creates nothing, so
+; `DIM A:DIM A(2)` reports no Redimensioned array (as both references;
+; docs/spec-basic-dimbare.md). Only
+; the missing bound list is tolerated: `DIM A,`, a bare `DIM`, `DIM 1` and
+; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
+;
+ex_dim:
+                call    req_letter          ; a name, or Syntax error
+                call    vnk_paren           ; BC = the name, (FACTYP) = its type
+                jr      nz,ed_next          ; no bound list: nothing is made
+                ld      a,(FACTYP)
+                ld      d,a
+                ld      e,$EF               ; op = DIM, the value DIMFLG has on the references
+                push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
+                call    ary_parse_call
+                pop     de
+ed_next:                                    ; also behind a name with no bound list
+                call    skip_comma
+                jr      z,ex_dim
+                ret
 
-; --- brom_run: map the cartridge into page 2 and RUN its program -------------
-; Returns at once without one; otherwise RUNs it, and its end is the prompt.
-brom_run:
-                call    brom_find
-                ret     z
-                ld      h,$80
-                call    ENASLT              ; page 2 := the cartridge, for good
-                ei
-                ld      hl,($8008)          ; its TEXT word
+; Evidence: evidence/uplus_probe.py@75c35e018.
+ev_f_neg:
                 inc     hl
-                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
-                ld      a,h
-                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
-                ld      hl,$C000            ; as on the references (measured)
-                ld      (VARTAB),hl
-                jp      run_prog
+                call    ev_pw               ; DE = operand (`^` binds tighter
+                                            ; than unary minus: -2^2=-4 and
+                                            ; 2^-3^2=2^-(3^2) fall out)
+                push    hl
+                ld      bc,fn_back
+                push    bc                  ; HL comes back there
+                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
+                                            ; the int16 operand $8000, which is its
+                                            ; own negation: 0-(-32768) = +32768 is
+                                            ; out of range
+                push    af                  ; carry P/V across the FACTYP read --
+                                            ; `cp 2` overwrites it with parity
+                ex      de,hl
+                rst     $28
+                jp      z,err_type
+                jp      p,evfn_flt
+                pop     af
+                ret     po                  ; int, no overflow -> DE is the answer
+                jp      sng_32768           ; int $8000: the true value is +32768,
+                                            ; which fits no int16: a single
+                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
 
-; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
-; With a program from a cartridge (BASROM) it counts as an empty line.
-inp_inlin:
-                call    INLIN
-                jr      inp_brk
-inp_qinlin:
-                call    QINLIN
-inp_brk:
-                ret     nc
-                ld      a,(BASROM)
-                or      a
-                ret     nz
-                jp      isc_brk
+hook_jp:        jp      (hl)
+; arl_getbyte -- the next byte of the file in use, whose block it is, on
+; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
+arl_getbyte:
+                ld      hl,(PTRFIL)
+arl_file:                                   ; HL = the block
+; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
+; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
+                ld      a,8
+                call    blk_ext
+                jp      c,ext_call
+                call    din_inds
+                ei                          ; a hook is a CALLF
+                ret
 
-; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
-ex_interval:                                    ; A = (HL)
-                call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
-                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
-                jp      trap_state_done     ; set_state, then the rest of the line
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
+MCL_PART        defl    34
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    44
+                include "basic/mcl.asm"
+MCL_PART        defl    33
+                include "basic/mcl.asm"
+MCL_PART        defl    36
+                include "basic/mcl.asm"
+    ENDIF
 ; boot_lay -- the start-up behind H.RUNC. The memory is laid out again, for a disk ROM or a cartridge may have lowered HIMEM, and the
 ; rest runs on a stack below what it now owns. The stack of before is where file buffers may come now, and clearing those would
 ; change a return address, so the stack is in the line buffer meanwhile (probes/basic/basic_probe_cartclaim.py).

@@ -1650,6 +1650,8 @@ text_bytes_per_line:
 ; Output:  HL = VRAM address
 ; Changes: none
 curs2hl:
+                ld      hl,(CSRY)       ; H = CSRX
+curs2hl_at:                             ; H = the column, L = the row
                 push    bc
                 push    af
 
@@ -1661,20 +1663,19 @@ curs2hl:
                 add     a,c             ; A = bytes_per_line - LINLEN
                 inc     a               ; round up
                 srl     a               ; A = A / 2
-                ld      l,a             ; L = size of left border
 
                 ; Add X coordinate.
-                ld      a,(CSRX)
+                add     a,h
                 dec     a               ; from 1-based to 0-based
-                add     a,l             ; add border size
-                ld      l,a
 
                 ; Convert to 16-bits counters.
+                ld      b,l
+                ld      l,a
                 ld      h,0
+                ld      a,b
                 ld      b,h
 
                 ; Add Y * bytes_per_line.
-                ld      a,(CSRY)
                 dec     a               ; from 1-based to 0-based
 curs2hl_mult_loop:
                 srl     a

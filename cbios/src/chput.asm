@@ -106,7 +106,7 @@ chput_continue_line:
 
                 ld      hl,(CSRY)               ; move cursor to start of
                 call    chput_ctrl_cr           ; new line
-                jp      chput_ctrl_lf
+                jr      chput_ctrl_lf
 
 ; -- Handle control code
 chput_ctrl_search:
@@ -413,7 +413,7 @@ chput_esc_ll_loop_end:
 
                 pop     hl                      ; restore cursor position
                 ld      (CSRY),hl
-                jp      chput_esc_k
+                jr      chput_esc_k
 
 ; -- Delete line (and scroll rest up)
 chput_esc_m:

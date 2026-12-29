@@ -21,13 +21,14 @@ PAINT_SCANL        equ     $012F
 
 ; A = the border's colour, HL = the text behind the statement.
 paint_start:
+                ld      bc,(GXPOS)
+                ld      de,(GYPOS)
+paint_at:
                 push    hl
                 ld      hl,pop_exec
                 push    hl
                 call    PAINT_PNTINI        ; SCREEN 2 and 4: the border is the paint, whatever is given
                 jp      c,err_illegal
-                ld      bc,(GXPOS)
-                ld      de,(GYPOS)
                 call    GR_SCALXY
                 jp      nc,err_illegal
                 call    GR_MAPXYC

@@ -11,7 +11,7 @@
 ; CLEAN-ROOM: own-design (basic/PROVENANCE.md); the statement forms and their
 ; errors are the black-box measurements the trap specs cite (docs/spec-traps-*.md).
 
-; tt_entry_paren and ON's on_event (basic/program.asm) compute &ZTRAP[i] in 8 bits (ZTRAP + 3*i):
+; tt_entry_paren and ON (basic/program.asm) compute &ZTRAP[i] in 8 bits (ZTRAP + 3*i):
 ; the 18-entry table must not cross a 256-byte page.
     IF (ZTRAP & $FF) + 3*17 + 2 > $FF
                 db      TT_ZTRAP_CROSSES_A_PAGE

@@ -234,31 +234,6 @@ flb_no:
 
 ; AUTO is a state of the prompt, AUTFLG, as on the references: a line is typed, stored or refused with an error as any other.
 
-; --- gosub_push: a GOSUB frame, for GOSUB and for a trap -----------------------
-; As on the references (docs/control-stack.md): [GOSUB token][trap entry:2][CURLIN:2][where to go on:2], 7 bytes right
-; under the frame before it, on the machine stack.
-;   IN:  HL = where to go on, a `:` or an end byte; CURLIN = the line; DE = the entry of the trap, 0 for GOSUB.
-;   OUT: CF set = no room, nothing done. CF clear = pushed, and the stack starts anew under the frame.
-;        BC kept. Clobbers A, DE, HL, IX.
-gosub_push:
-                push    hl
-                push    de
-                ld      de,GOSUB_ROOM
-                call    frame_room
-                pop     de
-                pop     hl
-                ret     c
-                pop     ix                  ; the way back
-                ld      sp,(SAVSTK)
-                push    hl
-                ld      hl,(CURLIN)
-                push    hl
-                push    de
-                ld      a,GOSUB_TOKEN
-                push    af
-                inc     sp
-                ld      (SAVSTK),sp         ; (CF is still clear)
-                jp      (ix)
 ; --- ex_gosub: GOSUB <line> --------------------------------------------------
 ex_gosub:                                   ; ON ... GOSUB comes here too: HL on the line
                 ; The line is looked for first: a GOSUB to a line that is not there leaves no frame.
@@ -307,24 +282,49 @@ vsa_int:
                 ld      (hl),d
                 ret
 
-; --- ex_restore: RESTORE [<line>] --------------------------------------------
-; Set the DATA position to the program start, or to a given line. The optional
-; line arrives as the $0E line-number reference (branch_lineno tokenises it).
-ex_restore:
-                jr      z,ers_bare
-                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
-                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
-                call    z,lref_bc           ; BC = the line
-                push    hl                  ; keep the exec cursor
-                call    goto_find
-                jr      restore_done
-ers_bare:
-                push    hl
-                ld      hl,(TXTTAB)          ; HL = the program start
-restore_done:
-                dec     hl                  ; the zero in front of the line: READ searches from there
-                ld      (DATPTR),hl
-                pop     hl
+; --- $7810, which programs made from BASIC call: the event a word names --------
+; in: HL on the word behind ON, A = its token. out: NC: B = the first of its places in TRPTBL (KEY 0, STOP 10, SPRITE 11, STRIG
+; 12, INTERVAL 17), C = how many it has, HL on the word's last byte; INTERVAL's period is read too and set. CF: no event, HL kept.
+; Evidence: evidence/cartentry_probe.py.
+                ds      $7810 - $, $00
+ms_ongotp:
+                call    H_ONGO              ; the token in A
+                ld      bc,ZTI_STOP*256 + 1
+                cp      STOP_TOKEN
+                ret     z
+                inc     b
+                cp      SPRITE_TOKEN
+                ret     z
+                ld      bc,ZTI_KEY1*256 + 10
+                cp      KEY_TOKEN
+                ret     z
+                cp      PEEK_PREFIX         ; STRIG and INTERVAL are words of two bytes and more; every other
+                jr      nz,ogt_none         ; function begins an expression (`ON VAL(x$) GOTO ...`)
+                rst     $10
+                ld      bc,ZTI_STRIG0*256 + 5
+                cp      STRIG_TOKEN
+                ret     z
+                inc     hl
+                call    iv_match            ; INTERVAL is no word of its own
+                jr      z,ogt_interval
+                dec     hl
+                dec     hl
+ogt_none:
+                ld      bc,ZTI_SPRITE*256 + 1
+                scf
+                ret
+; ON INTERVAL = <expr> GOSUB [<line>]: HL on the byte before GOSUB.
+ogt_interval:
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_addr
+                ld      a,d
+                or      e
+                jp      z,err_illegal        ; ON INTERVAL=0 -> Illegal function call
+                ld      (INTVAL),de         ; the period, and the interrupt's count
+                ld      (INTCNT),de         ; starts over from it
+                dec     hl
+                ld      bc,ZTI_INTERVAL*256 + 1
                 ret
 
 ; ms_bload_end -- MS-BASIC's $6EF4, where a disk ROM goes on after a BLOAD in any form: A = 0, the text on the stack,

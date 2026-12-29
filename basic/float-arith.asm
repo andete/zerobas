@@ -145,6 +145,20 @@ dcc_low:
 dcc_none:
                 or      a
                 ret
+; --- eight bytes from HL to ARG, to DAC, to DE. In page 0: a disk ROM adds and multiplies with itself in page 1. ---
+ld_arg:         ld      de,ARG
+                jr      cpy8
+ld_dac:         ld      de,DAC
+cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE past them, BC = 0
+                ld      bc,8
+                ldir
+                ret
+
+; $3425 FOUT and $3426 PUFOUT, the math pack's: the number in DAC as text, as PRINT, and as PRINT USING with A, B and C for num_fmt.
+; Evidence: evidence/cartentry_probe.py.
+                ds      $3425 - $, $00
+                xor     a
+                jp      pufout
 dcc_over:
                 ld      de,0
                 scf

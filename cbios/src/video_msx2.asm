@@ -337,7 +337,7 @@ tupc:
                 and     7
                 jr      nz,upc          ; not the cell's top row
                 call    gc_row
-                jp      z,gc_edge       ; the top cell row
+                jr      z,gc_edge       ; the top cell row
                                         ; else on into UPC
 
 ;--------------------------------

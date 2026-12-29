@@ -75,7 +75,7 @@ prompt:
                 ret
     ELSE
                 ld      hl,prompt_text
-                jp      print_string
+                jr      print_string
     ENDIF
 ; --- repl_abort: a typed line abandoned with Ctrl-C / Ctrl-STOP ------------
 ; No prompt: the BIOS's editor has moved to the next row, also from an empty line, as

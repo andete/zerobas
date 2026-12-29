@@ -182,6 +182,8 @@ def answer(call, o):
             v = o[r + "_"]
         if n in ("CF", "ZF"):
             v = ",".join(str(int(x, 16) >> (0 if n == "CF" else 6) & 1) for x in v.split(","))
+        if call.split()[0] == "RDVDP":                              # bit 7: a frame ended just before the read, or not
+            v = ",".join(f"{int(x, 16) & 0x7F:02X}" for x in v.split(","))
         out[n] = v
     return {**out, **{n: v for n, v in o.items() if n not in REGS and not n.endswith("_")}}
 

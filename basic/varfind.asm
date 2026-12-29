@@ -58,6 +58,34 @@ var_head:
                 scf
                 ret
 
+    IF DEFINED MSX2_BASIC
+; getypr -- RST 28h, the published MSX BIOS GETYPR: the type of the value in DAC (VALTYP,
+; $F663 = FACTYP) in the FLAGS: integer M, string Z, single PO, double NC. Measured on the VG-8020 and CF-3300
+; alike through a USR routine (evidence/getypr_probe.py@75c35e018 -> getypr_run.out): F = $AD / $01 / $04
+; for an integer / single / double, which the classic `cp 8 / sub 3 / or a / scf` below gives;
+; C-BIOS's $0028 gave $42 / $02 / $02.
+getypr:
+                ld      a,(FACTYP)
+                cp      8
+                jr      nc,gty_dbl          ; a double: NC
+                sub     3                   ; 2 -> $FF (M), 3 -> 0 (Z), 4 -> 1 (PO)
+                or      a
+                scf
+                ret
+gty_dbl:
+                sub     3
+                or      a                   ; 8 -> 5 (PE), NC
+                ret
+; $0B98, which programs made from BASIC call: HL = the place in video memory of row L, column H, counted from 1.
+; Evidence: evidence/cartentry_probe.py.
+; DRAW and PLAY's parts here
+    IF DEFINED MSX2_BASIC
+MCL_PART        defl    14
+                include "basic/mcl.asm"
+    ENDIF
+                ds      $0B98 - $, $00
+                jp      curs2hl_at
+    ENDIF
 ; --- var_room: open BC bytes (at least 2) at HL, between VARTAB and STREND ---
 ; Everything from HL up to STREND moves up and the opening is filled with zeros. HL and BC are kept.
 ; The end must stay STK_ALLOC_RESERVE below the machine stack, or Out of memory is raised with nothing
@@ -67,12 +95,13 @@ var_room:
                 push    hl
                 ld      hl,(STREND)
                 add     hl,bc
+vr_full:
                 jp      c,out_of_memory
                 ex      de,hl               ; DE = the new end
                 ld      hl,-STK_ALLOC_RESERVE
                 add     hl,sp
                 rst     $20
-                jp      c,out_of_memory
+                jr      c,vr_full
                 ld      hl,(STREND)
                 ld      (STREND),de
                 pop     bc
@@ -139,6 +168,7 @@ ary_after:
                 add     hl,de
                 ret
 
+    IF NOT DEFINED MSX2_BASIC
 ; getypr -- RST 28h, the published MSX BIOS GETYPR: the type of the value in DAC (VALTYP,
 ; $F663 = FACTYP) in the FLAGS: integer M, string Z, single PO, double NC. Measured on the VG-8020 and CF-3300
 ; alike through a USR routine (evidence/getypr_probe.py@75c35e018 -> getypr_run.out): F = $AD / $01 / $04
@@ -156,4 +186,13 @@ gty_dbl:
                 sub     3
                 or      a                   ; 8 -> 5 (PE), NC
                 ret
-
+; $0BF2, which programs made from BASIC call: HL = the place in video memory of row L, column H, counted from 1.
+; Evidence: evidence/cartentry_probe.py.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+    ENDIF
+                ds      $0BF2 - $, $00
+                jp      curs2hl_at
+    ENDIF

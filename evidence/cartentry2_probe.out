@@ -1,0 +1,154 @@
+# command: python3 evidence/cartentry2_probe.py --record
+== MSX1: $0BF2, a character's place in video memory. In: H = the column, L = the row
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300
+SCREEN 0  0 1 AF 3A5 27B0 BC 1234
+SCREEN 1  1802 1803 1891 1AEF 37C2 BC 1234
+SCREEN 2  1802 1803 1891 1AEF 37C2 BC 1234
+SCREEN 3  1802 1803 1891 1AEF 37C2 BC 1234
+SCREEN 1  1806 1807 1895 1AF3 37C6 BC 1234
+SCREEN 0  4 5 B3 3A9 27B4 BC 1234
+SCREEN 2  2800 2801 288F 2AED 47C0 BC 1234
+SCREEN 2  2800 2801 288F 2AED 47C0 BC 1234
+SCREEN 1  2806 2807 2895 2AF3 47C6 BC 1234
+SCREEN 1  187C 187D 190B 1B69 383C BC 1234
+SCREEN 0  2804 2805 28B3 2BA9 4FB4 BC 1234
+== MSX2: $0B98, a character's place in video memory. In: H = the column, L = the row
+-- Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+SCREEN 0  0 1 AF 3A5 27B0 BC 1234
+SCREEN 1  1802 1803 1891 1AEF 37C2 BC 1234
+SCREEN 2  1802 1803 1891 1AEF 37C2 BC 1234
+SCREEN 3  802 803 891 AEF 27C2 BC 1234
+SCREEN 1  1806 1807 1895 1AF3 37C6 BC 1234
+SCREEN 0  4 5 B3 3A9 27B4 BC 1234
+SCREEN 2  2800 2801 288F 2AED 47C0 BC 1234
+SCREEN 2  1800 1801 188F 1AED 37C0 BC 1234
+SCREEN 1  2806 2807 2895 2AF3 47C6 BC 1234
+SCREEN 1  187C 187D 190B 1B69 383C BC 1234
+SCREEN 0  2804 2805 28B3 2BA9 4FB4 BC 1234
+== $4D86: goes on at HL
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+40 C8 34 12 78 56 9A after: 7 6 5 4 3 2 1
+== $26FA: the number in DAC, with the digits behind it, made normal and rounded
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+4E 00 00 00 00 00 12 34, then 0 -> 44 12 34 00 00 00 00 00
+4E 00 00 00 00 00 12 34, then 55 -> 44 12 34 55 00 00 00 00
+4E 00 00 00 00 00 00 00, then 0 -> 00 00 00 00 00 00 00 00
+4E 00 00 00 00 00 00 00, then 55 -> 40 55 00 00 00 00 00 00
+4E 00 00 00 00 00 00 07, then 0 -> 41 70 00 00 00 00 00 00
+4E 00 00 00 00 00 00 07, then 55 -> 41 75 50 00 00 00 00 00
+42 00 12 34 56 78 00 00, then 0 -> 40 12 34 56 78 00 00 00
+42 00 12 34 56 78 00 00, then 55 -> 40 12 34 56 78 00 00 55
+44 01 23 45 67 89 00 00, then 0 -> 43 12 34 56 78 90 00 00
+44 01 23 45 67 89 00 00, then 55 -> 43 12 34 56 78 90 00 06
+CE 00 00 00 00 00 12 34, then 0 -> C4 12 34 00 00 00 00 00
+CE 00 00 00 00 00 12 34, then 55 -> C4 12 34 55 00 00 00 00
+44 12 34 56 78 90 12 34, then 0 -> 44 12 34 56 78 90 12 34
+44 12 34 56 78 90 12 34, then 55 -> 44 12 34 56 78 90 12 35
+00 12 34 00 00 00 00 00, then 0 -> 00 12 34 00 00 00 00 00
+00 12 34 00 00 00 00 00, then 55 -> 00 12 34 00 00 00 00 01
+41 00 00 00 00 00 00 00, then 0 -> 00 00 00 00 00 00 00 00
+41 00 00 00 00 00 00 00, then 55 -> 33 55 00 00 00 00 00 00
+== $3425: a number's text, whatever format A names
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+4E 00 00 00 00 00 12 34 format 80 5  0 [ 00000000001234]
+4E 00 00 00 00 00 00 00 format 80 5  0 [ 00000000000000]
+4E 00 00 00 00 00 00 07 format 80 5  0 [ 00000000000007]
+42 00 12 34 56 78 00 00 format 80 5  0 [ 00.12345678]
+44 01 20 00 00 00 00 00 format 80 5  0 [ 0120]
+CE 00 00 00 00 00 12 34 format 80 5  0 [-00000000001234]
+== $3426: a number's text in a format
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+4E 00 00 00 00 00 12 34 format 80 5  0 [ 1234]
+4E 00 00 00 00 00 12 34 format 80 14  0 [          1234]
+4E 00 00 00 00 00 12 34 format 82 5  0 [ 1234]
+4E 00 00 00 00 00 12 34 format 80 5  3 [ 1234.00]
+4E 00 00 00 00 00 12 34 format 82 8  2 [    1234.0]
+4E 00 00 00 00 00 12 34 format 80 2  0 [%1234]
+4E 00 00 00 00 00 12 34 format C0 9  0 [    1,234]
+4E 00 00 00 00 00 12 34 format A8 8  0 [***+1234]
+4E 00 00 00 00 00 12 34 format 0 0  0 [ 00000000001234]
+4E 00 00 00 00 00 00 00 format 80 5  0 [    0]
+4E 00 00 00 00 00 00 00 format 80 14  0 [             0]
+4E 00 00 00 00 00 00 00 format 82 5  0 [    0]
+4E 00 00 00 00 00 00 00 format 80 5  3 [    0.00]
+4E 00 00 00 00 00 00 00 format 82 8  2 [       0.0]
+4E 00 00 00 00 00 00 00 format 80 2  0 [ 0]
+4E 00 00 00 00 00 00 00 format C0 9  0 [        0]
+4E 00 00 00 00 00 00 00 format A8 8  0 [******+0]
+4E 00 00 00 00 00 00 00 format 0 0  0 [ 00000000000000]
+4E 00 00 00 00 00 00 07 format 80 5  0 [    7]
+4E 00 00 00 00 00 00 07 format 80 14  0 [             7]
+4E 00 00 00 00 00 00 07 format 82 5  0 [    7]
+4E 00 00 00 00 00 00 07 format 80 5  3 [    7.00]
+4E 00 00 00 00 00 00 07 format 82 8  2 [       7.0]
+4E 00 00 00 00 00 00 07 format 80 2  0 [ 7]
+4E 00 00 00 00 00 00 07 format C0 9  0 [        7]
+4E 00 00 00 00 00 00 07 format A8 8  0 [******+7]
+4E 00 00 00 00 00 00 07 format 0 0  0 [ 00000000000007]
+42 00 12 34 56 78 00 00 format 80 5  0 [    0]
+42 00 12 34 56 78 00 00 format 80 14  0 [             0]
+42 00 12 34 56 78 00 00 format 82 5  0 [    0]
+42 00 12 34 56 78 00 00 format 80 5  3 [    0.12]
+42 00 12 34 56 78 00 00 format 82 8  2 [       0.1]
+42 00 12 34 56 78 00 00 format 80 2  0 [ 0]
+42 00 12 34 56 78 00 00 format C0 9  0 [        0]
+42 00 12 34 56 78 00 00 format A8 8  0 [******+0]
+42 00 12 34 56 78 00 00 format 0 0  0 [ 00.12345678]
+44 01 20 00 00 00 00 00 format 80 5  0 [  120]
+44 01 20 00 00 00 00 00 format 80 14  0 [           120]
+44 01 20 00 00 00 00 00 format 82 5  0 [  120]
+44 01 20 00 00 00 00 00 format 80 5  3 [  120.00]
+44 01 20 00 00 00 00 00 format 82 8  2 [     120.0]
+44 01 20 00 00 00 00 00 format 80 2  0 [%120]
+44 01 20 00 00 00 00 00 format C0 9  0 [      120]
+44 01 20 00 00 00 00 00 format A8 8  0 [****+120]
+44 01 20 00 00 00 00 00 format 0 0  0 [ 0120]
+CE 00 00 00 00 00 12 34 format 80 5  0 [-1234]
+CE 00 00 00 00 00 12 34 format 80 14  0 [         -1234]
+CE 00 00 00 00 00 12 34 format 82 5  0 [-1234]
+CE 00 00 00 00 00 12 34 format 80 5  3 [-1234.00]
+CE 00 00 00 00 00 12 34 format 82 8  2 [   -1234.0]
+CE 00 00 00 00 00 12 34 format 80 2  0 [%-1234]
+CE 00 00 00 00 00 12 34 format C0 9  0 [   -1,234]
+CE 00 00 00 00 00 12 34 format A8 8  0 [***-1234]
+CE 00 00 00 00 00 12 34 format 0 0  0 [-00000000001234]
+== $7810: the event ON names
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+KEY             place 0 number 10 HL + 0
+KEY and a space place 0 number 10 HL + 0
+STRIG           place 12 number 5 HL + 1
+SPRITE          place 11 number 1 HL + 0
+STOP            place 10 number 1 HL + 0
+INTERVAL=1      place 17 number 1 HL + 8
+INTERVAL=300    place 17 number 1 HL + 9
+KEY(1)          place 0 number 10 HL + 0
+A               no event, HL + 0
+ERROR           no event, HL + 0
+KEY GOTO        place 0 number 10 HL + 0
+1               no event, HL + 0
+INT(1)          no event, HL + 0
+STICK           no event, HL + 0
+PLAY            no event, HL + 0
+nothing         no event, HL + 0
+== drawing in SCREEN 2
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+$57F5: a dot: the statement's picture, AF 9480 BC 0064 DE 6432 HL 1234
+$57F5: a dot past the edge: the statement's picture
+$58FC: a line: the statement's picture, AF 0044 BC 000A DE 0014 HL 0078
+$58FC: a line past the edges: the statement's picture
+$5912: a box: the statement's picture, AF 0044 BC 000A DE 0014 HL 0078
+$58C1: a filled box: the statement's picture
+$58C1: one past the edges: the statement's picture
+$59E3: paint: the statement's picture
+$5B19: a circle: the statement's picture
+$5B19: one with a shape: the statement's picture
+== MSX2: drawing in SCREEN 5
+-- Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+$57F5: a dot: the statement's picture, AF 5044 BC 0064 DE 0032 HL 1234
+$57F5: a dot past the edge: the statement's picture
+$58FC: a line: the statement's picture, AF 7020 BC 000A DE 0014 HL 0078
+$58FC: a line past the edges: the statement's picture
+$5912: a box: the statement's picture, AF 7020 BC 000A DE 0014 HL 0078
+$59E3: paint: the statement's picture
+$5B19: a circle: the statement's picture
+$5B19: one with a shape: the statement's picture

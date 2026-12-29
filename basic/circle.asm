@@ -21,6 +21,7 @@ ex_circle:
                 rst     $08
                 db      ','
                 call    eval_int16_checked
+gr_c_radius:
                 res     7,d
                 ld      (GXPOS),de          ; r
                 push    hl

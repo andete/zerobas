@@ -183,6 +183,13 @@ inlin_put:
         ENDIF
         ENDIF
         ENDIF
+        IF MODEL_MSX = MODEL_MSXTR
+        IF NOT DEFINED KANJI_SCREEN
+; $26FA DECNRM, the math pack's: the number in DAC without zeros in front, rounded. Evidence: evidence/cartentry_probe.py.
+                ds      $26FA - $
+                jp      dad_norm
+        ENDIF
+        ENDIF
 ;--------------------------------
 ; $00AE PINLIN
 ; Function : Reads a line typed with the screen editor, from column 1
@@ -257,6 +264,16 @@ inlin_clreol_lp:
                 ld      (CSRY),hl
                 jr      inlin_clreol_lp
 
+        IF VDP != TMS99X8
+        IF MODEL_MSX != MODEL_MSXTR
+        IF NOT DEFINED KANJI_SCREEN
+; $26FA DECNRM, the math pack's: the number in DAC without zeros in front, rounded. Evidence: evidence/cartentry_probe.py.
+                ds      $26FA - $
+                jp      dad_norm
+        ENDIF
+        ENDIF
+        ENDIF
+
 ; CTRL+F: to the start of the next word, over the whole screen. Words are
 ; runs of letters and digits.
 inlin_wordr:
@@ -272,7 +289,7 @@ inlin_wordr_out:
                 jp      nc,inlin_cursor
                 call    inlin_next
                 jr      nz,inlin_wordr_out
-                jr      inlin_cursor
+                jp      inlin_cursor
 
 ; D = a line's first row -> CSRY, CSRX := where the line is read from:
 ; FSTPOS's column if input started on that row, else column 1.
@@ -310,39 +327,61 @@ inlin_prev_set:
                 jp      ms_dadd
         ENDIF
 
-; CTRL+N: to the cell after the logical line's last character.
-inlin_eol:
-                call    inlin_lastrow_cur   ; E := the line's last row (also in A)
-                call    inlin_firstrow  ; D := its first row
-                ld      l,d
-                ld      h,1
-                ld      (CSRY),hl
-                ld      b,h
-                ld      c,l             ; C, B: the row and column to go to
-inlin_eol_lp:
-                call    curs2hl
-                call    rdvrm
-                cp      ' '
-                jr      z,inlin_eol_next
-                ld      hl,(CSRY)       ; a character: the cell after it
+; The cursor to the next cell of the logical line that ends on row E.
+; Output : Z if it was on the line's last cell (and stays there)
+; Changes: AF, HL
+inlin_next:
+                ld      hl,(CSRY)
                 ld      a,(LINLEN)
                 cp      h
-                jr      nz,inlin_eol_col
-                ld      h,0             ; column 1 of the next row, but no
-                call    text_bottom     ; further than the bottom row
-                dec     a
-                cp      l
-                jr      c,inlin_eol_col
+                jr      nz,inlin_next_col
+                ld      a,l
+                cp      e
+                ret     z
+                ld      h,0
                 inc     l
-inlin_eol_col:
-                inc     h
-                ld      b,h
-                ld      c,l
-inlin_eol_next:
-                call    inlin_next
-                jr      nz,inlin_eol_lp
-                ld      (CSRY),bc
-                jr      inlin_cursor
+inlin_next_col:
+                inc     h               ; NZ
+                ld      (CSRY),hl
+                ret
+
+; A = a row (1-24) -> D = the first row of the logical line through it.
+; Changes: AF, C, HL
+inlin_firstrow:
+                ld      d,a
+                dec     a
+                ret     z
+                ld      c,a
+                call    inlin_linttb
+                ld      a,c
+                jr      z,inlin_firstrow ; the row above continues on this one
+                ret
+
+; C if the character at the cursor is not a letter or a digit.
+; Changes: AF, HL
+inlin_wordc:
+                call    curs2hl
+                call    rdvrm
+                cp      '0'
+                ret     c
+                cp      '9'+1
+                ccf
+                ret     nc              ; a digit
+                and     $DF             ; lower case to upper case
+                cp      'A'
+                ret     c
+                cp      'Z'+1
+                ccf
+                ret
+
+; CTRL+STOP or CTRL+C: an empty line in BUF, C set; the screen stays as
+; it is and the cursor goes to the row after the line, as with Enter.
+inlin_break:
+                call    inlin_lastrow_cur   ; E := the line's last row
+                xor     a
+                ld      (BUF),a
+                scf
+                jr      inlin_end
 
 ; CTRL+B: to the start of the previous word, over the whole screen.
 inlin_wordl:
@@ -361,6 +400,12 @@ inlin_wordl_in:
                 call    inlin_next      ; back onto the word's first letter
 inlin_cursor:
                 jp      inlin_esc
+
+        IF VDP = TMS99X8
+; $26FA DECNRM, the math pack's: the number in DAC without zeros in front, rounded. Evidence: evidence/cartentry_probe.py.
+                ds      $26FA - $
+                jp      dad_norm
+        ENDIF
 
 ; Enter: the logical line under the cursor, rows D to E, goes into BUF.
 inlin_enter:
@@ -413,14 +458,39 @@ inlin_end:
                 include "inlin_take.asm"
         ENDIF
 
-; CTRL+STOP or CTRL+C: an empty line in BUF, C set; the screen stays as
-; it is and the cursor goes to the row after the line, as with Enter.
-inlin_break:
-                call    inlin_lastrow_cur   ; E := the line's last row
-                xor     a
-                ld      (BUF),a
-                scf
-                jr      inlin_end
+; CTRL+N: to the cell after the logical line's last character.
+inlin_eol:
+                call    inlin_lastrow_cur   ; E := the line's last row (also in A)
+                call    inlin_firstrow  ; D := its first row
+                ld      l,d
+                ld      h,1
+                ld      (CSRY),hl
+                ld      b,h
+                ld      c,l             ; C, B: the row and column to go to
+inlin_eol_lp:
+                call    curs2hl
+                call    rdvrm
+                cp      ' '
+                jr      z,inlin_eol_next
+                ld      hl,(CSRY)       ; a character: the cell after it
+                ld      a,(LINLEN)
+                cp      h
+                jr      nz,inlin_eol_col
+                ld      h,0             ; column 1 of the next row, but no
+                call    text_bottom     ; further than the bottom row
+                dec     a
+                cp      l
+                jr      c,inlin_eol_col
+                inc     l
+inlin_eol_col:
+                inc     h
+                ld      b,h
+                ld      c,l
+inlin_eol_next:
+                call    inlin_next
+                jr      nz,inlin_eol_lp
+                ld      (CSRY),bc
+                jp      inlin_cursor
 
 ; The character A: over the one at the cursor, or inserted.
 inlin_type:
@@ -487,53 +557,6 @@ inlin_insert_lp:
                 pop     af
 inlin_out:
                 INLIN_OUT               ; the character, as typed
-                ret
-
-; The cursor to the next cell of the logical line that ends on row E.
-; Output : Z if it was on the line's last cell (and stays there)
-; Changes: AF, HL
-inlin_next:
-                ld      hl,(CSRY)
-                ld      a,(LINLEN)
-                cp      h
-                jr      nz,inlin_next_col
-                ld      a,l
-                cp      e
-                ret     z
-                ld      h,0
-                inc     l
-inlin_next_col:
-                inc     h               ; NZ
-                ld      (CSRY),hl
-                ret
-
-; A = a row (1-24) -> D = the first row of the logical line through it.
-; Changes: AF, C, HL
-inlin_firstrow:
-                ld      d,a
-                dec     a
-                ret     z
-                ld      c,a
-                call    inlin_linttb
-                ld      a,c
-                jr      z,inlin_firstrow ; the row above continues on this one
-                ret
-
-; C if the character at the cursor is not a letter or a digit.
-; Changes: AF, HL
-inlin_wordc:
-                call    curs2hl
-                call    rdvrm
-                cp      '0'
-                ret     c
-                cp      '9'+1
-                ccf
-                ret     nc              ; a digit
-                and     $DF             ; lower case to upper case
-                cp      'A'
-                ret     c
-                cp      'Z'+1
-                ccf
                 ret
 
 ; A = a row (1-24), or the cursor's row from inlin_lastrow_cur -> E = the

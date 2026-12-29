@@ -79,14 +79,15 @@ CASES = {
     "$7E6B: MAXFILES's layout, A = 0": CLEAR.replace("@CODE@", code(0x7E6B, RERUN)).replace("@BEFORE@", "POKE &HC8F1,0").replace("@AFTER@", "END"),
     "$7E6B: MAXFILES's layout, A = 3": CLEAR.replace("@CODE@", code(0x7E6B, RERUN)).replace("@BEFORE@", "POKE &HC8F1,3").replace("@AFTER@", "END"),
 }
+CASES = {name: p.replace("@WORD@", WORD).replace("@A@", 'LPRINT "A =";PEEK(&HC8E1):' if "$629A" in name else "") for name, p in CASES.items()}
 
 
-def ask(machines):
-    """{case: {machine: the printed lines}}"""
+def ask(machines, cases):
+    """{case: {machine: the printed lines}}; a case that begins with MSX1: or MSX2: is for that generation (and the later ones) only"""
     out = {}
-    for name, p in CASES.items():
-        p = p.replace("@WORD@", WORD).replace("@A@", 'LPRINT "A =";PEEK(&HC8E1):' if "$629A" in name else "")
-        out[name] = {m: a.printer or [f"nothing printed: {a.error} {' / '.join(a.screen)[-150:]}"] for m, a in basrun.run(p, machines, limit=60).items()}
+    for name, p in cases.items():
+        ms = [m for m in machines if name[:5] not in ("MSX1:", "MSX2:") or (name[:5] == "MSX1:") == m.startswith(("Philips_VG", "National", "zerobas_MSX1_"))]
+        out[name] = {m: a.printer or [f"nothing printed: {a.error} {' / '.join(a.screen)[-150:]}"] for m, a in basrun.run(p, ms, limit=300).items()} if ms else {}
     return out
 
 
@@ -97,12 +98,12 @@ def groups(answers):
     return g
 
 
-def main():
+def main(cases, OUT, title):
     a = sys.argv[1:]
     if a[:1] == ["--record"]:
         with open(OUT, "w") as f:
-            f.write("# command: python3 evidence/cartentry_probe.py --record\n")
-            for name, answers in ask(REFS).items():
+            f.write(f"# command: python3 evidence/{title} --record\n")
+            for name, answers in ask(REFS, cases).items():
                 for lines, ms in groups(answers).items():
                     f.write(f"== {name}\n-- {' '.join(ms)}\n" + "\n".join(lines) + "\n")
         print(open(OUT).read())
@@ -117,7 +118,7 @@ def main():
         elif key and x:
             want[key].append(x)
     bad = 0
-    for name, answers in ask([m for m in a if not m.startswith("-")] or OURS).items():
+    for name, answers in ask([m for m in a if not m.startswith("-")] or OURS, cases).items():
         for lines, ms in groups(answers).items():
             fits = [k[1] for k, v in want.items() if k[0] == name and v == [x for x in lines if x]]
             bad += not fits
@@ -127,4 +128,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(CASES, OUT, "cartentry_probe.py"))

@@ -184,13 +184,13 @@ brk_msg:        db      "Break",0
     IF $ > $1BBF
                 db      ISLAND_BEFORE_FONT_OVERRAN_1BBF__IT_WOULD_OVERWRITE_THE_FONT
     ENDIF
-CIRCLE_PART     defl    11
-                include "basic/circle.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    17
-                include "basic/mcl.asm"
+SCREEN_PART     defl    4
+                include "basic/screenmsx1.asm"
     ELSE
+MCL_PART        defl    2
+                include "basic/mcl.asm"
 MCL_PART        defl    5
                 include "basic/mcl.asm"
     ENDIF

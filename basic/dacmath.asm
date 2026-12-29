@@ -220,15 +220,6 @@ mem_swap:
                 djnz    mem_swap
                 ret
 
-; --- eight bytes from HL to ARG, to DAC, to DE. In page 0: a disk ROM adds and multiplies with itself in page 1. ---
-ld_arg:         ld      de,ARG
-                jr      cpy8
-ld_dac:         ld      de,DAC
-cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE past them, BC = 0
-                ld      bc,8
-                ldir
-                ret
-
 ; --- arg_shr: ARG's digits A places right (0..15), zeros in front; what passes the
 ; guard digits is dropped. Clobbers A, B, C, DE, HL. ------------------------------
 arg_shr:

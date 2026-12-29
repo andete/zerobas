@@ -100,6 +100,16 @@ PINS = [
     Pin(0x5F5D, 3, "call", "req_letter", "D-CARTCOLL a variable's place, not made: call req_letter ..."),
     Pin(0x629A, 3, "call", "hrunc", "D-CARTCOLL clear as RUN does: call hrunc ..."),
     Pin(0x7E6B, 3, "call", "maxf_set", "D-CARTCOLL MAXFILES's layout: call maxf_set ..."),
+    Pin(0x3425, 1, bytes.fromhex("AF"), None, "D-CARTCOLL a number's text: xor a, then $3426"),
+    Pin(0x3426, 3, "jp", "pufout", "D-CARTCOLL a number's text in a format: jp pufout"),
+    Pin(0x4D86, 1, bytes.fromhex("E9"), None, "D-CARTCOLL goes on at HL: jp (hl)"),
+    Pin(0x57F5, 4, bytes.fromhex("E5CD0E01"), None, "D-CARTCOLL PSET from BC, DE: push hl / call SCALXY ..."),
+    Pin(0x58C1, 2, bytes.fromhex("3E02"), None, "D-CARTCOLL a filled box: ld a,2 ..."),
+    Pin(0x58FC, 1, bytes.fromhex("AF"), None, "D-CARTCOLL a line: xor a ..."),
+    Pin(0x5912, 2, bytes.fromhex("3E01"), None, "D-CARTCOLL a box: ld a,1 ..."),
+    Pin(0x59E3, 3, bytes.fromhex("3AB2FC"), None, "D-CARTCOLL PAINT from BC, DE: ld a,(BRDATR) ..."),
+    Pin(0x5B19, 3, "jp", "gr_c_radius", "D-CARTCOLL CIRCLE from its radius on: jp gr_c_radius"),
+    Pin(0x7810, 3, bytes.fromhex("CDEAFD"), None, "D-CARTCOLL the event ON names: call H.ONGO ..."),
     # $475A: the published Illegal function call entry (every USRTAB vector at
     # power-on): ld a,5; the `jp raise_error` after it moves.
     Pin(0x475A, 3, "jp", "err_illegal", "Illegal function call: jp err_illegal"),

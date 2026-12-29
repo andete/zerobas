@@ -32,8 +32,7 @@ from __future__ import annotations
 # `ON GOTO`, and `ON GOTO` must never match an `ON ERROR GOTO` body. Each pattern
 # is the set of keywords that must all appear; longer sets are tried first.
 # Grounded in what this tree ships, not in the MSX manual: every one below has a
-# handler here (the ON-traps are ex_on_key / ex_on_interval / ex_on_strig /
-# tt_eos_common).
+# handler here (the ON-traps share ex_on, which finds the event with ms_ongotp).
 COMPOSITES: tuple[tuple[frozenset[str], str], ...] = tuple(
     (frozenset(ws.split()), name) for ws, name in (
         ("ON ERROR GOTO",   "ON ERROR GOTO"),
