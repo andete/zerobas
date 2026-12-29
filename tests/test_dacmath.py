@@ -258,7 +258,7 @@ def part(rom, what):
     if what == "times":
         pi, sq = num("31415926535897"), num("17320508075688")
         for op, name, a, b, top in (("fp_add", "same scale", pi, sq, 4000), ("fp_add", "5 places apart", pi, num("17320508075688", -4), 4500),
-                                    ("fp_sub", "same scale", pi, sq, 4000), ("fp_mul", "14 x 14 digits", pi, sq, 19000),
+                                    ("fp_sub", "same scale", pi, sq, 4000), ("fp_sub", "nothing left", pi, pi, 4000), ("fp_mul", "14 x 14 digits", pi, sq, 19000),
                                     ("fp_mul", "6 x 6 digits", num("123456"), num("678901"), 9700), ("fp_div", "14 / 14 digits", pi, sq, 58000),
                                     ("fp_cmp", "equal", pi, pi, 1000)):
             run(op, a, b, timed=True)

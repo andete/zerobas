@@ -133,9 +133,9 @@ SHOW = 'PRINT "[C";A;B;C;D;"]"'
 PLY = {
     # Right behind a frame: the next one takes voices 2 and 3 off, and the row must read before that on every machine.
     "short":  ["T=TIME", "IF TIME=T THEN 20", 'PLAY "C":A=PEEK(&HFB40):B=PEEK(&HFB3F):C=0:D=0', SHOW],
-    # MUSICF is not read behind the first PLAY here: whether a frame has passed by then differs from run to run, on the VG-8020 too.
+    # MUSICF is not read right behind a PLAY here, only after a short loop: whether a frame has passed by then differs from run to run, on the VG-8020 too.
     "behind": ['PLAY "T32L1C":A=PEEK(&HFB40):B=0:PLAY "D":C=PEEK(&HFB40):FORI=1TO100:NEXT:D=PEEK(&HFB3F)', SHOW],
-    "two_bh": ['PLAY "T32L1C":PLAY "D":PLAY "E":A=PEEK(&HFB40):B=PEEK(&HFB3F):C=0:D=0', SHOW],
+    "two_bh": ['PLAY "T32L1C":PLAY "D":PLAY "E":A=PEEK(&HFB40):FORI=1TO100:NEXT:B=PEEK(&HFB3F):C=0:D=0', SHOW],
     "long":   ['PLAY "T255L64CDEFGABCDEFGABCDEFGABCDEFGABCDEFGABCDEFGAB":A=PEEK(&HFB40):B=PEEK(&HFB3F):C=0:D=0', SHOW],
     "bc_put": ['PLAY "C":A=PEEK(&HF95F):B=PEEK(&HF965):C=PEEK(&HF959):D=0', SHOW],
     "after":  ['PLAY "C":T=TIME', "IF TIME-T<60 THEN 20", 'A=PEEK(&HFB40):B=PEEK(&HFB3F):C=0:D=0', SHOW],

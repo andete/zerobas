@@ -155,11 +155,11 @@ dad_nibble:
 
 ; --- dig_any: Z = the B bytes behind DAC's lead byte are 0.
 dig_any:
-                ld      hl,DAC+1
+                ld      hl,DAC
                 xor     a
 dga_lp:
+                inc     l                   ; before the `or`: it changes Z
                 or      (hl)
-                inc     l
                 djnz    dga_lp
                 ret
 
