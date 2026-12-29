@@ -211,7 +211,9 @@ stk_back:
 SCREEN_PART     defl    4
                 include "basic/screenmsx1.asm"
     ELSE
-MCL_PART        defl    31
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+MCL_PART        defl    36
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
@@ -280,7 +282,7 @@ gfx_mode_gate:
 MCL_PART        defl    8
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    8
+MCL_PART        defl    44
                 include "basic/mcl.asm"
     ENDIF
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.

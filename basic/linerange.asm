@@ -63,10 +63,10 @@ prn_yes:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    25
+MCL_PART        defl    22
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    22
+MCL_PART        defl    5
                 include "basic/mcl.asm"
     ENDIF
 ; --- DELETE: the last line has to be there, and not in front of the first one: else ERR 5.

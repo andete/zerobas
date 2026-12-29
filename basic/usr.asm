@@ -91,12 +91,12 @@ ex_out:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    53
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    50
+MCL_PART        defl    21
                 include "basic/mcl.asm"
-MCL_PART        defl    10
+MCL_PART        defl    16
                 include "basic/mcl.asm"
     ENDIF
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------

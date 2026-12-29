@@ -291,7 +291,7 @@ ex_strig_stmt:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    12
+MCL_PART        defl    15
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    30
@@ -446,8 +446,8 @@ ary_done:
 ; NMS 1200's among them. Body: ms_close_a (basic/pubent-getbyt.inc).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    3
-                include "basic/screenmsx1.asm"
+MCL_PART        defl    45
+                include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    34
                 include "basic/mcl.asm"
@@ -562,52 +562,18 @@ zf_int:                                     ; DAC := the integer DE; keeps A and
                 ld      (DAC+2),de
                 ret
 
-; --- ex_return: RETURN [<line>] -----------------------------------------------
-; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
-; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
-; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
-ex_return:
-                call    H_RETU
-                push    hl
-                ld      hl,(SAVSTK)
-                ld      de,FOR_FRAME
-ret_walk:
-                ld      a,(hl)
-                cp      FOR_TOKEN
-                jr      nz,ret_found
-                add     hl,de
-                jr      ret_walk
-ret_found:
-                ld      (SAVSTK),hl
-                sub     GOSUB_TOKEN
-                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
-                jp      nz,raise_error
-                pop     bc                  ; BC = RETURN's own text
-                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
-                inc     sp
-                pop     hl                  ; the trap's entry, or 0
-                ld      a,h
-                or      l
-                call    nz,trap_return_check
-                pop     de                  ; DE = the line
-                pop     hl                  ; where to go on
-                ld      (SAVSTK),sp
-                push    hl
-                ld      h,b
-                ld      l,c
-                dec     hl
-                rst     $10                 ; Z iff the statement ends here
-                jp      nz,ex_goto
-                ld      (CURLIN),de
-                pop     hl
-                jp      go_stmt
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    19
+MCL_PART        defl    44
+                include "basic/mcl.asm"
+MCL_PART        defl    29
+                include "basic/mcl.asm"
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    17
+MCL_PART        defl    1
+                include "basic/mcl.asm"
+MCL_PART        defl    12
                 include "basic/mcl.asm"
     ENDIF
 ; fn_dskf -- DSKF(d)'s evaluator side. in: DE = the drive. out: DE = the free clusters, FACTYP 2.
@@ -793,9 +759,10 @@ sub_first:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    9
+MCL_PART        defl    30
                 include "basic/mcl.asm"
-MCL_PART        defl    48
+    ELSE
+MCL_PART        defl    17
                 include "basic/mcl.asm"
     ENDIF
     IF DEFINED TURBOR_BASIC
@@ -844,10 +811,12 @@ bsv_name:                                   ; (from ex_bsave, basic/filestmt.asm
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    27
+MCL_PART        defl    2
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    2
+MCL_PART        defl    10
+                include "basic/mcl.asm"
+MCL_PART        defl    15
                 include "basic/mcl.asm"
     ENDIF
                 ds      $6EC6 - $, $00
@@ -872,7 +841,7 @@ CIRCLE_PART     defl    11
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    23
+MCL_PART        defl    14
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    14
@@ -893,7 +862,7 @@ tk_zeros:
 MCL_PART        defl    5
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    16
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ENDIF
                 ds      $6F1D - $, $00

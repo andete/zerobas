@@ -103,9 +103,7 @@ dfv_next:
 MCL_PART        defl    34
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    48
-                include "basic/mcl.asm"
-MCL_PART        defl    23
+MCL_PART        defl    45
                 include "basic/mcl.asm"
     ENDIF
 ; rnd_ext -- the file whose block is at HL is open for neither INPUT nor OUTPUT: Bad file mode for a disk's. A cartridge reads and

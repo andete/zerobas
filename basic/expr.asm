@@ -789,7 +789,7 @@ fn_chan:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    18
+MCL_PART        defl    13
                 include "basic/mcl.asm"
     ENDIF
 evfn_flt:
@@ -995,7 +995,10 @@ get_byte2:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    14
+MCL_PART        defl    18
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    39
                 include "basic/mcl.asm"
     ENDIF
 fn_lof:                                     ; LOF(n): length of open input file n

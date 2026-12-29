@@ -14,5 +14,8 @@
       🔧 The 43 call addresses in the BASIC ROM. Built: `$629A` (`CLEAR` as `RUN` does it), `$7E6B` (`MAXFILES`), `$5F5D` (find a variable),
       `$401B`; `PLAY` lets the interrupts on again. Our answers are those of six originals:
       [cartentry_probe.out](../../evidence/cartentry_probe.out). 28 of the 43 are now as the original, or both run on.
+      Of the 44, two stopped because of the start-up, repaired: one takes its entry in `SLTATR` from the stack when its INIT is called
+      ([initstack_probe.out](../../evidence/initstack_probe.out)), the other calls `$0040` for `DISSCR`. Three more ran with `$5F5D`; two wait
+      for `$7810` (which event a word names).
       Still to build for the other 15: `$0BF2` / `$0B98` (the cursor's place in video memory), `$4D86` (a number's text), the drawing
       addresses `$57F5` `$58FC` `$5912` `$58C1` `$59E3` `$5B19`, and text in `SCREEN 2` through `H.CHPU`.

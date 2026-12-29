@@ -164,10 +164,10 @@ dac_below:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    10
+MCL_PART        defl    16
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    21
+MCL_PART        defl    8
                 include "basic/mcl.asm"
     ENDIF
 ; brk_release -- return once Ctrl-STOP is up, the whole hold consumed: BREAKX marks the

@@ -19,14 +19,6 @@
 ; --- init: the BIOS's start-up comes here -----------------------------------
 init:
                 ei                          ; keyboard ISR must run for CHGET
-    IF DEFINED MSX2_BASIC
-                ; The sub-ROM has statements and a device too (cbios/src/basic_ramdisk.asm). Its entry is there before a
-                ; cartridge starts, as on the references. Evidence: evidence/ramdiskplace_probe.out.
-                ld      a,(EXBRSA)
-                ld      c,$60               ; DEVICE and STATEMENT
-                ld      h,0                 ; page 0
-                call    search_roms_init_variables
-    ENDIF
                 jr      init_go
                 ; $401B comes back at once with every register kept: a cartridge calls it from its INIT.
                 ; Evidence: evidence/cartentry_probe.out.
@@ -42,6 +34,15 @@ init:
                 ; Stack position as on the VG-8020 (measured there).
 init_go:
                 call    mem_boot
+    IF DEFINED MSX2_BASIC
+                ; The sub-ROM has statements and a device too (cbios/src/basic_ramdisk.asm). Its entry is there before a
+                ; cartridge starts, as on the references. Evidence: evidence/ramdiskplace_probe.out.
+                ld      a,(EXBRSA)
+                ld      h,0
+                call    search_roms_entry   ; page 1's
+                dec     hl                  ; page 0's
+                ld      (hl),$60            ; DEVICE and STATEMENT
+    ENDIF
                 call    clear_vars          ; deterministic variable table; writes a zero word below STKTOP
                 ld      sp,(SAVSTK)         ; under it, as on the references: a cartridge's INIT has SP = $F08E
                 ; C-BIOS has just cleared the work area and set the tape's timing, MAXFIL, LINL40 (37 columns, as the VG-8020),
@@ -99,10 +100,7 @@ init_usr:
                 ; Evidence: evidence/AE_fbkill_err.out.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    13
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    33
+MCL_PART        defl    23
                 include "basic/mcl.asm"
     ENDIF
                 ds      $406F - $, $00
@@ -331,10 +329,10 @@ is_direct:
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    6
+MCL_PART        defl    52
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    5
+MCL_PART        defl    7
                 include "basic/mcl.asm"
     ENDIF
                 ds      $4173 - $, $00
@@ -529,11 +527,11 @@ elt_str:
 ; program's end) set; every line's link is rebuilt.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    47
+MCL_PART        defl    1
                 include "basic/mcl.asm"
     ELSE
-SCREEN_PART     defl    6
-                include "basic/screenmsx1.asm"
+MCL_PART        defl    29
+                include "basic/mcl.asm"
     ENDIF
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253

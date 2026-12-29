@@ -357,7 +357,7 @@ tap_write:
 MCL_PART        defl    11
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    29
+MCL_PART        defl    47
                 include "basic/mcl.asm"
     ENDIF
                 ds      $7323 - $, $00
@@ -395,10 +395,10 @@ ptr_named:
                 include "basic/tapewbyte.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    30
+MCL_PART        defl    12
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    12
+MCL_PART        defl    6
                 include "basic/mcl.asm"
     ENDIF
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
@@ -420,10 +420,7 @@ binl_run:
                 jr      basicint_run
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    16
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    35
+MCL_PART        defl    10
                 include "basic/mcl.asm"
     ENDIF
                 ds      $73AC - $, $00

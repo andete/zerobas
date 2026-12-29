@@ -173,9 +173,7 @@ list_num:
 
 ; DRAW and PLAY's parts here
     IF DEFINED MSX2_BASIC
-MCL_PART        defl    9
-                include "basic/mcl.asm"
-MCL_PART        defl    52
+MCL_PART        defl    42
                 include "basic/mcl.asm"
 MCL_PART        defl    26
                 include "basic/mcl.asm"

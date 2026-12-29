@@ -473,14 +473,16 @@ flt_neg:
     IF NOT DEFINED MSX2_BASIC
 SCREEN_PART     defl    2
                 include "basic/screenmsx1.asm"
-MCL_PART        defl    52
+MCL_PART        defl    40
                 include "basic/mcl.asm"
-MCL_PART        defl    44
+MCL_PART        defl    49
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    24
+MCL_PART        defl    9
                 include "basic/mcl.asm"
-MCL_PART        defl    18
+MCL_PART        defl    52
+                include "basic/mcl.asm"
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
@@ -625,8 +627,8 @@ CIRCLE_PART     defl    3
                 include "basic/circle.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    5
-                include "basic/screenmsx1.asm"
+MCL_PART        defl    31
+                include "basic/mcl.asm"
     ENDIF
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
 RND_A:          db      $40,$21,$13,$24,$86,$54,$05,$19

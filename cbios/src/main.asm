@@ -144,6 +144,10 @@ romid:
                 ds      $0030 - $
                 jp      callf
 
+; INIFNK goes through here, so that the last byte of its jump at $003E is 0: a game calls $0040 for DISSCR.
+inifnk_low:
+                jp      inifnk
+
 ; $0038 KEYINT   Interrupt routines(RST38,VBlank,Timer...)
                 ds      $0038 - $
                 jp      keyint
@@ -154,7 +158,7 @@ romid:
 
 ; $003E INIFNK
                 ds      $003E - $
-                jp      inifnk
+                jp      inifnk_low
 
 ; $0041 DISSCR  Disable screen display
                 ds      $0041 - $
@@ -1181,11 +1185,13 @@ search_roms_lp:
                 or      (hl)
 search_roms_lp_sub:
                 ld      hl,$4000
+search_roms_page:
                 call    search_roms_check
-                call    z,search_roms_init
+                jr      z,search_roms_init
+search_roms_page_done:
+                bit     7,h
                 ld      hl,$8000
-                call    search_roms_check
-                call    z,search_roms_init
+                jr      z,search_roms_page
 search_roms_no:
                 bit     7,a
                 jr      z,search_roms_next_slot
@@ -1235,7 +1241,13 @@ search_roms_check:
                 ret
 
                 ; Initialize the ROM and set up the related system variables.
+; While its INIT runs, the stack holds, above the two words of CALSLT and its return address: the ROM's slot, the address of
+; the next word in its header, its entry in SLTATR and its slot's entry in EXPTBL. At least one game takes its place in SLTATR
+; from there, to give itself a CALL statement.
 search_roms_init:
+                push    hl
+                call    search_roms_entry
+                ex      (sp),hl         ; its entry in SLTATR stays on the stack
 
                 ; Read the initialization address and initialize the ROM.
                 inc     hl
@@ -1247,7 +1259,6 @@ search_roms_init:
                 ld      c,a
                 push    de
                 pop     ix
-                push    af              ; Keep the slot ID for after the call.
                 push    af
                 pop     iy
                 ; Some cartridges have buggy initialisation code.
@@ -1281,49 +1292,50 @@ search_roms_init_later:
                 djnz    search_roms_init_later
                 ld      a,c             ; A = the ROM's slot, too
                 push    hl
+                push    bc              ; B is 0 after the wait
                 call    calslt
                 di
+                pop     bc
+                ld      a,c
                 pop     hl
-                pop     af
 
                 ; Check if the addresses are valid.
 search_roms_init_statement:
-                ld      c,0
+                ld      c,4             ; STATEMENT, DEVICE and TEXT go to bits 5, 6 and 7
+search_roms_init_word:
                 call    search_roms_address
-                jr      z,search_roms_init_device
-                set     5,c
-search_roms_init_device:
-                call    search_roms_address
-                jr      z,search_roms_init_basic
-                set     6,c
-search_roms_init_basic:
-                call    search_roms_address
-                jr      z,search_roms_init_variables
-                set     7,c
+                jr      z,search_roms_init_none
+                scf
+search_roms_init_none:
+                rr      c
+                jr      nc,search_roms_init_word
 
                 ; Set up the related system variables.
 search_roms_init_variables:
+                ex      de,hl
+                pop     hl
+                ld      (hl),c
+                ex      de,hl
+                jp      search_roms_page_done
+
+                ; HL = the entry in SLTATR of page 2 of slot A if H is $80 or more, of page 1 otherwise. B = A, which is kept.
+search_roms_entry:
                 ld      b,a             ; A = x000sspp
-                and     $0C
-                ld      e,a
-                ld      a,b
                 rlca
                 rlca
                 rlca
                 rlca
                 and     $30
-                or      e               ; A = 00ppss00
-                ld      e,a
-                ld      a,h
-                rlca
-                rlca
-                and     $03
-                or      e               ; A = 00ppssPP
+                xor     b
+                and     $F3
+                xor     b               ; A = 00ppss00
+                inc     a
+                add     hl,hl           ; CF is set for page 2
+                adc     a,0             ; A = 00ppssPP
                 ld      hl,SLTATR
                 ld      d,0
                 ld      e,a
                 add     hl,de
-                ld      (hl),c
                 ld      a,b
                 ret
 

@@ -2399,8 +2399,8 @@ evidence/callsystem_swap.out	aa2385286106	evidence/callsystem_swap.py			inferred
 evidence/callsystem_swap.py	aa2385286106				n/a	
 evidence/callsystem_swap_zb.out	aa2385286106	evidence/callsystem_swap.py			inferred	name
 evidence/callsystem_warm.out	aa2385286106				unknown	
-evidence/cartentry_probe.out		evidence/cartentry_probe.py	--record		stated	file
-evidence/cartentry_probe.py					n/a	
+evidence/cartentry_probe.out	259c0b18b758	evidence/cartentry_probe.py	--record		stated	file
+evidence/cartentry_probe.py	259c0b18b758				n/a	
 evidence/cartstart_probe.out	5535268c004a	evidence/cartstart_probe.py			stated	file
 evidence/carve2_knife.out	97b3a7b1505c				unknown	
 evidence/carve2_knife_arrays.out	97b3a7b1505c				unknown	
@@ -3344,6 +3344,8 @@ evidence/imult_probe.py	96c752d24eab				n/a
 evidence/initio_cf.out	d5a7316d5008				unknown	
 evidence/initio_run4.out	d5a7316d5008	make initio-acceptance			inferred	cite:docs/TODO-done.md
 evidence/initslot_probe.py	6365bc1c840e				n/a	
+evidence/initstack_probe.out		evidence/initstack_probe.py	--record		stated	file
+evidence/initstack_probe.py					n/a	
 evidence/initstate.out	94144f8de335				unknown	
 evidence/inkeycmp_measure.bas	84084f595fb3				n/a	
 evidence/inkeycmp_measure.out	84084f595fb3				unknown	

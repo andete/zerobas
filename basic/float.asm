@@ -13,16 +13,12 @@
     IF NOT DEFINED MSX2_BASIC
 SCREEN_PART     defl    1
                 include "basic/screenmsx1.asm"
-MCL_PART        defl    51
-                include "basic/mcl.asm"
-MCL_PART        defl    40
+MCL_PART        defl    53
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    39
+MCL_PART        defl    2
                 include "basic/mcl.asm"
-MCL_PART        defl    20
-                include "basic/mcl.asm"
-MCL_PART        defl    47
+MCL_PART        defl    24
                 include "basic/mcl.asm"
     ENDIF
                 ds      $325C - $, $00
@@ -68,10 +64,10 @@ nf_sign:                                        ; A = '-', '+' if the format wan
 ; unconditional `ret`; the `ds` pads up to it.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    35
+MCL_PART        defl    17
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    37
+MCL_PART        defl    19
                 include "basic/mcl.asm"
     ENDIF
                 ds      $3297 - $, $00
