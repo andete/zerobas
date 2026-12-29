@@ -224,6 +224,7 @@ def machine(disk):
         mm.abort_call()
 
     trap_sector_io(m, read_sector, write_sector)
+    m.trap("fb_stmt_end", stmt_end)     # LOAD's end: BASIC runs `:CLEAR` or `:RUN`
     m.trap(0xEEEE, stmt_end)            # hook_frame's return word: BSAVE goes back to whoever called the statement
     m.trap("hk_err_exit", err_exit)
     m.poke(s["DISKSLOT_OK"], 1)
