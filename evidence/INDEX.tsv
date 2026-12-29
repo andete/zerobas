@@ -3788,8 +3788,8 @@ evidence/lowpoint_disk2.out	062d35f0884a				unknown
 evidence/lowpoint_dm.out	062d35f0884a				unknown	
 evidence/lpterrnl_gate.out	ff1fefdbc218	probes/basic/basic_probe_lpterrnl.py			inferred	cite:docs/TODO-done.md
 evidence/lpterrnl_run.out	ff1fefdbc218				unknown	
-evidence/lsetown_probe.out		evidence/lsetown_probe.py	--record		stated	file
-evidence/lsetown_probe.py					n/a	
+evidence/lsetown_probe.out	d0120ae721e5	evidence/lsetown_probe.py	--record		stated	file
+evidence/lsetown_probe.py	d0120ae721e5				n/a	
 evidence/lstout_1108.out	5b533e0bf652				unknown	
 evidence/m1on2-triage-disk.md	d6472ae1c8c8				n/a	
 evidence/m1on2-triage-gfx.md	d6472ae1c8c8				n/a	
