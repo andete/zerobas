@@ -1,0 +1,3 @@
+- [ ] **D-ROMAJIKEYS — SHIFT with the KANA key: Latin letters type kana (MSX2+ and turbo R)**
+      🎚️ TIER 4 — reason: a way of typing on the Japanese MSX2+ and turbo R only.
+      🤖 **AUTONOMOUS** — On the FS-A1WSX, FS-A1FX and FS-A1GT SHIFT and KANA puts the lamp on, leaves KANAST 0, and `A` then gives `$91`, あ ([kanakey_probe.out](../../evidence/kanakey_probe.out), last cases); once more switches it off. The CF-3300 has none of it. Our sub-ROM already turns Latin letters into kana for PUTCHR, and its KYKLOK knows bit 0 of MODE as this state. Left: does the key set that bit, and do the letters go through the same rules? Then the two `LATER`/`LEFT_OUT` lines in kanakey_probe.py and keystates_probe.py can go.

@@ -70,202 +70,152 @@ gfx_bitmap_sub:
                 jp      exc_sub
     ENDIF
 
-; --- dispatch_line: decide what to do with the freshly read LINEBUF ----------
-; Called by the REPL after read_line. Leading digit -> store/replace/delete a
-; numbered line; anything else -> direct execution.
-; Tail-calls into a handler that returns to the REPL.
-dispatch_line:
-                ld      hl,LINEBUF
-                call    skipsp_test
-                ret     z                   ; blank line -> nothing to do, no prompt
-                cp      '0'
-                jr      c,dl_cmd
-                cp      '9'+1
-                jr      c,dl_store          ; leading digit -> numbered line
-dl_cmd:
-                ; direct mode: crunch the whole line and execute it now, RUN and NEW as any other
-                ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
-                ; through the run loop, so GOTO, RETURN and NEXT work from it.
-                call    dl_crunch           ; an error here ends the line before it starts
-                xor     a
-                ld      (AUTFLG),a          ; a command ends an AUTO, one that is refused does not
-                ld      hl,KBFMIN           ; the `:` before the line
-                push    hl
-                call    H_DIRD              ; a typed line is about to run
-                call    isflio              ; (no file is in use here)
-                pop     hl
-                ld      sp,(SAVSTK)         ; takes back room a CLEAR gave; unwinds to the REPL at end of line
-                jp      es_typed
-dl_store:
-                call    parse_lineno        ; HL -> first digit; BC = number, HL at the
-                                            ; body (parse_lineno eats the one separator
-                                            ; blank itself, so no skip_spaces here)
-                ; A typed line number past 65529 is refused (as both references): `Syntax error`,
-                ; nothing stored, ERR reads 2. parse_lineno stops in front of the digit that would
-                ; pass it, so a digit is left at HL then and only then.
+; --- str_gc: FRETOP as high as it can be. Clobbers everything but IY. Runs with interrupts on, in page 0.
+; BC = the lowest string that has been moved, where it was; DE = the highest one found below that, IX = its descriptor's end.
+str_gc:
+                ld      hl,(MEMSIZ)
+                ld      (FRETOP),hl
+                inc     hl
+sgc_next:
+                ld      b,h
+                ld      c,l
+                ld      hl,(TEMPPT)
+                ld      (ARYTA2),hl
+                ld      hl,TEMPPOOL
+                ld      de,(STKTOP)
+                call    sgc_run
+                ld      hl,(ARYTAB)
+                ld      (ARYTA2),hl
+                ld      hl,(VARTAB)
+                call    sgc_vars
+                ; the arguments of the FN calls that run
+                ld      hl,PRMSTK
+sgc_fn:                                     ; HL = a call's block: [the next one:2][its length:2][the formals]
+                ld      (TEMP9),hl
+                inc     hl
+                inc     hl
                 ld      a,(hl)
-                sub     '0'
-                cp      10
-                jr      nc,dl_lnok
-                call    curlin_direct
-                jp      err_syntax
-dl_file:                                    ; a line of a text file, HL on its number: what is left
-                call    parse_lineno        ; of a number past 65529 begins the body
-dl_lnok:
-                push    de                  ; [the line's number]
+                inc     hl
+                inc     hl
                 push    hl
-                call    curlin_direct       ; an error in storing the line is a typed line's
+                add     a,l
+                ld      l,a
+                jr      nc,sgc_fnend
+                inc     h
+sgc_fnend:
+                ld      (ARYTA2),hl
                 pop     hl
-                call    tokenise            ; the rest of the line; DE = its last zero
-                pop     bc
+                call    sgc_vars
+                ld      hl,(TEMP9)
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                or      h
+                jr      nz,sgc_fn
+                ld      hl,(ARYTAB)
+sgc_array:
                 push    de
-                ld      hl,KBFMIN
-                call    H_DIRD              ; the line is crunched, as for one that runs
-                ; AUTLIN is the number of the next line, with or without an AUTO, as on the references. An AUTO
-                ; ends where there is none, past LINENO_CEIL, and does not store a line without text.
-                ; Evidence: evidence/autocells_probe.out.
-                ld      hl,(AUTINC)
-                add     hl,bc
-                jr      c,dl_last
-                ld      (AUTLIN),hl
-                ld      de,-(LINENO_CEIL+1)
-                add     hl,de               ; CF set = past it
-dl_last:
-                ld      hl,AUTFLG
+                ld      de,(STREND)
+                rst     $20
+                jr      nc,sgc_move
                 ld      a,(hl)
-                jr      nc,dl_next
-                ld      (hl),0
-dl_next:
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                push    hl
+                add     hl,de
+                ld      (ARYTA2),hl          ; the next array
+                pop     hl
+                ld      e,(hl)              ; the number of dimensions, 2 bytes each
+                ld      d,0
+                inc     hl
+                add     hl,de
+                add     hl,de
                 pop     de
-                or      a
-                jr      z,dl_put            ; no AUTO: a number alone deletes the line
-                ld      a,(TOKBUF)
-                or      a
-                ret     z
-dl_put:
-                jp      store_line          ; (basic/linestore.asm)
-
-; A field takes the next value. [the format][state][cursor][2 words]
-pu_field:
-                pop     af
-                pop     af
-                pop     hl
+                cp      3
+                call    z,sgc_run
+                ld      hl,(ARYTA2)
+                jr      sgc_array
+sgc_move:
+                pop     de
+                ld      hl,(STKTOP)
+                rst     $20
+                ret     z                   ; none was found: done
+                push    de                  ; [the string]
+                ld      c,(ix-2)
+                ld      b,0
+                ex      de,hl
+                add     hl,bc
                 dec     hl
-                rst     $10                 ; Z: the statement ends here
-                jr      z,pu_last
-                ld      a,d
-                or      a
-                jr      z,pu_narrow             ; a string field: any width
-                ld      a,e
-                add     a,c
-                cp      25
-                jp      nc,err_illegal
-pu_narrow:
-                pop     af
+                ld      de,(FRETOP)
+                lddr
+                ld      (FRETOP),de
+                inc     de
+                ld      (ix-1),e
+                ld      (ix+0),d
+                pop     hl
+                jp      sgc_next
+
+; =============================================================================
+; + - * / ^ and the comparisons
+; =============================================================================
+; --- op_int: HL = the left operand, DE = the right one, both integers; FACTYP 2. C = the operator's id (3..7 + - * / ^,
+; or $10 | the relation bits asked for). Out: the result in DE under FACTYP 2, or in DAC under 4 or 8.
+; Clobbers A, B, C, DE, HL.
+; Evidence: evidence/loopprof_host.out, evidence/loopprof_host.py@75c35e018.
+op_int:
                 ld      a,c
-                ld      c,d
-                ld      d,e
-                ld      e,a
-                push    bc                      ; [the format][what is left, num_fmt's format]
-                push    de
-                call    eval_any                ; (an integer is in DE)
-                pop     bc                      ; the columns and the places
-                ex      (sp),hl
-                push    hl                      ; [the format][cursor][what is left, num_fmt's format]
-                ld      a,l
-                or      a
-                jr      z,pu_strval
-                call    num_fmt
-                call    print_string
-                jr      pu_sep
-pu_strval:
-                call    str_only
-                ld      e,b
-                ld      hl,(STRPTR)
-                ld      b,(hl)
-                call    pu_deref_body
-                ld      a,e
-                or      a
-                jr      nz,pu_strlp
-                ld      e,b
-                or      b
-                jr      z,pu_strend
-pu_strlp:                                       ; E columns, B characters
-                ld      a,b
-                or      a
-                ld      a,' '
-                jr      z,pu_strput
-                ld      a,(hl)
-                inc     hl
-                dec     b
-pu_strput:
-                rst     $18
-                dec     e
-                jr      nz,pu_strlp
-pu_strend:
-                call    str_release_top
-pu_sep:
-                pop     bc
-                pop     hl
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                ld      c,1
-                jr      z,pu_state
-                inc     c
-                cp      ';'
-                jr      z,pu_sepok
-                cp      ','
-                jp      nz,err_syntax
-pu_sepok:
-                inc     hl
-pu_state:
-                ld      a,c
-                push    af
-                push    hl                      ; [the format][state][cursor]
-                ld      a,b
-                or      a
-                jp      nz,pu_resume
-pu_end:                                         ; the format's end
-                pop     hl
-                pop     af
-                or      a
-                jp      z,err_illegal
-                push    af
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                jp      nz,pu_again
-pu_last:                                        ; no value left: [the format][state]
-                pop     af
-                or      a
-                jp      z,req_operand           ; there was none at all
-                dec     a
-                call    z,print_crlf
-                ex      (sp),hl
-                call    str_drop                ; the format's temporary goes
-                pop     hl
-                jp      exp_done
-
-; Z: the statement ends at HL.
-
-pu_next:
-                inc     hl
-                dec     b
-; A = the character at HL, 0 when the format is at its end (B = 0).
-pu_char:
-                ld      a,b
-                or      a
-                ret     z
-                ld      a,(hl)
+                sub     PLUS_TOKEN-GT_TOKEN
+                jr      nz,opi_sub
+                adc     hl,de               ; CF = 0
+                jp      pe,opi_undo
+opi_ok:
+                ex      de,hl
                 ret
+opi_undo:                                   ; past the integers: HL = the left operand again
+                or      a
+                sbc     hl,de
+                jp      opi_dbl
+opi_sub:
+                dec     a
+                jr      nz,opi_mul
+                sbc     hl,de               ; CF = 0
+                jp      po,opi_ok
+                ; -32768 on the right: the reference's result wraps (`0-cint(-32768)` is -32768,
+                ; `32767-cint(-32768)` is -1), and is a double. With `+` it does not wrap.
+                ; Evidence: docs/fixpoint8000-msx1-sweep.md §5.4.
+                ld      a,d
+                xor     $80
+                or      e
+                ex      de,hl
+                jp      z,fac_to_dbl
+                ex      de,hl
+                add     hl,de               ; the left operand again
+                jp      opi_dbl
+opi_mul:
+                dec     a
+                jp      z,opi_times         ; (page 0, for IMULT)
+                bit     4,c
+                jp      z,opi_dbl           ; `/` and `^` work on doubles
+                jp      cmp16_bits
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    53
-                include "basic/mcl.asm"
-MCL_PART        defl    52
+CIRCLE_PART     defl    4
+                include "basic/circle.asm"
+MCL_PART        defl    6
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    5
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
+MCL_PART        defl    7
+                include "basic/mcl.asm"
+MCL_PART        defl    45
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
@@ -301,37 +251,33 @@ paint_border:
 ; err_illegal is an alias of interp.asm's err_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
-; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT:, LPT: or CAS:. All
-; registers are kept.
-blk_ext:
-                push    bc
-                ld      b,a
-                call    blk_dev
-                jr      c,bex_yes
-                cp      (16 + 1) * 4 + 4    ; page 1 of slot 1
-                ccf
-bex_yes:
-                ld      a,b
-                pop     bc
-                ret
-
-; --- BEEP: the BIOS's BEEP, which stops the music and resets the PSG and PLAY's settings (GICINI), as on the
-; references. On MSX2 it sounds what SET BEEP chose.
-; Evidence: evidence/soundreset_probe.out.
-ex_beep:
+; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
+inp_console:
                 push    hl
-                call    BEEP
+                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
                 pop     hl
-                ret
+                call    inp_prompt
+                push    hl
+                call    inp_question
+                ex      de,hl               ; DE = the comma in front of the line
+                pop     hl
+                jr      z,inp_blank
+                xor     a
+                jp      rdi_start
+; inp_more -- the typed line is used up (data_item): `?? ` and another one.
+inp_more:
+                ld      a,'?'
+                rst     $18
+                call    inp_question
+                jp      nz,di_item
+                pop     hl                  ; data_item's return
+                pop     hl                  ; the target
+                pop     hl                  ; the text cursor
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    31
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    14
-                include "basic/mcl.asm"
-    ENDIF
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
                 ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.

@@ -22,9 +22,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/open/D-CLEARHIGH.md) <!-- item:open/D-CLEARHIGH -->
 - [ ] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/open/D-COLLAGAIN.md) <!-- item:open/D-COLLAGAIN -->
 
-### TIER 2 (4)
+### TIER 2 (3)
 
-- [ ] **D-KANAKEYS — GRAPH and KANA type nothing of their own on a Japanese keyboard** -> [D-KANAKEYS](todo/open/D-KANAKEYS.md) <!-- item:open/D-KANAKEYS -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-STMTCALL — Disk statements called by machine code do not all come back** -> [D-STMTCALL](todo/open/D-STMTCALL.md) <!-- item:open/D-STMTCALL -->
@@ -38,8 +37,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-NEWSTTCALL — `$4601` called on a text in RAM: does it come back** -> [D-NEWSTTCALL](todo/open/D-NEWSTTCALL.md) <!-- item:open/D-NEWSTTCALL -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (5)
+### TIER 4 (6)
 
+- [ ] **D-ROMAJIKEYS — SHIFT with the KANA key: Latin letters type kana (MSX2+ and turbo R)** -> [D-ROMAJIKEYS](todo/open/D-ROMAJIKEYS.md) <!-- item:open/D-ROMAJIKEYS -->
 - [ ] **D-KWPROVEN — Which words change the same RAM cells as the original: measure again** -> [D-KWPROVEN](todo/open/D-KWPROVEN.md) <!-- item:open/D-KWPROVEN -->
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
@@ -130,8 +130,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (436)
+## Done (437)
 
+- [x] **D-KANAKEYS — GRAPH and KANA type nothing of their own on a Japanese keyboard** -> [D-KANAKEYS](todo/done/D-KANAKEYS.md) <!-- item:done/D-KANAKEYS -->
 - [x] **D-GRAPHCODE — GRAPH, CODE and the accent key type nothing of their own** -> [D-GRAPHCODE](todo/done/D-GRAPHCODE.md) <!-- item:done/D-GRAPHCODE -->
 - [x] **D-CARTMUSIC — A cartridge whose music routine goes wrong** -> [D-CARTMUSIC](todo/done/D-CARTMUSIC.md) <!-- item:done/D-CARTMUSIC -->
 - [x] **D-CARTSCREEN2 — A cartridge leaves its `SCREEN 2` picture after 18 seconds** -> [D-CARTSCREEN2](todo/done/D-CARTSCREEN2.md) <!-- item:done/D-CARTSCREEN2 -->

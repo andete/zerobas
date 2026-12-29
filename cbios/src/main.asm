@@ -1068,6 +1068,14 @@ chkram_done:
                 ei
 
                 call    initio
+        IF LOCALE_KBD = LOCAL_KBD_JP
+                ld      a,$0E           ; the sound chip's bit 6: the order of the kana keys
+                di
+                call    rdpsg
+                ei
+                and     $40
+                ld      (KANAMD),a
+        ENDIF
                 call    inifnk
         IF VDP != TMS99X8
                 ld      a,LOCALE_CHSET  ; for the clock's defaults
@@ -2735,11 +2743,14 @@ KEY_REPEAT:     equ     1
         IF LOCALE_KBD = LOCAL_KBD_US OR LOCALE_KBD = LOCAL_KBD_UK
 SCODE_LETTERS:  equ     22
 KEY_ACCENTS:    equ     1
+KEY_KANA:       equ     0
         ELSE
 KEY_ACCENTS:    equ     0
         IF LOCALE_KBD = LOCAL_KBD_JP
+KEY_KANA:       equ     1
 SCODE_LETTERS:  equ     22
         ELSE
+KEY_KANA:       equ     0
 SCODE_LETTERS:  equ     48              ; their tables have all 48 keys
         ENDIF
         ENDIF
@@ -3065,6 +3076,21 @@ kb_intflg:
 kb_row6:
                 cp      51 - 58         ; CAPS; the others here only change what a key types
                 call    z,caps_toggle
+        IF KEY_KANA
+                ; KANA: the lock KANAST, $FF or 0, and its lamp, on when bit 7 of R15 is 0.
+                ld      a,e
+                cp      52
+                jr      nz,kb_done
+                ld      hl,KANAST
+                ld      a,(hl)
+                cpl
+                ld      (hl),a
+                cpl
+                and     $80
+                ld      e,a
+                ld      d,$7F
+                call    trg_read
+        ENDIF
                 jr      kb_done
 
 ; Rows 0-5: E = the key's number.
@@ -3120,7 +3146,69 @@ kb_symbol:
                 call    key_put_into_buf
                 pop     af
                 add     a,$40
-        ELSE
+        ENDIF
+        IF KEY_KANA
+                ; CTRL goes before GRAPH, GRAPH before KANA.
+                bit     1,b
+                jr      z,kb_plain
+                bit     2,b
+                jr      nz,kb_kana
+                ld      hl,scode_tbl_graph
+                add     hl,de
+                ld      a,(hl)
+                cp      $20
+                jr      nc,kb_put
+                and     a
+                jr      z,kb_done
+kb_symbol:
+                ; $01-$1F are typed as $01 and the character + $40.
+                push    af
+                ld      a,1
+                call    key_put_into_buf
+                pop     af
+                add     a,$40
+                jr      kb_put
+
+kb_kana:
+                ld      a,(KANAST)
+                and     a
+                jr      z,kb_plain
+                ld      hl,scode_tbl_kana
+                ld      a,(KANAMD)
+                and     a
+                jr      z,kb_kana_get
+                ld      hl,scode_tbl_kana_jis
+kb_kana_get:
+                push    hl
+                add     hl,de
+                ld      a,(hl)
+                pop     hl
+                bit     0,b
+                jr      nz,kb_kana_caps
+                ; SHIFT: the small letters and the marks.
+                ld      e,48
+                add     hl,de
+                ld      bc,15
+                cpir
+                jr      nz,kb_kana_caps
+                ld      c,14
+                add     hl,bc
+                ld      a,(hl)
+kb_kana_caps:
+                ; CAPS LOCK: katakana, 32 codes from the hiragana $80-$9F and $E0-$FF.
+                ld      e,a
+                ld      a,(CAPST)
+                and     a
+                ld      a,e
+                jr      z,kb_put
+                add     a,a
+                xor     e
+                and     $40             ; bits 5 and 6 differ: a mark
+                ld      a,e
+                jr      nz,kb_put
+                xor     $20
+        ENDIF
+        IF KEY_ACCENTS + KEY_KANA = 0
                 jr      kb_plain
         ENDIF
 kb_put:
@@ -3424,6 +3512,9 @@ pad_font:
         IF VDP != TMS99X8
                 include "scancodes_signs.asm"
                 include "scancodes.asm"
+        IF KEY_KANA
+                include "scancodes_graph_jp.asm"
+        ENDIF
         IF MODEL_MSX = MODEL_MSXTR
 SLOT_PLACE:     equ     $2446
         ELSE
@@ -3448,6 +3539,12 @@ LOGO_NO_RAM:    equ     $BF00           ; logo_no_ram in the logo ROM (logo.asm)
         ENDIF
         IF KEY_ACCENTS
                 include "scancodes_graph.asm"
+        ENDIF
+        IF KEY_KANA
+                include "scancodes_kana.asm"
+        IF VDP = TMS99X8
+                include "scancodes_graph_jp.asm"
+        ENDIF
         ENDIF
 
 ; BASIC has the rest of the ROM, up to $7FFF, and pieces in the padding above.
