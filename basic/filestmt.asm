@@ -9,219 +9,73 @@
 ; CLEAN-ROOM: own code. The hooks, their registers and their order were measured on the VG-8020 and the NMS 8250
 ; (evidence/fileflow_probe.py and .out).
 
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
-                inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
-                push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
+; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
+; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
+ext_fn:
+                push    af
+                ld      a,e
+                call    ms_blk
+                call    blk_ext
+                jr      c,exf_go
                 pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
+                ret
+exf_go:
+                pop     af
+                pop     af                  ; the caller
+                ld      (DAC+2),de
+                call    set_factyp2
+                ld      a,18
+                sub     c                   ; 14, 12, 10
+                call    ext_call
+                jp      usr_value           ; the value in DAC, by VALTYP
 
-; --- relop_bit: A = token -> CF set & B = relation bit, else CF clear -------
-; '<' -> 1 (less), '=' -> 2 (equal), '>' -> 4 (greater). --- relop_id: A = the token - GT_TOKEN, one of the three.
-relop_bit:
-                sub     GT_TOKEN
-                cp      3
-                ret     nc
-relop_id:
-                ld      b,a
-                inc     b
-                ld      a,8
-rb_down:
-                rrca
-                djnz    rb_down
-                ld      b,a
+for_type:                                   ; A = the loop variable's type, from its entry
+                ld      hl,(TEMP)
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      a,(hl)
+                ret
+
+; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
+inp_end:
+                call    isflio              ; its hook once more, as on the references
+                push    hl
+                ld      a,(de)
+                or      a
+                ld      hl,msg_extra        ; `?Extra ignored`
+                call    nz,print_string
+                pop     hl
+                jp      H_FINP
+
+; prg_next: a comma, then as prg_num.
+prg_next:
+                cp      ','
+                ret     nz
+                rst     $10
+; prg_num: A = the character at HL. A line number, or `.` for the last line listed, stored or refused: CF set, DE = it, HL and A
+; behind it. Else CF clear and nothing changed.
+prg_num:
+                cp      '.'
+                jr      nz,prn_token
+                ld      de,(DOT)
+                jr      prn_yes
+prn_token:
+                cp      LINENO_TOKEN
+                jr      z,prn_num
+                or      a
+                ret
+prn_num:
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+prn_yes:
+                rst     $10
                 scf
                 ret
 
-; --- cmp16_bits: signed compare HL(lhs) vs DE(rhs) -> A = 1/2/4 -------------
-; 1 = lhs<rhs, 2 = equal, 4 = lhs>rhs. Clobbers A, HL, flags (DE preserved).
-;
-; Lives in basic/float-arith.asm (page-0 low region), so the page-0 float core can reach it
-; while main-ROM page 1 is switched out; callers here resolve to it by label.
-
-; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
-; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
-; Evidence: tools/pin_plan.py.
-eval_addr:
-                call    eval_any            ; a string is refused after H.FRQI, as on the references
-                push    hl
-                call    fac_to_int_addr
-                pop     hl
-                ret
-
-; --- ex_next: NEXT [<variable>[,<variable>]...] ----------------------------------
-; A loop is found by the address of its variable, so an array element matches none, though
-; its subscript is worked out: `NEXT A(99)` is Subscript out of range. A variable that does
-; not exist is made, as any other target. The search goes up from SAVSTK, the newest frame,
-; as long as the frames are FORs: the innermost GOSUB ends it. The loops inside the one found are closed; if none is, all stay.
-; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
-ex_next:
-                jr      nz,nx_item
-                call    nx_first            ; no variable: the newest loop
-                jr      nx_have
-nx_comma:
-                dec     hl
-                rst     $10
-                ld      de,0                ; `NEXT B,`: matches none
-                jr      z,nx_find
-nx_item:
-                call    ptr_named           ; DE = the variable's value
-nx_find:                                    ; DE = the variable's value, HL = the cursor
-                call    nx_first
-nx_scan:
-                push    hl
-                call    pu_deref_body       ; the address of its variable's value
-                rst     $20
-                pop     hl
-                jr      z,nx_found
-                ld      bc,FOR_FRAME
-                add     hl,bc
-                call    nx_more
-                jr      nx_scan
-
-; nx_first: the cursor HL waits in TEMP, as on the references; HL = the newest frame, checked as nx_more does. Keeps BC, DE.
-; nx_more: back if a FOR frame is at HL, else NEXT without FOR. Keeps BC, DE, HL.
-nx_first:
-                ld      (TEMP),hl
-                ld      hl,(SAVSTK)
-nx_more:
-                ld      a,(hl)
-                cp      FOR_TOKEN
-                ret     z
-                ld      a,1
-                jp      raise_error
-
-; HL = the frame. Its fields are read in their order.
-nx_found:
-                ld      (SAVSTK),hl
-nx_have:
-                ld      (hl),0              ; while the variable is counted on, the frame is no loop: after an Overflow the originals find
-                inc     hl                  ; neither it nor what is under it, though it keeps its space
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the variable's value
-                inc     hl
-                ld      b,(hl)              ; B = what ends the loop
-                inc     hl
-                ld      a,(hl)              ; A = the type
-                inc     hl
-                push    bc                  ; [what ends it]
-                cp      2
-                jr      nz,nx_real
-                ld      bc,FOR_INT
-                add     hl,bc
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the step
-                inc     hl
-                push    hl                  ; [the limit]
-                ex      de,hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ex      de,hl
-                or      a
-                adc     hl,bc
-                jp      pe,err_overflow     ; past the integers: nothing is stored
-                ex      de,hl
-                ld      (hl),d
-                dec     hl
-                ld      (hl),e
-                pop     hl
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the limit
-                inc     hl
-                push    hl                  ; [the line]
-                ex      de,hl
-                ld      d,b
-                ld      e,c
-                call    cmp16_bits
-                jr      nx_test
-nx_real:
-                push    af
-                push    de
-                call    ld_arg              ; ARG := the step
-                pop     de
-                pop     af
-                push    hl                  ; [the limit]
-                push    af
-                push    de
-                ex      de,hl
-                ld      bc,DAC
-                call    opd_dbl             ; DAC := the variable
-                call    fp_add
-                pop     de
-                pop     af
-                push    af
-                push    de
-                cp      8
-                jr      z,nx_put
-                ld      hl,DAC              ; a single: the digits past the sixth are cut off, not rounded, as on the originals
-                call    dbl_tail
-nx_put:
-                pop     de
-                pop     bc
-                ld      c,b                 ; 4 or 8, its size too
-                ld      b,0
-                ld      hl,DAC
-                ldir
-                pop     hl
-                call    ld_arg              ; ARG := the limit
-                push    hl                  ; [the line]
-                call    fp_cmp
-nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, > the limit
-                pop     hl
-                pop     bc
-                cp      b
-                jr      z,nx_end
-                ex      de,hl
-                ld      hl,(SAVSTK)
-                ld      (hl),FOR_TOKEN
-                ex      de,hl
-                ld      e,(hl)              ; on with the body
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      (CURLIN),de
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                jp      go_stmt
-nx_end:
-                ld      de,4                ; the loop is over: its frame goes
-                add     hl,de
-                ld      (SAVSTK),hl
-                ld      hl,(TEMP)
-                call    skip_comma
-                jp      z,nx_comma
-                jp      go_stmt
-
-; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
-ex_interval:                                    ; A = (HL)
-                call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
-                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
-                jp      trap_state_done     ; set_state, then the rest of the line
-
+                include "basic/numwrite.asm"
 ; A field takes the next value. [the format][state][cursor][2 words]
 pu_field:
                 pop     af
@@ -335,16 +189,28 @@ pu_char:
                 ld      a,(hl)
                 ret
 
+; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
+; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
+; Evidence: evidence/cstables.out.
+cas_sel:
+                push    hl
+                ld      hl,CS240_LOW
+                or      a
+                jr      nz,css_cp
+                ld      hl,CS120_LOW
+css_cp:
+                ld      de,ACT_LOW
+                ld      bc,5
+                ldir
+                pop     hl
+                ret
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    3
-                include "basic/circle.asm"
-MCL_PART        defl    23
+MCL_PART        defl    36
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-MCL_PART        defl    10
+MCL_PART        defl    17
                 include "basic/mcl.asm"
     ENDIF
 opn_app:        db      "APP",END_TOKEN,0

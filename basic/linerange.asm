@@ -34,45 +34,21 @@ stmt_must_end:                              ; HL is where the last value ended: 
                 rst     $10
                 ret     z
                 jp      err_syntax
-; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
-; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
-; are Syntax errors (measured) because the cursor is left on the argument and
-; exec_stmt's no-entry path rejects it.
-ex_tron:
-                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
-                jr      tr_set
-ex_troff:
-                xor     a
-tr_set:
-                ld      (TRACEFLAG),a
-                ret
-
-; --- ptr_get: the variable or array element named at HL, made if it does not exist ---
-; in:  HL = the name's first letter.
-; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
-; Clobbers BC, IX.
-ptr_get:
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type; Z: `(` follows
-                jr      z,ptg_ary
-ptg_scalar:                                 ; FOR's, which takes no element: BC, (FACTYP) as var_name_key leaves them
-                push    hl
-                call    var_alloc_or_find
-                ex      de,hl
-                pop     hl
-                jr      ptg_type
-ptg_ary:
-                call    ary_op0_vt          ; makes the array on its first use
-ptg_type:
-                ld      a,(FACTYP)
-                ret
+; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
+; Evidence: evidence/hooksweep.out.
+fn_chan:
+                add     a,a                 ; an extension finds twice the function's row, as on the references
+                call    H_SAVD
+                call    get_byte2
+                jp      fch_check           ; 5 / 59 / 52
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    3
-                include "basic/screenmsx1.asm"
+CIRCLE_PART     defl    11
+                include "basic/circle.asm"
     ELSE
-MCL_PART        defl    7
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    11
+                include "basic/circle.asm"
     ENDIF
 ; --- DELETE: the last line has to be there, and not in front of the first one: else ERR 5.
 ex_delete:

@@ -170,40 +170,34 @@ ms_todbl:
 __MEAS_LOW_END:
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    22
+MCL_PART        defl    51
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    6
-                include "basic/circle.asm"
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+MCL_PART        defl    43
+                include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    1
+MCL_PART        defl    50
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
+MCL_PART        defl    41
+                include "basic/mcl.asm"
     ENDIF
                 ds      $4000 - $, $00
 
 ; This ROM has no cartridge header, and the byte at $4000 must not be $41 ("A"): a cartridge that looks for its own slot
 ; takes the first one with an "A" there. Puzzle Panic does. tools/check_reloc.py checks the byte.
-; --- zb_frestr: FRESTR ($67D0), for code outside BASIC: VALTYP must be 3, or Type mismatch; DAC+2 = a string's descriptor,
-; which goes if it is the newest temporary. Out: HL = the descriptor. Clobbers A, DE.
-zb_frestr:
-                rst     $28
-                jp      nz,err_type
-                ld      hl,(DAC+2)
-; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Keeps HL; clobbers A, DE.
-; H.FRET finds the string in DE, as on the references (evidence/hooksweep.py).
-str_drop:
-                ex      de,hl
-                call    H_FRET
-                ld      hl,(TEMPPT)
-                dec     hl
-                dec     hl
-                dec     hl
-                rst     $20
-                ex      de,hl
-                ret     nz
-                ld      (TEMPPT),hl
-                ret
+; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
+exc_tape:
+                ld      a,b
+                cp      8
+                jp      z,cas_get           ; the next byte
+                cp      6
+                jp      z,ext_write
+                cp      14
+                jp      z,ext_eof2
+                cp      2
+                jp      z,ext_close
+                jp      err_illegal         ; LOC, LOF, FPOS
 
 
 ; Interpreter front-end: defines `init`,
@@ -369,189 +363,101 @@ ftf_lp:
                 include "basic/program.asm"
 
 ; The errors' texts
-; file_line -- a line of the text in file 0 into LINEBUF, and into the program. A line that is too long goes on as another one. At the end
-; the file is closed, and FILNAM's first byte says whether the program runs.
-file_line:
-                call    H_DSKC
-                ld      hl,LINEBUF
-fll_byte:
-                push    hl
-                call    arl_getbyte
-                pop     hl
-                jr      c,fll_end
-                cp      $0A
-                jr      z,fll_byte
-                cp      $0D
-                jr      z,fll_line
-                ld      c,a
-                ld      a,l
-                cp      low (LINEBUF+LINEMAX)
-                jr      nz,fll_put
-                push    bc
-                call    fll_store
-                pop     bc
-                ld      hl,LINEBUF
-fll_put:
-                ld      (hl),c
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers everything.
+; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
+new_prog:
+                call    new_prog_quiet
+                call    hrunc
+                jp      clear_vars
+
+; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
+; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
+; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
+; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
+; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
+ex_ff_stmt:
+                inc     c
+                jp      nz,err_syntax
+                inc     hl                  ; -> the selector byte
+                ld      a,(hl)
                 inc     hl
-                jr      fll_byte
-fll_line:
-                call    fll_store
-                jp      repl_quiet
-fll_end:
-                ld      a,l
-                cp      low LINEBUF
-                jr      z,fll_close
-                call    fll_store           ; the last line has no Return
-                call    H_MAIN
-fll_close:
-                xor     a
-                call    fch_do_close_ch
-                call    scr_plain           ; no file is in use any more
-                ld      hl,NLONLY           ; ,R: the clearing before the run leaves the other files open
-                res     0,(hl)
-                ld      a,(FILNAM)
-                or      a
-                jp      nz,run_prog
-                jp      repl
+                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
+                jp      z,ex_strig_stmt
+                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
+                jp      z,ex_mid_stmt
+                call    iv_match            ; INTERVAL ON|OFF|STOP
+                jp      z,ex_interval
+                jp      ff_ext              ; basic/expr.asm
 
-; --- dispatch_line: decide what to do with the freshly read LINEBUF ----------
-; Called by the REPL after read_line. Leading digit -> store/replace/delete a
-; numbered line; anything else -> direct execution.
-; Tail-calls into a handler that returns to the REPL.
-dispatch_line:
-                ld      hl,LINEBUF
-                call    skipsp_test
-                ret     z                   ; blank line -> nothing to do, no prompt
-                cp      '0'
-                jr      c,dl_cmd
-                cp      '9'+1
-                jr      c,dl_store          ; leading digit -> numbered line
-dl_cmd:
-                ; direct mode: crunch the whole line and execute it now, RUN and NEW as any other
-                ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
-                ; through the run loop, so GOTO, RETURN and NEXT work from it.
-                call    dl_crunch           ; an error here ends the line before it starts
-                xor     a
-                ld      (AUTFLG),a          ; a command ends an AUTO, one that is refused does not
-                ld      hl,KBFMIN           ; the `:` before the line
-                push    hl
-                call    H_DIRD              ; a typed line is about to run
-                call    isflio              ; (no file is in use here)
-                pop     hl
-                ld      sp,(SAVSTK)         ; takes back room a CLEAR gave; unwinds to the REPL at end of line
-                jp      es_typed
-dl_store:
-                call    parse_lineno        ; HL -> first digit; BC = number, HL at the
-                                            ; body (parse_lineno eats the one separator
-                                            ; blank itself, so no skip_spaces here)
-                ; A typed line number past 65529 is refused (as both references): `Syntax error`,
-                ; nothing stored, ERR reads 2. parse_lineno stops in front of the digit that would
-                ; pass it, so a digit is left at HL then and only then.
-                ld      a,(hl)
-                sub     '0'
-                cp      10
-                jr      nc,dl_lnok
-                call    curlin_direct
-                jp      err_syntax
-dl_file:                                    ; a line of a text file, HL on its number: what is left
-                call    parse_lineno        ; of a number past 65529 begins the body
-dl_lnok:
-                push    de                  ; [the line's number]
-                push    hl
-                call    curlin_direct       ; an error in storing the line is a typed line's
-                pop     hl
-                call    tokenise            ; the rest of the line; DE = its last zero
-                pop     bc
-                push    de
-                ld      hl,KBFMIN
-                call    H_DIRD              ; the line is crunched, as for one that runs
-                ; AUTLIN is the number of the next line, with or without an AUTO, as on the references. An AUTO
-                ; ends where there is none, past LINENO_CEIL, and does not store a line without text.
-                ; Evidence: evidence/autocells_probe.out.
-                ld      hl,(AUTINC)
-                add     hl,bc
-                jr      c,dl_last
-                ld      (AUTLIN),hl
-                ld      de,-(LINENO_CEIL+1)
-                add     hl,de               ; CF set = past it
-dl_last:
-                ld      hl,AUTFLG
-                ld      a,(hl)
-                jr      nc,dl_next
-                ld      (hl),0
-dl_next:
-                pop     de
-                or      a
-                jr      z,dl_put            ; no AUTO: a number alone deletes the line
-                ld      a,(TOKBUF)
-                or      a
-                ret     z
-dl_put:
-                jp      store_line          ; (basic/linestore.asm)
-
-; --- ex_return: RETURN [<line>] -----------------------------------------------
-; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
-; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
-; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
-ex_return:
-                call    H_RETU
-                push    hl
-                ld      hl,(SAVSTK)
-                ld      de,FOR_FRAME
-ret_walk:
-                ld      a,(hl)
-                cp      FOR_TOKEN
-                jr      nz,ret_found
-                add     hl,de
-                jr      ret_walk
-ret_found:
-                ld      (SAVSTK),hl
-                sub     GOSUB_TOKEN
-                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
-                jp      nz,raise_error
-                pop     bc                  ; BC = RETURN's own text
-                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
-                inc     sp
-                pop     hl                  ; the trap's entry, or 0
-                ld      a,h
-                or      l
-                call    nz,trap_return_check
-                pop     de                  ; DE = the line
-                pop     hl                  ; where to go on
-                ld      (SAVSTK),sp
-                push    hl
-                ld      h,b
-                ld      l,c
+; --- ex_on: ON <expr> GOTO/GOSUB <line>[,<line>...] -------------------------
+; Evaluates expr (1-based index N). Finds the Nth branch target in the
+; comma-separated $0E list and branches (GOTO) or calls (GOSUB) to it.
+; N=0 or N > count of targets falls through to the next statement.
+; Source: public MSX-BASIC language reference (ON...GOTO/GOSUB semantics).
+ex_on:
+                cp      ERROR_TOKEN         ; ON ERROR GOTO / GOTO 0
+                jp      z,ex_on_error       ; (not an <expr> ON...GOTO/GOSUB list)
+                call    ms_ongotp
+                jp      c,ex_on_expr
+                ld      a,b                 ; B = how many lines its list may have, C = where in TRPTBL the first goes
+                add     a,a
+                add     a,b
+                add     a,low (ZTRAP+1)
+                ld      b,c
+                ld      c,a
+; ON KEY / STRIG / STOP / SPRITE / INTERVAL GOSUB: each line goes into its event's entry of TRPTBL, and an empty place
+; in the list clears one.
+; Evidence: docs/spec-traps-t3-key.md, docs/spec-traps-t2-strig.md.
+                rst     $10
+                rst     $08
+                db      GOSUB_TOKEN
+one_lp:
                 dec     hl
-                rst     $10                 ; Z iff the statement ends here
-                jp      nz,ex_goto
-                ld      (CURLIN),de
-                pop     hl
-                jp      go_stmt
-
-; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
-; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
-; Evidence: evidence/cstables.out.
-cas_sel:
+                rst     $10
+                push    bc
+                ld      de,0
+                call    is_lref
+                jr      nz,one_put
+                call    lref_bc
                 push    hl
-                ld      hl,CS240_LOW
-                or      a
-                jr      nz,css_cp
-                ld      hl,CS120_LOW
-css_cp:
-                ld      de,ACT_LOW
-                ld      bc,5
-                ldir
+                call    goto_find
+                ex      de,hl
                 pop     hl
-                ret
+one_put:
+                pop     bc
+                push    hl
+                ld      h,high ZTRAP
+                ld      l,c
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                inc     hl
+                ld      c,l
+                pop     hl
+                call    skip_comma
+                ret     nz
+                djnz    one_lp
+                jp      err_syntax          ; one line too many
 
+                include "basic/onerror.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    46
+MCL_PART        defl    8
                 include "basic/mcl.asm"
+SCREEN_PART     defl    1
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    25
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    3
+                include "basic/circle.asm"
     ELSE
-MCL_PART        defl    43
+CIRCLE_PART     defl    7
+                include "basic/circle.asm"
+MCL_PART        defl    37
+                include "basic/mcl.asm"
+MCL_PART        defl    24
                 include "basic/mcl.asm"
     ENDIF
 
@@ -629,106 +535,188 @@ __MEAS_PAGE1_END:
 
 ; --- pad to the $8000 page ceiling -----------------------------------------
 ; The rest of page 1 is $00.
-; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
-ex_open:
-                call    file_name
+lg_eqv:         xor     e
+                cpl                         ; EQV = NOT (a XOR b)
+                ret
+
+ex_print_using:
+                inc     hl                      ; past USING
+                call    req_operand
+                call    str_eval
+                rst     $08
+                db      ';'
+                push    hl
+                ld      hl,(STRPTR)
+                ex      (sp),hl                 ; [the format]
+                xor     a
+                push    af                      ; [the format][state]
+pu_again:
+                push    hl                      ; [the format][state][cursor]
+                ld      b,0
+pu_resume:                                      ; B = what is left of the format, 0 for all of it
+                ld      hl,4
+                add     hl,sp
                 ld      a,(hl)
-                ld      e,4                 ; D stays the device
-                cp      FOR_TOKEN
-                jr      nz,opn_as
-                rst     $10
-                ld      e,1
-                cp      INPUT_TOKEN
-                jr      z,opn_mode
-                inc     e
-                cp      OUT_TOKEN
-                jr      z,opn_out
-                ld      e,8
-                ld      bc,opn_app
-opn_char:
-                ld      a,(bc)
-                or      a
-                jr      z,opn_as
-                cp      (hl)
-                jr      nz,opn_wrong
-                inc     bc
-                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
-                jr      opn_char
-opn_out:                                    ; OUTPUT is OUT and PUT
-                rst     $10
-                cp      PUT_TOKEN
-                jr      nz,opn_wrong
-opn_mode:
                 inc     hl
-opn_as:
-                push    de                  ; [D = the device, E = the mode]
-                dec     hl
-                rst     $10
-                call    upcase
-                cp      'A'
-                jr      nz,opn_wrong
-                rst     $10
-                call    upcase
-                cp      'S'
-opn_wrong:
-                jp      nz,err_syntax
-                rst     $10
-                call    file_num
-                jp      z,err_badfnum_raise ; file 0 is BASIC's own
-                pop     bc                  ; C = the mode
-                push    de
-                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
-                call    H_NOFO
-                ei
-                call    stmt_must_end
-                pop     de                  ; D = the device, E = the mode
-                pop     bc                  ; C = the file number
-                ld      a,c
-                call    file_open
-                jp      exp_done
+                ld      h,(hl)
+                ld      l,a
+                ld      a,b
+                or      a
+                ld      a,(hl)                  ; its length
+                jr      nz,pu_from
+                ld      b,a
+pu_from:
+                sub     b
+                call    pu_deref_body
+                add     a,l
+                ld      l,a
+                jr      nc,pu_scan
+                inc     h
+pu_scan:
+                ld      a,b
+                or      a
+                jp      z,pu_end
+                push    hl
+                push    bc
+; A number's field? D = num_fmt's format, E and C = its columns and places, B = what is left.
+                ld      de,$8000
+                ld      c,e
+                ld      a,(hl)
+                cp      '+'
+                jr      nz,pu_first
+                ld      de,$8801
+                call    pu_next
+pu_first:
+                cp      '#'
+                jr      z,pu_digits
+                cp      '.'
+                jr      nz,pu_twice
+                call    pu_next                 ; .#
+                cp      '#'
+                jr      nz,pu_nonumber
+                inc     c
+                jr      pu_places
+pu_twice:                                       ; ** $$ **$
+                cp      '*'
+                jr      z,pu_star
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                inc     e
+                jr      pu_dollar
+pu_star:
+                call    pu_next
+                cp      '*'
+                jr      nz,pu_nonumber
+                set     5,d
+                inc     e
+                inc     e
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_columns
+pu_dollar:
+                set     4,d
+                jr      pu_digits
+pu_comma:
+                set     6,d
+pu_digits:
+                inc     e
+                call    pu_next
+pu_columns:
+                cp      '#'
+                jr      z,pu_digits
+                cp      ','
+                jr      z,pu_comma
+                cp      '.'
+                jr      nz,pu_carets
+pu_places:
+                inc     c
+                call    pu_next
+                cp      '#'
+                jr      z,pu_places
+pu_carets:                                      ; ^^^^
+                push    hl
+                push    bc
+                ld      c,4
+pu_caretlp:
+                cp      '^'
+                jr      nz,pu_nocarets
+                call    pu_next
+                dec     c
+                jr      nz,pu_caretlp
+                ex      (sp),hl
+                ld      c,l                     ; the places again
+                pop     hl
+                pop     af
+                inc     d
+                jr      pu_sign
+pu_nocarets:
+                pop     bc
+                pop     hl
+pu_sign:                                        ; a sign behind, if there is none in front
+                bit     3,d
+                jr      nz,pu_width
+                call    pu_char
+                cp      '-'
+                jr      z,pu_behind
+                cp      '+'
+                jr      nz,pu_width
+                set     3,d
+pu_behind:
+                set     2,d
+                dec     b
+                jr      pu_width
+pu_nonumber:
+                pop     bc
+                pop     hl
+                push    hl
+                push    bc
+                ld      a,(hl)
+                ld      de,1                    ; D = 0: a string, E = its columns
+                cp      '!'
+                jr      z,pu_string
+                dec     e                       ; 0: as long as it is
+                cp      PU_WHOLE
+                jr      z,pu_string
+                cp      PU_FIELD
+                jr      nz,pu_literal
+pu_blanks:
+                inc     e
+                call    pu_next
+                cp      ' '
+                jr      z,pu_blanks
+                inc     e
+                cp      PU_FIELD
+                jr      z,pu_string
+pu_literal:
+                pop     bc
+                pop     hl
+                ld      a,(hl)
+                rst     $18
+                inc     hl
+                dec     b
+                jp      pu_scan
+pu_string:
+                dec     b
+pu_width:
+                jp      pu_field
 
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
-
-; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
-; If a CONT resume point is live (recorded by cont_record at the last run stop,
-; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
-; go on at OLDTXT. Otherwise report "Can't CONTINUE".
-; Reached as a direct-mode statement from the REPL.
-; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
-; re-resumes the
-; same point, and after a run that has finished that point is the $0000 end
-; marker, so it resumes past the end, runs nothing and returns silently to Ok.
-ex_cont:
-                ld      hl,(OLDTXT)
-                ld      a,h
-                or      l
-                jr      z,ex_cont_no        ; nothing to continue
-                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
-                ; line, as the VG-8020 does.
-                ld      de,(OLDLIN)
-                ld      (CURLIN),de
-                jp      go_stmt
-ex_cont_no:
-                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
-                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
-
-; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
-; a constant may hold a 0. relink_from: only from the line at HL on.
-relink:
-                ld      hl,(TXTTAB)
-                call    relink_from
-                jp      vars_reset
-
-                include "basic/numwrite.asm"
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    12
+                include "basic/mcl.asm"
+SCREEN_PART     defl    2
+                include "basic/screenmsx1.asm"
+    ELSE
+MCL_PART        defl    19
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
+MCL_PART        defl    3
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $8000 - $, $00
 
 

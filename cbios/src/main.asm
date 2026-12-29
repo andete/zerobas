@@ -830,7 +830,7 @@ gtpdl_done:
 ;                 8-19: light pen, mouse, trackball: MSX1: $00,
 ;                       MSX2: NEWPAD in the sub-ROM
 ; Output   : A  - value
-; Registers: All
+; Registers: AF, BC, DE, HL
 ; Remark   : The pad's converter is read serially. Pin 8 selects it (CS, low),
 ;            pin 6 is the clock (SCK), pin 7 picks the channel of the next
 ;            conversion (SI: 0 = X, 1 = Y), pin 3 shifts out the result (SO),
@@ -838,11 +838,12 @@ gtpdl_done:
 ;            the pad is touched, pin 4 while the button is pressed.
 gtpad:
                 ld      b,a
-                add     a,$F8
         IF MODEL_MSX = MODEL_MSX1
+                add     a,$F8
                 jr      c,gtpad_done    ; 8-19: CF = 1: A = $00
         ELSE
-                jr      c,gtpad_newpad  ; 8-19
+                cp      8
+                jp      nc,gtpad_newpad ; 8-19
         ENDIF
                 and     3
                 ld      hl,PADX
@@ -854,13 +855,6 @@ gtpad:
 gtpad_read:
                 ld      a,(hl)          ; Y: PADY = PADX - 1
                 ret
-
-        IF MODEL_MSX != MODEL_MSX1
-gtpad_newpad:
-                ld      a,b
-                ld      ix,$01AD        ; NEWPAD
-                jp      extrom
-        ENDIF
 
 gtpad_port:
                 ; Port 1: SCK = R15 bit 0, SI = bit 1, CS = bit 4.
@@ -2302,9 +2296,16 @@ beep:
         IF VDP != TMS99X8
                 push    ix
                 ld      ix,$017D
+extrom_ix:
                 call    extrom
                 pop     ix
                 ret
+
+; GTPAD 8-19 ends here. IX is kept: a compiled C function counts on it.
+gtpad_newpad:
+                push    ix
+                ld      ix,$01AD        ; NEWPAD
+                jr      extrom_ix
         ELSE
                 xor     a
                 ld      e,$55           ; channel A's tone period: $055

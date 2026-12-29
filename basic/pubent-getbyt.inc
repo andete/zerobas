@@ -38,12 +38,10 @@ ems_bad:
                 dec     hl
                 rst     $10
                 ret
-; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
-; caller's return address, THEN the sentinel, then the loop, which returns at it)
-evnf_rel:
-                ld      b,CL_REL-1          ; a relational and tighter join
-                push    bc                  ; [sentinel]
-                jp      cl_opnd
+; exec_stmt's: a STOP or CTRL-STOP was pressed
+es_bl:
+                call    es_latch            ; basic/keytrap.asm
+                jp      es_next             ; no trap test at this boundary
 
                 ds      $521B - $, $00
                 rst     $10                 ; $521B: past the next character first (a disk ROM's FIELD)

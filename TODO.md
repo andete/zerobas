@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (95)
+## Open (96)
 
-### TIER 1 (14)
+### TIER 1 (15)
 
 - [ ] **D-GRAPHCODE — GRAPH, CODE and the accent key type nothing of their own** -> [D-GRAPHCODE](todo/open/D-GRAPHCODE.md) <!-- item:open/D-GRAPHCODE -->
 - [ ] **D-SSFINAL — ss-final starts again and again at "Loading"** -> [D-SSFINAL](todo/open/D-SSFINAL.md) <!-- item:open/D-SSFINAL -->
@@ -22,7 +22,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWSPEC — Specification pages for the BASIC words: 75 of 153** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 - [ ] **D-CARTSCREEN2 — A cartridge leaves its `SCREEN 2` picture after 18 seconds** -> [D-CARTSCREEN2](todo/open/D-CARTSCREEN2.md) <!-- item:open/D-CARTSCREEN2 -->
 - [ ] **D-CARTMUSIC — A cartridge whose music routine goes wrong** -> [D-CARTMUSIC](todo/open/D-CARTMUSIC.md) <!-- item:open/D-CARTMUSIC -->
-- [ ] **D-CARTLATER — The cartridges that go wrong only on MSX2 and later** -> [D-CARTLATER](todo/open/D-CARTLATER.md) <!-- item:open/D-CARTLATER -->
+- [ ] **D-CARTBANKS — Large cartridges tried with the wrong bank type** -> [D-CARTBANKS](todo/open/D-CARTBANKS.md) <!-- item:open/D-CARTBANKS -->
+- [ ] **D-CARTOWNDISK — Cartridges that bring a maker's Disk BASIC along** -> [D-CARTOWNDISK](todo/open/D-CARTOWNDISK.md) <!-- item:open/D-CARTOWNDISK -->
 - [ ] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/open/D-COLLAGAIN.md) <!-- item:open/D-COLLAGAIN -->
 
 ### TIER 2 (2)
@@ -130,8 +131,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (426)
+## Done (427)
 
+- [x] **D-CARTLATER — The cartridges that go wrong only on MSX2 and later** -> [D-CARTLATER](todo/done/D-CARTLATER.md) <!-- item:done/D-CARTLATER -->
 - [x] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/done/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:done/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [x] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/done/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:done/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
 - [x] **Two fat-error gaps left by the 8-of-8 closure** -> [X-TWO-FAT-ERROR-GAPS-LEFT-BY](todo/done/X-TWO-FAT-ERROR-GAPS-LEFT-BY.md) <!-- item:done/X-TWO-FAT-ERROR-GAPS-LEFT-BY -->

@@ -21,6 +21,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 With nothing in the port every answer is 0.
 
+On MSX2 and later 8-19 are for the light pen, the mouse and the trackball ([NEWPAD](../msx2/sub/NEWPAD.md)). IX and IY are kept
+there too ([chips_probe.py](../../evidence/chips_probe.py)).
+
 ## With a touch pad
 
 Measured with a scripted pen in openMSX on the VG-8020, the CF-3300 and the NMS 8250 ([pad_replay.py](../../probes/bios/pad_replay.py),

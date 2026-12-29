@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Two chips as a program finds them: the clock chip's alarm after the first start and after a later one, and what the sound chip's
-registers give back after 255 was written to them (0-6, 8-13).
+"""Two chips and GTPAD as a program finds them: the clock chip's alarm after the first start and after a later one, what the sound
+chip's registers give back after 255 was written to them (0-6, 8-13), and IX and IY after GTPAD ($00DB) with 0-19 in A.
 
 A new machine's clock chip has never been set. The program shows the alarm (registers 2-8 of block 1), writes another one, starts the
 machine again through address 0 and shows it once more. The sound chip is written and read in a routine of our own with interrupts off.
 
 --check also looks at our turbo R ROMs: behind CALL $FD9A in the interrupt routine has to be a CALL to IN A,($99) and one harmless byte,
-which a cartridge adapted to the turbo R copies over that CALL (docs/game-internal-addresses.md).
+which a cartridge adapted to the turbo R copies over that CALL (docs/game-internal-addresses.md). And in the music ROMs the byte at
+$4128 has to be $80 or more: under that, a game takes the next two for the address of a table.
 
 CLEAN-ROOM: BASIC programs of our own; I/O ports; the printer's output.
 
@@ -36,10 +37,17 @@ SOUND = """10 DEFUSR=&HE000:FOR I=0 TO 18:READ A$:POKE &HE000+I,VAL("&H"+A$):NEX
 30 L$="sound":FOR I=0 TO 13:IF I<>7 THEN POKE &HE002,I:A=USR(0):L$=L$+STR$(PEEK(&HE020))
 40 NEXT:BEEP:LPRINT L$
 """
+CODE = bytes.fromhex("3AF0C0DD21F0DEFD215AA5CDDB00DD22E0C0FD22E2C0C9")   # GTPAD with (C0F0) in A; IX and IY to C0E0
+PADS = f"""10 CLEAR 200,&HBFFF:FOR I=0 TO {len(CODE) - 1}:READ A$:POKE &HC000+I,VAL("&H"+A$):NEXT:DEFUSR=&HC000
+20 DATA {",".join(f"{x:02X}" for x in CODE)}
+30 FOR F=0 TO 19:POKE &HC0F0,F:X=USR(0):L$=STR$(F):FOR J=0 TO 3:L$=L$+" "+HEX$(PEEK(&HC0E0+J)):NEXT:LPRINT L$:NEXT
+"""
 SETS = [("clock", ALARM, ["Philips_NMS_8250", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"],
          ["zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]),
         ("sound MSX2+", SOUND, ["Panasonic_FS-A1WSX"], ["zerobas_MSX2P_JP_DISK"]),
-        ("sound turbo R", SOUND, ["Panasonic_FS-A1GT", "Panasonic_FS-A1ST"], ["zerobas_MSXTR_JP_DISK"])]
+        ("sound turbo R", SOUND, ["Panasonic_FS-A1GT", "Panasonic_FS-A1ST"], ["zerobas_MSXTR_JP_DISK"]),
+        ("GTPAD", PADS, ["Philips_VG_8020", "Philips_NMS_8250", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"],
+         ["zerobas_MSX1_EU", "zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"])]
 
 
 def answers(program, machines):
@@ -81,6 +89,13 @@ def main():
         if got != "db99b7":
             bad += 1
             print(f"{os.path.basename(f)}: the interrupt routine's second CALL gives {got}, not db99b7")
+    for f in sorted(glob.glob(os.path.join(HERE, "..", "cbios", "derived", "bin", "cbios_music*.rom"))):
+        n += 1
+        rom = open(f, "rb").read()
+        at = rom.index(b"OPLL") - 0x1C + 0x128
+        if rom[at] < 0x80:
+            bad += 1
+            print(f"{os.path.basename(f)}: ${rom[at]:02X} at $4128")
     print(f"{n - bad} of {n} as the originals")
     return bool(bad)
 

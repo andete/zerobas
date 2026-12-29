@@ -2766,7 +2766,7 @@ setmode_bitmap:                         ; the 0s also end the list above
 ;-------------------------------------
 ; $0141 INIPLT
 ; Function:  Initialises the palette (current palette is saved in VRAM)
-; Registers: AF, DE
+; Registers: AF, B, DE
 iniplt:
                 push    hl
                 push    bc
@@ -2783,8 +2783,12 @@ iniplt_loop:    ld      a,(hl)
                 inc     hl
                 out     (VDP_PALT),a
                 djnz    iniplt_loop
-                pop     bc
+                pop     bc              ; the registers as the originals leave them: B 0, C kept, DE, A 7, F $11
+                ld      b,0
                 pop     hl
+                ld      de,$1007
+                ld      a,8
+                add     a,$FF
                 ret
 
 ;-------------------------------------
@@ -3987,10 +3991,14 @@ chgmdp:
                 call    chgmod
         IF VDP = V9958
                 call    kanji_on
+                jr      z,chgmdp_plt    ; IX as it was: a cartridge calls again with it
                 ld      ix,$401C        ; the registers only
-                jp      nz,kanji_call
+                jp      kanji_call
+chgmdp_plt:
         ENDIF
-                jp      iniplt
+                call    iniplt
+                ccf                     ; F $10, as the originals leave it
+                ret
 
 ;-------------------------------------
 ; $01BD KNJPRT
