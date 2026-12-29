@@ -6,13 +6,17 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (93)
+## Open (109)
 
-### TIER 1 (11)
+### TIER 1 (19)
 
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
-- [ ] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300** -> [D-DISKRUN](todo/open/D-DISKRUN.md) <!-- item:open/D-DISKRUN -->
-- [ ] **D-CARTCOLL — A second cartridge collection: 2,958 images, start them on ours and on a real machine** -> [D-CARTCOLL](todo/open/D-CARTCOLL.md) <!-- item:open/D-CARTCOLL -->
+- [ ] **D-LINKZERO — A file whose chain of clusters links to 0** -> [D-LINKZERO](todo/open/D-LINKZERO.md) <!-- item:open/D-LINKZERO -->
+- [ ] **D-BIOS0F36 — A disk calls `$0F36` in the BIOS** -> [D-BIOS0F36](todo/open/D-BIOS0F36.md) <!-- item:open/D-BIOS0F36 -->
+- [ ] **D-SSFINAL — ss-final starts again and again at "Loading"** -> [D-SSFINAL](todo/open/D-SSFINAL.md) <!-- item:open/D-SSFINAL -->
+- [ ] **D-FRAYENG2 — frayeng2 crashes after its last disk read** -> [D-FRAYENG2](todo/open/D-FRAYENG2.md) <!-- item:open/D-FRAYENG2 -->
+- [ ] **D-IC1RESTART — ic1 and ic1a start again for up to a minute before they run** -> [D-IC1RESTART](todo/open/D-IC1RESTART.md) <!-- item:open/D-IC1RESTART -->
+- [ ] **D-MBLINE20 — mb stops with `Illegal function call in 20`** -> [D-MBLINE20](todo/open/D-MBLINE20.md) <!-- item:open/D-MBLINE20 -->
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
 - [ ] **D-SESSIONS — Typed sessions as integration tests: the prompt, not a loaded program** -> [D-SESSIONS](todo/open/D-SESSIONS.md) <!-- item:open/D-SESSIONS -->
 - [ ] **D-KWPROVEN — What proves a rung? T2, T4, T5 and T6 have no proving row type** -> [D-KWPROVEN](todo/open/D-KWPROVEN.md) <!-- item:open/D-KWPROVEN -->
@@ -21,6 +25,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
+- [ ] **D-CARTSCREEN2 — A cartridge leaves its `SCREEN 2` picture after 18 seconds** -> [D-CARTSCREEN2](todo/open/D-CARTSCREEN2.md) <!-- item:open/D-CARTSCREEN2 -->
+- [ ] **D-CARTMUSIC — A cartridge whose music routine goes wrong** -> [D-CARTMUSIC](todo/open/D-CARTMUSIC.md) <!-- item:open/D-CARTMUSIC -->
+- [ ] **D-CARTLATER — The cartridges that go wrong only on MSX2 and later** -> [D-CARTLATER](todo/open/D-CARTLATER.md) <!-- item:open/D-CARTLATER -->
+- [ ] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/open/D-COLLAGAIN.md) <!-- item:open/D-COLLAGAIN -->
 
 ### TIER 2 (4)
 
@@ -29,9 +37,17 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R** -> [D-BASICPAR](todo/open/D-BASICPAR.md) <!-- item:open/D-BASICPAR -->
 
-### TIER 3 (2)
+### TIER 3 (10)
 
-- [ ] **D-RANDFIND — What random BASIC programs found, the rest** -> [D-RANDFIND](todo/open/D-RANDFIND.md) <!-- item:open/D-RANDFIND -->
+- [ ] **D-PRINTFILECOL — The column `,` and `TAB(` count from in `PRINT#` to a file** -> [D-PRINTFILECOL](todo/open/D-PRINTFILECOL.md) <!-- item:open/D-PRINTFILECOL -->
+- [ ] **D-VPEEKROUND — `VPEEK(100.9999999#)` reads another address on the NMS 8250** -> [D-VPEEKROUND](todo/open/D-VPEEKROUND.md) <!-- item:open/D-VPEEKROUND -->
+- [ ] **D-DOS2DOTNAME — MSX-DOS 2's Disk BASIC and a name that starts with a point** -> [D-DOS2DOTNAME](todo/open/D-DOS2DOTNAME.md) <!-- item:open/D-DOS2DOTNAME -->
+- [ ] **D-COPYTOERR — `COPY"A"TO(B$` gives error 5, the originals 13** -> [D-COPYTOERR](todo/open/D-COPYTOERR.md) <!-- item:open/D-COPYTOERR -->
+- [ ] **D-READQUOTE — `READ X$` of `"a"b` leaves X$ unchanged** -> [D-READQUOTE](todo/open/D-READQUOTE.md) <!-- item:open/D-READQUOTE -->
+- [ ] **D-LISTNUM — `LIST` shows some numbers in another way** -> [D-LISTNUM](todo/open/D-LISTNUM.md) <!-- item:open/D-LISTNUM -->
+- [ ] **D-SWAPMEM — `SWAP` of two new variables with little memory** -> [D-SWAPMEM](todo/open/D-SWAPMEM.md) <!-- item:open/D-SWAPMEM -->
+- [ ] **D-CIRCLENEG — `CIRCLE` with a negative radius and angle, or far off the screen** -> [D-CIRCLENEG](todo/open/D-CIRCLENEG.md) <!-- item:open/D-CIRCLENEG -->
+- [ ] **D-NEWSTTCALL — `$4601` called on a text in RAM: does it come back** -> [D-NEWSTTCALL](todo/open/D-NEWSTTCALL.md) <!-- item:open/D-NEWSTTCALL -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (5)
@@ -128,8 +144,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (399)
+## Done (402)
 
+- [x] **D-RANDFIND — What random BASIC programs found, the rest** -> [D-RANDFIND](todo/done/D-RANDFIND.md) <!-- item:done/D-RANDFIND -->
+- [x] **D-CARTCOLL — A second cartridge collection: 2,958 images, start them on ours and on a real machine** -> [D-CARTCOLL](todo/done/D-CARTCOLL.md) <!-- item:done/D-CARTCOLL -->
+- [x] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300** -> [D-DISKRUN](todo/done/D-DISKRUN.md) <!-- item:done/D-DISKRUN -->
 - [x] **D-BASWORD — From MSX-DOS back to BASIC without our own word at $4002** -> [D-BASWORD](todo/done/D-BASWORD.md) <!-- item:done/D-BASWORD -->
 - [x] **D-HOOKSET — About 40 hooks that both references call and our BASIC does not** -> [D-HOOKSET](todo/done/D-HOOKSET.md) <!-- item:done/D-HOOKSET -->
 - [x] **D-DISKTURN — `DSKF` takes 0.14 seconds, on real machines 0.09** -> [D-DISKTURN](todo/done/D-DISKTURN.md) <!-- item:done/D-DISKTURN -->

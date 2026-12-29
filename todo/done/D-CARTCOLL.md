@@ -1,4 +1,4 @@
-- [ ] **D-CARTCOLL — A second cartridge collection: 2,958 images, start them on ours and on a real machine**
+- [x] **D-CARTCOLL — A second cartridge collection: 2,958 images, start them on ours and on a real machine**
       🎚️ TIER 1 — happy path: a cartridge that does not start is the first thing a user notices.
       🤖 **AUTONOMOUS** — Joost has a new private collection (2026-12-29): 2,539 images for the MSX1 (269 of them hacks), 415 for the MSX2
       (36 hacks), 2 for the MSX2+ and 2 for the turbo R. Its place and the names in it stay out of the repository.
@@ -32,3 +32,5 @@
       (2026-12-29): we don't copy them; the game counts as broken.
       Still open: one that leaves its `SCREEN 2` picture after 18 seconds where the original stays, one whose music routine goes wrong, and
       the ones on later generations; then the whole set once more.
+      ✅ **CLOSED 2026-12-29**: the run is done; what it left has items of its own: [D-CARTSCREEN2](../open/D-CARTSCREEN2.md), [D-CARTMUSIC](../open/D-CARTMUSIC.md), [D-CARTLATER](../open/D-CARTLATER.md).
+      The next run is [D-COLLAGAIN](../open/D-COLLAGAIN.md).

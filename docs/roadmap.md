@@ -122,6 +122,9 @@ costs a question.
   inspecting or reading it; its verdicts rot like any other figure, so re-derive, never quote.
 - *(from TODO.md@12f23e9d:1951-1968)* **When a slice lands, grep `todo/open/` for what it just shipped.** A residual gets
   closed by a slice aiming at something else, and nothing re-reads the list.
+- *(Joost 2026-12-29)* **A new discovery gets an item of its own**, not a paragraph in the item that was open when it was found. An item says
+  what is wrong, what is known and what is left, in a few lines. The item of a run (a collection, random programs) closes when the run is done;
+  each cause it found is a separate item.
 - *(Joost 2026-12-13)* **The test apparatus is three runs.** The pre-commit hook; GitHub CI on every push (build,
   unit tests, citations, the static tier, the recorded suites replayed); and `make local` on the author's Mac
   (`tests/local-suites.txt` after a push that changes a ROM or a probe; also the knives, the tape corpus, the tier sheet, `kwtime` and

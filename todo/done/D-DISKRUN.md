@@ -1,4 +1,4 @@
-- [ ] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300**
+- [x] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300**
       (Run 2026-10-21; Joost: "Disk test run".)
       🎚️ TIER 1 — happy path: booting a disk is the first thing a disk machine does.
       🤖 **AUTONOMOUS** — the CF-3300 settles every row; triage is black box (screens,
@@ -371,7 +371,7 @@
       45 s (the CF-3300 has loaded by 20 s and waits at its program's prompt) and FILES then showed a garbage SCREEN 1;
       after it, zerobas passes the loading sooner and lands on a garbage SCREEN 0. Bisected to the column RULE (not the
       DIRIO path, not the stack depth -- a JP-tail with the old depth reads the same).
-      - [ ] **calculus.dsk: its own boot loader (no MSXDOS.SYS -- the boot sector loads CALCULUS.COM through $F37D
+      - [x] **calculus.dsk: its own boot loader (no MSXDOS.SYS -- the boot sector loads CALCULUS.COM through $F37D
             under BASIC) fails on zerobas, and the BDOS column counter changes HOW** -- 🎚️ TIER 1 — a lead: the
             column rule was measured under MSX-DOS (BDOSXL); under BASIC's $F37D it is not measured. Measure $F237 and
             the $F37D console calls this loader makes (RAM cells, the calls' registers) on both machines.
@@ -398,7 +398,7 @@
             CF-3300 ends with SCRMOD 255 and a garbage screen, as ours does; the VG-8020 + NMS 1200 restarts once and then shows the
             program's own start text. So ours is as one reference and not as the other. ss-final.dsk has the same loader text and is
             the clearer case (below): take that one first.
-      - [ ] **ss-final.dsk: restarts for ever at its "Loading" line; both references get to the program's start text** -- 🎚️ TIER 1 —
+      - [x] **ss-final.dsk: restarts for ever at its "Loading" line; both references get to the program's start text** -- 🎚️ TIER 1 —
             📏 2026-12-24: BDOS $09, $0F, $1A (DTA $0100) and $27 are the references' on ours, with the same registers. The references go
             on in the loaded program without another BIOS or BDOS call for 7 s. Ours calls $0000 0.8 s after the read (SP $D804, page 0
             in the main ROM), restarts and does it all again, every 4.2 s.
@@ -409,7 +409,7 @@
       [AE_s1a_diskcorpus.out](../../evidence/AE_s1a_diskcorpus.out)):** BOTH-RUN 101 -> 99, two rows down, none up (🔮 "no row worse": MISS) --
       frayeng2.xsa BOTH-RUN -> ZB-NOBOOT and f1sp3d-2.dsk BOTH-RUN -> UNSETTLED, each reproduced alone and both still so
       with step 4 reverted (not step 4).
-      - [ ] **frayeng2.xsa: crashes after its last disk read; both references run it** -- 🎚️ TIER 1 —
+      - [x] **frayeng2.xsa: crashes after its last disk read; both references run it** -- 🎚️ TIER 1 —
             bisected over the ROM commits since 3893d563e in an isolated instance (tools/agent_wt.py; last good 5d91961d4).
             Black box, zerobas only ([AE_fray_s3race.out](../../evidence/AE_fray_s3race.out), [fray_calls_probe.py](../../evidence/fray_calls_probe.py)): both builds make the SAME 146
             BDOS / DSKIO calls with the same registers in and out and the same timestamps, and the same 140 FDC commands, to
@@ -531,3 +531,5 @@
       Not settled: ss-final and frayeng2 on MSX1 (only the screen may be looked at), ic1 and ic1a on MSX2 (ours starts again for up to a minute, then
       shows the originals' picture), mb on MSX1 (`Illegal function call in 20`, the CF-3300 an empty screen).
       The counts can hide a fault: our start-up logo counts as running, and FILES-SAME compares names only.
+      ✅ **CLOSED 2026-12-29**: the run is done; what it left has items of its own: [D-LINKZERO](../open/D-LINKZERO.md), [D-BIOS0F36](../open/D-BIOS0F36.md), [D-SSFINAL](../open/D-SSFINAL.md), [D-FRAYENG2](../open/D-FRAYENG2.md),
+      [D-IC1RESTART](../open/D-IC1RESTART.md), [D-MBLINE20](../open/D-MBLINE20.md), [D-NEWSTTCALL](../open/D-NEWSTTCALL.md). The next run is [D-COLLAGAIN](../open/D-COLLAGAIN.md).

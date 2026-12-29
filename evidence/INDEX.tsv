@@ -2384,7 +2384,7 @@ evidence/calatr_probe.out	93ad1e8e4255				unknown
 evidence/calbas_bb.tcl	07cf4760af28				n/a	
 evidence/calbas_run.out	702b31a1831f				unknown	
 evidence/calculus_regs.out	617cdb8d2c22	scratchpad/screen_timeline.py			stated	file
-evidence/calculus_timeline.out	617cdb8d2c22	screen_timeline.py			inferred	cite:todo/open/D-DISKRUN.md
+evidence/calculus_timeline.out	617cdb8d2c22	screen_timeline.py			inferred	cite:todo/done/D-DISKRUN.md
 evidence/callattr_probe.out	da52fb340aef	evidence/callattr_probe.py		Philips_VG_8020,Panasonic_FS-A1WSX,zerobas_MSX1_EU,zerobas_MSX2P_JP	stated	file
 evidence/callfmt_lowmem.out	28ba70613fd4				unknown	
 evidence/callregs_probe.out	96c752d24eab	evidence/callregs_probe.py			stated	file
@@ -3816,7 +3816,7 @@ evidence/mb_nms1200.out	d6e9a71d1032				unknown
 evidence/mb_stack.out	98bf508c0a43				unknown	
 evidence/mbpin_knife.out	1192bf95f108	evidence/mbpin_knife.py			inferred	name
 evidence/mbpin_knife.py	1192bf95f108				n/a	
-evidence/mbtime_after.out	1192bf95f108	disk_probe_5e10.py			inferred	cite:todo/open/D-DISKRUN.md
+evidence/mbtime_after.out	1192bf95f108	disk_probe_5e10.py			inferred	cite:todo/done/D-DISKRUN.md
 evidence/mbtime_probe.py	1192bf95f108				n/a	
 evidence/mbtime_run.out	1192bf95f108	probes/disk/disk_probe_5e10.py			inferred	cite:disk/docs/fixed/5E10.md
 evidence/mclrange_measure.bas	4ce78183abef				n/a	

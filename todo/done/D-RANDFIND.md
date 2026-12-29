@@ -1,4 +1,4 @@
-- [ ] **D-RANDFIND — What random BASIC programs found, the rest**
+- [x] **D-RANDFIND — What random BASIC programs found, the rest**
       🎚️ TIER 3 — edge cases; the eight findings that mattered are fixed (filed 2026-12-29).
       🤖 **AUTONOMOUS** — random programs on the VG-8020, CF-3300, NMS 8250 (and the HB-F700P for SCREEN 5 and 8) at commit 64bad090e gave nine differences.
       Fixed, each with a lasting check: `NEXT` after an Overflow ([next_overflow](../../probes/basic/answers/next_overflow.out)), `FOR` with a single variable ([for_rounds](../../probes/basic/answers/for_rounds.out)), `HEX$`, `OCT$`, `BIN$` of a double ([radix_double](../../probes/basic/answers/radix_double.out)), the printer's column ([printer_column](../../probes/basic/answers/printer_column.out)), `INPUT#` and `LINE INPUT#` around line feeds ([inplf_probe](../../evidence/inplf_probe.out)), an open file with `KILL`, `NAME`, `COPY` ([openfile_probe](../../evidence/openfile_probe.out)); `MID$(A$,p,0)=` past the end was fixed before.
@@ -20,3 +20,5 @@
       13. `CIRCLE` with a negative radius and a negative angle, or far off the screen, draws other lines.
       Three more look like faults of the originals and stay out: an error stops the video chip's `LINE` or `COPY`; `BLOAD` of a missing file makes
       the next written file empty; the two MSX1 originals spoil strings at the first clean-up after `CLEAR 200,&HD000`.
+      ✅ **CLOSED 2026-12-29**: what was left has items of its own: [D-PRINTFILECOL](../open/D-PRINTFILECOL.md), [D-VPEEKROUND](../open/D-VPEEKROUND.md), [D-DOS2DOTNAME](../open/D-DOS2DOTNAME.md), [D-COPYTOERR](../open/D-COPYTOERR.md),
+      [D-READQUOTE](../open/D-READQUOTE.md), [D-LISTNUM](../open/D-LISTNUM.md), [D-SWAPMEM](../open/D-SWAPMEM.md), [D-CIRCLENEG](../open/D-CIRCLENEG.md).
