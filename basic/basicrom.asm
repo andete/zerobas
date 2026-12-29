@@ -17,66 +17,80 @@
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
-; lh_jphl -- the loaded code of a BLOAD ,R (basic/tapefile.asm), with the registers it gets on every generation.
-; Evidence: evidence/tapestart_probe.out.
-lh_jphl:
-                ld      bc,0
-                ld      de,7
-                ld      a,b
-                add     a,b                 ; F = $40
-                jp      (hl)
-; --- newstt ($4601): the next statement, for code outside BASIC -------------------
-; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement (its ':' or the line's end), `jp $4601`
-; (measured on the VG-8020). The address and contract are the MSX2 Technical Handbook's (ch.2); the code is our own.
-; Such code may have loaded a program first (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253). Then the statement
-; runs, and what follows it in memory, a typed line's too.
-; Evidence: evidence/AE_fbsavstk_vg.out.
-newstt_go:
-                push    hl
-                ld      hl,(ARYTAB)
-                ld      de,(VARTAB)
-                rst     $20
-                call    c,relink            ; one that left that out: the variables still begin inside its text
-                pop     hl
-                jp      exec_stmt
+; AND OR XOR EQV IMP MOD \, C = the id
+cl_red_int:
+                push    bc
+                call    fac_to_int_strict ; DE = the right operand; FACTYP := 2
+                pop     bc
+                ld      a,c
+                ld      b,0
+                ld      hl,cl_leaf-16
+                add     hl,bc
+                add     hl,bc
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the leaf
+                pop     hl                  ; HL = the left operand
+                cp      MOD_TOKEN-GT_TOKEN
+                jp      c,lg_apply
+                push    bc
+                ex      de,hl               ; DE = the dividend, HL = the divisor
+                ret                         ; to signed_mod or signed_div
 
-ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
-                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
-                                            ; 256..: ERR 5); E = N.
-                                            ; ON 0 is a valid no-branch (falls through).
-                ld      a,(hl)
-                ld      d,a
-                cp      GOTO_TOKEN
-                jr      z,eon_list
-                cp      GOSUB_TOKEN
+evabs_float:
+                ld      a,(FAC)
+                and     $7F
+                ld      (FAC),a
+                ret
+
+; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
+; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
+; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
+; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
+; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
+ex_ff_stmt:
+                inc     c
                 jp      nz,err_syntax
-; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
-; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
-eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
-                dec     e
-                jr      z,eon_jump
-                rst     $10
-                call    is_lref
-                ret     nz
-                call    lref_bc
-                call    skip_comma
-                ret     nz
+                inc     hl                  ; -> the selector byte
+                ld      a,(hl)
+                inc     hl
+                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
+                jp      z,ex_strig_stmt
+                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
+                jp      z,ex_mid_stmt
+                call    iv_match            ; INTERVAL ON|OFF|STOP
+                jp      z,ex_interval
+                jp      ff_ext              ; basic/expr.asm
+
+; --- zb_frestr: FRESTR ($67D0), for code outside BASIC: VALTYP must be 3, or Type mismatch; DAC+2 = a string's descriptor,
+; which goes if it is the newest temporary. Out: HL = the descriptor. Clobbers A, DE.
+zb_frestr:
+                rst     $28
+                jp      nz,err_type
+                ld      hl,(DAC+2)
+; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Keeps HL; clobbers A, DE.
+; H.FRET finds the string in DE, as on the references (evidence/hooksweep.py).
+str_drop:
+                ex      de,hl
+                call    H_FRET
+                ld      hl,(TEMPPT)
                 dec     hl
-                jr      eon_list
-eon_jump:
-                ld      a,d
-                jp      es_word
+                dec     hl
+                dec     hl
+                rst     $20
+                ex      de,hl
+                ret     nz
+                ld      (TEMPPT),hl
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    6
-                include "basic/circle.asm"
-MCL_PART        defl    23
+MCL_PART        defl    34
+                include "basic/mcl.asm"
+MCL_PART        defl    16
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    2
-                include "basic/mcl.asm"
-MCL_PART        defl    31
+MCL_PART        defl    1
                 include "basic/mcl.asm"
     ENDIF
 ; boot_lay -- the start-up behind H.RUNC. The memory is laid out again, for a disk ROM or a cartridge may have lowered HIMEM, and the

@@ -44,8 +44,7 @@ ex_clear:
                 push    af                  ; a word as the references hold: FRE(0) in the argument counts the stack
                 call    eval_int16_checked  ; DE = int16, or aborts
                 pop     af
-                bit     7,d                 ; sign bit, tested in place
-                jp      nz,err_illegal       ; negative -> ERR 5
+                call    de_posint
                 push    de                  ; [new]: the string space, stored when CLEAR is accepted
                 call    skip_comma          ; a second (memory-top) arg?
                 jr      z,clr_himem         ; yes -> the memory-top arm

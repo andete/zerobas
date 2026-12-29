@@ -107,54 +107,83 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
-; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
-; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
-; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
-; Clobbers A, BC, DE, IX.
-zb_frmevl:
-                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
-                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
-                rst     $28
-                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
-zf_int:                                     ; DAC := the integer DE; keeps A and HL
-                push    hl
-                ld      hl,0
-                ld      (DAC),hl
-                pop     hl
-                ld      (DAC+2),de
+ev_f_paren:
+                rst     $08
+                db      '('
+ev_f_inner:                                 ; behind the `(`
+                call    ev_logic            ; DE = inner value (full expression)
+                rst     $08                 ; the `)` must follow
+                db      ')'
                 ret
 
-; --- ex_restore: RESTORE [<line>] --------------------------------------------
-; Set the DATA position to the program start, or to a given line. The optional
-; line arrives as the $0E line-number reference (branch_lineno tokenises it).
-ex_restore:
-                jr      z,ers_bare
-                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
-                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
-                call    z,lref_bc           ; BC = the line
-                push    hl                  ; keep the exec cursor
-                call    goto_find
-                jr      restore_done
-ers_bare:
-                push    hl
-                ld      hl,(TXTTAB)          ; HL = the program start
-restore_done:
-                dec     hl                  ; the zero in front of the line: READ searches from there
-                ld      (DATPTR),hl
-                pop     hl
+; --- isc_brk: Ctrl-C or Ctrl-STOP while INPUT waits ------------------------
+; Answers `Break in <line>` as the VG-8020 does, and CONT asks the question again.
+; The break is taken at the INPUT statement's own start (SAVTXT), and from any depth
+; the way the error funnel leaves: SP back to the run loop's anchor (SAVSTK, set in
+; program and direct mode), do_break's record and message, then the anchor's `ret`.
+; isc_slow -- ISCNTC / CKCNTC with INTFLG != 0 (the page-0 front is iscntc,
+; basic/biosfnk.asm). 3 -> the break, through isc_brk below (`Break in <line>` with
+; SAVTXT, as the VG-8020 does at the USR line). 4 -> STOP's pause: first wait for the
+; key UP (NEWKEY row 7, STOP = bit 4; INTFLG re-latches every frame it is down, and
+; the VG-8020 does not return from one long press), then INTFLG is cleared and
+; waited on: STOP again -> return A = 4 with INTFLG 0, CTRL-STOP -> the break. Any
+; other value is returned as read. Interrupts are left ENABLED: the wait needs the
+; keyboard interrupt.
+; Evidence: evidence/stopinput_a.out.
+isc_slow:
+                cp      3
+                jr      z,isc_brk
+                cp      4
+                ret     nz
+                call    stop_pause          ; A = 4 (resumed, INTFLG 0) or 3 (CTRL-STOP)
+                cp      3
+                ret     nz                  ; A = 4
+isc_brk:
+                xor     a
+                ld      (INTFLG),a          ; consumed, as the VG-8020's interpreter does
+                call    KILBUF
+                ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
+                jp      do_break            ; record, `Break in <line>`, the run over
+
+; prg_next: a comma, then as prg_num.
+prg_next:
+                cp      ','
+                ret     nz
+                rst     $10
+; prg_num: A = the character at HL. A line number, or `.` for the last line listed, stored or refused: CF set, DE = it, HL and A
+; behind it. Else CF clear and nothing changed.
+prg_num:
+                cp      '.'
+                jr      nz,prn_token
+                ld      de,(DOT)
+                jr      prn_yes
+prn_token:
+                cp      LINENO_TOKEN
+                jr      z,prn_num
+                or      a
+                ret
+prn_num:
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+prn_yes:
+                rst     $10
+                scf
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    40
-                include "basic/mcl.asm"
-MCL_PART        defl    35
+MCL_PART        defl    25
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    10
-                include "basic/circle.asm"
-CIRCLE_PART     defl    1
+MCL_PART        defl    9
+                include "basic/mcl.asm"
+MCL_PART        defl    37
+                include "basic/mcl.asm"
+MCL_PART        defl    46
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    6
                 include "basic/circle.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

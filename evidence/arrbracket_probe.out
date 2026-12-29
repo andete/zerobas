@@ -1,0 +1,37 @@
+# command: python3 evidence/arrbracket_probe.py --record
+== square brackets
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+DIM
+ 5
+ 6
+ 7
+ 5
+ERR 2 line 60
+ERR 2 line 70
+ERR 2 line 80
+ERR 2 line 90
+ABAB
+ERR 2 line 110
+ 9
+ 6  5
+ 8
+ 0
+ 4
+ 0
+ERR 2 line 170
+ERR 9 line 180
+ERR 2 line 190
+ERR 2 line 200
+ERR 2 line 210
+D
+ 0  1
+ERR 2 line 230
+ERR 2 line 240
+ 0  0
+OK
+ERR 2 line 270
+ERR 2 line 280
+ERR 2 line 290
+ 1
+ERR 1 line 290
+E

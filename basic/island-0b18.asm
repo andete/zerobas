@@ -13,7 +13,7 @@
 MCL_PART        defl    46
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    43
+MCL_PART        defl    20
                 include "basic/mcl.asm"
     ENDIF
     IF NOT DEFINED MSX2_BASIC
@@ -71,7 +71,7 @@ str_get_key:
                 include "basic/varfind.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    17
+MCL_PART        defl    19
                 include "basic/mcl.asm"
     ENDIF
                 ds      $0C00 - $           ; a page of its own

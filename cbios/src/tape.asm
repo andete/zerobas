@@ -178,18 +178,14 @@ cas_islong:
 ; Changes  : AF, B, D (silence reads as a 0, it never hangs)
 cas_readbit:
                 call    cas_half
-                jr      c,cas_readbit_0 ; silence: a 0, as on the VG-8020
+                jp      c,cas_readbit_0 ; silence: a 0, as on the VG-8020
                 call    cas_islong      ; long: a 0
-                jr      c,cas_readbit_0
+                jp      c,cas_readbit_0
                 call    cas_half        ; short: a 1, two high cycles, 4 halves
                 call    cas_half
                 call    cas_half
                 scf
-                ret
-cas_readbit_0:
-                call    cas_half        ; a 0: one low cycle, 2 halves
-                or      a
-                ret
+                ret                     ; (cas_readbit_0 is in inlin.asm, in front of $269A)
 
 ;--------------------------------
 ; $00E1 TAPION

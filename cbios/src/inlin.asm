@@ -178,6 +178,11 @@ inlin_put:
         IF VDP != TMS99X8
         IF MODEL_MSX != MODEL_MSXTR
         IF NOT DEFINED KANJI_SCREEN
+; The tape's: a 0 bit, one low cycle, 2 halves
+cas_readbit_0:
+                call    cas_half
+                or      a
+                ret
                 ds      $269A - $       ; a disk ROM calls the double-precision add here
                 jp      ms_dadd
         ENDIF
@@ -322,6 +327,11 @@ inlin_prev_set:
                 ret
 
         IF VDP = TMS99X8
+; The tape's: a 0 bit, one low cycle, 2 halves
+cas_readbit_0:
+                call    cas_half
+                or      a
+                ret
                 ds      $269A - $       ; a disk ROM calls the double-precision add here
                 jp      ms_dadd
         ENDIF

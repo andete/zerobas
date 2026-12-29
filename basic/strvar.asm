@@ -17,7 +17,7 @@
 ; a string name, keyed by ev_f_name: BC = key, HL past the name
 ev_f_svar:
                 ld      a,(hl)
-                cp      '('
+                call    arr_open
                 jp      z,str_eval_arr      ; string array-element rvalue (basic/arrays.asm;
                                             ; docs/spec-basic-arrays-slice3-strings.md
                                             ; §5.2). Only a plain `$` name reaches

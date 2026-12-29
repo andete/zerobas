@@ -25,6 +25,8 @@ unless a `DEFINT`/`DEFSNG`/`DEFSTR` says otherwise.
 
 ## Details
 
+- **Square brackets work too**: `A[3]` is `A(3)`, and the two kinds may be mixed (`A[3)`), here and wherever an array element is written. They are only for
+  subscripts: `ABS[1]` and `[1+2]` are `Syntax error` ([measured](../../evidence/arrbracket_probe.out)).
 - **Subscripts start at 0**: `DIM A(3)` has four elements.
 - **There is no limit on the number of dimensions** that a program line can
   reach; 32 were tried.

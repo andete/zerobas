@@ -3075,6 +3075,7 @@ speedrest-acceptance: machines
 cartentry-acceptance: machines
 	python3 evidence/cartentry_probe.py --check
 	python3 evidence/cartentry2_probe.py --check
+	python3 evidence/arrbracket_probe.py --check
 	python3 evidence/initstack_probe.py --check
 	python3 evidence/callregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/imult_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
