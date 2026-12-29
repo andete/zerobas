@@ -127,12 +127,15 @@ scw_bound:
                 ld      a,(LINLEN)
                 cp      e
                 ret     z
+                push    hl
+                ld      a,12
+                rst     $18
                 ld      a,e
                 ld      (LINLEN),a
                 ld      (bc),a
-                push    hl
-                ld      a,(SCRMOD)
-                call    scr_mode
+                ld      a,12
+                rst     $18
+                call    scr_zones
                 xor     a                   ; POS(0) too: evidence/screencsr_measure.out
                 ld      (TTYPOS),a
                 pop     hl

@@ -302,6 +302,7 @@ tk_dataput:
 ; CALL's name, up to a `(`, a `:` or the end: no keywords in it, capitals, and the characters $21 to $2F and from $80 on left out
 ; (docs/spec-basic-cname.md).
 tk_callname:
+                call    H_NTFN              ; HL = the word's last letter
                 ldi                         ; the `_`
 tk_name:
                 ld      a,(hl)

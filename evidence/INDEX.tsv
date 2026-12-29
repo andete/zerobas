@@ -3323,7 +3323,7 @@ evidence/hookregs_run.out	5d80bc9ab777				unknown
 evidence/hookscan_probe.py	d368e783534e				n/a	
 evidence/hookset_probe.out	8877138939a2	evidence/hookset_probe.py	MACHINE, once per machine		stated	file
 evidence/hookset_probe.py	8877138939a2				n/a	
-evidence/hooksweep.py					n/a	
+evidence/hooksweep.py	8f1c18c565c7				n/a	
 evidence/hread_hmain.out	d27f8d26437e	evidence/hread_hmain_probe.py	--ref		stated	file
 evidence/hread_hmain_probe.py	d27f8d26437e				n/a	
 evidence/i1_input_char2.py	84094084df03				n/a	

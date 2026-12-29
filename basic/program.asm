@@ -722,28 +722,22 @@ ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordina
                 jr      z,eon_list
                 cp      GOSUB_TOKEN
                 jp      nz,err_syntax
-eon_list:
-; The Nth line of the list is GOTO's or GOSUB's own operand. A list that is too short, or N = 0 (which
-; counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
-                inc     hl                  ; past GOTO or GOSUB
-eon_lp:
-                dec     hl
-                rst     $10
+; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
+; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
+eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
                 dec     e
                 jr      z,eon_jump
+                rst     $10
                 call    is_lref
                 ret     nz
                 call    lref_bc
                 call    skip_comma
-                jr      z,eon_lp
-                ret
+                ret     nz
+                dec     hl
+                jr      eon_list
 eon_jump:
-                bit     2,d                 ; GOTO is $89, GOSUB $8D
-    IF (GOTO_TOKEN & 4) != 0 || (GOSUB_TOKEN & 4) = 0
-                db      ON_TELLS_GOSUB_FROM_GOTO_BY_BIT_2
-    ENDIF
-                jp      nz,ex_gosub
-                jp      ex_goto
+                ld      a,d
+                jp      es_word
 ; ON KEY / STRIG / STOP / SPRITE / INTERVAL GOSUB: each line goes into its event's entry of TRPTBL, and an empty place
 ; in the list clears one. In: HL on the event's last byte (on_event) or on GOSUB, B and C as ex_on sets them.
 ; Evidence: docs/spec-traps-t3-key.md, docs/spec-traps-t2-strig.md.
@@ -907,6 +901,9 @@ mot_go:
 MCL_PART        defl    7
                 include "basic/mcl.asm"
     ENDIF
+dr_line:                                    ; DRAW's
+                call    H_DOGR
+                jp      gr_c_line
                 ds      $7D2F - $, $00
     IF DEFINED MSX2_BASIC
                 dw      startup_screen      ; $7D2F

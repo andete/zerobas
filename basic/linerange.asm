@@ -74,9 +74,7 @@ ex_delete:
                 pop     hl
                 rst     $20
                 jr      nc,prg_illegal
-                call    prg_cut
-                call    prg_changed
-                jp      repl
+                jp      del_do              ; basic/expr.asm
 ; prg_step: DE, the step, is behind HL's statement: it may not be 0.
 prg_step:
                 call    stmt_must_end

@@ -45,6 +45,8 @@ last touched).
 - **`DELETE` ends the line and the program.** `DELETE 20:B=9` deletes line 20
   and never runs `B=9` (no error); inside a running program, `DELETE` deletes
   and the program stops.
+- **On an MSX1 the `Ok` comes first**, on the line there is, and the screen mode stays: `PRINT 7;:DELETE 10`
+  shows ` 7 Ok`, and after `SCREEN 2:DELETE 20` you type on a graphics screen. An MSX2 starts a new line and goes back to text.
 
 | you type (program 10, 20, 30, 40) | you get |
 |---|---|

@@ -391,6 +391,7 @@ es_stmt:                                    ; HL is in front of a statement: on 
                 ld      de,exec_stmt        ; where a statement's `ret` goes
                 push    de
                 ret     z                   ; an empty statement: no hook
+es_word:
                 call    H_GONE              ; HL on the statement's first character, A = it. The A that comes back is
                                             ; the word that is done, whatever its flags: a handler may turn a
                                             ; character into a token. Evidence: evidence/goneword_probe.out.

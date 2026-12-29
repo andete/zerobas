@@ -41,7 +41,7 @@ str_drop:
 
 ; --- str_store: HL = a string, DE = a variable's descriptor: the variable gets it. The bytes of a
 ; temporary in the string space change owner and are charged once, as on the VG-8020; any other string
-; is copied, also a constant of the typed line, whose bytes are in a buffer of the work area. Clobbers everything.
+; is copied, also a constant of the typed line, whose bytes are in a buffer of the work area. CF: not copied. Clobbers everything.
 str_store:
                 push    de
                 call    str_is_temp
@@ -78,5 +78,6 @@ sst_copy:
                 call    str_copy
                 pop     de
                 pop     af
+                or      a
                 pop     hl
                 jr      sst_put

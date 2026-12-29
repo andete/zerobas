@@ -71,7 +71,7 @@ list_walk:
                 rst     $18
                 pop     hl
                 call    list_body
-                call    print_msg
+                call    text_line           ; the text is no string for the hooks, only the number is
                 pop     bc
                 pop     hl
                 jr      list_walk

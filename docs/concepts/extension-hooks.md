@@ -156,17 +156,13 @@ The Philips VG-8020 and NMS 8250 and zerobas agree on the words, the statement a
 the operand of your own, in 39 cases on each of the four generations. zerobas calls
 the hooks of this page in the same order, but:
 
-- H.FING for `LEFT$`, `RIGHT$` and `MID$` comes before the arguments, not after them.
-- `ON … GOTO` does not call H.GONE a second time for its `GOTO`.
 - What lies on the stack at H.FRME and H.PTRG differs, so an extension there should
   only look, and return with a plain `RET`.
 - zerobas does not call H.ISFL and H.OUTD for the characters the line editor shows
   while you type.
 - At H.SCNE, for a number, `HL` is on its token in the line. On the original machines it is a fixed address in the ROM.
-- `LIST` calls H.FRET (`$FF9D`) for a line's number and for its text, the original machines for the number only.
-- `WIDTH` calls H.INIP; the original machines call H.DSPF twice.
-- `DRAW` does not call H.DOGR, nor `INPUT$` H.DSPC, nor `OPEN`, `RUN` and `LOAD` of a tape file H.GEND.
-- Without a disk ROM, `MKI$`, `MKS$`, `MKD$`, `CVI`, `CVS` and `CVD` give their error without calling their hook.
+- From MSX2 on, zerobas does not call H.FRET (`$FF9D`) for the `Ok`, and `WIDTH` calls H.DSPF once, the original machines
+  twice.
 
 ## Evidence
 
@@ -177,4 +173,5 @@ the VG-8020, NMS 8250, HB-F700P and FS-A1GT) ·
 [`hookregs_probe.out`](../../evidence/hookregs_probe.out) (the registers at each hook,
 47 lines) ·
 [`hookset_probe.out`](../../evidence/hookset_probe.out) (which hooks 90 typed lines
-call)
+call) ·
+[`hooksweep.py`](../../evidence/hooksweep.py) (the order of the calls for 236 typed lines: on an MSX1 the same as on the VG-8020)

@@ -699,7 +699,7 @@ sid_byte:
                 ld      a,h
                 or      l
                 jp      nz,arl_file
-                call    zb_chget
+                call    CHGET
                 or      a                   ; CF=0: never the end
                 ret
 

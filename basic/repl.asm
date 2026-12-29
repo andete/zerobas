@@ -33,19 +33,7 @@ repl:
                 call    txt_mode            ; the prompt after a graphics program is
                                             ; read in a text mode on both references
 repl_ok:
-                call    ms_crdonz
-                call    curlin_direct       ; back at the prompt is direct mode,
-                                            ; CURLIN = $FFFF, as the reference shows
-                                            ; (body: str-engine.asm)
-    IF DEFINED MSX2_BASIC
-                ld      ix,$0181            ; the sub-ROM's PROMPT: SET PROMPT's text, else "Ok"
-                call    $015F
-                ld      a,3                 ; a string has been printed
-                ld      (FACTYP),a
-    ELSE
-                ld      hl,prompt_text
-                call    print_string
-    ENDIF
+                call    prompt_line
 repl_read:
                 call    H_MAIN              ; a line is about to be read -- also
                                             ; after a stored line, which has no
@@ -76,6 +64,21 @@ repl_out:
                 call    file_close0         ; an error in SAVE or LOAD has left its file open
                 jp      scr_plain           ; the prompt and any output go to the screen
 
+; prompt: the Ok and a new line; prompt_line: that at the start of a line. Direct mode is on: CURLIN = $FFFF, as the reference shows.
+prompt_line:
+                call    ms_crdonz
+prompt:
+                call    curlin_direct
+    IF DEFINED MSX2_BASIC
+                ld      ix,$0181            ; the sub-ROM's PROMPT: SET PROMPT's text, else "Ok"
+                call    $015F
+                ld      a,3                 ; a string has been printed
+                ld      (FACTYP),a
+                ret
+    ELSE
+                ld      hl,prompt_text
+                jp      print_string
+    ENDIF
 ; --- repl_abort: a typed line abandoned with Ctrl-C / Ctrl-STOP ------------
 ; No prompt: the BIOS's editor has moved to the next row, also from an empty line, as
 ; on the VG-8020, and nothing is printed.

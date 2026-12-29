@@ -77,6 +77,11 @@ let_ref_at:
                 jr      lra_drop
 lra_copy:
                 call    str_store
+                pop     hl
+                jp      c,str_drop          ; a temporary's bytes went over to the variable
+                call    str_drop
+                ld      de,RVDESC           ; a copy was made: the references free its descriptor too
+                jp      H_FRET
 lra_drop:
                 pop     hl
                 jp      str_drop            ; the string's temporary goes

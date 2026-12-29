@@ -403,7 +403,7 @@ dr_to:
                 push    af
                 push    bc
                 push    de
-                call    nc,gr_c_line
+                call    nc,dr_line
                 jp      dr_to_at
     ENDIF
 

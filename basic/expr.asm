@@ -296,6 +296,14 @@ newstt_go:
                 jp      exec_stmt
 ; MS-BASIC's $4AFF, which a disk ROM calls (CALBAS) at the end of FILES, COPY, BLOAD and BSAVE: PTRFIL := 0,
 ; A = 0, Z, NC, nothing else changed (measured: evidence/xdiskentries_regs.out).
+; text_line: the text at HL, up to its 0, and a new line. Not as a string: no H.FRET
+text_line:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                jp      z,print_crlf
+                rst     $18
+                jr      text_line
                 ds      $4AFF - 4 - $, $00
 ; out_scr -- PRINT goes to the screen again, and no file is in use: PRTFLG and PTRFIL := 0. A = 0, the rest kept.
 out_scr:
@@ -754,7 +762,7 @@ ev_f_ff:
                 cp      EV_FF_N
                 jp      nc,err_syntax       ; no function: Syntax error
                 cp      SGN_TOKEN-LEFTD_TOKEN
-                jr      c,ev_disp           ; LEFT$, RIGHT$ and MID$ read their own
+                jp      c,str_args          ; LEFT$, RIGHT$ and MID$ read their own, and come to ev_disp then
                 push    af
                 rst     $10
                 call    ev_f_paren
@@ -957,49 +965,36 @@ eof_dev:                                    ; A = the mode, HL = the block, not 
                 call    nc,cas_hold
                 jr      eof_answer
 ; --- MKI$ MKS$ MKD$ CVI CVS CVD: the disk ROM's work, through a hook each -----------------------
-; The hook gets what MS-BASIC gives it: VALTYP, and at DAC+2 the integer or the string's descriptor, or the float in DAC.
+; The hook gets the argument as it is, of any type, as on the references: VALTYP, and at DAC+2 the integer or the string's descriptor, or
+; the float in DAC. The disk ROM looks at the type and the length.
 ; Its handler leaves by the function exit, which drops the word under its call frame and returns to the next one, with the
-; answer in DAC and its type in VALTYP. Without a disk ROM each of them is Illegal function call, whatever the argument.
+; answer in DAC and its type in VALTYP. Without a disk ROM the hook returns, and each of them is Illegal function call.
 ; Evidence: docs/archive/disk/disk-basic-hooks.md, "Entry", "The three exits", "A string result"; evidence/mkcv_type.out.
 fn_mki:         ld      l,low H_MKI
                 jr      fn_mk
 fn_mks:         ld      l,low H_MKS
                 jr      fn_mk
 fn_mkd:         ld      l,low H_MKD
+                jr      fn_mk
+fn_cvi:         ld      l,low H_CVI
+                jr      fn_mk
+fn_cvs:         ld      l,low H_CVS
+                jr      fn_mk
+fn_cvd:         ld      l,low H_CVD
 fn_mk:
-                call    dsk_cell
-                call    num_only
-                jp      p,dsk_call
-                ld      (DAC+2),de
-dsk_call:
-                ld      de,dsk_back
+                ld      h,high H_MKI
+                rst     $28
+                jp      p,fmk_go
+                ld      (DAC+2),de          ; an integer
+fmk_go:
+                ld      de,fmk_back
                 push    de                  ; where the function exit returns
+                ld      de,err_illegal
                 push    de                  ; the word it drops
                 jp      (hl)                ; H_MKI, H_MKS, H_MKD, H_CVI, H_CVS or H_CVD
-dsk_back:
+fmk_back:
                 ei                          ; a CALLF returns DI
                 jp      usr_value
-fn_cvi:         ld      bc,2 + 256*(low H_CVI)
-                jr      fn_cv
-fn_cvs:         ld      bc,4 + 256*(low H_CVS)
-                jr      fn_cv
-fn_cvd:         ld      bc,8 + 256*(low H_CVD)
-fn_cv:                                      ; C = the bytes wanted: a shorter string is Illegal function call
-                ld      l,b
-                call    dsk_cell
-                call    str_only
-                ld      de,(STRPTR)
-                ld      a,(de)
-                cp      c
-                jr      c,dsk_none
-                jr      dsk_call
-dsk_cell:                                   ; HL = the hook's cell, L its low byte
-                ld      h,high H_MKI
-                ld      a,(hl)
-                cp      $C9                 ; unclaimed: no disk ROM
-                ret     nz
-dsk_none:
-                jp      err_illegal
 
 ; --- FRE(n) / FRE(s$): free memory -----------------------------------
 ; The argument is a dummy; its type chooses: a string asks for the free string space, collecting garbage first, a number
@@ -1231,13 +1226,6 @@ fn_max:
                 cp      b
                 ret     c
                 jp      err_illegal
-; fn_hooks: a function, A = its row, HL = 2 x A, its argument is there
-fn_hooks:
-    IF MODEL_MSX != MODEL_MSXTR
-                cp      SQR_TOKEN-LEFTD_TOKEN
-                call    nc,H_OKNO           ; on a turbo R it is MSX-MIDI's
-    ENDIF
-                jp      H_FING
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    37
@@ -1247,6 +1235,32 @@ MCL_PART        defl    36
                 include "basic/mcl.asm"
     ENDIF
 ; $517A: DAC to the type in A (2 integer, 4 single, 8 double), for a disk ROM's MKI$ / MKS$ / MKD$.
+; fn_hooks: a function, A = its row, HL = 2 x A, its argument is there; LEFT$, RIGHT$ and MID$ have their first number in E, and it goes in A
+fn_hooks:
+    IF MODEL_MSX != MODEL_MSXTR
+                cp      SQR_TOKEN-LEFTD_TOKEN
+                call    nc,H_OKNO           ; on a turbo R it is MSX-MIDI's
+    ENDIF
+                cp      SGN_TOKEN-LEFTD_TOKEN
+                jp      nc,H_FING
+                ld      a,e
+                jp      H_FING
+; del_do: DELETE's work: the text from DE on to HL. First the Ok, on the line there is, then the lines go, as on the references.
+del_do:
+                push    hl
+                push    de
+                call    repl_out
+    IF DEFINED MSX2_BASIC
+                call    txt_mode
+                call    prompt_line
+    ELSE
+                call    prompt
+    ENDIF
+                pop     de
+                pop     hl
+                call    prg_cut
+                call    prg_changed
+                jp      repl_quiet
                 ds      $517A - $, $00
                 jp      ms_docnv
 

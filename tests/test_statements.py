@@ -160,9 +160,9 @@ def run():
 
     m = edit_machine()
     out = run_prog_cap(m, [(10, "DELETE 20"), (20, "PRINT 2"), (30, "PRINT 3")])
-    check("DELETE 20 removes line 20, keeps 10 and 30, and stops the run (R-D8)",
+    check("DELETE 20 prints the Ok, removes line 20, keeps 10 and 30, and stops the run (R-D8)",
           (has_line(m, 10), has_line(m, 20), has_line(m, 30), out),
-          (True, False, True, b""))
+          (True, False, True, b"Ok\r\n"))
 
     m = edit_machine()
     try:

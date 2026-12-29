@@ -166,9 +166,8 @@ def run():
     set_var("A", b"HI")
     check('A$+"!"', *eval_expr('A$+"!"'), b"HI!", want_temp=True)
 
-    # 5) single operand (no '+') is UNCHANGED: a bare literal is a zero-copy
-    #    RVDESC rvalue (never allocated a temp), not a temp-stack result.
-    check('"XY" (single operand)', *eval_expr('"XY"'), b"XY", want_temp=False)
+    # 5) single operand (no '+'): a literal is a temporary too, as on the references
+    check('"XY" (single operand)', *eval_expr('"XY"'), b"XY", want_temp=True)
 
     # 6) 🔴 A COMBINED LENGTH OVER STRMAX RAISES; IT DOES NOT CLAMP (D-STRLONG,
     #    docs/spec-basic-strlong.md). Until 2026-08-28 this case asserted

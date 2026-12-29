@@ -5,8 +5,9 @@
 ; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main.asm places it).
 
 ; --- LEFT$(a$,n), RIGHT$(a$,n), MID$(a$,p[,n]), entered with HL on the token -------------
-; str_arg_open: `(a$,n`: A = E = n, 0..255, BC = the word that keeps a$ (str_hold) while the numbers are evaluated.
-str_arg_open:
+; str_args: A = the row. `(a$,n`, and then the function: E = n, 0..255, [the word that keeps a$ (str_hold) while the numbers are evaluated].
+str_args:
+                push    af                  ; [the row]
                 rst     $10
                 rst     $08
                 db      '('
@@ -19,7 +20,9 @@ str_arg_open:
                 db      ','
                 call    ev_byte
                 pop     bc
-                ret
+                pop     af
+                push    bc                  ; [a$]
+                jp      ev_disp
 ; str_fitted: the `)`; HL = the descriptor of BC's a$, A = its length, E = n or the length if that is less.
 ; The text behind the `)` is on the stack, for the caller to take off.
 str_fitted:
@@ -36,12 +39,12 @@ str_fitted:
                 ld      e,a
                 ret
 str_fn_left:
-                call    str_arg_open
+                pop     bc
                 call    str_fitted
                 xor     a
                 jr      str_cut
 str_fn_right:
-                call    str_arg_open
+                pop     bc
                 call    str_fitted
                 sub     e                   ; the start = the length - the count
 str_cut:                                    ; A = the start, E = the count
@@ -49,11 +52,10 @@ str_cut:                                    ; A = the start, E = the count
                 call    str_piece
                 jp      sfi_done
 ; a p past the end gives ""; without n, all the rest.
-str_fn_mid:
-                call    str_arg_open        ; E = p, from 1
+str_fn_mid:                                 ; E = p, from 1; [a$]
+                ld      a,e
                 or      a
                 jr      z,err_illegal
-                push    bc                  ; [a$]
                 push    de                  ; [a$][p]
                 call    sfm_count
                 rst     $08

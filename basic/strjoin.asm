@@ -14,7 +14,10 @@ str_own:
                 ld      hl,(STRPTR)
                 call    str_is_temp
                 ret     c
-                ld      e,(hl)
+                ld      a,(hl)
+                or      a
+                jp      z,str_push          ; an empty one, as a variable that is not set: nothing to copy, and no H.FRET
+                ld      e,a
                 ld      d,0
 str_piece:
                 push    hl

@@ -54,6 +54,7 @@ brk_release:
     IF NOT DEFINED MSX2_BASIC
 scr_mode:
                 call    CHGMOD
+scr_zones:
                 ld      a,(LINLEN)
                 ld      b,a
 scl_zone:

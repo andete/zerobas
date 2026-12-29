@@ -96,7 +96,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 ## In zerobas
 
 `str_fn_left` in [basic/island-font.asm](../../basic/island-font.asm). It
-shares its opening (`str_arg_open`) with `RIGHT$`, and the count is checked by
+shares its opening (`str_args`) with `RIGHT$`, and the count is checked by
 the shared `get_byte_arg` in [basic/interp.asm](../../basic/interp.asm).
 `LEFT$`, `RIGHT$` and `MID$` all end in `str_cut`: a start and a count, from
 which `str_piece` in [basic/strjoin.asm](../../basic/strjoin.asm) makes the result.

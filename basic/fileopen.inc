@@ -66,6 +66,10 @@ fop_back:
                 ret
     IF NOT DEFINED TURBOR_BASIC
 fop_cas:
+                dec     d
+                push    de
+                call    H_GEND              ; A = 0, as for the other devices
+                pop     de
                 ld      a,e
                 cp      4
                 jr      nc,fop_bad          ; the tape is read or written
