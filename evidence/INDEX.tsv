@@ -4459,8 +4459,8 @@ evidence/stke_when3.out	00f0caf42491				unknown
 evidence/stke_when_zb.out	00f0caf42491	tests/test_hstke.py			inferred	cite:docs/TODO-done.md
 evidence/stkedrv_after.out	7f5dbf5b91ed				unknown	
 evidence/stkedrv_before.out	7f5dbf5b91ed	stkedrv_probe.py			inferred	cite:todo/done/D-STKEDRV.md
-evidence/stkerestart_probe.out		evidence/stkerestart_probe.py	--record		stated	file
-evidence/stkerestart_probe.py					n/a	
+evidence/stkerestart_probe.out	e7b5cebcc8c7	evidence/stkerestart_probe.py	--record		stated	file
+evidence/stkerestart_probe.py	e7b5cebcc8c7				n/a	
 evidence/stmtend_probe.out	4300032713d6	evidence/stmtend_probe.py		Philips_NMS_8250	stated	file
 evidence/stmtend_probe.py	4300032713d6				n/a	
 evidence/stmteq_after.out	dfa5dfb86430				unknown	

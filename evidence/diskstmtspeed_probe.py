@@ -59,11 +59,11 @@ if not CHECK:
 with ThreadPoolExecutor(6) as ex: got=dict(zip([(m,k) for m in ms for k in range(K)],ex.map(run,[(m,k) for m in ms for k in range(K)])))
 def mean(m,k):
     v=[next((b-a for (q,a),(w,b) in zip(got[m,j][0],got[m,j][0][1:]) if q==k),None) for j in range(K)]; return [x for x in v if x is not None]
-if CHECK:       # slower is a turn of the disk in every other statement: 0.1 seconds, and 6 %
+if CHECK:       # slower is more than one turn of the disk, 0.2 seconds, and 6 %: what a program did before decides for all eight whether a turn is missed
     bad=0; rec={l[:20].strip():re.findall(r"([\d.]+) \(",l[20:]) for l in open(os.path.join(HERE,"diskstmtspeed_probe.out")) if l[0]!="#"}
     for m in ms:
         for k,n in N.items():
-            v=mean(m,k); want=float(rec[n][ALL.index(m)]); ok=len(v)==K and sum(v)/K<=want*1.06+.1; bad+=not ok
+            v=mean(m,k); want=float(rec[n][ALL.index(m)]); ok=len(v)==K and sum(v)/K<=want*1.06+.2; bad+=not ok
             if not ok: print(f"SLOWER  {m}: {n} {sum(v)/max(len(v),1):.2f} s, recorded {want:.2f}")
     print(f"{len(ms)*len(N)-bad} of {len(ms)*len(N)} times as recorded, or faster"); sys.exit(1 if bad else 0)
 for k,n in N.items():
