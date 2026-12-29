@@ -462,6 +462,12 @@ cb_lp:
                 add     hl, de
                 djnz    cb_lp
                 ret
+; dcu_fail -- DSKCHG's read failed: that does not start its clock, so the next call reads again, as on the references. A, the
+; flags, BC and DE kept.
+dcu_fail:
+                ld      hl, DSKCHG_CNT
+                ld      (hl), 0
+                ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---

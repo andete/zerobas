@@ -72,15 +72,16 @@ drb_lp:
 ; brought up to date (getdpb reads the boot sector; DE = the entry HL + 19, getdpb's ldir),
 ; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
 ; differs from C, else B 0 (both references, the VG-8020 + NMS 1200 and the CF-3300, answer
-; B $FF for C $F8 on the $F9 disk). An unreadable disk: getdpb's Cy / A, B 0. (HL: the DPB's
-; media cell; the references' HL is a working value of their own.)
+; B $FF for C $F8 on the $F9 disk). An unreadable disk: getdpb's Cy / A, B 1, and the next call tries again (dcu_fail).
+; (HL: the DPB's media cell; the references' HL is a working value of their own.)
 ; Evidence: disk/docs/bios/DSKCHG.md.
 dc_unk:
                 push    bc
                 call    getdpb
                 pop     bc                  ; C = the entry's
-                ld      b, 0
-                ret     c
+                ld      b, 1
+                jp      c, dcu_fail
+                dec     b
                 ld      hl, -18
                 add     hl, de              ; HL = the entry HL + 1: the DPB's media byte
                 ld      a, (hl)

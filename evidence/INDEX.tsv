@@ -1880,7 +1880,7 @@ evidence/XDENT2_run3.out	77d3567ab770				unknown
 evidence/XDENT3_cf3300.out	4946bce463df				unknown	
 evidence/XDENT3_cf3300_ff.out	34fb3e91a140				unknown	
 evidence/XDENT3_cf3300_fix.out	4946bce463df				unknown	
-evidence/XDENT3_cf3300_gdp.out	34fb3e91a140	evidence/gdpstamp_edit.py			inferred	cite:todo/open/D-DSKCHGTIME.md
+evidence/XDENT3_cf3300_gdp.out	34fb3e91a140	evidence/gdpstamp_edit.py			inferred	cite:todo/done/D-DSKCHGTIME.md
 evidence/XDENT3_run1.out	02caf29c6875				unknown	
 evidence/XDENT3_run3.out	77d3567ab770				unknown	
 evidence/XDENT4_run1.out	45aa40639d2f				unknown	

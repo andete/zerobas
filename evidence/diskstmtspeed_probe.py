@@ -24,6 +24,8 @@ sys.path.insert(0, os.path.join(HERE, "..", "probes", "lib"))
 import probe_tmp  # noqa: E402,F401
 import omsx_preflight as op  # noqa: E402
 import omsx_repl  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "probes", "disk"))
+from disk_probe_bdos import fat12_add  # noqa: E402
 
 P=["5 DEFINT Z","6 MAXFILES=2:B$=STRING$(60,65)",
 "30 POKE &HA000,2:OPEN\"D.TXT\"FOR OUTPUT AS#1:FOR I=1 TO 60:PRINT#1,B$:NEXT:CLOSE#1",
@@ -31,10 +33,21 @@ P=["5 DEFINT Z","6 MAXFILES=2:B$=STRING$(60,65)",
 "60 POKE &HA000,5:FOR I=1 TO 6:OPEN\"E.TXT\"FOR OUTPUT AS#1:CLOSE#1:NEXT","70 POKE &HA000,6:FOR I=1 TO 200:CLOSE:NEXT","80 POKE &HA000,7:OPEN\"R.DAT\"AS#1:FIELD#1,20 AS F$:FOR I=1 TO 20:LSET F$=B$:PUT#1,I:NEXT:CLOSE",
 "90 POKE &HA000,8:BSAVE\"M.BIN\",&HC000,&HD000","100 POKE &HA000,9:BLOAD\"M.BIN\"","110 POKE &HA000,10:FOR I=1 TO 4:A=DSKF(0):NEXT","120 POKE &HA000,11:KILL\"M.BIN\"","130 POKE &HA000,12:NAME\"D.TXT\"AS\"G.TXT\"","140 POKE &HA000,13:END"]+[f"{k} REM PADDING OF THE PROGRAM SO THAT IT HAS SOME LENGTH {k}" for k in range(200,230)]
 Q=["POKE &HA000,20:SAVE\"T1.BAS\"","POKE &HA000,21:SAVE\"T2.BAS\",A","POKE &HA000,22:LOAD\"T1.BAS\"","POKE &HA000,23:LOAD\"T2.BAS\"","RUN"]
-N={20:"SAVE tokens",21:"SAVE ,A",22:"LOAD tokens",23:"LOAD ,A",2:"PRINT# 60 lines",3:"INPUT# 60 lines",4:"6x OPEN+CLOSE in",5:"6x OPEN+CLOSE out",6:"200x CLOSE",7:"20 records PUT",8:"BSAVE 4K",9:"BLOAD 4K",10:"4x DSKF",11:"KILL",12:"NAME"}
+LONG=["POKE &HA000,24:LOAD\"P14.BAS\"","POKE &HA000,25:LOAD\"P20.BAS\""]
+N={20:"SAVE tokens",21:"SAVE ,A",22:"LOAD tokens",23:"LOAD ,A",24:"LOAD 14 KB",25:"LOAD 20 KB",2:"PRINT# 60 lines",3:"INPUT# 60 lines",4:"6x OPEN+CLOSE in",5:"6x OPEN+CLOSE out",6:"200x CLOSE",7:"20 records PUT",8:"BSAVE 4K",9:"BLOAD 4K",10:"4x DSKF",11:"KILL",12:"NAME"}
+def program(size):
+    """a tokenised program of about `size` bytes, all REM lines"""
+    o,at,k=bytearray(b"\xff"),0x8001,10
+    while len(o)<size-60:
+        text=b"\x8f "+b"X"*44+b"\0"; at+=4+len(text); o+=bytes([at&255,at>>8,k&255,k>>8])+text; k+=1
+    return bytes(o+b"\0\0")
+def disk_of(name):
+    """a scratch copy of the test disk, the two long programs added"""
+    path=omsx_repl.private_image(os.path.join(HERE, "..", "disk", "test720.dsk"),name); img=bytearray(open(path,"rb").read())
+    fat12_add(img,"P14","BAS",program(14336)); fat12_add(img,"P20","BAS",program(20480)); open(path,"wb").write(img); return path
 def run(mk):
     m,k=mk
-    d=tempfile.mkdtemp(prefix="dsk_"); o=d+"/o"; img=omsx_repl.private_image(os.path.join(HERE, "..", "disk", "test720.dsk"),"sp_"+m+str(k))
+    d=tempfile.mkdtemp(prefix="dsk_"); o=d+"/o"; img=disk_of("sp_"+m+str(k))
     s=["set renderer none; set throttle off; set save_settings_on_exit false",f"set f [open {{{o}}} w]; fconfigure $f -buffering line",omsx_repl.key_proc(),"proc mk {} { puts $::f \"$::wp_last_value [machine_info time]\"; set ::arm 1 }","set ::arm 0; debug set_bp 0xFDC2 {$::arm} { puts $::f \"99 [machine_info time]\"; set ::arm 0 }"]
     t=9.0 if m.startswith("zerobas") else 20.0
     s.append('after time %g {__key "\\r"}'%(t-3))
@@ -42,7 +55,7 @@ def run(mk):
         x+="\r"
         for a in range(0,len(x),30): s.append("after time %g {__key [subst -nocommands -novariables {%s}]}"%(t,x[a:a+30].replace("\r","\\r"))); t+=.45
     w=t-.6; t+=0
-    for x in Q:
+    for x in Q[:2]+LONG+Q[2:]:      # (after the two SAVEs of the typed program, before it comes back and runs)
         x=(x if x=="RUN" else "FORI=1TO%d:NEXT:"%(k*13+1)+x)+"\r"
         for a in range(0,len(x),30): s.append("after time %g {__key [subst -nocommands -novariables {%s}]}"%(t,x[a:a+30].replace("\r","\\r"))); t+=.45
         t+=12

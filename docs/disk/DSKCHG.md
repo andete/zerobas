@@ -23,8 +23,8 @@ B $FF, changed, when it differs from the media byte the caller gave in C -- else
 disk it fails: the carry set, A 2 (not ready), and the next call tries again. A B 1 answer, GETDPB, MTOFF and time spent with
 interrupts off do not move the count, and it does not wrap (304 interrupts read).
 
-zerobas's disk ROM fills the same block, but never answers B $FF (D-DSKCHGFF), keeps a longer count
-(B 1 at two seconds, D-DSKCHGTIME), and returns other registers when it reads (D-DSKCHGREGS).
+zerobas's disk ROM does the same, with the CF-3300's window (60 interrupts), and returns other working registers when it
+reads and when the drive is empty (D-DSKCHGREGS).
 
 **A third interface.** The NMS 8250's built-in drive (MSX2; rows N, evidence/XDENT1_run3.out to XDENT7_run3.out) answers every
 case's B the same -- the 48 / 96-interrupt windows, "changed" against C, the empty drive -- so the model is not
@@ -62,7 +62,7 @@ five GETDPB calls.
 |---|---|---|---|
 | **R-DC-RECENT** Within 48 timer interrupts (~1 s) of the last DSKCHG that read the disk, DSKCHG answers B 1, unchanged, and reads nothing: A 0, the carry clear, C, DE and HL as entered, the buffer at HL untouched -- C plays no part (XE4 1: C $F8, B 1). A B 1 answer does not restart the count (XE3 2 at 48 gives B 1, XE3 3 at 96 reads); nor do GETDPB (XE3 7) or MTOFF (XE4 3-4: MTOFF at 96, then a read); 3.5 s with interrupts OFF does not advance it (XE3 10: B 1 -- interrupts are counted, not time). The same on the NMS 8250 (row N), case for case. Interrupts after EVERY DSKCHG are the interface's: off on the VG-8020's NMS 1200, ON on the NMS 8250. | 16 | ✓ | ✓ |
 | **R-DC-READ** At the first call after start-up, and after 96 interrupts or more (~2 s; 96, 176, 200 and 504 measured; 304 too -- no 8-bit wrap), DSKCHG reads the disk: A = the disk's media byte ($F9), the carry clear, C as entered, DE = the entry HL + 19, and the DPB at HL filled as GETDPB fills it for the DISK's media byte (HL + 1 .. HL + 18) -- and B $FF, CHANGED, when that media byte differs from C (XE3 0, a first call, and XE4 2, a later one: C $F8), else B 0, unknown. | 26 | ✓ | ✓ |
-| **R-DC-NOTREADY** With drive A EMPTY, a call that would read fails (XE5 1, XE6 0: the first call): the carry set, A 2 (not ready), B 1, the buffer at HL untouched. A failure does not restart the count: the next call tries again and fails again (XE6 1). | 6 | ✓ | ✗ 3: XE5 1, XE6 0, XE6 1 |
+| **R-DC-NOTREADY** With drive A EMPTY, a call that would read fails (XE5 1, XE6 0: the first call): the carry set, A 2 (not ready), B 1, the buffer at HL untouched. A failure does not restart the count: the next call tries again and fails again (XE6 1). | 6 | ✓ | ✓ |
 | **R-DC-NRREGS** The rest on that failure: F $91, C 0, DE $01F9, HL $EF97 (working values). | 6 | ✓ | ✗ 3: XE5 1, XE6 0, XE6 1 |
 | **R-DC-F** F and HL when it reads: F $50 with B 0; with B $FF, $38 when C is below the disk's media byte ($F8) and $B8 when above ($FA) -- the sign of the comparison, on both interfaces; HL a working value of the interface's ($7429 on the NMS 1200, $74FA on the NMS 8250 -- GETDPB returns the same HL for $F9). | 26 | ✓ | ✗ 13: XE1 6, XE2 0, XE2 3, XE2 4, XE3 0, XE3 3 … (+7) |
 
@@ -72,8 +72,7 @@ five GETDPB calls.
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-DSKCHGREGS** (when it reads: F and HL -- A, C and DE are the reference's since 2026-12-03, D-DSKCHGFF's fix;) | R-DC-F |
-| **D-DSKCHGTIME** (a FAILED read restarts its count; the reference's does not -- a GETDPB no longer does, 2026-12-03. Its window -- 97-144 on the runs below -- is 60 since 2026-12-03, the CF-3300's 57 .. 64: XE3 3 / XE3 4 match on a re-run, see Not covered) | R-DC-NOTREADY, R-DC-NRREGS |
+| **D-DSKCHGREGS** (working values: F and HL when it reads; F, C, DE and HL when the drive is empty) | R-DC-F, R-DC-NRREGS |
 
 ## On later generations (MSX2, MSX2+)
 

@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (82)
+## Open (80)
 
 ### TIER 1 (6)
 
@@ -34,13 +34,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (3)
+### TIER 5 (2)
 
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
-- [ ] **D-LONGLOAD — `LOAD` of a long program from disk: is it as fast as on the CF-3300** -> [D-LONGLOAD](todo/open/D-LONGLOAD.md) <!-- item:open/D-LONGLOAD -->
 
-### TIER 6 (40)
+### TIER 6 (39)
 
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
 - [ ] **D-KWPROVEN-2 — Error rows still missing for some BASIC words** -> [D-KWPROVEN-2](todo/open/D-KWPROVEN-2.md) <!-- item:open/D-KWPROVEN-2 -->
@@ -59,7 +58,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-F37DREGS — The $F37D BDOS returns other working registers than both references** -> [D-F37DREGS](todo/open/D-F37DREGS.md) <!-- item:open/D-F37DREGS -->
 - [ ] **D-F37DSETDTAA — $F37D SETDTA returns A = $E1 (references $08)** -> [D-F37DSETDTAA](todo/open/D-F37DSETDTAA.md) <!-- item:open/D-F37DSETDTAA -->
 - [ ] **D-DSKFMTREGS — DSKFMT returns other working registers than the CF-3300's (the disks are the same)** -> [D-DSKFMTREGS](todo/open/D-DSKFMTREGS.md) <!-- item:open/D-DSKFMTREGS -->
-- [ ] **D-DSKCHGTIME — DSKCHG's unchanged window is about 3 s here, under 2 s on the reference** -> [D-DSKCHGTIME](todo/open/D-DSKCHGTIME.md) <!-- item:open/D-DSKCHGTIME -->
 - [ ] **D-DSKCHGREGS — DSKCHG's unknown answer returns working values; the reference returns the media byte** -> [D-DSKCHGREGS](todo/open/D-DSKCHGREGS.md) <!-- item:open/D-DSKCHGREGS -->
 - [ ] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)** -> [D-TAPEPHASE](todo/open/D-TAPEPHASE.md) <!-- item:open/D-TAPEPHASE -->
 - [ ] **D-INIREGS — INIGRP / INIMLT return other DE and HL on zerobas** -> [D-INIREGS](todo/open/D-INIREGS.md) <!-- item:open/D-INIREGS -->
@@ -117,8 +115,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (471)
+## Done (473)
 
+- [x] **D-LONGLOAD — `LOAD` of a long program from disk: is it as fast as on the CF-3300** -> [D-LONGLOAD](todo/done/D-LONGLOAD.md) <!-- item:done/D-LONGLOAD -->
+- [x] **D-DSKCHGTIME — DSKCHG's unchanged window is about 3 s here, under 2 s on the reference** -> [D-DSKCHGTIME](todo/done/D-DSKCHGTIME.md) <!-- item:done/D-DSKCHGTIME -->
 - [x] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/done/D-COLLAGAIN.md) <!-- item:done/D-COLLAGAIN -->
 - [x] **D-RUNCOWNER — The MSX-DOS 2 kernel called whoever had `H.RUNC` before it; the originals do not** -> [D-RUNCOWNER](todo/done/D-RUNCOWNER.md) <!-- item:done/D-RUNCOWNER -->
 - [x] **D-STARTCLEA — Without a drive the start-up did not call `H.CLEA`, `H.LOPD` and `H.FINP`** -> [D-STARTCLEA](todo/done/D-STARTCLEA.md) <!-- item:done/D-STARTCLEA -->

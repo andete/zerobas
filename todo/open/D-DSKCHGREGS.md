@@ -8,3 +8,4 @@
         entry HL + 19) match the CF-3300's now ([`XDENT3_cf3300_ff.out`](../../evidence/XDENT3_cf3300_ff.out)). LEFT: F ($6A here, $50 on the CF-3300 / NMS 1200;
         $AC against $38 for B $FF) and HL (the DPB's media cell here; the references' working values, $7429 on the
         CF-3300 -- not modelled), and a B 1 answer's F ($44 against $0A / $02).
+      Also F, C, DE and HL when the drive is empty (R-DC-NRREGS): working values as well.
