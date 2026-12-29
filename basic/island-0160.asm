@@ -87,10 +87,8 @@ CIRCLE_PART     defl    8
 MCL_PART        defl    10
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    7
+MCL_PART        defl    17
                 include "basic/mcl.asm"
-MCL_PART        defl    1
-                include "basic/mcl.asm"
-MCL_PART        defl    31
+MCL_PART        defl    26
                 include "basic/mcl.asm"
     ENDIF

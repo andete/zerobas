@@ -105,6 +105,8 @@ def main(cases, OUT, title):
             f.write(f"# command: python3 evidence/{title} --record\n")
             for name, answers in ask(REFS, cases).items():
                 for lines, ms in groups(answers).items():
+                    if any(x.startswith(("error", "nothing printed")) for x in lines):
+                        sys.exit(f"{name}: a fault in the program on {' '.join(ms)}: {lines[-1]}")
                     f.write(f"== {name}\n-- {' '.join(ms)}\n" + "\n".join(lines) + "\n")
         print(open(OUT).read())
         return 0

@@ -53,6 +53,11 @@ GO_ON = HEAD + """10 POKE &HC8A0,0:X=USR(0):FOR I=0 TO 6:LPRINT HEX$(PEEK(&HC8C0
 """ + data(h("2140C8 013412 117856 3E9A" + call(0x4D86) + AFTER + BACK).ljust(0x40, b"\0")
            + h("22C0C8 ED43C2C8 ED53C4C8 F5 E1 7C 32C6C8 210201 110403 010605 3E07 C9"), 200) + TAIL
 
+# `=5+2`
+EQUALS = HEAD + """10 FOR I=0 TO 4:READ J:POKE &HC900+I,J:NEXT:X=USR(0):LPRINT "=5+2: HL +";PEEK(&HC8E6);"type";PEEK(&HC8D0);"value";PEEK(&HC8D1):END
+95 DATA 239,22,241,19,0
+""" + data(h("2100C9" + call(0x4C5F) + AFTER + "3A63F6 32D0C8 3AF8F7 32D1C8" + BACK), 90) + TAIL
+
 NUMBERS = ["4E 00 00 00 00 00 12 34", "4E 00 00 00 00 00 00 00", "4E 00 00 00 00 00 00 07", "42 00 12 34 56 78 00 00", "44 01 23 45 67 89 00 00",
            "CE 00 00 00 00 00 12 34", "44 12 34 56 78 90 12 34", "00 12 34 00 00 00 00 00", "41 00 00 00 00 00 00 00"]
 NORMAL = HEAD + """10 READ D$:IF D$="*" THEN END
@@ -129,6 +134,7 @@ def draw(mode):
 CASES = {
     "MSX1: $0BF2, a character's place in video memory. In: H = the column, L = the row": cell(0x0BF2),
     "MSX2: $0B98, a character's place in video memory. In: H = the column, L = the row": cell(0x0B98),
+    "$4C5F: = and an expression, for a disk ROM's LSET and RSET": EQUALS,
     "$4D86: goes on at HL": GO_ON,
     "$26FA: the number in DAC, with the digits behind it, made normal and rounded": NORMAL,
     "$3425: a number's text, whatever format A names": text(0x3425, [(0x80, 5, 0)]),

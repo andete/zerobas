@@ -189,9 +189,7 @@ brk_msg:        db      "Break",0
 SCREEN_PART     defl    4
                 include "basic/screenmsx1.asm"
     ELSE
-MCL_PART        defl    2
-                include "basic/mcl.asm"
-MCL_PART        defl    5
+MCL_PART        defl    42
                 include "basic/mcl.asm"
     ENDIF
     IF NOT DEFINED MSX2_BASIC

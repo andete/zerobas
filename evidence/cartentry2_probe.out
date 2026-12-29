@@ -25,6 +25,9 @@ SCREEN 2  1800 1801 188F 1AED 37C0 BC 1234
 SCREEN 1  2806 2807 2895 2AF3 47C6 BC 1234
 SCREEN 1  187C 187D 190B 1B69 383C BC 1234
 SCREEN 0  2804 2805 28B3 2BA9 4FB4 BC 1234
+== $4C5F: = and an expression, for a disk ROM's LSET and RSET
+-- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+=5+2: HL + 4 type 2 value 7
 == $4D86: goes on at HL
 -- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
 40 C8 34 12 78 56 9A after: 7 6 5 4 3 2 1
