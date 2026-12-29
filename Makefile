@@ -34,6 +34,9 @@
 # stale copy never lingers in the repo root where tools/probes pick it up.
 BUILD := build
 
+# zerobas-dos's disk image, fetched by its pin (the rule is further on; named here because a target's list reads it at once)
+ZEROBAS_DOS_DSK := build/zerobas-dos-720k.dsk
+
 # pasmo: zerobas's pinned pasmo fork once `make pasmo-fork` has built it (tools/pasmo_fork.py: the
 # commit tools/pasmo-fork.pin names, cached per commit outside the tree), else the stock `pasmo` on PATH.
 # PASMO=... on the command line or in the environment overrides both.
@@ -3044,7 +3047,6 @@ command111-acceptance: machines $(DISK_TEST_DSK)
 # CI runs them with ZEROBAS_RECORDED=replay. The same suites on Microsoft's MSX-DOS stay in tests/local-suites.txt.
 # Re-record (CF-3300 needed): ZEROBAS_RECORDED=record make zerobas-dos-acceptance
 .PHONY: zerobas-dos-disk zerobas-dos-acceptance
-ZEROBAS_DOS_DSK := build/zerobas-dos-720k.dsk
 zerobas-dos-disk: $(ZEROBAS_DOS_DSK)
 $(ZEROBAS_DOS_DSK): tools/zerobas-dos.pin tools/fetch_zerobas_dos.py
 	python3 tools/fetch_zerobas_dos.py $@

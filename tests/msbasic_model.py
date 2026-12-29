@@ -186,6 +186,12 @@ def install(m):
         m.trap(a, fn)
     m.trap("CALBAS", calbas)
     m.basic_entry = calbas
-    m.trap(0xF380, lambda mm: None)           # RDPRIM: page 1 is BASIC's, and on to what the stack holds
-    m.trap(0x4AFF, finprt)
-    m.trap(0x6EF4, bload_end)
+
+    def rdprim(mm):                           # RDPRIM: page 1 is BASIC's, and on to what the stack holds
+        while (mm.mem[mm.cpu.sp] | mm.mem[mm.cpu.sp + 1] << 8) in in_basic:
+            in_basic[mm.cpu.pop()](mm)
+
+    # BASIC's own addresses in page 1. They are answered from here only: at any other time the disk ROM is in page 1, with
+    # code of its own at the same addresses.
+    in_basic = {0x4AFF: finprt, 0x6EF4: bload_end}
+    m.trap(0xF380, rdprim)

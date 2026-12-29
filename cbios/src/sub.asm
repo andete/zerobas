@@ -4597,10 +4597,11 @@ set_clmlst:
                 ld      (CLMLST),a
                 ret
 
-; Once, when the machine starts: the AV control port, the size of the video memory in MODE (bit 1: 64 KB, bit 2: 128 KB),
-; and the clock's settings.
+; Once, when the machine starts: the screen off, until the logo or BASIC has something to show; the AV control port; the
+; size of the video memory in MODE (bit 1: 64 KB, bit 2: 128 KB); and the clock's settings.
 start_msx2:
                 ld      e,a                     ; the main ROM's character set, for the clock's defaults
+                call    disscr
                 ld      a,$D3                   ; the AV control port and its copy, as MSX2 machines start with
                 ld      (AVCSAV),a
                 out     ($F7),a

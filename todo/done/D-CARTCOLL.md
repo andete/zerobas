@@ -33,4 +33,4 @@
       Still open: one that leaves its `SCREEN 2` picture after 18 seconds where the original stays, one whose music routine goes wrong, and
       the ones on later generations; then the whole set once more.
       ✅ **CLOSED 2026-12-29**: the run is done; what it left has items of its own: [D-CARTSCREEN2](D-CARTSCREEN2.md), [D-CARTMUSIC](D-CARTMUSIC.md), [D-CARTLATER](D-CARTLATER.md).
-      The next run is [D-COLLAGAIN](../open/D-COLLAGAIN.md).
+      The next run is [D-COLLAGAIN](D-COLLAGAIN.md).

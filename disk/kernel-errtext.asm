@@ -148,6 +148,7 @@ hrunc_tail:
                 call    lr_abs              ; the last claim; DE = FCB #1
                 xor     a
                 ld      (de), a             ; FCB #1's mode := 0 (closed)
+                ld      (DSKCHG_CNT), a     ; our own look at the disk forgotten: the first DSKCHG of a cartridge reads it
                 ld      a, (TXTTAB + 1)     ; 0: a main ROM without BASIC (C-BIOS), so nothing to start. It
                 or      a                   ; goes on by itself: C-BIOS tells that there is no cartridge
                 ret     z

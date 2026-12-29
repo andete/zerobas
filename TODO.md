@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (83)
+## Open (82)
 
-### TIER 1 (7)
+### TIER 1 (6)
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
 - [ ] **D-MSX2SPEC — The MSX2 and MSX2+ BIOS pages: a second review, then final** -> [D-MSX2SPEC](todo/open/D-MSX2SPEC.md) <!-- item:open/D-MSX2SPEC -->
@@ -16,7 +16,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Specification pages for the BASIC words: 75 of 153** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 - [ ] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/open/D-CLEARHIGH.md) <!-- item:open/D-CLEARHIGH -->
-- [ ] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/open/D-COLLAGAIN.md) <!-- item:open/D-COLLAGAIN -->
 
 ### TIER 2 (2)
 
@@ -118,8 +117,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (470)
+## Done (471)
 
+- [x] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/done/D-COLLAGAIN.md) <!-- item:done/D-COLLAGAIN -->
 - [x] **D-RUNCOWNER — The MSX-DOS 2 kernel called whoever had `H.RUNC` before it; the originals do not** -> [D-RUNCOWNER](todo/done/D-RUNCOWNER.md) <!-- item:done/D-RUNCOWNER -->
 - [x] **D-STARTCLEA — Without a drive the start-up did not call `H.CLEA`, `H.LOPD` and `H.FINP`** -> [D-STARTCLEA](todo/done/D-STARTCLEA.md) <!-- item:done/D-STARTCLEA -->
 - [x] **D-STKEBOOT — A cartridge that starts through `H.STKE` waited for the disk; on a turbo R it ran on the wrong...** -> [D-STKEBOOT](todo/done/D-STKEBOOT.md) <!-- item:done/D-STKEBOOT -->
