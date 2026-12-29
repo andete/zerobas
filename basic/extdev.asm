@@ -23,6 +23,20 @@
 ; (evidence/devcart_probe.py). See basic/PROVENANCE.md.
 
 
+; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT:, LPT: or CAS:. All
+; registers are kept.
+blk_ext:
+                push    bc
+                ld      b,a
+                call    blk_dev
+                jr      c,bex_yes
+                cp      (16 + 1) * 4 + 4    ; page 1 of slot 1
+                ccf
+bex_yes:
+                ld      a,b
+                pop     bc
+                ret
+
 ; ext_ask -- each ROM with a DEVICE word, in slot order: is the name in PROCNM yours? CF = 1: A = the block's value.
 ext_ask:
                 ld      hl,SLTATR
@@ -54,6 +68,309 @@ exk_next:
                 jr      nz,exk_lp
                 ret                         ; CF = 0
 
+; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
+; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
+ext_fn:
+                push    af
+                ld      a,e
+                call    ms_blk
+                call    blk_ext
+                jr      c,exf_go
+                pop     af
+                ret
+exf_go:
+                pop     af
+                pop     af                  ; the caller
+                ld      (DAC+2),de
+                call    set_factyp2
+                ld      a,18
+                sub     c                   ; 14, 12, 10
+                call    ext_call
+                jp      usr_value           ; the value in DAC, by VALTYP
+
+; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
+fn_fpos:
+                add     a,a
+                call    H_SAVD
+                call    get_byte2
+                ld      a,d
+                or      e
+                call    nz,fch_check        ; 5 / 52
+                ld      a,e
+                call    ms_blk              ; HL = the block, Z = closed
+                jr      z,fps_hook
+                ld      c,2                 ; ext_fn asks 18 - C
+                call    ext_fn
+fps_hook:
+                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
+                call    set_factyp2
+                call    H_FPOS
+                ld      a,51                ; Internal error
+                jp      raise_error
+
+; CLOSE [[#]n [,[#]n ...]]
+ex_close:
+                jr      z,cls_all
+cls_next:
+                dec     hl
+                rst     $10
+                call    file_num
+                push    hl
+                jr      z,cls_done          ; CLOSE #0 does nothing
+                call    fch_check_nz
+                call    fch_do_close_ch
+cls_done:
+                pop     hl
+                call    skip_comma
+                jr      z,cls_next
+                ret
+cls_all:                                    ; every file closed, HL kept
+                push    hl
+                call    fch_close_all
+                pop     hl
+                ret
+
+; MAXFILES = n
+ex_maxfiles:
+                rst     $08
+                db      FILES_TOKEN
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_byte_arg
+                cp      FCH_CEIL+1
+                jp      nc,err_illegal
+                call    stmt_must_end
+                push    de
+                push    hl
+                call    fch_close_all
+                pop     hl
+                pop     de
+                ld      a,e
+                call    maxf_set
+                push    hl
+                call    clear_2
+                pop     hl
+                jp      clr_restart
+
+; RUN name, LOAD name [,R] and MERGE name.
+ex_run_file:                                ; HL = the name
+                or      1
+                push    af
+                call    lod_name
+                dec     e                   ; $FF: run it
+                jr      lod_opt
+ex_merge:
+                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
+ex_load:
+                or      a
+                push    af                  ; a disk ROM's loader looks at this word
+                call    lod_name
+lod_opt:
+                call    skip_comma
+                jr      z,lod_run
+                call    stmt_must_end
+                jr      lod_open
+lod_run:
+                pop     af
+                push    af
+                jp      z,err_syntax        ; MERGE has no `,R`
+                ld      a,'R'
+                call    opt_letter
+                ld      e,$FF
+lod_open:
+                push    de
+                ld      e,1
+                call    file_open0
+                pop     de
+                ld      a,e
+                ld      (FILNAM),a          ; the mark the end of the file looks at
+                ld      hl,(PTRFIL)
+                ld      de,7
+                add     hl,de
+                bit     7,(hl)
+                jr      z,lod_lines
+                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
+                jr      z,lod_badmode
+                push    af
+                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
+                jr      lod_lines
+lod_badmode:
+                xor     a
+                call    fch_do_close_ch
+                jp      gp_bfm              ; Bad file mode
+lod_lines:
+                pop     af
+                call    nz,new_prog
+                ld      e,0
+                call    fch_use
+                call    curlin_direct
+repl_file:
+                jp      repl_quiet          ; the prompt reads the lines
+
+; file_close0 -- the prompt closes file 0 when it is still open, as the references do after the error's text. A file that was
+; being written is closed as a random one (mode 4): what is in its record goes to the disk, no Ctrl-Z behind it. When that is an
+; error too (a full disk), the second time only marks it closed.
+; Evidence: evidence/saveerr_probe.out.
+file_close0:
+                xor     a
+                call    ms_blk
+                ret     z
+                cp      4
+                jr      z,fc0_mark
+                cp      2
+                jr      nz,fc0_close        ; one that is read
+                ld      (hl),4
+fc0_close:
+                xor     a
+                jp      fch_do_close_ch
+fc0_mark:
+                ld      (hl),0
+                ret
+
+                include "basic/errtext.asm"
+; --- auto_num: the number of the next line, for AUTO --------------------------
+; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
+; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
+; `*`. Clobbers all.
+auto_num:
+                ld      de,(AUTLIN)
+                push    de
+                call    list_num
+                pop     bc
+                call    find_line_bc        ; CF set = that line exists
+                ld      a,' '
+                jr      nc,an_mark
+                ld      a,'*'
+an_mark:
+                ld      (AUTFLG),a
+                rst     $18
+                ret
+
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+
+dskf_hook:
+                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      err_illegal          ; no disk ROM -> Illegal function call
+                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
+                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
+
+; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
+; If a CONT resume point is live (recorded by cont_record at the last run stop,
+; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
+; go on at OLDTXT. Otherwise report "Can't CONTINUE".
+; Reached as a direct-mode statement from the REPL.
+; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
+; re-resumes the
+; same point, and after a run that has finished that point is the $0000 end
+; marker, so it resumes past the end, runs nothing and returns silently to Ok.
+ex_cont:
+                ld      hl,(OLDTXT)
+                ld      a,h
+                or      l
+                jr      z,ex_cont_no        ; nothing to continue
+                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
+                ; line, as the VG-8020 does.
+                ld      de,(OLDLIN)
+                ld      (CURLIN),de
+                jp      go_stmt
+ex_cont_no:
+                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
+                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
+
+; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
+; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
+; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
+; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
+; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
+ex_ff_stmt:
+                inc     c
+                jp      nz,err_syntax
+                inc     hl                  ; -> the selector byte
+                ld      a,(hl)
+                inc     hl
+                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
+                jp      z,ex_strig_stmt
+                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
+                jp      z,ex_mid_stmt
+                call    iv_match            ; INTERVAL ON|OFF|STOP
+                jp      z,ex_interval
+                jp      ff_ext              ; basic/expr.asm
+
+; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
+; FILNAM. in: D = the drive, E = NULO's mode (1 reads, 2 writes); PTRFIL = the block after it. HL and DE kept.
+; Evidence: evidence/xdiskentries_regs.out.
+ms_open0:
+                push    de
+                call    file_open0
+                pop     de
+                ret
+
+; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
+ni_take:
+                push    hl
+                push    bc
+                call    arl_getbyte
+                pop     bc
+                pop     hl
+                ret
+
+rp_end:
+                call    H_PRGE
+                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
+                call    ms_crdonz
+                call    is_direct
+                jp      z,repl
+                ld      a,(ONEFLG)
+                or      a
+                ld      a,21                ; No RESUME
+                jp      nz,raise_error
+                ld      hl,(SAVTXT)
+                call    cont_record
+                jp      repl
+
+; --- end_line_end: the run or the typed line is over ------------------------
+; From any depth: to the prompt, which takes the stack back.
+; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
+; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
+; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
+; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
+; program that no longer exists. Sited immediately above `end_line_end` so the stop
+; is a fall-through.
+; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
+                                            ; (ex_new and the end_line_end it falls
+                                            ; into live in basic/files.asm in the
+                                            ; shipping build)
+
+; run_reset: what RUN does before the first line, and before RUN <lineno> looks for its line.
+run_reset:
+                ; RUN closes every open file first, as CLEAR, NEW, LOAD, DELETE, END and a typed line do;
+                ; RENUM does not (evidence/devcart_probe.py). clear_vars closes them.
+                call    clear_vars
+                xor     a
+                ld      (ONEFLG),a          ; not inside a handler at RUN start
+                ret
+
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    3
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    44
+                include "basic/mcl.asm"
+    ENDIF
 ; slt_word -- HL = an entry of SLTATR, A = 4 or 6: IX = that word of the ROM's header, IYh = its slot, for CALSLT.
 slt_word:
                 push    af
@@ -67,20 +384,6 @@ slt_word:
                 pop     ix
                 push    af
                 pop     iy
-                ret
-
-; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT:, LPT: or CAS:. All
-; registers are kept.
-blk_ext:
-                push    bc
-                ld      b,a
-                call    blk_dev
-                jr      c,bex_yes
-                cp      (16 + 1) * 4 + 4    ; page 1 of slot 1
-                ccf
-bex_yes:
-                ld      a,b
-                pop     bc
                 ret
 
 ; ext_call -- the handler of the file whose block is at HL: A = the function, C, B, DE as it wants them. Out: what
@@ -146,48 +449,6 @@ exc_own:
                 pop     af
                 call    exc_hook
                 jr      exc_end
-
-; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
-; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
-ext_fn:
-                push    af
-                ld      a,e
-                call    ms_blk
-                call    blk_ext
-                jr      c,exf_go
-                pop     af
-                ret
-exf_go:
-                pop     af
-                pop     af                  ; the caller
-                ld      (DAC+2),de
-                call    set_factyp2
-                ld      a,18
-                sub     c                   ; 14, 12, 10
-                call    ext_call
-                jp      usr_value           ; the value in DAC, by VALTYP
-
-; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
-; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
-fn_fpos:
-                add     a,a
-                call    H_SAVD
-                call    get_byte2
-                ld      a,d
-                or      e
-                call    nz,fch_check        ; 5 / 52
-                ld      a,e
-                call    ms_blk              ; HL = the block, Z = closed
-                jr      z,fps_hook
-                ld      c,2                 ; ext_fn asks 18 - C
-                call    ext_fn
-fps_hook:
-                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
-                call    set_factyp2
-                call    H_FPOS
-                ld      a,51                ; Internal error
-                jp      raise_error
-
 
 ; gp_ext -- GET / PUT on a cartridge's file: HL = the block, [the text] [the verb].
 gp_ext:

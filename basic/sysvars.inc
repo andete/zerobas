@@ -136,7 +136,7 @@
 ; H_STKE: BASIC reset its stack (MSX2 TH hook list)
 ; MEMSIZ: MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2)
 ; STKTOP: MS-BASIC: top of BASIC's stack = MEMSIZ - the string space, set by mem_set (2)
-; FILTAB: MS-BASIC: file-table pointer = MEMSIZ + 2; its next word (NULBUF) FILTAB + 2*(MAXF+1) + 9, kept live (heap_cells) (4)
+; FILTAB: MS-BASIC: file-table pointer = MEMSIZ + 2; its next word (NULBUF) FILTAB + 2*(MAXF+1) + 9, kept live (mem_set) (4)
 ; H_RUNC: BASIC clears its program state: NEW / a typed line / RUN / the cold start
 ; H_MAIN: about to read a line at command level
 ; H_TIMI: timer-interrupt hook, 5-byte inter-slot call area
@@ -1123,6 +1123,7 @@ FAT_MBUF        equ     FWBUF           ; the body's FAT/dir metadata buffer
 ; PLAY (basic/mcl.asm) works in the published cells only: the voice blocks at VCBA and the cells in front of them. What it uses
 ; of a voice block:
 PLV_LEN         equ     2
+PLV_PACKLEN     equ     7                   ; the packet for the player: its length in front
 PLV_PACKET      equ     8
 PLV_OCT         equ     15
 PLV_NOTEL       equ     16

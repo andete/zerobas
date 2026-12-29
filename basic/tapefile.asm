@@ -157,25 +157,6 @@ cas_hold:
                 ld      (CASPRV),a
                 ret
 
-; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
-tap_ins:
-                call    tap_in
-                ld      (hl),a
-                inc     hl
-                djnz    tap_ins
-                ret
-tap_wordin:                                 ; HL = the next two bytes
-                call    tap_in
-                ld      l,a
-                call    tap_in
-                ld      h,a
-                ret
-tap_wordout:                                ; the two bytes of HL
-                ld      a,l
-                call    tap_out
-                ld      a,h
-                jp      tap_out
-
 ; dpl_dio -- the tape has failed or Ctrl-STOP was pressed: the motor off, Device I/O error, as on the VG-8020.
 ; Evidence: probes/basic/basic_probe_casbrk.py.
 dpl_dio:

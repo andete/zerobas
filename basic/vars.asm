@@ -101,14 +101,49 @@ parse_lineno:
                 include "basic/read.asm"
 CIRCLE_PART     defl    1
                 include "basic/circle.asm"
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    3
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    26
-                include "basic/mcl.asm"
-    ENDIF
+; list_all: the whole program, for SAVE ,A.
+list_all:
+                ld      hl,(TXTTAB)         ; the program's start (a cartridge's is TEXT+1)
+                ld      bc,$FFFF
+; --- list_walk: the lines from HL on up to number BC, each as its number, a blank, its text and CR LF, through pchar: on the screen for
+; LIST, on the printer for LLIST (PRTFLG), into file 0 for SAVE ,A (PTRFIL).
+list_walk:
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      a,d
+                or      e
+                ret     z                   ; the program's end
+                call    isflio              ; its hook, as on the references
+                push    de                  ; [the next line]
+                push    bc                  ; [the last number]
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      a,c
+                sub     e
+                ld      a,b
+                sbc     a,d
+                jr      c,lst_stop          ; the lines stand in order
+                push    hl                  ; [its text]
+                ; `.` is the last line listed, by LIST and by SAVE ,A (docs/spec-basic-dotline.md, 2; measured on the CF-3300).
+                ld      (DOT),de
+                call    list_num
+                ld      a,' '
+                rst     $18
+                pop     hl
+                call    list_body
+                call    text_line           ; the text is no string for the hooks, only the number is
+                pop     bc
+                pop     hl
+                jr      list_walk
+lst_stop:
+                pop     bc
+                pop     de
+                ret
+
 ; var_name_key's first instructions, for the room behind the pin
 var_name_key:
                 call    H_PTRG
@@ -213,6 +248,14 @@ ptg_type:
                 ld      a,(FACTYP)
                 ret
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ENDIF
 ; --- str_target_parse: ptr_named for a string target; any other is Type mismatch.
 str_target_parse:
                 call    ptr_named
@@ -224,14 +267,6 @@ str_target_parse:
 ; VALTYP 4. A disk ROM's LOF / LOC (the NMS 1200's) builds a file's size through it (CALBAS).
 ; Measured on the reference: evidence/AE_nmscalbas_ref.out. IX and ARG are kept, as there: the NMS 1200 calls it
 ; twice with one IX (CALBAS's address), and its LOF keeps a product in ARG between the two.
-; PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    39
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    45
-                include "basic/mcl.asm"
-    ENDIF
 sl_full:                                    ; a line does not fit (basic/linestore.asm; the links are right again before the error)
                 call    relink
                 jp      out_of_memory
@@ -263,7 +298,7 @@ KEY_PART        defl    1
 MCL_PART        defl    29
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    6
+MCL_PART        defl    15
                 include "basic/mcl.asm"
     ENDIF
                 ds      $4756 - $, $00
@@ -347,10 +382,6 @@ clear_end:                                  ; no FOR and no GOSUB, no variables
                 call    vars_reset
                 call    hstke
                 jp      H_FINP
-clear_1:                                    ; what goes before the layout can change: the files are closed where they are
-                call    H_CLEA
-                call    clear_2
-                jp      fch_close_all
 clear_2:                                    ; MAXFILES has closed the files by then, and does not call H.CLEA
                 ; An armed ON INTERVAL trap does not fire after CLEAR.
                 ; Evidence: evidence/clrarm_probe.py@75c35e018.

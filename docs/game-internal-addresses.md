@@ -27,7 +27,7 @@ into ROM (PC values only, never a ROM or game byte).
 
 Each was characterised black-box on the VG-8020 (registers and published
 work-area cells in, the same out) and given its own entry at that address
-(D-BASICINT, D-BASICINT2, D-BIOSINT, D-AVTAK).
+(D-BASICINT, D-BASICINT2, D-BIOSINT, D-AVTAK, D-CARTCOLL).
 
 | Title | Address | Where | Note |
 |---|---|---|---|
@@ -43,6 +43,9 @@ work-area cells in, the same out) and given its own entry at that address
 | MSX-FAN Fandom Library 1, 2, 3 | $6B9C, $6C1C, $4253, $6AFA, $4AFF | BASIC ROM | a CALL statement and a device of the cartridge's own, which load programs in tokens |
 | Buzz Off, Shark Hunter | $0D12 | BIOS | the reference's keyboard scan |
 | Color Tochika, Color Midway, Gokiburi Daisakusen (cartridges, one maker) | $39AE | BASIC ROM | the word for `PLAY` in the reference's table of statement addresses ($392E and up). The game fetches it and jumps there with HL at its string. zerobas has the address $73E5 there, its `PLAY`; the rest of the table is not there |
+| 43 cartridges made from BASIC programs with one compiler | $629A | BASIC ROM | clears as `RUN` does: the caller sets `TXTTAB`, `VARTAB`, `MEMSIZ` and `STKTOP` first. The five oldest also use $7E6B, the layout `MAXFILES` makes, and $5F5D. What goes in and comes out: [cartentry_probe.out](../evidence/cartentry_probe.out) |
+| Programs compiled with a BASIC compiler in a cartridge (`CALL TURBO ON`) | $5F5D | BASIC ROM | finds a variable by its name without making it |
+| BeeZ | $401B | BASIC ROM | called from the cartridge's start; it comes back at once |
 | 1942 (cartridge) | $016B | BIOS, on an MSX1 only | on an MSX2 this is the published [BIGFIL](msx2/main/BIGFIL.md); the game calls it on an MSX1 too, where the VG-8020 comes back with the stack intact. zerobas has a `ret` there |
 
 ## Recorded, not supported

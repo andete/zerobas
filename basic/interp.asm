@@ -27,7 +27,12 @@ init:
                 ld      h,0                 ; page 0
                 call    search_roms_init_variables
     ENDIF
-                ; A disk that starts by itself reads this byte of the BASIC ROM and does not start when it
+                jr      init_go
+                ; $401B comes back at once with every register kept: a cartridge calls it from its INIT.
+                ; Evidence: evidence/cartentry_probe.out.
+                ds      $401B - $, $00
+                ret
+                ; $401C: a disk that starts by itself reads this byte of the BASIC ROM and does not start when it
                 ; is below $90. A `call` ($CD) satisfies it.
                 ; Evidence: evidence/byte401c.out.
                 ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
@@ -35,7 +40,7 @@ init:
                 ; ROM claims. `init` never returns, so dropping the boot stack loses
                 ; nothing live.
                 ; Stack position as on the VG-8020 (measured there).
-                ds      $401C - $, $00              ; run through
+init_go:
                 call    mem_boot
                 call    clear_vars          ; deterministic variable table; writes a zero word below STKTOP
                 ld      sp,(SAVSTK)         ; under it, as on the references: a cartridge's INIT has SP = $F08E
@@ -94,10 +99,10 @@ init_usr:
                 ; Evidence: evidence/AE_fbkill_err.out.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    23
+MCL_PART        defl    13
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    18
+MCL_PART        defl    33
                 include "basic/mcl.asm"
     ENDIF
                 ds      $406F - $, $00
@@ -326,10 +331,10 @@ is_direct:
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    44
+MCL_PART        defl    6
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    35
+MCL_PART        defl    5
                 include "basic/mcl.asm"
     ENDIF
                 ds      $4173 - $, $00
@@ -524,11 +529,11 @@ elt_str:
 ; program's end) set; every line's link is rebuilt.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    50
-                include "basic/mcl.asm"
-    ELSE
 MCL_PART        defl    47
                 include "basic/mcl.asm"
+    ELSE
+SCREEN_PART     defl    6
+                include "basic/screenmsx1.asm"
     ENDIF
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253

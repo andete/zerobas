@@ -139,6 +139,7 @@ fpu_end:
                 push    bc
                 ld      hl,(TEMP2)
                 ret
+
 for_type:                                   ; A = the loop variable's type, from its entry
                 ld      hl,(TEMP)
                 dec     hl
@@ -147,6 +148,38 @@ for_type:                                   ; A = the loop variable's type, from
                 ld      a,(hl)
                 ret
 
+; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
+; and the place goes there. Out: Z iff a comma follows, HL on it.
+psp_merge:
+                call    RDVRM
+                and     c
+                or      b
+                call    WRTVRM
+                ex      de,hl
+                pop     bc
+                pop     hl
+                push    de
+                push    bc
+                ld      a,(hl)
+                cp      ','
+                ret
+
+; --- list_num: DE as a line number, without blanks. ln_div_entry: the same for HL.
+ln_div_entry:
+                ex      de,hl
+list_num:
+                call    line_text
+                jp      print_string
+
+; DRAW and PLAY's parts here
+    IF DEFINED MSX2_BASIC
+MCL_PART        defl    9
+                include "basic/mcl.asm"
+MCL_PART        defl    52
+                include "basic/mcl.asm"
+MCL_PART        defl    26
+                include "basic/mcl.asm"
+    ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies
 ; assembled when the pins are off.

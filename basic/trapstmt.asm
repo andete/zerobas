@@ -20,13 +20,6 @@
                 db      TT_ZTRAP_ENTSZ_IS_NOT_3
     ENDIF
 
-; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
-ex_interval:                                    ; A = (HL)
-                call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
-                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
-                jp      trap_state_done     ; set_state, then the rest of the line
-
-
 ; --- KEY(n) ON | OFF | STOP -------------------------------------------------------
 ; ex_key (basic/key.asm) comes here with HL on the `(`.
 ex_key_stmt:

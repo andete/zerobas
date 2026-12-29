@@ -44,14 +44,6 @@ ex_vpoke:
                 ; CF-3300, the port wrapping where the VALUE raises ERR 5.
                 ; Applying the byte domain to both arguments would be a regression
                 ; on the port.
-ex_out:
-                call    eval_addr
-                call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
-                                            ; guard around `out (c),a` (out preserves HL).
-                ld      a,e                 ; A = low byte of value
-                out     (c),a               ; raw Z80 port write
-                ret                         ; HL still the cursor (out preserves it)
-
 ; --- vdp_comma_byte: `,<byte>` after a first argument -----
 ; in: DE = the first argument (already checked by the caller's own domain),
 ; HL = the cursor on the comma. out: BC = the first argument, DE = the byte

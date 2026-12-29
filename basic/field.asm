@@ -308,9 +308,6 @@ stmt_table:
 ; the start of a block to write (A = 0 the short tone, else the long one). BC, DE and HL are kept; a failure and Ctrl-STOP are Device
 ; I/O error. The first two stand where the references have them: Demonia calls both, with its own pointer in HL.
 ; Evidence: evidence/basicint_tape_probe.py and .out.
-; DRAW and PLAY's parts here
-MCL_PART        defl    38
-                include "basic/mcl.asm"
                 ds      $72D4 - $, $00
 tap_in:
                 push    bc
@@ -360,7 +357,7 @@ tap_write:
 MCL_PART        defl    11
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    44
+MCL_PART        defl    29
                 include "basic/mcl.asm"
     ENDIF
                 ds      $7323 - $, $00
@@ -398,10 +395,10 @@ ptr_named:
                 include "basic/tapewbyte.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    21
+MCL_PART        defl    30
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    15
+MCL_PART        defl    12
                 include "basic/mcl.asm"
     ENDIF
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
@@ -423,10 +420,10 @@ binl_run:
                 jr      basicint_run
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    36
+MCL_PART        defl    16
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    16
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ENDIF
                 ds      $73AC - $, $00
@@ -438,9 +435,23 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; DRAW and PLAY's parts here
-MCL_PART        defl    41
+MCL_PART     defl    41
                 include "basic/mcl.asm"
+din_len:
+                ld      bc,din_out
+                push    bc                  ; where the handler returns
+                cp      6
+                jr      z,din_lof
+                jr      nc,din_loc
+                call    H_EOF
+                ret                         ; unclaimed: to din_out
+din_lof:
+                call    H_LOF
+                ret
+din_loc:
+                call    H_LOC
+                ret
+
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      ex_play             ; basic/mcl.asm

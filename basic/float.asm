@@ -9,20 +9,20 @@
                 include "basic/numtext.asm"
 ; $325C, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC (a single) times
 ; BC:DE (a single), a double. The body is basic/pubent-math.inc's.
+; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
 SCREEN_PART     defl    1
                 include "basic/screenmsx1.asm"
-    ENDIF
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    45
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+MCL_PART        defl    40
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    17
+MCL_PART        defl    39
                 include "basic/mcl.asm"
-MCL_PART        defl    42
+MCL_PART        defl    20
                 include "basic/mcl.asm"
-MCL_PART        defl    52
+MCL_PART        defl    47
                 include "basic/mcl.asm"
     ENDIF
                 ds      $325C - $, $00
@@ -68,10 +68,10 @@ nf_sign:                                        ; A = '-', '+' if the format wan
 ; unconditional `ret`; the `ds` pads up to it.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    16
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    32
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ENDIF
                 ds      $3297 - $, $00

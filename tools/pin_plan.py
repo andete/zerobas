@@ -95,6 +95,11 @@ PINS = [
     Pin(0x3297, 2, bytes([0xE1, 0xC9]), None, "D-BASICINT pop hl / ret"),
     # $401C: a byte a self-starting disk reads and wants at $90 or more (evidence/byte401c.out).
     Pin(0x401C, 1, bytes.fromhex("CD"), None, "a disk's check of the BASIC ROM: any byte from $90 up (call clear_vars)"),
+    # What cartridges with a compiled BASIC program call (docs/game-internal-addresses.md).
+    Pin(0x401B, 1, bytes.fromhex("C9"), None, "D-CARTCOLL $401B: ret, every register kept"),
+    Pin(0x5F5D, 3, "call", "req_letter", "D-CARTCOLL a variable's place, not made: call req_letter ..."),
+    Pin(0x629A, 3, "call", "hrunc", "D-CARTCOLL clear as RUN does: call hrunc ..."),
+    Pin(0x7E6B, 3, "call", "maxf_set", "D-CARTCOLL MAXFILES's layout: call maxf_set ..."),
     # $475A: the published Illegal function call entry (every USRTAB vector at
     # power-on): ld a,5; the `jp raise_error` after it moves.
     Pin(0x475A, 3, "jp", "err_illegal", "Illegal function call: jp err_illegal"),

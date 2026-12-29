@@ -7,3 +7,12 @@
       First leave out what the earlier collection had and what is there twice (the same checksum). Then the originals, the hacks last.
       WORSE is ours to repair; a cartridge that fails through its own fault is noted, and that is acceptable, as for the disks (D-DISKRUN).
       It is a long run: in a copy of the tree, in parts, next to other work.
+      📏 The run (2026-12-29): the images the earlier collection did not have, each on our machine and on an original. Worse on ours, by group:
+      43 made from a BASIC program with one compiler (they end at our prompt); 44 with a BASIC error where the original goes on; 15 an empty
+      or broken screen; 10 that start again and again; 4 a scrambled picture; 3 that bring a maker's Disk BASIC along; 30 only on a later
+      generation.
+      🔧 The 43 call addresses in the BASIC ROM. Built: `$629A` (`CLEAR` as `RUN` does it), `$7E6B` (`MAXFILES`), `$5F5D` (find a variable),
+      `$401B`; `PLAY` lets the interrupts on again. Our answers are those of six originals:
+      [cartentry_probe.out](../../evidence/cartentry_probe.out). 28 of the 43 are now as the original, or both run on.
+      Still to build for the other 15: `$0BF2` / `$0B98` (the cursor's place in video memory), `$4D86` (a number's text), the drawing
+      addresses `$57F5` `$58FC` `$5912` `$58C1` `$59E3` `$5B19`, and text in `SCREEN 2` through `H.CHPU`.

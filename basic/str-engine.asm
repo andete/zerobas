@@ -433,49 +433,10 @@ maxf_set:
                 call    mem_layout
                 ld      bc,MAXF_ROOM
                 call    mem_fit
-                call    mem_set
                 pop     af
                 ld      (MAXF),a
+                call    mem_set
                 pop     hl
-                ret
-
-; heap_cells: the cells that follow from MEMSIZ: FRETOP = MEMSIZ (nothing in the string space), FILTAB = MEMSIZ + 2 and
-; the table there, a word for each file's block, the first right behind the table and FCH_BLKSZ from one to the next,
-; as the CF-3300 has it after MAXFILES=2; NULBUF = 9 into file 0's block. A disk ROM finds the blocks here.
-; Clobbers A, B, C, H, L.
-; Evidence: evidence/AE_bfiles_tab.out.
-heap_cells:
-                push    de
-                ld      hl,(MEMSIZ)
-                ld      (FRETOP),hl
-                inc     hl
-                inc     hl
-                ld      (FILTAB),hl
-                ld      a,(MAXF)
-                inc     a
-                ld      b,a                 ; B = how many files, file 0 too
-                add     a,a
-                ld      e,a
-                ld      d,0
-                push    hl
-                add     hl,de
-                ex      de,hl               ; DE = file 0's block
-                ld      hl,9
-                add     hl,de
-                ld      (FILTAB+2),hl       ; NULBUF
-                pop     hl
-ftf_lp:
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                inc     hl
-                push    hl
-                ld      hl,FCH_BLKSZ
-                add     hl,de
-                ex      de,hl               ; DE = the next block
-                pop     hl
-                djnz    ftf_lp
-                pop     de
                 ret
 
 ; mxf_require_end: MAXFILES's operand must be the last thing in the statement.
@@ -510,14 +471,16 @@ flt_neg:
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    1
+SCREEN_PART     defl    2
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    52
                 include "basic/mcl.asm"
-MCL_PART        defl    6
-                include "basic/mcl.asm"
-MCL_PART        defl    10
+MCL_PART        defl    44
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    13
+MCL_PART        defl    24
+                include "basic/mcl.asm"
+MCL_PART        defl    18
                 include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
@@ -662,8 +625,8 @@ CIRCLE_PART     defl    3
                 include "basic/circle.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    40
-                include "basic/mcl.asm"
+SCREEN_PART     defl    5
+                include "basic/screenmsx1.asm"
     ENDIF
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
 RND_A:          db      $40,$21,$13,$24,$86,$54,$05,$19

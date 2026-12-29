@@ -5,31 +5,6 @@
 ; Included at the one source point where the fixed address falls; the code in front of the entry fills its pad.
 ; CLEAN-ROOM: own code; the entry's address and contract are the MSX2 Technical Handbook's (App. 2).
 
-; --- BEEP: the BIOS's BEEP, which stops the music and resets the PSG and PLAY's settings (GICINI), as on the
-; references. On MSX2 it sounds what SET BEEP chose.
-; Evidence: evidence/soundreset_probe.out.
-ex_beep:
-                push    hl
-                call    BEEP
-                pop     hl
-                ret
-
-; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
-; the one under it). D = the device, HL = the text, which H.BINS gets as well.
-sav_tokens:
-                ld      e,$80
-                call    file_open0
-                push    hl
-                ld      bc,stk_back
-                push    bc
-                call    H_BINS
-                pop     bc                  ; unclaimed: the continuation is still stacked
-stk_back:
-                ei
-                pop     hl
-                ret
-; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
-
 ; ms_docnv -- MS-BASIC's $517A: DAC to the type in A (2, 4 or 8). A and HL kept. A string: Type mismatch.
 ms_docnv:
                 push    hl
@@ -52,13 +27,6 @@ mdc_end:
                 pop     hl
                 ret
 ; (ms_docnv belongs with basic/pubent-frcsng.inc; it sits here for room.)
-
-; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
-; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
-; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
-ms_clsall:
-                call    cls_all
-                jp      out_nofile          ; PTRFIL := 0, without H.FINP, as on the references
 
 ; vsf_float_coerce: var_store_fac's (basic/vars.asm) coercion of FAC to a single
 ; (A = 4) or double (A = 8) target; here where there is room. Out: FAC packed in
@@ -125,15 +93,6 @@ ptrget_array:
                 ld      c,l
                 pop     hl
                 ret
-    IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    4
-                include "basic/screenmsx1.asm"
-    ENDIF
-; DRAW and PLAY's parts here
-    IF DEFINED MSX2_BASIC
-MCL_PART        defl    14
-                include "basic/mcl.asm"
-    ENDIF
 ; --- str_is_temp: CF iff HL is a temporary. Clobbers A, DE.
 str_is_temp:
                 ld      de,TEMPPOOL
@@ -142,10 +101,6 @@ str_is_temp:
                 ret     nc
                 ld      de,TEMPBASE
                 rst     $20
-                ret
-ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
-                call    ms_get
-                ld      (PTRFIL),hl
                 ret
 free_text:      db      " Bytes free",0      ; basic/title.asm
                 ds      $5EA4 - $, $00

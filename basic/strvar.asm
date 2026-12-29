@@ -139,12 +139,6 @@ sidr_lp:
 ; (basic/str-engine.asm), as is pu_deref_body; print.asm reaches
 ; it by in-slot call.
 
-; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
-; a constant may hold a 0. relink_from: only from the line at HL on.
-relink:
-                ld      hl,(TXTTAB)
-                call    relink_from
-                jp      vars_reset
 relink_from:
                 ld      e,l
                 ld      d,h                 ; DE = the line

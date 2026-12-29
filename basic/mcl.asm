@@ -462,7 +462,7 @@ dr_sc_add:
                 add     hl,de
                 djnz    dr_sc_add
     IF NOT DEFINED MSX2_BASIC
-                jr      dr_sc_quarter
+                jp      dr_sc_quarter
     ENDIF
     ENDIF
 
@@ -497,6 +497,7 @@ dr_sc_quarter:
 ; ===========================================================================
 ex_play:
                 call    H_PLAY
+                ei                          ; a cartridge comes here through CALBAS, which leaves them off; PLAY waits for its queues
                 xor     a
                 ld      (VCBA+PLV_LEN),a
                 ld      (VCBB+PLV_LEN),a
@@ -884,7 +885,7 @@ pl_p_send:
                 rlca
                 rlca
                 add     a,2
-                ld      (ix+PLV_PACKET-1-PLV_IX),a
+                ld      (ix+PLV_PACKLEN-PLV_IX),a
                 ld      b,a
                 di                          ; the player sees whole packets only
 pl_p_byte:

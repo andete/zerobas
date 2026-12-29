@@ -145,10 +145,10 @@ raise_now:                                  ; MKS$ of the disk ROM has that ROM 
                 dw      raise_error
 
 ; --- heap_reset: the string space empty, no temporaries ----------------------
-; Also publishes the cells that follow from MEMSIZ (heap_cells, basic/main.asm). Called by
-; clear_vars and vars_reset. Clobbers A, B, C, H, L.
+; Called by mem_boot and vars_reset. Clobbers HL.
 heap_reset:
-                call    heap_cells
+                ld      hl,(MEMSIZ)
+                ld      (FRETOP),hl
                 ld      hl,TEMPPOOL         ; empty pool: TEMPPT at its base
                 ld      (TEMPPT),hl
                 ret
@@ -184,8 +184,7 @@ brk_msg:        db      "Break",0
     IF $ > $1BBF
                 db      ISLAND_BEFORE_FONT_OVERRAN_1BBF__IT_WOULD_OVERWRITE_THE_FONT
     ENDIF
-; DRAW and PLAY's parts here
-MCL_PART        defl    43
+MCL_PART     defl    43
                 include "basic/mcl.asm"
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    20
