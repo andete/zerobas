@@ -5,10 +5,14 @@ start: it lowers HIMEM to $E000, sets CURLIN to $FFFF, calls $7D31 for the versi
 HL = BUF + 9. The line is longer than RUN"AUTOEXEC.BAS, as the MSX-DOS 2 cartridge's is. It prints the published cells MEMSIZ, STKTOP,
 FILTAB and NULBUF: $7D31 leaves them alone, for a disk ROM has made its own layout by then.
 
+--check does one thing more, with our own disk ROM: its stack may have run through that table and file 0's block, so rubbish is put there right
+before its hand-over (ho_stack), and LOAD has to work all the same.
+
   python3 evidence/handoverline_probe.py --record     the originals -> evidence/handoverline_probe.out
   python3 evidence/handoverline_probe.py --check [OURS ...]
 """
 import os
+import re
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -55,6 +59,17 @@ def one(machine):
     return [shown.split("@")[1].split("Ok")[0]] if "@" in shown else ["nothing"]
 
 
+def own_disk_rom():
+    """LOAD after a start of our disk ROM with rubbish in the table of the files' buffers and in file 0's first byte."""
+    with open(os.path.join(HERE, "..", "build", "disk.sym")) as f:
+        at = re.search(r"(?m)^ho_stack\s+EQU 0?([0-9A-F]+)H", f.read())[1]
+    spoil = ("debug set_bp 0x" + at + " {} { set t [expr {[debug read memory 0xF860] + 256 * [debug read memory 0xF861]}]\n"
+             "for {set i 0} {$i < 5} {incr i} { debug write memory [expr {$t + $i}] 255 }; mr_note spoiled }\n")
+    s = msxrun.session("zerobas_MSX1_EU_DISK", ['LOAD"P.BAS"', "RUN"], disks={"a": msxrun.disk({"P.BAS": '10 PRINT "LOADED"\r\n'})},
+                       before=spoil, silent=4, limit=40)
+    return "spoiled" in s.notes and bool(s.screens) and any(x.strip() == "LOADED" for x in s.screens[-1])
+
+
 def main():
     record = sys.argv[1:2] == ["--record"]
     machines = REFS if record else sys.argv[2:] or OURS
@@ -74,8 +89,9 @@ def main():
     bad = [m for m in machines if tuple(got[m]) not in want]
     for m in bad:
         print("BAD", m, *got[m], sep="\n  ")
-    print(f"handoverline: {len(machines) - len(bad)} of {len(machines)} as the originals")
-    return 1 if bad else 0
+    own = own_disk_rom()
+    print(f"handoverline: {len(machines) - len(bad)} of {len(machines)} as the originals; LOAD with our disk ROM {'works' if own else 'FAILS'}")
+    return 1 if bad or not own else 0
 
 
 if __name__ == "__main__":

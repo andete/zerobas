@@ -692,6 +692,14 @@ FAR_PART        defl    5
 dout_secread:
                 call    fwr_sec             ; DE = the sector
                 jp      rs_dbuf
+; ho_stack -- the hand-over's stack, BASIC's own from its top (hrunc_tail), and the layout written again: the stack of before may
+; have been where file 0's block and the table are since the last claim, and $7D31 leaves both alone. Clobbers F, BC, DE, HL.
+ho_stack:
+                pop     hl
+                ld      sp, (STKTOP)
+                push    hl
+                ld      hl, (HIMEM)
+                jp      lr_abs
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
 sfirst:
                                         ; find the first matching dir entry

@@ -198,7 +198,7 @@ hrt_line:
                 ld      l, a
                 ld      h, a
                 ld      (CURLIN), hl        ; $FFFF: direct mode -- else an error reads "in 0"
-                ld      sp, (STKTOP)        ; the H.RUNC frames abandoned
+                call    ho_stack            ; the H.RUNC frames abandoned
                 ld      a, 12
                 rst     $18                 ; OUTDO (published): the screen cleared
                 ld      ix, HO_VERLINE
