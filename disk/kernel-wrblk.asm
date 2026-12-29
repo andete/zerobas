@@ -78,21 +78,7 @@ wrblk_body:
                 ; 24-bit byte offset, WRBLK_CNT the bytes still to write. RS = 1 (MSX-DOS1's ordinary block-I/O idiom) takes
                 ; one cluster for 256 bytes, as the CF-3300. Nothing here touches WBUF before the loop.
                 ; Evidence: probes/disk/disk_probe_wrblk_alt.py. DE = RS still (wrblk_huge keeps it).
-; HL := (HL * DE) & $FFFF, MSB-first shift-and-add: the byte budget. Trashes A, BC, DE.
-                ld      b, h
-                ld      c, l                ; BC = the multiplicand
-                ld      hl, 0
-                ld      a, 16
-wm16_lp:
-                add     hl, hl
-                ex      de, hl
-                add     hl, hl              ; DE <<= 1, CY = its old MSB
-                ex      de, hl
-                jr      nc, wm16_no
-                add     hl, bc
-wm16_no:
-                dec     a
-                jr      nz, wm16_lp
+                call    mul16               ; HL := (HL * DE) & $FFFF, the byte budget
                 ld      (WRBLK_CNT), hl
                 call    wrblk_off24         ; WRBLK_REC := (RR * RS) & $FFFFFF
                 call    wrblk_fits          ; the whole request is checked before a byte is written
@@ -349,8 +335,12 @@ wr_go:
 wrblk_read_or_extend_sector:
                 ld      hl, (FAT_CURCLUS)
                 ld      (WRBLK_PREVCLUS), hl
-                call    frs_head            ; NC: a data cluster (the next one when this is used up)
-                jr      nc, wroe_have_valid ; else free / empty (< 2) or the end: falls into wroe_need_extend
+                call    frs_head            ; NC: a cluster (the next one when this is used up)
+                jr      c, wroe_need_extend ; the end
+                ld      hl, (FAT_CURCLUS)
+                ld      a, h
+                or      l
+                jr      nz, wroe_have_valid ; 0: an empty file, or a link to 0, which a write takes for the end
 wroe_need_extend:
                 call    wroe_ext            ; HL = new cluster, claimed + linked in the image
                 ret     c                   ; Cy = 1 full / I/O (the FAT image is written back in rrnd_finish)

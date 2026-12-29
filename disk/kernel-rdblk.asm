@@ -93,8 +93,9 @@ k47b2_xfer_byteloop:
                                             ; Evidence: evidence/p1dta_run.out.
                 jr      k47b2_xfer_byteloop
 k47b2_xfer_file:
+                jp      m, k47b2_xfer_eofcheck ; CON after its ^Z ($BF): no file behind it, whatever the FCB's size says
                 call    fcb_left
-                jr      c, k47b2_xfer_eofcheck ; (CON after its ^Z)
+                jr      c, k47b2_xfer_eofcheck
                 or      h
                 or      l
                 jr      z, k47b2_xfer_eofcheck

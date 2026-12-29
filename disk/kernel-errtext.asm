@@ -818,8 +818,15 @@ k47b2_at:
                 call    ws_hl               ; FAT_CURCLUS / FAT_CLUSSEC; DE = ci
                 scf
                 ret     nz                  ; the chain ends before it, whatever the size says
-                ccf
+                ; A chain that links to 0 goes on in cluster 0, but only for the walk that finds it: a 0 that the FCB holds
+                ; already means no cluster. Evidence: evidence/zerolink_probe.out.
                 ld      hl, (FAT_CURCLUS)
+                ld      a, (ix+28)
+                or      (ix+29)
+                or      h
+                or      l
+                cp      1
+                ret     c                   ; 0 in both; else Cy = 0
                 call    set_c28
                 ex      de, hl
                 jp      set_c30

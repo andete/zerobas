@@ -415,6 +415,23 @@ own_text:
 own_end:
                 pop     de
                 ret
+; mul16 -- HL := (HL * DE) & $FFFF, MSB-first shift-and-add. Trashes A, BC, DE.
+mul16:
+                ld      b, h
+                ld      c, l                ; BC = the multiplicand
+                ld      hl, 0
+                ld      a, 16
+wm16_lp:
+                add     hl, hl
+                ex      de, hl
+                add     hl, hl              ; DE <<= 1, CY = its old MSB
+                ex      de, hl
+                jr      nc, wm16_no
+                add     hl, bc
+wm16_no:
+                dec     a
+                jr      nz, wm16_lp
+                ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
@@ -654,8 +671,7 @@ bb_echo:
 ; hl_cur_isdata / hl_isdata: NC iff HL (FAT_CURCLUS) can be read, 1 .. $0FF7: one unsigned add for both bounds.
 ; Cluster 1 is the two sectors in front of the first real one, the end of the directory: the CF-3300, the NMS 8250
 ; and the HB-F700P read a file that starts there, and some disks hide their start program that way
-; (evidence/cluster1_probe.py). Out: HL = cluster - $0FF8, DE = -$0FF7. Shared by wroe_incluster, wf_walk and frs_head (basic/
-; fat-prim-body.inc).
+; (evidence/cluster1_probe.py). Out: HL = cluster - $0FF8, DE = -$0FF7. For wf_walk; a read takes 0 too (frs_head, basic/fat-prim-body.inc).
 hl_isdata:                                  ; HL kept, DE clobbered
                 push    hl
                 dec     hl

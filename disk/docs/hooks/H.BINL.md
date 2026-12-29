@@ -37,12 +37,11 @@ A tokenised file with BINL unclaimed is "Bad file name".
 past the $FF marker with ONE call of the kernel's [RDBLK](../bdos/RDBLK.md), straight into TXTTAB; RDBLK reads its
 whole sectors in place, several to a DSKIO call ([the kernel calls of LOAD and
 BLOAD](https://github.com/andete/zerobas/blob/5379f3899cd6/evidence/AE_loadregs.out); [the times](https://github.com/andete/zerobas/blob/5379f3899cd6/evidence/AE_loadspeed.out)). It ends both forms by having
-BASIC run a one-statement direct line: `:CLEAR` for LOAD, `:RUN` for LOAD ,R.
+BASIC run a one-statement direct line: `:CLEAR` for LOAD, `:RUN` for LOAD ,R, which leaves the open files open.
 
 ## Differences from the reference
 
-For LOAD ,R ours goes through RUN, which closes the other open files; the NMS 1200 keeps them open: it goes
-on at $739A, ours does not yet.
+None known.
 
 ## Evidence
 

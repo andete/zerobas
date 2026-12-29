@@ -34,7 +34,7 @@ that a program could see are listed first.
 - **[SETDTA](../bdos/SETDTA.md):** The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.
 - **[WRBLK](../bdos/WRBLK.md):** 
   - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never writes the FAT chain); ours closes it. A deliberate difference.
-- **[H.BINL](../hooks/H.BINL.md):** For LOAD ,R ours goes through RUN, which closes the other open files; the NMS 1200 goes on at MS-BASIC's $739A and keeps them open.
+- **A file longer than its chain of clusters:** `COPY` on the originals reads the last, partly filled sector even when the chain has ended, from a place outside the disk. Ours stops at the end of the chain. A deliberate difference.
 - **[H.NTFL](../hooks/H.NTFL.md):** At the end of a BSAVE the mode is 4 on ours, 2 on the references; the file is the same.
 
 **See also:** [Index by address](../index-by-address.md) · the README's reference pages

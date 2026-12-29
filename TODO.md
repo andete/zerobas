@@ -6,12 +6,11 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (109)
+## Open (108)
 
-### TIER 1 (19)
+### TIER 1 (18)
 
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
-- [ ] **D-LINKZERO — A file whose chain of clusters links to 0** -> [D-LINKZERO](todo/open/D-LINKZERO.md) <!-- item:open/D-LINKZERO -->
 - [ ] **D-BIOS0F36 — A disk calls `$0F36` in the BIOS** -> [D-BIOS0F36](todo/open/D-BIOS0F36.md) <!-- item:open/D-BIOS0F36 -->
 - [ ] **D-SSFINAL — ss-final starts again and again at "Loading"** -> [D-SSFINAL](todo/open/D-SSFINAL.md) <!-- item:open/D-SSFINAL -->
 - [ ] **D-FRAYENG2 — frayeng2 crashes after its last disk read** -> [D-FRAYENG2](todo/open/D-FRAYENG2.md) <!-- item:open/D-FRAYENG2 -->
@@ -144,8 +143,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (402)
+## Done (403)
 
+- [x] **D-LINKZERO — A file whose chain of clusters links to 0** -> [D-LINKZERO](todo/done/D-LINKZERO.md) <!-- item:done/D-LINKZERO -->
 - [x] **D-RANDFIND — What random BASIC programs found, the rest** -> [D-RANDFIND](todo/done/D-RANDFIND.md) <!-- item:done/D-RANDFIND -->
 - [x] **D-CARTCOLL — A second cartridge collection: 2,958 images, start them on ours and on a real machine** -> [D-CARTCOLL](todo/done/D-CARTCOLL.md) <!-- item:done/D-CARTCOLL -->
 - [x] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300** -> [D-DISKRUN](todo/done/D-DISKRUN.md) <!-- item:done/D-DISKRUN -->

@@ -56,6 +56,11 @@ $000 is free, $FFF ends a chain, anything else is the next cluster of the same f
 the free one nearest to the file's last cluster, below or above it; the higher of two as near. A new file starts in the first free one.
 With an MSX-DOS 2 kernel it is always the lowest free one. Seven original machines agree on this.
 
+A damaged disk, or one with a hidden program, can link a file to 0 or 1. Those count as clusters too, lying in front of cluster 2: at 720 KB,
+cluster 1 is sectors 12 and 13, the end of the directory, and cluster 0 is sectors 10 and 11. A read goes on there. But a file whose *current*
+cluster is 0 has ended, so reading it record by record gives only the first sector of cluster 0; a block read in one call gives both.
+Four original machines agree on this too.
+
 ## A directory entry (32 bytes)
 
 | Offset | Content |

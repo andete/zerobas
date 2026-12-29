@@ -35,6 +35,7 @@ disk init.asm unused boot_disk_go
 disk init.asm unused boot_sig_ok
 disk init.asm unused build_resident
 disk init.asm unused k_4025
+disk kernel-basent.asm unused bb_leave
 disk kernel-basent.asm unused mb_5e10
 disk kernel-chanrand.asm unused k_5C11
 disk kernel-console.asm unused auxin_body
@@ -68,7 +69,6 @@ disk kernel-hooks.asm unused init
 disk kernel-hooks.asm unused install_basic_hooks
 disk kernel-rdblk.asm unused hook_tab
 disk kernel-wrblk.asm unused wpe_seek
-disk kernel-wrblk.asm unused wroe_need_extend
 disk kernel-wrblk.asm unused wroe_read
 disk kernel-wrblk.asm unused wzp_decided
 disk kernel.asm unused co_ctl2

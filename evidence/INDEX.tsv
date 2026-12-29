@@ -4830,3 +4830,5 @@ evidence/y192_proof.py	66ddb705295a				n/a
 evidence/yjkleave_probe.out	e76b83f1b0e8	evidence/yjkleave_probe.py			stated	file
 evidence/yjkstmt2_probe.out	6a141488736b	evidence/yjkstmt2_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
 evidence/yjkstmt2_probe.py	6a141488736b				n/a	
+evidence/zerolink_probe.out		evidence/zerolink_probe.py	--record		stated	file
+evidence/zerolink_probe.py					n/a	

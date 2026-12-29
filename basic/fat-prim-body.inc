@@ -369,16 +369,19 @@ fat_read_file_sector:
                 jp      frs_inc             ; (evidence/AE_blkseccache_fdc.out; Cy = 0, Z / S / P inc's)
 ; frs_head -- the next sector's number, WITHOUT reading it. Moves to the next cluster
 ; when this one is used up; out DE = the absolute sector, Cy = 1 when FAT_CURCLUS is
-; no data cluster (free, end of chain). One unsigned compare covers both cluster bounds.
+; the end of the chain.
 frs_head:
                 call    spc_a
                 dec     a
                 ld      hl, FAT_CLUSSEC
                 cp      (hl)                ; Cy iff the sector index >= sectors per cluster
                 call    c, fat_advance      ; current cluster exhausted -> next
-                ; data clusters are 2..$0FF7 (cluster - 2 < $0FF6, unsigned); the disk ROM reads cluster 1 too
+                ; up to $0FF7: a chain can lead to cluster 0 and 1, the four sectors in front of the first real one
                 ld      hl, (FAT_CURCLUS)
-                call    hl_isdata           ; (disk/kernel.asm)
+                push    hl
+                ld      de, -$0FF8
+                add     hl, de
+                pop     hl
                 ret     c
                 ld      a, (FAT_CLUSSEC)
                 jp      clus_sec            ; DE = the absolute sector (Cy = 0)

@@ -2736,6 +2736,7 @@ answers-acceptance: machines
 # disk calls go when the FCB names a record at or past the file's end (and what a record never written holds), and how long Disk BASIC's statements take, against the references' recorded answers.
 openfile-acceptance: machines
 	python3 -u evidence/openfile_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+	python3 -u evidence/zerolink_probe.py --check
 inplf-acceptance: machines
 	python3 -u evidence/inplf_probe.py --check zerobas_MSX1_JP_DISK zerobas_MSX2_EU_DISK
 filename-acceptance: machines
