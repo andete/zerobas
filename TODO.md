@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (97)
+## Open (95)
 
-### TIER 1 (14)
+### TIER 1 (12)
 
 - [ ] **D-GRAPHCODE — GRAPH, CODE and the accent key type nothing of their own** -> [D-GRAPHCODE](todo/open/D-GRAPHCODE.md) <!-- item:open/D-GRAPHCODE -->
 - [ ] **D-SSFINAL — ss-final starts again and again at "Loading"** -> [D-SSFINAL](todo/open/D-SSFINAL.md) <!-- item:open/D-SSFINAL -->
@@ -19,8 +19,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Specification pages for the BASIC words: 75 of 153** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-CARTSCREEN2 — A cartridge leaves its `SCREEN 2` picture after 18 seconds** -> [D-CARTSCREEN2](todo/open/D-CARTSCREEN2.md) <!-- item:open/D-CARTSCREEN2 -->
-- [ ] **D-CARTMUSIC — A cartridge whose music routine goes wrong** -> [D-CARTMUSIC](todo/open/D-CARTMUSIC.md) <!-- item:open/D-CARTMUSIC -->
 - [ ] **D-CARTOWNDISK — Cartridges that bring a maker's Disk BASIC along** -> [D-CARTOWNDISK](todo/open/D-CARTOWNDISK.md) <!-- item:open/D-CARTOWNDISK -->
 - [ ] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/open/D-CLEARHIGH.md) <!-- item:open/D-CLEARHIGH -->
 - [ ] **D-COLLAGAIN — Both collections once more, disks and cartridges** -> [D-COLLAGAIN](todo/open/D-COLLAGAIN.md) <!-- item:open/D-COLLAGAIN -->
@@ -132,8 +130,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (433)
+## Done (435)
 
+- [x] **D-CARTMUSIC — A cartridge whose music routine goes wrong** -> [D-CARTMUSIC](todo/done/D-CARTMUSIC.md) <!-- item:done/D-CARTMUSIC -->
+- [x] **D-CARTSCREEN2 — A cartridge leaves its `SCREEN 2` picture after 18 seconds** -> [D-CARTSCREEN2](todo/done/D-CARTSCREEN2.md) <!-- item:done/D-CARTSCREEN2 -->
 - [x] **D-INTSTACK — An interrupt takes 56 bytes of stack on our machines with a drive, 48 on the originals** -> [D-INTSTACK](todo/done/D-INTSTACK.md) <!-- item:done/D-INTSTACK -->
 - [x] **D-MBLINE20 — mb stops with `Illegal function call in 20`** -> [D-MBLINE20](todo/done/D-MBLINE20.md) <!-- item:done/D-MBLINE20 -->
 - [x] **D-ISRPAGE0 — A check that the interrupt routine only reaches code in page 0** -> [D-ISRPAGE0](todo/done/D-ISRPAGE0.md) <!-- item:done/D-ISRPAGE0 -->

@@ -7,4 +7,6 @@
       - What of that is published (manuals, the MSX wiki) and what has to be measured, by the clean-room rules.
       - What C-BIOS has for it (country is a build choice beside generation: character set, keyboard), and what a build for it needs: ROM room, letter
         shapes with a free licence, a machine file.
+      - A program for these machines calls `$4010`, `$4013` and `$4016` (one value in, one out) in the slot at `$F91F`, the slot of the character set.
+        Ordinary MSX originals stop dead at the first of these calls.
       The outcome is a short page with the size of the work and a proposal for Joost.
