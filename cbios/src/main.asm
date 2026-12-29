@@ -1157,18 +1157,15 @@ vramsize_done:
                 ld      (ATRBYT),a
                 ld      a,29
                 ld      (LINL32),a
-                call    init32
-        IF VDP != TMS99X8
-                ld      ix,$0141 ; call INIPLT
-                call    extrom
-        ENDIF
-
-                ; The banner lives in the logo ROM (logo_info, logo.asm), which has
-                ; room for it; without a logo ROM there is no banner.
                 call    logo_find
-                ld      ix,LOGO_INFO
+                ld      ix,LOGO_CLEAN
                 ld      iy,(EXPTBL -1)
                 call    z,calslt
+                call    init32
+        IF VDP != TMS99X8
+                ld      ix,$0141 ; call INIPLT: its copy in video memory is where the screen mode has it
+                call    extrom
+        ENDIF
 
 ; BASIC in this ROM starts here. It looks for the other ROMs itself (search_roms_lp) and never returns.
                 ld      ix,init         ; page 1 still holds the RAM
@@ -3607,7 +3604,7 @@ vram_clear_lp:  xor     a
 ; system messages
 ;---------------------------------
 
-LOGO_INFO:      equ     $BF80           ; logo_info in the logo ROM (logo.asm)
+LOGO_CLEAN:     equ     $BF80           ; logo_clean in the logo ROM (logo.asm)
 
 ;-------------------------------------
 ; error messages

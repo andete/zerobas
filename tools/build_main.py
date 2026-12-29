@@ -78,8 +78,6 @@ def build_main(out_dir=None):
     sym = os.path.join(build, "zerobas-main-eu.sym")
     logo = os.path.join(build, "cbios_logo_msx1.rom")
 
-    # C-BIOS's generated version line (derived/asm/version.asm, from cbios/version.txt).
-    run(["make", "-s", "-C", CBIOS, os.path.join("derived", "asm", "version.asm")])
     print("assembling C-BIOS with BASIC merged in...")
     log = assemble(os.path.join("cbios", "src", "main_msx1_eu.asm"), merged, sym)
     org = basic_org()
@@ -100,7 +98,6 @@ def build_msx2():
     build/msx1/ (COUNTRIES). BASIC is the same in all. The turbo R uses the MSX2+'s
     logo, and its main ROM, sub-ROM and kanji driver are blocks of one chip, msxtr.rom, as in cbios/Makefile. The disk ROM is the
     MSX1's: the build stops if its import would differ."""
-    run(["make", "-s", "-C", CBIOS, os.path.join("derived", "asm", "version.asm")])
     abi = open(os.path.join(REPO, "disk", "basic-resident-abi.inc")).read()
     chips = []
     for gen, main_rom in (("msx2", "main_msx2_eu"), ("msx2+", "main_msx2+_jp"), ("msxtr", "main_msxtr_jp")):

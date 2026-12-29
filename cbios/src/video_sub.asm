@@ -276,7 +276,8 @@ init_font:
                 call    H_INIP
                 ld      hl,CGPNT
                 ld      a,(EXPTBL)
-                cp      (hl)
+                xor     (hl)
+                add     a,a             ; $80 and $00 are the same slot
                 ld      hl,(CGPNT+1)
                 ld      de,(CGPBAS)
                 ld      bc,$0800

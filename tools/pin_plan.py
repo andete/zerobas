@@ -183,7 +183,7 @@ def unlisted_ds_pins() -> list[str]:
     return out
 
 SRC = "cbios/src/main_msx1_eu.asm"   # the merged main ROM: C-BIOS with BASIC included
-INCS = ("-I", "cbios/src", "-I", "cbios/derived/asm")
+INCS = ("-I", "cbios/src")
 BASE, TOP = BASIC_ORG, 0x8000
 REGIONS = (("low", BASIC_ORG, 0x4000, "__MEAS_LOW_END"),
            ("page1", 0x4000, 0x8000, "__MEAS_PAGE1_END"))

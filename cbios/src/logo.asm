@@ -1765,30 +1765,21 @@ logo_buffer:    equ     $c000
 logo_size:      equ     128 * 85                ; 85 lines of SCREEN 5
         ENDIF
 ;
-; The boot banner. The main ROM prints it through logo_info, at a fixed address,
-; because its own page 0 has no room for the text.
+; After the logo the main ROM calls logo_clean, at a fixed address: what the logo and the search for the size of the video memory left
+; in it goes, where the main ROM's own clearing does not come. The normal colours are back before the main ROM opens SCREEN 1: in the
+; logo's its border would be white.
                 ds      $bf80 - $,$ff
-logo_info:
+logo_clean:
         IF VDP = TMS99X8
                 ld      hl,$2020                ; the logo's colours go, but for the 32 bytes SCREEN 1 uses; the VG-8020 has 0 there
                 ld      bc,$07E0
                 xor     a
-                call    $56                     ; FILVRM
+                jp      $56                     ; FILVRM
         ELSE
-                call    logo_sizebyte
+                ld      a,1
+                ld      (SCRMOD),a              ; INIPLT writes in video memory too, where this mode has the colours
+                ld      ix,$0141                ; INIPLT
+                call    $15f                    ; EXTROM
+                jp      logo_sizebyte
         ENDIF
-                ld      hl,logo_proginfo
-logo_info_lp:
-                ld      a,(hl)
-                or      a
-                ret     z
-                call    $a2             ; CHPUT
-                inc     hl
-                jr      logo_info_lp
-logo_proginfo:
-                ;       [01234567890123456789012345678]
-                include "../derived/asm/version.asm"
-                db      $0D,$0A
-                include "locale.asm"
-                db      $0D,$0A,$0D,$0A,$00
                 ds      $c000 - $,$ff
