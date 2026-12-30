@@ -102,7 +102,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `OUT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](OUT.md) | 1 | — |
 | `WAIT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](WAIT.md) | 1 | — |
 | `TIME` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](TIME.md) | 1 | — |
-| `ON` | composite | per statement | VG-8020 | [DRAFT 1](ON.md) | 2 | — |
+| `ON` | composite | per statement | VG-8020 | [DRAFT 1](ON.md) | 1 | — |
 | `DEF` | composite | per statement | VG-8020 | [DRAFT 1](DEF.md) | 1 | — |
 | `GET` | composite | per statement | CF-3300 | [DRAFT 1](GET.md) | 2 | — |
 | `PUT` | composite | per statement | CF-3300 | [DRAFT 1](PUT.md) | 2 | — |

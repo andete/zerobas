@@ -6,17 +6,15 @@ Runs in the assembled main ROM (msxtest.assemble_main).
 
 This is the fast regression layer under the load-bearing VG-8020 differential
 (probes/basic/basic_probe_sound.py). It locks the PSG-write logic — the direct
-OUT latch/data sequence and the register-7 read-modify-write mask — by capturing
-every OUT the handler performs (msxtest record_out) and feeding the R7 read-back
-via io_in. The error surface (register 0..13, byte coercion → ERR 5/6) is proven
+OUT latch/data sequence and register 7's two fixed bits — by capturing
+every OUT the handler performs (msxtest record_out). The error surface (register 0..13, byte coercion → ERR 5/6) is proven
 end-to-end by the differential, not re-derived here.
 
 Oracle basis (sound.asm + the VG-8020 captures in its header):
   * registers 0..6, 8..13: latch the register number on $A0, write the whole
     value byte on $A1.
-  * register 7 (mixer): read the current R7 (latch 7 on $A0, read $A2), keep its
-    top two I/O-direction bits, take bits 0..5 from the value:
-    R7' = (curR7 & $C0) | (value & $3F).
+  * register 7 (mixer): bits 0..5 of the value, and 10 in the top two (the directions
+    of the chip's two ports), whatever the register held.
 
 Token encoding (sysvars.inc): SOUND_TOKEN then eval-decodable operand tokens —
 digit 0..9 -> $11+n; 10..255 -> $0F <byte>; ',' -> $2C; 0x00 line terminator.
@@ -81,21 +79,12 @@ def run():
     report("SOUND 13,255 -> latch 13, data ff",  sound_outs(13, 255), [(0xA0, 13), (0xA1, 0xFF)])
     report("SOUND 0,0    -> latch 0, data 00",   sound_outs(0, 0),    [(0xA0, 0), (0xA1, 0x00)])
 
-    # --- register 7 (mixer): R7' = (curR7 & $C0) | (val & $3F) -----------------
-    # The write sequence latches 7 (read-back), then latches 7 again + writes data.
-    # curR7=$B8 (10111000): top 2 bits = 10 -> $80 preserved.
-    report("SOUND 7,255 curR7=b8 -> data bf",
-           sound_outs(7, 255, 0xB8), [(0xA0, 7), (0xA0, 7), (0xA1, 0xBF)])   # $80|$3F
-    report("SOUND 7,192 curR7=b8 -> data 80",
-           sound_outs(7, 192, 0xB8), [(0xA0, 7), (0xA0, 7), (0xA1, 0x80)])   # $80|$00
-    report("SOUND 7,63  curR7=b8 -> data bf",
-           sound_outs(7, 63, 0xB8),  [(0xA0, 7), (0xA0, 7), (0xA1, 0xBF)])   # $80|$3F
-    # a different current R7 exercises the preserve path (top bits 01 -> $40).
-    report("SOUND 7,0   curR7=40 -> data 40",
-           sound_outs(7, 0, 0x40),   [(0xA0, 7), (0xA0, 7), (0xA1, 0x40)])   # $40|$00
+    # --- register 7 (mixer): (value & $3F) | $80 -------------------------------
+    for value, held, want in ((255, 0xB8, 0xBF), (192, 0xB8, 0x80), (63, 0xB8, 0xBF), (0, 0x40, 0x80)):
+        report(f"SOUND 7,{value} over {held:02x} -> data {want:02x}", sound_outs(7, value, held), [(0xA0, 7), (0xA1, want)])
 
     print("\n" + (f"{fails} FAILED" if fails else
-                  "ALL PASS — ex_sound writes the PSG (mask R7 top 2 bits) correctly"))
+                  "ALL PASS — ex_sound writes the PSG correctly"))
     return 1 if fails else 0
 
 

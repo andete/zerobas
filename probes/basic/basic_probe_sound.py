@@ -16,9 +16,8 @@ the reference ROM is a black box — CONTRIBUTING.md clean-room firewall):
   2. PSG REGISTER WRITE — run `SOUND reg,value` on a fresh boot, then read the
      openMSX "PSG regs" debuggable and compare the TARGET register's resulting
      byte between zerobas and the reference. Registers 0..6, 8..13 take the whole
-     value byte; register 7 (mixer) keeps its top two I/O-direction bits from the
-     current R7 and takes only bits 0..5 from the value (R7' = (curR7 & C0) |
-     (val & 3F)). Only the WRITTEN register is compared — the untouched envelope
+     value byte; register 7 (mixer) takes only bits 0..5 from the value; its top two
+     I/O-direction bits become 10. Only the WRITTEN register is compared — the untouched envelope
      registers differ at boot between C-BIOS and the real BIOS (a GICINI
      boot-state difference, not a SOUND defect), so a full-block compare would
      false-fail.

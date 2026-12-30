@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (76)
+## Open (75)
 
 ### TIER 1 (6)
 
@@ -77,12 +77,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 
-### APPARATUS (11)
+### APPARATUS (10)
 
 - [ ] **D-ERRLISTS — Sixteen test scripts keep their own list of error messages** -> [D-ERRLISTS](todo/open/D-ERRLISTS.md) <!-- item:open/D-ERRLISTS -->
 - [ ] **D-DEADIF — The check for unused code does not see through every `IF`** -> [D-DEADIF](todo/open/D-DEADIF.md) <!-- item:open/D-DEADIF -->
 - [ ] **D-MERGEROW — The test of `MERGE` from disk needs `SAVE ,A` to work first** -> [D-MERGEROW](todo/open/D-MERGEROW.md) <!-- item:open/D-MERGEROW -->
-- [ ] **D-SPACEPLACE — `evidence/space_place.py` cannot start: it needs a script that is gone** -> [D-SPACEPLACE](todo/open/D-SPACEPLACE.md) <!-- item:open/D-SPACEPLACE -->
 - [ ] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
 - [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
 - [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
@@ -111,8 +110,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (498)
+## Done (499)
 
+- [x] **D-SPACEPLACE — `evidence/space_place.py@d4379450c` cannot start: it needs a script that is gone** -> [D-SPACEPLACE](todo/done/D-SPACEPLACE.md) <!-- item:done/D-SPACEPLACE -->
 - [x] **D-DOS2NULO — BSAVE and BLOAD with `B:` give H.NULO drive 0 under our DOS 2 ROM** -> [D-DOS2NULO](todo/done/D-DOS2NULO.md) <!-- item:done/D-DOS2NULO -->
 - [x] **D-KEYCLICK — A key makes no click sound** -> [D-KEYCLICK](todo/done/D-KEYCLICK.md) <!-- item:done/D-KEYCLICK -->
 - [x] **D-KNIFESCOPE — The table of the BASIC words' state cannot be made again: its measurement is too old** -> [D-KNIFESCOPE](todo/done/D-KNIFESCOPE.md) <!-- item:done/D-KNIFESCOPE -->

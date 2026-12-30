@@ -33,10 +33,10 @@ the channel number may be left out.
   mark (Ctrl-Z) in the file, so a file that Disk BASIC wrote goes on where its text ends. In a file with a Ctrl-Z further
   forward, the new text goes over what stands behind it. In a file without any Ctrl-Z it starts at the end, with one
   exception: when the size is an exact multiple of 256, it goes **over the last 256 bytes, from their start**. The file
-  never gets shorter. A 256-byte file of that kind with `"X"` appended starts with `X`, CR, LF and the end-of-file mark.
-- **No `FOR` at all is random access**, for [`FIELD`](FIELD.md), `GET` and
-  `PUT`; `LEN=` (1 to 256) is the record length. With a `FOR` it is a
-  `Syntax error`.
+  never gets shorter. A 256-byte file of that kind with `"X"` appended starts with `X`, CR, LF and the end-of-file mark. An empty file simply starts.
+- **No `FOR` at all is random access** on a disk, for [`FIELD`](FIELD.md), `GET` and
+  `PUT`; `LEN=` (1 to 256) is the record length, 256 when it is left out. With a `FOR` it is a
+  `Syntax error`. A device that is opened without `FOR` is for output: `OPEN "GRP:" AS #1` is enough for `PRINT #1`.
 
 ### Channels and `MAXFILES`
 
@@ -47,7 +47,8 @@ the channel number may be left out.
   when the value does not change. So does an accepted [`CLEAR`](CLEAR.md).
 - **A channel already in use** is `File already open` (54); so is the same
   file opened on a second channel, in any mode. BASIC compares the names as they were typed: after `OPEN "T"`,
-  `OPEN "t"` on another channel is accepted, although it is the same file.
+  `OPEN "t"` on another channel is accepted, although it is the same file. Blanks make no difference: `"T1 .TXT"` is `"T1.TXT"`.
+- **An `OPEN` that fails leaves its channel free**, so a program can try `FOR INPUT` and, after `File not found`, use the same number `FOR OUTPUT`.
 
 ### Devices
 
@@ -58,9 +59,10 @@ the channel number may be left out.
   name into the tape header. `FOR APPEND` and random access are `Bad file name` (56).
 - **`"NAME:"`** can also be a cartridge's own device
   ([details](../concepts/files-and-devices.md#devices)).
-- **Blanks may stand inside the words** behind the name: `FOR OUT PUT`, `A S #1`.
+- **Blanks may stand inside `OUTPUT` and `AS`**: `FOR OUT PUT`, `A S #1`; not inside `LEN`.
 - **What a disk file name may hold.** At most 8 characters, a dot and 3 more; what does not fit in the name goes
-  into the extension (`"TOOLONGNAME.TXT"` is `TOOLONGN.AME`) and the rest is dropped. A blank may only end a part:
+  into the extension (`"TOOLONGNAME.TXT"` is `TOOLONGN.AME`) and the rest is dropped. When that leaves room in the extension, the dot that
+  follows is a second one: `"ABCDEFGHI.TXT"` is `Bad file name`. A blank may only end a part:
   `"A .TXT"` is A.TXT, `"A B"` is `Bad file name`. So are control characters, `+ , / : ; = [ ] \`, and a second
   dot, except right after the first (`"A..B"` is A.B). The same rules hold for `SAVE`, `LOAD`, `KILL`, `NAME`,
   `COPY` and `FILES`.
@@ -86,10 +88,13 @@ the channel number may be left out.
   USING` works too. [`CLOSE`](CLOSE.md) adds an end-of-file byte, Ctrl-Z
   (`CHR$(26)`), which `LOF` counts: `PRINT #1,"AB"` makes a 5-byte file.
 - **`LINE INPUT #n,A$`** reads a whole line. **`INPUT #n,A,B$`** reads items:
-  a number ends at a blank or a comma; a string item loses its leading
-  blanks and ends at a comma or the end of the line; a quoted string keeps
-  everything between the quotes, commas included. Both statements swallow
-  the line feed after the carriage return.
+  a number ends at a blank or a comma, and the blanks behind it with one comma or line end belong to it, so what
+  `PRINT #1,5;",";6` wrote is two numbers. `12AB` is 12. A number too large for its variable is `Overflow` (6), and the next `INPUT #` goes on behind it.
+- **A string item** loses its leading blanks and ends at a comma or the end of the line. Between quotes it keeps everything, commas and line ends
+  included; what stands behind the second quote is the next item. An empty line is an empty item: `""` or 0.
+- **A line may have 255 characters.** Of a longer one, or of one with exactly 255, the rest is the next item; for 255 characters that is an empty line.
+- **Text without a line end** before the Ctrl-Z is read as a line. `INPUT$` for more characters than there are is `Input past end`, and uses up what was there.
+- `INPUT #` and `LINE INPUT #` swallow the line feed after the carriage return.
 - **Ctrl-Z ends the file** even when more bytes follow it: [`EOF`](EOF.md) is
   true as soon as the Ctrl-Z is next, and the textbook
   `IF EOF(1) ... LINE INPUT #1` loop reads exactly the lines that were

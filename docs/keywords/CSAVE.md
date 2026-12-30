@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CSAVE` — save the program to cassette
 
-> **Compared with the real machines:** no difference known.
+> **Compared with the real machines:** one difference, in what a held Ctrl-STOP does: [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -47,7 +47,7 @@ The name is a string expression and is required. The optional speed is 1 or
 | a number instead of a name (`CSAVE 5`) | 13 `Type mismatch` |
 | no name (`CSAVE`, `CSAVE:`) | 24 `Missing operand` |
 | a speed but no name (`CSAVE,2`) | 2 `Syntax error` |
-| a speed other than 1 or 2 (`CSAVE "X",3`) | 5 `Illegal function call` |
+| a speed that is not 1 or 2 when cut to a whole number (`CSAVE "X",3`) | 5 `Illegal function call` |
 | anything after the speed (`CSAVE "X",1,2`) | 2 `Syntax error`, when the program is on the tape |
 
 ## Example

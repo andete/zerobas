@@ -40,7 +40,8 @@ One numeric argument, always.
 - **A refused `WIDTH` changes nothing.**
 - **The power-on width** in `SCREEN 0` is 37 on a European machine and 39 on a Japanese one.
 - **[`POS(0)`](POS.md) becomes 0** with a new width, but keeps its value on a drawing screen. The cell `CLMLST` (`&HF3B2`), the column where the last comma zone of `PRINT` starts, always gets the value
-  that belongs to the new width.
+  that belongs to the new width: the last column where a zone starts. Zones are 14 columns, and only a whole one counts: at width 28 there are two, at 27 one.
+- **A new width clears only the text.** Letters that a program changed, their colours in `SCREEN 1` and the sprites stay, on MSX1 too.
 
 ### Errors
 
@@ -72,7 +73,7 @@ Error 5
 Error 13
 ```
 
-The width is already 40, so line 20 does nothing and the listing stays on the
+This is a screen of 40 columns; on a machine that starts with 37, type `WIDTH 40` first. Line 20 asks for the width that is there, so it does nothing, and the listing stays on the
 screen. A `WIDTH` to any other value would have cleared it.
 The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_width.out)).
 

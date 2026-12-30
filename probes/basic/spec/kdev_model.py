@@ -328,7 +328,7 @@ RULES = {
         ("ORDER", "3. Errors", "The register is checked before the = is looked for.")],
     "SOUND": [
         ("WRITE", "1. The registers", "SOUND r,x puts x in register r of the sound chip."),
-        ("MIXER", "1. The registers", "Of register 7 only the bits 0 to 5 change."),
+        ("MIXER", "1. The registers", "Of register 7 the value gives the bits 0 to 5; the other two become 10."),
         ("MUSIC", "1. The registers", "Music of PLAY goes on."),
         ("NUMBER", "2. Errors", "Both numbers are cut to whole numbers. The register is 0 to 13, the value 0 to 255: others are error 5, and past -32768 to 32767 error 6. A string is error 13."),
         ("FORM", "2. Errors", "Nothing behind SOUND or behind the comma is error 24, other wrong forms are error 2. What stands behind the value gives its error after the writing."),

@@ -32,10 +32,10 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
 | command | meaning | refused (error 5) |
 |---|---|---|
 | `A`–`G` | a note; `#` or `+` raises it, `-` lowers it; a number after it is its length | — |
-| `N` n | a note by number, 1–96 (`N1` is C#1, `N96` is C9); `N0` is a rest of 5 ticks. A `;` after the number may be followed by a length, 1–64, with dots, as after a note letter: `N40;8`, `N=A;4.` | `N97`, `N40 8`, `N40;65`, `N0;8` |
+| `N` n | a note by number, 1–96 (`N1` is C#1, `N96` is C9); `N0` is a rest of 5 ticks. A `;` after the number may be followed by a length, 1–64, with dots, as after a note letter: `N40;8`, `N=A;4.` | `N`, `N97`, `N40 8`, `N40;65`, `N0;8` |
 | `R` | a rest; a number after it is its length, and a bare `R` is a quarter whatever `L` says | `R0`, a bare `R.` |
 | `O` n | octave, 1–8 | `O9` |
-| `L` n | default note length, 1–64 (bigger is shorter); a `.` after a length dots it | `L0` |
+| `L` n | default note length, 1–64 (bigger is shorter), without a dot | `L0`, `L8.` |
 | `T` n | tempo, 32–255 | `T31` |
 | `V` n | volume, 0–15 | `V16` |
 | `S` n | envelope shape | `S16` |
@@ -96,6 +96,8 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
   part waits, silent, until every other voice still playing has finished
   too, and only then goes on to what was queued after it — even when the next
   `PLAY` names that voice alone. While it waits, `PLAY(n)` for it is 0.
+- **`RUN` leaves it all alone**: the music plays on, and tempo, octave, length and volume stay.
+- **An error in one string** ([measured](../../probes/basic/answers/trap_music_edges.bas)) ends the reading of all three: the other voices don't start.
 - **`BEEP` starts `PLAY` afresh**: the queues are emptied and tempo, octave,
   length, volume and envelope go back to their defaults (T120 O4 L4 V8).
 
@@ -103,7 +105,8 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
 
 - `PLAY(0)` is −1 if **any** voice is playing, 0 if all are quiet.
 - `PLAY(1)`, `PLAY(2)`, `PLAY(3)` ask about voice 1, 2, 3.
-- Right behind a `PLAY` statement all of them are −1, also for a voice without a string, until the next tick of the timer.
+- Right behind a `PLAY` that starts the music all of them are −1, also for a voice without a string, until the next tick of the timer. When music was
+  playing already, only the voices that have notes are.
   That is why the example waits a moment in line 30.
 - The argument is truncated toward zero: `PLAY(3.7)` is `PLAY(3)`.
 - `PLAY(4)` and `PLAY(-1)` are `Illegal function call` (error 5).
@@ -242,7 +245,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-PLAY-FUNCTION** PLAY(1), PLAY(2) and PLAY(3) are -1 when that voice plays, otherwise 0, and PLAY(0) is -1 when one of them does. The number is cut to a whole one. A rest counts as playing. Right behind PLAY all three are -1, up to the next tick, also a voice without a string. Another number is error 5 (Illegal function call). | 50 | ✓ | ✓ |
+| **R-PLAY-FUNCTION** PLAY(1), PLAY(2) and PLAY(3) are -1 when that voice plays, otherwise 0, and PLAY(0) is -1 when one of them does. The number is cut to a whole one. A rest counts as playing. Right behind a PLAY that starts the music all three are -1, up to the next tick, also a voice without a string. Another number is error 5 (Illegal function call). | 50 | ✓ | ✓ |
 
 #### 7. Errors
 

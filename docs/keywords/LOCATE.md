@@ -81,7 +81,7 @@ Error 5
 ```
 
 Line 20 moves the row and keeps column 9, which is where line 30 then
-prints. Line 40 asks for column 99 and gets the last column, 39.
+prints. Line 40 asks for column 99 and gets the last column, 39 on this screen of 40 columns.
 The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_locate.out)).
 
 ## Differences from the reference

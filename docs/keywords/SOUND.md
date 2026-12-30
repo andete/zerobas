@@ -27,10 +27,11 @@ Both arguments are numeric expressions. Both are required.
 - **Registers 0 to 13 only.** Registers 14 and 15 are the chip's I/O ports
   (joystick and cassette lines) and are refused, as is anything higher.
 - **The value is a byte, 0 to 255**, written whole to every register except 7.
-- **Register 7, the mixer, keeps its top two bits.** Those bits set the
-  direction of the chip's two I/O ports; `SOUND` replaces only the low six.
+- **The top two bits of register 7, the mixer, are always written as `10`.** Those bits set the
+  direction of the chip's two I/O ports; `SOUND` takes only the low six from the value.
   So `SOUND 7,255` leaves the register reading 191 (`&HBF`), and `SOUND 7,192`
   leaves 128 (`&H80`). 
+- **`PLAY` takes back what it needs**: the next note of a voice sets its volume again, and a `PLAY` silences the channels that have no string.
 - **Variables work** for both arguments: `V=12:SOUND 8,V`.
 - **`SOUND` happens at once.** It is one register write; there is no queue.
 - **`SOUND` does not touch `PLAY`'s music.** A `PLAY` still playing in the
@@ -109,7 +110,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-SOUND-WRITE** SOUND r,x puts x in register r of the sound chip. | 31 | ✓ | ✓ |
-| **R-SOUND-MIXER** Of register 7 only the bits 0 to 5 change. | 9 | ✓ | ✓ |
+| **R-SOUND-MIXER** Of register 7 the value gives the bits 0 to 5; the other two become 10. | 9 | ✓ | ✓ |
 | **R-SOUND-MUSIC** Music of PLAY goes on. | 4 | ✓ | ✓ |
 
 #### 2. Errors

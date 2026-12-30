@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INPUT` — read a typed line into variables
 
-> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -42,7 +42,7 @@ A variable may be an array element: `INPUT A(3)`.
   again. The values in front of the mistake have been stored by then, and the wrong one as the digits it starts with, or 0.
   An empty field is 0. A number too large for its variable is `Overflow` (6) instead.
 - **Too few values**: when the line ends before the list does, the next value
-  is asked for with `?? ` on a line of its own, once for each one missing:
+  is asked for with `?? ` on a line of its own, again for as long as values are missing:
   `INPUT X,Y,Z` answered `1`, `2`, `3` on three lines gives 1, 2 and 3. A bad
   value on a `??` line is `?Redo from start` for the whole statement.
 - **Too many values**: the extra ones are dropped with `?Extra ignored`, and
@@ -108,7 +108,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_input.out
 
 ## Differences from the reference
 
-None known in what is read from a file: 141 files with blanks, line ends, commas and quotes in every place give the same items as on the CF-3300 and
+None known. From the keyboard 226 cases give the same screens as on the VG-8020 (below). From a file 141 files with blanks, line ends, commas and quotes in every place give the same items as on the CF-3300 and
 the NMS 8250 ([measured](../../evidence/inplf_probe.out)).
 
 ## Related concepts
@@ -136,7 +136,7 @@ The tests are `make prstrfn-acceptance inpredo-acceptance inputcont-acceptance c
 
 - `INPUT #` and `LINE INPUT #`: [`OPEN`](OPEN.md) has them.
 - Ctrl-STOP during an answer: above.
-- `INPUT$(n,#f)` with a file that is open: only the order of its errors, in [`inputd_order.bas`](../../probes/basic/answers/inputd_order.bas).
+- `INPUT$(n,#f)` with a file that is open: [`OPEN`](OPEN.md) has it, and [`inputd_order.bas`](../../probes/basic/answers/inputd_order.bas) the order of its errors.
 
 ## How it was measured
 

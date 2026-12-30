@@ -38,7 +38,7 @@ The `#` is optional, and a list closes several channels in one statement.
 - **Other statements close files too**: `MAXFILES=` and an accepted
   [`CLEAR`](CLEAR.md) close every open channel, after which a `PRINT #1` is
   `File not OPEN` (59). [`LOAD`](LOAD.md) and [`RUN`](RUN.md) with a name do too, but with `,R` they leave the files
-  open for the next program.
+  open for the next program. A plain `RUN`, with or without a line number, closes them as well.
 
 ### Errors
 
@@ -93,7 +93,7 @@ The tests are `make kwsweep badfnum-acceptance diskfull-acceptance clearclose-ac
 
 ## Not measured
 
-- A full disk at `CLOSE`, and files on a tape.
+- With a full disk, whether a file of several channels is hit; files on a tape.
 
 ## How it was measured
 

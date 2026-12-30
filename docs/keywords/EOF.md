@@ -94,7 +94,7 @@ The tests are `make kwsweep eofcas-acceptance badfnum-acceptance kwram`.
 
 ## Not measured
 
-- Files on a tape, on the RAM disk and through a cartridge's own device.
+- More than the end of a short file on a tape; files on the RAM disk and through a cartridge's own device.
 
 ## How it was measured
 

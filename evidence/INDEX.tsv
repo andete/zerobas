@@ -4475,7 +4475,6 @@ evidence/sndvar_probe.py	601a44c9fdc4				n/a
 evidence/snext_dos.asm	ed5b3f907d64				n/a	
 evidence/soundreset_probe.out	a7f431bd5892	evidence/soundreset_probe.py			stated	file
 evidence/soundreset_probe.py	a7f431bd5892				n/a	
-evidence/space_place.py	98af2b723474				n/a	
 evidence/space_profile.py	ac788b8eceb5				n/a	
 evidence/speedrest_probe.out	f6c8f84227f1	evidence/speedrest_probe.py			stated	file
 evidence/speedrest_probe.py	f6c8f84227f1				n/a	

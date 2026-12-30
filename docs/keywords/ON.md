@@ -72,6 +72,9 @@ INTERVAL ON | OFF | STOP
   `INTERVAL ON` do not.
 - **No line number** (`ON INTERVAL=10 GOSUB`) is accepted: nothing is called, but the timer runs, and one
   call waits until there is a line again. That needs no second `INTERVAL ON`.
+- **An `ON INTERVAL` that ends with an error** leaves the trap as it was when the period is wrong. When the line is not there the new period counts, with the old line;
+  when something wrong stands behind the line number, the new trap is set ([measured](../../probes/basic/answers/trap_music_edges.bas)).
+- **A handler that is left with `GOTO`** keeps the next call waiting until there is a `RETURN`.
 - **`INTERVAL STOP` in the handler lasts only until its `RETURN`.** `INTERVAL OFF` there does end the calls.
 - **At the prompt** nothing is called, but after `END` or `STOP` the timer runs on, and one call waits for `GOTO` or `CONT`. `RUN` and `CLEAR` end the trap.
 
@@ -126,7 +129,6 @@ The tests are `make interval-trap-acceptance trapstmt-acceptance kwsweep`.
 ## Not measured
 
 - What `ON n GOTO`, `ON n GOSUB`, `ON ERROR GOTO` and the traps of keys, triggers, sprites and STOP do: their pages have that.
-- `ON INTERVAL=n GOSUB 100` with something wrong behind the line number.
 
 ## How it was measured
 
@@ -144,9 +146,9 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-ON-NUMBER** The period is cut to a whole number. -32768 to 65535 will do, and a negative one counts as 65536 more. 0 is error 5 (Illegal function call), others are error 6 (Overflow), and a string is error 13 (Type mismatch). The trap is as it was then. | 21 | ✓ | ✓ |
+| **R-ON-NUMBER** The period is cut to a whole number. -32768 to 65535 will do, and a negative one counts as 65536 more. 0 is error 5 (Illegal function call), others are error 6 (Overflow), and a string is error 13 (Type mismatch). After an error the trap is as it was. | 21 | ✓ | ✓ |
 | **R-ON-PERIOD** ON INTERVAL=n GOSUB calls the line every n frames, the first time n frames after the statement. A frame is a step of TIME. | 12 | ✓ | ✓ |
-| **R-ON-LINE** The line must be there, otherwise it is error 8 (Undefined line number). Without a line nothing is called, but the timer runs, and one call waits until there is a line again. A second ON INTERVAL takes the place of the first. | 5 | ✓ | ✓ |
+| **R-ON-LINE** The line must be there, otherwise it is error 8 (Undefined line number); the trap then keeps its old line, but has the new period. Without a line nothing is called, but the timer runs, and one call waits until there is a line again. A second ON INTERVAL takes the place of the first. | 5 | ✓ | ✓ |
 
 #### 2. INTERVAL ON, OFF and STOP
 
