@@ -35,7 +35,7 @@ tokenised file.
 For **append** the handler looks for the first Ctrl-Z (`$1A`), from the start of the file, and the next byte overwrites it. What stands
 behind it stays on the disk. Without a Ctrl-Z the file goes on at its end; but a file of whole 256-byte records goes on at the start
 of its last record, so that one is overwritten. In the block +0 is 2 (output), +3 `$1A` (found or not) and +6 the place in the record
-(18 files on six machines: [append_probe.py](../../../evidence/append_probe.py)).
+(18 files on six machines: [append_probe.py](https://github.com/andete/zerobas/blob/80593977b3de/evidence/append_probe.py)).
 
 For a LOAD the exit also has B = the byte read ahead and DE = the file's length.
 
