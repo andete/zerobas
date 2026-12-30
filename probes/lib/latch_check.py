@@ -9,8 +9,8 @@ instruction wide: the openMSX `after time` callback that performs an injection
 must land on the boundary between C-BIOS `chget`'s
 
     chget_wait:  ld hl,(GETPNT)      <-- HL latched here
-                 ld de,(PUTPNT)      <-- the callback must land HERE
-                 rst $20             (DCOMPR)
+                 ld a,(PUTPNT)       <-- the callback must land HERE
+                 cp l
                  jr nz,chget_char
                  ei / halt / jr chget_wait
 
@@ -29,7 +29,7 @@ nothing.
 zerobas's own call sites now wait in `zb_chget` (basic/island-0160.asm): CHSNS in a
 loop, then CHGET only once a key is already waiting. So the REPL no longer sits
 in `chget_wait` while a line is injected; the same latch pair (ld hl,(GETPNT) /
-ld de,(PUTPNT)) is now the one inside C-BIOS `chsns` ($009C), and there it is
+ld a,(PUTPNT)) is now the one inside C-BIOS `chsns` ($009C), and there it is
 harmless for either injector: CHSNS only reports "a key", and the CHGET that
 follows re-reads both pointers. Rows A-C therefore force CHSNS's trigger and must
 DELIVER, with the breakpoint proven to have fired (`hl=` recorded) so they cannot
@@ -61,12 +61,13 @@ a disassembly this project does not do. Its role is the zero-RED outcome control
 it mis-delivers nothing, with either injector.
 
 It cannot judge what it cannot identify. If `$009F` is not a `jp`, or the seven
-bytes at `chget_wait` are not `2A FA F3 ED 5B F8 F3`, this exits non-zero saying
+bytes at `chget_wait` are not `2A FA F3 3A F8 F3 BD`, this exits non-zero saying
 so. A guard that cannot judge must say so, not pass.
 """
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -87,28 +88,29 @@ SNS_SIG = "21faf33af8f396"
 # chget = call H_CHGE (3) + push hl (1) + push de (1) + the STOP-pause test (ld hl,INTFLG /
 # ld a,(hl) / sub 4 / jr nz / ld (hl),a: 9, C-BIOS 0.32's) -> chget_wait.
 WAIT_OFF = 14
-# chget_wait is the latch pair itself (ld hl,(GETPNT) / ld de,(PUTPNT)): C-BIOS 0.35 waits, with the
+# chget_wait is the latch pair itself (ld hl,(GETPNT) / ld a,(PUTPNT) / cp l): C-BIOS 0.35 waits, with the
 # cursor, inside chget again. The REPL reaches CHGET only once CHSNS saw a key, so the pair here is
 # located and vouched for, not scored.
-SIG = "2afaf3ed5bf8f3"
+SIG = "2afaf33af8f3bd"
 TARGET = '10 PRINT"ABCDEFG"'         # stored line 10; a mangle rejects it outright
 
 # --- the second window (docs/spec-probe-latch2.md) --------------------------
-# chget_char, past chget_wait and its cursor wait loop. The code waits in D instead of on the
-# stack (chget-ei, now in C-BIOS):
-#   +0 ld d,(hl) / +1 inc hl / ld a,l / cp $18 / jr nz /
-#   +7 ld hl,KEYBUF / +10 ld (GETPNT),hl / +13 ld a,d / pop de / pop hl / ei / ret
-# The window runs from just after the read to the store. docs/spec-probe-latch2.md
+# chget_char, past chget_wait and its cursor wait loop. The code waits in D:
+#   +0 ld d,(hl) / +1 call key_next / +4 ld (GETPNT),hl / +7 ld a,d / pop de / pop hl / ei / ret
+# and key_next, shared with the interrupt's side of the buffer:
+#   +0 inc hl / ld a,l / cp $18 / ret nz / +5 ld hl,KEYBUF / ret
+# The window runs from just after the read to the store, through key_next. docs/spec-probe-latch2.md
 # quotes the earlier form (ld a,(hl) / push af / ... / pop af, offsets 1/8/11/14).
-# The signature spans the whole window and embeds KEYBUF ($FBF0) and GETPNT
-# ($F3FA), so it vouches for the sysvar contract as well as the addresses.
-CHAR_OFF = 47                        # chget -> chget_char (past the cursor wait loop)
-SIG2 = "56237dfe18200321f0fb22faf37ad1e1fbc9"
+# The two signatures span the whole window and embed KEYBUF ($FBF0) and GETPNT
+# ($F3FA), so they vouch for the sysvar contract as well as the addresses; `....` is key_next's address.
+CHAR_OFF = 46                        # chget -> chget_char (past the cursor wait loop)
+SIG2 = "56cd....22faf37ad1e1fbc9"
+SIG_NEXT = "237dfe18c021f0fbc9"
 # Offsets from chget_char to the boundaries this scores.
-B_READ = 1                           # inc hl, just after the read -- first FATAL boundary
-B_WRAP = 7                           # ld hl,KEYBUF (wrap path only)
-B_STORE = 10                         # ld (GETPNT),hl, last FATAL one
-B_SAFE = 13                          # ld a,d -- past the store: SAFE again
+B_READ = 1                           # call key_next, just after the read -- first FATAL boundary
+B_STORE = 4                          # ld (GETPNT),hl, last FATAL one
+B_SAFE = 7                           # ld a,d -- past the store: SAFE again
+N_WRAP = 5                           # from key_next: ld hl,KEYBUF (wrap path only)
 # Ten spaces: the tokeniser skips leading blanks, so the prefix the machine has
 # already consumed is invisible and the stored line number is the swallow count
 # (0 -> 54321, 1 -> 4321, 2 -> 321 ...). No screen decoding, no new oracle.
@@ -119,7 +121,7 @@ PRED2 = " " * 10
 # at GETPNT can get there: OLD_KEY resets GETPNT := KEYBUF every time and a
 # payload is at most 39 B.
 FILLER2 = " " * 31
-# Every row fires on the first hit. For B_WRAP that is required: the wrap path is
+# Every row fires on the first hit. For the wrap that is required: the wrap path is
 # entered only when the consuming pointer crosses KEYBUF+40, so the first hit IS
 # the wrap. A later hit gets `NO HIT`, which the row reports rather than scoring.
 HIT = 1
@@ -261,7 +263,11 @@ proc fire {} {
 after time  8.0 {
   set e [debug read memory %(ENTRY)d]
   set b [expr {[debug read memory %(ENTRY1)d] + 256*[debug read memory %(ENTRY2)d]}]
-  binary scan [debug read_block memory [expr {$b + %(CHAR)d}] 18] H* sig
+  binary scan [debug read_block memory [expr {$b + %(CHAR)d}] 12] H* sig
+  set k [expr {[debug read memory [expr {$b + %(CHAR)d + 2}]] + 256*[debug read memory [expr {$b + %(CHAR)d + 3}]]}]
+  binary scan [debug read_block memory $k 9] H* signext
+  puts $f "next=$k"
+  puts $f "signext=$signext"
   puts $f "entry=$e"
   puts $f "chget=$b"
   puts $f "sig=$sig"
@@ -337,19 +343,19 @@ def _row2(label: str, key_body: str, addr: int, k: int, want: str,
            f"chain {chain!r}, {how})", ok
 
 
-def address2(base: int) -> int:
-    """Locate `chget_char` and vouch for the whole window, or raise SystemExit.
+def address2(base: int) -> tuple[int, int]:
+    """Locate `chget_char` and `key_next` and vouch for the whole window, or raise SystemExit.
     A gate that cannot identify its subject may not score a guessed address."""
     got = _run2(R.key_proc(), base + CHAR_OFF + B_SAFE, 1)   # a SAFE boundary
-    if got.get("sig") != SIG2:
+    if not re.fullmatch(SIG2, got.get("sig", "")) or got.get("signext") != SIG_NEXT:
         raise SystemExit(
             f"latch-check: CANNOT JUDGE -- chget_char "
-            f"({base + CHAR_OFF:#06x}) reads {got.get('sig')!r}, not the "
-            f"{SIG2!r} this gate was written against (ld d,(hl) / inc hl / "
-            "ld a,l / cp $18 / jr nz / ld hl,KEYBUF / "
-            "ld (GETPNT),hl). The second window this scores may have moved; "
+            f"({base + CHAR_OFF:#06x}) reads {got.get('sig')!r} and key_next {got.get('signext')!r}, not the "
+            f"{SIG2!r} and {SIG_NEXT!r} this gate was written against (ld d,(hl) / call key_next / "
+            "ld (GETPNT),hl; inc hl / ld a,l / cp $18 / ret nz / ld hl,KEYBUF / ret). "
+            "The second window this scores may have moved; "
             "re-derive it before trusting either delivery oracle.")
-    return base + CHAR_OFF
+    return base + CHAR_OFF, int(got["next"])
 
 
 def address(entry: int = CHGET_ENTRY, wait_off: int = WAIT_OFF,
@@ -413,29 +419,30 @@ def main() -> int:
     # before 2039/2039 injections). A breakpoint inside `chget_char` manufactures
     # the precondition and forces the boundary at the same time
     # (docs/spec-probe-latch2.md §3).
-    char = address2(int(base))
+    char, following = address2(int(base))
     print(f"latch-check: chget_char ${char:04X}  window "
-          f"${char + B_READ:04X}-${char + B_STORE:04X}")
+          f"${char + B_READ:04X}-${char + B_STORE:04X}, key_next ${following:04X}")
 
+
+    boundaries = [(char + B_READ, "call key_next"), (char + B_STORE, "ld (GETPNT),hl"),
+                  (following + N_WRAP, "ld hl,KEYBUF (wrap)")]
 
     # Row D -- the positive control for this window: the previous-generation
     # injector, race-free at $1197, loses the head of the line here.
-    for off, what in [(B_READ, "inc hl"), (B_STORE, "ld (GETPNT),hl"),
-                      (B_WRAP, "ld hl,KEYBUF (wrap)")]:
+    for at, what in boundaries:
         rows.append(_row2(
-            f"D  D-LATCH injector, forced at ${char + off:04X} ({what})",
-            GETPNT_KEY, char + off, HIT, "4321",
-            FILLER2 if off == B_WRAP else ""))
+            f"D  D-LATCH injector, forced at ${at:04X} ({what})",
+            GETPNT_KEY, at, HIT, "4321",
+            FILLER2 if at == following + N_WRAP else ""))
 
 
     # Row E -- the fix. `need_defer` is the anti-vacuity clause for the guard
     # itself: green because the guard fired, not because the boundary was missed.
-    for off, what in [(B_READ, "inc hl"), (B_STORE, "ld (GETPNT),hl"),
-                      (B_WRAP, "ld hl,KEYBUF (wrap)")]:
+    for at, what in boundaries:
         rows.append(_row2(
-            f"E  key_proc,          forced at ${char + off:04X} ({what})",
-            R.key_proc(), char + off, HIT, "54321",
-            FILLER2 if off == B_WRAP else "", need_defer=True))
+            f"E  key_proc,          forced at ${at:04X} ({what})",
+            R.key_proc(), at, HIT, "54321",
+            FILLER2 if at == following + N_WRAP else "", need_defer=True))
 
 
     # Row F -- the far-side green control. One instruction past the store the same
