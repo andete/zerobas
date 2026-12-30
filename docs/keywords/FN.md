@@ -170,8 +170,8 @@ first column of results is the Philips VG-8020, the second zerobas.
 ### The runs
 
 [`kfre.py`](../../probes/basic/spec/kfre.py) runs all cases in BASIC programs with `ON ERROR`, each one after a `CLEAR 500`. The variables are then `E`, `B`, `C` (0) and `V` (-1). Afterwards it prints the error and `V`. `GOSUB60` in case 43 sets `ON ERROR` and the variables again.
-[Its results](../../evidence/KFR_run1.out) are compared with what the model in [`kfre_model.py`](../../probes/basic/spec/kfre_model.py) says must come out.
-The cases, `[KFR FN 0]` and on:
+[Its results](../../evidence/KFE_run1.out) are compared with what the model in [`kfre_model.py`](../../probes/basic/spec/kfre_model.py) says must come out.
+The cases, `[KFE FN 0]` and on:
 
 - 0: `DEFFNA(X)=X*X+1:V=FNA(3)`, 1: `DEFFNA=7:V=FNA`, 2: `DEFFNA%(X)=X+.7:V=FNA%(1)`, 3: `DEFFNA!(X)=X/3:V=FNA!(1)`, 4: `DEFFNA#(X)=X/3:V=FNA#(1)`, 5: `DEFFNA$(X)="AB":V=LEN(FNA$(1))`, 6: `DEFFNA(X%)=X%:V=FNA(1.7)`, 7: `DEFFNA(X!)=X!:V=FNA(1/3)`, 8: `DEFFNA$(X$)=X$+"!":V=LEN(FNA$("AB"))`, 9: `DEFFNA(X$)=LEN(X$):V=FNA("ABC")`, 10: `DEFFNAB(X)=X:V=FNABC(4)`, 11: `DEFFNA(XYZ)=XY:V=FNA(4)`, 12: `A=9:DEFFNA(X)=X:V=FNA(4)+A`, 13: `DIMA(3):A(1)=9:DEFFNA(X)=X:V=FNA(1)+A(1)`, 14: `DEF FN A(X)=X:V=FN A(4)`, 15: `DEFFNA(X)=X:V=-FNA(4)*2`, 16: `DEFFNA(X)=X:DEFFNA(X)=X+1:V=FNA(4)`, 17: `DEFFNA(X)=X:DEFFNA%(X)=X+1:V=FNA(4)*10+FNA%(4)`, 18: `DEFFNA$(X)="A:B":V=LEN(FNA$(1))`, 19: `DEFFNA(X,Y,Z)=X*100+Y*10+Z:V=FNA(1,2,3)`, 20: `DEFFNA(X)=TIME*0+X:V=FNA(4)`, 21: `DEFFNA%(X)=X:V=FNA%(40000)`
 - 22: `X=5:DEFFNA(X)=X+1:V=FNA(2)*10+X`, 23: `X=5:DEFFNA(X)=X/0:V=FNA(2):V=X`, 24: `Y=3:DEFFNA(X)=X+Y:V=FNA(2)`, 25: `X%=5:DEFFNA(X)=X+X%:V=FNA(2)`, 26: `DEFFNA(X)=X:V=VARPTR(X)-VARPTR(C)`, 27: `DEFFNA(X,Y)=0:V=VARPTR(Y)-VARPTR(X)`, 28: `X=5:DEFFNA(X)=X:V=X`, 29: `DEFFNA(X)=X:V=X`, 30: `X=5:DEFFNA(X)=X:V=FNA(X+1)`, 31: `X=1:Y=2:DEFFNA(X,Y)=X*10+Y:V=FNA(Y,X)`, 32: `DEFFNA(X)=Y:Y=8:V=FNA(1)`, 33: `DEFFNA(X,X)=X:V=FNA(1,2)`, 34: `X$="Q":DEFFNA$(X$)=X$+X$:V=LEN(FNA$("AB"))*10+LEN(X$)`

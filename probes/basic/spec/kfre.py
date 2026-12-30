@@ -5,7 +5,7 @@
 with ON ERROR and a CLEAR before each case, so that the variables are E, V, B and C and what the case makes. Free memory is measured as the difference with what
 `B=FRE(0)` read just before. What is kept: the error and V (-1 before).
 
-    python3 probes/basic/spec/kfre.py [WORD]     both machines, into scratch/KFR_run1.out, and where they differ
+    python3 probes/basic/spec/kfre.py [WORD]     both machines, into scratch/KFE_run1.out, and where they differ
 
 Clean room: our own BASIC in; the printer out.
 """
@@ -21,7 +21,7 @@ import basrun  # noqa: E402
 import kauto  # noqa: E402  (its run files: a `# command:` line and JSON)
 import kstop  # noqa: E402
 
-RUN = "KFR_run1.out"
+RUN = "KFE_run1.out"
 MACHINES = kstop.MACHINES
 
 
@@ -124,7 +124,7 @@ def live_copy(run_file, td):
 
 def load(run=RUN):
     data = kauto.read(os.path.join(ROOT, "evidence", run))
-    return {who: [NS(src=k, id=f"KFR {k} {i}", kw=k, law=law, text=s, **data[k][who][i]) for k, ss in CASES.items() for i, (law, s) in enumerate(ss)] for who in ("ref", "zb")}
+    return {who: [NS(src=k, id=f"KFE {k} {i}", kw=k, law=law, text=s, **data[k][who][i]) for k, ss in CASES.items() for i, (law, s) in enumerate(ss)] for who in ("ref", "zb")}
 
 
 def main(argv):

@@ -159,8 +159,8 @@ first column of results is the Philips VG-8020, the second zerobas.
 ### The runs
 
 [`kfre.py`](../../probes/basic/spec/kfre.py) runs all cases in BASIC programs with `ON ERROR`, each one after a `CLEAR 500`. The variables are then `E`, `B`, `C` (0) and `V` (-1). Afterwards it prints the error and `V`. What something takes is the difference with what `B=FRE(0)` gave just before. Where a case uses them, it also has `I=0`, `L$` with 200 times `A`, and `M$` with the characters 60 to 109.
-[Its results](../../evidence/KFR_run1.out) are compared with what the model in [`kfre_model.py`](../../probes/basic/spec/kfre_model.py) says must come out.
-The cases, `[KFR FRE 0]` and on:
+[Its results](../../evidence/KFE_run1.out) are compared with what the model in [`kfre_model.py`](../../probes/basic/spec/kfre_model.py) says must come out.
+The cases, `[KFE FRE 0]` and on:
 
 - 0: `B=FRE(0):C=FRE(0):V=B-C`, 1: `B=FRE(0):C=FRE(1):V=B-C`, 2: `B=FRE(0):C=FRE(-1):V=B-C`, 3: `B=FRE(0):C=FRE(255):V=B-C`, 4: `B=FRE(0):C=FRE(99999):V=B-C`, 5: `B=FRE(0):C=FRE(1.5):V=B-C`, 6: `B=FRE(0):C=FRE(E):V=B-C`, 7: `B=FRE(0):C=FRE(Q):V=B-C`
 - 8: `V=FRE("")`, 9: `V=FRE("ABCDE")`, 10: `A$="AB":V=FRE(A$)`, 11: `V=FRE(CHR$(65))`, 12: `A$=STRING$(100,"A"):V=FRE("")`, 13: `A$="ABC":V=FRE("")`, 14: `A$="AB"+"C":V=FRE("")`, 15: `A$="AB"+"C":A$="":V=FRE("")`, 16: `A$="AB"+"C":B$=A$:V=FRE("")`, 17: `A$="AB"+"C":A$=A$+"D":V=FRE("")`, 18: `DIMA$(3):A$(1)="AB"+"C":V=FRE("")`, 19: `B=FRE(0):A$="AB"+"C":C=FRE(0):V=B-C`, 20: `V=FRE("")-FRE("")`
