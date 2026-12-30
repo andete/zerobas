@@ -2787,7 +2787,7 @@ seqpos-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/diskphys_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/drivehook_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 	python3 -u evidence/append_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
-	python3 -u evidence/diskentry_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+	python3 -u evidence/diskentry_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX1_EU+zerobas-disk zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 
 # --- bootset-, bootorder-, hookorder-acceptance: what the start does with the title, the password and the screen the clock chip keeps; a
 # cartridge that holds a BASIC program, without and with a disk ROM; and which of H.RUNC and H.STKE a typed line calls. Against the

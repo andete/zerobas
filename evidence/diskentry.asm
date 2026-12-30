@@ -2,7 +2,8 @@
 ; CLEAN-ROOM: our own test program for MSX-DOS. It calls the disk interface's published entries through the published inter-slot
 ; call CALSLT and prints the registers that come back. Its list of calls is put behind it by evidence/diskentry_probe.py.
         org $100
-; list: entry word ($4013 ..), A, F-carry, B, C, D, E -> the registers after it and the 19 bytes at $C000; entry 1 = wait for a key; 0 ends
+; list: entry word ($4013 ..), A, F-carry, B, C, D, E -> the registers after it and the 19 bytes at $C000;
+; entry 1 = wait for a key; 2, n = wait n interrupts; 3 = read sector 700 by the BDOS; 0 ends
         ld hl,tab
         ld (ptr),hl
 next:   ld hl,(ptr)
@@ -20,8 +21,34 @@ next:   ld hl,(ptr)
         ld (ptr),hl
         ld c,8
         call 5
-        jr next
+        jp next
 call1:  inc de
+        ld a,d
+        or a
+        jr nz,call2
+        dec e
+        dec e
+        jr nz,rd700
+        ld b,(hl)
+        inc hl
+        ld (ptr),hl
+w1:     ld a,($FC9E)
+        ld c,a
+w2:     ld a,($FC9E)
+        cp c
+        jr z,w2
+        djnz w1
+        jp next
+rd700:  ld (ptr),hl
+        ld de,$9000
+        ld c,$1A
+        call 5
+        ld de,700
+        ld hl,$0100
+        ld c,$2F
+        call 5
+        jp next
+call2:
         push de
         pop ix
         ld a,(hl)

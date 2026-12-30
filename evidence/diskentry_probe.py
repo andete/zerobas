@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-2-Clause
 """DSKCHG ($4013) after a disk swap, with another disk format, a disk without a format byte, an empty drive and a wrong media byte in C; GETDPB
-($4016) for the media bytes. Called by an MSX-DOS program, where MSX-DOS's disk-error handler is installed.
+($4016) for the media bytes; the time DSKCHG says "unchanged" without a look at the disk, and what starts it again; the slot $402D answers;
+CHOICE's text. Called by an MSX-DOS program, where MSX-DOS's disk-error handler is installed.
 
 CLEAN-ROOM: our own program (evidence/diskentry.asm) and disk images of our own; the registers after published entries, and the block GETDPB and
 DSKCHG write. That block is read only where the published layout holds: some makers' GETDPB copies other bytes of its ROM for media bytes that
@@ -34,6 +35,12 @@ def chg(c, drive=0):
     return entry(0x4013, drive, 0, c)
 
 
+def wait(n):
+    return b"\2\0" + bytes([n])
+
+
+READ = b"\3\0"
+RESTARTS = {"Philips_VG_8020+Sony_HBD-F1": ["0", "0", "0"], "Sony_HB-F700P": ["1", "1", "1"]}   # the first says unchanged far longer, the second always looks
 # the disk put in after the start (its boot sector's media byte, its FAT's first byte, KB), the calls, the answers. In a row where the makers differ
 # the value is a set.
 F9 = (0xF9, 0xF9, 720)
@@ -51,6 +58,11 @@ CASES = [
     ("C = 00, just after a read", F9, chg(0xF9) + chg(0), ["0 F9 00 F9", None]),
     ("GETDPB F9, F8, FA, F7, 00, 80", F9, b"".join(entry(0x4016, 0, b, 0) for b in (0xF9, 0xF8, 0xFA, 0xF7, 0, 0x80)),
      ["DPB F9", "DPB F8", "DPB FA", "1 --", "1 --", "1 --"]),
+    # C = 00 is refused (carry) when DSKCHG looks at the disk, so the carry tells whether it did
+    ("window: 30 interrupts; 90; 90 with a BDOS read halfway", F9, chg(0xF9) + wait(30) + chg(0) + wait(90) + chg(0xF9) + wait(90) + chg(0) + wait(90) + chg(0xF9) +
+     wait(45) + READ + wait(45) + chg(0), [None, "0", None, "1", None, "0"]),
+    ("slot: $402D", F9, entry(0x402D, 0, 0x55, 0x55), ["by the rule"]),
+    ("CHOICE", F9, entry(0x4019, 0, 0x55, 0x55), ["a text, BC kept"]),
 ]
 SHAPES = {"F9": "00020F040102010002700E00CA02030700", "F8": "00020F040102010002700C006301020500", "FA": "00020F040102010002700A003C01010300"}
 
@@ -64,7 +76,15 @@ def image(boot, fat, size):
 
 def answer(line, name):
     """`BBCC:0cAA BBCC HL block` -> the row's words"""
-    regs, bc, _, block = line.split(":")[1].split()
+    regs, bc, hl, block = line.split(":")[1].split()
+    if name.startswith("window"):
+        return regs[1]
+    if name == "CHOICE":
+        return ("a text" if hl != "0000" else "no text") + (", BC kept" if bc == "5555" else ", BC changed")
+    if name.startswith("slot"):                                          # C and HL follow from the slot in A
+        slot = int(regs[2:], 16)
+        rule = (slot & 0x83, (0xFCC5 if slot & 0x80 else 0xFCC1) + (slot & 3))
+        return "by the rule" if (int(bc, 16), int(hl, 16)) == rule else f"slot {slot:02X}, BC {bc}, HL {hl}"
     carry, a, b, media = regs[1], regs[2:], bc[:2], block[2:4]
     media = "--" if set(block) == {"E"} else media if block[4:] == SHAPES.get(media) else "other"
     if name.startswith("GETDPB"):
@@ -85,6 +105,8 @@ def run(job):
     com = msxrun.disk({"T.COM": CODE + KEYS + calls + b"\0\0"}, base=DOS)
     s = msxrun.session(machine, ["", "", "T", swap, "x"], disks={"a": com}, limit=150, silent=8)
     got = [answer(x, name) for x in s.printer.decode("latin-1").replace("\r", "").split("\n") if x.count(" ") == 3]
+    if name.startswith("window") and machine in RESTARTS:
+        want = [None, RESTARTS[machine][0], None, RESTARTS[machine][1], None, RESTARTS[machine][2]]
     return [g for i, g in enumerate(got) if i >= len(want) or want[i] is not None] or ["NOTHING"], [w for w in want if w]
 
 

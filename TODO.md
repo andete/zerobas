@@ -111,8 +111,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (491)
+## Done (492)
 
+- [x] **D-402DSLOT — $402D answered as for an expanded slot when the disk ROM's slot is not** -> [D-402DSLOT](todo/done/D-402DSLOT.md) <!-- item:done/D-402DSLOT -->
 - [x] **D-APPENDEOF — FOR APPEND went on at the end of the file, not at the first CHR$(26)** -> [D-APPENDEOF](todo/done/D-APPENDEOF.md) <!-- item:done/D-APPENDEOF -->
 - [x] **D-FMTERR — FORMAT's dialogue off the happy path is unmeasured** -> [D-FMTERR](todo/done/D-FMTERR.md) <!-- item:done/D-FMTERR -->
 - [x] **D-FORMATSAY — A failed FORMAT said nothing, and took its memory at $0100 whatever the caller gave** -> [D-FORMATSAY](todo/done/D-FORMATSAY.md) <!-- item:done/D-FORMATSAY -->

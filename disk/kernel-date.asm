@@ -56,9 +56,9 @@ bb_setrnd:
                 ret
 ; k402d_body -- the $402D entry MSXDOS.SYS calls: this disk ROM's slot, also as the second one: a DOS 2 kernel's
 ; prompt ($F24F) asks for it and comes back to page 1 by it. Out: A = the slot ID, page 1's, with
-; the flags of `or a`, B = 0, C = $80 + its primary slot, HL = that primary slot's SLTTBL cell ($FCC5 + it);
-; DE kept. The CF-3300's answers, measured as a black box (it never calls HL).
-; Evidence: evidence/K402D_run.out.
+; the flags of `or a`, B = 0, DE kept. In an expanded slot C = $80 + its primary slot and HL = that slot's SLTTBL cell ($FCC5 + it),
+; else C = the slot and HL = its EXPTBL cell ($FCC1 + it). The originals' answers, measured as a black box (HL is never called).
+; Evidence: evidence/K402D_run.out, evidence/diskentry_probe.py.
 k402d_body:
                 in      a, ($A8)
                 rrca
@@ -70,17 +70,17 @@ k402d_body:
                 add     hl, bc
                 ld      a, (hl)
                 and     $80
+                jr      z, k4d_p
                 inc     hl
                 inc     hl
                 inc     hl
                 inc     hl                  ; SLTTBL
-                jr      z, k4d_p
                 ld      a, (hl)
                 and     $0C
                 or      $80
+                set     7, c
 k4d_p:
                 or      c
-                set     7, c
                 ret
 ; sdate_body -- BDOS $2B SDATE: HL = year, D = month, E = day; out: A = 0 set / $FF not a date. A date goes to
 ; DATE_DAYS and to the clock chip, whose day of the week stays as it is, as on the references.

@@ -37,7 +37,8 @@ flowchart LR
 The window is the interface's: the CF-3300 answers "unchanged" up to 56 interrupts after a read and reads
 from 64 on (at 60 Hz, about one second); the NMS 1200 reads from 56 on (at 50 Hz). A DSKCHG that reads
 restarts the count; an "unchanged" answer, GETDPB and MTOFF do not. A sector read with [DSKIO](DSKIO.md) restarts it on the
-CF-3300, the NMS 8250, the FS-A1WSX, the FS-A1GT and ours, not on the HBD-F1 and the HB-F700P. The DPB it fills is the one
+CF-3300, the NMS 8250, the FS-A1WSX, the FS-A1GT and ours, not on the HBD-F1 and the HB-F700P; so does a read through the BDOS ([diskentry_probe.py](../../../evidence/diskentry_probe.py)). The HBD-F1 says
+"unchanged" far longer: 180 interrupts after its last read it still did. The DPB it fills is the one
 [GETDPB](GETDPB.md) gives for the disk's media byte. The HB-F700P reads again at a call straight after another.
 
 A disk of another format put in: B = $FF and the new format's DPB. The boot sector's own media byte is not looked at.
@@ -78,8 +79,5 @@ Raw logs: one hex record per case (the registers after the call and the buffer b
 - The window on both machines: [CF-3300](https://github.com/andete/zerobas/blob/4946bce463df/scratchpad/XDENT8_cf3300.out), [NMS 1200](https://github.com/andete/zerobas/blob/4946bce463df/scratchpad/XDENT8_run1.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdent8.asm)
 - A swap, other formats, an unformatted disk, an empty drive and a wrong C: [diskentry_probe.py](https://github.com/andete/zerobas/blob/e52a97edf245/evidence/diskentry_probe.py), six original machines alike.
 
-## Not yet measured
-
-- What else restarts the count (a BDOS call).
 
 **See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

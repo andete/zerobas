@@ -20,6 +20,7 @@ Answers the text a FORMAT command shows to let the user choose a disk format.
 
 The text lives in the disk ROM, so a caller reads it with RDSLT or prints it from the disk ROM's slot. Its
 choices are the ones [DSKFMT](DSKFMT.md) takes. CHOICE writes nothing.
+All seven interfaces measured have a text; none answers 0.
 
 ## Errors
 
@@ -36,8 +37,5 @@ Raw logs: one hex record per case (the registers after the call and the buffer b
 - With the motor off: [NMS 1200](https://github.com/andete/zerobas/blob/2100fd867b9b/scratchpad/XCHOICE1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/2100fd867b9b/scratchpad/XCHOICE1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xchoice1.asm)
 - After a read: [NMS 1200](https://github.com/andete/zerobas/blob/e220dc7906a7/scratchpad/XCHOICE2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/e220dc7906a7/scratchpad/XCHOICE2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xchoice2.asm)
 
-## Not yet measured
-
-- Whether any interface answers HL = 0.
 
 **See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

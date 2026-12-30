@@ -18,8 +18,7 @@ that a program could see are listed first.
 - **A cartridge that claims RAM before the disk ROM:** the CF-3300 moves its drive-A DPB down; ours keeps it
   at $F195 (D-DPBMOVE).
 
-- **A damaged file, its directory size larger than its data:** the originals' COPY makes a file of the wrong size and OPEN … FOR APPEND overwrites
-  its last bytes; ours copies the data there is and adds behind it.
+- **A damaged file, its directory size larger than its data:** the originals' COPY makes a file of the wrong size; ours copies the data there is.
 - **As the second disk ROM, under an MSX-DOS 2 cartridge:** DSKCHG does not fill the parameter block again.
 - **FCLOSE after a WRBLK that was refused, on a write-protected disk:** the originals fail again at the close; ours has nothing left to
   write and answers 0.
