@@ -34,6 +34,6 @@ The statement is read to its end before the drive is looked for, and before anyt
 
 ## Evidence
 
-[the DSKO$ page, with its measurements](https://github.com/andete/zerobas/blob/76fc0457a16c/docs/keywords/DSKO$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
+[the DSKO$ page, with its measurements](https://github.com/andete/zerobas/blob/c7b6cc4a48ad/docs/keywords/DSKO$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

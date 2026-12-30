@@ -27,7 +27,7 @@ The length of v$ never changes; a longer s$ is cut. Its usual target is a [FIELD
 
 ## Evidence
 
-[the RSET page, with its measurements](https://github.com/andete/zerobas/blob/76fc0457a16c/docs/keywords/RSET.md)
+[the RSET page, with its measurements](https://github.com/andete/zerobas/blob/c7b6cc4a48ad/docs/keywords/RSET.md)
 
 ## Not yet measured
 
