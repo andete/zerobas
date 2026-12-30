@@ -1,0 +1,7 @@
+# command: python3 evidence/intnest_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+National_CF-3300: 12 1234 5678 B000 DONE
+Philips_VG_8020+Sony_HBD-F1: 12 1234 5678 B000 DONE
+Philips_NMS_8250: 12 1234 5678 B000 DONE
+Sony_HB-F700P: 12 1234 5678 B000 DONE
+Panasonic_FS-A1WSX: 12 1234 5678 B000 DONE
+Panasonic_FS-A1GT: 12 1234 5678 B000 DONE

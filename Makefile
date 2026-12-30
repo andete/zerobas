@@ -3390,6 +3390,11 @@ litref-acceptance: machines
 clearhigh-acceptance: machines
 	python3 -u evidence/clearhigh_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 
+# --- intnest-acceptance: a boot-sector program that lets interrupts in inside its timer hook ----------------------------------------
+.PHONY: intnest-acceptance
+intnest-acceptance: machines
+	python3 -u evidence/intnest_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+
 # --- textload-acceptance: LOAD of a text program of every length around a record's edge, with and without a Ctrl-Z ---------------
 .PHONY: textload-acceptance
 textload-acceptance: machines

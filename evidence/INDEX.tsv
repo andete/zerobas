@@ -3463,6 +3463,9 @@ evidence/intfast_before.out	508043a20674				unknown
 evidence/intflg_isr_probe.py	e86da8e7d36e				n/a	
 evidence/intflg_isr_run6.out	e86da8e7d36e	intflg_isr_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
 evidence/intflg_left_run.out	e86da8e7d36e	evidence/ctrlstop_probe.py			inferred	cite:basic/files.asm
+evidence/intnest.asm					n/a	
+evidence/intnest_probe.py					n/a	
+evidence/intnest_ref.out		evidence/intnest_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/intstack_probe.out	695c3cf7884a	evidence/intstack_probe.py	--record		stated	file
 evidence/intstack_probe.py	695c3cf7884a				n/a	
 evidence/ipe_after_run.out	17576a9e0fb2	evidence/ipe_probe.py			inferred	cite:basic/PROVENANCE.md
@@ -4725,7 +4728,7 @@ evidence/tempst_pt.out	a92e204cd3c6				unknown
 evidence/tempst_run.out	910966d0a260				unknown	
 evidence/testameb_cf_regs.out	617cdb8d2c22				unknown	
 evidence/testameb_timeline.out	617cdb8d2c22				unknown	
-evidence/textload_probe.py					n/a	
+evidence/textload_probe.py	f9665fb26217				n/a	
 evidence/tmorder_run.out	d861114a1629				unknown	
 evidence/todo_split.py	fcf3d54e7fdf				n/a	
 evidence/tokfast_after.out	381376afc580				unknown	

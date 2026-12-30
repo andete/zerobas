@@ -1,0 +1,4 @@
+- [ ] **D-PAGE0BASIC — `CALSLT` in page 0's RAM, called from BASIC, jumps into memory BASIC reuses**
+      🎚️ TIER 2 — reason: a program BLOADed from BASIC that puts its RAM in page 0 and calls `$001C` hangs on ours, runs on the originals.
+      🤖 **AUTONOMOUS** — Our routines behind `$000C`, `$0014`, `$001C`, `$0024`, `$0030` and `$0038` in page 0's RAM lie at `$DDAE` to `$DF28`. With two drives BASIC's memory ends at `$DE77`, so its strings and file blocks overwrite them. With CTRL held at the start (one drive) such a program works.
+      First measure on the six originals which of the six still work from BASIC, and with how many files: an own machine-code routine that puts RAM in page 0, calls the entry and gives back the result only. Then find a place that stays: the originals' lie outside BASIC's memory. The fixed area has little room; what can run from the disk ROM should.

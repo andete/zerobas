@@ -47,7 +47,10 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
   program's SP and runs on its own stack, growing down from $DDAE into the work area [$4030](../fixed/4030.md)
   returns: the range the CF-3300 and the VG-8020 + HBD-F1 write there while MSX-DOS runs ([RAM atlas](https://github.com/andete/zerobas/blob/47ee49f647ae/docs/ram-atlas.md)). A program may keep its stack in page 0 or 1,
   which the handler pages away: the main BIOS into page 0 for KEYINT, the disk ROM into page 1 for H.TIMI (the bdos suite's LOWSTK row). zerobas-dos's MSXDOS.SYS
-  installs its own handler.
+  installs its own handler, so this one serves programs that a disk's boot sector starts.
+- **Interrupts inside an interrupt.** Such a program's timer hook may put its RAM back into page 0 and let interrupts in, as a music
+  player does. The handler is then entered again and goes on below itself on the same stack. An interrupt takes 6 bytes of the program's
+  own stack; the reference machines take 18 (evidence/intnest_probe.py).
 - **Drive B: on a machine with one drive.** The first access with the other letter asks `Insert diskette for drive B:` /
   `and strike a key when ready`; further accesses with that letter do not ask, and going back to A: asks for A:'s disk. COMMAND.COM looks
   for a program on the current drive, so a command it does not know can bring the question too (six machines:

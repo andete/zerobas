@@ -297,8 +297,9 @@ ed_jumps:
 ; $0038 handler and the slot bridges to INT_H_HIRAM (one block). Built here and not at
 ; init: INT_H_HIRAM is BASIC's RAM until MSX-DOS starts.
 install_dos_env:
-                ld      hl, $0000           ; page 0 zeroed first
-                ld      bc, $003F
+                ld      bc, $003F           ; page 0 zeroed first
+                ld      h, b
+                ld      l, b
                 xor     a
                 call    fill
                 call    put_block
@@ -306,13 +307,21 @@ install_dos_env:
 ; The interrupted stack can be anywhere, page 0 or 1 included (a program's own stack in its image): the
 ; bridge pages the main BIOS into page 0 and KEYINT's H.TIMI pages the disk ROM into page 1, either of which
 ; would unmap it. So the handler runs on its own stack and puts the caller's SP back before returning.
+; A program's timer hook may page its RAM into page 0 and let interrupts in: then the handler is entered again from its own
+; stack and goes on below what is there, as on the reference machines (evidence/intnest_ref.out). An interrupt takes 6 bytes of the
+; program's stack; the references take 18.
 int_h_hiram_tmpl:
-                ld      (INT_STK_TOP - 2), sp ; the first word of its own stack
-                ld      sp, INT_STK_TOP - 2
                 push    af
+                push    hl
+                ld      hl, 0
+                add     hl, sp
+                ld      a, h
+                cp      high (INT_STK_TOP - 1)
+                jr      z, ih_nested
+                ld      sp, INT_STK_TOP
+ih_nested:      push    hl                  ; the caller's SP
                 push    bc
                 push    de
-                push    hl
                 di
                 in      a, ($A8)
                 push    af
@@ -321,11 +330,12 @@ int_h_hiram_tmpl:
                 di                          ; close KEYINT's internal EI before un-mapping
                 pop     af                  ; page 0: DOS's RAM again
                 out     ($A8), a
-                pop     hl
                 pop     de
                 pop     bc
+                pop     hl
+                ld      sp, hl
+                pop     hl
                 pop     af
-                ld      sp, (INT_STK_TOP - 2)
                 ei
                 ret
 ; br_mainin / br_p0in -- the page-0 switch, in RAM or from this ROM: the main BIOS (br_mainin) or the slot in C (br_p0in, ENASLT's
@@ -514,8 +524,6 @@ br_go_tmpl:
                 push    hl
                 ld      hl, (BR_HL)
                 ret                         ; -> the BIOS entry
-br_tgt_tmpl:    dw      0
-br_hl_tmpl:     dw      0
 bcs_old:
                 pop     af
                 push    hl
@@ -618,8 +626,7 @@ bcf_lp:
                 ret
 bc_jpix_tmpl:
                 jp      (ix)
-bc_tmp_tmpl:    dw      0
-int_h_hiram_end:
+int_h_hiram_end:                            ; BR_TGT, BR_HL and BC_TMP lie behind the block's copy (disk/pageenv.asm)
                 ret
                 include "guest.asm"
                 IF (FDC_WIN_HI - $7FC0)
