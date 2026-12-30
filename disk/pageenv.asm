@@ -85,6 +85,8 @@ cinl_echo:
                 jr      nc, ce_out          ; to the `jp` below
                 cp      $09
                 jr      z, ce_out
+                dec     a                   ; $01, the first byte of a graphic character, as it is
+                jr      z, ce_out
                 push    de
                 ld      e, '^'
                 call    conout_body

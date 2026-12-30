@@ -90,6 +90,7 @@ dcf_nr:
 dc_map:
                 ld      a,c
                 ld      (DISKOP_ERR),a
+dc_pop:
                 pop     af
                 scf
                 ret
@@ -169,9 +170,7 @@ fat_mount_bad:
                 push    af
                 ld      a, $FF              ; the carried directory index: $FF after a failed mount, as the CF-3300
                 ld      (DIR_LAST), a       ; (evidence/MSTATE_cf.out); drive B's mount test reads it (mnt_if)
-                pop     af
-                scf
-                ret
+                jr      dc_pop
 
 ; fat_find — search the root directory for an 8.3 file name.
 ;   in:  HL = pointer to an 11-byte name field (8 name + 3 ext, space-padded)
@@ -626,9 +625,7 @@ ffds_alloc:
                 jr      nz, ffds_setclus
                 call    set_hl_first        ; the file's first cluster, in its FCB (IX)
 ffds_setclus:
-                ld      (FAT_CURCLUS), hl
-                xor     a
-                ld      (FAT_CLUSSEC), a     ; start at sector 0 of the new cluster
+                call    fat_open_at         ; start at sector 0 of the new cluster
 ffds_haveclus:
                 ; absolute sector = firstData + (cluster-2)*secPerClus + WRSECIDX: clus_sec
                 ; (disk/kernel.asm)

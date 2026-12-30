@@ -240,12 +240,7 @@ fdc_ag_last:
 ; ent_first -- HL = a directory entry -> HL = its first cluster (+26). Clobbers DE.
 ent_first:
                 ld      de, 26
-                add     hl, de
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                ex      de, hl
-                ret
+                jp      dpb_at
 ; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
 fmt_ask:
                 call    fmt_pr
@@ -266,6 +261,12 @@ fcb_next:
                 inc     (ix+12)
                 ret     nz
                 inc     (ix+14)
+                ret
+; ed_ins -- INS, a key of the line input (conin_line_body, disk/runtime.asm): insert on / off.
+ed_ins:
+                ld      a, d
+                xor     1
+                ld      d, a
                 ret
                 ds      $436C - $, $00      ; pad up to the pinned canonical entry
 k_436C:
@@ -511,6 +512,7 @@ wa_seg_set_tmpl:
                 ld      h, $40
                 call    ENASLT
                 pop     ix
+pop_all:
                 pop     hl                  ; (no jump into this ROM: page 1 may be the RAM now)
                 pop     de
                 pop     bc
@@ -623,6 +625,7 @@ clk_wr_a:
 ; Clobbers A, DE, HL.
 a0_ix:
                 call    dout_slot0
+hl_ix:                                      ; IX := HL
                 push    hl
                 pop     ix
                 ret

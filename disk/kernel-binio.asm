@@ -49,7 +49,7 @@ bsv_rng:
                 ld      hl,(SAVEND)
                 call    bsv_chk             ; may raise 5, before the file is made
                 pop     hl
-                call    bsv_end
+                call    hkd_end
                 pop     de
                 push    hl                  ; [the text] for the statement's end
                 push    bc                  ; [the letter] C = `S` or 0
@@ -100,23 +100,11 @@ bld_go:
                 cp      'R'
                 jr      z,bld_ltr
                 cp      'S'
-                jr      nz,bld_num
+                jr      nz,bld_off
 bld_ltr:
                 inc     hl
                 ld      c,a
                 call    bsv_arg
                 jp      nz,bld_ofs
-bld_num:
-                push    bc
-                call    hkd_num
-                pop     bc
-                jp      bld_ofs
-; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
-bsv_arg:
-                call    skip_sp
-                cp      ','
-                ret     nz
-                inc     hl
-                call    skip_sp
-                cp      a
-                ret
+bld_off:
+                jp      bld_num             ; (disk/kernel.asm)

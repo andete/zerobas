@@ -332,7 +332,7 @@ hd_line:
 ; rd_blk -- RDBLK of HL bytes (the row's record size is 1) from the row's FCB into DE. Out HL = the bytes read;
 ; IX kept (RDBLK leaves it on the DPB).
 rd_blk:
-                ld      (DOS_DTAPTR),de
+                call    setdta_cache_body
                 push    ix
                 pop     de
                 push    ix
@@ -362,15 +362,14 @@ ram_room:
                 ld      de,(STREND)
                 sbc     hl,de               ; the add's CF (always set: SP > 256) takes one byte more -- harmless
                 ret     nc
-                ld      hl,0
-                ret
+                jp      hl_zero
 ; bld_go -- BLOAD (disk/kernel-binio.asm): the header, then the bytes into RAM or VRAM; the text pushed. As the
 ; CF-3300's Disk BASIC reads it (evidence/AE_loadregs.out): the 7-byte header, then ONE RDBLK of the whole length
 ; straight to the start address; RDBLK reads its whole sectors in place. The header comes from the record the open
 ; read ahead (the file's first 256 bytes). A first byte other than $FE closes the file and is Bad file mode (61),
 ; as on the reference (evidence/AE_binio_ref.out). ,S goes to VRAM 256 bytes at a time through the record.
 bld_ofs:
-                call    bsv_end
+                call    hkd_end
                 ld      (SAVENT),de         ; until the header is read
                 push    hl                  ; the text, for the statement's end
                 ld      a,c

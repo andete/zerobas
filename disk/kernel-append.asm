@@ -102,15 +102,15 @@ bsv_num:
                 call    bsv_arg
                 jp      nz,hkd_syn
                 jp      hkd_num
-; bsv_end -- the statement must end here, before any file is touched: `BSAVE "T.BIN",&HC000,&HC00F,SX` is Syntax error
-; with no T.BIN made (the CF-3300: probes/disk/disk_probe_bsavevar.py, row svar). BC, DE kept.
-bsv_end:
+; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
+bsv_arg:
                 call    skip_sp
-                or      a
-                ret     z
-                cp      ':'
-                ret     z
-                jp      hkd_syn
+                cp      ','
+                ret     nz
+                inc     hl
+                call    skip_sp
+                cp      a
+                ret
 ; dck_wr -- dbuf_chk's held sector written before a read into its buffer: when that fails, so does the read (Cy = 1).
 dck_wr:
                 pop     hl

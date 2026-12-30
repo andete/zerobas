@@ -492,7 +492,7 @@ k_5445:
 cc_brk:
                 cp      $03
                 ret     nz
-                jp      cinl_ctl
+                jp      cc_break
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:
                                         ; $544E: BDOS $08 INNOE canonical entry

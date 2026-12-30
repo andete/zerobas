@@ -325,6 +325,7 @@ wr_go:
                 ld      c, 0                ; BC = 512 n
                 ld      hl, (BDOS_DTA)
                 add     hl, bc
+dta_next:
                 ld      (BDOS_DTA), hl      ; Cy = 0: the DTA does not wrap
                 ret
 ; wrblk_read_or_extend_sector: like fat.asm's fat_read_file_sector, but when the chain runs out (cluster < 2: empty

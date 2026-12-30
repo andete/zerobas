@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (77)
+## Open (78)
 
 ### TIER 1 (6)
 
@@ -33,8 +33,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (2)
+### TIER 5 (3)
 
+- [ ] **D-BUFINCTLBS — BS over a control key wipes only one of its two places on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
@@ -112,8 +113,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (493)
+## Done (494)
 
+- [x] **D-BUFINGRAPH — A graphic character typed in MSX-DOS's line input loses its first byte** -> [D-BUFINGRAPH](todo/done/D-BUFINGRAPH.md) <!-- item:done/D-BUFINGRAPH -->
 - [x] **D-TMPLEFT — Test scripts leave their folders behind in /tmp/zerobas** -> [D-TMPLEFT](todo/done/D-TMPLEFT.md) <!-- item:done/D-TMPLEFT -->
 - [x] **D-402DSLOT — $402D answered as for an expanded slot when the disk ROM's slot is not** -> [D-402DSLOT](todo/done/D-402DSLOT.md) <!-- item:done/D-402DSLOT -->
 - [x] **D-APPENDEOF — FOR APPEND went on at the end of the file, not at the first CHR$(26)** -> [D-APPENDEOF](todo/done/D-APPENDEOF.md) <!-- item:done/D-APPENDEOF -->

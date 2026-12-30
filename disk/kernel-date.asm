@@ -359,8 +359,7 @@ hkc_body:
                 push    hl                  ; [DTA]
                 ld      hl,FND_FCB
                 ld      (DOS_DTAPTR),hl     ; SFIRST / SNEXT fill the source's FCB
-                xor     a
-                ld      (DISKOP_ERR),a      ; a failed read leaves its code; the end of the root none
+                call    dc_ok               ; a failed read leaves its code; the end of the root none
                 push    af                  ; [nothing matched yet][DTA]
                 ld      de,DISK_FCB_NAME-1  ; the source as an FCB: drive, name
                 call    sfirst_body
@@ -466,7 +465,6 @@ hkc_out:
                 pop     hl                  ; (A kept)
 hkc_dta:
                 pop     hl
-                ld      (DOS_DTAPTR),hl     ; the caller's DTA back
-                ret
+                jp      dta_set             ; the caller's DTA back
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
                 jr      hkc_out

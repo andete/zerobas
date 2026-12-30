@@ -25,6 +25,9 @@ that a program could see are listed first.
 
 ## Per entry
 
+- **[BUFIN](../bdos/BUFIN.md):** BS over a control key shown as `^E`, or over a TAB, wipes one place on the screen; the originals wipe
+  all it took (D-BUFINCTLBS). SELECT that stops inside a graphic character at the last free place stores its first byte.
+- **[$535D](../fixed/535D.md):** after a TAB, A = $09; 0 on the originals.
 - **[DSKCHG](../bios/DSKCHG.md):** 
   - The window follows the CF-3300 (60 interrupts), not the NMS 1200 (49–56): one count cannot be both, and the
     disk ROM follows the CF-3300.

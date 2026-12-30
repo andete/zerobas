@@ -132,8 +132,7 @@ hk_dskf:
                 ; The count is the kernel's GETALLOC, as the CF-3300's DSKF enters GETALLOC (evidence/AE_basdup.out):
                 ; HL = the free clusters, 0 when the disk cannot be read: then the mount's error, as both
                 ; references (69 on an unformatted disk; evidence/AE_zerodisk.out).
-                xor     a
-                ld      (DISKOP_ERR), a     ; only this mount's failure counts
+                call    dc_ok               ; only this mount's failure counts
                 call    getalloc_body
                 call    err_pend
                 ld      (FAC + 2), hl       ; the answer: an integer in DAC+2
@@ -463,6 +462,14 @@ dcu_fail:
                 ld      hl, DSKCHG_CNT
                 ld      (hl), 0
                 ret
+; ed_second -- the key behind a $01 -> A. Cy = 1: $40..$5F, the two are a graphic character.
+ed_second:
+                call    innoe_hold
+                cp      $60
+                ret     nc
+                cp      $40
+                ccf
+                ret
 ; bb_sfirst / bb_snext -- SFIRST and SNEXT through $F37D. SNEXT has no FCB of its own: it goes on with the last SFIRST's, where
 ; that one is, whatever DE holds. MSX-DOS's kernel passes it in DE. The cell is where the original machines write at an SFIRST
 ; (evidence/doscells_writes.out). Evidence: evidence/bdosprot_probe.out.
@@ -673,7 +680,7 @@ fcb_rec:
 ; con_chk -- the look at the keyboard that every console call but DIRIO and DIRIN makes: CONST, AUXIN, and before each
 ; character of CONOUT, STROUT, LSTOUT, AUXOUT and of every echo; under MSX-DOS and from BASIC alike. A key held already:
 ; nothing is looked at. Else the waiting key: Ctrl-P / Ctrl-N switches the printer echo and is gone (one a call); Ctrl-S is
-; taken, the next key waited for and gone too, and the look made again; Ctrl-C breaks (cinl_ctl); any other key goes into the
+; taken, the next key waited for and gone too, and the look made again; Ctrl-C breaks (cc_break); any other key goes into the
 ; hold for the next input call. Out: A = $FF, NZ a key is held; A = 0, Z none. BC, DE, HL kept.
 ; Evidence: evidence/conkeys_probe.out.
 con_chk:
@@ -818,10 +825,12 @@ dhl_2:
                 rl      e
                 rl      d
                 ret
-ed_esc:                                     ; ESC / ^U (cinl_ctl): un-echo the line, start over
-                call    ed_erase1
-                jr      nc, ed_esc
-                jp      ed_top
+; bld_num -- bld_go's end (disk/kernel-binio.asm): the offset. BC kept.
+bld_num:
+                push    bc
+                call    hkd_num
+                pop     bc
+                jp      bld_ofs
                 ds      $501E - $, $00  ; pinned: FSIZE entry
 k_501E:
                 jp      fsize_body      ; $501E: BDOS $23 FSIZE canonical entry

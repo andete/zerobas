@@ -273,8 +273,7 @@ hkf_run:
                 ; CON on both references; evidence/AE_filesdev.out). The search FCB is the parse's name block
                 ; (its drive byte is not read under BASIC); the DTA it fills (33 B) is FND_FCB, as there, and
                 ; the DTA pointer is put back after.
-                xor     a
-                ld      (DISKOP_ERR),a      ; a failed read leaves its code; the end of the root none
+                call    dc_ok               ; a failed read leaves its code; the end of the root none
                 ld      hl,(DOS_DTAPTR)
                 push    hl                  ; [DTA]
                 ld      hl,FND_FCB
@@ -389,11 +388,7 @@ wrseq_wr_writeback:
                 call    fcb_next            ; CR / EX := R + 1
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared (BDOSX8)
                 call    wfk_cache           ; +28/29 := it, +30/31 := spc_div(WRBLK_CURSEC)
-                pop     hl
-                pop     de
-                pop     bc
-                pop     af
-                ret
+                jp      pop_all             ; (disk/driver.asm)
 ; clk_get -- H, L, D := the clock chip's three numbers at register C and below: year - 1980, month, day from
 ; CLK_YEAR; hour, minute, second from CLK_HOUR. 0, 0, 0 without a chip. The clock stands still meanwhile, as on the
 ; references, so no digit moves between two reads. Out: A = 0; trashes BC.
@@ -413,6 +408,7 @@ clk_get:
                 ld      d, a
 clk_run:                                    ; the clock runs again, its time in view; A = 0
                 ld      a, 8
+clk_go:
                 call    clk_mode
                 xor     a
                 ret
@@ -422,8 +418,7 @@ clk_run:                                    ; the clock runs again, its time in 
 ; disk ROMs, read as RAM.
 clk_find:
                 ld      a, $0A
-                call    clk_mode            ; block 2
-                xor     a
+                call    clk_go              ; block 2
                 out     (CLK_REG), a
                 in      a, (CLK_DATA)
                 ld      b, a

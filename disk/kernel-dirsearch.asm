@@ -311,16 +311,13 @@ dskio_route:
                 cp      $7F
                 ccf                         ; Cy: across $8000
                 call    c, dtag_clr         ; the bounce overwrites FAT_MBUF
-                jr      c, drt_bnc
+                ret     c
                 ld      iy, FDC_STATUS + $4000
                 ret
 drt_g:
                 ld      a, h
                 cp      $3E
-                ccf
-                ret     nc                  ; wholly in page 0
-drt_bnc:
-                scf                         ; (SECBUF) = FAT_MBUF; the first disk ROM's own buffer
+                ccf                         ; NC: wholly in page 0. Cy: (SECBUF) = FAT_MBUF, the first disk ROM's own buffer
                 ret
 ; bdos_seqwrite_body: bdos_seqwrite (tier2-m26-spec.md); disk/fat.asm's bdos_seqwrite is a 3-byte `jp` thunk
 ; to here, so the body stays clear of the canonical $30 WRABS dispatch address $4720. No external code jumps
@@ -379,9 +376,7 @@ bsw_m34_needclus:
                 call    fat_have_free_cluster ; Cy=0 a $000 cluster exists; Cy=1 none
                 jr      nc, bsw_m34_buffer
 bsw_full:                                   ; disk full before any buffering: A = 1, Cy = 1 on every way in
-                pop     hl
-                ld      a, $01
-                ret
+                jp      drv_one
                 ; The FIRST cluster is claimed at record 0, not at the first sector flush: the CF-3300's FCB has
                 ; +26 / +28 from its first SEQWRITE. The flush then finds FAT_CURCLUS set and FAT_CLUSSEC 0
                 ; (FMAKE's) and writes into it. No free cluster: A = 1 before any buffering.
@@ -445,16 +440,14 @@ bsw_ok:
 
 rdrnd_body:
                 call    fcb_ix              ; IX = kernel FCB-copy pointer, its drive
-                call    rr_rec              ; CR / EX first: past the end of the file too (A = 1)
-                call    rrnd_position
+                call    rrnd_position       ; CR / EX first: past the end of the file too (A = 1)
                 jp      c, rrnd_eof
                 call    bsr_have            ; A = $00 record delivered
                 jr      wrrnd_ok            ; CR, EX and the cluster fields, as WRRND / WRZER
 
 wrrnd_body:
                 call    dev_wr128           ; IX = kernel FCB-copy pointer, its drive (a device: answered there)
-                call    rr_rec              ; CR / EX, +14 := 0: when the disk is full too
-                call    rrnd_position
+                call    rrnd_position       ; CR / EX: when the disk is full too
                 jr      c, wrrnd_ext        ; past EOF: wrrnd_ext grows the file (WRBLK's machinery)
                 ; SECTOR_BUF holds the record's sector (srd_pos loaded it, or found it there): the caller's
                 ; record goes over its place, and the sector is held, not written. As the CF-3300, which
@@ -483,9 +476,7 @@ wrrnd_ext:
                 call    get_rr
                 call    wr1_at
                 jr      z, wrrnd_ok
-                ld      h, 0                ; a refused WRRND answers as the CF-3300's:
-                ld      l, a                ; HL = A (L 1 on a full disk; an I/O error's L is unmeasured)
-                jp      rrnd_finish
+                jp      wrr_refused         ; (disk/kernel-errtext.asm)
 ; swr_gap -- SEQWRITE at record HL, past the file's end: the file grows up to it, as for WRRND, and the sectors between keep the
 ; disk's bytes. Five original machines do the same (evidence/seqpos_probe.out). +33..35 are not SEQWRITE's: kept.
 swr_gap:
@@ -517,7 +508,6 @@ wr1_at:
                 pop     hl
                 call    set_rr
                 pop     hl
-                ld      (ix+14), l
-                ld      (ix+15), h
+                call    set_ex
                 or      a
                 ret

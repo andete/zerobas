@@ -353,54 +353,6 @@ fmt_t_done:     db      "Format complete",0
 fmt_t_parm:     db      "Bad parameter",0
 fmt_t_mem:      db      "No enough memory",0    ; (the references' own words)
 fmt_t_abort:    db      13,10,"Aborted",0
-; --- BUFIN's control keys under MSX-DOS, as the CF-3300 ------------------
-; Measured on the CF-3300, one key between `AB` and `CD`: Ctrl-C echoes ^C and the program is
-; abandoned (a warm boot here: see cc_break); Ctrl-P / Ctrl-N set / clear the printer echo
-; ($F23B 1 / 0) and are not stored; Ctrl-U and ESC erase the line; Ctrl-R is dropped; Ctrl-X
-; is dropped with the key after it (`ABD`; ^X^X CD -> `ABCD`); Ctrl-E, Ctrl-S (and the rest)
-; are stored and echo as ^E.
-; CLEAN-ROOM: the published BUFIN contract (map.grauw.nl, MSX2 TH §BDOS: DE = the buffer, +0 max,
-; +1 count) and black-box readings -- typed keys in; the buffer, the screen and the printer out,
-; plus the work-area cell $F23B. No stock routine read or decoded.
-; cinl_ctl -- in: A = a key below $20, not CR / BS (conin_line_body jumps here). Out: back into
-; conin_line_body -- cinl_store (A = the key) or cinl_getchar -- or to the Ctrl-C handler.
-; DISKVE's high byte tells MSX-DOS from BASIC, as bdos_dskio's (0 under BASIC).
-; Evidence: disk/docs/bdos/BUFIN.md.
-cinl_ctl:
-                cp      $03
-                jr      nz, cc_dos
-                ld      a, (DISKVE + 1)
-                or      a
-                ld      a, $03              ; (C is BUFIN's maximum: kept)
-                jp      z, cc_basic
-                jp      cc_break
-                ; Under Disk BASIC the CF-3300's $F37D BUFIN takes the same keys; ^C leaves the
-                ; program to BASIC's prompt (`Ok`, no `^C` echo) through READYR, the main ROM's
-                ; published warm start at $409B: cc_basic. cc_break's warm boot ($0000) is MSX-DOS's.
-                ; Evidence: evidence/f37dbufin_probe.py@75c35e018.
-cc_dos:
-                cp      $0A
-                jr      z, cc_lf
-                call    con_sw              ; ^P / ^N
-                jr      z, ed_key_x
-                cp      $01                 ; ^A, ^F: dropped
-                jr      z, ed_key_x
-                cp      $06
-                jr      z, ed_key_x
-                cp      $15                 ; ^U, ESC, UP: start over (disk/kernel.asm)
-                jr      z, ccd_esc
-                cp      $1B
-                jr      z, ccd_esc
-                cp      $1E
-                jp      nz, ed_typed        ; ^E, ^S, ...: stored (cinl_echo shows ^E)
-ccd_esc:
-                jp      ed_esc
-; ^J: a new screen line (CR LF), nothing stored, the template position unchanged, as all four references
-; (evidence/AE_buftmpl.out, rows ctlj*).
-cc_lf:          call    ed_msg
-                db      13, 10, "$"
-ed_key_x:
-                jp      ed_key
 ; --- the subslots are the host's, not "RAM 0, disk ROM 1" ---------------------
 ; On C-BIOS MSX2 the RAM is subslot 2 (3-0 is the sub ROM); on MSX2+ the disk ROM sits in 3-3
 ; (3-1 is the music ROM). These patch the installed RAM copies of the page-1 switches with the

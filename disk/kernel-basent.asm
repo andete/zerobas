@@ -148,20 +148,6 @@ fill:
                 ld      (hl), a
                 ldir
                 ret
-ed_cr:
-                ld      e, a
-                call    conout_body         ; CR: the CF-3300 leaves the cursor at column 0 of the line (BC kept)
-                call    ed_save
-                ld      a, b                ; (ed_save keeps BC, HL = after the last character)
-                cp      c
-                ld      a, $0D              ; A = $0D, as both references answer BUFIN from $F37D
-                jr      z, ecr_full         ; the line fills the buffer: its CR is not stored
-                ld      (hl), a
-ecr_full:
-                pop     hl                  ; the buffer
-                pop     hl
-                pop     bc
-                ret
 ; dnb -- CON's next typed byte for the transfer loop (dev_seek), a new line read when the held one is used up.
 ; IX = the FCB, kept. Out: A = the byte, Cy = 0.
 dnb:
@@ -212,6 +198,22 @@ fb_keep:
                 pop     hl
                 ret
 dke_file:       db      "File ", 0          ; hk_errp's prefix for 64..65
+; --- const_body - the $543C CONST canonical entry (M22a) -------------------------
+; A = $FF with a key held or waiting, else 0, as the references: a waiting key is TAKEN out of the BIOS buffer
+; (CHGET) into the hold (HOLD_F / HOLD_K, the CF-3300's cells), which every input call serves first; with one
+; held already nothing more is taken. Z iff A = 0. B / C / D / E / HL kept. Console output calls it too
+; (con_chk): any output takes a waiting key into an empty hold, as on the references.
+; Evidence: evidence/HOLDCELL_run.out, evidence/XBCON2_run2.out.
+; CLEAN-ROOM: published CONST contract (map.grauw.nl) + CHSNS / CHGET; the hold measured black-box; no oracle bytes.
+const_body:
+                ld      a, (HOLD_F)
+                or      a
+                ret     nz                  ; one held: $FF, nothing taken
+                call    bios_in
+                call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
+                or      a
+                call    nz, const_take      ; take it: A = $FF (below)
+                jp      dirioin_done
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,
@@ -578,9 +580,7 @@ db_fail:
 fb_stmt_end:
                 ld      sp,(SAVSTK)
                 ld      de,$4601            ; NEWSTT
-                push    de
-                ei
-                jp      hfx_page
+                jp      bin_go
 ; bb_snext: disk/kernel.asm, bb_sfirst.
 bb_snext:
                 ld      de, (SRCH_FCB)
@@ -590,9 +590,6 @@ bb_snext:
 ; --- the RANDOM record writer (own code) ---
 ; IX = the channel's FCB row throughout.
 
-wz_out:                                     ; WRZER's zero fill failed
-                pop     hl
-                ret
 ; ldir_11 -- LDIR of 11 bytes.
 ldir_11:
                 ld      bc,11
@@ -602,60 +599,47 @@ ldir_11:
 udb_sng:
                 ld      ix,$46FF
                 jp      hkd_calbas
-; BUFIN's template editor's helpers (conin_line_body, disk/runtime.asm).
-; ed_erase1 -- the line's last character un-echoed and dropped. Cy = 1: the line is empty. Keeps DE, HL.
-ed_erase1:
-                ld      a, b
-                or      a
-                scf
-                ret     z
-                dec     b
-                call    ed_msg
-                db      8, " ", 8, "$"
-                ret
-; ed_find -- reads the target key; A = its distance from the current template character (1..), 0 when it is not
-; in the rest of the template. Keeps BC, DE, HL.
-ed_find:
-                call    innoe_hold
-                push    bc
-                push    hl
-                ld      c, a
-                ld      b, 0
-ef_lp:          inc     b
-                ld      a, b
-                cp      e
-                jr      nc, ef_none         ; past the template's end
-                inc     hl
-                ld      a, (hl)
-                cp      c
-                jr      nz, ef_lp
-                ld      a, b
-                db      $06                 ; ld b, n: skips the `xor a` (B is popped)
-ef_none:        xor     a
-                pop     hl
-                pop     bc
-                ret
-; ed_put -- A into the line at ED_LINE + B and echoed (cinl_echo: a control key as ^X). Cy = 1: the line is full,
-; nothing done. Keeps BC (B + 1), DE, HL.
+; ed_put -- the character A into the line and on the screen (cinl_echo: a control key as ^X); Cy = 1: a graphic character,
+; $01 before it. Out: Cy = 1: no room for all of it, nothing done. Keeps C, DE, HL; B the new length.
 ed_put:
-                push    hl
                 push    de
                 ld      e, a
+                push    af
                 ld      a, b
+                adc     a, 0                ; (a line has 255 characters at most)
                 cp      c
+                jr      nc, ep_full
+                pop     af
+                jr      nc, ep_one
+                ld      d, e
+                ld      e, $01
+                call    ep_byte
+                ld      e, d
+ep_one:
+                call    ep_byte
+                or      a
+                pop     de
+                ret
+ep_full:
+                pop     af
+                pop     de
                 scf
-                jr      z, ep_out
+                ret
+ep_byte:                                    ; the byte E
+                push    hl
+                call    ed_at
+                ld      (hl), e
+                pop     hl
+                inc     b
+                jp      cinl_echo           ; (keeps BC, D, HL)
+; ed_at -- HL := ED_LINE + B.
+ed_at:
+                ld      a, b
                 add     a, low ED_LINE
                 ld      l, a
                 adc     a, high ED_LINE
                 sub     l
                 ld      h, a
-                ld      (hl), e
-                inc     b
-                call    cinl_echo           ; E = the character (a control key changes E; BC, HL kept)
-                or      a
-ep_out:         pop     de
-                pop     hl
                 ret
 ; ed_msg -- prints the string after the call, up to its '$' (as STROUT, the printer echo too), and returns past it. Keeps BC, DE, HL; Cy = 0.
 ed_msg:
@@ -690,6 +674,35 @@ fcb_ixn:
 fcb_drv:
                 call    drv_ff
                 jp      fcb_go
+; $5454 is the canonical BDOS $06 DIRIO entry (BDOS $02 CONOUT comes in at $53A7). Output through it is raw: the
+; console column ($F237) is left alone whatever C and $F306 hold, for the DOS's DIRIO calls and for direct callers
+; such as the early sign-on alike (evidence/C54_run.out). Output through conout_body gets the console checks, the
+; printer echo, TAB expansion and the column count.
+; The caller's AF is pushed first, before anything touches flags: callers rely on their entry
+; flags surviving the call (the kernel path tests them for line-wrap bookkeeping).
+; dirio54 -- the $5454 entry: E = $FF reads a key (or 0) without waiting, echo or a ^C check, for every
+; caller and whatever C holds, as on the references; any other E is written raw (conout_dirio_out).
+; BDOS $02 at $53A7 still prints $FF.
+; Evidence: evidence/DIRIO54_run.out.
+c54_in:
+                pop     af
+; DIRIO's input. Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
+; published DIRIO contract) and return A=char; else A=$00. B/C/D/E survive (§5.3); HL is
+; overwritten by the kernel's own exit mirror regardless (§5.2).
+; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
+; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
+                call    const_body          ; a waiting key into an empty hold; A = 0, Z: none held
+                ret     z
+                                            ; the held key, the hold emptied
+; hold_get -- the console's held key (const_body, disk/runtime.asm): Z: A = the key, the hold emptied; NZ: none
+; held (A clobbered). Other registers kept.
+hold_get:
+                ld      a, (HOLD_F)
+                inc     a                   ; $FF -> 0
+                ret     nz
+                ld      (HOLD_F), a
+                ld      a, (HOLD_K)
+                ret
                 ds      $607B - $, $00
                 ret                     ; $607B: BDOS callback (spec §5.2)
 

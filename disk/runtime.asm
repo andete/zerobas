@@ -30,56 +30,6 @@
 ; to both callers (black-box: the $7922-entry call sequence spells the sign-on text in E).
 ; CLEAN-ROOM: E=char is the MSX-DOS BDOS CONOUT (func 2) ABI convention; no oracle bytes.
 ;
-; $5454 is the canonical BDOS $06 DIRIO entry (BDOS $02 CONOUT comes in at $53A7). Output through it is raw: the
-; console column ($F237) is left alone whatever C and $F306 hold, for the DOS's DIRIO calls and for direct callers
-; such as the early sign-on alike (evidence/C54_run.out). Output through conout_body gets the console checks, the
-; printer echo, TAB expansion and the column count.
-; The caller's AF is pushed first, before anything touches flags: callers rely on their entry
-; flags surviving the call (the kernel path tests them for line-wrap bookkeeping).
-; dirio54 -- the $5454 entry: E = $FF reads a key (or 0) without waiting, echo or a ^C check, for every
-; caller and whatever C holds, as on the references; any other E is written raw (conout_dirio_out).
-; BDOS $02 at $53A7 still prints $FF.
-; Evidence: evidence/DIRIO54_run.out.
-c54_in:
-                pop     af
-; DIRIO's input. Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
-; published DIRIO contract) and return A=char; else A=$00. B/C/D/E survive (§5.3); HL is
-; overwritten by the kernel's own exit mirror regardless (§5.2).
-; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
-; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
-                call    const_body          ; a waiting key into an empty hold; A = 0, Z: none held
-                ret     z
-                                            ; the held key, the hold emptied
-; hold_get -- the console's held key (const_body, disk/runtime.asm): Z: A = the key, the hold emptied; NZ: none
-; held (A clobbered). Other registers kept.
-hold_get:
-                ld      a, (HOLD_F)
-                inc     a                   ; $FF -> 0
-                ret     nz
-                ld      (HOLD_F), a
-                ld      a, (HOLD_K)
-                ret
-; con_sw -- a key A that is Ctrl-P ($10) or Ctrl-N ($0E): the printer echo on (1) or off (0), the CF-3300's values; Z, A = 0.
-; Any other key: NZ, A kept.
-con_sw:
-                cp      $10
-                jr      z, csw_set
-                cp      $0E
-                ret     nz
-csw_set:
-                sub     $0E                 ; (no borrow: CF = 0)
-                rra
-                ld      (PRN_ECHO), a
-                xor     a
-                ret
-; cc_chk -- INNOE ($08) and CONIN ($01) take a Ctrl-C as BUFIN does, on the CF-3300 under MSX-DOS and through
-; $F37D from BASIC alike: `^C` and the warm boot, or BASIC's prompt without an echo (cinl_ctl's two arms below).
-; Any other key goes back to the caller. DIRIN ($07) returns a Ctrl-C as a key.
-; Evidence: evidence/AE_dosctlc_fns.out, evidence/AE_basctlc_fns.out.
-cc_chk:
-                call    con_sw
-                jp      z, innoe_body       ; Ctrl-P / Ctrl-N: the echo switched, the next key
-                jp      cc_brk              ; (disk/kernel-console.asm)
 ; conout_tab ($09): emit spaces to the next 8-column stop (at least one). conout_emit_e does
 ; col++ per space and returns A = the new column, so the loop re-tests A & 7. The stop is the
 ; LOGICAL column ($F237), not the screen cursor (§5.3). Exits A=$00 as stock does (§8.1).
@@ -95,24 +45,6 @@ conout_tab_loop:
                 pop     af                  ; restore caller AF/flags (pushed at conout_body entry)
                 ld      a, 0                ; exit A := $00 (stock's post-TAB value, §8.1)
                 ret
-
-
-; --- const_body - the $543C CONST canonical entry (M22a) -------------------------
-; A = $FF with a key held or waiting, else 0, as the references: a waiting key is TAKEN out of the BIOS buffer
-; (CHGET) into the hold (HOLD_F / HOLD_K, the CF-3300's cells), which every input call serves first; with one
-; held already nothing more is taken. Z iff A = 0. B / C / D / E / HL kept. Console output calls it too
-; (con_chk): any output takes a waiting key into an empty hold, as on the references.
-; Evidence: evidence/HOLDCELL_run.out, evidence/XBCON2_run2.out.
-; CLEAN-ROOM: published CONST contract (map.grauw.nl) + CHSNS / CHGET; the hold measured black-box; no oracle bytes.
-const_body:
-                ld      a, (HOLD_F)
-                or      a
-                ret     nz                  ; one held: $FF, nothing taken
-                call    bios_in
-                call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
-                or      a
-                call    nz, const_take      ; take it: A = $FF (below)
-                jp      dirioin_done
 
 
 ; --- cpmver_body - the $41EF CPMVER canonical entry (M22a) -----------------------
@@ -132,11 +64,9 @@ const_body:
 ; is none), left untouched while keys are typed; the line is built at ED_LINE ($F459, the CF-3300's own address) and
 ; written into the buffer at Enter -- count, characters, CR. The state is in registers, as the CF-3300's:
 ; B the line's length, C the maximum, D the insert flag, E the template characters left, HL the template pointer.
-;   RIGHT / ^\ one template character; DOWN / ^_ the rest; DEL skips one; INS / ^R toggles insert (an inserted key
-;   uses no template position; a typed key otherwise uses one); SELECT / ^X c copies up to the next c, CLS / ^L c skips
-;   up to it (the search starts after the current character); HOME / ^K echoes @ and a new line and makes the line
-;   the template; ESC / ^U start over; BS / LEFT erase one character and, insert off, back the template up one; UP
-;   nothing. The other control keys go to cinl_ctl (disk/kernel-dskfmt.asm): ^C, ^P / ^N, and the stored rest.
+; A graphic character is two bytes, $01 and $40..$5F, in the line and in the template alike: typed, copied, skipped and
+; erased as one, and dropped when only one place is left. The searches of SELECT and CLS count bytes: they can stop
+; between the two. Evidence: evidence/conkeys_probe.py.
 ; CLEAN-ROOM: the published BDOS $0A buffer layout and black-box readings (keys in; the buffers, the screen, and the
 ; write addresses and registers of the copy into the buffer out). No stock routine read or decoded.
 ;   in:  DE = buffer base ; out: buffer filled (func-$0A layout); BC/DE/HL preserved
@@ -170,54 +100,83 @@ ed_top:                                     ; (ESC / ^U / HOME start over here)
                 ld      b, 0                ; an empty line
                 ld      d, b                ; insert off
 ed_key:
+                call    ed_one
+                jr      ed_key
+; ed_one -- one key read and done. The keys' routines end in a RET; under them on the stack: ed_key, the buffer.
+ed_one:
                 call    innoe_hold          ; (keeps BC, DE, HL: bios_in)
-                cp      $0D
-                jp      z, ed_cr
-                cp      $08
-                jr      z, ed_bs
-                cp      $1D                 ; LEFT
-                jr      z, ed_bs
-                cp      $1C                 ; RIGHT
-                jr      z, ed_right
-                cp      $1F                 ; DOWN
-                jr      z, ed_down
-                cp      $7F                 ; DEL
-                jr      z, ed_del
-                cp      $12                 ; INS / ^R
-                jr      z, ed_ins
-                cp      $18                 ; SELECT / ^X
-                jr      z, ed_sel
-                cp      $0C                 ; CLS / ^L
-                jr      z, ed_cls
-                cp      $0B                 ; HOME / ^K
-                jr      z, ed_home
-                cp      $20
-                jp      c, cinl_ctl         ; ^C ^P ^N ^U ESC UP; the rest come back to ed_typed
-ed_typed:
+ed_do:                                      ; the key A
+                push    hl
+                push    bc
+                ld      hl, ed_keys
+                ld      bc, ed_jumps - ed_keys
+                cpir
+                jr      z, ed_found
+                pop     bc
+                pop     hl
+                or      a                   ; one byte
+ed_typed:                                   ; Cy = 1: a graphic character
                 call    ed_put
-                jr      c, ed_key           ; full: dropped
-                inc     d
-                dec     d
-                jr      nz, ed_key          ; insert on: no template position used
+                ret     c                   ; full: dropped
+                bit     0, d
+                ret     nz                  ; insert on: no template position used
+; ed_del -- the template position past one character. Keeps BC, D.
 ed_del:
-                call    ed_skip1
-                jr      ed_key
-ed_down:
-                call    ed_copy1
-                jr      nc, ed_down
+                ld      a, (hl)
+                dec     a
+                call    z, ed_skip1         ; $01: its second byte too
+; ed_skip1 -- the template position on by one byte, if any is left. Keeps A; Cy = 0.
+ed_skip1:
+                inc     e
+                dec     e
+                ret     z
+                inc     hl
+                dec     e
+                or      a
+                ret
+ed_found:
+                ld      c, ed_jumps - ed_keys - 1 ; (B = 0)
+                add     hl, bc              ; the same place in ed_jumps
+                ld      c, (hl)
+                ld      hl, ed_del
+                add     hl, bc
+                pop     bc
+                ex      (sp), hl
+                ret                         ; to the key's routine, A = the key
+; ed_right -- one template character into the line. Cy = 1: none left, or no room (the template position stays).
 ed_right:
-                call    ed_copy1
-                jr      ed_key
-ed_ins:
-                ld      a, d
-                xor     1
-                ld      d, a
-                jr      ed_key
+                inc     e
+                dec     e
+                scf
+                ret     z
+                ld      a, (hl)
+                dec     a
+                sub     1                   ; Cy: it is $01
+                ld      a, (hl)
+                jr      nc, er_put
+                inc     hl
+                ld      a, (hl)
+                dec     hl
+er_put:
+                call    ed_put
+                jr      nc, ed_del
+                ret
+ed_down:
+                call    ed_right
+                jr      nc, ed_down
+                ret
+ed_ins_go:
+                jp      ed_ins              ; (disk/driver.asm)
+ed_graph:                                   ; $01
+                call    ed_second
+                jr      c, ed_typed
+                jr      ed_do               ; not a graphic character: the $01 dropped, the key as any other
 ed_bs:
                 call    ed_erase1
-                inc     d
-                dec     d
-                jr      nz, ed_key          ; insert on: the template stays
+                bit     0, d
+                ret     nz                  ; insert on: the template stays
+                pop     af                  ; (ed_key)
+eb_back:
                 ex      (sp), hl            ; the template's length, from the buffer
                 inc     hl
                 ld      a, (hl)
@@ -227,48 +186,113 @@ ed_bs:
                 jr      z, ed_key           ; at the template's start
                 dec     hl
                 inc     e
+                dec     hl
+                ld      a, (hl)
+                inc     hl
+                dec     a
+                jr      z, eb_back          ; behind a $01: that one too
                 jr      ed_key
 ed_sel:
-                call    ed_find             ; A = how many to copy
-es_lp:          dec     a
-                jp      m, ed_key
-                call    ed_copy1            ; (keeps A)
-                jr      es_lp
-ed_cls:
-                call    ed_find             ; A = how many to skip
-ec_lp:          dec     a
-                jp      m, ed_key
-                call    ed_skip1            ; (keeps A)
-                jr      ec_lp
-ed_home:
-                call    ed_msg
-                db      "@", 13, 10, "$"
-                call    ed_save             ; the line is the new template
-                jp      ed_top
-; ed_copy1 -- one template character into the line. Cy = 1: none left, or the line is full. Keeps A.
-ed_copy1:
-                inc     e
-                dec     e
-                scf
+                call    ed_find             ; A = how many bytes to copy
+es_lp:
                 ret     z
                 push    af
                 ld      a, (hl)
+                or      a
                 call    ed_put
-                jr      c, ec1_full         ; full: the template position stays
+                call    nc, ed_skip1
                 pop     af
-; ed_skip1 -- the template position on by one, if any is left. Keeps A; Cy = 0.
-ed_skip1:
-                inc     e
-                dec     e
+                dec     a
+                jr      es_lp
+ed_cls:
+                call    ed_find             ; A = how many to skip
+ec_lp:
                 ret     z
-                inc     hl
-                dec     e
-                or      a                   ; (ed_copy1's pushed flags had Cy set)
+                call    ed_skip1            ; (keeps A)
+                dec     a
+                jr      ec_lp
+ed_esc:
+                call    ed_erase1
+                jr      nc, ed_esc
+                pop     hl                  ; (ed_key)
+ed_again:
+                jp      ed_top
+ed_home:
+                call    ed_msg
+                db      "@", 13, 10, "$"
+                pop     hl                  ; (ed_key)
+                call    ed_save             ; the line is the new template
+                jr      ed_again
+; Ctrl-C. DISKVE's high byte tells MSX-DOS from BASIC, as bdos_dskio's (0 under BASIC). Under MSX-DOS its break handler
+; (brk_go, disk/pageenv.asm) echoes the `^C` itself through $535D and ends the program. Under Disk BASIC the program is
+; left to BASIC's prompt (`Ok`, no `^C` echo) through READYR, the main ROM's published warm start at $409B (cc_basic).
+; Evidence: evidence/f37dbufin_probe.py@75c35e018.
+cc_break:
+                ld      a, (DISKVE + 1)
+                or      a
+                ld      a, $03
+                jp      z, cc_basic
+                jp      brk_go
+ed_lf_go:
+                jp      ed_lf               ; (disk/kernel-chanrand.asm)
+ed_cr:
+                ld      e, a
+                call    conout_body         ; CR: the CF-3300 leaves the cursor at column 0 of the line
+                pop     hl                  ; (ed_key)
+                call    ed_save
+                ld      a, b                ; (ed_save keeps BC, HL = after the last character)
+                cp      c
+                ld      a, $0D              ; A = $0D, as both references answer BUFIN from $F37D
+                jr      z, ecr_full         ; the line fills the buffer: its CR is not stored
+                ld      (hl), a
+ecr_full:
+                pop     hl                  ; the buffer
+                pop     hl
+                pop     bc
+ed_drop:
                 ret
-ec1_full:       pop     af
-                scf
+; con_sw -- a key A that is Ctrl-P ($10) or Ctrl-N ($0E): the printer echo on (1) or off (0), the CF-3300's values; Z, A = 0.
+; Any other key: NZ, A kept.
+con_sw:
+                cp      $10
+                jr      z, csw_set
+                cp      $0E
+                ret     nz
+csw_set:
+                sub     $0E                 ; (no borrow: CF = 0)
+                rra
+                ld      (PRN_ECHO), a
+                xor     a
                 ret
 
+; The keys that have a routine, and in the same order the routines. Any other key, control keys as Ctrl-E and Ctrl-S too,
+; is stored (cinl_echo shows ^E).
+ed_keys:
+                db      $0D                 ; Return
+                db      $08, $1D            ; BS, LEFT
+                db      $1C, $1F            ; RIGHT / ^\: one template character; DOWN / ^_: the rest
+                db      $7F                 ; DEL: skips one
+                db      $12                 ; INS / ^R: insert on / off (an inserted key uses no template position)
+                db      $18, $0C            ; SELECT / ^X c: copies up to the next c; CLS / ^L c: skips up to it
+                db      $0B                 ; HOME / ^K: `@`, a new line, the line is the template
+                db      $1B, $15, $1E       ; ESC, ^U, UP: start over
+                db      $01                 ; a graphic character's first byte
+                db      $03, $0A            ; ^C, ^J
+                db      $10, $0E            ; ^P / ^N: the printer echo
+                db      $06                 ; ^F: dropped
+ed_jumps:
+                db      ed_cr - ed_del
+                db      ed_bs - ed_del, ed_bs - ed_del
+                db      ed_right - ed_del, ed_down - ed_del
+                db      ed_del - ed_del
+                db      ed_ins_go - ed_del
+                db      ed_sel - ed_del, ed_cls - ed_del
+                db      ed_home - ed_del
+                db      ed_esc - ed_del, ed_esc - ed_del, ed_esc - ed_del
+                db      ed_graph - ed_del
+                db      cc_break - ed_del, ed_lf_go - ed_del
+                db      con_sw - ed_del, con_sw - ed_del
+                db      ed_drop - ed_del
 ; install_dos_env -- at every DOS entry (lay_page0_env), on every host: page 0 zeroed, the
 ; $0038 handler and the slot bridges to INT_H_HIRAM (one block). Built here and not at
 ; init: INT_H_HIRAM is BASIC's RAM until MSX-DOS starts.
@@ -780,10 +804,10 @@ const_take:
 ;
 ; Exit: A = 0, HL = 0 on success. Both set CR := r0 MOD 128 and EX := RR >> 7, as the references do.
 rrnd_position:
+                call    rr_rec              ; HL = the record (r0 / r1)
                 ld      a, (ix+35)          ; a third byte: 8 MB or more, past the end of any file
                 or      a
                 scf
                 ret     nz
-                call    get_rr              ; HL = the record (r0 / r1)
                 jp      srd_hl
                 ds      $8000 - $, $00

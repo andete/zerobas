@@ -329,8 +329,7 @@ wrrnd_extend:
                 ; The directory entry is not written here: the CF-3300 leaves it alone until FCLOSE (measured: FSIZE of an open file it
                 ; grew by random writes answers the entry's old size), and FCLOSE writes the size from the FCB.
                 ld      c, a                ; C:HL = the random record
-                ld      e, (ix+16)
-                ld      d, (ix+17)
+                call    msn_txt             ; DE = the old size
                 ex      de, hl
                 or      a
                 sbc     hl, de

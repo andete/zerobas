@@ -116,8 +116,7 @@ rr_add_bc:
 ; Clobbers HL.
 k47b2_init:
                 ld      (RDBLK_REQ), hl
-                ld      hl, (DOS_DTAPTR)
-                ld      (RDBLK_DST), hl
+                call    dta_from_dos        ; RDBLK_DST is BDOS_DTA
                 ld      hl, 0
                 ld      (RDBLK_DONE), hl
                 ret
@@ -217,6 +216,7 @@ db_more:
                 ld      d, a                ; DE + 128
                 pop     bc
                 ld      b, 128
+db_go:
                 pop     af
                 jp      dskio               ; its B left is the whole count's
 ; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
@@ -238,6 +238,8 @@ rnp_flt:
                 jr      nz, rnp_ovf
                 bit     7, h
                 jr      nz, rnp_ovf         ; -32768 and below (A = 0: DE is)
+; hl_neg -- HL := -HL for A = 0; A = H, the flags of the last borrow.
+hl_neg:
                 sub     l
                 ld      l, a
                 sbc     a, a
@@ -343,8 +345,7 @@ k_47B2:         jp      k47b2_body          ; $47B2: COMMAND.COM-load kernel ven
 ; cch_brk: con_chk's Ctrl-C (disk/kernel.asm).
 cch_brk:
                 call    hold_get
-                ld      a, $03
-                jp      cinl_ctl
+                jp      cc_break
 ; --- $26 WRBLK canonical entry $47BE (disk/docs/bdos/WRBLK.md, Kernel entry) ---
 ; $47BE is the kernel's fixed WRBLK dispatch address (its RAM table is not ours to change),
 ; so only this veneer may sit there.
@@ -987,8 +988,7 @@ mdg_nonum:
                 dec     de
 mdg_dec:
                 dec     hl
-                ld      (ix+33),l           ; LOC := n - 1 now: a GET / PUT that fails leaves it there
-                ld      (ix+34),h
+                call    set_rr              ; LOC := n - 1 now: a GET / PUT that fails leaves it there
                 ld      (ix+35),e
                 ld      (ix+36),d
 mdg_go:
@@ -1099,11 +1099,7 @@ dpb_fill:
                 add     a, a
                 inc     a
                 add     a, c
-                ld      (hl), a             ; +12 the first data sector
-                inc     hl
-                ld      (hl), 0
-                inc     hl
-                ex      de, hl
+                call    df_word             ; +12 the first data sector; HL and DE exchanged behind it
                 ld      c, a
                 ld      a, b
                 ld      b, 0
@@ -1118,6 +1114,7 @@ dpb_fill:
                 inc     hl
                 add     a, a
                 inc     a
+df_word:
                 ld      (hl), a             ; +17 the root's first sector
                 inc     hl
                 ld      (hl), 0
@@ -1150,10 +1147,7 @@ fopen_fill_body:
                 add     hl, de
                 ld      a, (hl)             ; the size's low byte
                 inc     hl
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                ex      de, hl              ; HL = size >> 8
+                call    hl_word             ; HL = size >> 8
                 add     a, 127
                 jr      nc, fxc_n
                 inc     hl                  ; HL:A = size + 127

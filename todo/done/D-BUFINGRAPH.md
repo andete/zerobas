@@ -1,0 +1,4 @@
+- [x] **D-BUFINGRAPH — A graphic character typed in MSX-DOS's line input loses its first byte**
+      🎚️ TIER 3 — reason: GRAPH + a key at the prompt, in COPY CON and in any program's line input gives a letter instead of the character.
+      🤖 **AUTONOMOUS** — BUFIN drops every `$01`. On the six originals `$01` with a byte `$40`-`$5F` behind it is one character: stored as two bytes when both fit, removed whole by BS, and stepped over whole in the template.
+      ✅ **CLOSED 2026-12-30**: a graphic character is one character in the line and in the template; the line input's keys are now one table (`conin_line_body`, [disk/runtime.asm](../../disk/runtime.asm)). 61 new rows in [conkeys_probe.py](../../evidence/conkeys_probe.py), recorded on the six originals. One rare difference is kept and named on [BUFIN's page](../../disk/docs/bdos/BUFIN.md): SELECT that stops inside a graphic character at the last free place.

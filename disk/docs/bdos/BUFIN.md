@@ -52,11 +52,17 @@ Under MSX-DOS the editing keys are:
 | BS (Ctrl-H), LEFT | erases the last character (BS, space, BS on the screen) and backs the template up one, unless insert is on |
 | Ctrl-U, ESC, UP | start the line over, at the template's start |
 | Ctrl-J | a new screen line (CR LF); nothing stored, the template position unchanged |
-| Ctrl-A, Ctrl-F | nothing |
+| GRAPH and a key, for a graphic character of two bytes ($01, then $40 to $5F) | both bytes are stored and the character is shown; see below |
+| Ctrl-F | nothing |
 | a typed key | stored and echoed; it uses up one template position |
 | Ctrl-C | MSX-DOS's break handler (BREAKV) prints `^C` through [$535D](../fixed/535D.md) and ends the program: `A>`, or in a batch file "Terminate batch file (Y/N)?" |
 | Ctrl-P / Ctrl-N | printer echo on / off (the flag at $F23B); the key is not stored |
 | Ctrl-E, Ctrl-S | stored, and echoed as `^E` / `^S` (but see below) |
+
+A graphic character of two bytes counts as one character: RIGHT copies both bytes, DEL skips both, BS removes both, and typing
+one uses up one template character. With only one place left in the buffer it is dropped. A $01 with any other byte behind it is
+dropped, and that byte is taken as a key of its own. SELECT and CLS search byte by byte, so a plain `B` ($42) is also found
+as the second byte of a graphic character ($01 $42); a graphic character as their key is found as a pair.
 
 Each copied character is echoed as if typed. A full line takes no more keys, and its $0D is not stored; with a maximum of 0 the
 buffer stays as it was.
@@ -69,19 +75,27 @@ printer, the BS, space, BS of an erased character too.
 
 None.
 
+## Differences
+
+- BS over a control key shown as `^E`, or over a TAB, wipes one place on the screen; the originals wipe all the places it took.
+  The line itself is right.
+- SELECT with room for one more character, where that is the first half of a graphic character: ours stores the $01 alone, the
+  originals store nothing.
+
 ## Our implementation
 
 `conin_line_body` in [disk/runtime.asm](../../runtime.asm), the reference's design: the line at $F459 (in KBUF,
 idle under MSX-DOS), the template left in the caller's buffer until Return, and the edit's state in registers
 (B the line's length, C the maximum, D the insert flag, E the template characters left, HL the template
-position), with only the template's length in a cell. The control keys go through `cinl_ctl` and `cinl_echo`,
-[disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
+position), with only the template's length in a cell. A table, `ed_keys`, names the keys with a routine of their own;
+every other key is stored and echoed by `ed_put`, [disk/kernel-basent.asm](../../kernel-basent.asm).
 
 **Kernel entry:** $50E0, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300 (the buffer and echo) and on the CF-3300 (each editing key). Gated:
+`make seqpos-acceptance` (the keys, the template and the graphic characters, as recorded on six original machines),
 `make bdos-acceptance` (BUFINX, BDOSXK), `make bufinctl-acceptance` (11 keys), `make dosctl-acceptance`
 (Ctrl-C and Ctrl-P at the `A>` prompt).
 
@@ -89,6 +103,8 @@ Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor
 - "HI" + Return: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
 - Started at another column: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon3.asm)
 - [Each editing key on the CF-3300](https://github.com/andete/zerobas/blob/a89a93d15194/scratchpad/AE_bufinctl_keys.out): `AB`, the key, `CD`, and the line read after.
+- Graphic characters, the editing keys and small buffers on six original machines: [conkeys_probe.out](../../../evidence/conkeys_probe.out) ·
+  [probe](../../../evidence/conkeys_probe.py)
 - [The keys that wait, at each console call](https://github.com/andete/zerobas/blob/4aae91da6f53/evidence/conkeys_probe.out), six original machines alike · [probe](https://github.com/andete/zerobas/blob/4aae91da6f53/evidence/conkeys_probe.py)
 - [Each key on both machines](https://github.com/andete/zerobas/blob/4c723b2d7ba6/scratchpad/AE_bufctl_probe1.out).
 - The template keys, CF-3300 against ours, one row per key sequence: [AE_buftmpl.out](https://github.com/andete/zerobas/blob/2b9f57e0f599/evidence/AE_buftmpl.out),

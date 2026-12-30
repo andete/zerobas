@@ -91,9 +91,7 @@ phd_far:
                 inc     a
                 call    dsel_keep           ; selected; what waits for the other drive is written first
                 pop     af
-                push    af
-                call    c, img_inval        ; a write: the FAT image may not be the disk's any more
-                pop     af
+                call    inval_wr            ; a write: the FAT image may not be the disk's any more
                 jp      fio_regs
     ENDIF
     IF FAR_PART = 2
@@ -110,6 +108,7 @@ init_dev:
                 call    fill
                 inc     a
                 ld      (DEVICE), a
+hl_zero:
                 ld      hl, 0
                 ret
     ENDIF
@@ -123,7 +122,10 @@ dpb_ptr:
                 ld      d, 0
                 ld      hl, DPBLIST
                 add     hl, de
+; dpb_at -- HL := the word at HL + DE; DE := that address + 1. hl_word: the word at HL.
+dpb_at:
                 add     hl, de
+hl_word:
                 ld      e, (hl)
                 inc     hl
                 ld      d, (hl)
@@ -191,8 +193,7 @@ dskio_any:
                 ld      a, (DSK_CURDRV)
                 call    own_drv
                 jp      nc, far_io
-                pop     af
-                jp      dskio
+                jp      db_go
     ENDIF
     IF FAR_PART = 8
 ; fio_regs -- DSKIO of the disk ROM the selected drive belongs to, its registers as they are. IX, IY kept. That ROM may use
@@ -262,6 +263,8 @@ abs_drv:
                 inc     a
                 call    dsel_keep
                 pop     af
+; inval_wr -- Cy, a write: the FAT image may not be the disk's any more. Keeps all.
+inval_wr:
                 push    af
                 call    c, img_inval
                 pop     af
@@ -297,10 +300,9 @@ own_drv:
                 ld      hl, DRVTBL_S
                 cp      (hl)
                 jr      c, own_out
-                ld      hl, DRVCNT
-                cp      (hl)
-                ccf
+                jp      drv_cnt             ; (disk/kernel-chanrand.asm)
 own_out:
+wz_out:                                     ; WRZER's zero fill failed
                 pop     hl
                 ret
     ENDIF

@@ -116,9 +116,7 @@ ms_row:
                 call    ms_chn
                 jp      z,a0_ix
                 call    dout_row            ; A = the file number: HL = its row
-                push    hl
-                pop     ix
-                ret
+                jp      hl_ix
 ; bsv_chk -- BSAVE's range check, before the file is made: an end below the start, or a RAM save that starts
 ; below $8000 (a ,S save of VRAM may start anywhere), is Illegal function call, as the CF-3300 and the NMS 1200
 ; answer (evidence/AE_namescout.out). Returns when the range is good.
@@ -138,7 +136,7 @@ dnb_z:
                 inc     e
                 dec     e
                 jr      nz, dnb_ok_x
-                res     6, (ix+24)          ; the next fetch is the end (fcb_left: the FCB's size is 0)
+                call    fcb_wrote           ; the next fetch is the end (fcb_left: the FCB's size is 0)
                 ld      e, 10
                 call    conout_body         ; the ^Z line ends with its LF echoed, as the CF-3300
                 ld      a, $1A
@@ -311,6 +309,7 @@ bin_ld:
                 push    de
 bin_fin:                                    ; BASIC's $4AFF (H.FINP), and what is on the stack
                 ld      de,$4AFF
+bin_go:
                 push    de
                 ei
                 jp      hfx_page
@@ -397,12 +396,19 @@ drv_chk:
                 ccf
                 ret     nc
                 push    hl
+drv_cnt:
                 ld      hl, DRVCNT
                 cp      (hl)
                 ccf
                 pop     hl
                 ret
 fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
+; Ctrl-J: a new screen line (CR LF), nothing stored, the template position unchanged, as all four references
+; (evidence/AE_buftmpl.out, rows ctlj*).
+ed_lf:
+                call    ed_msg
+                db      13, 10, "$"
+                ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

@@ -73,6 +73,19 @@ RUNS["BUFIN 3"] = b"".join(row(f"BUFIN max {m} count {c} {t!r}", ks, bufin(m, c,
     (5, 2, b"he" + CR, (0x1F, 13)), (9, 3, b"XYZ" + CR, (97, 0x1E, 0x1F, 13)), (9, 3, b"XYZ" + CR, (1, 0x1F, 13)), (6, 0, b"", (97, 13, N, X)),
     (6, 0, b"", (97, 13, S, X, Y))))
 RUNS["BUFIN 4"] = b"".join(keys(P, *k, 13) + bufin(9, 3, b"XYZ" + CR) for k in ((97, 10, 98), (97, 11, 99), (97, 98, 8, 100), (0x1F, 0x1B, 101), (9, 102))) + REST
+G, INS, DEL, SEL, CLS = (1, 66), 0x12, 0x7F, 0x18, 0x0C                   # G: a graphic character, two bytes
+T, U = b"X\1BY" + CR, b"X\1bY" + CR
+RUNS["graphic 1"] = b"".join(row(f"BUFIN max {m}", k + (13,), bufin(m, 0)) for m, k in (
+    [(9, (97, *k)) for k in ((*G, 98), (*G, 98, 8), (*G, 98, 8, 8), (*G, 98, 8, 8, 8), (1, 8, 98), (1, *G, 98), (1, 63, 98), (1, 64, 98), (1, 95, 98), (1, 96, 98),
+                             (1, 27, 98), (1, 31, 98), (1,), (1, 2, 98), (1, 127, 98), (1, 128, 98))]
+    + [(4, (97, 98, *G, 99)), (4, (97, *G, 99)), (3, (97, 98, *G, 99)), (3, (*G, 1, 67)), (4, (97, 98, 99, *G)), (3, (97, *G)), (2, (*G, 97)), (1, (*G, 97))]))
+RUNS["graphic 2"] = b"".join(row(f"BUFIN max {m} {t!r}", k + (13,), bufin(m, 4, t)) for m, t, k in (
+    [(9, T, k) for k in ((28, 28, 28), (31,), (28, DEL, 31), (28, 1, 67, 31), (28, 97, 31), (INS, 1, 67, 31), (28, 28, 8, 31), (28, 28, 8, 28), (28, 28, 28, 8, 8, 31),
+                         (28, 28, 28, 8, 28), (28, *G, 8, 31), (28, 97, 8, 28), (28, DEL, 8, 31), (DEL, DEL, 31), (SEL, 66), (SEL, 66, 31), (SEL, 89, 8), (SEL, *G),
+                         (SEL, *G, 89), (SEL, 1, 67), (SEL, 1, 31), (SEL, 1, *G), (CLS, 66, 31), (CLS, *G, 31), (CLS, 1, 89, 31))]
+    + [(9, U, k) for k in ((28, 28, 28), (28, 28, 8), (SEL, 1, 98))] + [(9, b"ABCD" + CR, k) for k in ((*G, 31), (*G, 8, 31), (INS, *G, 8, 31), (SEL, 1, 67))]
+    + [(5, T, k) for k in ((97, INS, 31), (INS, 97, 31), (INS, 97, 98, 99, 31))]))
+RUNS["graphic 3"] = keys(P, 97, *G, 98, 8, 8, 99, 13) + bufin(9, 0) + REST
 BASIC = """10 CLEAR 300,&HBFFF:DEFINT A-Z:FOR I=0 TO 60:READ A$:POKE &HC000+I,VAL("&H"+A$):NEXT:DEFUSR=&HC000
 20 DATA F3,21,F0,FB,22,FA,F3,11,F0,FB,21,00,C1,01,08,00,ED,B0,2A,FC,C0,22,F8,F3,FB
 21 DATA 21,20,C1,11,30,C1,7E,B7,C8,4F,23,46,23,E5,D5,58,CD,7D,F3,D1,E1,12,13,18,ED,C9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

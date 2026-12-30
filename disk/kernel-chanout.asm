@@ -218,7 +218,7 @@ dwf_66:
 ; wr_blk0 -- one WRBLK of HL records at DE, to the FCB at IX (COPY's too). Out: Z written; NZ failed, its code in
 ; DISKOP_ERR: the driver's, or 66 (Disk full: nothing written).
 wr_blk0:
-                ld      (DOS_DTAPTR), de
+                call    setdta_cache_body
                 push    ix
                 pop     de
                 call    wrblk_body          ; A = 0 written, 1 full (nothing written), 2 I/O; IX = the FCB
@@ -368,6 +368,7 @@ dlk_z:                                      ; open clears all four in every mode
                 call    msn_fopen           ; random: an old file (or a device) is kept,
                 call    nz,msn_out          ; a new one made as an output one
                 ld      hl,(REC_NEW)        ; the record size := LEN (NOFO's)
+set_ex:
                 ld      (ix+14),l
                 ld      (ix+15),h
                 ret
@@ -519,8 +520,7 @@ msc_rnd:
                 ei
                 call    ms_row              ; random: the entry only
 msc_ent:
-                xor     a
-                ld      (DISKOP_ERR),a      ; no disk code yet: only the disk sets one
+                call    dc_ok               ; no disk code yet: only the disk sets one
                 ; The sector held in memory goes out first, on its own: the directory read inside FCLOSE would
                 ; clear its error. If that fails it stays held, for the next CLOSE, as on the CF-3300.
                 ; Evidence: probes/disk/disk_probe_closefail.py (wp).

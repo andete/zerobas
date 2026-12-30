@@ -178,8 +178,8 @@ ho_tpl_end:
                 jr      hrt_line
 hrt_find:
                 call    auto_find           ; CF: no disk, a bad boot sector, or no AUTOEXEC.BAS; A = 0 when found
-                ld      hl, DSKCHG_CNT      ; the look-up's reads forgotten (CF kept): the first DSKCHG after
-                ld      (hl), 0             ; start-up reads the disk, as on the references
+                call    dcu_fail            ; the look-up's reads forgotten (CF kept): the first DSKCHG after
+                                            ; start-up reads the disk, as on the references
                 jr      nc, hrt_line
 hrt_plain:
                 xor     a
@@ -286,11 +286,7 @@ hkmi_ovf:
                 jr      hkd_raise
 hkmi_neg:
                 xor     a                   ; HL = -HL
-                sub     l
-                ld      l,a
-                sbc     a,a
-                sub     h
-                ld      h,a                 ; (A = H, S = bit 7)
+                call    hl_neg              ; (A = H, S = bit 7)
                 ; |x| 1..32768 negates to $FFFF..$8000 (bit 15 set), 0 stays 0, 32769..65535 to $7FFF..$0001
                 jp      m,hkmi_store
                 or      l
@@ -583,8 +579,7 @@ dig_x:
 ; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
 dta_from_dos:
                 ld      hl, (DOS_DTAPTR)
-                ld      (BDOS_DTA), hl
-                ret
+                jp      dta_next
 ; bios_in -- the console bodies' way into the main BIOS (disk/runtime.asm, kernel-console.asm): interrupts off, the main ROM in
 ; page 0. Out: BC, DE kept; on the stack the caller's HL and over it the caller's $A8 (in H), which dirioin_done takes back.
 ; Clobbers AF, HL. The stack is two words deep while the BIOS runs.
@@ -600,6 +595,74 @@ bios_in:
                 pop     bc
                 pop     de
                 ret
+; ed_find -- reads the target key; A = its distance from the current template position in bytes (1..), 0 and Z when it is
+; not in the rest of the template. A graphic character is found by both its bytes, any other key by one. Keeps BC, DE, HL.
+ed_find:
+                call    innoe_hold
+                cp      $01
+                call    z, ed_second        ; Cy: a graphic character, A its second byte
+                push    bc
+                push    hl
+                push    de
+                ld      c, a
+                sbc     a, a
+                ld      d, a                ; D = $FF for a graphic character, else 0
+                ld      b, 0
+ef_lp:
+                inc     b
+                ld      a, b
+                cp      e
+                jr      nc, ef_none         ; past the template's end
+                inc     hl
+                ld      a, (hl)
+                cp      c
+                jr      nz, ef_lp
+                dec     hl
+                ld      a, (hl)
+                inc     hl
+                dec     a                   ; 0: $01 before it
+                and     d
+                jr      nz, ef_lp
+                ld      a, b
+                add     a, d                ; the distance of its first byte
+                jr      z, ef_lp            ; the current character itself
+                db      $06                 ; ld b, n: skips the `xor a` (B is popped)
+ef_none:        xor     a
+                pop     de
+                pop     hl
+                pop     bc
+                ret
+; BUFIN's line editor's helpers (conin_line_body, disk/runtime.asm).
+; ed_erase1 -- the line's last character un-echoed and dropped, both bytes of a graphic one. Cy = 1: the line is empty.
+; Keeps C, DE, HL.
+ed_erase1:
+                ld      a, b
+                or      a
+                scf
+                ret     z
+                dec     b
+                jr      z, ee_wipe
+                push    hl
+                call    ed_at
+                dec     hl
+                ld      a, (hl)
+                dec     a
+                jr      nz, ee_one
+                dec     b                   ; $01 before it: that one too
+ee_one:
+                pop     hl
+ee_wipe:
+                call    ed_msg
+                db      8, " ", 8, "$"
+                ret
+; cc_chk -- INNOE ($08) and CONIN ($01) take a Ctrl-C as BUFIN does, on the CF-3300 under MSX-DOS and through
+; $F37D from BASIC alike: `^C` and the warm boot, or BASIC's prompt without an echo (cc_break's two arms below).
+; Any other key goes back to the caller. DIRIN ($07) returns a Ctrl-C as a key.
+; Evidence: evidence/AE_dosctlc_fns.out, evidence/AE_basctlc_fns.out.
+cc_chk:
+                call    con_sw
+                jp      z, innoe_body       ; Ctrl-P / Ctrl-N: the echo switched, the next key
+                jp      cc_brk              ; (disk/kernel-console.asm)
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
@@ -611,6 +674,7 @@ fcb_mark_written:
                 ld      (ix+21), d
                 ld      (ix+22), l
                 ld      (ix+23), h
+fcb_wrote:
                 res     6, (ix+24)
                 ret
 
@@ -843,8 +907,7 @@ srd_hl:                                     ; (rrnd_position: HL = RR)
 ; rnd_cmp -- CF = A:HL (24 bits) < the row's size (+16..19, 32 bits). IX = the
 ; row; A and HL are kept, DE is not.
                 push    hl
-                ld      e, (ix+16)
-                ld      d, (ix+17)
+                call    msn_txt
                 or      a
                 sbc     hl, de
                 ld      l, a
@@ -997,6 +1060,11 @@ bget_w:
                 ex      de,hl
                 pop     hl
                 ret
+; wrr_refused -- a refused WRRND answers as the CF-3300's: HL = A (L 1 on a full disk; an I/O error's L is unmeasured).
+wrr_refused:
+                ld      h, 0
+                ld      l, a
+                jp      rrnd_finish
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---
@@ -1054,14 +1122,12 @@ dskio_phy:
                 call    dp_err
 dp_out_x:
                 jp      dp_out
-; cc_break -- a Ctrl-C under MSX-DOS, from the line input, CONIN / INNOE or console output: MSX-DOS's
-; break handler (brk_go, disk/pageenv.asm), which echoes the `^C` itself through $535D.
-cc_break:       jp      brk_go
 ; drv_1 -- drv_ff's twin (disk/kernel-console.asm) for the calls that read or write a record (fcb_ix): A = 1.
 drv_1:
                 call    drv_chk
                 ret     nc
                 pop     hl
+drv_one:
                 pop     hl
                 ld      a, 1
                 ret
