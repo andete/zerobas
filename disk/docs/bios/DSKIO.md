@@ -38,7 +38,9 @@ sectors per track), then the side, then the sector.
 
 Sectors go in order across sides and tracks. A called directly, DSKIO answers exactly as PHYDIO does on the
 same machine, but for HL: DSKIO returns the buffer + 512 × (sectors attempted − 1), a failed sector
-counting, where PHYDIO returns HL as entered. Interrupts are off after the call.
+counting, where PHYDIO returns HL as entered; a write the same. Interrupts are off after the call.
+
+The buffer may be anywhere in RAM, in page 1 (where the disk ROM itself sits) and across a page boundary too.
 
 On a machine with one drive, A: and B: are two disks in the same drive. A call for the one the drive does not hold
 prints "Insert diskette for drive B:" and "and strike a key when ready", waits for a key typed from then on, and
@@ -89,10 +91,10 @@ measured with DMK disk images, which can carry a bad CRC, a missing sector or a 
 Raw logs: one hex record per case (the registers after the call and the buffer bytes it touched); the cases are listed in the probe's header comment.
 - Direct calls against PHYDIO: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XDSKIO1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/58f9bf139587/scratchpad/XDSKIO1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdskio1.asm)
 - Multi-sector and failing transfers: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XDSKIO2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/474edce9e86d/scratchpad/XDSKIO2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdskio2.asm)
+- Buffers in every page: [diskphys_probe.py](../../../evidence/diskphys_probe.py), six original machines alike.
 
 ## Not yet measured
 
-- HL after a multi-sector write.
-- A buffer in page 1, or across a page boundary.
+Nothing.
 
 **See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

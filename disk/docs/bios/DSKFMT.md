@@ -33,6 +33,9 @@ The choices are the interface's. On the CF-3300, and on ours:
 Each gets its standard boot-sector parameters (the BPB: 512 bytes per sector, 2 FATs, the format's root
 entries and size) and a FAT that starts with the media byte, $FF, $FF.
 
+Whatever the disk held is gone: the rest of the FAT and the root directory are 0, and the data area is filled with one value, $40 or
+$E5, which differs per interface (the CF-3300's $40 on ours).
+
 On a machine with one drive, a call for the drive that is not in asks for the disk swap first, as
 [DSKIO](DSKIO.md) does. Evidence: [phydrv.out](https://github.com/andete/zerobas/blob/57da02e4e87e/evidence/phydrv.out).
 
@@ -63,10 +66,11 @@ Raw logs: one hex record per case (the registers after the call and the buffer b
 - Choices 0–4: [NMS 1200](https://github.com/andete/zerobas/blob/8d44fda97fa9/scratchpad/XDFMT1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/8d44fda97fa9/scratchpad/XDFMT1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdfmt1.asm)
 - Refusals and the high bit: [NMS 1200](https://github.com/andete/zerobas/blob/99e34be703a2/scratchpad/XDFMT3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/9e9ccbd39b53/scratchpad/XDFMT3_run2.out) · [probe](https://github.com/andete/zerobas/blob/c8c5064a0c4e/probes/bios/spec/xdfmt3.asm)
 - A write-protected disk, on the CF-3300: [the answer](https://github.com/andete/zerobas/blob/dbeb9e94246c/scratchpad/AE_g8_fmtwp_cf.out), [both images unchanged](https://github.com/andete/zerobas/blob/dbeb9e94246c/scratchpad/AE_g8_fmtwp_img.out).
+- A disk that held files, formatted: [diskphys_probe.py](../../../evidence/diskphys_probe.py), six original machines alike.
 - An empty drive: measured on both machines (A = 2, carry set, B = 0).
 
 ## Not yet measured
 
-- Whether the data area and the root directory are cleared (the test disks were empty).
+Nothing.
 
 **See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

@@ -2765,6 +2765,7 @@ evidence/diskbasic2_probe.out	b0274c85910e	evidence/diskbasic2_probe.py			stated
 evidence/diskbasic_bin_ref.out	4c9e5ec1bd15	evidence/diskbasic_cells_probe.py	--bin		stated	file
 evidence/diskbasic_cells.md	c8d18a97a274				n/a	
 evidence/diskbasic_cells_ref.out	3e6a6a1cf111	evidence/diskbasic_cells_probe.py			stated	file
+evidence/diskbuf.asm					n/a	
 evidence/diskcarve_dupspan.out	10cc15b3e407				unknown	
 evidence/diskcarve_jr.out	68a6d298679e				unknown	
 evidence/diskcarve_ngram.out	b11c502366f8				unknown	
@@ -2795,6 +2796,7 @@ evidence/diskfre_after.out	a072b1662df6				unknown
 evidence/diskfre_probe.py	a072b1662df6				n/a	
 evidence/diskfre_run.out	a072b1662df6	diskfre_probe.py			inferred	cite:docs/TODO-done.md
 evidence/diskmount_machine_edit.py	99719bc97a0f				n/a	
+evidence/diskphys_probe.py					n/a	
 evidence/diskreads_probe.py	3f4d9c7a71ab				n/a	
 evidence/diskstmtspeed_probe.out	f6c8f84227f1	evidence/diskstmtspeed_probe.py			stated	file
 evidence/diskstmtspeed_probe.py	f6c8f84227f1				n/a	
