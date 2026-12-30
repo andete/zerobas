@@ -1,45 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; fat.asm -- main page 1 code: ex_for (the FOR statement) and cont_record (the CONT
-; resume point).
+; fat.asm -- FOR (ex_for) and the place where CONT goes on (cont_record).
 ;
-; The FAT12 engine is no longer assembled here: its bodies are the shared files
-; basic/fat-prim-body.inc, fat-delete-body.inc and fatio-body.inc, which
-; disk/kernel-hooks.asm includes. The
-; text below is that engine's provenance.
-; ===========================================================================
-; The engine drives the standard $4010 DSKIO sector interface of whatever disk ROM
-; occupies the slot, and owns the FAT12 / directory logic itself.
-;
-; Ported from disk/disk.asm (this project's own clean-room FAT12 code, so the port
-; carries its provenance forward). The one substantive change is the
-; physical-sector primitive: there it tail-called the local DSKIO; the port
-; CALSLTs the in-slot disk ROM's DSKIO at $4010 (slot id from the INIT scan's
-; DISKSLOT capture). The primitive/sector layer now lives in
-; basic/fat-prim-body.inc. Everything above the sector primitive -- BPB parse,
-; cluster-chain walk, 8.3 directory search, FAT12 nibble pack/unpack,
-; free-cluster allocation, multi-FAT sync, directory create/update -- is the same
-; algorithm as disk.asm.
-;
-; CLEAN-ROOM: every constant/address/algorithm traces to an allowed source (same
-; provenance as disk/disk.asm):
-;   * DSKIO register convention + $4010 offset -- MSX2 Technical Handbook, disk-ROM
-;     interface (§5); cross-checked by black-box openMSX observation of the real
-;     National CF-3300 (docs/archive/disk/expansion-protocol.md §3). CY = direction
-;     (clear = read, set = write).
-;   * CALSLT ($001C) inter-slot call + slot-id byte format -- MSX2 TH / MSX Assembly
-;     Page BIOS call list; CALSLT passes the caller's AF (hence the direction CY)
-;     through to the target and returns the target's AF (hence the error CY), as
-;     C-BIOS's clprim restores AF around `jp (ix)` (allowed C-BIOS source,
-;     observed not transcribed). State is kept in RAM across the call because
-;     CALSLT clobbers AF/BC/DE/HL/IX/IY.
-;   * BPB / FAT / directory layout -- Microsoft FAT filesystem specification; ECMA-107
-;     geometry. Assumes 512-byte sectors (validated at mount).
-;   * On-disk BSAVE ($FE) / tokenised-BASIC ($FF) markers -- MSX-BASIC file formats
-;     (public MSX-BASIC file-format reference), already in sysvars.inc.
-; No reference BIOS / disk-ROM / MSX-BASIC / MSX-DOS disassembly was read.
-; See basic/PROVENANCE.md §disk DSKIO host engine.
+; CLEAN-ROOM: written from the documented behaviour of MSX BASIC and from black-box
+; runs of the original machines (basic/PROVENANCE.md); no ROM was disassembled.
 
 ; --- ex_for: FOR <variable>=<start> TO <limit> [STEP <step>] ---------------------
 ; The variable is made before the start is worked out, as LET does. Start, limit and step become the variable's own type here,

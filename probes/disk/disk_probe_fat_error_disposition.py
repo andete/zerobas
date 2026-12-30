@@ -64,11 +64,12 @@ measured).  2 dominates 1: a run that is part measurement and part noise must sa
 so before anything in it is read.
 """
 from __future__ import annotations
-import argparse, os, shutil, struct, sys, tempfile
+import argparse, os, struct, sys, tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "..", "lib"))
 import omsx_repl  # noqa: E402
+import msxrun  # noqa: E402
 import probe_report  # noqa: E402
 
 # zerobas's own lowercase wording for the no-disk / mount / I-O class (the
@@ -234,7 +235,7 @@ CONTROL_WANT = ("HI", "TXT")
 #
 # Every line below was scouted on the machine.  `MERGE"A:PROG.BAS"` (the
 # tokenised fixture) raises `Syntax error` and merges nothing, since MERGE wants
-# an ASCII-saved file, so `merge-alive` does the SAVE",A" round trip.  Design a
+# a text file, so `merge-alive` has one on its disk.  Design a
 # control from what the verb prints, not from what it is assumed to print.
 #
 # The battery is batched (one boot, `NEW`/`CLS` between cases), so page-3 RAM
@@ -246,8 +247,7 @@ CONTROL_WANT = ("HI", "TXT")
 # read-only verbs LOAD, RUN, BLOAD, OPEN change no directory entry, so their
 # evidence is screen-only.
 #
-# Three controls lean on a second verb: `merge-alive` on `SAVE",A"`,
-# `append-alive` on OPEN/OUTPUT + OPEN/INPUT, `kill-alive` on FILES.  If one of
+# Two controls lean on a second verb: `append-alive` on OPEN/OUTPUT + OPEN/INPUT, `kill-alive` on FILES.  If one of
 # those breaks, the control reds for a reason that is not its own verb.  That is
 # acceptable here because the failure is loud: the row prints NOT MEASURED at
 # exit 2, never a silent PASS.
@@ -311,12 +311,11 @@ VERB_CONTROLS = {
         # `MG` proves the file arrived, `ZQ` proves the resident program was not
         # replaced.  Asserting only `MG` would be green on a MERGE that acted like
         # LOAD.
-        lines=["10 REM MG", 'SAVE"A:M.BAS",A', "NEW", "20 REM ZQ",
-               'MERGE"A:M.BAS"', "LIST"],
-        shown='SAVE",A" : NEW : 20 REM ZQ : MERGE : LIST',
+        lines=["20 REM ZQ", 'MERGE"A:M.BAS"', "LIST"],
+        shown='20 REM ZQ : MERGE : LIST',
         want=("MG", "ZQ"),
         absent=(),
-        dir_present=b"M       BAS", dir_absent=None,
+        dir_present=None, dir_absent=None,
         guards="merge-missing",
     ),
     "name-alive": dict(
@@ -441,7 +440,8 @@ def main() -> int:
             return 2
         tmp = tempfile.NamedTemporaryFile(suffix=".dsk", prefix="faterr_",
                                           delete=False).name
-        shutil.copy(SRC_DSK, tmp)
+        with open(tmp, "wb") as f:
+            f.write(msxrun.disk({"M.BAS": "10 REM MG"}, base=SRC_DSK))       # the text program `merge-alive` merges
         dsk = tmp
 
     # The controls run first, in the same batch: same machine, same mounted image,

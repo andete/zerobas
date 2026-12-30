@@ -1,4 +1,4 @@
-- [ ] **D-KWTIMESYMRACE — kwtime can die in 0 s on KeyError 'tokenise' when another unit rewrites .sym**
+- [x] **D-KWTIMESYMRACE — kwtime can die in 0 s on KeyError 'tokenise' when another unit rewrites .sym**
       (Found twice: 2026-10-04 during B-3, 2026-10-05 during B-11; measured.)
       🎚️ TIER 6 — apparatus: the runner's serial retry turns it green both
       times, but a flake that hides behind a retry is one a real red can hide
@@ -17,3 +17,4 @@
       retry turned it green. Not only kwtime's import of it — any unit that
       builds a program at import time can lose this race.
       🤖 **AUTONOMOUS** — apparatus.
+      ✅ **CLOSED 2026-12-30**: nothing writes the `.sym` while the tests run any more: [local_run.py](../../tools/local_run.py) builds the ROMs before it starts the first one, and GitHub builds each job's own.
