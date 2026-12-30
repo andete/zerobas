@@ -366,6 +366,9 @@ rd_blk:
                 call    k47b2_body
                 pop     ix
                 ret
+; rd_blkc -- rd_blk, and an error as rd_chk treats it.
+rd_blkc:
+                call    rd_blk
 ; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
 rd_chk:
                 call    derr
@@ -421,8 +424,7 @@ bld_ofs:
                 add     hl,sp
                 ex      de,hl
                 ld      hl,6
-                call    rd_blk              ; the header's three words onto the stack: file 0's buffer stays as a program has it
-                call    rd_chk
+                call    rd_blkc             ; the header's three words onto the stack: file 0's buffer stays as a program has it
                 ld      bc,(SAVENT)         ; the offset
                 pop     hl
                 add     hl,bc
@@ -437,8 +439,7 @@ bld_ofs:
                 ld      a,c
                 call    bin_len             ; HL = the length, DE = the start
                 jp      nz,bld_vram
-                call    rd_blk
-                call    rd_chk
+                call    rd_blkc
                 jp      bin_end
 
 

@@ -215,17 +215,17 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DDD1-$DDD2` | 2 |   | H:DR D:R | H:DR | H:D | H:D |   | H:D | H:D |  |
 | `$DDD3-$DDD6` | 4 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BR_MAININ |
 | `$DDD7-$DDD8` | 2 |   | H:D | H:D | H:DR D:R B:R | H:DR |   | H:D | H:D |  |
-| `$DDD9-$DE76` | 158 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BR_P0IN, BR_PNIN, BR_CALLF, BR_CALS, BR_P12_JP, BR_WRSLT, BR_RDSLT, BR_TGT, BR_BACK |
+| `$DDD9-$DE76` | 158 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BR_P0IN, BR_PNIN, BR_CALLF, BR_CALS, BR_P12_JP, BR_WRSLT, BR_RDSLT, BR_GO, BR_TGT, BR_B... |
 | `$DE77-$DE77` | 1 |   | H:D | H:D | H:D B:D | H:D B:D |   | H:D | H:D | DISK_HIMEM |
-| `$DE78-$DE8F` | 24 |   | H:D B:D | H:D B:D | H:D B:D | H:D B:D |   | H:D | H:D | BR_BACK_DI, BR_ENASLT |
+| `$DE78-$DE8F` | 24 |   | H:D B:D | H:D B:D | H:D B:D | H:D B:D |   | H:D | H:D |  |
 | `$DE90-$DE90` | 1 |   | H:D B:D | H:D B:D | H:D | H:D |   | H:D | H:D |  |
-| `$DE91-$DEB4` | 36 |   | H:D | H:D | H:D | H:D |   | H:D | H:D |  |
+| `$DE91-$DEB4` | 36 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BR_ENASLT |
 | `$DEB5-$DEB5` | 1 |   | H:D | H:D | H:D B:D | H:D B:D |   | H:D B:D | H:D B:D |  |
 | `$DEB6-$DED9` | 36 |   | H:D B:D | H:D B:D | H:D B:D | H:D B:D |   | H:D B:D | H:D B:D | BC_P12 |
 | `$DEDA-$DEDA` | 1 |   | H:D B:D | H:D B:D | H:D | H:D |   | H:D | H:D |  |
-| `$DEDB-$DF23` | 73 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BC_FIELD, BC_JPIX, BC_TMP |
+| `$DEDB-$DF23` | 73 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BC_FIELD |
 | `$DF24-$DF25` | 2 |   | H:D | H:D | H:D | H:D |   | H:DR | H:D |  |
-| `$DF26-$DF93` | 110 |   | H:D | H:D | H:D | H:D |   |   |   | DOS_RESV_TOP |
+| `$DF26-$DF93` | 110 |   | H:D | H:D | H:D | H:D |   |   |   | BC_JPIX, BC_TMP, DOS_RESV_TOP |
 | `$DF94-$DF94` | 1 |   | H:D | H:D |   |   |   |   |   | FAT_IMG_B |
 | `$DF95-$E293` | 767 |   |   |   |   |   |   |   |   | (in FAT_IMG_B) |
 | `$E294-$E29C` | 9 |   |   |   | H:D | H:D |   |   |   | (in FAT_IMG_B) |
@@ -448,7 +448,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F2F3-$F2F3` | 1 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   |   |   |  |
 | `$F2F4-$F2F6` | 3 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | H:D D:D B:D | B:D | WRBLK_REC |
 | `$F2F7-$F2F8` | 2 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | b:D H:D D:D B:D | b:D H:D B:D |  |
-| `$F2F9-$F2FA` | 2 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | H:D | H:D | BOOT_SV_A8 |
+| `$F2F9-$F2FA` | 2 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | H:D | H:D |  |
 | `$F2FB-$F2FD` | 3 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | b:D H:D D:D B:D | b:D H:D B:D |  |
 | `$F2FE-$F2FF` | 2 |   | I:D H:D D:D B:D | I:D H:D B:D | I:D H:D D:D B:D | I:D H:D B:D |   | b:D H:D D:D B:D | b:D H:D B:D | DIR_FREE |
 | `$F300-$F301` | 2 |   | I:D | I:D | I:D | I:D |   | b:D H:D D:D B:D | b:D H:D B:D |  |

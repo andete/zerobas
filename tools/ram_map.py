@@ -15,7 +15,7 @@ prints the unattributed runs: the bytes no declaration covers.
 Four blindnesses the tool has to avoid, each pinned by a selftest arm:
 
 (1) Reading only `.inc`. `disk/init.asm` declares about 20 page-3 cells with
-`equ` (`BOOT_SV_A8`, the `R30_*`/`CALSLT_*` save set, the `RDBLK_*` cells,
+`equ` (the `R30_*`/`CALSLT_*` save set, the `RDBLK_*` cells,
 `P1_BLIT`, `WA_SEG`, the interrupt stack). Without them those cells read as gaps in the map.
 Arm A4 pins it, with the
 `.inc`-only glob as the negative control.
@@ -1076,12 +1076,12 @@ def selftest(lo, hi) -> int:
             if m:
                 return int(m.group(1), 16)
         return None
-    # (BOOT_SV_A8, declared only in disk/init.asm, carries the arm.)
-    _tramp = _decl("disk/init.asm", "BOOT_SV_A8")
-    ok["A4 `.asm` cells are visible (BOOT_SV_A8, disk/init.asm)"] = \
-        _tramp is not None and d_all.vals.get("BOOT_SV_A8") == _tramp
+    # (P1_BLIT, declared only in disk/init.asm, carries the arm.)
+    _tramp = _decl("disk/init.asm", "P1_BLIT")
+    ok["A4 `.asm` cells are visible (P1_BLIT, disk/init.asm)"] = \
+        _tramp is not None and d_all.vals.get("P1_BLIT") == _tramp
     ok["A4 NEGATIVE: the old `.inc`-only glob could NOT see it"] = \
-        "BOOT_SV_A8" not in d_inc.vals
+        "P1_BLIT" not in d_inc.vals
     ok["A4 and it brought >=10 more page-3 cells with it"] = \
         len(d_all.addrs) - len(d_inc.addrs) >= 10
 

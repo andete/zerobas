@@ -251,9 +251,7 @@ bb_mark:
                 ld      (hl), b
 bb_leave:
                 ld      sp, $F2EC           ; the caller's stack may lie where BASIC comes
-                in      a, ($A8)
-                and     $FC                 ; page 0: the BIOS
-                out     ($A8), a
+                call    br_mainin_tmpl      ; page 0: the BIOS
                 call    cart_basic          ; a cartridge with a BASIC program: the machine starts again and runs it; the mark keeps
                 jp      nz, 0               ; MSX-DOS away
                 ld      l, b
@@ -314,8 +312,7 @@ bv_n:
                 ld      hl,(SAVENT)
                 ld      de,(SAVEND)
                 jp      nz,bv_wr            ; BSAVE
-                call    rd_blk              ; HL = the bytes read
-                call    rd_chk
+                call    rd_blkc              ; HL = the bytes read
                 ld      a,h
                 or      l
                 jp      z,bv_done           ; the file ended
@@ -583,6 +580,10 @@ get_rr:
                 ld      l, (ix+33)
                 ld      h, (ix+34)
                 ret
+; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
+dta_from_dos:
+                ld      hl, (DOS_DTAPTR)
+                jp      dta_next
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---

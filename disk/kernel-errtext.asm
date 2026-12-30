@@ -274,7 +274,6 @@ ms_getp:
 ; a double is cut toward zero by BASIC's address conversion, which takes -32768 to 65535: the number goes in negative,
 ; and as a single, whose digits are not rounded.
 ms_mki:
-                ld      a,(FACTYP)
                 call    num_chk
                 ld      hl,(FAC+2)
                 jr      c,hkmi_store        ; an integer: DAC+2
@@ -661,6 +660,16 @@ dout_slot0:
                 ld      de, CTRL_HIMEM - CTRL_TOP + 62 - 37
 dso_add:
                 add     hl, de
+                ret
+; dos_env_off -- BASIC starts: $F368 / $F36B a RET, the address kept, as the CF-3300 leaves them (their bodies lie in RAM BASIC may
+; take with CLEAR); install_dos_env makes them JPs for MSX-DOS. BASIC also writes over the part of the page-0 routines that calls
+; page 1 and 2 with RAM in page 0: `ld a, (nn)` in place of that jump, so the BIOS makes these calls. clobbers A.
+dos_env_off:
+                ld      a, $C9
+                ld      (WA_JMPTAB), a
+                ld      (WA_JMPTAB + 3), a
+                ld      a, $3A
+                ld      (BR_P12_JP), a
                 ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once

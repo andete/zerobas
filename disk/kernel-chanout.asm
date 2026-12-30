@@ -423,8 +423,7 @@ msn_in:
                 push    hl
                 ex      de,hl
                 ld      hl,1
-                call    rd_blk
-                call    rd_chk
+                call    rd_blkc
                 pop     hl
                 ld      a,(hl)
                 cp      $FE

@@ -311,9 +311,7 @@ own_drv:
                 push    hl
                 ld      hl, DRVTBL_S
                 cp      (hl)
-                jr      c, own_out
-                jp      drv_cnt             ; (disk/kernel-chanrand.asm)
-own_out:
+                jp      nc, drv_cnt         ; (disk/kernel-chanrand.asm)
 wz_out:                                     ; WRZER's zero fill failed
                 pop     hl
                 ret

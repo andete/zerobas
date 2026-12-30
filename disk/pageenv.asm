@@ -277,7 +277,9 @@ hkn_up:
 ; Evidence: probes/disk/p1vec.asm.
 BR_MAININ       equ     INT_H_HIRAM + (br_mainin_tmpl - int_h_hiram_tmpl)
 BR_P0IN         equ     INT_H_HIRAM + (br_p0in_tmpl - int_h_hiram_tmpl)
+BR_P0OUT        equ     INT_H_HIRAM + (br_p0out_tmpl - int_h_hiram_tmpl)
 BR_PNIN         equ     INT_H_HIRAM + (br_pnin_tmpl - int_h_hiram_tmpl)
+BR_GO           equ     INT_H_HIRAM + (br_go_tmpl - int_h_hiram_tmpl)
 BR_BACK         equ     INT_H_HIRAM + (br_back_tmpl - int_h_hiram_tmpl)
 BR_BACK_DI      equ     INT_H_HIRAM + (br_back_di_tmpl - int_h_hiram_tmpl)
 BR_RDSLT        equ     INT_H_HIRAM + (br_rdslt_tmpl - int_h_hiram_tmpl)
@@ -316,9 +318,7 @@ dos_go:
 
 ; page0_ram_in -- the RAM (page 3's slot, RAMAD0) into page 0 with the bridges' own switch (br_p0in_tmpl, disk/runtime.asm),
 ; so the boot code/MSXDOS see RAM where the BIOS ROM was. Caller must DI (while page 0 is RAM the $0038 int vector
-; is not the BIOS). Saves the primary slots for page0_ram_out. Clobbers A..L. (provider-oracle-scope.md §8.2)
-                in      a, ($A8)            ; the primary slot config as it is
-                ld      (BOOT_SV_A8), a
+; is not the BIOS). page0_ram_out goes back. Clobbers A..L. (provider-oracle-scope.md §8.2)
                 ld      a, (RAMAD0)
                 ld      c, a
                 call    br_p0in_tmpl

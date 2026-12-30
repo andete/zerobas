@@ -109,7 +109,6 @@ mfl_item:
                 call    skip_as
                 jr      nz,mfl_syn
                 call    ms_strvar           ; DE = the variable
-                jp      nz,mls_tm           ; not a string
                 pop     bc                  ; C = the width
                 push    hl
                 push    de
@@ -136,7 +135,7 @@ mfl_item:
 mfl_syn:
                 jp      hkd_syn             ; Syntax error
 ; ms_strvar -- PTRGET from the name's first letter (blanks skipped): DE = the variable. ms_strfrm -- FRMEVL.
-; Both: A = FACTYP, Z = a string. HL past the text read.
+; Both: anything but a string is Type mismatch. HL past the text read.
 ms_strvar:
                 call    skip_sp
                 ld      ix,$5EA4            ; PTRGET
@@ -147,7 +146,8 @@ ms_strfrm:
 ms_strchk:
                 ld      a,(FACTYP)
                 cp      3
-                ret
+                ret     z
+                jr      mls_tm
 
 ; ms_lset / ms_rset -- H.LSET / H.RSET. Contract: disk/docs/hooks/H.LSET.md, H.RSET.md.
 ms_rset:
@@ -159,14 +159,12 @@ ms_lset:
                 or      a
                 push    af                  ; [NZ = RSET]
                 call    ms_strvar           ; DE = the target
-                jr      nz,mls_tm
                 push    de                  ; [the target's descriptor]
                 call    skip_sp
                 cp      $EF                 ; `=`
                 jr      nz,mfl_syn
                 inc     hl
                 call    ms_strfrm
-                jr      nz,mls_tm
                 pop     de                  ; the target's descriptor
                 ex      (sp),hl
                 push    hl                  ; [the text] [NZ = RSET]
@@ -213,8 +211,9 @@ mbl_lp:
                 ld      (de),a
                 inc     de
                 jr      mbl_lp
-; num_chk -- A = a VALTYP: a string is Type mismatch, else CF = an integer.
+; num_chk -- the value's type (VALTYP): a string is Type mismatch, else CF = an integer. A = the type.
 num_chk:
+                ld      a,(FACTYP)
                 cp      3
                 ret     nz
 mls_tm:

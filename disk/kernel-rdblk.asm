@@ -373,7 +373,6 @@ u32_dbl:
 
 ; mk_sng -- DAC as a single. For an integer FRCSNG goes on in page 1, where this ROM is, so that one goes there itself.
 mk_sng:
-                ld      a,(FACTYP)
                 call    num_chk
                 jp      nc,$2FB2            ; FRCSNG
                 ld      hl,(FAC+2)

@@ -157,9 +157,9 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $55FF | `k_55FF` | BDOS $2E VERIFY: exercised | disk/kernel-date.asm `k_55FF` |
 | $5C11 | `k_5C11` | no BDOS function named | disk/kernel-chanrand.asm `k_5C11` |
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
-| $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `get_rr` |
+| $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `dta_from_dos` |
 | $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `fcb_drv` |
-| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `dso_add` |
+| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `dos_env_off` |
 | $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `fmt_t_abort` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
@@ -353,7 +353,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | `CIRCLE` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 4 T5 1.3× arc T6✓ | knife ✓ · 5/5 forms |
 | `CLEAR` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 2 T5 1.7× himem T6✓ | knife ✓ · 3/3 forms |
 | `CLOAD` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 3 T5 ~ T6— | knife ✓ · 2/2 forms |
-| `CLOSE` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 8 T5 ~ T6✓ | knife ✓ · 2/2 forms |
+| `CLOSE` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 8 T5 ~ T6✓ | knife ✓ · 2/2 forms · 1 open, worst TIER 3 (T-F96A14) |
 | `CLS` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3∅ T4✓ 1 T5 0.7× no-argument T6— | knife ✓ · 1/1 forms |
 | `CMD` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 1 T5 ~ T6✓ | knife ✓ · 1/1 forms |
 | `COLOR` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 9 T5 2.1× background T6✓ | knife ✓ · 3/3 forms · 1 open, worst TIER 6 (T-48A222) |
@@ -463,7 +463,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | `RND` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 2 T5 2.1× reseeded-draw T6✓ | knife ✓ · 1/1 forms |
 | `RSET` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 1 T5 1× right-justify T6✓ | knife ✓ · 1/1 forms |
 | `RUN` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 3 T5 1.2× line T6— | knife ✓ · 3/3 forms |
-| `SAVE` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 2 T5 0.5× tokenised T6— | knife ✓ · 2/2 forms |
+| `SAVE` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 2 T5 0.5× tokenised T6— | knife ✓ · 2/2 forms · 1 open, worst TIER 3 (T-F96A14) |
 | `SCREEN` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 10 T5 0.33× sprite-size T6✓ | knife ✓ · 3/3 forms |
 | `SET` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 8 T5 ~ T6✓ | knife ✓ · 1/1 forms |
 | `SGN` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 1 T5 0.63× sign T6✓ | knife ✓ · 1/1 forms |
@@ -535,7 +535,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 1 | 🤖 | the words' pages are part of the product. | T-DFB7D1 |
 | — | TIER 2 | 🔭 | the gate system is rigorous but holds the work back (a scoped gate ~40 min, FULL | T-1D295B |
 | — | TIER 2 | 🔭 | no misbehaviour measured, but the cell is the host's, not ours. | T-B33352 |
-| — | TIER 3 | 🤖 | a few real machines (BIOS in 0-0, RAM in 0-2) with this disk ROM in a cartridge; Disk BASIC works there, and no C-BIOS machine is laid out so. | T-229F4D |
+| `CLOSE`, `SAVE` | TIER 3 | 🤖 | a few real machines (BIOS in 0-0, RAM in 0-2) with this disk ROM in a cartridge: `SAVE` and `CLOSE` hang the machine; reading works, and so does all of MSX-DOS. | T-F96A14 |
 | — | TIER 3 | 🔭 | a simplification on zerobas-dos's side; it would also put the handler on CI's path. | T-952EBB |
 | — | TIER 4 | 🤖 | an investigation for later (Joost 2026-12-29). | T-93BBE9 |
 | — | TIER 4 | 🔭 | a 360 KB image formatted as 720 KB (choice 2 or 4); no real drive measured. | T-BA451D |

@@ -154,7 +154,6 @@ ldir_11:
 ;   raises 13 (a string), 6 out of the domain. Clobbers A, BC, the alternate set and ARG; IX kept.
 ; Evidence: probes/basic/answers/record_fraction.out.
 rnd_parse:
-                ld      a, (FACTYP)
                 call    num_chk             ; a string: Type mismatch; CF = an integer
                 jr      nc, rnp_flt
                 ld      hl, (FAC+2)

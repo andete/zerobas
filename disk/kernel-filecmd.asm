@@ -274,10 +274,8 @@ hkf_run:
                 ; (its drive byte is not read under BASIC); the DTA it fills (33 B) is FND_FCB, as there, and
                 ; the DTA pointer is put back after.
                 call    dc_ok               ; a failed read leaves its code; the end of the root none
-                ld      hl,(DOS_DTAPTR)
-                push    hl                  ; [DTA]
-                ld      hl,FND_FCB
-                ld      (DOS_DTAPTR),hl     ; where the found entry lands
+                call    dta_push                   ; [DTA]
+                                            ; where the found entry lands
                 ld      de,DISK_FCB_NAME-1
                 call    sfirst_body
                 or      a

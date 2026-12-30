@@ -125,7 +125,6 @@ CHPUT           equ     $00A2   ; MSX BIOS: emit the character in A (MSX2 TH)
 BOOT_LOAD       equ     $C000   ; standard boot-sector load address (MSX2 TH ch.3)
 BOOT_ENTRY      equ     $C01E   ; custom-boot-program entry (BOOT_LOAD + $1E)
 ; page-0 RAM-swap scratch (transient, used only during INIT's boot bridge).
-BOOT_SV_A8      equ     $F2F9   ; saved $A8 primary-slot config (1 B)
 
 ; BDOS $27 (Random Block Read) scratch, transient within one RDBLK call, in free page-3 RAM. Only the
 ; DOS-boot path (on a real-BIOS host) calls $27, so this never collides with the zerobas-BASIC host

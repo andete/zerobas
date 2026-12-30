@@ -303,7 +303,7 @@ dskio_route:
                 ccf
                 ret     nc                  ; pages 2-3
                 call    gate
-                jr      nz, drt_g           ; behind another disk ROM XFER is not ours
+                jp      nz, drt_g           ; (disk/driver.asm) behind another disk ROM XFER is not ours
                 ld      a, l
                 add     a, $FF              ; Cy: L <> 0
                 ld      a, h
@@ -313,11 +313,6 @@ dskio_route:
                 call    c, dtag_clr         ; the bounce overwrites FAT_MBUF
                 ret     c
                 ld      iy, FDC_STATUS + $4000
-                ret
-drt_g:
-                ld      a, h
-                cp      $3E
-                ccf                         ; NC: wholly in page 0. Cy: (SECBUF) = FAT_MBUF, the first disk ROM's own buffer
                 ret
 ; bdos_seqwrite_body: bdos_seqwrite (tier2-m26-spec.md); disk/fat.asm's bdos_seqwrite is a 3-byte `jp` thunk
 ; to here, so the body stays clear of the canonical $30 WRABS dispatch address $4720. No external code jumps
@@ -474,16 +469,6 @@ wrrnd_ext:
                 ld      h, 0
                 ld      l, a
                 jp      rrnd_finish
-; swr_gap -- SEQWRITE at record HL, past the file's end: the file grows up to it, as for WRRND, and the sectors between keep the
-; disk's bytes. Five original machines do the same (evidence/seqpos_probe.out). +33..35 are not SEQWRITE's: kept.
-swr_gap:
-                ld      a, (ix+35)
-                push    af
-                ld      (ix+35), 0
-                call    wr1_at
-                pop     de
-                ld      (ix+35), d
-                ret
 ; wr1_at -- one record of 128 bytes at record HL by wrblk_body, which takes its record from +33..34 and its size from +14..15, 0 for
 ; 128: all four are put back. Out: A = WRBLK's answer, Z: 0. IX = the FCB copy.
 wr1_at:

@@ -28,13 +28,11 @@ boot_callc:
 boot_back:
                 ld      hl, 0
                 ld      (BASENT_REQ), hl
-; page0_ram_out -- the BIOS back in page 0. Only the primary slot: page 0's subslot stays the RAM's, as on the references
-; after a disk's boot code. A program that puts the RAM's primary slot in page 0 by itself finds the RAM there.
+; page0_ram_out -- the BIOS back in page 0. Where the RAM has a primary slot of its own, page 0's subslot there stays the RAM's, as on
+; the references after a disk's boot code: a program that puts that slot in page 0 by itself finds the RAM. Clobbers A..L.
 ; Evidence: evidence/subslot_ref.out.
 page0_ram_out:
-                ld      a, (BOOT_SV_A8)
-                out     ($A8), a
-                ret
+                jp      br_mainin_tmpl
 
 ; --- random record multiply for hk_dget (own code) ---
 
@@ -209,9 +207,7 @@ fdx_del:
                 ret
 dxw_bad:
                 pop     af
-                ld      a, 2
-                scf
-                ret
+                jp      fsr_no
                 ds      $5597 - $, $00
 ; $5597, MS-BASIC's test of a value's type, which RST $28 gets to: A and the flags by VALTYP, an integer S, a string Z, a single
 ; P odd, a double NC. The math pack in page 0 calls it, on an MSX1 BASIC too while a disk ROM is in page 1, so it is here as well.
@@ -384,10 +380,8 @@ rnp_big:
 ; FND_FCB (SFIRST's DTA), the destination's in COPY_DFCB. On the stack: 0 until a match, then 1; above it the
 ; caller's DTA.
 hkc_body:
-                ld      hl,(DOS_DTAPTR)
-                push    hl                  ; [DTA]
-                ld      hl,FND_FCB
-                ld      (DOS_DTAPTR),hl     ; SFIRST / SNEXT fill the source's FCB
+                call    dta_push                   ; [DTA]
+                                            ; SFIRST / SNEXT fill the source's FCB
                 call    dc_ok               ; a failed read leaves its code; the end of the root none
                 push    af                  ; [nothing matched yet][DTA]
                 ld      de,DISK_FCB_NAME-1  ; the source as an FCB: drive, name
@@ -484,8 +478,7 @@ hkc_last:
                 call    bdos_close          ; the entry, then the FAT
                 or      a
                 jr      nz,hkc_fail
-                ld      hl,FND_FCB
-                ld      (DOS_DTAPTR),hl     ; (RDBLK and WRBLK moved it to the buffer)
+                call    dta_fnd             ; (RDBLK and WRBLK moved it to the buffer)
                 ld      de,DISK_FCB_NAME-1
                 call    snext_body          ; the walk goes on from its cursor
                 jp      hkc_lp

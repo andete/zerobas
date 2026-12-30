@@ -354,6 +354,16 @@ bde_no:
                 pop     af
                 ret
 fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
+; swr_gap -- SEQWRITE at record HL, past the file's end: the file grows up to it, as for WRRND, and the sectors between keep the
+; disk's bytes. Five original machines do the same (evidence/seqpos_probe.out). +33..35 are not SEQWRITE's: kept.
+swr_gap:
+                ld      a, (ix+35)
+                push    af
+                ld      (ix+35), 0
+                call    wr1_at
+                pop     de
+                ld      (ix+35), d
+                ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

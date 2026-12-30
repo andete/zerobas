@@ -337,15 +337,14 @@ dirio_chget:
                 call    $009F               ; CHGET: A := char (no echo, DIRIO contract)
 ; the shared exit of the console bodies: page the BIOS back out, keep A.
 dirioin_done:
-; page 0 back from bios_in's frame, the caller's HL under it (the RAM slot's own secondary is never
-; touched, so its page-0 subslot is intact). AF, BC, DE kept.
+; page 0 back from bios_in's frame, the caller's HL under it. AF, BC, DE kept.
 ; Evidence: evidence/hole477_probe.py.
                 pop     hl                  ; H = the caller's $A8
-                ld      l, a
+                push    af
                 ld      a, h
-                out     ($A8), a
+                call    br_p0out_tmpl
+                pop     af
                 ei
-                ld      a, l
                 pop     hl
                 ret
 fmt_t_drive:    db      "Drive name? (",0

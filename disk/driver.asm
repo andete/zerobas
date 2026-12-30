@@ -273,6 +273,12 @@ bin_cls:
                 xor     a
                 ld      ix,$6B24
                 jp      hkd_calbas
+; drt_g -- dskio_route behind another disk ROM: HL = the address.
+drt_g:
+                ld      a, h
+                cp      $3E
+                ccf                         ; NC: wholly in page 0. Cy: (SECBUF) = FAT_MBUF, the first disk ROM's own buffer
+                ret
                 ds      $436C - $, $00      ; pad up to the pinned canonical entry
 k_436C:
                                             ; $436C: BDOS $13 FDEL canonical entry
@@ -757,6 +763,7 @@ fdc_seekrdy:
                 ld      a, (FDC_STATUS)
                 and     ST_NOTRDY
                 ret     z
+fsr_no:
                 ld      a, 2
                 scf
                 ret

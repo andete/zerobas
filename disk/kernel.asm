@@ -713,7 +713,7 @@ cch_key:
                 ret     nz
                 jr      cch_look            ; it was the key after a Ctrl-S
 cch_gone:
-                ld      (HOLD_F), a         ; A = 0
+                ld      (HOLD_F), a         ; A = 0 ($FF from const_take)
                 ret
 ; hl_cur_isdata / hl_isdata: NC iff HL (FAT_CURCLUS) can be read, 1 .. $0FF7: one unsigned add for both bounds.
 ; Cluster 1 is the two sectors in front of the first real one, the end of the directory: the CF-3300, the NMS 8250

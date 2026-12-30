@@ -293,20 +293,14 @@ ed_jumps:
                 db      cc_break - ed_del, ed_lf_go - ed_del
                 db      con_sw - ed_del, con_sw - ed_del
                 db      ed_drop - ed_del
-; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
-dta_from_dos:
+; dta_push -- the DTA's address pushed, then dta_fnd: the DTA := FND_FCB. Clobbers HL.
+dta_push:
                 ld      hl, (DOS_DTAPTR)
-                jp      dta_next
-; dos_env_off -- BASIC starts: $F368 / $F36B a RET, the address kept, as the CF-3300 leaves them (their bodies lie in RAM BASIC may
-; take with CLEAR); install_dos_env makes them JPs for MSX-DOS. BASIC also writes over the part of the page-0 routines that calls
-; page 1 and 2 with RAM in page 0: `ld a, (nn)` in place of that jump, so the BIOS makes these calls. clobbers A.
-dos_env_off:
-                ld      a, $C9
-                ld      (WA_JMPTAB), a
-                ld      (WA_JMPTAB + 3), a
-                ld      a, $3A
-                ld      (BR_P12_JP), a
-                ret
+                ex      (sp), hl
+                push    hl
+dta_fnd:
+                ld      hl, FND_FCB
+                jp      dta_set
 ; install_dos_env -- at every DOS entry (lay_page0_env), on every host: page 0 zeroed, the
 ; $0038 handler and the slot bridges to INT_H_HIRAM (one block). Built here and not at
 ; init: INT_H_HIRAM is BASIC's RAM until MSX-DOS starts.
@@ -343,7 +337,7 @@ ih_nested:      push    hl                  ; the caller's SP
                 call    $0038               ; main-ROM KEYINT: ack + H.KEYI + H.TIMI + kb + JIFFY
                 di                          ; close KEYINT's internal EI before un-mapping
                 pop     af                  ; page 0: DOS's RAM again
-                out     ($A8), a
+                call    BR_P0OUT
                 pop     de
                 pop     bc
                 pop     hl
@@ -400,27 +394,9 @@ bpn_x55:        and     $03
                 ret     z                   ; not expanded: done, A = $A8
                 xor     b
                 and     $C0
-                scf
-                jr      nz, bpn_out         ; P is not page 3's primary: its $FFFF is out of reach
-                ld      b, h                ; B = S in every field
-                ld      a, ($FFFF)
-                cpl                         ; reads inverted
-                ld      l, a
-                xor     b
-                and     d
-                xor     l
-; A into the secondary-slot register of page 3's primary slot (C's bits 1-0) and into its mirror SLTTBL[P]: a
-; BIOS that pages its sub ROM (C-BIOS MSX2: 3-0, page 0) restores the subslot from the mirror, so the mirror
-; follows every $FFFF write that outlives the routine. Evidence: evidence/AE_msx2host_boottrace.out.
-                ld      ($FFFF), a          ; the page's subslot := S
-                ld      b, a
-                ld      a, c
-                and     $03
-                add     a, low SLTTBL       ; $FCC5 + P: no carry (Cy = 0)
-                ld      l, a
-                ld      h, high SLTTBL
-                ld      (hl), b             ; SLTTBL[P] follows
-bpn_out:        in      a, ($A8)
+                jr      z, bpn_sub          ; (behind the part that has to work from BASIC)
+                scf                         ; P is not page 3's primary: its $FFFF is out of reach
+                in      a, ($A8)
                 ret
 ; What has to work from BASIC as well lies first, below FCB #0 ($DE90): BASIC's start writes the file blocks over the rest. A program
 ; that puts RAM into page 0 from BASIC can still use RDSLT, WRSLT, and CALSLT and RST $30 to a BIOS entry, as on six reference machines, and the
@@ -478,8 +454,6 @@ br_go_tmpl:
                 di
                 ld      h, 0
                 ld      (BR_TGT), hl
-                pop     hl
-                push    hl
                 push    af
                 in      a, ($A8)
                 ld      h, a                ; H = the caller's $A8, under the frame
@@ -507,20 +481,18 @@ br_back_tmpl:
                 ld      a, i                ; a false 0 is possible, ask again
 brb_iff:        push    af
                 di
-                ld      a, h
-                and     $03
-                ld      l, a                ; L = page 0's primary before the call
                 in      a, ($A8)
+                xor     h
                 and     $FC
-                or      l
-                out     ($A8), a            ; page 0: DOS's RAM again
+                xor     h                   ; page 0's primary from before the call, the other pages as they are
                 ; ENASLT's A is the $A8 it set, and the BIOS set it with page 0 still the BIOS, so the
                 ; caller would get $FC where the CF-3300 returns the final value ($FF with every page
                 ; RAM; a disk's boot code reads it). The bridged entry is BR_TGT; RDSLT's and CALSLT's
                 ; A are left alone. RDSLT and WRSLT likewise: their D is the $A8 at entry (and WRSLT's A
                 ; too) -- the CF-3300 hands back the caller's, the bridge's BIOS call saw $FC.
                 ; Evidence: evidence/sdsboot_ena_zb3.out.
-                ld      l, a                ; L = the $A8 just written
+                ld      l, a                ; L = the $A8 now written
+                call    BR_P0OUT            ; page 0: DOS's RAM again
                 ld      a, (BR_TGT)
                 cp      $18
                 jr      nc, brb_a
@@ -539,7 +511,36 @@ br_back_di_tmpl:
                 pop     af
                 pop     hl
                 ret
+; br_p0out -- page 0 back as it was: A = the caller's $A8, whose page 0 is RAM (this code is entered through page 0's own vectors),
+; or the BIOS under BASIC (dirioin_done). In slot 0 the RAM shares its primary slot with the BIOS: the subslot too, then.
+; Caller DI; clobbers A, F.
+br_p0out_tmpl:
+                out     ($A8), a
+                and     $03
+                jr      z, bpo_sub
+                ret
 br_low_end:
+bpn_sub:
+                ld      b, h                ; B = S in every field
+                ld      a, ($FFFF)
+                cpl                         ; reads inverted
+                ld      l, a
+                xor     b
+                and     d
+                xor     l
+; A into the secondary-slot register of page 3's primary slot (C's bits 1-0) and into its mirror SLTTBL[P]: a
+; BIOS that pages its sub ROM (C-BIOS MSX2: 3-0, page 0) restores the subslot from the mirror, so the mirror
+; follows every $FFFF write that outlives the routine. Evidence: evidence/AE_msx2host_boottrace.out.
+                ld      ($FFFF), a          ; the page's subslot := S
+                ld      b, a
+                ld      a, c
+                and     $03
+                add     a, low SLTTBL       ; $FCC5 + P: no carry (Cy = 0)
+                ld      l, a
+                ld      h, high SLTTBL
+                ld      (hl), b             ; SLTTBL[P] follows
+                in      a, ($A8)
+                ret
 br_enaslt_tmpl:
                 push    bc
                 push    de
@@ -563,12 +564,24 @@ bre_bios:       ld      a, c
                 pop     bc
                 push    hl
                 ld      l, $24              ; the BIOS's ENASLT: a subslot this code cannot reach
-                jr      br_go_tmpl
+                jp      BR_GO
 bre_p0:         call    BR_P0IN
 bre_out:        pop     hl
                 pop     de
                 pop     bc
                 ret
+bpo_sub:
+                push    bc
+                push    de
+                push    hl
+                ld      a, (WA_JMPTAB)      ; $C3 when MSX-DOS runs, or a boot sector's program; $C9 under BASIC
+                sub     $C3
+                ld      hl, (RAMAD0)
+                ld      c, l
+                or      l                   ; MSX-DOS runs and its RAM is in slot 0: bits 1-0 clear
+                and     $03
+                call    z, BR_P0IN
+                jr      bre_out
 bcs_p12:                                    ; CALSLT to page 1 or 2 (AF on the stack)
                 ld      a, ixh
                 and     $C0
@@ -825,8 +838,7 @@ const_take:
                 call    $009F
                 ld      (HOLD_K), a
                 ld      a, $FF
-                ld      (HOLD_F), a
-                ret
+                jp      cch_gone
 
 
 

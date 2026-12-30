@@ -3420,6 +3420,11 @@ textload-acceptance: machines
 subslot-acceptance: machines
 	python3 -u evidence/subslot_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK@2 zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 
+# --- sharedslot-acceptance: MSX-DOS and Disk BASIC where the BIOS and the RAM are in one expanded slot ---
+.PHONY: sharedslot-acceptance
+sharedslot-acceptance: machines $(ZEROBAS_DOS_DSK)
+	python3 -u probes/disk/sharedslot_probe.py
+
 # --- ctrltop-acceptance: CTRL held at the start, kept from MSX-DOS to BASIC and back; MSX-DOS's memory under the reserved top --
 .PHONY: ctrltop-acceptance
 ctrltop-acceptance: machines $(ZEROBAS_DOS_DSK)
