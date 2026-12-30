@@ -74,7 +74,10 @@ that two-program tape.
 
 ## Differences from the reference
 
-None known.
+On an MSX1 the end of the program is set wrong after a `CLOAD`: four bytes behind the first zero of the zeros that end it. Most programs only
+lose a byte of free memory by that. When the last line ends in a number that holds zeros, such as `10 A=1#`, the end is inside that line, and
+the first variable damages it. MSX2 machines set it right, and so does zerobas on every machine
+([evidence](../../evidence/tapeload_probe.out), its last case).
 
 ## On a turbo R
 

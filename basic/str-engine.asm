@@ -803,7 +803,7 @@ exc_tape:
                 cp      8
                 jp      z,cas_get           ; the next byte
                 cp      6
-                jp      z,ext_write
+                jp      z,cas_wbyte_c
                 cp      14
                 jp      z,ext_eof2
                 cp      2

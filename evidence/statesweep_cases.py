@@ -28,6 +28,9 @@ EXCEPT = {
     ("1", "CLEAR200,&HD000", "FRETOP"): "the MSX1 machines give one byte too many here, the MSX2 machines and ours do not",
     ("1n", "CLEAR200,&HD000", "FRETOP"): "the same",
     **{(g, 'LOAD"Q"', "NLONLY"): "the tape is still being searched: ours marks the load at once, the originals when the file is found" for g in ("1n", "2n", "2pn")},
+    ("", "RETURN{+1}", "TEMP"): "the same",
+    **{("1n", x, c): "the MSX1 machines count the end from the first of the ten zeros, which can be inside the last line; the MSX2 machines and ours do not"
+       for x, c in (('CLOAD"A"', "VARTAB"), ('CLOAD"A"', "ARYTAB"), ('CLOAD"A"', "STREND"), ('CSAVE"A",2', "SAVEND"))},
     ("", "J=PAD(0)", "RUNFLG"): "working memory of the BIOS's GTPAD",
     ("", "PAINT(100,90),15", "RUNFLG"): "working memory of the BIOS's SCANR",
 }
@@ -67,10 +70,14 @@ GROUPS = {
     "disk": (["MAXFILES=3"], [
         "OPEN\"A.TXT\"FOROUTPUTAS#1", "PRINT#1,\"AB\";5", "PRINT#1,USING\"##\";5", "CLOSE#1", "OPEN\"S1.TXT\"FORINPUTAS#1", "INPUT#1,A$,B", "LINEINPUT#1,C$", "J=EOF(1)",
         "J=LOC(1)", "J=LOF(1)", "CLOSE", "OPEN\"S1.TXT\"FORINPUTAS#2", "A$=INPUT$(3,#2)", "CLOSE", "OPEN\"A.TXT\"FORAPPENDAS#1", "PRINT#1,\"Z\"", "CLOSE", "OPEN\"R.DAT\"AS#1LEN=32",
-        "FIELD#1,8ASF$,8ASG$", "LSETF$=\"AB\"", "RSETG$=\"CD\"", "PUT#1,3", "GET#1,2", "CLOSE#1", "FILES", "FILES\"*.TXT\"", "NAME\"A.TXT\"AS\"B.TXT\"", "COPY\"B.TXT\"TO\"C.TXT\"",
-        "KILL\"C.TXT\"", "BSAVE\"B.BIN\",&HC100,&HC120,&HC108", "BLOAD\"B.BIN\"", "J=DSKF(0)", "J$=DSKI$(0,0)", "J$=MKI$(5)", "J=CVI(J$)", "J=CVS(MKS$(1))",
+        "FIELD#1,8ASF$,8ASG$", "J=FPOS(1)", "LSETF$=\"AB\"", "RSETG$=\"CD\"", "PUT#1,3", "GET#1,2", "CLOSE#1", "FILES", "FILES\"*.TXT\"", "NAME\"A.TXT\"AS\"B.TXT\"", "COPY\"B.TXT\"TO\"C.TXT\"",
+        "KILL\"C.TXT\"", "BSAVE\"B.BIN\",&HC100,&HC120,&HC108", "BLOAD\"B.BIN\"", "J=DSKF(0)", "J$=DSKI$(0,0)", "J$=DSKI$(0,700)", "DSKO$0,700", "J$=MKI$(5)", "J=CVI(J$)", "J=CVS(MKS$(1))",
         "J=CVD(MKD$(1))", "OPEN\"NO\"FORINPUTAS#1", "KILL\"NO\"", "OPEN\"CRT:\"FOROUTPUTAS#1", "PRINT#1,\"C\"", "CLOSE", "OPEN\"GRP:\"FOROUTPUTAS#1", "PRINT#1,\"C\"", "CLOSE",
         "CALLFORMATX", "MERGE\"NO\"", "MAXFILES=1"]),
+    # {+N}: the line N further on. A subroutine and an error's handler come behind the line that goes on, so each is read once.
+    "flow": ([], [
+        "GOSUB{+2}", "GOTO{+2}", "RETURN", "GOSUB{+1}", "RETURN{+1}", "FORI=1TO2:GOSUB{+2}", "NEXT:GOTO{+2}", "RETURN", "ONERRORGOTO{+3}", "ERROR5", "GOTO{+2}", "RESUMENEXT",
+        "ONERRORGOTO{+3}", "IFE=0THENERROR5", "GOTO{+2}", "E=1:RESUME", "ONERRORGOTO{+2}", "ERROR5", "RESUME{+1}", "ONERRORGOTO9000", "RETURN", "IPL", "CMD"]),
     "printer": ([], ["LPRINT\"AB\"", "LPRINTUSING\"##\";5", "LFILES", "KEYLIST", "J=LPOS(0)", "OPEN\"LPT:\"FOROUTPUTAS#1", "PRINT#1,\"X\"", "CLOSE"]),
 }
 # the statements of MSX2 BASIC, for the generations from MSX2 on
@@ -87,8 +94,14 @@ MSX2 = {
 TYPED = {
     "typed": ["10 PRINT1", "20 GOTO30", "30 END", "LIST", "LIST 20", "LIST 10-20", "LLIST", "RENUM", "RENUM 100,10,5", "DELETE 105", "AUTO 200\r\x03", "RUN", "RUN 100", "CONT", "STOP",
               "END", "TRON", "TROFF", "SAVE\"Q\"", "SAVE\"Q\",A", "NEW", "LOAD\"Q\"", "MERGE\"Q\"", "RUN\"Q\"", "GOTO 100", "A=1/0", "FOOBAR", "PRINT 1", "BSAVE\"M\",0,9", "CLEAR 300",
-              "MAXFILES=2", "FILES", "NEW", "A=5"],
+              "MAXFILES=2", "FILES", "NEW", "A=5", "RESUME", "RETURN"],
 }
+# the same with a tape to write on, for the machines started without a drive: (what is typed, what happens to the tape before it, the seconds it takes)
+TAPE = {
+    "tape": [("10 PRINT1", "", 5), ("CSAVE\"A\"", "cassetteplayer new {@D@/w.wav}", 40), ("CLOAD?\"A\"", "cassetteplayer rewind", 40), ("CLOAD\"A\"", "cassetteplayer rewind", 40),
+             ("CSAVE\"A\",2", "cassetteplayer new {@D@/x.wav}", 40), ("CLOAD", "cassetteplayer rewind", 40)],
+}
+TYPED.update({k: [x[0] for x in v] for k, v in TAPE.items()})
 # what comes before each statement, for the ones that end the program or clear it
 for _p, _s in list(GROUPS.values()) + list(MSX2.values()):
     _p += ["ONERRORGOTO9000", "GOTO100"]

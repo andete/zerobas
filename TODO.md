@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (74)
+## Open (73)
 
 ### TIER 1 (5)
 
@@ -89,10 +89,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 - [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
 
-### OTHER (11)
+### OTHER (10)
 
 - [ ] **D-SPACETOOL — One tool that finds bytes to save in every ROM** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
-- [ ] **D-SWEEPWORDS — CSAVE, CLOAD, RESUME, RETURN, DSKO$, FPOS, IPL and CMD have no statement in the RAM comparison** -> [D-SWEEPWORDS](todo/open/D-SWEEPWORDS.md) <!-- item:open/D-SWEEPWORDS -->
 - [ ] **D-COMMENTSTYLE — Comments say what the code does and why: the Python scripts** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
 - [ ] **D-KERNELTOPIC — Regroup the disk kernel files by topic, not by address** -> [D-KERNELTOPIC](todo/open/D-KERNELTOPIC.md) <!-- item:open/D-KERNELTOPIC -->
@@ -109,8 +108,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (510)
+## Done (511)
 
+- [x] **D-SWEEPWORDS — CSAVE, CLOAD, RESUME, RETURN, DSKO$, FPOS, IPL and CMD have no statement in the RAM comparison** -> [D-SWEEPWORDS](todo/done/D-SWEEPWORDS.md) <!-- item:done/D-SWEEPWORDS -->
 - [x] **D-MENUDISKS — disks with a menu: start each game in it, on ours and on an original** -> [D-MENUDISKS](todo/done/D-MENUDISKS.md) <!-- item:done/D-MENUDISKS -->
 - [x] **D-CTRLRESV — after a start with CTRL held, MemMan put itself in BASIC's memory** -> [D-CTRLRESV](todo/done/D-CTRLRESV.md) <!-- item:done/D-CTRLRESV -->
 - [x] **D-DOS2SUBSLOT — in MSX-DOS 2 mode a disk statement takes page 1's subslot from a program that set it** -> [D-DOS2SUBSLOT](todo/done/D-DOS2SUBSLOT.md) <!-- item:done/D-DOS2SUBSLOT -->

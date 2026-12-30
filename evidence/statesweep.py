@@ -10,7 +10,7 @@
     python3 evidence/statesweep.py --check [-g GENERATION]            ours against that file
 
 Each statement is a line of a program on disk. BASIC stores the line number in CURLIN at the start of a line; at that write the work
-area is read. The typed group is typed at the prompt instead, and read when the prompt is back. A difference is shown at the statement where it appears, when the generation's originals agree with each other."""
+area is read. The typed and tape groups are typed at the prompt instead, and read when the prompt is back. A difference is shown at the statement where it appears, when the generation's originals agree with each other."""
 import json
 import os
 import re
@@ -23,7 +23,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(R, d) for d in ("probes/lib", "tools", "probes/dos2", "evidence")]
 import cas_encode  # noqa: E402
 from dos2calls import fat12_add, omsx_preflight as op, omsx_repl  # noqa: E402
-from statesweep_cases import EXCEPT, GROUPS, MSX2, SKIP, SKIP_2P, SKIP_N, TYPED  # noqa: E402
+from statesweep_cases import EXCEPT, GROUPS, MSX2, SKIP, SKIP_2P, SKIP_N, TAPE, TYPED  # noqa: E402
 
 LO, HI = 0xF39A, 0xFD98
 GEN = {"1": (["National_CF-3300", "Philips_VG_8020+Sony_HBD-F1"], "zerobas_MSX1_EU_DISK"),
@@ -50,12 +50,15 @@ proc on_line {} {
   if {$l == 9999} { puts $::o "END"; close $::o; exit }
 }
 set ::typed {@TYPED@}
+set ::before {@BEFORE@}
+set ::takes {@TAKES@}
 @BOOT@
 proc typed {n} {
   if {$n > 0} { binary scan [debug read_block memory 0xF39A 0x9FF] H* h; puts $::o "L [expr {99 + $n}] 0 $h" }
   if {$n >= [llength $::typed]} { puts $::o "END"; close $::o; exit }
+  eval [lindex $::before $n]
   __key "[lindex $::typed $n]\r"
-  after time 5 [list typed [expr {$n + 1}]]
+  after time [lindex $::takes $n] [list typed [expr {$n + 1}]]
 }
 proc look {} {
   if {[catch {get_screen} s]} { set s "" }
@@ -89,17 +92,18 @@ def run(gen, spec, group):
     prep, steps = ([], TYPED[group]) if group in TYPED else {**GROUPS, **MSX2}[group]
     m, *ext = spec.split("+")
     prog = ["1 REM"] + [f"{2 + i} {x}" for i, x in enumerate(prep)]
-    prog += [f"{100 + i} {x}".replace("{next}", str(101 + i)) for i, x in enumerate(steps)] + ["6999 GOTO9999", "7000 RETURN", "9000 RESUMENEXT", "9999 END"]
+    prog += [re.sub(r"\{\+(\d)\}", lambda m, i=i: str(100 + i + int(m[1])), f"{100 + i} {x}".replace("{next}", str(101 + i))) for i, x in enumerate(steps)] + ["6999 GOTO9999", "7000 RETURN", "9000 RESUMENEXT", "9999 END"]
     with tempfile.TemporaryDirectory(prefix="sws_") as d:
         img = bytearray(open(os.path.join(R, "disk/empty720.dsk"), "rb").read())
         fat12_add(img, "T", "BAS", ("\r\n".join(prog) + "\r\n\x1a").encode())
         fat12_add(img, "S1", "TXT", b"HELLO,12\r\nWORLD\r\n\x1a")
         tape, limit = gen.endswith("n"), 170
+        more = TAPE.get(group) or [(x, "", 5) for x in steps]
         if tape:
             img = cas_encode.build_cas_ascii("T", "\r\n".join(prog) + "\r\n")
             limit += len(img) // 80                 # the tape's own time
         open(d + ("/a.cas" if tape else "/a.dsk"), "wb").write(img)
-        open(d + "/t", "w").write(TCL.replace("@D@", d).replace("@FROM@", "CAS:" if tape else "T.BAS").replace("@LIMIT@", str(limit))
+        open(d + "/t", "w").write(TCL.replace("@BEFORE@", " ".join("{" + x[1] + "}" for x in more)).replace("@TAKES@", " ".join(str(x[2]) for x in more)).replace("@D@", d).replace("@FROM@", "CAS:" if tape else "T.BAS").replace("@LIMIT@", str(limit))
                                   .replace("@BOOT@", "after time 0.5 { keymatrixdown 6 1 }\nafter time 12 { keymatrixup 6 1 }" if tape else "").replace("@KEY@", omsx_repl.key_proc())
                                   .replace("@TYPED@", " ".join('"' + x.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$").replace("[", "\\[")
                                                                .replace("\r", "\\r").replace("\x03", "\\x03") + '"' for x in steps if group in TYPED)))
@@ -114,6 +118,8 @@ def run(gen, spec, group):
     lines = [x.split() for x in out.splitlines() if x.startswith("L ")]
     for i, (_l, frm, to, h) in enumerate(lines):
         if 100 <= int(frm) < 6999 and int(frm) - 100 not in got:
+            if group not in TYPED and steps[int(frm) - 100] in ("RETURN", "RESUMENEXT", "E=1:RESUME") and to != "9000" and i + 1 < len(lines):
+                h = lines[i + 1][3]             # they put the old line number back before they are done
             b = bytes.fromhex(h)
             got[int(frm) - 100] = (b[0xF414 - LO] if to == "9000" else 0, b)
     if os.environ.get("SWEEP_LINES"):
@@ -125,7 +131,7 @@ def run(gen, spec, group):
 
 def groups_of(gen):
     out = {**GROUPS, **({} if gen in ("1", "1n") else MSX2), **{k: ([], v) for k, v in TYPED.items()}}
-    return {k: v for k, v in out.items() if k != "disk"} if gen.endswith("n") else out
+    return {k: v for k, v in out.items() if (k not in TAPE if not gen.endswith("n") else k != "disk")}
 
 
 def skipped(gen):

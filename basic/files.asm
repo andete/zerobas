@@ -685,7 +685,7 @@ list_num:
 ; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
 ex_return:
                 call    H_RETU
-                push    hl
+                ld      (TEMP),hl           ; RETURN's own text, as on the references
                 ld      hl,(SAVSTK)
                 ld      de,FOR_FRAME
 ret_walk:
@@ -699,7 +699,6 @@ ret_found:
                 sub     GOSUB_TOKEN
                 ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
                 jp      nz,raise_error
-                pop     bc                  ; BC = RETURN's own text
                 ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
                 inc     sp
                 pop     hl                  ; the trap's entry, or 0
@@ -710,8 +709,7 @@ ret_found:
                 pop     hl                  ; where to go on
                 ld      (SAVSTK),sp
                 push    hl
-                ld      h,b
-                ld      l,c
+                ld      hl,(TEMP)
                 dec     hl
                 rst     $10                 ; Z iff the statement ends here
                 jp      nz,ex_goto
@@ -719,9 +717,6 @@ ret_found:
                 pop     hl
                 jp      go_stmt
 
-ext_write:                                  ; exc_tape's byte
-                ld      a,c
-                jp      cas_wbyte
                 ds      $6CF3 - $, $00
 basicint_6cf3:
                 jp      lh_back

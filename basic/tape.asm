@@ -57,11 +57,14 @@ cas_s_skip:     db      "Skip :",0
 ; ex_cload -- CLOAD[?] [name]. What stands behind the name is not looked at, and the run is over in any case. The program in
 ; memory goes when the file is found, not before. The file's end is ten zeros in a row; the program's end is then found by its lines.
 ; CLOAD? compares instead: Verify error at the first byte that differs.
-; Evidence: evidence/tapeload_probe.out, evidence/tapecells2_probe.out.
+; Evidence: evidence/tapeload_probe.out, evidence/tapecells2_probe.out, evidence/statesweep_ref.out.
 ex_cload:
                 sub     PRINT_TOKEN         ; the ?
+                sub     1
+                sbc     a,a                 ; $FF with CF for CLOAD?, 0 for CLOAD, as on the references
+                ld      (FRCNEW),a
                 push    af
-                jr      z,cld_verb
+                jr      c,cld_verb
                 dec     hl
 cld_verb:
                 rst     $10
@@ -75,20 +78,19 @@ cld_find:
                 ld      c,BASIC_ID
                 call    cas_find
                 pop     af
-                jr      z,cld_verify
+                jr      c,cld_verify
                 call    new_prog
                 call    tap_read
 cld_store:                                  ; (tests/test_loadbase.py enters here)
+                ld      hl,(STKTOP)
+                ld      de,2-STK_STORE_RESERVE ; the room a typed line has too (basic/linestore.asm)
+                add     hl,de
+                ex      de,hl               ; DE = where the memory ends for it
                 ld      hl,(TXTTAB)
 cld_text:
                 ld      b,10
 cld_byte:
-                push    hl
-                ld      de,STK_STORE_RESERVE-2 ; the room a typed line has too (basic/linestore.asm)
-                add     hl,de
-                ld      de,(STKTOP)
                 rst     $20
-                pop     hl
                 jr      nc,cld_full
                 call    tap_in
                 ld      (hl),a
@@ -126,7 +128,5 @@ cvf_byte:
 cvf_bad:
                 ld      a,20                ; Verify error
 cld_raise:
-                push    af
-                call    TAPIOF
-                pop     af
+                call    TAPIOF              ; it keeps A
                 jp      raise_error
