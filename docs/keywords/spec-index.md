@@ -122,7 +122,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `PRESET` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](PRESET.md) | 2 | — |
 | `LINE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](LINE.md) | 2 | — |
 | `CIRCLE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](CIRCLE.md) | 2 | — |
-| `PAINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](PAINT.md) | 2 | — |
+| `PAINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](PAINT.md) | 3 | — |
 | `DRAW` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](DRAW.md) | 2 | — |
 | `POINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](POINT.md) | 2 | — |
 | `SPRITE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](SPRITE.md) | 2 | — |
@@ -131,14 +131,14 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `VPOKE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [FINAL](VPOKE.md) | 1 | — |
 | `BEEP` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [FINAL](BEEP.md) | 2 | — |
 | `SOUND` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [FINAL](SOUND.md) | 1 | — |
-| `PLAY` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](PLAY.md) | 2 | — |
+| `PLAY` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](PLAY.md) | 1 | — |
 | `INKEY$` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [FINAL](INKEY$.md) | 1 | — |
 | `INPUT` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [FINAL](INPUT.md) | 3 | — |
 | `STICK` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [FINAL](STICK.md) | 1 | — |
 | `STRIG` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [FINAL](STRIG.md) | 2 | — |
 | `PAD` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](PAD.md) | 2 | — |
 | `PDL` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](PDL.md) | 1 | — |
-| `MOTOR` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](MOTOR.md) | 1 | — |
+| `MOTOR` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](MOTOR.md) | 0 | — |
 | `OPEN` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](OPEN.md) | 3 | — |
 | `CLOSE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](CLOSE.md) | 1 | — |
 | `EOF` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [FINAL](EOF.md) | 1 | — |
@@ -165,7 +165,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `FPOS` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [DRAFT 1](FPOS.md) | 1 | — |
 | `IPL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [DRAFT 1](IPL.md) | 1 | — |
 | `CMD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [DRAFT 1](CMD.md) | 1 | — |
-| `SET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [DRAFT 1](SET.md) | 2 | — |
+| `SET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [DRAFT 1](SET.md) | 1 | — |
 | `ATTR$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [DRAFT 1](ATTR$.md) | 1 | — |
 
 Reference: the machine the page's example and cases were measured on (its `<!-- example: -->` line). Harness: how the region's probes read a keyword's behaviour ([spec-plan.md §3](spec-plan.md)).

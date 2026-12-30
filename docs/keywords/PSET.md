@@ -91,7 +91,7 @@ None known.
 
 ## On MSX2 and up
 
-`PSET` also draws in `SCREEN 4` to `8`. `SCREEN 4` works as `SCREEN 2`. In `SCREEN 5` and up every dot has its own colour, so there is no colour
+`PSET` also draws in `SCREEN 4` to `8` and [10 to 12](SCREEN.md#on-msx2-and-up). `SCREEN 4` works as `SCREEN 2`. In `SCREEN 5` and up every dot has its own colour, so there is no colour
 clash, and an operation may follow:
 
 ```

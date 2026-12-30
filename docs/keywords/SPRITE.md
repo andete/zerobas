@@ -171,7 +171,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | **R-SPRITE-SET** SPRITE$(n)=x$ puts x$ in pattern n: 8 bytes, or 32 when SCREEN's size is 2 or 3. A shorter string is filled up with zeros, a longer one is cut. | 19 | ✓ | ✓ |
 | **R-SPRITE-GET** SPRITE$(n) always gives all 8 or 32 bytes, in every screen mode, SCREEN 0 too. | 14 | ✓ | ✓ |
 | **R-SPRITE-BEYOND** With 32 bytes the table holds 64 patterns. n goes on to 255 there: the bytes go to, and come from, the address that follows, and behind &H3FFF at 0 again, where SCREEN 2 has its own shapes. | 6 | ✓ | ✓ |
-| **R-SPRITE-SIZE** The size stays when SCREEN leaves it out, and the shapes too; SCREEN with a size clears them. Both put each plane's y at 209, give plane n pattern n and COLOR's colour, and leave its x. | 12 | ✓ | ✓ |
+| **R-SPRITE-SIZE** The size stays when SCREEN leaves it out, and the shapes too; SCREEN with a size clears them. Both put each plane's y at 209, give plane n pattern n (4n with 32 bytes) and COLOR's colour, and leave its x. | 12 | ✓ | ✓ |
 
 #### 2. The place
 

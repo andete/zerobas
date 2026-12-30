@@ -101,7 +101,7 @@ None known.
 
 ## On MSX2 and up
 
-`LINE` also draws in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up). In `SCREEN 5` and up an operation may
+`LINE` also draws in `SCREEN 4` to `8` and [10 to 12](SCREEN.md#on-msx2-and-up), with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up). In `SCREEN 5` and up an operation may
 follow, behind the place of `B` or `BF`:
 
 ```

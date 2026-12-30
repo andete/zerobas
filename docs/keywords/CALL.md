@@ -34,8 +34,8 @@ _name[(arguments)]
 | [`CALL KLEN`, `KMID`, `KINSTR`, `KTYPE`, `KEXT`, `AKCNV`, `KACNV`, `JIS`, `SJIS`, `KNJ`](../concepts/kanji.md) | strings with Japanese characters | MSX2+, turbo R |
 | [`CALL PAUSE`, `PCMPLAY`, `PCMREC`](../concepts/turbor-statements.md) | waiting, and sampled sound | turbo R |
 
-Not there: `CALL RAMDISK`, `CHDRV`, `CHDIR`, `MKDIR` and `RMDIR`, which belong to Disk BASIC 2
-([Known differences](../known-differences.md)).
+`CALL RAMDISK`, `CHDRV`, `CHDIR`, `MKDIR` and `RMDIR` belong to Disk BASIC 2, which only the turbo R has
+([its pages](../../disk2/docs/disk-basic.md)). Elsewhere they are a `Syntax error`.
 
 ## Details
 
@@ -66,8 +66,10 @@ One, which nobody is likely to meet: a graphic character inside the name leaves 
 
 ## In zerobas
 
-The search through the ROMs is in [basic/format.asm](../../basic/format.asm). A cartridge gives the address of its handler in the header at
-the start of its ROM.
+The search through the ROMs is in [basic/format.asm](../../basic/format.asm). A cartridge gives the address of its handler in the header at the start of its ROM: the word at `$4004` (or `$8004`). BASIC calls it in the ROM's slot with the name at `PROCNM` (`$FD89`), at most 15
+characters, in capitals, with a 0 behind it, and HL = the text behind the name. Blanks behind the name are cut off ([measured](../../evidence/usrcall_probe.out)).
+The handler answers with the carry flag: set, not mine, HL kept;
+clear, done, with HL behind the statement's text.
 
 ## Not measured
 

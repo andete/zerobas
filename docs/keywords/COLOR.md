@@ -19,7 +19,7 @@ out, and a colour that is left out keeps its current value.
 COLOR [<foreground>] [, [<background>] [, <border>]]
 ```
 
-Each argument is a numeric expression. At least one must be present.
+Each argument is a numeric expression. At least one must be present, or a comma: `COLOR` alone is `Missing operand` on an MSX1.
 
 ## Details
 
@@ -33,10 +33,10 @@ Each argument is a numeric expression. At least one must be present.
   rejected `COLOR 7,99` the foreground is still what it was. Only something
   behind the third colour is found after the three have been set.
 - **A comma behind the foreground may stand alone**: `COLOR 7,` is `COLOR 7`, and
-  `COLOR ,` changes nothing.
+  `COLOR ,` changes nothing on an MSX1. From MSX2 on it is `Missing operand`.
 - **The foreground is also the drawing colour.** `COLOR` copies the foreground
-  into `ATRBYT`, the colour the graphics statements use when no colour is
-  given (`COLOR 5` makes it 5; `COLOR ,1` leaves it at the foreground).
+  into `ATRBYT`, the colour of the last graphics statement (`COLOR 5` makes it 5; `COLOR ,1` sets it to the foreground). [`DRAW`](DRAW.md) uses it when no colour is given;
+  `PSET`, `LINE`, `CIRCLE` and `PAINT` take the foreground.
 - **In `SCREEN 0` the border colour does nothing.** The text screen has one
   background, and the background argument sets it: `COLOR 15,4,7` gives white
   on blue, border included. In `SCREEN 1` the first two arguments recolour the whole text at once, and the third is the border around it.
@@ -85,7 +85,7 @@ It takes as much memory as on the original machine.
 
 ## On MSX2 and up
 
-- The colours run from 0 to 15, in `SCREEN 6` to 31 and in `SCREEN 8` to 255.
+- The colours run from 0 to 15, in `SCREEN 6` to 31 and in `SCREEN 8`, 11 and 12 to 255 ([measured](../../probes/basic/answers/yjkdraw.msx2p.bas)).
 - `COLOR` alone and `COLOR=NEW` give the standard palette back; `COLOR=RESTORE` takes the palette from its copy in video memory.
 - `COLOR=(colour,red,green,blue)` sets one palette colour, each part 0 to 7; a part left out stays.
 - `COLOR SPRITE(plane)=colour` gives all 16 lines of a sprite one colour, 0 to 127; `COLOR SPRITE$(plane)=text` gives each line the

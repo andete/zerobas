@@ -83,7 +83,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_copy.out)
 
 ## On MSX2 and up
 
-`COPY` also copies pictures there, in `SCREEN 5` to `8`, between the screen, an array and a disk file:
+`COPY` also copies pictures there, in `SCREEN 5` to `8` and [10 to 12](SCREEN.md#on-msx2-and-up), between the screen, an array and a disk file:
 
 ```
 COPY (x,y)-(x,y)[,page] TO (x,y)[,[page][,operation]]

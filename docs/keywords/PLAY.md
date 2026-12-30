@@ -97,7 +97,7 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
   too, and only then goes on to what was queued after it — even when the next
   `PLAY` names that voice alone. While it waits, `PLAY(n)` for it is 0.
 - **`RUN` leaves it all alone**: the music plays on, and tempo, octave, length and volume stay.
-- **An error in one string** ([measured](../../probes/basic/answers/trap_music_edges.bas)) ends the reading of all three, and nothing starts. The notes read before it stay in the queue: they sound with the next `PLAY` ([measured](../../probes/basic/answers/play_errors.bas)).
+- **An error in one string** ([measured](../../probes/basic/answers/trap_music_edges.bas)) ends the reading of all three, and nothing starts; music that is playing plays on. The notes read before it stay in the queue: they sound with the next `PLAY` ([measured](../../probes/basic/answers/play_errors.bas)).
 - **`BEEP` starts `PLAY` afresh**: the queues are emptied and tempo, octave,
   length, volume and envelope go back to their defaults (T120 O4 L4 V8).
 
@@ -189,7 +189,7 @@ The tests are `make playqueue-acceptance mclread-acceptance playwait-acceptance 
 
 ## Not measured
 
-- How `PLAY` waits when a queue is full, and what stops the music: above.
+
 - How the notes sound.
 
 ## How it was measured

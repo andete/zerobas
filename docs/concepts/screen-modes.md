@@ -37,7 +37,7 @@ and `12`. They are [described below](#the-modes-of-the-msx2-and-up).
 - **`SCREEN 1`** takes `WIDTH 1` to `32` and starts at 29.
 - **Each text mode remembers its width**: `LINL40` (`&HF3AE`) and `LINL32`
   (`&HF3AF`); the width in force is `LINLEN` (`&HF3B0`). A `WIDTH` given in a
-  graphics mode takes 1 to 40 and is kept for `SCREEN 0`.
+  graphics mode counts for the text mode you came from, with its limit: `SCREEN 1:SCREEN 2:WIDTH 33` is `Illegal function call` ([measured](../../probes/basic/answers/drawedges.bas)).
 - **The function-key line** labels F1 to F5 on the bottom row of both text
   modes; while it is on (`KEY ON`, the power-on state) that row is not part of
   the text screen. Its labels follow the width.
@@ -69,7 +69,7 @@ the same statements. A point off the screen is skipped without an error by
 | `PSET`, `PRESET`, `LINE`, `CIRCLE`, `PAINT`, `DRAW` | error 5 | error 5 | draws | draws |
 | `POINT` | no error, no meaning | no error, no meaning | the pixel's colour | the block's colour |
 | `PUT SPRITE`, `SPRITE$(n)=` (reading `SPRITE$` works everywhere) | error 5 | works | works | works |
-| `WIDTH` | 1–40 | 1–32 | 1–40, kept for `SCREEN 0` | 1–40, kept for `SCREEN 0` |
+| `WIDTH` | 1–40 | 1–32 | as in the text mode before it, and kept for that | the same |
 | `VPEEK`, `VPOKE`, `BASE`, `VDP` | every mode | | | |
 
 Drawing statements check the mode *after* their coordinates (`PSET("A",1)` in
@@ -161,8 +161,7 @@ all of them:
 
 The size is the two low bits of VDP register 1 (bit 1: 16 × 16, bit 0: the
 magnify bit) and lasts through later `SCREEN` statements that leave it out.
-Entering `SCREEN 1` or `2` puts every plane at y = 209, which hides it and
-the planes after it. Two sprites touching set the collision flag in `VDP(8)`,
+Every `SCREEN` but `SCREEN 0` puts all planes at y = 209, just below the picture. (A plane at y = 208 hides the planes after it too.) Two sprites touching set the collision flag in `VDP(8)`,
 which `ON SPRITE GOSUB` watches ([`SPRITE`](../keywords/SPRITE.md)).
 
 ### The VDP registers: `VDP(n)`
@@ -235,7 +234,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_screen-mo
 
 None known. Where the original machines differ from each other in style, such as the width at the start, zerobas does as the VG-8020.
 
-Not measured: text colours in `SCREEN 1`.
+
 
 ## In zerobas
 

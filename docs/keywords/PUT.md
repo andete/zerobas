@@ -148,7 +148,7 @@ The tests are `make kwsweep diskbasic-acceptance putdir-acceptance unit-test rec
 ## Not measured
 
 - Files on a tape, on the RAM disk and through a cartridge's own device.
-- What is in the records that a `PUT` past the end skips: whatever the disk had there.
+- `PUT KANJI` without a place, at the right edge of the screen.
 
 ## How it was measured
 

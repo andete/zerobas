@@ -82,7 +82,7 @@ The tests are `make missing-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 
-- A turbo R, which has no `MOTOR`.
+Nothing that is known to be missing.
 
 ## How it was measured
 

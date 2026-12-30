@@ -26,7 +26,7 @@ One argument, 1 to 12.
 - **Odd numbers are port 1, even numbers port 2**: paddles 1, 3, 5, 7, 9, 11
   are the six of port 1, and 2, 4, … 12 the six of port 2.
 - **No paddle reads 255.** With nothing plugged in, every `PDL(1)` to
-  `PDL(12)` is 255, not 0.
+  `PDL(12)` is 255, not 0. On a turbo R it is always 0.
 - **A paddle in its centre position reads 128**.
 - **0 is not a paddle number**: `PDL(0)` is `Illegal function call`.
 - **The argument is truncated toward zero**, then checked: `PDL(12.6)` is

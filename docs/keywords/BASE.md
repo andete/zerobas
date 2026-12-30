@@ -47,7 +47,8 @@ BASE(<n>) = <address>
 - **A wrong number is refused before the address is read**: `BASE(20)="A"` and
   `BASE(20)=` are error 5.
 - **Assigning to a slot of another mode only stores the value.** Assigning
-  to the current mode's slot also reprograms the video chip — and in SCREEN 1 and SCREEN 2 it is programmed from the *next* mode's slots, on the original machines and here. A plain `SCREEN` statement programs the chip with the mode's own addresses, the assigned ones, again. Until then `PRINT` in `SCREEN 0` goes on writing to the old name table.
+  to the current mode's slot also reprograms the video chip — and in SCREEN 1 and SCREEN 2 it is programmed from the *next* mode's slots, on the original machines and here. A plain `SCREEN` statement programs the chip with the mode's own addresses, the assigned ones, again. Until then `PRINT` in `SCREEN 0` goes on writing to the old name table, and `PUT SPRITE` to the old
+  place of the attributes ([measured](../../probes/basic/answers/drawedges.bas)).
 - **Errors:**
 
 | you write | you get |

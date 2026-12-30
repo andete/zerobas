@@ -75,7 +75,7 @@ None known.
 
 ## On MSX2 and up
 
-As [`PSET`](PSET.md#on-msx2-and-up): `SCREEN 4` to `8`, and in `SCREEN 5` and up an operation behind the colour, `PRESET(10,20),,XOR`. The
+As [`PSET`](PSET.md#on-msx2-and-up): `SCREEN 4` to `8` and [10 to 12](SCREEN.md#on-msx2-and-up), and in `SCREEN 5` and up an operation behind the colour, `PRESET(10,20),,XOR`. The
 background colour is still what it takes when none is given.
 
 Measured on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas gives the same answers, to the byte in video memory

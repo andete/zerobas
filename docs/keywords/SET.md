@@ -74,6 +74,7 @@ keeps, and count again after a reset.
 
 - `SET TITLE`, `SET PROMPT` and `SET PASSWORD` share one place, so only the last one counts.
 - A date is checked for a month up to 12 and a day up to 31, not for the length of the month, and 0 passes.
+- **Errors** ([measured](../../probes/basic/answers/setforms.msx2.bas)): a number out of range, a date like `"13/40/90"`, a time like `"25:00:00"` or a page that the mode doesn't have is error 5, and nothing changes. A shorter text (`"1/2"`, `"12:30"`) is error 2, letters are 5, a wrong type is 13. `SET ADJUST` wants both numbers; `SET BEEP 1`, `SET BEEP ,2`, `SET PAGE 0` and `SET PAGE ,0` are fine.
 - Anything else behind `SET` is error 2, `Syntax error`; `SET SCROLL` too on an MSX2.
 - `SET SCROLL` works in every screen mode. The picture moves when all numbers are read, so an error leaves it where it was. A new
   screen mode ends the scroll, and `CLS` and a `WIDTH` that keeps the mode do not
@@ -105,8 +106,7 @@ The tests are `make cartentry-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 
-- The forms of MSX2 and up, [above](#on-msx2-and-up).
-- With an extension that takes the hook: `make cartentry-acceptance` has that.
+- `SET TITLE`, `SET PROMPT` and `SET PASSWORD` with a text that is too long.
 
 ## How it was measured
 

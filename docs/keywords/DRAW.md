@@ -30,7 +30,7 @@ The commands, each a letter followed by an optional number:
 | `B` before a command | move without drawing |
 | `N` before a command | draw, then return to where the pen was |
 | `C n` | colour 0–15 |
-| `S n` | scale, in quarters: `S4` is 1:1, `S8` doubles, `S0` means 4 |
+| `S n` | scale, in quarters: `S4` is 1:1, `S8` doubles, `S0` as at power-on: the count itself |
 | `A n` | rotate later relative moves by 0, 90, 180 or 270 degrees (`n` 0–3) |
 | `X var$;` | run the commands in a string variable, then continue |
 | `=var;` | use a variable as a command's number: `R=L;` |
@@ -45,14 +45,14 @@ The commands, each a letter followed by an optional number:
 - **The pen colour is shared with the other graphics statements.** A `DRAW`
   without `C` draws in the colour the previous graphics statement used, and a
   `C` in a `DRAW` stays in force for the next `DRAW`, also after `CLS` and `SCREEN`. A `LINE` without a
-  colour and `COLOR` set it back to the foreground colour; `PUT SPRITE` leaves it ([measured](../../probes/basic/answers/drawing_order.out)).
+  colour and `COLOR` set it back to the foreground colour; `PUT SPRITE` and a refused colour leave it ([measured](../../probes/basic/answers/drawing_order.out)).
 - **Rotation applies to relative moves only** — the eight letters and a
   signed `M` — never to an absolute `M`.
 - **`C` and `A` look at the low byte of their number only**: `C257` is `C1`, `C-251` is `C5`
   and `A256` is `A0`. `S` takes 0 to 255 and nothing else.
 - **Large counts wrap.** Once an `S` has run, the
-  distance is the count times the scale in 16-bit arithmetic, divided by 4.
-  From power-on, before any `S`, the count is used as it is.
+  distance is the count times the scale in 16-bit arithmetic, divided by 4 as a number with a sign: with `S4`, `BR10000` goes to −6384.
+  From power-on, before any `S`, and after `S0` the count is used as it is ([measured](../../probes/basic/answers/drawedges.bas)).
 - **Off-screen moves are not errors.** Each segment's ends are moved onto the
   screen edge before drawing, exactly as [`LINE`](LINE.md) does; the pen
   position keeps the real, unmoved coordinates.
@@ -127,7 +127,7 @@ In `SCREEN 2` and `4`, 8 dots next to each other share two colours, so the order
 
 ## On MSX2 and up
 
-`DRAW` also draws in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up); in `SCREEN 8` `C` takes 0 to 255.
+`DRAW` also draws in `SCREEN 4` to `8` and [10 to 12](SCREEN.md#on-msx2-and-up), with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up); in `SCREEN 8` `C` takes 0 to 255.
 
 - **It draws with the operation of the statement before it**: after `PSET(1,1),1,XOR`, `DRAW"R10"` is drawn with `XOR`.
 

@@ -49,10 +49,10 @@ Any optional argument can be skipped with an empty comma:
   draws whatever part is visible, and large radii work too.
 - **The colour defaults to the foreground colour** and is checked, 0 to 15;
   each pixel takes the SCREEN 2 colour clash as [`PSET`](PSET.md) does.
-- **After `CIRCLE`, the last point is the centre**, so `STEP` and
+- **After `CIRCLE`, the last point is the centre**, also when the radius or the colour is refused ([measured](../../probes/basic/answers/drawedges.bas)), so `STEP` and
   `LINE -(x,y)` continue from there.
 - **A stray argument after a complete list** (`CIRCLE(50,50),20,5,0.1,6.2,1,`)
-  draws the circle first and *then* raises `Syntax error`, as.
+  draws the circle first and *then* raises `Syntax error`.
 - **SCREEN 3 works too;** in SCREEN 0 or 1 `CIRCLE` is
   `Illegal function call`, checked after the centre and radius.
 
@@ -97,15 +97,18 @@ None known.
 
 It takes as much memory as on the original machine.
 
+The order of the dots shows where two of them share eight pixels. For each x of the rule below they are, counted from the centre to the right and down:
+(y,-x), (-x,-y), (-y,x), (x,y), then (x,-y), (-y,-x), (-x,y), (y,x) ([compared](../../evidence/circgrp1_probe.out)).
+
 ## On MSX2 and up
 
-`CIRCLE` also draws in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up).
+`CIRCLE` also draws in `SCREEN 4` to `8` and [10 to 12](SCREEN.md#on-msx2-and-up), with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up).
 
 - **In `SCREEN 6` and `7` it is flattened to half its height**, because dots are half as wide there. The default comes from the work area:
   `ASPCT2` (`$F40D`) is the height out of 256, and from 256 on `ASPCT1` (`$F40B`) is the width out of 256.
 - **It takes no operation.** The dots replace what is there, whatever the operation of the statement before was. The radius lines of a negative angle
   do use that one: after `PSET(1,1),1,XOR` they are drawn with `XOR`. In `SCREEN 10` and `11` a dot sets the operation back to the plain one.
-- **A radius line is drawn where the arc's end comes up, instead of that dot.** This shows with `XOR`, and in the last point: the centre in `SCREEN 5` and up.
+- **A radius line is drawn where the arc's end comes up, instead of that dot.** This shows with `XOR`, and in the last point, which is the centre then too ([measured](../../probes/basic/answers/setforms.msx2.bas)).
 
 Measured on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas gives the same answers, to the byte in video memory
 ([results](../../evidence/drawstmt2_probe.out), 440 lines for all the

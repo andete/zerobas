@@ -35,7 +35,7 @@ VARPTR(#<channel number>)
   pointer to the characters. `PEEK(VARPTR(S$(0)))` is the string's length.
 - **The address is a snapshot.** Simple variables are stored before arrays,
   so creating a new simple variable moves every array up by the new entry's
-  size (11 bytes for a numeric variable). Take an address, use it, and do not
+  size (5 bytes for an integer variable, 7 for a single, 11 for a double, 6 for a string). Take an address, use it, and do not
   create variables in between. In `A=VARPTR(Z(0))` a new `A` is made before the address is taken, so that one is right; for the same reason `Q=VARPTR(Q)` is no error.
 - **An array element that does not exist yet is created** (the array is
   dimensioned to 10, as on any read); an out-of-range subscript is

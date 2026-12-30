@@ -316,7 +316,7 @@ RULES = [
     ("SET", "1. The shape", "SPRITE$(n)=x$ puts x$ in pattern n: 8 bytes, or 32 when SCREEN's size is 2 or 3. A shorter string is filled up with zeros, a longer one is cut."),
     ("GET", "1. The shape", "SPRITE$(n) always gives all 8 or 32 bytes, in every screen mode, SCREEN 0 too."),
     ("BEYOND", "1. The shape", "With 32 bytes the table holds 64 patterns. n goes on to 255 there: the bytes go to, and come from, the address that follows, and behind &H3FFF at 0 again, where SCREEN 2 has its own shapes."),
-    ("SIZE", "1. The shape", "The size stays when SCREEN leaves it out, and the shapes too; SCREEN with a size clears them. Both put each plane's y at 209, give plane n pattern n and COLOR's colour, and leave its x."),
+    ("SIZE", "1. The shape", "The size stays when SCREEN leaves it out, and the shapes too; SCREEN with a size clears them. Both put each plane's y at 209, give plane n pattern n (4n with 32 bytes) and COLOR's colour, and leave its x."),
     ("PLACE", "2. The place", "PUT SPRITE n,(x,y) puts y and x, modulo 256, in the plane's four bytes. A negative x is stored as x+32, with bit 7 of the colour byte set; another x clears that bit. STEP counts from the last point. The place becomes the last point."),
     ("LEFT", "2. The place", "What is left out stays. A comma with nothing behind it is error 24, after what stands before it is done; one behind the pattern is error 2."),
     ("PATTERN", "2. The place", "The pattern is 0 to 255, or 0 to 63 with 32 bytes: then four times the number is stored."),

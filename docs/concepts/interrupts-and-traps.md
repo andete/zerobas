@@ -119,8 +119,7 @@ with nothing recorded.
 ### Ctrl-STOP and `STOP`
 
 Without a `STOP` trap, Ctrl-STOP ends the program at the next check with
-`Break in <line>`, and [`CONT`](../keywords/CONT.md) carries on with the next
-statement. The [`STOP`](../keywords/STOP.md) statement does the same on
+`Break in <line>`, and [`CONT`](../keywords/CONT.md) carries on with the next statement; after a [`WAIT`](../keywords/WAIT.md) that was broken off it can't. The [`STOP`](../keywords/STOP.md) statement does the same on
 purpose; it also silences the music and, in a graphics mode, returns to the
 text screen first.
 

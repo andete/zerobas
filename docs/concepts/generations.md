@@ -91,7 +91,7 @@ USING`, the colours, 50 or 60 Hz, the first screen, its width and its text.
 
 An MSX2 has BASIC 2.0 or 2.1. The NMS 8250 has 2.1, whose [RAM disk](ram-disk.md)
 uses the memory mapper: it is larger, and refuses small sizes that 2.0 takes. zerobas
-follows 2.0 there. It is the only difference found between the two
+follows 2.0 there. That and a little less room for the stack in 2.1 are the only differences found between the two
 ([`basic20vs21.out`](../../evidence/basic20vs21.out)).
 
 The disk ROM has a version of its own. Disk BASIC 2 comes with MSX-DOS 2, which the

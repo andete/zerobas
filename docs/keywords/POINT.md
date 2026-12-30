@@ -78,7 +78,7 @@ None known.
 
 ## On MSX2 and up
 
-`POINT` also reads in `SCREEN 4` to `8`: 0 to 15 in `SCREEN 5` and `7`, 0 to 3 in `SCREEN 6`, 0 to 255 in `SCREEN 8`, from the active page. Outside the
+`POINT` also reads in `SCREEN 4` to `8` and [10 to 12](SCREEN.md#on-msx2-and-up): 0 to 15 in `SCREEN 5` and `7`, 0 to 3 in `SCREEN 6`, 0 to 255 in `SCREEN 8`, from the active page. Outside the
 screen it is -1: from x = 256 (512 in `SCREEN 6` and `7`) and from y = 212.
 
 Measured on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas gives the same answers, to the byte in video memory

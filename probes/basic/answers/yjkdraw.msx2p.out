@@ -1,0 +1,67 @@
+ 10 POINT of 0: 255: 0
+ 10 POINT of F8.. 15 15 15: 0
+ 10 PSET 5 gives 5C 5: 0
+ 10 PSET 16 gives 4: 5
+ 10 PSET 255 gives 4: 5
+ 10 PSET 256: 5
+ 10 COLOR 9: 0
+ 10 PSET gives 9C: 0
+ 10 COLOR 200: 5
+ 10 PSET then 9C: 0
+ 10 CLS with background 3 38 38: 0
+ 10 background 18: 5
+ 10 CLS 38: 0
+ 10 LINE 6 68: 0
+ 10 BF 4 48: 0
+ 10 PAINT 28 38: 0
+ 10 CIRCLE 68: 0
+ 10 COPY to an array 4 1 3412: 0
+ 10 and back 12 34: 0
+ 10 COPY 12 34: 0
+ 10 DRAW 78: 0
+ 10 XOR 68: 0
+ 11 POINT of 0: 0: 0
+ 11 POINT of F8.. 248 249 251: 0
+ 11 PSET 5 gives 5 5: 0
+ 11 PSET 16 gives 10: 0
+ 11 PSET 255 gives FF: 0
+ 11 PSET 256: 5
+ 11 COLOR 9: 0
+ 11 PSET gives 9: 0
+ 11 COLOR 200: 0
+ 11 PSET then C8: 0
+ 11 CLS with background 3 3 3: 0
+ 11 background 18: 0
+ 11 CLS 12: 0
+ 11 LINE 6 6: 0
+ 11 BF 4 4: 0
+ 11 PAINT 2 12: 0
+ 11 CIRCLE 6: 0
+ 11 COPY to an array 4 1 3412: 0
+ 11 and back 12 34: 0
+ 11 COPY 12 34: 0
+ 11 DRAW 7: 0
+ 11 XOR 6: 0
+ 12 POINT of 0: 0: 0
+ 12 POINT of F8.. 248 249 251: 0
+ 12 PSET 5 gives 5 5: 0
+ 12 PSET 16 gives 10: 0
+ 12 PSET 255 gives FF: 0
+ 12 PSET 256: 5
+ 12 COLOR 9: 0
+ 12 PSET gives 9: 0
+ 12 COLOR 200: 0
+ 12 PSET then C8: 0
+ 12 CLS with background 3 3 3: 0
+ 12 background 18: 0
+ 12 CLS 12: 0
+ 12 LINE 6 6: 0
+ 12 BF 4 4: 0
+ 12 PAINT 2 12: 0
+ 12 CIRCLE 6: 0
+ 12 COPY to an array 4 1 3412: 0
+ 12 and back 12 34: 0
+ 12 COPY 12 34: 0
+ 12 DRAW 7: 0
+ 12 XOR 6: 0
+end

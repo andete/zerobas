@@ -36,7 +36,7 @@ area, where the BIOS and BASIC keep their published variables.
 | the top of BASIC's memory | `HIMEM` `$FC4A` | — | `$F380` without a disk, `$DE77` with one |
 | system work area | `$F380` | — | used by the BIOS and BASIC |
 
-A numeric variable takes 11 bytes, and an array 8 per element plus 8.
+A variable takes 3 bytes and its value: 2 for an integer, 4 for a single, 8 for a double, 3 for a string. An array takes the same per element, plus 8 with one dimension.
 
 At the start, without a disk, two file blocks of 265 bytes lie under `$F380`: file 1, and file 0 for `LOAD` and `SAVE`. Below them are a small table with their
 addresses, 200 bytes of strings (`MEMSIZ` is `$F168`), and the stack (`STKTOP` is `$F0A0`).
@@ -126,7 +126,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_memory-ma
 
 - **`DIM` leaves two bytes more unused**: the longest array that fits leaves 126 bytes of `FRE(0)` on the VG-8020, 128 here
   ([`freemem_probe.out`](../../evidence/freemem_probe.out)). A program line is stored to exactly the VG-8020's edge
-  ([gate](../../probes/basic/basic_probe_dimedge.py)).
+  ([measured](../../probes/basic/basic_probe_dimedge.py)).
 
 ## In zerobas
 

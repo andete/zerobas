@@ -91,7 +91,7 @@ None known. 448 random pictures are the same to the byte in video memory ([measu
 
 ## On MSX2 and up
 
-`PAINT` also fills in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up). `SCREEN 4` works as `SCREEN 2`. In
+`PAINT` also fills in `SCREEN 4` to `8` and [10 to 12](SCREEN.md#on-msx2-and-up), with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up). `SCREEN 4` works as `SCREEN 2`. In
 `SCREEN 5` and up, as in `SCREEN 3`, the border may have another colour than the paint: `PAINT(30,30),7,5` fills up to colour 5. Without it the
 border is the paint's own colour.
 
@@ -139,6 +139,7 @@ The tests are `make screensweep-acceptance graphics-acceptance paintorder-accept
 ## Not measured
 
 - The modes of the MSX2 and up: the section on them above has other sources.
+- What stands on the screen after a fill that ran out of memory.
 - The pocket that can stay unpainted in the last column, and the memory a fill takes: [`paintorder_probe`](../../evidence/paintorder_probe.py) and [`paintmem_probe`](../../evidence/paintmem_probe.py) have those.
 
 ## How it was measured
