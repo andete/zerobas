@@ -26,15 +26,15 @@ RUN <file name>[,R]
 
 ## Details
 
-- **Everything is reset first**: variables and arrays, the `DATA` pointer, an
+- **Everything is reset first**: variables and arrays, the types of `DEFINT` and its kind, the `DATA` pointer, an
   `ON ERROR GOTO`, and the resume point of [`CONT`](CONT.md).
 - **Open files are closed**: a program that left `#1` open finds it closed after the next `RUN`, and `PRINT #1` is `File not OPEN` (error 59). [`END`](END.md) closes them as well; `STOP` does not, and neither does `RUN "name",R`: the next program can go on with the files.
 - **`RUN 20` starts at line 20**, typed or in a program, with or without the
-  space (`RUN20`). A missing line is `Undefined line number` (error 8).
+  space (`RUN20`). A missing line is `Undefined line number` (error 8), after the reset: an `ON ERROR` handler does not get it.
 - **A bare `RUN` inside a program restarts it.** Because the variables are
   cleared, a program that always reaches its `RUN` restarts for ever.
 - **`RUN "name"` replaces the program in memory** and runs the new one;
-  nothing is printed after it ends but the prompt. A file that is not there leaves the old program alone and is `File not found`. `RUN "CAS:name"` loads from tape.
+  nothing is printed after it ends but the prompt. A file that is not there is `File not found`, and program, variables, handler and open files stay as they were ([measured](../../probes/basic/answers/file_channels.bas)). `RUN "CAS:name"` loads from tape.
 - **Only `,R` may follow the name**: `RUN "A",5` is `Syntax error`, from disk and from tape.
 - **The name is an ordinary string expression**: `RUN A$` works, and a
   number (`RUN A+0`) is `Type mismatch` (error 13).

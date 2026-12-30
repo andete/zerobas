@@ -108,6 +108,7 @@ The same statement ([measured](../../evidence/keystmt2_probe.out)):
   the labels are 15 characters on a 16-column pitch.
 - Two texts differ at the start: F6 is `color 15,4,7` on a Japanese machine,
   whose border starts white, and F7 is `load"` on the MSX2+ and the turbo R.
+- `KEY(1),"HELLO"` is error 2: a bracket behind `KEY` belongs to the trap, `KEY(1) ON` ([measured](../../probes/basic/answers/keys_and_ports.bas)).
 - In `SCREEN 2` and up nothing is drawn, but `KEY ON` and `KEY OFF` still
   count: the line appears, or stays away, at the next text screen.
 - `KEY ON` draws the line through the sub-ROM's own entry (`$011D`).
@@ -147,14 +148,14 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-KEY-TEXT** KEY n,text keeps the first 15 characters as the text of function key n, and shows it at once when the line with the keys is on. A CHR$(0) in it is error 5: what stands before it is written over the old text, whose rest stays. | 20 | ✓ | ✓ |
+| **R-KEY-TEXT** KEY n,text keeps the first 15 characters as the text of function key n, and shows it at once when the line with the keys is on. A CHR$(0) in those 15 is error 5: what stands before it is written over the old text, whose rest stays. | 20 | ✓ | ✓ |
 | **R-KEY-NUMBER** n is cut to a whole number and is 1 to 10; other numbers from -32768 to 32767 are error 5, those outside error 6, a string error 13. | 17 | ✓ | ✓ |
 
 #### 2. The line with the keys
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-KEY-LINE** KEY ON shows the texts of keys 1 to 5 in the last row and KEY OFF empties it. Each text gets (WIDTH + 1) \ 5 columns, one of them a blank; codes below 32 and 127 are blanks. The cursor goes up with the rest when it is in that row. In SCREEN 2 the setting counts from the next text screen on. | 25 | ✓ | ✓ |
+| **R-KEY-LINE** KEY ON shows the texts of keys 1 to 5 in the last row and KEY OFF empties it, also when the line is off already. Each text gets (WIDTH + 1) \ 5 columns, one of them a blank; codes below 32 and 127 are blanks. The cursor goes up with the rest when it is in that row. In SCREEN 2 the setting counts from the next text screen on. | 25 | ✓ | ✓ |
 
 #### 3. KEY LIST
 

@@ -91,7 +91,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-CALL-NOBODY** A name that no ROM knows is error 2 (Syntax error), whatever stands behind it, and the statements behind it do not run. | 18 | ✓ | ✓ |
-| **R-CALL-TEXT** The name is stored in capitals, with the blanks as typed, and _ stays _ in LIST. A text between quotes keeps its small letters. In an expression both are error 2 (Syntax error). | 11 | ✓ | ✓ |
+| **R-CALL-TEXT** The name is stored in capitals, with the blanks as typed, and _ stays _ in LIST. It goes on up to a bracket, a colon or the end of the line: in IF 0 THEN CALL ZZQ ELSE PRINT the ELSE is part of it. A text between quotes keeps its small letters. In an expression both are error 2 (Syntax error). | 11 | ✓ | ✓ |
 
 #### 2. Errors
 

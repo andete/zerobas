@@ -47,7 +47,7 @@ the channel number may be left out.
   when the value does not change. So does an accepted [`CLEAR`](CLEAR.md).
 - **A channel already in use** is `File already open` (54); so is the same
   file opened on a second channel, in any mode. BASIC compares the names as they were typed: after `OPEN "T"`,
-  `OPEN "t"` on another channel is accepted, although it is the same file. Blanks make no difference: `"T1 .TXT"` is `"T1.TXT"`.
+  `OPEN "t"` on another channel is accepted, although it is the same file. `"A:T"` is `"T"` when `A:` is the drive in use. Blanks make no difference: `"T1 .TXT"` is `"T1.TXT"`.
 - **An `OPEN` that fails leaves its channel free**, so a program can try `FOR INPUT` and, after `File not found`, use the same number `FOR OUTPUT`.
 
 ### Devices
@@ -64,7 +64,7 @@ the channel number may be left out.
   into the extension (`"TOOLONGNAME.TXT"` is `TOOLONGN.AME`) and the rest is dropped. When that leaves room in the extension, the dot that
   follows is a second one: `"ABCDEFGHI.TXT"` is `Bad file name`. A blank may only end a part:
   `"A .TXT"` is A.TXT, `"A B"` is `Bad file name`. So are control characters, `+ , / : ; = [ ] \`, and a second
-  dot, except right after the first (`"A..B"` is A.B). The same rules hold for `SAVE`, `LOAD`, `KILL`, `NAME`,
+  dot, except right after the first (`"A..B"` is A.B) and behind three characters, where it is dropped (`"A.TXT.BAK"` is A.TXT) ([measured](../../probes/basic/answers/file_channels.bas)). The same rules hold for `SAVE`, `LOAD`, `KILL`, `NAME`,
   `COPY` and `FILES`.
 - **On a machine without a disk ROM** a name with no device is the cassette, and a
   drive name (`"A:X"`) is 56.
@@ -91,7 +91,7 @@ the channel number may be left out.
   a number ends at a blank or a comma, and the blanks behind it with one comma or line end belong to it, so what
   `PRINT #1,5;",";6` wrote is two numbers. `12AB` is 12. A number too large for its variable is `Overflow` (6), and the next `INPUT #` goes on behind it.
 - **A string item** loses its leading blanks and ends at a comma or the end of the line. Between quotes it keeps everything, commas and line ends
-  included; what stands behind the second quote is the next item. An empty line is an empty item: `""` or 0.
+  included; one comma or line end right behind the second quote belongs to it, and anything else there is the next item. An empty line is an empty item: `""` or 0.
 - **A line may have 255 characters.** Of a longer one, or of one with exactly 255, the rest is the next item; for 255 characters that is an empty line.
 - **Text without a line end** before the Ctrl-Z is read as a line. `INPUT$` for more characters than there are is `Input past end`, and uses up what was there.
 - `INPUT #` and `LINE INPUT #` swallow the line feed after the carriage return.

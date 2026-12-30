@@ -341,7 +341,7 @@ CALL = "One argument, in brackets: none, two or no brackets are error 2, and so 
 RULES = {
     "LOCATE": [
         ("PLACE", "1. The place", "LOCATE x,y puts the cursor at column x and row y, both from 0, and one that is left out stays as it is. Past the last column is the last column of the WIDTH; past the "
-         "last row is row 23, or 22 with the function keys shown. POS(0) becomes the column. On a drawing screen nothing happens."),
+         "last row is row 23, or 22 with the function keys shown. POS(0) becomes the column. On a drawing screen nothing happens, but wrong arguments give their error."),
         ("SWITCH", "2. The cursor", "The third argument is kept in CSRSW ($FCA9), as 0 for 0 and as 1 for any other number."),
         ("NUMBER", "3. The numbers", NUMBER.format("Each argument", 255)),
         ("FORM", "4. What is missing or too much", "Nothing behind LOCATE or behind a comma is error 24. Behind one or two arguments anything else is error 2 and the cursor stays; behind the third it is "

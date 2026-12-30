@@ -98,8 +98,8 @@ The keyboard scan in the BIOS decides whether a function key is typed. It looks 
 - **`FNKFLG`** (`&HFBCE`, one byte per key, F1–F10): `KEY(n) ON` sets it to 1,
   `KEY(n) OFF` to 0. `KEY(n) STOP` leaves it as it is.
 - **`TRPTBL`** (`&HFC4C`, three bytes per trap: a status byte and the
-  handler's line). `KEY` 1–10 are entries 0–9. Status 1 is on, 2 stopped, 3 on
-  while its handler runs; bit 2 means "the event happened".
+  handler's line). `KEY` 1–10 are entries 0–9. In the status byte bit 0 means on
+  and bit 1 stopped, also while the handler runs; bit 2 means "the event happened".
 - **`ONGSBF`** (`&HFBD8`): how many traps have an event that waits to be served. BASIC looks at the table only when it is not 0.
   - An event of a trap that is on adds one, but only its first: more events before the handler has run change nothing.
   - The handler's start takes one off, and so do `OFF` and `STOP` for a trap whose event waits. After `STOP`, the next `ON` adds it again.
@@ -172,7 +172,6 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_interrupt
 
 - **Keys typed during long disk work**: the CF-3300 loses some of them, zerobas nearly none. The interrupt is off only while the bytes of a sector move,
   and a key pressed exactly then can still be lost.
-- **`PLAY(n)` right after a `PLAY`** can differ for a voice the `PLAY` did not name.
 - **A sixth line in `ON STRIG GOSUB`** is a `Syntax error`. The VG-8020 crashes on it.
 
 ## In zerobas

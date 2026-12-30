@@ -24,7 +24,7 @@ LIST -<to>
 ```
 
 The line numbers are plain numbers (not expressions). `.` may stand for a line
-number: it means the line the editor last touched.
+number: it means the line that was last typed in, listed by `LIST`, or stopped the program with an error.
 
 ## Details
 
@@ -43,15 +43,14 @@ number: it means the line the editor last touched.
 - **`LIST` ends the line and the program.** `LIST 20:B=9` lists line 20 and
   never runs `B=9`; a `LIST` inside a running program lists and then the
   program stops, without an error.
-- **`LIST` is not a program edit**: variables and the `CONT` point survive it
+- **`LIST` is not a program edit**: variables and the `CONT` point survive it, but a `LIST` in a program makes no such point: `CONT` goes on at an older one or is `Can't CONTINUE`
   (unlike `DELETE`, `NEW` or typing a line).
 - **A line number after `GOTO` or `GOSUB` is listed as a number**, also after the program has run and BASIC has replaced it by an address.
 - **`.` after a `LIST` is the last line it printed**; a `LIST` that printed
   nothing leaves `.` alone.
 - **A number with a fraction or an exponent is listed in the machine's own
   spelling**, not as typed: the way `PRINT` shows it, without the leading
-  blank, and then a type mark where the text alone would read back as a
-  different type. `0.5` lists as `.5`, `1.5D3` as `1500#`, `0.123456789` as
+  blank, and then a type mark: `#` for a double, `!` for a single without a point that is more than 32767 or was typed with one. `0.5` lists as `.5`, `1.5D3` as `1500#`, `0.123456789` as
   `.123456789#` (more than 6 digits is double precision), `40000` as
   `40000!` and `2E-5` as `2E-05`. A number of 10^14 or more, or below .01,
   lists in `E` form, and a double then loses its `#`: `1.5D20` lists as

@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 ## Summary
 
 `INPUT` prints a prompt, waits for the user to type a line and press Enter, and puts what was typed into one or more
-variables. `LINE INPUT` takes the whole line, commas and all, into one string. `INPUT$(n)` reads exactly `n` keys. This
+variables. `LINE INPUT` takes the whole line, commas and all, into one string. `INPUT$(n)` reads exactly `n` characters. This
 page covers the keyboard forms; reading from a file, `INPUT #`, is part of file handling (see [`OPEN`](OPEN.md)).
 
 ## Syntax
@@ -56,7 +56,7 @@ A variable may be an array element: `INPUT A(3)`.
 - **Editing the answer** with the cursor keys, even across two screen rows,
   works as at the prompt.
 - **RETURN alone**, or only blanks, ends the statement, and the variables that are left keep their values.
-- **Ctrl-STOP** stops the program with `Break in <line>`; `CONT` asks the question again. With a `STOP` trap set
+- **Ctrl-STOP** or Ctrl-C stops the program with `Break in <line>`, and the variable keeps its value; `CONT` asks the question again. With a `STOP` trap set
   ([`ON STOP GOSUB`](../concepts/interrupts-and-traps.md)) it doesn't stop: the answer counts as empty, so the variables keep their values, and the handler runs. ([results](../../evidence/brkcont_probe.out))
 
 ### `LINE INPUT`
@@ -70,7 +70,7 @@ A variable may be an array element: `INPUT A(3)`.
 
 ### `INPUT$(n)`
 
-- **Reads exactly `n` keys** and returns them as a string. The keys are not
+- **Reads exactly `n` characters** (a function key gives all those of its text) and returns them as a string. The keys are not
   shown on the screen.
 - `n` is 1 to 255. `INPUT$(0)`, `INPUT$(256)` and `INPUT$(-1)` are
   `Illegal function call` (error 5), a string count is `Type mismatch` (13)
@@ -155,7 +155,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-INPUT-PROMPT** INPUT writes the text between quotes, when there is one, and then a question mark and a blank, where the cursor is. After the answer the cursor is on the next row. | 13 | ✓ | ✓ |
-| **R-INPUT-LIST** The variables get the parts of the answer between its commas, from left to right, so INPUT I,A(I) works. An empty part is 0 or an empty string. When the answer is too short, ?? asks for the rest, and the parts that are too many are dropped with ?Extra ignored. | 17 | ✓ | ✓ |
+| **R-INPUT-LIST** The variables get the parts of the answer between its commas, from left to right, so INPUT I,A(I) works. An empty part is 0 or an empty string. When the answer is too short, ?? asks for the rest, and the parts that are too many are dropped with ?Extra ignored. A comma at the end has an empty part behind it. | 17 | ✓ | ✓ |
 | **R-INPUT-EMPTY** RETURN alone, or only blanks, ends the statement: the variables that had no answer yet keep their values. | 7 | ✓ | ✓ |
 | **R-INPUT-DIRECT** Both statements work at the prompt too. | 9 | ✓ | ✓ |
 
@@ -163,10 +163,10 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-INPUT-NUMBER** A number is written as in a program, with a sign, E or D, &H, &O or &B, and %, ! or # behind it; blanks do not count. It is stored as an assignment does it: a variable with % gets it cut to a whole number. | 37 | ✓ | ✓ |
+| **R-INPUT-NUMBER** A number is written as in a program, with a sign, E or D, or with &H, &O or &B and no sign, and %, ! or # behind it; blanks do not count. It is stored as an assignment does it: a variable with % gets it cut to a whole number. | 37 | ✓ | ✓ |
 | **R-INPUT-OVERFLOW** A number too large for its variable is error 6 (Overflow), and the variable keeps its value. | 6 | ✓ | ✓ |
-| **R-INPUT-REDO** Anything else in the place of a number gives ?Redo from start: the prompt comes again and all the variables have to be answered again. The parts before the mistake have been stored, and the wrong one as the digits it starts with, or 0. | 22 | ✓ | ✓ |
-| **R-INPUT-STRING** A string is what stands between the commas, without the blanks in front and those at the end of the line. Between quotes it can have commas and blanks. A quote farther on is a character like any other, and something behind the second quote gives ?Redo from start. | 24 | ✓ | ✓ |
+| **R-INPUT-REDO** Anything else in the place of a number gives ?Redo from start: the prompt comes again and all the variables have to be answered again. The parts before the mistake have been stored, and the wrong one as the digits it starts with, or 0. A & with nothing behind it is error 2 instead. | 22 | ✓ | ✓ |
+| **R-INPUT-STRING** A string is what stands between the commas, without the blanks in front and those at the end of the line. Between quotes it can have commas and blanks. A quote farther on is a character like any other, and something other than blanks behind the second quote gives ?Redo from start. Without a second quote the text goes on to the end of the line. | 24 | ✓ | ✓ |
 | **R-INPUT-EDIT** The keys of the screen editor work, and the answer may be longer than a row. It begins where the cursor was behind the prompt. | 7 | ✓ | ✓ |
 
 #### 3. LINE INPUT

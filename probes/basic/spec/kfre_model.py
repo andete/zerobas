@@ -518,7 +518,7 @@ def rules(kw):
         Rule("R-FN-NESTED", "3. Functions in functions", "An argument and a body may call functions. A body sees its own parameters only, not those of the function that called it. A function that calls itself is "
              "error 7.", by("nested"), ok),
         Rule("R-FN-MISSING", "4. A function that is not there", "Error 18, before the arguments are read; its name takes the memory of a variable. CLEAR forgets all functions.", by("missing"), ok),
-        Rule("R-FN-ARGUMENTS", "5. The arguments", "Too few, too many or empty brackets are error 2, a tenth argument error 5, a string for a number or a number for a string error 13. An error in an argument is that "
+        Rule("R-FN-ARGUMENTS", "5. The arguments", "Too few, too many or empty brackets are error 2; a function of ten parameters is error 5 at its tenth argument; a string for a number or a number for a string error 13. An error in an argument is that "
              "error.", by("arguments"), ok),
         Rule("R-FN-DEFINE", "6. What DEF FN checks", "A name that starts with a letter, and between the brackets names; anything else there is error 2. What follows is looked at when the function is called: no `=` is error "
              "2, nothing behind it error 24. A parameter with a subscript is looked up as an element, and the function is error 2 when it is called.", by("define"), ok),

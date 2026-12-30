@@ -35,7 +35,7 @@ Two arguments, always. `DSKO$` is a statement only: `A$=DSKO$(0,0)` is
   exactly that.
 - **The whole statement is read first**: with anything behind the sector number (`DSKO$ 0,7,1`) it is `Syntax error` and nothing is written.
 - **The drive is checked as for `DSKI$`**: drive 0 is the one drive, and a drive that does not exist is `Bad drive name` (error 62).
-- **A write that fails is silent.** A sector past the disk's end (`DSKO$ 0,1440` on a 720 KB disk) and a **write-protected disk** give no error, and nothing is written.
+- **A write that fails is silent.** A sector past the disk's end (`DSKO$ 0,1440` on a 720 KB disk) and a **write-protected disk** give no error, and nothing is written. But the numbers come round: `DSKO$ 0,2311` writes sector 7 of that disk, its directory ([measured](../../probes/basic/answers/file_channels.bas)).
 - **A string argument** (`DSKO$ "A",0`) is `Type mismatch` (error 13);
   **one argument** (`DSKO$ 0`) is `Syntax error` (error 2), none (`DSKO$`) is `Missing operand` (error 24).
 - **No disk in the drive** is `Disk offline` (error 70), trappable.

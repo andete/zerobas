@@ -29,7 +29,7 @@ All three are numeric expressions. At least one must be present.
 - **Column first, then row, both 0-based.** `LOCATE 5,3` puts the next
   character on row 3, column 5. Fractions are truncated: `LOCATE 5.7,3.2` is
   `LOCATE 5,3`, and `LOCATE 4.5,2.5` is `LOCATE 4,2`.
-- **An omitted position keeps its value.** `LOCATE 7` moves only the column;
+- **An omitted position keeps its value**, the cursor's own: after a `CLS` the column is 0, although `POS(0)` still gives the old one ([measured](../../probes/basic/answers/small_words.bas)). `LOCATE 7` moves only the column;
   `LOCATE ,4` moves only the row. `LOCATE 0` is a real column 0, not an
   omission.
 - **Too large is clamped, not refused.** Any value from 0 to 255 is accepted
@@ -118,7 +118,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-LOCATE-PLACE** LOCATE x,y puts the cursor at column x and row y, both from 0, and one that is left out stays as it is. Past the last column is the last column of the WIDTH; past the last row is row 23, or 22 with the function keys shown. POS(0) becomes the column. On a drawing screen nothing happens. | 21 | ✓ | ✓ |
+| **R-LOCATE-PLACE** LOCATE x,y puts the cursor at column x and row y, both from 0, and one that is left out stays as it is. Past the last column is the last column of the WIDTH; past the last row is row 23, or 22 with the function keys shown. POS(0) becomes the column. On a drawing screen nothing happens, but wrong arguments give their error. | 21 | ✓ | ✓ |
 
 #### 2. The cursor
 

@@ -31,7 +31,7 @@ Both arguments are numeric expressions. Both are required.
   direction of the chip's two I/O ports; `SOUND` takes only the low six from the value.
   So `SOUND 7,255` leaves the register reading 191 (`&HBF`), and `SOUND 7,192`
   leaves 128 (`&H80`). 
-- **`PLAY` takes back what it needs**: the next note of a voice sets its volume again, and a `PLAY` silences the channels that have no string.
+- **`PLAY` takes back what it needs**: the next note of a voice sets its volume again, and a `PLAY` that starts the music silences the channels that have no string. The mixer it leaves alone: after `SOUND 7,191` music is silent until a `BEEP` ([measured](../../probes/basic/answers/play_chip.bas)).
 - **Variables work** for both arguments: `V=12:SOUND 8,V`.
 - **`SOUND` happens at once.** It is one register write; there is no queue.
 - **`SOUND` does not touch `PLAY`'s music.** A `PLAY` still playing in the

@@ -32,8 +32,8 @@ statement is `Syntax error`.
   with `PEEK(&HF351)+256*PEEK(&HF352)`. The address itself differs from machine to machine.
 - **Sector 0 is the boot sector; sector 7 is the start of the root
   directory** on the 720 KB test disk, whose first entry is `TEST    BIN`.
-- **Drives 0 and 1 both name the one drive.** A higher drive number is `Bad drive name` (error 62).
-- **A read that fails is silent**: a sector past the disk's end (`DSKI$(0,1440)` on a 720 KB disk) or a damaged one gives no error. Past the end the buffer keeps what it held.
+- **Drives 0 and 1 both name the one drive.** 2 is `B:`, and 3 and up are `Bad drive name` (error 62).
+- **A read that fails is silent**: a sector past the disk's end (`DSKI$(0,1440)` on a 720 KB disk) or a damaged one gives no error. Past the end the buffer keeps what it held. But the numbers come round: on that disk 2304 is sector 0 again.
 - **A string argument** (`DSKI$("A",0)`) is `Type mismatch` (error 13);
   **one argument** (`DSKI$(0)`) is `Syntax error` (error 2).
 - **No disk in the drive** is `Disk offline` (error 70), trappable.

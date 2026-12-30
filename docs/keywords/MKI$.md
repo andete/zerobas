@@ -45,7 +45,7 @@ One argument, always.
 | `MKI$()`, `MKI$(1,1)` | error 2, `Syntax error` |
 | `MKI$(258)` on a machine without a disk ROM | error 5, `Illegal function call` |
 
-The whole set of errors `MKI$` can raise on the CF-3300 is {2, 6, 13}; zerobas
+The whole set of errors `MKI$` can raise on the CF-3300 is {2, 6, 13}, besides the errors of its argument; zerobas
 raises the same set.
 
 ## Example

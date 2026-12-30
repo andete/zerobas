@@ -51,8 +51,8 @@ INTERVAL ON | OFF | STOP
 
 `INTERVAL` is not a keyword of its own: it is stored as the keywords `INT` and `VAL` around the letters `ER`.
 
-- **The period is exactly n frames** (screen refreshes; the same counter
-  `TIME` uses). `n=1` fires every frame.
+- **The period is exactly n frames** (screen refreshes, as `TIME`
+  counts them, but a new value for `TIME` does not move the next call). `n=1` fires every frame.
 - **n is converted like an address**: anything from −32768 to 65535 is
   accepted, a fraction is truncated toward zero (`2.7` gives 2), `0` is
   `Illegal function call` (error 5), and outside that range is `Overflow`
@@ -62,19 +62,19 @@ INTERVAL ON | OFF | STOP
 - **`INTERVAL STOP` remembers, `INTERVAL OFF` forgets.** While stopped the
   timer keeps running; at most one missed period is held back and fires
   once `INTERVAL ON` and the statement after it have run, however many
-  periods went by. That is only so when the timer was on when `INTERVAL STOP` ran.
+  periods went by. That is only so when the timer was on before the first `INTERVAL STOP`.
 - **The handler runs between two statements**, also in the middle of a line;
   after its `RETURN` the rest of the line runs.
-- **The period counts from the moment the trap fires**, not from the
-  handler's `RETURN`. So a handler that takes longer than the period runs
+- **The period counts from the frame in which the call was due**, not from the
+  start of the handler or its `RETURN`. So a handler that takes longer than the period runs
   again the moment it returns, and the main program never gets another turn.
-- **`ON INTERVAL=n GOSUB` again restarts the count**; `INTERVAL OFF` /
+- **`ON INTERVAL=n GOSUB` again restarts the count** (a call that waits already goes to the new line); `INTERVAL OFF` /
   `INTERVAL ON` do not.
 - **No line number** (`ON INTERVAL=10 GOSUB`) is accepted: nothing is called, but the timer runs, and one
   call waits until there is a line again. That needs no second `INTERVAL ON`.
 - **An `ON INTERVAL` that ends with an error** leaves the trap as it was when the period is wrong. When the line is not there the new period counts, with the old line;
   when something wrong stands behind the line number, the new trap is set ([measured](../../probes/basic/answers/trap_music_edges.bas)).
-- **A handler that is left with `GOTO`** keeps the next call waiting until there is a `RETURN`.
+- **A handler that is left with `GOTO`** keeps the next call waiting until there is a `RETURN` or an `INTERVAL ON` ([measured](../../probes/basic/answers/interval_trap.bas)).
 - **`INTERVAL STOP` in the handler lasts only until its `RETURN`.** `INTERVAL OFF` there does end the calls.
 - **At the prompt** nothing is called, but after `END` or `STOP` the timer runs on, and one call waits for `GOTO` or `CONT`. `RUN` and `CLEAR` end the trap.
 
@@ -146,7 +146,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-ON-NUMBER** The period is cut to a whole number. -32768 to 65535 will do, and a negative one counts as 65536 more. 0 is error 5 (Illegal function call), others are error 6 (Overflow), and a string is error 13 (Type mismatch). After an error the trap is as it was. | 21 | ✓ | ✓ |
+| **R-ON-NUMBER** The period is a number as PEEK's address, so 2.7 is 2, but 65535.5 is 65536, which is 0. -32768 to 65535 will do, and a negative one counts as 65536 more. 0 is error 5 (Illegal function call), others are error 6 (Overflow), and a string is error 13 (Type mismatch). After an error the trap is as it was. | 21 | ✓ | ✓ |
 | **R-ON-PERIOD** ON INTERVAL=n GOSUB calls the line every n frames, the first time n frames after the statement. A frame is a step of TIME. | 12 | ✓ | ✓ |
 | **R-ON-LINE** The line must be there, otherwise it is error 8 (Undefined line number); the trap then keeps its old line, but has the new period. Without a line nothing is called, but the timer runs, and one call waits until there is a line again. A second ON INTERVAL takes the place of the first. | 5 | ✓ | ✓ |
 
@@ -154,7 +154,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-ON-SWITCH** Nothing is called before INTERVAL ON, which may come before ON INTERVAL. After INTERVAL OFF the calls are lost. After INTERVAL STOP one call waits, however many were due, and comes one statement after the next INTERVAL ON. INTERVAL STOP without an INTERVAL ON before it does nothing. The timer runs on through all of these; only ON INTERVAL starts it again. | 11 | ✓ | ✓ |
+| **R-ON-SWITCH** Nothing is called before INTERVAL ON, which may come before ON INTERVAL. After INTERVAL OFF the calls are lost. After INTERVAL STOP one call waits, however many were due, and comes one statement after the next INTERVAL ON. INTERVAL STOP while the calls are off does nothing, and a second INTERVAL STOP changes nothing. The timer runs on through all of these; only ON INTERVAL starts it again. | 11 | ✓ | ✓ |
 
 #### 3. The subroutine
 
@@ -167,7 +167,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-ON-FORMS** ON with nothing behind it is error 24 (Missing operand). Other wrong forms, and INTERVAL without ON, OFF or STOP, are error 2 (Syntax error). A blank inside INTERVAL is one too. | 37 | ✓ | ✓ |
+| **R-ON-FORMS** ON with nothing behind it and INTERVAL= with nothing behind it are error 24 (Missing operand). Other wrong forms, and INTERVAL without ON, OFF or STOP, are error 2 (Syntax error). A blank inside INTERVAL is one too. | 37 | ✓ | ✓ |
 
 <!-- RULES END -->
 

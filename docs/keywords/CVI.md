@@ -50,7 +50,7 @@ One argument, always.
 | `CVI()`, `CVI("AB","AB")` | error 2, `Syntax error` |
 | `CVI("AB")` on a machine without a disk ROM | error 5, `Illegal function call` |
 
-The whole set of errors `CVI` can raise on the CF-3300 is {2, 5, 13}; zerobas
+The whole set of errors `CVI` can raise on the CF-3300 is {2, 5, 13}, besides the errors of its argument; zerobas
 raises the same set.
 
 ## Example

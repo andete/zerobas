@@ -1,4 +1,4 @@
-- [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range**
+- [x] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range**
       🎚️ TIER 4 — RAM usage (VG-8020): the knowledge every RAM decision rests on (D-DISKROMHOST step 4, D-OWNCELLS,
       D-BOOTCELLS step 4); without it each one re-measures the same kilobytes and our own RAM map is the only record
       (it named DRVA_DPB's 18 B, which nothing writes: evidence/AE_claimuse_zb.out).
@@ -40,3 +40,6 @@
       ➡️ NEXT: the semantic drift rules (a zerobas write in RAM another component claims at that moment; zerobas
       state in a published cell); a published-cell value column from the published-cell probes; per-range CLASS.
       ✅ **DROPPED (2026-12-13):** the `ramatlas-acceptance` gate was removed from the battery (Joost: "yes, drop them"); the atlas itself stays -- `make ram-atlas` regenerates it and `python3 -u tools/ram_atlas.py --check` still runs on demand.
+      ✅ **CLOSED 2026-12-30**: the atlas exists and the RAM decisions it was for are taken. The open question of finding (1) is answered: after
+      power-on `&H9000` and up still holds the chips' own pattern on the VG-8020, the NMS 8250, the FS-A1WSX and the FS-A1GT, as on zerobas, so
+      a program finds no cleared memory on either (every 37th byte read with `PEEK`: 00 and FF in equal parts, 0 to 4 others).

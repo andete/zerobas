@@ -419,10 +419,10 @@ RULES = {
          "error ends a line that is open."),
         ("FORM", "3. Errors", FORM.format("LPRINT# is error 2.")), ("USING", "4. USING", "It writes what PRINT USING writes.")],
     "KEY": [
-        ("TEXT", "1. The text", "KEY n,text keeps the first 15 characters as the text of function key n, and shows it at once when the line with the keys is on. A CHR$(0) in it is error 5: what stands before it "
+        ("TEXT", "1. The text", "KEY n,text keeps the first 15 characters as the text of function key n, and shows it at once when the line with the keys is on. A CHR$(0) in those 15 is error 5: what stands before it "
          "is written over the old text, whose rest stays."),
         ("NUMBER", "1. The text", "n is cut to a whole number and is 1 to 10; other numbers from -32768 to 32767 are error 5, those outside error 6, a string error 13."),
-        ("LINE", "2. The line with the keys", "KEY ON shows the texts of keys 1 to 5 in the last row and KEY OFF empties it. Each text gets (WIDTH + 1) \\ 5 columns, one of them a blank; codes below 32 and 127 are blanks. The "
+        ("LINE", "2. The line with the keys", "KEY ON shows the texts of keys 1 to 5 in the last row and KEY OFF empties it, also when the line is off already. Each text gets (WIDTH + 1) \\ 5 columns, one of them a blank; codes below 32 and 127 are blanks. The "
          "cursor goes up with the rest when it is in that row. In SCREEN 2 the setting counts from the next text screen on."),
         ("LIST", "3. KEY LIST", "It writes the ten texts, each as 16 characters and a new line, with a blank for codes below 32 and for 127."),
         ("FORM", "4. What is missing or too much", "Nothing behind KEY or behind the comma is error 24, no comma or no number error 2. Anything behind the text, ON, OFF or LIST is error 2, after the statement is done."),

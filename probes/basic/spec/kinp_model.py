@@ -321,12 +321,12 @@ def load(kw):
 
 TEXT = {"INPUT": {
     "prompt": ("INPUT", "INPUT writes the text between quotes, when there is one, and then a question mark and a blank, where the cursor is. After the answer the cursor is on the next row."),
-    "list": ("INPUT", "The variables get the parts of the answer between its commas, from left to right, so INPUT I,A(I) works. An empty part is 0 or an empty string. When the answer is too short, ?? asks for the rest, and the parts that are too many are dropped with ?Extra ignored."),
+    "list": ("INPUT", "The variables get the parts of the answer between its commas, from left to right, so INPUT I,A(I) works. An empty part is 0 or an empty string. When the answer is too short, ?? asks for the rest, and the parts that are too many are dropped with ?Extra ignored. A comma at the end has an empty part behind it."),
     "empty": ("INPUT", "RETURN alone, or only blanks, ends the statement: the variables that had no answer yet keep their values."),
-    "number": ("The answer", "A number is written as in a program, with a sign, E or D, &H, &O or &B, and %, ! or # behind it; blanks do not count. It is stored as an assignment does it: a variable with % gets it cut to a whole number."),
+    "number": ("The answer", "A number is written as in a program, with a sign, E or D, or with &H, &O or &B and no sign, and %, ! or # behind it; blanks do not count. It is stored as an assignment does it: a variable with % gets it cut to a whole number."),
     "overflow": ("The answer", "A number too large for its variable is error 6 (Overflow), and the variable keeps its value."),
-    "redo": ("The answer", "Anything else in the place of a number gives ?Redo from start: the prompt comes again and all the variables have to be answered again. The parts before the mistake have been stored, and the wrong one as the digits it starts with, or 0."),
-    "string": ("The answer", "A string is what stands between the commas, without the blanks in front and those at the end of the line. Between quotes it can have commas and blanks. A quote farther on is a character like any other, and something behind the second quote gives ?Redo from start."),
+    "redo": ("The answer", "Anything else in the place of a number gives ?Redo from start: the prompt comes again and all the variables have to be answered again. The parts before the mistake have been stored, and the wrong one as the digits it starts with, or 0. A & with nothing behind it is error 2 instead."),
+    "string": ("The answer", "A string is what stands between the commas, without the blanks in front and those at the end of the line. Between quotes it can have commas and blanks. A quote farther on is a character like any other, and something other than blanks behind the second quote gives ?Redo from start. Without a second quote the text goes on to the end of the line."),
     "edit": ("The answer", "The keys of the screen editor work, and the answer may be longer than a row. It begins where the cursor was behind the prompt."),
     "direct": ("INPUT", "Both statements work at the prompt too."),
     "form": ("Errors", "The names are only read when the answer is there, so a wrong statement asks first. A text between quotes without a ; behind it is error 2 (Syntax error) at once."),

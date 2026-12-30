@@ -316,7 +316,7 @@ by = kmem_model.by
 
 
 ARG = "The argument is cut to a whole number. {}, others are error 5; past -32768 to 32767 it is error 6. A string is error 13."
-BRACKETS = "The brackets with one argument must be there, a blank may stand in front of them. Other forms, and the word as a statement, are error 2."
+BRACKETS = "The brackets with one argument must be there, a blank may stand in front of them. Other forms, and the word as a statement, are error 2, also with a number out of range."
 RULES = {
     "VDP": [
         ("READ", "1. Reading", "VDP(0) to VDP(7) give the system's copy of the register, RG0SAV and on: what BASIC, the BIOS or VDP(n)= wrote there last."),
@@ -344,7 +344,7 @@ RULES = {
     "STRIG": [
         ("SPACE", "1. The function", "STRIG(0) is -1 while the space bar is down, else 0. STRIG(1) to STRIG(4) do not look at it."),
         ("PORT", "1. The function", "STRIG(1) to STRIG(4) are 0 without a joystick, and with a paddle or a pad at rest too."),
-        ("TRAP", "2. The statement", "STRIG(n) ON sets the state of trap n in TRPTBL to 1, OFF to 0. STOP adds 2 to it."),
+        ("TRAP", "2. The statement", "STRIG(n) ON sets the state of trap n in TRPTBL to 1, OFF to 0. STOP sets bit 1: 1 becomes 3 and 0 becomes 2, and a second STOP changes nothing."),
         ("TRAPFORM", "2. The statement", "n is checked as the function does it, then ON, OFF or STOP must follow: else error 2. What stands behind that gives its error after the change. No blank may stand in front of the bracket."),
         ("NUMBER", "3. Errors", ARG.format("It is 0 to 4")), ("FORM", "3. Errors", BRACKETS)],
     "PAD": [

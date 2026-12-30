@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 `RSET v$ = s$` copies `s$` into the bytes `v$` already has, against the
 right edge, with spaces in front. The length of `v$` never changes. It is the
-mirror of [`LSET`](LSET.md), and like it is mostly used on
+mirror of [`LSET`](LSET.md) (but it moves the characters from the left too), and like it is mostly used on
 [`FIELD`](FIELD.md) variables before `PUT` writes a record. It is a statement of Disk BASIC.
 
 ## Syntax

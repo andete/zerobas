@@ -77,7 +77,6 @@ USING`, the colours, 50 or 60 Hz, the first screen, its width and its text.
 | What | MSX1 | MSX2 | MSX2+ and turbo R |
 |---|---|---|---|
 | F7 at the start | `cload"` | `cload"` | `load"` |
-| Function key line at `WIDTH 40` | 7 columns a key | 8 | 8 |
 | `VDP(1)` in `SCREEN 1` | 224 | 96 | 96 |
 | [`PAD(n)`](../keywords/PAD.md): the highest `n` | 7 | 19 | 19 |
 | [`PDL(n)`](../keywords/PDL.md), paddles | works | works | MSX2+ works, turbo R always 0 |

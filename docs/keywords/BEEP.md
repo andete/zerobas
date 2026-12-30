@@ -28,8 +28,8 @@ No arguments, ever. There are no other forms.
 - **Afterwards the mixer is reset, not restored.** The mixer register (which
   channels are audible) ends with the three tone channels on and noise off,
   even when a program had set something else with `SOUND 7,…` before the beep.
-  The volume of channel A ends at 0, even when a program had set it with
-  `SOUND 8,…`.
+  The volumes of all three channels end at 0, even when a program had set them
+  with `SOUND 8,…` to `SOUND 10,…` ([measured](../../probes/basic/answers/play_chip.bas)).
 - **It leaves the tone period set.** After a `BEEP`, register 0 of the sound
   chip reads 85, whatever it held before. The example below
   shows this.

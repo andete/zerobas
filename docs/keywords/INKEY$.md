@@ -34,9 +34,10 @@ No arguments and no parentheses.
 - **A waiting key comes back as a one-character string**: a program polling
   with the loop above and a `Z` typed while it runs gets `"Z"`.
 - **The result is a string**, so `A=INKEY$` is `Type mismatch` (error 13).
-- **Ctrl-STOP puts `CHR$(3)` in the buffer** as well as stopping the program.
+- **`INKEY$` does not see Ctrl-STOP.** It stops the program or calls the handler of `ON STOP GOSUB`, and the keyboard buffer is empty after that.
+- **A function key gives its text**, one character at each `INKEY$`.
 - **It works inside a string expression**, `PRINT INKEY$` included — that is
-  how the empty case is tested. Each `INKEY$` in a line reads at most one key:
+  how the empty case is tested. Each `INKEY$` in a line reads at most one character:
   `PRINT INKEY$=""` takes one key and compares it.
 
 ## Example

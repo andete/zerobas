@@ -1,0 +1,55 @@
+- c01
+ 1 [AB]
+ 2 [CD]
+ 3 [EF]
+- c04
+ 53  5
+ 0
+- c06
+TOOLONGNAME.TXT 0  0
+A..B 0  0
+A.TXT.BAK 0  0
+A.T.B 56
+ 56
+
+TOOLONGN.AME
+A       .B
+A       .TXT
+
+- e2
+ABCDEFGHI.T 56
+ 56
+ABCDEFGHIJ.T 56
+ 56
+ABCDEFGHIJK.T 0  0
+A...B 0  0
+A.B. 56
+ 56
+A.BCD. 0  0
+- c08
+1
+
+ACB
+
+2
+
+AB
+ACB
+
+- c12
+ 46  43
+- c15
+[  ABC]
+[  BCD]
+AAAAAA
+BCDEFF
+- c16
+
+A
+B
+C
+
+- c17
+ 54
+- c14
+ 53

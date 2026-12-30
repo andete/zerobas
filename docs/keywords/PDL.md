@@ -101,7 +101,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-PDL-NUMBER** The argument is cut to a whole number. It is 1 to 12, others are error 5; past -32768 to 32767 it is error 6. A string is error 13. | 16 | ✓ | ✓ |
-| **R-PDL-FORM** The brackets with one argument must be there, a blank may stand in front of them. Other forms, and the word as a statement, are error 2. | 11 | ✓ | ✓ |
+| **R-PDL-FORM** The brackets with one argument must be there, a blank may stand in front of them. Other forms, and the word as a statement, are error 2, also with a number out of range. | 11 | ✓ | ✓ |
 
 <!-- RULES END -->
 

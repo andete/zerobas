@@ -345,7 +345,7 @@ TEXT = {
     "SAVE": {
         "file": ("What it does", "SAVE writes the byte &HFF and then the program as it stands in memory, with the addresses of the lines. A file of that name is replaced. The statements behind it run."),
         "text": ("What it does", "With ,A the file is the text that LIST shows, each line with CR and LF behind it, and &H1A at the end. This ends the program or the typed line; the variables stay."),
-        "device": ("What it does", "To CRT: and LPT: SAVE writes the text of the program, with or without ,A, and ends the program as well. GRP: is error 5 (Illegal function call)."),
+        "device": ("What it does", "To CRT: and LPT: SAVE writes the text of the program, with or without ,A, and ends the program as well. GRP: is error 5 (Illegal function call) on a text screen; on a drawing screen the text is drawn."),
         "channels": ("What it does", "Open files and the variables stay as they are. A file that is open is error 54 (File already open)."),
         "name": ("Errors", NAMES),
         "form": ("Errors", FORM + " The only letter behind the comma is A."),

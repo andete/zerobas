@@ -122,7 +122,7 @@ first column of results is the National CF-3300, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-FILES-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second, and the rest is left out, but a dot behind more than eight characters is error 56. An empty one, one with two dots, with nothing in front of the dot, with a blank in front of a character of the same part or with one of `" + , / ; = [ ] \` is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). When no file fits it is error 53 (File not found). | 12 | ✓ | ✓ |
+| **R-FILES-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second, and the rest is left out. A dot behind the first or second character of the second part is error 56, as in A.B.C and in ABCDEFGHI.T, where the I stands there already; A..B is A.B. An empty name, one with nothing in front of the dot, with a blank in front of a character of the same part or with one of `" + , / ; = [ ] \` is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). When no file fits it is error 53 (File not found). | 12 | ✓ | ✓ |
 | **R-FILES-FORM** Other forms are error 2 (Syntax error). What is wrong behind the name is found after the list. | 7 | ✓ | ✓ |
 | **R-FILES-ORDER** First the name is checked, then whether a file fits, and last the rest of the statement. | 3 | ✓ | ✓ |
 

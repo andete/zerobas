@@ -20,7 +20,8 @@ DEF FN<name>[(<parameter>[,<parameter>…])]=<expression>
 FN<name>[(<argument>[,<argument>…])]
 ```
 
-Up to nine parameters. A function with none is called without parentheses.
+Up to nine parameters. A function with none is called without parentheses: `PRINT FNC(1)` writes two numbers ([measured](../../probes/basic/answers/small_words.bas)).
+Blanks may stand between `FN` and the name.
 
 ## Details
 
@@ -34,7 +35,7 @@ Up to nine parameters. A function with none is called without parentheses.
   even if `FNA` is never called. The call itself still never touches them.
 - **Arguments are worked out in the caller's scope**, before the body runs:
   `X=5:FNA(X+1)` passes 6.
-- **`DEF FN` does not look at the body** until the function is called, so
+- **`DEF FN` does not look at the body** until the function is called (something extra behind it is an error then too), so
   `DEF FNA(X)=X+*2` is accepted until the first call, and so is a definition without
   its `=`. What it does check:
   the name must start with a letter (`DEF FN1(X)` is a syntax error at the
@@ -59,7 +60,7 @@ Up to nine parameters. A function with none is called without parentheses.
 | no such function (`FNZ(1)`), or it was erased by `CLEAR` | 18 `Undefined user function` |
 | wrong number of arguments (`FNA(1,2)`, `FNA` with no list) | 2 `Syntax error` |
 | a definition without `=` (`DEF FNA(X)X`) | 2 `Syntax error`, at the call |
-| more than nine parameters | 5 `Illegal function call`, at the call |
+| more than nine parameters | 5 `Illegal function call`, at a call with ten arguments |
 | a string for a numeric parameter (`FNA("A")`) | 13 `Type mismatch` |
 | a string function used as a number (`A=FNA$(1)`) | 13 `Type mismatch` |
 | `DEF FN1(X)`, `DEF FN(X` — no letter after `FN` | 2 `Syntax error`, at the `DEF` |
@@ -151,7 +152,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-FN-ARGUMENTS** Too few, too many or empty brackets are error 2, a tenth argument error 5, a string for a number or a number for a string error 13. An error in an argument is that error. | 14 | ✓ | ✓ |
+| **R-FN-ARGUMENTS** Too few, too many or empty brackets are error 2; a function of ten parameters is error 5 at its tenth argument; a string for a number or a number for a string error 13. An error in an argument is that error. | 14 | ✓ | ✓ |
 
 #### 6. What DEF FN checks
 

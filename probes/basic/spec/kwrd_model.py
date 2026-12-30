@@ -265,7 +265,7 @@ TEXT = {
     "CALL": {
         "nobody": ("What it does", "A name that no ROM knows is error 2 (Syntax error), whatever stands behind it, and the statements behind it do not run."),
         "none": ("Errors", "CALL or _ without a name is error 2 (Syntax error)."),
-        "text": ("What it does", "The name is stored in capitals, with the blanks as typed, and _ stays _ in LIST. A text between quotes keeps its small letters. In an expression both are error 2 (Syntax error)."),
+        "text": ("What it does", "The name is stored in capitals, with the blanks as typed, and _ stays _ in LIST. It goes on up to a bracket, a colon or the end of the line: in IF 0 THEN CALL ZZQ ELSE PRINT the ELSE is part of it. A text between quotes keeps its small letters. In an expression both are error 2 (Syntax error)."),
     },
     "DEF": {
         "alone": ("Errors", "DEF with anything but FN or USR behind it, or nothing, is error 2 (Syntax error)."),

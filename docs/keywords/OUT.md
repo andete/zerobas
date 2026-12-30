@@ -101,7 +101,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-OUT-PORT** OUT p,v sends v to port p. The port goes by the rule of PEEK's address, -32768 to 65535, and its low byte counts: 161, 417, -95 and 65185 are one port. Outside that is error 6, a string error 13. A fraction is cut off. | 13 | ✓ | ✓ |
+| **R-OUT-PORT** OUT p,v sends v to port p. The port goes by the rule of PEEK's address, -32768 to 65535, and its low byte counts: 161, 417, -95 and 65185 are one port. Outside that is error 6, a string error 13. A fraction goes as there too: 65440.5 is port $A1. | 13 | ✓ | ✓ |
 
 #### 2. The value
 

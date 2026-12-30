@@ -201,7 +201,7 @@ def by(law):
 ADDRESS = "The address is a number from -32768 to 65535, a negative one counting down from 65536; outside that is error 6, a string error 13. {} A fraction is cut off "\
     "after 65536 is taken from a number of 32768 and more, so 53248.9 is $D001 and -12288.9 is $D000."
 PORT = "The port goes by the rule of PEEK's address, -32768 to 65535, and its low byte counts: 161, 417, -95 and 65185 are one port. Outside that is error 6, a "\
-    "string error 13. A fraction is cut off."
+    "string error 13. A fraction goes as there too: 65440.5 is port $A1."
 VRAM = "The address is cut to a whole number and is 0 to 16383; other numbers from -32768 to 32767 are error 5, those outside error 6, a string error 13."
 VALUE = "The value is cut to a whole number and is 0 to 255; other numbers from -32768 to 32767 are error 5, those outside error 6, a string error 13. Nothing is "\
     "written then."

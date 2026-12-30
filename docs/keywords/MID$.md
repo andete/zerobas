@@ -69,6 +69,10 @@ MID$(<string variable>,<position>[,<count>])=<string>    statement
 - **A space before the `=`** is allowed, and so are spaces around the arguments; but the
   `(` must stand right behind the word: `MID$ (A$,2)="X"` is a `Syntax error`.
 
+- **The characters are moved one by one, from the left.** With `A$` on both sides, `MID$(A$,2)=A$` makes `HHHHH` of `HELLO`.
+- **Order of the checks**: a position of 0 is found before the right side is worked out, one past the end of the text after it.
+  What stands behind the value gives its error after the change. `LET` in front is `Syntax error` ([measured](../../probes/basic/answers/small_words.bas)).
+
 ### Errors
 
 | situation | error |

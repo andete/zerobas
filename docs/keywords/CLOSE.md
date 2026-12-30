@@ -27,8 +27,8 @@ The `#` is optional, and a list closes several channels in one statement.
 - **The data reaches the disk at the close.** A file written with
   `PRINT #1,"ABC"` and closed measures 6 bytes: the three letters, a carriage
   return and line feed, and the Ctrl-Z end mark.
-- **Bare `CLOSE` closes everything**, from the highest number down to 1. A short file gets its place on the disk
-  when it is closed, so the last one opened often comes first there.
+- **Bare `CLOSE` closes everything**, from the highest number down to 1. A short file gets its sectors
+  when it is closed, so those of the last one opened often come first. The directory keeps the order in which the files were opened ([measured](../../probes/basic/answers/file_channels.bas)).
 - **Closing a channel that is not open does nothing**, and neither does
   `CLOSE #0`. A channel past `MAXFILES` is `Bad file number` (52) — in a list,
   after the channels before it have been closed and written.
@@ -38,7 +38,8 @@ The `#` is optional, and a list closes several channels in one statement.
 - **Other statements close files too**: `MAXFILES=` and an accepted
   [`CLEAR`](CLEAR.md) close every open channel, after which a `PRINT #1` is
   `File not OPEN` (59). [`LOAD`](LOAD.md) and [`RUN`](RUN.md) with a name do too, but with `,R` they leave the files
-  open for the next program. A plain `RUN`, with or without a line number, closes them as well.
+  open for the next program. A plain `RUN`, with or without a line number, closes them as well, and so do `END`, `NEW` and a typed
+  program line. An error that stops the program leaves them open.
 
 ### Errors
 

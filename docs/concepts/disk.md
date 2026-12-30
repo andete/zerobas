@@ -70,6 +70,8 @@ size in bytes (28–31). A deleted entry starts with `&HE5`. A date is packed as
 - a name past 8 characters is not an error: the extension starts after the
   eighth, so `SAVE"TOOLONGNAME.BAS"` writes `TOOLONGN.AME`; `AB.EXTRA` is
   `AB.EXT`;
+- a second dot does not count right behind the first (`A..B` is `A.B`) or behind a
+  full extension (`A.TXT.BAK` is `A.TXT`);
 - an empty name, `"."`, `".."` or `"A.B.C"` is `Bad file name` (56) for
   every statement that needs a name, and so is a name containing a control
   character, `+ , / : ; = [ \ ]` or `&HFF`;

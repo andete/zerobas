@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`STOP` halts the program and prints `Break in <line>`, exactly as pressing Ctrl-STOP would. Unlike [`END`](END.md) it is
+`STOP` halts the program and prints `Break in <line>`, as Ctrl-STOP does, but also when an `ON STOP GOSUB` trap is on. Unlike [`END`](END.md) it is
 a pause: variables, open loops and subroutines are kept, and [`CONT`](CONT.md) carries on with the next statement. It is
 the classic debugging tool — stop, `PRINT` a few variables, `CONT`.
 
@@ -21,7 +21,8 @@ STOP
 ```
 
 `STOP ON`, `STOP OFF` and `STOP STOP` are a different statement: they
-switch the `ON STOP GOSUB` trap for the Ctrl-STOP key.
+switch the `ON STOP GOSUB` trap for the Ctrl-STOP key. `ON STOP GOSUB` takes one line: a list or
+`GOTO` is `Syntax error`, a line that is not there `Undefined line number`, and without a line nothing is called ([measured](../../probes/basic/answers/interval_trap.bas)).
 
 ## Details
 

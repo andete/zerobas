@@ -38,7 +38,7 @@ The file name is a string expression and may carry a device (`"A:X.BAS"`,
   `SAVE "J.BAS" 5`, `SAVE "X.BAS",B`, `SAVE "X.BAS",A,1`. Nothing is written then. The same errors hold on cassette.
 - **The file gets the date and time** of the clock chip, on a machine that has one. Without it the date is 1984-01-01, or what was typed at the start.
 - **No wildcards**: a `*` or `?` in the name is `Bad file name` (56).
-- **Other devices.** `SAVE "LPT:"` prints the listing on the printer and `SAVE "CRT:"` lists it on the screen. `SAVE "GRP:"` is `Illegal function call`.
+- **Other devices.** `SAVE "LPT:"` prints the listing on the printer and `SAVE "CRT:"` lists it on the screen. `SAVE "GRP:"` draws it on a drawing screen, and is `Illegal function call` on a text screen.
 - **Disk faults are reported**: a full disk is `Disk full` (66), a disk with 112 files `Too many files` (67), a
   write-protected one `Disk write protected` (68).
 - **Open files are safe.** A `SAVE` with a data file open saves, and a
@@ -126,7 +126,7 @@ first column of results is the National CF-3300, the second zerobas.
 |---|---|---|---|
 | **R-SAVE-FILE** SAVE writes the byte &HFF and then the program as it stands in memory, with the addresses of the lines. A file of that name is replaced. The statements behind it run. | 13 | ✓ | ✓ |
 | **R-SAVE-TEXT** With ,A the file is the text that LIST shows, each line with CR and LF behind it, and &H1A at the end. This ends the program or the typed line; the variables stay. | 11 | ✓ | ✓ |
-| **R-SAVE-DEVICE** To CRT: and LPT: SAVE writes the text of the program, with or without ,A, and ends the program as well. GRP: is error 5 (Illegal function call). | 8 | ✓ | ✓ |
+| **R-SAVE-DEVICE** To CRT: and LPT: SAVE writes the text of the program, with or without ,A, and ends the program as well. GRP: is error 5 (Illegal function call) on a text screen; on a drawing screen the text is drawn. | 8 | ✓ | ✓ |
 | **R-SAVE-CHANNELS** Open files and the variables stay as they are. A file that is open is error 54 (File already open). | 5 | ✓ | ✓ |
 
 #### 2. Errors

@@ -97,7 +97,7 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
   too, and only then goes on to what was queued after it — even when the next
   `PLAY` names that voice alone. While it waits, `PLAY(n)` for it is 0.
 - **`RUN` leaves it all alone**: the music plays on, and tempo, octave, length and volume stay.
-- **An error in one string** ([measured](../../probes/basic/answers/trap_music_edges.bas)) ends the reading of all three: the other voices don't start.
+- **An error in one string** ([measured](../../probes/basic/answers/trap_music_edges.bas)) ends the reading of all three, and nothing starts. The notes read before it stay in the queue: they sound with the next `PLAY` ([measured](../../probes/basic/answers/play_errors.bas)).
 - **`BEEP` starts `PLAY` afresh**: the queues are emptied and tempo, octave,
   length, volume and envelope go back to their defaults (T120 O4 L4 V8).
 
@@ -214,14 +214,14 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-PLAY-NOTE** A letter A to G is a note of the octave, a # or + behind it makes it a semitone higher and a - lower. It stays in its octave: C- is the B at the top, B# the C at the bottom. A second sign is an error. Small letters are the same as capitals. The queue gets the period of the sound chip, 3579545 / 32 / frequency with A at 440 Hz in octave 4, as a whole number in octave 1 (C is 3421 there and C# 3228) and halved for each octave, rounded. | 37 | ✓ | ✓ |
+| **R-PLAY-NOTE** A letter A to G is a note of the octave, a # or + behind it makes it a semitone higher and a - lower. It stays in its octave: C- is the B at the top, B# the C at the bottom. A second sign is an error. Small letters are the same as capitals. The queue gets the period of the sound chip, 3579545 / 32 / frequency with A at 440 Hz in octave 4, as a whole number: 3421, 3228, 3047, 2876, 2715, 2562, 2419, 2283, 2155, 2034, 1920 and 1812 for C to B in octave 1. One octave higher it is a half of that, two a quarter, and so on, rounded once. | 37 | ✓ | ✓ |
 | **R-PLAY-NUMBER** N1 to N96 are the notes from C# in octave 1 up to C at the top; the octave of O does not matter. N0 is a rest of 5 ticks. What stands behind a ; is a length as behind a letter. | 28 | ✓ | ✓ |
 
 #### 3. Lengths
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-PLAY-LENGTH** The number behind a note is its length, 1 to 64, the part of a whole note; without one, or with 0, it is L's. A note takes 12000 / (T x length) ticks of 1/50 second, cut to a whole number. Each dot adds half of what the one before it added, half a tick counts as a whole one. The shortest note takes 5 ticks. | 40 | ✓ | ✓ |
+| **R-PLAY-LENGTH** The number behind a note is its length, 1 to 64, the part of a whole note; without one, or with 0, it is L's. A note takes 12000 / (T x length) ticks of 1/50 second, cut to a whole number. A dot adds half of the note, each further one half of that half. Half a tick is added as a whole one, but not passed on: 25 ticks are 38, 44 and 47 with one, two and three dots. The shortest note takes 5 ticks. | 40 | ✓ | ✓ |
 | **R-PLAY-REST** R is a rest, with a length as behind a note, but without one it is a quarter, whatever L says. R0, R. and R; are error 5 (Illegal function call). | 15 | ✓ | ✓ |
 
 #### 4. Settings
@@ -231,14 +231,14 @@ first column of results is the Philips VG-8020, the second zerobas.
 | **R-PLAY-TEMPO** T is the number of quarter notes a minute, 32 to 255. | 21 | ✓ | ✓ |
 | **R-PLAY-VOLUME** V is the volume, 0 to 15. S, 0 to 15, takes the shape of an envelope in its place, until the next V. M is the envelope's period, 1 to 65535; it goes to the sound chip with the next note, and only when it has changed. | 40 | ✓ | ✓ |
 | **R-PLAY-OCTAVE** O is the octave, 1 to 8. | 10 | ✓ | ✓ |
-| **R-PLAY-BARE** A letter without a number sets what BEEP sets: T120, O4, L4, V8, S1 and M255. A ; alone behind it stands for 0. | 17 | ✓ | ✓ |
+| **R-PLAY-BARE** A letter without a number sets what BEEP sets: T120, O4, L4, V8, S1 and M255. A ; alone behind it stands for 0, so L;, O; and R; are error 5. | 17 | ✓ | ✓ |
 | **R-PLAY-KEEPS** The settings of each voice stay from one PLAY to the next, until BEEP. What a string has set before an error stays too. | 15 | ✓ | ✓ |
 
 #### 5. Variables
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-PLAY-VARIABLE** =name; stands for a number behind T, O, L, V, S, M, N and R, not behind a note. The name may be an element of an array. The value is cut to a whole number; outside -32768 to 32767 it is error 6 (Overflow), and a string is error 13 (Type mismatch). | 30 | ✓ | ✓ |
+| **R-PLAY-VARIABLE** =name; stands for a number behind T, O, L, V, S, M, N and R, not behind a note. The name may be an element of an array; without a DIM the array is made with the elements 0 to 10. A negative value counts as 65536 more, which only M takes. The value is cut to a whole number; outside -32768 to 32767 it is error 6 (Overflow), and a string is error 13 (Type mismatch). | 30 | ✓ | ✓ |
 | **R-PLAY-SUBSTRING** Xname; plays the string in that variable and goes on behind the ;. What it sets stays set. A string that plays itself ends in error 7 (Out of memory). | 15 | ✓ | ✓ |
 
 #### 6. PLAY(n)
@@ -251,8 +251,8 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-PLAY-FORM** Any other sign in a string is error 5 (Illegal function call): &, < and > too, a ; that ends no number, a tab. Blanks do not count. The notes before it do play. | 19 | ✓ | ✓ |
-| **R-PLAY-ERROR** The strings are all worked out before the first note. Nothing behind PLAY or behind the last comma is error 24 (Missing operand), a number error 13 (Type mismatch), other wrong forms error 2 (Syntax error). | 18 | ✓ | ✓ |
+| **R-PLAY-FORM** Any other sign in a string is error 5 (Illegal function call): &, < and > too, a ; that is not right behind a note, a letter or a number, a tab. Blanks do not count. Nothing starts, but the notes before it stay in the queue and sound with the next PLAY. | 19 | ✓ | ✓ |
+| **R-PLAY-ERROR** The whole statement is checked before the first note, so an error here plays nothing. Nothing behind PLAY or behind the last comma is error 24 (Missing operand), a number error 13 (Type mismatch), other wrong forms error 2 (Syntax error). | 18 | ✓ | ✓ |
 
 <!-- RULES END -->
 

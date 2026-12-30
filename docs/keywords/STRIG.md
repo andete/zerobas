@@ -114,7 +114,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-STRIG-TRAP** STRIG(n) ON sets the state of trap n in TRPTBL to 1, OFF to 0. STOP adds 2 to it. | 18 | ✓ | ✓ |
+| **R-STRIG-TRAP** STRIG(n) ON sets the state of trap n in TRPTBL to 1, OFF to 0. STOP sets bit 1: 1 becomes 3 and 0 becomes 2, and a second STOP changes nothing. | 18 | ✓ | ✓ |
 | **R-STRIG-TRAPFORM** n is checked as the function does it, then ON, OFF or STOP must follow: else error 2. What stands behind that gives its error after the change. No blank may stand in front of the bracket. | 20 | ✓ | ✓ |
 
 #### 3. Errors
@@ -122,7 +122,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-STRIG-NUMBER** The argument is cut to a whole number. It is 0 to 4, others are error 5; past -32768 to 32767 it is error 6. A string is error 13. | 14 | ✓ | ✓ |
-| **R-STRIG-FORM** The brackets with one argument must be there, a blank may stand in front of them. Other forms, and the word as a statement, are error 2. | 9 | ✓ | ✓ |
+| **R-STRIG-FORM** The brackets with one argument must be there, a blank may stand in front of them. Other forms, and the word as a statement, are error 2, also with a number out of range. | 9 | ✓ | ✓ |
 
 <!-- RULES END -->
 

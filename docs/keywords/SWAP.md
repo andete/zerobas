@@ -26,7 +26,7 @@ or functions.
 
 - **Every type exchanges**: integer, single, double and string variables, and
   array elements (`SWAP Q(0),Q(1)`, `SWAP A,Q(0)`, `SWAP Q$(0),Q$(1)`).
-  `SWAP A,A` is allowed and changes nothing.
+  `SWAP A,A` is allowed and changes nothing, also with a new `A`.
 - **The types must be exactly equal.** A number with a string is
   `Type mismatch` (error 13), and so is any mix of numeric types: `A%` with
   `B!`, `A!` with `B#`, `A%` with a plain `B` (which is double). `DEFINT` and

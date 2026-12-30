@@ -233,21 +233,21 @@ def load(kw):
 
 by = kmem_model.by
 TEXT = {"PLAY": {
-    "note": ("Notes", "A letter A to G is a note of the octave, a # or + behind it makes it a semitone higher and a - lower. It stays in its octave: C- is the B at the top, B# the C at the bottom. A second sign is an error. Small letters are the same as capitals. The queue gets the period of the sound chip, 3579545 / 32 / frequency with A at 440 Hz in octave 4, as a whole number in octave 1 (C is 3421 there and C# 3228) and halved for each octave, rounded."),
+    "note": ("Notes", "A letter A to G is a note of the octave, a # or + behind it makes it a semitone higher and a - lower. It stays in its octave: C- is the B at the top, B# the C at the bottom. A second sign is an error. Small letters are the same as capitals. The queue gets the period of the sound chip, 3579545 / 32 / frequency with A at 440 Hz in octave 4, as a whole number: 3421, 3228, 3047, 2876, 2715, 2562, 2419, 2283, 2155, 2034, 1920 and 1812 for C to B in octave 1. One octave higher it is a half of that, two a quarter, and so on, rounded once."),
     "number": ("Notes", "N1 to N96 are the notes from C# in octave 1 up to C at the top; the octave of O does not matter. N0 is a rest of 5 ticks. What stands behind a ; is a length as behind a letter."),
-    "length": ("Lengths", "The number behind a note is its length, 1 to 64, the part of a whole note; without one, or with 0, it is L's. A note takes 12000 / (T x length) ticks of 1/50 second, cut to a whole number. Each dot adds half of what the one before it added, half a tick counts as a whole one. The shortest note takes 5 ticks."),
+    "length": ("Lengths", "The number behind a note is its length, 1 to 64, the part of a whole note; without one, or with 0, it is L's. A note takes 12000 / (T x length) ticks of 1/50 second, cut to a whole number. A dot adds half of the note, each further one half of that half. Half a tick is added as a whole one, but not passed on: 25 ticks are 38, 44 and 47 with one, two and three dots. The shortest note takes 5 ticks."),
     "rest": ("Lengths", "R is a rest, with a length as behind a note, but without one it is a quarter, whatever L says. R0, R. and R; are error 5 (Illegal function call)."),
     "tempo": ("Settings", "T is the number of quarter notes a minute, 32 to 255."),
     "volume": ("Settings", "V is the volume, 0 to 15. S, 0 to 15, takes the shape of an envelope in its place, until the next V. M is the envelope's period, 1 to 65535; it goes to the sound chip with the next note, and only when it has changed."),
     "octave": ("Settings", "O is the octave, 1 to 8."),
-    "bare": ("Settings", "A letter without a number sets what BEEP sets: T120, O4, L4, V8, S1 and M255. A ; alone behind it stands for 0."),
+    "bare": ("Settings", "A letter without a number sets what BEEP sets: T120, O4, L4, V8, S1 and M255. A ; alone behind it stands for 0, so L;, O; and R; are error 5."),
     "keeps": ("Settings", "The settings of each voice stay from one PLAY to the next, until BEEP. What a string has set before an error stays too."),
-    "variable": ("Variables", "=name; stands for a number behind T, O, L, V, S, M, N and R, not behind a note. The name may be an element of an array. The value is cut to a whole number; outside -32768 to 32767 it is error 6 (Overflow), and a string is error 13 (Type mismatch)."),
+    "variable": ("Variables", "=name; stands for a number behind T, O, L, V, S, M, N and R, not behind a note. The name may be an element of an array; without a DIM the array is made with the elements 0 to 10. A negative value counts as 65536 more, which only M takes. The value is cut to a whole number; outside -32768 to 32767 it is error 6 (Overflow), and a string is error 13 (Type mismatch)."),
     "substring": ("Variables", "Xname; plays the string in that variable and goes on behind the ;. What it sets stays set. A string that plays itself ends in error 7 (Out of memory)."),
     "voices": ("The statement", "The three strings are the voices A, B and C, each with settings of its own. A voice whose string is empty or left out plays nothing. A fourth string is an error."),
     "function": ("PLAY(n)", "PLAY(1), PLAY(2) and PLAY(3) are -1 when that voice plays, otherwise 0, and PLAY(0) is -1 when one of them does. The number is cut to a whole one. A rest counts as playing. Right behind a PLAY that starts the music all three are -1, up to the next tick, also a voice without a string. Another number is error 5 (Illegal function call)."),
-    "form": ("Errors", "Any other sign in a string is error 5 (Illegal function call): &, < and > too, a ; that ends no number, a tab. Blanks do not count. The notes before it do play."),
-    "error": ("Errors", "The strings are all worked out before the first note. Nothing behind PLAY or behind the last comma is error 24 (Missing operand), a number error 13 (Type mismatch), other wrong forms error 2 (Syntax error)."),
+    "form": ("Errors", "Any other sign in a string is error 5 (Illegal function call): &, < and > too, a ; that is not right behind a note, a letter or a number, a tab. Blanks do not count. Nothing starts, but the notes before it stay in the queue and sound with the next PLAY."),
+    "error": ("Errors", "The whole statement is checked before the first note, so an error here plays nothing. Nothing behind PLAY or behind the last comma is error 24 (Missing operand), a number error 13 (Type mismatch), other wrong forms error 2 (Syntax error)."),
 }}
 
 
