@@ -6,71 +6,143 @@
 ; stores ERR), brk_release (waits for Ctrl-STOP to be released), scr_mode (the
 ; MSX1's SCREEN and WIDTH).
 
-; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
-; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
-; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
-; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
-; Clobbers A, BC, DE, IX.
-zb_frmevl:
-                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
-                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
-                rst     $28
-                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
-zf_int:                                     ; DAC := the integer DE; keeps A and HL
-                push    hl
-                ld      hl,0
-                ld      (DAC),hl
-                pop     hl
-                ld      (DAC+2),de
+; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
+; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
+; no limit, whatever the width. Clobbers A, B, C.
+; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
+print_comma_zone:
+                call    sink_col            ; A = the sink's column, B = its limit
+                jr      nc,pcz_mod          ; a file
+                cp      b
+                jp      nc,print_crlf
+pcz_mod:
+                sub     14
+                jr      nc,pcz_mod
+                neg                         ; spaces to the next zone (1..14)
+                ld      b,a
+pcz_pad:
+                ld      a,' '
+                rst     $18                 ; screen, printer or file; preserves BC
+                djnz    pcz_pad
                 ret
 
-; --- list_num: DE as a line number, without blanks. ln_div_entry: the same for HL.
-ln_div_entry:
-                ex      de,hl
-list_num:
-                call    line_text
-                jp      print_string
-
-pch_filo:
+; --- dispatch_line: decide what to do with the freshly read LINEBUF ----------
+; Called by the REPL after read_line. Leading digit -> store/replace/delete a
+; numbered line; anything else -> direct execution.
+; Tail-calls into a handler that returns to the REPL.
+dispatch_line:
+                ld      hl,LINEBUF
+                call    skipsp_test
+                ret     z                   ; blank line -> nothing to do, no prompt
+                cp      '0'
+                jr      c,dl_cmd
+                cp      '9'+1
+                jr      c,dl_store          ; leading digit -> numbered line
+dl_cmd:
+                ; direct mode: crunch the whole line and execute it now, RUN and NEW as any other
+                ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
+                ; through the run loop, so GOTO, RETURN and NEXT work from it.
+                call    dl_crunch           ; an error here ends the line before it starts
+                xor     a
+                ld      (AUTFLG),a          ; a command ends an AUTO, one that is refused does not
+                ld      hl,KBFMIN           ; the `:` before the line
                 push    hl
+                call    H_DIRD              ; a typed line is about to run
+                call    isflio              ; (no file is in use here)
+                pop     hl
+                ld      sp,(SAVSTK)         ; takes back room a CLEAR gave; unwinds to the REPL at end of line
+                jp      es_typed
+dl_store:
+                call    parse_lineno        ; HL -> first digit; BC = number, HL at the
+                                            ; body (parse_lineno eats the one separator
+                                            ; blank itself, so no skip_spaces here)
+                ; A typed line number past 65529 is refused (as both references): `Syntax error`,
+                ; nothing stored, ERR reads 2. parse_lineno stops in front of the digit that would
+                ; pass it, so a digit is left at HL then and only then.
+                ld      a,(hl)
+                sub     '0'
+                cp      10
+                jr      nc,dl_lnok
+                call    curlin_direct
+                jp      err_syntax
+dl_file:                                    ; a line of a text file, HL on its number: what is left
+                call    parse_lineno        ; of a number past 65529 begins the body
+dl_lnok:
+                push    de                  ; [the line's number]
+                push    hl
+                call    curlin_direct       ; an error in storing the line is a typed line's
+                pop     hl
+                call    tokenise            ; the rest of the line; DE = its last zero
+                pop     bc
                 push    de
-                push    bc
-                push    af                  ; the byte, in the high half
-                call    H_FILO
-                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
-                pop     bc                  ; the four words are still stacked
+                ld      hl,KBFMIN
+                call    H_DIRD              ; the line is crunched, as for one that runs
+                ; AUTLIN is the number of the next line, with or without an AUTO, as on the references. An AUTO
+                ; ends where there is none, past LINENO_CEIL, and does not store a line without text.
+                ; Evidence: evidence/autocells_probe.out.
+                ld      hl,(AUTINC)
+                add     hl,bc
+                jr      c,dl_last
+                ld      (AUTLIN),hl
+                ld      de,-(LINENO_CEIL+1)
+                add     hl,de               ; CF set = past it
+dl_last:
+                ld      hl,AUTFLG
+                ld      a,(hl)
+                jr      nc,dl_next
+                ld      (hl),0
+dl_next:
                 pop     de
+                or      a
+                jr      z,dl_put            ; no AUTO: a number alone deletes the line
+                ld      a,(TOKBUF)
+                or      a
+                ret     z
+dl_put:
+                jp      store_line          ; (basic/linestore.asm)
+
+; HL = a descriptor: if its bytes lie between DE and BC it is the best so far. HL ends behind it.
+sgc_see:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                ld      a,(hl)
+                inc     hl
+                jr      z,sgcs_next          ; an empty one has no bytes
+                push    hl
+                ld      h,(hl)
+                ld      l,a
+                rst     $20
+                jr      c,sgcs_no
+                push    hl
+                or      a
+                sbc     hl,bc
                 pop     hl
+                jr      nc,sgcs_no
+                ex      de,hl
+                pop     ix
+                push    ix
+sgcs_no:
+                pop     hl
+sgcs_next:
+                inc     hl
                 ret
 
-; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both, and BC. PRMDRV, where the chain of FN calls begins, never changes.
-; The files' table goes with them, FILTAB = MEMSIZ + 2; file_tab fills it, once the stack is not where it comes.
-mem_set:
-                push    hl
-                ld      hl,PRMSTK
-                ld      (PRMDRV),hl
-                ld      h,d
-                ld      l,e
-                ld      (MEMSIZ),hl
-                inc     hl
-                inc     hl
-                ld      (FILTAB),hl
-                pop     hl
-                ld      (STKTOP),hl
-                ret
+; out_of_memory: every Out of memory a statement or an expression runs into, as on the
+; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
+; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
+; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
+out_of_memory:
+                call    ctl_reset
+                ld      a,ERRNO_OOM
+                jp      raise_error
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-CIRCLE_PART     defl    4
-                include "basic/circle.asm"
-    ELSE
-CIRCLE_PART     defl    6
-                include "basic/circle.asm"
-MCL_PART        defl    3
+MCL_PART        defl    7
                 include "basic/mcl.asm"
-MCL_PART        defl    20
+    ELSE
+MCL_PART        defl    30
                 include "basic/mcl.asm"
     ENDIF
 ; brk_release -- return once Ctrl-STOP is up, the whole hold consumed: BREAKX marks the

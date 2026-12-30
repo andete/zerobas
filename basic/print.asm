@@ -138,22 +138,18 @@ pch_done:
                 pop     de
                 pop     hl
                 ret
-; out_scr without its hook
-scr_plain:
-                xor     a
-                ld      (PRTFLG),a
-; out_scr's end: PRINT goes to no file
-out_nofile:
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
+clear_1:                                    ; what goes before the layout can change: the files are closed where they are
+                call    H_CLEA
+                call    clear_2
+; what clears the variables closes the files too, and then NLONLY is 0 again, unless a load is going on
+fch_clear:
+                call    fch_close_all
+                ld      hl,NLONLY
+                ld      a,(hl)
+                and     1
+                ret     nz
+                ld      (hl),a
                 ret
-
-dskf_hook:
-                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
-                jp      err_illegal          ; no disk ROM -> Illegal function call
-                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
-                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
 
 ; cas_say -- "Found:" or "Skip :", the text at HL, and the name of the file found on the tape, for a typed line only.
 cas_say:

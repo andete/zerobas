@@ -27,221 +27,156 @@ EW_AL           equ     16
 EW_LE           equ     17
 EW_ILLEGAL      equ     18
 
-; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
-; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
-ext_fn:
-                push    af
-                ld      a,e
-                call    ms_blk
-                call    blk_ext
-                jr      c,exf_go
-                pop     af
-                ret
-exf_go:
-                pop     af
-                pop     af                  ; the caller
-                ld      (DAC+2),de
-                call    set_factyp2
-                ld      a,18
-                sub     c                   ; 14, 12, 10
-                call    ext_call
-                jp      usr_value           ; the value in DAC, by VALTYP
-
-; list_all: the whole program, for SAVE ,A.
-list_all:
-                ld      hl,(TXTTAB)         ; the program's start (a cartridge's is TEXT+1)
-                ld      bc,$FFFF
-; --- list_walk: the lines from HL on up to number BC, each as its number, a blank, its text and CR LF, through pchar: on the screen for
-; LIST, on the printer for LLIST (PRTFLG), into file 0 for SAVE ,A (PTRFIL).
-list_walk:
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      a,d
-                or      e
-                ret     z                   ; the program's end
-                call    isflio              ; its hook, as on the references
-                push    de                  ; [the next line]
-                push    bc                  ; [the last number]
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      a,c
-                sub     e
-                ld      a,b
-                sbc     a,d
-                jr      c,lst_stop          ; the lines stand in order
-                push    hl                  ; [its text]
-                ; `.` is the last line listed, by LIST and by SAVE ,A (docs/spec-basic-dotline.md, 2; measured on the CF-3300).
-                ld      (DOT),de
-                call    list_num
-                ld      a,' '
-                rst     $18
-                pop     hl
-                call    list_body
-                call    text_line           ; the text is no string for the hooks, only the number is
-                pop     bc
-                pop     hl
-                jr      list_walk
-lst_stop:
-                pop     bc
-                pop     de
-                ret
-
-; --- num_base: the digits behind `&H`, `&O` or `&B`, HL on the `&`. out: as val_read, always an integer.
-num_base:
-                inc     hl
-                call    nr_char             ; blanks may stand before the letter
-                inc     hl
-                ld      bc,$0410            ; B = the bits of a digit, C = the base
-                cp      'H'
-                jr      z,nb_go
-                ld      bc,$0308
-                cp      'O'
-                jr      z,nb_go
-                ld      bc,$0102
-                cp      'B'
-                jr      z,nb_go
-                ld      a,2
-                scf
-                ret
-nb_go:
-                ld      de,0
-nb_digit:
+ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
+                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
+                                            ; 256..: ERR 5); E = N.
+                                            ; ON 0 is a valid no-branch (falls through).
                 ld      a,(hl)
-                call    upcase
-                sub     '0'
-                jr      c,nb_end
-                cp      10
-                jr      c,nb_value
-                sub     'A'-'0'-10
-                cp      10
-                jr      c,nb_end
-nb_value:
-                cp      c
-                jr      nc,nb_end
-                push    bc
-                ex      de,hl
-nb_shift:
-                add     hl,hl
-                jr      c,nb_over
-                djnz    nb_shift
-                or      l
-                ld      l,a
-                ex      de,hl
-                pop     bc
-                inc     hl
-                jr      nb_digit
-nb_over:
-                pop     bc
-                ld      a,6
-                ret                         ; CF set
-nb_end:
-                ld      a,2
-                ld      (FACTYP),a
-                or      a
-                ret
-
-; --- num_read: a number without a sign at HL. out: as val_read. Blanks between its characters are passed over, those
-; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
-; first that is not 0; C = what was seen:
-NRF_POINT       equ     0                   ; a `.`
-NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
-NRF_SINGLE      equ     2                   ; `!`
-NRF_DOUBLE      equ     3                   ; `#` or a D exponent
-NRF_EXP         equ     4                   ; an exponent
-NRF_MINUS       equ     7                   ; the exponent's sign
-
-; --- str_gc: FRETOP as high as it can be. Clobbers everything but IY. Runs with interrupts on, in page 0.
-; BC = the lowest string that has been moved, where it was; DE = the highest one found below that, IX = its descriptor's end.
-str_gc:
-                ld      hl,(MEMSIZ)
-                ld      (FRETOP),hl
-                inc     hl
-sgc_next:
-                ld      b,h
-                ld      c,l
-                ld      hl,(TEMPPT)
-                ld      (ARYTA2),hl
-                ld      hl,TEMPPOOL
-                ld      de,(STKTOP)
-                call    sgc_run
-                ld      hl,(ARYTAB)
-                ld      (ARYTA2),hl
-                ld      hl,(VARTAB)
-                call    sgc_vars
-                ; the arguments of the FN calls that run
-                ld      hl,PRMSTK
-sgc_fn:                                     ; HL = a call's block: [the next one:2][its length:2][the formals]
-                ld      (TEMP9),hl
-                inc     hl
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                inc     hl
-                push    hl
-                add     a,l
-                ld      l,a
-                jr      nc,sgc_fnend
-                inc     h
-sgc_fnend:
-                ld      (ARYTA2),hl
-                pop     hl
-                call    sgc_vars
-                ld      hl,(TEMP9)
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                or      h
-                jr      nz,sgc_fn
-                ld      hl,(ARYTAB)
-sgc_array:
-                push    de
-                ld      de,(STREND)
-                rst     $20
-                jr      nc,sgc_move
-                ld      a,(hl)
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                push    hl
-                add     hl,de
-                ld      (ARYTA2),hl          ; the next array
-                pop     hl
-                ld      e,(hl)              ; the number of dimensions, 2 bytes each
-                ld      d,0
-                inc     hl
-                add     hl,de
-                add     hl,de
-                pop     de
-                cp      3
-                call    z,sgc_run
-                ld      hl,(ARYTA2)
-                jr      sgc_array
-sgc_move:
-                pop     de
-                ld      hl,(STKTOP)
-                rst     $20
-                ret     z                   ; none was found: done
-                push    de                  ; [the string]
-                ld      c,(ix-2)
-                ld      b,0
-                ex      de,hl
-                add     hl,bc
+                ld      d,a
+                cp      GOTO_TOKEN
+                jr      z,eon_list
+                cp      GOSUB_TOKEN
+                jp      nz,err_syntax
+; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
+; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
+eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
+                dec     e
+                jr      z,eon_jump
+                rst     $10
+                call    is_lref
+                call    z,lref_bc           ; an empty place counts too
+                call    skip_comma
+                ret     nz
                 dec     hl
-                ld      de,(FRETOP)
-                lddr
-                ld      (FRETOP),de
-                inc     de
-                ld      (ix-1),e
-                ld      (ix+0),d
-                pop     hl
-                jp      sgc_next
+                jr      eon_list
+eon_jump:
+                ld      a,d
+                jp      es_word
 
+; A field takes the next value. [the format][state][cursor][2 words]
+pu_field:
+                pop     af
+                pop     af
+                pop     hl
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
+                jr      z,pu_last
+                pop     af
+                ld      a,c
+                ld      c,d
+                ld      d,e
+                ld      e,a
+                push    bc                      ; [the format][what is left, num_fmt's format]
+                push    de
+                call    eval_any                ; (an integer is in DE)
+                pop     bc                      ; the columns and the places
+                ex      (sp),hl
+                push    hl                      ; [the format][cursor][what is left, num_fmt's format]
+                ld      a,l
+                or      a
+                jr      z,pu_strval             ; a string field: any width
+                ld      a,b
+                add     a,c
+                cp      25
+                jp      nc,err_illegal          ; the value is worked out by now. Evidence: probes/basic/answers/usingwide.out
+                ld      a,l                     ; num_fmt's format
+                call    num_fmt
+                call    print_string
+                jr      pu_sep
+pu_strval:
+                call    str_only
+                ld      e,b
+                ld      hl,(STRPTR)
+                ld      b,(hl)
+                call    pu_deref_body
+                ld      a,e
+                or      a
+                jr      nz,pu_strlp
+                ld      e,b
+                or      b
+                jr      z,pu_strend
+pu_strlp:                                       ; E columns, B characters
+                ld      a,b
+                or      a
+                ld      a,' '
+                jr      z,pu_strput
+                ld      a,(hl)
+                inc     hl
+                dec     b
+pu_strput:
+                rst     $18
+                cp      13
+                call    z,cr_col
+                dec     e
+                jr      nz,pu_strlp
+pu_strend:
+                call    str_release_top
+pu_sep:
+                pop     bc
+                pop     hl
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
+                ld      c,1
+                jr      z,pu_state
+                inc     c
+                cp      ';'
+                jr      z,pu_sepok
+                cp      ','
+                jp      nz,err_syntax
+pu_sepok:
+                inc     hl
+pu_state:
+                ld      a,c
+                push    af
+                push    hl                      ; [the format][state][cursor]
+                ld      a,b
+                or      a
+                jp      nz,pu_resume
+pu_end:                                         ; the format's end
+                pop     hl
+                pop     af
+                call    err_ill_0
+                push    af
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
+                jp      nz,pu_again
+pu_last:                                        ; no value left: [the format][state]
+                pop     af
+                or      a
+                jp      z,req_operand           ; there was none at all
+                dec     a
+                call    z,print_crlf
+                ex      (sp),hl
+                call    str_drop                ; the format's temporary goes
+                pop     hl
+                jp      exp_done
+
+; Z: the statement ends at HL.
+
+pu_next:
+                inc     hl
+                dec     b
+; A = the character at HL, 0 when the format is at its end (B = 0).
+pu_char:
+                ld      a,b
+                or      a
+                ret     z
+                ld      a,(hl)
+                ret
+
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+CIRCLE_PART     defl    10
+                include "basic/circle.asm"
+CIRCLE_PART     defl    11
+                include "basic/circle.asm"
+MCL_PART        defl    1
+                include "basic/mcl.asm"
+    ELSE
+CIRCLE_PART     defl    7
+                include "basic/circle.asm"
+MCL_PART        defl    18
+                include "basic/mcl.asm"
+MCL_PART        defl    4
+                include "basic/mcl.asm"
+    ENDIF

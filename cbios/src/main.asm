@@ -1811,15 +1811,11 @@ wslreg:
 ; The Japanese half of OUTDLP ($014D, bios_outdlp in basic/): a code from $80 up for a printer that is not an MSX one.
 ; Input    : A  - the code
 ; Output   : A  - what to print: a hiragana becomes the katakana of the same sound, $80-$85 a space
-; Registers: F, HL
+; Registers: F
         IF LOCALE_CHSET = LOCAL_CHSET_JP
 outdlp_kana:
                 or      a
                 ret     p
-                ld      hl,NTMSXP
-                inc     (hl)
-                dec     (hl)
-                ret     z               ; an MSX printer has both
                 cp      $86
                 jr      c,outdlp_blank
                 cp      $A0
@@ -1888,46 +1884,7 @@ lptstt:
                 sbc     a,a             ; ready: A = $FF, F = $BB; busy: A = 0, F = $42
                 ret
 
-;--------------------------------
-; $00AB CNVCHR
-; Function : tests for the graphic header and transforms the code
-; Input    : A  - charactercode
-;            GRPHED(FCA6): indicates if previous char was an extension code
-; Output:                               C-flag  Z-flag  A
-;       if byte is extension byte       low     high    1
-;       if byte is normal ASCII         high    high    ASCII code
-;       if byte is graphical extension  high    low     extension code
-;       GRPHED is updated
-; Registers: AF
-
-cnvchr:
-                push    hl
-                push    af
-                ld      hl,GRPHED
-                xor     a
-                cp      (hl)
-                ld      (hl),a                  ; reset GRPHED in advance
-                jr      nz,cnvchr_handlegfx
-
-                pop     af                      ; we're not in graphic mode
-                cp      1                       ; graphic header?
-                jr      nz,cnvchr_normal
-
-                ld      (hl),a                  ; yes! -> Set GRPHED
-                jr      cnvchr_normal_exit      ; we've got NC and Z - perfect!
-
-cnvchr_handlegfx:
-                pop     af
-                sub     $40
-                cp      $20                     ; $40-$5F: graphic character,
-                jr      c,cnvchr_normal_exit    ; F = $A3 (NZ and C)
-                add     a,$40                   ; any other code stays as it is
-cnvchr_normal:
-                cp      a                       ; Z, and bits 3 and 5 from A
-                scf                             ; and C
-cnvchr_normal_exit:
-                pop     hl
-                ret
+                include "cnvchr.asm"
 
 ;--------------------------------
 ; $00B7 BREAKX
@@ -2038,8 +1995,6 @@ dspfnk_sub:
                 call    z,dspfnk_scroll ; the cursor is on the key line's row
                 pop     hl
                 call    setwrt
-                xor     a
-                ld      (GRPHED),a      ; the key line ends a graphic header
                 ld      a,(LINLEN)
                 inc     a
                 ld      b,-1
@@ -2065,23 +2020,15 @@ dspfnk_key:
 dspfnk_char:
                 ld      a,(de)
                 or      a
-                jr      z,dspfnk_pad    ; the label's end: spaces after it
+                jr      z,dspfnk_code   ; the label's end: spaces after it
                 inc     de
+dspfnk_code:
+                call    cnvchr          ; a graphic header left from before counts for the first label
+                jr      nc,dspfnk_char  ; a header takes no cell
+                jr      nz,dspfnk_put   ; a graphic character
                 cp      $20
                 jr      nc,dspfnk_put
-                dec     a
-                jr      nz,dspfnk_pad   ; a control code shows as a space
-                ld      a,(de)          ; $01: a graphic character
-                or      a
-                jr      z,dspfnk_pad
-                inc     de
-                sub     $40
-                cp      $20
-                jr      c,dspfnk_put    ; $40-$5F: $00-$1F
-                add     a,$40           ; any other: itself
-                db      $21             ; LD HL,nn: skips the LD A,' '
-dspfnk_pad:
-                ld      a,' '
+                ld      a,' '           ; a control code shows as a space
 dspfnk_put:
                 out     (VDP_DATA),a
 dspfnk_first:

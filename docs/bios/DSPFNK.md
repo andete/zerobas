@@ -22,8 +22,8 @@ This page describes all three.
 
 In SCREEN 2 only `CNSDFG` changes. The texts are drawn in the table that the screen mode was set up with: changing `TXTNAM` afterwards has no effect.
 
-Drawing the row also forgets a 1 that was sent to [CHPUT](CHPUT.md#graphic-characters) before, so the next character is an ordinary one. `ERAFNK` does not do that
-([measured](../../evidence/CV_grphed3.out)).
+The texts may hold graphic characters: a 1 and a second code, as for [CHPUT](CHPUT.md#graphic-characters). A 1 that was sent to `CHPUT` just before counts for the first letter of the
+first text ([measured](../../probes/basic/answers/keylineheader.bas)), and is forgotten after it. `ERAFNK` leaves such a 1 waiting ([measured](../../evidence/CV_grphed3.out)).
 
 With the cursor in the last row the text goes up a row to make room, and the cursor with it. A program that has switched the cursor on with `ESC y5` sees it in the new place
 ([measured](../../probes/basic/answers/keyoncursor.bas)).

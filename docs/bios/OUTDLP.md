@@ -18,7 +18,8 @@ SPDX-License-Identifier: BSD-2-Clause
 - A TAB becomes spaces up to the next column that is a multiple of 8.
 - Code 13 sets the column back to 0.
 - A graphic character comes as 1 and a second code. An MSX printer gets both; another printer gets a space instead, as it does not have those characters
-  ([measured](../../evidence/OUTDLPHOLD_run1.out)).
+  ([measured](../../evidence/OUTDLPHOLD_run1.out)). For another printer the 1 waits in `GRPHED` (`$FCA6`), the cell that [CHPUT](CHPUT.md) and [CNVCHR](CNVCHR.md) use too;
+  an MSX printer leaves that cell alone ([measured](../../probes/basic/answers/printerheader.bas)).
 - On a Japanese machine another printer gets katakana for hiragana: `$86`-`$9F` go out as `$A6`-`$BF` and `$E0`-`$FF` as `$C0`-`$DF`. `$80`-`$85` go out as a space
   ([measured](../../probes/basic/answers/printer_kana.jp.out)).
 

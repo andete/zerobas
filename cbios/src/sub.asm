@@ -511,6 +511,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 include "util.asm"
                 include "video_sub.asm"
                 include "video_shared.asm"
+                include "cnvchr.asm"
 
 ; The rest of $0066.
 nmi_sub:
@@ -967,8 +968,6 @@ dspfnk_row:
                 call    bigfil
                 pop     hl
                 call    nsetwr
-                xor     a
-                ld      (GRPHED),a      ; the key line ends a graphic header
                 call    dspfnk_labels
                 pop     hl
 dspfnk_ei:
@@ -1001,23 +1000,15 @@ dspfnk_key:
 dspfnk_char:
                 ld      a,(de)
                 or      a
-                jr      z,dspfnk_pad    ; the label's end: spaces after it
+                jr      z,dspfnk_code   ; the label's end: spaces after it
                 inc     de
+dspfnk_code:
+                call    cnvchr          ; a graphic header left from before counts for the first label
+                jr      nc,dspfnk_char  ; a header takes no cell
+                jr      nz,dspfnk_put   ; a graphic character
                 cp      $20
                 jr      nc,dspfnk_put
-                dec     a
-                jr      nz,dspfnk_pad   ; a control code shows as a space
-                ld      a,(de)          ; $01: a graphic character
-                or      a
-                jr      z,dspfnk_pad
-                inc     de
-                sub     $40
-                cp      $20
-                jr      c,dspfnk_put    ; $40-$5F: $00-$1F
-                add     a,$40           ; any other: itself
-                db      $21             ; LD HL,nn: skips the LD A,' '
-dspfnk_pad:
-                ld      a,' '
+                ld      a,' '           ; a control code shows as a space
 dspfnk_put:
                 out     (VDP_DATA),a
 dspfnk_first:

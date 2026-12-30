@@ -26,56 +26,35 @@ calbas:
 ; after a CR). LPRINT, LLIST and a file on LPT: print through here (pchar). LPTPOS:
 ; CR -> 0, any other control code leaves it, else +1, and 0 again after 255. A failing LPTOUT is BASIC's
 ; Device I/O error, as the VG-8020's.
-; Graphic characters, docs/bios/OUTDLP.md R-OD-PRN / R-OD-POS / R-OD-A / R-OD-F: a
-; graphic character's $01 does not move LPTPOS (on any printer). On a printer that is
-; not an MSX one (NTMSXP, $F417, not 0) the $01 is held back -- A 1, F $42 -- and the
-; next code, if $40-$5F, goes out as one space (A $20), any other as it is. F is
-; LPTOUT's on the byte sent (its AND flags), as on entry after a TAB. The held $01 is
-; GRPHED ($FCA6) := 1, where the VG-8020 and the CF-3300 keep it; it is the same flag
-; as the GRP: channel's pending header and CNVCHR's, so a PRINT # to GRP in between
-; consumes it.
+; An MSX printer ($F417, NTMSXP, is 0) gets every byte as it is. For any other one the byte goes through CNVCHR first, as on the originals: a
+; graphic character's $01 is held in GRPHED ($FCA6; A 1, F $42 then), and the code after it goes out as one space. The spaces of a TAB go
+; the same way. F is LPTOUT's on the byte sent, as on entry after a TAB.
 ; On a Japanese machine such a printer gets katakana for hiragana, and a space for $80-$85 (outdlp_kana).
-; Evidence: evidence/OUTDLPHOLD_run1.out, evidence/outdlp_probe.py.
+; Evidence: evidence/OUTDLPHOLD_run1.out, evidence/outdlp_probe.py, probes/basic/answers/printerheader.out.
 bios_outdlp:
                 push    hl
                 push    af                  ; A / F as on entry (a TAB returns them)
-                ld      hl,GRP_HDR
                 cp      9
                 jr      z,odl_tab
+                ld      a,(NTMSXP)
+                or      a
+                jr      z,odl_msx
                 pop     af
-                bit     0,(hl)
-                ld      (hl),0              ; (GRPHED is 0 or 1: every writer stores the byte)
-                jr      z,odl_nh            ; no $01 held
-                cp      $40
-                jr      c,odl_nh            ; held $01 + a code outside $40-$5F: as it is
-                cp      $60
-                jr      nc,odl_nh
-                ld      a,' '               ; a graphic code, to a non-MSX printer: a space
-odl_send:
-                call    odl_put
-                pop     hl
-                ret
-odl_nh:
     IF LOCALE_CHSET = LOCAL_CHSET_JP
                 call    outdlp_kana
     ENDIF
-                cp      1
-                jr      nz,odl_send
-                ld      a,(NTMSXP)
-                or      a
-                ld      a,1
-                jr      z,odl_lpt           ; an MSX printer: $01 goes out, uncounted
-                ld      (hl),1              ; else held back for the next byte
-                ld      hl,$0142
-                push    hl
-                pop     af                  ; A 1, F $42
+                call    CNVCHR
+                jr      nc,odl_ret          ; the $01 is held
+                jr      z,odl_send
+                ld      a,' '
+odl_send:
+                call    odl_put
+odl_ret:
                 pop     hl
                 ret
-odl_lpt:
-                call    LPTOUT
-                jr      c,odl_fail
-                pop     hl
-                ret
+odl_msx:
+                pop     af
+                jr      odl_send
 ; odl_put: A to the printer, LPTPOS moved (CR -> 0, another control code: kept, else +1; 255 goes on with 0, as on the originals).
 ; Out: A as sent, F LPTOUT's. HL is changed.
 odl_put:
@@ -100,7 +79,7 @@ odl_fail:
 odl_tab:                                    ; (stack: the entry AF, HL)
 odl_tlp:
                 ld      a,' '
-                call    odl_put
+                call    bios_outdlp
                 ld      a,(LPTPOS)
                 and     7
                 jr      nz,odl_tlp
