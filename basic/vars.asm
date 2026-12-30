@@ -170,7 +170,9 @@ vnk_types:      db      4,0,8,DEFTBL_STR,2
                 ; for code outside BASIC. Body: cxt, below.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    27
+MCL_PART        defl    47
+                include "basic/mcl.asm"
+MCL_PART        defl    39
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    28
@@ -184,37 +186,20 @@ chrgtr_ent:     jp      cxt                 ; $4666
 ; as the references do (evidence/progflow_probe.out: PTRGET comes first in LET, FOR, READ, SWAP, MID$). Its address stays
 ; good until the store: working out a value makes no variable, and an array it makes goes behind the others.
 
-; ev_hook: H.EVAL, for an operand that is neither a number nor a variable: A = its first byte, HL on it. An extension that takes it drops
-; the word under the hook and returns as one for H.ATTR does.
-ev_hook:
-                ld      bc,evh_done
-                push    bc
-                call    H_EVAL
-                pop     bc
-                ret
-
-; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
-; pointer); A preserved.
-is_lref:
-                cp      LINENO_TOKEN
-                ret     z
-                cp      LINEADDR_TOKEN
-                ret
-
-; --- skip_stmt_tail: advance HL to this statement's ':' or EOL --------------
-; `GOSUB <line> ZZ` is accepted and the tail is never executed; the resume point is
-; after the statement (not after the line): `GOSUB 100 ZZ:A=A+10` still runs the
-; `:` statement.
-; It preserves BC because BC is the branch target (req_lineno returns
-; the target line there), and tok_skip_to takes its terminator in C.
-;   in:  HL -> the rest of the statement.   out: HL on ':' or the 0 terminator.
-;   clobbers A (tok_skip's own; HL is the point).
-; Evidence: `GOSUB <line> ZZ` is accepted on both references.
-skip_stmt_tail:
-                push    bc
-                ld      c,COLON
-                call    tok_skip_to
-                pop     bc
+; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both, and BC. PRMDRV, where the chain of FN calls begins, never changes.
+; The files' table goes with them, FILTAB = MEMSIZ + 2; file_tab fills it, once the stack is not where it comes.
+mem_set:
+                push    hl
+                ld      hl,PRMSTK
+                ld      (PRMDRV),hl
+                ld      h,d
+                ld      l,e
+                ld      (MEMSIZ),hl
+                inc     hl
+                inc     hl
+                ld      (FILTAB),hl
+                pop     hl
+                ld      (STKTOP),hl
                 ret
 
 ; --- str_target_parse: ptr_named for a string target; any other is Type mismatch.
@@ -234,21 +219,14 @@ con_marks:                                  ; $46E6: cxt
 sl_full:                                    ; a line does not fit (basic/linestore.asm; the links are right again before the error)
                 call    relink
                 jp      out_of_memory
-hook_jp:        jp      (hl)
-; arl_getbyte -- the next byte of the file in use, whose block it is, on
-; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
-arl_getbyte:
-                ld      hl,(PTRFIL)
-arl_file:                                   ; HL = the block
-; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                call    din_inds
-                ei                          ; a hook is a CALLF
-                ret
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    7
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    22
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $46FF - $, $00
 ms_uhl_ent:                                 ; $46FF
                 jp      uhl_sng             ; (basic/float-arith.asm)
@@ -272,20 +250,30 @@ trap_init:
 ; $4756, MS-BASIC's "a number 0..32767" (a disk ROM's OPEN ,LEN=)
 KEY_PART        defl    1
                 include "basic/key.asm"
-; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
-tap_ins:
-                call    tap_in
-                ld      (hl),a
-                inc     hl
-                djnz    tap_ins
+; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
+; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
+; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
+; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
+; Clobbers A, BC, DE, IX.
+zb_frmevl:
+                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
+                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
+                rst     $28
+                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
+zf_int:                                     ; DAC := the integer DE; keeps A and HL
+                push    hl
+                ld      hl,0
+                ld      (DAC),hl
+                pop     hl
+                ld      (DAC+2),de
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    4
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    4
+MCL_PART        defl    17
                 include "basic/mcl.asm"
     ENDIF
                 ds      $4756 - $, $00

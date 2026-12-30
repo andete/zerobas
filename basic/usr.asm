@@ -28,60 +28,77 @@
 ; language reference; tokens from Table 2.20; USRTAB from C-BIOS sysvars. No
 ; disassembly.
 
-; --- err_text: HL = the text of the error, which ends in a 0. In: E and HL as H.ERRP leaves them ---
-; H.ERRP gets A = 0, DE = the code and HL = the 0 in front of the list. Its handler may change E and HL: the text printed is
-; then number E, from 1, behind the 0 it leaves HL at; a text in RAM is printed as it is. The list is packed (et_put), and the text
-; comes back written out in the line buffer, where the disk ROM puts its own. Clobbers A, B, DE.
-err_text:
-                ld      a,e
-                cp      26
-                jr      c,et_go
-                cp      60
-                jr      nc,et_none
-                cp      50
-                jr      nc,et_files
-et_none:
-    IF DEFINED MSX2_BASIC
-                ld      ix,SUB_ERRTEXT      ; the RAM disk's texts are the sub-ROM's: CF = 1, HL = a copy of one in BUF
-                call    $015F               ; EXTROM; else HL and E are kept
-                ret     c
-    ENDIF
-                ld      a,23 + 24
-et_files:
-                sub     24                  ; 50 follows 25
-et_go:
-                call    et_find
-                bit     7,h
-                ret     nz                  ; a handler's own text, in RAM: as it is
-                ld      de,BUF+$A6
-                push    de
-                call    et_put              ; A = 0
-                ld      (de),a
-                pop     hl
-                ret
-
-din_len:
-                ld      bc,din_out
-                push    bc                  ; where the handler returns
+; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
+exc_tape:
+                ld      a,b
+                cp      8
+                jp      z,cas_get           ; the next byte
                 cp      6
-                jr      z,din_lof
-                jr      nc,din_loc
-                call    H_EOF
-                ret                         ; unclaimed: to din_out
-din_lof:
-                call    H_LOF
-                ret
-din_loc:
-                call    H_LOC
-                ret
+                jp      z,ext_write
+                cp      14
+                jp      z,ext_eof2
+                cp      2
+                jp      z,ext_close
+                jp      err_illegal         ; LOC, LOF, FPOS
+
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+
+; --- ex_return: RETURN [<line>] -----------------------------------------------
+; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
+; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
+; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
+ex_return:
+                call    H_RETU
+                push    hl
+                ld      hl,(SAVSTK)
+                ld      de,FOR_FRAME
+ret_walk:
+                ld      a,(hl)
+                cp      FOR_TOKEN
+                jr      nz,ret_found
+                add     hl,de
+                jr      ret_walk
+ret_found:
+                ld      (SAVSTK),hl
+                sub     GOSUB_TOKEN
+                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
+                jp      nz,raise_error
+                pop     bc                  ; BC = RETURN's own text
+                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
+                inc     sp
+                pop     hl                  ; the trap's entry, or 0
+                ld      a,h
+                or      l
+                call    nz,trap_return_check
+                pop     de                  ; DE = the line
+                pop     hl                  ; where to go on
+                ld      (SAVSTK),sp
+                push    hl
+                ld      h,b
+                ld      l,c
+                dec     hl
+                rst     $10                 ; Z iff the statement ends here
+                jp      nz,ex_goto
+                ld      (CURLIN),de
+                pop     hl
+                jp      go_stmt
 
 ; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    2
+    IF DEFINED MSX2_BASIC
+MCL_PART        defl    19
                 include "basic/mcl.asm"
-    ELSE
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
     ENDIF
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------
 ; out: A = index (0 if none present); HL advanced past a digit token if taken.

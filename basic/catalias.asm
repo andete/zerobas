@@ -6,49 +6,138 @@
 ; stores ERR), brk_release (waits for Ctrl-STOP to be released), scr_mode (the
 ; MSX1's SCREEN and WIDTH).
 
-; --- fn_int: INT(x) -> the largest whole number not above x, of x's own type; a negative single that lost a fraction
-; becomes a double, as on the references ---
-fn_int:
-                call    num_only
-                ret     m                   ; an integer is whole already
-                jp      ms_int
-
-; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
-; caller's return address, THEN the sentinel, then the loop, which returns at it)
-evnf_rel:
-                ld      b,CL_REL-1          ; a relational and tighter join
-                push    bc                  ; [sentinel]
-                jp      cl_opnd
-
-; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
-; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
-; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
-; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
-; Clobbers A, BC, DE, IX.
-zb_frmevl:
-                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
-                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
-                rst     $28
-                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
-zf_int:                                     ; DAC := the integer DE; keeps A and HL
-                push    hl
-                ld      hl,0
-                ld      (DAC),hl
+; --- err_text: HL = the text of the error, which ends in a 0. In: E and HL as H.ERRP leaves them ---
+; H.ERRP gets A = 0, DE = the code and HL = the 0 in front of the list. Its handler may change E and HL: the text printed is
+; then number E, from 1, behind the 0 it leaves HL at; a text in RAM is printed as it is. The list is packed (et_put), and the text
+; comes back written out in the line buffer, where the disk ROM puts its own. Clobbers A, B, DE.
+err_text:
+                ld      a,e
+                cp      26
+                jr      c,et_go
+                cp      60
+                jr      nc,et_none
+                cp      50
+                jr      nc,et_files
+et_none:
+    IF DEFINED MSX2_BASIC
+                ld      ix,SUB_ERRTEXT      ; the RAM disk's texts are the sub-ROM's: CF = 1, HL = a copy of one in BUF
+                call    $015F               ; EXTROM; else HL and E are kept
+                ret     c
+    ENDIF
+                ld      a,23 + 24
+et_files:
+                sub     24                  ; 50 follows 25
+et_go:
+                call    et_find
+                bit     7,h
+                ret     nz                  ; a handler's own text, in RAM: as it is
+                ld      de,BUF+$A6
+                push    de
+                call    et_put              ; A = 0
+                ld      (de),a
                 pop     hl
-                ld      (DAC+2),de
+                ret
+
+; math_const: HL := the address of number A; 0..2 are the passing doubles. Clobbers DE.
+math_const:
+                ld      l,a
+                ld      h,0
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                ld      de,MATH_T
+                cp      M_X+1
+                jr      c,mc_add
+                ld      de,MATH_K - 8*(M_X+1)
+mc_add:
+                add     hl,de
+                ret
+
+; --- num_base: the digits behind `&H`, `&O` or `&B`, HL on the `&`. out: as val_read, always an integer.
+num_base:
+                inc     hl
+                call    nr_char             ; blanks may stand before the letter
+                inc     hl
+                ld      bc,$0410            ; B = the bits of a digit, C = the base
+                cp      'H'
+                jr      z,nb_go
+                ld      bc,$0308
+                cp      'O'
+                jr      z,nb_go
+                ld      bc,$0102
+                cp      'B'
+                jr      z,nb_go
+                ld      a,2
+                scf
+                ret
+nb_go:
+                ld      de,0
+nb_digit:
+                ld      a,(hl)
+                call    upcase
+                sub     '0'
+                jr      c,nb_end
+                cp      10
+                jr      c,nb_value
+                sub     'A'-'0'-10
+                cp      10
+                jr      c,nb_end
+nb_value:
+                cp      c
+                jr      nc,nb_end
+                push    bc
+                ex      de,hl
+nb_shift:
+                add     hl,hl
+                jr      c,nb_over
+                djnz    nb_shift
+                or      l
+                ld      l,a
+                ex      de,hl
+                pop     bc
+                inc     hl
+                jr      nb_digit
+nb_over:
+                pop     bc
+                ld      a,6
+                ret                         ; CF set
+nb_end:
+                ld      a,2
+                ld      (FACTYP),a
+                or      a
+                ret
+
+; --- num_read: a number without a sign at HL. out: as val_read. Blanks between its characters are passed over, those
+; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
+; first that is not 0; C = what was seen:
+NRF_POINT       equ     0                   ; a `.`
+NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
+NRF_SINGLE      equ     2                   ; `!`
+NRF_DOUBLE      equ     3                   ; `#` or a D exponent
+NRF_EXP         equ     4                   ; an exponent
+NRF_MINUS       equ     7                   ; the exponent's sign
+
+; --- op_rel2: FACTYP := 2; DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C, else 0.
+; Clobbers A, B. A comparison's op_int, op_dbl or str_cmp_bits returns here.
+op_rel2:
+                ld      b,a
+                call    set_factyp2
+                ld      a,b
+                ld      de,0
+                and     c
+                ret     z
+                dec     de
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    2
-                include "basic/screenmsx1.asm"
-CIRCLE_PART     defl    4
-                include "basic/circle.asm"
+MCL_PART        defl    30
+                include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    7
-                include "basic/circle.asm"
-CIRCLE_PART     defl    10
-                include "basic/circle.asm"
+MCL_PART        defl    8
+                include "basic/mcl.asm"
+MCL_PART        defl    23
+                include "basic/mcl.asm"
     ENDIF
 ; brk_release -- return once Ctrl-STOP is up, the whole hold consumed: BREAKX marks the
 ; press seen, and a key auto-repeat that latched INTFLG while the key was held is

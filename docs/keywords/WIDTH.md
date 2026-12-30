@@ -39,7 +39,7 @@ One numeric argument, always.
   accepted, `WIDTH 41.9` is 41 and refused, `WIDTH -0.5` is 0 and refused.
 - **A refused `WIDTH` changes nothing.**
 - **The power-on width** in `SCREEN 0` is 37 on a European machine and 39 on a Japanese one.
-- **[`POS(0)`](POS.md) becomes 0**, and the cell `CLMLST` (`&HF3B2`), the column where the last comma zone of `PRINT` starts, gets the value
+- **[`POS(0)`](POS.md) becomes 0** with a new width, but keeps its value on a drawing screen. The cell `CLMLST` (`&HF3B2`), the column where the last comma zone of `PRINT` starts, always gets the value
   that belongs to the new width.
 
 ### Errors

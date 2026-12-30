@@ -711,8 +711,6 @@ bas_width_max:
                 sub     41
                 xor     l
                 ld      l,a                     ; bit 7: 40 to 80 columns or back
-                xor     a
-                ld      (TTYPOS),a
                 ld      a,d
                 cp      2
                 jr      c,bas_width_text
@@ -735,7 +733,7 @@ bas_width_done:
                 ld      b,a
                 jp      set_clmlst
 
-bas_width_clear:                                ; prints a CLS, which a graphics screen ignores; keeps BC, DE and HL
+bas_width_clear:                                ; prints a CLS, which sets POS(0) to 0; a graphics screen ignores it. Keeps BC, DE and HL
                 ld      a,12
                 jp      outdo_main
 

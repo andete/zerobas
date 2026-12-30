@@ -85,8 +85,10 @@ scs_baud:
 scs_bad:
                 jp      nc,err_illegal
                 call    cas_sel
-scs_printer:                                ; the printer's kind is read, and not used; one more comma is a Syntax error
+scs_printer:
                 call    scs_arg
+                ret     c                   ; one more comma: Syntax error
+                ld      (NTMSXP),a          ; 0: an MSX printer
                 ret
     ENDIF
 
@@ -129,15 +131,13 @@ scw_bound:
                 ret     z
                 push    hl
                 ld      a,12
-                rst     $18
+                rst     $18                 ; POS(0) becomes 0 with it, but not on a graphics screen, which ignores it
                 ld      a,e
                 ld      (LINLEN),a
                 ld      (bc),a
                 ld      a,12
                 rst     $18
                 call    scr_zones
-                xor     a                   ; POS(0) too: evidence/screencsr_measure.out
-                ld      (TTYPOS),a
                 pop     hl
                 ret
     ENDIF
