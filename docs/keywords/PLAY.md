@@ -31,7 +31,7 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
 
 | command | meaning | refused (error 5) |
 |---|---|---|
-| `A`–`G` | a note; `#` or `+` raises it, `-` lowers it; a number after it is its length | — |
+| `A`–`G` | a note; `#` or `+` raises it, `-` lowers it; a number after it is its length, up to 64 (`C0` is accepted too) | `C65` |
 | `N` n | a note by number, 1–96 (`N1` is C#1, `N96` is C9); `N0` is a rest of 5 ticks. A `;` after the number may be followed by a length, 1–64, with dots, as after a note letter: `N40;8`, `N=A;4.` | `N`, `N97`, `N40 8`, `N40;65`, `N0;8` |
 | `R` | a rest; a number after it is its length, and a bare `R` is a quarter whatever `L` says | `R0`, a bare `R.` |
 | `O` n | octave, 1–8 | `O9` |

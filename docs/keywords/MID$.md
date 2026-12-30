@@ -63,8 +63,7 @@ MID$(<string variable>,<position>[,<count>])=<string>    statement
   of `A$` is error 5. The count must be 0 to 255. With a count of 0 nothing
   happens and `p` may be past the end: `MID$(A$,200,0)="X"` is no error.
 - **The target can be an array element**: `MID$(A$(1),1,2)="XY"` works.
-- **A string that came from `READ` is copied before it is changed**, so the
-  `DATA` line in the program is left as it was.
+- **A string that stands in the program is copied before it is changed**, so `A$="HELLO"` and a `DATA` line are left as they were; `B$=A$` before it keeps the old text too ([measured](../../probes/basic/answers/edges4.bas)).
 - **A space before the `=`** is allowed, and so are spaces around the arguments; but the
   `(` must stand right behind the word: `MID$ (A$,2)="X"` is a `Syntax error`.
 

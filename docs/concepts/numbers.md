@@ -70,8 +70,7 @@ excluded, trailing zeros included):
   character that is not 0 or 1 (`PRINT &B12` prints 1 and 2), and a
   seventeenth significant digit is `Overflow`. `VAL` and `DATA` take them too.
 - **Out of range**: `1E63` and `65535%` are `Overflow` (error 6) before
-  anything on the typed line runs; `1E-65` becomes 0 without an error. A suffix after
-  an exponent (`1E10#`) is not understood.
+  anything on the typed line runs; `1E-65` becomes 0 without an error, but `1E-66` and smaller are `Overflow` too. A suffix after an exponent (`1E10#`) is a `Syntax error` in a program; `VAL("1E10#")` takes it ([measured](../../probes/basic/answers/edges4.bas)).
 
 ### Arithmetic
 
@@ -107,13 +106,12 @@ excluded, trailing zeros included):
 | `INT` | round down | `INT(-1.7)` → −2 |
 | store into `!`, `CSNG` | round half-up to 6 digits | `A!=2/3` → .666667 |
 | store into `#`, `CDBL` | exact; widening adds no digits | `CDBL` of a single 1/3 → .333333 |
-| statement arguments that are addresses (`POKE`, `PEEK`, `HEX$`) | −32768 to 65535, then truncate | `POKE 40000.5,1` writes address 40001 |
+| addresses and 16-bit numbers (`POKE`, `PEEK`, `HEX$`) | a positive double is rounded to six digits first; −32768 to 65535, then truncate | `POKE 40000.5,1` writes address 40001 |
 
 An integer store outside −32768 to 32767 is `Overflow`, as is `CINT(32768)`;
 a string into a numeric variable, or the reverse, is `Type mismatch` (error 13).
 In the address range a value of 32768 or more is wrapped negative before it is
-truncated, so a fraction there rounds up: `HEX$(40000.1)` is `9C41` on both
-machines.
+truncated, so a fraction there rounds up: `HEX$(40000.1)` is `9C41`. The rounding to six digits comes before that: `HEX$(9.99999999#)` is `A`, `POKE 49999.99#,1` writes address 50000, and `HEX$(65535.95#)` is `Overflow` ([measured](../../probes/basic/answers/edges4.bas)).
 
 Both integer conversions test the value before truncating, with the end points
 excluded: −32769 < x < 32768 for `%` stores, `CINT`, `\`, `MOD` and the logical

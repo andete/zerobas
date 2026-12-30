@@ -36,8 +36,7 @@ Any optional argument can be skipped with an empty comma:
   gets flatter (`.5` halves the height); above 1 it keeps its height and gets
   narrower. An aspect of 0 or below is error 5.
 - **Angles are in radians, counter-clockwise from 3 o'clock.** `0,1.57` draws
-  the upper-right quarter; `0,3.14` the top half. If the end is smaller than
-  the start, the arc runs through 0. A *negative* angle also draws a radius
+  the upper-right quarter; `0,3.14` the top half. A start left out is 0, an end left out is the full circle, 2π ([measured](../../probes/basic/answers/edges4.bas)). If the end is smaller than the start, the arc runs through 0. A *negative* angle also draws a radius
   line from the centre to that end of the arc, so `-0.1,-1.57` draws a pie
   slice. When that end is off the screen, the line goes to the nearest dot on the edge, as [`LINE`](LINE.md) does it.
 - **An angle is that of the round circle**, before the aspect flattens it: with aspect `.5`, 0.7854 ends the arc at the dot that

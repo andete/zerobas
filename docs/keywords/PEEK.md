@@ -24,8 +24,7 @@ One argument, always.
 
 - **The address range is −32768 to 65535.** Negative addresses count down from
   the top of memory: `PEEK(-12288)` reads the same byte as `PEEK(&HD000)`. A
-  value of 32768 or more is first wrapped by −65536 and then truncated toward
-  zero — the same rule [`POKE`](POKE.md) and [`TIME`](TIME.md) use.
+  value of 32768 or more is first wrapped by −65536 and then truncated toward zero, and a positive double is rounded to six digits before that (`49999.99#` is address 50000) — the same rule [`POKE`](POKE.md) and [`TIME`](TIME.md) use.
 - **Outside that range is `Overflow`** (error 6): `PEEK(65536)`,
   `PEEK(-32769)`, `PEEK(70000)`.
 - **A string argument** (`PEEK("A")`) is `Type mismatch` (error 13).

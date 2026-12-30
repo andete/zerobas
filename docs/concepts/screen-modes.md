@@ -161,7 +161,7 @@ all of them:
 
 The size is the two low bits of VDP register 1 (bit 1: 16 × 16, bit 0: the
 magnify bit) and lasts through later `SCREEN` statements that leave it out.
-Every `SCREEN` but `SCREEN 0` puts all planes at y = 209, just below the picture. (A plane at y = 208 hides the planes after it too.) Two sprites touching set the collision flag in `VDP(8)`,
+Every `SCREEN` but `SCREEN 0` puts all planes just below the picture: at y = 209 in `SCREEN 1` to `3`, and at y = 217 from `SCREEN 4` on ([measured](../../probes/basic/answers/screens5.msx2.bas)). (A plane at y = 208 hides the planes after it too.) Two sprites touching set the collision flag in `VDP(8)`,
 which `ON SPRITE GOSUB` watches ([`SPRITE`](../keywords/SPRITE.md)).
 
 ### The VDP registers: `VDP(n)`
@@ -176,7 +176,7 @@ the frame interrupt (`TIME` stops, and the keyboard); registers 2 to 6 hold
 the table addresses (in `SCREEN 0`, `BASE(3)=&H1F00` sets register 5 to
 `&H3E`); register 7 holds colours, the backdrop among them. Assigning a table of the
 *current* mode in `SCREEN 1` or `2` reprograms the chip from the next mode's
-slots, an oddity of the original kept here ([`VDP`](../keywords/VDP.md)).
+slots, an oddity of the original kept here ([`BASE`](../keywords/BASE.md)).
 
 ### The BIOS's VDP calls
 

@@ -23,7 +23,7 @@ Both arguments are required. There are no optional forms.
 ## Details
 
 - **The address range is −32768 to 65535**, as for [`PEEK`](PEEK.md):
-  `POKE -12288,7` writes the byte at `&HD000`. Values of 32768 and up wrap by
+  `POKE -12288,7` writes the byte at `&HD000`. A positive double is first rounded to six digits: `POKE 49999.99#,1` writes address 50000 ([measured](../../probes/basic/answers/edges4.bas)). Values of 32768 and up wrap by
   −65536, then truncate toward zero; outside the range is `Overflow`
   (error 6).
 - **The value is a byte, 0 to 255.** `POKE &HD000,256` and `POKE &HD000,-1`

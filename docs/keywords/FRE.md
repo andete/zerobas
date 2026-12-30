@@ -37,7 +37,7 @@ Only the *type* of the argument matters.
 - **A string costs its characters to the string pool and only its variable
   entry to the other one.** `A$=STRING$(100,"A")` takes 100 from `FRE("")`.
 - **What things cost, as `FRE(0)` sees it**:
-  a numeric variable 11 bytes; `DIM A(n)` 8 bytes per element plus 8.
+  an integer 5 bytes, a single 7, a double 11, a string 6 and its text; `DIM A(n)` 8 bytes per element plus 8 (2 for `A%`, 4 for `A!`, 3 for `A$`).
 - **Read both values at the same point.** `FRE(0)` counts down to the stack,
   so `FRE(0)-FRE(0)` is not 0: what the expression still has open when `FRE`
   runs costs memory — 6 bytes for each open parenthesis, 10 for an enclosing

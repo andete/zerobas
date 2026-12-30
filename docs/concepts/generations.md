@@ -81,7 +81,7 @@ USING`, the colours, 50 or 60 Hz, the first screen, its width and its text.
 | [`PAD(n)`](../keywords/PAD.md): the highest `n` | 7 | 19 | 19 |
 | [`PDL(n)`](../keywords/PDL.md), paddles | works | works | MSX2+ works, turbo R always 0 |
 | `SET` with something it does not know | `Illegal function call` | `Syntax error` | `Syntax error` |
-| `VPEEK`, `VPOKE` above 16383, `WIDTH` above 40, `SCREEN` above 3, `BASE` above 19, `VDP(-1)` | `Illegal function call` | work | work |
+| `VPEEK`, `VPOKE` from 16384 to 32767 (above that `Overflow` on an MSX1), `WIDTH` above 40, `SCREEN` above 3, `BASE` above 19, `VDP(-1)` | `Illegal function call` | work | work |
 | `COPY 5 TO "B"` | `Type mismatch` | `Syntax error` | `Syntax error` |
 | The tape: `CSAVE`, `CLOAD`, `MOTOR`, `CAS:` | yes | yes | MSX2+ yes, turbo R no |
 | The [RAM disk](ram-disk.md): `CALL MEMINI`, `MEM:` | no | yes | yes |

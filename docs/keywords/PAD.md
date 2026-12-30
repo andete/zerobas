@@ -83,7 +83,7 @@ FS-A1WSX and FS-A1GT, and in zerobas
 |---|---|---|
 | 8 to 11 | a light pen: touched, X, Y, switch | 0 |
 | 12 / 16 | reads the mouse or trackball in port 1 / 2 | −1 |
-| 13 / 17 | how far it moved sideways, 0 to 255; above 127 is to the other side | 1 |
+| 13 / 17 | how far it moved sideways, 0 to 255; 255 is one step to one side, 1 to the other | 1 |
 | 14 / 18 | how far it moved up or down, the same way | 1 |
 | 15 / 19 | 0 | 0 |
 
@@ -103,6 +103,7 @@ The tests are `make input-devices-acceptance kwsweep`.
 ## Not measured
 
 - A pen on the pad, and its button: [results of an earlier run](../../evidence/rigfw_window_touchpad_zb_after_run.out).
+- Which side of the mouse's movement counts up in `PAD(13)` and `PAD(14)`.
 - The numbers of the MSX2 and up: the section on them above has other sources.
 
 ## How it was measured

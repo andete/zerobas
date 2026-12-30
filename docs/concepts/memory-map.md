@@ -36,7 +36,7 @@ area, where the BIOS and BASIC keep their published variables.
 | the top of BASIC's memory | `HIMEM` `$FC4A` | — | `$F380` without a disk, `$DE77` with one |
 | system work area | `$F380` | — | used by the BIOS and BASIC |
 
-A variable takes 3 bytes and its value: 2 for an integer, 4 for a single, 8 for a double, 3 for a string. An array takes the same per element, plus 8 with one dimension.
+A variable takes 3 bytes and its value: 2 for an integer, 4 for a single, 8 for a double, 3 for a string. An array takes only the value per element, plus 8 with one dimension.
 
 At the start, without a disk, two file blocks of 265 bytes lie under `$F380`: file 1, and file 0 for `LOAD` and `SAVE`. Below them are a small table with their
 addresses, 200 bytes of strings (`MEMSIZ` is `$F168`), and the stack (`STKTOP` is `$F0A0`).

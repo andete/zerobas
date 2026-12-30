@@ -4761,8 +4761,8 @@ evidence/trapcost_prof4.out	5d295b775647				unknown
 evidence/trapcost_trace.out	cd4002895443				unknown	
 evidence/traplatchwhen_run.out	adfe6029e640				unknown	
 evidence/trapneveron_run.out	6ddc948894cd				unknown	
-evidence/traporder_probe.out		evidence/traporder_probe.py	--record		stated	file
-evidence/traporder_probe.py					n/a	
+evidence/traporder_probe.out	1da6c389ae30	evidence/traporder_probe.py	--record		stated	file
+evidence/traporder_probe.py	1da6c389ae30				n/a	
 evidence/traps_knife_t1.out	973875461412	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/trapstate_probe.py	8e85080370fc				n/a	
 evidence/trapstmt_cost.out	6ced079f99fc				unknown	

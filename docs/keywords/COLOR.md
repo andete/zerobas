@@ -40,7 +40,7 @@ Each argument is a numeric expression. At least one must be present, or a comma:
 - **In `SCREEN 0` the border colour does nothing.** The text screen has one
   background, and the background argument sets it: `COLOR 15,4,7` gives white
   on blue, border included. In `SCREEN 1` the first two arguments recolour the whole text at once, and the third is the border around it.
-  In `SCREEN 2` and `3` a picture keeps its colours: the new background counts from the next `CLS` or `SCREEN`, the border changes at once ([measured](../../probes/basic/answers/drawing_order.out)).
+  In `SCREEN 2` and `3` a picture keeps its colours: the new background counts for a dot of `PRESET` at once and for the rest from the next `CLS` or `SCREEN`; the border changes at once ([measured](../../probes/basic/answers/drawing_order.out)).
 
 ### Errors
 

@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `LPRINT` — print to the printer
 
-> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -99,7 +99,7 @@ The tests are `make lptverb-acceptance kwsweep lpterrnl-acceptance`.
 
 ## How it was measured
 
-> **Spec:** DRAFT 1 (2026-12-30)
+> **Spec:** FINAL (2026-12-30)
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.

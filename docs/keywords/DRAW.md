@@ -26,7 +26,7 @@ The commands, each a letter followed by an optional number:
 |---|---|
 | `U` `D` `L` `R` | up, down, left, right `n` pixels (`n` defaults to 1) |
 | `E` `F` `G` `H` | diagonally up-right, down-right, down-left, up-left, `n` in each axis |
-| `M x,y` | line to the point `(x,y)`; with a sign on `x` (`M+20,-5`) it is relative; a number left out is 0 |
+| `M x,y` | line to the point `(x,y)`; with a sign on `x` (`M+20,-5`) it is relative; an `x` left out is 0, the `y` can't be left out |
 | `B` before a command | move without drawing |
 | `N` before a command | draw, then return to where the pen was |
 | `C n` | colour 0–15 |

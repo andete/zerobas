@@ -60,12 +60,12 @@ keeps, and count again after a reset.
 
 | statement | what it does |
 |---|---|
-| `SET ADJUST(x,y)` | moves the picture, -7 to 8 each way |
+| `SET ADJUST(x,y)` | moves the picture, -7 to 8 each way: `x` above 0 to the right, `y` above 0 down |
 | `SET BEEP tone,volume` | the sound of `BEEP`, 1 to 4 each; one of the two may be left out |
 | `SET DATE d$[,A]` | the date, or with `,A` the alarm's day; 8 characters, in the machine's order ([`GET`](GET.md)) |
 | `SET TIME t$[,A]` | the time, or the alarm's hour and minute; `"12:34:50"` |
 | `SET SCROLL x,y,mask,pages` | MSX2+ and turbo R: moves the picture `x` dots to the left (0 to 511) and `y` up (0 to 255). `mask` 1 hides the first 8 dots, `pages` 1 scrolls over two pages; each may be left out and then stays |
-| `SET PAGE shown,active` | the page on the screen and the page drawn in, from `SCREEN 5` on; one of the two may be left out |
+| `SET PAGE shown,active` | the page on the screen and the page drawn in, from `SCREEN 5` on; one of the two may be left out. A `SCREEN` with a mode sets both back to 0 ([measured](../../probes/basic/answers/screens5.msx2.bas)) |
 | `SET SCREEN` | keeps the mode (0 or 1), the width, the colours and `SCREEN`'s other settings |
 | `SET TITLE t$,colour` | six characters for the start-up screen, colour 1 to 4 |
 | `SET PROMPT p$` | six characters instead of `Ok` |
