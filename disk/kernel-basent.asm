@@ -265,8 +265,7 @@ bb_leave:
                 inc     hl
                 ld      (VARTAB), hl
                 ld      (STREND), hl        ; the number of free bytes on the screen counts from here
-                ld      hl, (DRVTBL + 1)
-                call    lr_abs
+                call    dos_claim
                 ld      sp, (STKTOP)
                 ei
                 jp      hr_again            ; H.RUNC's part once more: no INIT runs, and every hook stays

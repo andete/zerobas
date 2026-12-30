@@ -39,7 +39,7 @@ lay_page0_env:
                 ; Clobbers A/BC/DE/HL like the loop below. Also installs the slot bridges
                 ; and the $F368 table (install_dos_env, kernel.asm).
                 call    install_dos_env
-                ld      hl, (DRVTBL + 1)    ; what $4030 answers MSX-DOS: under the reserved top, which a program may have lowered,
+                call    dos_top             ; what $4030 answers MSX-DOS: under the reserved top, which a program may have lowered,
                 ld      de, GETWRK_AREA - DOS_RESV_TOP  ; as on the references. Evidence: evidence/ctrltop_ref.out.
                 add     hl, de
                 ld      (CLAIM_D), hl
@@ -55,13 +55,8 @@ lpe_loop:
                 ld      a, $C3          ; JP opcode
                 ld      (de), a
                 inc     de
-                ld      a, (hl)         ; target low
-                ld      (de), a
-                inc     hl
-                inc     de
-                ld      a, (hl)         ; target high
-                ld      (de), a
-                inc     hl
+                ldi                     ; the target
+                ldi
                 jr      lpe_loop
 ; p0_env_tab (cell, handler pairs; terminated by a 0 cell) lives in kernel.asm. DE above is
 ; the page-0 cell address. The BDOS $0C CPMVER page-1 entry at $41EF is called directly by

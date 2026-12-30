@@ -108,8 +108,8 @@ init_p2:
                 ; SDATE moves it; GDATE and every file stamp read it. Not set on a BASENT restart: the
                 ; date set in DOS must reach BASIC, as on the CF-3300.
                 ld      hl, 1461
-                ld      (DATE_DAYS), hl
-                xor     a                   ; MSX-DOS not booted (the CF-3300's
+                call    sd_store            ; (and A = 0)
+                                            ; MSX-DOS not booted (the CF-3300's
                 ld      (DOS_F346), a       ; 0) -- at power-on only: A>BASIC keeps 255
                 ; fall into the DOS-boot bridge (TH ch.3); it returns to the H.RUNC caller (the host's
                 ; cold start), falling through to BASIC for a non-system disk.
@@ -194,6 +194,10 @@ W50A9_RET_HL    equ     $F359   ; HL on return: disk work-area pointer (DRVTBL+$
 ; $4030 work-area pointer, GETWRK_AREA above) governs placement (§8.24).
 ; Evidence: evidence/AE_drvtbl.out.
 DOS_RESV_TOP    equ     $DF93   ; top-of-reserved-RAM advertised in DRVTBL+1 (not the lever)
+CTRL_TOP        equ     DOS_RESV_TOP + $600     ; NOT-A-CELL: the same with CTRL held at power-on, one drive: below the FAT image's cell
+    IF CTRL_TOP > IMG_ST
+                db      CTRL_TOP_OVERLAPS_THE_FAT_IMAGE
+    ENDIF
 boot_disk:                              ; (BASENT is tested in init_p2)
                 call    cart_basic
                 ret     nz              ; a cartridge starts, not the disk
@@ -342,16 +346,20 @@ sr_store:
                 ; +13 is not copied: it is $F355, the drive-A DPB pointer, published by init_gate's
                 ; ig_dpb (the stock's +13 = $F195), and so is +15, drive B's ($F1AA).
                 ; +1, the reserved top, follows a foreign claim of N bytes as +3 does ($DD0E - N on the CF-3300).
-                ; A program that restarts BASIC through $4022 keeps the top it left there: MemMan takes its memory by
-                ; lowering this word first, and the references build BASIC's memory below it.
-                ; Evidence: evidence/AE_wasize.md, evidence/basent_return_probe.py@75c35e018.
+                ; A restart of BASIC through $4022 keeps the top it finds there: MemMan takes its memory by
+                ; lowering this word first, and the references build BASIC's memory below it. With CTRL held at power-on it is
+                ; higher, as HIMEM is (CTRL_TOP); MSX-DOS starts below DOS_RESV_TOP all the same (dos_top).
+                ; Evidence: evidence/AE_wasize.md, evidence/basent_return_probe.py@75c35e018, evidence/ctrltop_ref.out.
                 call    basent_pending
-                cp      'B'
                 jr      z, sr_top_kept
                 ld      hl, (CLAIM_D)       ; GETWRK_AREA - N
                 ld      de, DOS_RESV_TOP - GETWRK_AREA
-                add     hl, de
-                ld      (DRVTBL + 1), hl    ; DOS_RESV_TOP - N
+                ld      a, (DRVCNT)
+                dec     a
+                jr      nz, sr_top
+                ld      d, high (CTRL_TOP - GETWRK_AREA)    ; the low byte is the same
+sr_top:         add     hl, de
+                ld      (DRVTBL + 1), hl
 sr_top_kept:
                 ; The disk system's jump table $F365-$F37C, on every host and from INIT on, as the references fill it: a later
                 ; disk ROM's INIT needs it already. $F365 reads the slot register; the others are

@@ -5,6 +5,15 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
+; dos_top -- HL = the end of the memory MSX-DOS may take: the reserved top, $DF93 (- N) or what a program left there, and $DF93
+; where CTRL held at power-on has it higher (evidence/ctrltop_ref.out). Clobbers A.
+dos_top:
+                ld      hl, (DRVTBL + 1)
+                ld      a, h
+                cp      high (DOS_RESV_TOP) + 1
+                ret     c
+                ld      hl, DOS_RESV_TOP
+                ret
 ; --- lr_abs: HIMEM := HL, and MS-BASIC's layout under it ---
 ; Cells: MSX2 TH work-area map. Own code; the values are measured (oracle: evidence/AE_diskhost2_ref.out;
 ; disk/docs/overview/boot-and-init.md, "INIT"). The file area sits on top: FCB #1 at HIMEM - 265, FCB #0 at
@@ -18,6 +27,9 @@
 ;      (evidence/AE_bootgap_vg.out). Clobbers F, BC, DE, HL; A is kept.
 ; CLEAN-ROOM: HIMEM and the MS-BASIC layout cells (MSX2 TH work area), measured as a black box.
 ; Evidence: disk/docs/overview/basic-hooks.md.
+; dos_claim -- the same with the top MSX-DOS starts with. Clobbers A too.
+dos_claim:
+                call    dos_top             ; (falls through)
 lr_abs:
                 ld      (HIMEM), hl
                 ld      bc, 9               ; (B = 0: FCB #0's mode below)
