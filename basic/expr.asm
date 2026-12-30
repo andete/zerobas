@@ -56,68 +56,65 @@ num_only:
                 ret     nz
                 jp      err_type   ; a string where a number is needed
 
-; file_close0 -- the prompt closes file 0 when it is still open, as the references do after the error's text. A file that was
-; being written is closed as a random one (mode 4): what is in its record goes to the disk, no Ctrl-Z behind it. When that is an
-; error too (a full disk), the second time only marks it closed.
-; Evidence: evidence/saveerr_probe.out.
-file_close0:
-                xor     a
-                call    ms_blk
-                ret     z
-                sub     4
-                jr      z,fc0_mark
-                cp      $FE                 ; 2, less the 4
-                jr      nz,fc0_close        ; one that is read
-                ld      (hl),4
-fc0_close:
-                xor     a
-                jp      fch_do_close_ch
-fc0_mark:
-                ld      (hl),a
-                ret
-
-; --- str_room: A = a length -> DE = that many bytes of string space (for length 0 the lowest one in use).
-; Keeps A; clobbers BC, HL, IX. Out of string space is raised.
-str_room:
-                ld      c,a
-                call    srm_try
-                jr      nc,srm_ok
-                push    bc
-                call    str_gc
-                pop     bc
-                call    srm_try
-                ld      a,ERRNO_STROOM
-                jp      c,raise_now
-srm_ok:
-                ld      a,c
-                ret
-srm_try:                                    ; C = the length -> DE; CF: no room
-                ld      hl,(FRETOP)
-                ld      b,0
+; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
+; With a program from a cartridge (BASROM), or a STOP trap, it counts as an empty line.
+inp_inlin:
+                call    INLIN
+                jr      inp_brk
+inp_qinlin:
+                call    QINLIN
+inp_brk:
+                ret     nc
+                ld      a,(BASROM)
                 or      a
-                sbc     hl,bc
-                ld      de,(STKTOP)
-                rst     $20
-                ret     c
-                ld      (FRETOP),hl
-                ex      de,hl
-                inc     de                  ; (no string ends at $FFFF: CF stays clear)
-                ret
-
-; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both, and BC. PRMDRV, where the chain of FN calls begins, never changes.
-; The files' table goes with them, FILTAB = MEMSIZ + 2; file_tab fills it, once the stack is not where it comes.
-mem_set:
+                ret     nz
                 push    hl
-                ld      hl,PRMSTK
-                ld      (PRMDRV),hl
-                ld      h,d
-                ld      l,e
-                ld      (MEMSIZ),hl
-                inc     hl
-                inc     hl
-                ld      (FILTAB),hl
+                call    stop_trap           ; basic/program.asm
                 pop     hl
-                ld      (STKTOP),hl
+                jp      nz,iscntc           ; the trap hears of CTRL-STOP now, not of CTRL-C
+                xor     a
+                ld      (INTFLG),a
+                ld      hl,(SAVTXT)         ; CONT asks again
+                jp      do_break            ; what was typed behind the CTRL-C stays in the key buffer
+
+; --- sink_col: A = the 0-based column of the sink PRINT is writing to; CF set: B = the column from which a comma starts a new line, CF clear: a file ---
+; Shared by the comma zones and TAB. Clobbers A, B and F only.
+; A file's column is the byte at +8 of its block. No original writes it for a disk's file or CRT:, LPT:, GRP:, so it holds what was in memory there;
+; ours is 0. A cartridge's device keeps its own there.
+sink_col:
+                call    isflio              ; its hook first, as on the references
+                ld      a,(PRTFLG)
+                or      a
+                ld      a,(LPTPOS)          ; already 0-based
+                ld      b,238
+                scf
+                ret     nz
+                push    hl
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l
+                jr      z,pcz_scr
+                call    blk_dev
+                cp      16 + 4
+                ld      a,0
+                jr      c,pcz_ret
+                ld      a,8
+                add     a,l
+                ld      l,a
+                jr      nc,pcz_nc
+                inc     h
+pcz_nc:
+                ld      a,(hl)
+pcz_ret:
+                pop     hl
+                or      a
+                ret
+pcz_scr:
+                pop     hl
+                ld      a,(CLMLST)
+                ld      b,a
+                scf
+                ld      a,(TTYPOS)          ; BASIC's own column: CLS leaves it alone
                 ret
 
 ; --- str_eval: a string expression at HL ------------------------------------
@@ -347,51 +344,43 @@ cl_red_str:
                 pop     hl
                 call    str_two
                 jp      str_cmp_bits        ; A = the actual relation bit; BC kept
-; exec_stmt's: a STOP or CTRL-STOP was pressed
-es_bl:
-                call    skipsp_test         ; CONT goes on at the separator, past the blanks before it
-                call    iscntc
-                jp      es_next             ; no trap test at this boundary
-
-; --- sink_col: A = the 0-based column of the sink PRINT is writing to; CF set: B = the column from which a comma starts a new line, CF clear: a file ---
-; Shared by the comma zones and TAB. Clobbers A, B and F only.
-; A file's column is the byte at +8 of its block. No original writes it for a disk's file or CRT:, LPT:, GRP:, so it holds what was in memory there;
-; ours is 0. A cartridge's device keeps its own there.
-sink_col:
-                call    isflio              ; its hook first, as on the references
-                ld      a,(PRTFLG)
-                or      a
-                ld      a,(LPTPOS)          ; already 0-based
-                ld      b,238
-                scf
-                ret     nz
-                push    hl
-                ld      hl,(PTRFIL)
+; --- ex_return: RETURN [<line>] -----------------------------------------------
+; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
+; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
+; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
+ex_return:
+                call    H_RETU
+                ld      (TEMP),hl           ; RETURN's own text, as on the references
+                ld      hl,(SAVSTK)
+                ld      de,FOR_FRAME
+ret_walk:
+                ld      a,(hl)
+                cp      FOR_TOKEN
+                jr      nz,ret_found
+                add     hl,de
+                jr      ret_walk
+ret_found:
+                ld      (SAVSTK),hl
+                sub     GOSUB_TOKEN
+                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
+                jp      nz,raise_error
+                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
+                inc     sp
+                pop     hl                  ; the trap's entry, or 0
                 ld      a,h
                 or      l
-                jr      z,pcz_scr
-                call    blk_dev
-                cp      16 + 4
-                ld      a,0
-                jr      c,pcz_ret
-                ld      a,8
-                add     a,l
-                ld      l,a
-                jr      nc,pcz_nc
-                inc     h
-pcz_nc:
-                ld      a,(hl)
-pcz_ret:
+                call    nz,trap_return_check
+                pop     de                  ; DE = the line
+                pop     hl                  ; where to go on
+                ld      (SAVSTK),sp
+                push    hl
+                ld      hl,(TEMP)
+                dec     hl
+                rst     $10                 ; Z iff the statement ends here
+                jp      nz,ex_goto
+                ld      (CURLIN),de
                 pop     hl
-                or      a
-                ret
-pcz_scr:
-                pop     hl
-                ld      a,(CLMLST)
-                ld      b,a
-                scf
-                ld      a,(TTYPOS)          ; BASIC's own column: CLS leaves it alone
-                ret
+                jp      go_stmt
 
 ; --- shift: B = the incoming code, C = its id, HL = the top (it goes back) --
 ; On the stack, the first pushed first: cl_after, where the operator's result goes; op_rel2 for a comparison, which turns
@@ -720,88 +709,61 @@ ev_f_float:                                 ; A = SNG_TOKEN ($1D) / DBL_TOKEN ($
 ; so the recursion is bounded by the line. It is the identity on a string too.
 ; Evidence: unary plus measured on both references, all ten rows agree.
 
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
-                inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
-                push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
+; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
+; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
+; distinguishes the six operators. `ld e,d` slides the rhs high byte into E so
+; every leaf can name its operand as `e` in both passes.
+lg_apply:
+                ld      a,l
+                call    lg_go
+                ld      l,a
+                ld      a,h
+                ld      e,d
+                call    lg_go
+                ld      h,a
+                ex      de,hl               ; DE = result
+                ret
+
+lg_or:          or      e
+                ret
+
+; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
+; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
+ex_strig_stmt:
+                rst     $08
+                db      '('
+                call    eval_byte_arg
+                cp      5                   ; triggers 0..4
+                jp      nc,err_illegal       ; STRIG(5..255) -> ERR 5
+                add     a,ZTI_STRIG0
+                push    af
+                rst     $08
+                db      ')'
                 pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
+                call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
+                jp      trap_state_done     ; set_state, then the rest of the line
 
-; --- for_push: the value in hand onto the stack in the loop's type, 2 or 8 bytes. Out: A = its sign in bit 7, Z = it is 0,
-; HL = the text behind it. Clobbers BC, DE.
-for_push:
-                call    for_type
-                cp      2
-                jr      z,fpu_int
-                call    vsf_float_coerce    ; a single variable's loop: the limit and the step are rounded to a single too
-                call    dac_dbl
-                pop     bc
-                ld      hl,DAC+7
-                ld      a,4
-fpu_lp:
-                ld      d,(hl)
-                dec     hl
-                ld      e,(hl)
-                dec     hl
-                push    de
-                dec     a
-                jr      nz,fpu_lp
-                or      e                   ; the lead byte: 0, or the sign in bit 7
-                jr      fpu_end
-fpu_int:
-                call    fac_to_int_strict
-                pop     bc
-                push    de
-                ld      a,d
-                or      e
-                ld      a,d
-fpu_end:
-                push    bc
-                ld      hl,(TEMP2)
-                ret
-
-; et_find: HL = text number A, from 1, of the list whose first 0 HL is at. Clobbers A, B.
-et_find:
-                ld      b,a
-et_skip:
+clear_1:                                    ; what goes before the layout can change: the files are closed where they are
+                call    H_CLEA
+                call    clear_2
+; what clears the variables closes the files too, and then NLONLY is 0 again, unless a load is going on
+fch_clear:
+                call    fch_close_all
+                ld      hl,NLONLY
                 ld      a,(hl)
-                inc     hl
-                or      a
-                jr      nz,et_skip
-                djnz    et_skip
+                and     1
+                ret     nz
+                ld      (hl),a
                 ret
 
-; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
-; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
-; are Syntax errors (measured) because the cursor is left on the argument and
-; exec_stmt's no-entry path rejects it.
-ex_tron:
-                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
-                jr      tr_set
-ex_troff:
-                xor     a
-tr_set:
-                ld      (TRACEFLAG),a
-                ret
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    1
+                include "basic/mcl.asm"
+    ELSE
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
+    ENDIF
 evfn_flt:
                 pop     af
                 jp      flt_neg             ; float: the sign lives in FAC
@@ -853,37 +815,57 @@ fn_back:
 basicint_4d86:
                 jp      (hl)
 
-evabs_float:
-                ld      a,(FAC)
-                and     $7F
-                ld      (FAC),a
+; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
+; FILNAM. in: D = the drive, E = NULO's mode (1 reads, 2 writes); PTRFIL = the block after it. HL and DE kept.
+; Evidence: evidence/xdiskentries_regs.out.
+ms_open0:
+                push    de
+                call    file_open0
+                pop     de
                 ret
 
-; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
-; ATTR$ is an extension's: HL = the text, on the word, A = the word's token. The extension drops the word under H.ATTR and returns with its
-; value in DAC, the type in VALTYP and HL behind what it read. Evidence: evidence/hookadd_probe.out.
-attr_hook:
-                ld      a,ATTR_TOKEN
-                call    H_ATTR
-                jp      err_illegal
+evh_done:
+                pop     bc                  ; the operand is done: back to who asked for it
+                jr      eva_value
+ev_f_attr:
+                call    attr_hook
+eva_value:
+                push    hl
+usr_ret:
+                call    usr_value
+                pop     hl                  ; the text
+                ret
 
-pch_filo:
+; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
+; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
+; DE = the string. Keeps HL.
+mid_own:
                 push    hl
                 push    de
-                push    bc
-                push    af                  ; the byte, in the high half
-                call    H_FILO
-                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
-                pop     bc                  ; the four words are still stacked
+                ex      de,hl
+                call    desc_in_text
                 pop     de
+                ld      h,d
+                ld      l,e
+                call    z,str_store
                 pop     hl
                 ret
+; ===========================================================================
+; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
+; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per
+; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above; Group B/C
+; are single-byte reserved-word tokens. All are reached through ev_optab.
+;
+; Clean-room: original code. Verb semantics (unsigned-16 HEX$/OCT$ text, STRING$
+; numeric-code-vs-string-first-byte dual form, INSTR 1-based search) are from the
+; public MSX-BASIC language reference, checked black-box on the Philips VG-8020.
+; The STRMAX clamp / negative-length error are zerobas's own design. No
+; disassembly.
+; ===========================================================================
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    51
-                include "basic/mcl.asm"
-MCL_PART        defl    23
+MCL_PART        defl    38
                 include "basic/mcl.asm"
     ENDIF
 fn_peek:
@@ -958,51 +940,82 @@ basicint_4ef8:
                 sub     c
                 cpl
                 ret
-; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
-inp_end:
-                call    isflio              ; its hook once more, as on the references
-                push    hl
-                ld      a,(de)
+; RUN name, LOAD name [,R] and MERGE name.
+ex_run_file:                                ; HL = the name
+                or      1
+                push    af
+                call    lod_name
+                dec     e                   ; $FF: run it
+                jr      lod_opt
+ex_merge:
+                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
+ex_load:
                 or      a
-                ld      hl,msg_extra        ; `?Extra ignored`
-                call    nz,print_string
-                pop     hl
-                jp      H_FINP
+                push    af                  ; a disk ROM's loader looks at this word
+                call    lod_name
+lod_opt:
+                call    skip_comma
+                jr      z,lod_run
+                call    stmt_must_end
+                ld      a,1                 ; NLONLY's: file 0 stays open while it is read
+                jr      lod_open
+lod_run:
+                pop     af
+                push    af
+                jp      z,err_syntax        ; MERGE has no `,R`
+                ld      a,'R'
+                call    opt_letter
+                ld      e,$FF
+                ld      a,$81               ; and with ,R the other files too
+lod_open:
+                ld      (NLONLY),a
+                push    de
+                ld      e,1
+                call    file_open0
+                pop     de
+                ld      a,e
+                ld      (FILNAM),a          ; the mark the end of the file looks at
+                ld      hl,(PTRFIL)
+                ld      de,7
+                add     hl,de
+                bit     7,(hl)
+                jr      z,lod_lines
+                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
+                jr      z,lod_badmode
+                push    af
+                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
+                jr      lod_lines
+lod_badmode:
+                xor     a
+                call    fch_do_close_ch
+                jp      gp_bfm              ; Bad file mode
+lod_lines:
+                pop     af
+                call    nz,new_prog
+                ld      e,0
+                call    fch_use
+                call    curlin_direct
+repl_file:
+                jp      repl_quiet          ; the prompt reads the lines
 
-; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
-et_put:
-                ld      a,(hl)
-                inc     hl
-                or      a
-                ret     z
-                jp      m,et_kw
-                cp      ' '
-                jr      c,et_word
-                ld      (de),a
-                inc     de
-                jr      et_put
-et_kw:
-                call    kw_text
-                jr      et_put
-et_word:
-                push    hl
-                ld      hl,et_words
-                call    et_find
-                call    et_put
-                pop     hl
-                jr      et_put
+fpw_half:                                   ; y := y / 2, CF = its lowest bit
+                ld      hl,MATH_N+1
+                srl     (hl)
+                dec     hl
+                rr      (hl)
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    5
-                include "basic/circle.asm"
-CIRCLE_PART     defl    10
-                include "basic/circle.asm"
-    ELSE
-MCL_PART        defl    42
+MCL_PART        defl    51
                 include "basic/mcl.asm"
-SCREEN_PART     defl    6
-                include "basic/screenmsx1.asm"
+MCL_PART        defl    52
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    39
+                include "basic/mcl.asm"
+MCL_PART        defl    45
+                include "basic/mcl.asm"
     ENDIF
 fn_lof:                                     ; LOF(n): length of open input file n
                 ; The size comes from the disk ROM's H.LOF, which answers it from the

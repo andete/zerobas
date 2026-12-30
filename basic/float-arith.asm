@@ -156,9 +156,6 @@ cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE p
 
 ; $3425 FOUT and $3426 PUFOUT, the math pack's: the number in DAC as text, as PRINT, and as PRINT USING with A, B and C for num_fmt.
 ; Evidence: evidence/cartentry_probe.py.
-lg_or:          or      e
-                ret
-
                 ds      $3425 - $, $00
                 xor     a
                 jp      pufout
@@ -491,24 +488,19 @@ m32_skip:
                 pop     bc
                 ret
 
-; --- auto_num: the number of the next line, for AUTO --------------------------
-; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
-; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
-; `*`. Clobbers all.
-auto_num:
-                ld      de,(AUTLIN)
-                push    de
-                call    list_num
-                pop     bc
-                call    find_line_bc        ; CF set = that line exists
-                ld      a,' '
-                jr      nc,an_mark
-                ld      a,'*'
-an_mark:
-                ld      (AUTFLG),a
-                rst     $18
-                ret
+; get_byte2 -- get_byte_arg, and the value in hand is an integer.
+get_byte2:
+                call    get_byte_arg
+                jp      set_factyp2
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    7
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    22
+                include "basic/mcl.asm"
+    ENDIF
 opi_times:
                 ; The magnitudes' full 32-bit product, against 32767 or, for a negative one, 32768.
                 push    hl                  ; both, for a product past the integers

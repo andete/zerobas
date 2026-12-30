@@ -1,0 +1,445 @@
+{
+"1": {
+"program": 2404207720,
+"answers": {
+"100": "E 70 \nE 70 \nE 59 \nE 59 \nE 70 \nM 0 ",
+"101": {
+"2": [
+"M 1479  8838  0 \nEOF\nE 61 \nLOC 525 \nM 1479  8806  0 ",
+"M 1479  8002  0 \nEOF\nE 61 \nLOC 525 \nM 1479  8029  0 "
+],
+"2+": [
+"M 1479  8002  0 \nEOF\nE 61 \nLOC 525 \nM 1479  8029  0 "
+],
+"r": [
+"M 1479  8002  0 \nEOF\nE 61 \nLOC 525 \nM 1479  8029  0 "
+]
+},
+"102": {
+"2": [
+"E 70 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nE 70 \nM 0 ",
+"E 5 \nE 58 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nM 1479  8029  0 "
+],
+"2+": [
+"E 5 \nE 58 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nM 1479  8029  0 "
+],
+"r": [
+"E 5 \nE 58 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nM 1479  8029  0 "
+]
+},
+"103": {
+"2": [
+"E 70 \nEOF\nE 59 \nLOF\nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 70 \nE 70 \nM 0 ",
+"EOF\nE 61 \nLOF 0 \nE 52 \nE 59 \nM 35  6507  0 "
+],
+"2+": [
+"EOF\nE 61 \nLOF 0 \nE 52 \nE 59 \nM 35  6507  0 "
+],
+"r": [
+"EOF\nE 61 \nLOF 0 \nE 52 \nE 59 \nM 35  6507  0 "
+]
+},
+"104": "E 70 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 70 \nE 70 \nE 70 \nM 0 ",
+"105": {
+"2": [
+"E 70 \nE 70 \nEOF\nE 59 \nLOC\nE 59 \nFPOS\nE 51 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 70 \nE 70 \nM 0 ",
+"EOF\nE 61 \nLOC 0 \nFPOS 1024 \nE 64 \nM 1506  6477  0 "
+],
+"2+": [
+"EOF\nE 61 \nLOC 0 \nFPOS 1024 \nE 64 \nM 1506  6477  0 "
+],
+"r": [
+"EOF\nE 61 \nLOC 0 \nFPOS 1024 \nE 64 \nM 1506  6477  0 "
+]
+},
+"106": {
+"2": [
+"LOC 0 \nEOF\nE 61 \nLOF 0 \nFPOS 26368 \nE 59 \nE 53 \nM 0 ",
+"LOC 0 \nEOF\nE 61 \nLOF 0 \nFPOS 32000 \nE 59 \nE 53 \nM 0 "
+],
+"2+": [
+"LOC 0 \nEOF\nE 61 \nLOF 0 \nFPOS 32000 \nE 59 \nE 53 \nM 0 "
+],
+"r": [
+"LOC 0 \nEOF\nE 61 \nLOF 0 \nFPOS 32000 \nE 59 \nE 53 \nM 0 "
+]
+},
+"107": {
+"2": [
+"E 52 \nE 60 \n?/ 1 \nE 59 \nFPOS 91904 \nLOC 0 \nLOF 0 \nE 65 \nM 1507  8812  0 ",
+"E 52 \nE 55 \n?/ 1 \nE 59 \nFPOS 32000 \nLOC 0 \nLOF 0 \nE 65 \nM 1507  7977  0 "
+],
+"2+": [
+"E 52 \nE 55 \n?/ 1 \nE 59 \nFPOS 32000 \nLOC 0 \nLOF 0 \nE 65 \nM 1507  7977  0 "
+],
+"r": [
+"E 52 \nE 55 \n?/ 1 \nE 59 \nFPOS 32000 \nLOC 0 \nLOF 0 \nE 65 \nM 1507  7977  0 "
+]
+},
+"108": "E 70 \nE 59 \nE 59 \nE 59 \nE 70 \nE 59 \nE 70 \nM 0 \nE 59 \nEOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nE 70 \nM 0 ",
+"109": {
+"2": [
+"E 70 \nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nE 59 \nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nLOC\nE 59 \nE 70 \nE 70 \nE 70 \nM 0 ",
+"E 53 \nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nE 59 \nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nLOC\nE 59 \nM 71  6494  0 "
+],
+"2+": [
+"E 53 \nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nE 59 \nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nLOC\nE 59 \nM 71  6494  0 "
+],
+"r": [
+"E 53 \nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nE 59 \nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nLOC\nE 59 \nM 71  6494  0 "
+]
+},
+"110": {
+"2": [
+"E 66 \nE 66 \nE 66 \nM 1479  5719  0 ",
+"M 1479  7222  0 "
+],
+"2+": [
+"M 1479  7222  0 "
+],
+"r": [
+"M 1479  7222  0 "
+]
+},
+"111": {
+"2": [
+"E 70 \nE 59 \nE 59 \nE 70 \nE 70 \nE 70 \nM 0 ",
+"E 64 \nE 64 \nM 1506  7253  0 "
+],
+"2+": [
+"E 64 \nE 64 \nM 1506  7253  0 "
+],
+"r": [
+"E 64 \nE 64 \nM 1506  7253  0 "
+]
+},
+"112": "E 70 \nE 59 \nE 70 \nEOF\nE 59 \nFPOS\nE 51 \nE 70 \nM 0 ",
+"113": {
+"2": [
+"E 52 \nM 35  8774  0 ",
+"E 52 \nM 35  8032  0 "
+],
+"2+": [
+"E 52 \nM 35  8032  0 "
+],
+"r": [
+"E 52 \nM 35  8032  0 "
+]
+},
+"114": {
+"2": [
+"E 53 \nEOF\nE 61 \nLOF 0 \nFPOS 25600 \nLOC 0 \nEOF\nE 61 \nLOF 0 \nM 1974  8806  0 ",
+"E 53 \nEOF\nE 61 \nLOF 0 \nFPOS 31232 \nLOC 0 \nEOF\nE 61 \nLOF 0 \nM 1974  8058  0 "
+],
+"2+": [
+"E 53 \nEOF\nE 61 \nLOF 0 \nFPOS 31232 \nLOC 0 \nEOF\nE 61 \nLOF 0 \nM 1974  8058  0 "
+],
+"r": [
+"E 53 \nEOF\nE 61 \nLOF 0 \nFPOS 31232 \nLOC 0 \nEOF\nE 61 \nLOF 0 \nM 1974  8058  0 "
+]
+},
+"115": "E 70 \nE 70 \nM 0 \nE 70 \nE 70 \nM 0 ",
+"116": {
+"2": [
+"E 70 \nLOF\nE 59 \nLOC\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nLOF\nE 59 \nE 70 \nM 0 ",
+"LOF\nE 59 \nLOC\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nLOF\nE 59 \nM 1638  6494  0 "
+],
+"2+": [
+"LOF\nE 59 \nLOC\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nLOF\nE 59 \nM 1638  6494  0 "
+],
+"r": [
+"LOF\nE 59 \nLOC\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nLOF\nE 59 \nM 1638  6494  0 "
+]
+},
+"117": {
+"2": [
+"E 70 \nE 70 \nE 70 \nE 70 \nFPOS\nE 51 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nE 70 \nE 2 \nE 70 \nM 0 ",
+"E 5 \nE 58 \nE 53 \nE 65 \nFPOS\nE 51 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nE 53 \nE 2 \nM 3738  6494  0 "
+],
+"2+": [
+"E 5 \nE 58 \nE 53 \nE 65 \nFPOS\nE 51 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nE 53 \nE 2 \nM 3738  6494  0 "
+],
+"r": [
+"E 5 \nE 58 \nE 53 \nE 65 \nFPOS\nE 51 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nE 53 \nE 2 \nM 3738  6494  0 "
+]
+},
+"118": "E 70 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 70 \nLOF\nE 59 \nE 70 \nE 59 \nE 70 \nM 0 \nFPOS\nE 51 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nLOC\nE 59 \nE 70 \nM 0 ",
+"119": {
+"2": [
+"E 60 \n-9 -9 \n?/ 1 \nLOF\nE 59 \nFPOS\nE 51 \nE 53 \nM 0 ",
+"E 55 \n-9 -9 \n?/ 1 \nLOF\nE 59 \nFPOS\nE 51 \nE 53 \nM 0 "
+],
+"2+": [
+"E 55 \n-9 -9 \n?/ 1 \nLOF\nE 59 \nFPOS\nE 51 \nE 53 \nM 0 "
+],
+"r": [
+"E 55 \n-9 -9 \n?/ 1 \nLOF\nE 59 \nFPOS\nE 51 \nE 53 \nM 0 "
+]
+},
+"120": {
+"2": [
+"E 70 \nE 59 \nE 59 \nE 59 \nE 70 \nM 0 ",
+"M 1479  5022  0 "
+],
+"2+": [
+"M 1479  5022  0 "
+],
+"r": [
+"M 1479  5022  0 "
+]
+},
+"121": "E 70 \nE 59 \nE 59 \nE 59 \nE 70 \nFPOS\nE 51 \nLOF\nE 59 \nEOF\nE 59 \nE 70 \nM 0 ",
+"122": {
+"2": [
+"E 13 \nFPOS 90368 \nEOF\nE 61 \nLOC 1313 \nM 1506  8839  0 ",
+"E 13 \nFPOS 30464 \nEOF\nE 61 \nLOC 1313 \nM 1506  8029  0 "
+],
+"2+": [
+"E 13 \nFPOS 30464 \nEOF\nE 61 \nLOC 1313 \nM 1506  8029  0 "
+],
+"r": [
+"E 13 \nFPOS 30464 \nEOF\nE 61 \nLOC 1313 \nM 1506  8029  0 "
+]
+},
+"123": {
+"2": [
+"E 70 \nE 59 \nLOC\nE 59 \nFPOS\nE 51 \nE 59 \nE 59 \nE 59 \nE 59 \nE 70 \nE 59 \n?/ 1 \nE 70 \nE 70 \nM 0 ",
+"E 59 \nLOC 0 \nFPOS 768 \nYYYYYYYYYYYYYYYYYYYY/ 20 \nSUM 2296670  230 \nM 71  6494  0 "
+],
+"2+": [
+"E 59 \nLOC 0 \nFPOS 768 \nYYYYYYYYYYYYYYYYYYYY/ 20 \nSUM 2296670  230 \nM 71  6494  0 "
+],
+"r": [
+"E 59 \nLOC 0 \nFPOS 768 \nYYYYYYYYYYYYYYYYYYYY/ 20 \nSUM 2296670  230 \nM 71  6494  0 "
+]
+}
+}
+},
+"2": {
+"program": 878202065,
+"answers": {
+"100": {
+"2": [
+"E 70 \nE 70 \nE 70 \nE 70 \nE 70 \nM 0 ",
+"E 53 \nE 54 \nM 71  7232  0 "
+],
+"2+": [
+"E 53 \nE 54 \nM 71  7232  0 "
+],
+"r": [
+"E 53 \nE 54 \nM 71  7232  0 "
+]
+},
+"101": {
+"2": [
+"E 53 \nM 1507  7987  0 \nM 1507  8014  0 ",
+"E 53 \nM 1507  7267  0 \nM 1507  7252  0 "
+],
+"2+": [
+"E 53 \nM 1507  7267  0 \nM 1507  7252  0 "
+],
+"r": [
+"E 53 \nM 1507  7267  0 \nM 1507  7252  0 "
+]
+},
+"102": {
+"2": [
+"E 70 \nE 70 \nE 70 \nE 70 \nFPOS\nE 51 \nEOF\nE 59 \nE 70 \nE 70 \nE 70 \nE 59 \nE 70 \nM 0 ",
+"E 53 \nFPOS\nE 51 \nEOF\nE 59 \nE 53 \nM 1479  7253  0 "
+],
+"2+": [
+"E 53 \nFPOS\nE 51 \nEOF\nE 59 \nE 53 \nM 1479  7253  0 "
+],
+"r": [
+"E 53 \nFPOS\nE 51 \nEOF\nE 59 \nE 53 \nM 1479  7253  0 "
+]
+},
+"103": {
+"2": [
+"E 70 \nE 70 \nE 70 \nE 70 \nE 70 \nM 0 ",
+"E 5 \nE 53 \nE 53 \nM 1969  7253  0 "
+],
+"2+": [
+"E 5 \nE 53 \nE 53 \nM 1969  7253  0 "
+],
+"r": [
+"E 5 \nE 53 \nE 53 \nM 1969  7253  0 "
+]
+},
+"104": "E 58 \nEOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nE 53 \nM 0 ",
+"105": "E 70 \nE 70 \nLOC\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nLOF\nE 59 \nE 70 \nM 0 ",
+"106": {
+"2": [
+"E 70 \nLOF\nE 59 \nEOF\nE 59 \nE 70 \nEOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nLOF\nE 59 \nLOF\nE 59 \nE 70 \nM 0 ",
+"LOF 0 \nEOF\nE 61 \nEOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nLOF\nE 59 \nLOF\nE 59 \nE 53 \nM 0 "
+],
+"2+": [
+"LOF 0 \nEOF\nE 61 \nEOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nLOF\nE 59 \nLOF\nE 59 \nE 53 \nM 0 "
+],
+"r": [
+"LOF 0 \nEOF\nE 61 \nEOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nLOF\nE 59 \nLOF\nE 59 \nE 53 \nM 0 "
+]
+},
+"107": "E 2 \nLOF\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nLOC\nE 59 \nE 59 \nE 59 \nEOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nE 53 \nM 0 ",
+"108": "E 53 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nE 53 \nM 0 ",
+"109": {
+"2": [
+"E 53 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nE 70 \nM 0 ",
+"E 53 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nE 53 \nM 0 "
+],
+"2+": [
+"E 53 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nE 53 \nM 0 "
+],
+"r": [
+"E 53 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nE 53 \nM 0 "
+]
+},
+"110": {
+"2": [
+"E 59 \nLOF 403 \nFPOS 25088 \nEOF\nE 61 \nE 52 \nE 59 \nE 70 \nM 0 ",
+"E 59 \nLOF 403 \nFPOS 30720 \nEOF\nE 61 \nE 52 \nE 59 \nE 53 \nM 0 "
+],
+"2+": [
+"E 59 \nLOF 403 \nFPOS 30720 \nEOF\nE 61 \nE 52 \nE 59 \nE 53 \nM 0 "
+],
+"r": [
+"E 59 \nLOF 403 \nFPOS 30720 \nEOF\nE 61 \nE 52 \nE 59 \nE 53 \nM 0 "
+]
+},
+"111": {
+"2": [
+"E 70 \nE 59 \nE 59 \nE 70 \nE 59 \nE 70 \nM 0 ",
+"E 53 \nE 5 \nM 71  6477  0 "
+],
+"2+": [
+"E 53 \nE 5 \nM 71  6477  0 "
+],
+"r": [
+"E 53 \nE 5 \nM 71  6477  0 "
+]
+},
+"112": {
+"2": [
+"E 70 \nEOF\nE 59 \nFPOS\nE 51 \nE 59 \nEOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nE 70 \nE 59 \nE 70 \nM 0 ",
+"E 53 \nEOF\nE 59 \nFPOS\nE 51 \nE 59 \nEOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nM 71  7253  0 "
+],
+"2+": [
+"E 53 \nEOF\nE 59 \nFPOS\nE 51 \nE 59 \nEOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nM 71  7253  0 "
+],
+"r": [
+"E 53 \nEOF\nE 59 \nFPOS\nE 51 \nE 59 \nEOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nM 71  7253  0 "
+]
+},
+"113": {
+"2": [
+"E 70 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nE 70 \nM 0 \nFPOS\nE 51 \nLOF\nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nE 70 \nM 0 ",
+"LOC 0 \nLOF 0 \nEOF\nE 61 \nFPOS 768 \nM 35  6507  0 \nFPOS\nE 51 \nLOF\nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nM 35  6507  0 "
+],
+"2+": [
+"LOC 0 \nLOF 0 \nEOF\nE 61 \nFPOS 768 \nM 35  6507  0 \nFPOS\nE 51 \nLOF\nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nM 35  6507  0 "
+],
+"r": [
+"LOC 0 \nLOF 0 \nEOF\nE 61 \nFPOS 768 \nM 35  6507  0 \nFPOS\nE 51 \nLOF\nE 59 \nLOF\nE 59 \nFPOS\nE 51 \nLOC\nE 59 \nEOF\nE 59 \nM 35  6507  0 "
+]
+},
+"114": "E 70 \nE 70 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nFPOS\nE 51 \nE 59 \nE 59 \nE 70 \nE 70 \nE 59 \n?/ 1 \nE 59 \n?/ 1 \nE 70 \nM 0 ",
+"115": {
+"2": [
+"E 70 \nE 59 \nE 59 \nE 59 \nE 70 \nM 0 ",
+"E 5 \nE 70 \nE 59 \nE 59 \nE 59 \nE 70 \nM 0 "
+],
+"2+": [
+"E 5 \nE 70 \nE 59 \nE 59 \nE 59 \nE 70 \nM 0 "
+],
+"r": [
+"E 5 \nE 70 \nE 59 \nE 59 \nE 59 \nE 70 \nM 0 "
+]
+},
+"116": "E 53 \nFPOS\nE 51 \nE 59 \nE 56 \nE 53 \nM 0 ",
+"117": {
+"2": [
+"E 70 \nE 59 \nE 70 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nLOF\nE 59 \nLOC\nE 59 \nFPOS\nE 51 \nEOF\nE 59 \nE 70 \nM 0 ",
+"E 59 \nE 66 \nE 66 \nLOF 256 \nLOC 256 \nFPOS 0 \nEOF\nE 61 \nM 575  5022  0 "
+],
+"2+": [
+"E 59 \nE 66 \nE 66 \nLOF 256 \nLOC 256 \nFPOS 0 \nEOF\nE 61 \nM 575  5022  0 "
+],
+"r": [
+"E 59 \nE 66 \nE 66 \nLOF 256 \nLOC 256 \nFPOS 0 \nEOF\nE 61 \nM 575  5022  0 "
+]
+},
+"118": {
+"2": [
+"E 56 \nE 70 \nE 70 \nE 59 \nE 59 \nE 59 \nLOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nLOF\nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 59 \nE 70 \nM 0 ",
+"E 5 \nE 56 \nE 54 \nE 66 \nE 66 \nE 66 \nLOF 0 \nLOC 0 \nEOF\nE 61 \nLOF 0 \nE 66 \nE 66 \nE 66 \nE 66 \nE 66 \nE 66 \nE 66 \nM 6476  5022  0 "
+],
+"2+": [
+"E 5 \nE 56 \nE 54 \nE 66 \nE 66 \nE 66 \nLOF 0 \nLOC 0 \nEOF\nE 61 \nLOF 0 \nE 66 \nE 66 \nE 66 \nE 66 \nE 66 \nE 66 \nE 66 \nM 6476  5022  0 "
+],
+"r": [
+"E 5 \nE 56 \nE 54 \nE 66 \nE 66 \nE 66 \nLOF 0 \nLOC 0 \nEOF\nE 61 \nLOF 0 \nE 66 \nE 66 \nE 66 \nE 66 \nE 66 \nE 66 \nE 66 \nM 6476  5022  0 "
+]
+},
+"119": {
+"2": [
+"E 70 \nEOF\nE 59 \nLOF\nE 59 \nE 59 \nLOC\nE 59 \nLOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nE 70 \nM 0 ",
+"E 53 \nEOF\nE 59 \nLOF\nE 59 \nE 59 \nLOC\nE 59 \nLOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nE 53 \nM 0 "
+],
+"2+": [
+"E 53 \nEOF\nE 59 \nLOF\nE 59 \nE 59 \nLOC\nE 59 \nLOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nE 53 \nM 0 "
+],
+"r": [
+"E 53 \nEOF\nE 59 \nLOF\nE 59 \nE 59 \nLOC\nE 59 \nLOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nE 53 \nM 0 "
+]
+},
+"120": {
+"2": [
+"FPOS 91648 \nLOF 217 \nM 1507  8821  0 ",
+"FPOS 31744 \nLOF 217 \nM 1507  8058  0 "
+],
+"2+": [
+"FPOS 31744 \nLOF 217 \nM 1507  8058  0 "
+],
+"r": [
+"FPOS 31744 \nLOF 217 \nM 1507  8058  0 "
+]
+},
+"121": {
+"2": [
+"E 70 \nE 59 \nE 59 \nE 59 \nE 59 \nLOC\nE 59 \nEOF\nE 59 \nFPOS\nE 51 \nFPOS\nE 51 \nLOF\nE 59 \nE 59 \nE 70 \nE 70 \nM 0 ",
+"LOC 72 \nEOF\nE 61 \nFPOS 768 \nFPOS 768 \nLOF 72 \nE 13 \nM 1507  6507  0 "
+],
+"2+": [
+"LOC 72 \nEOF\nE 61 \nFPOS 768 \nFPOS 768 \nLOF 72 \nE 13 \nM 1507  6507  0 "
+],
+"r": [
+"LOC 72 \nEOF\nE 61 \nFPOS 768 \nFPOS 768 \nLOF 72 \nE 13 \nM 1507  6507  0 "
+]
+},
+"122": {
+"2": [
+"E 58 \nLOF\nE 59 \nE 59 \nM 71  8812  0 ",
+"E 58 \nLOF\nE 59 \nE 59 \nM 71  7977  0 "
+],
+"2+": [
+"E 58 \nLOF\nE 59 \nE 59 \nM 71  7977  0 "
+],
+"r": [
+"E 58 \nLOF\nE 59 \nE 59 \nM 71  7977  0 "
+]
+},
+"123": {
+"2": [
+"M 1506  8770  0 \nE 52 \nM 1506  8770  0 ",
+"M 1506  8019  0 \nE 52 \nM 1506  8019  0 "
+],
+"2+": [
+"M 1506  8019  0 \nE 52 \nM 1506  8019  0 "
+],
+"r": [
+"M 1506  8019  0 \nE 52 \nM 1506  8019  0 "
+]
+}
+}
+}
+}

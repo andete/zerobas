@@ -138,23 +138,22 @@ pch_done:
                 pop     de
                 pop     hl
                 ret
-; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
-; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
-; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
-str_temp_alloc:
-                call    str_room
-str_push:
-                ld      hl,(TEMPPT)
-                ld      bc,-(TEMPBASE-2)
-                add     hl,bc
-                ld      hl,(TEMPPT)
-                jp      c,err_formula
-                push    hl
-                call    sst_put
-                ld      (TEMPPT),hl
-                pop     hl
-                ld      (STRPTR),hl
+; out_scr without its hook
+scr_plain:
+                xor     a
+                ld      (PRTFLG),a
+; out_scr's end: PRINT goes to no file
+out_nofile:
+                xor     a
+                ld      (PTRFIL),a
+                ld      (PTRFIL+1),a
                 ret
+
+dskf_hook:
+                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      err_illegal          ; no disk ROM -> Illegal function call
+                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
+                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
 
 ; cas_say -- "Found:" or "Skip :", the text at HL, and the name of the file found on the tape, for a typed line only.
 cas_say:
@@ -171,7 +170,16 @@ print_crlf:
                 rst     $18
                 ld      a,10
                 rst     $18
-                jp      isflio              ; its hook, as on the references
+; --- cr_col: a CR was printed. ISFLIO, for its hook; and on the screen the column is 0, on a graphics screen too, where the
+; BIOS leaves it alone. Clobbers AF. Evidence: probes/basic/answers/crcolumn.out.
+cr_col:
+                call    isflio
+                ret     nz                  ; a file
+                ld      a,(PRTFLG)
+                or      a
+                ret     nz                  ; the printer
+                ld      (TTYPOS),a
+                ret
 
 ; pchar -- OUTDO's byte in A, for the file whose block PTRFIL names. Every register is kept.
 pchar:

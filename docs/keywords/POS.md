@@ -38,6 +38,8 @@ The parentheses and one argument are required.
   `LOCATE 10,5:PRINT "AB";:CLS`, `POS(0)` is 12 and `CSRLIN` 0. The next character that is printed makes it the cursor's column again. A new
   `WIDTH` in a text mode does reset it to 0. It is also why the `Ok` that follows such a program comes on
   the second row, after an empty one.
+- **On a drawing screen** the column stays where it was while `PRINT` writes, and the end of the line, or `CHR$(13)`, sets it to 0
+  ([measured](../../probes/basic/answers/crcolumn.bas)).
 - **Errors:**
 
 | you write | you get |

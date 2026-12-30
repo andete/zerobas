@@ -768,7 +768,9 @@ cls_linttb:     ld      (hl),b
                 djnz    cls_linttb
                 jp      chput_ctrl_home
 
+; Evidence: probes/basic/answers/clsborder.out
 cls_screen2:
+                call    chgclr          ; the border: BDRCLR in R#7
                 ld      a,(BAKCLR)      ; the colours, then the patterns
                 ld      bc,$1800
                 ld      hl,(GRPCOL)
@@ -781,6 +783,7 @@ cls_screen2:
                 jp      cls_fill
 
 cls_screen3:
+                call    chgclr          ; the border: BDRCLR in R#7
                 ld      a,(BAKCLR)      ; BAKCLR * 16 OR BAKCLR, all 8 bits
                 ld      b,a
                 add     a,a

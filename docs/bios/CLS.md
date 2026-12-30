@@ -23,6 +23,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | SCREEN 2 | clears all dots, and gives the whole screen the background colour, `BAKCLR` |
 | SCREEN 3 | fills the screen with `BAKCLR` |
 
+In SCREEN 2 and 3 the border colour `BDRCLR` goes to VDP register 7 again as well ([measured](../../probes/basic/answers/clsborder.bas)).
+
 In the text modes it clears the table that the screen mode was set up with: changing `TXTNAM` or `T32NAM` afterwards has no effect.
 
 ## Differences from the reference
