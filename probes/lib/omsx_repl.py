@@ -81,6 +81,8 @@ from __future__ import annotations
 
 import glob
 import itertools
+import functools
+import multiprocessing
 import os
 import re
 import shutil
@@ -1813,6 +1815,21 @@ def _kwcover_log(machine, cases):
         pass                        # a capture that cannot write must not break a gate
 
 
+def _error_in_a_worker(f):
+    """In a worker of a multiprocessing.Pool a SystemExit ends the worker without an answer, and the pool then waits for ever. There it becomes
+    a RuntimeError, which the pool hands to the script."""
+    @functools.wraps(f)
+    def call(*args, **kw):
+        try:
+            return f(*args, **kw)
+        except SystemExit as e:
+            if multiprocessing.parent_process() is None:
+                raise
+            raise RuntimeError(f"stopped in a worker: {e}") from e
+    return call
+
+
+@_error_in_a_worker
 def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
     """Reference-cache wrapper around `_run_cases_impl` (the real body, below).
 

@@ -58,6 +58,7 @@ jobs:
     # (push/PR, once enabled), always run.
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40      # it takes 5 to 15; a job that hangs then ends with its log
     steps:
       - uses: actions/checkout@v4
         with:
@@ -110,6 +111,7 @@ jobs:
   static:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -167,6 +169,7 @@ jobs:
   recorded-a:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -246,6 +249,7 @@ jobs:
   recorded-b:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -323,6 +327,7 @@ jobs:
   windows:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'windows' }}
     runs-on: windows-latest
+    timeout-minutes: 40
     defaults:
       run:
         shell: msys2 {0}     # Unix shell so the Makefile recipes work unchanged
@@ -414,6 +419,7 @@ jobs:
   macos:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'macos' }}
     runs-on: macos-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:

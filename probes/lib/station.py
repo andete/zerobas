@@ -25,6 +25,7 @@ import threading
 
 import omsx_preflight
 
+START = 240                             # seconds: with many starts at once on a small computer one can take a minute; an openMSX that fails ends by itself
 IDLE = max(4, os.cpu_count() or 1)      # stations kept for later; more are ended
 GUARD = 'p=$$; (read x </dev/fd/%d; kill -9 $p) </dev/null >/dev/null 2>&1 & exec "$@"'
 TCL = r"""
@@ -202,7 +203,7 @@ def start(binary, machine, settings, script, disk, errors, prompt=False):
         s = None
     if s is None:
         s = Station(binary, machine, settings, prompt)
-        if not s.done.wait(30) or not s.alive():
+        if not s.done.wait(START) or not s.alive():
             said = open(s.errors).read() + "".join(s.log)
             s.end()
             raise SystemExit(f"station: {machine} did not start: {said.strip()[-400:]}")

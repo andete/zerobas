@@ -5,6 +5,7 @@
 
     make station-check
 """
+import multiprocessing
 import os
 import signal
 import subprocess
@@ -88,6 +89,15 @@ for _ in range(40):
 else:
     pid = 0
 arm("an openMSX whose owner was killed ends by itself", pid)
+
+with multiprocessing.get_context("fork").Pool(1) as pool:
+    try:
+        said = pool.apply_async(omsx_repl.run_cases, ("no_such_machine", [("direct", ["PRINT1"])])).get(timeout=30)
+    except multiprocessing.TimeoutError:
+        said = "no answer"
+    except RuntimeError as e:
+        said = "an error"
+arm("a machine that can't start is an error for a script with a pool, which would wait for ever", said == "an error", said)
 station.end_all()
 print(f"station-check: {'GREEN' if not bad else f'{bad} FAILED'}")
 sys.exit(1 if bad else 0)
