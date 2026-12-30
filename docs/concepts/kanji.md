@@ -53,7 +53,8 @@ graphics screen the prompt is back in kanji.
 - **`CALL KANJI` clears the variables**, as `CLEAR` does, and the first one takes some memory, which `CALL ANK` does not give back.
 - **A first half without its second.** Any character from 32 on behind a first half counts as the second one; if together they are no kanji, two places stay empty. A
   control character makes it forget the first half.
-- **At the end of a line** a kanji that needs one place more goes to the next line. The place that stays free is no part of the text.
+- **At the end of a line** a kanji that needs one place more goes to the next line. The place that stays free is no part of the text. When you insert or delete something before it, the editor lays the rest of the line out again: the kanji comes back when there is room for it, and others may go to the next line.
+- **Half a kanji.** `PRINT` over one half of a kanji leaves the other half on the screen. Typing over it in the editor takes both away.
 
 ### For machine language
 
@@ -64,7 +65,7 @@ Device 17 of the extended BIOS (`EXTBIO`, `$FFCA`) is the kanji mode, from the f
 | 17 | 0: ask | | 0 without kanji mode, 1 to 4 for `KANJI0` to `KANJI3` |
 | 17 | 1: set | 0 for `ANK`, 1 to 4 for `KANJI0` to `KANJI3`; all others do nothing | the same |
 
-The device does not add itself to the list that device 0 makes. `CHPUT`, `CLS`, `POSIT`, `INLIN` and the other text calls of the BIOS work in the kanji mode as in a text screen.
+The device does not add itself to the list that device 0 makes. `CHPUT`, `CLS`, `POSIT`, `INLIN` and the other text calls of the BIOS work in the kanji mode as in a text screen, except `EOL` (`$0168`): it writes its blanks into the picture, on the real machines too.
 
 ## Two codes for one character
 
@@ -129,14 +130,16 @@ ABC
 - **No typing of kanji.** The real machines turn sounds you type into kanji with a dictionary in ROM; zerobas shows and edits kanji but has no way to type them.
 - **The kanji screen: codes that are no character** stay empty. The font ROMs of the real machines have pictures of their maker at some of them.
 - **The letters** are zerobas's own shapes, and the kanji those of its public-domain font.
+- **A lone first half, typed at the prompt**, and then a control key such as BS or INS: a real machine leaves the half in the text, zerobas forgets it. No keyboard types half a kanji; a program that fills the key buffer can.
+- **A kanji inserted at the very end of the last line of a text** gets a new line below it. On a real machine the cursor goes to the next line of the screen without one, and what is typed then lands before the text that stands there.
 - **`KINSTR` with two computed strings** gives the right answer. A real machine lays the second string over the end of the first one before it looks:
   `CALL KINSTR(N,A$+"CDZ","C"+"D")` finds the part one character too far there.
 - **`KNJ` on a turbo R.** The FS-A1GT takes a Shift-JIS code with a second half below `&H80` for a JIS code and gives another character. zerobas does what the
   FS-A1WX and FS-A1WSX do, and leaves it as it is.
 - **`KACNV` with bytes that are no character** behind `&H82` or `&H83` leaves them as they are, where a real machine gives something arbitrary.
 
-The kanji screen of zerobas's MSX2+ and turbo R has the same text, places and colours as that of the FS-A1WX, FS-A1WSX and FS-A1GT in 98 cases, and is as fast or faster:
-forty times ten kanji take 2.50 seconds against the FS-A1WSX's 3.71, forty scrolls 0.99 against 2.03 ([`kanjitext_probe.py`](../../evidence/kanjitext_probe.py),
+The kanji screen of zerobas's MSX2+ and turbo R has the same text, places and colours as that of the FS-A1WX, FS-A1WSX and FS-A1GT in 122 cases, and is as fast or faster:
+forty times ten kanji take 2.41 seconds against the FS-A1WSX's 3.71, forty scrolls 1.00 against 2.03 ([`kanjitext_probe.py`](../../evidence/kanjitext_probe.py),
 [`kanjitext_probe.out`](../../evidence/kanjitext_probe.out)).
 
 The statements for strings give the FS-A1WSX's answer in the other 8,618 cases we tried, with every byte in every place

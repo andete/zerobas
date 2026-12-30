@@ -24,11 +24,13 @@
 ex_cls:
                 ret     nz
                 push    hl
-                xor     a                   ; CLS requires the zero flag set on entry
     IF DEFINED MSX2_BASIC
                 scf                         ; for the sub-ROM: the statement (no CLS in CALL KANJI's text screen)
-    ENDIF
+                call    cls                 ; behind the BIOS entry, which clears the mark
+    ELSE
+                xor     a                   ; CLS requires the zero flag set on entry
                 call    CLS
+    ENDIF
                 pop     hl
                 ret
 

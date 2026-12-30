@@ -23,11 +23,17 @@ K, UP, RIGHT, DEL, BS, INS = "CALL KANJI0\r", "\x1e", "\x1c", "\x7f", "\x08", "\
 P = 'A$=CHR$(136)+CHR$(159):PRINT "PRINT ";CHR$(34);"A";A$;"B";A$;"C"\r'
 Q = 'A$=CHR$(136)+CHR$(159):PRINT A$;"AB";A$\r'
 A = 'A$=CHR$(136)+CHR$(159)+CHR$(147)+CHR$(250)\r'
+B = A.rstrip("\r") + ":B$=CHR$(150)+CHR$(123):C$=CHR$(136)+CHR$(159)\r"
 RED = "CALL PALETTE(4,7,0,0)\r"
 
 
 def pr(*t):
     return [f"PRINT {x}\r" for x in t]
+
+
+def fit(n, more, *keys):
+    """A line 10 with n letters and then more, at the top of the screen, and what is typed from its first column on."""
+    return [K, "A$=CHR$(136)+CHR$(159)" + ':PRINT CHR$(12);"10 ' + "A" * n + '";' + more + "\r"] + list(keys)
 
 
 def ext(calls):
@@ -74,6 +80,17 @@ CASES = {
     "the cursor off and on": [K, A, "10 LOCATE 3,3,0:FOR I=1 TO 500:NEXT:LOCATE 8,8,1\r", "RUN\r", "", ""], "DEL in KANJI2": ["CALL KANJI2\r", A] + pr('A$;A$;"ABC"') + [UP * 2, RIGHT * 2, DEL], "KANJI3, COLOR": ["CALL KANJI3\r", A, "COLOR 15,1,1\r"] + pr('A$;"ABC";A$;"DEF"'),
     "every second byte that is none": [K, '10 PRINT CHR$(12);:FOR T=32 TO 255:IF T=127 THEN PRINT "<";CHR$(136);CHR$(T);">";ELSE IF T<64 OR T>251 OR T=128 THEN PRINT CHR$(136);CHR$(T);"/";\r', "20 NEXT:PRINT\r", "RUN\r", "", "", "", ""],
     "control characters behind a first byte": [K, '10 PRINT CHR$(12);"AB";CHR$(136);CHR$(13);"C";CHR$(159);CHR$(136);CHR$(27);"K";CHR$(159);"D"\r', "RUN\r"],
+    "CLS of the BIOS, carry set": [K, "10 CLEAR 200,&HCFFF:FOR I=0 TO 5:READ A:POKE &HD000+I,A:NEXT\r", "20 DATA 175,55,205,195,0,201\r", '30 DEFUSR=&HD000:PRINT "AB":A=USR(0):PRINT "C"\r', "RUN\r"],
+    "PRINT over two halves": [K, B, 'PRINT CHR$(12);LEFT$(A$,2);B$;"|"+CHR$(11)+CHR$(28)+C$\r'], "PRINT over one half": [K, B, 'PRINT CHR$(12);"AB";A$;"CD";STRING$(4,29);"X"\r'],
+    "a kanji typed over two halves": [K, B, 'PRINT CHR$(12);"AB";A$;"CD"\r', UP * 2 + RIGHT * 3, "\x88\x9f"], "a letter typed in the free cell": fit(28, 'A$;"BC"', UP * 3, RIGHT * 31, "X"),
+    "a kanji typed in the free cell": fit(28, 'A$;"BC"', UP * 3, RIGHT * 31, "\x88\x9f"), "DEL on the free cell": fit(28, 'A$;"BC"', UP * 3, RIGHT * 31, DEL), "BS on the free cell": fit(28, 'A$;"BC"', UP * 3, RIGHT * 31, BS),
+    "INS on the free cell": fit(28, 'A$;"BC"', UP * 3, RIGHT * 31, INS, "X"), "BS behind the free cell": fit(28, 'A$;"BC"', UP * 2, BS), "BS twice behind it, Enter, LIST": fit(28, 'A$;"BC"', UP * 2, BS * 2, "\r", "LIST\r"),
+    "DEL makes the kanji fit": fit(28, 'A$;"BC"', UP * 3, RIGHT * 5, DEL), "DEL of the last letter before it": fit(29, 'A$;"BC"', UP * 3, RIGHT * 31, DEL), "INS, it does not fit any more": fit(27, 'A$;"BC"', UP * 3, RIGHT * 5, INS, "X"),
+    "DEL in three rows": fit(28, 'A$;STRING$(29,66);A$;"C"', UP * 4, RIGHT * 5, DEL), "INS in three rows": fit(27, 'A$;STRING$(29,66);A$;"C"', UP * 4, RIGHT * 5, INS, "VWXYZ"),
+    "DEL in a line of kanji": fit(6, "STRING$(2,65)" + ";A$" * 18, UP * 3, RIGHT * 3, DEL * 5), "INS in a line of kanji": fit(1, "STRING$(2,65)" + ";A$" * 18, UP * 3, RIGHT * 3, INS, "VWXYZ"),
+    "INS on a second half": fit(3, 'A$;"BC"', UP * 2, RIGHT * 7, INS, "X"), "INS of a kanji on a second half": fit(3, 'A$;"BC"', UP * 2, RIGHT * 7, INS, "\x88\x9f"), "INS of a kanji in the last column": fit(27, '"BC"', UP * 3, RIGHT * 31, INS, "\x88\x9f"),
+    "INS of a kanji before the last column": fit(27, '"BC"', UP * 3, RIGHT * 30, INS, "\x88\x9f"), "INS, the last row is full": fit(28, "A$;STRING$(30,66)", UP * 4, RIGHT * 5, INS, "\x88\x9f"),
+    "INS on the bottom row": [K, 'PRINT CHR$(12);STRING$(9,10);"10 ' + "A" * 28 + 'B"\r', UP * 3, RIGHT * 3, INS, "\x88\x9f"],
     **{f"extended BIOS, KANJI{k}": [f"CALL KANJI{k}\r"] + ext([GET]) for k in range(4)}, "extended BIOS without KANJI": ext([put(2), GET]), "extended BIOS after ANK": ["CALL KANJI2\r", "CALL ANK\r"] + ext([GET]),
     **{f"extended BIOS, set {a}": [K] + ext([put(a), GET]) for a in (0, 1, 2, 3, 4, 5, 255)}, "extended BIOS, set 3 after ANK": [K, "CALL ANK\r"] + ext([put(3), GET]), "extended BIOS from SCREEN 5": [K, "SCREEN 5\r"] + ext([GET, put(2), GET]),
     "extended BIOS after CLEAR": ["CALL KANJI1\r", "CLEAR\r"] + ext([GET]), "extended BIOS, other functions": [K] + ext([(0xEE, 0x1102, 1, 2), (0xEE, 0x1103, 1, 2), (0xEE, 0x11FF, 1, 2)]),

@@ -92,15 +92,21 @@ inlin_bs:
                 jr      nz,inlin_del    ; a line starts here: stay
                 ld      l,e
                 call    inlin_lastcol   ; the row above, its last column
+        IF DEFINED KANJI_SCREEN
+                call    rd_curs
+                or      a
+                jr      nz,inlin_del
+                ld      hl,CSRX         ; free, a kanji did not fit: the cell before it
+                dec     (hl)
+inlin_del:
+                call    kt_del
+                jr      inlin_esc
+        ELSE
 ; DEL: delete the character under the cursor and pull the rest of the
 ; logical line one cell left; its last cell becomes a space.
 inlin_del:
-        IF DEFINED KANJI_SCREEN
-                call    kt_del_cells    ; a kanji: from its first cell, twice
-        ENDIF
                 ld      hl,(CSRY)
                 push    hl              ; the cursor, put back at the end
-inlin_del_again:
                 call    inlin_lastrow_cur ; E := the line's last row
                 call    curs2hl
 inlin_del_cell:
@@ -133,12 +139,6 @@ inlin_del_done:
                 ld      a,' '
                 call    wrtvrm
         ENDIF
-        IF DEFINED KANJI_SCREEN
-                pop     hl
-                ld      (CSRY),hl
-                push    hl
-                dec     (ix + KB_DEL)
-                jr      nz,inlin_del_again
         ENDIF
 inlin_setcur:
                 pop     hl
@@ -151,6 +151,9 @@ inlin_loop:
                 push    af
                 call    chput_remove_cursor ; the screen as it is, for BS/DEL/Enter
                 pop     af
+        IF DEFINED KANJI_SCREEN
+                call    kt_key          ; with half a kanji typed
+        ENDIF
                 ld      hl,INSFLG
                 cp      8
                 jr      z,inlin_bs
@@ -271,7 +274,7 @@ inlin_clrln:
 ; now ends on the cursor's row.
 inlin_clreol:
         IF DEFINED KANJI_SCREEN
-                call    kt_del_cells    ; a kanji goes as a whole
+                call    kt_onto         ; a kanji goes as a whole
         ENDIF
                 ld      hl,(CSRY)
                 push    hl
@@ -532,6 +535,14 @@ inlin_type:
                 ld      hl,INSFLG
                 inc     (hl)
                 dec     (hl)
+        IF DEFINED KANJI_SCREEN
+                push    af
+                push    af
+                call    nz,kt_insert
+                pop     af
+                call    z,kt_over
+                pop     af
+        ELSE
                 jp      z,inlin_out
 
 ; Insert A at the cursor: the rest of the logical line moves one cell
@@ -602,6 +613,7 @@ inlin_insert_lp:
                 pop     hl
                 ld      (CSRY),hl
                 pop     af
+        ENDIF
 inlin_out:
                 INLIN_OUT               ; the character, as typed
                 ret

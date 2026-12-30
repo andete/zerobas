@@ -208,6 +208,7 @@ init_vdp:
 ; The sub-ROM's CLS draws the function key line again when it is on.
 cls_z:
                 ret     nz
+                or      a               ; NC: the call, not BASIC's statement
 cls:
                 push    hl
                 push    bc

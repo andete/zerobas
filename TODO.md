@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (64)
+## Open (63)
 
 ### TIER 1 (1)
 
@@ -21,11 +21,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (3)
+### TIER 4 (2)
 
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
-- [ ] **D-KANJIEDIT — kanji text screen: printing over halves of kanji, and editing around one that did not fit** -> [D-KANJIEDIT](todo/open/D-KANJIEDIT.md) <!-- item:open/D-KANJIEDIT -->
 
 ### TIER 5 (4)
 
@@ -99,8 +98,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (531)
+## Done (532)
 
+- [x] **D-KANJIEDIT — kanji text screen: printing over halves of kanji, and editing around one that did not fit** -> [D-KANJIEDIT](todo/done/D-KANJIEDIT.md) <!-- item:done/D-KANJIEDIT -->
 - [x] **D-DOS2EDGES — MSX-DOS 2 ROM: twelve places in the code that look wrong and are not measured yet** -> [D-DOS2EDGES](todo/done/D-DOS2EDGES.md) <!-- item:done/D-DOS2EDGES -->
 - [x] **D-BDOSEDGES — MSX-DOS 1 disk ROM: eight faults found by reading the code** -> [D-BDOSEDGES](todo/done/D-BDOSEDGES.md) <!-- item:done/D-BDOSEDGES -->
 - [x] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/done/D-MSX1ON2.md) <!-- item:done/D-MSX1ON2 -->

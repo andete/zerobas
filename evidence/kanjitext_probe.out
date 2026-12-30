@@ -654,6 +654,148 @@ R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,3, palett
  1  C\9F\88\9FD   [F8000000]
  2  Ok   [C0000000]
 13  (keys)   [FBCF3CE0]
+## CLS of the BIOS, carry set
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,3, palette standard
+ 1  C   [80000000]
+ 2  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PRINT over two halves
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,3, palette standard
+ 1  \88\88\9F{|   [F8000000]
+ 2  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## PRINT over one half
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,3, palette standard
+ 1  AB\88\9FX\FACD   [FF000000]
+ 2  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## a kanji typed over two halves
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 6,1, palette standard
+ 1  AB \88\9F CD   [DB000000]
+ 2  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## a letter typed in the free cell
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,2, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAAAX   [DFFFFFFF]
+ 2  \88\9FBC   [F0000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## a kanji typed in the free cell
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 3,2, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAAA   [DFFFFFFE]
+ 2  \88\9FBC   [F0000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## DEL on the free cell
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 32,1, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAAAB   [DFFFFFFF]
+ 2  C   [80000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## BS on the free cell
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 31,1, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAA\88\9F   [DFFFFFFF]
+ 2  BC   [C0000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS on the free cell
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,2, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAAAX   [DFFFFFFF]
+ 2  \88\9FBC   [F0000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## BS behind the free cell
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 31,1, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAA\88\9F   [DFFFFFFF]
+ 2  BC   [C0000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## BS twice behind it, Enter, LIST
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,6, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAA\88\9FB   [DFFFFFFF]
+ 2  C   [80000000]
+ 3  LIST   [F0000000]
+ 4  10 AAAAAAAAAAAAAAAAAAAAAAAAAABC   [DFFFFFFE]
+ 5  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## DEL makes the kanji fit
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 6,1, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAA\88\9F   [DFFFFFFF]
+ 2  BC   [C0000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## DEL of the last letter before it
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 32,1, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAAA   [DFFFFFFE]
+ 2  \88\9FBC   [F0000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS, it does not fit any more
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 7,1, palette standard
+ 1+ 10 AAXAAAAAAAAAAAAAAAAAAAAAAAAA   [DFFFFFFE]
+ 2  \88\9FBC   [F0000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## DEL in three rows
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 6,1, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAA\88\9F   [DFFFFFFF]
+ 2+ BBBBBBBBBBBBBBBBBBBBBBBBBBBBB\88\9FC   [FFFFFFFF]
+ 4  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS in three rows
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 11,1, palette standard
+ 1+ 10 AAVWXYZAAAAAAAAAAAAAAAAAAAAAA   [DFFFFFFF]
+ 2+ AAA\88\9FBBBBBBBBBBBBBBBBBBBBBBBBBBB   [FFFFFFFF]
+ 3  BB\88\9FC   [F8000000]
+ 4  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## DEL in a line of kanji
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 4,1, palette standard
+ 1+ 10 AAA\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F   [DFFFFFFF]
+ 2  \88\9F\88\9F\88\9F\88\9F\88\9F   [FFC00000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS in a line of kanji
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 9,1, palette standard
+ 1+ 10 VWXYZAAA\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F   [DFFFFFFE]
+ 2  \88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F\88\9F   [FFFF0000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS on a second half
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 8,1, palette standard
+ 1  10 AAAX\88\9FBC   [DFE00000]
+ 2  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS of a kanji on a second half
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 9,1, palette standard
+ 1  10 AAA\88\9F\88\9FBC   [DFF00000]
+ 2  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS of a kanji in the last column
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 3,2, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAAB   [DFFFFFFE]
+ 2  \88\9FC   [E0000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS of a kanji before the last column
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,2, palette standard
+ 1+ 10 AAAAAAAAAAAAAAAAAAAAAAAAAAA\88\9F   [DFFFFFFF]
+ 2  BC   [C0000000]
+ 3  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS, the last row is full
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 8,1, palette standard
+ 1+ 10 AA\88\9FAAAAAAAAAAAAAAAAAAAAAAAAA   [DFFFFFFF]
+ 2+ A\88\9FBBBBBBBBBBBBBBBBBBBBBBBBBBBBB   [FFFFFFFF]
+ 3  B   [80000000]
+ 4  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
+## INS on the bottom row
+R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 6,9, palette standard
+ 9+ 10 \88\9FAAAAAAAAAAAAAAAAAAAAAAAAAAA   [DFFFFFFF]
+10  AB   [C0000000]
+11  Ok   [C0000000]
+13  (keys)   [FBCF3CE0]
 ## extended BIOS, KANJI0
 R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,3, palette standard
  1  1 22 33 44 55 0 11   [B6DAC000]
@@ -751,17 +893,17 @@ R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,5, palett
  3  EE 1 0 2 0 FF 11   [D55B0000]
  4  Ok   [C0000000]
 13  (keys)   [FBCF3CE0]
-== 98 cases, 0 answers of another machine differ
+== 122 cases, 0 answers of another machine differ
 == seconds: Panasonic_FS-A1WSX, zerobas_MSX2P_JP, Panasonic_FS-A1GT, zerobas_MSXTR_JP
-KANJI0 letters     4.00    2.85    1.49    1.02
-KANJI0 kanji       3.71    2.50    1.38    0.90
-KANJI0 scroll      2.03    0.99    1.52    0.87
-KANJI0 clear       3.54    2.84    2.62    2.26
-KANJI1 letters     3.66    3.37    1.24    0.96
-KANJI1 kanji       3.72    3.02    1.22    0.83
+KANJI0 letters     4.00    2.75    1.49    0.95
+KANJI0 kanji       3.71    2.41    1.38    0.85
+KANJI0 scroll      2.03    1.00    1.52    0.88
+KANJI0 clear       3.54    2.83    2.62    2.26
+KANJI1 letters     3.66    3.27    1.24    0.90
+KANJI1 kanji       3.72    2.92    1.22    0.78
 KANJI1 scroll      2.03    1.02    1.59    0.89
-KANJI1 clear       3.51    3.18    2.57    2.29
-KANJI3 letters     3.87    3.58    1.41    1.11
-KANJI3 kanji       3.83    3.12    1.30    0.91
+KANJI1 clear       3.51    3.17    2.57    2.29
+KANJI3 letters     3.87    3.47    1.41    1.05
+KANJI3 kanji       3.83    3.02    1.30    0.85
 KANJI3 scroll      2.78    1.02    2.14    0.92
 KANJI3 clear       5.73    5.02    4.64    4.08
