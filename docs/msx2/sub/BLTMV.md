@@ -18,9 +18,13 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F562`, `$F564` | SX, SY | the source |
 | `$F566` | DPTR | the address of the array |
 | `$F56A`, `$F56C` | NX, NY | the width and height |
-| `$F56F` | ARG | the direction, as VDP register 45; 0 for right and down |
+| `$F56F` | ARG | the direction, as VDP register 45: bit 2 left, bit 3 up, 0 for right and down. All other bits 0 |
 
-Each is a word, except ARG and LOGOP. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. Y counts through all pages: page 1 starts at 256. Nothing is written past the end of the array, and the screen doesn't change.
+Each is a word, except ARG. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. Y counts through all pages: page 1 starts at 256. 
+
+A rectangle over the right edge isn't refused: the dots that are on the screen are stored without gaps, and the last one is repeated for those that are missing. Don't give a width or height of 0: that did not come back on the original machines.
+
+Nothing is written past the end of the array, and the screen doesn't change.
 
 This is a call in the sub-ROM: put its address, `$0199`, in IX and call [EXTROM](../main/EXTROM.md).
 

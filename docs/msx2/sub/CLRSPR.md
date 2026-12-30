@@ -12,9 +12,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | **In** | nothing |
 | **Out** | nothing. Interrupts are on |
 | **Changed** | AF, BC, E, HL |
-| **Uses** | `SCRMOD` (`$FCAF`), `PATBAS` (`$F926`), `ATRBAS` (`$F928`); `FORCLR` (`$F3E9`): the colour the sprites get; `RG1SAV` (`$F3E0`) bit 1: the size |
+| **Uses** | `SCRMOD` (`$FCAF`), `PATBAS` (`$F926`), `ATRBAS` (`$F928`); `FORCLR` (`$F3E9`): the colour the sprites get; `RG1SAV` (`$F3E0`) bit 1: the size; `ACPAGE` (`$FAF6`): the page that the tables are on |
 
-Sprite n gets pattern n. Y becomes 209 in SCREEN 1 to 3 and 217 in SCREEN 4 and up; X stays as it was. In SCREEN 4 and up the colour table of the sprites is filled too.
+Sprite n gets pattern n, so with sprites of 16 by 16 the byte in the table is 4 times n. Y becomes 209 in SCREEN 1 to 3 and 217 in SCREEN 4 and up; X stays as it was. In SCREEN 4 and up the colour table of the sprites is filled too.
 
 In SCREEN 0, which has no sprites, the MSX2 machines still write to video memory. The MSX2+ doesn't.
 

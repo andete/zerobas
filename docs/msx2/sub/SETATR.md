@@ -10,11 +10,12 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | A: the colour |
-| **Out** | carry: set when the colour was refused |
+| **Out** | carry: set when the colour was refused. Interrupts are on |
 | **Changed** | F |
+| **Kept** | A, BC, DE, HL |
 | **Uses** | `ATRBYT` (`$F3F2`): the colour goes here |
 
-0 to 15 is allowed in SCREEN 2, 5 and 7; anything else is refused and `ATRBYT` stays as it was. SCREEN 8 takes 0 to 255. SCREEN 6 takes everything and uses the low two bits; there `ATRBYT` becomes five times the
+0 to 15 is allowed in SCREEN 2, 3, 5, 7 and 10; anything else is refused and `ATRBYT` stays as it was. SCREEN 8 takes 0 to 255. SCREEN 6 takes everything and uses the low two bits; there `ATRBYT` becomes five times the
 colour (3 gives 15). The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$0099`, in IX and call [EXTROM](../main/EXTROM.md).
@@ -47,7 +48,7 @@ Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bio
 - In: A, the colour. Out: ATRBYT ($F3F2) := A and the carry clear when A is in range; ATRBYT kept
   and the carry set otherwise [M, below; SCREEN 6 stores a transform of A]. ATRBYT's cell: [P TH A4].
 - The range: 0-15 in SCREEN 2, 5, 7; none in SCREEN 6 and 8 [M, below]; SCREEN 3 / 4 [A].
-- Other registers and the interrupt state kept [A, as MSX1].
+- A, BC, DE, HL and IY kept; interrupts on afterwards ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)).
 
 **Measured** [M] (the same on all three references, except one undocumented flag bit, below). Each case: CHGMOD,
 then FORCLR := 7 and ATRBYT := 5 by hand, SETATR, ATRBYT and F read at once [G2 A01-A17]. The range depends on the mode:

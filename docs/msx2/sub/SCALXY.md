@@ -10,7 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | BC: X, DE: Y, with a sign |
-| **Out** | BC and DE: the point on the screen; carry: set when it was already on it (A is then `$80`, otherwise 0) |
+| **Out** | BC and DE: the point on the screen; carry: set when it was already on it (A is then `$80`, otherwise 0). Interrupts are on |
+| **Changed** | F |
+| **Kept** | HL, IY and the other register set |
 
 The screen is 256 dots wide in SCREEN 5 and 8, 512 in SCREEN 6 and 7, and always 212 high there, also when the VDP shows 192 lines.
 

@@ -15,16 +15,19 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | IY and the other register set |
 
 It sets the VDP, the work area and the cursor, and makes page 0 both the active and the displayed page. The colours come from `FORCLR`, `BAKCLR` and `BDRCLR`, the
-width of SCREEN 0 and 1 from `LINL40` and `LINL32`. The palette stays as it is: [CHGMDP](CHGMDP.md) also resets that.
+width of SCREEN 0 and 1 from `LINL40` and `LINL32`. The tables get the places in the cells from `TXTNAM` (`$F3B3`) on. In SCREEN 0 and 1 the function keys are drawn when `CNSDFG` isn't 0.
 
-A mode of 9 or more does nothing, also on an MSX2+. SCREEN 10 to 12 are SCREEN 8 with other bits in VDP register 25: see [screen modes](../concepts/screen-modes.md).
+The VDP's palette stays as it is, but the new mode's palette table in video memory isn't filled in: [GETPLT](GETPLT.md) and [RSTPLT](RSTPLT.md) then find what happens to be there. [CHGMDP](CHGMDP.md) sets both.
+
+A mode of 9 or more does nothing but switch interrupts on, also on an MSX2+. SCREEN 10 to 12 are SCREEN 8 with other bits in VDP register 25: see [screen modes](../concepts/screen-modes.md).
+
+Before the call, switch the line interrupt (bit 4 of `RG0SAV`) off, or have a routine on `H.KEYI` that reads VDP status register 1. Otherwise the call never comes back, also with interrupts off.
 
 This is a call in the sub-ROM: put its address, `$00D1`, in IX and call [EXTROM](../main/EXTROM.md).
 
 ## Differences from the reference
 
-One, on purpose: when the call is entered with interrupts off, C-BIOS keeps the VDP's interrupts off while it sets up the mode. The original machines let them in, and hang when
-the line interrupt is enabled.
+None that a program can see. As on the original machines, the call lets interrupts in while it works, also when it was entered with them off.
 
 ## On the turbo R
 

@@ -10,10 +10,13 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | the current position |
-| **Out** | HL: the number of dots; C: 0 when they had the right colour already. Interrupts are on |
+| **Out** | HL: the number of dots; C: 0 when all of them had the colour of `ATRBYT` already. Interrupts are on |
+| **Changed** | AF, B, DE, `CLOC` and `CMASK` |
 | **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it; `BRDATR` (`$FCB2`): the border colour; `ATRBYT` (`$F3F2`): the colour to fill with |
 
-The position ends on the leftmost dot that it coloured. In SCREEN 2 to 4 it works on the blocks of SCREEN 3. The handbook doesn't list this entry.
+It starts beside the current position, whatever that is. [SCANR](SCANR.md) leaves the position on the border, so first copy `CSAVEA` and `CSAVEM` back to `CLOC` and `CMASK`: then SCANL goes on where SCANR began. The position ends on the leftmost dot that it coloured.
+
+Only as many bits of `BRDATR` count as a dot has: 2 in SCREEN 6, 4 in SCREEN 5 and 7. In SCREEN 3 the whole byte is compared, so a border colour above 15 is never found ([measured](../../../evidence/msx2calls_probe.out) with SCANR). In SCREEN 2 to 4 it works on the blocks of SCREEN 3. The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$00C5`, in IX and call [EXTROM](../main/EXTROM.md).
 

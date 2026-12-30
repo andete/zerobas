@@ -9,12 +9,16 @@ SPDX-License-Identifier: BSD-2-Clause
 
 | | |
 |---|---|
-| **In** | the current position; DE: how many dots of the border colour it may skip, plus one |
-| **Out** | HL: the number of dots; C: 0 when they had the right colour already. DE: what is left of the count. Interrupts are on |
+| **In** | the current position; DE: how far it may look for a start: 1 when the first dot has to be free, one more for each dot of the border colour that it may skip |
+| **Out** | HL: the number of dots; C: 0 when all of them had the colour of `ATRBYT` already. DE: what is left of the count. Interrupts are on |
+| **Changed** | AF, B, `CLOC` and `CMASK` |
 | **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it; `BRDATR` (`$FCB2`): the border colour; `ATRBYT` (`$F3F2`): the colour to fill with |
 
-It first skips dots of the border colour. If that uses up the count in DE, or there is nothing to fill, HL is 0. The position ends on the border, and the start of the line is in `CSAVEA` and
-`CSAVEM` (`$F942`, `$F944`).
+It first skips dots of the border colour. If that uses up the count in DE, HL is 0 and in SCREEN 5 to 8 nothing changes. X plus DE must stay below 65536: a DE of `$FFFF` finds nothing at all.
+
+Otherwise HL is the length of the line, also when it had the right colour already; only C tells that. The start of the line is in `CSAVEA` and `CSAVEM` (`$F942`, `$F944`). The position ends on the border, or on the last dot of the row when there is no border.
+
+Only as many bits of `BRDATR` count as a dot has: 2 in SCREEN 6, 4 in SCREEN 5 and 7. In SCREEN 3 the whole byte is compared, so a border colour above 15 is never found ([measured](../../../evidence/msx2calls_probe.out)).
 
 In SCREEN 2 to 4 it works on the blocks of SCREEN 3. The handbook doesn't list this entry.
 

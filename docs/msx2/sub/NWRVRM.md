@@ -15,8 +15,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | BC, DE, HL |
 | **Uses** | `ACPAGE` (`$FAF6`): the page |
 
-With `ACPAGE` 0 HL is the whole address. Otherwise it counts from the start of that page: 4 KB for each page in SCREEN 0 (8 KB with 80 columns), 16 KB in SCREEN 1 to 4, 32 KB in SCREEN 5 and 6, and 64 KB in SCREEN 7 and 8. The main ROM's
-[NWRVRM](../main/NWRVRM.md) goes to the same address in SCREEN 5 and 8, but not in SCREEN 0 to 4 when `ACPAGE` isn't 0.
+With `ACPAGE` 0 HL is the whole address. Otherwise it counts from the start of that page: 4 KB for each page in SCREEN 0 (8 KB with 80 columns), 16 KB in SCREEN 1 to 4, 32 KB in SCREEN 5 and 6, and 64 KB in SCREEN 7 and 8. An address past the end of the 64 KB that the page is in starts again at the beginning of that 64 KB. The main ROM's
+[NWRVRM](../main/NWRVRM.md) goes to the same address in SCREEN 5 to 8 with a page that exists, but not in SCREEN 0 to 4 when `ACPAGE` isn't 0.
 
 This is a call in the sub-ROM: put its address, `$0109`, in IX and call [EXTROM](../main/EXTROM.md).
 
@@ -79,7 +79,7 @@ where they address the same bytes as NSETRD / NSETWR's rule.
   - ACPAGE 0: HL [M VA-1, 2, 8-10].
 - **Against the main ROM.** NSETRD / NSETWR give the same address with ACPAGE 0 and in SCREEN 5 [M VA-1 - 6, X 32,
   35], and SCREEN 7 / 8 ACPAGE 1 [M VA-7]. They differ in SCREEN 0-4 with ACPAGE not 0 (the main ROM: ACPAGE x
-  $100 + E, e.g. $0015A), SCREEN 6 ACPAGE 1 ($0015A), SCREEN 7 ACPAGE 2 ($01334) and SCREEN 8 ACPAGE 3 ($11334)
+  $100 + E, e.g. $0015A), SCREEN 7 ACPAGE 2 ($01334) and SCREEN 8 ACPAGE 3 ($11334)
   [M VA-11 - 11h, X 25-31, 33, 34] — what those main-ROM readings mean is the main ROM's pages' business.
 - **The data.** With all 128 KB of VRAM holding an address-dependent pattern, exactly ONE byte changes, at that address,
   to A [M VD 0-4: SCREEN 5 ACPAGE 0 / 1, SCREEN 1 ACPAGE 1, SCREEN 0 ACPAGE 1 ($D123 -> $0E123), SCREEN 8 ACPAGE 1].

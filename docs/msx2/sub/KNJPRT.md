@@ -13,12 +13,12 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Out** | nothing. Interrupts are on, and the drawing is finished |
 | **Changed** | F |
 | **Kept** | A, BC, DE, HL |
-| **Uses** | `GRPACX` (`$FCB7`) and `GRPACY` (`$FCB9`): where; `ATRBYT` (`$F3F2`) and `BAKCLR` (`$F3EA`): the colours; `LOGOPR` (`$FB02`): the logical operation |
+| **Uses** | `GRPACX` (`$FCB7`) and `GRPACY` (`$FCB9`): where; `ATRBYT` (`$F3F2`) and `BAKCLR` (`$F3EA`): the colours; `LOGOPR` (`$FB02`): the logical operation; `ACPAGE` (`$FAF6`): the page |
 
-A character is 16 by 16 dots, or 16 by 8 with only the even or odd rows. The position then moves 16 dots to the right. The part that falls off the right edge is
-drawn at the start of the next line.
+A character is 16 by 16 dots, or 16 by 8 with only the even or odd rows. The position then moves 16 dots to the right, also past the edge: it doesn't go to a new line by itself, so set `GRPACX` and `GRPACY` for each row of text.
+A character that doesn't fit isn't cut off neatly; past the edge nothing is drawn.
 
-It needs a kanji ROM. Without one, as in the NMS 8250, you get a solid block. A code that isn't in the character table draws nothing. Rows `$50` to `$74` are in
+It needs a kanji ROM. Without one, as in the NMS 8250, you get a solid block. A code that isn't in the character table draws nothing, and the position stays. Rows `$50` to `$74` are in
 a second kanji ROM; of the three original machines only the FS-A1WSX draws them. In SCREEN 0 to 4 only the position moves.
 
 This is a call in the sub-ROM: put its address, `$01BD`, in IX and call [EXTROM](../main/EXTROM.md).

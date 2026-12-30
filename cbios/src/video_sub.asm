@@ -91,7 +91,7 @@ chgclr_r7:
                 ; SCREEN1: fill the colour table
                 ld      hl,(T32COL)
                 ld      bc,$0020
-                jp      filvrm
+                jp      bigfil          ; in the active page
 
 ;------------------------------
 ; $008D GRPPRT

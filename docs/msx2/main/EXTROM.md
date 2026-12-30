@@ -19,7 +19,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | IY and the other register set. They don't reach the routine either |
 | **Uses** | `EXBRSA` (`$FAF8`): the slot of the sub-ROM, read at every call |
 
-The routine runs with interrupts off. After the call they are on if they were on before; if they were off, the routine decides. Only page 0 is switched, so a
+The routine starts with interrupts off, but many routines switch them on. The interrupt routine then switches the main ROM back in page 0 for the time that it runs, so your own `H.TIMI` routine works during a call too. After the
+call interrupts are on if they were on before; if they were off, the routine decides. Only page 0 is switched, so a
 routine can read data at `$4000` and up. Don't use it from MSX-DOS: page 0 is RAM there.
 
 With `EXBRSA` 0, a machine without a sub-ROM, the call isn't refused: it runs whatever the main ROM has at that address.

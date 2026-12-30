@@ -30,7 +30,7 @@ In SCREEN 2 to 4 all these calls treat the screen as SCREEN 3. For SCREEN 2 and 
 
 ## Logical operations
 
-`LOGOPR` (`$FB02`) says how a new dot is combined with the old one: 0 replaces it, 1 is AND, 2 OR, 3 XOR and 4 NOT. With 8 added, colour 0 is skipped.
+`LOGOPR` (`$FB02`) says how a new dot is combined with the old one: 0 replaces it, 1 is AND, 2 OR, 3 XOR and 4 NOT, which turns over the new dot's own bits. With 8 added, colour 0 is skipped.
 
 ## The bitmap modes' pixel layout
 

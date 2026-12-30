@@ -5,12 +5,12 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PUTCHR` (sub-ROM $0139) — put a character into the key buffer
 
-`PUTCHR` puts a character in the keyboard buffer, as if it had been typed. [CHGET](../../bios/CHGET.md) then returns it. On a Japanese machine it can also turn Latin letters into kana. On the European Philips NMS 8250 it does nothing at all.
+`PUTCHR` puts a character in the keyboard buffer, as if it had been typed. [CHGET](../../bios/CHGET.md) then returns it. On a Japanese machine it can also turn Latin letters into kana. On the European machines, Philips NMS 8250 and Sony HB-F700P, it does nothing at all.
 
 | | |
 |---|---|
 | **In** | A: the character. Z flag set: put it in as it is. Z clear: turn it into kana when bit 0 of `MODE` is set |
-| **Out** | nothing. Interrupts are on |
+| **Out** | Z flag: set when the buffer was full. Interrupts are on |
 | **Changed** | AF, HL |
 | **Kept** | BC, DE, IX, IY |
 | **Uses** | `KEYBUF` (`$FBF0`), `PUTPNT` (`$F3F8`), `GETPNT` (`$F3FA`); for kana also `MODE` (`$FAFC`), `CHRCNT` (`$FAF9`), `ROMA` (`$FAFA`, two bytes) and `KANAMD` (`$FCAD`) |
@@ -37,7 +37,7 @@ A vowel gives its kana at once. A consonant waits until the syllable is complete
 | `NYA` | にゃ |
 | `X` | the long vowel sign ー, whatever waits |
 
-The case of the last letter decides between hiragana (`a`) and katakana (`A`); bit 7 of `MODE` remembers it. The voiced and half-voiced marks are characters of their own, so が is two characters.
+The case of the last letter decides between hiragana (`a`) and katakana (`A`); the call writes it in bit 7 of `MODE` (1 is katakana) and doesn't read it. The voiced and half-voiced marks are characters of their own, so が is two characters.
 
 At most two letters wait. When a third consonant comes, the first one is dropped. Any character that isn't a letter drops all of them, and a few signs change:
 

@@ -17,12 +17,12 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|---|
 | `$F562` | DPTR | the address of the array |
 | `$F566`, `$F568` | DX, DY | the destination |
-| `$F56F` | ARG | the direction, as VDP register 45; 0 for right and down |
+| `$F56F` | ARG | the direction, as VDP register 45: bit 2 left, bit 3 up, 0 for right and down. All other bits 0 |
 | `$F570` | LOGOP | the logical operation, 0 for a plain copy |
 
 Each is a word, except ARG and LOGOP. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. The call writes the width and height in the parameters, at `$F56A` and `$F56C`. Y counts through all pages: page 1 starts at 256.
 
-The carry means that the width or height is 0 or larger than the screen; nothing is drawn then.
+The carry means that the width or height is 0 or larger than the screen (212 lines); nothing is drawn then.
 
 This is a call in the sub-ROM: put its address, `$0195`, in IX and call [EXTROM](../main/EXTROM.md).
 

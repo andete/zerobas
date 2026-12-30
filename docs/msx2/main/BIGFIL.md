@@ -16,9 +16,10 @@ SPDX-License-Identifier: BSD-2-Clause
 
 In SCREEN 5 and up HL counts from the start of the active page (`ACPAGE`, set by `SET PAGE`). In SCREEN 0 to 4 it is the whole address, as long as
 `ACPAGE` is 0; with another `ACPAGE` HL is not used at all. [The exact rule](README.md#the-shared-vram-address-matrix) is the same for the five calls that
-take a long address. A VDP interrupt can't come between the writes that set the address.
+take a long address. A VDP interrupt can't come between the writes that set the address, but it can come during the filling. So a timer routine that uses video memory has to put the VDP's address back.
 
-A length of 0 fills 64 KB. In SCREEN 5 and up the fill goes on into the next page; in SCREEN 0 to 4 it wraps at 16 KB.
+A length of 0 stands for 64 KB. The fill goes on into the next page, also from page 1 to 2, and from the last byte of the 128 KB to the first. In SCREEN 1, 2 and 3, and in SCREEN 0 with 40 columns, it
+stays within its 16 KB: there it goes on at the start of the same 16 KB ([measured](../../../evidence/msx2calls_probe.out)).
 
 An MSX1 has no such call. zerobas's MSX1 has a `ret` at `$016B`, because one MSX1 cartridge calls it there ([the list](../../game-internal-addresses.md)).
 

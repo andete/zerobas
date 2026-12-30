@@ -10,12 +10,13 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | BC: X, DE: Y |
-| **Out** | nothing |
-| **Changed** | F |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, HL |
+| **Kept** | BC, DE, IY |
 | **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position |
 
-In SCREEN 5 to 8 the position is simply X in `CLOC` and Y in `CMASK`; a value off the screen isn't refused. In SCREEN 2 to 4 it is a byte in video memory and a mask, for the blocks of
-SCREEN 3. That is no use for SCREEN 2 and 4: use the main ROM's [MAPXYC](../../bios/MAPXYC.md) there. The handbook doesn't list this entry.
+In SCREEN 5 to 8 the position is simply X in `CLOC` and the low byte of Y in `CMASK`; a value off the screen isn't refused, so Y 260 becomes line 4. In SCREEN 2 to 4 it is a byte in video memory and a mask, for the blocks of
+SCREEN 3; there X (0 to 63) and Y (0 to 47) count blocks and not dots. That is no use for SCREEN 2 and 4: use the main ROM's [MAPXYC](../../bios/MAPXYC.md) there. The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$0091`, in IX and call [EXTROM](../main/EXTROM.md).
 
@@ -46,7 +47,7 @@ Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bio
 
 **Interface.**
 - No published entry: the handbook's sub-ROM listing has nothing at $0091 [P TH A1 SUB-ROM, by
-  absence]; the name is the C-BIOS peer's. That the references have a callable entry here is [A]
+  absence]; the name is the C-BIOS peer's. That the references have a callable entry here is measured
   (case MX-00).
 - Called through EXTROM with IX = $0091 [P TH A1 SUB-ROM, preamble].
 - In: X in C (or BC), Y in E (or DE), as the MSX1 call takes them [A]; SCRMOD, and in SCREEN 2 /
@@ -54,7 +55,7 @@ Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bio
   takes part [M, below].
 - Out: CLOC ($F92A) and CMASK ($F92C); in SCREEN 5-8 model C of
   [the concept page](../concepts/graphics-cursor.md#the-cursor-model--rival-rules-to-separate) [M, below].
-  F: measured below; A, HL and the other registers: [A] (MSX1 leaves HL = CLOC).
+  F: measured below; A and HL = CLOC changed, BC, DE and IY kept, interrupts on ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)).
 - Pixel layout per mode: [the concept page](../concepts/graphics-cursor.md#the-bitmap-modes-pixel-layout)
   [P TH 4 §3.6-§3.9].
 - Whether ACPAGE enters CLOC (a page's $8000 / $10000 offset) is [A].

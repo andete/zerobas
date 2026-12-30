@@ -76,7 +76,7 @@ chgclr_r7:
                 ; SCREEN1: fill the colour table
                 ld      hl,(T32COL)
                 ld      bc,$0020
-                jp      filvrm
+                jp      $0056                   ; FILVRM as a caller gets it: ACPAGE counts
 
 ;--------------------------------
 ; $0126 GTASPC

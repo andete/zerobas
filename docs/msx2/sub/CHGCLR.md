@@ -11,10 +11,10 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | nothing. The handbook says that A holds the mode, but it isn't read |
 | **Out** | nothing. Interrupts are on |
-| **Changed** | all registers |
+| **Changed** | AF, BC, DE, HL, IX |
 | **Uses** | `FORCLR` (`$F3E9`): the text colour, `BAKCLR` (`$F3EA`): the background, `BDRCLR` (`$F3EB`): the border, `SCRMOD` (`$FCAF`) |
 
-In SCREEN 0 the VDP's colour register gets the text and background colour. In the other modes it gets the border colour, and in SCREEN 1 the colour table is filled as well. What is
+In SCREEN 0 the VDP's colour register gets the text and background colour. In the other modes it gets the border colour, and in SCREEN 1 the colour table is filled as well (in the active page). The register's copy, `RG7SAV`, changes along. What is
 already on a graphics screen keeps its colours.
 
 Outside SCREEN 8, `FORCLR` and `BAKCLR` are cut to 0-15. The main ROM's [CHGCLR](../../bios/CHGCLR.md) doesn't do that.

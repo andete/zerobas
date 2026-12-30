@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Changed** | AF, BC, DE, HL, IX |
 | **Uses** | block 2 of the [clock chip](../concepts/clock-and-misc.md) |
 
-The function keys are off afterwards, also when they were saved as on: [SETSCR](SETSCR.md) shows them. The width isn't checked. Interrupts are on after a switch to 80 columns, and stay as they were
+The screen is cleared. Of the settings with `SET SCREEN` the interlace is set too; the place of the picture (`SET ADJUST`) isn't. The function keys are off afterwards, also when they were saved as on: [SETSCR](SETSCR.md) shows them. The width isn't checked. Interrupts are on after a switch to 80 columns, and stay as they were
 otherwise. The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$0185`, in IX and call [EXTROM](../main/EXTROM.md).

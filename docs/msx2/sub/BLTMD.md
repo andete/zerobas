@@ -19,16 +19,17 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F566` | SPTR | the first address |
 | `$F568` | EPTR | the last address |
 
-Each is a word, except ARG and LOGOP. It stops at the end of the file, or when the last address is filled. The bytes come in memory as they are in the file: the header of a `BSAVE` file is loaded too.
+Each is a word. It stops at the end of the file, or when the last address is filled. The call also uses the word at `$F571`. The bytes come in memory as they are in the file: the header of a `BSAVE` file is loaded too.
 
-The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E. A program without BASIC has to set that hook.
-It needs a disk drive, and only works when the disk ROM has started, so not yet while the cartridges are started.
+The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E. A program without BASIC has to set that hook. In the hook interrupts are off, and pages 0 and 1 have the slots they had at the call. Give the stack pointer its old value there and go on; a `RET` goes into BASIC's error routine.
+It needs a disk drive whose disk ROM has started. While the cartridges are started that is not so yet.
+Keep the parameters, the name and the data at `$8000` and up: page 1 was not tried.
 
 This is a call in the sub-ROM: put its address, `$01A5`, in IX and call [EXTROM](../main/EXTROM.md).
 
 ## Differences from the reference
 
-None in the data, the parameters and the errors. The other registers return other values. Without a disk ROM, C-BIOS gives error 5; that was not measured on an original machine. After the error for an empty file, C-BIOS leaves `$F571` as it was.
+None in the data and the errors, except that interrupts are on in the hook `H.ERRO`. C-BIOS leaves the address of the name in the parameters. The other registers return other values. Without a disk ROM, C-BIOS gives error 5; that was not measured on an original machine. After the error for an empty file, C-BIOS leaves `$F571` as it was.
 
 ## On the turbo R
 

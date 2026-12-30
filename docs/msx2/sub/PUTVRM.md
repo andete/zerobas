@@ -15,6 +15,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | BC, HL, IX, IY |
 | **Uses** | `NAMBAS` (`$F922`): the text screen's place in video memory; `LINLEN` (`$F3B0`): the width |
 
+The byte goes to the active page (`ACPAGE`, `$FAF6`). `LINLEN` counts in every mode: above 40 the call takes rows of 80 characters.
+
 The place is not checked, so a row or column off the screen writes somewhere else in video memory. In SCREEN 5 and up it writes a byte in the picture. The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$0129`, in IX and call [EXTROM](../main/EXTROM.md).

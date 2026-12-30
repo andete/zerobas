@@ -10,8 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | A: the register, 0 to 9 |
-| **Out** | A: the value |
-| **Changed** | F |
+| **Out** | A: the value. Interrupts are as they were |
+| **Changed** | F, IX |
+| **Kept** | BC, DE, HL, IY |
 
 Afterwards status register 0 is selected again, as the interrupt routine needs. Reading has the effects that the VDP gives it: status register 0 loses its flags, and register 5 resets the place of a sprite collision. `STATFL` isn't changed.
 

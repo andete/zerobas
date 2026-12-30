@@ -13,11 +13,11 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Out** | nothing |
 | **Changed** | AF, BC, DE, HL, IX |
 | **Kept** | IY |
-| **Uses** | `CRTCNT` (`$F3B1`): the number of rows; `CNSDFG` (`$F3DE`): function keys on or off; `LINTTB` (`$FBB2`): which lines go on in the next row |
+| **Uses** | `CRTCNT` (`$F3B1`): the number of rows; `CNSDFG` (`$F3DE`): function keys on or off; `LINTTB` (`$FBB2`): for each row, 0 when its line goes on in the next row; `NAMBAS` and `LINLEN` |
 
-The row with the function keys doesn't move. A row past the end of the screen does nothing. The cursor stays where it is.
+The row with the function keys doesn't move. A row past the end of the screen does nothing. The cursor stays where it is. Use it with `ACPAGE` 0 and a row of 1 or more: the empty row is always written in the first page, and row 0 changes memory outside the table.
 
-Entered with interrupts off, an MSX2 returns with them on; an MSX2+ leaves them off. The handbook doesn't list this entry. [DELLNO](DELLNO.md) is the opposite.
+Entered with interrupts off, an MSX2 returns with them on; an MSX2+ leaves them off, except for a row past the end of the screen. The handbook doesn't list this entry. [DELLNO](DELLNO.md) is the opposite.
 
 This is a call in the sub-ROM: put its address, `$0125`, in IX and call [EXTROM](../main/EXTROM.md).
 

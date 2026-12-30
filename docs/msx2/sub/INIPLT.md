@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Changed** | AF, B, DE |
 | **Kept** | C, HL |
 
-The colours also go to the palette table, so that [GETPLT](GETPLT.md) can read them. The table is in video memory, at a place that depends on the mode ([the list](../concepts/vdp-and-palette.md#the-palette)), on the active page (`ACPAGE`).
+The colours also go to the palette table, so that [GETPLT](GETPLT.md) can read them. The table is in video memory, at a place that depends on the mode ([the list](../concepts/vdp-and-palette.md#the-palette)), on the active page (`ACPAGE`). In SCREEN 0 to 4 a page is 4 KB (SCREEN 0), 8 KB (80 columns) or 16 KB. The mode is that of `SCRMOD`, and in SCREEN 0 `LINLEN` above 40 stands for 80 columns, whatever the VDP shows.
 
 This is a call in the sub-ROM: put its address, `$0141`, in IX and call [EXTROM](../main/EXTROM.md).
 

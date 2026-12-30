@@ -15,14 +15,15 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | IY and the other register set |
 | **Uses** | `GRPNAM` to `GRPPAT` (`$F3C7`-`$F3CF`): where the tables are in video memory; `FORCLR`, `BAKCLR` and `BDRCLR`: the colours |
 
-The palette stays as it is. [CHGMOD](CHGMOD.md) with A = 2 does the same, and is the usual way.
+The palette stays as it is. Page 0 becomes the active and the displayed page. [CHGMOD](CHGMOD.md) with A = 2 does the same, and is the usual way.
+
+Before the call, switch the line interrupt (bit 4 of `RG0SAV`) off, or have a routine on `H.KEYI` that reads VDP status register 1. Otherwise the call never comes back, also with interrupts off.
 
 This is a call in the sub-ROM: put its address, `$00DD`, in IX and call [EXTROM](../main/EXTROM.md).
 
 ## Differences from the reference
 
-One, on purpose: when the call is entered with interrupts off, C-BIOS keeps the VDP's interrupts off while it sets up the mode. The original machines let them in, and hang when
-the line interrupt is enabled.
+None that a program can see. As on the original machines, the call lets interrupts in while it works, also when it was entered with them off.
 
 ## On the turbo R
 

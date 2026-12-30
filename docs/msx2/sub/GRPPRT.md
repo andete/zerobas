@@ -11,13 +11,16 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | A: the character |
 | **Out** | nothing. Interrupts are on |
+| **Changed** | F, IX; `ATRBYT` (`$F3F2`) gets the colour of `FORCLR`; `CLOC` and `CMASK` get the place of the character |
 | **Kept** | A, BC, DE, HL |
 | **Uses** | `GRPACX` (`$FCB7`) and `GRPACY` (`$FCB9`): where; `FORCLR` and `BAKCLR`: the colours; `CGPNT` (`$F91F`): the font; `LOGOPR` (`$FB02`): the logical operation; `ACPAGE` (`$FAF6`): the page |
 
 The character takes 8 by 8 dots, and the background is drawn too. The position then moves 8 dots to the right. At the right edge, and after code 13, it goes to the start of the next line, and from the
 bottom back to the top.
 
-In SCREEN 2 to 4 only the position moves; the main ROM's call draws there.
+A character that starts off the screen isn't drawn, and the position stays. One that is cut by the right edge comes out wrong: the dots that don't fit are not left out, but shift into the next lines ([measured](../../../evidence/msx2calls_probe.out)).
+
+In SCREEN 2 to 4 only the position moves, and `ATRBYT` changes; the main ROM's call draws there.
 
 This is a call in the sub-ROM: put its address, `$0089`, in IX and call [EXTROM](../main/EXTROM.md).
 

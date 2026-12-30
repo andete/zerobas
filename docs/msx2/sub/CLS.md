@@ -11,13 +11,15 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | nothing |
 | **Out** | nothing |
-| **Changed** | all registers |
+| **Changed** | AF, BC, DE, HL, IX |
 | **Uses** | `BAKCLR` (`$F3EA`): the colour; `ACPAGE` (`$FAF6`): the page |
 
 In SCREEN 0 and 1 the cursor goes to the top left and the function keys are drawn again if they are on. In SCREEN 5 and up 212 lines of the active page are filled; a logical operation
 in `LOGOPR` doesn't count.
 
-SCREEN 0 and 1 leave interrupts as they were. In the other modes they are on after the call.
+In SCREEN 2 to 4 the border gets the colour of `BDRCLR`, also in the copy `RG7SAV`.
+
+SCREEN 0 and 1 leave interrupts as they were. With the function keys on, an MSX2 switches them on. In the other modes they are on after the call.
 
 This is a call in the sub-ROM: put its address, `$0115`, in IX and call [EXTROM](../main/EXTROM.md).
 

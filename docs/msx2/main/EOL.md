@@ -11,11 +11,11 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | H: the column, L: the row, both counted from 1 |
 | **Out** | nothing. Interrupts are on |
-| **Changed** | all registers |
-| **Uses** | `LINLEN` (`$F3B0`): the width; `LINTTB` (`$FBB2`): the entry of the row becomes `$AF`, so the line doesn't go on in the next row |
+| **Changed** | AF, DE, HL |
+| **Uses** | `LINLEN` (`$F3B0`): the width, and in SCREEN 0 above 40 for rows of 80 characters; `LINTTB` (`$FBB2`): the entry of the row becomes `$AF`, so the line doesn't go on in the next row |
 
-The cursor stays where it is. Only one row is cleared, also when the line goes on in the next. A column past the end of the line still clears one character. The row is not checked:
-25 clears the row below the screen.
+The cursor stays where it is. Only one row is cleared, also when the line goes on in the next. A column past the end of the line still clears one character. The row and column are not checked:
+25 clears the row below the screen, and rows 0 and 25 also change the byte before or after `LINTTB`. The page `ACPAGE` doesn't count: it is always the first one.
 
 ## Differences from the reference
 

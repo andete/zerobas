@@ -11,9 +11,11 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | nothing |
 | **Out** | nothing. Interrupts are on |
+| **Changed** | AF |
+| **Kept** | BC, DE, HL |
 | **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it; `ATRBYT` (`$F3F2`): the colour; `LOGOPR` (`$FB02`): the logical operation; `ACPAGE` (`$FAF6`): the page |
 
-The logical operation counts in SCREEN 5 to 8: 0 for a plain dot, 1 AND, 2 OR, 3 XOR, 4 NOT, and 8 to 12 for the same without colour 0. In SCREEN 2 to 4 it doesn't count, and the call sets a block of SCREEN 3; for SCREEN 2 and 4 use the main ROM's
+The logical operation counts in SCREEN 5 to 8: 0 for a plain dot, 1 AND, 2 OR, 3 XOR, 4 NOT, which turns over the bits of the new colour and doesn't look at the old dot. With 8 added a colour 0 draws nothing. In SCREEN 2 to 4 it doesn't count, and the call sets a block of SCREEN 3; for SCREEN 2 and 4 use the main ROM's
 [SETC](../../bios/SETC.md). The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$009D`, in IX and call [EXTROM](../main/EXTROM.md).

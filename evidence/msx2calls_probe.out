@@ -1,0 +1,302 @@
+# command: python3 evidence/msx2calls_probe.py --record
+# a line without a machine: the same on Philips_NMS_8250, Sony_HB-F700P, Sony_HB-F900, Panasonic_FS-A1WSX
+BIGFIL SCREEN 0 width 40, $03FF8 length $10: byte at $00000 C7
+BIGFIL SCREEN 0 width 40, $03FF8 length $10: byte at $04000 11
+BIGFIL SCREEN 0 width 80, $03FF8 length $10: byte at $00000 11
+BIGFIL SCREEN 0 width 80, $03FF8 length $10: byte at $04000 C7
+BIGFIL SCREEN 1 width 40, $03FF8 length $10: byte at $00000 C7
+BIGFIL SCREEN 1 width 40, $03FF8 length $10: byte at $04000 11
+BIGFIL SCREEN 2 width 40, $03FF8 length $10: byte at $00000 C7
+BIGFIL SCREEN 2 width 40, $03FF8 length $10: byte at $04000 11
+BIGFIL SCREEN 3 width 40, $03FF8 length $10: byte at $00000 C7
+BIGFIL SCREEN 3 width 40, $03FF8 length $10: byte at $04000 11
+BIGFIL SCREEN 4 width 40, $03FF8 length $10: byte at $00000 11
+BIGFIL SCREEN 4 width 40, $03FF8 length $10: byte at $04000 C7
+BIGFIL SCREEN 5 page 1, $7FF8 length $10: byte at $00000 11
+BIGFIL SCREEN 5 page 1, $7FF8 length $10: byte at $10000 C7
+BIGFIL SCREEN 5 page 3, $7FF8 length $10: byte at $00000 C7
+BIGFIL SCREEN 5 page 3, $7FF8 length $10: byte at $10000 11
+NRDVRM (main) SCREEN 6 page 1 HL C123 E 5A: 41 = $04123, 42 = $0015A, 43 = $09234 41
+NRDVRM (sub) SCREEN 6 page 1 HL C123 E 5A: 41 = $04123, 42 = $0015A, 43 = $09234 41
+NRDVRM (main) SCREEN 6 page 1 HL 1234 E 5A: 41 = $04123, 42 = $0015A, 43 = $09234 43
+NRDVRM (sub) SCREEN 6 page 1 HL 1234 E 5A: 41 = $04123, 42 = $0015A, 43 = $09234 43
+H.TIMI during NVBXFL of a whole SCREEN 8: 1 = called 01
+H.TIMI during NVBXFL: 1 = the main ROM in page 0 01
+EOL SCREEN 0 width 80, LINLEN 80, row 3: first cleared place 00A0
+   how many 0050
+EOL SCREEN 0 width 80, LINLEN 40, row 3: first cleared place 0050
+   how many 0028
+EOL SCREEN 0 width 40, LINLEN 40, row 3: first cleared place 0050
+   how many 0028
+EOL SCREEN 0 width 40, LINLEN 80, row 3: first cleared place 00A0
+   how many 0050
+GRPPRT SCREEN 5 at 20,30: CLOC 0014
+   CMASK 1E
+   ATRBYT 01
+GRPPRT SCREEN 6 at 20,30: CLOC 0014
+   CMASK 1E
+   ATRBYT 01
+GRPPRT SCREEN 7 at 20,30: CLOC 0014
+   CMASK 1E
+   ATRBYT 01
+GRPPRT SCREEN 8 at 20,30: CLOC 0014
+   CMASK 1E
+   ATRBYT 01
+GRPPRT SCREEN 8 at 250,10, row pattern 03 00..: dot 250,10 03
+GRPPRT SCREEN 8 at 250,10, row pattern 03 00..: dot 251,10 03
+GRPPRT SCREEN 8 at 250,10, row pattern 03 00..: dot 255,10 03
+GRPPRT SCREEN 8 at 250,10, row pattern 03 00..: dot 250,11 05
+GRPPRT SCREEN 8 at 250,10, row pattern 03 00..: dot 251,11 05
+GRPPRT SCREEN 8 at 250,10, row pattern 03 00..: dot 255,11 03
+GRPPRT SCREEN 8 at 250,10, row pattern 03 00..: dot 250,17 03
+GRPPRT SCREEN 8 at 250,10, row pattern 03 00..: dot 251,17 03
+GRPPRT SCREEN 8 at 250,10, row pattern 03 00..: dot 255,17 03
+   GRPACX 0000
+   GRPACY 0012
+SCANR SCREEN 8 from 60, borders 30 and 100: HL 0028
+   CLOC 0064
+SCANL at once after it: HL 0045
+   C FF
+   CLOC 001F
+SCANL from CSAVEA after that: HL 001D
+   CLOC 001F
+SCANR SCREEN 6 from 40, a dot of 3 at 50, BRDATR 3: HL 000A
+SCANR SCREEN 6 from 40, a dot of 3 at 50, BRDATR 15: HL 000A
+SCANR SCREEN 6 from 40, a dot of 3 at 50, BRDATR 7: HL 000A
+SCANR SCREEN 5 from 40, a dot of 15 at 50, BRDATR 15: HL 000A
+SCANR SCREEN 5 from 40, a dot of 15 at 50, BRDATR 31: HL 000A
+SCANR SCREEN 3 from 40, a dot of 15 at 50, BRDATR 15: HL 000A
+SCANR SCREEN 3 from 40, a dot of 15 at 50, BRDATR 31: HL 0018
+SCANR SCREEN 3 from 40, a dot of 15 at 50, BRDATR 255: HL 0018
+MAPXYC SCREEN 5 from DI: A=14 carry 0, IX=0091, interrupts on; changed: HL=000A
+MAPXYC SCREEN 5 from EI: A=14 carry 0, IX=0091, interrupts on; changed: HL=000A
+SCALXY SCREEN 5 from DI: A=80 carry 1, IX=008D, interrupts on; changed: none
+SCALXY SCREEN 5 from EI: A=80 carry 1, IX=008D, interrupts on; changed: none
+SETATR SCREEN 5 from DI: A=03 carry 0, IX=0099, interrupts on; changed: none
+SETATR SCREEN 5 from EI: A=03 carry 0, IX=0099, interrupts on; changed: none
+MAPXYC SCREEN 3 from DI: A=02 carry 0, IX=0091, interrupts on; changed: HL=022C
+MAPXYC SCREEN 3 from EI: A=02 carry 0, IX=0091, interrupts on; changed: HL=022C
+SCALXY SCREEN 3 from DI: A=80 carry 1, IX=008D, interrupts on; changed: DE=0005 BC=0002
+SCALXY SCREEN 3 from EI: A=80 carry 1, IX=008D, interrupts on; changed: DE=0005 BC=0002
+SETATR SCREEN 3 from DI: A=03 carry 0, IX=0099, interrupts on; changed: none
+SETATR SCREEN 3 from EI: A=03 carry 0, IX=0099, interrupts on; changed: none
+CLS SCREEN 5 from DI: A=05 carry 0, IX=0115, interrupts on; changed: none
+CLS SCREEN 5 from EI: A=05 carry 0, IX=0115, interrupts on; changed: none
+[Philips_NMS_8250] CHGCLR SCREEN 5 from DI: A=00 carry 1, IX=0111, interrupts on; changed: BC=0407
+[Sony_HB-F700P] CHGCLR SCREEN 5 from DI: A=00 carry 1, IX=0111, interrupts on; changed: BC=0407
+[Sony_HB-F900] CHGCLR SCREEN 5 from DI: A=00 carry 1, IX=0111, interrupts on; changed: BC=0707
+[Panasonic_FS-A1WSX] CHGCLR SCREEN 5 from DI: A=00 carry 1, IX=0111, interrupts on; changed: BC=0707
+[Philips_NMS_8250] CHGCLR SCREEN 5 from EI: A=00 carry 1, IX=0111, interrupts on; changed: BC=0407
+[Sony_HB-F700P] CHGCLR SCREEN 5 from EI: A=00 carry 1, IX=0111, interrupts on; changed: BC=0407
+[Sony_HB-F900] CHGCLR SCREEN 5 from EI: A=00 carry 1, IX=0111, interrupts on; changed: BC=0707
+[Panasonic_FS-A1WSX] CHGCLR SCREEN 5 from EI: A=00 carry 1, IX=0111, interrupts on; changed: BC=0707
+INIPLT SCREEN 5 from DI: A=07 carry 0, IX=0141, interrupts on; changed: DE=1007
+INIPLT SCREEN 5 from EI: A=07 carry 0, IX=0141, interrupts on; changed: DE=1007
+GETPLT SCREEN 5 from DI: A=07 carry 0, IX=0149, interrupts on; changed: DE=0314 BC=3307
+GETPLT SCREEN 5 from EI: A=07 carry 0, IX=0149, interrupts on; changed: DE=0314 BC=3307
+RSTPLT SCREEN 5 from DI: A=07 carry 0, IX=0145, interrupts on; changed: BC=0010
+RSTPLT SCREEN 5 from EI: A=07 carry 0, IX=0145, interrupts on; changed: BC=0010
+[Philips_NMS_8250] VDPSTA SCREEN 5 from DI: A=0C carry 0, IX=0131, interrupts off; changed: none
+[Sony_HB-F700P] VDPSTA SCREEN 5 from DI: A=0E carry 0, IX=0131, interrupts off; changed: none
+[Sony_HB-F900] VDPSTA SCREEN 5 from DI: A=0C carry 0, IX=0131, interrupts off; changed: none
+[Panasonic_FS-A1WSX] VDPSTA SCREEN 5 from DI: A=0E carry 0, IX=0131, interrupts off; changed: none
+[Philips_NMS_8250] VDPSTA SCREEN 5 from EI: A=0C carry 0, IX=0131, interrupts on; changed: none
+[Sony_HB-F700P] VDPSTA SCREEN 5 from EI: A=0E carry 0, IX=0131, interrupts on; changed: none
+[Sony_HB-F900] VDPSTA SCREEN 5 from EI: A=0C carry 0, IX=0131, interrupts on; changed: none
+[Panasonic_FS-A1WSX] VDPSTA SCREEN 5 from EI: A=0E carry 0, IX=0131, interrupts on; changed: none
+SETTXT SCREEN 0 from DI: A=00 carry 0, IX=00E5, interrupts on; changed: HL=0000 BC=0010
+SETTXT SCREEN 0 from EI: A=00 carry 0, IX=00E5, interrupts on; changed: HL=0000 BC=0010
+SETGRP SCREEN 2 from DI: A=00 carry 0, IX=00ED, interrupts on; changed: HL=0036 DE=0000 BC=0000
+SETGRP SCREEN 2 from EI: A=00 carry 0, IX=00ED, interrupts on; changed: HL=0036 DE=0000 BC=0000
+TUPC SCREEN 3, MLTCGP $1000, CLOC $1003: carry 00
+   CLOC 1002
+TUPC SCREEN 3, MLTCGP $1000, CLOC $1000: carry 01
+   CLOC 1000
+TUPC SCREEN 3, MLTCGP $1000, CLOC $0804: carry 00
+   CLOC 0803
+TUPC SCREEN 3, MLTCGP $1000, CLOC $0800: carry 01
+   CLOC 0800
+TUPC SCREEN 3, MLTCGP $1000, CLOC $0007: carry 00
+   CLOC 0006
+TDOWNC SCREEN 3, MLTCGP $1000, CLOC $14FF: carry 00
+   CLOC 15F8
+TDOWNC SCREEN 3, MLTCGP $1000, CLOC $1507: carry 01
+   CLOC 1507
+TDOWNC SCREEN 3, MLTCGP $1000, CLOC $1500: carry 00
+   CLOC 1501
+TDOWNC SCREEN 3, MLTCGP $1000, CLOC $0804: carry 00
+   CLOC 0805
+TDOWNC SCREEN 3, MLTCGP $1000, CLOC $0807: carry 00
+   CLOC 0900
+TDOWNC SCREEN 3, MLTCGP $1000, CLOC $0007: carry 00
+   CLOC 0100
+PUTCHR a, MODE 01: MODE 01
+[Philips_NMS_8250]    PUTPNT FBF0
+[Sony_HB-F700P]    PUTPNT FBF0
+[Sony_HB-F900]    PUTPNT FBF1
+[Panasonic_FS-A1WSX]    PUTPNT FBF1
+[Philips_NMS_8250]    the first byte 00
+[Sony_HB-F700P]    the first byte 00
+[Sony_HB-F900]    the first byte 91
+[Panasonic_FS-A1WSX]    the first byte 91
+[Philips_NMS_8250] PUTCHR A, MODE 01: MODE 01
+[Sony_HB-F700P] PUTCHR A, MODE 01: MODE 01
+[Sony_HB-F900] PUTCHR A, MODE 01: MODE 81
+[Panasonic_FS-A1WSX] PUTCHR A, MODE 01: MODE 81
+[Philips_NMS_8250]    PUTPNT FBF0
+[Sony_HB-F700P]    PUTPNT FBF0
+[Sony_HB-F900]    PUTPNT FBF1
+[Panasonic_FS-A1WSX]    PUTPNT FBF1
+[Philips_NMS_8250]    the first byte 00
+[Sony_HB-F700P]    the first byte 00
+[Sony_HB-F900]    the first byte B1
+[Panasonic_FS-A1WSX]    the first byte B1
+[Philips_NMS_8250] PUTCHR a, MODE 81: MODE 81
+[Sony_HB-F700P] PUTCHR a, MODE 81: MODE 81
+[Sony_HB-F900] PUTCHR a, MODE 81: MODE 01
+[Panasonic_FS-A1WSX] PUTCHR a, MODE 81: MODE 01
+[Philips_NMS_8250]    PUTPNT FBF0
+[Sony_HB-F700P]    PUTPNT FBF0
+[Sony_HB-F900]    PUTPNT FBF1
+[Panasonic_FS-A1WSX]    PUTPNT FBF1
+[Philips_NMS_8250]    the first byte 00
+[Sony_HB-F700P]    the first byte 00
+[Sony_HB-F900]    the first byte 91
+[Panasonic_FS-A1WSX]    the first byte 91
+[Philips_NMS_8250] PUTCHR X, MODE 01: MODE 01
+[Sony_HB-F700P] PUTCHR X, MODE 01: MODE 01
+[Sony_HB-F900] PUTCHR X, MODE 01: MODE 81
+[Panasonic_FS-A1WSX] PUTCHR X, MODE 01: MODE 81
+[Philips_NMS_8250]    PUTPNT FBF0
+[Sony_HB-F700P]    PUTPNT FBF0
+[Sony_HB-F900]    PUTPNT FBF1
+[Panasonic_FS-A1WSX]    PUTPNT FBF1
+[Philips_NMS_8250]    the first byte 00
+[Sony_HB-F700P]    the first byte 00
+[Sony_HB-F900]    the first byte B0
+[Panasonic_FS-A1WSX]    the first byte B0
+PUTCHR X, MODE 81: MODE 81
+[Philips_NMS_8250]    PUTPNT FBF0
+[Sony_HB-F700P]    PUTPNT FBF0
+[Sony_HB-F900]    PUTPNT FBF1
+[Panasonic_FS-A1WSX]    PUTPNT FBF1
+[Philips_NMS_8250]    the first byte 00
+[Sony_HB-F700P]    the first byte 00
+[Sony_HB-F900]    the first byte B0
+[Panasonic_FS-A1WSX]    the first byte B0
+[Philips_NMS_8250] PUTCHR with room: Z 40
+[Sony_HB-F700P] PUTCHR with room: Z 40
+[Sony_HB-F900] PUTCHR with room: Z 00
+[Panasonic_FS-A1WSX] PUTCHR with room: Z 00
+PUTCHR with a full buffer: Z 40
+INITXT with ACPAGE = DPPAGE = 1: DPPAGE, ACPAGE 00 00
+   RG2SAV 00
+INIGRP with ACPAGE = DPPAGE = 1: DPPAGE, ACPAGE 00 00
+   RG2SAV 06
+CHGMOD 0 with ACPAGE = DPPAGE = 1: DPPAGE, ACPAGE 00 00
+   RG2SAV 00
+CHGMOD 5 with ACPAGE = DPPAGE = 1: DPPAGE, ACPAGE 00 00
+   RG2SAV 1F
+CHGMOD 2 with ACPAGE = DPPAGE = 1: DPPAGE, ACPAGE 00 00
+   RG2SAV 06
+GETPLT 5 after CHGMOD from 80 to 40 columns: C, B 2020
+CHGCLR SCREEN 5, RG7SAV $0E, BDRCLR 3: RG7SAV 03
+CLS SCREEN 2, RG7SAV $0E, BDRCLR 3: RG7SAV 03
+CHGCLR SCREEN 2, RG7SAV $0E, BDRCLR 3: RG7SAV 03
+CHGCLR SCREEN 0, RG7SAV $0E, BDRCLR 3: RG7SAV F4
+SETPLT SCREEN 1 width 40, ACPAGE 1: +$0000 11
+SETPLT SCREEN 1 width 40, ACPAGE 1: +$1000 11
+SETPLT SCREEN 1 width 40, ACPAGE 1: +$2000 11
+SETPLT SCREEN 1 width 40, ACPAGE 1: +$4000 73
+SETPLT SCREEN 1 width 40, ACPAGE 1: $0104 11
+SETPLT SCREEN 0 width 40, ACPAGE 1: +$0000 11
+SETPLT SCREEN 0 width 40, ACPAGE 1: +$1000 73
+SETPLT SCREEN 0 width 40, ACPAGE 1: +$2000 11
+SETPLT SCREEN 0 width 40, ACPAGE 1: +$4000 11
+SETPLT SCREEN 0 width 40, ACPAGE 1: $0104 11
+SETPLT SCREEN 0 width 80, ACPAGE 1: +$0000 11
+SETPLT SCREEN 0 width 80, ACPAGE 1: +$1000 11
+SETPLT SCREEN 0 width 80, ACPAGE 1: +$2000 73
+SETPLT SCREEN 0 width 80, ACPAGE 1: +$4000 11
+SETPLT SCREEN 0 width 80, ACPAGE 1: $0104 11
+SETPLT SCREEN 2 width 40, ACPAGE 1: +$0000 11
+SETPLT SCREEN 2 width 40, ACPAGE 1: +$1000 11
+SETPLT SCREEN 2 width 40, ACPAGE 1: +$2000 11
+SETPLT SCREEN 2 width 40, ACPAGE 1: +$4000 73
+SETPLT SCREEN 2 width 40, ACPAGE 1: $0104 11
+CHGCLR SCREEN 1, ACPAGE 1: $02000 11
+   $06000 96
+CHGCLR of the main ROM, SCREEN 1, ACPAGE 1: $02000 11
+   $06000 11
+   $00196 96
+SETTXT, name table $0000: F with bits 3 and 5 set, A 006C
+   RG2SAV 00
+SETTXT, name table $1000: F with bits 3 and 5 set, A 0028
+   RG2SAV 04
+SETTXT, page 1: F with bits 3 and 5 set, A 0428
+   RG2SAV 04
+SETGRP, page 0: F with bits 3 and 5 set, A 006C
+   RG2SAV 06
+SETGRP, page 1: F with bits 3 and 5 set, A 006C
+   RG2SAV 16
+CHGMOD 1 with the name table's cell at $1400: NAMBAS 1400
+   RG2SAV 05
+CHGMOD 2 with the name table's cell at $3800: NAMBAS 3800
+   RG2SAV 0E
+CHGMOD 3 with the name table's cell at $2800: NAMBAS 2800
+   RG2SAV 0A
+DSPFNK SCREEN 0, cursor on row 24: CSRY 17
+   row 1, column 4 42
+   row 2, column 4 20
+   row 22, column 4 57
+   row 23, column 4 20
+   1 = $FC18-$FC3E changed 01
+   CNSDFG FF
+DSPFNK SCREEN 1, cursor on row 24: CSRY 17
+   row 1, column 4 42
+   row 2, column 4 20
+   row 22, column 4 57
+   row 23, column 4 20
+   1 = $FC18-$FC3E changed 01
+   CNSDFG FF
+[Philips_NMS_8250] SETPAG, page 1, SCREEN 5 set to 192 lines: RG9SAV 82
+[Sony_HB-F700P] SETPAG, page 1, SCREEN 5 set to 192 lines: RG9SAV 82
+[Sony_HB-F900] SETPAG, page 1, SCREEN 5 set to 192 lines: RG9SAV 80
+[Panasonic_FS-A1WSX] SETPAG, page 1, SCREEN 5 set to 192 lines: RG9SAV 80
+   RG5SAV EF
+   RG11SA 01
+   RG6SAV 1F
+WRTVDP (main) C 7, B 0: B 00
+WRTVDP (main) C 7, B $33: B 00
+WRTVDP (sub) C 7, B $33: B 33
+KNJPRT $3021: GRPACX 0020
+   1 = its place was drawn 01
+[Philips_NMS_8250] KNJPRT $5021: GRPACX 0010
+[Sony_HB-F700P] KNJPRT $5021: GRPACX 0010
+[Sony_HB-F900] KNJPRT $5021: GRPACX 0010
+[Panasonic_FS-A1WSX] KNJPRT $5021: GRPACX 0020
+[Philips_NMS_8250]    1 = its place was drawn 00
+[Sony_HB-F700P]    1 = its place was drawn 00
+[Sony_HB-F900]    1 = its place was drawn 00
+[Panasonic_FS-A1WSX]    1 = its place was drawn 01
+KNJPRT $7E7E: GRPACX 0010
+   1 = its place was drawn 00
+CHGMOD 5 with the line interrupt on, DI, no H.KEYI: never came back
+CHGMOD 5 with the line interrupt on, EI, an own H.KEYI: 1 = came back 01
+CHGMOD 5 with the line interrupt on, DI, an own H.KEYI: 1 = came back 01
+BLTVD of a picture of 257 by 1: carry 01
+   the first byte on the screen, 11 before 11
+   the file name's address in the block is still there ($CF00) 8003
+BLTVD of a picture of 4 by 213: carry 01
+   the first byte on the screen, 11 before 11
+   the file name's address in the block is still there ($CF00) 8003
+BLTVD of a picture of 4 by 212: carry 00
+   the first byte on the screen, 11 before 77
+   the file name's address in the block is still there ($CF00) 8003
+BLTDV of 16 by 2 from 250,8: carry 00
+H.ERRO after BLTMD of a missing file: interrupts (4 = on) 00
+   E 35
+   1 = page 0's slot as before the call 01
+   1 = page 1's slot as before the call 01
+   1 = $FFFF as before the call 00
+   the file OUT.PIC: 10 00 02 00 12 34 56 78 9A BC CC CC CC CC CC CC CC CC CC CC

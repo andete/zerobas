@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `WRTVDP` (sub-ROM $012D) — write a VDP register
 
-`WRTVDP` writes a register of the VDP and its copy in the work area. The main ROM's [WRTVDP](../../bios/WRTVDP.md) does the same.
+`WRTVDP` writes a register of the VDP and its copy in the work area. The main ROM's [WRTVDP](../../bios/WRTVDP.md) does the same, but returns with B = 0 for the registers 1 to 7.
 
 | | |
 |---|---|

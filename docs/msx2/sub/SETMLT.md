@@ -5,24 +5,24 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SETMLT` (sub-ROM $00F1) — set the VDP up for SCREEN 3
 
-`SETMLT` puts the VDP in SCREEN 3 and leaves video memory and the work area alone. A program that has filled the tables itself can show them with this call; [INIMLT](INIMLT.md) also clears the screen.
+`SETMLT` puts the VDP in SCREEN 3 and leaves video memory and the rest of the work area alone. A program that has filled the tables itself can show them with this call; [INIMLT](INIMLT.md) also clears the screen.
 
 | | |
 |---|---|
 | **In** | nothing |
-| **Out** | A: 0. Interrupts are on |
-| **Changed** | F, BC, DE, HL |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, BC, DE, HL |
 | **Kept** | IY and the other register set |
 | **Uses** | `MLTNAM`, `MLTCGP`, `MLTATR` and `MLTPAT` (`$F3D1`-`$F3D9`): where the tables are; `DPPAGE` (`$FAF5`): the page they are on; the copies of the VDP registers |
 
-All VDP registers get the value of their copy in the work area, after the bits of this mode were set in it. So the border colour is that of `RG7SAV`, and with a cleared `RG1SAV` the screen
+The copies of the VDP registers get the bits of this mode and the places of the tables, and then all registers get the value of their copy. So the border colour is that of `RG7SAV`, and with a cleared `RG1SAV` the screen
 goes off. `SCRMOD` doesn't change: the BIOS and BASIC still think that the old mode is on.
 
 This is a call in the sub-ROM: put its address, `$00F1`, in IX and call [EXTROM](../main/EXTROM.md).
 
 ## Differences from the reference
 
-None on page 0. With another display page, A and the undocumented flags return other values.
+None on the screen. The registers return other values: on the original machines A is 0 when the display page is 0.
 
 ## On the turbo R
 

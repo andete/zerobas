@@ -11,10 +11,11 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | nothing |
 | **Out** | nothing. Interrupts are on |
-| **Changed** | all registers |
+| **Changed** | AF, BC, DE, HL, IX |
 | **Uses** | `FNKSTR` (`$F87F`): the texts, 16 bytes for each key; `CNSDFG` (`$F3DE`) becomes `$FF` |
 
-The first five keys are shown. A text gets 7 characters on 40 columns, 15 on 80 and 5 in SCREEN 1. In a graphics mode nothing is drawn, but the keys
+The first five keys are shown. A text gets 7 characters on 40 columns, 15 on 80 and 5 in SCREEN 1: (`LINLEN` + 1) / 5 - 1, rounded down. With the cursor on the bottom row the text first scrolls up one row, and the cursor goes along.
+The call uses `$FC18` to `$FC3E` as working memory. In a graphics mode nothing is drawn, but the keys
 come up when the screen goes back to text.
 
 This is a call in the sub-ROM: put its address, `$011D`, in IX and call [EXTROM](../main/EXTROM.md).

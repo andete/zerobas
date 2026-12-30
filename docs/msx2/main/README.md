@@ -25,7 +25,7 @@ The main ROM of an MSX2 has all calls of [the MSX1](../../bios/index.md), and te
 ## The sub-ROM
 
 The new calls for graphics, the palette, the clock and so on are in a second BIOS ROM, the sub-ROM. It sits in page 0 of a slot of its own; `EXBRSA` (`$FAF8`) holds that slot, and is 0 on a machine without
-one. A program reaches [its calls](../index.md) with EXTROM, which switches the ROM in, runs the routine with interrupts off, and switches back.
+one. A program reaches [its calls](../index.md) with EXTROM, which switches the ROM in, runs the routine, and switches back.
 
 ## The shared VRAM address matrix
 
@@ -38,7 +38,7 @@ one. A program reaches [its calls](../index.md) with EXTROM, which switches the 
 | SCREEN 0 to 4, `ACPAGE` 0 | HL |
 | SCREEN 0 to 4, another `ACPAGE` | `ACPAGE` times 256 plus E. HL isn't used |
 
-- In SCREEN 5 and 6 HL can go past the end of a page. From page 0 and 2 it then goes on in the next page, but from page 1 and 3 it wraps to the page before.
+- In SCREEN 5 and 6 HL can go past the end of a page. From page 0 and 2 it then goes on in the next page, but from page 1 and 3 it wraps to the page before. That is about the address in HL: a fill that has started, or a series of reads or writes, goes on from page 1 into page 2.
 - The page that is shown, `DPPAGE`, plays no part.
 - On an MSX2+ the mode is that of `SCRMOD`. BASIC leaves it at 8 in SCREEN 10 to 12, so those have the pages of SCREEN 8. With 10 in `SCRMOD` a page is 32 KB.
 - The calls set VDP register 14 and leave it there, without a copy in the work area.

@@ -15,7 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 In SCREEN 5 and up HL counts from the start of the active page (`ACPAGE`, set by `SET PAGE`). In SCREEN 0 to 4 it is the whole address, as long as
 `ACPAGE` is 0; with another `ACPAGE` HL is not used at all. [The exact rule](README.md#the-shared-vram-address-matrix) is the same for the five calls that
-take a long address. A VDP interrupt can't come between the writes that set the address.
+take a long address. A VDP interrupt can't come between the writes that set the address, but it can come between the address and the byte. So a timer routine that uses video memory has to put the VDP's address back.
 
 For many bytes in a row [NSETWR](NSETWR.md) once and then the data port is faster. To fill with one value there is [BIGFIL](BIGFIL.md).
 

@@ -5,26 +5,26 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SETTXT` (sub-ROM $00E5) — set the VDP up for SCREEN 0
 
-`SETTXT` puts the VDP in SCREEN 0 and leaves video memory and the work area alone. A program that has filled the tables itself can show them with this call; [INITXT](INITXT.md) also clears the screen.
+`SETTXT` puts the VDP in SCREEN 0 and leaves video memory and the rest of the work area alone. A program that has filled the tables itself can show them with this call; [INITXT](INITXT.md) also clears the screen.
 
 | | |
 |---|---|
 | **In** | nothing |
-| **Out** | A: 0. Interrupts are on |
-| **Changed** | F, BC, DE, HL |
+| **Out** | nothing. Interrupts are on |
+| **Changed** | AF, BC, DE, HL |
 | **Kept** | IY and the other register set |
 | **Uses** | `TXTNAM` and `TXTCGP` (`$F3B3`, `$F3B7`): where the tables are; `DPPAGE` (`$FAF5`): the page they are on; the copies of the VDP registers |
 
-All VDP registers get the value of their copy in the work area, after the bits of this mode were set in it. So the border colour is that of `RG7SAV`, and with a cleared `RG1SAV` the screen
+The copies of the VDP registers get the bits of this mode and the places of the tables, and then all registers get the value of their copy. So the border colour is that of `RG7SAV`, and with a cleared `RG1SAV` the screen
 goes off. `SCRMOD` doesn't change: the BIOS and BASIC still think that the old mode is on.
 
-The width comes from `LINLEN` (`$F3B0`), not from `LINL40` as in [INITXT](INITXT.md): 41 or more gives 80 columns.
+The width comes from `LINLEN` (`$F3B0`), not from `LINL40` as in [INITXT](INITXT.md): 41 or more gives 80 columns. The font is then at the address in `CGPBAS` (`$F924`) and not at that in `TXTCGP`.
 
 This is a call in the sub-ROM: put its address, `$00E5`, in IX and call [EXTROM](../main/EXTROM.md).
 
 ## Differences from the reference
 
-None on page 0. With another display page, A and the undocumented flags return other values.
+None on the screen. The registers return other values: on the original machines A is 0 when the display page is 0.
 
 ## On the turbo R
 

@@ -17,7 +17,7 @@ SPDX-License-Identifier: BSD-2-Clause
 It always clears 24 rows, whatever the number of rows on the screen, and does so in a graphics mode too, where the first rows of the picture then get the code of a space. [CLS](CLS.md) is the
 call that clears a screen in any mode.
 
-With the function keys off, interrupts stay as they were. The handbook doesn't list this entry.
+Interrupts stay as they were; with the function keys on, an MSX2 switches them on. The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$0119`, in IX and call [EXTROM](../main/EXTROM.md).
 

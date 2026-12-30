@@ -18,18 +18,21 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F562`, `$F564` | SX, SY | the source |
 | `$F566` | FNPTR | the address of the file name |
 | `$F56A`, `$F56C` | NX, NY | the width and height |
-| `$F56F` | ARG | the direction, as VDP register 45; 0 for right and down |
+| `$F56F` | ARG | the direction, as VDP register 45: bit 2 left, bit 3 up, 0 for right and down. All other bits 0 |
 
-Each is a word, except ARG and LOGOP. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. The handbook doesn't mention ARG for this call, but it is used. The call also uses `$F566` and `$F571`. Y counts through all pages: page 1 starts at 256.
+Each is a word, except ARG. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. The handbook doesn't mention ARG for this call, but it is used. The call overwrites the address of the name at `$F566` and the word at `$F571`, so fill in the name again before the next call. Y counts through all pages: page 1 starts at 256.
 
-The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E. A program without BASIC has to set that hook.
-It needs a disk drive, and only works when the disk ROM has started, so not yet while the cartridges are started.
+A rectangle over the right edge isn't refused: the dots that are on the screen are stored without gaps, and the last one is repeated for those that are missing.
+
+The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E. A program without BASIC has to set that hook. In the hook interrupts are off, and pages 0 and 1 have the slots they had at the call. Give the stack pointer its old value there and go on; a `RET` goes into BASIC's error routine.
+It needs a disk drive whose disk ROM has started. While the cartridges are started that is not so yet.
+Keep the parameters, the name and the data at `$8000` and up: page 1 was not tried.
 
 This is a call in the sub-ROM: put its address, `$01A1`, in IX and call [EXTROM](../main/EXTROM.md).
 
 ## Differences from the reference
 
-None in the data, the parameters and the errors. The other registers return other values. Without a disk ROM, C-BIOS gives error 5; that was not measured on an original machine.
+None in the data and the errors, except that interrupts are on in the hook `H.ERRO`. C-BIOS leaves the address of the name in the parameters. The other registers return other values. Without a disk ROM, C-BIOS gives error 5; that was not measured on an original machine.
 
 ## On the turbo R
 

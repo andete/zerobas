@@ -15,7 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | BC, DE, HL |
 | **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it |
 
-In SCREEN 5 to 8 this is not one dot: X goes up by 8 and Y becomes 240, or Y becomes 15. The edge is at 248 of each 256 dots, in every mode. To move in SCREEN 5 to 8, change X and Y yourself and call [MAPXYC](MAPXYC.md) again. The handbook doesn't list this entry.
+In SCREEN 5 to 8 this is not one dot: with Y 127 or less X goes up by 8 and Y becomes 240; with a larger Y, Y becomes 15 and X stays. The edge is only seen in the upper half (Y 0 to 127), at 248 of each 256 dots. In SCREEN 2 to 4 it is the last block of the row. To move in SCREEN 5 to 8, change X and Y yourself and call [MAPXYC](MAPXYC.md) again. The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$00A1`, in IX and call [EXTROM](../main/EXTROM.md).
 
@@ -65,9 +65,6 @@ Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubmv.asm](../../../probes/bio
 - The state of the runs [M] (b records): ACPAGE 0 unless a row says ACPAGE 1; RG9SAV ($FFE8) $82 in SCREEN 5-8
   and $02 in SCREEN 2 on the NMS 8250 (bit 1 = its PAL bit), $80 / $00 on the HB-F900 and FS-A1WSX -- LN = 1 (212
   lines) in SCREEN 5-8. The a records did not log them; they start from the same CHGMOD [A].
-- The model B / model C rules this page stated before measuring ([the concept page](../concepts/graphics-cursor.md#the-cursor-model--rival-rules-to-separate))
-  are both REFUTED for this entry [M]: MAPXYC leaves CLOC = X and CMASK = Y's low byte in SCREEN 5-8 (the
-  "before" column), and the step below is neither model's.
 
 **Measured** [M] -- the same on all three references except where a line names one. Records: `aN` = [xsubmv.asm](../../../probes/bios/spec/xsubmv.asm) record N, `bN` = [xsubmv2.asm](../../../probes/bios/spec/xsubmv2.asm) record N, both counted from 0 ([AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); decoded by `evidence/xsubmv_decode.py@75c35e018` and [xsubmv2_decode.py](../../../evidence/xsubmv2_decode.py)). The start is set by MAPXYC, or by hand where the row says "planted". SCREEN 6's X 511 rows were printed as (255, 20) in the first draft: the decoder keeps only X's low byte.
 

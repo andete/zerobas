@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | HL: `$F562`, where the parameters are |
-| **Out** | carry: clear |
+| **Out** | carry: clear. Interrupts are on |
 | **Changed** | all registers |
 
 | address | name | |
@@ -18,10 +18,10 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F562`, `$F564` | SX, SY | the source |
 | `$F566`, `$F568` | DX, DY | the destination |
 | `$F56A`, `$F56C` | NX, NY | the width and height |
-| `$F56F` | ARG | the direction, as VDP register 45; 0 for right and down |
+| `$F56F` | ARG | the direction, as VDP register 45: bit 2 left, bit 3 up, 0 for right and down. All other bits 0 |
 | `$F570` | LOGOP | the logical operation, 0 for a plain copy |
 
-Each is a word, except ARG and LOGOP. Y counts through all pages: page 1 starts at 256. With ARG 0 a copy that overlaps can go wrong; let it start at another corner then, with SX, SY and DX, DY at that corner and bit 2 (left) or bit 3 (up) set. The call returns while the VDP may still be copying.
+Each is a word, except ARG and LOGOP. Y counts through all pages: page 1 starts at 256. With ARG 0 a copy that overlaps can go wrong; let it start at another corner then, with SX, SY and DX, DY at that corner and bit 2 (left) or bit 3 (up) set. The call returns while the VDP may still be copying. Before you read or write video memory there yourself, wait until bit 0 of VDP status register 2 is 0.
 
 This is a call in the sub-ROM: put its address, `$0191`, in IX and call [EXTROM](../main/EXTROM.md).
 

@@ -529,7 +529,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | keyword | tier | who | what is open | TODO.md id |
 |---|---|---|---|---|
 | — | TIER 1 | 🔁 | machine code that calls the published BASIC ROM | T-D55384 |
-| — | TIER 1 | 🤖 | the BIOS pages are part of the product. | T-056D8A |
+| — | TIER 1 | 🤖 | the BIOS pages are part of the product. | T-4A2071 |
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "we cannot assume that e.g. msx1 bios calls behave exactly the same on an msx2"; | T-C27984 |
 | — | TIER 1 | 🤖 | the calls' pages are part of the product. | T-461920 |
 | — | TIER 1 | 🤖 | the words' pages are part of the product. | T-DFB7D1 |

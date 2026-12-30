@@ -15,7 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | BC, IX, IY |
 | **Uses** | `PATBAS` (`$F926`): the start of the patterns; `RG1SAV` (`$F3E0`) bit 1: the size |
 
-A pattern is 8 bytes, or 32 with sprites of 16 by 16. It is the same as the main ROM's [CALPAT](../../bios/CALPAT.md).
+A pattern is 8 bytes, or 32 with sprites of 16 by 16. A counts whole patterns, so with those divide the byte from the attribute table by 4 first. It is the same as the main ROM's [CALPAT](../../bios/CALPAT.md).
 
 This is a call in the sub-ROM: put its address, `$00F9`, in IX and call [EXTROM](../main/EXTROM.md).
 

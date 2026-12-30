@@ -15,7 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | all other registers, and whether interrupts are on |
 
 The register is I/O port `$F4`, and only its bit 7 counts. It is meant to tell a reset from power-on. An MSX2+ holds the bit the other way round: [WRRES](WRRES.md) and
-[RDRES](RDRES.md) both turn it over, so what goes in comes out. After a reset the start-up sets it to 0 again. The turbo R doesn't turn it over, and there the bit has to be 1 before
+[RDRES](RDRES.md) both turn it over, so what goes in comes out. After a reset the start-up makes it 1 for these calls, 0 in the port. The turbo R doesn't turn it over, and there the bit has to be 1 before
 a jump to `$0000`; otherwise the machine doesn't start again. An MSX2 doesn't have the port, nor this call.
 
 ## Differences from the reference

@@ -19,6 +19,8 @@ It works in every mode, not only in SCREEN 5 and up: a page is 4 KB in SCREEN 0,
 The call works out the VDP's table registers and then sends all registers from their copies in the work area. A register that you changed without its copy goes back to the copy.
 `ACPAGE`, the page that is drawn on, plays no part.
 
+In SCREEN 5 and up the picture gets 212 lines, also when you had set 192, and the sprites come from the tables of the page that is shown. CHGMOD only fills those of page 0, so set them up in the other page too, or switch sprites off.
+
 This is a call in the sub-ROM: put its address, `$013D`, in IX and call [EXTROM](../main/EXTROM.md).
 
 ## Differences from the reference
