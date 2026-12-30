@@ -1682,6 +1682,7 @@ evidence/KNL_run1.out	b607eecfbb22	klist.py			inferred	cite:docs/keywords/spec-p
 evidence/KNM_run1.out	662943866788				unknown	
 evidence/KOP_run1.out	4269e2fe033c	probes/basic/spec/kops.py			inferred	cite:probes/basic/spec/kops_model.py
 evidence/KRN_run1.out	a31577bb9883				unknown	
+evidence/KSC_run1.out		probes/basic/spec/kscr.py			stated	file
 evidence/KSL_run1.out	8fd573448d3d				unknown	
 evidence/KSP_run1.out	9bf808042632	kstop.py			inferred	cite:todo/done/D-DELNOLINE.md
 evidence/KST_run1.out	8f7ef2d8e120				unknown	
