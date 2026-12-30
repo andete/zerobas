@@ -1,0 +1,1067 @@
+# command: python3 probes/basic/spec/kauto.py
+{
+ "AUTO": {
+  "ref": [
+   {
+    "scr": [
+     "Ok",
+     "AUTO",
+     "10 REM A",
+     "20 REM B",
+     "30",
+     "LIST",
+     "10 REM A",
+     "20 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 55",
+     "55 REM A",
+     "65 REM B",
+     "75",
+     "LIST",
+     "55 REM A",
+     "65 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 100,5",
+     "100 REM A",
+     "105 REM B",
+     "110",
+     "LIST",
+     "100 REM A",
+     "105 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO ,7",
+     "0 REM A",
+     "7 REM B",
+     "14",
+     "LIST",
+     "0 REM A",
+     "7 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 20,",
+     "Illegal function call",
+     "Ok",
+     "REM A",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 100,5",
+     "100",
+     "AUTO 20,",
+     "20 REM A",
+     "25 REM B",
+     "30",
+     "LIST",
+     "20 REM A",
+     "25 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 100,5",
+     "100",
+     "AUTO 20",
+     "20 REM A",
+     "30 REM B",
+     "40",
+     "LIST",
+     "20 REM A",
+     "30 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 10,0",
+     "Illegal function call",
+     "Ok",
+     "PRINT 1",
+     "1",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 65530",
+     "Syntax error",
+     "Ok",
+     "PRINT 1",
+     "1",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 10,5,3",
+     "Syntax error",
+     "Ok",
+     "PRINT 1",
+     "1",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 REM OLD",
+     "AUTO 5,5",
+     "5 REM F",
+     "10*REM S",
+     "15",
+     "LIST",
+     "5 REM F",
+     "10 REM S",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 REM OLD",
+     "AUTO",
+     "10*",
+     "20 REM N",
+     "30",
+     "LIST",
+     "10 REM OLD",
+     "20 REM N",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO",
+     "10 REM A",
+     "20",
+     "LIST",
+     "10 REM A",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 10:PRINT 7",
+     "10 REM A",
+     "20",
+     "PRINT 8",
+     "8",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 AUTO 100",
+     "20 PRINT \"Z\"",
+     "RUN",
+     "100 REM X",
+     "110",
+     "LIST",
+     "10 AUTO 100",
+     "20 PRINT \"Z\"",
+     "100 REM X",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "A=5",
+     "Ok",
+     "AUTO",
+     "10",
+     "PRINT A",
+     "5",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "A=5",
+     "Ok",
+     "AUTO",
+     "10 REM A",
+     "20",
+     "PRINT A",
+     "0",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 65520,9",
+     "65520 REM A",
+     "65529 REM B",
+     "PRINT 1",
+     "1",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 REM A",
+     "20 REM B",
+     "LIST 20",
+     "20 REM B",
+     "Ok",
+     "AUTO .",
+     "20*"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO",
+     "10 A=1E99",
+     "Overflow",
+     "Ok",
+     "10 REM B",
+     "20",
+     "LIST",
+     "10 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO",
+     "200 REM Z",
+     "210 REM Y",
+     "220",
+     "LIST",
+     "200 REM Z",
+     "210 REM Y",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO",
+     "PRINT 7",
+     "7",
+     "Ok",
+     "PRINT 8",
+     "8",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "LIST",
+     "10 REM A",
+     "15 REM Q",
+     "Ok"
+    ],
+    "paper": ""
+   }
+  ],
+  "zb": [
+   {
+    "scr": [
+     "Ok",
+     "AUTO",
+     "10 REM A",
+     "20 REM B",
+     "30",
+     "LIST",
+     "10 REM A",
+     "20 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 55",
+     "55 REM A",
+     "65 REM B",
+     "75",
+     "LIST",
+     "55 REM A",
+     "65 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 100,5",
+     "100 REM A",
+     "105 REM B",
+     "110",
+     "LIST",
+     "100 REM A",
+     "105 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO ,7",
+     "0 REM A",
+     "7 REM B",
+     "14",
+     "LIST",
+     "0 REM A",
+     "7 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 20,",
+     "Illegal function call",
+     "Ok",
+     "REM A",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 100,5",
+     "100",
+     "AUTO 20,",
+     "20 REM A",
+     "25 REM B",
+     "30",
+     "LIST",
+     "20 REM A",
+     "25 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 100,5",
+     "100",
+     "AUTO 20",
+     "20 REM A",
+     "30 REM B",
+     "40",
+     "LIST",
+     "20 REM A",
+     "30 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 10,0",
+     "Illegal function call",
+     "Ok",
+     "PRINT 1",
+     "1",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 65530",
+     "Syntax error",
+     "Ok",
+     "PRINT 1",
+     "1",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 10,5,3",
+     "Syntax error",
+     "Ok",
+     "PRINT 1",
+     "1",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 REM OLD",
+     "AUTO 5,5",
+     "5 REM F",
+     "10*REM S",
+     "15",
+     "LIST",
+     "5 REM F",
+     "10 REM S",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 REM OLD",
+     "AUTO",
+     "10*",
+     "20 REM N",
+     "30",
+     "LIST",
+     "10 REM OLD",
+     "20 REM N",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO",
+     "10 REM A",
+     "20",
+     "LIST",
+     "10 REM A",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 10:PRINT 7",
+     "10 REM A",
+     "20",
+     "PRINT 8",
+     "8",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 AUTO 100",
+     "20 PRINT \"Z\"",
+     "RUN",
+     "100 REM X",
+     "110",
+     "LIST",
+     "10 AUTO 100",
+     "20 PRINT \"Z\"",
+     "100 REM X",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "A=5",
+     "Ok",
+     "AUTO",
+     "10",
+     "PRINT A",
+     "5",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "A=5",
+     "Ok",
+     "AUTO",
+     "10 REM A",
+     "20",
+     "PRINT A",
+     "0",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO 65520,9",
+     "65520 REM A",
+     "65529 REM B",
+     "PRINT 1",
+     "1",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 REM A",
+     "20 REM B",
+     "LIST 20",
+     "20 REM B",
+     "Ok",
+     "AUTO .",
+     "20*"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO",
+     "10 A=1E99",
+     "Overflow",
+     "Ok",
+     "10 REM B",
+     "20",
+     "LIST",
+     "10 REM B",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO",
+     "200 REM Z",
+     "210 REM Y",
+     "220",
+     "LIST",
+     "200 REM Z",
+     "210 REM Y",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "AUTO",
+     "PRINT 7",
+     "7",
+     "Ok",
+     "PRINT 8",
+     "8",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "LIST",
+     "10 REM A",
+     "15 REM Q",
+     "Ok"
+    ],
+    "paper": ""
+   }
+  ]
+ },
+ "LLIST": {
+  "ref": [
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST",
+     "Ok"
+    ],
+    "paper": "10 PRINT \"A\"\r\n20 PRINT \"B\"\r\n30 PRINT \"C\"\r\n40 PRINT \"D\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 20",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 15-35",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n30 PRINT \"C\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 20-",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n30 PRINT \"C\"\r\n40 PRINT \"D\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST -30",
+     "Ok"
+    ],
+    "paper": "10 PRINT \"A\"\r\n20 PRINT \"B\"\r\n30 PRINT \"C\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 30-20",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 25",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 10,30",
+     "Syntax error",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 20:PRINT \"Z\"",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 20",
+     "Ok",
+     "LIST .",
+     "20 PRINT \"B\"",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 20",
+     "Ok",
+     "PRINT \"Z\"",
+     "Z",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 A=5:STOP",
+     "20 PRINT A",
+     "RUN",
+     "Break in 10",
+     "Ok",
+     "LLIST 20",
+     "Ok",
+     "CONT",
+     "5",
+     "Ok"
+    ],
+    "paper": "20 PRINT A\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 LLIST 20",
+     "20 PRINT \"B\"",
+     "RUN",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "LLIST",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"ABCDEFGHI.ABCDEFGHI.ABCDEFG",
+     "HI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCD",
+     "EFGHI.ABCDEFGHI.ABCDEFGHI.\"",
+     "LLIST",
+     "Ok"
+    ],
+    "paper": "10 PRINT \"ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 A=0.5:B=1.5D3:print C",
+     "LLIST",
+     "Ok"
+    ],
+    "paper": "10 A=.5:B=1500#:PRINT C\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "LPRINT \"AB\";",
+     "Ok",
+     "LLIST",
+     "Ok"
+    ],
+    "paper": "AB\r\n10 PRINT \"A\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "LLIST",
+     "Device I/O error",
+     "Ok",
+     "PRINT 1",
+     "1",
+     "Ok"
+    ],
+    "paper": ""
+   }
+  ],
+  "zb": [
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST",
+     "Ok"
+    ],
+    "paper": "10 PRINT \"A\"\r\n20 PRINT \"B\"\r\n30 PRINT \"C\"\r\n40 PRINT \"D\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 20",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 15-35",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n30 PRINT \"C\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 20-",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n30 PRINT \"C\"\r\n40 PRINT \"D\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST -30",
+     "Ok"
+    ],
+    "paper": "10 PRINT \"A\"\r\n20 PRINT \"B\"\r\n30 PRINT \"C\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 30-20",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 25",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 10,30",
+     "Syntax error",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 20:PRINT \"Z\"",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 20",
+     "Ok",
+     "LIST .",
+     "20 PRINT \"B\"",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "20 PRINT \"B\"",
+     "30 PRINT \"C\"",
+     "40 PRINT \"D\"",
+     "LLIST 20",
+     "Ok",
+     "PRINT \"Z\"",
+     "Z",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 A=5:STOP",
+     "20 PRINT A",
+     "RUN",
+     "Break in 10",
+     "Ok",
+     "LLIST 20",
+     "Ok",
+     "CONT",
+     "5",
+     "Ok"
+    ],
+    "paper": "20 PRINT A\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 LLIST 20",
+     "20 PRINT \"B\"",
+     "RUN",
+     "Ok"
+    ],
+    "paper": "20 PRINT \"B\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "LLIST",
+     "Ok"
+    ],
+    "paper": ""
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"ABCDEFGHI.ABCDEFGHI.ABCDEFG",
+     "HI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCD",
+     "EFGHI.ABCDEFGHI.ABCDEFGHI.\"",
+     "LLIST",
+     "Ok"
+    ],
+    "paper": "10 PRINT \"ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.ABCDEFGHI.\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 A=0.5:B=1.5D3:print C",
+     "LLIST",
+     "Ok"
+    ],
+    "paper": "10 A=.5:B=1500#:PRINT C\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "LPRINT \"AB\";",
+     "Ok",
+     "LLIST",
+     "Ok"
+    ],
+    "paper": "AB\r\n10 PRINT \"A\"\r\n"
+   },
+   {
+    "scr": [
+     "Ok",
+     "10 PRINT \"A\"",
+     "LLIST",
+     "Device I/O error",
+     "Ok",
+     "PRINT 1",
+     "1",
+     "Ok"
+    ],
+    "paper": ""
+   }
+  ]
+ }
+}

@@ -704,8 +704,8 @@ machine's spelling, DELETE's checks before deleting (the high end must exist, th
 RENUM's numbering, its rewriting of references but not of text, its report of a missing target, its refusals and its
 keeping the CONT point. Every page claim held; zerobas agrees on all 39. The small BASIC gained LIST / DELETE / RENUM
 and output that wraps at 37 (a listed line of 38 characters showed it -- the TRON reviewer had predicted the model
-would miss exactly that). 17 controls, every rule pinned. AUTO (CTRL+STOP) and LLIST (a printer) need their own
-harness; their pages' Open lists say so. Region 7 is complete at DRAFT 1 but for those two.
+would miss exactly that). 17 controls, every rule pinned. AUTO and LLIST have a probe of their own,
+[kauto.py](../../probes/basic/spec/kauto.py), which presses CTRL+STOP and reads the printer: 41 cases, 14 rules. Region 7 is complete at DRAFT 1.
 
 ### Goldfish pass 1 over the program region (2026-11-25)
 

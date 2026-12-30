@@ -4,8 +4,8 @@
 """KLIST -- the measured cases behind docs/keywords/NEW.md, LIST.md, DELETE.md and RENUM.md: the program region's
 third keyword probe (D-KWSPEC; docs/keywords/spec-plan.md §2 region 7; docs/spec-method.md §3a). The program text and
 the messages go to the screen, so this probe reads the SCREEN, as kstop.py ... kdim.py do (their normalisation,
-machines, frame); the model is kstop_model.py's small BASIC. AUTO (it needs CTRL+STOP) and LLIST (a printer) are not
-here: their pages' Open lists say so.
+machines, frame); the model is kstop_model.py's small BASIC. AUTO and LLIST are in
+kauto.py.
 
 Clean room: typed BASIC in, the text screen out. No reference ROM byte is read.
 

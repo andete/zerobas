@@ -103,7 +103,7 @@ The tests are `make editverb-acceptance kwsweep kwram`.
 
 ## Not measured
 
-- RENUM of references after THEN / ELSE / RUN, RENUM past 65529, and AUTO (CTRL+STOP: its own page).
+- RENUM of references after THEN / ELSE / RUN, RENUM past 65529.
 
 ## How it was measured
 
