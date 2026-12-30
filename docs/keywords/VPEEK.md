@@ -122,7 +122,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 |---|---|---|---|
 | **R-VPEEK-ADDRESS** The address is cut to a whole number and is 0 to 16383; other numbers from -32768 to 32767 are error 5, those outside error 6, a string error 13. | 16 | ✓ | ✓ |
 
-#### 4. What is missing or too much
+#### 3. What is missing or too much
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|

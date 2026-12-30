@@ -71,7 +71,7 @@ def code_text(src: str, python: bool) -> str:
 
 def scope(root=None) -> str:
     """The knife's scope fingerprint: SCOPE_FILES and the rows files (SCOPE_GLOBS) as code (code_text), the dispatch tables (SCOPE_BLOCKS, from the
-    label to the first line naming the end marker) and every `cp <X>_TOKEN` test in basic/expr.asm (the function
+    label to the first line naming the end marker) and every `cp <X>_TOKEN` test in basic/ (the function
     cuts). A comment, a docstring or a move of a file leaves it unchanged; a changed row, cut rule or table entry
     does not."""
     root = root or os.getcwd()
@@ -91,8 +91,9 @@ def scope(root=None) -> str:
         i = next(k for k, ln in enumerate(lines) if ln.startswith(start))
         j = next(k for k in range(i + 1, len(lines)) if end in lines[k])
         h.update("\n".join(ln.split(";")[0].rstrip() for ln in lines[i:j + 1]).encode() + b"\0")
-    cps = [ln.split(";")[0].strip() for ln in text("basic/expr.asm").split("\n")
-           if re.search(r"^\s+cp\s+\w+_TOKEN\b", ln)]
+    # from every source file and sorted: the routines move between the files when the ROM is laid out anew
+    cps = sorted(" ".join(ln.split(";")[0].split()) for f in glob.glob(os.path.join(root, "basic", "*.asm")) for ln in text(os.path.relpath(f, root)).split("\n")
+                 if re.search(r"^\s+cp\s+\w+_TOKEN\b", ln))
     h.update("\n".join(cps).encode())
     return h.hexdigest()[:12]
 

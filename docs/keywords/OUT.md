@@ -97,25 +97,25 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 **4 rules; 4 hold on the reference. Of the 396 recorded outputs (each case's error, V, and the seven bytes afterwards): 396 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
 
-#### 2. The port
+#### 1. The port
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-OUT-PORT** OUT p,v sends v to port p. The port goes by the rule of PEEK's address, -32768 to 65535, and its low byte counts: 161, 417, -95 and 65185 are one port. Outside that is error 6, a string error 13. A fraction is cut off. | 13 | ✓ | ✓ |
 
-#### 3. The value
+#### 2. The value
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-OUT-VALUE** The value is cut to a whole number and is 0 to 255; other numbers from -32768 to 32767 are error 5, those outside error 6, a string error 13. Nothing is sent then. | 19 | ✓ | ✓ |
 
-#### 4. What is missing or too much
+#### 3. What is missing or too much
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-OUT-FORM** Nothing behind OUT, or behind its comma, is error 24; a missing comma or first argument is error 2. A third argument is error 2 too, but the byte has been sent by then. | 8 | ✓ | ✓ |
 
-#### 5. Which error
+#### 4. Which error
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|

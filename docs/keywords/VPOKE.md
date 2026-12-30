@@ -112,25 +112,25 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 **4 rules; 4 hold on the reference. Of the 423 recorded outputs (each case's error, V, and the seven bytes afterwards): 423 read by a rule's check, 0 declared NOT evidence (below), 0 unread.**
 
-#### 2. The address
+#### 1. The address
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-VPOKE-ADDRESS** VPOKE a,v writes v at address a of video memory and changes nothing else. The address is cut to a whole number and is 0 to 16383; other numbers from -32768 to 32767 are error 5, those outside error 6, a string error 13. | 16 | ✓ | ✓ |
 
-#### 3. The value
+#### 2. The value
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-VPOKE-VALUE** The value is cut to a whole number and is 0 to 255; other numbers from -32768 to 32767 are error 5, those outside error 6, a string error 13. Nothing is written then. | 19 | ✓ | ✓ |
 
-#### 4. What is missing or too much
+#### 3. What is missing or too much
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-VPOKE-FORM** Nothing behind VPOKE, or behind its comma, is error 24; a missing comma or first argument is error 2. A third argument is error 2 too, but the byte has been written by then. | 8 | ✓ | ✓ |
 
-#### 5. Which error
+#### 4. Which error
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|

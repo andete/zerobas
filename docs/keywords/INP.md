@@ -104,7 +104,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 |---|---|---|---|
 | **R-INP-PORT** The port goes by the rule of PEEK's address, -32768 to 65535, and its low byte counts: 161, 417, -95 and 65185 are one port. Outside that is error 6, a string error 13. A fraction is cut off. | 16 | ✓ | ✓ |
 
-#### 4. What is missing or too much
+#### 3. What is missing or too much
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|

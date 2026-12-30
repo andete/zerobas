@@ -220,7 +220,7 @@ STATEMENT = "Nothing behind {0}, or behind its comma, is error 24; a missing com
 ORDER = "The {} is checked before the value is worked out: {} 99999,1/0 is error 6."
 WAITS = {"form": "Nothing behind WAIT, or behind a comma, is error 24; a missing comma or first argument is error 2. A fourth argument is error 2 too, once the wait is over.",
          "order": "Each argument is checked before the next one is worked out, and all of them before the port is read: WAIT &HA2,256,1/0 is error 5."}
-SECTIONS = {"test": "1. The test", "read": "1. The byte", "address": "2. The {}", "value": "3. The value", "form": "4. What is missing or too much", "order": "5. Which error"}
+SECTIONS = {"test": "The test", "read": "The byte", "address": "The {}", "value": "The value", "form": "What is missing or too much", "order": "Which error"}
 
 
 def rules(kw):
@@ -232,5 +232,5 @@ def rules(kw):
     else:
         text["form"], text["order"] = STATEMENT.format(kw, "sent" if kw == "OUT" else "written"), ORDER.format("port" if kw == "OUT" else "address", kw)
     where = "port" if kw in ("INP", "OUT", "WAIT") else "address"
-    return [Rule(f"R-{kw}-{'PORT' if law == 'address' and where == 'port' else law.upper()}", SECTIONS[law].format(where), text[law], by(law), ok)
-            for law in SECTIONS if law in text]
+    return [Rule(f"R-{kw}-{'PORT' if law == 'address' and where == 'port' else law.upper()}", f"{n}. {SECTIONS[law].format(where)}", text[law], by(law), ok)
+            for n, law in enumerate((x for x in SECTIONS if x in text), 1)]

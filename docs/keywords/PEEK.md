@@ -108,7 +108,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 |---|---|---|---|
 | **R-PEEK-ADDRESS** The address is a number from -32768 to 65535, a negative one counting down from 65536; outside that is error 6, a string error 13. A fraction is cut off after 65536 is taken from a number of 32768 and more, so 53248.9 is $D001 and -12288.9 is $D000. | 17 | ✓ | ✓ |
 
-#### 4. What is missing or too much
+#### 3. What is missing or too much
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
