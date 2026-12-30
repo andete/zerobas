@@ -47,10 +47,17 @@ WAVS = os.path.join(tempfile.gettempdir(), f"pcmwav_{os.getpid()}")
 TIMER_CELLS = {0xF3F6, 0xF3F7, 0xFC9E, 0xFC9F, 0xFCA2, 0xFCA3}      # SCNCNT, REPCNT, JIFFY, INTCNT
 
 
+def iff(b, o):
+    """interrupts on: LD A,I run twice, its flags at o and o + 2. It says off when an interrupt comes in at that very moment, so one
+    `on` is enough"""
+    return (b[o] | b[o + 2]) & 4
+
+
 def chgcpu(cap, i):
     a = cap[16 + 0xC0 * i:16 + 0xC0 * (i + 1)]
     n = min(a[98], 20)
-    f = {f"+{o}": a[o] for o in (*range(0, 8), *range(9, 34), *range(49, 68), *range(74, 98))}
+    f = {f"+{o}": a[o] & (0xFB if o in (10, 12) else 0xFF) for o in (*range(0, 8), *range(9, 34), *range(49, 68), *range(74, 98))}
+    f["ei"] = iff(a, 10)
     f["cells"] = sorted({a[99 + 4 * k] | a[100 + 4 * k] << 8 for k in range(n)} - TIMER_CELLS)
     return f
 
@@ -59,7 +66,10 @@ def getcpu(cap, i):
     a = cap[16 + 64 * i:16 + 64 * (i + 1)]
     # after a direct write to the S1990 (value of flags bit 2) the CPU that resumes keeps its own I: not compared
     skip = range(10, 14) if a[4] & 4 or i > 17 else ()
-    return {f"+{o}": a[o] for o in (*range(0, 8), *range(9, 36)) if o not in skip}
+    f = {f"+{o}": a[o] & (0xFB if o in (10, 12) else 0xFF) for o in (*range(0, 8), *range(9, 36)) if o not in skip}
+    if not skip:
+        f["ei"] = iff(a, 10)
+    return f
 
 
 def plain(first, last, skip=lambda a: False, mask=0xFF):
@@ -78,7 +88,7 @@ def le(b, o, n=2):
 def regs(b, o, fmask=0xFF):
     """HL, DE, BC, AF and the interrupt state of a register dump at o; the calls leave the others undefined"""
     return {"hl": le(b, o + 18), "de": le(b, o + 20), "bc": le(b, o + 22), "a": b[o + 25], "f": b[o + 24] & fmask,
-            "ei": (b[o + 2] & 4, b[o + 4] & 4)}
+            "ei": iff(b, o + 2)}
 
 
 def logs(b, *spec):
@@ -240,6 +250,11 @@ def selftest():
         changed[off] ^= 0x41
         got = bool(compare(probe, (base, bytes(changed))))
         ok &= got == want
+    # the interrupt state: on in both readings against on in one (the same), and against off in both
+    on, once = bytearray(base), bytearray(base)
+    on[16 + 10] = on[16 + 12] = once[16 + 12] = 4
+    for probe in ("spec/xchgcpu", "spec/xgetcpu"):
+        ok &= not compare(probe, (bytes(on), bytes(once))) and bool(compare(probe, (bytes(on), base)))
     print(f"msxtr selftest: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
