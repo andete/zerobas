@@ -109,9 +109,9 @@ after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr
         extra = [] if dos2 else ["-diska", os.path.join(td, "a.dsk")]
     try:
         subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, *extra, "-command", "set renderer none", "-command", omsx_repl.RELOAD, "-script", tcl]),
-                       stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=150)
+                       stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=400)
     except subprocess.TimeoutExpired:
-        print(f"{machine}: stopped after 150 s, incomplete", file=sys.stderr)
+        print(f"{machine}: stopped after 400 s, incomplete", file=sys.stderr)
     e = open(os.path.join(td, "e")).read()
     if e: print(machine, e[:300], file=sys.stderr)
     r = {}
