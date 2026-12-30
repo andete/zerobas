@@ -82,18 +82,25 @@ def program(number, part):
 
 def files_on(image):
     """name and contents of every file of a case's own on a 720 KB disk, two letters to a case"""
-    fat, out = image[512:512 + 1536], {}
+    out = {}
+    for name, data in directory(image):
+        if name[0] == "Q":
+            out.setdefault(name[:2], []).append(line("@" + name[2:], data))
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def directory(image):
+    fat = image[512:512 + 1536]
     for a in range(7 * 512, 14 * 512, 32):
         name = image[a:a + 11].decode("latin-1")
-        if name[0] != "Q" or image[a + 11] & 8:
+        if name[0] in "\0\xe5" or image[a + 11] & 8:
             continue
         c, n, data = int.from_bytes(image[a + 26:a + 28], "little"), int.from_bytes(image[a + 28:a + 32], "little"), b""
         while 2 <= c < 0xFF0 and len(data) < n:
             data += image[(14 + 2 * (c - 2)) * 512:(16 + 2 * (c - 2)) * 512]
             x = int.from_bytes(fat[c * 3 // 2:c * 3 // 2 + 2], "little")
             c = x >> 4 if c % 2 else x & 0xFFF
-        out.setdefault(name[:2], []).append(line("@" + name[2:], data[:n]))
-    return {k: sorted(v) for k, v in out.items()}
+        yield name, data[:n]
 
 
 def line(name, data):

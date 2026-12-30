@@ -1,0 +1,4783 @@
+# command: python3 probes/basic/spec/kprg.py
+{
+ "SAVE": {
+  "ref": [
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W       BAS\t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "OLD        \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [
+      "W"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "WX         \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [],
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t25\tff0b800a0091202241220011800f00c0001780140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t3\tff0000"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "B",
+      "2"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t26\tff10800a00ba2257223a91202242220018801400912013000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t39\tff09800a0091201200138014008f20782079001f801e0091202261223b13002580f9ff81000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [
+      "5 PRINT &HFF"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t13\tff0b80050091200cff00000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "OLD        \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [],
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [
+      "5"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t1\t1a"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t43\t3130205052494e5420313a534156452257222c413a5052494e5420320d0a3230205052494e5420330d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t41\t3130205052494e542261223a52454d2058790d0a3230205052494e5420312e353b31303030210d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ],
+     [
+      "Can't CONTINUE"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e5420313a534156452257222c410d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "10 PRINT \"A\"\r\n20 END\r\n",
+    "files": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "10 PRINT \"A\"\r\n20 END\r\n",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "INT#1,\"two\":CLOSE"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t11\t6f6e650d0a74776f0d0a1a",
+     "X          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [],
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t11\t6f6e650d0a74776f0d0a1a",
+     "X          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "File already open"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t11\t6f6e650d0a74776f0d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "File already open"
+     ],
+     [
+      "29"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "5"
+     ],
+     [
+      "5"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "NAMETOOLONG\t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "WX         \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t0\t"
+    ]
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W       BAS\t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "OLD        \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [
+      "W"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "WX         \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [],
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t25\tff0b800a0091202241220011800f00c0001780140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t3\tff0000"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "B",
+      "2"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t26\tff10800a00ba2257223a91202242220018801400912013000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t39\tff09800a0091201200138014008f20782079001f801e0091202261223b13002580f9ff81000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [
+      "5 PRINT &HFF"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t13\tff0b80050091200cff00000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "OLD        \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [],
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [
+      "5"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t1\t1a"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t43\t3130205052494e5420313a534156452257222c413a5052494e5420320d0a3230205052494e5420330d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t41\t3130205052494e542261223a52454d2058790d0a3230205052494e5420312e353b31303030210d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ],
+     [
+      "Can't CONTINUE"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t23\t3130205052494e5420313a534156452257222c410d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "10 PRINT \"A\"\r\n20 END\r\n",
+    "files": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "10 PRINT \"A\"\r\n20 END\r\n",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "INT#1,\"two\":CLOSE"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t11\t6f6e650d0a74776f0d0a1a",
+     "X          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [],
+     [],
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t11\t6f6e650d0a74776f0d0a1a",
+     "X          \t23\t3130205052494e54202241220d0a323020454e440d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "File already open"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t11\t6f6e650d0a74776f0d0a1a"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "File already open"
+     ],
+     [
+      "29"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "5"
+     ],
+     [
+      "5"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "NAMETOOLONG\t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "W          \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": [
+     "WX         \t19\tff0b800a009120224122001180140081000000"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "paper": "",
+    "files": [
+     "W          \t0\t"
+    ]
+   }
+  ]
+ },
+ "LOAD": {
+  "ref": [
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "0"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "P",
+      "Q"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "P"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "Can't CONTINUE"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"N\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"l\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"J\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "6553 0!ND",
+      "65529 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     [
+      "10 PRINT \"L\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     [
+      "10 PRINT \"L\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "L",
+      "M"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ],
+     [
+      "0"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "P",
+      "Q"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "File not OPEN"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "R"
+     ],
+     [
+      "File not OPEN"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "L",
+      "M"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File not found"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File already open"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File already open"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File not found"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File not found"
+     ],
+     [
+      "5"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "0"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "P",
+      "Q"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "P"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "Can't CONTINUE"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"N\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"l\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"J\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "6553 0!ND",
+      "65529 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     [
+      "10 PRINT \"L\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     [
+      "10 PRINT \"L\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "L",
+      "M"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ],
+     [
+      "0"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "P",
+      "Q"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "File not OPEN"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "P",
+      "Q"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "R"
+     ],
+     [
+      "File not OPEN"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "L",
+      "M"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File not found"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File already open"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File already open"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File not found"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File not found"
+     ],
+     [
+      "5"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"P\"",
+      "30 PRINT \"Q\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   }
+  ]
+ },
+ "MERGE": {
+  "ref": [
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"N\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\"",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"l\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"20 PRINT \"M\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "A",
+      "2",
+      "4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "0"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "5"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ],
+     [
+      "10 PRINT 1:MERGE\"M\":PRINT 2",
+      "20 PRINT 2",
+      "30 PRINT 3",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ],
+     [
+      "Can't CONTINUE"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file mode"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file mode"
+     ],
+     [
+      "5"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     [
+      "10 PRINT \"L\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file mode"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "File not OPEN"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File not found"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file mode"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File already open"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File not found"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"N\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\"",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"l\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"20 PRINT \"M\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "A",
+      "2",
+      "4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"L\"",
+      "20 PRINT \"M\""
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "0"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "5"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ],
+     [
+      "10 PRINT 1:MERGE\"M\":PRINT 2",
+      "20 PRINT 2",
+      "30 PRINT 3",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ],
+     [
+      "Can't CONTINUE"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file mode"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file mode"
+     ],
+     [
+      "5"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     [
+      "10 PRINT \"L\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Direct statement in file"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file mode"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "File not OPEN"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File not found"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file mode"
+     ],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File already open"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "File not found"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "10 PRINT \"A\"",
+      "20 PRINT 2",
+      "40 PRINT 4"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad file name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ],
+     [
+      "10 PRINT \"A\"",
+      "20 END"
+     ]
+    ],
+    "paper": "",
+    "files": []
+   }
+  ]
+ }
+}

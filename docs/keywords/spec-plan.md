@@ -723,6 +723,7 @@ SPRITE and PUT SPRITE with [kspr.py](../../probes/basic/spec/kspr.py), which com
 FIELD, LSET, RSET, GET, PUT, LOC, LOF, EOF and FPOS with [kfil.py](../../probes/basic/spec/kfil.py), which reads the files back from the disk image: 604 cases, 52 rules.
 OPEN and CLOSE, with PRINT # and INPUT #, with [kopn.py](../../probes/basic/spec/kopn.py), which also reads the files back: 388 cases, 17 rules.
 BLOAD and BSAVE with [kbin.py](../../probes/basic/spec/kbin.py), which looks at the memory and the files: 206 cases, 18 rules.
+SAVE, LOAD and MERGE with [kprg.py](../../probes/basic/spec/kprg.py), which types the lines and keeps the screen, the printer and the files: 211 cases, 22 rules.
 
 ### Goldfish pass 1 over the program region (2026-11-25)
 

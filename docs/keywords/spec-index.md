@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**130 of 153 keyword pages are specs; 0 are FINAL.**
+**133 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -142,9 +142,9 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `OPEN` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](OPEN.md) | 2 | — |
 | `CLOSE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](CLOSE.md) | 1 | — |
 | `EOF` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](EOF.md) | 1 | — |
-| `LOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](LOAD.md) | — | — |
-| `SAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](SAVE.md) | — | — |
-| `MERGE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](MERGE.md) | — | — |
+| `LOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](LOAD.md) | 2 | — |
+| `SAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](SAVE.md) | 2 | — |
+| `MERGE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](MERGE.md) | 2 | — |
 | `BLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](BLOAD.md) | 2 | — |
 | `BSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](BSAVE.md) | 2 | — |
 | `CLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [user page](CLOAD.md) | — | — |
