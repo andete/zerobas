@@ -4725,6 +4725,7 @@ evidence/tempst_pt.out	a92e204cd3c6				unknown
 evidence/tempst_run.out	910966d0a260				unknown	
 evidence/testameb_cf_regs.out	617cdb8d2c22				unknown	
 evidence/testameb_timeline.out	617cdb8d2c22				unknown	
+evidence/textload_probe.py					n/a	
 evidence/tmorder_run.out	d861114a1629				unknown	
 evidence/todo_split.py	fcf3d54e7fdf				n/a	
 evidence/tokfast_after.out	381376afc580				unknown	

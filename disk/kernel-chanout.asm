@@ -410,27 +410,27 @@ msn_fail:
 msn_in:
                 call    msn_fopen
                 jr      nz,msn_nf
-; File 0 (LOAD, MERGE, BLOAD): only its first byte is read ahead, by way of the stack. BLOAD leaves the block's buffer as a program
-; has it, as six reference machines do (probes/basic/answers/filebuf.out), and LOAD's next fetch fills it. A device's byte would be lost,
-; so its record is read ahead as a numbered file's.
+; File 0 (LOAD, MERGE, BLOAD): the first byte alone is read into the block's +3. $FE, a BLOAD's file: that is all, so the block's buffer
+; stays as a program has it, as on six reference machines (probes/basic/answers/filebuf.out). Any other file is read ahead from its
+; start, as a numbered one: the end is found by records that begin at multiples of 256. A device's byte would be lost, so it goes there
+; at once.
                 bit     7,(ix+24)
                 jr      nz,msn_ahead
                 call    row_is0
                 jr      nz,msn_ahead
-                ld      l,h                 ; HL = 0
+                call    din_held
+                ld      (hl),0              ; an empty file has none
                 push    hl
-                add     hl,sp
                 ex      de,hl
                 ld      hl,1
                 call    rd_blk
                 call    rd_chk
-                call    din_clr
-                pop     bc
-                dec     hl
-                dec     hl
-                dec     hl
-                ld      (hl),c              ; +3 := the byte
-                jr      msn_mark
+                pop     hl
+                ld      a,(hl)
+                cp      $FE
+                jr      z,msn_mark
+                xor     a
+                call    rr_set
 msn_ahead:
                 call    din_open_fcb        ; +3 := the first byte (FOPEN filled the size and the chain)
                 call    rd_chk              ; a failed read-ahead is the OPEN's error, as the CF-3300's

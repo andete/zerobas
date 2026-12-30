@@ -477,6 +477,10 @@ root_ix:
                 sub     e
                 pop     de
                 ret
+; bin_fin -- BASIC's $4AFF (H.FINP), the end of BSAVE, BLOAD and FILES. HL kept.
+bin_fin:
+                ld      ix,$4AFF
+                jp      hkd_calbas
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 

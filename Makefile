@@ -3390,6 +3390,11 @@ litref-acceptance: machines
 clearhigh-acceptance: machines
 	python3 -u evidence/clearhigh_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 
+# --- textload-acceptance: LOAD of a text program of every length around a record's edge, with and without a Ctrl-Z ---------------
+.PHONY: textload-acceptance
+textload-acceptance: machines
+	python3 -u evidence/textload_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+
 # --- subslot-acceptance: a program's value in the subslot register stays after the disk statements; page 0 has the RAM's subslot --
 .PHONY: subslot-acceptance
 subslot-acceptance: machines

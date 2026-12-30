@@ -263,9 +263,7 @@ bin_end:
                 ld      (hl),4              ; nothing but the entry left to write
                 call    bin_cls
                 pop     hl
-bin_fin:                                    ; BASIC's $4AFF (H.FINP); HL kept
-                ld      ix,$4AFF
-                jp      hkd_calbas
+                jp      bin_fin
 ; BLOAD: BASIC's $4AFF (H.FINP; A = 0), then its own end of a BLOAD ($6EF4), which closes file 0, calls the loaded code for `,R` and
 ; goes on with the text on the stack. That one is entered by the CALLF's return, with the caller's slots in place: the frame goes one
 ; word down, the text above it, and the frame's return word becomes $6EF4.
