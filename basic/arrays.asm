@@ -124,31 +124,34 @@ arr_at:                                     ; the same for the character at HL
                 ret     z
                 cp      '['
                 ret
-; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
-; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
-; distinguishes the six operators. `ld e,d` slides the rhs high byte into E so
-; every leaf can name its operand as `e` in both passes.
-lg_apply:
-                ld      a,l
-                call    lg_go
-                ld      l,a
-                ld      a,h
-                ld      e,d
-                call    lg_go
-                ld      h,a
-                ex      de,hl               ; DE = result
+                include "basic/onerror.asm"
+; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
+; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
+; DE = the string. Keeps HL.
+mid_own:
+                push    hl
+                push    de
+                ex      de,hl
+                call    desc_in_text
+                pop     de
+                ld      h,d
+                ld      l,e
+                call    z,str_store
+                pop     hl
                 ret
+; ===========================================================================
+; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
+; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per
+; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above; Group B/C
+; are single-byte reserved-word tokens. All are reached through ev_optab.
+;
+; Clean-room: original code. Verb semantics (unsigned-16 HEX$/OCT$ text, STRING$
+; numeric-code-vs-string-first-byte dual form, INSTR 1-based search) are from the
+; public MSX-BASIC language reference, checked black-box on the Philips VG-8020.
+; The STRMAX clamp / negative-length error are zerobas's own design. No
+; disassembly.
+; ===========================================================================
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    31
-                include "basic/mcl.asm"
-MCL_PART        defl    53
-                include "basic/mcl.asm"
-    ELSE
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-    ENDIF
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
 ; docs/spec-basic-arrays-slice2-erase.md §4.1.
 ; For each comma-separated bare NAME (no bound/subscript list): parse the

@@ -9,39 +9,50 @@
                 include "basic/numtext.asm"
 ; $325C, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC (a single) times
 ; BC:DE (a single), a double. The body is basic/pubent-math.inc's.
-hook_jp:        jp      (hl)
-; arl_getbyte -- the next byte of the file in use, whose block it is, on
-; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
-arl_getbyte:
-                ld      hl,(PTRFIL)
-arl_file:                                   ; HL = the block
-; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                bit     2,(hl)              ; a RANDOM file: 61, and only now, behind every check of the statement's text
-                jp      nz,gp_bfm           ; Evidence: probes/basic/answers/readmode.bas
-                call    din_inds
-                ei                          ; a hook is a CALLF
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers everything.
+; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
+new_prog:
+                call    new_prog_quiet
+                call    hrunc
+                jp      clear_vars
+
+; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
+; ATTR$ is an extension's: HL = the text, on the word, A = the word's token. The extension drops the word under H.ATTR and returns with its
+; value in DAC, the type in VALTYP and HL behind what it read. Evidence: evidence/hookadd_probe.out.
+attr_hook:
+                ld      a,ATTR_TOKEN
+                call    H_ATTR
+                jp      err_illegal
+
+; --- str_room: A = a length -> DE = that many bytes of string space (for length 0 the lowest one in use).
+; Keeps A; clobbers BC, HL, IX. Out of string space is raised.
+str_room:
+                ld      c,a
+                call    srm_try
+                jr      nc,srm_ok
+                push    bc
+                call    str_gc
+                pop     bc
+                call    srm_try
+                ld      a,ERRNO_STROOM
+                jp      c,raise_now
+srm_ok:
+                ld      a,c
+                ret
+srm_try:                                    ; C = the length -> DE; CF: no room
+                ld      hl,(FRETOP)
+                ld      b,0
+                or      a
+                sbc     hl,bc
+                ld      de,(STKTOP)
+                rst     $20
+                ret     c
+                ld      (FRETOP),hl
+                ex      de,hl
+                inc     de                  ; (no string ends at $FFFF: CF stays clear)
                 ret
 
-tap_wordout:                                ; the two bytes of HL
-                ld      a,l
-                call    tap_out
-                ld      a,h
-                jp      tap_out
-
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    45
-                include "basic/mcl.asm"
-MCL_PART        defl    23
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    52
-                include "basic/mcl.asm"
-    ENDIF
 ; IMOD, the math pack's published entry: HL := the remainder of DE divided by HL, two integers, FACTYP 2, with DE's sign; DE = twice the
 ; remainder, without a sign. HL = 0 is Division by zero. Page 0 alone, as IDIV. Evidence: evidence/idiv_probe.py --mod.
                 ds      $323A - $, $00
@@ -51,11 +62,15 @@ MCL_PART        defl    52
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    6
+SCREEN_PART     defl    3
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+MCL_PART        defl    45
+                include "basic/mcl.asm"
     ENDIF
                 ds      $325C - $, $00
 ms_smul_ent:                                ; $325C
@@ -98,15 +113,16 @@ nf_sign:                                        ; A = '-', '+' if the format wan
 ; $3297 must hold `pop hl / ret` (Punch & Judy and Harry Fox call it, docs/
 ; game-internal-addresses.md): a fixed address (tools/pin_plan.py), placed after an
 ; unconditional `ret`; the `ds` pads up to it.
-; out_scr without its hook
-scr_plain:
-                xor     a
-                ld      (PRTFLG),a
-; out_scr's end: PRINT goes to no file
-out_nofile:
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
+pch_filo:
+                push    hl
+                push    de
+                push    bc
+                push    af                  ; the byte, in the high half
+                call    H_FILO
+                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
+                pop     bc                  ; the four words are still stacked
+                pop     de
+                pop     hl
                 ret
 
                 ds      $3297 - $, $00

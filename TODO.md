@@ -102,8 +102,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (524)
+## Done (525)
 
+- [x] **D-TRAPORDER — several traps due at once ran in the wrong order** -> [D-TRAPORDER](todo/done/D-TRAPORDER.md) <!-- item:done/D-TRAPORDER -->
 - [x] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/done/D-CASTAILROWS.md) <!-- item:done/D-CASTAILROWS -->
 - [x] **D-SLOT0CART — With the BIOS in slot 0-0, a disk ROM or cartridge in 0-1, 0-2 or 0-3 is not started** -> [D-SLOT0CART](todo/done/D-SLOT0CART.md) <!-- item:done/D-SLOT0CART -->
 - [x] **D-SLOT0SUB — An MSX2 with its sub-ROM in slot 0-1, 0-2 or 0-3 does not start** -> [D-SLOT0SUB](todo/done/D-SLOT0SUB.md) <!-- item:done/D-SLOT0SUB -->

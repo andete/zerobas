@@ -17,120 +17,217 @@
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
-; RUN name, LOAD name [,R] and MERGE name.
-ex_run_file:                                ; HL = the name
-                or      1
-                push    af
-                call    lod_name
-                dec     e                   ; $FF: run it
-                jr      lod_opt
-ex_merge:
-                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
-ex_load:
-                or      a
-                push    af                  ; a disk ROM's loader looks at this word
-                call    lod_name
-lod_opt:
-                call    skip_comma
-                jr      z,lod_run
-                call    stmt_must_end
-                ld      a,1                 ; NLONLY's: file 0 stays open while it is read
-                jr      lod_open
-lod_run:
-                pop     af
-                push    af
-                jp      z,err_syntax        ; MERGE has no `,R`
-                ld      a,'R'
-                call    opt_letter
-                ld      e,$FF
-                ld      a,$81               ; and with ,R the other files too
-lod_open:
-                ld      (NLONLY),a
-                push    de
-                ld      e,1
-                call    file_open0
-                pop     de
-                ld      a,e
-                ld      (FILNAM),a          ; the mark the end of the file looks at
-                ld      hl,(PTRFIL)
-                ld      de,7
-                add     hl,de
-                bit     7,(hl)
-                jr      z,lod_lines
-                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
-                jr      z,lod_badmode
-                push    af
-                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
-                jr      lod_lines
-lod_badmode:
-                xor     a
-                call    fch_do_close_ch
-                jp      gp_bfm              ; Bad file mode
-lod_lines:
-                pop     af
-                call    nz,new_prog
-                ld      e,0
-                call    fch_use
-                call    curlin_direct
-repl_file:
-                jp      repl_quiet          ; the prompt reads the lines
-
-; math_const: HL := the address of number A; 0..2 are the passing doubles. Clobbers DE.
-math_const:
-                ld      l,a
-                ld      h,0
-                add     hl,hl
-                add     hl,hl
-                add     hl,hl
-                ld      de,MATH_T
-                cp      M_X+1
-                jr      c,mc_add
-                ld      de,MATH_K - 8*(M_X+1)
-mc_add:
-                add     hl,de
-                ret
-
-; dac_below: CF := |DAC| < .nn, A = nn packed
-dac_below:
-                ld      hl,(DAC)            ; L = the lead byte, H = two digits
-                ld      b,a
-                ld      a,l
-                and     $7F
-                cp      64
-                ret     nz                  ; another scale tells
-                ld      a,h
-                cp      b
-                ret
-
-ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
-                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
-                                            ; 256..: ERR 5); E = N.
-                                            ; ON 0 is a valid no-branch (falls through).
-                ld      a,(hl)
-                ld      d,a
-                cp      GOTO_TOKEN
-                jr      z,eon_list
-                cp      GOSUB_TOKEN
-                jp      nz,err_syntax
-; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
-; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
-eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
-                dec     e
-                jr      z,eon_jump
-                rst     $10
-                call    is_lref
-                call    z,lref_bc           ; an empty place counts too
-                call    skip_comma
-                ret     nz
+; CLOSE [[#]n [,[#]n ...]]
+ex_close:
+                jr      z,cls_all
+cls_next:
                 dec     hl
-                jr      eon_list
-eon_jump:
-                ld      a,d
-                jp      es_word
+                rst     $10
+                call    file_num
+                push    hl
+                jr      z,cls_done          ; CLOSE #0 does nothing
+                call    fch_check_nz
+                call    fch_do_close_ch
+cls_done:
+                pop     hl
+                call    skip_comma
+                jr      z,cls_next
+                ret
+cls_all:                                    ; every file closed, HL kept
+                push    hl
+                call    fch_close_any
+                pop     hl
+                ret
 
-                include "basic/numwrite.asm"
+din_len:
+                ld      bc,din_out
+                push    bc                  ; where the handler returns
+                cp      6
+                jr      z,din_lof
+                jr      nc,din_loc
+                call    H_EOF
+                ret                         ; unclaimed: to din_out
+din_lof:
+                call    H_LOF
+                ret
+din_loc:
+                call    H_LOC
+                ret
+
+; --- ex_next: NEXT [<variable>[,<variable>]...] ----------------------------------
+; A loop is found by the address of its variable, so an array element matches none, though
+; its subscript is worked out: `NEXT A(99)` is Subscript out of range. A variable that does
+; not exist is made, as any other target. The search goes up from SAVSTK, the newest frame,
+; as long as the frames are FORs: the innermost GOSUB ends it. The loops inside the one found are closed; if none is, all stay.
+; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
+ex_next:
+                jr      nz,nx_item
+                call    nx_first            ; no variable: the newest loop
+                jr      nx_have
+nx_comma:
+                dec     hl
+                rst     $10
+                ld      de,0                ; `NEXT B,`: matches none
+                jr      z,nx_find
+nx_item:
+                call    ptr_named           ; DE = the variable's value
+nx_find:                                    ; DE = the variable's value, HL = the cursor
+                call    nx_first
+nx_scan:
+                push    hl
+                call    pu_deref_body       ; the address of its variable's value
+                rst     $20
+                pop     hl
+                jr      z,nx_found
+                ld      bc,FOR_FRAME
+                add     hl,bc
+                call    nx_more
+                jr      nx_scan
+
+; nx_first: the cursor HL waits in TEMP, as on the references; HL = the newest frame, checked as nx_more does. Keeps BC, DE.
+; nx_more: back if a FOR frame is at HL, else NEXT without FOR. Keeps BC, DE, HL.
+nx_first:
+                ld      (TEMP),hl
+                ld      hl,(SAVSTK)
+nx_more:
+                ld      a,(hl)
+                cp      FOR_TOKEN
+                ret     z
+                ld      a,1
+                jp      raise_error
+
+; HL = the frame. Its fields are read in their order.
+nx_found:
+                ld      (SAVSTK),hl
+nx_have:
+                ld      (hl),0              ; while the variable is counted on, the frame is no loop: after an Overflow the originals find
+                inc     hl                  ; neither it nor what is under it, though it keeps its space
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; DE = the variable's value
+                inc     hl
+                ld      b,(hl)              ; B = what ends the loop
+                inc     hl
+                ld      a,(hl)              ; A = the type
+                inc     hl
+                push    bc                  ; [what ends it]
+                cp      2
+                jr      nz,nx_real
+                ld      bc,FOR_INT
+                add     hl,bc
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the step
+                inc     hl
+                push    hl                  ; [the limit]
+                ex      de,hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                ex      de,hl
+                or      a
+                adc     hl,bc
+                jp      pe,err_overflow     ; past the integers: nothing is stored
+                ex      de,hl
+                ld      (hl),d
+                dec     hl
+                ld      (hl),e
+                pop     hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the limit
+                inc     hl
+                push    hl                  ; [the line]
+                ex      de,hl
+                ld      d,b
+                ld      e,c
+                call    cmp16_bits
+                jr      nx_test
+nx_real:
+                push    af
+                push    de
+                call    ld_arg              ; ARG := the step
+                pop     de
+                pop     af
+                push    hl                  ; [the limit]
+                push    af
+                push    de
+                ex      de,hl
+                ld      bc,DAC
+                call    opd_dbl             ; DAC := the variable
+                call    fp_add
+                pop     de
+                pop     af
+                push    af
+                push    de
+                cp      8
+                jr      z,nx_put
+                ld      hl,DAC              ; a single: the digits past the sixth are cut off, not rounded, as on the originals
+                call    dbl_tail
+nx_put:
+                pop     de
+                pop     bc
+                ld      c,b                 ; 4 or 8, its size too
+                ld      b,0
+                ld      hl,DAC
+                ldir
+                pop     hl
+                call    ld_arg              ; ARG := the limit
+                push    hl                  ; [the line]
+                call    fp_cmp
+nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, > the limit
+                pop     hl
+                pop     bc
+                cp      b
+                jr      z,nx_end
+                ex      de,hl
+                ld      hl,(SAVSTK)
+                ld      (hl),FOR_TOKEN
+                ex      de,hl
+                ld      e,(hl)              ; on with the body
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      (CURLIN),de
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                jp      go_stmt
+nx_end:
+                ld      de,4                ; the loop is over: its frame goes
+                add     hl,de
+                ld      (SAVSTK),hl
+                ld      hl,(TEMP)
+                call    skip_comma
+                jp      z,nx_comma
+                jp      go_stmt
+
+; --- op_rel2: FACTYP := 2; DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C, else 0.
+; Clobbers A, B. A comparison's op_int, op_dbl or str_cmp_bits returns here.
+op_rel2:
+                ld      b,a
+                call    set_factyp2
+                ld      a,b
+                ld      de,0
+                and     c
+                ret     z
+                dec     de
+                ret
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    19
+CIRCLE_PART     defl    10
+                include "basic/circle.asm"
+MCL_PART        defl    41
+                include "basic/mcl.asm"
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    34
+                include "basic/mcl.asm"
+MCL_PART        defl    47
+                include "basic/mcl.asm"
+MCL_PART        defl    26
                 include "basic/mcl.asm"
     ENDIF

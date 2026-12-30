@@ -53,7 +53,7 @@ nothing, F3 300. `INTERVAL` is not a keyword on MSX1 — BASIC puts it together 
 - **`… STOP` without `… ON` before it remembers nothing**: a function key is
   typed as usual, and a press, collision or period is lost.
 - **A trap is suspended while its own handler runs**, and switched back on by
-  the handler's `RETURN`. A key or button pressed during the handler is
+  the handler's `RETURN`, also after a `… STOP` in the handler; only `… OFF` there ends it. A key or button pressed during the handler is
   remembered and calls it once more after the `RETURN`.
 - **While an `ON ERROR` handler runs, no trap is served.** Its events are remembered, and the trap runs after `RESUME`. An
   error handler left with `GOTO` keeps all traps waiting ([measured](../../evidence/keytrap_probe.out)).
@@ -61,8 +61,11 @@ nothing, F3 300. `INTERVAL` is not a keyword on MSX1 — BASIC puts it together 
   `RESUME <line>` — leaves its trap suspended for good, until the program
   switches it on again.
 - **Traps are cleared** by `RUN`, `NEW` and `CLEAR`.
-- **One trap is served at a time**, the next one before the next statement.
-  Function keys struck in the same frame are served highest number first.
+- **When several traps are due at once**, the order is `KEY` 1 to 10, `STOP`, `SPRITE`, `STRIG` 0 to 4, `INTERVAL`. The first one's
+  handler starts and does one statement; then the next one interrupts it, and so on. So the handlers *finish* the other way round:
+  with `KEY 1` and `KEY 2` both due, the handler of `KEY 2` is done first ([measured](../../evidence/traporder_probe.out)).
+- **A trap that is always due can keep the others and the main program waiting**: an `ON INTERVAL` handler that takes longer than its
+  period is called again right after its `RETURN`.
 - **No handler runs** while the program waits inside `INPUT`, nor after the program has ended: a trap that is still on does nothing at the prompt.
 
 ### Each trap's own rules

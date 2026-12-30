@@ -122,14 +122,14 @@ def t_check_traps_fire(fails):
     m.poke(m.addr("TRAPPEND"), b"\x01")
     seed_pool(m)
     m.poke_w(m.addr("CURLIN"), 20)                 # the current line, saved into the frame
-    # A trap that fires does not return: the stack starts anew under its frame. go_line ends the call here.
+    # A trap that fires does not return: the stack starts anew under its frame. go_first ends the call here.
     gone = []
 
-    def at_go_line(mm):
+    def at_go_first(mm):
         gone.append((mm.cpu.hl, mm.cpu.sp))
         mm.cpu.push(m.sym["repl"])
 
-    m.trap("go_line", at_go_line)
+    m.trap("go_first", at_go_first)
     m.call("check_traps", hl=STMT)
     size = m.addr("GOSUB_FRAME")
     fails = check(fails, "check_traps went to the handler's line, the stack under the frame", gone, [(HANDLER, POOL_TOP - size)])

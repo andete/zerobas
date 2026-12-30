@@ -1,0 +1,19 @@
+INTERVAL STOP in the handler 3 / 0
+INTERVAL OFF in the handler 1 / 0
+HEX$(9.99999999)A / 0
+HEX$(65535.95) / 6
+POKE 49999.99 0 1 / 0
+1E-65 0 / 0
+1E10# / 2
+VAL(1E3!) 1000 / 0
+VAL(1E10#) 10000000000 / 0
+PRESET after COLOR 7 4 / 0
+DATA X 'two: X 'two / 0
+MID$ JELLO HELLO / 0
+MID$ JELLO HELLO / 0
+PLAY C65 / 5
+PLAY C0 / 0
+CIRCLE from 3 4 8 8 8 / 0
+CIRCLE to 3 8 4 4 8 / 0
+DRAW M5, / 5
+end

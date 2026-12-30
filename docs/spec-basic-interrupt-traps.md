@@ -253,15 +253,14 @@ verbatim from `play_service`.
 At [`program.asm rp_exec`](../basic/program.asm), after `BREAKX`, add a
 **`check_traps`** step (only when at least one trap is armed — a single "any trap live"
 byte gates the whole cost, so the common no-trap program pays ~one load+or). It scans
-`ZTRAP` in priority order and, for the first entry with state==ON && PENDING &&
+`ZTRAP` in table order and, for the first entry with state==ON && PENDING &&
 handler!=0, performs the §2.1 GOSUB-branch: clear PENDING, auto-STOP that entry, push
 the GOSUB frame, `ld (CURLINE)` the handler link, `jp rp_lp`. `RETURN` unwinds normally
 (`ex_return`) and restores the entry to ON.
 
-**Priority (D-T-3):** the reference services in a fixed order. Proposed: the enum order
-of §3 (INTERVAL, STOP, SPRITE, STRIG 0..4, KEY 1..10). One trap dispatched per statement
-boundary (a second pending trap fires at the next boundary) — matches the reference's
-"one trap per inter-statement gap."
+**Priority (D-T-3):** the order of the published `TRPTBL`: KEY 1..10, STOP, SPRITE, STRIG 0..4, INTERVAL
+([measured on six originals](../evidence/traporder_probe.out)). One trap is dispatched per statement boundary, and the handler's
+first statement runs before the traps are looked at again: a second pending trap interrupts the handler behind that statement.
 
 ---
 
@@ -574,7 +573,7 @@ byte-identity + `check_tenant_closure.py --page1`. Files: new `sub/fcbname.asm` 
   of `play_service`'s `MUSICF` fast-out. *Recommend:* a tiny resident dispatcher at the
   seam target (`event_poll` then fall into `play_service`), so both share one `H_TIMI`
   hook. Alternative: chain two `JP`s.
-- **D-T-3 — dispatch priority + one-per-boundary (§5).** Fixed enum order, one trap per
+- **D-T-3 — dispatch priority + one-per-boundary (§5).** The order of `TRPTBL`, one trap per
   inter-statement gap. *Recommend as written* (matches the reference).
 - **D-T-4 — SPRITE collision source (§4, T4). ✅ RESOLVED at the T4 packet
   ([`spec-traps-t4-sprite.md`](spec-traps-t4-sprite.md) §2): option (a), read

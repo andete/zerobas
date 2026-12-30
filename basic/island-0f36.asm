@@ -8,14 +8,18 @@
     IF NOT DEFINED MSX2_BASIC
 CIRCLE_PART     defl    7
                 include "basic/circle.asm"
-MCL_PART        defl    41
+MCL_PART        defl    16
+                include "basic/mcl.asm"
+MCL_PART        defl    25
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    10
-                include "basic/circle.asm"
-MCL_PART        defl    42
+MCL_PART        defl    14
                 include "basic/mcl.asm"
-MCL_PART        defl    46
+MCL_PART        defl    8
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    4
+                include "basic/circle.asm"
+MCL_PART        defl    24
                 include "basic/mcl.asm"
     ENDIF
                 ds      $0F36 - $

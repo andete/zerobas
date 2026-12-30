@@ -37,7 +37,7 @@ RETURN <line number>
 - **It does not leave an `ON ERROR` handler.** A handler is not entered through `GOSUB`, so `RETURN` there is error 3: use `RESUME`. If the error came inside a subroutine, `RETURN` goes back from that,
   but the program is still in the handler: the next error stops it, and a `RESUME` is still accepted ([measured](../../probes/basic/answers/flowedges.bas)).
 - **`RETURN` at the end of an `ON KEY`/`ON INTERVAL`/... `GOSUB` handler**
-  also switches that trap back on, unless the handler itself did `STOP` or `OFF` on it.
+  also switches that trap back on, also when the handler did `STOP` on it. Only `OFF` in the handler ends it.
 
 ### Errors
 

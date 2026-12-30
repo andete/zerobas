@@ -12,7 +12,7 @@
 ;
 ; This file is the BASIC side, in the EI run loop, RAM only: trap_init (cold-boot /
 ; RUN reset of the table), set_state (the ON / OFF / STOP
-; statements' states), es_trap, ct_find, check_traps (fire the highest-priority
+; statements' states), es_trap, ct_find, check_traps (fire the first
 ; pending trap that is ON) and trap_return_check (the RETURN re-enable).
 ; check_traps is called only when TRAPPEND is non-zero, so the per-statement cost
 ; is one RAM load. The byte is a count, as on the references: the events of traps that are ON. An event, ON and
@@ -102,16 +102,15 @@ ts_none:
                 pop     hl
                 ret
 
-; ct_find: scan ZTRAP for the highest-priority firable entry.
-;   OUT: CF=1 -> HL = &entry state byte, C = index, DE = handler link (all set);
-;        CF=0 -> none firable.  Firable == state==ON && PENDING && handler!=0.
+; ct_find: scan ZTRAP for the first firable entry.
+;   OUT: NZ -> HL = &entry state byte, DE = handler link;
+;        Z -> none firable.  Firable == state==ON && PENDING && handler!=0.
 ;   Clobbers A, B, C, DE, HL.
-; The scan is descending over the reference's TRPTBL order -- KEY 3 -> 2 -> 1 in one
-; frame, as measured (docs/concepts/interrupts-and-traps.md); the other families' relative
-; order is unmeasured.
+; It goes up the table, as on the references: KEY 1 to 10, STOP, SPRITE, STRIG 0 to 4, INTERVAL.
+; Evidence: evidence/traporder_probe.out.
 ct_find:
-                ld      hl,ZTRAP+(ZTRAP_NENT-1)*ZTRAP_ENTSZ
-                ld      bc,ZTRAP_NENT*256+ZTRAP_NENT-1  ; b = count, c = the last index
+                ld      hl,ZTRAP
+                ld      b,ZTRAP_NENT
 ctf_lp:
                 ld      a,(hl)
                 bit     2,a                 ; PENDING (ZTS_PENDING)?
@@ -127,18 +126,16 @@ ctf_lp:
                 dec     hl                  ; HL -> state byte
                 ld      a,d
                 or      e
-                scf
                 ret     nz                  ; handler != 0 -> found
 ctf_next:
-                dec     hl
-                dec     hl
-                dec     hl                  ; the entry before (3 B)
-                dec     c
+                inc     hl
+                inc     hl
+                inc     hl                  ; the next entry (3 B)
                 djnz    ctf_lp
-                or      a                   ; CF = 0, none firable
+                xor     a                   ; Z: none firable
                 ret
 
-; check_traps: fire the highest-priority armed+pending trap, if any.
+; check_traps: fire the first armed+pending trap, if any.
 ;   IN:  HL = the statement pointer about to run (the RETURN resume point).
 ;   OUT: does not return if one fired: a GOSUB frame that names the entry was
 ;        pushed, the entry is SERVICING, and the run loop goes on at the handler's
@@ -150,7 +147,7 @@ check_traps:
                 ret     nz
                 push    hl                  ; [S] = resume stmt ptr
                 call    ct_find
-                jr      nc,ct_none
+                jr      z,ts_none           ; nothing to do: HL is the resume place again
                 ld      (hl),ZTS_SERVICING  ; the event taken, the handler running (03)
                 call    trap_served
                 ld      b,d
@@ -161,10 +158,7 @@ check_traps:
                 jp      c,out_of_memory    ; ERR 7
                 ld      h,b
                 ld      l,c
-                jp      go_line
-ct_none:
-                pop     hl                  ; restore resume ptr (unchanged)
-                ret
+                jp      go_first            ; basic/interp.asm: its first statement runs, and only then may another trap interrupt it
 
 ; trap_return_check: RETURN from a trap's handler: HL = the entry its GOSUB frame names. If the entry is still 03 it is
 ; set back to ON (and counted in TRAPPEND if an event came in during the handler). The handler's own OFF or ON stands; its
