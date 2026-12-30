@@ -43,7 +43,7 @@ def voice_seq(machine, stmt, n, voice):
     psgtrace.trace(machine, stmt, out, n=n, tp=tp, arm=arm, deadline=max(45, n / 6 + 25))
     rows = psgtrace.parse(out)
     seq = [(p, a) for st, dur, p, a in psgtrace.note_segments(rows, voice)]
-    while seq and seq[0] == (0, 0):
+    while seq and seq[0][1] == 0:       # silent before the first note: tone 0, or the start-up beep's where there is a disk ROM
         seq.pop(0)
     return seq[:-1] if seq else seq   # drop the open-ended trailing segment
 
