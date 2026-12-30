@@ -120,6 +120,16 @@ dsm_top:
 dsm_done:
                 xor     a                   ; A = $00 = found
                 ret
+; fcb_all -- DISK_FCB_NAME := every file, eleven `?`. Clobbers A, B, DE; HL kept.
+fcb_all:
+                ld      a,'?'
+                ld      de,DISK_FCB_NAME
+                ld      b,11
+fca_lp:
+                ld      (de),a
+                inc     de
+                djnz    fca_lp
+                ret
 
 
 
@@ -241,6 +251,12 @@ dskio_route:
                 ret     c
                 ld      iy, FDC_STATUS + $4000
                 ret
+; rnd_rec -- HL = the channel's RECORD, its block's +9 (FCH_HDRSZ): where the CF-3300
+; keeps it and where FIELD points a variable's descriptor. IX = the row (dout_blk
+; finds the block through FILTAB). Clobbers nothing else.
+rnd_rec:
+                call    dout_pos            ; HL = block+6
+                jr      hl_3                ; block+9
 ; bdos_seqwrite_body: bdos_seqwrite (tier2-m26-spec.md); disk/fat.asm's bdos_seqwrite is a 3-byte `jp` thunk
 ; to here, so the body stays clear of the canonical $30 WRABS dispatch address $4720. No external code jumps
 ; into bsw_ok/bsw_full/bsw_err/wrbytes_add_recsize's middle.
@@ -303,6 +319,38 @@ bsw_full:                                   ; disk full before any buffering: A 
                 ; +26 / +28 from its first SEQWRITE. The flush then finds FAT_CURCLUS set and FAT_CLUSSEC 0
                 ; (FMAKE's) and writes into it. No free cluster: A = 1 before any buffering.
                 ; Evidence: evidence/bdosfcb_run5.out.
+bsw_mid:
+                call    dout_secread        ; (FAT_CURCLUS, FAT_CLUSSEC) -> FAT_DBUF
+                jr      c, bsw_full
+                jr      bsw_copy
+; din_held -- HL = &block+3, the read-ahead byte. Clobbers A.
+din_held:
+                call    dout_blk
+hl_3:                                       ; HL += 3
+                inc     hl
+                inc     hl
+                inc     hl
+                ret
+; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from
+; TXTTAB up to VARTAB (its $0000 end link included): two WRBLKs, as the CF-3300's. On a full disk the marker's
+; write has stamped a 1-byte file, as the CF-3300's (evidence/AE_diskfullstamp.out). HL kept.
+ms_bins:
+                ei
+                push    hl
+                call    ms_rowp
+                ld      a,$FF               ; the tokenised file's marker
+                push    af
+                ld      de,1
+                call    wr_sp               ; the marker alone, one WRBLK
+                pop     af
+                ld      de,(TXTTAB)
+                ld      hl,(VARTAB)
+                or      a
+                sbc     hl,de
+                call    wr_blk              ; the text, one WRBLK straight from TXTTAB
+                call    bin_cls
+                pop     hl
+                jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks
 bsw_first:
                 ld      hl, 0               ; a new file: from cluster 2
                 call    fat_alloc_cluster   ; HL = the cluster, marked end-of-chain
@@ -353,76 +401,21 @@ bsw_hold:                                   ; HL = where the rest of the sector 
 bsw_ok:
                 xor     a                   ; A = $00 success
                 ret
-bsw_mid:
-                call    dout_secread        ; (FAT_CURCLUS, FAT_CLUSSEC) -> FAT_DBUF
-                jr      c, bsw_full
-                jr      bsw_copy
-
-
-
-wrrnd_body:
-                call    dev_wr128           ; IX = kernel FCB-copy pointer, its drive (a device: answered there)
-                call    rrnd_position       ; CR / EX: when the disk is full too
-                jp      c, wrrnd_ext        ; past EOF: wrrnd_ext grows the file (WRBLK's machinery)
-                ; SECTOR_BUF holds the record's sector (srd_pos loaded it, or found it there): the caller's
-                ; record goes over its place, and the sector is held, not written. As the CF-3300, which
-                ; issues no FDC command for a WRRND inside the file: the held sector goes out when another
-                ; one is needed (dbuf_chk), or at FCLOSE / DSKRST, like WRSEQ's and WRBLK's.
-                ; Evidence: evidence/WRRND_fdc.out.
-                call    dta_from_dos
-                ld      hl, (RDBLK_BUFPOS)
-                call    dta_rec             ; the caller's record -> its place in SECTOR_BUF
-                call    frs_head            ; DE = the sector (srd_pos found it: Cy = 0)
-                call    dbuf_hold           ; held
-                call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared
-                call    wrrnd_extend        ; the size grows when the record ends past it (a size
-                                            ; that is not a whole number of records)
-wrrnd_ok:                                   ; (RDRND's and WRZER's success too)
-                call    rdrnd_ex            ; CR / EX from RR, +14 := 0, +28..31 the record's cluster
-wrrnd_zero:                                 ; (RDRND's success exit too)
-                jp      fw_hl0              ; A = HL = 0, $F306 := 0, an `xor a`'s flags: rrnd_finish's own result for these
-; wr1_at -- one record of 128 bytes at record HL by wrblk_body, which takes its record from +33..34 and its size from +14..15, 0 for
-; 128: all four are put back. Out: A = WRBLK's answer, Z: 0. IX = the FCB copy.
-wr1_at:
-                ld      c, (ix+14)
-                ld      b, (ix+15)
-                push    bc
-                ex      de, hl
-                call    get_rr
-                push    hl
-                ex      de, hl
-                call    set_rr
-                xor     a
-                ld      (ix+14), a
-                ld      (ix+15), a
-                push    ix
-                pop     de
-                ld      hl, 1
-                call    wrblk_body          ; A = 0 ok / 1 disk full / 2 I/O
-                pop     hl
-                call    set_rr
-                pop     hl
-                call    set_ex
-                or      a
-                ret
-; fcb_left -- what the file of the FCB at IX has from the position WRBLK_REC on: Cy = 1 the position is past its end; else
-; HL = the low word, Z = there is no more than that. Clobbers A, DE.
-fcb_left:
-                ld      de, (WRBLK_REC)
-                ld      l, (ix+16)
-                ld      h, (ix+17)
-                or      a
-                sbc     hl, de
-                ld      a, (WRBLK_REC + 2)
-                ld      e, a
-                ld      a, (ix+18)
-                sbc     a, e
-                ld      d, a
-                ld      a, (ix+19)
-                sbc     a, 0
-                ret     c
-                or      d
-                ret
+; fdc_seek -- seek to track D, wait. Entered only by `call`.
+fdc_seek:
+                ; No seek when the head is already on track D: with verify, each seek's ID read
+                ; lets the wanted sector pass (about a rotation lost per sector): a 32 KB COPY issued
+                ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
+                ; register costs one failed attempt, which restores and seeks again (fdc_again).
+                ; CLEAN-ROOM: WD2793 datasheet; own code.
+                ; Evidence: evidence/AE_copyslow_fdc32.out.
+                ld      a, (FDC_TRACK)
+                cp      d
+                ret     z               ; on track: nothing to do
+                ld      a, d            ; track number via the Data register
+                ld      (FDC_DATA), a
+                ld      a, CMD_SEEK
+                jp      fdc_cmd         ; fdc_restore's store
 ; --- conin_line_body - the $50E0 CONIN line routine (disk/docs/bdos/BUFIN.md) ---
 ; BDOS $0A's line read, with the template keys, as the CF-3300 does it (evidence/AE_buftmpl.out, AE_buftmpl_watch.out):
 ; the template is the buffer as it arrives ([DE+1] the count, [DE+2..] the characters; a count above the length [DE+0]
@@ -467,3 +460,6 @@ ed_top:                                     ; (ESC / ^U / HOME start over here)
 ed_key:
                 call    ed_one
                 jr      ed_key
+
+
+

@@ -158,6 +158,19 @@ phd_far:
                 pop     af
                 call    inval_wr            ; a write: the FAT image may not be the disk's any more
                 jp      fio_regs
+; bv_wr -- bld_vram's pass for BSAVE ,S: HL bytes of VRAM into the buffer at DE, then to the file.
+bv_wr:
+                ld      b,h
+                ld      c,l
+                pop     hl                  ; the VRAM address
+                push    hl
+                push    bc
+                call    $0059               ; LDIRMV: BC bytes VRAM HL -> DE
+                pop     hl
+                push    hl
+                ld      de,(SAVEND)
+                call    bsv_blk             ; raises on a failed write
+                jp      bv_adv
     ENDIF
     IF FAR_PART = 2
     ENDIF
@@ -187,51 +200,12 @@ BOOT_STKTOP     equ     $F0A0               ; STKTOP during the ROM scan, before
     IF FAR_PART = 12
     ENDIF
     IF FAR_PART = 13
-abd_bad:
-                pop     af
-                pop     af                  ; the return address
-                ld      a, 12
-abs_err:
-                pop     bc
-                pop     de                  ; the sector, handed back
-                ld      b, a                ; preserve dskio's error code
-                call     clr_f306   ; dispatcher-flag rule
-                ld      a, b                ; restore error code
-                jp      dc_fail             ; Cy; BASIC's error for it pending (bde_ret raises it)
-; bb_term -- TERM, function 0, through $F37D. A BASIC program ends silently, the rest of the calling line
-; included, and its CLEAR is kept (measured on the CF-3300): BASIC's own READYR does that, on any BASIC. Under
-; MSX-DOS (DISKVE's high byte set) nothing: A = 0.
-; CLEAN-ROOM: the published BDOS function list and black-box readings of the screen.
-; Evidence: evidence/AE_f37dterm1.out.
-bb_term:
-                ld      a, (DISKVE + 1)
-                or      a
-                jp      z, cc_basic
-                xor     a
-                ret                         ; MSX-DOS: nothing
-; fmd_ent -- DE = the entry of format A, 0 to 7, C = A. A clobbered.
-fmd_ent:
-                ld      c, a
-                add     a, a
-                add     a, a
-                add     a, c                ; A = 5 * index
-                add     a, low fmd_tab
-                ld      e, a
-                ld      d, high fmd_tab
-                ret
     ENDIF
     IF FAR_PART = 14
     ENDIF
     IF FAR_PART = 15
     ENDIF
     IF FAR_PART = 16
-; fmk_full -- fmk_dir found no slot: Cy = 1, and 67 (Too many files) pending unless reading the directory failed.
-fmk_full:
-                call    din_err
-                ret     nz
-                ld      a,67
-                ld      (DISKOP_ERR),a
-                ret
     ENDIF
     IF FAR_PART = 17
 fch_end:

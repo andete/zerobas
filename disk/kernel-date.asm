@@ -15,63 +15,6 @@
 
 ; --- random record multiply for hk_dget (own code) ---
 
-; k402d_body -- the $402D entry MSXDOS.SYS calls: this disk ROM's slot, also as the second one: a DOS 2 kernel's
-; prompt ($F24F) asks for it and comes back to page 1 by it. Out: A = the slot ID, page 1's, with
-; the flags of `or a`, B = 0, DE kept. In an expanded slot C = $80 + its primary slot and HL = that slot's SLTTBL cell ($FCC5 + it),
-; else C = the slot and HL = its EXPTBL cell ($FCC1 + it). The originals' answers, measured as a black box (HL is never called).
-; Evidence: evidence/K402D_run.out, evidence/diskentry_probe.py.
-k402d_body:
-                in      a, ($A8)
-                rrca
-                rrca
-                and     3
-                ld      c, a                ; page 1's primary slot
-                ld      b, 0
-                ld      hl, EXPTBL
-                add     hl, bc
-                ld      a, (hl)
-                and     $80
-                jr      z, k4d_p
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl                  ; SLTTBL
-                ld      a, (hl)
-                and     $0C
-                or      $80
-                set     7, c
-k4d_p:
-                or      c
-                ret
-; dout_secread -- FAT_DBUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC). Cy = I/O error. The address
-; arithmetic is clus_sec, shared with the random record engine's chain walk (frnd_locate).
-dout_secread:
-                call    fwr_sec             ; DE = the sector
-                jp      rs_dbuf
-; far_choice -- FORMAT's menu for drive A, CHOICE ($4019) of the disk ROM it belongs to, on a new line. Out: Cy = 1 printed;
-; Cy = 0, A = '2': that ROM has one format and no text (HL = 0; the '2' is what the NMS 1200's dialogue passes then).
-; Evidence: evidence/fardrive_ref.out.
-far_choice:
-                ld      hl, (DSK_CURDRV)
-                push    hl                  ; not selected yet: the prompt for the other diskette comes after the questions
-                ld      (DSK_CURDRV), a
-                call    dsb_nl
-                ld      ix, $4019
-                call    far_call
-                ld      a, h
-                or      l
-                jr      z, fch_out
-                ld      a, (DSK_CURDRV)
-                call    far_unit            ; IYh = the slot
-fch_lp:
-                ld      a, iyh
-                call    RDSLT
-                or      a
-                jr      z, fch_end
-                ld      e, a
-                call    conout_emit_e
-                inc     hl
-                jr      fch_lp
 FAR_PART        defl    17
                 include "far.asm"
 jp_iy:
@@ -139,13 +82,11 @@ f365_iord_tmpl:
                 ret
 f365_iord_end:
                 ret
-; fcb_16 -- HL := the address of the FCB's +16, its size. BC = 16; flags: only Cy = 0.
-fcb_16:
-                push    ix
-                pop     hl
-                ld      bc, 16
-                add     hl, bc
-                ret
+; bin_cls -- file 0 closed by BASIC's own routine: H.GETP, H.NTFL.
+bin_cls:
+                xor     a
+                ld      ix,$6B24
+                jp      hkd_calbas
 ; --- MSX-DOS-1 kernel _SDATE entry: $5552 ---
 ; Measured (oracle) on our own ROM: the first page-1 PC during SDATE is $5552. The entry must hold the jump: zero padding
 ; would NOP-slide into the pinned `jp gtime_body`
@@ -186,12 +127,6 @@ clk_put:
                 ld      a, d
                 call    clk_wr2
                 jp      clk_run
-; fmt_err: the motor off, A / F kept (FORMAT's error exit).
-fmt_err:
-                push    af
-                call    mtoff
-                pop     af
-                ret
 ; timi_keep -- DRVINT := the slot and the address H.TIMI calls; three zeroes when it holds no `rst $30`, as the
 ; references (evidence/twodrives_ref.out). Zeroes too for a jump, which stops the references. timi_to: the same to DE. Out: interrupts off.
 timi_keep:
@@ -208,6 +143,12 @@ timi_to:
 tk_copy:
                 ldir
                 ret
+; dhl_2 -- DE:HL := 2 x DE:HL, Cy the bit out.
+dhl_2:
+                add     hl, hl
+                rl      e
+                rl      d
+                ret
 
                 ds      $5597 - $, $00
 ; $5597, MS-BASIC's test of a value's type, which RST $28 gets to: A and the flags by VALTYP, an integer S, a string Z, a single
@@ -223,6 +164,14 @@ tk_copy:
 gty_dbl:
                 or      a
                 ret
+; ho_stack -- the hand-over's stack, BASIC's own from its top (hrunc_tail), and the layout written again: the stack of before may
+; have been where file 0's block and the table are since the last claim, and $7D31 leaves both alone. Clobbers F, BC, DE, HL.
+ho_stack:
+                pop     hl
+                ld      sp, (STKTOP)
+                push    hl
+                ld      hl, (HIMEM)
+                jp      lr_abs
 ; dc_unk -- dskchg_body's reading answer (disk/docs/bios/DSKCHG.md): the DPB at HL
 ; brought up to date (getdpb reads the FAT's first byte; DE = the entry HL + 19, getdpb's ldir),
 ; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
@@ -258,19 +207,6 @@ dc_unk:
                 dec     b                   ; B $FF, changed
                 or      a                   ; Cy = 0 (a media byte is never 0)
                 ret
-; cc_chk -- INNOE ($08) and CONIN ($01) take a Ctrl-C as BUFIN does, on the CF-3300 under MSX-DOS and through
-; $F37D from BASIC alike: `^C` and the warm boot, or BASIC's prompt without an echo (cc_break's two arms below).
-; Any other key goes back to the caller. DIRIN ($07) returns a Ctrl-C as a key.
-; Evidence: evidence/AE_dosctlc_fns.out, evidence/AE_basctlc_fns.out.
-cc_chk:
-                call    con_sw
-                jp      z, innoe_body       ; Ctrl-P / Ctrl-N: the echo switched, the next key
-                                            ; (disk/kernel-console.asm)
-; cc_chk's end (disk/runtime.asm): a Ctrl-C breaks, any other key goes back.
-cc_brk:
-                cp      $03
-                ret     nz
-                jp      cc_break
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
                                         ; BDOS $2C GTIME entry
@@ -405,14 +341,6 @@ hkc_done2:
                 jp      nz,hkc_fail
                 pop     af                  ; 0: nothing matched -> 53; 1: copied
                 jr      hkc_dta
-; a0_ix -- IX = FCB #0 (dout_slot0), channel #0's FCB (ASCII LOAD / MERGE / SAVE ,A).
-; Clobbers A, DE, HL.
-a0_ix:
-                call    dout_slot0
-hl_ix:                                      ; IX := HL
-                push    hl
-                pop     ix
-                ret
 ; --- hkc_body: COPY through the kernel, as the CF-3300's Disk BASIC ---------
 ; Entered by hk_copy's absolute `call` (disk/docs/hooks/H.COPY.md).
 ;
@@ -532,6 +460,16 @@ hkc_last:
                 jp      hkc_lp
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
                 jr      hkc_out
+; toupper_cmp -- flags of upper(A) against upper((HL)). Names keep the typed case, and
+; `COPY "a.txt" TO "A.TXT"` is a self-copy: compared byte-wise it would delete the source and copy
+; from its freed chain.
+toupper_cmp:
+                call    toupper
+                ld      c,a
+                ld      a,(hl)
+                call    toupper
+                cp      c
+                ret
 ; dout_blk -- HL = &block+0, the channel block's MODE byte (2 OUTPUT, 4 RANDOM). IX = the row.
 ; The block is the word at FILTAB + 2*n, n the row's own channel (not PTRFIL's: FIELD / GET / PUT
 ; / the open check address other channels' rows). Clobbers A only: DE is saved because callers
@@ -557,22 +495,6 @@ dbk_ch:
 dbk_have:
                 call    ft_blk
                 pop     de
-                ret
-; wrblk_size_max -- the FCB's size := max(it, WRBLK_MULACC): a 32-bit unsigned compare (MSB byte first).
-; wrblk_size_set -- the FCB's size := WRBLK_MULACC; HL = past WRBLK_MULACC. Both clobber BC, DE, HL.
-wrblk_size_max:
-                call    mulacc_cmp
-                ret     c                   ; below the FCB's size: that stands
-wrblk_size_set:
-                ld      de, WRBLK_MULACC
-; fcb16_de -- the FCB's +16..19 := the 4 bytes at DE. Clobbers BC, DE, HL.
-fcb16_de:
-                call    fcb_16
-                ex      de, hl              ; DE = the FCB's size, +16
-; copy4 -- (DE) := the 4 bytes at HL. Clobbers BC; HL / DE end past the copy.
-copy4:
-                ld      bc, 4
-                ldir
                 ret
 ; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: evidence/killopen_probe.py) ---
 ; Walks BASIC's file blocks 1..MAXFIL (FILTAB); for each open one on a disk device (+0 the mode, +4 the

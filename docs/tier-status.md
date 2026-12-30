@@ -108,7 +108,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $4029 | `(jp mtoff_all)` | no BDOS function named | disk/init.asm `k_4025` |
 | $402D | `(jp k402d_body)` | no BDOS function named | disk/init.asm `k_4025` |
 | $41EF | `k_41EF` | BDOS $0C CPMVER: exercised | disk/pageenv.asm `k_41EF` |
-| $41FD | `(ret )` | no BDOS function named | disk/pageenv.asm `clk_rd1` |
+| $41FD | `(ret )` | no BDOS function named | disk/pageenv.asm `dig_x` |
 | $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm `k_436C` |
 | $4392 | `k_4392` | BDOS $17 FREN: exercised | disk/driver.asm `k_4392` |
 | $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `udb_sng` |
@@ -126,7 +126,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm `k_47BE` |
 | $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm `k_47D1` |
 | $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `msc_held` |
-| $4EDE | `(ret )` | no BDOS function named | disk/kernel.asm `bde_ret` |
+| $4EDE | `(ret )` | no BDOS function named | disk/kernel.asm `fnc_eoc` |
 | $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm `sfirst` |
 | $5006 | `snext` | BDOS $12 SNEXT (by its label): exercised | disk/kernel.asm `snext` |
 | $501E | `k_501E` | BDOS $23 FSIZE: exercised | disk/kernel.asm `k_501E` |
@@ -151,16 +151,16 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5474 | `k_5474` | BDOS $04 AUXOUT: exercised | disk/kernel-console.asm `k_5474` |
 | $553C | `gdate_handler` | BDOS $2A GDATE (by its label): exercised | disk/kernel-date.asm `gdate_handler` |
 | $5552 | `k_5552` | BDOS $2B SDATE: exercised | disk/kernel-date.asm `k_5552` |
-| $5597 | `(ld a,(FACTYP))` | no BDOS function named | disk/kernel-date.asm `tk_copy` |
+| $5597 | `(ld a,(FACTYP))` | no BDOS function named | disk/kernel-date.asm `dhl_2` |
 | $55DB | `k_55DB` | BDOS $2C GTIME: exercised | disk/kernel-date.asm `k_55DB` |
 | $55E6 | `k_55E6` | BDOS $2C GTIME: exercised | disk/kernel-date.asm `k_55E6` |
 | $55FF | `k_55FF` | BDOS $2E VERIFY: exercised | disk/kernel-date.asm `k_55FF` |
 | $5C11 | `k_5C11` | no BDOS function named | disk/kernel-chanrand.asm `k_5C11` |
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
-| $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `dp_err` |
-| $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `inval_wr` |
-| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `wzp_c28` |
-| $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `rnp_flt` |
+| $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `dsk_con` |
+| $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `abs_err` |
+| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `bios_in` |
+| $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `blk_pub` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
 | $7FD1 | `(IF ($ < FDC_WIN_HI))` | no BDOS function named | disk/runtime.asm `dph_sel` |

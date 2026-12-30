@@ -78,6 +78,15 @@ bsv_rng:
                 ld      (FLBMEM),a
                 call    bsv_blk             ; the RAM, one WRBLK straight from the start (the CF-3300's last)
                 jp      bin_end
+; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
+bsv_arg:
+                call    skip_sp
+                cp      ','
+                ret     nz
+                inc     hl
+                call    skip_sp
+                cp      a
+                ret
 ; BLOAD's arguments; the rest is in disk/kernel-hooks.asm.
 bld_go:
                 ld      de,0                ; the offset, unless given
@@ -148,24 +157,6 @@ bld_ofs:
                 jp      nz,bld_vram
                 call    rd_blkc
                 jp      bin_end
-; --- getdpb: the Drive Parameter Block of the disk in the drive ---
-; For this ROM itself: INIT, and DSKCHG's reading answer. The mount (fat_mount) reads the FAT's media byte and fills the
-; mounted drive's DPB for it (dpb_mnt); the caller gets a copy. The published entry is gdp_ext, below.
-; Fields: MSX2 Technical Handbook, 3, figure 3.11, checked against a black-box GETDPB of the CF-3300 for a 720 KB disk
-; (disk/PROVENANCE.md, DPB).
-;   in:  HL = the DPB (its drive byte stays)
-;   out: Cy = 0, DE = HL + 19; Cy = 1: the FAT could not be read, or holds no media byte
-getdpb:
-                inc     hl                  ; HL -> DPB +1 (media ID), = caller HL + 1
-                push    hl                  ; keep DPB+1 pointer across fat_mount
-                call    fat_mount           ; fills the mounted drive's DPB (dpb_mnt)
-                call    nc, dpb_ptr         ; HL = the mounted drive's DPB, Cy = 0
-                pop     de                  ; DE = the caller's DPB +1
-                ret     c                   ; the FAT could not be read
-                inc     hl                  ; +1 .. +18: media through the first root sector
-                ld      bc, 18
-                ldir
-                ret                         ; Cy = 0
 ; sfirst_body: BDOS SFIRST ($11): find the first matching root-dir entry.
 ;   in:  DE -> search FCB (name pattern at DE+1) ; out: A=$00 found / $FF none
 ; SFIRST is "from the start, then SNEXT". The index is reset before the mount, so a SFIRST whose mount fails
@@ -199,6 +190,15 @@ dirscan_match:
                 jr      nz, dirscan_match
                 call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
                 jr      dsm_found           ; sf_dev's made-up device entry does not pass here
+; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
+ms_close:
+                ld      hl,(PTRFIL)
+                xor     a
+                ld      (hl),a
+                ld      h,a
+                ld      l,a
+                ld      (PTRFIL),hl
+                ret
 dsm_end:
                 call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
                                             ; $00, evidence/MSTATE_cf.out)

@@ -29,7 +29,7 @@ None measured.
 
 ## Our implementation
 
-`ms_node` in [disk/kernel-errtext.asm](../../kernel-errtext.asm).
+`ms_node` in [disk/fat.asm](../../fat.asm).
 
 ## Evidence
 

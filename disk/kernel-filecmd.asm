@@ -13,7 +13,7 @@ hkn_noas:
                 ld      hl,DISK_FCB_NAME
                 call    hk_srcfind
                 jr      c,hkn_done          ; A = 2 (I/O) or 0 (missing -> 53)
-                jp      hkd_syn             ; no `AS` -> Syntax error
+                jp      hsy_syn             ; no `AS` -> Syntax error
 
 ; --- hk_copy: COPY's body, both halves, in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.COPY.md) ---
 ;
@@ -193,7 +193,7 @@ hfb_end:
 ; bsv_num -- `,` and an address: DE. Syntax error without the `,`.
 bsv_num:
                 call    bsv_arg
-                jp      nz,hkd_syn
+                jp      nz,hsy_syn
 ; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
 ; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
 ; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.

@@ -86,9 +86,11 @@ Only `NAME` finds the new name taken. A read-only file is like any other: BASIC 
 
 ### Starting
 
-**A disk that does not start MSX-DOS asks the date**, on a machine without a clock chip: `Enter date (M-D-Y):`. So does a machine that is switched on with an empty drive.
-The answer takes `-`, `/` or `.` between month, day and an optional year (80–99 is
-19xx, 00–79 is 20xx). RETURN alone keeps the date, and anything else is `Invalid date` and the question again.
+**A disk that does not start MSX-DOS asks the date**, on a machine without a clock chip: `Enter date (D-M-Y):`. So does a machine that is switched on with an empty drive.
+The order follows the machine: day, month, year on a European one, year, month, day (年-月-日) on a Japanese one, and on a few, such as the VG-8020, month, day, year.
+Between the numbers stands `-`, `/` or `.`. With the year last it may be left out; 80–99 is 19xx, 00–79 is 20xx.
+RETURN alone keeps the date, and anything else is `Invalid date` and the question again
+([what 98 typed dates give](../../evidence/dateorder_probe.out)).
 
 **A disk with an `AUTOEXEC.BAS`** starts that program, without the question. The disk can be a data disk; a disk with MSX-DOS on it starts MSX-DOS instead.
 
@@ -167,7 +169,6 @@ The disk ROM takes its work area from the top of BASIC's memory: 23430 bytes are
 - **A disk taken out while a program writes**: `PRINT #` waits on the CF-3300, without a message. Here it is `Disk offline` (70), as for the other statements.
   And when an error handler ends with `END` after a failed `PUT`, the CF-3300 fails again on closing the file, over and over. Here the file is closed.
 - **Formatting**: two of the questions have other words, and the boot code on the disk is zerobas's own. The rest of the disk is the same byte for byte.
-- **The date question** is always month, day, year. A Japanese CF-3300 asks for the year first.
 
 The disk ROM's pages have [the differences for machine code](../../disk/docs/overview/differences.md).
 

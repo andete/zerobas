@@ -30,7 +30,7 @@ The statement is read to its end before the drive is looked for, and before anyt
 
 ## Our implementation
 
-`hk_dsko` in [disk/kernel-console.asm](../../kernel-console.asm). The CF-3300 claims the hook at $FDEF.
+`hk_dsko` in [disk/kernel-append.asm](../../kernel-append.asm). The CF-3300 claims the hook at $FDEF.
 
 ## Evidence
 

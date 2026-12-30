@@ -198,8 +198,7 @@ class Z80:
             if op == 0x76:
                 self.halted = True; return
             dst, src = (op >> 3) & 7, op & 7
-            # with an index prefix only the (HL) slot uses (idx+d); a reg/reg
-            # move keeps plain registers
+            # with an index prefix and an (idx+d) slot, the other register is a plain one
             self.set_r(dst, self.get_r(src, idx, disp), idx, disp)
             return
         # 0x80-0xBF: ALU A,r'
@@ -500,4 +499,10 @@ class Z80:
                   (op & 0xC7) in (0x04, 0x05, 0x06) and ((op >> 3) & 7) == 6
         if needs_d:
             disp = self._sb()
+        elif 0x40 <= op <= 0xBF or op & 0xC7 in (0x04, 0x05, 0x06):
+            hl, self.hl = self.hl, getattr(self, reg)      # no memory operand: H and L are the index register's halves
+            self._main(op)
+            setattr(self, reg, self.hl)
+            self.hl = hl
+            return
         self._main(op, idx=reg, disp=disp)

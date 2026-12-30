@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **182** in the MSX standard work area at or above `$F380`.
-* **disk** — 68 declared addresses in this project's own workspace `$E000..$F37F` (63 with a machine-readable width), plus **95** in the MSX standard work area at or above `$F380`.
+* **disk** — 67 declared addresses in this project's own workspace `$E000..$F37F` (62 with a machine-readable width), plus **95** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -47,8 +47,7 @@ second one is the question a per-component map cannot answer.
 | `$EB97` | 127 B | `disk` | `BD_LINE` | dnb_line's line, CR LF after it (127 bytes) | `basic` FAT_MBUF/FWBUF |
 | `$ED89` | 4 B | `disk` | `WRBLK_MULACC` | 32-bit product accumulator (LE) | `basic` FAT_MBUF/FWBUF |
 | `$ED95` | 512 B | `basic` | `FAT_DBUF/FSECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
-| `$ED95` | 512 B | `disk` | `BD_DAY/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
-| `$ED96` | 1 B | `disk` | `BD_MON` | the month (1 B) -- MUST follow BD_DAY: | `basic` FAT_DBUF/FSECTOR_BUF |
+| `$ED95` | 512 B | `disk` | `FAT_DBUF/FSECTOR_BUF/SECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
 | `$EF9B` | 2 B | `disk` | `DK_FCB_DRV` | the drive of the call that runs: 0 the default, 1 A:, 2 B: (1 B) |  |
 | `$F01B` | 37 B | `disk` | `SLOT6_CTRL` | CTRL boot: disk file #6's FCB, $F01B..$F03F |  |
 | `$F0A0` | 121 B | `disk` | `BOOT_STKTOP/XFER` | $F0A0..$F118, the transfer block's copy (xb_inst), per call: in the per-call transfer area |  |

@@ -13,58 +13,6 @@
 ; Clean-room: $53A7 is a de-facto page-1 kernel-ABI address (class of $4010/$5454), known from
 ; call-target and register observation only; the body is conout_body (tier2-m8-spec.md).
 
-; --- hk_dski / hk_dsko: DSKI$ / DSKO$ on MS-BASIC's hooks (H.DSKI / H.DSKO), one handler set for both BASICs ---
-; Clean-room: the hook cells, CHRGTR / FRMEVL / NEWSTT / ERROR and DSKBUF_PTR are the MSX2 TH's published
-; interface; the references are black-box oracles (registers, RAM >= $8000 and screens only).
-; Contracts and errors: disk/docs/hooks/H.DSKI.md, H.DSKO.md. DSKO$'s arguments are read through FRMEVL,
-; never by hand; DSKI$'s value "" is a length-0 descriptor in DAC itself (DAC+2 -> DAC, VALTYP 3). The
-; sector moves with this ROM's own DSKIO; a disk that cannot be read raises the mapped code (DISKOP_ERR).
-hk_dski:
-                call    hkd_chr             ; HL -> `(`
-                cp      '('
-                jp      nz, hkd_syn
-                call    hkd_chr             ; HL -> the drive
-                call    hkd_ds              ; DE = the sector, C = the drive; HL at the byte after it
-                cp      ')'
-                jp      nz, hkd_syn
-                call    hkd_chr             ; past `)`
-                push    hl
-                call    dtag_clr            ; the buffer is FAT_MBUF (FWBUF), the reference's own geometry
-                or      a                   ; a read
-                call    dsk_phyd
-                ld      hl, FAC + 4         ; "": a length-0 descriptor in DAC itself
-                ld      (FAC + 2), hl
-                ld      (hl), 0
-                ld      a, 3
-                ld      (FACTYP), a         ; VALTYP 3
-                pop     hl                  ; the text past `)`
-; stmt_ret: a STATEMENT hook's end: HL = the text past the statement, SP = the handler's entry SP. It goes back to
-; whoever called the statement: BASIC's loop, or a program's own machine code.
-; Evidence: evidence/stmtcall_probe.out.
-stmt_ret:
-                ex      de, hl
-                ei
-; hk_fn_exit: a FUNCTION hook's exit under any BASIC. The result is in DAC typed by VALTYP; SP = the
-; handler's entry SP. It returns through the CALLF, which puts the caller's slots back, the subslot register included: a program
-; that has set it with POKE -1 finds its value again, as on the references. BASIC's own `call` word (MS-BASIC's), under the
-; CALLF's frame, becomes the address of a RET: the end of WRPRIM ($F385, 7 bytes, page-3 RAM on every BIOS), so what comes
-; after it on the stack is next: BASIC's evaluator.
-; Evidence: disk/docs/overview/basic-hooks.md, evidence/AE_xcallf.out, evidence/subslot_ref.out.
-hk_fn_exit:                                 ; in: DE = the HL BASIC gets back (DSKI$: the text past `)`)
-                ld      l, 2
-                call    cf_at               ; BASIC's word
-                ld      (hl), low ($F385 + 6)
-                inc     hl
-                ld      (hl), high ($F385 + 6)
-                ex      de, hl
-                ret
-hk_dsko:
-                call    hkd_dse             ; DE = the sector, C = the drive, HL at the statement's end
-                push    hl
-                scf                         ; a write
-                call    dsk_phyd
-                pop     hl
-                jr      stmt_ret
 
 ; ms_fiel -- H.FIELD. Contract and errors: disk/docs/hooks/H.FIELD.md. HL and A go to BASIC's GETBYT as they
 ; came (a numeric constant already read is BASIC's to resume). Each v$ points into the record at block+9 on.
@@ -131,7 +79,7 @@ mfl_item:
                 pop     hl
                 jr      mfl_item
 mfl_syn:
-                jp      hkd_syn             ; Syntax error
+                jp      hsy_syn             ; Syntax error
 ms_strfrm:
                 call    hkd_frm             ; FRMEVL
 ms_strchk:
@@ -212,42 +160,16 @@ mls_tm:
                 ld      a,13                ; Type mismatch
 hdg_raise:
                 jp      hk_err_exit         ; A = the code; never returns
-; skip_as -- blanks, then `AS` in either case, blanks inside it too: Z and HL past it; NZ: not there. Clobbers C.
-skip_as:
-                ld      c,'A'
-                call    ska_ch
-                ret     nz
-                ld      c,'S'
-ska_ch:
-                call    skip_sp
-                and     $DF
-                cp      c
-                ret     nz
-                inc     hl
-                ret
-; same_drv -- Z: the drive codes A and C name the same drive (0, the default, is A: under Disk BASIC). Clobbers A, B.
-same_drv:
-                cp      1
-                adc     a, 0
-                ld      b, a
-                ld      a, c
-                cp      1
-                adc     a, 0
-                cp      b
-                ret
-
-; --- MSX-DOS-1 kernel console entries: $543C/$5445/$544E ---------------
-; The relocated kernel calls these page-1 entries for BDOS CONST ($0B) / CONIN ($01) / INNOE ($08)
-; (tier2-m22-cpmver-spec.md §4.5). Bodies: const_body / conin_body / innoe_body, over the same
-; CHSNS/CHGET inter-slot primitives as conin_line_body / conout_body.
-; Clean-room: published CONST/CONIN/INNOE contracts (map.grauw.nl) + our own pg0_mainrom_in/out
-; inter-slot path; no stock routine internals decoded.
-FAR_PART        defl    2
-                include "far.asm"
-FAR_PART        defl    16
-                include "far.asm"
-FAR_PART        defl    12
-                include "far.asm"
+rdrnd_ex:
+                call    rr_rec
+                ; +28..31 = the record's cluster and its index in the chain (record 199 of a
+                ; 200-record file -> $198 / $18 on the CF-3300): rrnd_position left FAT_CURCLUS on the
+                ; record's cluster; the index comes from the record's sector in the file (RR >> 2: four
+                ; 128-byte records a sector), through wrblk_fcb_keep's cluster-cache tail.
+                call    hl_shr1
+                call    hl_shr1
+                ld      (WRBLK_CURSEC), hl
+                jp      wfk_cache
 ; drv_ff -- fcb_drv's check: no such drive is answered here, for the body's caller, as a file that is not there.
 drv_ff:
                 call    drv_chk
@@ -255,14 +177,6 @@ drv_ff:
                 pop     hl
                 pop     hl                  ; the body's own return
                 jp      fren_miss
-boot_back:
-                ld      hl, 0
-                ld      (BASENT_REQ), hl
-; page0_ram_out -- the BIOS back in page 0. Where the RAM has a primary slot of its own, page 0's subslot there stays the RAM's, as on
-; the references after a disk's boot code: a program that puts that slot in page 0 by itself finds the RAM. Clobbers A..L.
-; Evidence: evidence/subslot_ref.out.
-page0_ram_out:
-                jp      br_mainin_tmpl
 ; mpd_scan -- a name without a drive prefix: no `:` in it is a disk name on the default drive. HL = the
 ; name, E = its length; HL, DE and BC kept.
 mpd_scan:
@@ -315,6 +229,19 @@ mdv_out:
                 pop     de
                 pop     hl
                 ret
+
+; --- MSX-DOS-1 kernel console entries: $543C/$5445/$544E ---------------
+; The relocated kernel calls these page-1 entries for BDOS CONST ($0B) / CONIN ($01) / INNOE ($08)
+; (tier2-m22-cpmver-spec.md §4.5). Bodies: const_body / conin_body / innoe_body, over the same
+; CHSNS/CHGET inter-slot primitives as conin_line_body / conout_body.
+; Clean-room: published CONST/CONIN/INNOE contracts (map.grauw.nl) + our own pg0_mainrom_in/out
+; inter-slot path; no stock routine internals decoded.
+FAR_PART        defl    2
+                include "far.asm"
+FAR_PART        defl    16
+                include "far.asm"
+FAR_PART        defl    12
+                include "far.asm"
                 ds      $535D - $, $00  ; entry at $535D
 k_535D:
 ; ctl_echo -- $535D: MSX-DOS's break handler echoes its `^C` here (A = 03): the control character A printed as caret
@@ -328,30 +255,29 @@ ctl_echo:
                 ld      a, e
                 pop     de
                 ret
-; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
-hl_plus_dbuf:
-                ld      de,FAT_DBUF
-                add     hl,de
+; drv_chk -- the drive in the FCB at DE: Cy = there is no such drive. B: is there on a machine with one drive too. Clobbers A.
+drv_chk:
+                ld      a, (de)
+                and     $7F
+                ret     z                   ; the current one
+                dec     a
+                cp      2
+                ccf
+                ret     nc
+                push    hl
+drv_cnt:
+                ld      hl, DRVCNT
+                cp      (hl)
+                ccf
+                pop     hl
                 ret
-; dhl_2 -- DE:HL := 2 x DE:HL, Cy the bit out.
-dhl_2:
-                add     hl, hl
-                rl      e
-                rl      d
-                ret
-; fmt_rle -- C runs (count, byte; a count of 0 is 256) from HL to DE.
-fmt_rle:
-                ld      b, (hl)
-                inc     hl
-                ld      a, (hl)
-                inc     hl
-fr_put:
-                ld      (de), a
-                inc     de
-                djnz    fr_put
-                dec     c
-                jr      nz, fmt_rle
-                ret
+; kr_avail -- k47b2_run's (disk/kernel.asm) first two limits: B := min(B, what the file has left, 512 - RDBLK_BUFPOS).
+kr_avail:
+                call    fcb_left
+                call    z, kr_clip          ; under 64 KB left: n <= it
+                ld      hl, 512
+                ld      de, (RDBLK_BUFPOS)
+                jp      kr_clip_sub
 ; conout_tab ($09): emit spaces to the next 8-column stop (at least one). conout_emit_e does
 ; col++ per space and returns A = the new column, so the loop re-tests A & 7. The stop is the
 ; LOGICAL column ($F237), not the screen cursor (§5.3). Exits A=$00 as stock does (§8.1).
@@ -367,24 +293,20 @@ conout_tab_loop:
                 pop     af                  ; restore caller AF/flags (pushed at conout_body entry)
                 ld      a, 0                ; exit A := $00 (stock's post-TAB value, §8.1)
                 ret
-; dpb_ptr -- HL = the selected drive's DPB, by DPBLIST: A: $F195, B: 21 bytes above, a later disk ROM's where that one put
-; them. The drive is DSK_CURDRV, set by dsel_bdos from the operation's drive; not DK_FCB_DRV, whose numbering is 0 =
-; default / 1 A: / 2 B:. Out: A = the drive. Trashes F, DE.
-dpb_ptr:
-                ld      a, (DSK_CURDRV)
-                ld      e, a
-                ld      d, 0
-                ld      hl, DPBLIST
-                add     hl, de
-; dpb_at -- HL := the word at HL + DE; DE := that address + 1. hl_word: the word at HL.
-dpb_at:
-                add     hl, de
-hl_word:
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                ex      de, hl
+; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
+; WRBLK's, RDBLK's and a device WRBLK's.
+fcb_rs:
+                ld      e, (ix+14)
+                ld      d, (ix+15)
+                ld      a, d
+                or      e
+                ret     nz
+                ld      e, RECSIZE
                 ret
+; hr_rdmain: reached only by its two `call`s in hk_rdmain's caller.
+hr_rdmain:
+                ld      a, (EXPTBL)         ; the main ROM's slot (MSX2 TH: EXPTBL's first byte)
+                jp      RDSLT
 ; --- MSX-DOS-1 kernel CONOUT entry: $5454 ($4000 + $1454; a3 §8.38) ---------
 ; The relocated kernel calls $5454 to emit its sign-on banner one character at a time. It is the disk
 ; ROM's CONOUT: output the char in A via the BIOS CHPUT path ($00A2, through a genuine inter-slot call),
@@ -397,19 +319,6 @@ hl_word:
 
 FAR_PART        defl    3
                 include "far.asm"
-; ms_cvs -- H.CVS: ms_cv with C = 4 (disk/kernel-rdblk.asm).
-ms_cvs:
-                ld      c,4
-                jp      ms_cv
-; dta_init -- INIT: the transfer address, DOS_DTAPTR, starts at $0000, as both references' $F23D before any
-; SETDTA. Every transfer takes its running address, BDOS_DTA, from it. DSKRST sets $0080
-; (k_509F, bb_dskrst), as the CF-3300.
-; Evidence: evidence/AE_dskrst_dta.out, evidence/bdosfcb_run1.out.
-dta_init:
-                ld      hl, 0
-dta_set:
-                ld      (DOS_DTAPTR), hl
-                ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                                         ; $53A7: BDOS $02 CONOUT canonical entry
@@ -523,19 +432,18 @@ bm_zero:
                 ds      $543C - $, $00  ; entry at $543C
 k_543C:
                 jp      con_chk         ; $543C: BDOS $0B CONST canonical entry
-; hr_rdmain: reached only by its two `call`s in hk_rdmain's caller.
-hr_rdmain:
-                ld      a, (EXPTBL)         ; the main ROM's slot (MSX2 TH: EXPTBL's first byte)
-                jp      RDSLT
+; dout_pos -- HL = &block+6, the record position. IX = the row. Clobbers A.
+dout_pos:
+                call    din_held
+                jp      hl_3
                 ds      $5445 - $, $00  ; entry at $5445
 k_5445:
                 jp      conin_body      ; $5445: BDOS $01 CONIN canonical entry
-; clk_mode -- the clock chip's mode register := A: its register block, bit 3 = the clock runs. All registers kept
-; but A = A.
-clk_mode:
-                push    af
-                ld      a, 13
-                jp      clk_wr_a
+; dout_secread -- FAT_DBUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC). Cy = I/O error. The address
+; arithmetic is clus_sec, shared with the random record engine's chain walk (frnd_locate).
+dout_secread:
+                call    fwr_sec             ; DE = the sector
+                jp      rs_dbuf
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:
                                         ; $544E: BDOS $08 INNOE canonical entry
@@ -602,6 +510,12 @@ auxout_body:
                 call    con_chk
                 ld      a, e
                 ret
+; fmt_err: the motor off, A / F kept (FORMAT's error exit).
+fmt_err:
+                push    af
+                call    mtoff
+                pop     af
+                ret
 ; cf_frame -- A := the bytes CALLF leaves on the stack under a hook's handler: 3 words, 7 when this ROM's slot is
 ; expanded. Only A and F change.
 cf_frame:
@@ -611,10 +525,21 @@ cf_frame:
                 and     8
                 add     a,6
                 ret
-; dout_pos -- HL = &block+6, the record position. IX = the row. Clobbers A.
-dout_pos:
-                call    din_held
-                jp      hl_3
+; dta_init -- INIT: the transfer address, DOS_DTAPTR, starts at $0000, as both references' $F23D before any
+; SETDTA. Every transfer takes its running address, BDOS_DTA, from it. DSKRST sets $0080
+; (k_509F, bb_dskrst), as the CF-3300.
+; Evidence: evidence/AE_dskrst_dta.out, evidence/bdosfcb_run1.out.
+dta_init:
+                ld      hl, 0
+dta_set:
+                ld      (DOS_DTAPTR), hl
+                ret
+; dw_char -- one byte of a device write (dw_con, disk/kernel.asm): E to the screen when the device of the FCB IX is CON,
+; else to the printer. BC, DE, HL, IX kept by both.
+dw_char:
+                call    dw_dev
+                jp      z, conout_body
+                jr      lstout_body
 ; dpb_mnt: fat_mount's success tail: the drive number at +0, the encoding from +1 (dpb_fill), then
 ; A = 0 / Cy = 0 as fat_mount always returned. Trashes BC, DE, HL.
 dpb_mnt:
@@ -622,24 +547,67 @@ dpb_mnt:
                 ld      (hl), a             ; +0 = the drive (0 / 1)
                 inc     hl
                 jp      dpb_fill
-; fcb_ixn / fcb_drv -- fcb_ix (disk/kernel-errtext.asm) for the calls that take a name: a drive that does not exist gives A = $FF.
-fcb_ixn:
-                push    de
-                pop     ix
-fcb_drv:
-                call    drv_ff
-                jp      fcb_go
-; bb_setrnd -- SETRND from $F37D: the same RR; A = L = $12 there, on all three references
-bb_setrnd:
-                push    de
-                call    setrnd_body
-                pop     ix                  ; the FCB
-                ld      a, (ix+14)
+; dsl_say -- the swap prompt's text (dsel_bdos). CR LF first, at column 1
+; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
+;   in   A = the new drive's letter. Keeps IX.
+dsl_say:
+                push    af
+                ld      hl,dsl_text_1
+                call    fmt_pr
+                pop     af
+                call    fmt_echo            ; the drive letter
+                ld      hl,dsl_text_2
+                jp      fmt_pr              ; ":" CR LF "and strike a key when ready"
+; k402d_body -- the $402D entry MSXDOS.SYS calls: this disk ROM's slot, also as the second one: a DOS 2 kernel's
+; prompt ($F24F) asks for it and comes back to page 1 by it. Out: A = the slot ID, page 1's, with
+; the flags of `or a`, B = 0, DE kept. In an expanded slot C = $80 + its primary slot and HL = that slot's SLTTBL cell ($FCC5 + it),
+; else C = the slot and HL = its EXPTBL cell ($FCC1 + it). The originals' answers, measured as a black box (HL is never called).
+; Evidence: evidence/K402D_run.out, evidence/diskentry_probe.py.
+k402d_body:
+                in      a, ($A8)
                 rrca
+                rrca
+                and     3
+                ld      c, a                ; page 1's primary slot
+                ld      b, 0
+                ld      hl, EXPTBL
+                add     hl, bc
+                ld      a, (hl)
                 and     $80
-                ld      h, a                ; H = RS's low bit, at bit 7 (RS 1: HL = $8012)
-                ; Evidence: evidence/setrnd_run2.out.
-                ld      a, $12              ; A = L = $12
-                ld      l, a
+                jr      z, k4d_p
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl                  ; SLTTBL
+                ld      a, (hl)
+                and     $0C
+                or      $80
+                set     7, c
+k4d_p:
+                or      c
                 ret
+; far_choice -- FORMAT's menu for drive A, CHOICE ($4019) of the disk ROM it belongs to, on a new line. Out: Cy = 1 printed;
+; Cy = 0, A = '2': that ROM has one format and no text (HL = 0; the '2' is what the NMS 1200's dialogue passes then).
+; Evidence: evidence/fardrive_ref.out.
+far_choice:
+                ld      hl, (DSK_CURDRV)
+                push    hl                  ; not selected yet: the prompt for the other diskette comes after the questions
+                ld      (DSK_CURDRV), a
+                call    dsb_nl
+                ld      ix, $4019
+                call    far_call
+                ld      a, h
+                or      l
+                jr      z, fch_out
+                ld      a, (DSK_CURDRV)
+                call    far_unit            ; IYh = the slot
+fch_lp:
+                ld      a, iyh
+                call    RDSLT
+                or      a
+                jr      z, fch_end
+                ld      e, a
+                call    conout_emit_e
+                inc     hl
+                jr      fch_lp
 

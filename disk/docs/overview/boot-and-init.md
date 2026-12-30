@@ -154,6 +154,19 @@ sector again and makes the second call only, on BASIC's stack.
 ## Starting Disk BASIC
 
 When MSX-DOS does not start, the disk ROM asks the date (`Enter date`), unless the machine has a clock chip or the disk has an AUTOEXEC.BAS.
+Bits 4-6 of the BIOS's byte `$002B` choose the order of the three numbers: 0 is the year first, 1 the month first, 2 the day first.
+
+| Order | The question | The date |
+|---|---|---|
+| Month first | `Enter date (M-D-Y):` | The year may be left out: it is this year's |
+| Day first | `Enter date (D-M-Y):` | The same |
+| Year first | `Enter date (年-月-日):` | All three numbers are needed |
+
+- The day and the month have one or two digits. The year has one, two or four: 80-99 is 19xx, 00-79 is 20xx.
+- Between them stands `-`, `/` or `.`, both times the same one. With the year last, any other character after the second number ends the date.
+- What is typed behind the third number does not count.
+- RETURN alone keeps the date. Anything else prints `Invalid date` and asks again.
+
 A turbo R then goes to the R800, unless there was a boot disk. The hand-over to BASIC is described on [H.RUNC](../hooks/H.RUNC.md): `RUN"AUTOEXEC.BAS` in BASIC's input
 buffer, an empty program, its banner line under BASIC's, and a jump to $4173. The last piece of RAM, down to
 HIMEM $DE77, is claimed only now.
@@ -169,10 +182,7 @@ HIMEM $DE77, is claimed only now.
 - As the first of several: [two references with a Sony HBD-F1](https://github.com/andete/zerobas/blob/d89715893f29/evidence/fardrive_calls.out), the calls and the cells; [the VG-8020 with a driver of our own](https://github.com/andete/zerobas/blob/ec705673d0db/evidence/fardrive_ref.out), the screens,
   compared by `make fardrive-acceptance`
 - As a later one under Disk BASIC 1: the VG-8020 with an NMS 1200 and an HBD-F1, compared by `make laterdrive-acceptance`
+- [The date question and 98 typed dates](../../../evidence/dateorder_probe.out) on seven originals, two or three for each order, compared by `make dateorder-acceptance`
 - [The start-up screen on five MSX1 machines](https://github.com/andete/zerobas/blob/fdfdcc4c85cf/scratchpad/AE_dosref_msx1.out) · [the hand-back](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_handback_ref.out)
-
-## Not yet measured
-
-- Whether the order in the date question (`M-D-Y` on all our machines, as on the VG-8020; the year first on a Japanese one) should follow the machine's country.
 
 **See also:** [H.RUNC](../hooks/H.RUNC.md) · [MSX-DOS](msx-dos.md) · [The work area](work-area.md) · [$4030](../fixed/4030.md)

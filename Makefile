@@ -3444,6 +3444,11 @@ sharedslot-acceptance: machines $(ZEROBAS_DOS_DSK)
 ctrltop-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/ctrltop_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK
 
+# --- dateorder-acceptance: the date question at start-up, in the machine's order, and what 98 typed dates give --
+.PHONY: dateorder-acceptance
+dateorder-acceptance: machines
+	python3 -u evidence/dateorder_probe.py --check
+
 # --- clearclose-acceptance: an accepted CLEAR closes every file (D-CLEARCLOSE) --
 # CLEAR 500 / bare CLEAR / CLEAR 200,&HE000 -> the next PRINT# is 59 and the file
 # holds what was written plus its Ctrl-Z; a REJECTED CLEAR (ERR 5 / 7) leaves it

@@ -5,10 +5,8 @@
 disk/kernel-basent.asm basent_body / basent_pending / w50a9_stub).
 
 A boot code that cannot open MSXDOS.SYS jumps to $4022; both disk references
-then ask `Enter date (M-D-Y):` before BASIC starts (the EU VG-8020 + NMS 1200's
-form is followed). The PARSE rows are the measured answers (TODO.md D-BOOTDATE,
-evidence/bootdate_run.out): what each typed line set, or `Invalid date`.
-Rows marked OWN are own choices the references were not asked about.
+then ask for the date before BASIC starts, in the order of the machine's $002B. The parser's rows are the originals'
+answers: evidence/dateorder_probe.out.
 
 The question itself runs with dnb_line (MSX-DOS's line editor) / CHPUT / INITXT trapped (INITXT must NOT be called since 2026-12-04: the
 prompt asks in the host's start-up screen, cleared with CHR$(12)): keys in, the
@@ -35,23 +33,9 @@ ROM = tp("zb_bootdate_ut.rom")
 SYM = tp("zb_bootdate_ut.sym")
 EPOCH = datetime.date(1980, 1, 1)
 BOOT_DAYS = 1461                       # 1984-01-01, the date from boot
-INVALID = None
 
-# typed line -> the date it set on the VG-8020 + NMS 1200, or INVALID
-PARSE_ROWS = [
-    ("1-2-90", (1990, 1, 2)), ("1/2/90", (1990, 1, 2)), ("1.2.90", (1990, 1, 2)),
-    ("1-2-1990", (1990, 1, 2)), ("1-2-80", (1980, 1, 2)), ("1-2-79", (2079, 1, 2)),
-    ("3-4-5", (2005, 3, 4)), ("1-2", (1984, 1, 2)), ("2-29-92", (1992, 2, 29)),
-    ("12-31-99", (1999, 12, 31)),
-    ("13-2-90", INVALID), ("2-29-91", INVALID), ("0-1-90", INVALID),
-    ("1-0-90", INVALID), ("1--90", INVALID), ("XYZ", INVALID), (" 1-2-90", INVALID),
-]
-# OWN: not measured on a reference
-OWN_ROWS = [
-    ("1-2-90X", INVALID), ("1-2-", INVALID), ("1-2X", INVALID), ("1", INVALID),
-    ("1-2-100", INVALID), ("1-2-2100", INVALID), ("1-2-99999", INVALID),
-    ("300-2-90", INVALID), ("01-02-1990", (1990, 1, 2)),
-]
+MACHINES = (0x90, 0xA0, 0x00)          # $002B of a machine with the month, the day and the year first
+ANSWERS = os.path.join(ROOT, "evidence", "dateorder_probe.out")
 
 DOS_SIG = ord("D") | ord("S") << 8
 DOS_TRY = ord("D") | ord("T") << 8
@@ -93,21 +77,20 @@ def run():
         """dnb_line's answer: the count (CR and LF included) before the line, CR LF after it"""
         mach.poke(line_at - 1, bytes([len(text) + 2]) + text.encode("latin1") + b"\r\n")
 
-    # --- the parser: every measured answer, then the own-choice rows ---------
-    for tag, rows in (("", PARSE_ROWS), ("OWN ", OWN_ROWS)):
-        for text, want in rows:
+    # --- the parser: every answer of the originals, for the three orders ----
+    with open(ANSWERS) as f:
+        rows = [x.rstrip("\n").split(" | ") for x in f if x[0] == '"']
+    for n, idbyt in enumerate(MACHINES):
+        m.mem[0x2B] = idbyt
+        for row in rows:
+            text, want = row[0][1:-1], row[1 + n]
             m.poke_w(days_at, BOOT_DAYS)
             put_line(m, text)
-            cpu = m.call("bd_parse", de=0)
-            got = days()
-            if want is INVALID:
-                ok = cpu.a != 0 and got == BOOT_DAYS
-                exp = "Invalid date, the date kept"
-            else:
-                ok = cpu.a == 0 and got == days_of(want)
-                exp = "%04d-%02d-%02d" % want
-            shown = EPOCH + datetime.timedelta(days=got)
-            check(ok, f"{tag}{text!r:12s} -> A={cpu.a:02X} {shown} (want {exp})")
+            cpu = m.call("bd_parse", de=0, a=0, f=0)
+            shown = EPOCH + datetime.timedelta(days=days())
+            got = "asks again" if cpu.f & 1 else f"{shown.year}-{shown.month}-{shown.day}"
+            check(got == want and (not cpu.f & 1 or days() == BOOT_DAYS), f"${idbyt:02X} {text!r:12s} -> {got} (want {want})")
+    m.mem[0x2B] = MACHINES[0]
 
     # --- the question: keys in, the screen bytes and the date out -----------
     def ask(keys, start_mark=MARK_BT, autoexec=False):
@@ -136,6 +119,11 @@ def run():
     # keeps the mode the host's start-up routine left -- INITXT is never called (it forced SCREEN 0 / 37).
     cls = "\x0c"
     prompt = "\r\nEnter date (M-D-Y):"       # CR LF first: the VG-8020's top row stays blank
+    for idbyt, order in zip(MACHINES[1:], ("D-M-Y", "\x01H-\x01A-\x01G")):
+        m.mem[0x2B] = idbyt
+        scr, _, _ = ask("\r")
+        check(scr == cls + prompt.replace("M-D-Y", order), f"$002B = ${idbyt:02X}: screen {scr!r}")
+    m.mem[0x2B] = MACHINES[0]
     scr, nini, left = ask("1-2-90\r")
     check(scr == cls + prompt and nini == 0 and days() == days_of((1990, 1, 2))
           and mark() & 255 == 0 and not left,

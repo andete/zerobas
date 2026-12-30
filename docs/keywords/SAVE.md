@@ -97,7 +97,7 @@ While a long disk write runs, the CF-3300 loses some of the keys you type; zerob
 
 - `ex_save` in [basic/filestmt.asm](../../basic/filestmt.asm): open file 0, `LIST` into it (`list_all` ([basic/list.asm](../../basic/list.asm))), close it.
 - The name: `file_name` in [basic/filename.asm](../../basic/filename.asm), one routine for every file statement and for the disk ROM (`$6A0E`).
-- Without `,A` a disk file is saved as it is in memory: `sav_tokens` ([basic/pubent-ptrget.inc](../../basic/pubent-ptrget.inc)), then the disk ROM through H.BINS (`ms_bins` in [disk/kernel.asm](../../disk/kernel.asm)).
+- Without `,A` a disk file is saved as it is in memory: `sav_tokens` ([basic/pubent-ptrget.inc](../../basic/pubent-ptrget.inc)), then the disk ROM through H.BINS (`ms_bins` in [disk/kernel-dirsearch.asm](../../disk/kernel-dirsearch.asm)).
 - The tape's header, its blocks and its end: `cas_head` in [basic/tapehead.asm](../../basic/tapehead.asm),
   `cas_wbyte` and `cas_ascii_finish` in [basic/tapewbyte.asm](../../basic/tapewbyte.asm).
 

@@ -88,4 +88,3 @@ and [a long line and the layout](../../evidence/handoverline_probe.out).
 ## Not measured
 
 - Disk interfaces other than the two above and the ones built into the machines.
-- Whether the date question should follow the country of the machine.

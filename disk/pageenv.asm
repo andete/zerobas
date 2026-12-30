@@ -17,46 +17,6 @@
 ; With RAM switched into page 0 the page-0 BIOS ROM is gone, so the standard
 ; inter-slot primitives ($000C RDSLT, $0014 WRSLT, $001C CALSLT, $0024 ENASLT,
 ; $0030 CALLF) and the maskable-interrupt vector ($0038) no longer exist.
-; lay_page0_env writes a JP-vector table into those cells pointing at our own
-; handlers. None may live in page 1: MSX-DOS runs programs with RAM there, and
-; $0038 fires asynchronously, including after COMMAND.COM reclaims page 1 as the
-; TPA. So all of them are page-3 RAM code copied from templates by
-; install_dos_env: the slot entries are the bridges described at br1_tmpl below,
-; and $0038 points at the INT_H_HIRAM handler.
-;
-; CLEAN-ROOM: the vector shape is the documented MSX inter-slot layout (MSX2 TH
-; ch.2; the §8.6 black-box trace confirmed live cells $000C/$001C/$0024/$0030/
-; $0038 in the working boot's page 0). The targets are our own RAM-resident code.
-;
-; Each bridge pages the main BIOS into page 0 and enters the BIOS's own RDSLT /
-; WRSLT / CALSLT / ENASLT / CALLF with the caller's registers, so a slot argument
-; is honoured as on a stock machine.
-lay_page0_env:
-                ; Install the maskable-interrupt handler into always-mapped high RAM
-                ; ($DDAE) before pointing $0038 at it, so the first interrupt after the
-                ; COMMAND.COM handoff (page 1 -> RAM) has a live handler (tier2-a3-spec.md).
-                ; Interrupts are off; page 1 (LDIR source) is mapped; page 3 (dest) is RAM.
-                ; Clobbers A/BC/DE/HL like the loop below. Also installs the slot bridges
-                ; and the $F368 table (install_dos_env, kernel.asm).
-                call    install_dos_env
-                call    dos_top             ; what $4030 answers MSX-DOS: under the reserved top, which a program may have lowered,
-                ld      de, GETWRK_AREA - DOS_RESV_TOP  ; as on the references. Evidence: evidence/ctrltop_ref.out.
-                add     hl, de
-                ld      (CLAIM_D), hl
-                ld      hl, p0_env_tab
-lpe_loop:
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                inc     hl
-                ld      a, d
-                or      e
-                ret     z               ; cell 0 -> table end
-                ld      a, $C3          ; JP opcode
-                ld      (de), a
-                inc     de
-                call    ldi2            ; the target
-                jr      lpe_loop
 ; sw_adr -- HL = SLTWRK's word for page 1 of slot A. Clobbers AF.
 sw_adr:
                 ld      l, a
@@ -111,23 +71,6 @@ dbuf_hold:
                 ld      (DBUF_HELD), a
                 or      a
                 ret
-; fmt_sec -- one sector of the track: sync, the ID mark ($F5 writes A1), C H R (set per
-; track by fmt_track) N = 2, the CRC ($F7), gap 2, sync, the data mark, 512 fill bytes, the
-; CRC, gap 3. 14 runs; read by address (dskfmt_body).
-fmt_sec:
-                db      12, $00, 3, $F5, 1, $FE, 3, $00, 1, $02, 1, $F7, 22, $4E
-                db      12, $00, 3, $F5, 1, $FB, 0, $40, 0, $40, 1, $F7, 80, $4E  ; data fill $40: the CF-3300's
-set_rr:
-                ld      (ix+33), l
-                ld      (ix+34), h
-                ret
-; bdos_open ($0F) -- open the file named in the FCB (bdos_tab's row).
-;   in:  DE = FCB pointer
-;   out: A = $00 opened / $FF not found or I/O error (MSX2 TH, BDOS conventions)
-; The FCB is filled as the kernel's FOPEN fills it -- +14..31, size, first cluster, the
-; cluster cache, +24 / +25 -- so the kernel's random and block bodies work on a file opened
-; from BASIC, as on the CF-3300. IX is clobbered. The body is fopen_fill_body (fat.asm).
-
 ; bdos_seqread ($14) — read the next 128-byte record into the DTA (BDOS_DTA).
 ; The stream is bounded by the true file size: the final partial record is delivered whole,
 ; n real bytes followed by zeros, with code $00; EOF ($01) comes on the NEXT read.
@@ -160,6 +103,46 @@ stk_move:
                 ex      de, hl
                 ldir
                 ret
+; lay_page0_env writes a JP-vector table into those cells pointing at our own
+; handlers. None may live in page 1: MSX-DOS runs programs with RAM there, and
+; $0038 fires asynchronously, including after COMMAND.COM reclaims page 1 as the
+; TPA. So all of them are page-3 RAM code copied from templates by
+; install_dos_env: the slot entries are the bridges described at br1_tmpl below,
+; and $0038 points at the INT_H_HIRAM handler.
+;
+; CLEAN-ROOM: the vector shape is the documented MSX inter-slot layout (MSX2 TH
+; ch.2; the §8.6 black-box trace confirmed live cells $000C/$001C/$0024/$0030/
+; $0038 in the working boot's page 0). The targets are our own RAM-resident code.
+;
+; Each bridge pages the main BIOS into page 0 and enters the BIOS's own RDSLT /
+; WRSLT / CALSLT / ENASLT / CALLF with the caller's registers, so a slot argument
+; is honoured as on a stock machine.
+lay_page0_env:
+                ; Install the maskable-interrupt handler into always-mapped high RAM
+                ; ($DDAE) before pointing $0038 at it, so the first interrupt after the
+                ; COMMAND.COM handoff (page 1 -> RAM) has a live handler (tier2-a3-spec.md).
+                ; Interrupts are off; page 1 (LDIR source) is mapped; page 3 (dest) is RAM.
+                ; Clobbers A/BC/DE/HL like the loop below. Also installs the slot bridges
+                ; and the $F368 table (install_dos_env, kernel.asm).
+                call    install_dos_env
+                call    dos_top             ; what $4030 answers MSX-DOS: under the reserved top, which a program may have lowered,
+                ld      de, GETWRK_AREA - DOS_RESV_TOP  ; as on the references. Evidence: evidence/ctrltop_ref.out.
+                add     hl, de
+                ld      (CLAIM_D), hl
+                ld      hl, p0_env_tab
+lpe_loop:
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                inc     hl
+                ld      a, d
+                or      e
+                ret     z               ; cell 0 -> table end
+                ld      a, $C3          ; JP opcode
+                ld      (de), a
+                inc     de
+                call    ldi2            ; the target
+                jr      lpe_loop
 ; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
 ; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not the geometry cells: Disk BASIC's output channel
 ; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses them at every later PRINT# / CLOSE
@@ -185,6 +168,13 @@ img_none:
                 xor     a
                 ld      (IMG_ST), a
                 ret
+; bdos_open ($0F) -- open the file named in the FCB (bdos_tab's row).
+;   in:  DE = FCB pointer
+;   out: A = $00 opened / $FF not found or I/O error (MSX2 TH, BDOS conventions)
+; The FCB is filled as the kernel's FOPEN fills it -- +14..31, size, first cluster, the
+; cluster cache, +24 / +25 -- so the kernel's random and block bodies work on a file opened
+; from BASIC, as on the CF-3300. IX is clobbered. The body is fopen_fill_body (fat.asm).
+
 ; rr_set -- the row's random record := A: the byte the next RDBLK reads first.
 rr_set:
                 ld      (ix+33),a
@@ -192,6 +182,43 @@ rr_set:
                 ld      (ix+34),a
                 ld      (ix+35),a
                 ld      (ix+36),a
+                ret
+; dskio_phy -- the $4010 DSKIO entry, and H.PHYD's through it: dskio_ext, then the registers the CF-3300's DSKIO
+; leaves (the VG-8020's NMS 1200 the same but C $32 on a good transfer). DE = the entry A / F; a good transfer A 0,
+; F $42, B 0, C $3C; a failure C 0, B the sectors not transferred, and F (and for a write past the disk B) by the
+; code (dp_err). HL = the buffer + 512 x (the sectors attempted - 1), a failed sector counting: the count less B,
+; plus the carry (docs/disk/DSKIO.md R-DI-HL; PHYDIO in the main BIOS keeps HL as entered).
+; Our own engine calls dskio directly and keeps its working registers.
+; Evidence: evidence/XDSK1_cf3300.out .. XDSK6_cf3300.out (all 73 cases the same), docs/bios/PHYDIO.md.
+dskio_phy:
+                push    hl
+                push    af
+                push    bc
+                call    dio_drv             ; A = the code, Cy = failed, B = the sectors left
+                pop     hl                  ; H = the entry B (dp_err, dp_out)
+                ld      c, $3C
+                ld      e, $42
+                jr      nc, dp_out_x
+                ld      c, 0
+                call    dp_err
+dp_out_x:
+; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.
+dp_out:
+                ld      d, a
+                ld      a, h
+                sub     b                   ; the count less B
+                bit     0, e                ; the carry, in the F to return
+                jr      nz, dp_hl
+                dec     a
+dp_hl:
+                add     a, a                ; 512 x (attempted - 1), its high byte
+                push    de
+                pop     hl                  ; HL = the A / F to return
+                pop     de                  ; DE = the entry A / F
+                ex      (sp), hl            ; HL = the entry HL
+                add     a, h
+                ld      h, a
+                pop     af
                 ret
 ; fwr_sec -- DE = the absolute sector of the write cursor (FAT_CURCLUS / FAT_CLUSSEC); falls into
 ; clus_sec. Also entered by ffds_haveclus (basic/fat-prim-body.inc, disk.rom).
@@ -235,13 +262,13 @@ cpmver_body:
                 ld      a, $22
                 ld      b, 0
                 ret
-; clk_rd1 -- A := the clock chip's register C (four bits), C - 1. B kept.
-clk_rd1:
-                ld      a, c
-                dec     c
-                out     (CLK_REG), a
-                in      a, (CLK_DATA)
-                and     $0F
+; di_get -- interrupts off; P/V = 1: they were on. A false 0 is possible once, so it asks twice. Clobbers A.
+di_get:
+                ld      a, i
+                jp      pe, dig_x
+                ld      a, i
+dig_x:
+                di
                 ret
                 ds      $41FD - $, $00      ; anchor the canonical address
                 ret                         ; $41FD: a COMMAND.COM-load kernel entry, no body: returns at once
@@ -324,22 +351,6 @@ dos_handoff_keep:
                 ld      ($F30E), a          ; the date format
                 scf                         ; Cy = 1 -> step-7 "load the system" entry
                 jp      boot_callc          ; a DOS disk JPs into MSXDOS.SYS (no return), a data disk returns to our caller
-; init_dev -- INIT: our drives counted (drv_find), DRVTBL and DRVINT emptied behind our entry, and DEVICE = 1, as the
-; references: a later disk ROM adds its drives, puts the H.TIMI it finds at DRVINT + 3 * DEVICE and counts DEVICE up.
-; Each one takes bytes below HIMEM, 50 on the references (8 of its own and a DPB per drive) and 62 for this ROM as the
-; later one (guest.asm): $F119-$F194 has room for two.
-; Evidence: evidence/fardrive_calls.out. Out: HL = 0.
-init_dev:
-                call    drv_find
-                ld      hl, DRVTBL_S + 2
-                xor     a
-                ld      bc, 17
-                call    fill
-                inc     a
-                ld      (DEVICE), a
-hl_zero:
-                ld      hl, 0
-                ret
 ; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
 ; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
 ;   out: DE = absolute logical sector number; trashes AF, BC, HL

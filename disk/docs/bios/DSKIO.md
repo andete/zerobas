@@ -72,8 +72,8 @@ Under MSX-DOS these reach the program's disk-error handler (DISKVE).
 
 ## Our implementation
 
-`dskio_phy` in [disk/kernel-errtext.asm](../../kernel-errtext.asm) (the $4010 entry: the registers on the way out,
-with `dp_out` in [disk/kernel-errtext.asm](../../kernel-errtext.asm) and `dp_err` in
+`dskio_phy` in [disk/pageenv.asm](../../pageenv.asm) (the $4010 entry: the registers on the way out,
+with `dp_out` in [disk/pageenv.asm](../../pageenv.asm) and `dp_err` in
 [disk/runtime.asm](../../runtime.asm)) calls `dskio_ext` (the media and 16-bit checks; B 0 as two runs of
 128, `dxe_go` in [disk/runtime.asm](../../runtime.asm)) and the driver in [disk/driver.asm](../../driver.asm):
 `dskio_next` per sector, `dr_err` for the error codes. C-BIOS's PHYDIO keeps HL around the hook (a repack patch).

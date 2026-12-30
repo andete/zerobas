@@ -30,7 +30,7 @@ None.
 
 ## Our implementation
 
-`bb_term` in [disk/far.asm](../../far.asm): it goes to BASIC's prompt through `READYR` ($409B), a published entry.
+`bb_term` in [disk/kernel-errtext.asm](../../kernel-errtext.asm): it goes to BASIC's prompt through `READYR` ($409B), a published entry.
 
 ## Differences from the reference
 

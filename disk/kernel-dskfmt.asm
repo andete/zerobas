@@ -157,6 +157,30 @@ fd_drive:
                 call    fmt_pr
                 ld      d,'A'
                 jr      fd_letter
+; wr1_at -- one record of 128 bytes at record HL by wrblk_body, which takes its record from +33..34 and its size from +14..15, 0 for
+; 128: all four are put back. Out: A = WRBLK's answer, Z: 0. IX = the FCB copy.
+wr1_at:
+                ld      c, (ix+14)
+                ld      b, (ix+15)
+                push    bc
+                ex      de, hl
+                call    get_rr
+                push    hl
+                ex      de, hl
+                call    set_rr
+                xor     a
+                ld      (ix+14), a
+                ld      (ix+15), a
+                push    ix
+                pop     de
+                ld      hl, 1
+                call    wrblk_body          ; A = 0 ok / 1 disk full / 2 I/O
+                pop     hl
+                call    set_rr
+                pop     hl
+                call    set_ex
+                or      a
+                ret
 fd_comma:
                 ld      e,','
                 call    conout_emit_e
@@ -432,3 +456,30 @@ hke_pre:
 hke_txt:
                 ld      hl, dke_txt
                 jr      hke_skip
+; boot_call0 -- step 5: enters the boot sector's code at $C01E with Cy = 0 ("custom boot"); boot_callc with the
+; caller's Cy. Under the DOS_TRY mark, so a boot loader that falls back to $4022 asks the date as the references do.
+; It is jumped to: its return goes to our caller, as the stack's place asks (init.asm), which calls boot_back when no
+; system was loaded: the mark cleared, the BIOS back in page 0.
+; Evidence: evidence/diskcorpus_rerun2.out.
+boot_call0:
+                xor     a               ; A = 0, Cy = 0 -> step-5 "custom boot" call
+boot_callc:
+                ld      hl, DOS_TRY
+                ld      (BASENT_REQ), hl
+                ld      de, $F368       ; DE / HL as the CF-3300 hands them
+                ld      hl, $F323       ; to the boot code at both steps
+                jp      BOOT_ENTRY
+hke_skp1:
+                ld      a, (hl)
+                inc     hl
+                or      a
+                jr      nz, hke_skp1
+hke_skip:
+                djnz    hke_skp1            ; past B - 1 strings: HL = the code's suffix
+hke_last:
+                call    hke_cp              ; the suffix; A = 0
+                ld      (de), a
+                ld      hl, BUF + $A6
+                ld      e, 1                ; E = 0 hangs MS-BASIC
+                ; Evidence: evidence/AE_errphl.out, evidence/AE_errpe_ref.out, evidence/AE_openkill_ref.out.
+                ret

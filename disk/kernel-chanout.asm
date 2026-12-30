@@ -407,6 +407,12 @@ ms_ntfl:
                 ld      (hl),4              ; random first: a flush that fails leaves a random file, whose next CLOSE
                 call    msc_out             ; writes the entry only (the CF-3300; evidence/AE_fix3_before.out)
                 jr      mnt_cls
+fw_end:
+                pop     hl
+                pop     de                  ; DE = how many renamed
+                ld      a, d
+                or      e                   ; Z: none
+                jp      fw_done
 mnt_rnd:
                 cp      4                   ; a random file, and SAVE's in tokens ($80): the entry
                 call    nc,msc_rnd
@@ -466,16 +472,21 @@ fmd_idx:                                    ; A = the index, HL = the BPB's +11 
                 call    fmd_copy            ; +22 sectors per FAT
                 ld      (hl), 0             ; +23
                 ret                         ; CF = 0: nothing after the `sub $F8` sets it
-fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
-; hke_cp -- the string at HL goes behind what is at DE, without its 0; A = 0, HL past the 0, DE behind the copy.
-hke_cp:
-                ld      a, (hl)
-                inc     hl
-                or      a
-                ret     z
-                ld      (de), a
-                inc     de
-                jr      hke_cp
+; wrrnd_ext: WRRND / WRZER past the end of the file. rrnd_position refuses there, yet the CF-3300 writes it.
+; WRBLK already grows a file from the FCB's own state (mnt_if / wroe_ext) and leaves the sectors an
+; extension skips unwritten, which is WRRND's face on the CF-3300 (the disk's bytes kept). So: one record
+; of 128 bytes by wrblk_body (wr1_at), then WRRND's own success tail; a failure keeps WRBLK's A (1 full, 2 I/O). A record past
+; 16 MB: disk full, A = 1 (wrblk_off24). IX = the FCB copy (wrrnd_body set it).
+; Evidence: probes/disk/wrzer.asm, evidence/bdosx9_stock.out, evidence/wrzer_stock3.out, evidence/WRRND_fdc.out.
+wrrnd_ext:
+                call    get_rr
+                call    wr1_at
+                jp      z, wrrnd_ok
+                                            ; (disk/kernel-errtext.asm)
+; A refused WRRND answers as the CF-3300's: HL = A (L 1 on a full disk; an I/O error's L is unmeasured).
+                ld      h, 0
+                ld      l, a
+                jp      rrnd_finish
 ; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
 ; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (measured); ours stays put
 ; and $F355 says where it is.

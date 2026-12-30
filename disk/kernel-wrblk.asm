@@ -283,7 +283,7 @@ wr_ext:
                 call    nc, rrnd_sector     ; DE = it
                 pop     bc
                 pop     hl                  ; HL = the first
-                jp      c, wr_full
+                jr      c, wr_full
                 push    hl
                 ld      a, l
                 add     a, b
@@ -315,6 +315,13 @@ wr_go:
 dta_next:
                 ld      (BDOS_DTA), hl      ; Cy = 0: the DTA does not wrap
                 ret
+wr_full:                                    ; the chain could not be extended: the loop's own exit for that
+                pop     af                  ; (wr_run's return)
+wrblk_full:                                 ; A 1, HL 0: the CF-3300's answer to a WRBLK / WRRND that
+                ld      a, 1                ; does not fit (nothing written: wrblk_fits checks first);
+                ld      hl, 0               ; it answered HL = the request
+                ld      (ix+24), h          ; +24 := 0, the CF-3300's FCB after a refusal; IX = the FCB
+                jp      wrblk_finish        ; copy on every way in (wrblk_body's)
 ; wrblk_read_or_extend_sector: like fat.asm's fat_read_file_sector, but when the chain runs out (cluster < 2: empty
 ; file; cluster >= $0FF8: end of chain) it allocates a new cluster and links it contiguously instead of returning EOF.
 ; The current cluster is saved in WRBLK_PREVCLUS first, so a new cluster links onto the true last cluster, not a stale
@@ -482,7 +489,7 @@ wz_lp:
 wz_done:                                    ; A = 0, or WRBLK's failure
                 pop     hl                  ; RR
                 pop     de
-                ld      (DOS_DTAPTR), de    ; the caller's DTA again
+                call    setdta_cache        ; the caller's DTA again
                 push    af
                 push    hl
                 dec     hl
@@ -633,4 +640,11 @@ wshrink_empty:
                 call    set_hl_first
                 pop     hl
                 jr      free_chain_x      ; (0: nothing to free, CF = 0)
+; bsr_have -- the record to the DTA: SEQREAD's and RDRND's, after srd_hl loaded its sector and set RDBLK_BUFPOS: one
+; record of 128 bytes through the loop below. Out: A = 0, Cy = 0.
+bsr_have:
+                ld      hl, 1
+                call    k47b2_init
+                ld      de, RECSIZE
+                jr      k47b2_xfer
 

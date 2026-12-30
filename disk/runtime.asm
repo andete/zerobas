@@ -205,7 +205,17 @@ csw_set:
                 ld      (PRN_ECHO), a
                 xor     a
                 ret
-
+; fcb_mark_written -- what a WRITE does to the FCB at IX: +20..21 := the date (0821h on a CF-3300 as it
+; starts), +22..23 := the time (0 without a clock), and +24's 40h cleared. Trashes A, BC, DE, HL
+fcb_mark_written:
+                call    stamp_now
+                ld      (ix+20), e
+                ld      (ix+21), d
+                ld      (ix+22), l
+                ld      (ix+23), h
+fcb_wrote:
+                res     6, (ix+24)
+                ret
 ; The keys that have a routine, and in the same order the routines. Any other key, control keys as Ctrl-E and Ctrl-S too,
 ; is stored (cinl_echo shows ^E).
 ed_keys:
@@ -242,6 +252,15 @@ dta_push:
 dta_fnd:
                 ld      hl, FND_FCB
                 jp      dta_set
+boot_back:
+                ld      hl, 0
+                ld      (BASENT_REQ), hl
+; page0_ram_out -- the BIOS back in page 0. Where the RAM has a primary slot of its own, page 0's subslot there stays the RAM's, as on
+; the references after a disk's boot code: a program that puts that slot in page 0 by itself finds the RAM. Clobbers A..L.
+; Evidence: evidence/subslot_ref.out.
+page0_ram_out:
+                jr      br_mainin_tmpl
+
 ; install_dos_env -- at every DOS entry (lay_page0_env), on every host: page 0 zeroed, the
 ; $0038 handler and the slot bridges to INT_H_HIRAM (one block). Built here and not at
 ; init: INT_H_HIRAM is BASIC's RAM until MSX-DOS starts.
@@ -703,75 +722,21 @@ g_init:
                 call    hook_a
                 ei
                 ret
-; ext_bio -- HOKVLD's bit 0 (HL), "EXTBIO is valid": the first ROM to set it lays the three hooks EXTBIO, DISINT and
-; ENAINT as RETs. An MSX1 BIOS leaves them as the RAM came up, and a disk driver calls DISINT and ENAINT around a
-; transfer. Software that extends the BIOS (MemMan's installer) asks through EXTBIO only when the bit says it may.
-; Without a disk ROM the VG-8020 leaves the bit 0 (evidence/AE_hokvld_owner.out, evidence/strout_run.out).
-; In: A = $C9, B = 0.
-ext_bio:
-                bit     0, (hl)
-                set     0, (hl)
-                ret     nz
-                ld      hl, EXTBIO
-                ld      c, 14
-; fill -- BC + 1 bytes from HL := A. Out: BC = 0, HL and DE = the last byte and the one behind it; A and flags' Cy kept.
-fill:
-                ld      d, h
-                ld      e, l
-                inc     de
-                ld      (hl), a
-                ldir
-                ret
-; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
-; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. The CF-3300's door at $F331 reads
-; page 0's $0030-$0032 and, with page 0 = RAM holding our own trap at $0030, runs that trap: a plain CALLF
-; through whatever page 0 offers, no page-0 test (evidence/door_probe.py). The caller provides the CALLF:
-; the BIOS from BASIC, MSX-DOS's page 0 (BR_CALLF, p0_env_tab) and a boot code's page 0 (the same table).
-; IX / IY come back as the host's CALLF leaves them (the CF-3300's door returned IX = $F195 too).
-install_f37d:
-                ld      hl, F37D_DOOR
-                ld      de, bdos_entry
-                call    install_hook        ; RST 30h / this ROM's slot / bdos_entry / RET
-                jp      install_p1blit  ; dskio's page-1 bounce, every host
-bdd_retry:
-                pop     af
-                pop     bc
-                pop     de
-                pop     hl
-; bdos_dskio: dskio for the BDOS's own transfers (write_sector, dskio_calslt -> read_sector, RDABS / WRABS; never the
-; published $4010, whose raw codes PHYDIO and Disk BASIC expect). Same interface as dskio. On an error, when a
-; disk-error handler is installed (DISKVE ($F323) names a cell holding its address; init zeroes the high byte under
-; BASIC (install_basic_hooks), MSX-DOS's own leaves $D609) the handler is entered as on the CF-3300 (black box):
-; A = the drive, B = 1, C = DSKIO's code | 1 for a write. Its answer in C: 1 Retry (the same transfer again), 2 Abort (a
-; warm boot: the CF-3300 lands at COMMAND.COM's prompt), 0 Ignore: Cy = 0 with A = $FF (dskio's own success leaves
-; A = 0), so FMAKE carries on and RDABS / WRABS tell the two apart. With no handler: dskio's result, every register
-; as it left it (BASIC's route).
-; Evidence: evidence/AE_fbdrvtbl.out, evidence/AE_fberrp.out, evidence/XE2_ign_stock.out,
-;   evidence/XE3_stock.out, evidence/XE4_scr_stock.out.
-bdos_dskio:
-                push    hl
-                push    de
-                push    bc
-                push    af
-                call    dskio_any
-                jr      nc, bdd_drop
-                push    af
-                ; A failed transfer (a disk taken out, write-protected, unreadable): the next mount loads in full, not the 2-second skip.
-                ; IMG_ST only: the geometry stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
-                ; stays dirty (a failed data or directory write leaves the FAT changes pending, as the CF-3300's $50A9 writes them),
-                ; and the full mount keeps it rather than read the disk's older FAT over it. A failed FAT write itself has cleared
-                ; bit 7 first (img_flush).
-                ld      hl, IMG_ST
-                res     0, (hl)
-                ld      a, (DISKVE + 1)     ; the key: a handler cell outside page 0
-                or      a
-                jp      nz, bdd_hand
-                pop     af
-bdd_drop:                                   ; drop the saved inputs; DE is dskio's scratch
-                pop     de
-                pop     de
-                pop     de
-                pop     de
+; init_dev -- INIT: our drives counted (drv_find), DRVTBL and DRVINT emptied behind our entry, and DEVICE = 1, as the
+; references: a later disk ROM adds its drives, puts the H.TIMI it finds at DRVINT + 3 * DEVICE and counts DEVICE up.
+; Each one takes bytes below HIMEM, 50 on the references (8 of its own and a DPB per drive) and 62 for this ROM as the
+; later one (guest.asm): $F119-$F194 has room for two.
+; Evidence: evidence/fardrive_calls.out. Out: HL = 0.
+init_dev:
+                call    drv_find
+                ld      hl, DRVTBL_S + 2
+                xor     a
+                ld      bc, 17
+                call    fill
+                inc     a
+                ld      (DEVICE), a
+hl_zero:
+                ld      hl, 0
                 ret
 ; dio_drv -- the DSKIO entry (dskio_phy): the drive, then dskio_ext with its registers.
 dio_drv:
@@ -848,6 +813,37 @@ row_is0:
                 or      a
                 sbc     hl,de
                 ret
+; dbuf_drop -- forget the held sector unwritten (BASENT's text overwrites FAT_DBUF; the
+; unclosed file's last sector is lost there, as ruled). HL kept.
+dbuf_drop:
+                xor     a
+                ld      (DBUF_HELD), a
+                ret
+; The line ends with its CR, so "Invalid date" opens with the LF and stands right under it; the question opens
+; with CR LF, below the cleared screen's top row as below "Invalid date" (the VG-8020's rows).
+; Evidence: evidence/AE_bootdate_edit.out.
+bd_invalid:     db      10, "Invalid date"      ; runs on into the question
+bd_prompt:      db      13, 10, "Enter date (", 0
+; The three orders, 16 bytes apart (bd_ask), with a routine in each gap. The first is 年-月-日, as graphic characters.
+bd_orders:      db      1, $48, "-", 1, $41, "-", 1, $47, "):", 0
+; derr -- A = the pending disk error's code (DISKOP_ERR), Z: none.
+derr:
+                ld      a, (DISKOP_ERR)
+                or      a
+                ret
+                db      "M-D-Y):", 0
+; bd_sep -- step past the character at DE. Out: CF = 0: `-`, `/` or `.`, A = 0..2 for the three; else CF = 1.
+bd_sep:
+                ld      a, (de)
+                inc     de
+                sub     '-'                 ; `-`, `.` and `/` are consecutive codes
+                cp      3
+                ccf
+                ret
+                db      "D-M-Y):", 0
+                IF (bd_orders / 256 - (bd_orders + 32) / 256)
+BD_ORDERS_CROSS_A_PAGE: equ bd_ask_steps_through_them_in_L_alone
+                ENDIF
                 IF ($ > FDC_WIN_LO)
 CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
                 ENDIF
@@ -890,22 +886,20 @@ conout_emit_e:
                 jp      ce_col              ; the column rule (ce_col) and this routine's exit: A := the
                                             ; updated column. A JP, not a call: no deeper on the stack than
                                             ; before -- a `call` here (2 B more) broke calculus.dsk's boot loader
+; fcb_ixn / fcb_drv -- fcb_ix (disk/kernel-errtext.asm) for the calls that take a name: a drive that does not exist gives A = $FF.
+fcb_ixn:
+                push    de
+                pop     ix
+fcb_drv:
+                call    drv_ff
+                jp      fcb_go
 ; const_take -- const_body's: the waiting key out of the BIOS buffer (CHGET) into the hold; A = $FF.
 const_take:
                 call    $009F
                 ld      (HOLD_K), a
                 ld      a, $FF
-                jp      cch_gone
-; db_fail -- the first run of 128 failed: A the code, Cy, B = its sectors left + the second run's 128.
-db_fail:
-                ld      h, a
-                pop     de
-                pop     de                  ; the saved BC / AF dropped
-                ld      a, b
-                add     a, 128
-                ld      b, a
-                ld      a, h
-                scf
+cch_gone:
+                ld      (HOLD_F), a         ; A = 0 ($FF from const_take)
                 ret
 
 ; --- pad to a full 16 KB page ($4000-$7FFF) --------------------------------

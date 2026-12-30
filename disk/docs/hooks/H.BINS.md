@@ -29,7 +29,7 @@ None measured.
 
 ## Our implementation
 
-`ms_bins` in [disk/kernel.asm](../../kernel.asm). As the CF-3300's Disk BASIC: two random block writes
+`ms_bins` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). As the CF-3300's Disk BASIC: two random block writes
 ([WRBLK](../bdos/WRBLK.md)), the $FF marker alone, then the whole text straight from TXTTAB; then BASIC's own close at $6B24, which calls [H.GETP](H.GETP.md) and [H.NTFL](H.NTFL.md).
 
 A SAVE that fills the disk raises 66 (Disk full) and leaves the file holding only the $FF, on both

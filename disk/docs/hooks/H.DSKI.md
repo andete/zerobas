@@ -35,7 +35,7 @@ The arguments and the closing bracket are read before the drive is looked for: `
 
 ## Our implementation
 
-`hk_dski` in [disk/kernel-console.asm](../../kernel-console.asm).
+`hk_dski` in [disk/kernel-append.asm](../../kernel-append.asm).
 
 ## Differences from the reference
 

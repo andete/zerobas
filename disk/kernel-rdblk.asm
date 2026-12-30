@@ -5,49 +5,6 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
-; ===== k47b2_body: BDOS RDBLK ($27), disk/docs/bdos/RDBLK.md =====
-; Reached only via the k_47B2 veneer's `jp`.
-;
-; Positions to the FCB's random-record field (FCB+33..35), then transfers up to HL records of the FCB's record
-; size (FCB+14..15, 0 -> 128), zero-padding a final partial record, and reports the true delivered count. RR is
-; advanced by the delivered count on return (§2/§3.2). Entry DE = FCB ptr, HL = requested count; both registers are
-; reused for FCB-field reads, so the count is parked in RDBLK_REQ and the FCB ptr stays on the stack (popped for the
-; RR write-back and the IY return).
-k47b2_body:
-                call    fcb_ix              ; selects the FCB's drive (mnt_if may mount)
-                push    de                  ; save the FCB ptr (RR write-back, IY return)
-                call    k47b2_init
-                ; position from the FCB
-                ; No re-mount, re-find or per-byte skip: the CF-3300 keeps a running cluster in the FCB (published layout, read
-                ; as data after FOPEN / block 0 / block 5): +26 first cluster, +28 the last cluster accessed, +30 its index in the
-                ; chain. Size from +16..19 and first cluster from +26 are both filled by FOPEN, so two FCBs stay two files. Start
-                ; offset O = RR x RS, target cluster index ci = O / (512 x spc); walk the chain from +28/+30 when that is at or
-                ; before ci (else from +26), write ci's cluster back to +28/+30, prime the iterator at O's sector. Geometry is
-                ; mounted only when it has never been read.
-                call    dev_seek            ; Cy = 1 -> nothing to deliver (CON: typed lines)
-                ld      a, 1
-                call    nc, k47b2_xfer_fcb
-                ld      e, a                ; E = the 0/1 result (A is clobbered by the 24-bit add)
-                ; RR (FCB+33..35, untouched during the call) += the delivered count, 24 bits; a count of 0 leaves RR unchanged (§3.2
-                ; step 9). The entry FCB ptr is popped into IY: the IY-return contract (§5.4/§8.50), and iy+33..35 addressing.
-                pop     iy                  ; IY = entry FCB ptr
-                push    iy
-                pop     ix
-                ld      bc, (RDBLK_DONE)    ; BC = records delivered
-                call    rr_add_bc
-                ld      h, b
-                ld      l, c                ; HL = BC = records delivered
-                ld      ix, (DPBLIST)       ; IX = the drive-A DPB (§8.50), as published at $F355
-                call     clr_f306   ; dispatcher-flag rule
-                ld      a, e                ; A = the 0/1 EOF result
-                ret
-; bsr_have -- the record to the DTA: SEQREAD's and RDRND's, after srd_hl loaded its sector and set RDBLK_BUFPOS: one
-; record of 128 bytes through the loop below. Out: A = 0, Cy = 0.
-bsr_have:
-                ld      hl, 1
-                call    k47b2_init
-                ld      de, RECSIZE
-                jr      k47b2_xfer
 ; k47b2_xfer_fcb -- the transfer loop with the record size of the FCB at IX (+14..15, 0 -> 128).
 ; k47b2_xfer -- DE = the record size; for k47b2_init's cells and a position (WRBLK_REC, RDBLK_BUFPOS, FAT_CURCLUS); IX = the FCB, kept.
 ; WRBLK_REC moves along with the read and is the first record's place again after it, as the references leave it.
@@ -65,15 +22,6 @@ k47b2_xfer:
                 pop     hl
                 ld      (WRBLK_REC), hl
                 ret
-; fdc_read_phys / fdc_write_phys -- one physical sector to / from the buffer HL; fdc_phys the same with the
-; WD2793 command in B (CMD_READ / CMD_WRITE, single record), whose bit 0 is the mark of the second attempt.
-;   in:  D = track, E = side (0/1), C = sector (1..9), IY = the register base (dskio_route), IX = the frame
-;   out: Cy = 0 ok; Cy = 1 error, A = DSKIO error code. HL kept
-; Selects drive A + side + motor, seeks and moves the sector, retrying once via a restore if the first attempt fails
-; (a stale Track register). A drive that is not ready ends a write at once; a read finds out from its own command.
-fdc_write_phys:
-                ld      b, CMD_WRITE
-                jp      fdc_phys
 k47b2_loop:
                 push    de                  ; [the record size] until the loop ends
                 ; A partial record (>= 1 byte already copied) is recovered by comparing RDBLK_CNT (bytes still owed) against
@@ -147,12 +95,6 @@ dsk_aged:
                 ld      a, (DSKCHG_CNT)
                 sub     1
                 ret
-; rnd_rec -- HL = the channel's RECORD, its block's +9 (FCH_HDRSZ): where the CF-3300
-; keeps it and where FIELD points a variable's descriptor. IX = the row (dout_blk
-; finds the block through FILTAB). Clobbers nothing else.
-rnd_rec:
-                call    dout_pos            ; HL = block+6
-                jp      hl_3                ; block+9
 k47b2_ok:
                 pop     de
                 xor     a                   ; A = $00: all requested records delivered
@@ -308,16 +250,6 @@ kw_run:
                 add     a, b
                 ld      b, a
                 jr      kw_run
-ga_fail:
-                call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)
-                ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0
-                ld      e, a
-                ld      h, a
-                ld      l, a
-ga_bc:
-                ld      bc, $0200                ; BC := bytes/sector
-                or      a                        ; Cy = 0 (A = 0 on the failure path)
-                ret
 kw_go:
                 ld      a, c
                 cp      b
@@ -377,8 +309,7 @@ swr_gap:
 ;
 ; newsize = max(oldsize, (record + 1) * 128), in 24 bits. Evidence: probes/basic/answers/fcbrandom.out.
 wrrnd_extend:
-                ld      l, (ix+33)
-                ld      h, (ix+34)
+                call    get_rr
                 inc     hl                  ; the record behind the written one ...
                 ld      c, h
                 ld      h, l

@@ -96,8 +96,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (535)
+## Done (536)
 
+- [x] **D-DATEORDER — The date question at start-up is always month-day-year, whatever the machine's country** -> [D-DATEORDER](todo/done/D-DATEORDER.md) <!-- item:done/D-DATEORDER -->
 - [x] **A BASIC output file and $F37D RDRND / WRRND in one program** -> [X-A-BASIC-OUTPUT-FILE-AND-F37D](todo/done/X-A-BASIC-OUTPUT-FILE-AND-F37D.md) <!-- item:done/X-A-BASIC-OUTPUT-FILE-AND-F37D -->
 - [x] **D-SYSLATE — MSX-DOS disk inserted after power-on: CALL SYSTEM restarts BASIC on CF-3300, errors here** -> [D-SYSLATE](todo/done/D-SYSLATE.md) <!-- item:done/D-SYSLATE -->
 - [x] **D-XBASICPAINT — PAINT inside CALL TURBO ON does nothing in SCREEN 5 and up on our MSX2 and MSX2+** -> [D-XBASICPAINT](todo/done/D-XBASICPAINT.md) <!-- item:done/D-XBASICPAINT -->
