@@ -30,7 +30,7 @@ RUN <file name>[,R]
   `ON ERROR GOTO`, and the resume point of [`CONT`](CONT.md).
 - **Open files are closed**: a program that left `#1` open finds it closed after the next `RUN`, and `PRINT #1` is `File not OPEN` (error 59). [`END`](END.md) closes them as well; `STOP` does not, and neither does `RUN "name",R`: the next program can go on with the files.
 - **`RUN 20` starts at line 20**, typed or in a program, with or without the
-  space (`RUN20`). A missing line is `Undefined line number` (error 8), after the reset: an `ON ERROR` handler does not get it.
+  space (`RUN20`). A missing line is `Undefined line number` (error 8), after the reset: an `ON ERROR` handler does not get it. Text behind the number is ignored: `RUN 20 X` runs line 20.
 - **A bare `RUN` inside a program restarts it.** Because the variables are
   cleared, a program that always reaches its `RUN` restarts for ever.
 - **`RUN "name"` replaces the program in memory** and runs the new one;

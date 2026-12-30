@@ -27,7 +27,7 @@ One argument, an error code from 1 to 255.
 - **Codes 1 to 255 are raised as given.** `ERROR 53` sets `ERR` to 53 and
   prints `File not found`. A code with no message of its own still sets
   `ERR` to that code: `ERROR 200` reads back as 200.
-- **A code with no message prints `Unprintable error`.** So does a code from 60 to 71 on a machine without a disk ROM: those messages are the disk ROM's ([the list](../concepts/errors.md)).
+- **A code with no message prints `Unprintable error`.** So does a code from 60 to 71 on an MSX1 without a disk ROM: those messages are the disk ROM's, and an MSX2 has six of them for its RAM disk ([the list](../concepts/errors.md)).
 - **`ERROR 0` and `ERROR 256`** are `Illegal function call` (error 5).
 - **In a program the message names the line** (`Division by zero in 60`); typed
   at the prompt it does not.
@@ -124,7 +124,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-ERROR-CODE** The code is cut to an integer (1.7 is 1); outside -32768..32767 it is error 6 (Overflow: 40000, 70000, -32769); then outside 1..255 error 5 (Illegal function call: 0, 256); a string is 13, nothing 24 (Missing operand); anything after the code is 2 (`ERROR 1,1`) -- but only once the code itself was accepted (`ERROR 300,1` is 5). | 10 | ✓ | ✓ |
+| **R-ERROR-CODE** The code is cut to an integer (1.7 is 1); outside -32768..32767 it is error 6 (Overflow: 40000, 70000, -32769); then outside 1..255 error 5 (Illegal function call: 0, 256); a string is 13, nothing 24 (Missing operand); anything after the code is 2 (`ERROR 1,1`) -- but a code outside 0..255 is refused first (`ERROR 300,1` is 5, `ERROR 0,1` is 2). | 10 | ✓ | ✓ |
 
 <!-- RULES END -->
 

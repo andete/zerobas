@@ -54,7 +54,7 @@ INTERVAL ON | OFF | STOP
 - **The period is exactly n frames** (screen refreshes, as `TIME`
   counts them, but a new value for `TIME` does not move the next call). `n=1` fires every frame.
 - **n is converted like an address**: anything from −32768 to 65535 is
-  accepted, a fraction is truncated toward zero (`2.7` gives 2), `0` is
+  accepted, a fraction is dropped (`2.7` gives 2; only `65535.5` becomes 65536, which counts as 0), `0` is
   `Illegal function call` (error 5), and outside that range is `Overflow`
   (error 6). A variable works: `ON INTERVAL=Q GOSUB 800`.
 - **Arming is not enabling.** Nothing fires until `INTERVAL ON`.

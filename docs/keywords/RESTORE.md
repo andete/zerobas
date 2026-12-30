@@ -29,9 +29,8 @@ RESTORE <line>
 - **The rest of the line runs**: `READ A:RESTORE:READ B` reads the same item
   twice.
 - **A line that does not exist is `Undefined line number`** (error 8):
-  `RESTORE 99` with no line 99.
-- **Anything else after `RESTORE` is the same error 8**, not a syntax error:
-  `RESTORE X`, `RESTORE,`.
+  `RESTORE 99` with no line 99. The position stays as it was ([measured](../../probes/basic/answers/flowedges.bas)).
+- **Anything else after `RESTORE` is the same error 8**, not a syntax error: `RESTORE X`, `RESTORE,`. Text behind a line number that exists is `Syntax error`, and the position has moved by then.
 - **`RUN`, `CLEAR` and any program edit reset the position too**, as a bare
   `RESTORE` does (see [`READ`](READ.md)).
 

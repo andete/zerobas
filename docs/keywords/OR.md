@@ -39,7 +39,7 @@ operators and are described on the [`AND`](AND.md) page.
 | `1 OR "A"` | error 13, `Type mismatch` |
 | `PRINT 1 OR` | error 24, `Missing operand` |
 
-The errors of `OR` are 6, 13 and 24.
+The errors of `OR` are 6, 13 and 24, and 2 when something that is no operand stands behind it.
 
 ## Example
 

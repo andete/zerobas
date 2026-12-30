@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLEAR` — reset the variables, and size the string space
 
-> **Compared with the real machines:** no difference known.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -22,6 +22,7 @@ CLEAR [<string space>[,<memory top>]]
 ## Details
 
 - **All variables and arrays are cleared**, and `DEF FN` definitions with them.
+- **Every open `GOSUB` and `FOR` is forgotten.** A `RETURN` after a `CLEAR` in a subroutine is `RETURN without GOSUB` ([measured](../../probes/basic/answers/flowedges.bas)).
 - **`DEFINT`, `DEFSTR` and the like are forgotten**, and the traps of `ON INTERVAL` and its kind are off ([measured](../../probes/basic/answers/clear_order.out)).
 - **An `ON ERROR` handler is switched off** by a `CLEAR` that succeeds, so set
   it up after the `CLEAR`.
@@ -40,8 +41,7 @@ CLEAR [<string space>[,<memory top>]]
 - **A refused `CLEAR` changes no values**: the variables, the handler and the old
   string-space size all stay, and open files stay open. Only when the reason
   is `Out of memory` are the open `GOSUB`s and `FOR`s gone.
-- **On a machine with a disk**, a `CLEAR` that succeeds also closes every open
-  file.
+- **A `CLEAR` that succeeds closes every open file**, on a machine without a disk too.
 
 | you write | you get |
 |---|---|
@@ -53,7 +53,7 @@ CLEAR [<string space>[,<memory top>]]
 | `CLEAR 200,&H8050` (no room left for the program) | 7 `Out of memory` |
 | `CLEAR 200,` | 24 `Missing operand` |
 | `CLEAR,`, `CLEAR ,&HD000` | 2 `Syntax error` |
-| anything after the last argument: `CLEAR 1,2,3`, `CLEAR 200,&HF000,3`, `CLEAR 200 X` | 2 `Syntax error`, before a bad value is reported and before anything is cleared; only `Overflow` while reading an argument, and a negative first argument, come first |
+| anything after the last argument: `CLEAR 1,2,3`, `CLEAR 200,&HF000,3`, `CLEAR 200 X` | 2 `Syntax error`, before a bad value is reported and before anything is cleared; only an error in reading an argument (`Overflow`, a string: `CLEAR "A",1,2` is 13) and a negative first argument come first |
 
 ## Example
 
@@ -70,8 +70,7 @@ Error 5
  300
 ```
 
-`FRE("")` is the one memory figure that is once
-`CLEAR` has set it, which is why the example can print it.
+`FRE("")` is known once `CLEAR` has set the string space, which is why the example can print it.
 
 The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_clear.out)).
 
@@ -103,8 +102,7 @@ The tests are `make clearpool-acceptance memedge-acceptance clearclose-acceptanc
 
 ## Not measured
 
-- `CLEAR 200,65535`, `CLEAR ,&HD000`; open
-  files (the CF-3300's claim); CLEAR inside a GOSUB or a FOR.
+- A `CLEAR` typed at the prompt with a wrong argument: every case ran inside a program.
 
 ## How it was measured
 

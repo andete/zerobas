@@ -66,7 +66,7 @@ This page also holds the rules shared by all six logical operators: `AND`,
 | `1 AND "A"` | error 13, `Type mismatch` |
 | `PRINT 1 AND` | error 24, `Missing operand` |
 
-The errors of `AND` are 6, 13 and 24.
+The errors of `AND` are 6, 13 and 24, and 2 when something that is no operand stands behind it.
 
 ## Example
 

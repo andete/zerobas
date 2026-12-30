@@ -48,17 +48,16 @@ stack, the `FOR` and `GOSUB` frames and expression work. Reaching the arrays is
 `Out of memory` (error 7). `STKTOP` is `HIMEM` − 2 − 267 × (`MAXFILES` + 1) − the string space.
 `CLEAR` wants 160 bytes between the end of the program and `STKTOP`, `MAXFILES` 139; less is `Out of memory`.
 
-A running `FOR` takes 25 bytes, a `GOSUB` 7, and a `DEF FN` call 26
-([measured](../../evidence/freemem_probe.out)).
+A running `FOR` takes 25 bytes, a `GOSUB` 7, and a `DEF FN` call 14 ([measured](../../probes/basic/answers/datafn.bas)).
 `GOSUB` runs out of memory after the same number of calls as on the VG-8020 and
 CF-3300; the NMS 8250, with BASIC 2.1, keeps a little more in reserve.
 
-**The stack hook.** Whenever BASIC resets its stack it first calls the
+**The stack hook.** Whenever BASIC sets up its stack anew it first calls the
 published hook `H.STKE` (`&HFEDA`, normally a plain `RET`), so a program or
 a cartridge can take over at that moment. `CLEAR`, `NEW`, `LOAD`, `RUN`, typing a program line and
 an error each call it once, and so does the start of BASIC, after the
 banner; a statement typed without a line number, `GOTO`, `STOP`, `CONT` and
-the end of a program do not.
+the end of a program do not. An error that a handler gets keeps the open `FOR`s and `GOSUB`s all the same.
 
 ### What moves the boundaries
 

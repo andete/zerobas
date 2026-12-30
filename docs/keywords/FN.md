@@ -91,8 +91,8 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_fn.out)).
 
 None known.
 
-A function takes as much memory as on the original machine: 22 bytes to define and call a numeric one, 12 for a string one. While a
-call runs it uses 25 bytes more, and each further level of one function calling another 36.
+A function takes as much memory as on the original machine: 22 bytes to define and call a numeric one, 12 for a string one. While a call runs it uses 14 bytes of the stack,
+and each further level of one function calling another 25 more ([measured](../../probes/basic/answers/datafn.bas)).
 
 ## Related concepts
 

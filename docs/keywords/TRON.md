@@ -39,7 +39,7 @@ No arguments.
   prompt does trace the next `RUN`.
 - **It stays on** through `RUN` and `END` (an `END` line is itself traced).
   `TROFF` or `NEW` switches it off.
-- **`TRON 1`** — anything after `TRON` — is `Syntax error` (error 2).
+- **`TRON 1`** — anything after `TRON` — is `Syntax error` (error 2), and the trace is on by then ([measured](../../probes/basic/answers/tracetail.bas)).
 
 ## Example
 

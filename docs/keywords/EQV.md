@@ -49,7 +49,7 @@ operators and are described on the [`AND`](AND.md) page.
 | `1 EQV "A"`, `"A" EQV 1` | error 13, `Type mismatch` |
 | `PRINT 1 EQV` | error 24, `Missing operand` |
 
-The errors of `EQV` are 6, 13 and 24.
+The errors of `EQV` are 6, 13 and 24, and 2 when something that is no operand stands behind it.
 
 ## Example
 

@@ -34,10 +34,10 @@ RETURN <line number>
   argument (`RETURN B`, `RETURN "A"`) is `Syntax error`, and closes the subroutine first too.
 - **`RETURN` throws away the `FOR` loops opened inside the subroutine**, and
   keeps those that were open before the `GOSUB`.
-- **It cannot be used to leave an `ON ERROR` handler.** A handler is not
-  entered through `GOSUB`, so `RETURN` there is error 3: use `RESUME`.
+- **It does not leave an `ON ERROR` handler.** A handler is not entered through `GOSUB`, so `RETURN` there is error 3: use `RESUME`. If the error came inside a subroutine, `RETURN` goes back from that,
+  but the program is still in the handler: the next error stops it, and a `RESUME` is still accepted ([measured](../../probes/basic/answers/flowedges.bas)).
 - **`RETURN` at the end of an `ON KEY`/`ON INTERVAL`/... `GOSUB` handler**
-  also switches that trap back on.
+  also switches that trap back on, unless the handler itself did `STOP` or `OFF` on it.
 
 ### Errors
 

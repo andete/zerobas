@@ -36,7 +36,7 @@ NOT <numeric expression>
   `(NOT 1) IMP 2`, which is 3. Against `XOR` and `EQV` no order can be
   observed — both groupings always give the same result.
 - **NOT takes in a whole comparison and its arithmetic.** `NOT A>5` means
-  `NOT (A>5)`: `NOT 1<2` is 0 and `NOT 1+2` is `NOT 3`, −4. A minus may stand before it: `-NOT 0` is 1.
+  `NOT (A>5)`: `NOT 1<2` is 0 and `NOT 1+2` is `NOT 3`, −4. An operator may stand before it, and it still takes in all that follows: `-NOT 0` is 1, `10+NOT 1+2` is 10 + (NOT 3), which is 6 ([measured](../../probes/basic/answers/flowedges.bas)).
 
 | you write | you get |
 |---|---|

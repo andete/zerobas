@@ -61,7 +61,7 @@ The variable may be a plain name (`A`, `NAME$`), a typed name (`A%`, `A!`,
 | `LET A="X"`, `LET A$=5` | error 13, `Type mismatch` |
 | `LET`, `LET A`, `LET 5=1` | error 2, `Syntax error` |
 
-The errors of `LET` are 2 and 13.
+The errors of `LET` are 2, 6 (the value doesn't fit an integer variable) and 13.
 
 ## Example
 

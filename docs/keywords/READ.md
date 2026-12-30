@@ -20,7 +20,7 @@ program order. [`RESTORE`](RESTORE.md) moves the starting point.
 READ <variable>[,<variable>]...
 ```
 
-Any variable can be a target: a one- or two-character name, with or without a
+Any variable can be a target: a name of any length (two characters count), with or without a
 type suffix (`%`, `!`, `#`, `$`), or an array element such as `A(I)` or
 `B$(2,3)`.
 
@@ -30,11 +30,10 @@ type suffix (`%`, `!`, `#`, `$`), or an array element such as `A(I)` or
   Numbers and strings can be mixed in one `READ`: `READ A,B$`.
 - **How an item is cut out of the `DATA` line** — quotes, spaces, empty items —
   is described on [`DATA`](DATA.md)'s page.
-- **Reading past the last item is `Out of DATA`** (error 4), also mid-`READ`. The position then goes back to where the last `RESTORE` put it, or to the
-  first item.
+- **Reading past the last item is `Out of DATA`** (error 4), also mid-`READ`. 
 - **Text read into a number is `Syntax error`** (error 2). The error is reported in the line of the `DATA`, where the mistake is: `ERL` is that line. The
   variable gets the number up to the wrong character: 12 for `DATA 12X`, 0 for `DATA HELLO`.
-- **After an error the position has not moved**: when `READ B,C` fails on `C`, the next `READ` gives `B`'s item again.
+- **After an error the next `READ` starts where the failed one began**: when `READ B,C` fails on `C`, for want of items or for another reason, it gives `B`'s item again ([measured](../../probes/basic/answers/datafn.bas)).
 - **An array element with a bad subscript** gives the array's own error, as an
   assignment would: `READ A(9)` after `DIM A(3)` is `Subscript out of range`.
 - **`READ` works at the prompt** too, reading the stored program's `DATA`.

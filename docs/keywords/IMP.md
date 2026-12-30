@@ -53,7 +53,7 @@ operators and are described on the [`AND`](AND.md) page.
 | `1 IMP "A"` | error 13, `Type mismatch` |
 | `PRINT 1 IMP` | error 24, `Missing operand` |
 
-The errors of `IMP` are 6, 13 and 24.
+The errors of `IMP` are 6, 13 and 24, and 2 when something that is no operand stands behind it.
 
 ## Example
 

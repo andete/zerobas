@@ -1,0 +1,15 @@
+error 4 in 20
+ 3  0
+after Out of DATA 3
+error 4 in 40
+ 2  3  0
+after Out of DATA, RESTORE 200: 2
+error 9 in 60
+after a bad subscript 1
+error 4 in 70
+error 4 in 70
+after four
+ 16  14  14  14  39
+ 64
+ 26  26  12  26
+end

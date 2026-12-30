@@ -50,7 +50,7 @@ def rules(kw):
             Rule("R-ERROR-CODE", "2. The code", "The code is cut to an integer (1.7 is 1); outside -32768..32767 it "
                  "is error 6 (Overflow: 40000, 70000, -32769); then outside 1..255 error 5 (Illegal function call: 0, "
                  "256); a string is 13, nothing 24 (Missing operand); anything after the code is 2 (`ERROR 1,1`) -- but "
-                 "only once the code itself was accepted (`ERROR 300,1` is 5).",
+                 "a code outside 0..255 is refused first (`ERROR 300,1` is 5, `ERROR 0,1` is 2).",
                  by("ERROR 0", "ERROR 256", "a fractional code", "a string code", "no code", "a code past 65535",
                     "a comma after the code", "ERROR 40000", "ERROR -32769", "a code out of range, then a comma"), ok),
         ]

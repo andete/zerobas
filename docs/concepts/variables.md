@@ -112,8 +112,7 @@ STREND (&HF6C6) -> free memory ...
 - **An assignment creates its variable before it works out the value** — `LET`
   (with or without the word) and `FOR` alike: `X=FRE(0)`
   with `X` new already counts X's entry, and an error in the right-hand side
-  leaves the new variable behind, at 0. Merely *reading* a variable that does
-  not exist creates nothing.
+  leaves the new variable behind, at 0. Merely *reading* a variable that does not exist creates nothing; reading an element of an array that does not exist does create the array, as `DIM` with 10 would.
 
 Inside the entries:
 
@@ -138,8 +137,7 @@ is the type of `A`.
 | typing a program line | cleared | reset to double | kept | kept |
 | `ERASE A` | only the array `A` | kept | kept | kept |
 
-`RUN`, `NEW` and `CLEAR` also switch off `ON ERROR`; `RUN` and `CLEAR` reset
-the `DATA` pointer and, on a disk machine, close open files.
+`RUN`, `NEW` and `CLEAR` also switch off `ON ERROR`; `RUN` and `CLEAR` reset the `DATA` pointer and close open files.
 
 ## Example
 

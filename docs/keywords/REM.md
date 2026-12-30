@@ -76,7 +76,7 @@ The tests are `make kwsweep ifsem-acceptance statesweep-acceptance`.
 
 ## Not measured
 
-- `LIST` / `LLIST` of a comment and `RENUM` around one (the program region); REM inside a `DEF FN`
+- `LIST` / `LLIST` of a comment and `RENUM` around one ; REM inside a `DEF FN`
   line.
 
 ## How it was measured

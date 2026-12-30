@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 ## Summary
 
 `a MOD b` is what is left over when `a` is divided by `b` as whole numbers: `7 MOD 3` is 1. It is the partner of integer
-division `\`: for any `a` and `b`, `a = (a\b)*b + (a MOD b)`.
+division `\`: for whole `a` and `b`, `a = (a\b)*b + (a MOD b)`. Fractions are cut off first.
 
 ## Syntax
 
@@ -52,7 +52,7 @@ division `\`: for any `a` and `b`, `a = (a\b)*b + (a MOD b)`.
 | `5 MOD "A"` | error 13, `Type mismatch` |
 | `PRINT 5 MOD` | error 24, `Missing operand` |
 
-The errors of `MOD` are 6, 11, 13 and 24.
+The errors of `MOD` are 6, 11, 13 and 24, and 2 when something that is no operand stands behind it.
 
 ## Example
 

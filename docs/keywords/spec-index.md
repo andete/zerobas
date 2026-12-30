@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**153 of 153 keyword pages are specs; 0 are FINAL.**
+**153 of 153 keyword pages are specs; 12 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -28,8 +28,8 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `HEX$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](HEX$.md) | 4 | — |
 | `OCT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](OCT$.md) | 4 | — |
 | `BIN$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](BIN$.md) | 4 | — |
-| `ABS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ABS.md) | 3 | — |
-| `SGN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SGN.md) | 2 | — |
+| `ABS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [FINAL](ABS.md) | 3 | — |
+| `SGN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [FINAL](SGN.md) | 2 | — |
 | `INT` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](INT.md) | 3 | — |
 | `FIX` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](FIX.md) | 3 | — |
 | `SQR` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SQR.md) | 2 | — |
@@ -39,9 +39,9 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `COS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](COS.md) | 4 | — |
 | `TAN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](TAN.md) | 4 | — |
 | `ATN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ATN.md) | 4 | — |
-| `RND` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](RND.md) | 2 | — |
-| `CINT` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CINT.md) | 3 | — |
-| `CSNG` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CSNG.md) | 3 | — |
+| `RND` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [FINAL](RND.md) | 2 | — |
+| `CINT` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [FINAL](CINT.md) | 3 | — |
+| `CSNG` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [FINAL](CSNG.md) | 3 | — |
 | `CDBL` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CDBL.md) | 3 | — |
 | `MKI$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKI$.md) | 3 | — |
 | `MKS$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKS$.md) | 3 | — |
@@ -61,24 +61,24 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `GOTO` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOTO.md) | 2 | — |
 | `GOSUB` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOSUB.md) | 1 | — |
 | `RETURN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RETURN.md) | 2 | — |
-| `IF` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](IF.md) | 3 | — |
+| `IF` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [FINAL](IF.md) | 3 | — |
 | `FOR` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](FOR.md) | 2 | — |
 | `NEXT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](NEXT.md) | 2 | — |
 | `END` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](END.md) | 0 | — |
 | `STOP` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](STOP.md) | 0 | — |
 | `CONT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](CONT.md) | 0 | — |
 | `RUN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RUN.md) | 0 | — |
-| `ERR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERR.md) | 1 | — |
-| `ERL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERL.md) | 1 | — |
+| `ERR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERR.md) | 0 | — |
+| `ERL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERL.md) | 0 | — |
 | `ERROR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERROR.md) | 1 | — |
 | `RESUME` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](RESUME.md) | 1 | — |
 | `TRON` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TRON.md) | 1 | — |
 | `TROFF` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TROFF.md) | 1 | — |
 | `REM` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](REM.md) | 1 | — |
-| `DEFINT` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFINT.md) | 1 | — |
-| `DEFSNG` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFSNG.md) | 1 | — |
-| `DEFDBL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFDBL.md) | 1 | — |
-| `DEFSTR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFSTR.md) | 1 | — |
+| `DEFINT` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [FINAL](DEFINT.md) | 1 | — |
+| `DEFSNG` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [FINAL](DEFSNG.md) | 1 | — |
+| `DEFDBL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [FINAL](DEFDBL.md) | 1 | — |
+| `DEFSTR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [FINAL](DEFSTR.md) | 1 | — |
 | `NEW` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](NEW.md) | 1 | — |
 | `LIST` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](LIST.md) | 1 | — |
 | `LLIST` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](LLIST.md) | 1 | — |
@@ -89,7 +89,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `READ` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](READ.md) | 1 | — |
 | `RESTORE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](RESTORE.md) | 1 | — |
 | `DIM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DIM.md) | 1 | — |
-| `ERASE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](ERASE.md) | 1 | — |
+| `ERASE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [FINAL](ERASE.md) | 1 | — |
 | `CLEAR` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](CLEAR.md) | 1 | — |
 | `PEEK` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](PEEK.md) | 1 | — |
 | `POKE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](POKE.md) | 1 | — |
@@ -103,7 +103,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `WAIT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](WAIT.md) | 1 | — |
 | `TIME` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](TIME.md) | 1 | — |
 | `ON` | composite | per statement | VG-8020 | [DRAFT 1](ON.md) | 1 | — |
-| `DEF` | composite | per statement | VG-8020 | [DRAFT 1](DEF.md) | 1 | — |
+| `DEF` | composite | per statement | VG-8020 | [FINAL](DEF.md) | 1 | — |
 | `GET` | composite | per statement | CF-3300 | [DRAFT 1](GET.md) | 2 | — |
 | `PUT` | composite | per statement | CF-3300 | [DRAFT 1](PUT.md) | 2 | — |
 | `CALL` | composite | per statement | — | [DRAFT 1](CALL.md) | 2 | — |

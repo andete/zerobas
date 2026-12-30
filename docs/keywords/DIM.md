@@ -31,7 +31,7 @@ unless a `DEFINT`/`DEFSNG`/`DEFSTR` says otherwise.
 - **There is no limit on the number of dimensions** that a program line can
   reach; 32 were tried.
 - **An array used without `DIM` is created with bound 10 in every dimension**
-  on first use, so `A(11)` on an undeclared `A` is `Subscript out of range`.
+  on first use, also when it is only read, so `A(11)` on an undeclared `A` is `Subscript out of range`. The array exists even then: a `DIM A(20)` after it is `Redimensioned array` ([measured](../../probes/basic/answers/flowedges.bas)).
 - **The size check is on bytes, before anything is allocated.** If the
   elements need more than 65535 bytes (2 per integer, 4 per single, 8 per
   double, 3 per string), the answer is `Subscript out of range`; if they fit
@@ -39,8 +39,7 @@ unless a `DEFINT`/`DEFSNG`/`DEFSTR` says otherwise.
   is `Subscript out of range` although neither bound is large.
 - **Several arrays in one `DIM` are created one by one.** In
   `DIM P(3),Q(-1)`, `P` is created and then `Q` fails; `P` stays.
-- **`DIM` an existing array again is `Redimensioned array`** — whatever the new
-  bounds. Use [`ERASE`](ERASE.md) first.
+- **`DIM` an existing array again is `Redimensioned array`**, whatever the new bounds, but the bounds are read first: `DIM A(-1)` is `Illegal function call`. Use [`ERASE`](ERASE.md) first.
 - **A name with no bounds is accepted and does nothing**: `DIM A` and
   `DIM A,B(2)` run without error, and `A` is not created.
 
@@ -76,7 +75,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_dim.out))
 
 ## Differences from the reference
 
-None known. An array can take the memory to within 128 bytes of its end, 126 on the VG-8020 ([measured](../../evidence/freemem_probe.out)).
+An array can take the memory to within 128 bytes of its end, 126 on the VG-8020 ([measured](../../evidence/freemem_probe.out)).
 
 ## On MSX2, MSX2+ and turbo R
 
@@ -102,8 +101,7 @@ The tests are `make array-acceptance arrdim-acceptance ctllim-acceptance kwsweep
 
 ## Not measured
 
-- The exact free-memory edge (7 against no error), string arrays, 32 dimensions, an array element as
-  a FOR variable.
+- The exact free-memory edge (7 against no error).
 
 ## How it was measured
 

@@ -82,12 +82,9 @@ The longer lists of cases on this page were measured on MSX1 only.
 
 The tests are `make error-trap-acceptance onerr0-acceptance kwsweep statesweep-acceptance`.
 
-## Not measured
-
-- Errors inside a GOSUB or a FOR in the handler, ERR / ERL after RUN and CLEAR, an error trap
-  (ON KEY ...) firing inside an error handler.
-
 ## How it was measured
+
+
 
 > **Spec:** DRAFT 1 (2026-11-25)
 

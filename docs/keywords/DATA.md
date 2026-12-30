@@ -35,8 +35,8 @@ at the end of the line or at a `:` outside quotes.
   the item, and inside them spaces at both ends are kept.
 - **An unterminated quote runs to the end of the line**, so in
   `DATA "A:B:C=7` the `C=7` is part of the item and never runs.
-- **An empty item** (`DATA 1,,3`) reads as 0 into a number and as an empty
-  string into a string.
+- **An empty item** (`DATA 1,,3`) reads as 0 into a number and as an empty string into a string. A `DATA` with nothing behind it is one empty item.
+- **Behind the closing quote only spaces may stand** before the comma: `DATA "A"X,C` gives "A" to the string and then `Syntax error` in that line. A quoted item read into a number is `Syntax error` too, and the number is 0 ([measured](../../probes/basic/answers/flowedges.bas)).
 - **Digits read into a string variable stay text**: `DATA 42` read into `A$`
   is the two-character string `42`.
 - **Text read into a number is `Syntax error`** (error 2), reported in the line of the `DATA`: usually a missing comma or a stray letter.
@@ -89,8 +89,7 @@ The tests are `make kwsweep readvar-acceptance readref-acceptance readerl-accept
 
 ## Not measured
 
-- DATA items in `&H` / `&O` / `&B`, with an exponent, or with a type suffix read into a number;
-  string space use (the page's claim that a READ string takes none is not a case).
+- An item with an exponent or a type suffix that is read into a number.
 
 ## How it was measured
 

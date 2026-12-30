@@ -27,7 +27,7 @@ No arguments.
 - **`TROFF` when the trace is already off** does nothing, and is not an error.
 - **`NEW` also switches the trace off; `RUN` and `END` do not.** A program that
   ends with the trace on leaves it on for the next `RUN`.
-- **`TROFF 1`** — anything after `TROFF` — is `Syntax error` (error 2).
+- **`TROFF 1`** — anything after `TROFF` — is `Syntax error` (error 2), and the trace is off by then.
 - Everything about what the trace looks like is on the [`TRON`](TRON.md) page.
 
 ## Example

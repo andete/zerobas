@@ -37,6 +37,7 @@ switch the `ON STOP GOSUB` trap for the Ctrl-STOP key. `ON STOP GOSUB` takes one
   `CONT` still continues the program.
 - **Inside an `ON ERROR` handler, `STOP` keeps the handler active**, so `CONT`
   resumes inside it; `END` would finish it.
+- **`STOP 1`**, anything behind `STOP` that is not `ON`, `OFF` or `STOP`, is `Syntax error`, and the program doesn't stop there ([measured](../../probes/basic/answers/tracetail.bas)).
 - **The message appears on the text screen.** A `STOP` in a `SCREEN 2`
   program returns to the text screen first, as an error message does.
 - **A program in a cartridge cannot be stopped with the keys.** Ctrl-STOP and

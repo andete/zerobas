@@ -38,10 +38,10 @@ RESUME <line number>
   simply ends and `Ok` appears.
 - **`RESUME <line>` continues at the start of that line.** If the line is not there, it is `Undefined line number` (error 8) in the handler's own line,
   and not caught.
+- **Open loops and subroutines stay open** through an error and its `RESUME`, but not after two errors: `Out of memory`, and the `Overflow` of a `NEXT`. After these every `GOSUB` and `FOR` is gone ([measured](../../probes/basic/answers/flowedges.bas)).
 - **Every `RESUME` sets `ERR` back to 0 but leaves `ERL` alone**: read after
   the `RESUME`, they give `0` and the line that failed.
-- **`RESUME` with no error to resume from** is `RESUME without error`
-  (error 22).
+- **`RESUME` with no error to resume from** is `RESUME without error` (error 22). An `ON ERROR` handler does not get it.
 - **A handler that runs off the end of the program without `RESUME`** stops with
   `No RESUME` (error 21), naming the *last line that ran* — not the handler's
   first line — and `ERL` becomes that line. A handler that ends with `END`
@@ -120,8 +120,7 @@ The tests are `make error-trap-acceptance onerr0-acceptance resnext-acceptance r
 
 ## Not measured
 
-- Errors inside a GOSUB or a FOR in the handler, ERR / ERL after RUN and CLEAR, an error trap
-  (ON KEY ...) firing inside an error handler.
+- How deep a handler may nest `GOSUB` and `FOR` of its own.
 
 ## How it was measured
 

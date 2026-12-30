@@ -60,7 +60,7 @@ or functions.
 | `DIM Q(2):SWAP A,Q(9)` | error 9, `Subscript out of range` |
 | `SWAP A`, `SWAP A,1` | error 2, `Syntax error` |
 
-Every error above is.
+
 
 ## Example
 
@@ -110,7 +110,7 @@ The tests are `make missing-acceptance kwsweep statesweep-acceptance`.
 ## Not measured
 
 - Direct mode: every case ran inside a program.
-- `SWAP A,LEN("x")` and other function forms; SWAP of whole arrays (not allowed?).
+- `SWAP` with a whole array.
 
 ## How it was measured
 

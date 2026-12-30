@@ -97,7 +97,7 @@ The tests are `make kwsweep lnblank-acceptance statesweep-acceptance`.
 ## Not measured
 
 - Direct mode: every case ran inside a program.
-- ON ... GOTO (the composite region), GOTO into a FOR's body from outside it.
+- `GOTO` into the body of a `FOR` from outside it.
 
 ## How it was measured
 

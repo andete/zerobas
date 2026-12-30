@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `GOSUB` — call a subroutine
 
-> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -29,7 +29,7 @@ The line number is a constant; `GOSUB A` and `GOSUB "100"` are not allowed.
 - **The line number is read as GOTO's**: more digits are part of it, even
   across a space (`GOSUB 230 5` is `GOSUB 2305`); anything else after it is
   ignored. `GOSUB 100 ZZ` is accepted; the `ZZ` is never run, and a `:` statement after it still runs when the subroutine returns.
-- **Nesting is limited by free memory**, not by a fixed count. A subroutine that keeps calling itself ends in `Out of memory` (error 7), after about 4000 calls.
+- **Nesting is limited by free memory**, not by a fixed count. A subroutine that keeps calling itself ends in `Out of memory` (error 7), after about 4000 calls. All of them are gone then: with an error handler, a `RETURN` after it is `RETURN without GOSUB` ([measured](../../probes/basic/answers/flowedges.bas)).
 - **`ON n GOSUB 100,200,300`** calls the n-th line in the list. `n` is
   truncated, not rounded (`ON 1.7` takes the first). `ON 0` or an `n` past the
   end of the list does nothing and the program carries on; a negative `n` or

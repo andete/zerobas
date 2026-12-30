@@ -40,7 +40,7 @@ operators and are described on the [`AND`](AND.md) page.
 | `1 XOR "A"` | error 13, `Type mismatch` |
 | `PRINT 1 XOR` | error 24, `Missing operand` |
 
-The errors of `XOR` are 6, 13 and 24.
+The errors of `XOR` are 6, 13 and 24, and 2 when something that is no operand stands behind it.
 
 ## Example
 
