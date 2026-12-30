@@ -27,201 +27,140 @@ EW_AL           equ     16
 EW_LE           equ     17
 EW_ILLEGAL      equ     18
 
-; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
-; With a program from a cartridge (BASROM), or a STOP trap, it counts as an empty line.
-inp_inlin:
-                call    INLIN
-                jr      inp_brk
-inp_qinlin:
-                call    QINLIN
-inp_brk:
-                ret     nc
-                ld      a,(BASROM)
-                or      a
+; prg_next: a comma, then as prg_num.
+prg_next:
+                cp      ','
                 ret     nz
-                push    hl
-                call    stop_trap           ; basic/program.asm
-                pop     hl
-                jp      nz,iscntc           ; the trap hears of CTRL-STOP now, not of CTRL-C
-                xor     a
-                ld      (INTFLG),a
-                ld      hl,(SAVTXT)         ; CONT asks again
-                jp      do_break            ; what was typed behind the CTRL-C stays in the key buffer
-
-; RUN name, LOAD name [,R] and MERGE name.
-ex_run_file:                                ; HL = the name
-                or      1
-                push    af
-                call    lod_name
-                dec     e                   ; $FF: run it
-                jr      lod_opt
-ex_merge:
-                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
-ex_load:
+                rst     $10
+; prg_num: A = the character at HL. A line number, or `.` for the last line listed, stored or refused: CF set, DE = it, HL and A
+; behind it. Else CF clear and nothing changed.
+prg_num:
+                cp      '.'
+                jr      nz,prn_token
+                ld      de,(DOT)
+                jr      prn_yes
+prn_token:
+                cp      LINENO_TOKEN
+                jr      z,prn_num
                 or      a
-                push    af                  ; a disk ROM's loader looks at this word
-                call    lod_name
-lod_opt:
-                call    skip_comma
-                jr      z,lod_run
-                call    stmt_must_end
-                ld      a,1                 ; NLONLY's: file 0 stays open while it is read
-                jr      lod_open
-lod_run:
-                pop     af
-                push    af
-                jp      z,err_syntax        ; MERGE has no `,R`
-                ld      a,'R'
-                call    opt_letter
-                ld      e,$FF
-                ld      a,$81               ; and with ,R the other files too
-lod_open:
-                ld      (NLONLY),a
-                push    de
-                ld      e,1
-                call    file_open0
-                pop     de
-                ld      a,e
-                ld      (FILNAM),a          ; the mark the end of the file looks at
-                ld      hl,(PTRFIL)
-                ld      de,7
-                add     hl,de
-                bit     7,(hl)
-                jr      z,lod_lines
-                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
-                jr      z,lod_badmode
-                push    af
-                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
-                jr      lod_lines
-lod_badmode:
-                xor     a
-                call    fch_do_close_ch
-                jp      gp_bfm              ; Bad file mode
-lod_lines:
-                pop     af
-                call    nz,new_prog
-                ld      e,0
-                call    fch_use
-                call    curlin_direct
-repl_file:
-                jp      repl_quiet          ; the prompt reads the lines
-
-; file_close0 -- the prompt closes file 0 when it is still open, as the references do after the error's text. A file that was
-; being written is closed as a random one (mode 4): what is in its record goes to the disk, no Ctrl-Z behind it. When that is an
-; error too (a full disk), the second time only marks it closed.
-; Evidence: evidence/saveerr_probe.out.
-file_close0:
-                xor     a
-                call    ms_blk
-                ret     z
-                sub     4
-                jr      z,fc0_mark
-                cp      $FE                 ; 2, less the 4
-                jr      nz,fc0_close        ; one that is read
-                ld      (hl),4
-fc0_close:
-                xor     a
-                jp      fch_do_close_ch
-fc0_mark:
-                ld      (hl),a
                 ret
-
-; --- str_gc: FRETOP as high as it can be. Clobbers everything but IY. Runs with interrupts on, in page 0.
-; BC = the lowest string that has been moved, where it was; DE = the highest one found below that, IX = its descriptor's end.
-str_gc:
-                ld      hl,(MEMSIZ)
-                ld      (FRETOP),hl
-                inc     hl
-sgc_next:
-                ld      b,h
-                ld      c,l
-                ld      hl,(TEMPPT)
-                ld      (ARYTA2),hl
-                ld      hl,TEMPPOOL
-                ld      de,(STKTOP)
-                call    sgc_run
-                ld      hl,(ARYTAB)
-                ld      (ARYTA2),hl
-                ld      hl,(VARTAB)
-                call    sgc_vars
-                ; the arguments of the FN calls that run
-                ld      hl,PRMSTK
-sgc_fn:                                     ; HL = a call's block: [the next one:2][its length:2][the formals]
-                ld      (TEMP9),hl
-                inc     hl
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                inc     hl
-                push    hl
-                add     a,l
-                ld      l,a
-                jr      nc,sgc_fnend
-                inc     h
-sgc_fnend:
-                ld      (ARYTA2),hl
-                pop     hl
-                call    sgc_vars
-                ld      hl,(TEMP9)
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                or      h
-                jr      nz,sgc_fn
-                ld      hl,(ARYTAB)
-sgc_array:
-                push    de
-                ld      de,(STREND)
-                rst     $20
-                jr      nc,sgc_move
-                ld      a,(hl)
-                inc     hl
-                inc     hl
+prn_num:
                 inc     hl
                 ld      e,(hl)
                 inc     hl
                 ld      d,(hl)
-                inc     hl
-                push    hl
-                add     hl,de
-                ld      (ARYTA2),hl          ; the next array
-                pop     hl
-                ld      e,(hl)              ; the number of dimensions, 2 bytes each
-                ld      d,0
-                inc     hl
-                add     hl,de
-                add     hl,de
-                pop     de
-                cp      3
-                call    z,sgc_run
-                ld      hl,(ARYTA2)
-                jr      sgc_array
-sgc_move:
-                pop     de
-                ld      hl,(STKTOP)
-                rst     $20
-                ret     z                   ; none was found: done
-                push    de                  ; [the string]
-                ld      c,(ix-2)
-                ld      b,0
-                ex      de,hl
-                add     hl,bc
-                dec     hl
-                ld      de,(FRETOP)
-                lddr
-                ld      (FRETOP),de
-                inc     de
-                ld      (ix-1),e
-                ld      (ix+0),d
-                pop     hl
-                jp      sgc_next
+prn_yes:
+                rst     $10
+                scf
+                ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    10
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    17
-                include "basic/mcl.asm"
-    ENDIF
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+
+                include "basic/traps.asm"
+; --- sgc_vars: the strings of the variables from HL up to (ARYTA2). --- sgc_run: of the descriptors from HL up to there.
+sgcv_other:
+                add     a,l
+                ld      l,a
+                jr      nc,sgc_vars
+                inc     h
+sgc_vars:
+                ld      a,(ARYTA2)
+                cp      l
+                jr      nz,sgcv_one
+                ld      a,(ARYTA2+1)
+                cp      h
+                ret     z
+sgcv_one:
+                ld      a,(hl)              ; the type, which is the value's size
+                inc     hl
+                inc     hl
+                inc     hl
+                cp      3
+                jr      nz,sgcv_other
+                call    sgc_see
+                jr      sgc_vars
+sgc_run:
+                ld      a,(ARYTA2)
+                cp      l
+                jr      nz,sgcr_one
+                ld      a,(ARYTA2+1)
+                cp      h
+                ret     z
+sgcr_one:
+                call    sgc_see
+                jr      sgc_run
+
+; --- cxt: CHRGTR for code outside BASIC, docs/bios/CHRGTR.md. A number in the text is read as a whole, as on the originals: CONSAV := the
+; token, CONTYP := the type, CONLO := the value, CONTXT := the text behind it, A = the token and HL = $46E6. The ROM holds two marks there:
+; CON_TOKEN gives CONSAV again, and CONX_TOKEN behind it goes on at CONTXT. BASIC's own RST $10 leaves HL on the token in the text.
+cxt:
+                rst     $10
+                push    af
+                cp      CON_TOKEN
+                jr      z,cxt_con
+                cp      CONX_TOKEN
+                jr      z,cxt_on
+                sub     OCT_TOKEN
+                cp      ' '-OCT_TOKEN
+                jr      c,cxt_num
+                pop     af
+                ret
+cxt_on:
+                pop     af
+                ld      hl,(CONTXT)
+                dec     hl
+                jr      cxt
+cxt_num:
+                push    de
+                push    bc
+                ld      a,(hl)
+                ld      (CONSAV),a
+                push    hl
+                inc     hl
+                call    tsk_low
+                ld      (CONTXT),hl
+                pop     de
+                or      a
+                sbc     hl,de
+                dec     hl                  ; the value's bytes: 0 for a digit, else 1, 2, 4 or 8
+                ld      b,h
+                ld      c,l
+                ex      de,hl
+                inc     hl
+                ld      a,(CONSAV)
+                sub     INT_DIGIT_BASE      ; a digit's value; the others write over it
+                ld      de,CONLO
+                ld      (de),a
+                ld      a,c
+                or      a
+                jr      z,cxt_int
+                ldir
+                cp      2
+                jr      nc,cxt_type
+cxt_int:
+                xor     a
+                ld      (CONLO+1),a
+                ld      a,2
+cxt_type:
+                ld      (CONTYP),a
+                pop     bc
+                pop     de
+                ld      hl,con_marks
+cxt_con:
+                pop     af
+                ld      a,(CONSAV)
+                or      a
+                ret
+

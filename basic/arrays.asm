@@ -113,6 +113,8 @@ apsub_end:
 ; DIM and ptr_get (vars.asm) all ask "is a `(` next, spaces aside?"
 ; right after the name. Out: as var_name_key (BC = key, FACTYP) + A = the
 ; first non-space, HL on it, Z iff '('. No stack use, no error exit.
+req_name_p:                                 ; a letter must be next
+                call    req_letter
 vnk_paren:
                 call    var_name_key
 arr_at:                                     ; the same for the character at HL
@@ -122,53 +124,30 @@ arr_at:                                     ; the same for the character at HL
                 ret     z
                 cp      '['
                 ret
-ev_f_paren:
-                rst     $08
-                db      '('
-ev_f_inner:                                 ; behind the `(`
-                call    ev_logic            ; DE = inner value (full expression)
-                rst     $08                 ; the `)` must follow
-                db      ')'
-                ret
-
-; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
-; exception for channel 0.
-fch_check:
-                ld      a,e
-                or      a
-                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
-                                            ; merely not open
-; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
-; of channel 0 themselves. Falls in from fch_check above.
-fch_check_nz:
-                ld      b,a
-                ld      a,(MAXF)
-                cp      b                   ; CF set iff ch > MAXF
-                jp      c,oo_fail_bfn       ; -> ERR 52
-                ld      a,b
-                ret
-
-; dac_below: CF := |DAC| < .nn, A = nn packed
-dac_below:
-                ld      hl,(DAC)            ; L = the lead byte, H = two digits
-                ld      b,a
+; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
+; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
+; distinguishes the six operators. `ld e,d` slides the rhs high byte into E so
+; every leaf can name its operand as `e` in both passes.
+lg_apply:
                 ld      a,l
-                and     $7F
-                cp      64
-                ret     nz                  ; another scale tells
+                call    lg_go
+                ld      l,a
                 ld      a,h
-                cp      b
+                ld      e,d
+                call    lg_go
+                ld      h,a
+                ex      de,hl               ; DE = result
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    7
+MCL_PART        defl    31
                 include "basic/mcl.asm"
-SCREEN_PART     defl    5
-                include "basic/screenmsx1.asm"
+MCL_PART        defl    53
+                include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    9
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
     ENDIF
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
 ; docs/spec-basic-arrays-slice2-erase.md §4.1.
@@ -180,12 +159,12 @@ MCL_PART        defl    9
 ; Left to right, first bad name wins: names already processed stay erased.
 ;
 ex_erase:
-                call    req_letter          ; CF set = letter. This one peek covers
+                call    req_name            ; CF set = letter. This one peek covers
                                             ; every Tier-A "no name where a name is
                                             ; expected" case: bare ERASE (EOL), a
                                             ; leading/trailing/double comma, and a
                                             ; numeric argument (digit)
-                call    var_name_key        ; BC=key, HL past name; (FACTYP) = 2/4/8, or
+                                            ; BC=key, HL past name; (FACTYP) = 2/4/8, or
                                             ; DEFTBL_STR for a `$` name and a DEFSTR-bare
                                             ; one alike
                 push    hl

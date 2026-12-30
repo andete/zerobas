@@ -95,7 +95,7 @@ init_usr:
                 ; Evidence: evidence/AE_fbkill_err.out.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    5
+MCL_PART        defl    22
                 include "basic/mcl.asm"
     ENDIF
                 ds      $406F - $, $00
@@ -121,28 +121,14 @@ pch_grp:
                 call    gfx_mode_gate
                 ld      a,c
                 jp      $008D               ; GRPPRT
-; --- skip_stmt_tail: advance HL to this statement's ':' or EOL --------------
-; `GOSUB <line> ZZ` is accepted and the tail is never executed; the resume point is
-; after the statement (not after the line): `GOSUB 100 ZZ:A=A+10` still runs the
-; `:` statement.
-; It preserves BC because BC is the branch target (req_lineno returns
-; the target line there), and tok_skip_to takes its terminator in C.
-;   in:  HL -> the rest of the statement.   out: HL on ':' or the 0 terminator.
-;   clobbers A (tok_skip's own; HL is the point).
-; Evidence: `GOSUB <line> ZZ` is accepted on both references.
-skip_stmt_tail:
-                push    bc
-                ld      c,COLON
-                call    tok_skip_to
-                pop     bc
-                ret
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    16
+MCL_PART        defl    34
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    51
+MCL_PART        defl    32
+                include "basic/mcl.asm"
+MCL_PART        defl    23
                 include "basic/mcl.asm"
     ENDIF
                 ds      $409B - $, $00
@@ -191,16 +177,10 @@ boot_main:
                 jp      repl
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    17
-                include "basic/mcl.asm"
-MCL_PART        defl    43
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
     ELSE
-MCL_PART        defl    5
-                include "basic/mcl.asm"
-MCL_PART        defl    38
-                include "basic/mcl.asm"
-MCL_PART        defl    35
+MCL_PART        defl    15
                 include "basic/mcl.asm"
     ENDIF
 ; --- is_letter: CF set if A is 'A'..'Z' or 'a'..'z' (A preserved) ----------
@@ -232,6 +212,11 @@ req_letter:
                 call    is_letter
                 ret     c                   ; a letter: hand it back untouched
                 jp      err_syntax          ; not a letter: the statement aborts
+
+; req_name: a letter must be next, and the name it starts is read: BC = the key, HL behind the name. For what else see var_name_key.
+req_name:
+                call    req_letter
+                jp      var_name_key
 
 
 ; --- req_lineno: a line number is required at the cursor --------------------
@@ -487,46 +472,50 @@ ex_end:
                 call    oneflg_0
                 call    fch_close_all       ; END closes the files; running off the program's end does not
                 jp      repl        ; the run stops
-; isc_slow -- ISCNTC and CKCNTC, and the run loop between two statements, with INTFLG not 0 (iscntc, basic/biosfnk.asm, is the
-; front). 3 is CTRL-STOP: the break below. Anything else is STOP: the pause, which another STOP ends, and then A = 4 and INTFLG 0, or
-; CTRL-STOP, and then the break. BC, DE, HL kept; interrupts on.
-; Evidence: evidence/stopinput_a.out, evidence/brkcont_probe.out.
-isc_slow:
-                cp      3
-                call    nz,stop_pause       ; A = 4 (resumed, INTFLG 0) or 3 (CTRL-STOP)
-                cp      3
-                ret     nz
-                jp      rp_break
+; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
+; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
+; expr.asm, right after var_name_key; ev_f reaches that only for a plain
+; letter, never a function token, so a '(' after a plain name is a subscript).
+; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
+; FACTYP and FAC or DE like var_load_fac's value-field read.
+; An error in a subscript or in the resolve raises and does not return here.
+ev_f_arr:
+                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
+                push    hl
+                ex      de,hl               ; HL = elem addr = the value field (DE dead)
+                ld      a,(FACTYP)
+                call    vlf_value           ; var_load_fac's value-field read:
+                pop     hl                  ; FACTYP, then DE = int16 or FAC
+                ret
 
-; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
-; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
-; statement. Measured on both references (docs/spec-basic-playfn.md):
-;
-;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
-;   PLAY(1..3)  -1 iff THAT voice is, else 0
-;   PLAY(4), PLAY(-1)               ERR 5
-;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
-;
-; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
-; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
-; The mask is a table, not a shift loop, because n=0 means all three voices.
-ev_f_play:
-                rst     $10                 ; past the PLAY token
-                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
-                push    hl                  ; [the text]
-                ld      a,$FC               ; 0..3: only the low two bits may be set
-                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
-                ld      hl,pl_fn_mask
-                add     hl,de               ; D is 0, checked above
+; =============================================================================
+; String arrays (docs/spec-basic-arrays-slice3-strings.md).
+; A string element is a 3-byte descriptor, stored like a string variable's. What is
+; here is the glue at the two dispatch sites, reached from page-1 call sites through a
+; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
+; ev_f_svar), both built on ary_op0_vt.
+; =============================================================================
+
+; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
+tap_ins:
+                call    tap_in
+                ld      (hl),a
+                inc     hl
+                djnz    tap_ins
+                ret
+
+clear_1:                                    ; what goes before the layout can change: the files are closed where they are
+                call    H_CLEA
+                call    clear_2
+; what clears the variables closes the files too, and then NLONLY is 0 again, unless a load is going on
+fch_clear:
+                call    fch_close_all
+                ld      hl,NLONLY
                 ld      a,(hl)
-                ld      hl,MUSICF
-                and     (hl)                ; the voices asked about that are sounding
-                add     a,255               ; CF iff any of them is
-                sbc     a,a                 ; $FF (playing) / $00 (idle)
-                ld      e,a
-                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
-                pop     hl
-                jp      set_factyp2
+                and     1
+                ret     nz
+                ld      (hl),a
+                ret
 
 dat_str:
                 call    tsk_str
@@ -550,70 +539,65 @@ elt_str:
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
-; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
-; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
-fn_fpos:
-                add     a,a
-                call    H_SAVD
-                call    get_byte2
-                ld      a,d
-                or      e
-                call    nz,fch_check        ; 5 / 52
-                ld      a,e
-                call    ms_blk              ; HL = the block, Z = closed
-                jr      z,fps_hook
-                ld      c,2                 ; ext_fn asks 18 - C
-                call    ext_fn
-fps_hook:
-                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
-                call    set_factyp2
-                call    H_FPOS
-                ld      a,51                ; Internal error
-                jp      raise_error
+; get_byte2 -- get_byte_arg, and the value in hand is an integer.
+get_byte2:
+                call    get_byte_arg
+                jp      set_factyp2
 
-; list_all: the whole program, for SAVE ,A.
-list_all:
-                ld      hl,(TXTTAB)         ; the program's start (a cartridge's is TEXT+1)
-                ld      bc,$FFFF
-; --- list_walk: the lines from HL on up to number BC, each as its number, a blank, its text and CR LF, through pchar: on the screen for
-; LIST, on the printer for LLIST (PRTFLG), into file 0 for SAVE ,A (PTRFIL).
-list_walk:
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      a,d
-                or      e
-                ret     z                   ; the program's end
-                call    isflio              ; its hook, as on the references
-                push    de                  ; [the next line]
-                push    bc                  ; [the last number]
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      a,c
-                sub     e
-                ld      a,b
-                sbc     a,d
-                jr      c,lst_stop          ; the lines stand in order
-                push    hl                  ; [its text]
-                ; `.` is the last line listed, by LIST and by SAVE ,A (docs/spec-basic-dotline.md, 2; measured on the CF-3300).
-                ld      (DOT),de
-                call    list_num
-                ld      a,' '
-                rst     $18
+; --- ptr_get: the variable or array element named at HL, made if it does not exist ---
+; in:  HL = the name's first letter.
+; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
+; Clobbers BC, IX.
+ptr_get:
+                call    vnk_paren           ; BC = the name, (FACTYP) = its type; Z: `(` follows
+                jr      z,ptg_ary
+ptg_scalar:                                 ; FOR's, which takes no element: BC, (FACTYP) as var_name_key leaves them
+                push    hl
+                call    var_alloc_or_find
+                ex      de,hl
                 pop     hl
-                call    list_body
-                call    text_line           ; the text is no string for the hooks, only the number is
-                pop     bc
-                pop     hl
-                jr      list_walk
-lst_stop:
-                pop     bc
-                pop     de
+                jr      ptg_type
+ptg_ary:
+                call    ary_op0_vt          ; makes the array on its first use
+ptg_type:
+                ld      a,(FACTYP)
                 ret
 
+rp_end:
+                call    H_PRGE
+                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
+                call    ms_crdonz
+                call    is_direct
+                jp      z,repl
+                ld      a,(ONEFLG)
+                or      a
+                ld      a,21                ; No RESUME
+                jp      nz,raise_error
+                ld      hl,(SAVTXT)
+                call    cont_record
+                jp      repl
+
+; --- end_line_end: the run or the typed line is over ------------------------
+; From any depth: to the prompt, which takes the stack back.
+; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
+; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
+; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
+; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
+; program that no longer exists. Sited immediately above `end_line_end` so the stop
+; is a fall-through.
+; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
+                                            ; (ex_new and the end_line_end it falls
+                                            ; into live in basic/files.asm in the
+                                            ; shipping build)
+
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    11
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    47
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $42B2 - $, $00
 ; MS-BASIC's tokeniser, for a disk ROM that loads a program saved as text. In: HL = the text, 0-terminated. Out: KBUF, HL = the
 ; byte before it, DE = the line's last zero, BC = the line's length in a program: link, number, tokens and one zero; A = 0, Z, NC.
@@ -694,8 +678,7 @@ ex_error:
                 call    stmt_must_end       ; anything after it -> ERR 2 (DE survives)
 zb_error:                                   ; ERROR ($406F) for code outside BASIC: the code comes in E
                 ld      a,e
-                or      a
-                jp      z,err_illegal
+                call    err_ill_0
 ; --- raise_error: the dispatcher (docs/spec-basic-error-handling-s2b-packet.md §5.1) ---
 ; in: A = MSX ERR code (1..23). Never returns to its caller.
 ; Records ERR/ERL (ERRFLG/ERRLIN, sysvars.inc), then decides trap vs abort:
@@ -947,15 +930,12 @@ tok_skip_to:                                ; C = the terminator token
                 call    tok_skip
                 jr      tok_skip_to
 
-; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
-ex_interval:                                    ; A = (HL)
-                call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
-                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
-                jp      trap_state_done     ; set_state, then the rest of the line
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    25
+MCL_PART        defl    4
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    22
                 include "basic/mcl.asm"
     ENDIF
 ; --- tok_skip: advance HL past one token, including its operand bytes ------

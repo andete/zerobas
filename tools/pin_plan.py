@@ -99,7 +99,7 @@ PINS = [
     Pin(0x401C, 3, "jp", "ex_wait", "WAIT, HL = its text: jp ex_wait"),
     # What cartridges with a compiled BASIC program call (docs/game-internal-addresses.md).
     Pin(0x401B, 1, bytes.fromhex("C9"), None, "D-CARTCOLL $401B: ret, every register kept"),
-    Pin(0x5F5D, 3, "call", "req_letter", "D-CARTCOLL a variable's place, not made: call req_letter ..."),
+    Pin(0x5F5D, 3, "call", "req_name_p", "D-CARTCOLL a variable's place, not made: call req_name_p ..."),
     Pin(0x629A, 5, bytes.fromhex("C1ED7B74F6"), None, "clear as RUN does (ms_runc): pop bc / ld sp,(STKTOP) ..."),
     Pin(0x7E6B, 3, "call", "maxf_set", "D-CARTCOLL MAXFILES's layout: call maxf_set ..."),
     Pin(0x3425, 1, bytes.fromhex("AF"), None, "D-CARTCOLL a number's text: xor a, then $3426"),

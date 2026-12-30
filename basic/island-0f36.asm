@@ -11,11 +11,11 @@ CIRCLE_PART     defl    7
 MCL_PART        defl    41
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    2
+CIRCLE_PART     defl    10
                 include "basic/circle.asm"
 MCL_PART        defl    42
                 include "basic/mcl.asm"
-MCL_PART        defl    15
+MCL_PART        defl    46
                 include "basic/mcl.asm"
     ENDIF
                 ds      $0F36 - $

@@ -23,88 +23,67 @@
 ; (evidence/devcart_probe.py). See basic/PROVENANCE.md.
 
 
-; out_scr without its hook
-scr_plain:
-                xor     a
-                ld      (PRTFLG),a
-; out_scr's end: PRINT goes to no file
-out_nofile:
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
+fn_eof:                                     ; EOF(n): -1 at end of the input file n
+                ; The disk ROM says whether the file's next byte is the end (fat_io_eof, H.EOF), asked with its
+                ; block: PTRFIL stays what it is, as on the references (a PRINT#1,EOF(2) goes on in file 1).
+                call    fn_chan             ; 5 / 59 / 52
+                call    fch_mode_class      ; device/cassette channels have no length
+                ; An open device channel is a function-domain error, not a syntax one:
+                ; `OPEN"CRT:"FOR OUTPUT AS#1:A=EOF(1)` is ERR 5. A tape opened FOR
+                ; INPUT answers EOF on the CF-3300 (0, 0, then -1 after the last line).
+                ; Evidence: evidence/eofcas_run.out.
+                ld      c,4
+                call    ext_fn              ; a cartridge's file answers itself, and so do the screens, the printer and the tape
+                ; A disk channel answers EOF only when it is open FOR INPUT:
+                ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
+                ; A = the mode, INPUT = 1. INPUT$'s own 61
+                ; raise is the tail.
+                ; Evidence: evidence/eofmode_run.out.
+                dec     a
+                jp      nz,gp_bfm
+                call    fat_io_eof          ; H.EOF: DAC+2 = -1 at the end (a Ctrl-Z next
+                                            ; counts), else 0. Only mode 1 gets here
+                ld      a,(FAC+3)
+                add     a,a                 ; CF = at the end
+                sbc     a,a
+                inc     a                   ; Z iff at the end
+                ld      de,0
+                ret     nz                  ; bytes remain -> not EOF -> 0
+                dec     de                  ; all delivered -> EOF -> -1 ($FFFF)
                 ret
 
-; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT:, LPT: or CAS:. All
-; registers are kept.
-blk_ext:
-                push    bc
-                ld      b,a
-                call    blk_dev
-                jr      c,bex_yes
-                cp      16 + 4              ; page 0 of slot 0-1: the first behind the drives'
-                ccf
-bex_yes:
-                ld      a,b
-                pop     bc
+; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
+; Reached from expr.asm's function dispatch (HL on the word). No SCREEN-mode precheck
+; (works in any mode). Off-screen -> -1. POINT is read-only: it resolves STEP
+; against the last point but does not move it. Returns DE = value with FACTYP int.
+ev_f_point:
+                inc     hl                  ; past the POINT token
+                push    af                  ; five words as the references hold: FRE(0) in a coordinate counts the stack
+                push    af
+                push    af
+                push    af
+                push    af
+                call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
+                pop     af
+                pop     af
+                pop     af
+                pop     af
+                pop     af
+                push    hl                  ; save the advanced cursor across the call
+                call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
+                jr      nc,pt_offscreen     ; leave GXPOS / GYPOS and GRPAC alone, as both references do
+                call    $0111               ; MAPXYC
+                call    $011D               ; READC
+                ld      e,a
+                ld      d,0
+                jr      pt_return
+pt_offscreen:
+                ld      de,$FFFF            ; off-screen POINT -> -1 (signed int16)
+pt_return:
+                ld      a,2
+                ld      (FACTYP),a          ; result is an int16
+                pop     hl                  ; HL = advanced cursor
                 ret
-
-; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
-ex_open:
-                call    file_name
-                ld      a,(hl)
-                ld      e,4                 ; D stays the device
-                cp      FOR_TOKEN
-                jr      nz,opn_as
-                rst     $10
-                ld      e,1
-                cp      INPUT_TOKEN
-                jr      z,opn_mode
-                inc     e
-                cp      OUT_TOKEN
-                jr      z,opn_out
-                ld      e,8
-                ld      bc,opn_app
-opn_char:
-                ld      a,(bc)
-                or      a
-                jr      z,opn_as
-                cp      (hl)
-                jr      nz,opn_wrong
-                inc     bc
-                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
-                jr      opn_char
-opn_out:                                    ; OUTPUT is OUT and PUT
-                rst     $10
-                cp      PUT_TOKEN
-                jr      nz,opn_wrong
-opn_mode:
-                inc     hl
-opn_as:
-                push    de                  ; [D = the device, E = the mode]
-                dec     hl
-                rst     $10
-                call    upcase
-                cp      'A'
-                jr      nz,opn_wrong
-                rst     $10
-                call    upcase
-                cp      'S'
-opn_wrong:
-                jp      nz,err_syntax
-                rst     $10
-                call    file_num
-                jp      z,err_badfnum_raise ; file 0 is BASIC's own
-                pop     bc                  ; C = the mode
-                push    de
-                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
-                call    H_NOFO
-                ei
-                call    stmt_must_end
-                pop     de                  ; D = the device, E = the mode
-                pop     bc                  ; C = the file number
-                ld      a,c
-                call    file_open
-                jp      exp_done
 
 err_texts:      db      0
                 db      NEXT_TOKEN,EW_WITHOUT,FOR_TOKEN,0       ; 1 NEXT without FOR
@@ -143,186 +122,180 @@ err_texts:      db      0
                 db      "Sequenti",EW_AL," I/O only",0          ; 58 Sequential I/O only
                 db      EW_FILENOT,OPEN_TOKEN,0                 ; 59 File not OPEN
 
-; --- dispatch_line: decide what to do with the freshly read LINEBUF ----------
-; Called by the REPL after read_line. Leading digit -> store/replace/delete a
-; numbered line; anything else -> direct execution.
-; Tail-calls into a handler that returns to the REPL.
-dispatch_line:
-                ld      hl,LINEBUF
-                call    skipsp_test
-                ret     z                   ; blank line -> nothing to do, no prompt
-                cp      '0'
-                jr      c,dl_cmd
-                cp      '9'+1
-                jr      c,dl_store          ; leading digit -> numbered line
-dl_cmd:
-                ; direct mode: crunch the whole line and execute it now, RUN and NEW as any other
-                ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
-                ; through the run loop, so GOTO, RETURN and NEXT work from it.
-                call    dl_crunch           ; an error here ends the line before it starts
+ex_print_using:
+                inc     hl                      ; past USING
+                call    req_operand
+                call    str_eval
+                rst     $08
+                db      ';'
+                push    hl
+                ld      hl,(STRPTR)
+                ex      (sp),hl                 ; [the format]
                 xor     a
-                ld      (AUTFLG),a          ; a command ends an AUTO, one that is refused does not
-                ld      hl,KBFMIN           ; the `:` before the line
-                push    hl
-                call    H_DIRD              ; a typed line is about to run
-                call    isflio              ; (no file is in use here)
-                pop     hl
-                ld      sp,(SAVSTK)         ; takes back room a CLEAR gave; unwinds to the REPL at end of line
-                jp      es_typed
-dl_store:
-                call    parse_lineno        ; HL -> first digit; BC = number, HL at the
-                                            ; body (parse_lineno eats the one separator
-                                            ; blank itself, so no skip_spaces here)
-                ; A typed line number past 65529 is refused (as both references): `Syntax error`,
-                ; nothing stored, ERR reads 2. parse_lineno stops in front of the digit that would
-                ; pass it, so a digit is left at HL then and only then.
+                push    af                      ; [the format][state]
+pu_again:
+                push    hl                      ; [the format][state][cursor]
+                ld      b,0
+pu_resume:                                      ; B = what is left of the format, 0 for all of it
+                ld      hl,4
+                add     hl,sp
                 ld      a,(hl)
-                sub     '0'
-                cp      10
-                jr      nc,dl_lnok
-                call    curlin_direct
-                jp      err_syntax
-dl_file:                                    ; a line of a text file, HL on its number: what is left
-                call    parse_lineno        ; of a number past 65529 begins the body
-dl_lnok:
-                push    de                  ; [the line's number]
-                push    hl
-                call    curlin_direct       ; an error in storing the line is a typed line's
-                pop     hl
-                call    tokenise            ; the rest of the line; DE = its last zero
-                pop     bc
-                push    de
-                ld      hl,KBFMIN
-                call    H_DIRD              ; the line is crunched, as for one that runs
-                ; AUTLIN is the number of the next line, with or without an AUTO, as on the references. An AUTO
-                ; ends where there is none, past LINENO_CEIL, and does not store a line without text.
-                ; Evidence: evidence/autocells_probe.out.
-                ld      hl,(AUTINC)
-                add     hl,bc
-                jr      c,dl_last
-                ld      (AUTLIN),hl
-                ld      de,-(LINENO_CEIL+1)
-                add     hl,de               ; CF set = past it
-dl_last:
-                ld      hl,AUTFLG
-                ld      a,(hl)
-                jr      nc,dl_next
-                ld      (hl),0
-dl_next:
-                pop     de
-                or      a
-                jr      z,dl_put            ; no AUTO: a number alone deletes the line
-                ld      a,(TOKBUF)
-                or      a
-                ret     z
-dl_put:
-                jp      store_line          ; (basic/linestore.asm)
-
-; --- zb_frestr: FRESTR ($67D0), for code outside BASIC: VALTYP must be 3, or Type mismatch; DAC+2 = a string's descriptor,
-; which goes if it is the newest temporary. Out: HL = the descriptor. Clobbers A, DE.
-zb_frestr:
-                rst     $28
-                jp      nz,err_type
-                ld      hl,(DAC+2)
-; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Keeps HL; clobbers A, DE.
-; H.FRET finds the string in DE, as on the references (evidence/hooksweep.py).
-str_drop:
-                ex      de,hl
-                call    H_FRET
-                ld      hl,(TEMPPT)
-                dec     hl
-                dec     hl
-                dec     hl
-                rst     $20
-                ex      de,hl
-                ret     nz
-                ld      (TEMPPT),hl
-                ret
-
-; --- num_base: the digits behind `&H`, `&O` or `&B`, HL on the `&`. out: as val_read, always an integer.
-num_base:
                 inc     hl
-                call    nr_char             ; blanks may stand before the letter
-                inc     hl
-                ld      bc,$0410            ; B = the bits of a digit, C = the base
-                cp      'H'
-                jr      z,nb_go
-                ld      bc,$0308
-                cp      'O'
-                jr      z,nb_go
-                ld      bc,$0102
-                cp      'B'
-                jr      z,nb_go
-                ld      a,2
-                scf
-                ret
-nb_go:
-                ld      de,0
-nb_digit:
-                ld      a,(hl)
-                call    upcase
-                sub     '0'
-                jr      c,nb_end
-                cp      10
-                jr      c,nb_value
-                sub     'A'-'0'-10
-                cp      10
-                jr      c,nb_end
-nb_value:
-                cp      c
-                jr      nc,nb_end
-                push    bc
-                ex      de,hl
-nb_shift:
-                add     hl,hl
-                jr      c,nb_over
-                djnz    nb_shift
-                or      l
+                ld      h,(hl)
                 ld      l,a
-                ex      de,hl
-                pop     bc
-                inc     hl
-                jr      nb_digit
-nb_over:
-                pop     bc
-                ld      a,6
-                ret                         ; CF set
-nb_end:
-                ld      a,2
-                ld      (FACTYP),a
+                ld      a,b
                 or      a
-                ret
-
-; --- num_read: a number without a sign at HL. out: as val_read. Blanks between its characters are passed over, those
-; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
-; first that is not 0; C = what was seen:
-NRF_POINT       equ     0                   ; a `.`
-NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
-NRF_SINGLE      equ     2                   ; `!`
-NRF_DOUBLE      equ     3                   ; `#` or a D exponent
-NRF_EXP         equ     4                   ; an exponent
-NRF_MINUS       equ     7                   ; the exponent's sign
-
-; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
-; pointer); A preserved.
-is_lref:
-                cp      LINENO_TOKEN
-                ret     z
-                cp      LINEADDR_TOKEN
-                ret
+                ld      a,(hl)                  ; its length
+                jr      nz,pu_from
+                ld      b,a
+pu_from:
+                sub     b
+                call    pu_deref_body
+                add     a,l
+                ld      l,a
+                jr      nc,pu_scan
+                inc     h
+pu_scan:
+                ld      a,b
+                or      a
+                jp      z,pu_end
+                push    hl
+                push    bc
+; A number's field? D = num_fmt's format, E and C = its columns and places, B = what is left.
+                ld      de,$8000
+                ld      c,e
+                ld      a,(hl)
+                cp      '+'
+                jr      nz,pu_first
+                ld      de,$8801
+                call    pu_next
+pu_first:
+                cp      '#'
+                jr      z,pu_digits
+                cp      '.'
+                jr      nz,pu_twice
+                call    pu_next                 ; .#
+                cp      '#'
+                jr      nz,pu_nonumber
+                inc     c
+                jr      pu_places
+pu_twice:                                       ; ** $$ **$
+                cp      '*'
+                jr      z,pu_star
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                inc     e
+                jr      pu_dollar
+pu_star:
+                call    pu_next
+                cp      '*'
+                jr      nz,pu_nonumber
+                set     5,d
+                inc     e
+                inc     e
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_columns
+pu_dollar:
+                set     4,d
+                jr      pu_digits
+pu_comma:
+                set     6,d
+pu_digits:
+                inc     e
+                call    pu_next
+pu_columns:
+                cp      '#'
+                jr      z,pu_digits
+                cp      ','
+                jr      z,pu_comma
+                cp      '.'
+                jr      nz,pu_carets
+pu_places:
+                inc     c
+                call    pu_next
+                cp      '#'
+                jr      z,pu_places
+pu_carets:                                      ; ^^^^
+                push    hl
+                push    bc
+                ld      c,4
+pu_caretlp:
+                cp      '^'
+                jr      nz,pu_nocarets
+                call    pu_next
+                dec     c
+                jr      nz,pu_caretlp
+                ex      (sp),hl
+                ld      c,l                     ; the places again
+                pop     hl
+                pop     af
+                inc     d
+                jr      pu_sign
+pu_nocarets:
+                pop     bc
+                pop     hl
+pu_sign:                                        ; a sign behind, if there is none in front
+                bit     3,d
+                jr      nz,pu_width
+                call    pu_char
+                cp      '-'
+                jr      z,pu_behind
+                cp      '+'
+                jr      nz,pu_width
+                set     3,d
+pu_behind:
+                set     2,d
+                dec     b
+                jr      pu_width
+pu_nonumber:
+                pop     bc
+                pop     hl
+                push    hl
+                push    bc
+                ld      a,(hl)
+                ld      de,1                    ; D = 0: a string, E = its columns
+                cp      '!'
+                jr      z,pu_string
+                dec     e                       ; 0: as long as it is
+                cp      PU_WHOLE
+                jr      z,pu_string
+                cp      PU_FIELD
+                jr      nz,pu_literal
+pu_blanks:
+                inc     e
+                call    pu_next
+                cp      ' '
+                jr      z,pu_blanks
+                inc     e
+                cp      PU_FIELD
+                jr      z,pu_string
+pu_literal:
+                pop     bc
+                pop     hl
+                ld      a,(hl)
+                rst     $18
+                inc     hl
+                dec     b
+                jp      pu_scan
+pu_string:
+                dec     b
+pu_width:
+                jp      pu_field
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    10
-                include "basic/circle.asm"
-MCL_PART        defl    45
+SCREEN_PART     defl    2
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    1
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    2
+MCL_PART        defl    12
                 include "basic/mcl.asm"
-MCL_PART        defl    10
-                include "basic/mcl.asm"
-MCL_PART        defl    33
+MCL_PART        defl    24
                 include "basic/mcl.asm"
     ENDIF
 ; slt_word -- HL = an entry of SLTATR, A = 4 or 6: IX = that word of the ROM's header, IYh = its slot, for CALSLT.

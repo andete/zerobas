@@ -23,7 +23,7 @@ NEXT <variable>[,<variable>...]
 
 ## Details
 
-- **A bare `NEXT` takes the innermost loop.**
+- **A bare `NEXT` takes the innermost loop.** Only loops opened since the last `GOSUB` count: in a subroutine a `NEXT` doesn't find a loop of the caller (error 1), and that loop stays open.
 - **A named `NEXT` must match the whole variable: both significant characters
   and the type.** After `FOR A%=1 TO 3`, `NEXT A` is `NEXT without FOR`
   (error 1), because `A` and `A%` are different variables. So is `NEXT A` after
@@ -35,9 +35,9 @@ NEXT <variable>[,<variable>...]
   (`NEXT J,`) then acts as a bare `NEXT` (`NEXT without FOR` when no loop is
   left); a number in the list (`NEXT J,1`) is `Syntax error`.
 - **A name skips spaces**: `NEXT I J` is `NEXT IJ`.
-- **A NEXT that fails leaves the open loops alone**: after `NEXT J` inside
+- **A `NEXT` that finds no loop leaves the open loops alone**: after `NEXT J` inside
   `FOR I` (error 1), a bare `NEXT` still steps I. A named `NEXT` makes its
-  variable even when it fails.
+  variable even when it fails. After an `Overflow` they are gone: see [`FOR`](FOR.md).
 - **`NEXT A$` is not a type error**: it is `NEXT without FOR`, because no loop
   can have a string variable. The same goes for an array element: `NEXT A(1)`
   is `NEXT without FOR` (and it creates the array `A` if it did not exist). A space before the bracket, `NEXT A (1)`, is read the
@@ -97,7 +97,7 @@ The tests are `make forvar-acceptance nxlist-acceptance nxary-acceptance tgtspc-
 ## Not measured
 
 - Direct mode: every case ran inside a program.
-- NEXT reached by GOTO into a loop's body, NEXT after RETURN, NEXT on a different line from its FOR.
+- NEXT reached by GOTO into a loop's body.
 
 ## How it was measured
 

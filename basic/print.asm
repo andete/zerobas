@@ -143,8 +143,8 @@ pch_done:
 MCL_PART        defl    8
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
+MCL_PART        defl    41
+                include "basic/mcl.asm"
     ENDIF
 ; cas_say -- "Found:" or "Skip :", the text at HL, and the name of the file found on the tape, for a typed line only.
 cas_say:

@@ -12,28 +12,51 @@
 ; The frame has them as doubles, so NEXT has nothing to convert. It is built on the stack as the values come, as on the
 ; references: the text behind the statement and its line, the limit, the step, and the rest when all is well (docs/control-stack.md).
 ; Whatever stands behind the last value is a Syntax error when the program goes on from there. An expression keeps its end in TEMP2.
-; A `(` behind the name (`FOR A(1)=`) fails the `=` test. Evidence: evidence/forbuild_probe.out.
+; A `(` behind the name (`FOR A(1)=`) fails the `=` test. Evidence: evidence/forbuild_probe.out, probes/basic/answers/foragain.bas.
 ex_for:
-                call    req_letter
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type; an element is a Syntax error at its `(`
+                call    req_name_p           ; BC = the name, (FACTYP) = its type; an element is a Syntax error at its `(`
                 push    hl                  ; the references have a word more here, which counts for Out of memory
                 call    ptg_scalar          ; DE = the variable's value, A = its type
                 pop     hl
-                cp      DEFTBL_STR
-                jp      z,err_type
                 call    let_val             ; the start, as LET stores it: the references go through LET's code too
                 rst     $08
                 db      TO_TOKEN
-                push    hl
-                ld      de,FOR_ROOM
-                call    frame_room
-                jp      c,out_of_memory     ; it would reach the variables: Out of memory
-                pop     hl
-                pop     de                  ; the way back: the frame stands in its place
+                rst     $28
+                jp      z,err_type          ; a string variable has its start value by now
                 push    hl
                 call    skip_stmt_tail
                 ld      (ENDFOR),hl
-                ex      (sp),hl             ; [the body]
+                ex      de,hl               ; DE = the body
+                ld      hl,(SAVSTK)
+fo_scan:                                    ; a loop that this same FOR opened before goes, with all loops inside it
+                ld      a,(hl)
+                cp      FOR_TOKEN
+                jr      nz,fo_new           ; a GOSUB, or no frame at all
+                ld      bc,FOR_FRAME-2
+                add     hl,bc
+                ld      a,(hl)
+                inc     hl
+                ld      b,(hl)
+                inc     hl
+                sub     e
+                jr      nz,fo_scan
+                ld      a,b
+                sub     d
+                jr      nz,fo_scan
+                pop     de
+                pop     bc
+                ld      sp,hl
+                ld      (SAVSTK),hl
+                push    bc
+                push    de
+fo_new:
+                ld      de,FOR_ROOM
+                call    frame_room
+                jp      c,out_of_memory     ; it would reach the variables: Out of memory
+                ld      hl,(ENDFOR)
+                pop     de
+                ex      (sp),hl             ; [the body], in the place of the way back
+                ex      de,hl
                 ld      de,(CURLIN)
                 push    de                  ; [its line]
                 push    de                  ; (the references keep the loop's type there: `FRE(0)` counts it)
@@ -74,51 +97,41 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; --- fn_int: INT(x) -> the largest whole number not above x, of x's own type; a negative single that lost a fraction
-; becomes a double, as on the references ---
-fn_int:
-                call    num_only
-                ret     m                   ; an integer is whole already
-                jp      ms_int
+; exec_stmt's: a STOP or CTRL-STOP was pressed
+es_bl:
+                call    skipsp_test         ; CONT goes on at the separator, past the blanks before it
+                call    iscntc
+                jp      es_next             ; no trap test at this boundary
 
-; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
-; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
-; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
-; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
-; continues the line.
-ex_def:
-                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
-                jp      z,ex_deffn
-                rst     $08                 ; DEF USR -> machine-code vector
-                db      USR_TOKEN
-                call    usr_index           ; A = vector index 0..9 (HL advanced)
-                push    af
-                dec     hl
-                rst     $10
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_addr           ; POKE's address reader: Overflow outside
-                                            ; -32768..65535, raised before the store
-                pop     af                  ; A = index
-                push    hl                  ; guard cursor across the store
-                call    usr_setslot         ; USRTAB[index] = DE
-                pop     hl
-                ret                         ; continue the line
+din_len:
+                ld      bc,din_out
+                push    bc                  ; where the handler returns
+                cp      6
+                jr      z,din_lof
+                jr      nc,din_loc
+                call    H_EOF
+                ret                         ; unclaimed: to din_out
+din_lof:
+                call    H_LOF
+                ret
+din_loc:
+                call    H_LOC
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    53
-                include "basic/mcl.asm"
-MCL_PART        defl    22
+MCL_PART        defl    13
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    3
-                include "basic/circle.asm"
-CIRCLE_PART     defl    6
-                include "basic/circle.asm"
-MCL_PART        defl    20
+MCL_PART        defl    14
                 include "basic/mcl.asm"
-MCL_PART        defl    36
+MCL_PART        defl    10
+                include "basic/mcl.asm"
+MCL_PART        defl    9
+                include "basic/mcl.asm"
+MCL_PART        defl    6
+                include "basic/mcl.asm"
+MCL_PART        defl    43
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

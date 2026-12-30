@@ -106,8 +106,7 @@ sid_read:                                   ; A = n; [PTRFIL] [the cursor]
                 ; because the reference checks the channel first for this one value:
                 ; `INPUT$(0,#1)` with #1 not open is 59 on both.
                 ; Evidence: probes/disk/disk_probe_inputdn.py.
-                or      a
-                jp      z,err_illegal        ; 5 (raise_error resets SP)
+                call    err_ill_0           ; 5 (raise_error resets SP)
                 ; The result is a TEMP in string space, allocated before a byte is
                 ; taken (as INKEY$ does, and the reference): with no room it raises 14
                 ; and leaves the typed keys queued (`CLEAR 10:A$=INPUT$(30)` on the

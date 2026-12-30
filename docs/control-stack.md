@@ -77,6 +77,8 @@ Whatever the statement had on the stack is dropped: the frame goes right under t
 
 Step and limit are integers for a `%` loop, doubles for any other. `FOR` converts them once. It builds the frame from the top down while it reads the statement, as the references do ([forbuild_probe.out](../evidence/forbuild_probe.out)): the text pointer and the line, then the limit when it is worked out, then the step, and the first five bytes when all is well. The references have the same fields in the same places except for the values at 3 and 4 ([reference-stack-frames.md](reference-stack-frames.md)).
 
+Before it builds the frame, `ex_for` looks for an old one of the same statement: from `SAVSTK` up, as long as the frames are `FOR` frames, one whose field at 23 is the new loop's body. That frame and those below it go. So a loop left with `GOTO` and started again takes no more memory, as on the references ([foragain.out](../probes/basic/answers/foragain.out)).
+
 **A nested `DEF FN` call** is no frame of this kind. It saves the running call's block, the published cells `PRMSTK` ($F6E4), `PRMLEN` ($F6E6) and the formals in `PARM1` ($F6E8), on the machine stack, and `PRMSTK` then holds the address of the saved copy. So a saved block is `[the next saved block:2][its length:2][the formals]`, and the string collector finds the strings in it. An error clears `PRMSTK` and `PRMLEN`; the blocks go with the stack. The references use the cells the same way ([fncall_probe.out](../evidence/fncall_probe.out)).
 
 ## 3. How `NEXT`, `RETURN` and `RESUME` search the frames

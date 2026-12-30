@@ -92,11 +92,11 @@ disk pageenv.asm unused cpmver_body
 disk pageenv.asm unused dos_handoff_keep
 disk pageenv.asm unused k_41EF
 disk runtime.asm unused dskio_ext
+main basic/basicrom.asm unused repl_file
 main basic/biosfnk.asm unused BIOS_DOWNC
 main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px
 main basic/cload.asm unused frestr_ent
-main basic/errtext.asm unused repl_file
 main basic/expr.asm unused basicint_4d86
 main basic/expr.asm unused basicint_4ef8
 main basic/expr.asm unused frmevl_ent

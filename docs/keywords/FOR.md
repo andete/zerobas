@@ -31,7 +31,7 @@ FOR <variable>=<start> TO <limit> [STEP <step>]
   leaves the others alone.
 - **It cannot be an array element or a string.** `FOR A(1)=1 TO 3` is
   `Syntax error`; `FOR A$=1 TO 3`, and a name that `DEFSTR` made a string, are
-  `Type mismatch`.
+  `Type mismatch`. The string is refused only after the `TO`: `FOR A$="A" TO "B"` leaves "A" in `A$`, and `FOR A$="A"` alone is `Syntax error`.
 - **A loop over a single or double variable is real decimal arithmetic.**
   Fractional starts and steps work, and so do values beyond the integer range:
   `FOR A=0 TO 1 STEP .25` runs 0, .25, .5, .75, 1; `FOR A=56700 TO 56702` and
@@ -54,9 +54,15 @@ FOR <variable>=<start> TO <limit> [STEP <step>]
 - **The body may change the variable**, and the loop counts on from the new
   value: `FOR A=1 TO 3:A=A+.5` runs with 1.5 and 3, then stops.
 - **Loops nest**, and `FOR` inside a `GOSUB` and `GOSUB` inside a `FOR` mix
-  freely; how far they nest depends on free memory. A `FOR` on a variable
-  that already has an open loop opens a second one ON TOP; it does not replace
+  freely; how far they nest depends on free memory. Another `FOR` on a variable
+  that already has an open loop opens a second one on top; it does not replace
   the first.
+- **A loop may be left with `GOTO` and started again.** When the same `FOR` statement runs again, the loop that it opened before goes, with all loops inside it,
+  so this takes no memory however often it happens. A `GOSUB` in between hides the old loop: a subroutine that calls itself opens a new one each time.
+  The old loop goes after the start value is stored and before the limit is worked out: with `FOR I=1 TO 5/Z` and Z = 0 it is gone, with `FOR I=1/Z TO 5` it is still open
+  ([measured](../../probes/basic/answers/foragain.bas)).
+- **When a `FOR` breaks off with an error, no new loop is open.** The variable has its start value if the error came behind that.
+  Text behind the last value is an error of its own: in `FOR I=1 TO 3 X` the loop is open, and with a handler that goes on it runs ([measured](../../probes/basic/answers/flowedges.bas)).
 
 ### Errors
 
@@ -71,7 +77,7 @@ FOR <variable>=<start> TO <limit> [STEP <step>]
 | `FOR I=1/0 TO 3` (an error in the start, limit or step) | that error (here 11) |
 | an integer loop that steps past 32767 | 6 `Overflow` (at the `NEXT`) |
 
-Besides its expressions' own errors, `FOR` raises 2, 6, 13 and 24 (the
+Besides its expressions' own errors, `FOR` raises 2, 6, 7 (no room for another loop), 13 and 24 (the
 `Overflow` at the `FOR` is an integer variable's bound; the one at `NEXT` is
 the count running out of range).
 
@@ -120,8 +126,7 @@ The tests are `make forvar-acceptance kwsweep statesweep-acceptance`.
 ## Not measured
 
 - Direct mode: every case ran inside a program.
-- FOR inside GOSUB and GOSUB inside FOR, RETURN out of a loop, a loop left by GOTO and entered again many times
-  (the frame's reuse), the nesting depth against free memory.
+- The nesting depth against free memory.
 
 ## How it was measured
 

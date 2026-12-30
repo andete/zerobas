@@ -8,8 +8,7 @@
 ; call. Out: HL = the text behind it.
 cas_name:
                 call    str_arg
-                or      a
-                jp      z,err_illegal
+                call    err_ill_0
                 ld      c,a
 cnm_fill:                                   ; C = the length, HL = the characters
                 ld      de,FILNAM

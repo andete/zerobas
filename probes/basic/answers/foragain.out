@@ -1,0 +1,91 @@
+one 37
+one 37
+two 37
+two 37
+three 62
+three 62
+three 62
+three 62
+four 37
+four 37
+five 37
+error 13 in 1090
+A 18
+error 13 in 1100
+A
+error 2 in 1105
+Z
+error 13 in 1110
+Q
+error 13 in 1115
+Y
+error 13 in 1120
+ 9
+error 11 in 1125
+ 3
+error 2 in 1130
+ 0
+error 2 in 1135
+W
+error 13 in 1140
+[W]
+a 133
+error 11 in 1275
+b 62  1  1
+b 62  2  1
+b 62  3  1
+b 62  4  1
+b 62  5  1
+b2
+error 11 in 1275
+b 37  6  2
+error 1 in 1280
+b2
+error 11 in 1275
+b 37  6  3
+error 1 in 1280
+b2
+b3 4
+error 11 in 1300
+c 37  1  1
+error 1 in 1305
+c2
+error 11 in 1300
+c 37  1  2
+error 1 in 1305
+c2
+error 11 in 1300
+c 37  1  3
+error 1 in 1305
+c2
+c3 4
+error 11 in 1325
+d 37  1  1
+error 1 in 1330
+d2
+error 11 in 1325
+d 37  1  2
+error 1 in 1330
+d2
+error 11 in 1325
+d 37  1  3
+error 1 in 1330
+d2
+d3 4
+error 6 in 1345
+error 6 in 1345
+error 6 in 1345
+error 6 in 1345
+error 6 in 1345
+e 137
+f 12  3  3
+h 69
+g 37  1
+h 69
+g 37  2
+i 119
+j 42
+j 42
+k 53
+ 1200
+end

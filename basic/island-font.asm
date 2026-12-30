@@ -126,6 +126,9 @@ list_next:
 ;
 ; The errors that many places raise, by name. Behind each number stands the first byte of an `ld hl,nn`, which takes the
 ; next `ld a,n` as its operand, so A keeps the number it came in with.
+err_ill_0:                                  ; back when A is not 0
+                or      a
+                ret     nz
 err_illegal:
                 ld      a,5                 ; Illegal function call
                 db      $21
@@ -197,16 +200,14 @@ brk_msg:        db      "Break",0
     ENDIF
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    3
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    29
+MCL_PART        defl    14
+                include "basic/mcl.asm"
+MCL_PART        defl    30
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    48
-                include "basic/mcl.asm"
-MCL_PART        defl    34
-                include "basic/mcl.asm"
-MCL_PART        defl    43
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
+MCL_PART        defl    31
                 include "basic/mcl.asm"
     ENDIF
     IF NOT DEFINED MSX2_BASIC

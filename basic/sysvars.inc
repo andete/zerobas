@@ -1373,8 +1373,8 @@ RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
 ; A string name must not reach code that stores a number: DEFSTR I:FOR I=1 TO 3 would write
 ; a byte of FAC over a string entry's descriptor. Each place checks:
 ;   ev_f_name  -> ev_f_svar for a string name; the other names keep a number type
-;   FOR/NEXT   -> ex_for's `cp DEFTBL_STR` (basic/program.asm), at parse time as the
-;                 references do (`DEFSTR A` / `FOR AB=1 TO 3` is ERR 13)
+;   FOR/NEXT   -> ex_for, behind the `TO`: the start value is stored, then the type refused, as on the
+;                 references (`FOR A$="A" TO "B"` is ERR 13 and leaves "A" in A$)
 ;   var_name_key's table vnk_types gives DEFTBL_STR for an explicit `$` suffix, so
 ;                 `B=1+A$` is Type mismatch as on the references.
 DEFTBL_STR      equ     3       ; an unsuffixed name of this letter is a string
