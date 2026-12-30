@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**98 of 153 keyword pages are specs; 0 are FINAL.**
+**101 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -107,8 +107,8 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `GET` | composite | per statement | CF-3300 | [user page](GET.md) | — | — |
 | `PUT` | composite | per statement | CF-3300 | [user page](PUT.md) | — | — |
 | `CALL` | composite | per statement | — | [user page](CALL.md) | — | — |
-| `PRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](PRINT.md) | — | — |
-| `LPRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](LPRINT.md) | — | — |
+| `PRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](PRINT.md) | 2 | — |
+| `LPRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](LPRINT.md) | 1 | — |
 | `CLS` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](CLS.md) | 1 | — |
 | `LOCATE` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](LOCATE.md) | 1 | — |
 | `CSRLIN` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](CSRLIN.md) | 1 | — |
@@ -117,7 +117,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `WIDTH` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](WIDTH.md) | 1 | — |
 | `SCREEN` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](SCREEN.md) | 1 | — |
 | `COLOR` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](COLOR.md) | 1 | — |
-| `KEY` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](KEY.md) | — | — |
+| `KEY` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](KEY.md) | 1 | — |
 | `PSET` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](PSET.md) | — | — |
 | `PRESET` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](PRESET.md) | — | — |
 | `LINE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](LINE.md) | — | — |

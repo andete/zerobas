@@ -715,6 +715,7 @@ TIME and BASE with [kclock.py](../../probes/basic/spec/kclock.py), the frame int
 VARPTR and USR with [kvar.py](../../probes/basic/spec/kvar.py), an address as its distance from another one: 150 cases, 13 rules.
 FRE and FN with [kfre.py](../../probes/basic/spec/kfre.py), whose model also counts what an unfinished expression holds: 224 cases, 15 rules.
 LOCATE, CSRLIN, POS, LPOS, WIDTH, CLS, COLOR and SCREEN with [kscr.py](../../probes/basic/spec/kscr.py), which reads the screen's cells after each case: 442 cases, 27 rules.
+PRINT, LPRINT and KEY with [kprt.py](../../probes/basic/spec/kprt.py), which keeps every character on the screen and on paper, `PRINT USING` included: 548 cases, 23 rules.
 
 ### Goldfish pass 1 over the program region (2026-11-25)
 
