@@ -81,7 +81,7 @@ def runs_through(seed, r):
 
 
 def one(job):
-    machine, seeds = job
+    machine, seeds, silent = job
     files, typed = {}, ["", "SCREEN0:WIDTH37:KEYOFF"]
     for s in sorted({max(x - 1, 0) for x in seeds} | set(seeds)):
         files[f"P{s}.BAS"] = "\n".join(case(s)[0])
@@ -89,7 +89,7 @@ def one(job):
         typed += [f'LOAD"P{s}.BAS"', "CLS"]
         for i, c in enumerate(case(s)[1]):
             typed += [c, f'LPRINT"#{s}/{i}":CLS:LLIST']
-    got = msxrun.session(machine, typed, disks={"a": msxrun.disk(files)}, silent=14, limit=280)         # an original saves for seconds
+    got = msxrun.session(machine, typed, disks={"a": msxrun.disk(files)}, silent=silent, limit=280 if silent < 20 else 900)         # an original saves for seconds
     printed = got.printer.decode("latin-1").replace("\r", "")
     listing = dict(x.split("\n", 1) for x in printed.split("#")[1:] if "\n" in x)
     out, at = {}, 2
@@ -102,11 +102,11 @@ def one(job):
     return out
 
 
-def run(machines, seeds, jobs=8):
-    work = [(m, seeds[i:i + 6]) for i in range(0, len(seeds), 6) for m in machines]
+def run(machines, seeds, jobs=8, silent=14):
+    work = [(m, seeds[i:i + 6], silent) for i in range(0, len(seeds), 6) for m in machines]
     got = {m: {} for m in machines}
     with ThreadPoolExecutor(jobs) as pool:
-        for (m, _), x in zip(work, pool.map(one, work)):
+        for (m, *_), x in zip(work, pool.map(one, work)):
             got[m].update(x)
     return got
 
@@ -143,6 +143,10 @@ def main(argv):
     refs = [m for x in REFS.values() for m in x]
     if argv[0] == "--hunt":
         got = run(refs + list(OURS.values()), seeds)
+        # a program that prints for minutes is read too early: those that differ run once more, each alone, to their end
+        for s in (s for s in seeds if any(got[m][f"{s}/{i}"] not in [got[x][f"{s}/{i}"] for x in REFS[g]] for g, m in OURS.items() for i in range(4))):
+            for m, x in run(got, [s], silent=150).items():
+                got[m].update(x)
         return bool(compare(got, lambda g, k: [got[m][k] for m in REFS[g]], seeds))
     seeds = [0] + [s for s in seeds if s]
     got, answers = run(refs, seeds), {}
