@@ -1676,6 +1676,7 @@ evidence/KIF_run1.out	fce890ddcfb5	probes/basic/spec/kif.py			inferred	cite:prob
 evidence/KLT_run1.out	b3a9c3f4c9fd	probes/basic/spec/klet.py			inferred	cite:probes/basic/spec/klet_model.py
 evidence/KMA_run1.out	51bc3b5baaa4	probes/basic/spec/kmath.py			inferred	cite:probes/basic/spec/kmath_model.py
 evidence/KMC_run1.out	7818b25031d1				unknown	
+evidence/KME_run1.out		probes/basic/spec/kmem.py			stated	file
 evidence/KNL_run1.out	b607eecfbb22	klist.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KNM_run1.out	662943866788				unknown	
 evidence/KOP_run1.out	4269e2fe033c	probes/basic/spec/kops.py			inferred	cite:probes/basic/spec/kops_model.py
@@ -2375,8 +2376,8 @@ evidence/bpbrule_probe.py	8c938ad5d186				n/a
 evidence/bpbrule_run.out	8c938ad5d186	evidence/bpbrule_probe.py			inferred	cite:tests/test_mediaid.py
 evidence/breakbuf_probe.out	6a3cf7ac3da6	evidence/breakbuf_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/brkconsume_run.out	2c1d5c98529c				unknown	
-evidence/brkcont_probe.out		evidence/brkcont_probe.py			stated	file
-evidence/brkcont_probe.py					n/a	
+evidence/brkcont_probe.out	c2f161651882	evidence/brkcont_probe.py			stated	file
+evidence/brkcont_probe.py	c2f161651882				n/a	
 evidence/brkfresh_refs.out	e63a8bcf5fef				unknown	
 evidence/brklatch_step2_wip.patch	4ac26317b87d				n/a	
 evidence/brklatch_wip.patch	43283475555f				n/a	

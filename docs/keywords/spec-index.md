@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**77 of 153 keyword pages are specs; 0 are FINAL.**
+**84 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -91,16 +91,16 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `DIM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DIM.md) | 1 | — |
 | `ERASE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](ERASE.md) | 1 | — |
 | `CLEAR` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](CLEAR.md) | 1 | — |
-| `PEEK` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](PEEK.md) | — | — |
-| `POKE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](POKE.md) | — | — |
+| `PEEK` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](PEEK.md) | 1 | — |
+| `POKE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](POKE.md) | 1 | — |
 | `VARPTR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](VARPTR.md) | — | — |
 | `FRE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](FRE.md) | — | — |
 | `USR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](USR.md) | — | — |
 | `FN` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](FN.md) | — | — |
 | `BASE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](BASE.md) | — | — |
-| `INP` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](INP.md) | — | — |
-| `OUT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](OUT.md) | — | — |
-| `WAIT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](WAIT.md) | — | — |
+| `INP` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](INP.md) | 1 | — |
+| `OUT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](OUT.md) | 1 | — |
+| `WAIT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](WAIT.md) | 1 | — |
 | `TIME` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](TIME.md) | — | — |
 | `ON` | composite | per statement | VG-8020 | [user page](ON.md) | — | — |
 | `DEF` | composite | per statement | VG-8020 | [user page](DEF.md) | — | — |
@@ -127,8 +127,8 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `POINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](POINT.md) | — | — |
 | `SPRITE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](SPRITE.md) | — | — |
 | `VDP` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](VDP.md) | — | — |
-| `VPEEK` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](VPEEK.md) | — | — |
-| `VPOKE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](VPOKE.md) | — | — |
+| `VPEEK` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](VPEEK.md) | 1 | — |
+| `VPOKE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](VPOKE.md) | 1 | — |
 | `BEEP` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](BEEP.md) | — | — |
 | `SOUND` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](SOUND.md) | — | — |
 | `PLAY` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](PLAY.md) | — | — |

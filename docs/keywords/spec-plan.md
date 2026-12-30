@@ -707,6 +707,10 @@ and output that wraps at 37 (a listed line of 38 characters showed it -- the TRO
 would miss exactly that). 17 controls, every rule pinned. AUTO and LLIST have a probe of their own,
 [kauto.py](../../probes/basic/spec/kauto.py), which presses CTRL+STOP and reads the printer: 41 cases, 14 rules. Region 7 is complete at DRAFT 1.
 
+Region 8, the first seven: PEEK, POKE, INP, OUT, WAIT, VPEEK and VPOKE with [kmem.py](../../probes/basic/spec/kmem.py), one BASIC program a word that puts the same bytes in memory, video
+memory and the sound chip before each case: 261 cases, 26 rules. The two video memory words are region 11's; they share the shape. A wait that never ends is in
+[brkcont_probe.py](../../evidence/brkcont_probe.py).
+
 ### Goldfish pass 1 over the program region (2026-11-25)
 
 Three reviewers (evidence/REVIEW-m2-gkwdata.md, -gkwdim.md, -gkwlist.md; ~130 findings). **DIM / ERASE / CLEAR

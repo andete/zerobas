@@ -65,7 +65,7 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/loca
 - [run_gates.py](../tools/run_gates.py) -- Run the static tier in parallel: build the shared artifacts once, then fan the static checks out across worker slots. *make `gates-fast`; called by `tools/check_no_hostkill.py`, `tools/local_run.py`, `tools/precommit_bookkeeping.py`; tested by `tests/test_docs_tier.py`*
 - [scratch_leftovers.py](../tools/scratch_leftovers.py) -- List run output nobody decided about, in evidence/ and in scratch/. *called by `tools/precommit_bookkeeping.py`*
 - [spec_live.py](../tools/spec_live.py) -- A BIOS or keyword spec page AS a gate (docs/spec-method.md §8 step 2: "spec and test are one table"). *make `spec-live`; called by `tools/cbios_review.py`, `tools/local_run.py`; tested by `tests/test_spec_live.py`*
-- [spec_rules.py](../tools/spec_rules.py) -- Executable page rules: each rule a spec page states is checked against the page's own measured cases. *make `spec-rules-check`; called by `probes/basic/spec/kauto_model.py`, `probes/basic/spec/kconv_model.py`, `probes/basic/spec/kdeftype_model.py`, `probes/basic/spec/kfor_model.py` +122 more; tested by `tests/test_spec_rules.py`*
+- [spec_rules.py](../tools/spec_rules.py) -- Executable page rules: each rule a spec page states is checked against the page's own measured cases. *make `spec-rules-check`; called by `probes/basic/spec/kauto_model.py`, `probes/basic/spec/kconv_model.py`, `probes/basic/spec/kdeftype_model.py`, `probes/basic/spec/kfor_model.py` +123 more; tested by `tests/test_spec_rules.py`*
 - [tier_table.py](../tools/tier_table.py) -- The priority-tier table, compactly. *make `tiers`, `tiers-md`, `tiers-md-check`; called by `probes/basic/basic_probe_kwtime.py`, `probes/basic/kwknife.py`, `tools/gate_wt.py`, `tools/kwcover.py` +2 more*
 - [todo_items.py](../tools/todo_items.py) -- The roadmap as ONE FILE PER ITEM (Joost 2026-11-23: "do the one-file-per-item switch"). *make `todo-items-check`; called by `probes/basic/filed_row_sweep.py`, `tools/check_todo_markers.py`, `tools/precommit_generated.py`, `tools/split_todo_archive.py` +3 more*
 - [tool_index.py](../tools/tool_index.py) -- Docs/tools.md: every top-level tools/*.py and probes/lib module, one line each, with who uses it. *make `tool-index`, `tool-index-check`; called by `tools/precommit_generated.py`*
@@ -134,7 +134,7 @@ Nothing in the tree runs these; the usage is in each tool's docstring.
 
 The shared modules in `probes/lib/`. A new probe or knife imports these instead of repeating their setup; each line says how many files in tools/, probes/ and tests/ import it.
 
-- [basrun.py](../probes/lib/basrun.py) -- Run one BASIC program on several machines and show where their answers differ. *imported by 3 files: probes/basic 1, probes/programs 1, tests 1*
+- [basrun.py](../probes/lib/basrun.py) -- Run one BASIC program on several machines and show where their answers differ. *imported by 4 files: probes/basic 1, probes/basic/spec 1, probes/programs 1, tests 1*
 - [cas_decode.py](../probes/lib/cas_decode.py) -- Decode an MSX cassette FSK recording (WAV) back to bytes. *imported by 9 files: probes/basic 7, probes/tape 2*
 - [cas_encode.py](../probes/lib/cas_encode.py) -- Encode a logical .cas file containing a BSAVE-format binary block. *imported by 33 files: probes/basic 29, probes/programs 2, probes/lib 1, probes/tape 1*
 - [emu_slot.py](../probes/lib/emu_slot.py) -- Hold one of N host-wide emulator slots for as long as one openMSX runs. *imported by 1 file: probes/lib 1*
