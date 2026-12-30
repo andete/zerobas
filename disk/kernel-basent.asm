@@ -150,10 +150,14 @@ fill:
                 ret
 ed_cr:
                 ld      e, a
-                call    conout_echo         ; CR: the CF-3300 leaves the cursor at column 0 of the line (BC kept)
+                call    conout_body         ; CR: the CF-3300 leaves the cursor at column 0 of the line (BC kept)
                 call    ed_save
-                ld      (hl), $0D           ; CR after the last character, as both references
-                ld      a, (hl)             ; A = $0D, as both references answer BUFIN from $F37D
+                ld      a, b                ; (ed_save keeps BC, HL = after the last character)
+                cp      c
+                ld      a, $0D              ; A = $0D, as both references answer BUFIN from $F37D
+                jr      z, ecr_full         ; the line fills the buffer: its CR is not stored
+                ld      (hl), a
+ecr_full:
                 pop     hl                  ; the buffer
                 pop     hl
                 pop     bc
@@ -175,7 +179,7 @@ dnb:
                 jp      z, dnb_z            ; ^Z (disk/kernel-chanrand.asm)
                 cp      $0A
                 ld      e, a
-                call    z, conout_echo      ; the line's LF is echoed as it is delivered: a read that
+                call    z, conout_body      ; the line's LF is echoed as it is delivered: a read that
                                             ; stops at the CR leaves the cursor on the line, as the CF-3300
 dnb_ok:
                 or      a                   ; Cy = 0
@@ -207,10 +211,6 @@ fb_keep:
                 ld      (hl),a              ; $F576
                 pop     hl
                 ret
-; bb_snext: disk/kernel.asm, bb_sfirst.
-bb_snext:
-                ld      de, (SRCH_FCB)
-                jp      snext_body
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,
@@ -580,6 +580,10 @@ fb_stmt_end:
                 push    de
                 ei
                 jp      hfx_page
+; bb_snext: disk/kernel.asm, bb_sfirst.
+bb_snext:
+                ld      de, (SRCH_FCB)
+                jp      snext_body
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---
@@ -606,7 +610,7 @@ ed_erase1:
                 ret     z
                 dec     b
                 call    ed_msg
-                db      8, " ", 8, 0
+                db      8, " ", 8, "$"
                 ret
 ; ed_find -- reads the target key; A = its distance from the current template character (1..), 0 when it is not
 ; in the rest of the template. Keeps BC, DE, HL.
@@ -652,13 +656,14 @@ ed_put:
 ep_out:         pop     de
                 pop     hl
                 ret
-; ed_msg -- prints the 0-terminated string after the call (fmt_pr) and returns past it. Keeps BC, DE, HL; Cy = 0.
+; ed_msg -- prints the string after the call, up to its '$' (as STROUT, the printer echo too), and returns past it. Keeps BC, DE, HL; Cy = 0.
 ed_msg:
                 ex      (sp), hl
                 push    de
-                call    fmt_pr
+                ex      de, hl
+                call    rp_rom              ; (disk/driver.asm)
+                ex      de, hl              ; past the '$'
                 pop     de
-                inc     hl
                 ex      (sp), hl
                 ret
 ; nm_cmp -- Z iff PROCNM holds the 0-terminated 6-letter name at DE (7 bytes compared).

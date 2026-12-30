@@ -367,8 +367,7 @@ k_53A7:
 conout_body:
                 push    af                  ; preserve caller AF/flags before any check
 conout_not_dispatch:
-                call    co_ctl              ; a pending ^C / ^S under MSX-DOS (disk/kernel.asm)
-cnd_echo:
+                call    con_chk             ; the waiting key looked at
                 ld      a, (PRN_ECHO)       ; Ctrl-P's printer echo: the char to the
                 dec     a                   ; printer too. Only when exactly 1: under BASIC the cell keeps
                 call    z, lstout_body      ; the RAM fill $FF. lstout_body keeps BC/DE/HL.
@@ -391,15 +390,15 @@ bdos_tab:
                 dw      bb_term             ; $00
                 dw      conin_body          ; $01
                 dw      bb_conout           ; $02
-                dw      bm_zero             ; $03
-                dw      bm_zero             ; $04
-                dw      bm_zero             ; $05
-                dw      bb_dirio            ; $06
+                dw      auxin_body          ; $03
+                dw      auxout_body         ; $04
+                dw      k_5465              ; $05
+                dw      dirio54             ; $06
                 dw      innoe_hold          ; $07
                 dw      innoe_body          ; $08
                 dw      RES_PRINT           ; $09
                 dw      conin_line_body     ; $0A
-                dw      const_body          ; $0B
+                dw      con_chk             ; $0B
                 dw      bb_version          ; $0C
                 dw      bb_dskrst           ; $0D
                 dw      seldsk_set          ; $0E
@@ -470,13 +469,18 @@ bm_zero:
                                             ; Evidence: evidence/AE_f37d_high.out.
                 ds      $543C - $, $00  ; entry at $543C
 k_543C:
-                jp      const_body      ; $543C: BDOS $0B CONST canonical entry
+                jp      con_chk         ; $543C: BDOS $0B CONST canonical entry
 ; fmt_tail: the fill after the ninth sector, to the index and past it (768 x $4E).
 fmt_tail:
                 db      0, $4E, 0, $4E, 0, $4E
                 ds      $5445 - $, $00  ; entry at $5445
 k_5445:
                 jp      conin_body      ; $5445: BDOS $01 CONIN canonical entry
+; cc_chk's end (disk/runtime.asm): a Ctrl-C breaks, any other key goes back.
+cc_brk:
+                cp      $03
+                ret     nz
+                jp      cinl_ctl
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:
                                         ; $544E: BDOS $08 INNOE canonical entry
@@ -486,7 +490,7 @@ k_544E:
 ; Clean-room: published INNOE/DIRIN contracts (map.grauw.nl) + CHGET; no oracle bytes.
 innoe_body:
                 call    innoe_hold          ; the held key, else CHGET (runtime.asm)
-                jp      cc_chk              ; a Ctrl-C breaks (disk/kernel-dskfmt.asm)
+                jp      cc_chk              ; a Ctrl-C breaks (disk/runtime.asm)
 
                 ds      $5454 - $, $00  ; entry at $5454
 conout:
@@ -504,7 +508,10 @@ dirio54:
 k_5462:
                 jp      innoe_hold      ; $5462: BDOS $07 DIRIN canonical entry
 k_5465:
-                jr      lstout_body     ; $5465: BDOS $05 LSTOUT canonical entry (k_5462 + 3)
+                call    con_chk         ; $5465: BDOS $05 LSTOUT canonical entry (k_5462 + 3)
+                call    lstout_body
+                ld      a, e            ; the character comes back in A
+                ret
 
 ; --- lstout_body - the $5465 LSTOUT (BDOS $05) -----
 ; Output the char (in E) to the list device via the main-ROM LPTOUT ($00A5), preserving BC/DE/HL.
@@ -525,17 +532,19 @@ k_5465:
 ; Evidence: probes/disk/auxinx.asm, evidence/auxin_callwatch.out, evidence/auxinx_both1.out.
 k_546E:
 auxin_body:
+                call    con_chk
                 ld      a, $1A
                 ret
-fmt_t_q:        db      "? ",0
                 ds      $5474 - $, $00
 ; $5474 is BDOS $04 AUXOUT's canonical entry. No AUX device exists on either target; the CF-3300
 ; answers E = 'A' with A = $41 (black-box probe): the char comes back in A.
 ; Evidence: evidence/auxout_callwatch.out, evidence/bdosx9_stock.out.
 k_5474:
 auxout_body:
+                call    con_chk
                 ld      a, e
                 ret
+fmt_t_q:        db      "? ",0
 lstout_body:
                 call    bios_in             ; no interrupt while the BIOS is half-mapped (E kept)
                 ld      a, e                ; the character arrives in E ($5465 LSTOUT contract)

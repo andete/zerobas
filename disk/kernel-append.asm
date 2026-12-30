@@ -133,9 +133,9 @@ dck_wr:
 k_5183:
                 push    de
                 ld      de, $0A0D           ; E = CR, then D = LF
-                call    conout_echo         ; the answer's echo ends: no console checks (runtime.asm)
+                call    conout_body         ; the answer's echo ends: no console checks (runtime.asm)
                 ld      e, d
-                call    conout_echo
+                call    conout_body
                 pop     de
                 xor     a                   ; F = $44
                 ld      a, 10

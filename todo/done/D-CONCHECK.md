@@ -1,0 +1,4 @@
+- [x] **D-CONCHECK — Ctrl-P, Ctrl-N and Ctrl-S while a program prints or asks for a key**
+      🎚️ TIER 4 — reason: a user can meet it: Ctrl-P while a `TYPE` runs did not switch the printer on.
+      🤖 **AUTONOMOUS** — On the six originals every console call but DIRIO and DIRIN looks at the keyboard in one way; ours did it at CONOUT only, for Ctrl-S and Ctrl-C. Small ones found with it: BUFIN's UP, Ctrl-A and Ctrl-F, a maximum of 0, a full line's $0D, a template without a $0D, and the editor's own texts on the printer.
+      ✅ **CLOSED 2026-12-30**: one look (`con_chk`, [disk/kernel.asm](../../disk/kernel.asm)) at all of them, 235 of 235 rows as the originals ([conkeys_probe.out](../../evidence/conkeys_probe.out)). The rule: [CONOUT](../../disk/docs/bdos/CONOUT.md#console-checks-during-output).

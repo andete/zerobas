@@ -164,7 +164,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F3F6` | 1 B | `disk` | `BD_SCNCNT` | MSX work area: SCNCNT, the key-scan countdown (1 B) |  |
 | `$F3F8` | 2 B | `basic` | `PUTPNT` | the key buffer's put pointer (2) |  |
 | `$F3FA` | 2 B | `basic` | `GETPNT` | the key buffer's get pointer (2) |  |
-| `$F3FA` | 2 B | `disk` | `KEY_GETPNT` | MSX work area GETPNT: the key buffer's get pointer (word); co_ctl reads the |  |
+| `$F3FA` | 2 B | `disk` | `KEY_GETPNT` | MSX work area GETPNT: the key buffer's get pointer (word); con_chk reads the |  |
 | `$F3FC` | 2 B | `basic` | `CS120_LOW` | 1200-baud reference low-signal length word |  |
 | `$F401` | 2 B | `basic` | `CS240_LOW` | 2400-baud reference low-signal length word |  |
 | `$F406` | 2 B | `basic` | `ACT_LOW` | active low-signal length word (the live baud) |  |

@@ -23,6 +23,7 @@ directly too.
 
 **Output (E ≠ $FF)** goes straight to CHPUT. Unlike [CONOUT](CONOUT.md): the column count is left alone, a TAB
 is not expanded by the BDOS (it moves to the screen's own next tab stop), and A is E even for a TAB.
+It makes no [console checks](CONOUT.md#console-checks-during-output): a waiting key stays where it is.
 
 **Input (E = $FF)** never waits. It returns the [held key](#the-doss-held-key) first, then a key from the BIOS
 buffer, with no echo; A = 0 when there is neither.
@@ -40,7 +41,8 @@ like any character.
 Besides the BIOS key buffer, the BDOS keeps **one key of its own**. [CONST](CONST.md) moves a waiting key
 there; console output (an echo, [CONOUT](CONOUT.md)) takes a waiting key there too when the hold is empty.
 Every input call serves the held key first. So a key can come back from the BDOS after the BIOS buffer has
-emptied, and the order of keys can differ from what CHGET would give.
+emptied, and the order of keys can differ from what CHGET would give. The BIOS does not know the held key: CHGET
+returns the key behind it, and KILBUF leaves it held.
 
 ## Errors
 
@@ -48,8 +50,7 @@ None.
 
 ## Our implementation
 
-`bb_dirio` in [disk/fat.asm](../../fat.asm) behind $F37D; `dirio54` in [disk/kernel-console.asm](../../kernel-console.asm)
-behind $5454. Both read with `dirio_in_body`; the output side is `conout_dirio_out` in
+`dirio54` in [disk/kernel-console.asm](../../kernel-console.asm), behind $F37D and $5454; the output side is `conout_dirio_out` in
 [disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
 
 ## Differences from the reference
@@ -69,10 +70,11 @@ Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor
 - [The $5454 entry called directly](https://github.com/andete/zerobas/blob/c51fbd5e6a52/evidence/DIRIO54_run.out): E = $FF with C = 0, 2 and 6, a ^C, a character, and BDOS $02 with E = $FF, on both references and ours · [probe](https://github.com/andete/zerobas/blob/c51fbd5e6a52/probes/disk/dirio54.asm)
 - Input with a key: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
 - Input with nothing held or waiting: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon2.asm)
+- [The keys that wait, at each console call](../../../evidence/conkeys_probe.out), six original machines alike · [probe](../../../evidence/conkeys_probe.py)
 - The held key served first: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon3.asm)
 
 ## Not yet measured
 
-- Whether DIRIO output makes the console checks (Ctrl-C, Ctrl-S). Ours does not.
+Nothing.
 
 **See also:** [CONIN](CONIN.md) · [DIRIN](DIRIN.md) · [INNOE](INNOE.md) · [DIRIO](DIRIO.md) · [BUFIN](BUFIN.md) · [CONST](CONST.md)

@@ -87,20 +87,13 @@ cinl_echo:
                 jr      z, ce_out
                 push    de
                 ld      e, '^'
-                call    conout_echo
+                call    conout_body
                 pop     de
                 ld      a, e
                 add     a, $40
                 ld      e, a
 ce_out:
-; conout_echo -- conout_body for an ECHO of a key just read (BUFIN's echo and its CR, CONIN's, CON read as a file,
-; the disk-error answer's CR LF): the waiting key is taken into the hold as for any output, but a pending ^C / ^S
-; is not acted on -- the CF-3300 stores a ^S typed at the prompt (evidence/AE_bufinctl_keys.out). Every other
-; output makes co_ctl's checks. E = the character; as conout_body (A := E; a TAB answers 0).
-conout_echo:
-                push    af
-                call    const_body          ; a waiting key into an empty hold
-                jp      cnd_echo            ; conout_not_dispatch past co_ctl (runtime.asm)
+                jp      conout_body
 ; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
 ; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not the geometry cells: Disk BASIC's output channel
 ; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses them at every later PRINT# / CLOSE

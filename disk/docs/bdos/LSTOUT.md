@@ -15,10 +15,13 @@ Writes a character to the printer.
 |---|---|---|
 | C | $05 | — |
 | E | the character | kept |
+| A | — | E |
 
 ## Behaviour
 
 LSTOUT hands the character to the main BIOS's LPTOUT ($00A5), which waits until the printer is ready.
+
+First it makes [CONOUT](CONOUT.md#console-checks-during-output)'s console checks: a waiting Ctrl-C ends the program, Ctrl-S waits.
 
 **With no printer ready, LSTOUT does not return:** the CF-3300 polls the printer's status port for as long
 as it takes. A program that prints should check first (the BIOS's LPTSTT).
@@ -34,6 +37,8 @@ None: it waits instead.
 ## Evidence
 
 Measured on the CF-3300 by watching the printer ports, with and without a printer ([the characterisation](https://github.com/andete/zerobas/blob/69c592c82461/docs/archive/disk/tier2-lstout-characterisation.md)). The output itself: gated by `make dosctl-acceptance`, the printer log of a DIR with Ctrl-P, byte-identical.
+
+[The keys that wait, at each console call](../../../evidence/conkeys_probe.out), six original machines alike · [probe](../../../evidence/conkeys_probe.py)
 
 ## Not yet measured
 

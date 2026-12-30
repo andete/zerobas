@@ -21,6 +21,8 @@ Writes a character to the auxiliary (serial) device.
 
 With no auxiliary device, AUXOUT does nothing and answers the character back in A.
 
+First it makes [CONOUT](CONOUT.md#console-checks-during-output)'s console checks: a waiting Ctrl-C ends the program, Ctrl-S waits.
+
 ## Errors
 
 None.
@@ -34,6 +36,8 @@ None.
 ## Evidence
 
 Measured on the CF-3300 and on ours; gated: `make bdos-acceptance` (BDOSX9).
+
+[The keys that wait, at each console call](../../../evidence/conkeys_probe.out), six original machines alike · [probe](../../../evidence/conkeys_probe.py)
 
 ## Not yet measured
 

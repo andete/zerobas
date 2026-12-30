@@ -1065,13 +1065,17 @@ dskio_phy:
                 call    dp_err
 dp_out_x:
                 jp      dp_out
-co_c:           cp      $03
-                jp      nz, co_out          ; any other key: left in the buffer
-                call    innoe_hold          ; take the ^C
-; co_brk / cc_break -- a Ctrl-C under MSX-DOS, from the line input, CONIN / INNOE or console output: MSX-DOS's
+; cc_break -- a Ctrl-C under MSX-DOS, from the line input, CONIN / INNOE or console output: MSX-DOS's
 ; break handler (brk_go, disk/pageenv.asm), which echoes the `^C` itself through $535D.
-co_brk:
 cc_break:       jp      brk_go
+; drv_1 -- drv_ff's twin (disk/kernel-console.asm) for the calls that read or write a record (fcb_ix): A = 1.
+drv_1:
+                call    drv_chk
+                ret     nc
+                pop     hl
+                pop     hl
+                ld      a, 1
+                ret
 ; mulacc_cmp -- WRBLK_MULACC vs the FCB's size (+16), 32-bit unsigned, MSB first: Z = equal,
 ; Cy = MULACC below. Shared by wrblk_zero_path and wrblk_size_max. Clobbers A, HL, DE, B (16-bit `dec` and
 ; `djnz` keep the last `cp`'s flags); both callers load DE / BC before they use them.

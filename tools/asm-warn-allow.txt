@@ -38,8 +38,6 @@ disk init.asm unused k_4025
 disk kernel-basent.asm unused bb_leave
 disk kernel-basent.asm unused mb_5e10
 disk kernel-chanrand.asm unused k_5C11
-disk kernel-console.asm unused auxin_body
-disk kernel-console.asm unused auxout_body
 disk kernel-console.asm unused conout
 disk kernel-console.asm unused ctl_echo
 disk kernel-console.asm unused k_535D
@@ -48,7 +46,6 @@ disk kernel-console.asm unused k_543C
 disk kernel-console.asm unused k_5445
 disk kernel-console.asm unused k_544E
 disk kernel-console.asm unused k_5462
-disk kernel-console.asm unused k_5465
 disk kernel-console.asm unused k_546E
 disk kernel-console.asm unused k_5474
 disk kernel-date.asm unused gdate_handler
@@ -71,7 +68,6 @@ disk kernel-rdblk.asm unused hook_tab
 disk kernel-wrblk.asm unused wpe_seek
 disk kernel-wrblk.asm unused wroe_read
 disk kernel-wrblk.asm unused wzp_decided
-disk kernel.asm unused co_ctl2
 disk kernel.asm unused conin
 disk kernel.asm unused curdrv
 disk kernel.asm unused getalloc
@@ -89,7 +85,6 @@ disk pageenv.asm unused cpmver_body
 disk pageenv.asm unused dos_handoff_keep
 disk pageenv.asm unused k_41EF
 disk kernel-console.asm unused conout_not_dispatch
-disk kernel-console.asm unused dirio54
 disk runtime.asm unused dskio_ext
 disk kernel-chanout.asm unused dwr_fail
 main basic/biosfnk.asm unused BIOS_DOWNC

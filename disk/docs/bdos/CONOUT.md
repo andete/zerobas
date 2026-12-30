@@ -38,16 +38,21 @@ cursor. If the program has moved the cursor some other way, the two disagree, an
 
 ## Console checks during output
 
-Before each character, CONOUT looks at the keyboard, as CP/M's console output does:
+Before each character, CONOUT looks at the keyboard, as CP/M's console output does. When a key is
+[held already](CONIN.md#the-doss-held-key) it looks at nothing. Otherwise, the key that waits:
 
-| Key pending | What happens |
+| Key | What happens |
 |---|---|
-| Ctrl-C, or CTRL+STOP | as at [BUFIN](BUFIN.md): MSX-DOS's break handler prints `^C` and ends the program |
-| Ctrl-S | output pauses until the next key; that key is eaten (Ctrl-C as that key stops the program) |
+| Ctrl-C, or CTRL+STOP | as at [BUFIN](BUFIN.md): under MSX-DOS the break handler prints `^C` and ends the program; from BASIC the program ends at `Ok` |
+| Ctrl-S | output pauses until the next key; that key is gone too, and the look is made again. Ctrl-C as that key stops the program, Ctrl-P and Ctrl-N work as below |
+| Ctrl-P | from here on the output also goes to the printer; the key is gone |
+| Ctrl-N | output to the screen only; the key is gone |
 | STOP alone | nothing: output does not pause |
-| any other key | stays in the buffer for the program |
+| any other key | is held for the program's next input call |
 
-After a Ctrl-P at the command line, the output also goes to the printer, until Ctrl-N.
+One Ctrl-P or Ctrl-N is taken per character. The same look is made by [CONST](CONST.md), [STROUT](STROUT.md) (per
+character), [LSTOUT](LSTOUT.md), [AUXIN](AUXIN.md), [AUXOUT](AUXOUT.md) and by the echo of [CONIN](CONIN.md) and [BUFIN](BUFIN.md), under
+MSX-DOS and for BASIC's calls through $F37D alike. [DIRIO](DIRIO.md) and [DIRIN](DIRIN.md) do not make it.
 
 ## Errors
 
@@ -55,8 +60,7 @@ None.
 
 ## Our implementation
 
-`bb_conout` in [disk/fat.asm](../../fat.asm); the console checks in `co_ctl`, [disk/kernel.asm](../../kernel.asm).
-The checks run for MSX-DOS programs, not for BASIC's calls through $F37D.
+`bb_conout` in [disk/fat.asm](../../fat.asm); the console checks in `con_chk`, [disk/kernel.asm](../../kernel.asm).
 
 **Kernel entry:** $53A7, the page-1 address the MSX-DOS kernel calls for this function ($5454 is [DIRIO](DIRIO.md)'s: raw output); it stays fixed ([index by address](../index-by-address.md)).
 
@@ -67,12 +71,12 @@ Measured on the CF-3300 under MSX-DOS; ours matches every case. Gated: `make bdo
 
 - [The output matrix](https://github.com/andete/zerobas/blob/9152f845d31e/scratchpad/XM_table.out): every byte 0..255 through CONOUT, DIRIO and STROUT on both machines, one row per case: the column count, the cursor (CSRX, CSRY) and A after the call.
 - [The column table](https://github.com/andete/zerobas/blob/9152f845d31e/scratchpad/XL_table.out): the column count and cursor after each kind of output.
+- [The keys that wait, at each console call](../../../evidence/conkeys_probe.out), six original machines alike · [probe](../../../evidence/conkeys_probe.py)
 - [The keys during output](https://github.com/andete/zerobas/blob/6d41e1e72fd7/scratchpad/AE_ctlout_fix2.out), [the STOP key](https://github.com/andete/zerobas/blob/259849cd7c43/scratchpad/AE_stopkey.out).
 
 ## Not yet measured
 
 - Whether a TAB's spaces each step the count or it is set once (only the end value is seen).
 - The registers other than A.
-- Whether the references make the console checks for BASIC's calls through $F37D (ours does not).
 
 **See also:** [CONOUT](CONOUT.md) · [STROUT](STROUT.md) · [DIRIO](DIRIO.md) · [The console checks](CONOUT.md#console-checks-during-output)

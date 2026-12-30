@@ -22,7 +22,7 @@ As [CONIN](CONIN.md) without the echo: the [held key](CONIN.md#the-doss-held-key
 buffer, waiting if both are empty. The cursor and the screen stay as they were.
 
 Ctrl-C comes back as the key $03, under MSX-DOS and from BASIC alike. This is where DIRIN differs from
-[INNOE](INNOE.md) ($08), which breaks on it.
+[INNOE](INNOE.md) ($08), which breaks on it. Ctrl-S, Ctrl-P and Ctrl-N are plain keys here too.
 
 ## Errors
 
@@ -47,10 +47,11 @@ Measured on the NMS 1200 and the CF-3300.
 Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor), the reference's line first; the cases are listed in the probe's header comment.
 - A waiting key: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
 - Ctrl-C at $01, $07 and $08: [under MSX-DOS](https://github.com/andete/zerobas/blob/227888223244/evidence/AE_dosctlc_fns.out) · [from BASIC](https://github.com/andete/zerobas/blob/227888223244/evidence/AE_basctlc_fns.out)
+- [The keys that wait, at each console call](../../../evidence/conkeys_probe.out), six original machines alike · [probe](../../../evidence/conkeys_probe.py)
 - The held key first: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon2.asm)
 
 ## Not yet measured
 
-- Ctrl-S and Ctrl-P typed at DIRIN; a key of $80 and above.
+Nothing.
 
 **See also:** [CONIN](CONIN.md) · [DIRIN](DIRIN.md) · [INNOE](INNOE.md) · [DIRIO](DIRIO.md) · [BUFIN](BUFIN.md) · [CONST](CONST.md)

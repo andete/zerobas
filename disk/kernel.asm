@@ -33,7 +33,7 @@ conin_body:
                 push    de                  ; DE alone: innoe_body keeps BC/DE/HL, bb_conout BC/HL
                 call    innoe_body          ; A := char, BIOS paged back out
                 ld      e, a                ; echo: E = char (conout_body's ABI)
-                call    bb_echo             ; an echo (disk/fat.asm): A := E after it
+                call    bb_conout           ; an echo (disk/fat.asm): A := E after it
                                             ; conout_body's TAB answers A 0 (the DOS CONOUT's, measured); CONIN
                                             ; returns the key, $09 too (CONIN.md R-BC-CTRL)
                 pop     de
@@ -672,40 +672,35 @@ fcb_rec:
                 rra
                 ld      l, a                ; HL = EX * 128 + CR
                 ret
-; co_ctl: a key typed while OUTPUT runs, as the references. conout_not_dispatch calls it before each character.
-; First, on every host, a waiting key is taken into an empty hold (const_body), as any console output does on the
-; references (evidence/XBCON2_run2.out). Then, under MSX-DOS (DISKVE's high byte non-zero), the held key is looked at,
-; as the CF-3300 (evidence/ctlout_probe.py, AE_ctlout1.out / AE_ctlout2.out; STROUT and TYPE alike): ^C is taken and
-; the command aborts as the line input's ^C does (cc_break); ^S is taken and the next key waited for and eaten -- a
-; ^C there aborts too; any other key stays held for the next input call (type-ahead: `A>x` on the CF-3300). Echoes
-; of a key just read never get here (conout_echo, below): the CF-3300 stores a ^S typed at the prompt. DIRIO ($06)
-; never gets here either (conout_body branches it off first). BC / DE / HL kept; AF clobbered (the caller's AF is on
-; the stack). The tail is co_ctl2.
-co_ctl:
-                push    hl
-                call    const_body          ; a waiting key into an empty hold (every host, every output); Z iff none
-                jr      z, co_out
-                ld      a, (DISKVE + 1)
+; con_chk -- the look at the keyboard that every console call but DIRIO and DIRIN makes: CONST, AUXIN, and before each
+; character of CONOUT, STROUT, LSTOUT, AUXOUT and of every echo; under MSX-DOS and from BASIC alike. A key held already:
+; nothing is looked at. Else the waiting key: Ctrl-P / Ctrl-N switches the printer echo and is gone (one a call); Ctrl-S is
+; taken, the next key waited for and gone too, and the look made again; Ctrl-C breaks (cinl_ctl); any other key goes into the
+; hold for the next input call. Out: A = $FF, NZ a key is held; A = 0, Z none. BC, DE, HL kept.
+; Evidence: evidence/conkeys_probe.out.
+con_chk:
+                ld      a, (HOLD_F)
                 or      a
-                jr      z, co_out           ; BASIC: no ^C / ^S check
-                ld      a, (HOLD_K)         ; the key (the next input call serves it)
-; co_ctl2: co_ctl's tail. A = the pending key, HL pushed.
-co_ctl2:
+                ret     nz
+cch_look:
+                call    const_body          ; the waiting key into the hold; Z: none
+                ret     z
+                ld      a, (HOLD_K)
                 cp      $13
-                jp      nz, co_c            ; not ^S
-                push    bc
-                call    innoe_hold          ; take the ^S (CHGET, the BIOS paged in)
-                call    innoe_hold          ; wait for the next key; it is eaten
-                pop     bc
+                jr      nz, cch_key
+                call    hold_get            ; the Ctrl-S goes
+                call    innoe_hold          ; and the key after it
+cch_key:
+                call    con_sw
+                jr      z, cch_gone
                 cp      $03
-                jp      z, co_brk           ; ^S then ^C: abort
-co_out:
-                pop     hl
-                ret
-; bb_echo -- bb_conout (disk/fat.asm) without the console checks (conout_echo, runtime.asm): CONIN's echo, $F37D's DIRIO output.
-bb_echo:
-                call    conout_echo
-                ld      a, e
+                jp      z, cch_brk          ; (disk/fat.asm)
+                ld      a, (HOLD_F)
+                or      a
+                ret     nz
+                jr      cch_look            ; it was the key after a Ctrl-S
+cch_gone:
+                ld      (HOLD_F), a         ; A = 0
                 ret
 ; hl_cur_isdata / hl_isdata: NC iff HL (FAT_CURCLUS) can be read, 1 .. $0FF7: one unsigned add for both bounds.
 ; Cluster 1 is the two sectors in front of the first real one, the end of the directory: the CF-3300, the NMS 8250
@@ -739,14 +734,6 @@ ho_stack:
                 push    hl
                 ld      hl, (HIMEM)
                 jp      lr_abs
-; drv_1 -- the same for the calls that read or write a record (fcb_ix): A = 1.
-drv_1:
-                call    drv_chk
-                ret     nc
-                pop     hl
-                pop     hl
-                ld      a, 1
-                ret
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
 sfirst:
                                         ; find the first matching dir entry

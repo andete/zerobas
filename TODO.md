@@ -111,8 +111,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (483)
+## Done (484)
 
+- [x] **D-CONCHECK — Ctrl-P, Ctrl-N and Ctrl-S while a program prints or asks for a key** -> [D-CONCHECK](todo/done/D-CONCHECK.md) <!-- item:done/D-CONCHECK -->
 - [x] **D-VOLLABEL — With drive byte $80 the volume label was not found** -> [D-VOLLABEL](todo/done/D-VOLLABEL.md) <!-- item:done/D-VOLLABEL -->
 - [x] **D-RECOVER8MB — A random record number of 8 MB and more read and wrote at the start of the file** -> [D-RECOVER8MB](todo/done/D-RECOVER8MB.md) <!-- item:done/D-RECOVER8MB -->
 - [x] **D-SNEXTFCB — Two searches with SFIRST and SNEXT from BASIC mixed up their names** -> [D-SNEXTFCB](todo/done/D-SNEXTFCB.md) <!-- item:done/D-SNEXTFCB -->

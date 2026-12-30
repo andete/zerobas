@@ -22,12 +22,16 @@ CONST answers $FF when a key is held or waiting in the BIOS buffer. When the hol
 waiting key into it; the next input call returns that key. With two keys waiting it takes one; with a key
 already held it takes none. Nothing is echoed.
 
+The key it takes goes through the [console checks](CONOUT.md#console-checks-during-output), so CONST can end the program (Ctrl-C) or
+wait (Ctrl-S). After a Ctrl-P or Ctrl-N it answers 0, also when more keys wait behind it.
+
 ## The DOS's held key
 
 Besides the BIOS key buffer, the BDOS keeps **one key of its own**. [CONST](CONST.md) moves a waiting key
 there; console output (an echo, [CONOUT](CONOUT.md)) takes a waiting key there too when the hold is empty.
 Every input call serves the held key first. So a key can come back from the BDOS after the BIOS buffer has
-emptied, and the order of keys can differ from what CHGET would give.
+emptied, and the order of keys can differ from what CHGET would give. The BIOS does not know the held key: CHGET
+returns the key behind it, and KILBUF leaves it held.
 
 ## Errors
 
@@ -35,7 +39,7 @@ None.
 
 ## Our implementation
 
-`const_body` in [disk/runtime.asm](../../runtime.asm).
+`con_chk` in [disk/kernel.asm](../../kernel.asm).
 
 **Kernel entry:** $543C, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
@@ -52,10 +56,11 @@ Measured on the NMS 1200 and the CF-3300.
 Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor), the reference's line first; the cases are listed in the probe's header comment.
 - No key, one key: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
 - One key held, two waiting: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon2.asm)
+- [The keys that wait, at each console call](../../../evidence/conkeys_probe.out), six original machines alike · [probe](../../../evidence/conkeys_probe.py)
 - A held key and none waiting: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon3.asm)
 
 ## Not yet measured
 
-- What empties the hold: a boot, CTRL+STOP, the BIOS's KILBUF.
+- What empties the hold: a boot, CTRL+STOP.
 
 **See also:** [CONIN](CONIN.md) · [DIRIN](DIRIN.md) · [INNOE](INNOE.md) · [DIRIO](DIRIO.md) · [BUFIN](BUFIN.md) · [CONST](CONST.md)

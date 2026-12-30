@@ -38248,7 +38248,7 @@ the phase narrative above still have somewhere to land.
       MSX-DOS kernel writes from the FCB; wrrnd_extend no longer writes the entry (BDOSX6's
       re-FOPEN record still converges: the size is persisted at close).
       📏 [`dosl_d6_4.out`](https://github.com/andete/zerobas/blob/e29bc40fccdc/scratchpad/dosl_d6_4.out): **D6 BYTE-IDENTICAL (33 bytes)**; bdos-acceptance 23/23 with D6;
-      diskbasic-acceptance green; tests/test_rrnd_8bit_limit.py and test_wrrnd_extend.py fill
+      diskbasic-acceptance green; tests/test_rrnd_record_number.py and test_wrrnd_extend.py fill
       the FCB's +26 as FOPEN does, and the latter expects the entry unchanged until FCLOSE.
 
 - [x] 🔴 **D-WRBLKTRUNC — WRBLK OF 0 RECORDS TRUNCATED THE CHAIN BUT NOT THE FCB, SO FCLOSE WROTE

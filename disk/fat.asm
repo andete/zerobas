@@ -291,7 +291,7 @@ fmt_basic:
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured)
 ; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
-; bb_conout -- $F37D's CONOUT ($02; bb_dirio's output half): E = the character; it is left in A.
+; bb_conout -- $F37D's CONOUT ($02): E = the character; it is left in A.
 bb_conout:
                 call    conout_body         ; E = the character (AF kept)
                 ld      a, e                ; the references leave it in A
@@ -331,13 +331,11 @@ kr_avail:
                 jp      kr_clip_sub
                 ds      $47B2 - $, $00      ; pad up to the $47B2 entry
 k_47B2:         jp      k47b2_body          ; $47B2: COMMAND.COM-load kernel veneer
-; bb_dirio -- $F37D's DIRIO ($06): E = $FF reads a key (or 0), else it writes E as CONOUT
-; does.
-bb_dirio:
-                ld      a, e
-                inc     a
-                jp      z, dirio_in_body    ; E = $FF: a key, or 0
-                jp      bb_echo             ; raw output: no console checks (disk/kernel.asm)
+; cch_brk: con_chk's Ctrl-C (disk/kernel.asm).
+cch_brk:
+                call    hold_get
+                ld      a, $03
+                jp      cinl_ctl
 ; --- $26 WRBLK canonical entry $47BE (disk/docs/bdos/WRBLK.md, Kernel entry) ---
 ; $47BE is the kernel's fixed WRBLK dispatch address (its RAM table is not ours to change),
 ; so only this veneer may sit there.

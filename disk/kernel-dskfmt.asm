@@ -356,13 +356,6 @@ fmt_t_abort:    db      13,10,"Aborted",0
 ; conin_line_body -- cinl_store (A = the key) or cinl_getchar -- or to the Ctrl-C handler.
 ; DISKVE's high byte tells MSX-DOS from BASIC, as bdos_dskio's (0 under BASIC).
 ; Evidence: disk/docs/bdos/BUFIN.md.
-; cc_chk -- INNOE ($08) and CONIN ($01) take a Ctrl-C as BUFIN does, on the CF-3300 under MSX-DOS and through
-; $F37D from BASIC alike: `^C` and the warm boot, or BASIC's prompt without an echo (cinl_ctl's two arms below).
-; Any other key goes back to the caller. DIRIN ($07) returns a Ctrl-C as a key.
-; Evidence: evidence/AE_dosctlc_fns.out, evidence/AE_basctlc_fns.out.
-cc_chk:
-                cp      $03
-                ret     nz
 cinl_ctl:
                 cp      $03
                 jr      nz, cc_dos
@@ -378,25 +371,26 @@ cinl_ctl:
 cc_dos:
                 cp      $0A
                 jr      z, cc_lf
-                cp      $10
-                jr      z, cc_prn
-                cp      $0E
-                jr      z, cc_prn
-                cp      $15
-                jp      z, ed_esc           ; ^U / ESC: start over (disk/runtime.asm)
+                call    con_sw              ; ^P / ^N
+                jr      z, ed_key_x
+                cp      $01                 ; ^A, ^F: dropped
+                jr      z, ed_key_x
+                cp      $06
+                jr      z, ed_key_x
+                cp      $15                 ; ^U, ESC, UP: start over (disk/kernel.asm)
+                jr      z, ccd_esc
                 cp      $1B
-                jp      z, ed_esc
-                jp      ed_typed            ; ^E, ^S, ...: stored (cinl_echo shows ^E)
+                jr      z, ccd_esc
+                cp      $1E
+                jp      nz, ed_typed        ; ^E, ^S, ...: stored (cinl_echo shows ^E)
+ccd_esc:
+                jp      ed_esc
 ; ^J: a new screen line (CR LF), nothing stored, the template position unchanged, as all four references
 ; (evidence/AE_buftmpl.out, rows ctlj*).
 cc_lf:          call    ed_msg
-                db      13, 10, 0
+                db      13, 10, "$"
 ed_key_x:
                 jp      ed_key
-cc_prn:         sub     $0E                 ; ^N 0, ^P 2 (no borrow: CF = 0)
-                rra                         ; ^N 0, ^P 1 -- the CF-3300's values
-                ld      (PRN_ECHO), a
-                jr      ed_key_x
 ; --- the subslots are the host's, not "RAM 0, disk ROM 1" ---------------------
 ; On C-BIOS MSX2 the RAM is subslot 2 (3-0 is the sub ROM); on MSX2+ the disk ROM sits in 3-3
 ; (3-1 is the music ROM). These patch the installed RAM copies of the page-1 switches with the

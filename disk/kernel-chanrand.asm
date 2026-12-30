@@ -140,7 +140,7 @@ dnb_z:
                 jr      nz, dnb_ok_x
                 res     6, (ix+24)          ; the next fetch is the end (fcb_left: the FCB's size is 0)
                 ld      e, 10
-                call    conout_echo         ; the ^Z line ends with its LF echoed, as the CF-3300
+                call    conout_body         ; the ^Z line ends with its LF echoed, as the CF-3300
                 ld      a, $1A
 dnb_ok_x:
                 jp      dnb_ok

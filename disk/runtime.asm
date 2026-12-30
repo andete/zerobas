@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; Part of zerobas-disk, included by disk.asm (build with `pasmo -I disk`).
-; Page-3 RAM templates and bodies: the console entries (conout_body, dirio_in_body,
+; Page-3 RAM templates and bodies: the console entries (conout_body, DIRIO's input,
 ; const_body, conin_line_body); the int_h_hiram template (the live $0038 handler) with
 ; the br_* bridge templates that share its RAM block; dos_go; install_dos_env;
 ; relocated FCB and file-size helpers.
@@ -42,13 +42,11 @@
 ; Evidence: evidence/DIRIO54_run.out.
 c54_in:
                 pop     af
-; --- dirio_in_body - the $5454/$06 DIRIO input direction (M22a) ------------------
-; Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
+; DIRIO's input. Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
 ; published DIRIO contract) and return A=char; else A=$00. B/C/D/E survive (§5.3); HL is
 ; overwritten by the kernel's own exit mirror regardless (§5.2).
 ; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
 ; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
-dirio_in_body:
                 call    const_body          ; a waiting key into an empty hold; A = 0, Z: none held
                 ret     z
                                             ; the held key, the hold emptied
@@ -61,6 +59,27 @@ hold_get:
                 ld      (HOLD_F), a
                 ld      a, (HOLD_K)
                 ret
+; con_sw -- a key A that is Ctrl-P ($10) or Ctrl-N ($0E): the printer echo on (1) or off (0), the CF-3300's values; Z, A = 0.
+; Any other key: NZ, A kept.
+con_sw:
+                cp      $10
+                jr      z, csw_set
+                cp      $0E
+                ret     nz
+csw_set:
+                sub     $0E                 ; (no borrow: CF = 0)
+                rra
+                ld      (PRN_ECHO), a
+                xor     a
+                ret
+; cc_chk -- INNOE ($08) and CONIN ($01) take a Ctrl-C as BUFIN does, on the CF-3300 under MSX-DOS and through
+; $F37D from BASIC alike: `^C` and the warm boot, or BASIC's prompt without an echo (cinl_ctl's two arms below).
+; Any other key goes back to the caller. DIRIN ($07) returns a Ctrl-C as a key.
+; Evidence: evidence/AE_dosctlc_fns.out, evidence/AE_basctlc_fns.out.
+cc_chk:
+                call    con_sw
+                jp      z, innoe_body       ; Ctrl-P / Ctrl-N: the echo switched, the next key
+                jp      cc_brk              ; (disk/kernel-console.asm)
 ; conout_tab ($09): emit spaces to the next 8-column stop (at least one). conout_emit_e does
 ; col++ per space and returns A = the new column, so the loop re-tests A & 7. The stop is the
 ; LOGICAL column ($F237), not the screen cursor (§5.3). Exits A=$00 as stock does (§8.1).
@@ -82,7 +101,7 @@ conout_tab_loop:
 ; A = $FF with a key held or waiting, else 0, as the references: a waiting key is TAKEN out of the BIOS buffer
 ; (CHGET) into the hold (HOLD_F / HOLD_K, the CF-3300's cells), which every input call serves first; with one
 ; held already nothing more is taken. Z iff A = 0. B / C / D / E / HL kept. Console output calls it too
-; (co_ctl): any output takes a waiting key into an empty hold, as on the references.
+; (con_chk): any output takes a waiting key into an empty hold, as on the references.
 ; Evidence: evidence/HOLDCELL_run.out, evidence/XBCON2_run2.out.
 ; CLEAN-ROOM: published CONST contract (map.grauw.nl) + CHSNS / CHGET; the hold measured black-box; no oracle bytes.
 const_body:
@@ -130,8 +149,18 @@ conin_line_body:
                 ld      c, a                ; C = the maximum
                 inc     hl
                 cp      (hl)
-                jr      nc, ed_top          ; the count fits: the template
-                ld      (hl), 0             ; above the length: none
+                jr      c, ed_none          ; a count above the maximum
+                push    hl
+                ld      e, (hl)
+                ld      d, 0
+                add     hl, de
+                inc     hl
+                ld      a, (hl)
+                pop     hl
+                cp      $0D                 ; the template ends in a CR
+                jr      z, ed_top
+ed_none:
+                ld      (hl), 0             ; no template
 ed_top:                                     ; (ESC / ^U / HOME start over here)
                 pop     hl
                 push    hl                  ; HL = the buffer
@@ -162,10 +191,8 @@ ed_key:
                 jr      z, ed_cls
                 cp      $0B                 ; HOME / ^K
                 jr      z, ed_home
-                cp      $1E                 ; UP: nothing
-                jr      z, ed_key
                 cp      $20
-                jp      c, cinl_ctl         ; ^C ^P ^N ^U ESC; the rest come back to ed_typed
+                jp      c, cinl_ctl         ; ^C ^P ^N ^U ESC UP; the rest come back to ed_typed
 ed_typed:
                 call    ed_put
                 jr      c, ed_key           ; full: dropped
@@ -215,7 +242,7 @@ ec_lp:          dec     a
                 jr      ec_lp
 ed_home:
                 call    ed_msg
-                db      "@", 13, 10, 0
+                db      "@", 13, 10, "$"
                 call    ed_save             ; the line is the new template
                 jp      ed_top
 ; ed_copy1 -- one template character into the line. Cy = 1: none left, or the line is full. Keeps A.

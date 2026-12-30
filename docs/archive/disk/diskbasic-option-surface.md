@@ -92,7 +92,7 @@ is only as wide as the exercisers, and the gap below sits on a path none of them
   records addressing up to a 32640-byte file are the MSX-DOS-1 floppy norm, and widening is
   unverified surface (add it only if a real > 32 KB random-file need appears). Now a
   signed-off boundary in §1.3 below, PINNED by the negative-bound gate
-  [test_rrnd_8bit_limit.py](../../../tests/test_rrnd_8bit_limit.py) (`make unit-test`): it
+  [test_rrnd_record_number.py](../../../tests/test_rrnd_record_number.py) (`make unit-test`): it
   proves r1/r2 and `+14/15` are FULLY ignored (a read with them set nonzero still delivers
   record r0 at a 128-byte stride), so a future *half*-widening that silently drifts the
   boundary fails the gate.
@@ -115,7 +115,7 @@ is only as wide as the exercisers, and the gap below sits on a path none of them
 | GTIME/GDATE | return constants; STIME/SDATE don't round-trip | clockless target |
 | FOPEN/FMAKE/FCLOSE | dirent date not stamped (`+25` dirloc not written) | allowlisted cosmetic |
 | `$05` LSTOUT | printer no-op on C-BIOS (delegates to `$00A5` LPTOUT stub) | two-interface delegation; real when C-BIOS grows LPTOUT |
-| `$21`/`$22` RDRND/WRRND | 16-bit random record (r0/r1 since D-RRND256, 2026-11-22; it was r0 only; `+35` ignored) + fixed 128-byte record (`+14/15` ignored) | signed-off boundary (Q5.2) — 128-B records / 32640-B files are the floppy norm; **gated** against silent drift by [test_rrnd_8bit_limit.py](../../../tests/test_rrnd_8bit_limit.py) |
+| `$21`/`$22` RDRND/WRRND | 16-bit random record (r0/r1 since D-RRND256, 2026-11-22; it was r0 only; `+35` ignored) + fixed 128-byte record (`+14/15` ignored) | signed-off boundary (Q5.2) — 128-B records / 32640-B files are the floppy norm; **gated** against silent drift by [test_rrnd_record_number.py](../../../tests/test_rrnd_record_number.py) |
 
 ### 1.4 Stale scoreboard/spec rows (code is MORE complete than the doc — corrected this pass)
 

@@ -73,7 +73,7 @@ def run():
               f"BDOS ${fn:02X} -> {target} {seen} (want one call, E = 5, the caller's HL "
               "$0800 -- RDABS's sector count is H)")
     # a function with no body: A = 0, B = 0, Z (a hole in the table, and past its end)
-    for fn in (0x03, 0x1C, 0x25, 0x29, 0x31, 0x6F, 0xFF):
+    for fn in (0x1C, 0x25, 0x29, 0x31, 0x6F, 0xFF):
         m = Machine(ROM, SYM, rom_base=DISK_BASE)
         cpu = m.call("bdos_entry", c=fn, bc=0x9900 | fn, de=0x1234, hl=0x5678)
         check(cpu.a == 0 and cpu.b == 0 and cpu.f & 0x40 and cpu.de == 0x1234 and cpu.hl == 0x5678,

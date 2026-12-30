@@ -27,7 +27,8 @@ counted), and it echoes as a carriage return alone, with no line feed.
 
 What the buffer holds when BUFIN is called is the **template**: its count (byte 1) and characters. The
 editing keys copy from it, so a program that calls BUFIN again with the same buffer gets the last line back on
-RIGHT or DOWN; COMMAND.COM does this at `A>`. A count above the maximum means no template. The template is
+RIGHT or DOWN; COMMAND.COM does this at `A>`. There is no template when the count is above the maximum (on the
+CF-3300 and the HB-F700P also when it equals it), or when no $0D stands behind the counted characters. The template is
 not touched while the line is typed: the line is built at $F459 and copied into the buffer at Return.
 
 ```mermaid
@@ -49,15 +50,20 @@ Under MSX-DOS the editing keys are:
 | CLS, Ctrl-L, then a key | skips up to it, the same way |
 | HOME, Ctrl-K | echoes `@` and a new line; the line typed so far becomes the template |
 | BS (Ctrl-H), LEFT | erases the last character (BS, space, BS on the screen) and backs the template up one, unless insert is on |
-| Ctrl-U, ESC | start the line over, at the template's start |
+| Ctrl-U, ESC, UP | start the line over, at the template's start |
 | Ctrl-J | a new screen line (CR LF); nothing stored, the template position unchanged |
-| UP | nothing |
+| Ctrl-A, Ctrl-F | nothing |
 | a typed key | stored and echoed; it uses up one template position |
 | Ctrl-C | MSX-DOS's break handler (BREAKV) prints `^C` through [$535D](../fixed/535D.md) and ends the program: `A>`, or in a batch file "Terminate batch file (Y/N)?" |
 | Ctrl-P / Ctrl-N | printer echo on / off (the flag at $F23B); the key is not stored |
-| Ctrl-E, Ctrl-S | stored, and echoed as `^E` / `^S` (Ctrl-S does not pause here) |
+| Ctrl-E, Ctrl-S | stored, and echoed as `^E` / `^S` (but see below) |
 
-Each copied character is echoed as if typed. A full line takes no more keys, and its $0D is not stored.
+Each copied character is echoed as if typed. A full line takes no more keys, and its $0D is not stored; with a maximum of 0 the
+buffer stays as it was.
+
+The echo makes [CONOUT](CONOUT.md#console-checks-during-output)'s console checks for a key that waits already, typed ahead: a Ctrl-S there
+is not stored, it pauses and takes the key after it along. While the printer echo is on, everything the editor writes goes to the
+printer, the BS, space, BS of an erased character too.
 
 ## Errors
 
@@ -69,8 +75,7 @@ None.
 idle under MSX-DOS), the template left in the caller's buffer until Return, and the edit's state in registers
 (B the line's length, C the maximum, D the insert flag, E the template characters left, HL the template
 position), with only the template's length in a cell. The control keys go through `cinl_ctl` and `cinl_echo`,
-[disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm); they act under MSX-DOS only, not for BASIC's calls through
-$F37D.
+[disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
 
 **Kernel entry:** $50E0, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
@@ -84,6 +89,7 @@ Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor
 - "HI" + Return: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
 - Started at another column: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon3.asm)
 - [Each editing key on the CF-3300](https://github.com/andete/zerobas/blob/a89a93d15194/scratchpad/AE_bufinctl_keys.out): `AB`, the key, `CD`, and the line read after.
+- [The keys that wait, at each console call](../../../evidence/conkeys_probe.out), six original machines alike · [probe](../../../evidence/conkeys_probe.py)
 - [Each key on both machines](https://github.com/andete/zerobas/blob/4c723b2d7ba6/scratchpad/AE_bufctl_probe1.out).
 - The template keys, CF-3300 against ours, one row per key sequence: [AE_buftmpl.out](https://github.com/andete/zerobas/blob/2b9f57e0f599/evidence/AE_buftmpl.out),
   [AE_buftmpl_qrqs.out](https://github.com/andete/zerobas/blob/d1857e722561/evidence/AE_buftmpl_qrqs.out) (SELECT / CLS over a repeated character, BS, UP) ·
@@ -92,6 +98,6 @@ Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor
 
 ## Not yet measured
 
-- A maximum of 0 or 255; a template count equal to the maximum.
+Nothing.
 
 **See also:** [CONIN](CONIN.md) · [DIRIN](DIRIN.md) · [INNOE](INNOE.md) · [DIRIO](DIRIO.md) · [BUFIN](BUFIN.md) · [CONST](CONST.md)
