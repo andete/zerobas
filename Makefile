@@ -2777,6 +2777,7 @@ seqpos-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/unwritten_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 	python3 -u evidence/bdosprot_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/fcbcall_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+	python3 evidence/mixedfiles_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/conkeys_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/diskphys_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/drivehook_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK

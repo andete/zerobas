@@ -3934,6 +3934,8 @@ evidence/missop_knives.py	81ae426d73c1				n/a
 evidence/missop_msg_probe.py	1611dd5be4c8				n/a	
 evidence/missop_probe.out	4dd24f69e732	evidence/missop_probe.py			inferred	name
 evidence/missop_probe.py	4dd24f69e732				n/a	
+evidence/mixedfiles_probe.out		evidence/mixedfiles_probe.py	--record	National_CF-3300,Philips_VG_8020+Sony_HBD-F1,Philips_NMS_8250,Sony_HB-F700P,Panasonic_FS-A1WSX,Panasonic_FS-A1GT	stated	file
+evidence/mixedfiles_probe.py					n/a	
 evidence/mkcv_type.out	cf4995d21b1d	22 calls of the MKI$ and CVI families, one per line of a typed program with ON ERROR GOTO (the lines below), on four machines			stated	file
 evidence/mkirange_after.out	6de68e42a52e				unknown	
 evidence/mkirange_run.out	6de68e42a52e				unknown	
