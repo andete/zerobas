@@ -14,11 +14,6 @@
 ; reads and writes it through the row's cached block address (rnd_rec); FAT_MBUF is the sector it
 ; overlays, and FAT_DBUF is no channel's record.
 
-; fcb16_de -- the FCB's +16..19 := the 4 bytes at DE. Clobbers BC, DE, HL.
-fcb16_de:
-                call    fcb_16
-                ex      de, hl              ; DE = the FCB's size, +16
-                jp      copy4
 ; fcb_16 -- HL := the address of the FCB's +16, its size. BC = 16; flags: only Cy = 0.
 fcb_16:
                 push    ix
@@ -229,21 +224,6 @@ dft_nc:
                 ld      a, (hl)
                 or      a                   ; CF clear
                 ret
-; clk_put -- the chip's three numbers below and at register C := H, L, D (as clk_get reads them); without a chip
-; nothing. The clock stands still meanwhile, as on the references. Out: A = 0, Z; HL, DE kept.
-clk_put:
-                ld      a, (CLK_FOUND)
-                or      a
-                ret     z
-                xor     a
-                call    clk_mode
-                ld      a, h
-                call    clk_wr2
-                ld      a, l
-                call    clk_wr2
-                ld      a, d
-                call    clk_wr2
-                jp      clk_run
 ; dsl_say -- the swap prompt's text (dsel_bdos). CR LF first, at column 1
 ; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
 ;   in   A = the new drive's letter. Keeps IX.
@@ -262,7 +242,15 @@ wrblk_size_max:
                 ret     c                   ; below the FCB's size: that stands
 wrblk_size_set:
                 ld      de, WRBLK_MULACC
-                jp      fcb16_de
+; fcb16_de -- the FCB's +16..19 := the 4 bytes at DE. Clobbers BC, DE, HL.
+fcb16_de:
+                call    fcb_16
+                ex      de, hl              ; DE = the FCB's size, +16
+; copy4 -- (DE) := the 4 bytes at HL. Clobbers BC; HL / DE end past the copy.
+copy4:
+                ld      bc, 4
+                ldir
+                ret
 bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
                 ld      a, $FF
                 ret
@@ -296,13 +284,6 @@ bin_go:
                 push    de
                 ei
                 jp      hfx_page
-; fb_fin_end -- stmt_ret by way of BASIC's $4AFF (H.FINP), as FILES ends on the references.
-fb_fin_end:
-                ex      de,hl
-                call    sp_drop
-                pop     hl                  ; BASIC's word
-                ex      de,hl
-                jr      bin_fin
 ; bin_cls -- file 0 closed by BASIC's own routine: H.GETP, H.NTFL.
 bin_cls:
                 xor     a
@@ -349,6 +330,21 @@ drv_cnt:
                 cp      (hl)
                 ccf
                 pop     hl
+                ret
+; bde_err -- A = the disk error's code after a call through $F37D (bde_ret; the answer's AF on the stack). While Disk BASIC runs
+; ($F368 a RET, hrunc_tail's) and no program has put a handler at DISKVE, it is BASIC's error, as on the original machines.
+; Not a full disk (66): that is an answer. Nor in a boot sector or MSX-DOS. Evidence: evidence/bdosprot_probe.out.
+bde_err:
+                cp      66
+                jr      z, bde_no
+                ld      a, (DISKVE + 1)
+                or      a
+                jr      nz, bde_no
+                ld      a, (WA_JMPTAB)
+                cp      $C9
+                jp      z, bde_go
+bde_no:
+                pop     af
                 ret
 fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
 ; Ctrl-J: a new screen line (CR LF), nothing stored, the template position unchanged, as all four references
@@ -564,17 +560,6 @@ yr_len:
                 inc     de
                 ret
 
-; month_len -- A := the length of month B (0 = January) in year 1980 + C.
-; Keeps BC, DE, HL.
-month_len:
-                ld      a, b
-                dec     a
-                jr      z, ml_feb
-                inc     a
-                cp      7                   ; 31 days: the even ones up to July (6), the odd ones from August
-                adc     a, 0                ; bit 0 set for those
-                or      30                  ; 30 or 31
-                ret
 ml_feb:
                 ld      a, c
                 and     3

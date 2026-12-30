@@ -25,7 +25,7 @@ bsv_go:
                 ei
                 ld      a,(BSV_VERB)
                 rla
-                jp      nc,bld_go
+                jr      nc,bld_go
                 call    bsv_num
                 ld      (SAVENT),de         ; the execution address is the start unless given
                 push    de                  ; [the start]

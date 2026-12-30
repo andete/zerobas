@@ -203,7 +203,12 @@ df_found:
                 ld      hl, 0
                 ld      (DRV_SEL), hl
                 ld      (DRV_SEL + 2), hl
-                jp      mtoff
+; mtoff — MTOFF. Contract: disk/docs/bios/MTOFF.md (MSX2 TH). Clears the National control latch:
+; deselects the drive and drops the motor line.
+mtoff:
+                xor     a
+                ld      (FDC_CTRL), a
+                ret
 ; drv_sw -- drive A (0 or 1) gets the controller when there are two: its track to the track register, the other one's
 ; kept. Out: Z with one drive, A as it was. Clobbers AF, DE, HL.
 drv_sw:
@@ -228,7 +233,12 @@ drv_sw:
 ; writes it too, as the CF-3300 does.
 sw_put:
                 call    sw_adr
-                jr      st_de
+; st_de -- (HL) := DE, HL += 1 (at D). sw_put's tail; other callers share it.
+st_de:
+                ld      (hl), e
+                inc     hl
+                ld      (hl), d
+                ret
 ; sw_adr -- HL = SLTWRK's word for page 1 of slot A. Clobbers AF.
 sw_adr:
                 ld      l, a
@@ -244,12 +254,6 @@ sw_adr:
                 add     a, low (SLTWRK + 2) ; + page 1's word
                 ld      l, a
                 ld      h, high SLTWRK
-                ret
-; st_de -- (HL) := DE, HL += 1 (at D). sw_put's tail; other callers share it.
-st_de:
-                ld      (hl), e
-                inc     hl
-                ld      (hl), d
                 ret
 
 ; The FAT12 engine, assembled here and nowhere else. disk/fat.asm keeps only the BDOS-specific
@@ -328,7 +332,12 @@ hd_line:
                 ld      (BUF+2),a           ; the statement's end
                 ld      (BUF+3),hl          ; and a zero link: no line follows
                 ld      hl,BUF
-                jp      fb_stmt_end
+; fb_stmt_end -- BASIC runs the text at HL: SP := (SAVSTK), then NEWSTT ($4601) with page 1 := BASIC, as measured on the
+; VG-8020. Evidence: evidence/AE_fb_gt2_newstt.out.
+fb_stmt_end:
+                ld      sp,(SAVSTK)
+                ld      de,$4601            ; NEWSTT
+                jp      bin_go
 ; rd_blk -- RDBLK of HL bytes (the row's record size is 1) from the row's FCB into DE. Out HL = the bytes read;
 ; IX kept (RDBLK leaves it on the DPB).
 rd_blk:

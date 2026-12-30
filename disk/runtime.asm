@@ -730,7 +730,20 @@ dskio_ext:
                 call    dskio
                 pop     hl
                 pop     de
-                jp      db_more
+; db_more -- dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
+db_more:
+                jp      c, db_fail
+                ld      a, 128
+                add     a, e
+                ld      e, a
+                adc     a, d
+                sub     e
+                ld      d, a                ; DE + 128
+                pop     bc
+                ld      b, 128
+db_go:
+                pop     af
+                jp      dskio               ; its B left is the whole count's
 FAR_PART        defl    6
                 include "far.asm"
                 IF ($ > FDC_WIN_LO)

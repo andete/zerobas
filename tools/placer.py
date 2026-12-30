@@ -21,7 +21,8 @@ Model (pasmo's `-d` trace of the disk ROM, refused unless it rebuilds build/disk
   * MOVES (Joost 2026-12-07): a block ending in `jp X` / `jr X` loses that jump when X's block is put right after
     it; a conditional just before it may be flipped so its target follows instead. Starting from today's layout,
     each move is kept only if the whole ROM gets smaller once every branch has its best form (JP <-> JR by reach,
-    to a fixpoint). A full bin passes its trailing blocks to the bin the move emptied. A DJNZ is never broken
+    to a fixpoint). A full bin passes blocks on to the bin the move emptied, or to
+    others with room. A DJNZ is never broken
     (DEC B + JP NZ would change the flags).
 Every result goes through an independent verifier before anything is written.
 
@@ -31,6 +32,7 @@ Every result goes through an independent verifier before anything is written.
 """
 import argparse
 import collections
+import itertools
 import json
 import os
 import re
@@ -448,7 +450,8 @@ def search(m, smap, files):
     cand.sort(key=lambda e: (-e[0], e[1]))
     st = dict(bins=[(lo, hi, list(seq)) for lo, hi, seq in m.today], drop={}, ret={}, glued=set(), moved=set())
     st["best"], _ = total(st["bins"], st["drop"], st["ret"])
-    # no source file over 1,000 lines (Joost 2026-12-05): a move may not take a file past it, nor grow one already over
+    # source files stay near 1,000 lines, which is no hard limit (Joost 2026-12-05, 2026-12-08): a move that only saves
+    # bytes may not take a file past it, nor grow one already over; a routine that goes to its own fixed address may
     st["file"] = {i: smap[i][0] for i in smap}
     st["lines"] = {f: len(ls) for f, ls in files.items()}
     limit = {f: max(1000, n) for f, n in st["lines"].items()}
@@ -467,6 +470,45 @@ def search(m, smap, files):
     def room(trial, n, drop):
         lo, hi, seq = trial[n]
         return hi - lo - sum(m.size(i, drop) for i in seq)
+
+    def seat(seq):
+        """Where a block can join a bin: right behind its last block with source lines that nothing ties to the next one."""
+        for k in range(len(seq) - 1, -1, -1):
+            nxt = seq[k + 1] if k + 1 < len(seq) else None
+            if seq[k] in smap and (seq[k], nxt) not in st["glued"] and not (seq[k] in in_span and nxt in in_span):
+                return k
+        return None
+
+    def pass_on(trial, na, nb, keep, drop, fl, lines, own):
+        """The fewest blocks of bin na that must go for the rest to fit, each with a bin that has room for it (the bin
+        the move emptied first) and whose file may grow; None if there is no such choice. Up to seven blocks, none of them joined to another."""
+        def movable(i):
+            return i in smap and i not in fixed and i not in in_span and i not in keep and not any(i in g for g in st["glued"])
+
+        def homes(blocks_):
+            left, got, ls = {n: room(trial, n, drop) for n in range(len(trial)) if n != na}, [], dict(lines)
+            into = {n: fl[trial[n][2][k]] for n in left for k in [seat(trial[n][2])] if k is not None}
+            for i in sorted(blocks_, key=lambda i: -m.size(i, drop)):
+                fits = [n for n, x in left.items() if n in into and x >= m.size(i, drop)
+                        and (own or into[n] == fl[i] or ls[into[n]] + span_lines[i] <= limit[into[n]])]
+                if not fits:
+                    return None
+                n = nb if nb in fits else min(fits, key=lambda n: (left[n], n))
+                left[n] -= m.size(i, drop)
+                ls[fl[i]] -= span_lines[i]
+                ls[into[n]] += span_lines[i]
+                got.append((i, n))
+            return got
+
+        need = -room(trial, na, drop)
+        can = [i for i in trial[na][2] if movable(i)]
+        for k in range(1, 8):
+            for pick in sorted(itertools.combinations(can, k), key=lambda q: sum(m.size(i, drop) for i in q)):
+                if sum(m.size(i, drop) for i in pick) >= need:
+                    got = homes(pick)
+                    if got:
+                        return got
+        return None
 
     def try_move(sz, a, b, inv):
         bins = st["bins"]
@@ -496,23 +538,24 @@ def search(m, smap, files):
                 lines[dest] += span_lines[i]
                 fl[i] = dest
         carry(run, fl[a])
+        own = len(items[a]) == 1 and blocks[a]["start"] in m.c["pins"]     # a routine goes to its own fixed address
         d2, r2 = dict(st["drop"]), dict(st["ret"])
         d2[a] = True
         if inv is not None:
             r2[(a, len(items[a]) - 2)] = (inv, 0)
-        while room(trial, na, d2) < 0:                   # pass the jumper's bin's trailing blocks on
-            l2, h2 = run_of(qa, qa[-1])
-            ev = qa[l2:h2 + 1]
-            tail = trial[nb][2][-1] if trial[nb][2] else None
-            if any(i in fixed or i in in_span or i in run or i == a for i in ev) or tail is None or tail not in smap:
+        if room(trial, na, d2) < 0:                      # the jumper's bin passes blocks on
+            out = pass_on(trial, na, nb, run + [a], d2, fl, lines, own)
+            if out is None:
                 return "does not fit, even passing blocks on"
-            del qa[l2:h2 + 1]
-            carry(ev, fl[tail])
-            trial[nb][2].extend(ev)
-            moved |= set(ev)
+            for i, n in out:
+                qa.remove(i)
+                k = seat(trial[n][2])
+                carry([i], fl[trial[n][2][k]])
+                trial[n][2].insert(k + 1, i)
+                moved.add(i)
         if room(trial, nb, d2) < 0:
             return "does not fit, even passing blocks on"
-        if any(lines[f] > limit[f] and lines[f] > st["lines"][f] for f in lines):
+        if not own and any(lines[f] > limit[f] and lines[f] > st["lines"][f] for f in lines):
             return "would grow a file past 1,000 lines"
         used, over = total(trial, d2, r2)
         if over:
@@ -527,7 +570,12 @@ def search(m, smap, files):
     passes, progress, last = 0, True, collections.Counter()
     while progress and passes < 10:
         passes += 1
-        last = collections.Counter(try_move(*e) for e in cand)
+        got = [(e, try_move(*e)) for e in cand]
+        if os.environ.get("PLACER_V"):
+            for (_, i, b, _), r in got:
+                if len(items[i]) == 1:
+                    print(f"  ${blocks[i]['start']:04X} -> {blocks[b]['labels'][:1]}: {r}")
+        last = collections.Counter(r for _, r in got)
         why["JOINED"] += last["JOINED"]
         progress = last["JOINED"] > 0
     for k, v in last.items():

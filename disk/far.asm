@@ -196,6 +196,13 @@ dskio_any:
                 jp      db_go
     ENDIF
     IF FAR_PART = 8
+    ENDIF
+    IF FAR_PART = 9
+; far_io -- dskio_any's other half: AF on the stack. As dskio, any transfer drops the data buffer's tag.
+far_io:
+                call    dbt_clr
+                call    med_c
+                pop     af
 ; fio_regs -- DSKIO of the disk ROM the selected drive belongs to, its registers as they are. IX, IY kept. That ROM may use
 ; ($F34D) = FAT_MBUF for itself: the next use of the directory reads its sector again.
 fio_regs:
@@ -205,14 +212,6 @@ fio_regs:
                 call    far_call
                 pop     ix
                 ret
-    ENDIF
-    IF FAR_PART = 9
-; far_io -- dskio_any's other half: AF on the stack. As dskio, any transfer drops the data buffer's tag.
-far_io:
-                call    dbt_clr
-                call    med_c
-                pop     af
-                jp      fio_regs
     ENDIF
     IF FAR_PART = 10
 ; med_c -- C := the media ID in the selected drive's DPB when C gives none (below $F8). Clobbers AF.
@@ -246,7 +245,14 @@ ext_bio:
                 ret     nz
                 ld      hl, EXTBIO
                 ld      c, 14
-                jp      fill
+; fill -- BC + 1 bytes from HL := A. Out: BC = 0, HL and DE = the last byte and the one behind it; A and flags' Cy kept.
+fill:
+                ld      d, h
+                ld      e, l
+                inc     de
+                ld      (hl), a
+                ldir
+                ret
     ENDIF
     IF FAR_PART = 13
 ; abs_drv -- RDABS / WRABS: the drive L selected, with the swap prompt when the other diskette is in, as the references.
@@ -273,7 +279,13 @@ abd_bad:
                 pop     af
                 pop     af                  ; the return address
                 ld      a, 12
-                jp      abs_err
+abs_err:
+                pop     bc
+                pop     de                  ; the sector, handed back
+                ld      b, a                ; preserve dskio's error code
+                call     clr_f306   ; dispatcher-flag rule
+                ld      a, b                ; restore error code
+                jp      dc_fail             ; Cy; BASIC's error for it pending (bde_ret raises it)
     ENDIF
     IF FAR_PART = 14
 ; dpb_far -- the DPBs past A:'s, a later disk ROM's (it fills them at its INIT) too: +0 := the drive of the whole machine,

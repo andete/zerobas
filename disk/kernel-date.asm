@@ -28,7 +28,17 @@ boot_callc:
 boot_back:
                 ld      hl, 0
                 ld      (BASENT_REQ), hl
-                jp      page0_ram_out
+; page0_ram_out — restore the original page-0 mapping (BIOS ROM back in page 0).
+page0_ram_out:
+                ld      a, (RAMAD0)
+                ld      c, a
+                rlca                        ; Cy: an expanded slot
+                ld      a, (BOOT_SV_SEC)
+                call    c, bpn_sub          ; $FFFF and its mirror. Not without subslots: $FFFF is plain RAM there, and a
+                                            ; later disk ROM does not work any more once its value is another
+                ld      a, (BOOT_SV_A8)
+                out     ($A8), a
+                ret
 
 ; --- random record multiply for hk_dget (own code) ---
 
@@ -82,25 +92,6 @@ k402d_body:
 k4d_p:
                 or      c
                 ret
-; sdate_body -- BDOS $2B SDATE: HL = year, D = month, E = day; out: A = 0 set / $FF not a date. A date goes to
-; DATE_DAYS and to the clock chip, whose day of the week stays as it is, as on the references.
-; $F306 is left as the dispatcher set it: A is the result, mirrored into L.
-; Evidence: evidence/AE_xclkdos_msx2.out.
-sdate_body:
-                push    hl
-                push    de
-                call    sd_days
-                pop     de
-                pop     hl
-                or      a
-                ret     nz
-                ld      a, l
-                sub     low 1980
-                ld      h, a                ; H = year - 1980
-                ld      l, d
-                ld      d, e
-                ld      c, CLK_YEAR
-                jp      clk_put             ; A = 0
 ; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
 ; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
 ;   out: DE = absolute logical sector number; trashes AF, BC, HL
@@ -118,6 +109,9 @@ ix_close:
                 push    ix
                 pop     de
                 jp      bdos_close
+bde_go:
+                ld      a, (DISKOP_ERR)
+                jp      hk_err_exit         ; ERROR, as a statement's
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;
@@ -159,7 +153,41 @@ f365_iord_end:
 ; would NOP-slide into the pinned `jp gtime_body`
 ; at $55DB and return A = 0 for every date.
                 ds      $5552 - $, $00
-k_5552:         jr      sdate_body
+k_5552:
+; sdate_body -- BDOS $2B SDATE: HL = year, D = month, E = day; out: A = 0 set / $FF not a date. A date goes to
+; DATE_DAYS and to the clock chip, whose day of the week stays as it is, as on the references.
+; $F306 is left as the dispatcher set it: A is the result, mirrored into L.
+; Evidence: evidence/AE_xclkdos_msx2.out.
+sdate_body:
+                push    hl
+                push    de
+                call    sd_days
+                pop     de
+                pop     hl
+                or      a
+                ret     nz
+                ld      a, l
+                sub     low 1980
+                ld      h, a                ; H = year - 1980
+                ld      l, d
+                ld      d, e
+                ld      c, CLK_YEAR
+; (falls into clk_put, A = 0)
+; clk_put -- the chip's three numbers below and at register C := H, L, D (as clk_get reads them); without a chip
+; nothing. The clock stands still meanwhile, as on the references. Out: A = 0, Z; HL, DE kept.
+clk_put:
+                ld      a, (CLK_FOUND)
+                or      a
+                ret     z
+                xor     a
+                call    clk_mode
+                ld      a, h
+                call    clk_wr2
+                ld      a, l
+                call    clk_wr2
+                ld      a, d
+                call    clk_wr2
+                jp      clk_run
 
 ; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (its index in DIR_LAST). $E5, the sector
 ; written at once, then the entry's chain freed in the FAT image (fat_free_chain). HL kept. Cy: the write or the
@@ -180,34 +208,6 @@ dxw_bad:
                 pop     af
                 ld      a, 2
                 scf
-                ret
-; bde_err -- A = the disk error's code after a call through $F37D (bde_ret; the answer's AF on the stack). While Disk BASIC runs
-; ($F368 a RET, hrunc_tail's) and no program has put a handler at DISKVE, it is BASIC's error, as on the original machines.
-; Not a full disk (66): that is an answer. Nor in a boot sector or MSX-DOS. Evidence: evidence/bdosprot_probe.out.
-bde_err:
-                cp      66
-                jr      z, bde_no
-                ld      a, (DISKVE + 1)
-                or      a
-                jr      nz, bde_no
-                ld      a, (WA_JMPTAB)
-                cp      $C9
-                jp      z, bde_go
-bde_no:
-                pop     af
-                ret
-; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
-; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
-; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
-dout_slot0:
-                ld      hl, (DRVTBL + 1)
-                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
-                ld      a, (DRVCNT)
-                dec     a
-                jr      nz, dso_add
-                ld      de, CTRL_HIMEM - DOS_RESV_TOP + 62 - 37
-dso_add:
-                add     hl, de
                 ret
                 ds      $5597 - $, $00
 ; $5597, MS-BASIC's test of a value's type, which RST $28 gets to: A and the flags by VALTYP, an integer S, a string Z, a single
@@ -428,7 +428,11 @@ hkc_same:       dec     hl
                 jr      nz,hkc_open
                 djnz    hkc_same
                 ld      a,3                 ; all 11 equal: a self-copy, refused -> ERR 5
-                jp      hkc_out
+hkc_out:
+                pop     hl                  ; (A kept)
+hkc_dta:
+                pop     hl
+                jp      dta_set             ; the caller's DTA back
 hkc_open:
                 ld      ix,FND_FCB
                 call    msn_fopen           ; opened, record size 1; A = 0
@@ -439,7 +443,7 @@ hkc_open:
                 pop     de
                 call    bdos_create_body    ; FMAKE: an old file's chain freed, the entry made or truncated
                 call    msn_rs              ; Z: made, A = 0
-                jp      nz,hkc_fail
+                jr      nz,hkc_fail
                 call    rr_set
 hkc_pass:
                 ld      ix,FND_FCB
@@ -486,11 +490,6 @@ hkc_done2:
                 call    derr
                 jr      nz,hkc_fail
                 pop     af                  ; 0: nothing matched -> 53; 1: copied
-                jr      hkc_dta
-hkc_out:
-                pop     hl                  ; (A kept)
-hkc_dta:
-                pop     hl
-                jp      dta_set             ; the caller's DTA back
+                jp      hkc_dta
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
-                jr      hkc_out
+                jp      hkc_out

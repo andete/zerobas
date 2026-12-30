@@ -77,25 +77,6 @@ wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 
                 ld      (ix+30), a
                 ld      (ix+31), a
                 ret
-; cinl_echo -- conin_line_body's echo of a STORED key (E): a control key shows as caret + letter (^E, ^S),
-; under MSX-DOS and under Disk BASIC alike as on the CF-3300; TAB and printable keys as they are.
-cinl_echo:
-                ld      a, e
-                cp      $20
-                jr      nc, ce_out          ; to the `jp` below
-                cp      $09
-                jr      z, ce_out
-                dec     a                   ; $01, the first byte of a graphic character, as it is
-                jr      z, ce_out
-                push    de
-                ld      e, '^'
-                call    conout_body
-                pop     de
-                ld      a, e
-                add     a, $40
-                ld      e, a
-ce_out:
-                jp      conout_body
 ; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
 ; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not the geometry cells: Disk BASIC's output channel
 ; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses them at every later PRINT# / CLOSE
@@ -218,6 +199,47 @@ cs_mul:
                 add     hl, de
                 ex      de, hl
                 or      a                   ; Cy = 0 (cluster 1 passes through -1)
+                ret
+; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
+; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
+; ",double track" with no space, CR LF CR LF last.
+choice:
+                ld      hl, choice_txt
+                ret
+; $5454 is the canonical BDOS $06 DIRIO entry (BDOS $02 CONOUT comes in at $53A7). Output through it is raw: the
+; console column ($F237) is left alone whatever C and $F306 hold, for the DOS's DIRIO calls and for direct callers
+; such as the early sign-on alike (evidence/C54_run.out). Output through conout_body gets the console checks, the
+; printer echo, TAB expansion and the column count.
+; The caller's AF is pushed first, before anything touches flags: callers rely on their entry
+; flags surviving the call (the kernel path tests them for line-wrap bookkeeping).
+; dirio54 -- the $5454 entry: E = $FF reads a key (or 0) without waiting, echo or a ^C check, for every
+; caller and whatever C holds, as on the references; any other E is written raw (conout_dirio_out).
+; BDOS $02 at $53A7 still prints $FF.
+; Evidence: evidence/DIRIO54_run.out.
+c54_in:
+                pop     af
+; DIRIO's input. Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
+; published DIRIO contract) and return A=char; else A=$00. B/C/D/E survive (§5.3); HL is
+; overwritten by the kernel's own exit mirror regardless (§5.2).
+; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
+; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
+                call    const_body          ; a waiting key into an empty hold; A = 0, Z: none held
+                ret     z
+                                            ; the held key, the hold emptied
+; hold_get -- the console's held key (const_body, disk/runtime.asm): Z: A = the key, the hold emptied; NZ: none
+; held (A clobbered). Other registers kept.
+hold_get:
+                ld      a, (HOLD_F)
+                inc     a                   ; $FF -> 0
+                ret     nz
+                ld      (HOLD_F), a
+                ld      a, (HOLD_K)
+                ret
+; fmt_err: the motor off, A / F kept (FORMAT's error exit).
+fmt_err:
+                push    af
+                call    mtoff
+                pop     af
                 ret
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry

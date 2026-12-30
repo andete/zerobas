@@ -90,7 +90,9 @@ hkn_same:
 hkn_fcb:                                    ; A = FDEL's / FREN's answer + 1
                 cp      3
                 jr      nz,hkn_done
-                jr      hkn_io
+hkn_io:
+                ld      a,2                 ; mount / I-O -> the mapped disk code
+                jr      hkn_done
 ; hkn_closed -- KILL's, NAME's and COPY's look at the file they start from, right behind its name: 64 when an open file has the name,
 ; or matches it, in any mode. No disk is read for it, so it comes before 70 as well, as on the original machines. HL kept.
 ; Evidence: evidence/openfile_probe.out.
@@ -105,9 +107,6 @@ hkn_open:
 hkn_exists:
                 ld      a,65                ; `File already exists`
                 jr      hnd_raise           ; not through DISKOP_ERR: that cell holds a disk's own failure
-hkn_io:
-                ld      a,2                 ; mount / I-O -> the mapped disk code
-                jr      hkn_done
 hkn_noas:
                 ; With no `AS` the CF-3300 looks the old name up first: missing is 53, present is 2.
 ; hk_srcfind is that lookup, shared with COPY's no-TO path.
@@ -309,7 +308,13 @@ hfb_end:
                 cp      b
                 jr      nz,hkf_x
                 pop     hl
-                jp      fb_fin_end
+; fb_fin_end -- stmt_ret by way of BASIC's $4AFF (H.FINP), as FILES ends on the references.
+fb_fin_end:
+                ex      de,hl
+                call    sp_drop
+                pop     hl                  ; BASIC's word
+                ex      de,hl
+                jp      bin_fin
 hkf_x:
                 jp      hkc_done            ; (-> hkn_done)
 ; df_emit -- print one directory entry's 8.3 name field. HL -> the 32-byte

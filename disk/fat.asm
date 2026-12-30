@@ -138,12 +138,10 @@ rdabs_body:
 ; name_set -- SRCH_NAME := the 11 bytes at HL. Clobbers BC, DE, HL.
 name_set:
                 ld      de, SRCH_NAME
-                jp      ldir_11
-; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
-; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
-; ",double track" with no space, CR LF CR LF last.
-choice:
-                ld      hl, choice_txt
+; ldir_11 -- LDIR of 11 bytes.
+ldir_11:
+                ld      bc,11
+                ldir
                 ret
                 ds      $46C8 - $, $00      ; pad up to the $46C8 entry
                 ret                         ; $46C8: a COMMAND.COM-load kernel entry, no body: returns at once
@@ -196,29 +194,24 @@ ff_endslot:
                 ld      (DIR_LAST), a
                 scf
                 ret
-; db_more -- dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
-db_more:
-                jp      c, db_fail
-                ld      a, 128
-                add     a, e
-                ld      e, a
-                adc     a, d
-                sub     e
-                ld      d, a                ; DE + 128
-                pop     bc
-                ld      b, 128
-db_go:
-                pop     af
-                jp      dskio               ; its B left is the whole count's
 ; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
 hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de
                 ret
-; copy4 -- (DE) := the 4 bytes at HL. Clobbers BC; HL / DE end past the copy.
-copy4:
-                ld      bc, 4
-                ldir
+rdrnd_body:
+                call    fcb_ix              ; IX = kernel FCB-copy pointer, its drive
+                call    rrnd_position       ; CR / EX first: past the end of the file too (A = 1)
+                jp      c, rrnd_eof
+                call    bsr_have            ; A = $00 record delivered
+                jp      wrrnd_ok            ; CR, EX and the cluster fields, as WRRND / WRZER
+; dck_wr -- dbuf_chk's held sector written before a read into its buffer: when that fails, so does the read (Cy = 1).
+dck_wr:
+                pop     hl
+                call    dbuf_flush          ; keeps HL, DE
+                ret     nc
+                inc     sp                  ; the read's own return
+                inc     sp
                 ret
                 ds      $4720 - $, $00      ; pad up to the canonical entry
 k_4720:         jp      wrabs_body          ; $4720: BDOS $30 WRABS canonical entry
@@ -1271,7 +1264,7 @@ abs_go:
                 call    abs_drv
                 ld      hl, (DOS_DTAPTR)    ; the runtime DTA
                 call    bdos_dskio
-                jr      c, abs_err
+                jp      c, abs_err
                 inc     a                   ; A = $FF: DISKVE's handler answered Ignore
                 jr      z, abs_ign
                 pop     bc                  ; B := original count again (dskio clobbers B/C)
@@ -1295,10 +1288,3 @@ abs_ign:
                                             ; above gave Z); clr_f306 inlined
                 dec     a                   ; A = $FF
                 ret
-abs_err:
-                pop     bc
-                pop     de                  ; the sector, handed back
-                ld      b, a                ; preserve dskio's error code
-                call     clr_f306   ; dispatcher-flag rule
-                ld      a, b                ; restore error code
-                jp      dc_fail             ; Cy; BASIC's error for it pending (bde_ret raises it)

@@ -381,12 +381,6 @@ rp_rom:
                 call    conout_body
                 pop     de
                 jr      rp_rom
-; mtoff — MTOFF. Contract: disk/docs/bios/MTOFF.md (MSX2 TH). Clears the National control latch:
-; deselects the drive and drops the motor line.
-mtoff:
-                xor     a
-                ld      (FDC_CTRL), a
-                ret
 
 ; str_at -- HL := the word behind the byte at HL: a string descriptor's address. Clobbers A.
 str_at:
@@ -398,21 +392,6 @@ hl_at:                                      ; HL := the word at HL
                 ld      l, a
                 ret
 
-; fcb_setrec -- CR (+32) := HL AND $7F, EX := HL >> 7, the bits above it at +14, those of the record's third byte (+35)
-; included (IX = the FCB; HL kept, A clobbered). HL = the random record's low word (rr_rec).
-fcb_setrec:
-                ld      a, l
-                and     $7F
-                ld      (ix+32), a
-                ld      a, l                ; A = low byte of HL >> 7 = H << 1 | L's bit 7:
-                rla                         ; two rotates, not a 7-step shift of a saved HL
-                ld      a, h                ; (HL kept; neither caller tests a flag)
-                rla
-                ld      (ix+12), a
-                ld      a, (ix+35)
-                rla
-                ld      (ix+14), a
-                ret
 ; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
 dsm_last:
                 ld      a, (BDOS_SRCHIDX)
@@ -444,6 +423,21 @@ ms_cvi:
 wr_full:                                    ; the chain could not be extended: the loop's own exit for that
                 pop     af                  ; (wr_run's return)
                 jp      wrblk_full
+; month_len -- A := the length of month B (0 = January) in year 1980 + C.
+; Keeps BC, DE, HL.
+month_len:
+                ld      a, b
+                dec     a
+                jp      z, ml_feb
+                inc     a
+                cp      7                   ; 31 days: the even ones up to July (6), the odd ones from August
+                adc     a, 0                ; bit 0 set for those
+                or      30                  ; 30 or 31
+                ret
+; udb_sng -- DAC := the single at DAC: MS-BASIC's $46FF through CALBAS (ms_udbl, disk/kernel-rdblk.asm).
+udb_sng:
+                ld      ix,$46FF
+                jr      hkd_calbas
                 ds      $4462 - $, $00      ; pad up to the pinned FOPEN dir-fill entry
                 jp      fopen_fill_body     ; real FOPEN dir-fill (fat.asm)
 ; dta_put -- store A at (RDBLK_DST) and advance it, for CON's bytes and a record's padding: a run of one (kr_copy), so
@@ -550,12 +544,6 @@ hkd_calbas:
                 call    $0159               ; CALBAS
                 ei                          ; C-BIOS's CALSLT returns DI: the clock runs during the I/O
                 ret
-; fmt_err: the motor off, A / F kept (FORMAT's error exit).
-fmt_err:
-                push    af
-                call    mtoff
-                pop     af
-                ret
 ; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a
 ; floppy file never reaches +19. din_fill's "the end" and din_fetch's last-record test. IX = the row.
 ; Clobbers A.
@@ -654,9 +642,6 @@ bde_ret:
                 jp      nz, bde_err
                 pop     af
                 ret
-bde_go:
-                ld      a, (DISKOP_ERR)
-                jp      hk_err_exit         ; ERROR, as a statement's
 ; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
 hkn_nf:
                 xor     a                   ; 0 = old file not found -> ERR 53

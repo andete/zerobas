@@ -523,17 +523,6 @@ put_block:
                 ldir
                 jp      (hl)
 
-; page0_ram_out — restore the original page-0 mapping (BIOS ROM back in page 0).
-page0_ram_out:
-                ld      a, (RAMAD0)
-                ld      c, a
-                rlca                        ; Cy: an expanded slot
-                ld      a, (BOOT_SV_SEC)
-                call    c, bpn_sub          ; $FFFF and its mirror. Not without subslots: $FFFF is plain RAM there, and a
-                                            ; later disk ROM does not work any more once its value is another
-                ld      a, (BOOT_SV_A8)
-                out     ($A8), a
-                ret
 ; mtoff_all -- $4029: MTOFF ($401F) in the slot of each of the four interfaces in DRVTBL ($FB21: two bytes each, the
 ; number of drives and the slot), as on every reference. Out: A = 0, HL = $FB29. Evidence: disk/docs/fixed/4029.md.
 mtoff_all:
@@ -663,6 +652,19 @@ cc_chk:
                 call    con_sw
                 jp      z, innoe_body       ; Ctrl-P / Ctrl-N: the echo switched, the next key
                 jp      cc_brk              ; (disk/kernel-console.asm)
+; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
+; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
+; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
+dout_slot0:
+                ld      hl, (DRVTBL + 1)
+                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
+                ld      a, (DRVCNT)
+                dec     a
+                jr      nz, dso_add
+                ld      de, CTRL_HIMEM - DOS_RESV_TOP + 62 - 37
+dso_add:
+                add     hl, de
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
@@ -886,7 +888,7 @@ k47b2_at:
                 ret     c                   ; 0 in both; else Cy = 0
                 call    set_c28
                 ex      de, hl
-                jp      set_c30
+                jr      set_c30
 
 ; srd_pos -- SEQREAD's first act (wrseq_rd, IX = the FCB). The CF-3300 reads the record the FCB names,
 ; EX * 128 + CR: after RDRND RR 6 (CR 6) it reads record 6 and leaves CR 7.
@@ -1060,11 +1062,6 @@ bget_w:
                 ex      de,hl
                 pop     hl
                 ret
-; wrr_refused -- a refused WRRND answers as the CF-3300's: HL = A (L 1 on a full disk; an I/O error's L is unmeasured).
-wrr_refused:
-                ld      h, 0
-                ld      l, a
-                jp      rrnd_finish
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

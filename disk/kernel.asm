@@ -251,13 +251,6 @@ g_ok:
 fmt_echo:
                 ld      e,a
                 jp      conout_emit_e
-; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
-; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
-; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
-; Evidence: evidence/dskiarg/ref.out.
-hkd_num:
-                ld      ix, $542F
-                jp      hkd_calbas
 ; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
 ; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
 ; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).
@@ -478,17 +471,6 @@ bb_sfirst:
                 jp      sfirst_body
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
-; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
-; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. The CF-3300's door at $F331 reads
-; page 0's $0030-$0032 and, with page 0 = RAM holding our own trap at $0030, runs that trap: a plain CALLF
-; through whatever page 0 offers, no page-0 test (evidence/door_probe.py). The caller provides the CALLF:
-; the BIOS from BASIC, MSX-DOS's page 0 (BR_CALLF, p0_env_tab) and a boot code's page 0 (the same table).
-; IX / IY come back as the host's CALLF leaves them (the CF-3300's door returned IX = $F195 too).
-install_f37d:
-                ld      hl, F37D_DOOR
-                ld      de, bdos_entry
-                call    install_hook        ; RST 30h / this ROM's slot / bdos_entry / RET
-                jp      install_p1blit  ; dskio's page-1 bounce, every host
 
 ; --- login_body - the $504E LOGIN canonical entry -------------------------
 ; A := the online-drive bitmap (1 << DRVCNT) - 1, the published LOGIN contract (map.grauw.nl), from
@@ -576,7 +558,20 @@ hr_rdmain:
 ; expanded slot 0 too). Never returns: READYR rebuilds the stack and prints the prompt.
 cc_basic:
                 ld      ix, $409B           ; READYR
-                jp      calbak              ; CALSLT, IYh = the main ROM's slot
+                                            ; CALSLT, IYh = the main ROM's slot
+; --- calbak: ONE inter-slot call back into main page 1 (MSX2 TH) ------------
+; IX = the main page-1 target, an MS-BASIC published address. A / HL / DE / BC
+; pass through in both directions (measured on the references); IY is ours and IX is consumed.
+; It returns with interrupts ON: CALSLT returns DI and the FDC driver keeps the caller's state per
+; sector, so without the `ei` every disk verb that called back would run masked to its end (TIME
+; stands still, typed keys are lost). Every caller is a BASIC-facing hook handler; the one that hands
+; over to MSX-DOS masks again itself (hsy_end).
+; Evidence: evidence/verbclock_run.out, evidence/xslot_abi.py@75c35e018.
+calbak:
+                ld      iy,(EXPTBL-1)   ; IYh = main-ROM slot id (MSX2 TH idiom)
+                call    CALSLT
+                ei
+                ret
                 ds      $4EDE - $, $00  ; pad to the $4EDE kernel veneer
                 ret                     ; $4EDE: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- more BDOS functions for $F37D (oracle; MSX2 TH BDOS table)
@@ -897,7 +892,10 @@ kc_put:
                 ret
                 ds      $5058 - $, $00  ; pinned: SETDTA-cache entry
 setdta_cache:
-                jp      setdta_cache_body ; ($F23D) := DE (the runtime DTA)
+                                          ; ($F23D) := DE (the runtime DTA)
+setdta_cache_body:                          ; $F23D := DE (runtime DTA pointer; the $5058 entry's body)
+                ld      (DOS_DTAPTR), de    ; the fill goes to the scratch
+                ret
 ; --- MSX-DOS-1 kernel GETALLOC entry: $505D (disk/docs/bdos/ALLOC.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS GETALLOC ($1B), for the DIR
 ; "nn bytes free" footer. Entry registers match the CF-3300's (C=$1B BC=$5D1B DE=$D100 HL=$C924

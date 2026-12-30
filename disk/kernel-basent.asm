@@ -62,7 +62,21 @@ rdrnd_ex:
 ; IX = the FCB; out HL = the random record (r0 / r1).
 rr_rec:
                 call    get_rr
-                jp      fcb_setrec
+; fcb_setrec -- CR (+32) := HL AND $7F, EX := HL >> 7, the bits above it at +14, those of the record's third byte (+35)
+; included (IX = the FCB; HL kept, A clobbered). HL = the random record's low word (rr_rec).
+fcb_setrec:
+                ld      a, l
+                and     $7F
+                ld      (ix+32), a
+                ld      a, l                ; A = low byte of HL >> 7 = H << 1 | L's bit 7:
+                rla                         ; two rotates, not a 7-step shift of a saved HL
+                ld      a, h                ; (HL kept; neither caller tests a flag)
+                rla
+                ld      (ix+12), a
+                ld      a, (ix+35)
+                rla
+                ld      (ix+14), a
+                ret
 ; --- dos_clear_screen: blank the SCREEN-1 name table and home the cursor -----
 ; (tier2-oi3-spec.md §2) Stock's DOS boot handoff clears the leftover BASIC power-on banner before the DOS
 ; sign-on with a direct name-table fill of spaces (characterised black-box: 0 CHPUT form-feeds, no mode
@@ -140,14 +154,6 @@ wr_head:
                 call    dout_pos
                 ld      (hl),0
                 ret
-; fill -- BC + 1 bytes from HL := A. Out: BC = 0, HL and DE = the last byte and the one behind it; A and flags' Cy kept.
-fill:
-                ld      d, h
-                ld      e, l
-                inc     de
-                ld      (hl), a
-                ldir
-                ret
 ; dnb -- CON's next typed byte for the transfer loop (dev_seek), a new line read when the held one is used up.
 ; IX = the FCB, kept. Out: A = the byte, Cy = 0.
 dnb:
@@ -183,20 +189,6 @@ get_rr:
                 ld      l, (ix+33)
                 ld      h, (ix+34)
                 ret
-; fb_keep -- fb_fname's end: the name to FILNAM as well, and +12 and +14 of its block zero, as the original machines
-; leave them. HL (the text) kept, CF clear.
-fb_keep:
-                push    hl
-                ld      hl,DISK_FCB_NAME
-                ld      de,FILNAM
-                call    ldir_11
-                xor     a
-                ld      (hl),a              ; $F574
-                inc     l
-                inc     l
-                ld      (hl),a              ; $F576
-                pop     hl
-                ret
 dke_file:       db      "File ", 0          ; hk_errp's prefix for 64..65
 ; --- const_body - the $543C CONST canonical entry (M22a) -------------------------
 ; A = $FF with a key held or waiting, else 0, as the references: a waiting key is TAKEN out of the BIOS buffer
@@ -214,6 +206,22 @@ const_body:
                 or      a
                 call    nz, const_take      ; take it: A = $FF (below)
                 jp      dirioin_done
+; bin_len -- HL := HL - DE + 1, the length of DE..HL. A = the letter, `R`, `S` or 0. Out: Cy = the end is below
+; the start, NZ = `S` (video memory), its bit 0.
+bin_len:
+                and     1
+                sbc     hl,de               ; (Cy = 0 from the and)
+                inc     hl
+                bit     0,a
+                ret
+; ft_blk -- HL = file A's block, from BASIC's FILTAB list (dbk_have, ms_blk, hkk_open_check). Clobbers A, DE.
+ft_blk:
+                add     a, a
+                ld      e, a
+                ld      d, 0
+                ld      hl, (FILTAB)
+                add     hl, de
+                jp      hl_at
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,
@@ -575,12 +583,6 @@ db_fail:
                 ld      a, h
                 scf
                 ret
-; fb_stmt_end -- BASIC runs the text at HL: SP := (SAVSTK), then NEWSTT ($4601) with page 1 := BASIC, as measured on the
-; VG-8020. Evidence: evidence/AE_fb_gt2_newstt.out.
-fb_stmt_end:
-                ld      sp,(SAVSTK)
-                ld      de,$4601            ; NEWSTT
-                jp      bin_go
 ; bb_snext: disk/kernel.asm, bb_sfirst.
 bb_snext:
                 ld      de, (SRCH_FCB)
@@ -590,15 +592,6 @@ bb_snext:
 ; --- the RANDOM record writer (own code) ---
 ; IX = the channel's FCB row throughout.
 
-; ldir_11 -- LDIR of 11 bytes.
-ldir_11:
-                ld      bc,11
-                ldir
-                ret
-; udb_sng -- DAC := the single at DAC: MS-BASIC's $46FF through CALBAS (ms_udbl, disk/kernel-rdblk.asm).
-udb_sng:
-                ld      ix,$46FF
-                jp      hkd_calbas
 ; ed_put -- the character A into the line and on the screen (cinl_echo: a control key as ^X); Cy = 1: a graphic character,
 ; $01 before it. Out: Cy = 1: no room for all of it, nothing done. Keeps C, DE, HL; B the new length.
 ed_put:
@@ -631,7 +624,25 @@ ep_byte:                                    ; the byte E
                 ld      (hl), e
                 pop     hl
                 inc     b
-                jp      cinl_echo           ; (keeps BC, D, HL)
+; cinl_echo -- conin_line_body's echo of a STORED key (E): a control key shows as caret + letter (^E, ^S),
+; under MSX-DOS and under Disk BASIC alike as on the CF-3300; TAB and printable keys as they are.
+cinl_echo:
+                ld      a, e
+                cp      $20
+                jr      nc, ce_out          ; to the `jp` below
+                cp      $09
+                jr      z, ce_out
+                dec     a                   ; $01, the first byte of a graphic character, as it is
+                jr      z, ce_out
+                push    de
+                ld      e, '^'
+                call    conout_body
+                pop     de
+                ld      a, e
+                add     a, $40
+                ld      e, a
+ce_out:
+                jp      conout_body
 ; ed_at -- HL := ED_LINE + B.
 ed_at:
                 ld      a, b
@@ -674,35 +685,6 @@ fcb_ixn:
 fcb_drv:
                 call    drv_ff
                 jp      fcb_go
-; $5454 is the canonical BDOS $06 DIRIO entry (BDOS $02 CONOUT comes in at $53A7). Output through it is raw: the
-; console column ($F237) is left alone whatever C and $F306 hold, for the DOS's DIRIO calls and for direct callers
-; such as the early sign-on alike (evidence/C54_run.out). Output through conout_body gets the console checks, the
-; printer echo, TAB expansion and the column count.
-; The caller's AF is pushed first, before anything touches flags: callers rely on their entry
-; flags surviving the call (the kernel path tests them for line-wrap bookkeeping).
-; dirio54 -- the $5454 entry: E = $FF reads a key (or 0) without waiting, echo or a ^C check, for every
-; caller and whatever C holds, as on the references; any other E is written raw (conout_dirio_out).
-; BDOS $02 at $53A7 still prints $FF.
-; Evidence: evidence/DIRIO54_run.out.
-c54_in:
-                pop     af
-; DIRIO's input. Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
-; published DIRIO contract) and return A=char; else A=$00. B/C/D/E survive (§5.3); HL is
-; overwritten by the kernel's own exit mirror regardless (§5.2).
-; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
-; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
-                call    const_body          ; a waiting key into an empty hold; A = 0, Z: none held
-                ret     z
-                                            ; the held key, the hold emptied
-; hold_get -- the console's held key (const_body, disk/runtime.asm): Z: A = the key, the hold emptied; NZ: none
-; held (A clobbered). Other registers kept.
-hold_get:
-                ld      a, (HOLD_F)
-                inc     a                   ; $FF -> 0
-                ret     nz
-                ld      (HOLD_F), a
-                ld      a, (HOLD_K)
-                ret
                 ds      $607B - $, $00
                 ret                     ; $607B: BDOS callback (spec §5.2)
 

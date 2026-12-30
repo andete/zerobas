@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (75)
+## Open (74)
 
 ### TIER 1 (6)
 
@@ -89,10 +89,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 - [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
 
-### OTHER (12)
+### OTHER (11)
 
 - [ ] **D-SPACETOOL — One tool that finds bytes to save in every ROM** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
-- [ ] **D-PINBODY — Fixed addresses in the disk ROM: the routine itself, or a jump to it** -> [D-PINBODY](todo/open/D-PINBODY.md) <!-- item:open/D-PINBODY -->
 - [ ] **D-SWEEPWORDS — CSAVE, CLOAD, RESUME, RETURN, DSKO$, FPOS, IPL and CMD have no statement in the RAM comparison** -> [D-SWEEPWORDS](todo/open/D-SWEEPWORDS.md) <!-- item:open/D-SWEEPWORDS -->
 - [ ] **D-COMMENTSTYLE — Comments say what the code does and why: the Python scripts** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
@@ -110,8 +109,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (500)
+## Done (501)
 
+- [x] **D-PINBODY — Fixed addresses in the disk ROM: the routine itself, or a jump to it** -> [D-PINBODY](todo/done/D-PINBODY.md) <!-- item:done/D-PINBODY -->
 - [x] **D-KWPROVEN — Which words change the same RAM cells as the original: measure again** -> [D-KWPROVEN](todo/done/D-KWPROVEN.md) <!-- item:done/D-KWPROVEN -->
 - [x] **D-SPACEPLACE — `evidence/space_place.py@d4379450c` cannot start: it needs a script that is gone** -> [D-SPACEPLACE](todo/done/D-SPACEPLACE.md) <!-- item:done/D-SPACEPLACE -->
 - [x] **D-DOS2NULO — BSAVE and BLOAD with `B:` give H.NULO drive 0 under our DOS 2 ROM** -> [D-DOS2NULO](todo/done/D-DOS2NULO.md) <!-- item:done/D-DOS2NULO -->

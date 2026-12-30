@@ -12,19 +12,6 @@
 ; it emits E via CHPUT with A := E, body = conout_body.
 ; Clean-room: $53A7 is a de-facto page-1 kernel-ABI address (class of $4010/$5454), known from
 ; call-target and register observation only; the body is conout_body (tier2-m8-spec.md).
-; --- calbak: ONE inter-slot call back into main page 1 (MSX2 TH) ------------
-; IX = the main page-1 target, an MS-BASIC published address. A / HL / DE / BC
-; pass through in both directions (measured on the references); IY is ours and IX is consumed.
-; It returns with interrupts ON: CALSLT returns DI and the FDC driver keeps the caller's state per
-; sector, so without the `ei` every disk verb that called back would run masked to its end (TIME
-; stands still, typed keys are lost). Every caller is a BASIC-facing hook handler; the one that hands
-; over to MSX-DOS masks again itself (hsy_end).
-; Evidence: evidence/verbclock_run.out, evidence/xslot_abi.py@75c35e018.
-calbak:
-                ld      iy,(EXPTBL-1)   ; IYh = main-ROM slot id (MSX2 TH idiom)
-                call    CALSLT
-                ei
-                ret
 
 ; --- hk_dski / hk_dsko: DSKI$ / DSKO$ on MS-BASIC's hooks (H.DSKI / H.DSKO), one handler set for both BASICs ---
 ; Clean-room: the hook cells, CHRGTR / FRMEVL / NEWSTT / ERROR and DSKBUF_PTR are the MSX2 TH's published
@@ -293,14 +280,17 @@ drv_ff:
                 pop     hl
                 pop     hl                  ; the body's own return
                 jp      fren_miss
-; bin_len -- HL := HL - DE + 1, the length of DE..HL. A = the letter, `R`, `S` or 0. Out: Cy = the end is below
-; the start, NZ = `S` (video memory), its bit 0.
-bin_len:
-                and     1
-                sbc     hl,de               ; (Cy = 0 from the and)
-                inc     hl
-                bit     0,a
-                ret
+; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
+; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. The CF-3300's door at $F331 reads
+; page 0's $0030-$0032 and, with page 0 = RAM holding our own trap at $0030, runs that trap: a plain CALLF
+; through whatever page 0 offers, no page-0 test (evidence/door_probe.py). The caller provides the CALLF:
+; the BIOS from BASIC, MSX-DOS's page 0 (BR_CALLF, p0_env_tab) and a boot code's page 0 (the same table).
+; IX / IY come back as the host's CALLF leaves them (the CF-3300's door returned IX = $F195 too).
+install_f37d:
+                ld      hl, F37D_DOOR
+                ld      de, bdos_entry
+                call    install_hook        ; RST 30h / this ROM's slot / bdos_entry / RET
+                jp      install_p1blit  ; dskio's page-1 bounce, every host
                 ds      $535D - $, $00  ; entry at $535D
 k_535D:
 ; ctl_echo -- $535D: MSX-DOS's break handler echoes its `^C` here (A = 03): the control character A printed as caret
@@ -313,9 +303,6 @@ ctl_echo:
                 call    cinl_echo           ; E < $20: `^`, then E := E + $40 (disk/pageenv.asm)
                 ld      a, e
                 pop     de
-                ret
-setdta_cache_body:                          ; $F23D := DE (runtime DTA pointer; the $5058 entry's body)
-                ld      (DOS_DTAPTR), de    ; the fill goes to the scratch
                 ret
 ; --- MSX-DOS-1 kernel CONOUT entry: $5454 ($4000 + $1454; a3 §8.38) ---------
 ; The relocated kernel calls $5454 to emit its sign-on banner one character at a time. It is the disk

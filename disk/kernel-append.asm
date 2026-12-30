@@ -101,7 +101,13 @@ cf_frame:
 bsv_num:
                 call    bsv_arg
                 jp      nz,hkd_syn
-                jp      hkd_num
+; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
+; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
+; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
+; Evidence: evidence/dskiarg/ref.out.
+hkd_num:
+                ld      ix, $542F
+                jp      hkd_calbas
 ; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
 bsv_arg:
                 call    skip_sp
@@ -110,14 +116,6 @@ bsv_arg:
                 inc     hl
                 call    skip_sp
                 cp      a
-                ret
-; dck_wr -- dbuf_chk's held sector written before a read into its buffer: when that fails, so does the read (Cy = 1).
-dck_wr:
-                pop     hl
-                call    dbuf_flush          ; keeps HL, DE
-                ret     nc
-                inc     sp                  ; the read's own return
-                inc     sp
                 ret
                 ds      $5183 - $, $00  ; entry at $5183
 ; k_5183 -- the kernel's CR LF entry: prints CR, then LF, through CONOUT. MSX-DOS's disk-error handler

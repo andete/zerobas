@@ -61,14 +61,6 @@ dbk_have:
                 call    ft_blk
                 pop     de
                 ret
-; ft_blk -- HL = file A's block, from BASIC's FILTAB list (dbk_have, ms_blk, hkk_open_check). Clobbers A, DE.
-ft_blk:
-                add     a, a
-                ld      e, a
-                ld      d, 0
-                ld      hl, (FILTAB)
-                add     hl, de
-                jp      hl_at
 
 
 
@@ -80,12 +72,25 @@ ft_blk:
 ; Evidence: evidence/copydrive_probe.py, probes/disk/disk_probe_filesbare.py, evidence/blankname_probe.out.
 hk_patarg:
                 call    fb_name
-                jp      nc,fb_keep          ; FILNAM too
+                jr      nc,fb_keep          ; FILNAM too
                 ld      a,(DISK_FCB_NAME + 8)
                 cp      ' '
                 jp      nz,fbf_bad
                 call    fcb_all
-                jp      fb_keep
+; fb_keep -- fb_fname's end: the name to FILNAM as well, and +12 and +14 of its block zero, as the original machines
+; leave them. HL (the text) kept, CF clear.
+fb_keep:
+                push    hl
+                ld      hl,DISK_FCB_NAME
+                ld      de,FILNAM
+                call    ldir_11
+                xor     a
+                ld      (hl),a              ; $F574
+                inc     l
+                inc     l
+                ld      (hl),a              ; $F576
+                pop     hl
+                ret
 ; fcb_all -- DISK_FCB_NAME := every file, eleven `?`. Clobbers A, B, DE; HL kept.
 fcb_all:
                 ld      a,'?'

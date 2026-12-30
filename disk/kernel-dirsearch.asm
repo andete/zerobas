@@ -387,16 +387,11 @@ bsw_first:
                 jr      c, bsw_full
                 call    set_hl_first
                 ld      (FAT_CURCLUS), hl
-                jr      bsw_m34_buffer
                 ; The writer keeps nothing in the shared buffer between calls: a record buffered here would be
                 ; overwritten by another file's RDBLK (SECTOR_BUF is everyone's). Every record is written
                 ; through; a mid-sector record re-reads the sector as far as it is written (dout_write's
                 ; pattern).
                 ; Evidence: evidence/seqmix_run1.out.
-bsw_mid:
-                call    dout_secread        ; (FAT_CURCLUS, FAT_CLUSSEC) -> FAT_DBUF
-                jr      c, bsw_full
-                jr      bsw_copy
 bsw_m34_buffer:
                 call    dbuf_flush          ; a new sector: the held one is written first, as the CF-3300 does at this call
 bsw_copy:
@@ -436,14 +431,12 @@ bsw_hold:                                   ; HL = where the rest of the sector 
 bsw_ok:
                 xor     a                   ; A = $00 success
                 ret
+bsw_mid:
+                call    dout_secread        ; (FAT_CURCLUS, FAT_CLUSSEC) -> FAT_DBUF
+                jr      c, bsw_full
+                jr      bsw_copy
 
 
-rdrnd_body:
-                call    fcb_ix              ; IX = kernel FCB-copy pointer, its drive
-                call    rrnd_position       ; CR / EX first: past the end of the file too (A = 1)
-                jp      c, rrnd_eof
-                call    bsr_have            ; A = $00 record delivered
-                jr      wrrnd_ok            ; CR, EX and the cluster fields, as WRRND / WRZER
 
 wrrnd_body:
                 call    dev_wr128           ; IX = kernel FCB-copy pointer, its drive (a device: answered there)
@@ -476,7 +469,12 @@ wrrnd_ext:
                 call    get_rr
                 call    wr1_at
                 jr      z, wrrnd_ok
-                jp      wrr_refused         ; (disk/kernel-errtext.asm)
+                                            ; (disk/kernel-errtext.asm)
+; wrr_refused -- a refused WRRND answers as the CF-3300's: HL = A (L 1 on a full disk; an I/O error's L is unmeasured).
+wrr_refused:
+                ld      h, 0
+                ld      l, a
+                jp      rrnd_finish
 ; swr_gap -- SEQWRITE at record HL, past the file's end: the file grows up to it, as for WRRND, and the sectors between keep the
 ; disk's bytes. Five original machines do the same (evidence/seqpos_probe.out). +33..35 are not SEQWRITE's: kept.
 swr_gap:
