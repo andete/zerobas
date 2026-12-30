@@ -28,16 +28,20 @@ second or so, so:
 flowchart LR
     A[DSKCHG] --> T{"read the disk within the last ~1 s?"}
     T -- yes --> U["B = 1, unchanged; nothing read"]
-    T -- "no, or the first call" --> R["read the boot sector; fill the DPB at HL for its media byte"]
+    T -- "no, or the first call" --> R["read the FAT's first byte, the media byte; fill the DPB at HL for it"]
     R --> C{"media byte = C?"}
     C -- yes --> Z["B = 0, unknown"]
     C -- no --> F["B = $FF, changed"]
 ```
 
 The window is the interface's: the CF-3300 answers "unchanged" up to 56 interrupts after a read and reads
-from 64 on (at 60 Hz, about one second); the NMS 1200 reads from 56 on (at 50 Hz). Only a DSKCHG that reads
-restarts the count: an "unchanged" answer, GETDPB and MTOFF do not. The DPB it fills is the one
-[GETDPB](GETDPB.md) gives for the disk's media byte.
+from 64 on (at 60 Hz, about one second); the NMS 1200 reads from 56 on (at 50 Hz). A DSKCHG that reads
+restarts the count; an "unchanged" answer, GETDPB and MTOFF do not. A sector read with [DSKIO](DSKIO.md) restarts it on the
+CF-3300, the NMS 8250, the FS-A1WSX, the FS-A1GT and ours, not on the HBD-F1 and the HB-F700P. The DPB it fills is the one
+[GETDPB](GETDPB.md) gives for the disk's media byte. The HB-F700P reads again at a call straight after another.
+
+A disk of another format put in: B = $FF and the new format's DPB. The boot sector's own media byte is not looked at.
+Under MSX-DOS an error comes back to the caller too: its disk-error handler is not called.
 
 On a machine with one drive, A: and B: are two disks in the same drive. A call for the one the drive does not hold
 prints "Insert diskette for drive B:" and "and strike a key when ready", waits for a key typed from then on, and
@@ -49,6 +53,8 @@ then reads the disk (B = 0, unknown); the same drive again is silent. Evidence: 
 | Condition | What happens |
 |---|---|
 | a drive the machine does not have | carry set, A = 12, B = 1 |
+| C is no media byte (below $F8) and the disk would be read | carry set, A = 12, B = 1; nothing read |
+| the FAT's first byte is no media byte (an unformatted disk) | carry set, A = 12 ($0A on the HBD-F1, the NMS 8250 and the HB-F700P); the DPB untouched |
 | no disk in the drive | carry set, A = 2 (not ready), B = 1; the DPB untouched. The count is not restarted, so the next call tries again |
 
 ## Our implementation
@@ -70,11 +76,10 @@ Raw logs: one hex record per case (the registers after the call and the buffer b
 - The window: 48 and 96 interrupts: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT3_run1.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdent3.asm)
 - An empty drive: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT5_run1.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdent5.asm)
 - The window on both machines: [CF-3300](https://github.com/andete/zerobas/blob/4946bce463df/scratchpad/XDENT8_cf3300.out), [NMS 1200](https://github.com/andete/zerobas/blob/4946bce463df/scratchpad/XDENT8_run1.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdent8.asm)
+- A swap, other formats, an unformatted disk, an empty drive and a wrong C: [diskentry_probe.py](../../../evidence/diskentry_probe.py), six original machines alike.
 
 ## Not yet measured
 
-- Which on-disk byte it compares: the boot sector's media byte or the FAT's first byte (the test disks agree on both).
-- A real disk swap to a disk of another format.
-- What else restarts the count (PHYDIO, a BDOS call).
+- What else restarts the count (a BDOS call).
 
 **See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

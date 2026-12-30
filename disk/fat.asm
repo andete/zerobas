@@ -69,15 +69,28 @@ drb_lp:
                 djnz    drb_lp
                 ret
 ; dc_unk -- dskchg_body's reading answer (disk/docs/bios/DSKCHG.md): the DPB at HL
-; brought up to date (getdpb reads the boot sector; DE = the entry HL + 19, getdpb's ldir),
+; brought up to date (getdpb reads the FAT's first byte; DE = the entry HL + 19, getdpb's ldir),
 ; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
 ; differs from C, else B 0 (both references, the VG-8020 + NMS 1200 and the CF-3300, answer
 ; B $FF for C $F8 on the $F9 disk). An unreadable disk: getdpb's Cy / A, B 1, and the next call tries again (dcu_fail).
 ; (HL: the DPB's media cell; the references' HL is a working value of their own.)
 ; Evidence: disk/docs/bios/DSKCHG.md.
 dc_unk:
+                ld      a, c
+                cp      $F8
+                ld      a, 12
+                ret     c                   ; C is no media byte: refused, nothing read (B = 1)
                 push    bc
+                ld      a, (DISKVE + 1)
+                push    af
+                xor     a
+                ld      (DISKVE + 1), a     ; MSX-DOS's disk-error handler stays out of it: the error is the caller's
                 call    getdpb
+                pop     hl
+                ld      l, a
+                ld      a, h
+                ld      (DISKVE + 1), a
+                ld      a, l
                 pop     bc                  ; C = the entry's
                 ld      b, 1
                 jp      c, dcu_fail
@@ -89,21 +102,6 @@ dc_unk:
                 ret     z                   ; the same: B 0, unknown (Z: Cy = 0)
                 dec     b                   ; B $FF, changed
                 or      a                   ; Cy = 0 (a media byte is never 0)
-                ret
-; off_sec -- HL := (A with the carry added : HL) >> 9, a byte offset's sector.
-off_sec:
-                adc     a, 0
-                ld      l, h
-                ld      h, a
-; hl_shr1 -- HL >>= 1 (Cy = the bit shifted out; A and the rest kept).
-hl_shr1:
-                srl     h
-                rr      l
-                ret
-mpd_ret:
-                push    af
-                call    mpd_scan
-                pop     af
                 ret
 ; rr_add_bc -- the FCB's random record (IX +33..35, 24 bits) += BC. Out HL = its low word, A = +35. BC, DE kept.
 rr_add_bc:

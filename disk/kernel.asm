@@ -734,6 +734,11 @@ ho_stack:
                 push    hl
                 ld      hl, (HIMEM)
                 jp      lr_abs
+mpd_ret:
+                push    af
+                call    mpd_scan
+                pop     af
+                ret
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
 sfirst:
                                         ; find the first matching dir entry

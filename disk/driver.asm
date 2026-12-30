@@ -793,6 +793,16 @@ swr_grow:
                 ld      (ix+17), l
                 ld      (ix+18), h
                 ret
+; off_sec -- HL := (A with the carry added : HL) >> 9, a byte offset's sector.
+off_sec:
+                adc     a, 0
+                ld      l, h
+                ld      h, a
+; hl_shr1 -- HL >>= 1 (Cy = the bit shifted out; A and the rest kept).
+hl_shr1:
+                srl     h
+                rr      l
+                ret
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry
 ; bdos_create_body ($16) -- FMAKE. Contract: disk/docs/bdos/FMAKE.md (the oracle's entry

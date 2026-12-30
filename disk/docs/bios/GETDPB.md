@@ -38,12 +38,19 @@ byte in B**. It does not read the disk.
 | +16 | sectors per FAT |
 | +17, +18 | first root directory sector |
 
-Which media bytes are taken is the interface's: the NMS 1200 takes $F8 to $FF; the NMS 8250 (MSX2) refuses
-$FC to $FF with the carry set and nothing written.
+Every interface takes $F8 to $FB. $FC to $FF, the 40-track formats, are the interface's:
+
+| Interface | $FC–$FF |
+|---|---|
+| CF-3300, FS-A1WSX, FS-A1GT, and ours | the format's DPB |
+| NMS 8250 | refused |
+| HBD-F1, HB-F700P | no error, but the block then holds bytes that are no DPB |
+
+$FB's number of root directory entries also differs: 192 on the CF-3300 and ours, 160 on the HBD-F1 and the HB-F700P.
 
 ## Errors
 
-None on the NMS 1200 for $F8–$FF.
+A media byte that is not taken, everything below $F8 included: the carry set and nothing written (ours: A = 12).
 
 ## Our implementation
 
@@ -59,10 +66,10 @@ Raw logs: one hex record per case (the registers after the call and the buffer b
 - $F9: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT1_run1.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent1.asm)
 - $F9 with C $F8, and again after 3.5 s idle (cases 1 and 6; the other cases are DSKCHG's): [CF-3300](https://github.com/andete/zerobas/blob/34fb3e91a140/scratchpad/XDENT3_cf3300_gdp.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdent3.asm)
 - Every media byte $F8–$FF: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT2_run1.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent2.asm)
+- The media bytes, on six original machines: [diskentry_probe.py](../../../evidence/diskentry_probe.py).
 
 ## Not yet measured
 
-- Media bytes below $F8, and $FB.
-- The CF-3300 for media bytes other than $F9.
+Nothing.
 
 **See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)
