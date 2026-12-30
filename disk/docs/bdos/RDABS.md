@@ -31,9 +31,12 @@ With one drive, the prompt for B:'s diskette comes first when A:'s is in.
 
 ## Errors
 
-A drive the machine does not have answers code 12 with the carry set (our own choice: the CF-3300 hangs).
+A drive the machine does not have answers code 12 with the carry set, from BASIC error 69 (our own choice: the CF-3300 hangs).
 
 A disk error goes to the disk-error handler (DISKVE) first; see [WRABS](WRABS.md) for the handler's answers.
+
+From BASIC, through $F37D, a failed transfer is BASIC's error, for `ON ERROR` to catch: no disk 70, a bad sector 69,
+a sector past the end of the disk 70 on the CF-3300, the NMS 8250 and ours, 69 on the other four ([diskphys_probe.py](../../../evidence/diskphys_probe.py)).
 
 ## Our implementation
 
@@ -51,6 +54,6 @@ Raw logs: one hex record per call (the registers after it, the work-area cells t
 
 ## Not yet measured
 
-- A sector number past the end of the disk on the NMS 1200 (it does not answer).
+Nothing.
 
 **See also:** [RDABS](RDABS.md) · [WRABS](WRABS.md) · [VERIFY](VERIFY.md) · [SETDTA](SETDTA.md)

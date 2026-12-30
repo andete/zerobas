@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-2-Clause
-"""Three facts of the disk ROM's calls: what CALL FORMAT leaves on a disk that held files, DSKIO with its buffer in every page and
-across page boundaries, and LSTOUT without a printer.
+"""Facts of the disk ROM's calls: what CALL FORMAT leaves on a disk that held files, DSKIO with its buffer in every page and
+across page boundaries, LSTOUT without a printer, and the sector calls RDABS and WRABS from BASIC when the disk cannot do it.
 
 CLEAN-ROOM: typed commands and the disk image after them; our own MSX-DOS program (evidence/diskbuf.asm) and our own BASIC program,
 which call published functions with our own data.
@@ -10,6 +10,7 @@ usage: python3 evidence/diskphys_probe.py MACHINE...              prints the row
        python3 evidence/diskphys_probe.py --check MACHINE...      also fails when a machine's rows are not WANT (all six originals)
 """
 import collections
+import gzip
 import os
 import subprocess
 import sys
@@ -21,17 +22,32 @@ sys.path.insert(0, os.path.join(HERE, "..", "probes", "lib"))
 import msxrun  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 
+from dskierr_probe import dmk  # noqa: E402
+
 DOS = os.path.join(HERE, "..", "build", "zerobas-dos-720k.dsk")
 CHOICE = {"National_CF-3300": "4"}          # 2 sides, 80 tracks in each machine's own menu
 LSTOUT = """10 CLEAR 200,&HBFFF:DEFINT A-Z:FOR I=0 TO 7:READ A$:POKE &HC000+I,VAL("&H"+A$):NEXT:DEFUSR=&HC000
 20 DATA 0E,05,1E,41,CD,7D,F3,C9
 30 PRINT "BEFORE":U=USR(0):PRINT "AFTER"
 """
+SECTOR = """1 CLEAR 400,&HBFFF:DEFINT A-Z:FOR I=0 TO 20:READ A$:POKE &HC000+I,VAL("&H"+A$):NEXT:DEFUSR=&HC000:ON ERROR GOTO 9
+2 DATA 3A,F0,C0,4F,ED,5B,F2,C0,2A,F4,C0,CD,7D,F3,32,F6,C0,22,F8,C0,C9
+3 H=0:F=26:D=&HC400:GOSUB 5:F=%d:D=%d:H=%d:PRINT"READY":A$=INPUT$(1):GOSUB 5:LPRINT"answer";A:LPRINT"END":END
+5 POKE &HC0F0,F:POKE &HC0F2,PEEK(VARPTR(D)):POKE &HC0F3,PEEK(VARPTR(D)+1):POKE &HC0F4,PEEK(VARPTR(H)):POKE &HC0F5,PEEK(VARPTR(H)+1):U=USR(0):A=PEEK(&HC0F6):RETURN
+9 LPRINT "ERR";ERR:LPRINT"END":END
+"""
+READ, WRITE = 47, 48
+# the disk, the call, its first sector, H = the count and L = drive A; then the answer or BASIC's error. A read past the end: 69 on four originals, 70
+# on the CF-3300 and the NMS 8250. Every case has its own start.
+SECTORS = [("good", READ, 700, "answer 0"), ("good", WRITE, 700, "answer 0"), ("good", READ, 1440, "ERR 69 or 70"), ("good", READ, 2000, "ERR 69 or 70"),
+           ("good", WRITE, 1440, "ERR 69"), ("protected", WRITE, 700, "ERR 68"), ("sector 700 bad", READ, 700, "ERR 69"), ("sector 700 bad", WRITE, 701, "answer 0"),
+           ("no disk", READ, 700, "ERR 70"), ("no disk", WRITE, 700, "ERR 70")]
 ADDRESSES = "10 20 3E 3F 40 50 50 7C 7E 7F 80 A0".split()
 WANT = {
     "format": ["737280 bytes; FAT 1 starts F9FFFF; the rest of it 0; root: 0; data area: one value; files: none, 713 KB free"],
     "DSKIO": [f"{a} 00000 0200 s 00000 0200 s" for a in ADDRESSES] + ["END"],
     "LSTOUT": ["no printer: waits; a printer again: b'A', it returns"],
+    "sectors": [f"{d}: {'read' if c == READ else 'write'} {n}: {w}" for d, c, n, w in SECTORS],
 }
 
 
@@ -66,7 +82,29 @@ def lstout(machine):
     return [f"no printer: {''.join(s.notes)}; a printer again: {s.printer!r}, {end}"], ""
 
 
-KINDS = {"format": fmt, "DSKIO": dskio, "LSTOUT": lstout}
+def sector(machine, case):
+    state, call, first, _ = case
+    img, before = msxrun.disk({"T.BAS": SECTOR % (call, first, 256)}), []
+    if state in ("protected", "sector 700 bad"):                        # openMSX takes a packed image as write-protected
+        path = os.path.join(tempfile.mkdtemp(), "p.dsk.gz" if state == "protected" else "b.dmk")
+        with open(path, "wb") as f:
+            f.write(gzip.compress(img) if state == "protected" else dmk(img, {700}))
+        img = path
+    if state == "no disk":
+        before = ["!after time 12 {catch {diska eject}}"]
+    s = msxrun.session(machine, before + ['RUN"T.BAS'], disks={"a": img}, limit=130, silent=45, before="after time 34 { type_via_keybuf x }\n")
+    got = " ".join(s.printer.decode("latin-1").split()).replace(" END", "") or "NOTHING"
+    if first >= 1440 and call == READ and got in ("ERR 69", "ERR 70"):
+        got = "ERR 69 or 70"
+    return f"{state}: {'read' if call == READ else 'write'} {first}: {got}"
+
+
+def sectors(machine):
+    with ThreadPoolExecutor(5) as ex:
+        return list(ex.map(lambda c: sector(machine, c), SECTORS)), ""
+
+
+KINDS = {"format": fmt, "DSKIO": dskio, "LSTOUT": lstout, "sectors": sectors}
 
 
 def main(argv):

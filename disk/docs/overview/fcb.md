@@ -25,8 +25,8 @@ is in it.
 | +24 | 1 | $40 after FOPEN or FMAKE; a write clears bit 6 | the disk ROM |
 | +25 | 1 | the file's index in the directory | FOPEN, FMAKE |
 | +26 | 2 | first cluster | FOPEN |
-| +28 | 2 | current cluster | the disk ROM |
-| +30 | 2 | position in the current cluster (0 after FOPEN) | the disk ROM |
+| +28 | 2 | the cluster the last record was in | the disk ROM |
+| +30 | 2 | which cluster of the file that is: 0 for the first | the disk ROM |
 | +32 | 1 | current record within the extent | the sequential functions |
 | +33 | 4 | random record number | the program, FSIZE, the random functions |
 

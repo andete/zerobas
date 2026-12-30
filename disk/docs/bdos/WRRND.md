@@ -24,7 +24,8 @@ Inside the file, WRRND overwrites the record and the size stays. Past the end, t
 that record; the records in between are not written and hold whatever the disk held (use [WRZER](WRZER.md)
 to get zeros). The current record (+32) and the extent (+12, and 0 at +14)
 are set to the record written, also when the write is refused; the random record is not advanced.
-Like WRSEQ, the write clears bit 6 of +24.
+Like WRSEQ, the write clears bit 6 of +24. The cluster words +28 and +30 name the record's cluster, as after
+every record call ([fcbcall_probe.out](../../../evidence/fcbcall_probe.out)).
 
 ### When the record reaches the disk
 
@@ -82,6 +83,6 @@ Records past 255 (32 KB) are their own records, read and written back as such:
 
 ## Not yet measured
 
-- The cluster words (+26, +28) after a write to a file of more than one cluster.
+Nothing.
 
 **See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDRND](RDRND.md) · [WRRND](WRRND.md) · [SETRND](SETRND.md) · [FSIZE](FSIZE.md)

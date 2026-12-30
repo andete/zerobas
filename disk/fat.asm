@@ -1302,9 +1302,7 @@ abs_ign:
 abs_err:
                 pop     bc
                 pop     de                  ; the sector, handed back
-rdabs_ioerr:
                 ld      b, a                ; preserve dskio's error code
                 call     clr_f306   ; dispatcher-flag rule
                 ld      a, b                ; restore error code
-                scf
-                ret
+                jp      dc_fail             ; Cy; BASIC's error for it pending (bde_ret raises it)

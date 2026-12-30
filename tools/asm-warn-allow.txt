@@ -28,7 +28,6 @@ disk fat.asm unused k_4793
 disk fat.asm unused k_47B2
 disk fat.asm unused k_47BE
 disk fat.asm unused k_47D1
-disk fat.asm unused rdabs_ioerr
 disk fat.asm unused wzg_pos
 disk init.asm unused boot_disk
 disk init.asm unused boot_disk_go

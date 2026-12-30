@@ -31,6 +31,9 @@ PHYDIO reads them back as written, and the sectors around them keep their bytes.
 |---|---|
 | the disk is write-protected | the disk-error handler is called (A = 0 the drive, C = $01 write / write-protect); after Ignore, WRABS answers A = $FF |
 
+From BASIC, through $F37D, a failed transfer is BASIC's error, for `ON ERROR` to catch: write-protected 68, no disk 70, a
+sector past the end of the disk 69 ([diskphys_probe.py](../../../evidence/diskphys_probe.py)).
+
 ### How the handler is entered
 
 The handler is entered with **every page on RAM, page 1 included**: the disk ROM puts page 1 on RAM first, and puts
@@ -83,6 +86,6 @@ Raw logs: one hex record per call (the registers after it, the work-area cells t
 
 ## Not yet measured
 
-- A sector number past the end of the disk.
+Nothing.
 
 **See also:** [RDABS](RDABS.md) · [WRABS](WRABS.md) · [VERIFY](VERIFY.md) · [SETDTA](SETDTA.md)
