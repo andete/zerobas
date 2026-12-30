@@ -713,6 +713,7 @@ memory and the sound chip before each case: 261 cases, 26 rules. The two video m
 
 TIME and BASE with [kclock.py](../../probes/basic/spec/kclock.py), the frame interrupt off so that the clock stands still: 218 cases, 10 rules.
 VARPTR and USR with [kvar.py](../../probes/basic/spec/kvar.py), an address as its distance from another one: 150 cases, 13 rules.
+FRE and FN with [kfre.py](../../probes/basic/spec/kfre.py), whose model also counts what an unfinished expression holds: 224 cases, 15 rules.
 
 ### Goldfish pass 1 over the program region (2026-11-25)
 
