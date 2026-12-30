@@ -181,6 +181,8 @@ ff_name:
                 ld      hl, DISK_FCB_NAME
 fat_find:
                 call    name_set
+; ff_built: entry for a name that is in SRCH_NAME already.
+ff_built:
                 ld      a, $FF              ; no free slot seen yet: ff_slot
                 ld      (DIR_FREE), a       ; keeps the first one the walk passes, for FMAKE (fmk_dir)
                 ld      hl, 0

@@ -74,7 +74,7 @@ wrblk_body:
                 ld      hl, (WRBLK_REQ)
                 ld      a, h
                 or      l
-                jp      z, wrblk_zero_path
+                jr      z, wrblk_zero_path
                 ; Byte transfer: start = RR * RS, budget = (HL * RS) & $FFFF, one sector a step. WRBLK_REC holds the
                 ; 24-bit byte offset, WRBLK_CNT the bytes still to write. RS = 1 (MSX-DOS1's ordinary block-I/O idiom) takes
                 ; one cluster for 256 bytes, as the CF-3300. Nothing here touches WBUF before the loop.
@@ -530,17 +530,16 @@ rrnd_finish:                                ; shared tail: dispatcher-flag rule,
 
 ; fren_wild: BDOS $17 FREN. Contract: disk/docs/bdos/FREN.md (oracle). Entries match through name_cmp, volume
 ; labels and directories skipped; an I/O error answers 2. One pass by entry index (fr_entry), so a renamed entry that still matches is not
-; visited again. The built name lives in a 12-byte stack frame (fat_find overwrites FAT_DBUF; FAT_MBUF holds the FAT
-; cache): at SP+4 inside the loop. Neither the DTA nor SFIRST / SNEXT's BDOS_SRCHIDX is touched.
+; visited again. The new name is built where the search for it reads it, SRCH_NAME. Any entry of that name is in the way, a hidden or
+; system one, a directory and the volume label too, whatever the FCB's drive byte says: that search runs with DK_FCB_DRV bit 7 set.
+; Neither the DTA nor SFIRST / SNEXT's BDOS_SRCHIDX is touched.
 ; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_1.out.
 fren_wild:
                 call    fcb_mount             ; IX = the FCB, its drive selected
                 jp      c, fren_miss
                 ld      hl, 0
-                ld      b, 8                ; the frame (12 B, SP+4 = the built name), [cnt], [idx][cnt]: 8 x 0
-fw_z:
-                push    hl
-                djnz    fw_z
+                push    hl                  ; [cnt]
+                push    hl                  ; [idx][cnt]
                 ; HL = the idx on top on both entries (0 here, fw_next's `pop / inc / push`)
 fw_lp:
                 call    fr_entry            ; HL = entry idx
@@ -555,11 +554,9 @@ fw_lp:
                 inc     de                  ; DE = the old pattern
                 push    hl
                 call    name_cmp            ; the name, then the attribute (attr_hl)
-                pop     de                  ; DE = the entry
+                pop     hl                  ; the entry
                 jr      nz, fw_next
-                ld      hl, 4
-                add     hl, sp
-                ex      de, hl              ; DE = the frame, HL = the entry
+                ld      de, SRCH_NAME
                 push    ix
                 ld      b, 11
 fw_q:
@@ -574,17 +571,18 @@ fw_q1:
                 inc     ix
                 djnz    fw_q
                 pop     ix
-                ld      hl, 4
-                add     hl, sp
-                call    fat_find            ; Cy = 0: the built name exists
+                ld      a, $80
+                ld      (DK_FCB_DRV), a     ; entries of every kind
+                call    ff_built            ; Cy = 0: the built name exists
+                ld      a, (ix+0)
+                ld      (DK_FCB_DRV), a     ; those the program asked for
                 jp      nc, fw_refuse
                 pop     hl
                 push    hl
                 call    fr_entry            ; the entry again (fat_find read others)
                 jp      c, fw_io
                 ex      de, hl
-                ld      hl, 4
-                add     hl, sp
+                ld      hl, SRCH_NAME
                 call    ldir_11
                 pop     hl
                 push    hl

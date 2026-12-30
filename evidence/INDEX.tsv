@@ -1671,6 +1671,7 @@ evidence/KCV_run1.out	688a24e76d9e	probes/basic/spec/kconv.py			inferred	cite:pr
 evidence/KDA_run1.out	0101504bc367	kdata.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KDE_run1.out	09ad43f14ff5	probes/basic/spec/kdev.py			stated	file
 evidence/KDM_run1.out	d1a6967c14b0	kdim.py			inferred	cite:docs/keywords/spec-plan.md
+evidence/KDR_run1.out		probes/basic/spec/kdir.py			stated	file
 evidence/KDT_run1.out	f89bcaf1ae32				unknown	
 evidence/KER_run1.out	71bce9fff3b6	kerr.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KFE_run1.out	7e29d7e3afb2	probes/basic/spec/kfre.py			stated	file
@@ -1687,7 +1688,7 @@ evidence/KNL_run1.out	b607eecfbb22	klist.py			inferred	cite:docs/keywords/spec-p
 evidence/KNM_run1.out	662943866788				unknown	
 evidence/KON_run1.out	f652754ad3ab	probes/basic/spec/kopn.py			stated	file
 evidence/KOP_run1.out	4269e2fe033c	probes/basic/spec/kops.py			inferred	cite:probes/basic/spec/kops_model.py
-evidence/KPG_run1.out		probes/basic/spec/kprg.py			stated	file
+evidence/KPG_run1.out	1a731a1542b7	probes/basic/spec/kprg.py			stated	file
 evidence/KPR_run1.out	d06d7e0a4fd0	probes/basic/spec/kprt.py			stated	file
 evidence/KRN_run1.out	a31577bb9883				unknown	
 evidence/KSC_run1.out	9f624b1ba2ff	probes/basic/spec/kscr.py			stated	file

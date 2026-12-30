@@ -41,6 +41,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 | [`PLAY`](keywords/PLAY.md) with computed strings in two or three voices | plays longer than the notes given | plays the notes given | |
 | The start of the music after `PLAY` | after 126 ms, for 24 notes | after 45 ms | zerobas reads the string faster |
 | [`LOAD`](keywords/LOAD.md) of a program that does not fit | reads it, then `Out of memory` | `Out of memory` at once | |
+| [`COPY`](keywords/COPY.md) of a file onto itself with a small letter in the second name: `COPY "BIG.BIN" TO "big.bin"` | writes the file over itself; a file that does not fit in memory is lost, without an error | `Illegal function call`, as with capitals | the original loses the file |
 | `CONT` after a program has loaded a tokenised program with [`LOAD`](keywords/LOAD.md) | goes on in the new program at the old address: `Syntax error` | `Can't CONTINUE` | no program can use it |
 | The question for the date at the start, on a Japanese machine with a drive | year, month, day, in Japanese letters | month, day, year, as on a European one | |
 | [`PAD(0)`](keywords/PAD.md) with a mouse in port 1 | never comes back | answers -1 | a program that hangs helps nobody |

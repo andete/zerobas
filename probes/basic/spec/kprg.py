@@ -90,21 +90,30 @@ def commands(lines):
     return [x for x in lines if not x[0].isdigit()]
 
 
+def typed(lines):
+    """the case's lines, with a clear screen before each command"""
+    return [FIRST] + [y for x in lines for y in ([x] if x[0].isdigit() else ["CLS", x])]
+
+
+def rows(keys, s):
+    """what the screen shows after each command of the session, without the command and Ok"""
+    if len(s.screens) != len(keys):
+        raise SystemExit(f"{keys}: {len(s.screens)} of {len(keys)} lines; {s.messages[-600:]}")
+    shown = []
+    for x, screen in zip(keys, s.screens):
+        if x != FIRST and not x[0].isdigit() and x != "CLS":
+            got = [r.strip() for r in screen if r.strip()]
+            shown.append(got[2 if got[0] == "Ok" else 1:-1 if got[-1] == "Ok" else None])
+    return shown
+
+
 def measure(job):
     who, word, part = job
-    typed = [[FIRST] + [y for x in lines for y in ([x] if x[0].isdigit() else ["CLS", x])] for _, lines in part]
-    got = msxrun.sessions(dict(MACHINES)[who], typed, disks={"a": msxrun.disk(FILES)}, silent=12 if word == "SAVE" or any(OPEN in x for ls in typed for x in ls) else 4, limit=200)      # an original writes to its disk for seconds
-    out = []
-    for keys, s in zip(typed, got):
-        if len(s.screens) != len(keys):
-            raise SystemExit(f"kprg: {who} {keys}: {len(s.screens)} of {len(keys)} lines; {s.messages[-600:]}")
-        shown = []
-        for x, screen in zip(keys, s.screens):
-            if x != FIRST and not x[0].isdigit() and x != "CLS":
-                rows = [r.strip() for r in screen if r.strip()]
-                shown.append(rows[2 if rows[0] == "Ok" else 1:-1 if rows[-1] == "Ok" else None])
-        out.append({"shown": shown, "paper": s.printer.decode("latin-1") if len(part) == 1 else "", "files": new_files(s.disks["a"]) if len(part) == 1 else []})
-    return out
+    keys = [typed(lines) for _, lines in part]
+    slow = word == "SAVE" or any(OPEN in x for ls in keys for x in ls)              # an original writes to its disk for seconds
+    got = msxrun.sessions(dict(MACHINES)[who], keys, disks={"a": msxrun.disk(FILES)}, silent=12 if slow else 4, limit=200)
+    one = len(part) == 1
+    return [{"shown": rows(k, s), "paper": s.printer.decode("latin-1") if one else "", "files": new_files(s.disks["a"]) if one else []} for k, s in zip(keys, got)]
 
 
 def new_files(image):
@@ -125,27 +134,26 @@ def live_copy(run_file, td):
     return kgfx.live_copy(run_file, td, everything, __file__)
 
 
-def load():
-    data = kauto.read(os.path.join(ROOT, "evidence", RUN))
-    return {who: [NS(src=k, id=f"{RUN[:3]} {k} {i}", kw=k, law=law, text=" ⏎ ".join(ls), lines=ls, **data[k][who][i]) for k, cs in CASES.items() for i, (law, ls) in enumerate(cs)] for who in ("ref", "zb")}
-
-
-def main(argv):
-    global CASES
-    if argv:
-        CASES = {k: CASES[k] for k in argv}
-    got = everything([w for w, _ in MACHINES])
-    data = {k: {w: got[w, k] for w, _ in MACHINES} for k in CASES}
-    kauto.write(os.path.join(ROOT, "scratch", RUN if not argv else "KPG_part.out"), data, __file__)
-    for k, cs in CASES.items():
-        for i, (_, ls) in enumerate(cs):
-            a, b = data[k]["ref"][i], data[k]["zb"][i]
-            print(f"{k} {i:3d} {' ⏎ '.join(ls):60s} {shown(a)}" + ("" if a == b else f"   << zerobas {shown(b)}"))
-    return 0
+def load(run=RUN, cases=CASES):
+    data = kauto.read(os.path.join(ROOT, "evidence", run))
+    return {who: [NS(src=k, id=f"{run[:3]} {k} {i}", kw=k, law=law, text=" ⏎ ".join(ls), lines=ls, **data[k][who][i]) for k, cs in cases.items() for i, (law, ls) in enumerate(cs)] for who in ("ref", "zb")}
 
 
 def shown(x):
     return " | ".join(" / ".join(y) for y in x["shown"]) + (f" paper {x['paper']!r}" if x["paper"] else "") + "".join("  " + f.replace("\t", ",") for f in x["files"])
+
+
+def main(argv, run=RUN, cases=CASES, everything=everything, source=__file__, shown=shown):
+    for k in [k for k in cases if argv and k not in argv]:
+        del cases[k]
+    got = everything([w for w, _ in MACHINES])
+    data = {k: {w: got[w, k] for w, _ in MACHINES} for k in cases}
+    kauto.write(os.path.join(ROOT, "scratch", run if not argv else run[:3] + "_part.out"), data, source)
+    for k, cs in cases.items():
+        for i, (_, ls) in enumerate(cs):
+            a, b = data[k]["ref"][i], data[k]["zb"][i]
+            print(f"{k} {i:3d} {' ⏎ '.join(ls):60s} {shown(a)}" + ("" if a == b else f"   << zerobas {shown(b)}"))
+    return 0
 
 
 if __name__ == "__main__":

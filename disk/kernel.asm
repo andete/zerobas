@@ -966,9 +966,8 @@ ga_mnt:
                 pop     ix                       ; IX := the drive's DPB
                 jp      ga_bc
 fw_io:
-                ld      hl, 16
-                add     hl, sp
-                ld      sp, hl
+                pop     hl
+                pop     hl                  ; [idx][cnt]
 fren_ioerr:
                 call    fren_miss           ; clr_f306, Cy = 1 (A $FF, overwritten)
                 ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)

@@ -1247,11 +1247,10 @@ dir_rd:
 ; (The error exit `pop hl / scf / ret` is sh_no, disk/kernel-sysstmt.asm, named directly rather than
 ; through an equ: an equ used above its own line assembles as 0 on pasmo 0.5.3.)
 ; fw_refuse -- fren_wild's refusal (disk/kernel.asm): a built name already exists.
-; [idx][cnt] and the 12-byte frame dropped, A = $FF.
+; [idx][cnt] dropped, A = $FF.
 fw_refuse:
-                ld      hl, 16
-                add     hl, sp
-                ld      sp, hl              ; (falls into fren_refuse: A $FF, carry CLEAR)
+                pop     hl
+                pop     hl                  ; (falls into fren_refuse: A $FF, carry CLEAR)
 
 ; fren_refuse -- FREN refusing a name that exists answers A $FF with the carry CLEAR (F $44,
 ; clr_f306's flags) on both references (disk/docs/bdos/FREN.md, Errors); a not-found

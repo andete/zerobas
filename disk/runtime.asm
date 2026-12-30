@@ -737,12 +737,9 @@ FAR_PART        defl    6
 CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
                 ENDIF
                 ds      $7FC0 - $, $00      ; FDC_WIN_HI: skip OVER the dead FDC window
-; fw_done -- fren_wild's end (disk/kernel.asm): [idx][cnt] and the frame dropped; A =
+; fw_done -- fren_wild's end (disk/kernel.asm), [idx][cnt] dropped: A =
 ; $FF when nothing was renamed, else 0.
 fw_done:                                    ; Z = nothing renamed (fw_end's `or`)
-                ld      hl, 12
-                add     hl, sp              ; (keeps Z)
-                ld      sp, hl              ; the frame dropped
                 jp      z, fren_miss        ; nothing matched: $FF
 fw_hl0:                                     ; (fdel_body's and wrrnd_zero's exit too)
                 call     clr_f306   ; dispatcher-flag rule

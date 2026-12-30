@@ -58,6 +58,9 @@ disk: P200    BIN 200, P201    BIN 201, BIG     BIN 51200, R1      TXT 4, R2    
 15 : 0 [ 0 238 0 2 / 201 0 0 0 / 238 238 238 238 238 ]
 16 : 0
 disk: P200    BIN 200, P201    BIN 201, BIG     BIN 51200, R1      TXT 4, R2      TXT 5, R3      TXT 6, Q2      TXT 4, MYLABEL 0, HIDDEN  TXT 0, DIR 0
+== a rename to the name of a hidden file, a directory and the label
+23 : 255 23 : 255 23 : 255 23 : 0 23 : 255 23 : 255 23 : 255 23 : 255
+disk: P200    BIN 200, P201    BIN 201, BIG     BIN 51200, H1DDEN  TXT 4, R2      TXT 5, R3      TXT 6, Q2      TXT 4, MYLABEL 0, HIDDEN  TXT 0, DIR 0
 == a wildcard rename that meets an existing name
 23 : 255
 disk: P200    BIN 200, P201    BIN 201, BIG     BIN 51200, Q1      TXT 4, R2      TXT 5, R3      TXT 6, Q2      TXT 4, MYLABEL 0, HIDDEN  TXT 0, DIR 0

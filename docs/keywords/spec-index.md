@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**133 of 153 keyword pages are specs; 0 are FINAL.**
+**138 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -149,11 +149,11 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `BSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](BSAVE.md) | 2 | — |
 | `CLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [user page](CLOAD.md) | — | — |
 | `CSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [user page](CSAVE.md) | — | — |
-| `FILES` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](FILES.md) | — | — |
-| `LFILES` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](LFILES.md) | — | — |
-| `KILL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](KILL.md) | — | — |
-| `NAME` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](NAME.md) | — | — |
-| `COPY` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](COPY.md) | — | — |
+| `FILES` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](FILES.md) | 2 | — |
+| `LFILES` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](LFILES.md) | 1 | — |
+| `KILL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](KILL.md) | 2 | — |
+| `NAME` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](NAME.md) | 1 | — |
+| `COPY` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](COPY.md) | 2 | — |
 | `DSKF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKF.md) | — | — |
 | `DSKI$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKI$.md) | — | — |
 | `DSKO$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKO$.md) | — | — |
