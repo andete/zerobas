@@ -41,7 +41,7 @@ same statement for the printer.
 - **`TAB`, `,` and the place for a number count from `POS(0)`**, BASIC's own column. `CLS` does not reset it: after
   `PRINT "ABCDE";:CLS`, `TAB(3)` prints nothing.
 - **In a file (`PRINT#`) the column is always 0**: a `,` writes 14 blanks and `TAB(n)` n blanks, and neither starts a new line. The original
-  machines with a disk drive count from a column that is left over from something else ([the known differences](../known-differences.md)).
+  machines count from a column that is left over in the file's block, and that differs per machine ([the known differences](../known-differences.md)).
 - **A number that does not fit moves whole to the next line.** If the sign
   and digits would run past the end of the line, the line is ended first, even
   when nothing is on it yet: in `WIDTH 5`, `PRINT 12345` leaves an empty line. A
@@ -150,8 +150,8 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_print.out
 
 ## Differences from the reference
 
-- **The column of `PRINT#`.** On the originals with a disk drive `,` and `TAB(` in a `PRINT#`, to `CRT:` too, count from a column that something else left
-  behind. zerobas counts from 0, as an MSX1 without a drive does ([more](../known-differences.md)).
+- **The column of `PRINT#`.** On the originals `,` and `TAB(` in a `PRINT#`, to `CRT:` and `GRP:` too, count from what the file's block in memory happened to
+  hold: 0 on the VG-8020 with a Sony HBD-F1, other values on the VG-8020 alone, the CF-3300 and the NMS 8250. zerobas counts from 0 ([more](../known-differences.md)).
 
 ## Related concepts
 
