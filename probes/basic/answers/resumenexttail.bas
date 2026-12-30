@@ -1,0 +1,32 @@
+1 ON ERROR GOTO 9000:M=0
+10 L$="cls-x":R=0:E=0:CLS"x":R=1
+11 LPRINT L$;R;E;A;B
+20 L$="beep-a":R=0:E=0:BEEP A=5:R=1
+21 LPRINT L$;R;E;A;B
+30 L$="cls-b":R=0:E=0:CLS B=5:R=1
+31 LPRINT L$;R;E;A;B
+40 L$="a=1 b=2":R=0:E=0:A=1 B=2:R=1
+41 LPRINT L$;R;E;A;B
+50 L$="goto":R=0:E=0:ON 0 GOTO 10"x":R=1
+51 LPRINT L$;R;E;A;B
+60 L$="key":R=0:E=0:KEY OFF"x":R=1
+61 LPRINT L$;R;E;A;B
+70 L$="next":R=0:E=0:FOR I=1 TO 1:NEXT I"x":R=1
+71 LPRINT L$;R;E;A;B
+80 L$="for":R=0:E=0:FOR I=1 TO 1"x":R=1
+81 LPRINT L$;R;E;A;B
+90 L$="dim":R=0:E=0:DIM Q(1)"x":R=1
+95 L$="paren":R=0:E=0:CLS):R=1
+96 LPRINT L$;R;E;A;B
+100 L$="poke":R=0:E=0:POKE &HC000,1"x":R=1
+101 LPRINT L$;R;E;A;B
+110 L$="print#":R=0:E=0:DEFINT Z"x":R=1
+111 LPRINT L$;R;E;A;B
+120 L$="read":R=0:E=0:RESTORE"x":R=1
+121 LPRINT L$;R;E;A;B
+130 L$="err":R=0:E=0:CLS'x":R=1
+131 LPRINT L$;R;E;A;B
+140 L$="data":R=0:E=0:CLS DATA 1,2:R=1
+141 LPRINT L$;R;E;A;B
+200 END
+9000 E=ERR:RESUME NEXT

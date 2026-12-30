@@ -17,178 +17,238 @@
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
-; ---------------------------------------------------------------------------------------
-; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
-; The VG-8020 calls the published error hook H.ERRO ($FFB1) once on every error --
-; trapped or not, from ERROR or BASIC itself -- before ERR is stored, with E = the code,
-; and takes the code back from E (a hook doing `ld e,5` turns ERROR 7 into Illegal
-; function call). Every site that records an error calls this instead of storing
-; ERRFLG directly. The editor rejects that print a fixed message (line too large,
-; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
-; Out: A = the (possibly rewritten) code. Clobbers DE.
-; Evidence: evidence/catalias_design.md, evidence/herro_probe.py@75c35e018, evidence/strspace_run5.out.
-set_errflg:
-                ld      e,a
-                call    H_ERRO              ; RET unless something hooked it
-                ld      a,e
-                ; A Device I/O error (19) waits for Ctrl-STOP to be released: the tape BIOS
-                ; returns at the press with the key down, and the run loop polls the key's
-                ; level, so an ON ERROR handler entered with it down would break at its first
-                ; statement, where the VG-8020 runs it. Done here, which every raise
-                ; passes. F is preserved.
-                ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
-                push    af
-                cp      19
-                call    z,brk_release
-                pop     af
-                ld      (ERRFLG),a
+; --- brom_run: RUN a cartridge's program, whose H.RUNC has been called (boot_lay) -------------
+; Returns at once without one; its end is the prompt.
+brom_run:
+                call    brom_find
+                ret     z
+                call    run_reset
+                ld      hl,(DATPTR)         ; the end byte before the program
+                jp      go_stmt
+
+; --- relop_bit: A = token -> CF set & B = relation bit, else CF clear -------
+; '<' -> 1 (less), '=' -> 2 (equal), '>' -> 4 (greater). --- relop_id: A = the token - GT_TOKEN, one of the three.
+relop_bit:
+                sub     GT_TOKEN
+                cp      3
+                ret     nc
+relop_id:
+                ld      b,a
+                inc     b
+                ld      a,8
+rb_down:
+                rrca
+                djnz    rb_down
+                ld      b,a
+                scf
                 ret
 
-; inp_prompt -- the optional prompt literal and its `;`. Out: HL behind them.
-; The separator is checked BEFORE the prompt is shown: a `,` after the literal is a Syntax error, with nothing
-; printed first.
-; Evidence: evidence/inputcomma_measure.out.
-inp_prompt:
-                dec     hl
-                rst     $10
-                cp      '"'
-                ret     nz
-                call    str_eval_lit
-                dec     hl
-                rst     $10
-                rst     $08
-                db      ';'                 ; an unterminated literal has none either
+; --- cmp16_bits: signed compare HL(lhs) vs DE(rhs) -> A = 1/2/4 -------------
+; 1 = lhs<rhs, 2 = equal, 4 = lhs>rhs. Clobbers A, HL, flags (DE preserved).
+;
+; Lives in basic/float-arith.asm (page-0 low region), so the page-0 float core can reach it
+; while main-ROM page 1 is switched out; callers here resolve to it by label.
+
+; ext_ask -- each ROM with a DEVICE word, in slot order: is the name in PROCNM yours? CF = 1: A = the block's value.
+ext_ask:
+                ld      hl,SLTATR
+exk_lp:
+                bit     6,(hl)
+                jr      z,exk_next
                 push    hl
-                call    print_strval
+                ld      a,6
+                call    slt_word
+                ld      a,$FF
+                call    CALSLT
+                ei
                 pop     hl
+                jr      c,exk_next
+                and     3
+                ld      (DEVICE),a
+                ld      e,a
+                ld      a,l
+                sub     low SLTATR
+                add     a,a
+                add     a,a
+                add     a,e
+                scf
+                ret
+exk_next:
+                inc     hl
+                ld      a,l
+                cp      low (SLTATR + 64)
+                jr      nz,exk_lp
+                ret                         ; CF = 0
+
+hook_jp:        jp      (hl)
+; arl_getbyte -- the next byte of the file in use, whose block it is, on
+; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
+arl_getbyte:
+                ld      hl,(PTRFIL)
+arl_file:                                   ; HL = the block
+; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
+; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
+                ld      a,8
+                call    blk_ext
+                jp      c,ext_call
+                call    din_inds
+                ei                          ; a hook is a CALLF
                 ret
 
-                include "basic/traps.asm"
-; A field takes the next value. [the format][state][cursor][2 words]
-pu_field:
-                pop     af
-                pop     af
-                pop     hl
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                jr      z,pu_last
-                ld      a,d
-                or      a
-                jr      z,pu_narrow             ; a string field: any width
-                ld      a,e
-                add     a,c
-                cp      25
-                jp      nc,err_illegal
-pu_narrow:
-                pop     af
-                ld      a,c
-                ld      c,d
-                ld      d,e
-                ld      e,a
-                push    bc                      ; [the format][what is left, num_fmt's format]
-                push    de
-                call    eval_any                ; (an integer is in DE)
-                pop     bc                      ; the columns and the places
-                ex      (sp),hl
-                push    hl                      ; [the format][cursor][what is left, num_fmt's format]
-                ld      a,l
-                or      a
-                jr      z,pu_strval
-                call    num_fmt
-                call    print_string
-                jr      pu_sep
-pu_strval:
-                call    str_only
-                ld      e,b
-                ld      hl,(STRPTR)
-                ld      b,(hl)
-                call    pu_deref_body
-                ld      a,e
-                or      a
-                jr      nz,pu_strlp
-                ld      e,b
-                or      b
-                jr      z,pu_strend
-pu_strlp:                                       ; E columns, B characters
-                ld      a,b
-                or      a
-                ld      a,' '
-                jr      z,pu_strput
+; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
+ex_open:
+                call    file_name
                 ld      a,(hl)
+                ld      e,4                 ; D stays the device
+                cp      FOR_TOKEN
+                jr      nz,opn_as
+                rst     $10
+                ld      e,1
+                cp      INPUT_TOKEN
+                jr      z,opn_mode
+                inc     e
+                cp      OUT_TOKEN
+                jr      z,opn_out
+                ld      e,8
+                ld      bc,opn_app
+opn_char:
+                ld      a,(bc)
+                or      a
+                jr      z,opn_as
+                cp      (hl)
+                jr      nz,opn_wrong
+                inc     bc
+                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
+                jr      opn_char
+opn_out:                                    ; OUTPUT is OUT and PUT
+                rst     $10
+                cp      PUT_TOKEN
+                jr      nz,opn_wrong
+opn_mode:
                 inc     hl
-                dec     b
-pu_strput:
-                rst     $18
-                dec     e
-                jr      nz,pu_strlp
-pu_strend:
-                call    str_release_top
-pu_sep:
-                pop     bc
-                pop     hl
+opn_as:
+                push    de                  ; [D = the device, E = the mode]
                 dec     hl
-                rst     $10                 ; Z: the statement ends here
-                ld      c,1
-                jr      z,pu_state
-                inc     c
-                cp      ';'
-                jr      z,pu_sepok
-                cp      ','
+                rst     $10
+                call    upcase
+                cp      'A'
+                jr      nz,opn_wrong
+                rst     $10
+                call    upcase
+                cp      'S'
+opn_wrong:
                 jp      nz,err_syntax
-pu_sepok:
-                inc     hl
-pu_state:
+                rst     $10
+                call    file_num
+                jp      z,err_badfnum_raise ; file 0 is BASIC's own
+                pop     bc                  ; C = the mode
+                push    de
+                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
+                call    H_NOFO
+                ei
+                call    stmt_must_end
+                pop     de                  ; D = the device, E = the mode
+                pop     bc                  ; C = the file number
                 ld      a,c
-                push    af
-                push    hl                      ; [the format][state][cursor]
-                ld      a,b
-                or      a
-                jp      nz,pu_resume
-pu_end:                                         ; the format's end
-                pop     hl
-                pop     af
-                or      a
-                jp      z,err_illegal
-                push    af
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                jp      nz,pu_again
-pu_last:                                        ; no value left: [the format][state]
-                pop     af
-                or      a
-                jp      z,req_operand           ; there was none at all
-                dec     a
-                call    z,print_crlf
-                ex      (sp),hl
-                call    str_drop                ; the format's temporary goes
-                pop     hl
+                call    file_open
                 jp      exp_done
 
-; Z: the statement ends at HL.
-
-pu_next:
+; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
+et_put:
+                ld      a,(hl)
                 inc     hl
-                dec     b
-; A = the character at HL, 0 when the format is at its end (B = 0).
-pu_char:
-                ld      a,b
                 or      a
                 ret     z
-                ld      a,(hl)
-                ret
+                jp      m,et_kw
+                cp      ' '
+                jr      c,et_word
+                ld      (de),a
+                inc     de
+                jr      et_put
+et_kw:
+                call    kw_text
+                jr      et_put
+et_word:
+                push    hl
+                ld      hl,et_words
+                call    et_find
+                call    et_put
+                pop     hl
+                jr      et_put
 
-; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
-skipsp_test:
+et_words:       db      0
+                db      " ",EW_ER,"ror",0                       ; ' error'
+                db      "Ou",EW_T,"of ",0                       ; 'Out of '
+                db      " withou",EW_T,0                        ; ' without '
+                db      "v",EW_ER,"flow",0                      ; 'verflow'
+                db      "i",EW_LE," ",0                         ; 'ile '
+                db      "tr",EW_IN,"g ",0                       ; 'tring '
+                db      "Undef",EW_IN,"ed ",0                   ; 'Undefined '
+                db      " function",0                           ; ' function'
+                db      "Bad f",EW_ILE,"n",0                    ; 'Bad file n'
+                db      "F",EW_ILE,"no",EW_T,0                  ; 'File not '
+                db      "irect",0                               ; 'irect'
+                db      "umb",EW_ER,0                           ; 'umber'
+                db      "er",0                                  ; 'er'
+                db      "t ",0                                  ; 't '
+                db      "in",0                                  ; 'in'
+                db      "al",0                                  ; 'al'
+                db      "le",0                                  ; 'le'
+                db      "Il",EW_LE,"g",EW_AL,0                  ; 'Illegal'
+
+; --- ex_on: ON <expr> GOTO/GOSUB <line>[,<line>...] -------------------------
+; Evaluates expr (1-based index N). Finds the Nth branch target in the
+; comma-separated $0E list and branches (GOTO) or calls (GOSUB) to it.
+; N=0 or N > count of targets falls through to the next statement.
+; Source: public MSX-BASIC language reference (ON...GOTO/GOSUB semantics).
+ex_on:
+                cp      ERROR_TOKEN         ; ON ERROR GOTO / GOTO 0
+                jp      z,ex_on_error       ; (not an <expr> ON...GOTO/GOSUB list)
+                call    ms_ongotp
+                jp      c,ex_on_expr
+                ld      a,b                 ; B = how many lines its list may have, C = where in TRPTBL the first goes
+                add     a,a
+                add     a,b
+                add     a,low (ZTRAP+1)
+                ld      b,c
+                ld      c,a
+; ON KEY / STRIG / STOP / SPRITE / INTERVAL GOSUB: each line goes into its event's entry of TRPTBL, and an empty place
+; in the list clears one.
+; Evidence: docs/spec-traps-t3-key.md, docs/spec-traps-t2-strig.md.
+                rst     $10
+                rst     $08
+                db      GOSUB_TOKEN
+one_lp:
                 dec     hl
                 rst     $10
-                or      a
-                ret
+                push    bc
+                ld      de,0
+                call    is_lref
+                jr      nz,one_put
+                call    lref_bc
+                push    hl
+                call    goto_find
+                ex      de,hl
+                pop     hl
+one_put:
+                pop     bc
+                push    hl
+                ld      h,high ZTRAP
+                ld      l,c
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                inc     hl
+                ld      c,l
+                pop     hl
+                call    skip_comma
+                ret     nz
+                djnz    one_lp
+                jp      err_syntax          ; one line too many
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    1
-                include "basic/screenmsx1.asm"
-    ELSE
-MCL_PART        defl    42
+MCL_PART        defl    10
                 include "basic/mcl.asm"
     ENDIF

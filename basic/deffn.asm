@@ -102,10 +102,10 @@ dfv_next:
 ; Ours has done that before H.BINS.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    5
-                include "basic/screenmsx1.asm"
-    ELSE
 MCL_PART        defl    18
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    13
                 include "basic/mcl.asm"
     ENDIF
 ; rnd_ext -- the file whose block is at HL is open for neither INPUT nor OUTPUT: Bad file mode for a disk's. A cartridge reads and
@@ -225,35 +225,46 @@ fn_formal:
                 jr      fn_arg_done
 
 ; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
-for_type:                                   ; A = the loop variable's type, from its entry
-                ld      hl,(TEMP)
-                dec     hl
-                dec     hl
-                dec     hl
-                ld      a,(hl)
+lg_imp:         cpl
+                or      e                   ; IMP = (NOT a) OR b
                 ret
 
-clear_1:                                    ; what goes before the layout can change: the files are closed where they are
-                call    H_CLEA
-                call    clear_2
-; what clears the variables closes the files too, and then NLONLY is 0 again, unless a load is going on
-fch_clear:
-                call    fch_close_all
-                ld      hl,NLONLY
-                ld      a,(hl)
-                and     1
-                ret     nz
-                ld      (hl),a
+; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
+; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
+ext_fn:
+                push    af
+                ld      a,e
+                call    ms_blk
+                call    blk_ext
+                jr      c,exf_go
+                pop     af
                 ret
+exf_go:
+                pop     af
+                pop     af                  ; the caller
+                ld      (DAC+2),de
+                call    set_factyp2
+                ld      a,18
+                sub     c                   ; 14, 12, 10
+                call    ext_call
+                jp      usr_value           ; the value in DAC, by VALTYP
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    6
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    6
-                include "basic/mcl.asm"
-    ENDIF
+; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
+; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
+ex_strig_stmt:
+                rst     $08
+                db      '('
+                call    eval_byte_arg
+                cp      5                   ; triggers 0..4
+                jp      nc,err_illegal       ; STRIG(5..255) -> ERR 5
+                add     a,ZTI_STRIG0
+                push    af
+                rst     $08
+                db      ')'
+                pop     af
+                call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
+                jp      trap_state_done     ; set_state, then the rest of the line
+
                 ds      $5597 - $, $00
                 rst     $28
                 ret

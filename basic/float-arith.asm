@@ -156,12 +156,6 @@ cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE p
 
 ; $3425 FOUT and $3426 PUFOUT, the math pack's: the number in DAC as text, as PRINT, and as PRINT USING with A, B and C for num_fmt.
 ; Evidence: evidence/cartentry_probe.py.
-; --- eval_any: eval for a caller that takes either type ---------------------
-; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
-eval_any:
-                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
-                ret
-
                 ds      $3425 - $, $00
                 xor     a
                 jp      pufout

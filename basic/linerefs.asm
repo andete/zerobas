@@ -34,6 +34,7 @@ prf_line:
                 or      (hl)
                 ret     z
                 call    ev_f_word           ; DE = the line it is in
+                ld      b,c                 ; B: the last word but GOTO; here just not ERROR
 prf_text:
                 ld      a,(hl)
                 inc     hl
@@ -54,14 +55,26 @@ prf_item:
                 cp      c
                 jr      z,prf_ref
 prf_over:
+                cp      GOTO_TOKEN
+                jr      z,prf_low
+                ld      b,a
+prf_low:
                 cp      ' '
                 call    c,tsk_low           ; past the bytes of a number
                 jr      prf_text
 prf_ref:
                 push    bc
+                ld      a,b
+                sub     ERROR_TOKEN
+                or      (hl)
+                inc     hl
+                or      (hl)
+                jr      z,prf_next          ; ERROR GOTO 0 is no line
+                ld      a,c
+                ld      b,(hl)
+                dec     hl
                 ld      c,(hl)
                 inc     hl
-                ld      b,(hl)
                 push    hl                  ; [its high byte]
                 push    de
                 rrca                        ; LINEADDR_TOKEN is the odd one

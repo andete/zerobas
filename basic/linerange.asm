@@ -34,39 +34,27 @@ stmt_must_end:                              ; HL is where the last value ended: 
                 rst     $10
                 ret     z
                 jp      err_syntax
-; CLOSE [[#]n [,[#]n ...]]
-ex_close:
-                jr      z,cls_all
-cls_next:
-                dec     hl
-                rst     $10
-                call    file_num
-                push    hl
-                jr      z,cls_done          ; CLOSE #0 does nothing
-                call    fch_check_nz
-                call    fch_do_close_ch
-cls_done:
-                pop     hl
-                call    skip_comma
-                jr      z,cls_next
-                ret
-cls_all:                                    ; every file closed, HL kept
-                push    hl
-                call    fch_close_any
-                pop     hl
-                ret
-
-; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
-inp_end:
-                call    isflio              ; its hook once more, as on the references
-                push    hl
-                ld      a,(de)
+; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
+; str_copy_n: only its first C bytes, C not 0.
+str_copy:
+                ld      a,(hl)
                 or      a
-                ld      hl,msg_extra        ; `?Extra ignored`
-                call    nz,print_string
-                pop     hl
-                jp      H_FINP
+                ret     z
+                ld      c,a
+str_copy_n:
+                ld      b,0
+                call    pu_deref_body
+                ldir
+                ret
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    47
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    1
+                include "basic/mcl.asm"
+    ENDIF
 ; --- DELETE: the last line has to be there, and not in front of the first one: else ERR 5.
 ex_delete:
                 call    prg_range

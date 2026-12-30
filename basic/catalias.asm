@@ -6,110 +6,64 @@
 ; stores ERR), brk_release (waits for Ctrl-STOP to be released), scr_mode (the
 ; MSX1's SCREEN and WIDTH).
 
-; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
-ex_open:
-                call    file_name
-                ld      a,(hl)
-                ld      e,4                 ; D stays the device
-                cp      FOR_TOKEN
-                jr      nz,opn_as
-                rst     $10
-                ld      e,1
-                cp      INPUT_TOKEN
-                jr      z,opn_mode
-                inc     e
-                cp      OUT_TOKEN
-                jr      z,opn_out
-                ld      e,8
-                ld      bc,opn_app
-opn_char:
-                ld      a,(bc)
-                or      a
-                jr      z,opn_as
-                cp      (hl)
-                jr      nz,opn_wrong
-                inc     bc
-                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
-                jr      opn_char
-opn_out:                                    ; OUTPUT is OUT and PUT
-                rst     $10
-                cp      PUT_TOKEN
-                jr      nz,opn_wrong
-opn_mode:
-                inc     hl
-opn_as:
-                push    de                  ; [D = the device, E = the mode]
-                dec     hl
-                rst     $10
-                call    upcase
-                cp      'A'
-                jr      nz,opn_wrong
-                rst     $10
-                call    upcase
-                cp      'S'
-opn_wrong:
-                jp      nz,err_syntax
-                rst     $10
-                call    file_num
-                jp      z,err_badfnum_raise ; file 0 is BASIC's own
-                pop     bc                  ; C = the mode
-                push    de
-                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
-                call    H_NOFO
-                ei
-                call    stmt_must_end
-                pop     de                  ; D = the device, E = the mode
-                pop     bc                  ; C = the file number
-                ld      a,c
-                call    file_open
-                jp      exp_done
+; --- brom_find: the slot of a cartridge with a BASIC program at $8000 ---------
+; The boot scan (C-BIOS's search_roms) marks it in SLTATR, the published table: a byte for each
+; page of each slot, bit 7 = a TEXT word. MS-BASIC's table is the same (measured:
+; probes/basic/basic_probe_basicrom.py). The table stays valid, so BASIC can start a second time: a disk ROM
+; does that when a program restarts it.
+; out: Z = none; NZ, A = the slot id. Clobbers BC, DE, HL.
+brom_find:
+                ld      hl,SLTATR + 2       ; page 2 of slot 0
+brf_lp:
+                bit     7,(hl)
+                jp      nz,slt_slot
+                ld      de,4
+                add     hl,de
+                ld      a,l
+                cp      low (SLTATR + 66)
+                jr      nz,brf_lp
+                ret                         ; Z
 
-ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
-                call    ms_get
-                ld      (PTRFIL),hl
-                ret
-
-; --- str_room: A = a length -> DE = that many bytes of string space (for length 0 the lowest one in use).
-; Keeps A; clobbers BC, HL, IX. Out of string space is raised.
-str_room:
-                ld      c,a
-                call    srm_try
-                jr      nc,srm_ok
-                push    bc
-                call    str_gc
-                pop     bc
-                call    srm_try
-                ld      a,ERRNO_STROOM
-                jp      c,raise_now
-srm_ok:
-                ld      a,c
-                ret
-srm_try:                                    ; C = the length -> DE; CF: no room
-                ld      hl,(FRETOP)
-                ld      b,0
+; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
+; exception for channel 0.
+fch_check:
+                ld      a,e
                 or      a
-                sbc     hl,bc
-                ld      de,(STKTOP)
-                rst     $20
-                ret     c
-                ld      (FRETOP),hl
-                ex      de,hl
-                inc     de                  ; (no string ends at $FFFF: CF stays clear)
+                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
+                                            ; merely not open
+; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
+; of channel 0 themselves. Falls in from fch_check above.
+fch_check_nz:
+                ld      b,a
+                ld      a,(MAXF)
+                cp      b                   ; CF set iff ch > MAXF
+                jp      c,oo_fail_bfn       ; -> ERR 52
+                ld      a,b
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    3
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    5
+MCL_PART        defl    41
                 include "basic/mcl.asm"
-MCL_PART        defl    17
+CIRCLE_PART     defl    3
+                include "basic/circle.asm"
+MCL_PART        defl    40
+                include "basic/mcl.asm"
+MCL_PART        defl    49
+                include "basic/mcl.asm"
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    50
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
+MCL_PART        defl    9
                 include "basic/mcl.asm"
-MCL_PART        defl    22
+MCL_PART        defl    52
                 include "basic/mcl.asm"
+MCL_PART        defl    29
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    9
+                include "basic/circle.asm"
     ENDIF
 ; brk_release -- return once Ctrl-STOP is up, the whole hold consumed: BREAKX marks the
 ; press seen, and a key auto-repeat that latched INTFLG while the key was held is

@@ -28,6 +28,8 @@ RESUME <line number>
 - **`RESUME` and `RESUME 0` run the failing statement again**, from its start.
   The handler is expected to have fixed the cause first; if it has not, the
   same error happens again.
+- **Leftover text behind a statement is a failing statement of its own.** In `10 A=A+1 B=2` the first part is done, then comes `Syntax error`;
+  `RESUME` tries the leftover text again and does not add 1 once more ([measured](../../probes/basic/answers/resumetail.out)).
 - **`RESUME NEXT` continues with the statement after the failing one** — on
   the same line if the failing statement was followed by `:`, otherwise on the
   next line. A `:` inside a string in the failing statement does not confuse it.
@@ -99,6 +101,9 @@ skipped, and the third jumps over line 60.
 - **`RESUME NEXT` after leftover text that is a number.** After `20 X=(1)10`, with `90 N=1:RESUME NEXT`, the VG-8020 goes on inside the handler, behind its
   last number, and says `RESUME without error in 20`; zerobas goes on after line 20's statement ([measured](../../evidence/resume_contxt.out)). A handler
   without a number in it, and any other error, is the same on both.
+
+- **`RESUME` after leftover text behind `DIM`, `READ`, `SCREEN`, `ON KEY … GOSUB` or `ON INTERVAL … GOSUB`**: the originals run the whole statement again,
+  zerobas only tries the leftover text.
 
 ## On MSX2, MSX2+ and turbo R
 

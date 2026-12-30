@@ -56,84 +56,22 @@ num_only:
                 ret     nz
                 jp      err_type   ; a string where a number is needed
 
-; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
-; Evidence: evidence/hooksweep.out.
-fn_chan:
-                add     a,a                 ; an extension finds twice the function's row, as on the references
-                call    H_SAVD
-                call    get_byte2
-                jp      fch_check           ; 5 / 59 / 52
-
-; get_byte2 -- get_byte_arg, and the value in hand is an integer.
-get_byte2:
-                call    get_byte_arg
-                jp      set_factyp2
-
-; INSTR([p,]a$,b$) -> the 1-based place of b$ in a$, from place p (1) on; 0 if it is not there. The first argument's
-; type tells the forms apart. a$ is held as one word (str_hold) while b$ is evaluated. Entered with HL on the token.
-ev_f_instr:
-                rst     $10
-                rst     $08
-                db      '('
-                call    ev_logic
-                rst     $28
-                jr      nz,efi_place
-                ld      de,1
-                push    de                  ; [p]
-                jr      efi_have_a
-efi_place:
-                call    get_byte_arg
-                or      a
-                jp      z,err_illegal
-                push    de                  ; [p]
-                rst     $08
-                db      ','
-                call    ev_arg
-                call    str_only
-efi_have_a:
-                push    hl
-                call    str_hold            ; HL = the word that keeps a$
-                ex      (sp),hl             ; [p][a$]
-                rst     $08
-                db      ','
-                call    ev_arg
-                call    str_only
-                rst     $08
-                db      ')'
-                ; Nothing is evaluated after b$, so its descriptor is used where it is.
-                ex      (sp),hl
-                pop     de                  ; the text
-                pop     bc                  ; C = p
-                push    de
-                call    str_two             ; HL = a$'s descriptor, DE = b$'s
-                call    instr_search        ; HL = the 1-based match, or 0
-                ex      de,hl
-                pop     hl
-                jp      set_factyp2
-
-; ===========================================================================
-; String compare: the six relational operators on two string
-; operands (spec-basic-string-compare.md). ev_rel (expr.asm) factors a comparison
-; into "requested bits" (relop_bit + the compound-form merge) AND'd against an
-; "actual bit" (1=less/2=equal/4=greater) from the two operands, as cmp16_bits
-; does. This substitutes one thing: an unsigned-byte string comparator
-; (str_cmp_bits) producing that same 1/2/4 encoding, plus a type-mismatch signal
-; when a string meets a non-string.
-;
-; Clean-room: original code. Comparison semantics (unsigned byte-by-byte,
-; shorter-is-less, case-sensitive, §2) are the standard MSX-BASIC string-ordering
-; contract (public language reference), checked black-box on the Philips VG-8020
-; (probes/basic/basic_probe_str_cmp.py). The relation-bit encoding is zerobas's own
-; (matches cmp16_bits, expr.asm). No disassembly.
-; ===========================================================================
-
-; --- DSKO$ d,s: write the sector buffer to sector s --------------------------
-; (docs/spec-basic-dskio.md.)
-; H.DSKO is called as MS-BASIC calls it (HL past DSKO$, A = its byte): the disk ROM
-; parses, writes and leaves through NEWSTT, as KILL (ex_kill). Unclaimed (no disk
-; ROM): Illegal function call, before any argument is read.
-                ; Evidence: evidence/AE_sliceB_hooks.out.
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    36
+                include "basic/mcl.asm"
+MCL_PART        defl    2
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    9
+                include "basic/circle.asm"
+    ELSE
+MCL_PART        defl    22
+                include "basic/mcl.asm"
+MCL_PART        defl    12
+                include "basic/mcl.asm"
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+    ENDIF
 ; --- str_eval: a string expression at HL ------------------------------------
 ; out: STRPTR -> its descriptor, HL past it; a number is Type mismatch.
 ; str_eval_next (basic/interp.asm) steps past a delimiter first.
@@ -361,32 +299,30 @@ cl_red_str:
                 pop     hl
                 call    str_two
                 jp      str_cmp_bits        ; A = the actual relation bit; BC kept
-; MAXFILES = n
-ex_maxfiles:
-                rst     $08
-                db      FILES_TOKEN
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_byte_arg
-                cp      FCH_CEIL+1
-                jp      nc,err_illegal
-                call    stmt_must_end
-                push    de
-                ld      (TEMP),hl           ; the stack goes
-                call    fch_clear
-                pop     de
-                ld      a,e
-                call    ms_maxf
-                call    clear_2
-                ld      hl,(TEMP)
-                jp      clr_restart
+; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both, and BC. PRMDRV, where the chain of FN calls begins, never changes.
+; The files' table goes with them, FILTAB = MEMSIZ + 2; file_tab fills it, once the stack is not where it comes.
+mem_set:
+                push    hl
+                ld      hl,PRMSTK
+                ld      (PRMDRV),hl
+                ld      h,d
+                ld      l,e
+                ld      (MEMSIZ),hl
+                inc     hl
+                inc     hl
+                ld      (FILTAB),hl
+                pop     hl
+                ld      (STKTOP),hl
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    31
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
     ELSE
-MCL_PART        defl    8
+MCL_PART        defl    10
+                include "basic/mcl.asm"
+MCL_PART        defl    15
                 include "basic/mcl.asm"
     ENDIF
 ; --- shift: B = the incoming code, C = its id, HL = the top (it goes back) --
@@ -713,95 +649,52 @@ ev_f_float:                                 ; A = SNG_TOKEN ($1D) / DBL_TOKEN ($
 ; so the recursion is bounded by the line. It is the identity on a string too.
 ; Evidence: unary plus measured on both references, all ten rows agree.
 
-fn_eof:                                     ; EOF(n): -1 at end of the input file n
-                ; The disk ROM says whether the file's next byte is the end (fat_io_eof, H.EOF), asked with its
-                ; block: PTRFIL stays what it is, as on the references (a PRINT#1,EOF(2) goes on in file 1).
-                call    fn_chan             ; 5 / 59 / 52
-                call    fch_mode_class      ; device/cassette channels have no length
-                ; An open device channel is a function-domain error, not a syntax one:
-                ; `OPEN"CRT:"FOR OUTPUT AS#1:A=EOF(1)` is ERR 5. A tape opened FOR
-                ; INPUT answers EOF on the CF-3300 (0, 0, then -1 after the last line).
-                ; Evidence: evidence/eofcas_run.out.
-                ld      c,4
-                call    ext_fn              ; a cartridge's file answers itself, and so do the screens, the printer and the tape
-                ; A disk channel answers EOF only when it is open FOR INPUT:
-                ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
-                ; A = the mode, INPUT = 1. INPUT$'s own 61
-                ; raise is the tail.
-                ; Evidence: evidence/eofmode_run.out.
-                dec     a
-                jp      nz,gp_bfm
-                call    fat_io_eof          ; H.EOF: DAC+2 = -1 at the end (a Ctrl-Z next
-                                            ; counts), else 0. Only mode 1 gets here
-                ld      a,(FAC+3)
-                add     a,a                 ; CF = at the end
-                sbc     a,a
-                inc     a                   ; Z iff at the end
-                ld      de,0
-                ret     nz                  ; bytes remain -> not EOF -> 0
-                dec     de                  ; all delivered -> EOF -> -1 ($FFFF)
-                ret
-
-; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
-; Reached from expr.asm's function dispatch (HL on the word). No SCREEN-mode precheck
-; (works in any mode). Off-screen -> -1. POINT is read-only: it resolves STEP
-; against the last point but does not move it. Returns DE = value with FACTYP int.
-ev_f_point:
-                inc     hl                  ; past the POINT token
-                push    af                  ; five words as the references hold: FRE(0) in a coordinate counts the stack
-                push    af
-                push    af
-                push    af
-                push    af
-                call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
-                pop     af
-                pop     af
-                pop     af
-                pop     af
-                pop     af
-                push    hl                  ; save the advanced cursor across the call
-                call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
-                jr      nc,pt_offscreen     ; leave GXPOS / GYPOS and GRPAC alone, as both references do
-                call    $0111               ; MAPXYC
-                call    $011D               ; READC
-                ld      e,a
-                ld      d,0
-                jr      pt_return
-pt_offscreen:
-                ld      de,$FFFF            ; off-screen POINT -> -1 (signed int16)
-pt_return:
-                ld      a,2
-                ld      (FACTYP),a          ; result is an int16
-                pop     hl                  ; HL = advanced cursor
-                ret
-
-; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
-; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
-; DE = the string. Keeps HL.
-mid_own:
-                push    hl
-                push    de
-                ex      de,hl
-                call    desc_in_text
-                pop     de
-                ld      h,d
-                ld      l,e
-                call    z,str_store
-                pop     hl
-                ret
+ex_lfiles:
+                ld      bc,err_illegal
+                push    bc
+                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
+                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
+                jp      H_FILE
 ; ===========================================================================
-; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
-; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per
-; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above; Group B/C
-; are single-byte reserved-word tokens. All are reached through ev_optab.
+; Sequential file channel. Verbs:
+;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
+;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
+;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
+;   LINE INPUT #n, A$                  read one line (to CR) into a string var
+;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
+;                                      string variables
+;   PRINT #n, <items>                  write PRINT-formatted items to the file
+;   CLOSE [#n]                         close the channel
+; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
+; sends to the file PTRFIL names. Every disk channel's
+; bytes live in disk.rom (its FCB, one row per channel).
 ;
-; Clean-room: original code. Verb semantics (unsigned-16 HEX$/OCT$ text, STRING$
-; numeric-code-vs-string-first-byte dual form, INSTR 1-based search) are from the
-; public MSX-BASIC language reference, checked black-box on the Philips VG-8020.
-; The STRMAX clamp / negative-length error are zerobas's own design. No
-; disassembly.
-; ===========================================================================
+; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
+; read+write model from the public MSX-BASIC language reference and the black-box
+; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
+; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
+;
+; Divergences (own design, quarantined; documented in PROVENANCE.md):
+;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
+;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
+;     267 B of FRE(0) a channel, the reference's figure
+;     (evidence/fcbs12_chancost.out).
+;   * a value longer than STRMAX is truncated (the string layer's own limit).
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+SCREEN_PART     defl    4
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+MCL_PART        defl    5
+                include "basic/mcl.asm"
+MCL_PART        defl    21
+                include "basic/mcl.asm"
+    ENDIF
 evfn_flt:
                 pop     af
                 jp      flt_neg             ; float: the sign lives in FAC
@@ -853,12 +746,36 @@ fn_back:
 basicint_4d86:
                 jp      (hl)
 
+; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
+nr_skip:
+                inc     hl
+nr_char:
+                ld      a,(hl)
+                call    nr_blank
+                jr      z,nr_skip
+                jp      upcase
+
+; stop_trap -- is there a STOP trap to take CTRL-STOP or CTRL-C? NZ: yes, HL = its entry in the table. Z: no, a break: a typed line, STOP
+; not ON (bit 0; it is set in the handler and after STOP STOP too), or ON without a handler. In this KEY(n) ON is different: it takes the key
+; without a handler too (docs/concepts/interrupts-and-traps.md). Clobbers A.
+; Evidence: evidence/AE_trapref3.out, evidence/trapref_probe.py@75c35e018.
+stop_trap:
+                call    is_direct
+                ret     z
+                ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
+                bit     0,(hl)
+                ret     z
+                inc     hl
+                ld      a,(hl)              ; the handler's line
+                inc     hl
+                or      (hl)
+                dec     hl
+                dec     hl
+                ret
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    6
-                include "basic/circle.asm"
-    ELSE
-MCL_PART        defl    52
+MCL_PART        defl    25
                 include "basic/mcl.asm"
     ENDIF
 fn_peek:
@@ -933,97 +850,116 @@ basicint_4ef8:
                 sub     c
                 cpl
                 ret
-ex_lfiles:
-                ld      bc,err_illegal
-                push    bc
-                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
-                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
-                jp      H_FILE
-; ===========================================================================
-; Sequential file channel. Verbs:
-;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
-;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
-;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
-;   LINE INPUT #n, A$                  read one line (to CR) into a string var
-;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
-;                                      string variables
-;   PRINT #n, <items>                  write PRINT-formatted items to the file
-;   CLOSE [#n]                         close the channel
-; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
-; sends to the file PTRFIL names. Every disk channel's
-; bytes live in disk.rom (its FCB, one row per channel).
+; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
+; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
+; statement. Measured on both references (docs/spec-basic-playfn.md):
 ;
-; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
-; read+write model from the public MSX-BASIC language reference and the black-box
-; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
-; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
+;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
+;   PLAY(1..3)  -1 iff THAT voice is, else 0
+;   PLAY(4), PLAY(-1)               ERR 5
+;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
 ;
-; Divergences (own design, quarantined; documented in PROVENANCE.md):
-;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
-;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
-;     267 B of FRE(0) a channel, the reference's figure
-;     (evidence/fcbs12_chancost.out).
-;   * a value longer than STRMAX is truncated (the string layer's own limit).
-
-; --- run_prog: execute the stored program (RUN) ------------------------------
-; RUN closes the files, clears the variables and the control stacks, then runs lines from the one in HL on.
-;
-; Where a run is, is two cells, as in MS-BASIC (evidence/runcells_probe.out): CURLIN, the number of the line,
-; $FFFF for a typed one, and the place in the text. A place is always a separator: the `:` before a
-; statement, or the end byte of the line before, behind which the next line's link and number follow.
-; The loop goes from line to line by the text alone, not by the links, as MS-BASIC does.
-;
-; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
-; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at: the stack is taken
-; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (END, a Break,
-; an error) goes to the prompt the same way (repl, basic/repl.asm).
-run_prog:
-                call    ms_runc             ; HL = the end byte before the first line; (RUN <lineno> does not call H.RUNC)
-                inc     hl
-; go_line: HL = the line to go on with (its link field).
-go_line:
-                dec     hl                  ; the end byte before it
-; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in. A statement that moved
-; SAVSTK ends here too (FOR, the end of a NEXT loop).
-go_stmt:
-                ld      sp,(SAVSTK)
-; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
-                jp      exec_stmt
-
-; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
-; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
-; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
-; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
-; continues the line.
-ex_def:
-                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
-                jp      z,ex_deffn
-                rst     $08                 ; DEF USR -> machine-code vector
-                db      USR_TOKEN
-                call    usr_index           ; A = vector index 0..9 (HL advanced)
-                push    af
-                dec     hl
-                rst     $10
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_addr           ; POKE's address reader: Overflow outside
-                                            ; -32768..65535, raised before the store
-                pop     af                  ; A = index
-                push    hl                  ; guard cursor across the store
-                call    usr_setslot         ; USRTAB[index] = DE
+; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
+; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
+; The mask is a table, not a shift loop, because n=0 means all three voices.
+ev_f_play:
+                rst     $10                 ; past the PLAY token
+                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
+                push    hl                  ; [the text]
+                ld      a,$FC               ; 0..3: only the low two bits may be set
+                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
+                ld      hl,pl_fn_mask
+                add     hl,de               ; D is 0, checked above
+                ld      a,(hl)
+                ld      hl,MUSICF
+                and     (hl)                ; the voices asked about that are sounding
+                add     a,255               ; CF iff any of them is
+                sbc     a,a                 ; $FF (playing) / $00 (idle)
+                ld      e,a
+                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
                 pop     hl
-                ret                         ; continue the line
+                jp      set_factyp2
+
+; --- num_base: the digits behind `&H`, `&O` or `&B`, HL on the `&`. out: as val_read, always an integer.
+num_base:
+                inc     hl
+                call    nr_char             ; blanks may stand before the letter
+                inc     hl
+                ld      bc,$0410            ; B = the bits of a digit, C = the base
+                cp      'H'
+                jr      z,nb_go
+                ld      bc,$0308
+                cp      'O'
+                jr      z,nb_go
+                ld      bc,$0102
+                cp      'B'
+                jr      z,nb_go
+                ld      a,2
+                scf
+                ret
+nb_go:
+                ld      de,0
+nb_digit:
+                ld      a,(hl)
+                call    upcase
+                sub     '0'
+                jr      c,nb_end
+                cp      10
+                jr      c,nb_value
+                sub     'A'-'0'-10
+                cp      10
+                jr      c,nb_end
+nb_value:
+                cp      c
+                jr      nc,nb_end
+                push    bc
+                ex      de,hl
+nb_shift:
+                add     hl,hl
+                jr      c,nb_over
+                djnz    nb_shift
+                or      l
+                ld      l,a
+                ex      de,hl
+                pop     bc
+                inc     hl
+                jr      nb_digit
+nb_over:
+                pop     bc
+                ld      a,6
+                ret                         ; CF set
+nb_end:
+                ld      a,2
+                ld      (FACTYP),a
+                or      a
+                ret
+
+; --- num_read: a number without a sign at HL. out: as val_read. Blanks between its characters are passed over, those
+; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
+; first that is not 0; C = what was seen:
+NRF_POINT       equ     0                   ; a `.`
+NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
+NRF_SINGLE      equ     2                   ; `!`
+NRF_DOUBLE      equ     3                   ; `#` or a D exponent
+NRF_EXP         equ     4                   ; an exponent
+NRF_MINUS       equ     7                   ; the exponent's sign
+
+; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
+; ERR 5 if in-int16 but outside 0..16383 -- top two address bits set, incl. any
+; negative). Serves VPOKE (statement) and VPEEK (function; see expr.asm). A/HL kept.
+get_vram_arg:
+                call    get_int16_checked
+                ld      a,d
+                and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
+                ret     z
+                jp      err_illegal
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    34
+MCL_PART        defl    21
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    7
-                include "basic/circle.asm"
     ELSE
-CIRCLE_PART     defl    2
-                include "basic/circle.asm"
-MCL_PART        defl    39
+MCL_PART        defl    19
                 include "basic/mcl.asm"
     ENDIF
 fn_lof:                                     ; LOF(n): length of open input file n

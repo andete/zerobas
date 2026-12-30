@@ -80,7 +80,9 @@ gty_dbl:
 ; Evidence: evidence/cartentry_probe.py.
 ; DRAW and PLAY's parts here
     IF DEFINED MSX2_BASIC
-MCL_PART        defl    37
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+MCL_PART        defl    23
                 include "basic/mcl.asm"
     ENDIF
                 ds      $0B98 - $, $00
@@ -190,7 +192,7 @@ gty_dbl:
 ; Evidence: evidence/cartentry_probe.py.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    36
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ENDIF
                 ds      $0BF2 - $, $00

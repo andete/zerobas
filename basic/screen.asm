@@ -19,11 +19,10 @@
 ; The C-BIOS entry points make no register guarantees, so HL is guarded across every call.
 
 ; --- ex_cls: CLS -----------------------------------------------------------
-                ; The statement must end here BEFORE the screen goes: `CLS 1` /
-                ; `CLS=1` raise Syntax error with the screen intact on the VG-8020.
+                ; `CLS 1` and `CLS=1` leave the screen as it is; the statement loop finds the Syntax error.
                 ; Evidence: evidence/stmteq_run.out.
 ex_cls:
-                jp      nz,err_syntax
+                ret     nz
                 push    hl
                 xor     a                   ; CLS requires the zero flag set on entry
     IF DEFINED MSX2_BASIC

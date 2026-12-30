@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `RENUM` — renumber the program
 
-> **Compared with the real machines:** no difference known.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -41,6 +41,9 @@ number.
   `RENUM` prints `Undefined line 77 in 3` — the target, then the containing
   line's **old** number — once per such reference, and renumbers anyway. It is
   not an error: `ERR` stays 0 and `ON ERROR` does not catch it.
+- **The 0 of `ON ERROR GOTO 0` is no line number.** It stays 0, also when the program
+  has a line 0, and it is not reported. A 0 anywhere else, `RESUME 0` included, is a
+  line like any other: without a line 0 it gives `Undefined line 0 in …`.
 - **`RENUM` keeps variables and the `CONT` point** (unlike `DELETE`), and ends
   the line: in `RENUM:B=9`, `B=9` never runs. It also works as a program
   statement, and the program stops after it.
@@ -79,7 +82,8 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_renum.out
 
 ## Differences from the reference
 
-None known.
+- **Two numbers with only a space between them**, `10 GOTO 57000 30`: the originals leave the first number as it is and renumber the second;
+  zerobas renumbers both. The second number does nothing: `GOTO` jumps to the first.
 
 ## On MSX2, MSX2+ and turbo R
 
@@ -127,7 +131,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-RENUM-REFS** Every line reference is rewritten -- GOTO, GOSUB, RESTORE, every number of an ON ... GOTO list -- but not a number inside a string or a REM. A reference to a missing line is reported (`Undefined line 77 in 5`: the target, then its line's OLD number), left as it is, and the renumbering goes on: no error. | 2 | ✓ | ✓ |
+| **R-RENUM-REFS** Every line reference is rewritten -- GOTO, GOSUB, RESTORE, every number of an ON ... GOTO list -- but not a number inside a string or a REM. A reference to a missing line is reported (`Undefined line 77 in 5`: the target, then its line's OLD number), left as it is, and the renumbering goes on: no error. The 0 of `ON ERROR GOTO 0` is no line: it stays 0 and is not reported. | 2 | ✓ | ✓ |
 
 #### 3. Errors
 

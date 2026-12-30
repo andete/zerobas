@@ -77,7 +77,7 @@ def rules(kw):
         Rule("R-RENUM-REFS", "2. References", "Every line reference is rewritten -- GOTO, GOSUB, RESTORE, every number of "
              "an ON ... GOTO list -- but not a number inside a string or a REM. A reference to a missing line is "
              "reported (`Undefined line 77 in 5`: the target, then its line's OLD number), left as it is, and the "
-             "renumbering goes on: no error.",
+             "renumbering goes on: no error. The 0 of `ON ERROR GOTO 0` is no line: it stays 0 and is not reported.",
              by("a reference to a missing line", "references rewritten, text left alone"), ok),
         Rule("R-RENUM-CHECK", "3. Errors", "An increment of 0, or new numbers that would not stay above the lines left "
              "alone, is error 5, and nothing changes.", by("an increment of 0", "lines that would overlap"), ok),

@@ -84,13 +84,11 @@ outdo:
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    11
                 include "basic/mcl.asm"
-MCL_PART        defl    50
+MCL_PART        defl    29
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-MCL_PART        defl    48
+MCL_PART        defl    2
                 include "basic/mcl.asm"
-MCL_PART        defl    23
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF

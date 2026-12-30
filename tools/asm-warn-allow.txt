@@ -94,6 +94,7 @@ main basic/cload.asm unused frestr_ent
 main basic/expr.asm unused basicint_4d86
 main basic/expr.asm unused basicint_4ef8
 main basic/expr.asm unused frmevl_ent
+main basic/extdev.asm unused repl_file
 main basic/field.asm unused binl_run
 main basic/field.asm unused gp_raise
 main basic/field.asm unused ms_crdo
@@ -114,7 +115,6 @@ main basic/interp.asm unused readyr
 main basic/interp.asm unused stmt_ret
 main basic/main.asm unused __MEAS_LOW_END
 main basic/main.asm unused __MEAS_PAGE1_END
-main basic/main.asm unused repl_file
 main basic/pubent-frcsng.inc unused zb_frcsng
 main basic/pubent-getbyt.inc unused conint_ent
 main basic/pubent-getbyt.inc unused getbyt_ent

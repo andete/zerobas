@@ -1,0 +1,14 @@
+cls-x 0  2  0  0
+beep-a 1  2  0  0
+cls-b 1  2  0  0
+a=1 b=2 1  2  1  0
+goto 0  2  1  0
+key 0  2  1  0
+next 0  2  1  0
+for 0  2  1  0
+paren 1  2  1  0
+poke 0  2  1  0
+print# 0  2  1  0
+read 1  8  1  0
+err 0  0  1  0
+data 1  2  1  0

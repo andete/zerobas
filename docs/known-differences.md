@@ -38,6 +38,8 @@ A difference that is not here and not on the page of its statement is a fault. P
 | A `,` or `TAB` in [`PRINT #`](keywords/PRINT.md) to a file on disk or `CRT:`, with a disk drive: `PRINT #1,"A","B"` | 3 to 15 blanks, or `TAB` writes none: the column to count from is left over from something else, and changes from program to program | always counts from column 0: `,` is 14 blanks | |
 | [`CLOAD`](keywords/CLOAD.md) on an MSX1, of a program that ends in a number with zeros, such as `10 A=1#` | the program's end is set inside its last line, and the first variable damages it. After any other program `FRE(0)` is one less than after typing it | the end is where it belongs | MSX2 machines do it as zerobas |
 | [`PLAY`](keywords/PLAY.md) after a `PLAY` that failed in its second or third string | fails once more, or plays only voice A | plays what it says | rare; not repaired |
+| [`RENUM`](keywords/RENUM.md) of a line with two numbers and only a space between them, `10 GOTO 57000 30` | leaves the first number and renumbers the second | renumbers both | on the originals the jump then goes to the wrong line |
+| `RESUME` after leftover text behind `DIM`, `READ`, `SCREEN`, `ON KEY` or `ON INTERVAL`: `10 DIM A(1)"x"` | runs the statement again | goes on behind it, as after other statements | rare; not repaired |
 | [`RESUME NEXT`](keywords/RESUME.md) after a line with a number too many, `20 X=(1)10` | `RESUME without error` | goes on in the next line | rare; not repaired |
 | [`PLAY`](keywords/PLAY.md) with computed strings in two or three voices | plays longer than the notes given | plays the notes given | |
 | The start of the music after `PLAY` | after 126 ms, for 24 notes | after 45 ms | zerobas reads the string faster |

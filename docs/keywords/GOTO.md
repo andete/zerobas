@@ -36,7 +36,9 @@ The line number is a constant; `GOTO A` and `GOTO "100"` are not allowed.
   end of the list does nothing and the program carries on; a negative `n` or
   one above 255 is `Illegal function call` (error 5), and one beyond the
   integer range is `Overflow` (error 6). A string is `Type mismatch`
-  (error 13), and an empty list is `Syntax error`.
+  (error 13), and an empty list is `Syntax error` when `n` is 1.
+- **A place in the list may be empty**: `ON n GOTO 100,,300`. With `n`=1 or 3 it jumps, with `n`=2 it is `Syntax error`
+  ([measured](../../probes/basic/answers/onlist23.out)).
 - **`IF <condition> GOTO <line>`** is `IF` without `THEN`; see [`IF`](IF.md).
 
 ### Errors
