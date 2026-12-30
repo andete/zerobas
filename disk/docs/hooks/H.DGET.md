@@ -24,6 +24,7 @@ Moves one record of a random file between the disk and the file's buffer.
 ## Behaviour
 
 The handler reads `,n` from the text itself. The word on the stack tells GET from PUT on every generation.
+GET puts the record in the block from its +9 on, where FIELD's variables point ([six machines](../../../probes/basic/answers/fileblock.out)).
 
 ## Errors
 
@@ -40,8 +41,5 @@ The handler reads `,n` from the text itself. The word on the stack tells GET fro
 
 [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the word on the stack](https://github.com/andete/zerobas/blob/613598e9cf0a/evidence/dgetverb_probe.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [GET against PUT in C](https://github.com/andete/zerobas/blob/fbb08b669621/scratchpad/AE_dget_verb.out)
 
-## Not yet measured
-
-- Where the record lands for GET (traced only from the outside).
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

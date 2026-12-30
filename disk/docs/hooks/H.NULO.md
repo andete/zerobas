@@ -30,8 +30,12 @@ were, and BASIC opens it itself.
 Mode 1 serves OPEN FOR INPUT, LOAD and MERGE; mode 2 OPEN FOR OUTPUT and SAVE ,A; $80 a tokenised SAVE. Modes
 2 and $80 make the file, or truncate one that exists. The handler fills the [file block](../overview/file-channels.md#the-file-block). For an input file the first
 data byte is already read ahead into +3 ($FF for a tokenised file, its identifier byte), and +7 is $80 for a
-tokenised file. For **append** the NMS 1200 sets +0 to 2 (output), +3 to $1A and +6 to the file's last
-position, so the next byte overwrites the closing Ctrl-Z.
+tokenised file.
+
+For **append** the handler looks for the first Ctrl-Z (`$1A`), from the start of the file, and the next byte overwrites it. What stands
+behind it stays on the disk. Without a Ctrl-Z the file goes on at its end; but a file of whole 256-byte records goes on at the start
+of its last record, so that one is overwritten. In the block +0 is 2 (output), +3 `$1A` (found or not) and +6 the place in the record
+(18 files on six machines: [append_probe.py](../../../evidence/append_probe.py)).
 
 For a LOAD the exit also has B = the byte read ahead and DE = the file's length.
 
@@ -57,8 +61,5 @@ answered by those calls without the disk. A failed open frees the block again an
 
 [Wildcard names](https://github.com/andete/zerobas/blob/3f50cef97800/scratchpad/AE_fix3_wild_after.out) · [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [append](https://github.com/andete/zerobas/blob/81801632947e/scratchpad/AE_append_ref.out) · [device names](https://github.com/andete/zerobas/blob/2eb09f666b9f/evidence/AE_opendev.out) · [the kernel calls the CF-3300's Disk BASIC makes](https://github.com/andete/zerobas/blob/cbcbd13f1025/evidence/AE_basbdos.out)
 
-## Not yet measured
-
-- The rule for +3 and +6 at an append open beyond the one file measured.
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

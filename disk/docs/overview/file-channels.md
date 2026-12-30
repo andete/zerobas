@@ -17,10 +17,10 @@ for the screen. [H.NULO](../hooks/H.NULO.md) receives a free block and fills it:
 |---|---|
 | +0 | mode: 1 input, 2 output, 4 random, 8 append, $80 tokenised SAVE |
 | +1, +2 | the disk ROM's own buffer for this file |
-| +3 | the byte read ahead (the first data byte of an input file) |
+| +3 | the byte read ahead (the first data byte of an input file; $1A after an append) |
 | +4 | the device (0 for the default drive) |
-| +5 | not measured ($FF after SAVE / LOAD opens, 0 after OPEN) |
-| +6 | the position: counts the bytes written or read |
+| +5 | not used: it keeps what the memory held |
+| +6 | the position in the 256-byte record, one byte |
 | +7 | $80 when NULO opened a tokenised file; BASIC's LOAD then calls BINL |
 
 ## Which hooks fire, in order
@@ -29,20 +29,25 @@ Every statement that names a file starts with PARD, NODE and its own verb hook, 
 
 | Operation | Hooks, in order |
 |---|---|
-| OPEN FOR INPUT | PARD, NODE, NOFO (C = 1), NULO (E = 1), GETP, SETF |
-| LINE INPUT # / INPUT # | INDS once per byte; BAKU when a CR is not followed by LF |
-| OPEN FOR OUTPUT | PARD, NODE, NOFO (C = 2), NULO (E = 2), GETP, SETF |
-| OPEN FOR APPEND | PARD, NODE, NOFO (C = 8), NULO (E = 8), GETP, SETF |
-| OPEN … AS 1 LEN=n (random) | PARD, NODE, NOFO (C = 4), NULO (E = 4), GETP, GETP |
-| PRINT # | FILO once per byte, CR and LF included |
-| PUT / GET | SETF, DGET each |
+| OPEN FOR INPUT | PARD, NODE, NOFO (C = 1), NULO (E = 1) |
+| INPUT$, LINE INPUT #, INPUT # | GETP, SETF, INDS once per byte; BAKU when a CR is not followed by LF |
+| OPEN FOR OUTPUT | PARD, NODE, NOFO (C = 2), NULO (E = 2) |
+| OPEN FOR APPEND | PARD, NODE, NOFO (C = 8), NULO (E = 8) |
+| OPEN … AS 1 LEN=n (random) | PARD, NODE, NOFO (C = 4), NULO (E = 4) |
+| FIELD | FIEL, GETP |
+| PRINT # | GETP, SETF, FILO once per byte, CR and LF included |
+| PUT, GET | GETP, SETF, DGET |
 | EOF(n) | SAVD, GETP, EOF |
 | LOC(n), LOF(n) | SAVD, GETP, LOC (or LOF), which calls GETP again |
 | CLOSE | GETP, NTFL |
-| SAVE (tokenised) | PARD, NODE, SAVE, NULO (E = $80), BINS |
+| SAVE (tokenised) | PARD, NODE, SAVE, NULO (E = $80), BINS, GETP, NTFL |
 | SAVE ,A | PARD, NODE, SAVE, NULO (E = 2), FILO per byte of the listing, GETP, NTFL |
-| LOAD (tokenised) | PARD, NODE, MERG, NULO (E = 1), BINL |
+| LOAD (tokenised) | PARD, NODE, MERG, NULO (E = 1), BINL, GETP, NTFL |
 | LOAD (ASCII) | PARD, NODE, MERG, NULO (E = 1), GETP, SETF, INDS per byte, GETP, NTFL |
+| BSAVE, BLOAD | PARD, NODE, NULO, GETP, NTFL |
+| KILL, NAME | PARD, NODE |
+
+Six machines agree on each: [drivehook_probe.py](../../../evidence/drivehook_probe.py). A name with a drive (`B:X`) goes past NODE, and NULO gets the drive in A.
 
 SETF, SAVE, MERG and SAVD are BASIC's own: no disk ROM measured claims them.
 
@@ -136,10 +141,5 @@ The CF-3300 boots with VERIFY on: each of its writes is followed by a read of th
 A MERGE of an ASCII file in a program ends the program at `Ok` when it is done. Measured on six original machines, ours alike:
 [the errors](https://github.com/andete/zerobas/blob/4cd99c9341b0/probes/basic/answers/fileerrors.bas), [MERGE](https://github.com/andete/zerobas/blob/4cd99c9341b0/probes/basic/answers/mergeascii.bas).
 
-## Not yet measured
-
-- +5 of the block; the width of the position at +6.
-- How a device number from PARD (a `B:` name) reaches NULO.
-- Which statement of a random file causes which GETP.
 
 **See also:** [How a hook works](basic-hooks.md) · the hook pages in [hooks/](../hooks/)

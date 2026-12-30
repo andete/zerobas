@@ -5,57 +5,51 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
-; msn_app -- APPEND's resume point. The FCB resumes at the last whole record: random record = the size
-; rounded down to 256, and that record's bytes are re-loaded into the block. A size that is a whole number
-; of records re-loads the last record entire at position 0, its offset one record back, so the next bytes
-; overwrite it from its start. A trailing Ctrl-Z is stepped back onto, so the next byte overwrites it
-; ("first\r\n\x1a" + APPEND "second" -> "first\r\nsecond\r\n\x1a"). The size field keeps the file's
-; size (LOF). IX = the row, opened (msn_fopen). Raises on a read failure.
-; Evidence: evidence/AE_bfiles_u2.out, disk/docs/hooks/H.NULO.md (+6 = $28 for a 41 B file).
+; msn_app -- where APPEND goes on: at the first Ctrl-Z in the file, which the next byte overwrites, else at its end. The
+; file is read from its start, a record (256 bytes) at a time, as the originals do; what stands behind the Ctrl-Z stays on the
+; disk, and the size field keeps the file's size (LOF). The random record := the start of the record it is in, whose bytes are in
+; the block; the position (+6) := the place in it; the byte read ahead (+3) := the Ctrl-Z, found or not. A file of whole
+; records without a Ctrl-Z: position 0 of its LAST record, so the next bytes overwrite that one from its start.
+; IX = the row, opened (msn_fopen). Raises on a read failure.
+; Evidence: evidence/append_probe.py (six machines).
 msn_app:
-                ld      l,(ix+16)
-                ld      h,(ix+17)
-                ld      a,(ix+18)           ; the size, 24 bits (a file may pass 64 KB)
-                ld      e,a
+                call    din_fill            ; the next record: HL = its bytes; the random record moves past them
+                ld      b,h
+                ld      c,(ix+33)           ; its low byte: the count's, and at the end the end's place in its record
+                jr      c,mna_end
+                call    rnd_rec
+                ld      a,$1A
+                cpir
+                jr      nz,msn_app
+                dec     hl
+                ld      c,l
+                call    rnd_rec
+                ld      a,c
+                sub     l
+                ld      c,a                 ; C = the Ctrl-Z's place in the record
+                jr      mna_back
+mna_end:
+                jp      nz,hkd_chk          ; a failed read (Cy)
+mna_back:
+                ld      l,(ix+34)
+                ld      h,(ix+35)
+                ld      a,(ix+33)
+                or      a
+                jr      nz,mna_set
                 or      h
                 or      l
-                ret     z                   ; empty: nothing to resume
-                ld      a,l
-                ld      l,h
-                ld      h,e                 ; HL = the size / 256
-                or      a
-                jr      nz,mna_rr
-                dec     hl                  ; a whole last record: re-load it all
-mna_rr:
-                push    hl
-                call    mna_set             ; the random record: that record's start
-                call    din_fill            ; its bytes, read as INPUT's: HL = how many (1..256); +28 / +30 set
-                pop     de
-                jp      c,hkd_chk
-                ex      de,hl
-                call    mna_set             ; RDBLK moved it on
-                push    de
-                call    rnd_rec
-                pop     bc
-                ld      a,b
-                or      c
-                jr      z,mna_pos           ; nothing there: the chain is shorter than the size
-                add     hl,bc
-                dec     hl
-                ld      a,(hl)              ; the last byte
-                cp      $1A
-                jr      nz,mna_pos
-                dec     bc                  ; a Ctrl-Z: the next byte goes ON it
-mna_pos:
-                call    dout_pos
-                ld      (hl),c              ; the position in the record (0 for a whole one)
-                ret
-; mna_set -- the random record := HL * 256. Clobbers HL.
+                jr      z,mna_set           ; an empty file
+                dec     hl                  ; it stood at the next record's start
 mna_set:
                 ld      (ix+35),h
                 ld      h,l
                 ld      l,0
-                jp      set_rr
+                call    set_rr
+                call    din_held
+                ld      (hl),$1A
+                call    hl_3
+                ld      (hl),c
+                ret
 
 FAR_PART        defl    7
                 include "far.asm"

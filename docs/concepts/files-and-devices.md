@@ -82,8 +82,8 @@ reserves a block of memory at once, which `VARPTR(#n)` finds.
 
 **Sequential** channels carry text. `PRINT #n` writes what `PRINT` would put
 on the screen, each line ended by a carriage return and a line feed; `CLOSE`
-adds an end-of-file byte, Ctrl-Z (`CHR$(26)`). `FOR APPEND` writes over that
-Ctrl-Z, so text appended to a closed file reads back as one stream. `LINE
+adds an end-of-file byte, Ctrl-Z (`CHR$(26)`). `FOR APPEND` looks for the first Ctrl-Z in the
+file and writes over it, so text appended to a closed file reads back as one stream. `LINE
 INPUT #` reads a line, `INPUT #` reads items as `INPUT` does, `INPUT$(n,#f)`
 reads n raw bytes. A read stops at the first Ctrl-Z, even if more bytes
 follow it; reading past it is `Input past end` (55).
