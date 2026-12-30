@@ -1691,6 +1691,7 @@ evidence/KOI_run1.out	bb15b3ed8383	probes/basic/spec/kon.py			stated	file
 evidence/KON_run1.out	f652754ad3ab	probes/basic/spec/kopn.py			stated	file
 evidence/KOP_run1.out	4269e2fe033c	probes/basic/spec/kops.py			inferred	cite:probes/basic/spec/kops_model.py
 evidence/KPG_run1.out	1a731a1542b7	probes/basic/spec/kprg.py			stated	file
+evidence/KPL_run1.out		probes/basic/spec/kply.py			stated	file
 evidence/KPR_run1.out	d06d7e0a4fd0	probes/basic/spec/kprt.py			stated	file
 evidence/KRN_run1.out	a31577bb9883				unknown	
 evidence/KSC_run1.out	9f624b1ba2ff	probes/basic/spec/kscr.py			stated	file
@@ -1700,7 +1701,7 @@ evidence/KSP_run1.out	9bf808042632	kstop.py			inferred	cite:todo/done/D-DELNOLIN
 evidence/KSS_run1.out	e961d6850f4c	probes/basic/spec/kspr.py			stated	file
 evidence/KST_run1.out	8f7ef2d8e120				unknown	
 evidence/KTN_run1.out	3b247f95d9b3	ktron.py			inferred	cite:docs/keywords/spec-plan.md
-evidence/KTP_run1.out		probes/basic/spec/ktap.py			stated	file
+evidence/KTP_run1.out	b4d3015b6f30	probes/basic/spec/ktap.py			stated	file
 evidence/KTR_run1.out	898f59f0d1f9	probes/basic/spec/ktrans.py			inferred	cite:probes/basic/spec/ktrans_model.py
 evidence/KVA_run1.out	7fc22b9222ef	probes/basic/spec/kvar.py			stated	file
 evidence/KWD_run1.out	30098d15ac06	probes/basic/spec/kwrd.py			stated	file
