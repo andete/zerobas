@@ -204,19 +204,17 @@ hrt_line:
                 call    CALBAS              ; BASIC's version line (+ "Bytes free" on MSX1), and back
                 ld      hl, disk_banner     ; ours, under it, a CR LF first, as the references
                 jp      ho_run              ; printed, and BASIC runs the line
-; hkd_ds -- `d,s` at HL (CHRGTR's state): the drive (0..2; 3.. Bad drive name, not a byte Illegal function call),
-; selected, then `,`, then the sector. out DE = the sector, HL past it, A = (HL).
+; hkd_ds -- `d,s` at HL (CHRGTR's state): the drive, a byte, then `,`, then the sector. out C = the drive, not looked at
+; yet (dsk_phyd does that, when the whole statement is read, as on the originals), DE = the sector, HL past it, A = (HL).
 hkd_ds:
-                call    hkd_num             ; DE = the drive
-                call    hkd_drv
-                push    hl
-                call    dsel_bdos           ; DSKI$ / DSKO$ go straight through DSKIO, past fat_mount
-                pop     hl
+                call    hkd_byt             ; E = the drive
+                push    de
                 ld      a, (hl)
                 cp      ','
                 jr      nz, hkd_syn
                 call    hkd_chr             ; past `,`
                 call    hkd_num             ; DE = the sector
+                pop     bc
                 ld      a, (hl)
                 ret
 ; hkd_drv -- E = the drive (D = 0) into DK_FCB_DRV; else Illegal function call (not a byte) or Bad drive name
@@ -226,6 +224,7 @@ hkd_drv:
                 or      a
                 ld      a, 5                ; (flags kept) not a byte: Illegal function call
                 jr      nz, hkd_raise
+hkd_drvb:                                   ; E is a byte
                 ld      a, (DRVCNT)
                 cp      e                   ; (2 is B:, the swap prompt; 1 drive with CTRL held at power-on)
                 ld      a, 62               ; Bad drive name
@@ -233,8 +232,11 @@ hkd_drv:
                 ld      a, e
                 ld      (DK_FCB_DRV), a
                 ret
+; hkd_dse -- hkd_ds, and the statement has to end behind it: DSKO$ writes nothing otherwise.
+hkd_dse:
+                call    hkd_ds              ; (falls through)
 ; hkd_end -- the statement has to end at HL (blanks skipped), else Syntax error: KILL, COPY, GET and PUT look before
-; they do anything, as on the CF-3300 (evidence/before_error_disk.out). out A = 0 or `:`, Z.
+; they do anything, as on the CF-3300 (evidence/before_error_disk.out). out A = 0 or `:`, Z. Keeps BC and DE.
 hkd_end:
                 call    skip_sp
                 or      a

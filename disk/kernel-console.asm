@@ -37,7 +37,7 @@ hk_dski:
                 cp      '('
                 jp      nz, hkd_syn
                 call    hkd_chr             ; HL -> the drive
-                call    hkd_ds              ; DE = the sector, the drive selected; HL at the byte after it
+                call    hkd_ds              ; DE = the sector, C = the drive; HL at the byte after it
                 cp      ')'
                 jp      nz, hkd_syn
                 call    hkd_chr             ; past `)`
@@ -73,7 +73,7 @@ hfx_page:                                   ; also the tail of fb_stmt_end
                 ld      d, a                ; RDPRIM writes A, then D: both the same
                 jp      $F380               ; RDPRIM -> BASIC
 hk_dsko:
-                call    hkd_ds              ; DE = the sector, HL at the statement's end (NEWSTT checks it)
+                call    hkd_dse             ; DE = the sector, C = the drive, HL at the statement's end
                 push    hl
                 scf                         ; a write
                 call    dsk_phyd

@@ -223,28 +223,26 @@ dso_add:
 gty_dbl:
                 or      a
                 ret
-; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of the selected drive, through H.PHYD as on the references, so an
+; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of drive C, through H.PHYD as on the references, so an
 ; extension that takes the hook has these two as well. HL, BC and A as they pass them.
 dsk_phyd:
                 push    af
                 push    de
+                call    dph_sel
                 ld      a, (IMG_ST)
                 add     a, a                ; a FAT waits to be written: no look, the buffer holds DSKO$'s sector
                 ccf
                 call    c, drv_aged         ; another disk by now? Then its layout first: no disk and one without a format end here
                 call    c, fat_mount
-                jr      c, dph_bad
+                jp      c, hkd_chk
                 pop     de
                 ld      bc, $0100
                 call    med_c
                 pop     af
-                ld      hl, DSK_CURDRV
-                ld      a, (hl)
+                ld      a, (DSK_CURDRV)
                 ld      hl, (DSKBUF_PTR)
                 call    HPHYD
                 jp      hkd_xfr
-dph_bad:
-                jp      hkd_chk
 ; f83_char -- may the character A = (HL) follow C in a field of a name? Cy = no: f83_chk refuses it, or C is a
 ; blank and A is not. A, BC, DE, HL kept.
 f83_char:

@@ -19,13 +19,16 @@ disk do read a sector: on a 720 KB disk -1 reads sector 1023, 2880 reads 576. Al
 
 ## Errors
 
+The arguments and the closing bracket are read before the drive is looked for: `DSKI$(9)` is error 2, not 62.
+
 | Situation | Error |
 |---|---|
 | `DSKI$(0)`: no sector | 2 Syntax error |
 | a string drive | 13 Type mismatch |
-| drive 3 or above | 62 Bad drive name |
+| a drive below 0 or above 255 | 5 Illegal function call |
+| drive 3 to 255 | 62 Bad drive name |
 | drive 2 | the "Insert diskette for drive B:" swap prompt |
-| an argument of five or more integer digits | 6 Overflow |
+| a drive above 32767, or a sector above 65535 | 6 Overflow |
 | no disk | 70 Disk offline |
 | a disk without a format, or whose first FAT sector cannot be read (looked at after 60 interrupts without a transfer) | 69 Disk I/O error |
 | a sector the disk does not have, or a damaged one | none; past the end the buffer keeps what it held |

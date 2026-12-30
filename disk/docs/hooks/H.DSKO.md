@@ -15,12 +15,15 @@ The buffer is the one [DSKI$](H.DSKI.md) reads into (the word at $F351). It writ
 
 ## Errors
 
+The statement is read to its end before the drive is looked for, and before anything is written.
+
 | Situation | Error |
 |---|---|
 | `DSKO$ 0`, or three arguments | 2 Syntax error |
 | `DSKO$` alone | 24 Missing operand |
 | a string drive | 13 Type mismatch |
-| drive 3 or above | 62 Bad drive name |
+| a drive below 0 or above 255 | 5 Illegal function call |
+| drive 3 to 255 | 62 Bad drive name |
 | drive 2 | the swap prompt |
 | no disk | 70 Disk offline |
 | a sector the disk does not have, or a write-protected disk | none; nothing is written |

@@ -89,7 +89,6 @@ res_ctx          POINTER  returns HL = the separator before the statement, A = 0
 fn_str           POINTER  returns HL = the string's descriptor; the load reads its length
 pu_deref_body    POINTER  returns HL = the string's body, from its descriptor; the load reads the first character
 eval_byte_arg    CLOBBER  returns A = E, the evaluated byte
-hkd_num          CLOBBER  returns DE = the number (FRMEVL through CALBAS, then fb_int); A is FACTYP (2) or the BCD conversion's arithmetic, never (HL) -- hkd_ds's load reads the char after the sector (disk/kernel.asm, D-FOREIGNBASIC slice B, 2026-12-05; dsk_core, its predecessor here, went with slice B)
 dout_pos         POINTER  returns HL = the channel block's +6 (disk/kernel.asm, S10.B); the load reads the record position (2026-10-06)
 din_held         POINTER  returns HL = the channel block's +3, the read-ahead byte (disk/fat.asm, D-COPYSLOW step 1a slice 4); din_peek's load reads it (2026-11-28)
 fat_entaddr      POINTER  returns HL = the FAT entry's low byte in the image (FAT_IMG + cluster * 3/2; basic/fat-prim-body.inc, D-COPYSLOW step 3 S1), A = the cluster's low byte rotated right (rra), not the entry; fat_next_cluster's load reads the entry (2026-12-01, found red at S1 by step 3 S2)

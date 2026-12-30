@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**138 of 153 keyword pages are specs; 0 are FINAL.**
+**141 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -154,9 +154,9 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `KILL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](KILL.md) | 2 | — |
 | `NAME` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](NAME.md) | 1 | — |
 | `COPY` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](COPY.md) | 2 | — |
-| `DSKF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKF.md) | — | — |
-| `DSKI$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKI$.md) | — | — |
-| `DSKO$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKO$.md) | — | — |
+| `DSKF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](DSKF.md) | 2 | — |
+| `DSKI$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](DSKI$.md) | 2 | — |
+| `DSKO$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](DSKO$.md) | 2 | — |
 | `FIELD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](FIELD.md) | 1 | — |
 | `LSET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](LSET.md) | 1 | — |
 | `RSET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](RSET.md) | 1 | — |

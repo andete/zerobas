@@ -13,7 +13,7 @@ import kopn  # noqa: E402
 import kopn_model  # noqa: E402
 import kprg_model  # noqa: E402
 from kfil_model import Cell  # noqa: E402
-from kmem_model import FCALL, MISMATCH, SYNTAX, Err, by  # noqa: E402
+from kmem_model import FCALL, MISMATCH, OVERFLOW, SYNTAX, Err, by  # noqa: E402
 from kopn_model import DRIVE, MISSING_FILE, NAME, file_name  # noqa: E402
 from kprg_model import Ready  # noqa: E402
 from spec_rules import Rule  # noqa: E402
@@ -21,7 +21,7 @@ from spec_rules import Rule  # noqa: E402
 OUTPUTS = {k: kdir.OUTPUTS for k in kdir.CASES}
 OUTPUTS_DESC = "what the screen shows after each command, what the printer got, and the disk's directory in its order: the name of a file that is as it was, `-` for a free place, and with a new or changed file its length, contents, attributes and hour"
 STILL_OPEN, EXISTS, ACROSS = 64, 65, 71
-SAYS = {**kprg_model.SAYS, STILL_OPEN: "File still open", EXISTS: "File already exists", ACROSS: "Rename across disk"}
+SAYS = {**kprg_model.SAYS, OVERFLOW: "Overflow", STILL_OPEN: "File still open", EXISTS: "File already exists", ACROSS: "Rename across disk"}
 TOKEN = re.compile(r"KILL|NAME|COPY|LFILES|FILES|LPRINT|WIDTH|DSKF|LPOS|POS|" + kprg_model.TOKEN.pattern)
 WILD, UNSEEN = "\ue010", 0x1E               # hidden, system, label, directory
 
@@ -78,6 +78,8 @@ class Directory(list):
 
 
 class Model(kprg_model.Model):
+    TOKEN = TOKEN
+
     def __init__(self, c, alt):
         super().__init__(c, alt)
         Directory.alt = alt
@@ -102,14 +104,20 @@ class Model(kprg_model.Model):
 
     def do(self, text):
         parts = re.split(r'("[^"]*")', text.replace("T O", "T?O"))
-        self.t = [m[0] for m in TOKEN.finditer("".join(x if x[:1] == '"' else x.replace(" ", "") for x in parts))]
+        self.t = [m[0] for m in self.TOKEN.finditer("".join(x if x[:1] == '"' else x.replace(" ", "") for x in parts))]
         while self.t:
             x = self.take()
-            if x in STATEMENTS:
-                STATEMENTS[x](self)
+            if x in self.STATEMENTS:
+                self.STATEMENTS[x](self)
             else:
                 self.take("=")
-                self.strings[x] = Cell(self.value())
+                y = self.value()
+                if (x[-1] == "$") != isinstance(y, str):
+                    raise Err(MISMATCH)
+                if x[-1] == "$":
+                    self.strings[x] = Cell(y)
+                else:
+                    self.numbers[x] = y
             if self.next():
                 self.take(":")
 
@@ -272,6 +280,7 @@ class Model(kprg_model.Model):
 
 STATEMENTS = {**kprg_model.STATEMENTS, "PRINT": Model.s_print, "?": Model.s_print, "LPRINT": lambda self: self.s_print(True), "WIDTH": Model.s_width, "KILL": Model.s_kill, "NAME": Model.s_name, "COPY": Model.s_copy, "FILES": Model.s_files,
               "LFILES": Model.s_lfiles, "LINEINPUT": Model.s_lineinput}
+Model.STATEMENTS = STATEMENTS
 
 
 def run(c, alt=frozenset()):

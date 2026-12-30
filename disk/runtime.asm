@@ -746,6 +746,11 @@ fw_hl0:                                     ; (fdel_body's and wrrnd_zero's exit
                 ld      h, a
                 ld      l, a                ; HL = 0, as the CF-3300 leaves it (BDOSX3 rec 14)
                 ret
+; dph_sel -- dsk_phyd's drive C: Bad drive name when there is none such, else selected (B: asks for its disk).
+dph_sel:
+                ld      e, c
+                call    hkd_drvb
+                jp      dsel_bdos           ; DSKIO moves the sector, past fat_mount
                 ds      $7FD1 - $, $00
 ; conout_body's stub + conout_tab (below the window) reach conout_emit_e by absolute call.
 ; The `ds` above pins it at $7FD1, above the window top $7FBF, so its own instruction fetches

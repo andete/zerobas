@@ -1,0 +1,2747 @@
+# command: python3 probes/basic/spec/kdsk.py
+{
+ "DSKF": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "1419"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710  710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "711"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "713"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "709"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "T DSKF(0)",
+      "709"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "65):PRINT DSKF(0):CLOSE:PRINT DSKF(0)",
+      "710",
+      "709"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "$"
+     ],
+     [
+      "709"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "708"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710  0"
+     ]
+    ],
+    "sectors": []
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "1419"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710  710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "711"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "713"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "709"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "T DSKF(0)",
+      "709"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "65):PRINT DSKF(0):CLOSE:PRINT DSKF(0)",
+      "710",
+      "709"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [],
+     [
+      "$"
+     ],
+     [
+      "709"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "708"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "710  0"
+     ]
+    ],
+    "sectors": []
+   }
+  ]
+ },
+ "DSKI$": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "x"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=601"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,600.4):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,600.5):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,600.9):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,&H258):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,N):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,255):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=255"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,256):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=256"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,1439):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=1439"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,1440):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=601"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,-1):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=1023"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,-600):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=424"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,32767):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=511"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,32768):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=512"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,40000):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=832"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,64936):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=424"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,65535):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=1023"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,65536):DSKO$0,1300",
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,1E9):DSKO$0,1300",
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "x"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=601"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "710"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,600.4):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,600.5):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,600.9):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,&H258):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,N):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,255):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=255"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,256):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=256"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,1439):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=1439"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,1440):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=601"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,-1):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=1023"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,-600):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=424"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,32767):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=511"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,32768):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=512"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,40000):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=832"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,64936):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=424"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,65535):DSKO$0,1300"
+     ]
+    ],
+    "sectors": [
+     "1300=1023"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,65536):DSKO$0,1300",
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "=DSKI$(0,1E9):DSKO$0,1300",
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ],
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   }
+  ]
+ },
+ "DSKO$": {
+  "ref": [
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1024=600",
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "601=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "601=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "601=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "601=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "601=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "255=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "256=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1439=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1023=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "423=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "511=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "512=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "832=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "423=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1023=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1024=600",
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1300=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "601=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "601=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "601=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "601=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "601=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "255=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "256=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1439=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1023=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "423=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "511=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "512=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "832=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "423=600"
+    ]
+   },
+   {
+    "shown": [
+     []
+    ],
+    "sectors": [
+     "1023=600"
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Bad drive name"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "sectors": []
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "sectors": []
+   }
+  ]
+ }
+}
