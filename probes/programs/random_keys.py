@@ -6,7 +6,7 @@
 
     python3 probes/programs/random_keys.py --check                ours against the recorded answers
     python3 probes/programs/random_keys.py --hunt FIRST-LAST      new keys, the originals and ours side by side; shows what differs
-    python3 probes/programs/random_keys.py --record FIRST-LAST    run the originals and write probes/programs/random_basic/answers/keys.json
+    python3 probes/programs/random_keys.py --record FIRST-LAST    run the originals and write probes/programs/random_basic/typed/keys.json
 
 A case is a screen mode and four bursts of keys: text, cursor keys, INS, DEL, BS, TAB, the CTRL keys of the editor, Enter. After each burst the text screen is kept, with the
 cursor's row and column, whether insert mode is on, and which rows go on in the next one. The cases 0 to -10 are chosen ones: a graphic character in insert mode, inserted text
@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "lib")]
 import msxrun  # noqa: E402
 
-RECORD = os.path.join(HERE, "random_basic", "answers", "keys.json")
+RECORD = os.path.join(HERE, "random_basic", "typed", "keys.json")
 REFS = {"1": ["National_CF-3300", "Philips_VG_8020+Sony_HBD-F1"], "2": ["Philips_NMS_8250", "Sony_HB-F700P"], "2+": ["Panasonic_FS-A1WSX"], "r": ["Panasonic_FS-A1GT"]}
 OURS = {"1": "zerobas_MSX1_EU_DISK", "2": "zerobas_MSX2_EU_DISK", "2+": "zerobas_MSX2P_JP_DISK", "r": "zerobas_MSXTR_JP_DISK"}
 W37 = "SCREEN0:WIDTH37:KEYOFF"

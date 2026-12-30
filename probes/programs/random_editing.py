@@ -6,7 +6,7 @@
 
     python3 probes/programs/random_editing.py --check                ours against the recorded answers
     python3 probes/programs/random_editing.py --hunt FIRST-LAST      new programs, the originals and ours side by side; shows what differs
-    python3 probes/programs/random_editing.py --record FIRST-LAST    run the originals and write probes/programs/random_basic/answers/editing.json
+    python3 probes/programs/random_editing.py --record FIRST-LAST    run the originals and write probes/programs/random_basic/typed/editing.json
 
 Each seed is a program with many line numbers in it and four commands. After each command the screen and an LLIST are kept. Every third seed is a program that can run
 through, so that its line numbers have become addresses. Seed 0 is a list of all places where RENUM finds a line 0."""
@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "lib")]
 import msxrun  # noqa: E402
 
-RECORD = os.path.join(HERE, "random_basic", "answers", "editing.json")
+RECORD = os.path.join(HERE, "random_basic", "typed", "editing.json")
 REFS = {"1": ["National_CF-3300", "Philips_VG_8020+Sony_HBD-F1"], "2": ["Philips_NMS_8250", "Sony_HB-F700P"], "2+": ["Panasonic_FS-A1WSX"], "r": ["Panasonic_FS-A1GT"]}
 OURS = {"1": "zerobas_MSX1_EU_DISK", "2": "zerobas_MSX2_EU_DISK", "2+": "zerobas_MSX2P_JP_DISK", "r": "zerobas_MSXTR_JP_DISK"}
 ZERO = ["10 ON ERROR GOTO 0", "20 GOTO 0", "30 GOSUB 0", "40 RESUME 0", "50 IF A THEN 0", "60 ON A GOTO 0,0", "70 ERROR GOTO 0", "80 ON ERROR GOTO 0,0", "90 ON ERROR GOTO5",
