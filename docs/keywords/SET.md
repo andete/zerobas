@@ -66,7 +66,7 @@ keeps, and count again after a reset.
 | `SET TIME t$[,A]` | the time, or the alarm's hour and minute; `"12:34:50"` |
 | `SET SCROLL x,y,mask,pages` | MSX2+ and turbo R: moves the picture `x` dots to the left (0 to 511) and `y` up (0 to 255). `mask` 1 hides the first 8 dots, `pages` 1 scrolls over two pages; each may be left out and then stays |
 | `SET PAGE shown,active` | the page on the screen and the page drawn in, from `SCREEN 5` on; one of the two may be left out. A `SCREEN` with a mode sets both back to 0 ([measured](../../probes/basic/answers/screens5.msx2.bas)) |
-| `SET SCREEN` | keeps the mode (0 or 1), the width, the colours and `SCREEN`'s other settings |
+| `SET SCREEN` | keeps the mode (0 or 1; in a graphics mode the text mode that was there before ([measured](../../probes/basic/answers/setscrkeep.msx2.bas))), the width, the colours and `SCREEN`'s other settings |
 | `SET TITLE t$[,colour]` | six characters for the start-up screen, colour 1 to 4. `SET TITLE ,2` sets only the colour |
 | `SET PROMPT p$` | six characters instead of `Ok` |
 | `SET PASSWORD p$` | a password; only a check number of it is kept (CRC-16, polynomial `$8005`) |
@@ -129,7 +129,7 @@ The tests are `make cartentry-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** DRAFT 1 (2026-12-30)
+> **Spec:** FINAL (2026-12-30)
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.

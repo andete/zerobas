@@ -38,7 +38,7 @@ On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on b
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX (identical on all three;
 [xeol.asm](../../../probes/bios/spec/xeol.asm), [evidence/AE_xeol_msx2.out](../../../evidence/AE_xeol_msx2.out),

@@ -39,7 +39,7 @@ No arguments.
   program has stopped again continues from the new stop; after a program that
   ran to its end, every further `CONT` returns silently.
 - **What you type in between does not matter**: an ordinary line, a typed
-  `STOP`, a typed `END`, even a typed error leave the resume point alone. Only `RUN`, `NEW`, `CLEAR`, `MAXFILES=`, `LOAD` and editing the program clear it ([measured](../../evidence/typededit_probe.out)).
+  `STOP`, a typed `END`, even a typed error leave the resume point alone. Only `RUN`, `NEW`, `CLEAR`, `MAXFILES=`, a typed `LOAD` and editing the program clear it; `RENUM` doesn't ([measured](../../evidence/typededit_probe.out)).
 - **The rest of the typed line is ignored**: `CONT:PRINT 1` prints nothing extra.
 - **Music stopped by the break does not come back.**
 
@@ -97,7 +97,7 @@ The tests are `make abort-acceptance sessions-acceptance kwsweep missing-accepta
 
 ## How it was measured
 
-> **Spec:** DRAFT 1 (2026-11-25)
+> **Spec:** FINAL (2026-12-30)
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.

@@ -6,15 +6,12 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (67)
+## Open (64)
 
-### TIER 1 (5)
+### TIER 1 (2)
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
-- [ ] **D-MSX2SPEC — The MSX2 and MSX2+ BIOS pages: a last reading, then final** -> [D-MSX2SPEC](todo/open/D-MSX2SPEC.md) <!-- item:open/D-MSX2SPEC -->
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
-- [ ] **D-TRSPEC — Specification pages for the BIOS calls of the turbo R: the last small questions** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
-- [ ] **D-KWSPEC — Specification pages for the BASIC words: the second review** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 
 ### TIER 2 (2)
 
@@ -102,8 +99,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (525)
+## Done (528)
 
+- [x] **D-TRSPEC — Specification pages for the BIOS calls of the turbo R: the last small questions** -> [D-TRSPEC](todo/done/D-TRSPEC.md) <!-- item:done/D-TRSPEC -->
+- [x] **D-MSX2SPEC — The MSX2 and MSX2+ BIOS pages: a last reading, then final** -> [D-MSX2SPEC](todo/done/D-MSX2SPEC.md) <!-- item:done/D-MSX2SPEC -->
+- [x] **D-KWSPEC — Specification pages for the BASIC words: the second review** -> [D-KWSPEC](todo/done/D-KWSPEC.md) <!-- item:done/D-KWSPEC -->
 - [x] **D-TRAPORDER — several traps due at once ran in the wrong order** -> [D-TRAPORDER](todo/done/D-TRAPORDER.md) <!-- item:done/D-TRAPORDER -->
 - [x] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/done/D-CASTAILROWS.md) <!-- item:done/D-CASTAILROWS -->
 - [x] **D-SLOT0CART — With the BIOS in slot 0-0, a disk ROM or cartridge in 0-1, 0-2 or 0-3 is not started** -> [D-SLOT0CART](todo/done/D-SLOT0CART.md) <!-- item:done/D-SLOT0CART -->

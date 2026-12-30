@@ -40,7 +40,7 @@ C-BIOS against the FS-A1GT and FS-A1ST:
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
 timing jitter), in openMSX with NOTHING plugged into the PCM's input — every recorded byte below is what openMSX's

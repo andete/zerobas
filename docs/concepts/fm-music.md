@@ -122,7 +122,7 @@ The answers of 494 statements and the notes of 33 tunes are the same as on the P
 - **The voices sound like their names, not exactly like the reference's.** They are C-BIOS's own; the fifteen in the chip are the same everywhere.
 - **`X`name`;` with more music behind it** is refused on the reference. zerobas plays on.
 - **Where the wave forms are in a voice's data** on the reference is not known. The published format does not say, and copying a voice there and back works on both.
-- **Memory**: the reference's `CALL MUSIC` takes 807 bytes.
+- **Memory**: `CALL MUSIC` takes 817 bytes, 10 more than on the reference.
 
 ## Where it lives
 

@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DIRIO` (BDOS $06) — direct console output (and input)
 
-> **Spec:** DRAFT 4 (2026-11-17) for OUTPUT (E ≠ $FF), as differences from [CONOUT](CONOUT.md).
+> **Spec:** FINAL (2026-12-30)
 > Input (E = $FF) has no page section yet.
 
 ## Summary

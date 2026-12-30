@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CONOUT` (BDOS $02) — write one character to the console
 
-> **Spec:** DRAFT 4 (2026-11-17); §4.2 (the column rule) FINAL. Reviewed three times
+> **Spec:** FINAL (2026-12-30)
 > (docs/spec-method.md).
 
 ## Summary

@@ -19,7 +19,7 @@ A character is 16 by 16 dots, or 16 by 8 with only the even or odd rows. The pos
 It is drawn in halves of 8 dots. A half that starts at or past the right edge appears at the left, 8 lines lower; one that the edge cuts is garbled. With `GRPACX` itself past the edge nothing is drawn, and lines below 211 aren't either.
 
 It needs a kanji ROM. Without one, as in the NMS 8250, you get a solid block. A code that isn't in the character table draws nothing, and the position stays. Rows `$50` to `$74` are in
-a second kanji ROM; of the three original machines only the FS-A1WSX draws them. In SCREEN 0 to 4 only the position moves.
+a second kanji ROM; of the three original machines only the FS-A1WSX has it. On the others these codes draw nothing, and the position stays. In SCREEN 0 to 4 only the position moves.
 
 This is a call in the sub-ROM: put its address, `$01BD`, in IX and call [EXTROM](../main/EXTROM.md).
 
@@ -38,7 +38,7 @@ On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, 
 
 ## How it was measured
 
-> **Spec:** DRAFT 2
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX, in every screen mode with a test font
 ([xknj2.asm](../../../probes/bios/spec/xknj2.asm), [xknj2.py](../../../evidence/xknj2.py),

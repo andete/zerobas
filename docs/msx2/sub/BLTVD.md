@@ -47,7 +47,7 @@ On the FS-A1GT and FS-A1ST: A, F, the block and the files are the FS-A1WSX's, on
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbltd.asm](../../../probes/bios/spec/xsubbltd.asm), [evidence/AE_xsubbltd_msx2.out](../../../evidence/AE_xsubbltd_msx2.out), decoded with the files read back from each machine's disk image by `evidence/xsubbltd.py` into [evidence/AE_xsubbltd_msx2_decoded.out](../../../evidence/AE_xsubbltd_msx2_decoded.out)). `[XD n]` = that run's case n.
 
@@ -116,8 +116,7 @@ VRAM, ACPAGE / DPPAGE, R#46 or the time taken.
 - **SCREEN 6:** four dots in a byte. On the three MSX2s the first dot of the array gets the colour of its third; only that one, the next rows are right. The FS-A1WSX draws it right ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)).
 - **The name** [M XD 41-48]: spaces before the opening quote are skipped and the closing quote may be missing; without a dot the
   characters after the eighth are the extension (`"LONGNAMEPIC"` is LONGNAME.PIC); after a full extension the rest is dropped
-  (`"ARR.PIC.X"` is ARR.PIC). A second dot after a shorter extension (`"ARR.P.X"`) and more than eight characters before the dot give
-  error 56 (Bad file name), a drive the machine does not have (`"C:"`, `"1:"`) error 62 (Bad drive name).
+  (`"ARR.PIC.X"` is ARR.PIC). A second dot after a shorter extension (`"ARR.P.X"`) and a ninth character before the dot (`"LONGNAMEX.PIC"`: the X is the extension, so the dot is a second one) give error 56 (Bad file name), a drive the machine does not have (`"C:"`, `"1:"`) error 62 (Bad drive name).
 - The three references agree in every other case [M].
 
 ### Open (not measured)
