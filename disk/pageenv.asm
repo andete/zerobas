@@ -291,13 +291,13 @@ BR_ENASLT       equ     INT_H_HIRAM + (br_enaslt_tmpl - int_h_hiram_tmpl)
 BR_CALLF        equ     INT_H_HIRAM + (br_callf_tmpl - int_h_hiram_tmpl)
 WA_SEG_ROM      equ     P1_BLIT + (wa_seg_rom_tmpl - p1_blit_tmpl)     ; NOT-A-CELL: the $F368 body, inside P1_BLIT's block
 WA_SEG_RAM      equ     P1_BLIT + (wa_seg_ram_tmpl - p1_blit_tmpl)     ; NOT-A-CELL: the $F36B body, there too
-BR_TGT          equ     INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl) ; three words behind the copy: written before they are read
-BR_HL           equ     BR_TGT + 2
+BR_TGT          equ     INT_H_HIRAM + (br_call_tmpl - int_h_hiram_tmpl) + 1 ; the operand of br_go's call
 ; BR_CALS: the page-1 / page-2 CALSLT. The block ends inside our own DOS reservation (DOS_RESV_TOP $DF93).
 BR_CALS         equ     INT_H_HIRAM + (br_cals_tmpl - int_h_hiram_tmpl)
+BC_P12          equ     INT_H_HIRAM + (bcs_p12 - int_h_hiram_tmpl)
 BC_FIELD        equ     INT_H_HIRAM + (bc_field_tmpl - int_h_hiram_tmpl)
 BC_JPIX         equ     INT_H_HIRAM + (bc_jpix_tmpl - int_h_hiram_tmpl)
-BC_TMP          equ     BR_TGT + 4
+BC_TMP          equ     INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl) ; behind the copy: written before it is read
 ; --- dos_go — the DOS-only cells + the step-7 "load the system" call ---
 ; Defaults the date-format cell $F30E to 0 (as stock's disk ROM, observed black-box; the cell
 ; below it is VERIFY's): COMMAND.COM reads $F30E at PC $CDA7 to format the boot date, and left $FF the

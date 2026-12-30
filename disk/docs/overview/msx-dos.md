@@ -51,6 +51,10 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
 - **Interrupts inside an interrupt.** Such a program's timer hook may put its RAM back into page 0 and let interrupts in, as a music
   player does. The handler is then entered again and goes on below itself on the same stack. An interrupt takes 6 bytes of the program's
   own stack; the reference machines take 18 (evidence/intnest_probe.py).
+- **The slot routines after a start into BASIC.** They stay in RAM. A program loaded from BASIC that puts RAM into page 0 can use RDSLT,
+  WRSLT, and CALSLT and `RST $30` to a BIOS entry, as on six reference machines (evidence/page0basic_probe.py): on ours they lie from
+  $DDAE to $DE8F, below the file blocks. ENASLT and calls into page 1 or 2 lie behind that, and BASIC overwrites them. A program that
+  fills the memory up to $DE77 overwrites all of them, there as here.
 - **Drive B: on a machine with one drive.** The first access with the other letter asks `Insert diskette for drive B:` /
   `and strike a key when ready`; further accesses with that letter do not ask, and going back to A: asks for A:'s disk. COMMAND.COM looks
   for a program on the current drive, so a command it does not know can bring the question too (six machines:

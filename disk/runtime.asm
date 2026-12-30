@@ -408,6 +408,79 @@ bpn_x55:        and     $03
                 ld      (hl), b             ; SLTTBL[P] follows
 bpn_out:        in      a, ($A8)
                 ret
+; What has to work from BASIC as well lies first, below FCB #0 ($DE90): BASIC's start writes the file blocks over the rest. A program
+; that puts RAM into page 0 from BASIC can still use RDSLT, WRSLT, and CALSLT and RST $30 to a BIOS entry, as on six reference machines, and the
+; interrupt, as on three of them (evidence/page0basic_ref.out).
+; br_callf: RST 30h. Its inline operand gives IYH = the slot (IYL: don't care) and IX = the address, the return goes
+; past it, and br_cals makes the call, not the BIOS's CALLF: that one maps the BIOS into page 0 for the call, and a
+; boot code reading MSXDOS.SYS into its DTA at $0100 through the $F37D door (RST 30h, the CF-3300's) would then write
+; it into the BIOS. A page-0 / page-3 target still takes the BIOS's CALSLT (br_cals). $80 is slot 0 with
+; the BIOS paged in, whether slot 0 is expanded or not, as on the MSX2 machines and the VG-8020 with
+; an external drive; the CF-3300 alone calls the RAM there (evidence/bootcallf_gen.out).
+br_callf_tmpl:
+                ex      (sp), hl            ; HL -> slot, lo, hi
+                push    af
+                ld      a, (hl)
+                ld      iyh, a
+                inc     hl
+                ld      a, (hl)
+                ld      ixl, a
+                inc     hl
+                ld      a, (hl)
+                ld      ixh, a
+                inc     hl                  ; the caller's return: past the operand
+                pop     af
+                ex      (sp), hl
+                ; (falls into br_cals_tmpl)
+; br_cals: CALSLT for a page-1 / page-2 target with page 0 left as the caller's RAM, so a DOS
+; program's buffer below $4000 is not the BIOS while the callee writes it (GETDPB's DPB; the CF-3300
+; runs the callee this way). Page 3 cannot switch itself, so the slot work goes through BR_ENASLT
+; (maps the BIOS in for the switch only, restores page 0): save the caller's slot for page p, ENASLT
+; the target, call it, ENASLT the caller's back. The save word rides the stack, so a callee that
+; CALSLTs cannot clobber it. A page-0 or page-3 target uses the BIOS's CALSLT. Interrupts:
+; BR_ENASLT leaves them off, as the CF-3300's CALSLT returns. Copied with the block;
+; runs from page-3 RAM, so `jr` within and the BR_* / BC_* equates for every absolute reference to itself.
+;   in: IYH = the slot, IX = the address, AF / BC / DE / HL for the target
+; Evidence: evidence/getdpb_entry.out.
+br_cals_tmpl:
+                push    af
+                ld      a, ixh
+                add     a, $40
+                jp      m, BC_P12           ; page 1 or 2
+                pop     af                  ; page 0 or 3: the BIOS's CALSLT
+                push    hl
+                ld      l, $1C              ; CALSLT, through the BIOS
+                jr      br_go_tmpl
+; The bridges' shared tail. br_go puts the BIOS into page 0 and calls the entry, with every register the caller's; br_back follows.
+; In: L = the entry, below $0100; stack [HL][return]. The call's own operand holds the entry (BR_TGT).
+br_wrslt_tmpl:
+                push    hl
+                ld      l, $14              ; WRSLT
+                jr      br_go_tmpl
+br_rdslt_tmpl:
+                push    hl
+                ld      l, $0C              ; RDSLT
+br_go_tmpl:
+                di
+                ld      h, 0
+                ld      (BR_TGT), hl
+                pop     hl
+                push    hl
+                push    af
+                in      a, ($A8)
+                ld      h, a                ; H = the caller's $A8, under the frame
+                pop     af
+                ex      (sp), hl
+                push    af
+                push    bc
+                push    de
+                push    hl
+                call    BR_MAININ
+                pop     hl
+                pop     de
+                pop     bc
+                pop     af
+br_call_tmpl:   call    $0000               ; the BIOS entry
 ; br_back -- where a bridged main-BIOS entry returns (br_go's frame). The caller's $A8 rides on the stack: a callee may page the BIOS
 ; in itself and reuse that cell. Only page 0 goes back (ENASLT's pages 1-2 stay as the BIOS
 ; set them); the interrupt state is the callee's, as the BIOS leaves it.
@@ -435,29 +508,24 @@ brb_iff:        push    af
                 ; Evidence: evidence/sdsboot_ena_zb3.out.
                 ld      l, a                ; L = the $A8 just written
                 ld      a, (BR_TGT)
-                cp      $24                 ; ENASLT: A
-                jr      z, brb_a
-                cp      $1C                 ; CALSLT: neither
-                jr      z, brb_keep
-                ld      d, l                ; RDSLT: D
-                cp      $0C
-                jr      z, brb_keep         ; WRSLT: D and A
-brb_a:
-                ld      a, l
+                cp      $18
+                jr      nc, brb_a
+                ld      d, l                ; RDSLT ($0C) and WRSLT ($14): D
+brb_a:          bit     3, a
+                jr      nz, brb_keep        ; RDSLT and CALSLT ($1C): A stays
+                ld      a, l                ; WRSLT and ENASLT ($24): A
                 ld      hl, 3
                 add     hl, sp              ; [IFF af][callee af]: +3 = the callee's A
                 ld      (hl), a
 brb_keep:
                 pop     af
                 jp      po, BR_BACK_DI      ; interrupts were off: leave them off
-                pop     af
-                pop     hl
                 ei
-                ret
 br_back_di_tmpl:
                 pop     af
                 pop     hl
                 ret
+br_low_end:
 br_enaslt_tmpl:
                 push    bc
                 push    de
@@ -487,85 +555,9 @@ bre_out:        pop     hl
                 pop     de
                 pop     bc
                 ret
-; The bridges' shared tail. br_go puts the BIOS into page 0, then [target][BR_BACK][caller's $A8][caller's return],
-; every register the caller's. In: L = the target, a BIOS entry below $0100; stack [HL][return]. BR_TGT and BR_HL are
-; read before the target runs.
-br_wrslt_tmpl:
-                push    hl
-                ld      l, $14              ; WRSLT
-                jr      br_go_tmpl
-br_rdslt_tmpl:
-                push    hl
-                ld      l, $0C              ; RDSLT
-br_go_tmpl:
-                di
-                ld      h, 0
-                ld      (BR_TGT), hl
-                pop     hl
-                push    hl
-                push    af
-                in      a, ($A8)
-                ld      h, a                ; H = the caller's $A8, under the frame
-                pop     af
-                ex      (sp), hl
-                push    af
-                push    bc
-                push    de
-                push    hl
-                call    BR_MAININ
-                pop     hl
-                pop     de
-                pop     bc
-                pop     af
-                ld      (BR_HL), hl
-                ld      hl, BR_BACK
-                push    hl
-                ld      hl, (BR_TGT)
-                push    hl
-                ld      hl, (BR_HL)
-                ret                         ; -> the BIOS entry
-bcs_old:
-                pop     af
-                push    hl
-                ld      l, $1C              ; CALSLT, through the BIOS
-                jr      br_go_tmpl
-; br_callf: RST 30h. Its inline operand gives IYH = the slot (IYL: don't care) and IX = the address, the return goes
-; past it, and br_cals makes the call, not the BIOS's CALLF: that one maps the BIOS into page 0 for the call, and a
-; boot code reading MSXDOS.SYS into its DTA at $0100 through the $F37D door (RST 30h, the CF-3300's) would then write
-; it into the BIOS. A page-0 / page-3 target still takes the BIOS's CALSLT (bcs_old). $80 is slot 0 with
-; the BIOS paged in, whether slot 0 is expanded or not, as on the MSX2 machines and the VG-8020 with
-; an external drive; the CF-3300 alone calls the RAM there (evidence/bootcallf_gen.out).
-br_callf_tmpl:
-                ex      (sp), hl            ; HL -> slot, lo, hi
-                push    af
-                ld      a, (hl)
-                ld      iyh, a
-                inc     hl
-                ld      a, (hl)
-                ld      ixl, a
-                inc     hl
-                ld      a, (hl)
-                ld      ixh, a
-                inc     hl                  ; the caller's return: past the operand
-                pop     af
-                ex      (sp), hl
-; br_cals_tmpl: CALSLT for a page-1 / page-2 target with page 0 left as the caller's RAM, so a DOS
-; program's buffer below $4000 is not the BIOS while the callee writes it (GETDPB's DPB; the CF-3300
-; runs the callee this way). Page 3 cannot switch itself, so the slot work goes through BR_ENASLT
-; (maps the BIOS in for the switch only, restores page 0): save the caller's slot for page p, ENASLT
-; the target, call it, ENASLT the caller's back. The save word rides the stack, so a callee that
-; CALSLTs cannot clobber it. A page-0 or page-3 target uses the BIOS's CALSLT. Interrupts:
-; BR_ENASLT leaves them off, as the CF-3300's CALSLT returns. Copied with the block;
-; runs from page-3 RAM, so `jr` within and the BR_* / BC_* equates for every absolute reference to itself.
-;   in: IYH = the slot, IX = the address, AF / BC / DE / HL for the target
-; Evidence: evidence/getdpb_entry.out.
-br_cals_tmpl:
-                push    af
+bcs_p12:                                    ; CALSLT to page 1 or 2 (AF on the stack)
                 ld      a, ixh
                 and     $C0
-                jr      z, bcs_old          ; page 0: the BIOS's CALSLT
-                cp      $C0
-                jr      z, bcs_old          ; page 3: likewise
                 push    hl
                 push    de
                 push    bc
@@ -626,7 +618,7 @@ bcf_lp:
                 ret
 bc_jpix_tmpl:
                 jp      (ix)
-int_h_hiram_end:                            ; BR_TGT, BR_HL and BC_TMP lie behind the block's copy (disk/pageenv.asm)
+int_h_hiram_end:                            ; BC_TMP lies behind the block's copy (disk/pageenv.asm)
                 ret
                 include "guest.asm"
                 IF (FDC_WIN_HI - $7FC0)

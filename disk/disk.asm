@@ -159,6 +159,9 @@ G_DRV_FOLLOWS_DRV_SEL: equ drv_find_clears_the_four_cells_from_DRV_SEL
                 db      DISK_XFER_BLOCK_PAST_F118
     ENDIF
     ; (FAT_B1 - FAT_B0 = 1, fnc_combine's: gone with both cells, D-COPYSLOW step 3 S1.)
+    IF INT_H_HIRAM + (br_low_end - int_h_hiram_tmpl) > DISK_HIMEM + 25     ; the part BASIC's start leaves alone, below FCB #0
+                db      DISK_SLOT_BRIDGES_OVERRUN_FCB_0
+    ENDIF
     IF BC_TMP + 2 > DOS_RESV_TOP    ; the page-3 bridges' reservation
                 db      DISK_SLOT_BRIDGES_OVERRUN_DOS_RESV_TOP
     ENDIF

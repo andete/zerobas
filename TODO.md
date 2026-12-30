@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (75)
+## Open (74)
 
 ### TIER 1 (6)
 
@@ -17,9 +17,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWSPEC — Specification pages for the BASIC words: the second review** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 - [ ] **D-MENUDISKS — disks with a menu: start each game in it, on ours and on an original** -> [D-MENUDISKS](todo/open/D-MENUDISKS.md) <!-- item:open/D-MENUDISKS -->
 
-### TIER 2 (3)
+### TIER 2 (2)
 
-- [ ] **D-PAGE0BASIC — `CALSLT` in page 0's RAM, called from BASIC, jumps into memory BASIC reuses** -> [D-PAGE0BASIC](todo/open/D-PAGE0BASIC.md) <!-- item:open/D-PAGE0BASIC -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
@@ -110,8 +109,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (504)
+## Done (505)
 
+- [x] **D-PAGE0BASIC — `CALSLT` in page 0's RAM, called from BASIC, jumps into memory BASIC reuses** -> [D-PAGE0BASIC](todo/done/D-PAGE0BASIC.md) <!-- item:done/D-PAGE0BASIC -->
 - [x] **D-LOADERSLOT — six games from a collection disk load on the NMS 8250 and not on ours** -> [D-LOADERSLOT](todo/done/D-LOADERSLOT.md) <!-- item:done/D-LOADERSLOT -->
 - [x] **D-CTRLTOP — with CTRL held at the start, the disk ROM's `$F34B` stays `$DD0E`** -> [D-CTRLTOP](todo/done/D-CTRLTOP.md) <!-- item:done/D-CTRLTOP -->
 - [x] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/done/D-CLEARHIGH.md) <!-- item:done/D-CLEARHIGH -->

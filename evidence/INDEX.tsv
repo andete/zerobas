@@ -4048,6 +4048,9 @@ evidence/padtrace_decode.out	601a44c9fdc4				unknown
 evidence/padwatch.py	ec0f7da7d86c				n/a	
 evidence/padwatch_4ede.out	68a6d298679e	evidence/padwatch.py			inferred	name
 evidence/padwatch_dosmode.out	ec0f7da7d86c	evidence/padwatch.py			inferred	name
+evidence/page0basic.asm					n/a	
+evidence/page0basic_probe.py					n/a	
+evidence/page0basic_ref.out		evidence/page0basic_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/pagecase/bytemap.tcl	34460ffecccd				n/a	
 evidence/pagecase/dtalog.tcl	790ba79920b8				n/a	
 evidence/pagecase/mkmap.tcl	bd96609d1d75				n/a	

@@ -3395,6 +3395,11 @@ clearhigh-acceptance: machines
 intnest-acceptance: machines
 	python3 -u evidence/intnest_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 
+# --- page0basic-acceptance: the slot routines in page 0's RAM, used from BASIC -----------------------------------------------------
+.PHONY: page0basic-acceptance
+page0basic-acceptance: machines
+	python3 -u evidence/page0basic_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+
 # --- textload-acceptance: LOAD of a text program of every length around a record's edge, with and without a Ctrl-Z ---------------
 .PHONY: textload-acceptance
 textload-acceptance: machines
