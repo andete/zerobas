@@ -84,7 +84,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 as for every function of one argument.
 `LEN`, `ASC` and `VAL` look at it through `fn_str`, which refuses a number.
 
-The tests are `make kwsweep string-acceptance str-domain-acceptance parennest-acceptance kwram`.
+The tests are `make kwsweep string-acceptance str-domain-acceptance parennest-acceptance statesweep-acceptance`.
 
 ## Not measured
 

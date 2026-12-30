@@ -112,7 +112,7 @@ None known.
 - Tape: `tap_bload` in [basic/tapefile.asm](../../basic/tapefile.asm); the search is `cas_find` in [basic/tape.asm](../../basic/tape.asm).
 - `load_handoff` in [basic/tapefile.asm](../../basic/tapefile.asm) calls the loaded code for `,R`, for a disk file too, and runs the rest of the line.
 
-The tests are `make kwsweep bloadofs-acceptance casbin-acceptance castype-acceptance casbrk-acceptance dskmsg-acceptance nodiskverbs-acceptance casrbrk-acceptance basicint-acceptance pin-check bloadrtail-acceptance kwram`.
+The tests are `make kwsweep bloadofs-acceptance casbin-acceptance castype-acceptance casbrk-acceptance dskmsg-acceptance nodiskverbs-acceptance casrbrk-acceptance basicint-acceptance pin-check bloadrtail-acceptance statesweep-acceptance`.
 
 ## Not measured
 

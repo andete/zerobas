@@ -2,7 +2,7 @@
 # the suites that need a reference ROM itself, or Microsoft's MSX-DOS disk (GitHub runs them on zerobas-dos's).
 # One suite per line, a Makefile target (arguments after it are passed to make), then `#` and why it stays local.
 # A suite moves to ci.yml once its reference answers are recorded in tests/recorded/, and leaves this file then.
-# kwtime and kwram are not listed: they are slow sweeps, run on their own schedule by the local run.
+# kwtime is not listed: it is a slow sweep, run on its own schedule by the local run.
 # A reason that starts with `hand-over:` keeps a suite out of the run after a push (`ship.py --local`): GitHub runs it on zerobas-dos's
 # disk, and `make local` runs it here before a hand-over.
 # tests/test_local_run.py checks that every name here and in ci.yml has a Makefile target and that no name is in both.

@@ -99,7 +99,7 @@ In [basic/graphics.asm](../../basic/graphics.asm): `ev_f_vdp` and `g8_fn` read
 a register; `ex_vdp_assign` handles `VDP(n)=v`, reached from the statement
 dispatch because there is no separate statement token. The write itself is the BIOS's `WRTVDP`, as on the VG-8020.
 
-The tests are `make spritereg-acceptance graphics-acceptance kwsweep kwram`.
+The tests are `make spritereg-acceptance graphics-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

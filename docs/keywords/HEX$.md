@@ -93,7 +93,7 @@ entry into `fn_radix`, shared with `OCT$` and `BIN$`; it reads the
 argument, checks its range with `fac_to_int_addr` ([basic/float-arith.asm](../../basic/float-arith.asm)) and builds the digits, four
 bits at a time.
 
-The tests are `make string-acceptance str-domain-acceptance binfre-acceptance kwsweep kwram`.
+The tests are `make string-acceptance str-domain-acceptance binfre-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

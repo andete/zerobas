@@ -105,7 +105,7 @@ call runs it uses 25 bytes more, and each further level of one function calling 
 - Every search for a variable looks at the running call's parameters first
   ([basic/varfind.asm](../../basic/varfind.asm)).
 
-The tests are `make deffn-acceptance deffn-selftest kwsweep missing-acceptance kwram`.
+The tests are `make deffn-acceptance deffn-selftest kwsweep missing-acceptance statesweep-acceptance`.
 
 ## Not measured
 

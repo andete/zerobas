@@ -6,7 +6,7 @@ The test apparatus is three runs. Each one has a command and a place it runs; no
 |---|---|---|
 | the pre-commit hook (`tools/precommit_bookkeeping.py`) | every commit | the bookkeeping checks that take seconds: citations, TODO markers, tool index, generated sheets |
 | GitHub CI (`.github/workflows/ci.yml`) | every push | `linux`: build, unit tests, citations. `static`: the static tier minus the checks that need a reference ROM (the `--exclude` list in the file). `recorded-a` and `recorded-b`: the emulator suites replayed from `tests/recorded/`, no reference ROM needed. `windows` and `macos`: build only. A nightly job packages. |
-| the local run (`make local`, `tools/local_run.py`) | on the author's Mac: the suites after a push that changes a ROM or a probe, all of it before a hand-over to C-BIOS | what GitHub can't: the suites of `tests/local-suites.txt`; the static checks GitHub's job leaves out; the knives, the tape corpus and the tier sheet when the built ROMs moved; `kwtime` / `kwram` when their pins are a day old. The recorded answers are compared with the real machines when openMSX is another build, or after 30 days |
+| the local run (`make local`, `tools/local_run.py`) | on the author's Mac: the suites after a push that changes a ROM or a probe, all of it before a hand-over to C-BIOS | what GitHub can't: the suites of `tests/local-suites.txt`; the static checks GitHub's job leaves out; the knives, the tape corpus and the tier sheet when the built ROMs moved; `kwtime` when its pin is a day old. The recorded answers are compared with the real machines when openMSX is another build, or after 30 days |
 
 A single suite is `make <name>-acceptance`. The local run reports; it pushes and commits nothing.
 

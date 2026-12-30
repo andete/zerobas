@@ -274,6 +274,6 @@ Deviations: none known ([RND](keywords/RND.md)).
   VG-8020 and ours; [evidence/floatspeed_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/floatspeed_probe.py) their speed.
 - [tests/test_dacmath.py](../tests/test_dacmath.py) checks `SQR` against whole-number roots on the host.
 - `make ovf-closure-check`, `make ovf-abi-check` and `make basic-reloc` hold the resident surface of §2.
-- `make kwsweep` and `make kwram` run each keyword's test program and compare RAM use; the keyword pages hold the measured
+- `make kwsweep` runs each keyword's test program, and `make statesweep-acceptance` compares the work area after each statement; the keyword pages hold the measured
   rules. The rules for these keywords were measured by [probes/basic/spec/ktrans.py](../probes/basic/spec/ktrans.py)
   (`RND`: [krnd_model.py](../probes/basic/spec/krnd_model.py)).

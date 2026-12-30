@@ -95,7 +95,7 @@ hands the code to `raise_error` in the same file, which records `ERR`/`ERL`
 and either jumps to the handler or stops the program. The messages are
 one list, in [basic/errtext.asm](../../basic/errtext.asm).
 
-The tests are `make error-acceptance error-trap-acceptance errtxt60-acceptance msgexact-gate kwsweep missing-acceptance kwram gcdi-acceptance`.
+The tests are `make error-acceptance error-trap-acceptance errtxt60-acceptance msgexact-gate kwsweep missing-acceptance statesweep-acceptance gcdi-acceptance`.
 
 ## Not measured
 

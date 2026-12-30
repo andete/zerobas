@@ -69,7 +69,7 @@ It takes as much memory as on the original machine.
 the BIOS whether a key is waiting (`CHSNS`) and, only if one is, takes it
 (`CHGET`). 
 
-The tests are `make string-acceptance kwsweep prstr2x-acceptance kwram`.
+The tests are `make string-acceptance kwsweep prstr2x-acceptance statesweep-acceptance`.
 
 ## Not measured
 

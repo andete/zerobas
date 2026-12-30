@@ -103,7 +103,7 @@ While a long disk write runs, the CF-3300 loses some of the keys you type; zerob
   ([disk/kernel-binio.asm](../../disk/kernel-binio.asm)).
 - Tape: `tap_bsave` in [basic/tapefile.asm](../../basic/tapefile.asm).
 
-The tests are `make kwsweep bsavevar-acceptance caswbrk-acceptance tapetail-acceptance asavechan-acceptance nodiskverbs-acceptance kwram`.
+The tests are `make kwsweep bsavevar-acceptance caswbrk-acceptance tapetail-acceptance asavechan-acceptance nodiskverbs-acceptance statesweep-acceptance`.
 
 ## Not measured
 

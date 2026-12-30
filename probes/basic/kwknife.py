@@ -451,21 +451,20 @@ def enumerate_fn_targets():
 # told apart in str_eval_maybe_inputd. The routine is named here, not searched for: a search by name would
 # also match ex_input and input_common.
 SUFFIX_CUTS = {
-    # keyword: (enclosing symbol, the suffix character its dispatch compares)
+    # keyword: (enclosing symbol, the suffix character its `rst $08` asks for)
     "INPUT$": ("str_eval_maybe_inputd", ord("$")),
 }
 
 
 def plant_suffix(kw):
-    """🔪 Cut a SUFFIX-dispatched keyword by patching the compared character.
+    """🔪 Cut a SUFFIX-dispatched keyword by patching the character asked for.
 
-    The `cp <char>` must live INSIDE the named routine and be followed by a
-    conditional jump, and EXACTLY ONE site must qualify -- the same ambiguity
+    The `rst $08` with the character behind it must live INSIDE the named
+    routine, and EXACTLY ONE site must qualify -- the same ambiguity
     rule every other shape carries. A missing symbol, a missing site or two
     sites all REFUSE; none of them guess.
-    Patching the OPERAND rather than the jump fails safely: the suffix simply
-    never matches and the caller falls to its own not-a-string-operand path,
-    which for `INPUT$` is a Syntax error. That is exactly what a
+    Patching the character fails safely: the suffix never matches, which for
+    `INPUT$` is a Syntax error. That is exactly what a
     row observing the keyword must notice."""
     ent = SUFFIX_CUTS.get(kw)
     if ent is None:
@@ -477,16 +476,16 @@ def plant_suffix(kw):
     rom = bytearray(io.open(ROM, "rb").read())
     end = min(st + 64, len(rom) - 4)
     hits = [i for i in range(st, end)
-            if rom[i] == 0xFE and rom[i + 1] == ch and rom[i + 2] in (0x28, 0xCA, 0x20, 0xC2)]
+            if rom[i] == 0xCF and rom[i + 1] == ch]
     if len(hits) != 1:
-        return None, (f"{len(hits)} `cp ${ch:02X}` site(s) in {name} — refusing")
+        return None, (f"{len(hits)} `rst $08` + ${ch:02X} site(s) in {name} — refusing")
     off = hits[0] + 1
     orig = bytes(rom[off:off + 1])
     rom[off] = DEADTOK                  # a byte no suffix character can be
     io.open(ROM, "wb").write(bytes(rom))
     if io.open(ROM, "rb").read()[off] != DEADTOK:
         sys.exit("knife: the suffix plant did NOT take — nothing was measured")
-    return (off, orig), f"suffix `cp ${ch:02X}` in {name} at ${off:04X}"
+    return (off, orig), f"suffix `rst $08` + ${ch:02X} in {name} at ${off:04X}"
 
 
 def _enclosing(off):

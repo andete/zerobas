@@ -92,7 +92,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 function table (`ev_optab` ([basic/str-engine.asm](../../basic/str-engine.asm))) names it directly. It is shared with `\`, `MOD`
 and the logical operators.
 
-The tests are `make math-acceptance kwsweep kwram`.
+The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

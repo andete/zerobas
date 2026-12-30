@@ -84,7 +84,7 @@ It takes as much memory as on the original machine.
 `ex_poke` in [basic/poke.asm](../../basic/poke.asm). The value check is the shared
 `eval_byte_arg` ([basic/interp.asm](../../basic/interp.asm)).
 
-The tests are `make intarg-acceptance kwsweep kwram`.
+The tests are `make intarg-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

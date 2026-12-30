@@ -115,7 +115,7 @@ The rest of this page is about the MSX1.
 is the published work-area cells at `&HF3B3`, two bytes per slot; the video chip gets it from the BIOS's `SETTXT`, `SETGRP` or
 `SETMLT`.
 
-The tests are `make spritereg-acceptance graphics-acceptance kwsweep kwram`.
+The tests are `make spritereg-acceptance graphics-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

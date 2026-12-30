@@ -90,7 +90,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `fn_cvi` in [basic/expr.asm](../../basic/expr.asm) offers the string to the disk ROM through the hook H.CVI; without a disk ROM that is error 5. The work is in
 [disk/kernel-rdblk.asm](../../disk/kernel-rdblk.asm), shared with `CVS` and `CVD`.
 
-The tests are `make kwsweep nodisk-acceptance kwram`.
+The tests are `make kwsweep nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

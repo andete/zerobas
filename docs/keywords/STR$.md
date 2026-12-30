@@ -102,7 +102,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 from `num_text` in [basic/numtext.asm](../../basic/numtext.asm), the routine
 `PRINT` uses.
 
-The tests are `make string-acceptance kwsweep kwram`.
+The tests are `make string-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

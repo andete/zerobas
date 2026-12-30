@@ -93,7 +93,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `ex_gosub` and `gosub_push` in [basic/program.asm](../../basic/program.asm); `ON … GOSUB` is `ex_on` in the same file. What lies on the stack is described in
 [reference-stack-frames.md](../reference-stack-frames.md).
 
-The tests are `make kwsweep ctllim-acceptance kwram`.
+The tests are `make kwsweep ctllim-acceptance statesweep-acceptance`.
 
 ## Not measured
 

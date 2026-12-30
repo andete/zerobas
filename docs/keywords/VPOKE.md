@@ -94,7 +94,7 @@ The rest of this page is about the MSX1.
 address with `get_vram_arg` ([basic/interp.asm](../../basic/interp.asm)) (shared with `VPEEK`), reads the value with
 `vdp_comma_byte`, and writes through the BIOS.
 
-The tests are `make intarg-acceptance kwsweep kwram`.
+The tests are `make intarg-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

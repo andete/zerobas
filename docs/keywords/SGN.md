@@ -82,7 +82,7 @@ The argument in its brackets is worked out by `ev_f_ff` in [basic/expr.asm](../.
 as for every function of one argument. Its sibling is [`ABS`](ABS.md). The design notes are in
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) §9.
 
-The tests are `make math-acceptance kwsweep kwram`.
+The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

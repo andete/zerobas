@@ -79,7 +79,7 @@ None known in `OUT` itself. Reading a register of the sound chip back can differ
 `eval_byte_arg` ([basic/interp.asm](../../basic/interp.asm)); [`WAIT`](WAIT.md) sits beside it and shares its argument
 shape.
 
-The tests are `make intarg-acceptance kwsweep kwram`.
+The tests are `make intarg-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

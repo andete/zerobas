@@ -1,6 +1,6 @@
 {
- "measured_rev": "cbios-handover-2-240-g125f3434e-dirty",
- "rom_fingerprint": "6be43f01 cadf30d7 cf64fa68",
+ "measured_rev": "cbios-handover-2-279-gd14c2413a-dirty",
+ "rom_fingerprint": "4008be5a 21d62e75 9e8a8932",
  "rows": {
   "ABS": {
    "connected": true,
@@ -1570,7 +1570,7 @@
    "weak": false
   }
  },
- "scope_fingerprint": "1a32bd251c2b",
+ "scope_fingerprint": "b74762b97634",
  "subjects": {
   "ABS": {
    "connected": true,
@@ -2621,5 +2621,5 @@
    }
   }
  },
- "written": "2026-12-30 03:21:27"
+ "written": "2026-12-30 07:23:17"
 }

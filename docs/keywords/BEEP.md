@@ -90,7 +90,7 @@ does not change ([`keystmt2_probe.out`](../../evidence/keystmt2_probe.out)).
 [`BEEP`](../bios/BEEP.md); C-BIOS has it in [cbios/src/main.asm](../../cbios/src/main.asm) for MSX1 and in
 [cbios/src/sub.asm](../../cbios/src/sub.asm) for the others.
 
-The tests are `make playqueue-acceptance beep-acceptance soundreset-acceptance gicini-acceptance kwsweep kwram`.
+The tests are `make playqueue-acceptance beep-acceptance soundreset-acceptance gicini-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

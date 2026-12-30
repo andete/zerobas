@@ -85,7 +85,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `fn_mki` in [basic/expr.asm](../../basic/expr.asm) offers the argument to the disk ROM through the hook H.MKI; without a disk ROM that is error 5. The work is
 `ms_mki` in [disk/kernel-errtext.asm](../../disk/kernel-errtext.asm).
 
-The tests are `make kwsweep nodisk-acceptance kwram`.
+The tests are `make kwsweep nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

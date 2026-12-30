@@ -124,7 +124,7 @@ drawing statements). The statement runs in the sub-ROM there ([basic_sub.asm](..
 and colour, moves the last point and checks the screen mode. The BIOS sets the dot: `SCALXY`, `MAPXYC` and
 [`SETC`](../bios/SETC.md). In `SCREEN 5` and up C-BIOS's sub-ROM does the whole statement.
 
-The tests are `make fullclash-acceptance graphics-acceptance lineerr-acceptance kwsweep kwram`.
+The tests are `make fullclash-acceptance graphics-acceptance lineerr-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

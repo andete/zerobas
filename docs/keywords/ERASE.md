@@ -79,7 +79,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `ary_erase` in [basic/vars.asm](../../basic/vars.asm) finds the array and closes
 the gap it leaves.
 
-The tests are `make array-acceptance kwsweep kwram gcdi-acceptance`.
+The tests are `make array-acceptance kwsweep statesweep-acceptance gcdi-acceptance`.
 
 ## Not measured
 

@@ -89,7 +89,7 @@ None known.
   foreign BASIC such as the VG-8020's.
 - Design and measurements: [spec-basic-dskio.md](../spec-basic-dskio.md).
 
-The tests are `make dskio-acceptance kwsweep nodiskerr-acceptance nodisk-acceptance kwram`.
+The tests are `make dskio-acceptance kwsweep nodiskerr-acceptance nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

@@ -115,7 +115,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `ex_for` in [basic/fat.asm](../../basic/fat.asm) turns the start, limit and step into the variable's type and builds the loop's record (`FOR_FRAME` in
 [basic/sysvars.inc](../../basic/sysvars.inc)). [`NEXT`](NEXT.md) does the arithmetic.
 
-The tests are `make forvar-acceptance kwsweep kwram`.
+The tests are `make forvar-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

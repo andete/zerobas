@@ -125,7 +125,7 @@ The same statement ([measured](../../evidence/keystmt2_probe.out)):
 the line itself are the BIOS's: [`INIFNK`](../bios/INIFNK.md), [`DSPFNK`](../bios/DSPFNK.md), [`ERAFNK`](../bios/ERAFNK.md) and
 [`FNKSB`](../bios/FNKSB.md). SHIFT is followed by [`CHSNS`](../bios/CHSNS.md).
 
-The tests are `make keystr-acceptance kwsweep keylist-acceptance keystmt2-acceptance keyshift-acceptance keyrepaint-acceptance kwram`.
+The tests are `make keystr-acceptance kwsweep keylist-acceptance keystmt2-acceptance keyshift-acceptance keyrepaint-acceptance statesweep-acceptance`.
 
 ## Not measured
 

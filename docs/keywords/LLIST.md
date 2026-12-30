@@ -77,7 +77,7 @@ range (`prg_range` in [basic/linerange.asm](../../basic/linerange.asm)) and walk
 (`list_walk`), and only selects the printer as the destination, after the parse
 so that a refused `LLIST` never leaves the printer selected.
 
-The tests are `make editverb-acceptance kwsweep kwram`.
+The tests are `make editverb-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

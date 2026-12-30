@@ -91,7 +91,7 @@ without a disk ROM.
 In the disk ROM `hk_files` ([disk/kernel-filecmd.asm](../../disk/kernel-filecmd.asm)) reads the pattern and walks the directory, for `FILES` and `LFILES`. It works under
 MS-BASIC too.
 
-The tests are `make filesnl-acceptance diskbasic-acceptance kwsweep lptverb-acceptance nodiskerr-acceptance nodisk-acceptance kwram`.
+The tests are `make filesnl-acceptance diskbasic-acceptance kwsweep lptverb-acceptance nodiskerr-acceptance nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

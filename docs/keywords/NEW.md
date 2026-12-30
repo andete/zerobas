@@ -76,7 +76,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 nothing follows, then calls `clear_vars`
 ([basic/vars.asm](../../basic/vars.asm)) and `new_prog`, and stops the run.
 
-The tests are `make unit-test kwsweep kwram`.
+The tests are `make unit-test kwsweep statesweep-acceptance`.
 
 ## Not measured
 

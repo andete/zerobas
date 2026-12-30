@@ -112,7 +112,7 @@ The rest of this page is about the MSX1.
 `ex_screen` in [basic/screenmsx1.asm](../../basic/screenmsx1.asm) on MSX1; `scs_arg` reads each argument behind the mode. From MSX2 on the statement is in the BIOS's sub-ROM. The return
 to text is `txt_mode` in [basic/repl.asm](../../basic/repl.asm).
 
-The tests are `make spritereg-acceptance screenerr-acceptance kwsweep kwram`.
+The tests are `make spritereg-acceptance screenerr-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

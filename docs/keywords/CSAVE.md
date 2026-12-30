@@ -86,7 +86,7 @@ A turbo R has no cassette port: `CSAVE` is a `Syntax error` there, on the FS-A1G
 `ex_csave` in [basic/csave.asm](../../basic/csave.asm). The name and the speed are read in [basic/tapename.asm](../../basic/tapename.asm), the header is written by `cas_head` in
 [basic/tapehead.asm](../../basic/tapehead.asm). The tape signal is the BIOS's ([cbios/src/tape.asm](../../cbios/src/tape.asm)).
 
-The tests are `make kwsweep cassave-acceptance tapetail-acceptance caswbrk-acceptance castail-acceptance kwram`.
+The tests are `make kwsweep cassave-acceptance tapetail-acceptance caswbrk-acceptance castail-acceptance statesweep-acceptance`.
 
 ## Not measured
 

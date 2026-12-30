@@ -97,7 +97,7 @@ remainder is `signed_mod` and the integer conversion
 `fac_to_int_strict`, both in
 [basic/float-arith.asm](../../basic/float-arith.asm).
 
-The tests are `make float-acceptance logicops-acceptance kwsweep kwram`.
+The tests are `make float-acceptance logicops-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

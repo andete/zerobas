@@ -105,7 +105,7 @@ The rest of this page is about the MSX1.
 per mode, the no-op test against `LINLEN`, then the BIOS mode switch to apply
 the new width, which also draws the function-key line again.
 
-The tests are `make width-acceptance kwsweep kwram`.
+The tests are `make width-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

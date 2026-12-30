@@ -1008,21 +1008,6 @@ kwtime: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_kwtime.py --negative --zb-machine $(MACHINE_DISK)
 	python3 probes/basic/basic_probe_kwtime.py --zb-machine $(MACHINE_DISK)
 
-# --- kwram: the T4 row type (D-KWPROVEN; row type ruled by Joost 2026-09-30) -----
-# Each keyword's kwsweep test program run inside a RAM write-watch window on the
-# VG-8020 (the CF-3300 for disk-only rows) and here -- D-RAMFOOT's instrument.
-# (a) FRE(0)/FRE("") move by the same amount; (b) the same set of documented
-# work-area cells ($F380..) written, each ending on the same value; (c) cells
-# written zerobas / reference, shown and never ticked. Writes build/kwram.json,
-# which tools/tier_table.py joins with kwsweep's pin. The selftest, then the
-# --negative run (a documented cell planted on zerobas's side of every row must
-# FAIL (b)) come first. The reference side is replayed from the probe cache when
-# the same group was measured before (Joost 2026-09-30).
-kwram: machines $(DISK_TEST_DSK)
-	python3 probes/basic/basic_probe_kwram.py --selftest
-	python3 probes/basic/basic_probe_kwram.py --negative --zb-machine $(MACHINE_DISK)
-	python3 probes/basic/basic_probe_kwram.py --zb-machine $(MACHINE_DISK)
-
 # --- Logical-operator characterization + gate (AND/OR/XOR/EQV/IMP/NOT) ------------
 # `logicops-characterize` is the MEASUREMENT run behind
 # docs/logicops-vg8020-characterization.md: semantics, precedence (every ordered
@@ -4851,7 +4836,7 @@ clean:
         biosregs-acceptance txtceil-acceptance \
         input-acceptance error-acceptance tabs-acceptance idioms-acceptance prompt-acceptance drawings-acceptance error-trap-acceptance stop-trap-acceptance strig-trap-acceptance key-trap-acceptance sprite-trap-acceptance intarg-acceptance abort-acceptance direct-ctrl-acceptance sound-acceptance play-acceptance play-trace-acceptance beep-acceptance float-acceptance math-acceptance \
         \
-        graphics-acceptance kwsweep kwtime kwram fat-error-acceptance \
+        graphics-acceptance kwsweep kwtime fat-error-acceptance \
         logicops-characterize cursor-characterize cursor-acceptance \
         curgeo-characterize curgeo-acceptance expwrap-acceptance posdummy-acceptance errtxt60-acceptance \
         binfre-characterize binfre-acceptance \
@@ -4907,7 +4892,7 @@ gates-fast:
 
 # The local run (tools/local_run.py), before a hand-over: the author's Mac checks what GitHub cannot -- the recorded reference
 # answers against the reference machines, the MSX-DOS and other local suites, the knives and tape corpus when the
-# ROM changed, kwtime / kwram when their pins are a day old. Report only; nothing is pushed.
+# ROM changed, kwtime when its pin is a day old. Report only; nothing is pushed.
 #   make local LOCAL_ARGS="--only prec-acceptance --no-knives --no-sweeps"
 local:
 	python3 tools/local_run.py $(LOCAL_ARGS)

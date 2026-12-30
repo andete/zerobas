@@ -109,7 +109,7 @@ The rest of this page is about the MSX1.
 the statement is in the BIOS's sub-ROM. The colours reach the screen through
 the BIOS call [`CHGCLR`](../bios/CHGCLR.md).
 
-The tests are `make kwsweep rg7-acceptance kwram`.
+The tests are `make kwsweep rg7-acceptance statesweep-acceptance`.
 
 ## Not measured
 

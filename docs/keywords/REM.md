@@ -72,7 +72,7 @@ copies the comment text verbatim; the statement skipper used by `IF`,
 to the end of the line; and `LIST` turns the stored form of `'` back into `'`
 ([basic/list.asm](../../basic/list.asm)).
 
-The tests are `make kwsweep ifsem-acceptance kwram`.
+The tests are `make kwsweep ifsem-acceptance statesweep-acceptance`.
 
 ## Not measured
 

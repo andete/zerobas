@@ -98,7 +98,7 @@ The longer lists of cases on this page were measured on MSX1 only.
   [basic/expr.asm](../../basic/expr.asm).
 - The design record is [docs/archive/spec-basic-arrays.md](../archive/spec-basic-arrays.md).
 
-The tests are `make array-acceptance arrdim-acceptance ctllim-acceptance kwsweep kwram gcdi-acceptance`.
+The tests are `make array-acceptance arrdim-acceptance ctllim-acceptance kwsweep statesweep-acceptance gcdi-acceptance`.
 
 ## Not measured
 

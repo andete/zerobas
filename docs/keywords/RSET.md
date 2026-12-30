@@ -80,7 +80,7 @@ without a disk ROM.
 In the disk ROM `ms_rset` ([disk/kernel-console.asm](../../disk/kernel-console.asm)) shares its code with `LSET`. It stores into the variable's own bytes, which for a `FIELD`
 variable lie in the file's record.
 
-The tests are `make diskbasic-acceptance lrvar-acceptance kwsweep nodisk-acceptance kwram`.
+The tests are `make diskbasic-acceptance lrvar-acceptance kwsweep nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

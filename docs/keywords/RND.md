@@ -107,7 +107,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 - `fn_rnd` in [basic/math-rnd.asm](../../basic/math-rnd.asm) steps, restarts or repeats the sequence.
 - `clear_vars` in [basic/vars.asm](../../basic/vars.asm) resets the state on `RUN`, `NEW` and `CLEAR`.
 
-The tests are `make math-acceptance kwsweep kwram`.
+The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

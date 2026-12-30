@@ -150,7 +150,7 @@ write-protected disk with no file open, and `CAS:` as source or destination.
 ([disk/kernel-filecmd.asm](../../disk/kernel-filecmd.asm)) reads the two names, checks behind each that the file is not open, and copies every match. It works under
 MS-BASIC too.
 
-The tests are `make copy-acceptance kwsweep nodisk-acceptance kwram`.
+The tests are `make copy-acceptance kwsweep nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

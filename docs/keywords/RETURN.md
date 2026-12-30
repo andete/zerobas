@@ -86,7 +86,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 
 `ex_return` in [basic/program.asm](../../basic/program.asm).
 
-The tests are `make kwsweep lnblank-acceptance stop-trap-acceptance kwram`.
+The tests are `make kwsweep lnblank-acceptance stop-trap-acceptance statesweep-acceptance`.
 
 ## Not measured
 

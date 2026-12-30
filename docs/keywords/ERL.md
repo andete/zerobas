@@ -80,7 +80,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 
 `ev_f_erlfn` in [basic/expr.asm](../../basic/expr.asm) returns the line that `record_errline` in [basic/interp.asm](../../basic/interp.asm) stored.
 
-The tests are `make error-trap-acceptance onerr0-acceptance kwsweep kwram`.
+The tests are `make error-trap-acceptance onerr0-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

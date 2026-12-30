@@ -89,7 +89,7 @@ without a disk ROM.
 
 In the disk ROM it is `hk_dsko` ([disk/kernel-console.asm](../../disk/kernel-console.asm)).
 
-The tests are `make dskio-acceptance kwsweep nodiskerr-acceptance nodisk-acceptance kwram`.
+The tests are `make dskio-acceptance kwsweep nodiskerr-acceptance nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

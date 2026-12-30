@@ -405,8 +405,8 @@ def status_of(kt, kw, t3, conn, t1, nobare, parts, refuses, forms):
 #       about our code).
 #   T3  a `PROVES-T3:` row (a common error situation scored against the
 #       reference) plus the same connectedness requirement.
-# T2, T4 and T6 come from the kwtime, kwram and `PROVES-T6:` pins (see
-# `proven_rungs`); T5 has no bar and never ticks. A rung with no proof prints
+# T2 and T6 come from the kwtime and `PROVES-T6:` pins, T4 from the statements of
+# evidence/statesweep.py (see `proven_rungs`); T5 has no bar and never ticks. A rung with no proof prints
 # `—`, so unproven work stays visible.
 RUNGS = ("T1", "T2", "T3", "T4", "T5", "T6")
 
@@ -441,8 +441,6 @@ def proven_rungs(kw, forms_seen, connected, t3, t2=frozenset(), t1_blocked=False
     # PROVES-T3 row.
     return {"T1": t1, "T2": kw in t2,
             "T3": bool(connected and (kw in t3 or kw in t6 or kw in T3_NA)),
-            # T4 comes from `kwram_rungs`: strict (b), (c) shown, the reference's
-            # undocumented cells reported and not ticked
             "T4": bool(connected and kw in t4), "T5": False,
             "T6": bool(connected and kw in t6)}
 
@@ -468,10 +466,8 @@ def proven_cell(kw, forms_seen, connected, t3, t2=frozenset(), t5=None,
     t4c = t4c or {}
 
     def one(r):
-        if r == "T4" and t4c.get(kw):         # (c) economy, shown beside the tick
-            val, form = t4c[kw]
-            return "T4%s %s×%s" % ("✓" if p[r] else "—", "%.2g" % val,
-                                   " " + form if form else "")
+        if r == "T4" and p[r] and kw in t4c:  # the number of statements compared
+            return "T4✓ %d" % t4c[kw]
         if r == "T5" and kw in t5:          # a ratio, never a tick
             v = t5[kw]
             if v is None:
@@ -825,13 +821,13 @@ def kwsweep_t3(kws, path=KWSWEEP_PIN):
 
 
 KWTIME_PIN = os.path.join(ROOT, "build", "kwtime.json")
-# kwtime and kwram run once a day and at every hand-off, not on every ROM change,
-# so their pins usually describe an earlier build than kwsweep's. tools/run_gates.py
+# kwtime runs once a day and at every hand-off, not on every ROM change,
+# so its pin usually describes an earlier build than kwsweep's. tools/run_gates.py
 # keeps a copy here, outside build/, which a knife's `rm -rf build` would take.
 SLOW_PIN_KEEP = os.path.join(ROOT, "scratch", "gate_pins")
-# Filled by kwtime_rungs / kwram_rungs: one line per pin that describes another
-# build. fmt_markdown prints them, so the sheet says its speed and RAM columns are
-# older than its keyword columns.
+# Filled by kwtime_rungs: one line per pin that describes another build.
+# fmt_markdown prints them, so the sheet says its speed column is older than its
+# keyword columns.
 PIN_NOTES = []
 
 
@@ -920,63 +916,29 @@ def kwtime_rungs(kws, sweep=None, timing=None):
     return t2, ratio
 
 
-KWRAM_PIN = os.path.join(ROOT, "build", "kwram.json")
+def statesweep_words(kws, sweeps=None):
+    """{keyword: number of statements} for the statements that evidence/statesweep.py runs.
 
-
-def kwram_rungs(kws, sweep=None, ram=None):
-    """(T4 keywords, {keyword: (worst economy ratio, its form)}) from the kwram pin.
-
-    T4 is derived from the whole-RAM-map comparison against the VG-8020. A keyword
-    is T4 when every authored form has a SUPPORTED kwsweep row that
-    `probes/basic/basic_probe_kwram.py` rated PASS on (a), FRE(0)/FRE("") move by
-    the same amount, and on (b), the same set of documented work-area cells
-    written, each ending on the same value. (c), cells written zerobas /
-    reference, is shown (the worst form's) and never ticked. An UNRATED row (a
-    window that did not close, variables the row wiped) proves nothing.
-    As with kwtime, a pin from another build is used and noted, and a degenerate
-    kwram pin is refused. `sweep`/`ram` are injectable for the selftest."""
-    import json
+    `make statesweep-acceptance` compares the documented work area, the free-memory pointers included, with the
+    original machines' after each of these statements, on every push, and is red at the first difference. So a word
+    in one of them has that proof: T4. BASIC needs no blanks between words, so they are looked up as BASIC does it,
+    the longest word first, outside quotes. `sweeps`, a list of statements, is injectable for the selftest."""
     import kwforms
-    from_disk = ram is None
-    if ram is None:
-        ram = _load_slow_pin(KWRAM_PIN)
-        if ram is None:
-            return set(), {}
-    if sweep is None:
-        sweep = kwsweep_pin()
-        if sweep is None:
-            return set(), {}
-
-    def rom(fp):
-        return " ".join(p for p in (fp or "").split() if not p.startswith("git="))
-    if rom(ram.get("rom_fingerprint")) != rom(sweep.get("rom_fingerprint")):
-        _older_build("RAM usage (T4)", ram, sweep)     # daily sweep, see kwtime_rungs
-    rrows = ram.get("rows", {})
-    # the degenerate-run guard is for the pin on disk; an injected selftest pin is
-    # one row by design
-    if from_disk and 0 < len(rrows) < 100:
-        raise SystemExit(f"tier_table: REFUSING the kwram pin -- {len(rrows)} "
-                         "row(s) is a degenerate run, not a measurement.")
-    kwset = set(kws)
-    ok_forms: dict = {}
-    econ: dict = {}
-    for key, r in sweep.get("rows", {}).items():
-        if r.get("weak") or r.get("verdict") != "SUPPORTED" or not r.get("form"):
-            continue
-        m = rrows.get(key)
-        if not m:
-            continue
-        kw = stmt_subject(r.get("stmt", ""), kwset, r.get("subject"))
-        if not kw:
-            continue
-        c = m.get("c")
-        if c is not None and (kw not in econ or c > econ[kw][0]):
-            econ[kw] = (c, r.get("form"))
-        if m.get("a") == "PASS" and m.get("b") == "PASS":
-            ok_forms.setdefault(kw, set()).add(r["form"])
-    t4 = {kw for kw, got in ok_forms.items()
-          if kwforms.forms_for(kw) and all(f in got for f in kwforms.forms_for(kw))}
-    return t4, econ
+    if sweeps is None:
+        sys.path.insert(0, os.path.join(ROOT, "evidence"))
+        import statesweep_cases as cases
+        sweeps = [x for _prep, steps in [*cases.GROUPS.values(), *cases.MSX2.values()] for x in steps]
+        sweeps += [x for steps in cases.TYPED.values() for x in steps]
+    singles = sorted({w for k in kws for w in k.split()}, key=len, reverse=True)
+    find = re.compile('"[^"]*"?|' + "|".join(map(re.escape, singles)))
+    out: dict = {}
+    for text in sweeps:
+        words = [w for w in find.findall(text.upper()) if w[0] != '"']
+        whole = kwforms.composite_name(words)               # LINE INPUT is no proof for LINE
+        names = set(words) - set(whole.split() if whole in kws else ()) | {whole}
+        for w in names & set(kws):
+            out[w] = out.get(w, 0) + 1
+    return out
 
 
 def keyword_tiers(its, kws, evidence=None):
@@ -1312,7 +1274,7 @@ def _composite_section(kws, evidence=None, conn=None, forms=None):
 
 
 def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
-                 kwtime=None, t6=None, kwram=None):
+                 kwtime=None, t6=None, t4c=None):
     """Injectable (`evidence`, `t3` and the pins) so the selftest does not read the
     live build/kwsweep-verdicts.json."""
     """The same table as a document -- the go-public status page in embryo.
@@ -1342,7 +1304,8 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
     del PIN_NOTES[:]
     t2, t5 = kwtime_rungs(kws) if kwtime is None else kwtime
     t6 = t6_keywords(kws, kwsweep_t6_cover(kws)) if t6 is None else t6
-    t4, t4c = kwram_rungs(kws) if kwram is None else kwram
+    t4c = statesweep_words(kws) if t4c is None else t4c
+    t4 = set(t4c)
 
     out = ["# zerobas — priority-tier status", "",
            "Generated by `make tiers-md` from the `🎚️` tag on every open "
@@ -1449,7 +1412,7 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
     _req = {"T1": "every authored FORM has an agreeing row, and knife-proven CONNECTED",
             "T2": "every authored FORM has a SUPPORTED row whose test program `make kwtime` timed completing within 10× the VG-8020's time (Joost, 2026-09-24)",
             "T3": "a `PROVES-T3:` row: a COMMON ERROR situation scored against the reference — or T6 ticked, which proves every error the reference raises and so the common ones (Joost, 2026-09-29); `T3∅` = declared NOT APPLICABLE, the keyword has no common error to prove (REM END STOP CLS LLIST, Joost 2026-09-29)",
-            "T4": "for EVERY authored form, a SUPPORTED row that `make kwram` rated PASS on (a) FREE MEMORY — FRE(0)/FRE(\"\") move by the same amount — and (b) ADDRESSES — the same set of documented work-area cells ($F380..) written, each ending on the same value; (c) ECONOMY, cells written zerobas ÷ reference, is shown beside it and never ticked (row type ruled by Joost 2026-09-30; the rung, derived from the whole-RAM-map comparison vs the VG-8020, 2026-09-24)",
+            "T4": "a statement with the word is among those of `make statesweep-acceptance`, which compares the whole documented work area ($F39A–$FD98), the free-memory pointers included, with six originals after each statement, on every push (Joost, 2026-12-30)",
             "T5": "⚪ NO BAR YET — the KEYWORD ALONE: zerobas ÷ VG-8020 over each row minus a same-length twin without the keyword's statement (worst row; a function's reading includes its carrying statement, and a twin whose line the deletion empties runs one `REM` dispatch in its place on both sides; `~` = not isolatable, or a ratio whose two differences leave it wider than ±25 %), shown in the cell and never ticked (Joost, 2026-09-24)",
             "T6": "for EVERY authored form, one SUPPORTED `PROVES-T6:<code>` row per error the REFERENCE raises for that form (the measured set in `tools/kwerrset.py`), matched in code AND line; knife-proven CONNECTED (Joost, 2026-09-27)"}
     _prov = {r: 0 for r in RUNGS}
@@ -1463,7 +1426,7 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
                  "T5 never ticks)" % (sum(v is not None for v in t5.values()),
                                       sum(v is None for v in t5.values()))
                  if r == "T5" else
-                 " (economy measured for %d)" % len(t4c) if r == "T4" else "")
+                 " (the number beside it: the statements)" if r == "T4" else "")
         out.append("| %s | %s | **%d** of %d%s |"
                    % (r, _req[r], _prov[r], len(kws), extra))
     # The ladder, which the per-rung count cannot show: a T3 tick above a missing
@@ -1687,42 +1650,20 @@ def selftest():
     arm("S36h an unbroken run counts every rung",
         ladder_level({r: True for r in RUNGS}) == len(RUNGS))
     arm("S36e NEGATIVE: T5 cannot be ticked — it has no bar; and T4 ticks ONLY from "
-        "a kwram proof (flipped DELIBERATELY 2026-09-24 for T2, `kwtime`, 2026-09-27 "
-        "for T6, D-KWT6, and 2026-09-30 for T4, `kwram`)",
+        "a proof (T2 `kwtime`, T6 `PROVES-T6:`, T4 a statement of statesweep)",
         not proven_rungs("LOF", {"length"}, True, {"LOF"}, {"LOF"},
                          t6={"LOF"}, t4={"LOF"})["T5"]
         and not proven_rungs("LOF", {"length"}, True, {"LOF"}, {"LOF"},
                              t6={"LOF"})["T4"])
-    # T4: every authored form needs a SUPPORTED row that kwram rated PASS on (a) and
-    # (b); (c) is shown, never ticked.
-    _rsw = {"rom_fingerprint": "git=a main=1",
-            "rows": {"absr": {"stmt": "PRINT ABS(-1)", "form": "magnitude",
-                              "verdict": "SUPPORTED"}}}
-    _rm = lambda a, b, c=0.8, fp="git=b main=1": {"rom_fingerprint": fp, "rows": {
-        "absr": {"a": a, "b": b, "c": c}}}
-    _t4, _t4c = kwram_rungs(["ABS"], sweep=_rsw, ram=_rm("PASS", "PASS"))
-    arm("S36zf T4 ticks when (a) and (b) pass for every form, and shows (c)",
-        _t4 == {"ABS"} and _t4c["ABS"][0] == 0.8
-        and "T4✓ 0.8×" in proven_cell("ABS", {"magnitude"}, True, set(), t4=_t4, t4c=_t4c))
-    arm("S36zg NEGATIVE: a (b) FAIL is no T4, and the ratio is still shown",
-        kwram_rungs(["ABS"], sweep=_rsw, ram=_rm("PASS", "FAIL", 2.1))[0] == set()
-        and "T4— 2.1×" in proven_cell("ABS", {"magnitude"}, True, set(),
-                                      t4c=kwram_rungs(["ABS"], sweep=_rsw,
-                                                      ram=_rm("PASS", "FAIL", 2.1))[1]))
-    arm("S36zh NEGATIVE: an UNRATED (a) is no T4 -- silence is not a tick",
-        kwram_rungs(["ABS"], sweep=_rsw, ram=_rm("UNRATED", "PASS"))[0] == set())
-    # A kwram pin from another build is used and the sheet says so.
+    # T4: a statement of statesweep with the word in it, also without blanks; not one inside quotes.
+    _t4c = statesweep_words(["FOR", "TO", "OR", "ABS", "PRINT", "LINE", "INPUT", "LINE INPUT"],
+                            ["FORI=1TO2", 'PRINT"ABS"', "PRINTFORM", "LINEINPUTA$"])
+    arm("S36zf T4 counts the statements with a word, found as BASIC finds it",
+        _t4c == {"FOR": 2, "TO": 1, "PRINT": 2, "LINE INPUT": 1})
+    arm("S36zg T4 ticks with that number, and NEGATIVE: a word without a statement has none",
+        "T4✓ 2" in proven_cell("FOR", {"magnitude"}, True, set(), t4={"FOR"}, t4c=_t4c)
+        and "T4—" in proven_cell("ABS", {"magnitude"}, True, set(), t4=set(_t4c), t4c=_t4c))
     del PIN_NOTES[:]
-    try:
-        kwram_rungs(["ABS"], sweep=_rsw, ram=_rm("PASS", "PASS", fp="git=b main=2"))
-        _refused = False
-    except SystemExit:
-        _refused = True
-    arm("S36zi a kwram pin from another build is USED, with ONE dated note naming "
-        "its commit", not _refused and len(PIN_NOTES) == 1 and "commit b" in PIN_NOTES[0])
-    del PIN_NOTES[:]
-    kwram_rungs(["ABS"], sweep=_rsw, ram=_rm("PASS", "PASS"))
-    arm("S36zi NEGATIVE: a pin from the SAME build adds no note", PIN_NOTES == [])
     # T6 ticks only on a full cover of a measured set.
     _es = {"LOF": {"length": frozenset({5, 13})}}
     _ff = lambda kw: ("length",) if kw == "LOF" else ()
@@ -1917,7 +1858,7 @@ def selftest():
     # LOF's only authored form is `length`; handing it in makes the rows below depend
     # on this fixture and not on whatever pin is on disk.
     md = fmt_markdown(its, kws, evidence={}, t3=set(), connected=set(),
-                      forms={"LOF": {"length"}}, kwtime=(set(), {}), t6=set(), kwram=(set(), {}))
+                      forms={"LOF": {"length"}}, kwtime=(set(), {}), t6=set(), t4c={})
     _s14 = [("summary row",
              "| TIER 1 | works correctly in the happy path \u2014 or, where there "
              "is no happy path, in the normal failing path | 1 |" in md),

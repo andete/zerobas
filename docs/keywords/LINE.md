@@ -134,7 +134,7 @@ VG-8020, NMS 8250 and FS-A1WSX do
 is four such lines; a filled one takes `NSETCX` once per row. In `SCREEN 5` and up C-BIOS's sub-ROM
 does the whole statement.
 
-The tests are `make graphics-acceptance hrun-acceptance lineerr-acceptance unit-test kwsweep kwram`.
+The tests are `make graphics-acceptance hrun-acceptance lineerr-acceptance unit-test kwsweep statesweep-acceptance`.
 
 ## Not measured
 

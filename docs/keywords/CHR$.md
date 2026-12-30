@@ -94,7 +94,7 @@ argument check is the shared `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm), which `LEFT$`, `RIGHT$`, `MID$`,
 `STRING$` and `SPACE$` use too.
 
-The tests are `make str-domain-acceptance kwsweep kwram`.
+The tests are `make str-domain-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

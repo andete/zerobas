@@ -105,7 +105,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `ex_swap` in [basic/swap.asm](../../basic/swap.asm) looks up both operands (creating them if needed), checks the
 types, raises error 5 if the second one is new, and exchanges the bytes.
 
-The tests are `make missing-acceptance kwsweep kwram`.
+The tests are `make missing-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

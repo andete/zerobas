@@ -100,7 +100,7 @@ None known.
 - A disk file's bytes come from the disk ROM one at a time (H.INDS), a tape's from `cas_get` in
   [basic/tapefile.asm](../../basic/tapefile.asm).
 
-The tests are `make kwsweep diskascii-acceptance castail-acceptance castype-acceptance casbrk-acceptance nodiskverbs-acceptance casrbrk-acceptance casdirect-acceptance kwram`.
+The tests are `make kwsweep diskascii-acceptance castail-acceptance castype-acceptance casbrk-acceptance nodiskverbs-acceptance casrbrk-acceptance casdirect-acceptance statesweep-acceptance`.
 
 ## Not measured
 

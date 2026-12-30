@@ -89,7 +89,7 @@ It takes as much memory as on the original machine.
 `ex_wait` in [basic/input.asm](../../basic/input.asm). It shares its argument checks with `ex_out` ([basic/vdpio.asm](../../basic/vdpio.asm)) and asks
 [`CKCNTC`](../bios/CKCNTC.md) for CTRL+STOP each time round.
 
-The tests are `make intarg-acceptance iscntc-acceptance kwsweep kwram`.
+The tests are `make intarg-acceptance iscntc-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

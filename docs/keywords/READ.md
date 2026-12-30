@@ -92,7 +92,7 @@ The longer lists of cases on this page were measured on MSX1 only.
   is pointed at the text of the `DATA` line itself.
 - `data_item` in [basic/data.asm](../../basic/data.asm) finds the next item. The position is `DATPTR` (`$F6C8`); `DATLIN` (`$F6A3`) is the number of its line.
 
-The tests are `make readvar-acceptance arylv-acceptance readref-acceptance readerl-acceptance kwsweep kwram`.
+The tests are `make readvar-acceptance arylv-acceptance readref-acceptance readerl-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

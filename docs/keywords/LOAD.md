@@ -107,7 +107,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_load.out)
 - A disk file saved without `,A` is read by the disk ROM (hook H.BINL, `ms_binl` in [disk/kernel-hooks.asm](../../disk/kernel-hooks.asm)).
 - The search on the tape: `cas_find` in [basic/tape.asm](../../basic/tape.asm).
 
-The tests are `make kwsweep loadtail-acceptance loaddi-acceptance unit-test diskascii-acceptance dskmsg-acceptance castail-acceptance cas-ascii-acceptance castype-acceptance casbin-acceptance casbrk-acceptance nodiskverbs-acceptance casrbrk-acceptance casdirect-acceptance kwram`.
+The tests are `make kwsweep loadtail-acceptance loaddi-acceptance unit-test diskascii-acceptance dskmsg-acceptance castail-acceptance cas-ascii-acceptance castype-acceptance casbin-acceptance casbrk-acceptance nodiskverbs-acceptance casrbrk-acceptance casdirect-acceptance statesweep-acceptance`.
 
 ## Not measured
 

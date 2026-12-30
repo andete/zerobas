@@ -64,10 +64,10 @@ selftest-check
 deffn-selftest
 probe-sides-selftest""".split()
 
-# The keyword sweeps are the local run's (tools/local_run.py runs kwsweep as one of its suites and kwtime / kwram
-# when their pins are a day old). tiers-md-check reads their pins, so a run keeps them across the build wipe
+# The keyword sweeps are the local run's (tools/local_run.py runs kwsweep as one of its suites and kwtime
+# when its pin is a day old). tiers-md-check reads their pins, so a run keeps them across the build wipe
 # below; with none on record the check is left out instead of refusing.
-SWEEP_PINS = ("build/kwsweep-verdicts.json", "build/kwtime.json", "build/kwram.json")
+SWEEP_PINS = ("build/kwsweep-verdicts.json", "build/kwtime.json")
 
 # The ROM images the summary prints a hash of. build/disk.rom is in the list: the machines in
 # `~/.openMSX/share/machines/*.xml` name all three.

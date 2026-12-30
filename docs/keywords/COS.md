@@ -77,7 +77,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 - `fn_cos` in [basic/math-trig.asm](../../basic/math-trig.asm), the sine of a quarter turn
   less the angle, by the polynomial that `SIN` and `TAN` use too.
 
-The tests are `make math-acceptance kwsweep kwram`.
+The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

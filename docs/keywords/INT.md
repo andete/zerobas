@@ -105,7 +105,7 @@ negative number lost a fraction. [`FIX`](FIX.md) is the same code without that
 last step. The design notes are in
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) §9.
 
-The tests are `make math-acceptance kwsweep kwram`.
+The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

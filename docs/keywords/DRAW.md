@@ -141,7 +141,7 @@ drawing statements). The code is the one of `SCREEN 2`, with the lines by the VD
 `gr_c_line`'s, which `CIRCLE` draws its spokes with, in [basic/circle.asm](../../basic/circle.asm). The scale, angle and the flags of `B` and `N` are the published cells `DRWSCL`, `DRWANG`
 and `DRWFLG`.
 
-The tests are `make mclread-acceptance graphics-acceptance lineerr-acceptance kwsweep kwram`.
+The tests are `make mclread-acceptance graphics-acceptance lineerr-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

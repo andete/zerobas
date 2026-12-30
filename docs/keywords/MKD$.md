@@ -89,7 +89,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `fn_mkd` in [basic/expr.asm](../../basic/expr.asm) offers the argument to the disk ROM through the hook H.MKD; without a disk ROM that is error 5. The work is in
 [disk/kernel-rdblk.asm](../../disk/kernel-rdblk.asm), shared with `MKS$`.
 
-The tests are `make kwsweep nodisk-acceptance kwram`.
+The tests are `make kwsweep nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

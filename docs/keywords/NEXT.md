@@ -92,7 +92,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `fp_cmp` in [basic/float-arith.asm](../../basic/float-arith.asm)). Names go through the
 shared `tgt_parse` in [basic/vars.asm](../../basic/vars.asm).
 
-The tests are `make forvar-acceptance nxlist-acceptance nxary-acceptance tgtspc-acceptance kwsweep kwram`.
+The tests are `make forvar-acceptance nxlist-acceptance nxary-acceptance tgtspc-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

@@ -68,7 +68,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `TRACEFLAG` byte that the program loop in
 [basic/program.asm](../../basic/program.asm) checks before each line.
 
-The tests are `make missing-acceptance kwsweep kwram`.
+The tests are `make missing-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

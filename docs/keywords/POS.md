@@ -81,7 +81,7 @@ It takes as much memory as on the original machine.
 print column, the published `TTYPOS` cell (`&HF661`), which the screen output
 keeps up to date and `LOCATE` and `WIDTH` set. The argument may be of any type and value: only an error inside it counts.
 
-The tests are `make posdummy-acceptance postty-acceptance cursor-acceptance kwsweep kwram`.
+The tests are `make posdummy-acceptance postty-acceptance cursor-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

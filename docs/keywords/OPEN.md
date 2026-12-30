@@ -182,7 +182,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_open.out)
 - A disk file is the disk ROM's: the open, the "is this file already open" check (`hkk_open_check` ([disk/kernel-chanout.asm](../../disk/kernel-chanout.asm))), reading and writing ([disk/kernel.asm](../../disk/kernel.asm),
   [disk/fat.asm](../../disk/fat.asm)).
 
-The tests are `make nodev-acceptance kwsweep opengrp-acceptance closefail-acceptance dout-acceptance badfnum-acceptance nohash-acceptance fcbhdr-acceptance clearclose-acceptance castail-acceptance casprdir-acceptance nodiskopen-acceptance caswbrk-acceptance kwram`.
+The tests are `make nodev-acceptance kwsweep opengrp-acceptance closefail-acceptance dout-acceptance badfnum-acceptance nohash-acceptance fcbhdr-acceptance clearclose-acceptance castail-acceptance casprdir-acceptance nodiskopen-acceptance caswbrk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

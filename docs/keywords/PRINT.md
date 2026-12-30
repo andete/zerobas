@@ -163,7 +163,7 @@ None known.
   [basic/printusing.asm](../../basic/printusing.asm) reads the format and makes
   the format byte, the columns and the places that `num_fmt` takes.
 
-The tests are `make pustardol-acceptance putiny-acceptance puneglead-acceptance cursor-acceptance prnumwrap-acceptance pusing-acceptance pulong-acceptance kwsweep prstrfn-acceptance prstr2x-acceptance kwram`.
+The tests are `make pustardol-acceptance putiny-acceptance puneglead-acceptance cursor-acceptance prnumwrap-acceptance pusing-acceptance pulong-acceptance kwsweep prstrfn-acceptance prstr2x-acceptance statesweep-acceptance`.
 
 ## Not measured
 

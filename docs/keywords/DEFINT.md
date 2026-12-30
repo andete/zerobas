@@ -101,7 +101,7 @@ the 26-entry type table as it is read. Each
 variable reference consults that table (`deftbl_lookup` in
 [basic/vars.asm](../../basic/vars.asm)).
 
-The tests are `make float-acceptance kwsweep kwram`.
+The tests are `make float-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

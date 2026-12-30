@@ -75,7 +75,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 [basic/fat.asm](../../basic/fat.asm), clears the error-handler flag,
 and stops the run loop.
 
-The tests are `make kwsweep missing-acceptance abort-acceptance error-trap-acceptance gicini-acceptance kwram`.
+The tests are `make kwsweep missing-acceptance abort-acceptance error-trap-acceptance gicini-acceptance statesweep-acceptance`.
 
 ## How it was measured
 

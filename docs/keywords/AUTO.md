@@ -100,7 +100,7 @@ None known.
 - While `AUTFLG` is set the prompt shows a number before it reads
   a line: `auto_num` in [basic/program.asm](../../basic/program.asm).
 
-The tests are `make editverb-acceptance kwsweep kwram`.
+The tests are `make editverb-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

@@ -115,7 +115,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 string for as long as it reads, and `val_read` in [basic/number.asm](../../basic/number.asm)
 turns the text into a number: the reader that serves typed numbers, `INPUT` and `READ` too.
 
-The tests are `make kwsweep string-acceptance kwram`.
+The tests are `make kwsweep string-acceptance statesweep-acceptance`.
 
 ## Not measured
 

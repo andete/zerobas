@@ -96,7 +96,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 - The design notes are in
   [mathpack.md](../mathpack.md) §3.
 
-The tests are `make math-acceptance kwsweep kwram`.
+The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

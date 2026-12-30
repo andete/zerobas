@@ -74,7 +74,7 @@ as for every function of one argument.
 The address check is `fac_to_int_addr` in [basic/float-arith.asm](../../basic/float-arith.asm),
 shared with [`PEEK`](PEEK.md).
 
-The tests are `make intarg-acceptance kwsweep kwram`.
+The tests are `make intarg-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

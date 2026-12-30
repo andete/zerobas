@@ -104,7 +104,7 @@ number. Both numbers are checked by the shared `get_byte_arg` in
 `shx_fill` in [basic/str-engine.asm](../../basic/str-engine.asm), into room made
 by `str_temp_alloc` in [basic/strmake.asm](../../basic/strmake.asm).
 
-The tests are `make str-domain-acceptance string-acceptance kwsweep kwram missing-acceptance argspace-acceptance`.
+The tests are `make str-domain-acceptance string-acceptance kwsweep statesweep-acceptance missing-acceptance argspace-acceptance`.
 
 ## Not measured
 

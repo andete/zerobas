@@ -94,7 +94,7 @@ shares its opening (`str_args`) with `LEFT$` and its end (`str_cut`) with
 `LEFT$` and `MID$`; the count is checked by `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm).
 
-The tests are `make str-domain-acceptance string-acceptance kwsweep kwram argspace-acceptance`.
+The tests are `make str-domain-acceptance string-acceptance kwsweep statesweep-acceptance argspace-acceptance`.
 
 ## Not measured
 

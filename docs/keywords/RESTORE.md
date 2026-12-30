@@ -70,7 +70,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 and the line form share one ending (`restore_done`); a line that is not found
 goes to `GOTO`'s `Undefined line number` error.
 
-The tests are `make kwsweep kwram`.
+The tests are `make kwsweep statesweep-acceptance`.
 
 ## Not measured
 

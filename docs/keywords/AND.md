@@ -112,7 +112,7 @@ conversion is `fac_to_int_strict` in
 [basic/float-arith.asm](../../basic/float-arith.asm), shared with `\` and
 [`MOD`](MOD.md).
 
-The tests are `make logicops-acceptance float-acceptance kwsweep kwram`.
+The tests are `make logicops-acceptance float-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

@@ -83,7 +83,7 @@ to `do_break`, which Ctrl-STOP uses too: it records the `CONT` point
 `Break` with `print_in_line`. `STOP ON`/`OFF`/`STOP` are handled in the
 same routine.
 
-The tests are `make kwsweep missing-acceptance abort-acceptance direct-ctrl-acceptance gicini-acceptance kwram`.
+The tests are `make kwsweep missing-acceptance abort-acceptance direct-ctrl-acceptance gicini-acceptance statesweep-acceptance`.
 
 ## How it was measured
 

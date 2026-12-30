@@ -77,7 +77,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `raise_error` in [basic/interp.asm](../../basic/interp.asm) stored; `ex_resume`
 in the same file clears it.
 
-The tests are `make error-trap-acceptance onerr0-acceptance kwsweep kwram`.
+The tests are `make error-trap-acceptance onerr0-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

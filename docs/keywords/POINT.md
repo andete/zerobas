@@ -94,7 +94,7 @@ drawing statements). The dot is read by the BIOS (`SCALXY`, `MAPXYC` and `READC`
 `ev_f_point` in [basic/graphics.asm](../../basic/graphics.asm) parses the point and answers −1 off screen; the BIOS's `MAPXYC` and
 `READC` find the pixel and its colour.
 
-The tests are `make graphics-acceptance lineerr-acceptance kwsweep kwram`.
+The tests are `make graphics-acceptance lineerr-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

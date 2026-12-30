@@ -91,7 +91,7 @@ without a disk ROM.
 
 In the disk ROM it is `hk_name` ([disk/kernel-filecmd.asm](../../disk/kernel-filecmd.asm)). It works under MS-BASIC too.
 
-The tests are `make diskbasic-acceptance kwsweep namegate-acceptance nameord-acceptance nodiskerr-acceptance nodisk-acceptance kwram`.
+The tests are `make diskbasic-acceptance kwsweep namegate-acceptance nameord-acceptance nodiskerr-acceptance nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

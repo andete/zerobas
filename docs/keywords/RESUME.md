@@ -114,7 +114,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `ex_resume` in [basic/interp.asm](../../basic/interp.asm). `RESUME NEXT` finds the end of the failing statement with `skip_stmt_tail`, as `GOSUB` does. `ON ERROR
 GOTO` is `ex_on_error` in [basic/onerror.asm](../../basic/onerror.asm).
 
-The tests are `make error-trap-acceptance onerr0-acceptance resnext-acceptance resnextend-acceptance kwsweep kwram`.
+The tests are `make error-trap-acceptance onerr0-acceptance resnext-acceptance resnextend-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

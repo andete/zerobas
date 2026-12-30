@@ -106,7 +106,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 without it: `ptr_get` ([basic/vars.asm](../../basic/vars.asm)) finds or makes the variable or the array element, `let_val`
 works out the value and stores it. `FOR` stores its start through `let_val` too.
 
-The tests are `make kwsweep float-acceptance missing-acceptance kwram`.
+The tests are `make kwsweep float-acceptance missing-acceptance statesweep-acceptance`.
 
 ## Not measured
 

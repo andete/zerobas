@@ -95,7 +95,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 also uses. The design notes are in
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) §9.
 
-The tests are `make math-acceptance kwsweep kwram`.
+The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

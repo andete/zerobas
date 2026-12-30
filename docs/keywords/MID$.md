@@ -134,7 +134,7 @@ The longer lists of cases on this page were measured on MSX1 only.
   numbers; `mid_own` copies a `READ` string out first, and then
   the bytes are written.
 
-The tests are `make str-domain-acceptance string-acceptance readref-acceptance kwsweep kwram missing-acceptance argspace-acceptance`.
+The tests are `make str-domain-acceptance string-acceptance readref-acceptance kwsweep statesweep-acceptance missing-acceptance argspace-acceptance`.
 
 ## Not measured
 

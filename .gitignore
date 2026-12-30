@@ -42,7 +42,7 @@ evidence/*.log
 # not reach; tools/run_gates.py deletes that directory at the start of every
 # run.
 evidence/gate_logs/
-# The daily sweeps' last pins (kwtime / kwram).
+# The daily sweep's last pin (kwtime).
 evidence/gate_pins/
 # Gate drivers are per-session and a commit message already lives in git history.
 evidence/*.sh

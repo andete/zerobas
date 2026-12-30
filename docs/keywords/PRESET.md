@@ -91,7 +91,7 @@ drawing statements). The statement runs in the sub-ROM there ([basic_sub.asm](..
 `ex_preset` in [basic/graphics.asm](../../basic/graphics.asm), which differs
 from `ex_pset` only in where the default colour comes from; the rest is on the [`PSET`](PSET.md#in-zerobas) page.
 
-The tests are `make graphics-acceptance lineerr-acceptance kwsweep kwram`.
+The tests are `make graphics-acceptance lineerr-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

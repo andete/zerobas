@@ -87,7 +87,7 @@ the shared byte-argument routine `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm). Design notes:
 [spec-basic-audio-play.md](../spec-basic-audio-play.md) §2.1.
 
-The tests are `make sound-acceptance gicini-acceptance kwsweep kwram`.
+The tests are `make sound-acceptance gicini-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

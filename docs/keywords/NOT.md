@@ -87,7 +87,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 
 `NOT` is a level of its own in the evaluator, in [basic/expr.asm](../../basic/expr.asm), between the logical operators and the comparisons.
 
-The tests are `make logicops-acceptance float-acceptance kwsweep kwram`.
+The tests are `make logicops-acceptance float-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

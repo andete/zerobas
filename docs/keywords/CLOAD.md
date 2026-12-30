@@ -93,7 +93,7 @@ A turbo R has no cassette port: `CLOAD` is a `Syntax error` there, on the FS-A1G
   looked for.
 - The tape signal itself is the BIOS's ([cbios/src/tape.asm](../../cbios/src/tape.asm)).
 
-The tests are `make unit-test tapeload-acceptance kwsweep castail-acceptance castype-acceptance casbin-acceptance casbrk-acceptance casrbrk-acceptance kwram cloadverr-acceptance`.
+The tests are `make unit-test tapeload-acceptance kwsweep castail-acceptance castype-acceptance casbin-acceptance casbrk-acceptance casrbrk-acceptance statesweep-acceptance cloadverr-acceptance`.
 
 ## Not measured
 

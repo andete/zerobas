@@ -72,7 +72,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 
 The same code as `DEFINT`: `ex_deftype` in [basic/usr.asm](../../basic/usr.asm).
 
-The tests are `make float-acceptance kwsweep kwram`.
+The tests are `make float-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

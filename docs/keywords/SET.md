@@ -101,7 +101,7 @@ The rest of this page is about the MSX1.
   is the hook H.SETS itself; from the MSX2 on `ex_set`
   ([basic/graphics.asm](../../basic/graphics.asm)) calls the hook, then the sub-ROM.
 
-The tests are `make cartentry-acceptance kwsweep kwram`.
+The tests are `make cartentry-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

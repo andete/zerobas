@@ -89,7 +89,7 @@ While a long disk write runs, the CF-3300 loses some of the keys you type; zerob
 - What is left of a disk file's output, its Ctrl-Z and the directory entry are the disk ROM's (hook H.NTFL, [disk/kernel-chanout.asm](../../disk/kernel-chanout.asm)).
 - `SAVE` and `LOAD` use file 0. When an error stops them the prompt closes it: `file_close0` in [basic/filestmt.asm](../../basic/filestmt.asm).
 
-The tests are `make kwsweep badfnum-acceptance diskfull-acceptance clearclose-acceptance dout-acceptance putdir-acceptance kwram`.
+The tests are `make kwsweep badfnum-acceptance diskfull-acceptance clearclose-acceptance dout-acceptance putdir-acceptance statesweep-acceptance`.
 
 ## Not measured
 

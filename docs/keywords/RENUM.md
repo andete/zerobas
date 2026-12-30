@@ -99,7 +99,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 - `prg_refs` in [basic/linerefs.asm](../../basic/linerefs.asm) changes the numbers, and also serves `SAVE` and every edit.
 - The design notes are in [spec-basic-editverb.md](../spec-basic-editverb.md).
 
-The tests are `make editverb-acceptance kwsweep kwram`.
+The tests are `make editverb-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

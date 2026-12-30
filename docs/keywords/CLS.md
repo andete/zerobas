@@ -70,7 +70,7 @@ colour of the last `COLOR`, and in `SCREEN 4` the sprites go too ([measured](../
 `ex_cls` in [basic/screen.asm](../../basic/screen.asm) calls the BIOS screen
 clear, which also draws the function-key line again when it is on.
 
-The tests are `make kwsweep keystmt2-acceptance kwram`.
+The tests are `make kwsweep keystmt2-acceptance statesweep-acceptance`.
 
 ## Not measured
 

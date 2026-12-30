@@ -95,7 +95,7 @@ same file); the start position is checked by the shared `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm), the same check `MID$` uses. The
 search itself is `instr_search` ([basic/expr.asm](../../basic/expr.asm)), in the same file.
 
-The tests are `make catcopy-acceptance string-acceptance str-domain-acceptance kwsweep kwram instr128-acceptance`.
+The tests are `make catcopy-acceptance string-acceptance str-domain-acceptance kwsweep statesweep-acceptance instr128-acceptance`.
 
 ## Not measured
 

@@ -77,7 +77,7 @@ It takes as much memory as on the original machine.
 `ev_f_csrlin` in [basic/expr.asm](../../basic/expr.asm). It reads the BIOS
 cursor row and subtracts 1, because the BIOS counts from 1.
 
-The tests are `make cursor-acceptance kwsweep kwram`.
+The tests are `make cursor-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

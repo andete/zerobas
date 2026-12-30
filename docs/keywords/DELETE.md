@@ -96,7 +96,7 @@ The longer lists of cases on this page were measured on MSX1 only.
   typing a line (`prg_changed`): the links from there on, files closed, variables, `DEFINT` and its like, and `CONT` gone.
 - The design notes are in [spec-basic-delete.md](../spec-basic-delete.md).
 
-The tests are `make lnblank-say-acceptance kwsweep kwram`.
+The tests are `make lnblank-say-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

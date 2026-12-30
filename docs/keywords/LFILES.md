@@ -87,7 +87,7 @@ without a disk ROM.
 
 In the disk ROM `hk_files` ([disk/kernel-filecmd.asm](../../disk/kernel-filecmd.asm)) serves both `FILES` and `LFILES`; BASIC calls the hook with A = 1 for `LFILES`.
 
-The tests are `make lptverb-acceptance kwsweep nodisk-acceptance kwram`.
+The tests are `make lptverb-acceptance kwsweep nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

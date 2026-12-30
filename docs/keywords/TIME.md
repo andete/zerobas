@@ -89,7 +89,7 @@ tail with `ERL`; the assignment is `ex_time_assign` in
 [basic/time.asm](../../basic/time.asm), dispatched from
 [basic/interp.asm](../../basic/interp.asm) when a statement starts with `TIME`.
 
-The tests are `make time-acceptance kwsweep kwram gcdi-acceptance`.
+The tests are `make time-acceptance kwsweep statesweep-acceptance gcdi-acceptance`.
 
 ## Not measured
 

@@ -81,7 +81,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 
 `fn_asc` in [basic/str-engine.asm](../../basic/str-engine.asm). `LEN`, `ASC` and `VAL` take their argument through `fn_str`, which refuses a number.
 
-The tests are `make kwsweep string-acceptance str-domain-acceptance parennest-acceptance kwram`.
+The tests are `make kwsweep string-acceptance str-domain-acceptance parennest-acceptance statesweep-acceptance`.
 
 ## Not measured
 

@@ -155,7 +155,7 @@ What changed:
   stored exactly as in mode 1. A zerobas machine is **neither served nor
   stored** — it is booted and measured every time and counted as
   `zerobas reading(s) MEASURED`. Applied at both entry points (`run_cases` and
-  `cached_run`), and in `basic_probe_kwram.py`, which keeps its own cache path.
+  `cached_run`).
 - **"Zerobas" is decided by bytes first** (`probe_refcache.is_subject`): the
   machine XML names a ROM built in this repo, or a repo-built ROM is inserted
   (a cart). The `zerobas_` name prefix is a second check. When the two

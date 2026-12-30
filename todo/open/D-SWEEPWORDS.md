@@ -1,0 +1,3 @@
+- [ ] **D-SWEEPWORDS — CSAVE, CLOAD, RESUME, RETURN, DSKO$, FPOS, IPL and CMD have no statement in the RAM comparison**
+      🎚️ OTHER — a test, no known fault.
+      🤖 **AUTONOMOUS** — [statesweep.py](../../evidence/statesweep.py) compares the documented work area with the originals after each of its statements. These words are in none of them, so the RAM column of docs/tier-status.md is empty for them. Add statements to evidence/statesweep_cases.py and record the originals again. `CSAVE` and `CLOAD` need a tape in the machine, `RESUME` and `RETURN` a program line of their own. `CALL`, `MAX`, `OFF`, `ATTR$` and the words that are only part of a statement can stay empty.

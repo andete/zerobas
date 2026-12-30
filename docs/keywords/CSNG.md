@@ -82,7 +82,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 
 `fac_to_sng` in [basic/float-arith.asm](../../basic/float-arith.asm). A store into a single variable rounds the same way.
 
-The tests are `make math-acceptance kwsweep kwram`.
+The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

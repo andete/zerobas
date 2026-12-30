@@ -78,7 +78,7 @@ A turbo R has no cassette port: `MOTOR` is a `Syntax error` there, on the FS-A1G
 
 `ex_motor` in [basic/program.asm](../../basic/program.asm) calls the BIOS entry `STMOTR`.
 
-The tests are `make missing-acceptance kwsweep kwram`.
+The tests are `make missing-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

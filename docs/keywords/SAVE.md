@@ -101,7 +101,7 @@ While a long disk write runs, the CF-3300 loses some of the keys you type; zerob
 - The tape's header, its blocks and its end: `cas_head` in [basic/tapehead.asm](../../basic/tapehead.asm),
   `cas_wbyte` and `cas_ascii_finish` in [basic/tapewbyte.asm](../../basic/tapewbyte.asm).
 
-The tests are `make savedev-acceptance kwsweep savetail-acceptance diskascii-acceptance asavedev-acceptance savedate-acceptance diskfull-acceptance wprotect-acceptance asavechan-acceptance cassave-acceptance listflt-acceptance caswbrk-acceptance nodiskverbs-acceptance kwram`.
+The tests are `make savedev-acceptance kwsweep savetail-acceptance diskascii-acceptance asavedev-acceptance savedate-acceptance diskfull-acceptance wprotect-acceptance asavechan-acceptance cassave-acceptance listflt-acceptance caswbrk-acceptance nodiskverbs-acceptance statesweep-acceptance`.
 
 ## Not measured
 

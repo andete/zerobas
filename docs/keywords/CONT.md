@@ -94,7 +94,7 @@ stops records its resume point through `cont_record` ([basic/fat.asm](../../basi
 `do_break` (`STOP`, Ctrl-STOP), `ex_end` and the error and end-of-program
 exits in [basic/interp.asm](../../basic/interp.asm).
 
-The tests are `make abort-acceptance sessions-acceptance kwsweep missing-acceptance kwram`.
+The tests are `make abort-acceptance sessions-acceptance kwsweep missing-acceptance statesweep-acceptance`.
 
 ## How it was measured
 

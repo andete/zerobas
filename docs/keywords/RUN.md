@@ -76,7 +76,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `ex_run` in [basic/cload.asm](../../basic/cload.asm) tells the forms apart. `RUN "name"` is `LOAD "name",R`, but closes the open files: `ex_run_file` in [basic/filestmt.asm](../../basic/filestmt.asm). `run_prog` in
 [basic/program.asm](../../basic/program.asm) closes the files, clears the variables and starts the program.
 
-The tests are `make kwsweep runline-acceptance runtail-acceptance loadtail-acceptance kwram`.
+The tests are `make kwsweep runline-acceptance runtail-acceptance loadtail-acceptance statesweep-acceptance`.
 
 ## How it was measured
 

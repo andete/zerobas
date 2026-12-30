@@ -144,7 +144,7 @@ All in [basic/graphics.asm](../../basic/graphics.asm). Everything in video memor
 - `ON SPRITE GOSUB` is read by `ex_on` in [basic/program.asm](../../basic/program.asm); the once-per-frame collision check is
   the BIOS interrupt's ([interrupts-and-traps.md](../concepts/interrupts-and-traps.md)).
 
-The tests are `make spritereg-acceptance prstrfn-acceptance graphics-acceptance sprite-trap-acceptance kwsweep kwram argspace-acceptance`.
+The tests are `make spritereg-acceptance prstrfn-acceptance graphics-acceptance sprite-trap-acceptance kwsweep statesweep-acceptance argspace-acceptance`.
 
 ## Not measured
 

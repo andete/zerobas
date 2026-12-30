@@ -82,7 +82,7 @@ program loop in [basic/program.asm](../../basic/program.asm), on
 the path that enters a line from the top. The on/off flag is `TRACEFLAG`,
 cleared by `NEW`.
 
-The tests are `make missing-acceptance kwsweep kwram`.
+The tests are `make missing-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

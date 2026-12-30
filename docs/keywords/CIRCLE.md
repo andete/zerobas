@@ -127,7 +127,7 @@ dot. It works in the published cells, `ASPECT` (`$F931`) to `CSCLXY` (`$F941`):
 After each statement these cells hold what the VG-8020 and the NMS 8250 have there
 ([`circcount_probe.out`](../../evidence/circcount_probe.out), 126 circles; [`circcells_probe.out`](../../evidence/circcells_probe.out)).
 
-The tests are `make screensweep-acceptance circcount-acceptance circgrp1-acceptance graphics-acceptance lineerr-acceptance kwsweep kwram missing-acceptance`.
+The tests are `make screensweep-acceptance circcount-acceptance circgrp1-acceptance graphics-acceptance lineerr-acceptance kwsweep statesweep-acceptance missing-acceptance`.
 
 ## Not measured
 

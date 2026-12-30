@@ -87,7 +87,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 
 `ex_if` in [basic/interp.asm](../../basic/interp.asm). When the condition is false, `if_false` there looks for the matching `ELSE`, skipping those of inner `IF`s.
 
-The tests are `make ifsem-acceptance kwsweep kwram`.
+The tests are `make ifsem-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

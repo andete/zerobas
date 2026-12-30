@@ -23,7 +23,7 @@ What it does, in order:
      2 and 3 share one pool of --jobs (default 4) make runs, each with a log of its own;
   4. the knives (kwknife --all, --allfn), the tape corpus ($TAPECORPUS_DIR) and the tier sheet, when the built
      ROMs differ from the last knifed ones (the key and stamp tools/gate_wt.py keeps);
-  5. the slow sweeps kwtime / kwram, when their pins are older than a day;
+  5. the slow sweep kwtime, when its pin is older than a day;
   6. scratch/local/<date>/summary.txt, printed. Exit 0 when all is green and nothing DIFFERS.
 
 A linked git worktree gets an openMSX home of its own under scratch/local/<date>/ (seeded as tools/gate_wt.py
@@ -58,8 +58,8 @@ CI_YML = os.path.join(ROOT, ".github", "workflows", "ci.yml")
 LOCAL_LIST = os.path.join(ROOT, "tests", "local-suites.txt")
 CI_JOBS = ("recorded-a", "recorded-b")
 SLOW_DAYS = 1.0
-SLOW_SWEEPS = ("kwtime", "kwram")          # make targets, run when their pins are older than SLOW_DAYS
-SLOW_PIN_KEEP = "scratch/gate_pins"       # the kept copy of the kwtime / kwram pins; tools/tier_table.py reads it too
+SLOW_SWEEPS = ("kwtime",)          # make targets, run when their pins are older than SLOW_DAYS
+SLOW_PIN_KEEP = "scratch/gate_pins"       # the kept copy of the kwtime pin; tools/tier_table.py reads it too
 MANUAL_LIST = os.path.join(ROOT, "tests", "manual-suites.txt")
 RUN_GATES = os.path.join(ROOT, "tools", "run_gates.py")
 SUITE_TIMEOUT = 3600
@@ -285,7 +285,7 @@ def git_dirty() -> dict[str, str]:
 
 
 def read_pin_age(name: str, now: float | None = None):
-    """days since the slow pin `name` (kwtime / kwram) was last kept, None when there is none"""
+    """days since the slow pin `name` (kwtime) was last kept, None when there is none"""
     try:
         return ((now or time.time()) - os.path.getmtime(
             os.path.join(ROOT, SLOW_PIN_KEEP, name + ".json"))) / 86400

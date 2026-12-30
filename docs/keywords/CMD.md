@@ -56,7 +56,7 @@ None known.
 - Its row in the statement table ([basic/field.asm](../../basic/field.asm)) is the
   hook H.CMD itself; the run loop puts `Illegal function call` under it.
 
-The tests are `make cartentry-acceptance kwsweep kwram`.
+The tests are `make cartentry-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

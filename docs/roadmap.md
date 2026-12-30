@@ -127,8 +127,8 @@ costs a question.
   each cause it found is a separate item.
 - *(Joost 2026-12-13)* **The test apparatus is three runs.** The pre-commit hook; GitHub CI on every push (build,
   unit tests, citations, the static tier, the recorded suites replayed); and `make local` on the author's Mac
-  (`tests/local-suites.txt` after a push that changes a ROM or a probe; also the knives, the tape corpus, the tier sheet, `kwtime` and
-  `kwram` before a hand-over; no fixed time since 2026-12-28). The scoped and full tiers, the planner and the gate worktree are retired. [`spec-gateskip.md`](spec-gateskip.md).
+  (`tests/local-suites.txt` after a push that changes a ROM or a probe; also the knives, the tape corpus, the tier sheet and `kwtime`
+  before a hand-over; no fixed time since 2026-12-28). The scoped and full tiers, the planner and the gate worktree are retired. [`spec-gateskip.md`](spec-gateskip.md).
 - *(Joost 2026-12-28)* **What GitHub runs isn't run here**, not before a push either: that a mistake sometimes reaches GitHub *"is the
   whole purpose of a CI"*. `tools/ship.py` commits and pushes; the local run has only what GitHub can't run.
 - *(Joost 2026-10-09)* **Only Joost reverses a ruling.** When work points at reversing one, put it to him and change
@@ -199,7 +199,7 @@ avoid editing external sample disks, isn't that a more general underlying princi
 These were open items that could never be "done". The ruling lives here; where work was left, the item stays open
 for that work only, and the full history is in the item file named.
 
-### What "proven" means per keyword ([D-KWPROVEN](../todo/open/D-KWPROVEN.md))
+### What "proven" means per keyword ([D-KWPROVEN](../todo/done/D-KWPROVEN.md))
 
 - **Tier 0 until proven** (2026-09-13: *"let's call no tier established tier 0"*). An open item at tier n says
   nothing about tier n-1. Tier 1 is CONNECTED (knife-proven) + its distinct FORMS + no open item at that tier.
@@ -207,8 +207,8 @@ for that work only, and the full history is in the item file named.
   implies T3 (2026-09-29, *"go with (a)"*); T3 is not applicable to REM, END, STOP, CLS and LLIST, rendered `T3∅`,
   and a keyword joins that list only by ruling (*"go with (A)"*).
 - **The rungs** (2026-09-24 / 09-30): T2 is *"use 10x, it will be slow, but it finishes"* -- within 10x of the
-  VG-8020's time for the same program. T4 is *"The whole RAM map"*: STRICT, the same set of documented work-area
-  cells written, each ending on the same value; economy is SHOWN, undocumented cells are REPORTED, neither ticks.
+  VG-8020's time for the same program. T4 is *"The whole RAM map"*: the documented work area ends the same as on
+  the originals. Since 2026-12-30 (his yes) a word has it when `make statesweep-acceptance` runs a statement with it.
   T5 is *"Track the ratio, set no bar yet"*. Disk-only verbs are timed against the CF-3300. A reference measurement
   is cached (*"reference is not going to change behavior all of a sudden"*) unless the test changes.
 - **Composites tier on their own** (2026-09-14): ON + a second keyword, PRINT # and PRINT USING are separate
@@ -216,7 +216,7 @@ for that work only, and the full history is in the item file named.
   the operators stay in.
 - **Input devices** (2026-12-05: *"just keep in mind the test device is not plugged in most of the time"*): STICK,
   STRIG and PDL breadth comes from `input-devices-acceptance`; kwsweep's zero rows there are expected.
-- Tools: `tools/tier_table.py`, `make kwtime`, `make kwram`, `make tiers ARGS=--keywords`.
+- Tools: `tools/tier_table.py`, `make kwtime`, `make tiers ARGS=--keywords`.
 
 ### RAM usage is tier 4 ([D-TIER5RAM](../todo/done/D-TIER5RAM.md))
 

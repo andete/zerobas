@@ -134,7 +134,7 @@ It has no memory of its own. What it keeps is in the published cells `LOHMSK` (`
 reference's meaning: the way it goes (`PDIREC`), the stretch's length (`MOVCNT`), what is left to look at (`SKPCNT`), the
 part to the left (`LOHADR`, `LOHMSK`, `LOHCNT`, `LOHDIR`), and whether something was painted (`LFPROG`, `RTPROG`).
 
-The tests are `make screensweep-acceptance graphics-acceptance paintorder-acceptance paintbios-acceptance lineerr-acceptance kwsweep kwram`.
+The tests are `make screensweep-acceptance graphics-acceptance paintorder-acceptance paintbios-acceptance lineerr-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

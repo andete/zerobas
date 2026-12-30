@@ -90,7 +90,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `ex_goto` in [basic/interp.asm](../../basic/interp.asm). The line number is read by `req_lineno`, which `GOSUB`, `RESUME` and `ON ERROR GOTO` use too. `ON … GOTO` is
 `ex_on` in [basic/program.asm](../../basic/program.asm).
 
-The tests are `make kwsweep lnblank-acceptance kwram`.
+The tests are `make kwsweep lnblank-acceptance statesweep-acceptance`.
 
 ## Not measured
 

@@ -80,7 +80,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 entry into `fn_radix`, shared with `HEX$` and `BIN$`; it reads and checks
 the argument and builds the digits, three bits at a time.
 
-The tests are `make string-acceptance str-domain-acceptance binfre-acceptance kwsweep kwram`.
+The tests are `make string-acceptance str-domain-acceptance binfre-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

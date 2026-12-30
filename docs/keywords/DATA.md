@@ -85,7 +85,7 @@ The longer lists of cases on this page were measured on MSX1 only.
   of the last item, or the zero in front of a line after `RUN` and `RESTORE`.
   `DATLIN` (`$F6A3`) is the number of the item's line.
 
-The tests are `make kwsweep readvar-acceptance readref-acceptance readerl-acceptance kwram`.
+The tests are `make kwsweep readvar-acceptance readref-acceptance readerl-acceptance statesweep-acceptance`.
 
 ## Not measured
 

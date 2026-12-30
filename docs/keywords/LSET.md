@@ -87,7 +87,7 @@ without a disk ROM.
 In the disk ROM `ms_lset` ([disk/kernel-console.asm](../../disk/kernel-console.asm)) reads the variable, the `=` and the value, and stores into the variable's own bytes. For
 a `FIELD` variable those lie in the file's record.
 
-The tests are `make diskbasic-acceptance lrvar-acceptance kwsweep nodisk-acceptance kwram`.
+The tests are `make diskbasic-acceptance lrvar-acceptance kwsweep nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

@@ -92,7 +92,7 @@ The rest of this page is about the MSX1.
 the BIOS; the address check is `get_vram_arg` in
 [basic/interp.asm](../../basic/interp.asm), shared with `VPOKE`.
 
-The tests are `make intarg-acceptance abort-acceptance kwsweep kwram`.
+The tests are `make intarg-acceptance abort-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

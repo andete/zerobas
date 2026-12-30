@@ -109,7 +109,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 - The range is read by `prg_range` in [basic/linerange.asm](../../basic/linerange.asm), which `DELETE` uses too. It finds the first
   line, and the listing starts there.
 
-The tests are `make lnblank-say-acceptance kwsweep listflt-acceptance kwram`.
+The tests are `make lnblank-say-acceptance kwsweep listflt-acceptance statesweep-acceptance`.
 
 ## Not measured
 

@@ -90,7 +90,7 @@ None known.
 `fn_eof` in [basic/expr.asm](../../basic/expr.asm) checks the file and its mode. For a disk file the disk ROM looks ahead (hook H.EOF, `ms_eof` in
 [disk/kernel-append.asm](../../disk/kernel-append.asm)), for the cassette `eof_dev` in [basic/expr.asm](../../basic/expr.asm).
 
-The tests are `make kwsweep eofcas-acceptance badfnum-acceptance kwram`.
+The tests are `make kwsweep eofcas-acceptance badfnum-acceptance statesweep-acceptance`.
 
 ## Not measured
 

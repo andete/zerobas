@@ -100,7 +100,7 @@ None known.
 `varptr_chan` in the same file for `#n`, using the channel check the file
 functions share.
 
-The tests are `make array-acceptance lvfix-acceptance fcbhdr-acceptance fcb0-acceptance kwsweep kwram`.
+The tests are `make array-acceptance lvfix-acceptance fcbhdr-acceptance fcb0-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

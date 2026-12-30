@@ -93,7 +93,7 @@ The operator-precedence loop in [basic/expr.asm](../../basic/expr.asm) looks
 the token up in `cl_lvtab` ([basic/island-0160.asm](../../basic/island-0160.asm)); the leaf `lg_eqv`
 (`xor`, then complement) does the work.
 
-The tests are `make logicops-acceptance kwsweep kwram`.
+The tests are `make logicops-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

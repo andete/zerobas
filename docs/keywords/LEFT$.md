@@ -102,7 +102,7 @@ the shared `get_byte_arg` in [basic/interp.asm](../../basic/interp.asm).
 which `str_piece` in [basic/strjoin.asm](../../basic/strjoin.asm) makes the result.
 The source is not copied: only the result takes string space.
 
-The tests are `make str-domain-acceptance string-acceptance kwsweep kwram argspace-acceptance`.
+The tests are `make str-domain-acceptance string-acceptance kwsweep statesweep-acceptance argspace-acceptance`.
 
 ## Not measured
 

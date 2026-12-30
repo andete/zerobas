@@ -84,7 +84,7 @@ None known.
   (`fch_check` ([basic/files.asm](../../basic/files.asm))), then the channel's size as a double. `LOC` on a sequential
   channel joins it at `ev_ff_field`.
 
-The tests are `make lof-acceptance diskbasic-acceptance dout-acceptance putdir-acceptance badfnum-acceptance kwsweep kwram`.
+The tests are `make lof-acceptance diskbasic-acceptance dout-acceptance putdir-acceptance badfnum-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

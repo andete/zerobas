@@ -97,7 +97,7 @@ without a disk ROM.
 In the disk ROM `ms_fiel` ([disk/kernel-console.asm](../../disk/kernel-console.asm)) checks the file and, for each `w AS v$`, points the variable into the file's record at
 `VARPTR(#n)+9`.
 
-The tests are `make diskbasic-acceptance fldwidth-acceptance fldary-acceptance kwsweep nodisk-acceptance kwram`.
+The tests are `make diskbasic-acceptance fldwidth-acceptance fldary-acceptance kwsweep nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

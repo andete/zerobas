@@ -85,7 +85,7 @@ None known.
 `fn_dskf` in [basic/files.asm](../../basic/files.asm) hands the argument to the disk ROM through the hook H.DSKF; `hk_dskf` in [disk/kernel.asm](../../disk/kernel.asm) checks the drive
 and counts.
 
-The tests are `make kwsweep diskbasic-acceptance nodisk-acceptance kwram`.
+The tests are `make kwsweep diskbasic-acceptance nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

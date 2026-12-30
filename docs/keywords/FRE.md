@@ -93,7 +93,7 @@ On an MSX2 and up, `FRE(0)` in the value of `VPOKE`, `VDP(n)=` and `BASE(n)=` re
 `FRE(0)` it takes the end of the variables (`STREND`) from the stack pointer. For `FRE("")` `str_gc` in
 [basic/strspace.asm](../../basic/strspace.asm) collects garbage first.
 
-The tests are `make binfre-acceptance clearpool-acceptance kwsweep kwram frestack-acceptance`.
+The tests are `make binfre-acceptance clearpool-acceptance kwsweep statesweep-acceptance frestack-acceptance`.
 
 ## Not measured
 

@@ -96,7 +96,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 - `ex_clear` in [basic/clear.asm](../../basic/clear.asm): `clr_himem` reads the memory top, `clr_chk` checks that it leaves room, and `clr_done` clears.
 - The variables are cleared by `clear_vars` in [basic/vars.asm](../../basic/vars.asm).
 
-The tests are `make clearpool-acceptance memedge-acceptance clearclose-acceptance kwsweep missing-acceptance kwram`.
+The tests are `make clearpool-acceptance memedge-acceptance clearclose-acceptance kwsweep missing-acceptance statesweep-acceptance`.
 
 ## Not measured
 

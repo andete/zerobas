@@ -88,7 +88,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 entry into `fn_radix`, the body `HEX$` and `OCT$` share; it reads and
 checks the argument and builds the digits, one bit at a time.
 
-The tests are `make binfre-acceptance kwsweep kwram`.
+The tests are `make binfre-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 

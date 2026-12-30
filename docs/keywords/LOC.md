@@ -87,7 +87,7 @@ None known.
 
 `fn_loc` in [basic/expr.asm](../../basic/expr.asm). For a disk file the disk ROM gives the number (hook H.LOC, `ms_loc` in [disk/kernel-append.asm](../../disk/kernel-append.asm)).
 
-The tests are `make loc-acceptance kwsweep dout-acceptance recbig-acceptance nodisk-acceptance kwram`.
+The tests are `make loc-acceptance kwsweep dout-acceptance recbig-acceptance nodisk-acceptance statesweep-acceptance`.
 
 ## Not measured
 

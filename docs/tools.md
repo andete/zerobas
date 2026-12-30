@@ -145,11 +145,11 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [msxrun_check.py](../probes/lib/msxrun_check.py) -- Does probes/lib/msxrun.py type what it is given, wait as long as it should, and say what went wrong? *make `msxrun-check`; imported by nothing*
 - [omsx_missing_teeth.py](../probes/lib/omsx_missing_teeth.py) -- The falsification for `omsx_repl._why_missing`. *make `omsx-diag-teeth`; imported by nothing*
 - [omsx_preflight.py](../probes/lib/omsx_preflight.py) -- Refuse to measure a machine whose ROMs are missing or stale. *imported by 137 files: probes/disk 66, probes/basic 36, tools 10, probes/lib 8 +5 more directories*
-- [omsx_repl.py](../probes/lib/omsx_repl.py) -- Typing-free REPL driver for the differential acceptance probes. *imported by 238 files: probes/basic 169, probes/disk 41, probes/basic/spec 7, probes/lib 6 +5 more directories*
+- [omsx_repl.py](../probes/lib/omsx_repl.py) -- Typing-free REPL driver for the differential acceptance probes. *imported by 237 files: probes/basic 168, probes/disk 41, probes/basic/spec 7, probes/lib 6 +5 more directories*
 - [omsx_run.py](../probes/lib/omsx_run.py) -- Drive openMSX headlessly and capture machine state to a file. *imported by 27 files: probes/basic 18, probes/lib 4, probes/tape 3, probes/programs 2*
 - [probe_awake.py](../probes/lib/probe_awake.py) -- Hold off macOS idle and system sleep for the life of this process. *imported by 2 files: probes/lib 1, tools 1*
 - [probe_cart.py](../probes/lib/probe_cart.py) -- Mint a tiny, self-authored MSX cartridge for the openMSX harness. *imported by nothing*
-- [probe_refcache.py](../probes/lib/probe_refcache.py) -- Cache of the raw capture of a `run_cases` call, so a repeat is served from disk. *make `refcache-check`; imported by 72 files: probes/disk 38, probes/basic 24, probes/lib 4, probes/programs 3 +2 more directories*
+- [probe_refcache.py](../probes/lib/probe_refcache.py) -- Cache of the raw capture of a `run_cases` call, so a repeat is served from disk. *make `refcache-check`; imported by 71 files: probes/disk 38, probes/basic 23, probes/lib 4, probes/programs 3 +2 more directories*
 - [probe_report.py](../probes/lib/probe_report.py) -- The ONE report-row grammar this tree prints, and its parser. *imported by 31 files: probes/basic 29, probes/disk 1, tests 1*
 - [probe_sides.py](../probes/lib/probe_sides.py) -- The machine facts, in one place, so a probe stops re-deriving them. *make `probe-sides-selftest`; imported by 11 files: probes/basic 7, probes/disk 4*
 - [probe_signal.py](../probes/lib/probe_signal.py) -- Capture-on-signal, the plumbing every probe shares. *imported by 7 files: probes/basic 7*

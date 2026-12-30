@@ -85,7 +85,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `fac_to_dbl` in [basic/float-arith.asm](../../basic/float-arith.asm): the evaluator's
 function table (`ev_optab` ([basic/str-engine.asm](../../basic/str-engine.asm))) names it directly.
 
-The tests are `make math-acceptance float-acceptance kwsweep kwram`.
+The tests are `make math-acceptance float-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 
