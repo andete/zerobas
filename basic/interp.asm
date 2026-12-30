@@ -77,18 +77,14 @@ init_usr:
                 ; The empty program is there before the cartridges, as on the references: one of them may run BASIC from its INIT and never
                 ; come back. Evidence: evidence/initcells_probe.out.
                 call    boot_prog
-                ; The scan for other ROMs, C-BIOS's: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
-                ; entries in SLTATR; from MSX2+ on those in the rest of slot 0 first, where the music ROM is.
+                ; The scan for other ROMs, C-BIOS's: the ROMs at $4000 and $8000 in slots 0 to 3, their INIT and their
+                ; entries in SLTATR. Slot 0 comes first: some machines have the disk or the music ROM in a subslot of it.
                 ; A cartridge's INIT finds the cursor on row 15, as on the VG-8020 and the CF-3300.
                 ld      a,15
                 ld      (CSRY),a
-    IF VDP = V9958
-                call    search_roms_rest
-    ELSE
-                ld      hl,EXPTBL + 1
-                ld      a,1
+                ld      hl,EXPTBL
+                xor     a
                 call    search_roms_lp
-    ENDIF
                 call    trap_init           ; what an INIT or the RAM left must not look like an armed trap
                 ei
                 jp      boot_lay            ; no disk ROM took the hand-over: main's own start (basic/basicrom.asm)
@@ -125,16 +121,28 @@ pch_grp:
                 call    gfx_mode_gate
                 ld      a,c
                 jp      $008D               ; GRPPRT
-; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
-; a constant may hold a 0. relink_from: only from the line at HL on.
-relink:
-                ld      hl,(TXTTAB)
-                call    relink_from
-                jp      vars_reset
+; --- skip_stmt_tail: advance HL to this statement's ':' or EOL --------------
+; `GOSUB <line> ZZ` is accepted and the tail is never executed; the resume point is
+; after the statement (not after the line): `GOSUB 100 ZZ:A=A+10` still runs the
+; `:` statement.
+; It preserves BC because BC is the branch target (req_lineno returns
+; the target line there), and tok_skip_to takes its terminator in C.
+;   in:  HL -> the rest of the statement.   out: HL on ':' or the 0 terminator.
+;   clobbers A (tok_skip's own; HL is the point).
+; Evidence: `GOSUB <line> ZZ` is accepted on both references.
+skip_stmt_tail:
+                push    bc
+                ld      c,COLON
+                call    tok_skip_to
+                pop     bc
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    35
+MCL_PART        defl    16
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    51
                 include "basic/mcl.asm"
     ENDIF
                 ds      $409B - $, $00
@@ -181,38 +189,18 @@ boot_main:
     ENDIF
                 call    init_ceil
                 jp      repl
-; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
-dl_crunch:
-                call    curlin_direct
-                ld      hl,LINEBUF
-                ld      de,0                ; H.CRUN's line number
-                jp      tokenise
-
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers A, HL.
-; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
-; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
-; array area's "no arrays" sentinel (docs/concepts/variables.md;
-; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
-
-; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
-; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
-; are Syntax errors (measured) because the cursor is left on the argument and
-; exec_stmt's no-entry path rejects it.
-ex_tron:
-                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
-                jr      tr_set
-ex_troff:
-                xor     a
-tr_set:
-                ld      (TRACEFLAG),a
-                ret
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    34
+MCL_PART        defl    17
                 include "basic/mcl.asm"
-MCL_PART        defl    18
+MCL_PART        defl    43
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    5
+                include "basic/mcl.asm"
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ENDIF
 ; --- is_letter: CF set if A is 'A'..'Z' or 'a'..'z' (A preserved) ----------
@@ -499,50 +487,46 @@ ex_end:
                 call    oneflg_0
                 call    fch_close_all       ; END closes the files; running off the program's end does not
                 jp      repl        ; the run stops
-; --- ex_restore: RESTORE [<line>] --------------------------------------------
-; Set the DATA position to the program start, or to a given line. The optional
-; line arrives as the $0E line-number reference (branch_lineno tokenises it).
-ex_restore:
-                jr      z,ers_bare
-                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
-                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
-                call    z,lref_bc           ; BC = the line
-                push    hl                  ; keep the exec cursor
-                call    goto_find
-                jr      restore_done
-ers_bare:
-                push    hl
-                ld      hl,(TXTTAB)          ; HL = the program start
-restore_done:
-                dec     hl                  ; the zero in front of the line: READ searches from there
-                ld      (DATPTR),hl
-                pop     hl
-                ret
+; isc_slow -- ISCNTC and CKCNTC, and the run loop between two statements, with INTFLG not 0 (iscntc, basic/biosfnk.asm, is the
+; front). 3 is CTRL-STOP: the break below. Anything else is STOP: the pause, which another STOP ends, and then A = 4 and INTFLG 0, or
+; CTRL-STOP, and then the break. BC, DE, HL kept; interrupts on.
+; Evidence: evidence/stopinput_a.out, evidence/brkcont_probe.out.
+isc_slow:
+                cp      3
+                call    nz,stop_pause       ; A = 4 (resumed, INTFLG 0) or 3 (CTRL-STOP)
+                cp      3
+                ret     nz
+                jp      rp_break
 
-; --- run_prog: execute the stored program (RUN) ------------------------------
-; RUN closes the files, clears the variables and the control stacks, then runs lines from the one in HL on.
+; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
+; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
+; statement. Measured on both references (docs/spec-basic-playfn.md):
 ;
-; Where a run is, is two cells, as in MS-BASIC (evidence/runcells_probe.out): CURLIN, the number of the line,
-; $FFFF for a typed one, and the place in the text. A place is always a separator: the `:` before a
-; statement, or the end byte of the line before, behind which the next line's link and number follow.
-; The loop goes from line to line by the text alone, not by the links, as MS-BASIC does.
+;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
+;   PLAY(1..3)  -1 iff THAT voice is, else 0
+;   PLAY(4), PLAY(-1)               ERR 5
+;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
 ;
-; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
-; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at: the stack is taken
-; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (END, a Break,
-; an error) goes to the prompt the same way (repl, basic/repl.asm).
-run_prog:
-                call    ms_runc             ; HL = the end byte before the first line; (RUN <lineno> does not call H.RUNC)
-                inc     hl
-; go_line: HL = the line to go on with (its link field).
-go_line:
-                dec     hl                  ; the end byte before it
-; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in. A statement that moved
-; SAVSTK ends here too (FOR, the end of a NEXT loop).
-go_stmt:
-                ld      sp,(SAVSTK)
-; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
-                jp      exec_stmt
+; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
+; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
+; The mask is a table, not a shift loop, because n=0 means all three voices.
+ev_f_play:
+                rst     $10                 ; past the PLAY token
+                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
+                push    hl                  ; [the text]
+                ld      a,$FC               ; 0..3: only the low two bits may be set
+                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
+                ld      hl,pl_fn_mask
+                add     hl,de               ; D is 0, checked above
+                ld      a,(hl)
+                ld      hl,MUSICF
+                and     (hl)                ; the voices asked about that are sounding
+                add     a,255               ; CF iff any of them is
+                sbc     a,a                 ; $FF (playing) / $00 (idle)
+                ld      e,a
+                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
+                pop     hl
+                jp      set_factyp2
 
 dat_str:
                 call    tsk_str
@@ -566,67 +550,69 @@ elt_str:
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
-lg_eqv:         xor     e
-                cpl                         ; EQV = NOT (a XOR b)
-                ret
+; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
+fn_fpos:
+                add     a,a
+                call    H_SAVD
+                call    get_byte2
+                ld      a,d
+                or      e
+                call    nz,fch_check        ; 5 / 52
+                ld      a,e
+                call    ms_blk              ; HL = the block, Z = closed
+                jr      z,fps_hook
+                ld      c,2                 ; ext_fn asks 18 - C
+                call    ext_fn
+fps_hook:
+                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
+                call    set_factyp2
+                call    H_FPOS
+                ld      a,51                ; Internal error
+                jp      raise_error
 
-; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
-ex_open:
-                call    file_name
-                ld      a,(hl)
-                ld      e,4                 ; D stays the device
-                cp      FOR_TOKEN
-                jr      nz,opn_as
-                rst     $10
-                ld      e,1
-                cp      INPUT_TOKEN
-                jr      z,opn_mode
-                inc     e
-                cp      OUT_TOKEN
-                jr      z,opn_out
-                ld      e,8
-                ld      bc,opn_app
-opn_char:
-                ld      a,(bc)
-                or      a
-                jr      z,opn_as
-                cp      (hl)
-                jr      nz,opn_wrong
-                inc     bc
-                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
-                jr      opn_char
-opn_out:                                    ; OUTPUT is OUT and PUT
-                rst     $10
-                cp      PUT_TOKEN
-                jr      nz,opn_wrong
-opn_mode:
+; list_all: the whole program, for SAVE ,A.
+list_all:
+                ld      hl,(TXTTAB)         ; the program's start (a cartridge's is TEXT+1)
+                ld      bc,$FFFF
+; --- list_walk: the lines from HL on up to number BC, each as its number, a blank, its text and CR LF, through pchar: on the screen for
+; LIST, on the printer for LLIST (PRTFLG), into file 0 for SAVE ,A (PTRFIL).
+list_walk:
+                ld      e,(hl)
                 inc     hl
-opn_as:
-                push    de                  ; [D = the device, E = the mode]
-                dec     hl
-                rst     $10
-                call    upcase
-                cp      'A'
-                jr      nz,opn_wrong
-                rst     $10
-                call    upcase
-                cp      'S'
-opn_wrong:
-                jp      nz,err_syntax
-                rst     $10
-                call    file_num
-                jp      z,err_badfnum_raise ; file 0 is BASIC's own
-                pop     bc                  ; C = the mode
-                push    de
-                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
-                call    H_NOFO
-                ei
-                call    stmt_must_end
-                pop     de                  ; D = the device, E = the mode
-                pop     bc                  ; C = the file number
+                ld      d,(hl)
+                inc     hl
+                ld      a,d
+                or      e
+                ret     z                   ; the program's end
+                call    isflio              ; its hook, as on the references
+                push    de                  ; [the next line]
+                push    bc                  ; [the last number]
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
                 ld      a,c
-                call    file_open
-                jp      exp_done
+                sub     e
+                ld      a,b
+                sbc     a,d
+                jr      c,lst_stop          ; the lines stand in order
+                push    hl                  ; [its text]
+                ; `.` is the last line listed, by LIST and by SAVE ,A (docs/spec-basic-dotline.md, 2; measured on the CF-3300).
+                ld      (DOT),de
+                call    list_num
+                ld      a,' '
+                rst     $18
+                pop     hl
+                call    list_body
+                call    text_line           ; the text is no string for the hooks, only the number is
+                pop     bc
+                pop     hl
+                jr      list_walk
+lst_stop:
+                pop     bc
+                pop     de
+                ret
 
                 ds      $42B2 - $, $00
 ; MS-BASIC's tokeniser, for a disk ROM that loads a program saved as text. In: HL = the text, 0-terminated. Out: KBUF, HL = the
@@ -961,12 +947,15 @@ tok_skip_to:                                ; C = the terminator token
                 call    tok_skip
                 jr      tok_skip_to
 
+; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
+ex_interval:                                    ; A = (HL)
+                call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
+                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
+                jp      trap_state_done     ; set_state, then the rest of the line
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    21
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    14
+MCL_PART        defl    25
                 include "basic/mcl.asm"
     ENDIF
 ; --- tok_skip: advance HL past one token, including its operand bytes ------

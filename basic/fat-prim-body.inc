@@ -31,7 +31,7 @@
 ; (FAT_DBUF). fatprim_write_sector: write HL's sector to DE (named so, because
 ; disk/kernel.asm has a write_sector of its own).
 ; Evidence: evidence/verbclock_run.out.
-; In disk.rom FAT_MBUF is tagged (DIR_TAG, disk/equates.inc): rs_mbuf (disk/fat.asm) skips
+; In disk.rom FAT_MBUF is tagged (DIR_TAG, disk/equates.inc): rs_mbuf (disk/kernel-errtext.asm) skips
 ; the read of the sector it already holds, and a failed write through it leaves no tag (it may follow
 ; a patch, so the buffer is no longer the disk's sector).
 fws_mbuf:

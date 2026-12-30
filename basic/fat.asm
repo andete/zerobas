@@ -74,74 +74,51 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; --- brom_run: RUN a cartridge's program, whose H.RUNC has been called (boot_lay) -------------
-; Returns at once without one; its end is the prompt.
-brom_run:
-                call    brom_find
-                ret     z
-                call    run_reset
-                ld      hl,(DATPTR)         ; the end byte before the program
-                jp      go_stmt
+; --- fn_int: INT(x) -> the largest whole number not above x, of x's own type; a negative single that lost a fraction
+; becomes a double, as on the references ---
+fn_int:
+                call    num_only
+                ret     m                   ; an integer is whole already
+                jp      ms_int
 
-; --- skip_stmt_tail: advance HL to this statement's ':' or EOL --------------
-; `GOSUB <line> ZZ` is accepted and the tail is never executed; the resume point is
-; after the statement (not after the line): `GOSUB 100 ZZ:A=A+10` still runs the
-; `:` statement.
-; It preserves BC because BC is the branch target (req_lineno returns
-; the target line there), and tok_skip_to takes its terminator in C.
-;   in:  HL -> the rest of the statement.   out: HL on ':' or the 0 terminator.
-;   clobbers A (tok_skip's own; HL is the point).
-; Evidence: `GOSUB <line> ZZ` is accepted on both references.
-skip_stmt_tail:
-                push    bc
-                ld      c,COLON
-                call    tok_skip_to
-                pop     bc
-                ret
-
-; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both, and BC. PRMDRV, where the chain of FN calls begins, never changes.
-; The files' table goes with them, FILTAB = MEMSIZ + 2; file_tab fills it, once the stack is not where it comes.
-mem_set:
-                push    hl
-                ld      hl,PRMSTK
-                ld      (PRMDRV),hl
-                ld      h,d
-                ld      l,e
-                ld      (MEMSIZ),hl
-                inc     hl
-                inc     hl
-                ld      (FILTAB),hl
+; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
+; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
+; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
+; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
+; continues the line.
+ex_def:
+                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
+                jp      z,ex_deffn
+                rst     $08                 ; DEF USR -> machine-code vector
+                db      USR_TOKEN
+                call    usr_index           ; A = vector index 0..9 (HL advanced)
+                push    af
+                dec     hl
+                rst     $10
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_addr           ; POKE's address reader: Overflow outside
+                                            ; -32768..65535, raised before the store
+                pop     af                  ; A = index
+                push    hl                  ; guard cursor across the store
+                call    usr_setslot         ; USRTAB[index] = DE
                 pop     hl
-                ld      (STKTOP),hl
-                ret
-
-; --- print_in_line: " in <HL>", or nothing if HL is $FFFF, a typed line; the prompt opens the new line ---
-; in: HL = CURLIN (a break) or ERRLIN (an error). Clobbers A, BC, DE, HL.
-print_in_line:
-                ld      a,h
-                and     l
-                inc     a
-                ret     z
-pil_say:
-                push    hl
-                ld      hl,in_msg
-                call    print_string        ; " in "
-                pop     hl
-                jp      ln_div_entry
-print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
-                call    pil_say
-                jp      print_crlf
+                ret                         ; continue the line
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    23
+MCL_PART        defl    53
+                include "basic/mcl.asm"
+MCL_PART        defl    22
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    10
+CIRCLE_PART     defl    3
                 include "basic/circle.asm"
-MCL_PART        defl    52
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
+MCL_PART        defl    20
                 include "basic/mcl.asm"
-MCL_PART        defl    6
+MCL_PART        defl    36
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

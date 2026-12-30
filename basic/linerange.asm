@@ -34,40 +34,34 @@ stmt_must_end:                              ; HL is where the last value ended: 
                 rst     $10
                 ret     z
                 jp      err_syntax
-; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
-; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
-; DE = the string. Keeps HL.
-mid_own:
-                push    hl
-                push    de
-                ex      de,hl
-                call    desc_in_text
-                pop     de
-                ld      h,d
-                ld      l,e
-                call    z,str_store
-                pop     hl
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+
+ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
+                call    ms_get
+                ld      (PTRFIL),hl
                 ret
-; ===========================================================================
-; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
-; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per
-; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above; Group B/C
-; are single-byte reserved-word tokens. All are reached through ev_optab.
-;
-; Clean-room: original code. Verb semantics (unsigned-16 HEX$/OCT$ text, STRING$
-; numeric-code-vs-string-first-byte dual form, INSTR 1-based search) are from the
-; public MSX-BASIC language reference, checked black-box on the Philips VG-8020.
-; The STRMAX clamp / negative-length error are zerobas's own design. No
-; disassembly.
-; ===========================================================================
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    50
+MCL_PART        defl    36
+                include "basic/mcl.asm"
+MCL_PART        defl    40
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
+MCL_PART        defl    4
+                include "basic/mcl.asm"
     ENDIF
 ; --- DELETE: the last line has to be there, and not in front of the first one: else ERR 5.
 ex_delete:

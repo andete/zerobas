@@ -143,4 +143,9 @@ LOCAL_BASIC_US  equ     $01
 YES:            equ     1
 NO:             equ     0
 
+; Where slot.asm stands, in the main ROM and in the sub-ROM of every generation but the MSX1
+SLOT_PLACE:     equ     $2444
+; In the main ROM of an MSX2 and MSX2+: EI and JP (IY)
+MAIN_JP_IY:     equ     $0189
+
 ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

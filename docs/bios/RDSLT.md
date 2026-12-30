@@ -43,6 +43,10 @@ Machine differences, not the call's: RAM is the expanded slot 3-1 on the HB-F900
 
 **On the turbo R** (FS-A1GT, FS-A1ST): RDSLT's and WRSLT's results are the FS-A1WSX's, on both models, and xrdslt2 reads byte for byte as on the A1WSX; what differs is SLTTBL's slot-0 entry ($00, the A1WSX $F0: the machine's slot-0 secondary register) and the RAM byte read before WRSLT writes it (power-on RAM) ([AE_trall/xrdslt.out](../../evidence/AE_trall/xrdslt.out), [AE_trall/xrdslt2.out](../../evidence/AE_trall/xrdslt2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
+**Page 0 of slot 0's other subslots**, where the BIOS is in 0-0: `RDSLT` and `WRSLT` work there on a CF-3300 and an NMS 8250 laid out so
+([slot0calls_probe.out](../../evidence/slot0calls_probe.out)), and on zerobas from the MSX2 on. On zerobas's MSX1 they hang
+([D-SLOT0MSX1](../../todo/open/D-SLOT0MSX1.md)).
+
 ## Not measured
 
 - Sub-slots 3-2 and 3-3 as the target; a target sub-slot in pages 0, 2 and 3 (round 6 reads

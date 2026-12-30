@@ -8,7 +8,8 @@
 
 SESSIONS: the same lines typed on an ordinary machine and on others (the BIOS and the RAM in one expanded slot, the RAM in two or three slots):
 the screens have to be the same. SLOTS: our own S.COM prints port $A8 under MSX-DOS, so which slot each page's RAM comes from; with less than
-64 KB there is no MSX-DOS and BASIC starts. The machines are made here from installed ones.
+64 KB there is no MSX-DOS and BASIC starts. BUILTIN: the sessions on machines whose BIOS, sub-ROM, RAM and disk ROM share slots, as on some
+twenty MSX2 models; the originals start in all of them. The machines are made here from installed ones.
 CLEAN-ROOM: our own program, screens only; no ROM byte is read.
 """
 import concurrent.futures
@@ -42,6 +43,13 @@ SLOTS = {"64K in 3": (("3", "0123"),), "64K in 2 and in 3": (("2", "0123"), ("3"
          "page 1 in 2, all in 3": (("2", "1"), ("3", "0123")), "page 2 in 0, 0-1 in 2, 3 in 3": (("0", "2"), ("2", "01"), ("3", "3")),
          "no page 0": (("3", "123"),), "no page 1": (("3", "023"),), "pages 2-3 only": (("3", "23"),)}
 
+# The built-in machines: where the BIOS (B), the sub-ROM (S), the disk ROM (F) and the RAM (R) are. The first one of a generation is as installed.
+SUBROM = ["COLOR 15,1,7", "VPOKE 6500,65:PRINT VPEEK(6500);BASE(5);VDP(2)", 'SCREEN 5:PSET(3,3),9:A=POINT(3,3):COPY(0,0)-(9,9)TO(20,0):B=POINT(23,3):SCREEN 0:PRINT A;B', "SET BEEP 1,1:COLOR=NEW:PRINT VDP(9)",
+          'CALL MEMINI(5000):SAVE"MEM:A"', "CALL MFILES", 'SCREEN 1:WIDTH 30', 'COLOR 300', 'VPOKE 1,"A"']
+BUILTIN = {"zerobas_MSX1_EU_DISK": (LINES, None, {"B": "0-0", "F": "0-1", "R": "0-2"}, {"B": "0-0", "F": "0-3", "R": "3"}),
+           "zerobas_MSX2_EU_DISK": (LINES + SUBROM, None, {"B": "0-0", "S": "0-1", "R": "0-2", "F": "0-3"}, {"B": "0-0", "S": "0-3", "R": "0-1", "F": "0-2"},
+                                    {"B": "0-0", "S": "0-1", "R": "3-0", "F": "0-2"})}
+
 
 def share(folder):
     """openMSX's user folder: what is there, and room for own machines."""
@@ -50,6 +58,43 @@ def share(folder):
         for n in os.listdir(d) if os.path.isdir(d) else ():
             if n not in ("machines", ".filecache"):
                 os.symlink(os.path.realpath(os.path.join(d, n)), os.path.join(folder, os.path.relpath(d, BASE), n))
+
+
+def write(folder, name, tree):
+    head = "<?xml version='1.0' ?>\n<!DOCTYPE msxconfig SYSTEM 'msxconfig2.dtd'>\n"      # openMSX wants it, and the parser drops it
+    out = os.path.join(folder, "machines", name + ".xml")
+    assert not os.path.lexists(out)                 # never through a link to an installed file
+    open(out, "w").write(head + ET.tostring(tree.getroot(), encoding="unicode"))
+
+
+def built_in(folder, name, source, places):
+    """The machine SOURCE with its parts in the slots PLACES names."""
+    tree = ET.parse(source)
+    dev = tree.getroot().find("devices")
+    if places:
+        parts = {k: [] for k in places}
+        for p in dev.findall("primary"):
+            for e in p.iter():
+                if e.findall("mem"):
+                    kind = "R" if e.tag in ("RAM", "MemoryMapper") else "F" if e.tag == "WD2793" else "S" if "sub" in e.get("id").lower() else "B"
+                    parts[kind].append(copy.deepcopy(e))
+            dev.remove(p)
+        slots = {n: ET.Element("primary", slot=n) for n in "0123"}
+        for kind, where in places.items():
+            p, _, sub = where.partition("-")
+            at = slots[p]
+            if sub:
+                if not at.findall("secondary"):
+                    for n in "0123":
+                        ET.SubElement(at, "secondary", slot=n)
+                at = at.findall("secondary")[int(sub)]
+            at.extend(parts[kind])
+        for p in slots.values():
+            if not len(p):
+                p.set("external", "true")
+        for n in "3210":
+            dev.insert(0, slots[n])
+    write(folder, name, tree)
 
 
 def machine(folder, name, source, bios, *ram):
@@ -82,8 +127,7 @@ def machine(folder, name, source, bios, *ram):
             p.set("external", "true")
     for n in "3210":
         dev.insert(0, slots[n])
-    head = "<?xml version='1.0' ?>\n<!DOCTYPE msxconfig SYSTEM 'msxconfig2.dtd'>\n"      # openMSX wants it, and the parser drops it
-    open(os.path.join(folder, "machines", name + ".xml"), "w").write(head + ET.tostring(tree.getroot(), encoding="unicode"))
+    write(folder, name, tree)
 
 
 def s_com():
@@ -133,14 +177,20 @@ def main():
         want = dict(re.findall(r"^([^#:\n]+): (\w+) / \2$", open(TABLE).read(), re.M))
         for i, (bios, *ram) in enumerate(SESSIONS.values()):
             machine(folder, f"session{i}", source, bios, *ram)
+        runs = [(n, f"session{i}+zerobas-disk", LINES, 0) for i, n in enumerate(SESSIONS)]      # name, machine, lines, the ordinary machine's place here
+        for gen, (lines, *layouts) in BUILTIN.items():
+            first = len(runs)
+            for i, places in enumerate(layouts):
+                built_in(folder, f"{gen}{i}", os.path.join(BASE, "machines", gen + ".xml"), places)
+                runs.append((f"{gen} {places}", f"{gen}{i}", lines, first))
         image = open(dos, "rb").read()
         with concurrent.futures.ThreadPoolExecutor(6) as ex:
-            shown = list(ex.map(lambda i: msxrun.session(f"session{i}+zerobas-disk", LINES, disks={"a": image}, limit=100).screens, range(len(SESSIONS))))
+            shown = list(ex.map(lambda r: msxrun.session(r[1], r[2], disks={"a": image}, limit=100).screens, runs))
         got = slots([(n, f"slots{i}+zerobas-disk") for i, n in enumerate(SLOTS)], dos)
     bad = 0
-    for name, screens in list(zip(SESSIONS, shown)):
-        for i, line in enumerate(LINES):
-            a, b = (["\n".join(x.rstrip() for x in s[i]).strip() if i < len(s) else None for s in (shown[0], screens)])
+    for (name, _, lines, plain), screens in zip(runs, shown):
+        for i, line in enumerate(lines):
+            a, b = (["\n".join(x.rstrip() for x in s[i]).strip() if i < len(s) else None for s in (shown[plain], screens)])
             if not a or a != b:
                 bad += 1
                 print(f"FAIL {name}, after {line!r}\n  the ordinary machine:\n{a}\n  this one:\n{b}")
@@ -149,7 +199,7 @@ def main():
         if got[n] != want.get(n):
             bad += 1
             print(f"FAIL {n}: {got[n]}, the originals {want.get(n)}")
-    print(f"sharedslot: {len(SESSIONS)} machines with {len(LINES)} lines, {len(SLOTS)} RAM layouts, {bad} differ")
+    print(f"sharedslot: {len(runs)} machines with {len(LINES)} lines or more, {len(SLOTS)} RAM layouts, {bad} differ")
     return bool(bad)
 
 

@@ -509,7 +509,6 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 ds      $0200 - $,$C9
 
                 include "util.asm"
-                include "slot.asm"
                 include "video_sub.asm"
                 include "video_shared.asm"
 

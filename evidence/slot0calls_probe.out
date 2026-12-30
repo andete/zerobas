@@ -1,0 +1,22 @@
+# command: OPENMSX_SYSTEM_DATA=... python3 evidence/slot0calls_probe.py --refs
+# A National CF-3300 (MSX1) and a Philips NMS 8250 (MSX2) with their ROMs, RAM and drive moved to subslots of slot 0, the BIOS in 0-0
+MSX1, all in slot 0: WRSLT, RAM page 0 = interrupts off, A=44 E=44 HL=2F00 $A8=00 subslots=A0
+MSX1, all in slot 0: RDSLT, RAM page 0 = interrupts off, A=5A E=5A HL=2F00 $A8=00 subslots=A0
+MSX1, all in slot 0: RDSLT, RAM page 1 = interrupts off, A=5B E=5B HL=6F00 $A8=00 subslots=A0
+MSX1, all in slot 0: CALSLT, RAM page 0 = hangs
+MSX1, RAM 0-1: WRSLT, RAM page 0 = interrupts off, A=44 E=44 HL=2F00 $A8=00 subslots=50
+MSX1, RAM 0-1: RDSLT, RAM page 0 = interrupts off, A=5A E=5A HL=2F00 $A8=00 subslots=50
+MSX1, RAM 0-1: RDSLT, RAM page 1 = interrupts off, A=5B E=5B HL=6F00 $A8=00 subslots=50
+MSX1, RAM 0-1: CALSLT, RAM page 0 = hangs
+MSX2, all in slot 0: WRSLT, RAM page 0 = interrupts off, A=44 E=44 HL=2F00 $A8=00 subslots=A0
+MSX2, all in slot 0: RDSLT, RAM page 0 = interrupts off, A=5A E=5A HL=2F00 $A8=00 subslots=A0
+MSX2, all in slot 0: RDSLT, RAM page 1 = interrupts off, A=5B E=5B HL=6F00 $A8=00 subslots=A0
+MSX2, all in slot 0: CALSLT, RAM page 0 = hangs
+MSX2, all in slot 0: EXTROM, GETPLT = interrupts on, A=01 E=00 HL=1234 $A8=00 subslots=A0
+MSX2, all in slot 0: CALSLT, GETPLT = interrupts off, A=01 E=00 HL=1234 $A8=00 subslots=A0
+MSX2, RAM 0-1, sub-ROM 0-3: WRSLT, RAM page 0 = interrupts off, A=44 E=44 HL=2F00 $A8=00 subslots=50
+MSX2, RAM 0-1, sub-ROM 0-3: RDSLT, RAM page 0 = interrupts off, A=5A E=5A HL=2F00 $A8=00 subslots=50
+MSX2, RAM 0-1, sub-ROM 0-3: RDSLT, RAM page 1 = interrupts off, A=5B E=5B HL=6F00 $A8=00 subslots=50
+MSX2, RAM 0-1, sub-ROM 0-3: CALSLT, RAM page 0 = hangs
+MSX2, RAM 0-1, sub-ROM 0-3: EXTROM, GETPLT = interrupts on, A=01 E=00 HL=1234 $A8=00 subslots=50
+MSX2, RAM 0-1, sub-ROM 0-3: CALSLT, GETPLT = interrupts off, A=01 E=00 HL=1234 $A8=00 subslots=50

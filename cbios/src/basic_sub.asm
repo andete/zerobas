@@ -59,10 +59,31 @@ bas_byte:
                 ld      ix,BAS_GETBYT
 bas_main:
                 ex      af,af'
+        IF TURBO_R = NO
+                ld      a,(EXBRSA)
+                and     3
+                jr      z,bas_main_slot0
+        ENDIF
                 in      a,(PSL_STAT)
                 push    af                      ; clprim puts this back
                 and     $FC                     ; page 0: slot 0
                 jp      clprim
+        IF TURBO_R = NO
+bas_main_slot0:                                 ; this ROM is in slot 0 itself: its subslot has to change
+                push    iy                      ; the routine can be in page 1, which is the main ROM's already
+                push    ix
+                pop     iy
+                ld      ix,MAIN_JP_IY
+                exx
+                di
+                ld      a,(EXPTBL)
+                ld      d,a
+                ld      h,0
+                call    calslt_slot
+                pop     iy
+                ei
+                ret
+        ENDIF
 
 bas_comma:                                      ; a comma has to be at HL
                 ld      a,(hl)
@@ -1053,6 +1074,15 @@ bas_vpeek:
                 call    bas_bank_0
                 pop     af
                 jp      bas_value_byte
+
+;-------------------------------------
+; The slot routines, at the same address as in the main ROM: with both ROMs in subslots of one slot, a call between them
+; changes from one copy to the other (calslt in slot.asm).
+                ds      SLOT_PLACE - $
+                include "slot.asm"
+slot0_access:                                   ; the main ROM's reads and writes other subslots of slot 0 in page 0
+                ld      d,a
+                ret
 
 ;-------------------------------------
 ; $0179 SETS

@@ -641,6 +641,14 @@ KEYINT_ENTRY:   equ     $0038           ; by name: no piece of BASIC may be put 
 
 ; -------------------
 
+        IF VDP != TMS99X8
+        IF MODEL_MSX != MODEL_MSXTR
+; $0189, not a BIOS call: the sub-ROM's calls to BASIC start here when it is in slot 0 (bas_main_slot0)
+                ds      MAIN_JP_IY - $
+                ei
+                jp      (iy)
+        ENDIF
+        ENDIF
                 include "basic/island-0160.asm" ; BASIC's code in this padding
                 ds      $0200 - $
 
@@ -1130,7 +1138,6 @@ search_roms_page_done:
                 bit     7,h
                 ld      hl,$8000
                 jr      z,search_roms_page
-search_roms_no:
                 bit     7,a
                 jr      z,search_roms_next_slot
                 add     a,4             ; Select next subslot.
@@ -1143,15 +1150,6 @@ search_roms_next_slot:
                 and     $03
                 jr      nz,search_roms_lp
                 ret
-
-        IF VDP = V9958
-; BASIC goes on with the search here, after its own place in slot 0-0.
-search_roms_rest:
-                ld      hl,EXPTBL
-                push    hl
-                ld      a,(hl)
-                jr      search_roms_no
-        ENDIF
 
                 ; Helper routine to read two bytes from a given slot.
 search_roms_read:
@@ -3543,6 +3541,14 @@ wrres:
                 out     ($f4),a
                 ret
         ENDIF
+        IF VDP != TMS99X8
+                include "slot0.asm"
+        IF MODEL_MSX != MODEL_MSXTR
+        IF KEY_KANA = 0
+                slot0_access_code
+        ENDIF
+        ENDIF
+        ENDIF
 ; The padding up to the font.
 pad_font:
                 include "basic/island-font.asm" ; BASIC's code in this padding
@@ -3566,15 +3572,14 @@ pad_font:
         IF KEY_KANA
                 include "scancodes_graph_jp.asm"
         ENDIF
-        IF MODEL_MSX = MODEL_MSXTR
-SLOT_PLACE:     equ     $2446
-        ELSE
-SLOT_PLACE:     equ     $244F
-        ENDIF
                 ds      SLOT_PLACE - $
         ENDIF
 
                 include "slot.asm"
+        IF MODEL_MSX = MODEL_MSXTR
+                slot0_access_code
+                slot0_end_code
+        ENDIF
                 include "inlin.asm"      ; behind the font: room for the line editor
         IF MODEL_MSX = MODEL_MSXTR
                 include "turbor.asm"     ; behind the font: the turbo R's calls
@@ -3582,6 +3587,14 @@ SLOT_PLACE:     equ     $244F
                 include "tape.asm"       ; behind the font: the cassette routines
         ENDIF
                 include "player.asm"     ; behind the font: the music player
+        IF VDP != TMS99X8
+        IF MODEL_MSX != MODEL_MSXTR
+        IF KEY_KANA
+                slot0_access_code
+        ENDIF
+                slot0_end_code
+        ENDIF
+        ENDIF
 
 LOGO_NO_RAM:    equ     $BF00           ; logo_no_ram in the logo ROM (logo.asm)
 

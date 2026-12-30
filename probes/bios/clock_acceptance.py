@@ -131,6 +131,12 @@ def main():
             fields = FIELDS[name.split()[0]] + (("chip",) if name[:4] != "file" else ())
             # one second may pass between the clock's start and the reading
             want = [{f: r[f] for f in fields} for r in ref]
+            if name[:4] == "file":          # the stamp counts in twos: it has to be the chip's own time, a second later than the references' at most
+                h, m, sec = map(int, re.search(r"(\d+):(\d+):(\d+)", got["chip"]).groups())
+                late = h * 3600 + m * 60 + sec - min(int(a) * 3600 + int(b) * 60 + int(c) for a, b, c in
+                                                     (re.search(r"(\d+):(\d+):(\d+)", r["chip"]).groups() for r in ref))
+                if late in (0, 1):
+                    want.append({"DE": ref[0]["DE"], "HL": f"{h << 11 | m << 5 | sec >> 1:04X}"})
         check(name, any(all(got[f] == w[f] for f in w) for w in want), f"{got} wants {want[0]}")
     print("== without one")
     got = rows(caps[1]["CAP"])

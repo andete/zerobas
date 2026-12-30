@@ -45,7 +45,10 @@ there, address $0138, [xcals0.asm](../../evidence/xcals0.asm), [AE_xcals0.out](.
 - FS-A1GT and FS-A1ST: nothing is switched. The main ROM's routine at that address runs, whatever subslot the slot ID names
   ($84, $88, $8C and $F4 tried), with the registers as set and interrupts off, and returns to the caller. CALLF is the same.
 - FS-A1WSX: the machine crashes at the first such call; the target is not reached.
-- C-BIOS's turbo R build does as the turbo R. The other builds have a main ROM in a slot 0 that is not expanded.
+- A CF-3300 and an NMS 8250 whose parts were moved to subslots of slot 0: a call to a routine in RAM there hangs. The sub-ROM can be called, wherever it is
+  ([slot0calls_probe.out](../../evidence/slot0calls_probe.out)); about twenty MSX2 models have it in 0-1, 0-2 or 0-3.
+- C-BIOS's turbo R build does as the turbo R, its other builds as the CF-3300 and the NMS 8250. For the sub-ROM the slot routines stand at the same address in
+  both ROMs, so that the switch of page 0 goes from one copy to the other.
 
 ## Not measured
 

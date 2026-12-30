@@ -175,7 +175,7 @@ font_byte:
                 ld      e,a
                 ld      a,(EXBRSA)
                 xor     e
-                and     $83             ; expanded, and the primary slot
+                and     3               ; the primary slot; the main ROM's may be written without bit 7
                 ld      a,e
                 jr      nz,font_byte_here
                 push    ix
