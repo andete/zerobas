@@ -49,7 +49,7 @@ def main(argv):
         for name, got in zip(names, ex.map(lambda n: run(n, machines_for(n, record)), names)):
             path = os.path.join(DIR, name + ".out")
             if record:
-                if len(set(got.values())) > 1 or "NO ANSWER" in "".join(got.values()):
+                if len(set(got.values())) > 1 or "NO ANSWER" in "".join(got.values()) or not next(iter(got.values())).strip():
                     bad += 1
                     print(f"{name}: the originals differ or gave no answer, not recorded")
                     print("\n".join(f"  {m}: {t[:300]!r}" for m, t in got.items()))

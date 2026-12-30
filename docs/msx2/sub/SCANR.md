@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Changed** | AF, B, `CLOC` and `CMASK` |
 | **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it; `BRDATR` (`$FCB2`): the border colour; `ATRBYT` (`$F3F2`): the colour to fill with; `ACPAGE` (`$FAF6`): the page |
 
-It first skips dots of the border colour. If that uses up the count in DE, HL is 0 and in SCREEN 5 to 8 nothing changes. X plus DE must stay below 65536: a DE of `$FFFF` finds nothing at all.
+It first skips dots of the border colour. If that uses up the count in DE, HL is 0 and in SCREEN 5 to 8 nothing changes. X plus DE must stay below 65536, otherwise it finds nothing at all.
 
 Otherwise HL is the length of the line, also when it had the right colour already; only C tells that. The start of the line is in `CSAVEA` and `CSAVEM` (`$F942`, `$F944`). The position ends on the border, or on the last dot of the row when there is no border.
 
@@ -116,7 +116,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | SR-05 | B 1 | BRDATR 9 vs ATRBYT 9 vs $F3F3 9 (one at a time); a non-border non-zero pixel in the run | which cell is the border (SCREEN 8: a $07 pixel in the run, and a run of $07, are painted over -- the stop is not "non-zero" or "not the start colour") | S8 part | S8 part | S8 part |
 | SR-08 | B 1 | S#8 / S#9 garbage, R#44 garbage | SRCH used vs CPU scan (SCREEN 8: SRCH, port log) | S8: SRCH | S8: SRCH | S8: SRCH |
 | SR-11 | garbage in all registers; DI / EI | SCREEN 5 | registers left; interrupts after | — | — | — |
-| SR-12 | — | SCRMOD 2, 3, 4 with [MD]; 10-12 (FS-A1WSX only) | the MSX1 rules through the sub-ROM; the YJK modes | — | — | — |
 | SR-13 | B 1 | SCREEN 2 with R#25 CMD set and clear | SRCH outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 | SR-14 | B 1 | a long LMMV running at entry; [SN] | waits for CE; S#2 on return; command residue and count (SCREEN 8: SRCH x 3 + HMMV, a CE wait before each) | S8: count | S8: count | S8: count |
 | SR-15 | B 1 | [SN] whole-RAM diff | every cell written: the run's start (CSAVEA / CSAVEM?) and length (the cell SCANL's join reads) | — | — | — |

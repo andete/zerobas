@@ -22,7 +22,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Each is a word, except ARG. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. The handbook doesn't mention ARG for this call, but it is used. The call overwrites the address of the name at `$F566` and the word at `$F571`, so fill in the name again before the next call. Y counts through all pages: page 1 starts at 256.
 
-A rectangle over the right edge isn't refused: the dots that are on the screen are stored without gaps, and the last one is repeated for those that are missing.
+A rectangle over the right edge isn't refused: the dots that are on the screen are stored without gaps, and the last one is repeated for those that are missing. A width or height of 0 was not tried.
 
 The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E. A program without BASIC has to set that hook. In the hook interrupts are off, and pages 0 and 1 have the slots they had at the call. Give the stack pointer its old value there and go on; a `RET` goes into BASIC's error routine.
 It needs a disk drive whose disk ROM has started. While the cartridges are started that is not so yet.

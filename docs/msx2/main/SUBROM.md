@@ -17,7 +17,7 @@ It is a jump, not a call: `SUBROM` takes IX off the stack and returns to the cal
 
 | | |
 |---|---|
-| **In** | IX: the address of the routine in the sub-ROM; on the stack: the IX to give back. The other registers go on to the routine |
+| **In** | IX: the address of the routine in the sub-ROM; on the stack: the IX to give back. AF, BC, DE and HL go on to the routine |
 | **Out** | AF, BC, DE and HL as the routine leaves them; IX from the stack |
 | **Kept** | IY and the other register set |
 
@@ -34,7 +34,7 @@ On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on b
 ## Not measured
 
 - SUBROM entered without the pushed word (a CALL SUBROM, or JP with nothing pushed).
-- The time it takes (the harness has no T-state counter).
+- The time it takes .
 
 ## Related pages
 

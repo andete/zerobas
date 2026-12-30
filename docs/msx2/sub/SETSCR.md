@@ -35,7 +35,7 @@ On the FS-A1GT and FS-A1ST: SETSCR's results are the FS-A1WSX's, on both models,
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubset.asm](../../../probes/bios/spec/xsubset.asm), [evidence/AE_xsubset_msx2.out](../../../evidence/AE_xsubset_msx2.out), decoded by `evidence/xsubscr_decode.py@75c35e018 --cases xsubset`; run with `tools/agent_wt.py --fresh`).
 

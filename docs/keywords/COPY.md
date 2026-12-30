@@ -79,6 +79,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_copy.out)
 
 | difference | rules |
 |---|---|
+| On an MSX2, in `SCREEN 6`: a picture from an array or a file (`COPY "P.PIC" TO (40,9)`) has its first dot in the colour of the third there. That is a mistake in the MSX2's ROM, which the MSX2+ doesn't have; zerobas draws the dot right | |
 | A file onto itself, with a small letter in the name behind `TO` (`COPY "BIG.BIN" TO "big.bin"`): zerobas gives error 5 as with capitals. The originals write the file over itself, and one that does not fit in memory is lost: of 60,000 bytes 2,048 were left on all six, without an error | R-COPY-SMALL |
 
 ## On MSX2 and up

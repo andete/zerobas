@@ -52,8 +52,7 @@ entry A / F, the alternate registers, ports, save cells and VRAM sums with BC 1 
 - In: HL = the first VRAM address, BC = the length, A = the byte [P A1]. Out: none [P A1]. Changes:
   AF, BC [P A1].
 - It does not test the screen mode; FILVRM does, and treats VRAM as 16 KB in SCREEN 0-3 [P A1].
-  So AR-16K is not its rule in SCREEN 0-3 [P A1]; the rest of the rival rules of the
-  [shared VRAM address matrix](README.md#the-shared-vram-address-matrix) stay open [A].
+  The address follows the [exact rule](README.md#the-shared-vram-address-matrix), the same for the five calls [M].
 - **Measured** [M], the same on all three references:
   - The start address follows the [shared matrix's measured rule](README.md#the-shared-vram-address-matrix)
     exactly as NSETWR's: ACPAGE 2 + $C120 fills $1C120 (VA-3), ACPAGE 3 + $C120 fills $14120 (VA-5), SCREEN 1

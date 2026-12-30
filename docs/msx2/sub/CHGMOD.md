@@ -14,8 +14,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Changed** | AF, BC, DE, HL, IX |
 | **Kept** | IY and the other register set |
 
-It sets the VDP, the work area and the cursor, and makes page 0 both the active and the displayed page. The colours come from `FORCLR`, `BAKCLR` and `BDRCLR`, the
-width of SCREEN 0 and 1 from `LINL40` and `LINL32`. The tables get the places in the cells from `TXTNAM` (`$F3B3`) on. In SCREEN 0 and 1 the function keys are drawn when `CNSDFG` isn't 0.
+It sets the VDP, the work area and the cursor (at the top left), and makes page 0 both the active and the displayed page. The colours come from `FORCLR`, `BAKCLR` and `BDRCLR`, the
+width of SCREEN 0 and 1 from `LINL40` and `LINL32`. In SCREEN 0 to 3 the tables get the places in the cells from `TXTNAM` (`$F3B3`) on; the other modes have fixed places. In SCREEN 0 and 1 the function keys are drawn when `CNSDFG` isn't 0.
 
 The VDP's palette stays as it is, but the new mode's palette table in video memory isn't filled in: [GETPLT](GETPLT.md) and [RSTPLT](RSTPLT.md) then find what happens to be there. [CHGMDP](CHGMDP.md) sets both.
 
@@ -77,7 +77,7 @@ held other values than the copies on entry.
   [M xmode2 0, 1, 3, 4: copies $00 / $FF give $60 / $67 in SCREEN 5, $70 / $77 in SCREEN 0].
 - **R#2-R#6**, per A ("copy": written from RG*n*SAV, with the VDP holding another value -- the copies $00, $FF and
   $A5 each came back for A 0, 5 and 8 [M xmode2 0, 1, 3, 4, 5; xmode 0-8]; for A 3 only $A5 [M xmode 3], and INIMLT
-  gave $00 from $00 [M xmode2 22]):
+  gave $00 from $00 [M xmode2 22]). The places are those of the start-up values of the cells from `TXTNAM` on; SCREEN 0 to 3 follow the cells ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)):
 
 | A | R#2 | R#3 | R#4 | R#5 | R#6 | R#7 | NAMBAS CGPBAS PATBAS ATRBAS |
 |---|---|---|---|---|---|---|---|

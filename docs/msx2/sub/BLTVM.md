@@ -22,11 +22,15 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Each is a word, except ARG and LOGOP. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. The call writes the width and height in the parameters, at `$F56A` and `$F56C`. Y counts through all pages: page 1 starts at 256.
 
-The carry means that the width or height is 0 or larger than the screen (212 lines); nothing is drawn then.
+The carry means that the width or height is 0 or larger than the screen (212 lines); nothing is drawn then. Dots past the left or right edge are not drawn; rows below the last line are, in the memory behind it.
+
+Keep the array at `$8000` and up: page 1 was not tried.
 
 This is a call in the sub-ROM: put its address, `$0195`, in IX and call [EXTROM](../main/EXTROM.md).
 
 ## Differences from the reference
+
+- **In SCREEN 6 the original MSX2 draws the first dot in the colour of the third.** That is a mistake in its ROM, which the MSX2+ doesn't have. C-BIOS draws it right.
 
 None: C-BIOS gives the same results in every measured case.
 

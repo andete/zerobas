@@ -19,9 +19,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F566` | SPTR | the first address |
 | `$F568` | EPTR | the last address |
 
-Each is a word. It stops at the end of the file, or when the last address is filled. The call also uses the word at `$F571`. The bytes come in memory as they are in the file: the header of a `BSAVE` file is loaded too.
+Each is a word. It stops at the end of the file, or when the last address is filled. With a last address below the first it loads the whole file. The call also uses the word at `$F571`. The bytes come in memory as they are in the file: the header of a `BSAVE` file is loaded too.
 
-The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E. A program without BASIC has to set that hook. In the hook interrupts are off, and pages 0 and 1 have the slots they had at the call. Give the stack pointer its old value there and go on; a `RET` goes into BASIC's error routine.
+The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E: 13 when the quotes are missing, 53 when there is no such file, 55 when it is empty. A program without BASIC has to set that hook. In the hook interrupts are off, and pages 0 and 1 have the slots they had at the call. Give the stack pointer its old value there and go on; a `RET` goes into BASIC's error routine.
 It needs a disk drive whose disk ROM has started. While the cartridges are started that is not so yet.
 Keep the parameters, the name and the data at `$8000` and up: page 1 was not tried.
 

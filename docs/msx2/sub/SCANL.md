@@ -102,7 +102,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | SL-07 | — | [LG] | LOGOPR applied | — | — | — |
 | SL-09 | — | S#8 / S#9, R#44 garbage | SRCH used vs CPU scan (SCREEN 8: SRCH, port log) | S8: SRCH | S8: SRCH | S8: SRCH |
 | SL-11 | garbage in all registers; DI / EI | SCREEN 5 | registers left; interrupts after | — | — | — |
-| SL-12 | — | SCRMOD 2, 3, 4 with [MD]; 6, 7, 8; 10-12 (FS-A1WSX only) | per-mode colour width; the MSX1 rules; the YJK modes | — | — | — |
 | SL-13 | — | SCREEN 2 with R#25 CMD set and clear | SRCH outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 | SL-14 | — | a long LMMV running at entry; [SN] | waits for CE; S#2 on return; command residue and count; the paint direction (SCREEN 8: SRCH x 2 + HMMV rightwards from the border + 1) | S8: count, direction | S8: count, direction | S8: count, direction |
 

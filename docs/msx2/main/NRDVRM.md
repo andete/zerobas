@@ -50,8 +50,7 @@ stack depth and time are open.
 **Interface.**
 - In: HL = the VRAM address [P A1]. Out: A = the byte read [P A1]. Changes: F [P A1] (A is the
   output).
-- A16, R#14 and its save cell, and SCREEN 0-4: one of the rival rules of the
-  [shared VRAM address matrix](README.md#the-shared-vram-address-matrix) [A].
+- A16, R#14 and its save cell, and SCREEN 0-4: the [exact rule](README.md#the-shared-vram-address-matrix), the same for the five calls [M].
 - **Measured** [M] ([xva3.asm](../../../probes/bios/spec/xva3.asm), [evidence/AE_xva3_msx2.out](../../../evidence/AE_xva3_msx2.out); the same on all three references, entered with interrupts off
   and S-REGS): A = the byte read; **F = the flags of an AND giving the high address byte written to port $99** (H 1,
   N 0, C 0, P/V parity, S / Z, bits 5 and 3) -- not the flags of H AND $3F: in SCREEN 1 with ACPAGE 3 and HL $C123

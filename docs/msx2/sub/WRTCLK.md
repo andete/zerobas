@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Changed** | F |
 | **Kept** | BC, DE, HL |
 
-What the blocks hold is on [the clock page](../concepts/clock-and-misc.md). The chip's mode register is left on the block that was written; the timer and the alarm go on as they
+What the blocks hold is on [the clock page](../concepts/clock-and-misc.md). Registers 13 to 15 are the chip's own and the same in each block: 13 is the mode register, so don't write it this way. The chip's mode register is left on the block that was written; the timer and the alarm go on as they
 were. A register keeps only the bits it has.
 
 This is a call in the sub-ROM: put its address, `$01F9`, in IX and call [EXTROM](../main/EXTROM.md).

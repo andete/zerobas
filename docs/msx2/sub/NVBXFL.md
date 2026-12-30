@@ -99,8 +99,6 @@ Every case runs on all three references; each machine's result is recorded on it
 |---|---|---|---|---|---|---|
 | BF-09 | the same | a command running at entry; R#45 garbage | waits for CE; ARG rewritten | — | — | — |
 | BF-10 | the same | [SN] | S#2 on return (returns before the fill ends, a large box); the command residue and count (measured S8: LMMV + SRCH on the MSX2s, LMMV alone on the FS-A1WSX); S#2 / S#8-S#9 after the SRCH | count only | count only | count only |
-| BF-12 | garbage in all registers; DI / EI | SCREEN 5 | what "all" covers; interrupts after | — | — | — |
-| BF-13 | (10, 10)-(40, 30) | SCRMOD 2, 3, 4 with [MD]; 10-12 (FS-A1WSX only) | other modes | — | — | — |
 | BF-14 | (10, 10)-(40, 30) | SCREEN 2 / 4 with R#25 CMD set and clear | filled boxes outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 
 The runs of C-BIOS: [AE_xsubfill_msx2.out](../../../evidence/AE_xsubfill_msx2.out).

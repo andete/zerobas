@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 | | |
 |---|---|
-| **In** | DE: how many dots of the border colour it may skip first; B: 0 to only count, in SCREEN 2 |
+| **In** | DE: how many dots of the border colour it may skip first, plus 1; B: 0 to only count, in SCREEN 2 |
 | **Out** | HL: how many dots there are up to the border; DE: what is left of the skip count. Interrupts are on |
 | **Changed** | AF, BC |
 | **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`), the current dot: its address in VRAM and its bits in that byte; `BDRATR` (`$FCB2`), the border colour; `ATRBYT` (`$F3F2`), the colour to paint with |

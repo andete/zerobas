@@ -15,11 +15,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 | function | result |
 |---|---|
-| 8 | fetches the light pen |
+| 8 | fetches the light pen; 0 without one |
 | 9, 10, 11 | the pen's X, Y and switch |
 | 12 | fetches the mouse or track ball in port 1; always 255 |
-| 13, 14 | its X and Y |
-| 15 | always 0 |
+| 13, 14 | its X and Y, by the handbook how far it moved |
+| 15 | 0 with nothing pressed |
 | 16 | the same for port 2; always 255 |
 | 17, 18, 19 | as 13, 14 and 15 |
 

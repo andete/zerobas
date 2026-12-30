@@ -33,7 +33,7 @@ the leap year, which is 0.
 
 | register | | set with |
 |---|---|---|
-| 0 | what is in block 3 | |
+| 0 | the handbook says: what is in block 3; but register 0 of block 3 is the one that counts | |
 | 1, 2 | the place of the picture, across and down | `SET ADJUST` |
 | 3 | bit 0: SCREEN 0 or 1, bit 1: interlace | `SET SCREEN` |
 | 4, 5 | the width, low half first | `SET SCREEN` |
@@ -47,8 +47,7 @@ The machine uses them at start-up; [SDFSCR](../sub/SDFSCR.md) does that for the 
 
 ## Block 3: a title, a password or a prompt
 
-`SET TITLE`, `SET PASSWORD` and `SET PROMPT` share this block, so only the last one is kept. Register 0 of block 2 says which it is: 0, 1 or 2. A title or prompt is six characters, the low
-half of each first.
+`SET TITLE`, `SET PASSWORD` and `SET PROMPT` share this block, so only the last one is kept. Register 0 of block 3 says which it is: 0, 1 or 2. From register 1 on, a title or prompt is six characters, the low half of each first.
 
 ## The other calls in this group
 

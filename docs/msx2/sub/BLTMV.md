@@ -24,7 +24,7 @@ Each is a word, except ARG. An array starts with the width and the height, a wor
 
 A rectangle over the right edge isn't refused: the dots that are on the screen are stored without gaps, and the last one is repeated for those that are missing. Don't give a width or height of 0: that did not come back on the original machines.
 
-Nothing is written past the end of the array, and the screen doesn't change.
+Nothing is written past the end of the array, and the screen doesn't change. Keep the array at `$8000` and up: page 1 was not tried.
 
 This is a call in the sub-ROM: put its address, `$0199`, in IX and call [EXTROM](../main/EXTROM.md).
 

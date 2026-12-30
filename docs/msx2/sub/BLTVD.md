@@ -22,15 +22,17 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Each is a word, except ARG and LOGOP. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. The call writes the width and height in the parameters, at `$F56A` and `$F56C`, and overwrites the address of the name at `$F562` and the word at `$F571`. So fill in the name again before the next call. Y counts through all pages: page 1 starts at 256.
 
-The carry means that the width or height is 0, or larger than the screen (212 lines); nothing is drawn then.
+The carry means that the width or height is 0, or larger than the screen (212 lines); nothing is drawn then. Dots past the right edge are not drawn.
 
-The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E. A program without BASIC has to set that hook. In the hook interrupts are off, and pages 0 and 1 have the slots they had at the call. Give the stack pointer its old value there and go on; a `RET` goes into BASIC's error routine.
+The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E: 13 when the quotes are missing, 53 when there is no such file, 55 when it is empty, 56 for a wrong name, 62 for a drive that isn't there. A program without BASIC has to set that hook. In the hook interrupts are off, and pages 0 and 1 have the slots they had at the call. Give the stack pointer its old value there and go on; a `RET` goes into BASIC's error routine.
 It needs a disk drive whose disk ROM has started. While the cartridges are started that is not so yet.
 Keep the parameters, the name and the data at `$8000` and up: page 1 was not tried.
 
 This is a call in the sub-ROM: put its address, `$019D`, in IX and call [EXTROM](../main/EXTROM.md).
 
 ## Differences from the reference
+
+- **In SCREEN 6 the original MSX2 draws the first dot in the colour of the third.** That is a mistake in its ROM, which the MSX2+ doesn't have. C-BIOS draws it right.
 
 None in the data and the errors, except that interrupts are on in the hook `H.ERRO`. C-BIOS leaves the address of the name in the parameters. The other registers return other values. Without a disk ROM, C-BIOS gives error 5; that was not measured on an original machine.
 

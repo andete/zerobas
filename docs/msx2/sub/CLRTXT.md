@@ -5,16 +5,16 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLRTXT` (sub-ROM $0119) — clear the text screen
 
-`CLRTXT` fills the text screen with spaces, puts the cursor at the top left and draws the function keys if they are on.
+`CLRTXT` fills the text screen with spaces, puts the cursor at the top left and in SCREEN 0 and 1 draws the function keys if they are on.
 
 | | |
 |---|---|
 | **In** | nothing |
 | **Out** | nothing |
 | **Changed** | AF, BC, DE, HL, IX |
-| **Uses** | `NAMBAS` (`$F922`): the text screen's place in video memory; `CNSDFG` (`$F3DE`): function keys on or off; `ACPAGE` (`$FAF6`): the page |
+| **Uses** | `LINLEN` (`$F3B0`): in SCREEN 0 a row is 80 long above 40; `NAMBAS` (`$F922`): the text screen's place in video memory; `CNSDFG` (`$F3DE`): function keys on or off; `ACPAGE` (`$FAF6`): the page |
 
-It always clears 24 rows, whatever the number of rows on the screen, and does so in a graphics mode too, where the first rows of the picture then get the code of a space. [CLS](CLS.md) is the
+It always clears 24 rows, whatever the number of rows on the screen, and does so in a graphics mode too, where the code of a space then overwrites the name table of SCREEN 2 to 4, or the first lines of the picture from SCREEN 5 on. [CLS](CLS.md) is the
 call that clears a screen in any mode.
 
 Interrupts stay as they were; with the function keys on, an MSX2 switches them on. The handbook doesn't list this entry.

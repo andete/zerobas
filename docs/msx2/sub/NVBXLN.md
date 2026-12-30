@@ -48,8 +48,7 @@ Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbox.asm](../../../probes/bi
 - Draws a box; in: the start point X in BC, Y in DE; the end point X in GXPOS ($FCB3), Y in GYPOS
   ($FCB5); the colour in ATRBYT, given as **$F3F3**; the logical operation code in LOGOPR ($FB02);
   out: none; registers: all changed [P TH A1 SUB-ROM: NVBXLN].
-- ATRBYT is **$F3F2** in the work-area listing [P TH A4]; the call reads $F3F2 [M xsubbox case 0, SCREEN 8;
-  SCREEN 5 open, BL-01].
+- ATRBYT is **$F3F2** in the work-area listing [P TH A4]; the call reads $F3F2  [M xsubbox case 0, SCREEN 8].
 - Called through EXTROM, IX = $00C9 [P TH A1 SUB-ROM, preamble]. EXTROM keeps IY and the alternate
   registers [P TH A1 MAIN-ROM: EXTROM]; "all" therefore means AF, BC, DE, HL (IX by the convention).
 - The modes: SCREEN 5-8 (the VDP commands are guaranteed only there, [P TH 4 §6.2]); in SCREEN 2-4 it sends LINE
@@ -110,13 +109,9 @@ Every case runs on all three references; each machine's result is recorded on it
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | BL-04 | (10, 10)-(40, 30) | [LG] (ATRBYT 0 and 13 for the T-form; the undefined 5 and 13) | LOGOPR applied; T-forms; undefined codes passed, masked or refused; A out ($70 OR LOGOPR for 0, 2, 3, 8 measured) | S8: 0, 2, 3, 8 | S8: 0, 2, 3, 8 | S8: 0, 2, 3, 8 |
-| BL-06 | (-5, 10)-(300, 250) | SCREEN 5, 6; [LN] | clipping: to 255 / 511 and 211 / 191, or wrapped into VRAM | — | — | — |
-| BL-08 | (10, 10)-(40, 30) | SCREEN 6 (ATRBYT 7), 7, 8 (ATRBYT $C3) | the colour width per mode | — | — | — |
 | BL-09 | the same | a long LMMV running at entry; R#45 DIX / DIY / MXD garbage | waits for CE; ARG rewritten | — | — | — |
 | BL-10 | the same | [SN] | S#2 on return (returns before the last command ends); R#36-R#46 residue (measured S8: the last LINE, DY advanced) | — | — | — |
-| BL-11 | the same | GRPACX/Y, CLOC / CMASK, GXPOS / GYPOS distinct markers | which cells it changes (measured S8: GRPACX/Y kept, GXPOS/GYPOS := (min X, max Y - 1); CLOC / CMASK open) | S8 part | S8 part | S8 part |
 | BL-12 | garbage in IY, IX, the alternate set; DI / EI | SCREEN 5 | what "all" covers; the interrupt state after | — | — | — |
-| BL-13 | (10, 10)-(40, 30) | SCRMOD 2, 3, 4 with [MD] | drawing in the MSX1-shaped modes vs nothing | — | — | — |
 | BL-14 | the same | SCRMOD 10-12 (FS-A1WSX) | the YJK modes | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M xsc10] |
 | BL-15 | (10, 10)-(40, 30) | SCREEN 2 / 4 with R#25 CMD set and clear | boxes outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 

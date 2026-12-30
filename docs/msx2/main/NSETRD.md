@@ -21,6 +21,8 @@ take a long address. A VDP interrupt can't come between the writes that set the 
 
 The port number is in ROM at `$0006` (always `$98` in practice).
 
+In SCREEN 1, 2 and 3, and in SCREEN 0 with 40 columns, a series goes on at the start of the same 16 KB, as with [BIGFIL](BIGFIL.md).
+
 ## Differences from the reference
 
 None: C-BIOS gives the same results in every measured case.
@@ -54,8 +56,7 @@ stack depth and time are open.
 - After it, a read of port $98 returns the byte at the address, and the address counts up after
   each read [P 4§2.2] [A] (the handbook says "enables VRAM to be read", not where the counter ends).
 - Where A16 comes from, whether R#14 and its save cell are written or put back, and whether SCREEN
-  0-4 mask the address to 16 KB: one of the rival rules of the
-  [shared VRAM address matrix](README.md#the-shared-vram-address-matrix) [A].
+  0-4 mask the address to 16 KB: the [exact rule](README.md#the-shared-vram-address-matrix), the same for the five calls [M].
 - **Measured** [M] ([xva3.asm](../../../probes/bios/spec/xva3.asm), [evidence/AE_xva3_msx2.out](../../../evidence/AE_xva3_msx2.out); the same on all three references, entered with interrupts off
   and S-REGS): **A = the high address byte written to port $99** (A13-A8, bits 7-6 clear: the read flag) and **F =
   the flags of an AND giving it** (H 1, N 0, C 0, P/V parity, S / Z, bits 5 and 3 of A) -- A $12 F $14 for HL $1234,

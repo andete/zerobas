@@ -21,6 +21,8 @@ take a long address. A VDP interrupt can't come between the writes that set the 
 
 The port number is in ROM at `$0007` (always `$98` in practice).
 
+In SCREEN 1, 2 and 3, and in SCREEN 0 with 40 columns, a series goes on at the start of the same 16 KB, as with [BIGFIL](BIGFIL.md).
+
 ## Differences from the reference
 
 None: C-BIOS gives the same results in every measured case.
@@ -53,9 +55,7 @@ stack depth and time are open.
 - In: HL = the VRAM address [P A1]. Out: none [P A1]. Changes: AF [P A1].
 - After it, a write to port $98 stores at the address, the address counting up after each write
   [P 4§2.2] [A].
-- A16, R#14 and its save cell, and SCREEN 0-4: one of the rival rules of the
-  [shared VRAM address matrix](README.md#the-shared-vram-address-matrix) [A]; that it follows the
-  same rule as [NSETRD](NSETRD.md) [A].
+- A16, R#14 and its save cell, and SCREEN 0-4: the [exact rule](README.md#the-shared-vram-address-matrix), the same for the five calls [M].
 - **Measured** [M] ([xva3.asm](../../../probes/bios/spec/xva3.asm), [evidence/AE_xva3_msx2.out](../../../evidence/AE_xva3_msx2.out); the same on all three references, entered with interrupts off
   and S-REGS): **A = the high address byte written to port $99** (A13-A8 OR $40, the write flag) and **F = the flags
   of an OR giving it** (H 0, N 0, C 0, P/V parity, S / Z, bits 5 and 3 of A) -- A $52 F $00 for HL $1234, $7F / $28
@@ -78,7 +78,6 @@ nothing else changed. VC-1 / VC-2 and the 128 KB VRAM read-back have run (xva3; 
 
 | case | inputs | state | separates | F900 | 8250 | WSX |
 |---|---|---|---|---|---|---|
-| SW-1 | HL $C123, NSETRD then NSETWR on the same state | VA-3, then VA-4 | the two calls follow the same bank rule (same HL, both repaired states) | ? | ? | ? |
 | SW-5 | HL $1234 | S-BASE | stack depth and time (README methods) | ? | ? | ? |
 
 Also open: the display off (write timing).

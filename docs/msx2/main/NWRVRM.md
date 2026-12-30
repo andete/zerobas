@@ -49,8 +49,7 @@ stack depth and time are open.
 
 **Interface.**
 - In: HL = the VRAM address, A = the byte [P A1]. Out: none [P A1]. Changes: AF [P A1].
-- A16, R#14 and its save cell, and SCREEN 0-4: one of the rival rules of the
-  [shared VRAM address matrix](README.md#the-shared-vram-address-matrix) [A].
+- A16, R#14 and its save cell, and SCREEN 0-4: the [exact rule](README.md#the-shared-vram-address-matrix), the same for the five calls [M].
 - **Measured** [M] ([xva3.asm](../../../probes/bios/spec/xva3.asm), [evidence/AE_xva3_msx2.out](../../../evidence/AE_xva3_msx2.out); the same on all three references, entered with interrupts off
   and S-REGS): **A and F kept** (entry A $00 F $FF, A $FF F $00 and A $C7 F $00 come back as they went in -- xva's
   constant-looking F $02 was its entry F); BC, DE, HL, IX, IY, BC', DE', HL', AF' kept; **interrupts ON on return,

@@ -15,7 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | A, BC, DE, HL |
 | **Uses** | `ATRBYT` (`$F3F2`): the colour goes here |
 
-0 to 15 is allowed in SCREEN 2 to 5, 7 and 10; anything else is refused and `ATRBYT` stays as it was. SCREEN 8 takes 0 to 255. SCREEN 6 takes everything and uses the low two bits; there `ATRBYT` becomes five times the
+0 to 15 is allowed in SCREEN 2 to 5, 7 and 10; anything else is refused and `ATRBYT` stays as it was. SCREEN 8, 11 and 12 take 0 to 255. SCREEN 6 takes everything and uses the low two bits; there `ATRBYT` becomes five times the
 colour (3 gives 15). The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$0099`, in IX and call [EXTROM](../main/EXTROM.md).

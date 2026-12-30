@@ -10,9 +10,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | nothing |
-| **Out** | nothing. Interrupts are on |
+| **Out** | nothing. On a Japanese machine interrupts are on |
 | **Changed** | AF, B, HL |
-| **Uses** | `KANAST` (`$FCAC`): 0 or `$FF`; `MODE` (`$FAFC`) bit 0 |
+| **Uses** | `KANAST` (`$FCAC`): 0 is off, `$FF` on; `MODE` (`$FAFC`) bit 0 |
 
 Bit 0 of `MODE` is set while Latin letters type kana ([PUTCHR](PUTCHR.md)). The call then only clears that bit and turns the lamp off. It doesn't look at the keyboard itself. The handbook doesn't list this entry.
 
@@ -28,9 +28,8 @@ On the FS-A1GT and FS-A1ST: KANAST, CAPST, port $AA and the PSG writes are the F
 
 ## Not measured
 
-- Whether the Japanese machines' keyboard scan (the KANA key) calls this entry: the probes held the
-  scan off (SCNCNT $FF) and never pressed the key with the scan running.
-- The NMS 8250 in other states (another screen mode, other MODE values than bit 0 / 1 flipped).
+- Whether the Japanese machines' keyboard scan (the KANA key) calls this entry: the key was never pressed in a test.
+- The NMS 8250 in another screen mode.
 
 ## Related pages
 
