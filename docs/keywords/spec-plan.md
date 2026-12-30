@@ -722,6 +722,7 @@ VDP, SOUND, BEEP, STICK, STRIG, PAD, PDL and MOTOR with [kdev.py](../../probes/b
 SPRITE and PUT SPRITE with [kspr.py](../../probes/basic/spec/kspr.py), which compares the two sprite tables before and after: 287 cases, 13 rules.
 FIELD, LSET, RSET, GET, PUT, LOC, LOF, EOF and FPOS with [kfil.py](../../probes/basic/spec/kfil.py), which reads the files back from the disk image: 604 cases, 52 rules.
 OPEN and CLOSE, with PRINT # and INPUT #, with [kopn.py](../../probes/basic/spec/kopn.py), which also reads the files back: 388 cases, 17 rules.
+BLOAD and BSAVE with [kbin.py](../../probes/basic/spec/kbin.py), which looks at the memory and the files: 206 cases, 18 rules.
 
 ### Goldfish pass 1 over the program region (2026-11-25)
 
