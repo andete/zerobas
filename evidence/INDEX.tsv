@@ -2571,9 +2571,9 @@ evidence/concat3_measure.out	ca2bbbbb7baf				unknown
 evidence/concat_chain.bas	ca2bbbbb7baf				n/a	
 evidence/concat_chain.out	ca2bbbbb7baf				unknown	
 evidence/concatlit_trace.out	c2d4b858082c	loopprof_host.py			inferred	cite:docs/TODO-done.md
-evidence/conkeys.asm					n/a	
-evidence/conkeys_probe.out		evidence/conkeys_probe.py	Philips_NMS_8250 National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/conkeys_probe.py					n/a	
+evidence/conkeys.asm	4aae91da6f53				n/a	
+evidence/conkeys_probe.out	4aae91da6f53	evidence/conkeys_probe.py	Philips_NMS_8250 National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/conkeys_probe.py	4aae91da6f53				n/a	
 evidence/contusr_after.out	d947ce2df141				unknown	
 evidence/contusr_knife.py	d947ce2df141				n/a	
 evidence/contusr_run.out	d947ce2df141	contusr_probe.py			inferred	cite:docs/TODO-done.md
