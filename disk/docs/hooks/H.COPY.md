@@ -70,7 +70,7 @@ name on the other drive is not a copy onto itself.
 
 ## Evidence
 
-[the COPY page, with its measurements](https://github.com/andete/zerobas/blob/156338a9faed/docs/keywords/COPY.md)
+[the COPY page, with its measurements](https://github.com/andete/zerobas/blob/419db95b67a0/docs/keywords/COPY.md)
 
 - [the swap prompts by file size](https://github.com/andete/zerobas/blob/ef4c28522804/evidence/AE_copyab_swaps.out) and [with two diskettes](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyab2_twodisks.out)
 - [device names](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copydev.out)
