@@ -727,6 +727,7 @@ SAVE, LOAD and MERGE with [kprg.py](../../probes/basic/spec/kprg.py), which type
 KILL, NAME, COPY, FILES and LFILES with [kdir.py](../../probes/basic/spec/kdir.py), a disk of its own for each case and the whole directory afterwards: 341 cases, 32 rules.
 DSKF, DSKI$ and DSKO$ with [kdsk.py](../../probes/basic/spec/kdsk.py), a disk with marked sectors for each case: 161 cases, 13 rules.
 CMD, IPL, SET, ATTR$, CALL, DEF and INKEY$ with [kwrd.py](../../probes/basic/spec/kwrd.py), typed lines without a disk, and keys that come while a program runs: 186 cases, 16 rules.
+ON, with ON INTERVAL, with [kon.py](../../probes/basic/spec/kon.py), programs that count frames: 99 cases, 7 rules.
 
 ### Goldfish pass 1 over the program region (2026-11-25)
 

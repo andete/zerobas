@@ -57,23 +57,27 @@ class Model(kdir_model.Model):
 
     def go(self):
         while self.t:
-            x = self.take()
-            if x in self.STATEMENTS:
-                self.STATEMENTS[x](self)
-            elif x == "TIME":
-                self.take("=")
-                self.time = self.value()
+            self.go_one()
+
+    def go_one(self):
+        """the next statement, and the colon behind it"""
+        x = self.take()
+        if x in self.STATEMENTS:
+            self.STATEMENTS[x](self)
+        elif x == "TIME":
+            self.take("=")
+            self.time = self.value()
+        else:
+            self.take("=")
+            y = self.value()
+            if (x[-1] == "$") != isinstance(y, str):
+                raise Err(MISMATCH)
+            if x[-1] == "$":
+                self.strings[x] = Cell(y)
             else:
-                self.take("=")
-                y = self.value()
-                if (x[-1] == "$") != isinstance(y, str):
-                    raise Err(MISMATCH)
-                if x[-1] == "$":
-                    self.strings[x] = Cell(y)
-                else:
-                    self.numbers[x] = int(y) if x in self.whole_letters else y
-            if self.next():
-                self.take(":")
+                self.numbers[x] = int(y) if x in self.whole_letters else y
+        if self.next():
+            self.take(":")
 
     def s_run(self):
         order, i, rest = sorted(self.lines), 0, None

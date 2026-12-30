@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**148 of 153 keyword pages are specs; 0 are FINAL.**
+**149 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -102,7 +102,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `OUT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](OUT.md) | 1 | — |
 | `WAIT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](WAIT.md) | 1 | — |
 | `TIME` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](TIME.md) | 1 | — |
-| `ON` | composite | per statement | VG-8020 | [user page](ON.md) | — | — |
+| `ON` | composite | per statement | VG-8020 | [DRAFT 1](ON.md) | 2 | — |
 | `DEF` | composite | per statement | VG-8020 | [DRAFT 1](DEF.md) | 1 | — |
 | `GET` | composite | per statement | CF-3300 | [DRAFT 1](GET.md) | 2 | — |
 | `PUT` | composite | per statement | CF-3300 | [DRAFT 1](PUT.md) | 2 | — |

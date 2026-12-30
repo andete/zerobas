@@ -1,0 +1,1457 @@
+# command: python3 probes/basic/spec/kon.py
+{
+ "ON": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Undefined line number"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     []
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Undefined line number"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Undefined line number"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 ON INTERVAL=5 GOSUB 5"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 ONINTERVAL=5GOSUB5"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "6  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "6  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "6  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "13  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "13  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "11  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "20"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Overflow in 10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "8  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "90"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "4",
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "4"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2",
+      "4"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2",
+      "3",
+      "5"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "-1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "4 -1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0",
+      "7"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "4"
+     ],
+     [],
+     [
+      "4"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "4",
+      "Break in 40"
+     ],
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ],
+     [
+      "6"
+     ],
+     [
+      "0"
+     ]
+    ]
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Undefined line number"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     []
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Undefined line number"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Undefined line number"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 ON INTERVAL=5 GOSUB 5"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 ONINTERVAL=5GOSUB5"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "6  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "6  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "6  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "13  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "13  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "11  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "20"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Overflow in 10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "8  10",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "90"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "4",
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "4"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2",
+      "4"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2",
+      "3",
+      "5"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "-1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "4 -1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "9"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0",
+      "7"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "4"
+     ],
+     [],
+     [
+      "4"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "4",
+      "Break in 40"
+     ],
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ],
+     [
+      "6"
+     ],
+     [
+      "0"
+     ]
+    ]
+   }
+  ]
+ }
+}
