@@ -2129,7 +2129,7 @@ evidence/ampb_blank.out	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8
 evidence/ampb_blank.rows	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/ampb_blank.rows		stated	file
 evidence/ampb_run2.out	3137a93e597c				unknown	
 evidence/anchor_rows_all.json	4c2831fa67ea	probes/basic/basic_probe_kwsweep.py			stated	file
-evidence/append_probe.py					n/a	
+evidence/append_probe.py	80593977b3de				n/a	
 evidence/applof_run.out	ed213e5c33c5				unknown	
 evidence/arcmask_asmsim2.py	b3bfe72dfb27				n/a	
 evidence/arcmask_fine.json	a294323c6181	evidence/arcmask_fine.py			inferred	name
