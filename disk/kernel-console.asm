@@ -358,6 +358,11 @@ g_adr:
                 call    k402d_body          ; A = our slot
                 call    sw_adr
                 jp      hl_at
+; k56_sp -- k5604_body's answer for a name that starts with a space: B = C = 0, Cy, Z.
+k56_sp:
+                ld      bc, 0
+                scf                         ; Z from the compare, Cy
+                ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                                         ; $53A7: BDOS $02 CONOUT canonical entry

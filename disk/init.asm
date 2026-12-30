@@ -268,16 +268,8 @@ set_ramad:
                 ; reads on any host that boots DOS, not part of the CF-3300-only RAMAD/DRVTBL plumbing
                 ; below the gate. Left at C-BIOS's $C9 fill, LOGIN would return a garbage bitmap (8
                 ; phantom drives) instead of $03 (drives A:/B:) (tier2-cbios-bdos-login-f347.md).
+                ; DRVCNT itself is set once, at INIT (install_basic_hooks).
                 ; Clean-room: published single-drive convention + boot state, not stock.
-                                            ; CTRL held at power-on gives one logical drive -- no B: --
-                ld      a, 6                ; as on the CF-3300 ($F347 reads 1, DSKF(2) and
-                ; Evidence: evidence/bootctrl_run.out.
-                call    $0141               ; FILES"B:" are 62, observed).
-                                            ; SNSMAT row 6, bit 1 low = CTRL held.
-                and     $02                 ; 0 = CTRL held, 2 = not
-                rrca                        ; 0 / 1
-                inc     a                   ; 1 drive (CTRL held), else 2: A: and B:
-                ld      (DRVCNT), a         ; $F347 logical-drive count (LOGIN/SELDSK read it)
                 ; RES_PRINT ($F1C9), the $-string print routine the kernel CALLs for BDOS $09 STROUT,
                 ; is installed unconditionally too: it is not under the RAMAD gate, so on C-BIOS
                 ; (RAMAD0 = $C9) $F1C9 would stay $FF and STROUT would print nothing. (The call is

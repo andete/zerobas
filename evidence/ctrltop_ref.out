@@ -1,0 +1,16 @@
+# command: python3 evidence/ctrltop_probe.py
+National_CF-3300, plain: D606 | HIMEM DE77 | D606
+National_CF-3300, CTRL: D606 | HIMEM E48D | D606
+National_CF-3300, CTRL, lowered: D606 | HIMEM E48D | D406
+Philips_VG_8020+Sony_HBD-F1, plain: D606 | HIMEM DE78 | D606
+Philips_VG_8020+Sony_HBD-F1, CTRL: D606 | HIMEM E48E | D606
+Philips_VG_8020+Sony_HBD-F1, CTRL, lowered: D606 | HIMEM E48E | D406
+Philips_NMS_8250, plain: D606 | HIMEM DE79 | D606
+Philips_NMS_8250, CTRL: D606 | HIMEM E48F | D606
+Philips_NMS_8250, CTRL, lowered: D606 | HIMEM E48F | D406
+Sony_HB-F700P, plain: D606 | HIMEM DE78 | D606
+Sony_HB-F700P, CTRL: D606 | HIMEM E48E | D606
+Sony_HB-F700P, CTRL, lowered: D606 | HIMEM E48E | D406
+Panasonic_FS-A1WSX, plain: D606 | HIMEM DE67 | D606
+Panasonic_FS-A1WSX, CTRL: D606 | HIMEM E47D | D606
+Panasonic_FS-A1WSX, CTRL, lowered: D606 | HIMEM E47D | D406

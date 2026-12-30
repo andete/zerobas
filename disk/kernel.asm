@@ -582,6 +582,7 @@ calbak:
                 call    CALSLT
                 ei
                 ret
+dke_file:       db      "File ", 0          ; hk_errp's prefix for 64..65
                 ds      $4EDE - $, $00  ; pad to the $4EDE kernel veneer
                 ret                     ; $4EDE: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- more BDOS functions for $F37D (oracle; MSX2 TH BDOS table)

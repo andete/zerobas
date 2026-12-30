@@ -352,7 +352,6 @@ fmt_t_drive:    db      "Drive name? (",0
 fmt_t_done:     db      "Format complete",0
 fmt_t_parm:     db      "Bad parameter",0
 fmt_t_mem:      db      "No enough memory",0    ; (the references' own words)
-fmt_t_abort:    db      13,10,"Aborted",0
 ; --- the subslots are the host's, not "RAM 0, disk ROM 1" ---------------------
 ; On C-BIOS MSX2 the RAM is subslot 2 (3-0 is the sub ROM); on MSX2+ the disk ROM sits in 3-3
 ; (3-1 is the music ROM). These patch the installed RAM copies of the page-1 switches with the
@@ -411,15 +410,6 @@ dpb_w:
                 inc     hl
                 ld      d, (hl)
                 pop     hl
-                ret
-; root_ix -- A := L - the low byte of the root directory's first sector. BC, DE and HL are kept.
-root_ix:
-                push    de
-                ld      e, DPB_FIRDIR
-                call    dpb_w
-                ld      a, l
-                sub     e
-                pop     de
                 ret
 ; img_flush -- the FAT write-back, as the CF-3300. When the image is dirty (IMG_ST bit 7): for
 ; each FAT copy k < NUMFATS, its SECPERFAT sectors written from the image to FATSTART +

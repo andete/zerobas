@@ -2551,8 +2551,8 @@ evidence/clear3_run.out	6b63fe98927c				unknown
 evidence/clear3_run2.out	6b63fe98927c				unknown	
 evidence/clearcont_cf.out	aeb3df074072				unknown	
 evidence/clearcont_cf.ses	aeb3df074072				unknown	
-evidence/clearhigh_probe.py					n/a	
-evidence/clearhigh_ref.out		evidence/clearhigh_probe.py			stated	file
+evidence/clearhigh_probe.py	ce6a3628f008				n/a	
+evidence/clearhigh_ref.out	ce6a3628f008	evidence/clearhigh_probe.py			stated	file
 evidence/clearhimem_probe.py	5ce574aa4d42				n/a	
 evidence/clearmax_run.out	b63ba7915ec2				unknown	
 evidence/clearmode_ref.out	92d10708a83d	python3 -		National_CF-3300	stated	file
@@ -2661,6 +2661,8 @@ evidence/ctrlram_gate.out	b5d641b645b5				unknown
 evidence/ctrlram_knife.out	b5d641b645b5	probes/disk/omsx_session.py			inferred	cite:todo/done/D-BOOTKEYS.md
 evidence/ctrlram_run.out	b5d641b645b5				unknown	
 evidence/ctrlstop_probe.py	609b36bd9bc5				n/a	
+evidence/ctrltop_probe.py					n/a	
+evidence/ctrltop_ref.out		evidence/ctrltop_probe.py			stated	file
 evidence/cursorcalls_probe.out	4d8db7b27234	evidence/cursorcalls_probe.py		Philips_NMS_8250,(zerobas_CBIOS_MSX2_EU),Panasonic_FS-A1WX,(zerobas_CBIOS_MSX2+_JP)	stated	file
 evidence/cursorfont_probe.out	3be9f7a9f019	evidence/cursorfont_probe.py	--record		stated	file
 evidence/cursorfont_probe.py	3be9f7a9f019				n/a	

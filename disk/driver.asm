@@ -438,6 +438,16 @@ month_len:
 udb_sng:
                 ld      ix,$46FF
                 jr      hkd_calbas
+; sw_put -- our SLTWRK page-1 entry := DE (A = our slot byte, F000SSPP). The decline at N > NMAX
+; writes it too, as the CF-3300 does.
+sw_put:
+                call    sw_adr
+; st_de -- (HL) := DE, HL += 1 (at D). sw_put's tail; other callers share it.
+st_de:
+                ld      (hl), e
+                inc     hl
+                ld      (hl), d
+                ret
                 ds      $4462 - $, $00      ; pad up to the pinned FOPEN dir-fill entry
                 jp      fopen_fill_body     ; real FOPEN dir-fill (fat.asm)
 ; dta_put -- store A at (RDBLK_DST) and advance it, for CON's bytes and a record's padding: a run of one (kr_copy), so

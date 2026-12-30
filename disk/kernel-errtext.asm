@@ -129,8 +129,11 @@ hr_again:
                 call    lr_abs              ; the H.RUNC claim: MSX-DOS runs with it
                 call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
                 call    dout_slot0          ; the reserved top + the HIMEM offset (DRVCNT: CTRL at set_ramad) + 25
-                ld      de, -(62 - 37)
+                ld      de, -(62 - 37 + DISK_HIMEM - GETWRK_AREA)
                 add     hl, de
+                ld      (CLAIM_D), hl       ; $F34B follows BASIC's top: a start program tells by it that CTRL was held
+                ld      de, DISK_HIMEM - GETWRK_AREA
+                add     hl, de              ; HIMEM
                 ; (falls into hrunc_tail; reached only by hook_tab's H_RUNC row, by label.)
 ; hrunc_tail -- hrunc_h's end. The last claim, then FCB #1's mode := 0 (closed: it held the RAM's $FF fill, and
 ; MS-BASIC's start-up would otherwise treat #1 and #0 as cassette files -- 5 s each, interrupts off, the motor
@@ -1064,6 +1067,16 @@ bget_w:
                 ex      de,hl
                 pop     hl
                 ret
+; bd_step7 -- (disk/init.asm) a disk in the drive that did not start MSX-DOS: its boot code returned from
+; step 7 (a data disk's `RET NC` / `RET` stub), or it carries no boot signature. Both references then
+; ask the date before BASIC (the CF-3300 `Enter date ( - - ):`, the VG-8020 + NMS 1200
+; `Enter date (M-D-Y):`; evidence/stepret_plain_cf.out, evidence/stepret_plain_nms.out), and the
+; CF-3300 for an all-zero image too. boot_date skips a disk with an AUTOEXEC.BAS, as both references
+; do, and returns with interrupts masked.
+bd_step7:
+                call    boot_date
+                ei
+                ret                     ; -> the BIOS boot scan -> BASIC
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

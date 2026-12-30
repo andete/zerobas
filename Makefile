@@ -3390,6 +3390,11 @@ litref-acceptance: machines
 clearhigh-acceptance: machines
 	python3 -u evidence/clearhigh_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 
+# --- ctrltop-acceptance: CTRL held at the start, kept from MSX-DOS to BASIC and back; MSX-DOS's memory under the reserved top --
+.PHONY: ctrltop-acceptance
+ctrltop-acceptance: machines $(ZEROBAS_DOS_DSK)
+	python3 -u evidence/ctrltop_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK
+
 # --- clearclose-acceptance: an accepted CLEAR closes every file (D-CLEARCLOSE) --
 # CLEAR 500 / bare CLEAR / CLEAR 200,&HE000 -> the next PRINT# is 59 and the file
 # holds what was written plus its Ctrl-Z; a REJECTED CLEAR (ERR 5 / 7) leaves it

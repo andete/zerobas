@@ -111,7 +111,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $41FD | `(ret )` | no BDOS function named | disk/pageenv.asm `hkn_up` |
 | $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm `k_436C` |
 | $4392 | `k_4392` | BDOS $17 FREN: exercised | disk/driver.asm `k_4392` |
-| $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `udb_sng` |
+| $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `st_de` |
 | $4558 | `(ret )` | no BDOS function named | disk/driver.asm `hkn_nf` |
 | $456F | `k_456F` | BDOS $10 FCLOSE: exercised | disk/driver.asm `k_456F` |
 | $461D | `k_461D` | BDOS $16 FMAKE: exercised | disk/driver.asm `k_461D` |
@@ -126,7 +126,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm `k_47BE` |
 | $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm `k_47D1` |
 | $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `ram_ours` |
-| $4EDE | `(ret )` | no BDOS function named | disk/kernel.asm `calbak` |
+| $4EDE | `(ret )` | no BDOS function named | disk/kernel.asm `dke_file` |
 | $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm `sfirst` |
 | $5006 | `snext` | BDOS $12 SNEXT (by its label): exercised | disk/kernel.asm `snext` |
 | $501E | `k_501E` | BDOS $23 FSIZE: exercised | disk/kernel.asm `k_501E` |
@@ -160,7 +160,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `get_rr` |
 | $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `fcb_drv` |
 | $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `dso_add` |
-| $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `bget_w` |
+| $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `bd_step7` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
 | $7FD1 | `(IF ($ < FDC_WIN_HI))` | no BDOS function named | disk/runtime.asm `dph_sel` |
@@ -533,7 +533,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "we cannot assume that e.g. msx1 bios calls behave exactly the same on an msx2"; | T-C27984 |
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "if we're finished with the msx2 and msx2+ specs we could also spec the turbor | T-02F673 |
 | — | TIER 1 | 🤖 | the words' pages are part of the product. | T-DFB7D1 |
-| — | TIER 1 | 🤖 | a collection disk with a menu of games does not start. | T-A01C8F |
+| — | TIER 1 | 🤖 | games on disk do not start. | T-CC90B4 |
 | — | TIER 2 | 🔭 | the gate system is rigorous but holds the work back (a scoped gate ~40 min, FULL | T-1D295B |
 | — | TIER 2 | 🔭 | no misbehaviour measured, but the cell is the host's, not ours. | T-B33352 |
 | — | TIER 3 | 🔭 | a simplification on zerobas-dos's side; it would also put the handler on CI's path. | T-952EBB |

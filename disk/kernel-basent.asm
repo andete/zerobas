@@ -112,28 +112,12 @@ clk_rd1:
                 in      a, (CLK_DATA)
                 and     $0F
                 ret
-; k56_sp -- k5604_body's answer for a name that starts with a space: B = C = 0, Cy, Z.
-k56_sp:
-                ld      bc, 0
-                scf                         ; Z from the compare, Cy
-                ret
 wf_count:
                 call    fcf_count           ; DE = the free clusters, counted up to BC (kept), in the FAT image as
                 ex      de, hl              ; FOPEN / FMAKE left it: no mount, as the CF-3300 (no FAT read at a
                 or      a                   ; growing WRBLK, evidence/AE_blkseccache_grow.out); a disk taken out
                 sbc     hl, bc              ; fails at the first sector read instead. CF iff free < needed
                 ret
-
-; bd_step7 -- (disk/init.asm) a disk in the drive that did not start MSX-DOS: its boot code returned from
-; step 7 (a data disk's `RET NC` / `RET` stub), or it carries no boot signature. Both references then
-; ask the date before BASIC (the CF-3300 `Enter date ( - - ):`, the VG-8020 + NMS 1200
-; `Enter date (M-D-Y):`; evidence/stepret_plain_cf.out, evidence/stepret_plain_nms.out), and the
-; CF-3300 for an all-zero image too. boot_date skips a disk with an AUTOEXEC.BAS, as both references
-; do, and returns with interrupts masked.
-bd_step7:
-                call    boot_date
-                ei
-                ret                     ; -> the BIOS boot scan -> BASIC
 
 ; toupper_cmp -- flags of upper(A) against upper((HL)). Names keep the typed case, and
 ; `COPY "a.txt" TO "A.TXT"` is a self-copy: compared byte-wise it would delete the source and copy
@@ -222,6 +206,7 @@ ft_blk:
                 ld      hl, (FILTAB)
                 add     hl, de
                 jp      hl_at
+fmt_t_abort:    db      13,10,"Aborted",0
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,

@@ -354,7 +354,15 @@ ed_lf:
                 call    ed_msg
                 db      13, 10, "$"
                 ret
-dke_file:       db      "File ", 0          ; hk_errp's prefix for 64..65
+; root_ix -- A := L - the low byte of the root directory's first sector. BC, DE and HL are kept.
+root_ix:
+                push    de
+                ld      e, DPB_FIRDIR
+                call    dpb_w
+                ld      a, l
+                sub     e
+                pop     de
+                ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

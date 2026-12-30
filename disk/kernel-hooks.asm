@@ -119,6 +119,14 @@ install_basic_hooks:
                 ; calls H.STKE before H.RUNC, and a cartridge whose INIT points H.STKE at its own code found DRVINT 0 / 0 (no disk) where
                 ; the CF-3300's disk ROM under the same C-BIOS has 2 / $87 (evidence/stkedrv_before.out). init_p2 still calls it on
                 ; the first H.RUNC.
+                ; The number of drive letters: 2, or 1 with CTRL held, as on the references. Looked at here only: MSX-DOS's `BASIC` and
+                ; `CALL SYSTEM` keep what the start found. Evidence: evidence/bootctrl_run.out, evidence/ctrltop_ref.out.
+                ld      a, 6
+                call    $0141               ; SNSMAT row 6: bit 1 is 0 when CTRL is held
+                and     $02
+                rrca
+                inc     a
+                ld      (DRVCNT), a
                 call    set_ramad
                 ld      a, (DRVCNT)         ; for a later disk ROM's INIT, as on the references: 0 says that one drive
                 dec     a                   ; has one letter (CTRL held). init_p2's set_ramad selects A: again
@@ -228,16 +236,6 @@ drv_sw:
                 ld      a, (hl)
                 ld      (de), a
                 inc     l                   ; NZ
-                ret
-; sw_put -- our SLTWRK page-1 entry := DE (A = our slot byte, F000SSPP). The decline at N > NMAX
-; writes it too, as the CF-3300 does.
-sw_put:
-                call    sw_adr
-; st_de -- (HL) := DE, HL += 1 (at D). sw_put's tail; other callers share it.
-st_de:
-                ld      (hl), e
-                inc     hl
-                ld      (hl), d
                 ret
 ; sw_adr -- HL = SLTWRK's word for page 1 of slot A. Clobbers AF.
 sw_adr:

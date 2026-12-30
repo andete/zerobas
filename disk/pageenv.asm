@@ -39,6 +39,10 @@ lay_page0_env:
                 ; Clobbers A/BC/DE/HL like the loop below. Also installs the slot bridges
                 ; and the $F368 table (install_dos_env, kernel.asm).
                 call    install_dos_env
+                ld      hl, (DRVTBL + 1)    ; what $4030 answers MSX-DOS: under the reserved top, which a program may have lowered,
+                ld      de, GETWRK_AREA - DOS_RESV_TOP  ; as on the references. Evidence: evidence/ctrltop_ref.out.
+                add     hl, de
+                ld      (CLAIM_D), hl
                 ld      hl, p0_env_tab
 lpe_loop:
                 ld      e, (hl)
