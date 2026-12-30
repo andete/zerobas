@@ -33,7 +33,7 @@ least one must be present.
 - **Key click**, 0 to 255, stored as given in `CLIKSW` (`&HF3DB`):
   `SCREEN ,,2` stores 2, not 1. With 0 a key makes no sound, with anything else [it clicks](../concepts/sound-calls.md#the-key-click).
 - **Baud**, 1 or 2 (the cassette speed): 0 and 3 are refused. **Printer**, 0 to 255, stored in `NTMSXP` (`&HF417`): 0 for an MSX printer, anything else for one without the graphic characters:
-  [`LPRINT`](LPRINT.md) then sends a blank for such a character.
+  [`LPRINT`](LPRINT.md) then sends a blank for such a character, and on a Japanese machine katakana for hiragana.
 - **The mode is applied before the later arguments are read.** In
   `SCREEN 2,"A"` the mode changes to 2 and then the `Type mismatch` is raised.
   An error in the mode argument itself changes nothing: after

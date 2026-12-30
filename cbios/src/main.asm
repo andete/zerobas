@@ -1808,44 +1808,31 @@ wslreg:
 
         ENDIF
 ;--------------------------------
-; $014D OUTDLP
-; Function : Printer output
-; Input    : A  - code to print
-; Output   : F  - as LPTOUT; a TAB keeps F
-; Registers: F; A too when not an MSX printer (NTMSXP not 0): a graphic
-;            character goes out as a space and A = ' '
-; Remark   : Differences with LPTOUT: a TAB goes out as spaces up to the
-;            next multiple of 8, and LPTPOS counts the column: 0 after a CR,
-;            one more after a character from $20 up, the same after another
-;            control code. When NTMSXP is not 0, the graphic header ($01) is
-;            held back (A = 1, Z) and the graphic character after it goes
-;            out as a space. Not done: BASIC's device I/O error.
-outdlp:
-                push    af
-                cp      9
-                jr      z,outdlp_tab
-                pop     af
-                push    hl
-                ld      hl,LPTPOS
-                cp      13
-                jr      nz,outdlp_nocr
-                ld      (hl),0
-outdlp_nocr:
-                cp      ' '
-                jr      c,outdlp_ctrl
-                inc     (hl)
-outdlp_ctrl:
-                inc     hl
-                inc     hl              ; NTMSXP
+; The Japanese half of OUTDLP ($014D, bios_outdlp in basic/): a code from $80 up for a printer that is not an MSX one.
+; Input    : A  - the code
+; Output   : A  - what to print: a hiragana becomes the katakana of the same sound, $80-$85 a space
+; Registers: F, HL
+        IF LOCALE_CHSET = LOCAL_CHSET_JP
+outdlp_kana:
+                or      a
+                ret     p
+                ld      hl,NTMSXP
                 inc     (hl)
                 dec     (hl)
-                pop     hl
-                jr      z,lptout        ; an MSX printer: as it is
-                call    cnvchr
-                ret     nc              ; the graphic header: held back
-                jr      z,lptout
-                ld      a,' '           ; a graphic character: a space
-                ; on to LPTOUT
+                ret     z               ; an MSX printer has both
+                cp      $86
+                jr      c,outdlp_blank
+                cp      $A0
+                jr      c,outdlp_flip
+                cp      $E0
+                ret     c
+outdlp_flip:
+                xor     $20             ; $86-$9F: $A6-$BF, $E0-$FF: $C0-$DF
+                ret
+outdlp_blank:
+                ld      a,' '
+                ret
+        ENDIF
 
 ;--------------------------------
 ; $00A5 LPTOUT
@@ -1883,15 +1870,6 @@ lptout_write:
                 out     (PRN_STAT),a
                 pop     af
                 and     a
-                ret
-
-outdlp_tab:
-                ld      a,' '
-                call    outdlp
-                ld      a,(LPTPOS)
-                and     7
-                jr      nz,outdlp_tab
-                pop     af
                 ret
 
 ;--------------------------------

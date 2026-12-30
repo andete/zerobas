@@ -7,7 +7,8 @@
     python3 probes/basic/answers.py --check [NAME...]      ours against the record
     python3 probes/basic/answers.py --record NAME...       run the originals and write probes/basic/answers/NAME.out
 
-A program is probes/basic/answers/NAME.bas and prints with LPRINT. It is recorded only when all six originals print the same."""
+A program is probes/basic/answers/NAME.bas and prints with LPRINT. It is recorded only when all six originals print the same.
+NAME ending in .jp: what only the Japanese machines do, with the three Japanese originals and our three."""
 import concurrent.futures
 import glob
 import os
@@ -20,6 +21,14 @@ import basrun  # noqa: E402
 
 DIR = os.path.join(HERE, "answers")
 OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSXTR_JP_DISK"]     # the turbo R in its MSX-DOS 1 mode, as the originals
+
+JAPAN = [["National_CF-3300", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"], ["zerobas_MSX1_JP_DISK", "zerobas_MSX2_JP_DISK", "zerobas_MSXTR_JP_DISK"]]
+
+
+def machines_for(name, record):
+    if name.endswith(".jp"):
+        return JAPAN[0] if record else JAPAN[1]
+    return basrun.REFS if record else OURS
 
 
 def run(name, machines):
@@ -34,7 +43,7 @@ def main(argv):
     names = argv[1:] or sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DIR, "*.bas")))
     bad = 0
     with concurrent.futures.ThreadPoolExecutor(2 if record else 4) as ex:
-        for name, got in zip(names, ex.map(lambda n: run(n, basrun.REFS if record else OURS), names)):
+        for name, got in zip(names, ex.map(lambda n: run(n, machines_for(n, record)), names)):
             path = os.path.join(DIR, name + ".out")
             if record:
                 if len(set(got.values())) > 1 or "NO ANSWER" in "".join(got.values()):

@@ -19,6 +19,8 @@ SPDX-License-Identifier: BSD-2-Clause
 - Code 13 sets the column back to 0.
 - A graphic character comes as 1 and a second code. An MSX printer gets both; another printer gets a space instead, as it does not have those characters
   ([measured](../../evidence/OUTDLPHOLD_run1.out)).
+- On a Japanese machine another printer gets katakana for hiragana: `$86`-`$9F` go out as `$A6`-`$BF` and `$E0`-`$FF` as `$C0`-`$DF`. `$80`-`$85` go out as a space
+  ([measured](../../probes/basic/answers/printer_kana.jp.out)).
 
 [LPTOUT](LPTOUT.md) sends a byte without all this.
 

@@ -34,6 +34,7 @@ calbas:
 ; GRPHED ($FCA6) := 1, where the VG-8020 and the CF-3300 keep it; it is the same flag
 ; as the GRP: channel's pending header and CNVCHR's, so a PRINT # to GRP in between
 ; consumes it.
+; On a Japanese machine such a printer gets katakana for hiragana, and a space for $80-$85 (outdlp_kana).
 ; Evidence: evidence/OUTDLPHOLD_run1.out, evidence/outdlp_probe.py.
 bios_outdlp:
                 push    hl
@@ -55,6 +56,9 @@ odl_send:
                 pop     hl
                 ret
 odl_nh:
+    IF LOCALE_CHSET = LOCAL_CHSET_JP
+                call    outdlp_kana
+    ENDIF
                 cp      1
                 jr      nz,odl_send
                 ld      a,(NTMSXP)
@@ -73,22 +77,19 @@ odl_lpt:
                 pop     hl
                 ret
 ; odl_put: A to the printer, LPTPOS moved (CR -> 0, another control code: kept, else +1; 255 goes on with 0, as on the originals).
-; Out: A as sent, F LPTOUT's.
+; Out: A as sent, F LPTOUT's. HL is changed.
 odl_put:
                 call    LPTOUT
                 jr      c,odl_fail
                 push    af
+                ld      hl,LPTPOS
                 cp      13
-                jr      z,odl_home
+                jr      nz,odl_count
+                ld      (hl),0
+odl_count:
                 cp      ' '                 ; a control code takes no place, as on the originals
                 jr      c,odl_done
-                ld      a,(LPTPOS)
-                inc     a
-                ld      (LPTPOS),a
-                jr      odl_done
-odl_home:
-                xor     a
-                ld      (LPTPOS),a
+                inc     (hl)
 odl_done:
                 pop     af
                 ret
