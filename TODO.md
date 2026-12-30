@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (78)
+## Open (77)
 
 ### TIER 1 (6)
 
@@ -77,10 +77,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 
-### APPARATUS (13)
+### APPARATUS (12)
 
 - [ ] **D-PLAYWAITHANG — playwait_probe.py sometimes never ends on GitHub** -> [D-PLAYWAITHANG](todo/open/D-PLAYWAITHANG.md) <!-- item:open/D-PLAYWAITHANG -->
-- [ ] **D-TMPLEFT — Test scripts leave their folders behind in /tmp/zerobas** -> [D-TMPLEFT](todo/open/D-TMPLEFT.md) <!-- item:open/D-TMPLEFT -->
 - [ ] **D-ERRLISTS — Sixteen test scripts keep their own list of error messages** -> [D-ERRLISTS](todo/open/D-ERRLISTS.md) <!-- item:open/D-ERRLISTS -->
 - [ ] **D-DEADIF — The check for unused code does not see through every `IF`** -> [D-DEADIF](todo/open/D-DEADIF.md) <!-- item:open/D-DEADIF -->
 - [ ] **D-MERGEROW — The test of `MERGE` from disk needs `SAVE ,A` to work first** -> [D-MERGEROW](todo/open/D-MERGEROW.md) <!-- item:open/D-MERGEROW -->
@@ -113,8 +112,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (492)
+## Done (493)
 
+- [x] **D-TMPLEFT — Test scripts leave their folders behind in /tmp/zerobas** -> [D-TMPLEFT](todo/done/D-TMPLEFT.md) <!-- item:done/D-TMPLEFT -->
 - [x] **D-402DSLOT — $402D answered as for an expanded slot when the disk ROM's slot is not** -> [D-402DSLOT](todo/done/D-402DSLOT.md) <!-- item:done/D-402DSLOT -->
 - [x] **D-APPENDEOF — FOR APPEND went on at the end of the file, not at the first CHR$(26)** -> [D-APPENDEOF](todo/done/D-APPENDEOF.md) <!-- item:done/D-APPENDEOF -->
 - [x] **D-FMTERR — FORMAT's dialogue off the happy path is unmeasured** -> [D-FMTERR](todo/done/D-FMTERR.md) <!-- item:done/D-FMTERR -->

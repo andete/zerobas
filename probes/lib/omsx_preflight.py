@@ -366,6 +366,7 @@ def _stopped(sig, _frame):
             if pid in mine and "openmsx" in os.path.basename(command.split()[0]).lower():
                 os.kill(pid, signal.SIGKILL)
     finally:
+        probe_tmp.clear()
         signal.signal(sig, signal.SIG_DFL)
         os.kill(os.getpid(), sig)
 
@@ -449,14 +450,6 @@ def known_state(cmd):
     machines and system ROMs (`share`) are those of the launch's environment too."""
     if not _HOMES:
         atexit.register(_clear_homes)
-        root = tempfile.gettempdir()                # a killed run leaves its homes: those of hours ago go here
-        for n in os.listdir(root):
-            d = os.path.join(root, n)
-            try:
-                if n.startswith("omsx-home-") and time.time() - os.lstat(d).st_mtime > 6 * 3600:
-                    shutil.rmtree(d, ignore_errors=True)
-            except OSError:
-                pass
     home = tempfile.mkdtemp(prefix="omsx-home-")
     _HOMES.append(home)
     return ["/bin/sh", "-c", STATE_SH, home, *[str(c) for c in cmd]]
