@@ -121,12 +121,25 @@ The CF-3300 boots with VERIFY on: each of its writes is followed by a read of th
 - [Every operation's hooks, on the NMS 1200](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out), [an ASCII LOAD](https://github.com/andete/zerobas/blob/bc5848571f60/scratchpad/AE_chanload1.out).
 - [The returns: the stack dropped, by slot index](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out), [LOAD's exits](https://github.com/andete/zerobas/blob/273ca02d092a/scratchpad/AE_chanload_exits.out).
 
+## When it goes wrong
+
+| Case | Error |
+|---|---|
+| INPUT, or MERGE and LOAD, of a file that isn't there; APPEND too | 53 File not found |
+| a file number that is open already | 54 File already open |
+| a file number above MAXFILES, or 0; PRINT# to a file opened for input, INPUT# from one opened for output | 52 Bad file number |
+| KILL or NAME of an open file; COPY of one | 64 File still open |
+| GET, LOF, EOF or FIELD without an open file | 59 File not open |
+| reading past the end | 55 Input past end |
+| `LEN=0`, `LEN=257` | 5 Illegal function call |
+
+A MERGE of an ASCII file in a program ends the program at `Ok` when it is done. Measured on six original machines, ours alike:
+[the errors](../../../probes/basic/answers/fileerrors.bas), [MERGE](../../../probes/basic/answers/mergeascii.bas).
+
 ## Not yet measured
 
 - +5 of the block; the width of the position at +6.
 - How a device number from PARD (a `B:` name) reaches NULO.
 - Which statement of a random file causes which GETP.
-- MERGE of an ASCII file.
-- The error cases of the chain: a missing file, a file already open.
 
 **See also:** [How a hook works](basic-hooks.md) · the hook pages in [hooks/](../hooks/)

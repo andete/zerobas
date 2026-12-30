@@ -25,17 +25,15 @@ dskchg_body:
                 ret
 ; --- conin_body - the $5445 CONIN canonical entry --------------------------
 ; Contract: disk/docs/bdos/CONIN.md. innoe_body's CHGET, then the echo via conout_body (E = the char, its
-; ABI); A is bb_conout's A := E return, and the caller's E is popped back. BC / DE / HL kept.
+; ABI); the caller's E is popped back. BC / DE / HL kept.
 ; CLEAN-ROOM: published CONIN contract (map.grauw.nl) + our own CHGET/conout_body
 ; primitives; no oracle bytes.
 ; The read is innoe_body's: the same CHGET with the same paging.
 conin_body:
-                push    de                  ; DE alone: innoe_body keeps BC/DE/HL, bb_conout BC/HL
+                push    de                  ; DE alone: innoe_body keeps BC/DE/HL, conout_body BC/HL
                 call    innoe_body          ; A := char, BIOS paged back out
                 ld      e, a                ; echo: E = char (conout_body's ABI)
-                call    bb_conout           ; an echo (disk/fat.asm): A := E after it
-                                            ; conout_body's TAB answers A 0 (the DOS CONOUT's, measured); CONIN
-                                            ; returns the key, $09 too (CONIN.md R-BC-CTRL)
+                call    con_echo            ; (disk/fat.asm)
                 pop     de
                 ret
 ; hke_pr -- print the 0-ended string at HL through CHPUT; A = 0, HL past the 0.

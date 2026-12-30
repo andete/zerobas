@@ -111,8 +111,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (486)
+## Done (487)
 
+- [x] **D-CONOUTTAB — CONOUT from BASIC left the TAB in A instead of 0** -> [D-CONOUTTAB](todo/done/D-CONOUTTAB.md) <!-- item:done/D-CONOUTTAB -->
 - [x] **D-DSKCHGDOS — DSKCHG under MSX-DOS stopped a program with a disk-error question** -> [D-DSKCHGDOS](todo/done/D-DSKCHGDOS.md) <!-- item:done/D-DSKCHGDOS -->
 - [x] **D-SECTORERR — RDABS and WRABS from BASIC gave no error when the disk failed** -> [D-SECTORERR](todo/done/D-SECTORERR.md) <!-- item:done/D-SECTORERR -->
 - [x] **D-CONCHECK — Ctrl-P, Ctrl-N and Ctrl-S while a program prints or asks for a key** -> [D-CONCHECK](todo/done/D-CONCHECK.md) <!-- item:done/D-CONCHECK -->

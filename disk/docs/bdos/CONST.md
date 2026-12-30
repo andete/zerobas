@@ -19,7 +19,8 @@ Answers whether a key is waiting, without taking it away from the program.
 ## Behaviour
 
 CONST answers $FF when a key is held or waiting in the BIOS buffer. When the hold is empty it moves **one**
-waiting key into it; the next input call returns that key. With two keys waiting it takes one; with a key
+waiting key into it; the next input call returns that key. The key stays held until an input call takes it: `NEW`, `RUN` and CTRL+STOP leave it
+([measured](../../../evidence/diskphys_probe.py)). With two keys waiting it takes one; with a key
 already held it takes none. Nothing is echoed.
 
 The key it takes goes through the [console checks](CONOUT.md#console-checks-during-output), so CONST can end the program (Ctrl-C) or
@@ -61,6 +62,6 @@ Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor
 
 ## Not yet measured
 
-- What empties the hold: a boot, CTRL+STOP.
+Nothing.
 
 **See also:** [CONIN](CONIN.md) · [DIRIN](DIRIN.md) · [INNOE](INNOE.md) · [DIRIO](DIRIO.md) · [BUFIN](BUFIN.md) · [CONST](CONST.md)

@@ -16,6 +16,7 @@ Writes one character to the screen, expanding a TAB into spaces and keeping coun
 | C | $02 | — |
 | E | the character | kept |
 | A | — | E, except after a TAB: 0 |
+| B, C, HL | — | working values: L = A on the originals, HL kept on ours; don't use them |
 
 ## Behaviour
 
@@ -35,6 +36,7 @@ wraps from 255 to 0 and back, ignores the screen's width, and is the RAM cell it
 
 **TAB expansion:** a TAB is written as spaces up to the next multiple of 8 **of the count**, not of the
 cursor. If the program has moved the cursor some other way, the two disagree, and the TAB follows the count.
+At the right edge of the screen the spaces go on in the next row ([measured](../../../probes/basic/answers/conout_edge.bas)).
 
 ## Console checks during output
 
@@ -60,7 +62,7 @@ None.
 
 ## Our implementation
 
-`bb_conout` in [disk/fat.asm](../../fat.asm); the console checks in `con_chk`, [disk/kernel.asm](../../kernel.asm).
+`conout_body` in [disk/kernel-console.asm](../../kernel-console.asm); the console checks in `con_chk`, [disk/kernel.asm](../../kernel.asm).
 
 **Kernel entry:** $53A7, the page-1 address the MSX-DOS kernel calls for this function ($5454 is [DIRIO](DIRIO.md)'s: raw output); it stays fixed ([index by address](../index-by-address.md)).
 
@@ -76,7 +78,6 @@ Measured on the CF-3300 under MSX-DOS; ours matches every case. Gated: `make bdo
 
 ## Not yet measured
 
-- Whether a TAB's spaces each step the count or it is set once (only the end value is seen).
-- The registers other than A.
+Nothing.
 
 **See also:** [CONOUT](CONOUT.md) · [STROUT](STROUT.md) · [DIRIO](DIRIO.md) · [The console checks](CONOUT.md#console-checks-during-output)

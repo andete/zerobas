@@ -90,7 +90,11 @@ def run():
           "(want all 0: no clock)")
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     out = []
-    m.trap("conout_body", lambda mach: out.append(mach.cpu.e))
+
+    def conout(mach):
+        out.append(mach.cpu.e)
+        mach.cpu.a = mach.cpu.e
+    m.trap("conout_body", conout)
     cpu = m.call("bdos_entry", c=0x02, de=0x0041)
     check(out == [0x41] and cpu.a == 0x41, f"BDOS $02 CONOUT 'A': {out}, A ${cpu.a:02X} (want "
                                             "[65], A = $41)")

@@ -381,15 +381,14 @@ conout_not_dispatch:
 ; --- console / info functions at $F37D (oracle; MSX2 TH BDOS) ---
 ; Both references answer these from a BASIC program. Most bodies serve the same functions under
 ; MSX-DOS (the k_ entries); the DOS kernel finishes their registers there, so where the measured
-; BASIC-side answer needs more, a small bb_ body gives it: CONOUT leaves the character in A, VERSION
-; HL = $0022, GTIME zeroes HL too, and DSKRST is not the DOS-side one (that marks MSX-DOS as booted).
+; BASIC-side answer needs more, a small bb_ body gives it: VERSION HL = $0022, GTIME zeroes HL too, and DSKRST is not the DOS-side one (that marks MSX-DOS as booted).
 ; Evidence: evidence/bdosset_run.out.
 bdos_tab:
                 ; One word per function number, $00 to the last row; a function with no body
                 ; points at bm_zero.
                 dw      bb_term             ; $00
                 dw      conin_body          ; $01
-                dw      bb_conout           ; $02
+                dw      conout_body         ; $02
                 dw      auxin_body          ; $03
                 dw      auxout_body         ; $04
                 dw      k_5465              ; $05

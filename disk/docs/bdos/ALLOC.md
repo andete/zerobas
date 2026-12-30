@@ -32,7 +32,7 @@ with the FAT's media byte). The same holds through $0005 and through $F37D. Thro
 
 ## Errors
 
-None measured.
+No disk in the drive: from BASIC, error 70 (Disk offline), on [six original machines](../../../evidence/diskphys_probe.py) and ours.
 
 ## Our implementation
 
@@ -55,6 +55,6 @@ A drive the machine does not have answers A = $FF, and nothing is read ([AE_xdrv
 
 ## Not yet measured
 
-- An empty drive.
+Nothing.
 
 **See also:** [VERSION](VERSION.md) · [CURDRV](CURDRV.md) · [SELDSK](SELDSK.md) · [LOGIN](LOGIN.md) · [DSKRST](DSKRST.md) · [SETDTA](SETDTA.md) · [ALLOC](ALLOC.md)

@@ -64,6 +64,6 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 
 ## Not yet measured
 
-- A refused write part-way through a block on a write-protected disk: what is left on the disk.
+Nothing.
 
 **See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDBLK](RDBLK.md) · [WRBLK](WRBLK.md) · [WRZER](WRZER.md) · [FSIZE](FSIZE.md)

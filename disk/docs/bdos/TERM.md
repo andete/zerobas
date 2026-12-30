@@ -18,8 +18,8 @@ Ends the running program.
 
 ## Behaviour
 
-Under MSX-DOS, TERM ends the program and MSX-DOS warm-boots back to COMMAND.COM's `A>` prompt (the
-documented behaviour; the same warm boot an Abort from the disk-error handler makes, which is measured).
+Under MSX-DOS, TERM ends the program and MSX-DOS warm-boots back to COMMAND.COM's `A>` prompt (measured with
+[zerobas-dos](https://github.com/andete/zerobas-dos) on six original machines; the same warm boot an Abort from the disk-error handler makes).
 
 From BASIC through $F37D, TERM ends the **BASIC program** silently: no error message, `Ok`, and the variables
 kept. The statements after the call on the same line do not run either.
@@ -42,7 +42,6 @@ Measured from BASIC on the CF-3300 (a USR routine calling $F37D with C = 0). Gat
 
 ## Not yet measured
 
-- TERM under MSX-DOS itself.
-- TERM through $F37D with no BASIC at all (a ROM program on a machine without BASIC).
+Nothing.
 
 **See also:** [VERSION](VERSION.md) · [CURDRV](CURDRV.md) · [SELDSK](SELDSK.md) · [LOGIN](LOGIN.md) · [DSKRST](DSKRST.md) · [SETDTA](SETDTA.md) · [ALLOC](ALLOC.md)

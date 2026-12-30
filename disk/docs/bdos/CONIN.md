@@ -29,6 +29,8 @@ console like [CONOUT](CONOUT.md)'s output, with these cases:
 | BS, LF, CTRL+B | raw: back one column, down one row, nothing |
 | CTRL+A ($01) | raw, no `^A`: the next character printed shows as a graphic |
 
+At the right edge of the screen the echo of the next key goes on at the start of the next row ([measured](../../../probes/basic/answers/conout_edge.bas)).
+
 **Ctrl-C** is a break, not a key: under MSX-DOS the break handler prints `^C` and the program ends; from BASIC (a
 `CALL $F37D`) the program ends at `Ok`, with no echo. Both are what [BUFIN](BUFIN.md) does with Ctrl-C.
 
@@ -73,6 +75,6 @@ Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor
 
 ## Not yet measured
 
-- An echo at the right edge of the screen (wrapping).
+Nothing.
 
 **See also:** [CONIN](CONIN.md) · [DIRIN](DIRIN.md) · [INNOE](INNOE.md) · [DIRIO](DIRIO.md) · [BUFIN](BUFIN.md) · [CONST](CONST.md)

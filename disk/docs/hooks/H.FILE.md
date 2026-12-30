@@ -25,6 +25,8 @@ or a blank pattern is every file; `FILES ""` and a blank before the drive are 56
 | junk after the statement | 2 Syntax error |
 | no disk in the drive | 70 Disk offline |
 
+LFILES gives the same errors ([measured](../../../probes/basic/answers/fileerrors.bas)).
+
 ## Our implementation
 
 `hk_files` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm). It searches with the kernel's
@@ -41,6 +43,6 @@ files are left out, and a device name is listed: `FILES "CON"` prints `CON` on b
 
 ## Not yet measured
 
-- LFILES's errors (a case that reaches the printer waits for it).
+Nothing.
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

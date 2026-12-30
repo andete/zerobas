@@ -32,13 +32,16 @@ A sector that does not read back is reported as that write's disk error.
 
 **Kernel entry:** $55FF, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
+## Differences from the reference
+
+- In a write of several sectors the CF-3300 writes them all, then reads them all back; ours reads each one back after writing it.
+
 ## Evidence
 
 Measured on the CF-3300 by watching the disk controller's commands during a COPY under VERIFY OFF and ON. Gated: `make verifyread-acceptance` ([the run](https://github.com/andete/zerobas/blob/90a00b6aa5cc/scratchpad/AE_verify4.out)).
 
 ## Not yet measured
 
-- The order of the reads: the CF-3300 writes all sectors of a multi-sector write, then reads them all back; ours reads back after each.
 - A sector that fails its read-back.
 
 **See also:** [RDABS](RDABS.md) · [WRABS](WRABS.md) · [VERIFY](VERIFY.md) · [SETDTA](SETDTA.md)

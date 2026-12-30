@@ -289,10 +289,10 @@ fmt_basic:
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured)
 ; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
-; bb_conout -- $F37D's CONOUT ($02): E = the character; it is left in A.
-bb_conout:
-                call    conout_body         ; E = the character (AF kept)
-                ld      a, e                ; the references leave it in A
+; con_echo -- CONIN's echo of E. A = the character, also for a TAB, after which CONOUT itself answers 0.
+con_echo:
+                call    conout_body
+                ld      a, e
                 ret
                 ds      $477D - $, $00      ; pad up to the $477D entry
 k_477D:

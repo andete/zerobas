@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-2-Clause
 """Facts of the disk ROM's calls: what CALL FORMAT leaves on a disk that held files, DSKIO with its buffer in every page and
-across page boundaries, LSTOUT without a printer, and the sector calls RDABS and WRABS from BASIC when the disk cannot do it.
+across page boundaries, LSTOUT without a printer, the key CONST holds after CTRL+STOP, and the calls RDABS, WRABS and ALLOC from BASIC when the disk
+cannot do it.
 
 CLEAN-ROOM: typed commands and the disk image after them; our own MSX-DOS program (evidence/diskbuf.asm) and our own BASIC program,
 which call published functions with our own data.
@@ -36,18 +37,29 @@ SECTOR = """1 CLEAR 400,&HBFFF:DEFINT A-Z:FOR I=0 TO 20:READ A$:POKE &HC000+I,VA
 5 POKE &HC0F0,F:POKE &HC0F2,PEEK(VARPTR(D)):POKE &HC0F3,PEEK(VARPTR(D)+1):POKE &HC0F4,PEEK(VARPTR(H)):POKE &HC0F5,PEEK(VARPTR(H)+1):U=USR(0):A=PEEK(&HC0F6):RETURN
 9 LPRINT "ERR";ERR:LPRINT"END":END
 """
-READ, WRITE = 47, 48
+HOLD = """10 CLEAR 200,&HBFFF:DEFINT A-Z:FOR I=0 TO 14:READ A$:POKE &HC000+I,VAL("&H"+A$):NEXT:DEFUSR=&HC000
+20 DATA 3A,F0,C0,4F,3A,F1,C0,5F,CD,7D,F3,32,F2,C0,C9
+"""
+KEEP = """30 POKE &HFBF0,81:POKE &HF3FA,&HF0:POKE &HF3FB,&HFB:POKE &HF3F8,&HF1:POKE &HF3F9,&HFB:POKE &HC0F0,11:U=USR(0):LPRINT"CONST";PEEK(&HC0F2)
+40 GOTO 40
+"""
+ASK = """30 POKE &HC0F0,11:U=USR(0):LPRINT"CONST";PEEK(&HC0F2):IF PEEK(&HC0F2) THEN POKE &HC0F0,8:U=USR(0):LPRINT"key";PEEK(&HC0F2)
+"""
+READ, WRITE, ALLOC = 47, 48, 27
+CALLS = {READ: "read", WRITE: "write", ALLOC: "ALLOC, drive"}
 # the disk, the call, its first sector, H = the count and L = drive A; then the answer or BASIC's error. A read past the end: 69 on four originals, 70
 # on the CF-3300 and the NMS 8250. Every case has its own start.
 SECTORS = [("good", READ, 700, "answer 0"), ("good", WRITE, 700, "answer 0"), ("good", READ, 1440, "ERR 69 or 70"), ("good", READ, 2000, "ERR 69 or 70"),
            ("good", WRITE, 1440, "ERR 69"), ("protected", WRITE, 700, "ERR 68"), ("sector 700 bad", READ, 700, "ERR 69"), ("sector 700 bad", WRITE, 701, "answer 0"),
-           ("no disk", READ, 700, "ERR 70"), ("no disk", WRITE, 700, "ERR 70")]
+           ("no disk", READ, 700, "ERR 70"), ("no disk", WRITE, 700, "ERR 70"),
+           ("good", ALLOC, 1, "answer 2"), ("no disk", ALLOC, 1, "ERR 70")]
 ADDRESSES = "10 20 3E 3F 40 50 50 7C 7E 7F 80 A0".split()
 WANT = {
+    "hold": ["CONST 255 CONST 255 key 81"],
     "format": ["737280 bytes; FAT 1 starts F9FFFF; the rest of it 0; root: 0; data area: one value; files: none, 713 KB free"],
     "DSKIO": [f"{a} 00000 0200 s 00000 0200 s" for a in ADDRESSES] + ["END"],
     "LSTOUT": ["no printer: waits; a printer again: b'A', it returns"],
-    "sectors": [f"{d}: {'read' if c == READ else 'write'} {n}: {w}" for d, c, n, w in SECTORS],
+    "sectors": [f"{d}: {CALLS[c]} {n}: {w}" for d, c, n, w in SECTORS],
 }
 
 
@@ -96,7 +108,7 @@ def sector(machine, case):
     got = " ".join(s.printer.decode("latin-1").split()).replace(" END", "") or "NOTHING"
     if first >= 1440 and call == READ and got in ("ERR 69", "ERR 70"):
         got = "ERR 69 or 70"
-    return f"{state}: {'read' if call == READ else 'write'} {first}: {got}"
+    return f"{state}: {CALLS[call]} {first}: {got}"
 
 
 def sectors(machine):
@@ -104,7 +116,14 @@ def sectors(machine):
         return list(ex.map(lambda c: sector(machine, c), SECTORS)), ""
 
 
-KINDS = {"format": fmt, "DSKIO": dskio, "LSTOUT": lstout, "sectors": sectors}
+def hold(machine):
+    """CONST takes a waiting key into the BDOS's hold; the program is stopped with CTRL+STOP, and a second one asks for the key"""
+    stop = "!after time 9 {keymatrixdown 6 2; keymatrixdown 7 16; after time 0.4 {keymatrixup 7 16; keymatrixup 6 2}}"
+    s = msxrun.session(machine, [stop, 'RUN"A.BAS', 'RUN"B.BAS'], disks={"a": msxrun.disk({"A.BAS": HOLD + KEEP, "B.BAS": HOLD + ASK})}, limit=130, silent=9)
+    return [" ".join(s.printer.decode("latin-1").split())], ""
+
+
+KINDS = {"hold": hold, "format": fmt, "DSKIO": dskio, "LSTOUT": lstout, "sectors": sectors}
 
 
 def main(argv):
