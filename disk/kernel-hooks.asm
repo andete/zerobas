@@ -5,14 +5,15 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
-; dos_top -- HL = the end of the memory MSX-DOS may take: the reserved top, $DF93 (- N) or what a program left there, and $DF93
-; where CTRL held at power-on has it higher (evidence/ctrltop_ref.out). Clobbers A.
+; dos_top -- HL = the end of the memory MSX-DOS may take: the reserved top, $DF93 (- N) or what a program left there. Where CTRL
+; held at power-on has it higher, from $E000 on, less what CTRL added (evidence/ctrltop_ref.out). Clobbers A.
 dos_top:
                 ld      hl, (DRVTBL + 1)
                 ld      a, h
-                cp      high (DOS_RESV_TOP) + 1
+                cp      $E0
                 ret     c
-                ld      hl, DOS_RESV_TOP
+                sub     high (CTRL_TOP - DOS_RESV_TOP)
+                ld      h, a
                 ret
 ; --- lr_abs: HIMEM := HL, and MS-BASIC's layout under it ---
 ; Cells: MSX2 TH work-area map. Own code; the values are measured (oracle: evidence/AE_diskhost2_ref.out;
