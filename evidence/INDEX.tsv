@@ -2678,8 +2678,8 @@ evidence/datareset_knife.out	993a8fd8e82b				unknown
 evidence/datareset_probe.out	993a8fd8e82b	evidence/datareset_probe.py			inferred	name
 evidence/datareset_probe.py	993a8fd8e82b				n/a	
 evidence/datedit_probe.out	767a00ed2014	evidence/datedit_probe.py			stated	file
-evidence/dateorder_probe.out		evidence/dateorder_probe.py	--record		stated	file
-evidence/dateorder_probe.py					n/a	
+evidence/dateorder_probe.out	8ecbc861af1d	evidence/dateorder_probe.py	--record		stated	file
+evidence/dateorder_probe.py	8ecbc861af1d				n/a	
 evidence/datlin_run.out	b709d62faee6	evidence/datlin_probe.py		Philips_VG_8020	stated	file
 evidence/datptr_probe.out	993a8fd8e82b	evidence/datptr_probe.py			inferred	name
 evidence/datptr_probe.py	993a8fd8e82b				n/a	
