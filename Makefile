@@ -201,7 +201,7 @@ dos2-check-basic: $(DOS2_ROM)
 	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM)
 # and on zerobas's own BASIC: the sessions that do not show free memory, FORMAT's menu or the drive's own errors
 dos2-check-basic-zb: $(DOS2_ROM)
-	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU --ext zerobas-disk files dirs calls program seqfile random killname copy errors full rootfull devices autoexec autoexec2 fields pathlen killname2 copy2 bufuse columns graphic twodisks twodisks2 twodisks3 linenums contabs devnames convert
+	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU --ext zerobas-disk files dirs calls program seqfile random killname copy errors full rootfull devices autoexec autoexec2 fields pathlen killname2 copy2 bufuse columns graphic twodisks twodisks2 twodisks3 linenums contabs devnames convert nodrive
 # disk.rom as the second disk ROM: our kernel on it, and beside kernel 2.20 against the HB-F700P's own disk ROM
 dos2-check-zb: $(DOS2_ROM) machines
 	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
@@ -2788,7 +2788,7 @@ seqpos-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/fcbcall_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/conkeys_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/diskphys_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
-	python3 -u evidence/drivehook_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+	python3 -u evidence/drivehook_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/append_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/diskentry_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX1_EU+zerobas-disk zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 

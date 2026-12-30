@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (77)
+## Open (76)
 
 ### TIER 1 (6)
 
@@ -39,7 +39,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (36)
+### TIER 6 (35)
 
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
@@ -74,7 +74,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-SYSLATE — MSX-DOS disk inserted after power-on: CALL SYSTEM restarts BASIC on CF-3300, errors here** -> [D-SYSLATE](todo/open/D-SYSLATE.md) <!-- item:open/D-SYSLATE -->
 - [ ] **D-IFACEVALID — Claims about the original in the disk ROM's comments without evidence** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-DOCGAPS — What the disk ROM's pages list as not yet measured** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
-- [ ] **D-DOS2NULO — BSAVE and BLOAD with `B:` give H.NULO drive 0 under our DOS 2 ROM** -> [D-DOS2NULO](todo/open/D-DOS2NULO.md) <!-- item:open/D-DOS2NULO -->
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 
@@ -112,8 +111,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (497)
+## Done (498)
 
+- [x] **D-DOS2NULO — BSAVE and BLOAD with `B:` give H.NULO drive 0 under our DOS 2 ROM** -> [D-DOS2NULO](todo/done/D-DOS2NULO.md) <!-- item:done/D-DOS2NULO -->
 - [x] **D-KEYCLICK — A key makes no click sound** -> [D-KEYCLICK](todo/done/D-KEYCLICK.md) <!-- item:done/D-KEYCLICK -->
 - [x] **D-KNIFESCOPE — The table of the BASIC words' state cannot be made again: its measurement is too old** -> [D-KNIFESCOPE](todo/done/D-KNIFESCOPE.md) <!-- item:done/D-KNIFESCOPE -->
 - [x] **D-PLAYWAITHANG — playwait_probe.py sometimes never ends on GitHub** -> [D-PLAYWAITHANG](todo/done/D-PLAYWAITHANG.md) <!-- item:done/D-PLAYWAITHANG -->

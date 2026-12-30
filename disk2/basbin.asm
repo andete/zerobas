@@ -84,10 +84,24 @@ pa_x:   pop de
         cp 26
         jp nc,nameerr
         inc a
-        cp 9
-        jr nc,pa_8              ; the kernel will say that there is no such drive
         ld c,a
-pa_8:
+        cp 9
+        ld a,X_DRIVE            ; a drive that is not there is refused here, before the statement's other mistakes
+        jp nc,raise
+        push hl
+        push de
+        push bc
+        ld c,18h                ; L = a bit for each drive, A: the lowest
+        call SYSTEM
+        pop bc
+        ld b,c
+        ld a,l
+pa_8:   rrca
+        djnz pa_8
+        ld a,X_DRIVE
+        jp nc,raise
+        pop de
+        pop hl
         inc hl
         inc hl
         dec e

@@ -361,10 +361,18 @@ closeblk:
 
 ; BSAVE and BLOAD open file 0 by BASIC's own routine, for the hooks it calls. E = the mode. The handle goes to CV_H1. Out: IX = the block.
 bopen:  ld hl,(SECBUF)          ; it wants the end of a statement at HL
-        ld bc,CV_ZERO
+        ld d,(hl)
+        inc hl
+        ld a,(hl)
+        cp ':'
+        ld a,d
+        ld d,0
+        jr nz,bo_1
+        and 1Fh
+        ld d,a                  ; the drive of the name, for H.NULO
+bo_1:   ld bc,CV_ZERO - 1
         add hl,bc
         xor a
-        ld d,a
         ld ix,B_NULOPN
         call calb
         ld ix,(PTRFIL)

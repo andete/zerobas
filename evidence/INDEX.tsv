@@ -1681,7 +1681,7 @@ evidence/KFR_run1.out	d988eaf2ba97	kfor_model.py			inferred	cite:docs/keywords/s
 evidence/KGF_run1.out	c7fe58858e35	probes/basic/spec/kgfx.py			stated	file
 evidence/KGS_run1.out	dc78e1990c1e	kgosub.py			inferred	cite:todo/done/D-GOSUBFRAME.md
 evidence/KIF_run1.out	fce890ddcfb5	probes/basic/spec/kif.py			inferred	cite:probes/basic/spec/kif_model.py
-evidence/KIN_run1.out		probes/basic/spec/kinp.py			stated	file
+evidence/KIN_run1.out	e984d115e40d	probes/basic/spec/kinp.py			stated	file
 evidence/KLT_run1.out	b3a9c3f4c9fd	probes/basic/spec/klet.py			inferred	cite:probes/basic/spec/klet_model.py
 evidence/KMA_run1.out	51bc3b5baaa4	probes/basic/spec/kmath.py			inferred	cite:probes/basic/spec/kmath_model.py
 evidence/KMC_run1.out	7818b25031d1				unknown	
