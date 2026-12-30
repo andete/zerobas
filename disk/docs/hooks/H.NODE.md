@@ -21,7 +21,7 @@ after [H.POSD](H.POSD.md).
 ## Behaviour
 
 For a name without a prefix the disk ROM answers 0, and H.NULO then sees A = 0. For a name with a drive (`B:X`) BASIC does not call
-this hook. The FS-A1GT does not call it for either ([drivehook_probe.py](../../../evidence/drivehook_probe.py)).
+this hook. The FS-A1GT does not call it for either ([drivehook_probe.py](https://github.com/andete/zerobas/blob/c147dff6c24f/evidence/drivehook_probe.py)).
 
 ## Errors
 
