@@ -45,7 +45,7 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
   `RST $30` call answer as on the CF-3300; ours hand each call to the main BIOS's own routine.
 - **Interrupts on any stack.** Page 0's $0038 jumps to the disk ROM's handler, copied to $DDAE. It saves the
   program's SP and runs on its own stack, growing down from $DDAE into the work area [$4030](../fixed/4030.md)
-  returns: the range the CF-3300 and the VG-8020 + HBD-F1 write there while MSX-DOS runs ([RAM atlas](https://github.com/andete/zerobas/blob/c16d5894421c/docs/ram-atlas.md)). A program may keep its stack in page 0 or 1,
+  returns: the range the CF-3300 and the VG-8020 + HBD-F1 write there while MSX-DOS runs ([RAM atlas](https://github.com/andete/zerobas/blob/2a9a7d91fb92/docs/ram-atlas.md)). A program may keep its stack in page 0 or 1,
   which the handler pages away: the main BIOS into page 0 for KEYINT, the disk ROM into page 1 for H.TIMI (the bdos suite's LOWSTK row). zerobas-dos's MSXDOS.SYS
   installs its own handler, so this one serves programs that a disk's boot sector starts.
 - **Interrupts inside an interrupt.** Such a program's timer hook may put its RAM back into page 0 and let interrupts in, as a music
