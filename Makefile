@@ -3449,6 +3449,16 @@ ctrltop-acceptance: machines $(ZEROBAS_DOS_DSK)
 dateorder-acceptance: machines
 	python3 -u evidence/dateorder_probe.py --check
 
+# --- startbeep-acceptance: the beep of a machine with a disk ROM as it starts, just after CTRL and SHIFT were looked at --
+.PHONY: startbeep-acceptance
+startbeep-acceptance: machines
+	python3 -u evidence/startbeep_probe.py --check
+
+# --- beeplength-acceptance: BEEP's four sounds last as long as on the FS-A1GT, with the Z80 and with the R800 --
+.PHONY: beeplength-acceptance
+beeplength-acceptance: machines
+	python3 -u evidence/beeplength_probe.py --check
+
 # --- clearclose-acceptance: an accepted CLEAR closes every file (D-CLEARCLOSE) --
 # CLEAR 500 / bare CLEAR / CLEAR 200,&HE000 -> the next PRINT# is 59 and the file
 # holds what was written plus its Ctrl-Z; a REJECTED CLEAR (ERR 5 / 7) leaves it

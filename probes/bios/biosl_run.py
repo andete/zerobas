@@ -146,9 +146,9 @@ ALLOW = {
     "b5sound": {
         0xE010: (0x8F, "R15 at INIT: bit 6 is the joystick-port select, left by the last "
                        "port read (VG-8020 $CF) -- I/O state, not a BIOS contract"),
-        0xE001: (0x00, "R0 at INIT, disk row: $55 on the VG-8020 + NMS 1200 (a beep at its "
-                       "boot, kept by GICINI) -- D-PSGINIT"),
-        0xE011: (0x00, "R0 after GICINI, disk row: $55 there -- D-PSGINIT"),
+        0xE001: (0x00, "R0 at INIT, disk row: the NMS 1200 is in a slot before this cartridge and has "
+                       "beeped already ($55); our disk ROM is in slot 3-1, after it"),
+        0xE011: (0x00, "R0 after GICINI, which keeps it: as at INIT"),
     },
     "b6slots": {
         0xE00B: (0x80, "EXPTBL slot 3 expanded: ours (RAM 3-0, disk 3-1, sub 3-2), the "

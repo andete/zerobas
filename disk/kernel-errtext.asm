@@ -77,9 +77,6 @@ hrunc_tail:
                 xor     a
                 ld      (de), a             ; FCB #1's mode := 0 (closed)
                 ld      (DSKCHG_CNT), a     ; our own look at the disk forgotten: the first DSKCHG of a cartridge reads it
-                ld      a, (TXTTAB + 1)     ; 0: a main ROM without BASIC (C-BIOS), so nothing to start. It
-                or      a                   ; goes on by itself: C-BIOS tells that there is no cartridge
-                ret     z
                 call    cart_basic          ; a cartridge that starts: the host sees to it, without a banner and
                 ret     nz                  ; without AUTOEXEC.BAS (evidence/bootorder_probe.out)
                 ; BUF+9 := 0, RUN"AUTOEXEC.BAS, 0 (BASIC reads to the 0), for either host, as the references' hand-over;

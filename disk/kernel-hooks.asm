@@ -139,6 +139,7 @@ install_basic_hooks:
                 rrca
                 inc     a
                 ld      ($FB21), a          ; ours; set_ramad counts all disk ROMs' drives into DRVCNT
+                call    $00C0               ; BEEP: CTRL has been seen, as on the references. Evidence: evidence/startbeep_probe.py
                 call    set_ramad
                 ld      a, (DRVCNT)         ; for a later disk ROM's INIT, as on the references: 0 says that one drive
                 dec     a                   ; has one letter (CTRL held). init_p2's set_ramad selects A: again

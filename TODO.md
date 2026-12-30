@@ -26,14 +26,15 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (4)
+### TIER 5 (5)
 
 - [ ] **D-SLOT0MSX1 — MSX1: RDSLT and WRSLT into page 0 of another subslot of slot 0 hang** -> [D-SLOT0MSX1](todo/open/D-SLOT0MSX1.md) <!-- item:open/D-SLOT0MSX1 -->
 - [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
+- [ ] **D-DOS2CTRLRAM — With MSX-DOS 2, CTRL held at the start gives 21 bytes more on the originals, none on ours** -> [D-DOS2CTRLRAM](todo/open/D-DOS2CTRLRAM.md) <!-- item:open/D-DOS2CTRLRAM -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (31)
+### TIER 6 (30)
 
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
@@ -60,7 +61,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's** -> [D-TEXTAF](todo/open/D-TEXTAF.md) <!-- item:open/D-TEXTAF -->
 - [ ] **D-SLACK — A new file's never-written records hold different garbage** -> [D-SLACK](todo/open/D-SLACK.md) <!-- item:open/D-SLACK -->
 - [ ] **OUTDLP on a non-MSX printer (NTMSXP $F417 != 0): the hiragana to katakana transform is unmeasured** -> [X-OUTDLP-ON-A-NON-MSX-PRINTER](todo/open/X-OUTDLP-ON-A-NON-MSX-PRINTER.md) <!-- item:open/X-OUTDLP-ON-A-NON-MSX-PRINTER -->
-- [ ] **The NMS 1200 disk ROM beeps at boot (R0 = $55 at a cartridge's INIT); zerobas's does not** -> [X-THE-NMS-1200-DISK-ROM-BEEPS](todo/open/X-THE-NMS-1200-DISK-ROM-BEEPS.md) <!-- item:open/X-THE-NMS-1200-DISK-ROM-BEEPS -->
 - [ ] **D-SYSBOOTERR — CALL SYSTEM with MSXDOS.SYS deleted: CF-3300 loops on Boot error; zerobas restarts** -> [D-SYSBOOTERR](todo/open/D-SYSBOOTERR.md) <!-- item:open/D-SYSBOOTERR -->
 - [ ] **D-IFACEVALID — Claims about the original in the disk ROM's comments without evidence** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-DOCGAPS — What the disk ROM's pages list as not yet measured** -> [D-DOCGAPS](todo/open/D-DOCGAPS.md) <!-- item:open/D-DOCGAPS -->
@@ -96,8 +96,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (536)
+## Done (537)
 
+- [x] **The NMS 1200 disk ROM beeps at boot (R0 = $55 at a cartridge's INIT); zerobas's does not** -> [X-THE-NMS-1200-DISK-ROM-BEEPS](todo/done/X-THE-NMS-1200-DISK-ROM-BEEPS.md) <!-- item:done/X-THE-NMS-1200-DISK-ROM-BEEPS -->
 - [x] **D-DATEORDER — The date question at start-up is always month-day-year, whatever the machine's country** -> [D-DATEORDER](todo/done/D-DATEORDER.md) <!-- item:done/D-DATEORDER -->
 - [x] **A BASIC output file and $F37D RDRND / WRRND in one program** -> [X-A-BASIC-OUTPUT-FILE-AND-F37D](todo/done/X-A-BASIC-OUTPUT-FILE-AND-F37D.md) <!-- item:done/X-A-BASIC-OUTPUT-FILE-AND-F37D -->
 - [x] **D-SYSLATE — MSX-DOS disk inserted after power-on: CALL SYSTEM restarts BASIC on CF-3300, errors here** -> [D-SYSLATE](todo/done/D-SYSLATE.md) <!-- item:done/D-SYSLATE -->

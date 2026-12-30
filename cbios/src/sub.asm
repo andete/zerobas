@@ -3238,6 +3238,16 @@ beep:
                 pop     hl
                 ret
 
+; H in beep_play: the length of a wait. Bit 2 is 0 for sound 0 alone.
+        IF TURBO_R = YES
+BEEP_LONG:      equ     36              ; in ticks of 3.9 us, six of these waits for 18 * 167, 54 and 240 cycles
+BEEP_SHORT:     equ     12
+BEEP_PLAIN:     equ     51
+        ELSE
+BEEP_LONG:      equ     167
+BEEP_SHORT:     equ     54
+BEEP_PLAIN:     equ     240
+        ENDIF
 beep_play:
                 ld      a,13            ; the clock chip's MODE is put back
                 out     (RTC_ADDR),a
@@ -3260,12 +3270,12 @@ beep_play:
                 ld      e,4
                 add     hl,de
                 ld      a,b
-                ld      b,(hl)          ; a volume step lasts B * H * 18 cycles
+                ld      b,(hl)          ; a volume step lasts B waits of length H
                 and     $0C
                 ld      e,a             ; 4 * the sound
                 ld      ix,beep_tones
                 add     ix,de
-                ld      hl,167*256 + $BE ; L = mixer: channel A
+                ld      hl,BEEP_LONG*256 + $BE ; L = mixer: channel A
                 sub     4
                 jr      nz,beep_length
                 ld      l,$B8           ; sound 1 is a chord: A, B and C
@@ -3276,9 +3286,9 @@ beep_play:
 beep_length:
                 cp      8
                 jr      c,beep_mixer    ; sounds 1 and 2: 365 ms a tone
-                ld      h,54
+                ld      h,BEEP_SHORT
                 jr      z,beep_mixer    ; sound 3: 122 ms
-                ld      h,240           ; sound 0; its bit 2 is 0
+                ld      h,BEEP_PLAIN    ; sound 0; its bit 2 is 0
 beep_mixer:
                 ld      d,7
                 ld      e,l
@@ -3306,6 +3316,35 @@ beep_abc:
                 inc     d
                 call    beep_psg
 beep_wait:
+        IF TURBO_R = YES
+                push    hl              ; B * 6 * H ticks of the system timer, as the
+                push    bc              ; sounds last as long on the R800 as on the Z80
+                ld      l,h
+                ld      h,0
+                add     hl,hl
+                ld      d,h
+                ld      e,l
+                add     hl,hl
+                add     hl,de           ; HL = 6 * H
+                push    hl
+                call    beep_now
+                ex      de,hl
+                pop     hl
+beep_wait_b:
+                ex      de,hl
+                add     hl,de
+                ex      de,hl           ; DE = the moment to wait for
+beep_wait_tick:
+                push    hl
+                call    beep_now
+                or      a
+                sbc     hl,de
+                pop     hl
+                jp      m,beep_wait_tick
+                djnz    beep_wait_b
+                pop     bc
+                pop     hl
+        ELSE
                 ld      d,b
 beep_wait_h:
                 ld      e,h
@@ -3314,6 +3353,7 @@ beep_wait_e:
                 jr      nz,beep_wait_e
                 dec     d
                 jr      nz,beep_wait_h
+        ENDIF
                 dec     c
                 jr      nz,beep_step
                 pop     bc
@@ -3326,6 +3366,19 @@ beep_end:
                 ret
         ELSE
                 jp      call_main
+        ENDIF
+
+        IF TURBO_R = YES
+; HL := the system timer. Changes: AF
+beep_now:
+                in      a,(SYSTIMER+1)
+                ld      h,a
+                in      a,(SYSTIMER)
+                ld      l,a
+                in      a,(SYSTIMER+1)
+                cp      h               ; a carry between the two reads
+                jr      nz,beep_now
+                ret
         ENDIF
 
 ; PSG registers D and D+1, a tone's period := E. Output: A, E = 0

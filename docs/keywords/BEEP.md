@@ -77,7 +77,7 @@ It takes as much memory as on the original machine.
 ## On MSX2 and up
 
 `BEEP` sounds what [`SET BEEP`](SET.md) chose: one of four sounds at one of four
-volumes. The machine's main ROM hands it to its sub-ROM (`$017D`). The screen
+volumes. On a turbo R it lasts as long with the R800 as with the Z80 ([measured](../../evidence/beeplength_probe.out)). The machine's main ROM hands it to its sub-ROM (`$017D`). The screen
 does not change ([`keystmt2_probe.out`](../../evidence/keystmt2_probe.out)).
 
 ## Related concepts

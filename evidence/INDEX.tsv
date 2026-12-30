@@ -2292,6 +2292,8 @@ evidence/bdosunop_run3.out	6313e5bdb619				unknown
 evidence/bdosx9_run3.out	d8e9efb48f21				unknown	
 evidence/bdosx9_run6.out	4650c0a78a8b				unknown	
 evidence/bdosx9_stock.out	754e100d22e4				unknown	
+evidence/beeplength_probe.out		evidence/beeplength_probe.py	--record		stated	file
+evidence/beeplength_probe.py					n/a	
 evidence/beepobs_probe.py	15cf599d4c05				n/a	
 evidence/before_error.out	18628eadeec3	per row a typed program 10 ONERRORGOTO90 / 15 <setup> / 20 <statement> / 22 ?"<"; / 25 <print> / 30 ?">":END / 90 ?ERR;ERL;:RESUMENEXT, RUN; the screen on Philips VG-8020 || zerobas_MSX1_EU			stated	file
 evidence/before_error_disk.out	54b9e7150210	evidence/before_error_files.py	National_CF-3300 zerobas_MSX1_EU_DISK evidence/before_error_disk.rows		stated	file
@@ -4546,6 +4548,8 @@ evidence/stackhwref_after_s2.out	fff84e4d7b23				unknown
 evidence/stackhwref_run.out	8f90058910ee				unknown	
 evidence/stackpool_probe.py	8c72e4ad709c				n/a	
 evidence/starsh2_p1.out	c5ff1966fb23				unknown	
+evidence/startbeep_probe.out		evidence/startbeep_probe.py	--record		stated	file
+evidence/startbeep_probe.py					n/a	
 evidence/startentry_probe.out	e50077903a8b	evidence/startentry_probe.py	--record		stated	file
 evidence/startentry_probe.py	e50077903a8b				n/a	
 evidence/startfree_probe.out	7b76db8d1e91	evidence/startfree_probe.py	--record		stated	file

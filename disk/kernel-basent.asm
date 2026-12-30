@@ -326,6 +326,7 @@ init_gate:
                 call    $0141               ; SNSMAT: A = row 6, a 0 bit = held
                 rrca                        ; SHIFT -> Cy
                 jr      c, ig_init          ; not held: the normal INIT
+                call    $00C0               ; BEEP: the key has been seen, as on the references
 ig_out:
                 pop     af
                 xor     a
@@ -338,24 +339,20 @@ ig_init:
                 or      a
                 jp      m, fdc_iod_x        ; $80 up: it wants no others
                 jp      nz, g_init
-                scf
                 ; A cartridge scanned before us that claimed N bytes leaves HIMEM = $F380 - N. Measured on
                 ; both references as a black box: they install anyway, keep every cell of $F1C9-$F37F at its
                 ; address (written over the claim) and move every number they publish -- HIMEM at each claim
                 ; step, FRE, the $4030 value (and with it MSX-DOS's $0006), DRVTBL+1 / +3 -- down by exactly N.
                 ; So do we, for N <= NMAX (the CF-3300's 473): our first own cell below $F1C9 is DRV_NUM
-                ; ($F1C8), which N = 440 reaches. Above NMAX (or a HIMEM over $F380) decline as SHIFT held
-                ; does (see ig_dpb). Cy is SET here, so the sbc gives HIMEM - $F381 = -N-1,
-                ; and adding NMAX+1 carries iff 0 <= N <= NMAX.
+                ; ($F1C8), which N = 440 reaches. Above NMAX decline as SHIFT held
+                ; does (see ig_dpb).
                 ; CLEAN-ROOM: HIMEM ($FC4A, MSX2 TH work area) and the references' published cells,
                 ; read as a black box; own code. HL / DE are free: init reads A only.
                 ; Evidence: evidence/AE_claim473_1.out, evidence/AE_wasize.md.
                 ld      hl, (HIMEM)
-                ld      de, $F380
-                sbc     hl, de              ; HL = -N-1
-                ld      de, CLAIM_NMAX + 1
-                add     hl, de              ; HL = NMAX - N; Cy: 0 <= N <= NMAX
-                jr      nc, ig_out          ; a claim we do not follow (N > NMAX, or N < 0): decline
+                ld      de, CLAIM_NMAX - $F380
+                add     hl, de              ; HL = NMAX - N; Cy: N <= NMAX
+                jr      nc, ig_out          ; a claim we do not follow: decline
                 ld      de, GETWRK_AREA - CLAIM_NMAX
                 add     hl, de
                 ld      (CLAIM_D), hl       ; GETWRK_AREA - N (disk/equates.inc)
