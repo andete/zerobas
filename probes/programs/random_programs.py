@@ -49,6 +49,8 @@ def near(a, b):
 
 
 def generations(kind):
+    if getattr(kind, "MSX2P", False):
+        return ["2+", "r"]
     return [g for g in REFS if g != "1" or not getattr(kind, "MSX2", False)]
 
 

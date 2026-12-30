@@ -431,6 +431,7 @@ bas_plane_colours:
 ; PUT SPRITE plane[,[place][,[colour][,pattern]]], in SCREEN 4 and up; HL is on the word SPRITE. The colours are changed
 ; as soon as the place or the colour is known; the pattern and the place come last, so an error before them leaves both.
 ; A place left of the screen is 32 to the right, with bit 7 of the 16 colours; another place clears that bit.
+; Evidence: probes/basic/answers/spritegroup.msx2.out.
 bas_put_sprite:
                 call    bas_next
                 jp      z,bas_missing
@@ -494,11 +495,13 @@ bas_put_pattern_at:
                 pop     hl
 bas_put_place:
                 pop     de
-                dec     d
-                ret     nz
                 push    hl
                 ld      a,e
+                push    de
                 call    calatr
+                pop     de
+                dec     d
+                jr      nz,bas_put_group
                 ld      a,(GYPOS)
                 call    nwrvrm
                 inc     hl
@@ -509,6 +512,49 @@ bas_put_place:
                 add     a,32
 bas_put_x:
                 call    nwrvrm
+                dec     hl
+; The planes behind this one that are combined with it go to the same place: each next plane with bit 6 in one of its 16
+; colours, up to the first without. HL = the attributes of the sprite on plane E; on the stack, the text pointer.
+bas_put_group:
+                call    nrdvrm
+                ld      b,a
+                inc     hl
+                call    nrdvrm
+                ld      c,a
+                push    bc                      ; [y, x]
+bas_put_group_next:
+                inc     e
+                bit     5,e
+                jr      nz,bas_put_group_end
+                push    de
+                call    bas_plane_colours
+                ld      de,LINWRK
+                ld      bc,16
+                call    ldirmv_new
+                ld      hl,LINWRK
+                ld      b,16
+                xor     a
+bas_put_group_or:
+                or      (hl)
+                inc     hl
+                djnz    bas_put_group_or
+                pop     de
+                and     $40
+                jr      z,bas_put_group_end
+                pop     bc
+                push    bc
+                push    de
+                ld      a,e
+                call    calatr
+                pop     de
+                ld      a,b
+                call    nwrvrm
+                inc     hl
+                ld      a,c
+                call    nwrvrm
+                jr      bas_put_group_next
+bas_put_group_end:
+                pop     bc
                 pop     hl
                 ret
 
@@ -634,9 +680,7 @@ bas_screen_yjk:
                 ld      d,b
                 ld      e,b
                 call    nvbxfl
-                xor     a
-                ld      (LOGOPR),a
-                jr      bas_screen_r25
+                jr      bas_screen_r25          ; LOGOPR stays: the next DRAW uses it, as on the originals
 bas_screen_new:
                 ld      a,8
                 call    chgmdp
@@ -2585,6 +2629,7 @@ bas_line_shape:
 ;-------------------------------------
 ; $0069 PAINT
 ; PAINT [STEP](x,y)[,[colour][,border]]: up to the border colour, or to the colour itself when no border is given
+; Evidence: probes/basic/answers/paintborder.msx2.out.
 bas_paint:
                 ld      ix,BAS_COORD
                 call    bas_main
@@ -2596,16 +2641,14 @@ bas_paint:
                 call    bas_next
                 jp      z,bas_missing
                 call    bas_byte
-                ld      a,(ATRBYT)
-                push    af
+                ld      a,e                     ; the byte as it is given: only its low bits are compared
+                ld      (BRDATR),a
+                cp      16
+                jr      c,bas_paint_from
+                ld      a,(SCRMOD)
+                cp      8
+                jp      c,bas_illegal
                 ld      a,e
-                call    bas_draw_colour_value
-                pop     bc
-                ld      a,(ATRBYT)
-                ld      c,a
-                ld      a,b
-                ld      (ATRBYT),a
-                ld      a,c
 bas_paint_from:
                 ld      (BRDATR),a
                 push    hl

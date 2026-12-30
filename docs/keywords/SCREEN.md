@@ -92,7 +92,8 @@ None known. It takes as much memory as on the original machine.
   and 12 they write the byte itself, 0 to 255. So a dot in `SCREEN 10` gets the colour in the upper half of its byte and bit 3 set, and keeps the lower
   three bits; `POINT` gives that colour, and 255 for a dot whose bit 3 is 0. `CLS` fills with the background in the same way. `COPY`, `LINE`, `CIRCLE`, `PAINT` and `DRAW` work in all three ([measured](../../probes/basic/answers/yjkdraw.msx2p.bas)).
 - **From one of 10, 11 and 12 to another the picture stays**, with the pages, the palette and the scroll. From 12 to 10 or 11 bit 3 of
-  every byte is cleared in lines 0 to 211 of the page that is drawn in: with that bit set a dot would become a palette colour.
+  every byte is cleared in lines 0 to 211 of the page that is drawn in: with that bit set a dot would become a palette colour. The BIOS does this with the operation `AND`, and that
+  operation stays: a `DRAW` or a radius line of `CIRCLE` that comes next uses it ([measured](../../probes/basic/answers/screenmodes.msx2p.bas)).
 - There is a sixth argument, the interlace mode, 0 to 3.
 - `SCREEN 0` has 80 columns after a `WIDTH` above 40.
 

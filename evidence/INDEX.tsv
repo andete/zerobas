@@ -4522,7 +4522,7 @@ evidence/spritecalls_probe.out	cc9b0bf849b3	evidence/spritecalls_probe.py			stat
 evidence/spritecalls_probe.py	cc9b0bf849b3				n/a	
 evidence/spritereg_probe.out	cc9b0bf849b3	evidence/spritereg_probe.py			stated	file
 evidence/spritereg_probe.py	cc9b0bf849b3				n/a	
-evidence/spritestate.out	7d0a6f3f0b95				unknown	
+evidence/spritestate.out	7d0a6f3f0b95	probes/programs/random_basic/sprites.py			inferred	name
 evidence/spritestate_probe.py	7d0a6f3f0b95				n/a	
 evidence/sprstmt2_probe.out	9d56b8b93efc	evidence/sprstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/sprstmt2_probe.py	9d56b8b93efc				n/a	

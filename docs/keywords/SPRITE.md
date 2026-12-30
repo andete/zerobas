@@ -118,6 +118,9 @@ last, which are in the keyboard buffer (`PUT SPRITE 31,(10,20)` changes the patt
 From `SCREEN 4` on a sprite has a colour for each of its 16 lines:
 
 - `PUT SPRITE` writes its colour, 0 to 127, to all 16 lines; `COLOR SPRITE` and `COLOR SPRITE$` ([COLOR](COLOR.md)) set them too.
+- **`PUT SPRITE` moves the planes behind it too, when they are combined with it.** A plane with 64 in one of its 16 line colours belongs to the plane before it.
+  After any `PUT SPRITE n`, also one that gives only a colour, plane n+1 goes to the same place when it has such a line, then n+2, up to the first plane without
+  one ([measured](../../probes/basic/answers/spritegroup.msx2.bas)). Their own colours and patterns stay. zerobas stops after plane 31; the originals go one entry past the table.
 - A negative x sets the shift to the left (bit 7) in all 16 lines and keeps the rest of the colour; another x clears it.
 - The colours change as soon as the position and the colour are known, the position and the pattern last. An error in the
   pattern leaves the new colour there and the sprite in its old place.

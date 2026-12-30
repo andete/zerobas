@@ -95,6 +95,8 @@ None known. 448 random pictures are the same to the byte in video memory ([measu
 `SCREEN 5` and up, as in `SCREEN 3`, the border may have another colour than the paint: `PAINT(30,30),7,5` fills up to colour 5. Without it the
 border is the paint's own colour.
 
+- **A border above 15** is error 5 in `SCREEN 5`, 6 and 7. `SCREEN 8` and up take 0 to 255; in `SCREEN 10` only the lower four bits count, so 17 is colour 1.
+  In `SCREEN 6` only the lower two bits of the border count ([measured](../../probes/basic/answers/paintborder.msx2.bas), [on the MSX2+](../../probes/basic/answers/paintborder10.msx2p.bas)).
 - **A row that is wholly in the paint's colour already stops it.** Where a band in the paint's colour crosses the area from border to border, what lies
   behind it stays as it was.
 - There is no operation. Text behind the border colour is a `Syntax error`, after the area is filled.
