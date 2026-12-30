@@ -75,8 +75,6 @@ hke_cp:
                 ld      (de), a
                 inc     de
                 jr      hke_cp
-dke_file:       db      "File ", 0
-dke_disk:       db      "Disk ", 0
 dke_txt:        db      "FAT", 0            ; 60 (the CF-3300's texts, 60..66 / 68..70)
                 db      "file mode", 0      ; 61
                 db      "drive name", 0     ; 62
@@ -235,10 +233,6 @@ hkd_drv:
                 ld      a, e
                 ld      (DK_FCB_DRV), a
                 ret
-; hkd_byt -- BASIC's GETBYT: A = E = the number at HL.
-hkd_byt:
-                ld      ix,$521C
-                jp      hkd_calbas
 ; hkd_end -- the statement has to end at HL (blanks skipped), else Syntax error: KILL, COPY, GET and PUT look before
 ; they do anything, as on the CF-3300 (evidence/before_error_disk.out). out A = 0 or `:`, Z.
 hkd_end:
@@ -586,11 +580,6 @@ di_get:
 dig_x:
                 di
                 ret
-; g_adr -- HL = our RAM: the copy of the driver's cells. Clobbers AF, BC.
-g_adr:
-                call    k402d_body          ; A = our slot
-                call    sw_adr
-                jp      hl_at
 ; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
 dta_from_dos:
                 ld      hl, (DOS_DTAPTR)

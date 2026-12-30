@@ -21,7 +21,7 @@ Lets the disk ROM take a file name that starts with a drive, such as `A:`.
 ## Behaviour
 
 A name without a drive prefix: a plain return, and BASIC goes on to H.NODE. A name with one (`A:`): the
-handler moves HL past it. Any single character before `:` other than A or B is "Bad drive name".
+handler moves HL past it, and BASIC does not call H.NODE; [H.NULO](H.NULO.md) gets the drive as its device, 1 for `A:` and 2 for `B:`. Any single character before `:` other than A or B is "Bad drive name".
 
 For **BSAVE and BLOAD** only, the NMS 1200's handler also changes one word on BASIC's stack, so that BASIC's
 name parse returns into the disk ROM, which then reads the statement's arguments itself and moves the bytes
@@ -56,8 +56,5 @@ fills the disk raises 66 (Disk full) and leaves the 7-byte header and $1A, on bo
 
 [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [the stack word for BSAVE and BLOAD](https://github.com/andete/zerobas/blob/e2cc6c17eda4/scratchpad/AE_pardslot_ref.out) · [the drive errors](https://github.com/andete/zerobas/blob/0ac6b8b09d52/scratchpad/AE_namescout.out) · [BSAVE and BLOAD speeds, against the CF-3300](https://github.com/andete/zerobas/blob/a9f0e3e80b29/scratchpad/AE_chanspeed.out)
 
-## Not yet measured
-
-- How a parsed `B:` reaches NULO.
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

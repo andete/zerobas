@@ -210,24 +210,18 @@ ft_40:
 ; host that runs a program.
 ; CLEAN-ROOM: our own marker cell (MSX2 TH ch.5 sec.7 SLTWRK), C-BIOS's published source, and RAM write addresses only.
 hk_format_gate:
-                ld      d,$80
-                db      $01
-; fmt_dos -- $4025, MSX-DOS's FORMAT:
-; the work area is the TPA from $0100 (COMMAND.COM lives at its top).
-fmt_dos:
-                ld      d,$01
+                ld      hl,$8000
                 ld      bc,$1E00
-                ld      e,c
-; fmt_dlg -- the dialogue, from either: DE / BC = the work area.
+; fmt_dlg -- the dialogue. $4025, MSX-DOS's FORMAT, enters here too: in HL / BC = the work area and its size.
 ; Keys as both references (evidence/AE_fmtkeys.out, MSX-DOS and CALL FORMAT alike): the drive key is echoed, and
 ; one that is no drive's (either case) asks again on a new line; a choice 1..9 is echoed (other keys ignored); the
 ; key to start is not echoed. Each through key_fresh. The swap prompt comes before
-; the format when the drive holds the other diskette, A: as well as B:. Ctrl-C at any of the three: CR LF, "Aborted", and the return as after a format (A = 0, Cy =
-; 0) -- `A>` / `Ok` on the next line. The wording differs: "and strike a key when ready" is the ROM's own swap
+; the format when the drive holds the other diskette, A: as well as B:. Ctrl-C at any of the three: CR LF and "Aborted".
+; The wording differs: "and strike a key when ready" is the ROM's own swap
 ; prompt, the CF-3300 says "Strike a key when ready" (Joost's ruling, 2026-11-10).
-; Out: Cy / A as DSKFMT.
+; Out: A = 0, Cy = 0, always: an error of DSKFMT's is told on the screen (fmt_etxt), as on the references.
 fmt_dlg:
-                push    de
+                push    hl
                 push    bc
 fd_drive:
                 ld      a,(DRVCNT)          ; the drives of the whole machine, a letter each
@@ -296,10 +290,12 @@ fd_one:
                 call    dbt_clr
                 ld      ix,$401C            ; DSKFMT of the disk ROM the drive belongs to
                 call    far_call
-                ret     c
                 ld      hl,fmt_t_done
+                call    c,fmt_etxt
+                call    fmt_pr
+                ld      hl,dsl_text_nl
 ; fmt_pr -- print the 0-terminated string at HL (conout_emit_e: the BIOS paged in by
-; itself, so from BASIC and from MSX-DOS alike). Out: CF = 0.
+; itself, so from BASIC and from MSX-DOS alike). Out: A = 0, CF = 0.
 fmt_pr:
                 ld      a,(hl)
                 or      a
@@ -311,9 +307,22 @@ fmt_pr:
 fd_ab2:         pop     af
 fd_ab1:         pop     af
 fd_ab0:         pop     bc
-                pop     de
+                pop     hl
                 ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
                 jr      fmt_pr
+; fmt_etxt -- what the dialogue says about DSKFMT's error A: HL = the text. A drive's error in Disk BASIC's words (hk_errp).
+; Clobbers AF, BC, DE. Evidence: evidence/diskphys_probe.py.
+fmt_etxt:
+                cp      12
+                ld      hl,fmt_t_parm
+                ret     z
+                ld      hl,fmt_t_mem
+                ret     nc                  ; 14
+                call    dc_fail             ; C = 68..70
+                ld      e,c
+                call    hk_errp             ; HL = the 0 in front of the text
+                inc     hl
+                ret
 ; key_fresh -- the key of FORMAT's questions and of the swap prompt -> A, no echo: a key the console already holds
 ; (MSX-DOS: any output takes a waiting key into the hold), else the keyboard buffer is emptied (KILBUF) and the next
 ; key typed is it, as on both references: an earlier key does not say "the diskette is in".
@@ -340,8 +349,9 @@ dirioin_done:
                 pop     hl
                 ret
 fmt_t_drive:    db      "Drive name? (",0
-fmt_t_paren:    db      ") ",0
-fmt_t_done:     db      "Format complete",13,10,0
+fmt_t_done:     db      "Format complete",0
+fmt_t_parm:     db      "Bad parameter",0
+fmt_t_mem:      db      "No enough memory",0    ; (the references' own words)
 fmt_t_abort:    db      13,10,"Aborted",0
 ; --- BUFIN's control keys under MSX-DOS, as the CF-3300 ------------------
 ; Measured on the CF-3300, one key between `AB` and `CD`: Ctrl-C echoes ^C and the program is
@@ -458,11 +468,6 @@ root_ix:
                 ld      a, l
                 sub     e
                 pop     de
-                ret
-; ldi2 -- two LDIs (Cy kept).
-ldi2:
-                ldi
-                ldi
                 ret
 ; img_flush -- the FAT write-back, as the CF-3300. When the image is dirty (IMG_ST bit 7): for
 ; each FAT copy k < NUMFATS, its SECPERFAT sectors written from the image to FATSTART +

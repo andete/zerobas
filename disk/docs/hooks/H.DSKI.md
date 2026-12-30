@@ -14,6 +14,9 @@ Reads a sector into the disk system's sector buffer.
 The sector goes into the buffer whose address is the word at $F351; the function's value is the **empty
 string**. A program reads the bytes with PEEK, and writes them back with [DSKO$](H.DSKO.md).
 
+The sector number is taken as 16 bits without a sign, and the track that comes out of it modulo 128. So some numbers past the end of the
+disk do read a sector: on a 720 KB disk -1 reads sector 1023, 2880 reads 576. All six machines do this ([diskphys_probe.py](../../../evidence/diskphys_probe.py)).
+
 ## Errors
 
 | Situation | Error |
@@ -39,8 +42,5 @@ None known. [Six machines](https://github.com/andete/zerobas/blob/main/evidence/
 
 [the DSKI$ page, with its measurements](https://github.com/andete/zerobas/blob/a58ad0c52243/docs/keywords/DSKI$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
 
-## Not yet measured
-
-- Sector −1 (silent on all three machines: what it reads).
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

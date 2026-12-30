@@ -285,7 +285,13 @@ fmt_basic:
                 call    ram_room            ; none: DSKFMT answers 14
                 ld      b,h
                 ld      c,l
+                ex      de,hl
                 jp      fmt_dlg
+; hkf_prt -- NZ: the listing goes to the printer.
+hkf_prt:
+                ld      a,(PRTFLG)
+                or      a
+                ret
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured)
 ; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
@@ -327,6 +333,11 @@ kr_avail:
                 ld      hl, 512
                 ld      de, (RDBLK_BUFPOS)
                 jp      kr_clip_sub
+; ldi2 -- two LDIs (Cy kept).
+ldi2:
+                ldi
+                ldi
+                ret
                 ds      $47B2 - $, $00      ; pad up to the $47B2 entry
 k_47B2:         jp      k47b2_body          ; $47B2: COMMAND.COM-load kernel veneer
 ; cch_brk: con_chk's Ctrl-C (disk/kernel.asm).

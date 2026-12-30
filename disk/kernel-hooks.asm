@@ -345,14 +345,6 @@ rd_chk:
                 ret     z
 msn_fail_x:
                 jp      msn_fail
-; bin_len -- HL := HL - DE + 1, the length of DE..HL. A = the letter, `R`, `S` or 0. Out: Cy = the end is below
-; the start, NZ = `S` (video memory), its bit 0.
-bin_len:
-                and     1
-                sbc     hl,de               ; (Cy = 0 from the and)
-                inc     hl
-                bit     0,a
-                ret
 ; rr_set -- the row's random record := A: the byte the next RDBLK reads first.
 rr_set:
                 ld      (ix+33),a

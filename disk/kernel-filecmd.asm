@@ -313,11 +313,6 @@ hfb_end:
                 jp      fb_fin_end
 hkf_x:
                 jp      hkc_done            ; (-> hkn_done)
-; hkf_prt -- NZ: the listing goes to the printer.
-hkf_prt:
-                ld      a,(PRTFLG)
-                or      a
-                ret
 ; df_emit -- print one directory entry's 8.3 name field. HL -> the 32-byte
 ; directory entry (name at +0..10). Clobbers regs; the entry index lives in RAM
 ; so the caller re-derives the pointer.

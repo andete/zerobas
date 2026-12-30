@@ -19,7 +19,7 @@ buffer, and returned A = 0 with the carry clear.
 
 ## Errors
 
-DSKFMT's.
+The dialogue tells them on the screen and returns as after a format that worked ([the texts](../fixed/4025.md#errors)).
 
 ## Our implementation
 

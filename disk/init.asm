@@ -45,7 +45,7 @@
                 ; $4025 is the published FORMAT entry: MSX-DOS's `format` hands the whole dialogue to
                 ; it (observed trace).
                 ; Evidence: disk/docs/fixed/4025.md.
-k_4025:         jp      fmt_dos         ; $4025: FORMAT (kernel.asm)
+k_4025:         jp      fmt_dlg         ; $4025: FORMAT (kernel.asm)
 ; $4029: the motors of every interface off (disk/runtime.asm). Evidence: disk/docs/fixed/4029.md.
                 ds      $4029 - $, $00
                 jp      mtoff_all

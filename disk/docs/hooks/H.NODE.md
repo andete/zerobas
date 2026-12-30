@@ -20,7 +20,8 @@ after [H.POSD](H.POSD.md).
 
 ## Behaviour
 
-For a name without a prefix the disk ROM answers 0, and H.NULO then sees A = 0.
+For a name without a prefix the disk ROM answers 0, and H.NULO then sees A = 0. For a name with a drive (`B:X`) BASIC does not call
+this hook. The FS-A1GT does not call it for either ([drivehook_probe.py](../../../evidence/drivehook_probe.py)).
 
 ## Errors
 
@@ -34,8 +35,5 @@ None measured.
 
 [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out)
 
-## Not yet measured
-
-- A name with a `B:` prefix.
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

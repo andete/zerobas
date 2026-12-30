@@ -13,7 +13,7 @@ Opens the file on the disk and fills BASIC's file block for it.
 
 | | In | Out |
 |---|---|---|
-| A | the device | — |
+| A | the device: 0 the default drive, 1 `A:`, 2 `B:` ([drivehook_probe.py](../../../evidence/drivehook_probe.py)) | — |
 | CF | set for a drive, clear for every other device | — |
 | E | the mode (1, 2, 4, 8, or $80 for a tokenised SAVE) | — |
 | HL | a free file block | restored by BASIC |

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-2-Clause
-"""Facts of the disk ROM's calls: what CALL FORMAT leaves on a disk that held files, DSKIO with its buffer in every page and
+"""Facts of the disk ROM's calls: what CALL FORMAT leaves on a disk that held files, what the FORMAT dialogue ($4025) says and answers after an error, the sector DSKI$ reads for a number
+the disk does not have, DSKIO with its buffer in every page and
 across page boundaries, LSTOUT without a printer, the key CONST holds after CTRL+STOP, and the calls RDABS, WRABS and ALLOC from BASIC when the disk
 cannot do it.
 
-CLEAN-ROOM: typed commands and the disk image after them; our own MSX-DOS program (evidence/diskbuf.asm) and our own BASIC program,
+CLEAN-ROOM: typed commands and the disk image after them; our own MSX-DOS programs (evidence/diskbuf.asm, evidence/fmterr.asm) and our own BASIC program,
 which call published functions with our own data.
 
 usage: python3 evidence/diskphys_probe.py MACHINE...              prints the rows
@@ -53,11 +54,18 @@ SECTORS = [("good", READ, 700, "answer 0"), ("good", WRITE, 700, "answer 0"), ("
            ("good", WRITE, 1440, "ERR 69"), ("protected", WRITE, 700, "ERR 68"), ("sector 700 bad", READ, 700, "ERR 69"), ("sector 700 bad", WRITE, 701, "answer 0"),
            ("no disk", READ, 700, "ERR 70"), ("no disk", WRITE, 700, "ERR 70"),
            ("good", ALLOC, 1, "answer 2"), ("no disk", ALLOC, 1, "ERR 70")]
+# the disk, the menu's digit (0: 720 KB), the work area's size; then what the dialogue says. Each machine has its own words for a disk's error.
+FORMATS = [("good", 0, 0x3000, "Format complete"), ("good", 7, 0x3000, "Bad parameter"), ("protected", 0, 0x3000, "the disk's error"), ("no disk", 0, 0x3000, "the disk's error")]
+ERRORS = ("Write protected", "Not ready", "Disk error", "Disk write protected", "Disk offline", "Disk I/O error")
+# DSKI$'s sector number -> the sector it reads on a 720 KB disk: the track is number / 18 as 16 bits, modulo 128
+WRAPS = {-1: 1023, -32768: 512, 32767: 511, 2880: 576, 5000: 392}
 ADDRESSES = "10 20 3E 3F 40 50 50 7C 7E 7F 80 A0".split()
 WANT = {
     "hold": ["CONST 255 CONST 255 key 81"],
     "format": ["737280 bytes; FAT 1 starts F9FFFF; the rest of it 0; root: 0; data area: one value; files: none, 713 KB free"],
+    "format errors": [f"{d}, choice {c or '720 KB'}: {w}; carry 0, A 00, other memory kept" for d, c, _, w in FORMATS],
     "DSKIO": [f"{a} 00000 0200 s 00000 0200 s" for a in ADDRESSES] + ["END"],
+    "DSKI$": [f"DSKI$(0,{n}): sector {w}" for n, w in WRAPS.items()],
     "LSTOUT": ["no printer: waits; a printer again: b'A', it returns"],
     "sectors": [f"{d}: {CALLS[c]} {n}: {w}" for d, c, n, w in SECTORS],
 }
@@ -76,13 +84,58 @@ def fmt(machine):
     return [row], f"the data area's value ${data.most_common(1)[0][0]:02X}"
 
 
-def dskio(machine):
+def program(name):
     com = os.path.join(tempfile.mkdtemp(), "d.com")
-    subprocess.run([os.environ.get("PASMO", "pasmo"), "--bin", os.path.join(HERE, "diskbuf.asm"), com], check=True, stdout=subprocess.DEVNULL,
+    subprocess.run([os.environ.get("PASMO", "pasmo"), "--bin", os.path.join(HERE, name), com], check=True, stdout=subprocess.DEVNULL,
                    stderr=subprocess.DEVNULL)
     with open(com, "rb") as f:
-        s = msxrun.session(machine, ["", "", "D"], disks={"a": msxrun.disk({"D.COM": f.read()}, base=DOS)}, limit=120, silent=25)
+        return f.read()
+
+
+def fmterror(machine, case):
+    state, choice, size, _ = case
+    img, where = msxrun.disk({"A.TXT": "hello"}), tempfile.mkdtemp()
+    path = os.path.join(where, "t.dsk.gz" if state == "protected" else "t.dsk")
+    with open(path, "wb") as f:
+        f.write(gzip.compress(img) if state == "protected" else img)
+    digit = choice or CHOICE.get(machine, "4" if machine.startswith("zerobas") else "2")
+    swap = "diska eject" if state == "no disk" else "diska {" + path + "}"
+    com = program("fmterr.asm")
+    com = com[:5] + size.to_bytes(2, "little") + com[7:]
+    # one timed line, as the format itself is silent for minutes; the screen is kept before the DOS prompt can clear it
+    keys = [(4, swap), (6, 'type_via_keybuf "x\\r"'), (10, "type_via_keybuf a"), (14, f"type_via_keybuf {digit}"), (18, "type_via_keybuf y")]
+    s = msxrun.session(machine, ["", "", "!" + "; ".join("after time %d {%s}" % k for k in keys), "D"],
+                       disks={"a": msxrun.disk({"D.COM": com}, base=DOS)}, limit=420, silent=170)
+    said = [x.strip() for x in s.screens[-1]]
+    after = said[max([i for i, x in enumerate(said) if x.endswith("ey when ready") and "DOS disk" not in said[i - 1] and i < len(said) - 1][:1] or [0]) + 1:]
+    text = next((x for x in after if x), "NOTHING")
+    got = s.printer.decode("latin-1").split() + ["-"] * 3
+    return (f"{state}, choice {choice or '720 KB'}: {'the disk' + chr(39) + 's error' if text in ERRORS else text}; carry {got[0]}, A {got[1]}, "
+            f"other memory {got[2]}")
+
+
+def fmterrors(machine):
+    with ThreadPoolExecutor(4) as ex:
+        return list(ex.map(lambda c: fmterror(machine, c), FORMATS)), ""
+
+
+def dskio(machine):
+    s = msxrun.session(machine, ["", "", "D"], disks={"a": msxrun.disk({"D.COM": program("diskbuf.asm")}, base=DOS)}, limit=120, silent=25)
     return s.printer.decode("latin-1").split("\r\n")[:-1] or ["NOTHING"], ""
+
+
+def wrap(machine, n):
+    img = bytearray(msxrun.disk({"A.TXT": "hello"}))
+    for i in range(40, 1440):
+        img[i * 512:i * 512 + 512] = (b"%04d" % i) * 128
+    s = msxrun.session(machine, [f"A$=DSKI$(0,{n}):DSKO$ 0,701"], disks={"a": bytes(img)}, limit=60, silent=6)
+    got = s.disks["a"][701 * 512:701 * 512 + 4].decode("latin-1")
+    return f"DSKI$(0,{n}): " + ("no answer" if got == "0701" else f"sector {int(got)}" if got.isdigit() else "OTHER")
+
+
+def wraps(machine):
+    with ThreadPoolExecutor(5) as ex:
+        return list(ex.map(lambda n: wrap(machine, n), WRAPS)), ""
 
 
 def lstout(machine):
@@ -123,7 +176,7 @@ def hold(machine):
     return [" ".join(s.printer.decode("latin-1").split())], ""
 
 
-KINDS = {"hold": hold, "format": fmt, "DSKIO": dskio, "LSTOUT": lstout, "sectors": sectors}
+KINDS = {"hold": hold, "format": fmt, "format errors": fmterrors, "DSKIO": dskio, "DSKI$": wraps, "LSTOUT": lstout, "sectors": sectors}
 
 
 def main(argv):

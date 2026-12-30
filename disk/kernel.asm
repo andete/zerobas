@@ -793,6 +793,10 @@ rrnd_eof:
                 ld      hl, 1               ; past the end of the file: A = HL = 1, as the CF-3300
                 ld      a, l
                 jp      rrnd_finish
+; hkd_byt -- BASIC's GETBYT: A = E = the number at HL.
+hkd_byt:
+                ld      ix,$521C
+                jp      hkd_calbas
                 ds      $5006 - $, $00  ; pinned: SNEXT entry
 snext:
                 jr      snext_body      ; find the next matching dir entry
@@ -1041,6 +1045,7 @@ dpb_mnt:
                 ds      $50D5 - $, $00  ; pinned: SELDSK entry
 seldsk_drv:
                 jp      seldsk_set      ; A = ($F347) drive count
+dke_disk:       db      "Disk ", 0          ; hk_errp's prefix for 66 / 68..70, and fmt_etxt's
                 ds      $50E0 - $, $00  ; pinned: CONIN line-routine entry
 conin:
                 jp      conin_line_body ; buffered-line CHGET loop
