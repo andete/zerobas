@@ -16,7 +16,7 @@
 ; Arguments are worked out by the main ROM's BASIC, at MS-BASIC's own addresses, so this ROM fits any BASIC that has them.
 ; A refusal is raised there as well and does not come back.
 
-BAS_CHRGTR:     equ     $4666           ; HL to the next character: A, and Z at the statement's end
+BAS_CHRGTR:     equ     $0010           ; HL to the next character: A, and Z at the statement's end. Not $4666, which takes HL out of the text at a number
 BAS_ERROR:      equ     $406F           ; raises error E
 BAS_INTEGER:    equ     $520F           ; the expression at HL: DE = -32768 to 32767; A and F as CHRGTR's behind it
 BAS_GETBYT:     equ     $521C           ; the expression at HL: A = E = a byte; F as CHRGTR's behind it
@@ -1391,9 +1391,12 @@ bas_set_title:
 bas_set_title_colour:
                 call    bas_next
                 jp      z,bas_missing
-                ld      bc,4*256 + 1
-                call    bas_pair_number
+                call    bas_byte
+                call    bas_comma_end           ; its end comes before the value
                 ld      a,e
+                dec     a
+                cp      4
+                jp      nc,bas_illegal
                 ld      c,$2B
                 jp      wrtclk
 
@@ -2289,6 +2292,10 @@ bas_comma_end:
 bas_next_operation:
                 call    bas_next
                 jp      z,bas_missing
+                cp      ','
+                jr      nz,bas_operation
+                xor     a                       ; an empty place is PSET; the comma is the caller's
+                ret
 ; "[T]PSET", PRESET, AND, OR or XOR at HL, A = the first character: A = the VDP's number for it; HL behind it
 ; In the text TOR is the word TO and an R, and TAND the function TAN and a D.
 bas_operation:

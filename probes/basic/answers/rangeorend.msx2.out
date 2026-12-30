@@ -1,0 +1,153 @@
+SET TITLE ,0:
+E 5 -
+SET TITLE ,0'x':
+E 2 -
+SET TITLE ,9'x':
+E 2 -
+SET TITLE ,2'x':
+E 2 -
+SET TITLE'a',0'x':
+E 2 -
+SET TITLE'a',0:
+E 5 -
+SET TITLE'a',300'x':
+E 5 -
+SET TITLE'a','b':
+E 13 -
+SET TITLE,:
+E 24 -
+SET TITLE:
+E 24 -
+SET TITLE'a',:
+E 24 -
+SET BEEP 9'x':
+E 5 -
+SET BEEP 9:
+E 5 -
+SET BEEP 1,9'x':
+E 5 -
+SET BEEP 1,9:
+E 5 -
+SET BEEP ,9'x':
+E 5 -
+SET BEEP 9,1:
+E 5 -
+SET BEEP:
+E 24 -
+SET BEEP,:
+E 24 -
+SET ADJUST(9,9)'x':
+E 5 -
+SET ADJUST(9,1):
+E 5 -
+SET ADJUST(1,9:
+E 5 -
+SET PAGE 9'x':
+E 5 -
+SET PAGE 0,9'x':
+E 5 -
+SET PAGE 9:
+E 5 -
+SET PAGE 9,1:
+E 5 -
+SET VIDEO 9'x':
+E 5 -
+SET VIDEO 0,9'x':
+E 5 -
+COLOR=(99,1,1,1)'x':
+E 5 -
+COLOR=(1,9,1,1)'x':
+E 5 -
+COLOR=(1,9,1,1:
+E 5 -
+COLOR=(99,1,1:
+E 5 -
+COLOR=(1,1,1:
+E 2 -
+COLOR=NEW,:
+E 2 -
+COLOR=FOO:
+E 2 -
+COLOR SPRITE(99)=1'x':
+E 5 -
+COLOR SPRITE(1)=999'x':
+E 5 -
+COLOR SPRITE(1:
+E 2 -
+COLOR SPRITE(99):
+E 5 -
+SET TIME'99:99:99''x':
+E 5 -
+SET TIME'1''x':
+E 2 -
+SET TIME'12:00:00',B:
+E 2 -
+SET TIME'12:00:00',A'x':
+E 2 -
+SET TIME'99:00:00',B:
+E 5 -
+GET TIME A:
+E 13 -
+GET TIME Z$,B:
+E 2 -
+GET TIME Z$'x':
+E 2 -
+GET DATE 5:
+E 2 -
+PUT SPRITE 99,(1,1)'x':
+E 5 -
+PUT SPRITE 1,(1,1),99'x':
+E 2 -
+PUT SPRITE 1,(1,1),1,999'x':
+E 5 -
+SCREEN 99'x':
+E 5 -
+SCREEN 5,9'x':
+E 5 -
+SCREEN 5,0,0,9'x':
+E 5 -
+SCREEN 5,0,0,1,0,9'x':
+E 5 -
+VDP(99)=1'x':
+E 5 -
+VDP(9)=999'x':
+E 5 -
+VDP(99):
+E 5 -
+BASE(99)=1'x':
+E 5 -
+BASE(1)=1'x':
+E 5 -
+BASE(99):
+E 5 -
+WIDTH 99'x':
+E 5 -
+WIDTH 0'x':
+E 5 -
+COPY(0,0)-(1,1),9 TO(1,1)'x':
+E 5 -
+COPY(0,0)-(1,1)TO(1,1),9'x':
+E 5 -
+COPY(0,0)-(1,1)TO(1,1),9,FOO:
+E 5 -
+COPY Q%,9 TO(1,1)'x':
+E 5 -
+COPY Q%,9 TO(1,1),9:
+E 5 -
+LINE(0,0)-(1,1),99'x':
+E 5 -
+LINE(0,0)-(1,1),99,Q:
+E 5 -
+PSET(1,1),99'x':
+E 5 -
+PSET(1,1),99,FOO:
+E 5 -
+CIRCLE(1,1),1,99'x':
+E 5 -
+PAINT(1,1),99'x':
+E 5 -
+PAINT(1,1),1,99'x':
+E 5 -
+CALL MKILL('A:B:C')'x':
+E 70 -
+END

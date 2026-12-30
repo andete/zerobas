@@ -78,12 +78,13 @@ mem_memini:
                 ld      de,32767
                 jr      z,mem_memini_size
                 call    bas_index
-                jr      z,mem_memini_index
-                or      a                       ; more text: nothing is done, and BASIC meets that text next
-                ret
-mem_memini_index:
                 bit     7,d
                 jp      nz,bas_illegal
+                ld      a,(hl)
+                cp      ':'
+                jr      z,mem_memini_size
+                or      a                       ; more text: nothing is done, and BASIC meets that text next
+                ret     nz
 mem_memini_size:
                 push    hl
                 inc     de
