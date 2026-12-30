@@ -3390,6 +3390,11 @@ litref-acceptance: machines
 clearhigh-acceptance: machines
 	python3 -u evidence/clearhigh_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 
+# --- dosstandin-acceptance: an own program in the place of MSXDOS.SYS is started once, whatever it calls first ----------------------
+.PHONY: dosstandin-acceptance
+dosstandin-acceptance: machines $(ZEROBAS_DOS_DSK)
+	python3 -u evidence/dosstandin_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK
+
 # --- intnest-acceptance: a boot-sector program that lets interrupts in inside its timer hook ----------------------------------------
 .PHONY: intnest-acceptance
 intnest-acceptance: machines
