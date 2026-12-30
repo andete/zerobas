@@ -25,7 +25,7 @@ or a blank pattern is every file; `FILES ""` and a blank before the drive are 56
 | junk after the statement | 2 Syntax error |
 | no disk in the drive | 70 Disk offline |
 
-LFILES gives the same errors ([measured](../../../probes/basic/answers/fileerrors.bas)).
+LFILES gives the same errors ([measured](https://github.com/andete/zerobas/blob/4cd99c9341b0/probes/basic/answers/fileerrors.bas)).
 
 ## Our implementation
 

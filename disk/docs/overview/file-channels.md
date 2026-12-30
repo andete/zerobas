@@ -134,7 +134,7 @@ The CF-3300 boots with VERIFY on: each of its writes is followed by a read of th
 | `LEN=0`, `LEN=257` | 5 Illegal function call |
 
 A MERGE of an ASCII file in a program ends the program at `Ok` when it is done. Measured on six original machines, ours alike:
-[the errors](../../../probes/basic/answers/fileerrors.bas), [MERGE](../../../probes/basic/answers/mergeascii.bas).
+[the errors](https://github.com/andete/zerobas/blob/4cd99c9341b0/probes/basic/answers/fileerrors.bas), [MERGE](https://github.com/andete/zerobas/blob/4cd99c9341b0/probes/basic/answers/mergeascii.bas).
 
 ## Not yet measured
 

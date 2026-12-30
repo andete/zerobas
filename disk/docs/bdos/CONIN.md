@@ -29,7 +29,7 @@ console like [CONOUT](CONOUT.md)'s output, with these cases:
 | BS, LF, CTRL+B | raw: back one column, down one row, nothing |
 | CTRL+A ($01) | raw, no `^A`: the next character printed shows as a graphic |
 
-At the right edge of the screen the echo of the next key goes on at the start of the next row ([measured](../../../probes/basic/answers/conout_edge.bas)).
+At the right edge of the screen the echo of the next key goes on at the start of the next row ([measured](https://github.com/andete/zerobas/blob/4cd99c9341b0/probes/basic/answers/conout_edge.bas)).
 
 **Ctrl-C** is a break, not a key: under MSX-DOS the break handler prints `^C` and the program ends; from BASIC (a
 `CALL $F37D`) the program ends at `Ok`, with no echo. Both are what [BUFIN](BUFIN.md) does with Ctrl-C.

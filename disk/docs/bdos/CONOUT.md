@@ -36,7 +36,7 @@ wraps from 255 to 0 and back, ignores the screen's width, and is the RAM cell it
 
 **TAB expansion:** a TAB is written as spaces up to the next multiple of 8 **of the count**, not of the
 cursor. If the program has moved the cursor some other way, the two disagree, and the TAB follows the count.
-At the right edge of the screen the spaces go on in the next row ([measured](../../../probes/basic/answers/conout_edge.bas)).
+At the right edge of the screen the spaces go on in the next row ([measured](https://github.com/andete/zerobas/blob/4cd99c9341b0/probes/basic/answers/conout_edge.bas)).
 
 ## Console checks during output
 
