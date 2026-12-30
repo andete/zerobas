@@ -2927,7 +2927,7 @@ evidence/drawstmt2_probe.py	854283db86fd				n/a
 evidence/drawsub_probe.py	f042072de52b				n/a	
 evidence/drawsub_probe_fixed.out	e9be56e863e8	evidence/drawsub_probe.py			inferred	name
 evidence/drawsubst_probe.py	e5140722389e				n/a	
-evidence/drivehook_probe.py					n/a	
+evidence/drivehook_probe.py	c147dff6c24f				n/a	
 evidence/drvb_probe.py	82c1923e6024				n/a	
 evidence/drvinf_run1.out	c891fea1097a				unknown	
 evidence/drvinf_run2.out	c891fea1097a				unknown	
@@ -3187,7 +3187,7 @@ evidence/fmsound_probe.py	011fd9a0b10d				n/a
 evidence/fmstmt_probe.out	7befff2f5f81	evidence/fmstmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250+fmpac Philips_VG_8020+fmpac		stated	file
 evidence/fmstmt_probe.py	7befff2f5f81				n/a	
 evidence/fmtdos_bootknife.out	8c7b9fd9976e				unknown	
-evidence/fmterr.asm					n/a	
+evidence/fmterr.asm	c147dff6c24f				n/a	
 evidence/fmtfill_after.out	8c7b9fd9976e				unknown	
 evidence/fmtfill_ref.out	8c7b9fd9976e	scratchpad/fmt_fillmap.py			stated	file
 evidence/fmttrace.out	2c7f4340762c	fmttrace_probe.py			inferred	cite:docs/TODO-done.md

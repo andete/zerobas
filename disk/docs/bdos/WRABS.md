@@ -32,7 +32,7 @@ PHYDIO reads them back as written, and the sectors around them keep their bytes.
 | the disk is write-protected | the disk-error handler is called (A = 0 the drive, C = $01 write / write-protect); after Ignore, WRABS answers A = $FF |
 
 From BASIC, through $F37D, a failed transfer is BASIC's error, for `ON ERROR` to catch: write-protected 68, no disk 70, a
-sector past the end of the disk 69 ([diskphys_probe.py](https://github.com/andete/zerobas/blob/4cd99c9341b0/evidence/diskphys_probe.py)).
+sector past the end of the disk 69 ([diskphys_probe.py](https://github.com/andete/zerobas/blob/c147dff6c24f/evidence/diskphys_probe.py)).
 
 ### How the handler is entered
 

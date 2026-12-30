@@ -66,7 +66,7 @@ Raw logs: one hex record per case (the registers after the call and the buffer b
 - Choices 0–4: [NMS 1200](https://github.com/andete/zerobas/blob/8d44fda97fa9/scratchpad/XDFMT1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/8d44fda97fa9/scratchpad/XDFMT1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdfmt1.asm)
 - Refusals and the high bit: [NMS 1200](https://github.com/andete/zerobas/blob/99e34be703a2/scratchpad/XDFMT3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/9e9ccbd39b53/scratchpad/XDFMT3_run2.out) · [probe](https://github.com/andete/zerobas/blob/c8c5064a0c4e/probes/bios/spec/xdfmt3.asm)
 - A write-protected disk, on the CF-3300: [the answer](https://github.com/andete/zerobas/blob/dbeb9e94246c/scratchpad/AE_g8_fmtwp_cf.out), [both images unchanged](https://github.com/andete/zerobas/blob/dbeb9e94246c/scratchpad/AE_g8_fmtwp_img.out).
-- A disk that held files, formatted: [diskphys_probe.py](https://github.com/andete/zerobas/blob/4cd99c9341b0/evidence/diskphys_probe.py), six original machines alike.
+- A disk that held files, formatted: [diskphys_probe.py](https://github.com/andete/zerobas/blob/c147dff6c24f/evidence/diskphys_probe.py), six original machines alike.
 - An empty drive: measured on both machines (A = 2, carry set, B = 0).
 
 ## Not yet measured

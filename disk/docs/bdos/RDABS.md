@@ -36,7 +36,7 @@ A drive the machine does not have answers code 12 with the carry set, from BASIC
 A disk error goes to the disk-error handler (DISKVE) first; see [WRABS](WRABS.md) for the handler's answers.
 
 From BASIC, through $F37D, a failed transfer is BASIC's error, for `ON ERROR` to catch: no disk 70, a bad sector 69,
-a sector past the end of the disk 70 on the CF-3300, the NMS 8250 and ours, 69 on the other four ([diskphys_probe.py](https://github.com/andete/zerobas/blob/4cd99c9341b0/evidence/diskphys_probe.py)).
+a sector past the end of the disk 70 on the CF-3300, the NMS 8250 and ours, 69 on the other four ([diskphys_probe.py](https://github.com/andete/zerobas/blob/c147dff6c24f/evidence/diskphys_probe.py)).
 
 ## Our implementation
 
