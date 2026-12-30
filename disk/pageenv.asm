@@ -294,6 +294,7 @@ WA_SEG_RAM      equ     P1_BLIT + (wa_seg_ram_tmpl - p1_blit_tmpl)     ; NOT-A-C
 BR_TGT          equ     INT_H_HIRAM + (br_call_tmpl - int_h_hiram_tmpl) + 1 ; the operand of br_go's call
 ; BR_CALS: the page-1 / page-2 CALSLT. The block ends inside our own DOS reservation (DOS_RESV_TOP $DF93).
 BR_CALS         equ     INT_H_HIRAM + (br_cals_tmpl - int_h_hiram_tmpl)
+BR_P12_JP       equ     INT_H_HIRAM + (br_p12_jp - int_h_hiram_tmpl)
 BC_P12          equ     INT_H_HIRAM + (bcs_p12 - int_h_hiram_tmpl)
 BC_FIELD        equ     INT_H_HIRAM + (bc_field_tmpl - int_h_hiram_tmpl)
 BC_JPIX         equ     INT_H_HIRAM + (bc_jpix_tmpl - int_h_hiram_tmpl)

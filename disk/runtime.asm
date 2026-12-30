@@ -293,6 +293,16 @@ ed_jumps:
                 db      cc_break - ed_del, ed_lf_go - ed_del
                 db      con_sw - ed_del, con_sw - ed_del
                 db      ed_drop - ed_del
+; dos_env_off -- BASIC starts: $F368 / $F36B a RET, the address kept, as the CF-3300 leaves them (their bodies lie in RAM BASIC may
+; take with CLEAR); install_dos_env makes them JPs for MSX-DOS. BASIC also writes over the part of the page-0 routines that calls
+; page 1 and 2 with RAM in page 0: `ld a, (nn)` in place of that jump, so the BIOS makes these calls. clobbers A.
+dos_env_off:
+                ld      a, $C9
+                ld      (WA_JMPTAB), a
+                ld      (WA_JMPTAB + 3), a
+                ld      a, $3A
+                ld      (BR_P12_JP), a
+                ret
 ; install_dos_env -- at every DOS entry (lay_page0_env), on every host: page 0 zeroed, the
 ; $0038 handler and the slot bridges to INT_H_HIRAM (one block). Built here and not at
 ; init: INT_H_HIRAM is BASIC's RAM until MSX-DOS starts.
@@ -446,7 +456,7 @@ br_cals_tmpl:
                 push    af
                 ld      a, ixh
                 add     a, $40
-                jp      m, BC_P12           ; page 1 or 2
+br_p12_jp:      jp      m, BC_P12           ; page 1 or 2 (under BASIC a load of A: the BIOS's CALSLT for these too)
                 pop     af                  ; page 0 or 3: the BIOS's CALSLT
                 push    hl
                 ld      l, $1C              ; CALSLT, through the BIOS

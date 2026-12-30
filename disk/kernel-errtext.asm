@@ -143,9 +143,7 @@ hr_again:
 ; cleared, BASIC's version line through CALBAS ($7D31), ours under it, then BASIC runs BUF+10 ($4173).
 ; Evidence: evidence/AE_bootgap_vg.out.
 hrunc_tail:
-                ld      a, $C9              ; $F368 / $F36B: RET under BASIC, the address kept, as the
-                ld      (WA_JMPTAB), a      ; CF-3300 leaves them (its bodies live in RAM BASIC may take
-                ld      (WA_JMPTAB + 3), a  ; with CLEAR); install_dos_env makes them JPs for MSX-DOS
+                call    dos_env_off
                 call    lr_abs              ; the last claim; DE = FCB #1
                 xor     a
                 ld      (de), a             ; FCB #1's mode := 0 (closed)

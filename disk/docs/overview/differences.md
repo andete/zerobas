@@ -27,6 +27,8 @@ that a program could see are listed first.
   (the Sony HBD-F1 sometimes works); ours answers Disk offline (70), and works again after a CLEAR to a lower top.
 
 - **`LOAD` at the prompt after `POKE -1`:** the originals put page 1's subslot back to the disk ROM's; ours keeps the program's value.
+- **A disk call from a BASIC program with RAM in page 0:** on the VG-8020 with an HBD-F1 page 0 stays that RAM during the call; on ours it is the
+  BIOS until the call comes back, so a sector read into page 0 is lost. Five other reference machines hang (evidence/page0basic_probe.py).
 
 ## Per entry
 

@@ -6,8 +6,9 @@
 ; page 0 back and leaves whether the answer was right.
                 org     $C000
                 jp      go
-which:          db      0                   ; 0 RDSLT, 1 WRSLT, 2 CALSLT and 3 RST $30 to a BIOS entry, 4 an interrupt
-rslt:           db      0                   ; $5A right, $EE wrong
+which:          db      0                   ; 0 RDSLT, 1 WRSLT, 2 CALSLT and 3 RST $30 to a BIOS entry, 4 CALSLT
+                                            ; to page 2, 5 DSKRST and 6 RDABS to page 0 through $F37D, 7 an interrupt
+rslt:           db      0                   ; $5A right, $EE wrong, $DD back but page 0 was not this RAM
 mark:           db      $77
 ramsl:          db      0
 savsp:          dw      0
@@ -64,6 +65,12 @@ ha:             ld      a,b
                 jr      z,t3
                 dec     a
                 jr      z,t4
+                dec     a
+                jp      z,u6
+                dec     a
+                jp      z,u7
+                dec     a
+                jp      z,u8
 ; an interrupt through $0038: two ticks of JIFFY
                 ld      hl,$FC9E
                 ld      b,(hl)
@@ -73,25 +80,25 @@ t6:             ld      a,(hl)
                 cp      2
                 jr      c,t6
                 di
-                jr      ok
+                jp      ok
 t0:             ld      a,(ramsl)
                 ld      hl,mark
                 call    $000C
                 cp      $77
-                jr      z,ok
-                jr      bad
+                jp      z,ok
+                jp      bad
 t1:             ld      a,(ramsl)
                 ld      hl,mark
                 ld      e,$78
                 call    $0014
                 ld      a,(mark)
                 cp      $78
-                jr      z,ok
-                jr      bad
+                jp      z,ok
+                jp      bad
 t3:             ld      iy,0                ; KILBUF, slot 0
                 ld      ix,$0156
                 call    $001C
-                jr      ok
+                jp      ok
 t4:             ld      hl,$1700            ; WRTVRM and RDVRM through RST $30, slot 0
                 ld      a,$5C
                 rst     $30
@@ -102,7 +109,46 @@ t4:             ld      hl,$1700            ; WRTVRM and RDVRM through RST $30, 
                 db      0
                 dw      $004A
                 cp      $5C
-                jr      z,ok
+                jp      z,ok
+; CALSLT to an own routine in page 2's RAM, which writes a mark into page 0
+u6:             xor     a
+                ld      ($2000),a
+                ld      hl,sub1
+                ld      de,$9000
+                ld      bc,6
+                ldir
+                ld      iy,(ramsl-1)
+                ld      ix,$9000
+                call    $001C
+                ld      a,($2000)
+                cp      $41
+                jp      z,ok
+                ld      a,$DD               ; it came back, page 0 was something else
+                ld      (rslt),a
+                ret
+sub1:           ld      a,$41
+                ld      ($2000),a
+                ret
+; DSKRST through $F37D
+u7:             ld      c,$0D
+                call    $F37D
+                jp      ok
+; RDABS of the disk's first data sector (this program's own file) through $F37D to page 0
+u8:             xor     a
+                ld      ($2000),a
+                ld      de,$2000
+                ld      c,$1A
+                call    $F37D
+                ld      de,14
+                ld      hl,$0100
+                ld      c,$2F
+                call    $F37D
+                ld      a,($2000)
+                cp      $FE
+                jp      z,ok
+                ld      a,$DD
+                ld      (rslt),a
+                ret
 bad:            ld      a,$EE
                 ld      (rslt),a
                 ret

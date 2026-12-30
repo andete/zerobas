@@ -215,7 +215,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DDD1-$DDD2` | 2 |   | H:DR D:R | H:DR | H:D | H:D |   | H:D | H:D |  |
 | `$DDD3-$DDD6` | 4 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BR_MAININ |
 | `$DDD7-$DDD8` | 2 |   | H:D | H:D | H:DR D:R B:R | H:DR |   | H:D | H:D |  |
-| `$DDD9-$DE76` | 158 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BR_P0IN, BR_PNIN, BR_CALLF, BR_CALS, BR_WRSLT, BR_RDSLT, BR_TGT, BR_BACK |
+| `$DDD9-$DE76` | 158 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BR_P0IN, BR_PNIN, BR_CALLF, BR_CALS, BR_P12_JP, BR_WRSLT, BR_RDSLT, BR_TGT, BR_BACK |
 | `$DE77-$DE77` | 1 |   | H:D | H:D | H:D B:D | H:D B:D |   | H:D | H:D | DISK_HIMEM |
 | `$DE78-$DE8F` | 24 |   | H:D B:D | H:D B:D | H:D B:D | H:D B:D |   | H:D | H:D | BR_BACK_DI, BR_ENASLT |
 | `$DE90-$DE90` | 1 |   | H:D B:D | H:D B:D | H:D | H:D |   | H:D | H:D |  |
