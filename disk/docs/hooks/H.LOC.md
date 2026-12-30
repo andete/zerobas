@@ -21,7 +21,7 @@ Answers the position in a file.
 ## Behaviour
 
 For an input file: the bytes read into its record so far (41 after one LINE INPUT of a 41-byte file, 256 after the first line of a 1,293-byte one). For a file being written: whole records (1,280 after 1,293 bytes, before CLOSE). For a random file: the number of the last record read or written, 0 after OPEN; after a
-`GET` past the end, which gives error 55, one less than the record asked for ([measured on six machines](https://github.com/andete/zerobas/blob/bb7867ff1cb9/evidence/fcbcall_probe.out)).
+`GET` past the end, which gives error 55, one less than the record asked for ([measured on six machines](https://github.com/andete/zerobas/blob/7b7b9cd1badd/evidence/fcbcall_probe.out)).
 
 ## Errors
 

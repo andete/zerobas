@@ -28,7 +28,7 @@ straight after FOPEN uses records of (+15 × 256) bytes.
 The random record advances by the records read. A partial last record counts as read: HL includes it, and
 its tail past the end of the file is **zeros** in the DTA. RDBLK does not use or change the extent (+12) or
 the current record (+32). A sector that [WRSEQ](WRSEQ.md) still holds is read with what was written into it
-([measured on six machines](https://github.com/andete/zerobas/blob/bb7867ff1cb9/evidence/fcbcall_probe.out)).
+([measured on six machines](https://github.com/andete/zerobas/blob/7b7b9cd1badd/evidence/fcbcall_probe.out)).
 
 ## Errors
 

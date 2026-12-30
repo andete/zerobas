@@ -25,7 +25,7 @@ In CP/M, SETRND turns the sequential position into a random record number. MSX-D
 
 With the record size at +14 left 0, as FOPEN leaves it, SETRND sets the random record to **1**, whatever the
 current record and whatever the size of the file: after FOPEN, after two writes, after a read to the end, on
-an empty file, on a 6-record one and past the first extent ([measured on six machines](https://github.com/andete/zerobas/blob/bb7867ff1cb9/evidence/fcbcall_probe.out)). A program that uses SETRND the CP/M way, to continue randomly where it
+an empty file, on a 6-record one and past the first extent ([measured on six machines](https://github.com/andete/zerobas/blob/7b7b9cd1badd/evidence/fcbcall_probe.out)). A program that uses SETRND the CP/M way, to continue randomly where it
 was reading sequentially, gets record 1.
 
 The DTA is left alone.
