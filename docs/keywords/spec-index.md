@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**149 of 153 keyword pages are specs; 0 are FINAL.**
+**151 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -147,8 +147,8 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `MERGE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](MERGE.md) | 2 | — |
 | `BLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](BLOAD.md) | 2 | — |
 | `BSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](BSAVE.md) | 2 | — |
-| `CLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [user page](CLOAD.md) | — | — |
-| `CSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [user page](CSAVE.md) | — | — |
+| `CLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [DRAFT 1](CLOAD.md) | 2 | — |
+| `CSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [DRAFT 1](CSAVE.md) | 1 | — |
 | `FILES` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](FILES.md) | 2 | — |
 | `LFILES` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](LFILES.md) | 1 | — |
 | `KILL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](KILL.md) | 2 | — |

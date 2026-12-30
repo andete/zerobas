@@ -1,0 +1,2031 @@
+# command: python3 probes/basic/spec/ktap.py
+{
+ "CSAVE": {
+  "ref": [
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d3484920202020000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d34849202020200e800a009120123a8f206162001480f9ff8100000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Q 7"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "2"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200138014009a22484922001b801e0091201300000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "3"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200198014008d200e32003a9120143a8100258032009a224849223a8e00000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d341424344454609800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d341424344454609800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d361624320202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d341204220202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d320412020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d3412e4220202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d34341533a484909800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d3413a4220202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d341202020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d342424242424209800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d32a3f2020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d35a5a2020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     [],
+     [],
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [],
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d3484920202020000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d34849202020200e800a009120123a8f206162001480f9ff8100000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Q 7"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "2"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200138014009a22484922001b801e0091201300000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "3"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200198014008d200e32003a9120143a8100258032009a224849223a8e00000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d341424344454609800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d341424344454609800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d361624320202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d341204220202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d320412020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d3412e4220202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d34341533a484909800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d3413a4220202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d341202020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d342424242424209800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d32a3f2020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d35a5a2020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [],
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     [],
+     [],
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [],
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 2400"
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Overflow"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ],
+    "tape": "d3d3d3d3d3d3d3d3d3d348492020202009800a0091201200000000000000000000 at 1200"
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ],
+    "tape": ""
+   }
+  ]
+ },
+ "CLOAD": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ],
+     [
+      "10 PRINT 22"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Skip :SIXSIX",
+      "Found:two"
+     ],
+     [
+      "10 PRINT 3"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Found:SIXSIX"
+     ],
+     [
+      "10 A=6",
+      "20 PRINT A:END",
+      "30 REM last"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ],
+     [
+      "10 PRINT 22"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ],
+     [
+      "10 PRINT 22"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ],
+     [
+      "10 PRINT 22"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "Found:TWO"
+     ],
+     [
+      "10 PRINT 22"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ],
+     [
+      "Found:SIXSIX"
+     ],
+     [
+      "10 A=6",
+      "20 PRINT A:END",
+      "30 REM last"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "0"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "8"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "6"
+     ],
+     [
+      "0"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Found:SIXSIX"
+     ],
+     [
+      "6"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Break in 10"
+     ],
+     [
+      "Found:ONE"
+     ],
+     [
+      "Can't CONTINUE"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE",
+      "Verify error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE",
+      "Verify error"
+     ],
+     [
+      "10 PRINT 2"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE",
+      "Verify error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE",
+      "Verify error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO",
+      "Verify error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Skip :SIXSIX",
+      "Found:two",
+      "Verify error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "0"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Verify error in 20"
+     ],
+     [
+      "5"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "Found:ONE"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Found:SIXSIX"
+     ],
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Found:SIXSIX"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ],
+     [
+      "10 PRINT 22"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Skip :SIXSIX",
+      "Found:two"
+     ],
+     [
+      "10 PRINT 3"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Found:SIXSIX"
+     ],
+     [
+      "10 A=6",
+      "20 PRINT A:END",
+      "30 REM last"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ],
+     [
+      "10 PRINT 22"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ],
+     [
+      "10 PRINT 22"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ],
+     []
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ],
+     [
+      "10 PRINT 22"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "Found:TWO"
+     ],
+     [
+      "10 PRINT 22"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ],
+     [
+      "Found:SIXSIX"
+     ],
+     [
+      "10 A=6",
+      "20 PRINT A:END",
+      "30 REM last"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "0"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "8"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "6"
+     ],
+     [
+      "0"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Found:SIXSIX"
+     ],
+     [
+      "6"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Break in 10"
+     ],
+     [
+      "Found:ONE"
+     ],
+     [
+      "Can't CONTINUE"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE",
+      "Verify error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE",
+      "Verify error"
+     ],
+     [
+      "10 PRINT 2"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE",
+      "Verify error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE",
+      "Verify error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Found:TWO",
+      "Verify error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Skip :SIXSIX",
+      "Found:two",
+      "Verify error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "0"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Verify error in 20"
+     ],
+     [
+      "5"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "Found:ONE"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Found:SIXSIX"
+     ],
+     [
+      "Skip :ONE",
+      "Skip :TWO",
+      "Found:SIXSIX"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Missing operand"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Division by zero"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   },
+   {
+    "shown": [
+     [
+      "Found:ONE"
+     ],
+     [
+      "10 PRINT 1"
+     ]
+    ],
+    "tape": ""
+   }
+  ]
+ }
+}

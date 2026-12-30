@@ -230,7 +230,7 @@ class Model(kdir_model.Model):
         return super().factor()
 
     def known(self, x, a, b=None, n=None):
-        return self.keys.pop(0) if x == "INPUT$" else super().known(x, a, b, n)
+        return self.keys.pop(0) if x == "INPUT$" else super().known(x, a, chr(b) if x == "STRING$" else b, n)
 
 
 Model.STATEMENTS = {**kdir_model.STATEMENTS, **{x: Model.s_refused for x in REFUSED}, "CALL": Model.s_call, "_": Model.s_call, "DEF": Model.s_def, "DEFINT": Model.s_type, "ATTR$": Model.s_attr, "INKEY$": Model.s_attr, "IF": Model.s_if, "FOR": Model.s_for,
