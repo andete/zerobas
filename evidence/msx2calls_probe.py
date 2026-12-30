@@ -500,6 +500,19 @@ def with_disk(machine):
     return out
 
 
+
+def paintat(c):
+    """PAINT in the sub-ROM as X-BASIC calls it, from page 1 of a cartridge, in a box of colour 3"""
+    for m in (5, 6, 7, 8):
+        c.poke(0xF3EA, 4).mode(m).poke(LOGOPR, 0).poke(ATRBYT, 3)("01", 10)("11", 10).pokew(0xFCB3, 40).pokew(0xFCB5, 30).sub(0xC9)
+        c("F3").poke(ATRBYT, 2).poke(BRDATR, 3)("01", 20)("11", 20)("21", 0x1234).sub(0x266E)("F3 22", TMP)
+        c.cellw(f"PAINT, sub-ROM $266E, SCREEN {m}: HL, was 1234", TMP)
+        for x, y in ((9, 20), (10, 20), (11, 20), (20, 11), (39, 29), (40, 30), (41, 20)):
+            c.vr(f"   the byte of dot {x},{y}", y * (256 if m >= 7 else 128) + x // {5: 2, 6: 4, 7: 2, 8: 1}[m])
+
+
+RUNS["paintat"] = paintat
+
 REGS = ("HL'", "DE'", "BC'", "AF'", "IY", "IX", "HL", "DE", "BC", "AF")          # as `store` pushes them, the last one first
 
 

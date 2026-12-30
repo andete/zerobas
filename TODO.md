@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (64)
+## Open (63)
 
 ### TIER 1 (1)
 
@@ -17,10 +17,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
-### TIER 3 (2)
+### TIER 3 (1)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
-- [ ] **D-XBASICPAINT — PAINT inside CALL TURBO ON does nothing in SCREEN 5 and up on our MSX2 and MSX2+** -> [D-XBASICPAINT](todo/open/D-XBASICPAINT.md) <!-- item:open/D-XBASICPAINT -->
 
 ### TIER 4 (2)
 
@@ -99,8 +98,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (532)
+## Done (533)
 
+- [x] **D-XBASICPAINT — PAINT inside CALL TURBO ON does nothing in SCREEN 5 and up on our MSX2 and MSX2+** -> [D-XBASICPAINT](todo/done/D-XBASICPAINT.md) <!-- item:done/D-XBASICPAINT -->
 - [x] **D-KANJIEDIT — kanji text screen: printing over halves of kanji, and editing around one that did not fit** -> [D-KANJIEDIT](todo/done/D-KANJIEDIT.md) <!-- item:done/D-KANJIEDIT -->
 - [x] **D-DOS2EDGES — MSX-DOS 2 ROM: twelve places in the code that look wrong and are not measured yet** -> [D-DOS2EDGES](todo/done/D-DOS2EDGES.md) <!-- item:done/D-DOS2EDGES -->
 - [x] **D-BDOSEDGES — MSX-DOS 1 disk ROM: eight faults found by reading the code** -> [D-BDOSEDGES](todo/done/D-BDOSEDGES.md) <!-- item:done/D-BDOSEDGES -->

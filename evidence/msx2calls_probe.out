@@ -428,3 +428,35 @@ BLTVV of 4 x 0, FF = carry FF
    $08000 00
    $0E9FF 00
    $0F600 00
+PAINT, sub-ROM $266E, SCREEN 5: HL, was 1234 1234
+   the byte of dot 9,20 44
+   the byte of dot 10,20 32
+   the byte of dot 11,20 32
+   the byte of dot 20,11 22
+   the byte of dot 39,29 22
+   the byte of dot 40,30 34
+   the byte of dot 41,20 34
+PAINT, sub-ROM $266E, SCREEN 6: HL, was 1234 1234
+   the byte of dot 9,20 5E
+   the byte of dot 10,20 5E
+   the byte of dot 11,20 5E
+   the byte of dot 20,11 AA
+   the byte of dot 39,29 AA
+   the byte of dot 40,30 D5
+   the byte of dot 41,20 D5
+PAINT, sub-ROM $266E, SCREEN 7: HL, was 1234 1234
+   the byte of dot 9,20 44
+   the byte of dot 10,20 32
+   the byte of dot 11,20 32
+   the byte of dot 20,11 22
+   the byte of dot 39,29 22
+   the byte of dot 40,30 34
+   the byte of dot 41,20 34
+PAINT, sub-ROM $266E, SCREEN 8: HL, was 1234 1234
+   the byte of dot 9,20 04
+   the byte of dot 10,20 03
+   the byte of dot 11,20 02
+   the byte of dot 20,11 02
+   the byte of dot 39,29 02
+   the byte of dot 40,30 03
+   the byte of dot 41,20 04
