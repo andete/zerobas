@@ -37,7 +37,7 @@ flowchart LR
 The window is the interface's: the CF-3300 answers "unchanged" up to 56 interrupts after a read and reads
 from 64 on (at 60 Hz, about one second); the NMS 1200 reads from 56 on (at 50 Hz). A DSKCHG that reads
 restarts the count; an "unchanged" answer, GETDPB and MTOFF do not. A sector read with [DSKIO](DSKIO.md) restarts it on the
-CF-3300, the NMS 8250, the FS-A1WSX, the FS-A1GT and ours, not on the HBD-F1 and the HB-F700P; so does a read through the BDOS ([diskentry_probe.py](../../../evidence/diskentry_probe.py)). The HBD-F1 says
+CF-3300, the NMS 8250, the FS-A1WSX, the FS-A1GT and ours, not on the HBD-F1 and the HB-F700P; so does a read through the BDOS ([diskentry_probe.py](https://github.com/andete/zerobas/blob/a7614a634475/evidence/diskentry_probe.py)). The HBD-F1 says
 "unchanged" far longer: 180 interrupts after its last read it still did. The DPB it fills is the one
 [GETDPB](GETDPB.md) gives for the disk's media byte. The HB-F700P reads again at a call straight after another.
 
