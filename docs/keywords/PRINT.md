@@ -213,7 +213,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-PRINT-TEXT** `!` writes the first character, `\\` with n blanks between two of them n+2 characters, both filled up with blanks; `&` writes the whole text. Text of the format is written as it is, up to the first field that has no value left; with more values than fields the format starts again. Between values stands `;` or `,`, and one at the end keeps the line open. | 40 | ✓ | ✓ |
+| **R-PRINT-TEXT** `!` writes the first character, two `\` with n blanks in between n+2 characters, both filled up with blanks; `&` writes the whole text. Text of the format is written as it is, up to the first field that has no value left; with more values than fields the format starts again. Between values stands `;` or `,`, and one at the end keeps the line open. | 40 | ✓ | ✓ |
 
 #### 6. USING: errors
 

@@ -409,7 +409,7 @@ RULES = {
          "everything moves up."),
         ("NUMBER", "3. Errors", "The number of TAB( and SPC( is 0 to 255; other numbers from -32768 to 32767 are error 5, those outside error 6, a string error 13."),
         ("FORM", "3. Errors", FORM.format("PRINT# alone is error 24, a number behind it without a comma error 2, and one of no open file error 59.")),
-        ("USING", "4. USING: numbers", NUMBER_FIELD), ("TEXT", "5. USING: texts", "`!` writes the first character, `\\\\` with n blanks between two of them n+2 characters, both filled up with blanks; `&` writes the whole text. " + USING),
+        ("USING", "4. USING: numbers", NUMBER_FIELD), ("TEXT", "5. USING: texts", "`!` writes the first character, two `\\` with n blanks in between n+2 characters, both filled up with blanks; `&` writes the whole text. " + USING),
         ("BAD", "6. USING: errors", "No format or no value is error 24, no `;` behind the format error 2. A format without a field is error 5, after its text is written. A number for a text's field, the "
          "other way round, and a number as the format are error 13. A field of more than 24 columns is error 5.")],
     "LPRINT": [
