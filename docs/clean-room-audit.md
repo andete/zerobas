@@ -255,6 +255,13 @@ pass here (date, scope, commit, verdict) so a later session knows what was
 verified clean and at what point, rather than re-deriving it. A clean verdict is
 a load-bearing fact for the public-release gate.
 
+### 2026-12-30 — BIOS calls (D-MSX1ON2), INCIDENT (self-caught) — MAPXYC with X above 255 answers from behind its table — CONTAINED, nothing committed
+
+A scratch script called MAPXYC in SCREEN 2 with ten values of X from $0100 on five original machines and printed CMASK. The originals seem to
+index the table of the eight masks with all of X, so what came back were ten bytes of the reference's ROM. The values were not used and not
+written down, the case is out of the script, and docs/bios/MAPXYC.md no longer asks for that measurement. Rule: a call that looks something up
+in a table isn't asked on an original with an index past the table's end.
+
 ### 2026-11-24 — disk host (D-NMSHOST step 13), NEAR MISS — a VRAM snapshot held the reference's font — CONTAINED, nothing committed
 
 `evidence/dosref_probe.py@75c35e018` (DOSREF_SNAP) dumps all of VRAM to compare the screen a disk cartridge's H.RUNC call

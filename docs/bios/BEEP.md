@@ -24,7 +24,7 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
-| R-BP-REGS | A := $0B, F := $18, BC := $0ED0; E := $04 on the HB-F900, $07 on the NMS 8250 -- model or locale is not known: BEEP on a second EU MSX2 would tell. D, HL, IX and IY are kept. | A := $0B, F := $18, BC := $0ED0, E := $04; D, HL, IX, IY kept. |
+| R-BP-REGS | A := $0B, F := $18, BC := $0ED0; E := $04 on the Japanese HB-F900, $07 on the two European ones, the NMS 8250 and the HB-F700P. D, HL, IX and IY are kept. | A := $0B, F := $18, BC := $0ED0, E := $04; D, HL, IX, IY kept. |
 | R-BP-EI | holds | The interrupt state is kept: off after a call entered with interrupts off (xsnd1 case 73, xsnd1b 118-121). |
 | every other rule | holds | holds |
 

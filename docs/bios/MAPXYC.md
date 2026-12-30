@@ -42,15 +42,15 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 | R-MX-REGS | In SCREEN 3, a call entered with interrupts off returns with them ON (14 cases). SCREEN 0, 1, 4: D := X's low byte, as in SCREEN 2. HL := the CLOC above. | as MSX2 |
 | every other rule | holds | holds |
 
-Not a rule: in SCREEN 2 with X above 255 (cases 20 22 79 80) CMASK reads $FB / $4B on all three, $D5 / $C5 on the VG-8020; how it is formed is not known -- a sweep of X $0100-$0107 under two CMASK presets would tell.
+Not a rule: in SCREEN 2 with X above 255 CMASK holds something without a meaning on every original, see below.
 
 **On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xgfx1.out](../../evidence/AE_trall/xgfx1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Not measured
 
-- In SCREEN 2 with X above 255 the reference's CMASK is not $80 >> (X AND 7) ($D5 for X
-  $0100, $C5 for $FFFF), so B takes part there; what it depends on is not separated. Those two
-  cases' CMASK is not compared: the group `XGX` leaves it out, so the tally above does not count it.
+- In SCREEN 2 with X above 255 the reference's CMASK is not $80 >> (X AND 7): X seems to be used whole as an index, so the
+  value comes from behind the table of the eight masks. It has no meaning, isn't compared (the group `XGX` leaves it out),
+  and isn't to be measured further: it would be a byte of the reference's ROM. CLOC is right for these X.
 - GRPCGP / MLTCGP values other than the measured ones.
 - Entry HL other than $2468 / $0506; ATRBYT and ASPCT1 / ASPCT2 presets other than the probe's;
   the alternate registers and SP; the time it takes. The interrupt state is read only after the call.

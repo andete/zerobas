@@ -1,4 +1,4 @@
-- [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers**
+- [x] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers**
       🔁 THE RULE IS GENERAL (Joost 2026-11-23): every generation's calls are re-measured on EVERY later one --
       MSX1 on MSX2 / MSX2+ / turbo R, MSX2 on MSX2+ / turbo R, MSX2+ on turbo R. An MSX2 page's MSX2+ row is a
       separate reading (the FS-A1WSX), never inherited from the NMS 8250 / HB-F900 rows.
@@ -56,3 +56,7 @@
         all-VRAM sums after TOTEXT from SCREEN 2 / 3, the FS-A1WSX's F7 text (MSX2+ or machine); gfx: BEEP's E ($04 JP /
         $07 EU: model or locale), CMASK for X > 255, U2 (b8save on C-BIOS MSX2); slots: U2 (where XSET stops on C-BIOS
         MSX2). And (b)'s LEFT: b3int's 50 / 60 Hz blindness has no page; CALSLT's other-sub-slot [A].
+      ✅ **CLOSED 2026-12-30**: what was left is settled or gone. BEEP's E goes with the country (4 on Japanese machines, 7 on the European NMS 8250 and HB-F700P); the seventh
+        function key is `load"` on every MSX2+ and turbo R asked and `cload"` on the MSX2s, on zerobas too; FILVRM's carry was the same for nine addresses on five machines;
+        MAPXYC's mask past X 255 has no meaning and isn't measured further. Screens after TOTEXT are compared by the screen sweep, slots by [sharedslot_probe.py](../../probes/disk/sharedslot_probe.py).
+        The two U2 were about C-BIOS builds that are no longer made. The rule at the top stands in [spec-method.md](../../docs/spec-method.md).
