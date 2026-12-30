@@ -34,7 +34,7 @@ The handler does this once and then puts the hook back to `ret`, so that the lat
 | RUN "file" of an ASCII program | the same, and one after the file is closed |
 | MERGE | one for each line stored |
 
-Six machines agree on each: [drivehook_probe.py](../../../evidence/drivehook_probe.py).
+Six machines agree on each: [drivehook_probe.py](https://github.com/andete/zerobas/blob/05fe06ab2284/evidence/drivehook_probe.py).
 
 ## Errors
 

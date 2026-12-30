@@ -51,7 +51,7 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
 - **Drive B: on a machine with one drive.** The first access with the other letter asks `Insert diskette for drive B:` /
   `and strike a key when ready`; further accesses with that letter do not ask, and going back to A: asks for A:'s disk. COMMAND.COM looks
   for a program on the current drive, so a command it does not know can bring the question too (six machines:
-  [diskphys_probe.py](../../../evidence/diskphys_probe.py)).
+  [diskphys_probe.py](https://github.com/andete/zerobas/blob/05fe06ab2284/evidence/diskphys_probe.py)).
 - **A sector for page 1.** A read whose destination is in page 1 lands in the RAM there, not in the ROM
   ([the driver](hardware-and-driver.md#a-destination-in-page-1)).
 
