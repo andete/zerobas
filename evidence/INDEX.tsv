@@ -4613,8 +4613,8 @@ evidence/subrom_same_probe.out	de4b82070185	evidence/subrom_same_probe.py			stat
 evidence/subrom_same_turbor.out	603aaa2684ee	evidence/subrom_same_probe.py	--turbor		stated	file
 evidence/subrom_use_probe.out	dd9ddae2ac52	evidence/subrom_use_probe.py			stated	file
 evidence/subsig_probe.out	4dcead09c863				unknown	
-evidence/subslot_probe.py					n/a	
-evidence/subslot_ref.out		evidence/subslot_probe.py			stated	file
+evidence/subslot_probe.py	47ee49f647ae				n/a	
+evidence/subslot_ref.out	47ee49f647ae	evidence/subslot_probe.py			stated	file
 evidence/suite_census.out	618113ee9cfa				unknown	
 evidence/suitesweep_knives.out	4ade0ddbcd03				unknown	
 evidence/swap3_after2.out	61d77272646f				unknown	
