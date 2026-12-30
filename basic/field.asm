@@ -226,34 +226,32 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
-; and the place goes there. Out: Z iff a comma follows, HL on it.
-psp_merge:
-                call    RDVRM
-                and     c
-                or      b
-                call    WRTVRM
-                ex      de,hl
-                pop     bc
-                pop     hl
+; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
+; FILNAM. in: D = the drive, E = NULO's mode (1 reads, 2 writes); PTRFIL = the block after it. HL and DE kept.
+; Evidence: evidence/xdiskentries_regs.out.
+ms_open0:
                 push    de
-                push    bc
-                ld      a,(hl)
-                cp      ','
+                call    file_open0
+                pop     de
                 ret
 
-ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
-                call    ms_get
-                ld      (PTRFIL),hl
+; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
+; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
+; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
+str_temp_alloc:
+                call    str_room
+str_push:
+                ld      hl,(TEMPPT)
+                ld      bc,-(TEMPBASE-2)
+                add     hl,bc
+                ld      hl,(TEMPPT)
+                jp      c,err_formula
+                push    hl
+                call    sst_put
+                ld      (TEMPPT),hl
+                pop     hl
+                ld      (STRPTR),hl
                 ret
-
-ex_out:
-                call    eval_addr
-                call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
-                                            ; guard around `out (c),a` (out preserves HL).
-                ld      a,e                 ; A = low byte of value
-                out     (c),a               ; raw Z80 port write
-                ret                         ; HL still the cursor (out preserves it)
 
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
@@ -288,41 +286,14 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
-                inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
-                push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
-                pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
-
-; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
-; ERR 5 if in-int16 but outside 0..16383 -- top two address bits set, incl. any
-; negative). Serves VPOKE (statement) and VPEEK (function; see expr.asm). A/HL kept.
-get_vram_arg:
-                call    get_int16_checked
-                ld      a,d
-                and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
-                ret     z
-                jp      err_illegal
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    1
+                include "basic/mcl.asm"
+    ENDIF
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
 ; Evidence: evidence/tokraw_probe.out.
@@ -340,16 +311,19 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-; out_scr without its hook
-scr_plain:
-                xor     a
-                ld      (PRTFLG),a
-; out_scr's end: PRINT goes to no file
-out_nofile:
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
-                ret
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -360,60 +334,25 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; --- req_operand: a value is required at the cursor -------------------------
-; PLAY's strings, PRINT USING's format and values, and SCREEN's arguments ask with it.
-;   in:  HL = cursor.
-;   out: A = the token, HL on it, so every caller's following `cp ','` reads the
-;        same byte and re-sets its own flags. Does not return when the slot is
-;        empty: err_missop owns that exit (ERR 24).
-; Evidence: tools/ngram_sweep.py.
-req_operand:
-                dec     hl
-                rst     $10
-                ret     nz
-                jp      err_missop
+; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
+fch_use:
+                ld      a,e
+                call    ms_blkptr
+                jp      z,err_notopen_raise
+                jp      H_SETF              ; A = the mode, HL = the block
 
-rp_break:
-                ; CTRL-STOP. In: HL = where CONT goes on, 0 for nowhere (CKCNTC). The press is used up: INTFLG 0, and the keyboard buffer empty,
-                ; the press's own ^C and what was typed before it. With a STOP trap the program goes on: the trap's event is noted, for
-                ; the next look at the traps, HL is kept and Z is reset. Otherwise the break, which does not return.
-                ; A press under STOP STOP, or in the trap's handler, cannot fire then; the next STOP ON, or RETURN, counts it in TRAPPEND.
-                ; Evidence: evidence/intflg_left_run.out, evidence/breakbuf_probe.out, evidence/ctrlstop_probe.py, evidence/brkcont_probe.out.
-                push    hl
-                xor     a
-                ld      (INTFLG),a
-                call    KILBUF
-                call    stop_trap
-                jr      z,rp_real_break
-                call    trap_event          ; the event waits, and counts for the run loop
-                pop     hl
-                inc     a                   ; 1 or 5: NZ
-                ret
-rp_real_break:
-                pop     hl
-
-; --- do_break: record a CONT resume point and report "Break in <line>" -------
-; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line.
-; Prints the break message and ends the run, from any depth.
-do_break:
-                ld      sp,(SAVSTK)
-                call    cont_record         ; the shared record (below); a DIRECT-mode
-                                            ; break records and invalidates nothing
-                call    scr_plain
-                call    ms_crdonz
-                ld      hl,brk_msg
-                ld      de,(CURLIN)
-                jp      say_in_line
-
-; --- cont_record: record a CONT resume point ---------------------------------
-; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line. Clobbers A, DE.
-; OLDTXT and OLDLIN are the published cells for it, used as MS-BASIC uses them: OLDTXT = 0 is "Can't
-; CONTINUE" (evidence/runcells_probe.out). Every run stop records: STOP and CTRL-STOP, END, an error (the
-; failing statement), the program's end. A typed line records nothing and leaves an older point alone; CONT
-; does not use it up. RUN, NEW, CLEAR, MAXFILES and a program edit clear it.
-                                            ; (cont_record lives in basic/fat.asm in
-                                            ; the shipping build)
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    53
+                include "basic/mcl.asm"
+MCL_PART        defl    22
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+MCL_PART        defl    15
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      ex_play             ; basic/mcl.asm

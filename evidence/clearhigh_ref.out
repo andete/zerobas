@@ -1,0 +1,26 @@
+# command: python3 evidence/clearhigh_probe.py
+National_CF-3300: DE00 FRE(0) 23311 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+National_CF-3300: E400 FRE(0) 24847 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+National_CF-3300: EC00 FRE(0) 26895 | BLOAD restart
+National_CF-3300: F000 FRE(0) 27919 | BLOAD restart
+National_CF-3300: F37F FRE(0) 28814 | BLOAD restart
+Philips_VG_8020+Sony_HBD-F1: DE00 FRE(0) 23311 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+Philips_VG_8020+Sony_HBD-F1: E400 FRE(0) 24847 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+Philips_VG_8020+Sony_HBD-F1: EC00 FRE(0) 26895 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+Philips_VG_8020+Sony_HBD-F1: F000 FRE(0) 27919 | BLOAD hangs
+Philips_VG_8020+Sony_HBD-F1: F37F FRE(0) 28814 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+Philips_NMS_8250: DE00 FRE(0) 23311 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+Philips_NMS_8250: E400 FRE(0) 24847 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+Philips_NMS_8250: EC00 FRE(0) 26895 | BLOAD restart
+Philips_NMS_8250: F000 FRE(0) 27919 | BLOAD restart
+Philips_NMS_8250: F37F FRE(0) 28814 | BLOAD restart
+Sony_HB-F700P: DE00 FRE(0) 23311 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+Sony_HB-F700P: E400 FRE(0) 24847 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+Sony_HB-F700P: EC00 FRE(0) 26895 | BLOAD restart
+Sony_HB-F700P: F000 FRE(0) 27919 | BLOAD restart
+Sony_HB-F700P: F37F FRE(0) 28814 | BLOAD restart
+Panasonic_FS-A1WSX: DE00 FRE(0) 23311 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+Panasonic_FS-A1WSX: E400 FRE(0) 24847 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
+Panasonic_FS-A1WSX: EC00 FRE(0) 26895 | BLOAD restart
+Panasonic_FS-A1WSX: F000 FRE(0) 27919 | BLOAD restart
+Panasonic_FS-A1WSX: F37F FRE(0) 28814 | BLOAD restart

@@ -70,119 +70,145 @@ gfx_bitmap_sub:
                 jp      exc_sub
     ENDIF
 
-; RUN name, LOAD name [,R] and MERGE name.
-ex_run_file:                                ; HL = the name
-                or      1
-                push    af
-                call    lod_name
-                dec     e                   ; $FF: run it
-                jr      lod_opt
-ex_merge:
-                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
-ex_load:
-                or      a
-                push    af                  ; a disk ROM's loader looks at this word
-                call    lod_name
-lod_opt:
-                call    skip_comma
-                jr      z,lod_run
-                call    stmt_must_end
-                ld      a,1                 ; NLONLY's: file 0 stays open while it is read
-                jr      lod_open
-lod_run:
-                pop     af
-                push    af
-                jp      z,err_syntax        ; MERGE has no `,R`
-                ld      a,'R'
-                call    opt_letter
-                ld      e,$FF
-                ld      a,$81               ; and with ,R the other files too
-lod_open:
-                ld      (NLONLY),a
-                push    de
-                ld      e,1
-                call    file_open0
+; --- ex_dim: DIM statement. HL enters on the DIM token. ---------------------
+; For each comma-separated NAME[(b0[,b1...])]: parse the name (a `$` string name
+; is live: docs/spec-basic-arrays-slice3-strings.md §5.2), then the bound
+; list via ary_parse_call (a DIM bound list has the same shape as a subscript
+; list), which also makes the array. Loops on ','.
+; An item with no `(` is accepted and ignored: it creates nothing, so
+; `DIM A:DIM A(2)` reports no Redimensioned array (as both references;
+; docs/spec-basic-dimbare.md). Only
+; the missing bound list is tolerated: `DIM A,`, a bare `DIM`, `DIM 1` and
+; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
+;
+ex_dim:
+                call    req_letter          ; a name, or Syntax error
+                call    vnk_paren           ; BC = the name, (FACTYP) = its type
+                jr      nz,ed_next          ; no bound list: nothing is made
+                ld      a,(FACTYP)
+                ld      d,a
+                ld      e,$EF               ; op = DIM, the value DIMFLG has on the references
+                push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
+                call    ary_parse_call
                 pop     de
-                ld      a,e
-                ld      (FILNAM),a          ; the mark the end of the file looks at
-                ld      hl,(PTRFIL)
-                ld      de,7
-                add     hl,de
-                bit     7,(hl)
-                jr      z,lod_lines
-                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
-                jr      z,lod_badmode
-                push    af
-                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
-                jr      lod_lines
-lod_badmode:
+ed_next:                                    ; also behind a name with no bound list
+                call    skip_comma
+                jr      z,ex_dim
+                ret
+
+; --- for_push: the value in hand onto the stack in the loop's type, 2 or 8 bytes. Out: A = its sign in bit 7, Z = it is 0,
+; HL = the text behind it. Clobbers BC, DE.
+for_push:
+                call    for_type
+                cp      2
+                jr      z,fpu_int
+                call    vsf_float_coerce    ; a single variable's loop: the limit and the step are rounded to a single too
+                call    dac_dbl
+                pop     bc
+                ld      hl,DAC+7
+                ld      a,4
+fpu_lp:
+                ld      d,(hl)
+                dec     hl
+                ld      e,(hl)
+                dec     hl
+                push    de
+                dec     a
+                jr      nz,fpu_lp
+                or      e                   ; the lead byte: 0, or the sign in bit 7
+                jr      fpu_end
+fpu_int:
+                call    fac_to_int_strict
+                pop     bc
+                push    de
+                ld      a,d
+                or      e
+                ld      a,d
+fpu_end:
+                push    bc
+                ld      hl,(TEMP2)
+                ret
+
+; file_line -- a line of the text in file 0 into LINEBUF, and into the program. A line that is too long goes on as another one. At the end
+; the file is closed, and FILNAM's first byte says whether the program runs.
+file_line:
+                call    H_DSKC
+                ld      hl,LINEBUF
+fll_byte:
+                push    hl
+                call    arl_getbyte
+                pop     hl
+                jr      c,fll_end
+                cp      $0A
+                jr      z,fll_byte
+                cp      $0D
+                jr      z,fll_line
+                ld      c,a
+                ld      a,l
+                cp      low (LINEBUF+LINEMAX)
+                jr      nz,fll_put
+                push    bc
+                call    fll_store
+                pop     bc
+                ld      hl,LINEBUF
+fll_put:
+                ld      (hl),c
+                inc     hl
+                jr      fll_byte
+fll_line:
+                call    fll_store
+                jp      repl_quiet
+fll_end:
+                ld      a,l
+                cp      low LINEBUF
+                jr      z,fll_close
+                call    fll_store           ; the last line has no Return
+                call    H_MAIN
+fll_close:
                 xor     a
                 call    fch_do_close_ch
-                jp      gp_bfm              ; Bad file mode
-lod_lines:
-                pop     af
-                call    nz,new_prog
-                ld      e,0
-                call    fch_use
-                call    curlin_direct
-repl_file:
-                jp      repl_quiet          ; the prompt reads the lines
+                call    scr_plain           ; no file is in use any more
+                ld      hl,NLONLY           ; ,R: the clearing before the run leaves the other files open
+                res     0,(hl)
+                ld      a,(FILNAM)
+                or      a
+                jp      nz,run_prog
+                jp      repl
 
-; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
-dl_crunch:
-                call    curlin_direct
-                ld      hl,LINEBUF
-                ld      de,0                ; H.CRUN's line number
-                jp      tokenise
+et_words:       db      0
+                db      " ",EW_ER,"ror",0                       ; ' error'
+                db      "Ou",EW_T,"of ",0                       ; 'Out of '
+                db      " withou",EW_T,0                        ; ' without '
+                db      "v",EW_ER,"flow",0                      ; 'verflow'
+                db      "i",EW_LE," ",0                         ; 'ile '
+                db      "tr",EW_IN,"g ",0                       ; 'tring '
+                db      "Undef",EW_IN,"ed ",0                   ; 'Undefined '
+                db      " function",0                           ; ' function'
+                db      "Bad f",EW_ILE,"n",0                    ; 'Bad file n'
+                db      "F",EW_ILE,"no",EW_T,0                  ; 'File not '
+                db      "irect",0                               ; 'irect'
+                db      "umb",EW_ER,0                           ; 'umber'
+                db      "er",0                                  ; 'er'
+                db      "t ",0                                  ; 't '
+                db      "in",0                                  ; 'in'
+                db      "al",0                                  ; 'al'
+                db      "le",0                                  ; 'le'
+                db      "Il",EW_LE,"g",EW_AL,0                  ; 'Illegal'
 
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers A, HL.
-; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
-; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
-; array area's "no arrays" sentinel (docs/concepts/variables.md;
-; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
-
-; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
-; If a CONT resume point is live (recorded by cont_record at the last run stop,
-; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
-; go on at OLDTXT. Otherwise report "Can't CONTINUE".
-; Reached as a direct-mode statement from the REPL.
-; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
-; re-resumes the
-; same point, and after a run that has finished that point is the $0000 end
-; marker, so it resumes past the end, runs nothing and returns silently to Ok.
-ex_cont:
-                ld      hl,(OLDTXT)
-                ld      a,h
-                or      l
-                jr      z,ex_cont_no        ; nothing to continue
-                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
-                ; line, as the VG-8020 does.
-                ld      de,(OLDLIN)
-                ld      (CURLIN),de
-                jp      go_stmt
-ex_cont_no:
-                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
-                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
+; --- ev_f_con: the number CHRGTR ($4666) has read, for an evaluator that starts at $46E6; the text goes on at CONTXT.
+ev_f_con:
+                ld      hl,CONTYP
+                ld      a,(hl)
+                inc     hl
+                call    vlf_value
+                ld      hl,(CONTXT)
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    2
-                include "basic/circle.asm"
-MCL_PART        defl    4
-                include "basic/mcl.asm"
 MCL_PART        defl    9
                 include "basic/mcl.asm"
-MCL_PART        defl    51
-                include "basic/mcl.asm"
-MCL_PART        defl    1
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    8
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    7
-                include "basic/circle.asm"
-MCL_PART        defl    39
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
@@ -218,36 +244,14 @@ paint_border:
 ; err_illegal is an alias of interp.asm's err_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
-; isc_slow -- ISCNTC and CKCNTC, and the run loop between two statements, with INTFLG not 0 (iscntc, basic/biosfnk.asm, is the
-; front). 3 is CTRL-STOP: the break below. Anything else is STOP: the pause, which another STOP ends, and then A = 4 and INTFLG 0, or
-; CTRL-STOP, and then the break. BC, DE, HL kept; interrupts on.
-; Evidence: evidence/stopinput_a.out, evidence/brkcont_probe.out.
-isc_slow:
-                cp      3
-                call    nz,stop_pause       ; A = 4 (resumed, INTFLG 0) or 3 (CTRL-STOP)
-                cp      3
-                ret     nz
-                jp      rp_break
-
-; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
-; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
-; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
-; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
-; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
-ex_ff_stmt:
-                inc     c
-                jp      nz,err_syntax
-                inc     hl                  ; -> the selector byte
-                ld      a,(hl)
-                inc     hl
-                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
-                jp      z,ex_strig_stmt
-                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
-                jp      z,ex_mid_stmt
-                call    iv_match            ; INTERVAL ON|OFF|STOP
-                jp      z,ex_interval
-                jp      ff_ext              ; basic/expr.asm
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    49
+                include "basic/mcl.asm"
+    ELSE
+CIRCLE_PART     defl    11
+                include "basic/circle.asm"
+    ENDIF
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
                 ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.

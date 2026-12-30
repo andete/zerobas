@@ -129,6 +129,7 @@ hk_dskf:
                 ; A byte first, then a drive: on the CF-3300 `DSKF(-1)` / `DSKF(256)` are 5 and `DSKF(9)` is 62 (measured).
                 ; Evidence: evidence/t6enum_b3.out.
                 call    hkd_drv             ; 5 not a byte, 62 no such drive; dsel_bdos prompts for B: (2)
+                call    ram_ours
                 ; The count is the kernel's GETALLOC, as the CF-3300's DSKF enters GETALLOC (evidence/AE_basdup.out):
                 ; HL = the free clusters, 0 when the disk cannot be read: then the mount's error, as both
                 ; references (69 on an unformatted disk; evidence/AE_zerodisk.out).
@@ -469,6 +470,15 @@ ed_second:
 bb_sfirst:
                 ld      (SRCH_FCB), de
                 jp      sfirst_body
+; ram_ours -- after a CLEAR to $EC00 or above, this ROM's memory is the program's (BASIC's mem_layout): Disk offline (70),
+; before anything is written there. The originals restart or hang at the first disk statement then. Changes AF.
+; Evidence: evidence/clearhigh_ref.out.
+ram_ours:
+                ld      a, (HIMEM + 1)
+                cp      $EC
+                ret     c
+                ld      a, 70
+                jp      hk_err_exit
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 

@@ -470,8 +470,7 @@ wrrnd_ext:
                 call    wr1_at
                 jr      z, wrrnd_ok
                                             ; (disk/kernel-errtext.asm)
-; wrr_refused -- a refused WRRND answers as the CF-3300's: HL = A (L 1 on a full disk; an I/O error's L is unmeasured).
-wrr_refused:
+; A refused WRRND answers as the CF-3300's: HL = A (L 1 on a full disk; an I/O error's L is unmeasured).
                 ld      h, 0
                 ld      l, a
                 jp      rrnd_finish

@@ -245,6 +245,7 @@ af_name:        db      "AUTOEXECBAS"
 hk_files:
                 ; Evidence: evidence/AE_fbfiles_entry.out, evidence/diskbasic_bin_ref.out.
                 ei                          ; the hook arrives DI (CALSLT)
+                call    ram_ours
                 xor     a
                 ld      (DISK_FCB_NAME-1),a ; the default drive (A:)
                 call    skip_sp             ; skip blanks before the filespec
@@ -308,8 +309,7 @@ hfb_end:
                 cp      b
                 jr      nz,hkf_x
                 pop     hl
-; fb_fin_end -- stmt_ret by way of BASIC's $4AFF (H.FINP), as FILES ends on the references.
-fb_fin_end:
+; The end: stmt_ret by way of BASIC's $4AFF (H.FINP), as FILES ends on the references.
                 ex      de,hl
                 call    sp_drop
                 pop     hl                  ; BASIC's word

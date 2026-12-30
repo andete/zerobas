@@ -920,6 +920,7 @@ drv_pfx:
                 ret     nz
                 cp      (hl)
                 jr      z,fbf_bad
+                call    ram_ours
                 ld      a,(hl)
                 and     $DF
                 sub     '@'

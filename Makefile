@@ -3385,6 +3385,11 @@ readref-acceptance: machines
 litref-acceptance: machines
 	python3 probes/basic/basic_probe_litref.py
 
+# --- clearhigh-acceptance: a CLEAR into the disk ROM's own memory: FRE(0) as on the originals, disk statements refused until a lower CLEAR --
+.PHONY: clearhigh-acceptance
+clearhigh-acceptance: machines
+	python3 -u evidence/clearhigh_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+
 # --- clearclose-acceptance: an accepted CLEAR closes every file (D-CLEARCLOSE) --
 # CLEAR 500 / bare CLEAR / CLEAR 200,&HE000 -> the next PRINT# is 59 and the file
 # holds what was written plus its Ctrl-Z; a REJECTED CLEAR (ERR 5 / 7) leaves it

@@ -76,8 +76,10 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_clear.out
 
 ## Differences from the reference
 
-- **With a disk drive, a top above `&HE595` gives no more memory.** The disk ROM keeps a copy of the disk's FAT from there on. The CF-3300 lets BASIC take
-  that memory, and a `SAVE` after it hangs or leaves a file without its data; zerobas keeps it for the disk ROM ([measured](../../evidence/cleartop_probe.out)).
+- **With a disk drive, a disk statement after a top of `&HEC00` or more gives `Disk offline` (70).** The program has the disk ROM's own memory then. The
+  originals start again or hang at that point ([measured](../../evidence/clearhigh_ref.out)). After a `CLEAR` to a lower top the disk works again.
+- **With a disk drive, a top from `&HE595` to `&HEBFF` counts as `&HE595`.** The disk ROM keeps a copy of the disk's FAT from there on. `FRE(0)` is lower than on the
+  originals, and the disk goes on working, as there.
 
 ## On MSX2, MSX2+ and turbo R
 
@@ -96,7 +98,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 - `ex_clear` in [basic/clear.asm](../../basic/clear.asm): `clr_himem` reads the memory top, `clr_chk` checks that it leaves room, and `clr_done` clears.
 - The variables are cleared by `clear_vars` in [basic/vars.asm](../../basic/vars.asm).
 
-The tests are `make clearpool-acceptance memedge-acceptance clearclose-acceptance kwsweep missing-acceptance statesweep-acceptance`.
+The tests are `make clearpool-acceptance memedge-acceptance clearclose-acceptance clearhigh-acceptance kwsweep missing-acceptance statesweep-acceptance`.
 
 ## Not measured
 

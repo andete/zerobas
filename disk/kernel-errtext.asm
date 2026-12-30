@@ -215,6 +215,7 @@ hkd_ds:
                 call    hkd_chr             ; past `,`
                 call    hkd_num             ; DE = the sector
                 pop     bc
+                call    ram_ours
                 ld      a, (hl)
                 ret
 ; hkd_drv -- E = the drive (D = 0) into DK_FCB_DRV; else Illegal function call (not a byte) or Bad drive name
@@ -948,6 +949,7 @@ srd_tag:                                    ; (also ffds's hold, basic/fat-prim-
                 ret
 ; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
 ms_node:
+                call    ram_ours
                 xor     a
                 ret
 ; WRBLK's exits (disk/kernel-wrblk.asm): an I/O error answers A = 2; every exit returns HL = the requested count.

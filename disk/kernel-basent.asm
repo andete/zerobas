@@ -62,9 +62,8 @@ rdrnd_ex:
 ; IX = the FCB; out HL = the random record (r0 / r1).
 rr_rec:
                 call    get_rr
-; fcb_setrec -- CR (+32) := HL AND $7F, EX := HL >> 7, the bits above it at +14, those of the record's third byte (+35)
+; ...and CR (+32) := HL AND $7F, EX := HL >> 7, the bits above it at +14, those of the record's third byte (+35)
 ; included (IX = the FCB; HL kept, A clobbered). HL = the random record's low word (rr_rec).
-fcb_setrec:
                 ld      a, l
                 and     $7F
                 ld      (ix+32), a
@@ -181,15 +180,16 @@ dnb_ok:
 dsel_img:
                 ld      a, (DK_FCB_DRV)
                 call    dsel_bdos
-                ld      a, (IMG_ST)
+                call    img_base
+                ld      a, (de)
+                cp      $F8                 ; not a media ID: a program had this memory (ram_ours), so the image is
+                ld      a, (IMG_ST)         ; no FAT any more and is not written either
+                jr      nc, dsi_out
+                xor     a
+                ld      (IMG_ST), a
+dsi_out:
                 rrca
                 ret
-; get_rr: HL := the FCB copy's random record r0 / r1 (+33 / +34). Flags kept.
-get_rr:
-                ld      l, (ix+33)
-                ld      h, (ix+34)
-                ret
-dke_file:       db      "File ", 0          ; hk_errp's prefix for 64..65
 ; --- const_body - the $543C CONST canonical entry (M22a) -------------------------
 ; A = $FF with a key held or waiting, else 0, as the references: a waiting key is TAKEN out of the BIOS buffer
 ; (CHGET) into the hold (HOLD_F / HOLD_K, the CF-3300's cells), which every input call serves first; with one
@@ -371,6 +371,7 @@ bv_adv:
 ; Evidence: evidence/callsystem_gate_noseed.out, evidence/callsystem_run.out.
 hsy_end:
                 call    call_end
+                call    ram_ours
                 ; The CF-3300 goes by the work-area cell $F346 -- 0 after a data-disk boot, 255
                 ; once MSX-DOS ran; POKE 1 then CALL SYSTEM boots DOS, POKE 0 after a
                 ; DOS boot is Illegal function call.
@@ -587,6 +588,11 @@ db_fail:
 bb_snext:
                 ld      de, (SRCH_FCB)
                 jp      snext_body
+; get_rr: HL := the FCB copy's random record r0 / r1 (+33 / +34). Flags kept.
+get_rr:
+                ld      l, (ix+33)
+                ld      h, (ix+34)
+                ret
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---

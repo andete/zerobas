@@ -730,8 +730,7 @@ dskio_ext:
                 call    dskio
                 pop     hl
                 pop     de
-; db_more -- dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
-db_more:
+; dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
                 jp      c, db_fail
                 ld      a, 128
                 add     a, e

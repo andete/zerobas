@@ -125,7 +125,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $47B2 | `k_47B2` | no BDOS function named | disk/fat.asm `k_47B2` |
 | $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm `k_47BE` |
 | $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm `k_47D1` |
-| $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `bb_sfirst` |
+| $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `ram_ours` |
 | $4EDE | `(ret )` | no BDOS function named | disk/kernel.asm `calbak` |
 | $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm `sfirst` |
 | $5006 | `snext` | BDOS $12 SNEXT (by its label): exercised | disk/kernel.asm `snext` |
@@ -157,7 +157,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $55FF | `k_55FF` | BDOS $2E VERIFY: exercised | disk/kernel-date.asm `k_55FF` |
 | $5C11 | `k_5C11` | no BDOS function named | disk/kernel-chanrand.asm `k_5C11` |
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
-| $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `bb_snext` |
+| $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `get_rr` |
 | $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `fcb_drv` |
 | $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `dso_add` |
 | $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `bget_w` |
@@ -296,8 +296,7 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/)
 
 | status | what it means | n | keywords |
 |---|---|---|---|
-| 🟢 NO KNOWN GAP | nothing is FILED against it and the sweep sees nothing: every authored FORM has an agreeing row and it is knife-proven CONNECTED. ⚠️ An ABSENCE of findings, NOT an attainment — read the PROVEN column for what was actually shown | 145 | `ABS` `AND` `ASC` `ATN` `AUTO` `BASE` `BEEP` `BIN$` `BLOAD` `BSAVE` `CDBL` `CHR$` `CINT` `CIRCLE` `CLOAD` `CLOSE` `CLS` `CMD` `COLOR` `CONT` `COPY` `COS` `CSAVE` `CSNG` `CSRLIN` `CVD` `CVI` `CVS` `DATA` `DEFDBL` `DEFINT` `DEFSNG` `DEFSTR` `DELETE` `DIM` `DRAW` `DSKF` `DSKI$` `DSKO$` `END` `EOF` `EQV` `ERASE` `ERL` `ERR` `ERROR` `EXP` `FIELD` `FILES` `FIX` `FN` `FOR` `FRE` `GOSUB` `GOTO` `HEX$` `IF` `IMP` `INKEY$` `INP` `INPUT` `INSTR` `INT` `IPL` `KEY` `KILL` `LEFT$` `LEN` `LET` `LFILES` `LINE` `LIST` `LLIST` `LOAD` `LOC` `LOCATE` `LOF` `LOG` `LPOS` `LPRINT` `LSET` `MERGE` `MID$` `MKD$` `MKI$` `MKS$` `MOD` `MOTOR` `NAME` `NEW` `NEXT` `NOT` `OCT$` `OPEN` `OR` `OUT` `PAD` `PAINT` `PDL` `PEEK` `PLAY` `POINT` `POKE` `POS` `PRESET` `PRINT` `PSET` `READ` `REM` `RENUM` `RESTORE` `RESUME` `RETURN` `RIGHT$` `RND` `RSET` `RUN` `SAVE` `SCREEN` `SET` `SGN` `SIN` `SOUND` `SPACE$` `SPRITE` `SQR` `STICK` `STOP` `STR$` `STRIG` `STRING$` `SWAP` `TAN` `TIME` `TROFF` `TRON` `USR` `VAL` `VARPTR` `VDP` `VPEEK` `VPOKE` `WAIT` `WIDTH` `XOR` |
-| 🔴 GAP | a TIER 1 item is filed against it, or kwsweep sees a divergence nobody has filed | 1 | `CLEAR` |
+| 🟢 NO KNOWN GAP | nothing is FILED against it and the sweep sees nothing: every authored FORM has an agreeing row and it is knife-proven CONNECTED. ⚠️ An ABSENCE of findings, NOT an attainment — read the PROVEN column for what was actually shown | 146 | `ABS` `AND` `ASC` `ATN` `AUTO` `BASE` `BEEP` `BIN$` `BLOAD` `BSAVE` `CDBL` `CHR$` `CINT` `CIRCLE` `CLEAR` `CLOAD` `CLOSE` `CLS` `CMD` `COLOR` `CONT` `COPY` `COS` `CSAVE` `CSNG` `CSRLIN` `CVD` `CVI` `CVS` `DATA` `DEFDBL` `DEFINT` `DEFSNG` `DEFSTR` `DELETE` `DIM` `DRAW` `DSKF` `DSKI$` `DSKO$` `END` `EOF` `EQV` `ERASE` `ERL` `ERR` `ERROR` `EXP` `FIELD` `FILES` `FIX` `FN` `FOR` `FRE` `GOSUB` `GOTO` `HEX$` `IF` `IMP` `INKEY$` `INP` `INPUT` `INSTR` `INT` `IPL` `KEY` `KILL` `LEFT$` `LEN` `LET` `LFILES` `LINE` `LIST` `LLIST` `LOAD` `LOC` `LOCATE` `LOF` `LOG` `LPOS` `LPRINT` `LSET` `MERGE` `MID$` `MKD$` `MKI$` `MKS$` `MOD` `MOTOR` `NAME` `NEW` `NEXT` `NOT` `OCT$` `OPEN` `OR` `OUT` `PAD` `PAINT` `PDL` `PEEK` `PLAY` `POINT` `POKE` `POS` `PRESET` `PRINT` `PSET` `READ` `REM` `RENUM` `RESTORE` `RESUME` `RETURN` `RIGHT$` `RND` `RSET` `RUN` `SAVE` `SCREEN` `SET` `SGN` `SIN` `SOUND` `SPACE$` `SPRITE` `SQR` `STICK` `STOP` `STR$` `STRIG` `STRING$` `SWAP` `TAN` `TIME` `TROFF` `TRON` `USR` `VAL` `VARPTR` `VDP` `VPEEK` `VPOKE` `WAIT` `WIDTH` `XOR` |
 | ⚪ UNPROVEN | cannot be scored: no authored form list, or not knife-proven CONNECTED. Agreement is not attainment | 1 | `FPOS` |
 | ⚫ N/A | not a statement of its own — a syntax particle, a composite-only word, or one both references refuse | 13 | `ATTR$` `CALL` `DEF` `ELSE` `GET` `MAX` `OFF` `ON` `PUT` `STEP` `THEN` `TO` `USING` |
 
@@ -307,7 +306,7 @@ Knife connectedness was measured on an earlier build (cbios-handover-2-279-gd14c
 
 | rung | what a tick requires | keywords proving it |
 |---|---|---|
-| T1 | every authored FORM has an agreeing row, and knife-proven CONNECTED | **145** of 160 |
+| T1 | every authored FORM has an agreeing row, and knife-proven CONNECTED | **146** of 160 |
 | T2 | every authored FORM has a SUPPORTED row whose test program `make kwtime` timed completing within 10× the VG-8020's time (Joost, 2026-09-24) | **148** of 160 |
 | T3 | a `PROVES-T3:` row: a COMMON ERROR situation scored against the reference — or T6 ticked, which proves every error the reference raises and so the common ones (Joost, 2026-09-29); `T3∅` = declared NOT APPLICABLE, the keyword has no common error to prove (REM END STOP CLS LLIST, Joost 2026-09-29) | **146** of 160 |
 | T4 | a statement with the word is among those of `make statesweep-acceptance`, which compares the whole documented work area ($F39A–$FD98), the free-memory pointers included, with six originals after each statement, on every push (Joost, 2026-12-30) | **143** of 160 (the number beside it: the statements) |
@@ -320,11 +319,11 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 
 | level | keywords |
 |---|---|
-| 0 | **15** |
+| 0 | **14** |
 | 1 | **0** |
 | 2 | **0** |
 | 3 | **7** |
-| 4 | **138** |
+| 4 | **139** |
 | 5 | **0** |
 | 6 | **0** |
 
@@ -352,7 +351,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | `CHR$` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 1 T5 0.88× code-to-char T6✓ | knife ✓ · 1/1 forms |
 | `CINT` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 1 T5 0.93× to-integer T6✓ | knife ✓ · 1/1 forms |
 | `CIRCLE` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 4 T5 1.3× arc T6✓ | knife ✓ · 5/5 forms |
-| `CLEAR` | 🔴 GAP | level 0 · T1— T2✓ T3✓ T4✓ 2 T5 1.7× himem T6✓ | knife ✓ · 3/3 forms · 1 open, worst TIER 1 (T-80176A) |
+| `CLEAR` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 2 T5 1.7× himem T6✓ | knife ✓ · 3/3 forms |
 | `CLOAD` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 ~ T6— | knife ✓ · 2/2 forms |
 | `CLOSE` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3✓ T4✓ 8 T5 ~ T6✓ | knife ✓ · 2/2 forms |
 | `CLS` | 🟢 NO KNOWN GAP | level 4 · T1✓ T2✓ T3∅ T4✓ 1 T5 0.7× no-argument T6— | knife ✓ · 1/1 forms |
@@ -529,12 +528,12 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 
 | keyword | tier | who | what is open | TODO.md id |
 |---|---|---|---|---|
-| `CLEAR` | TIER 1 | 🤖 | a finished game with a disk does not start. | T-80176A |
 | — | TIER 1 | 🔁 | machine code that calls the published BASIC ROM | T-D55384 |
 | — | TIER 1 | 🤖 | the BIOS pages are part of the product. | T-056D8A |
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "we cannot assume that e.g. msx1 bios calls behave exactly the same on an msx2"; | T-C27984 |
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "if we're finished with the msx2 and msx2+ specs we could also spec the turbor | T-02F673 |
 | — | TIER 1 | 🤖 | the words' pages are part of the product. | T-DFB7D1 |
+| — | TIER 1 | 🤖 | a collection disk with a menu of games does not start. | T-A01C8F |
 | — | TIER 2 | 🔭 | the gate system is rigorous but holds the work back (a scoped gate ~40 min, FULL | T-1D295B |
 | — | TIER 2 | 🔭 | no misbehaviour measured, but the cell is the host's, not ours. | T-B33352 |
 | — | TIER 3 | 🔭 | a simplification on zerobas-dos's side; it would also put the handler on CI's path. | T-952EBB |

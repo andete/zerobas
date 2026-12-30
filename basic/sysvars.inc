@@ -804,13 +804,13 @@ TXTBASE         equ     $8001   ; text base (oracle: TXTTAB value after boot)
 ; No buffers live here: the program may use it.
 ; TXTMAX, the program-text ceiling (OUT OF MEMORY threshold) on the disk build: the
 ; start of drive A's FAT image (FAT_IMG, disk/equates.inc). The disk ROM trusts
-; that image across statements, so a CLEAR that raised HIMEM above it, or a LOAD
-; bounded by TXTMAX + 1 (hdl_direct), would overwrite the FAT the next write-back
-; puts on disk. TXTMAX is emitted as an immediate (`ld de,TXTMAX` in program.asm /
+; that image across statements, so BASIC stays below it as long as disk statements
+; are allowed: until a CLEAR asks for TXTMAX_ALL or more. TXTMAX is emitted as an immediate (`ld de,TXTMAX` in program.asm /
 ; cload.asm), hence per-build. The MSX-DOS area ($C000 up) is free for BASIC
 ; because BASIC and DOS never co-exist: a DOS boot replaces BASIC wholesale, and
 ; a program that BLOADs high must CLEAR/HIMEM down first.
 TXTMAX          equ     $E595   ; NOT-A-CELL: the text ceiling (= the workspace floor)
+TXTMAX_ALL      equ     $EC00   ; NOT-A-CELL: a CLEAR from here on takes the disk ROM's memory too
 DOSVER          equ     $F313   ; PUBLISHED, DISK-ONLY: the version of the MSX-DOS 2 kernel, 0 without one (1)
 ; mem_layout (basic/main.asm) takes TXTMAX when a disk ROM without MSX-DOS 2 is there (H.PHYD is no RET, DOSVER 0),
 ; else TXTMAX_NODISK; the disk ROM uses the constant.

@@ -15,7 +15,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Specification pages for the BASIC words: the second review** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/open/D-CLEARHIGH.md) <!-- item:open/D-CLEARHIGH -->
+- [ ] **D-CTRLTOP — with CTRL held at the start, the disk ROM's `$F34B` stays `$DD0E`** -> [D-CTRLTOP](todo/open/D-CTRLTOP.md) <!-- item:open/D-CTRLTOP -->
 
 ### TIER 2 (2)
 
@@ -109,8 +109,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (501)
+## Done (502)
 
+- [x] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/done/D-CLEARHIGH.md) <!-- item:done/D-CLEARHIGH -->
 - [x] **D-PINBODY — Fixed addresses in the disk ROM: the routine itself, or a jump to it** -> [D-PINBODY](todo/done/D-PINBODY.md) <!-- item:done/D-PINBODY -->
 - [x] **D-KWPROVEN — Which words change the same RAM cells as the original: measure again** -> [D-KWPROVEN](todo/done/D-KWPROVEN.md) <!-- item:done/D-KWPROVEN -->
 - [x] **D-SPACEPLACE — `evidence/space_place.py@d4379450c` cannot start: it needs a script that is gone** -> [D-SPACEPLACE](todo/done/D-SPACEPLACE.md) <!-- item:done/D-SPACEPLACE -->

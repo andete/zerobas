@@ -45,7 +45,8 @@ A difference that is not here and not on the page of its statement is a fault. P
 | `CONT` after a program has loaded a tokenised program with [`LOAD`](keywords/LOAD.md) | goes on in the new program at the old address: `Syntax error` | `Can't CONTINUE` | no program can use it |
 | The question for the date at the start, on a Japanese machine with a drive | year, month, day, in Japanese letters | month, day, year, as on a European one | |
 | [`PAD(0)`](keywords/PAD.md) with a mouse in port 1 | never comes back | answers -1 | a program that hangs helps nobody |
-| [`CLEAR 200,&HF000`](keywords/CLEAR.md) with a disk drive: a memory top over the disk ROM's own memory, above `&HE595` | gives that memory to the program; the next `SAVE` hangs or damages the disk | keeps it for the disk ROM, `FRE(0)` stays 25252 | protects the disk. With MSX-DOS 2 as on the real machine |
+| A disk statement after [`CLEAR 200,&HF000`](keywords/CLEAR.md): the program has taken the disk ROM's own memory, from `&HEC00` up | the machine starts again or hangs | `Disk offline`; the disk works again after a `CLEAR` to a lower top | protects the disk |
+| [`CLEAR 200,&HE800`](keywords/CLEAR.md) with a disk drive: a top from `&HE595` to `&HEBFF` | gives that memory to the program, and the disk goes on working | the disk works too, but BASIC stays below `&HE595` | zerobas keeps its copy of the FAT there. With MSX-DOS 2 as on the real machine |
 | `CALL SYSTEM` after `MSXDOS.SYS` was deleted | `Boot error` | starts Disk BASIC again | rare; [MSX-DOS](concepts/msx-dos.md) has one more such case |
 | [FM music](concepts/fm-music.md): the voices from the ROM | the maker's | C-BIOS's own, with the same names | the originals are copyrighted; the fifteen in the sound chip are the same |
 

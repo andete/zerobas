@@ -183,6 +183,7 @@ stmt_hdl:
                 pop     hl
                 push    hl
                 call    call_end
+                call    ram_ours
                 call    fmt_basic
                 pop     hl
                 or      a                   ; done, even if the format failed
@@ -353,6 +354,7 @@ ed_lf:
                 call    ed_msg
                 db      13, 10, "$"
                 ret
+dke_file:       db      "File ", 0          ; hk_errp's prefix for 64..65
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

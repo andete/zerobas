@@ -65,7 +65,7 @@ class Disk:
     """Root-directory model: entries[i] = (8.3 name, size) at slot i."""
 
     def __init__(self, entries, fail=()):
-        self.sec = {0: boot_sector()}
+        self.sec = {0: boot_sector(), 1: bytearray(b"\xf9\xff\xff" + bytes(SECSIZE - 3))}   # the FAT starts with a media ID
         for i in range(ROOTSECS):
             self.sec[FIRSTROOT + i] = bytearray(SECSIZE)
         for i, (nm, size) in enumerate(entries):
