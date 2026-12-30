@@ -26,6 +26,7 @@ RES = 0xC000
 TMP = 0xCE00
 ACPAGE, DPPAGE, SCRMOD, LINL40, LINLEN = 0xFAF6, 0xFAF5, 0xFCAF, 0xF3AE, 0xF3B0
 CLOC, CMASK, GRPACX, GRPACY, ATRBYT, BRDATR = 0xF92A, 0xF92C, 0xFCB7, 0xFCB9, 0xF3F2, 0xFCB2
+JIFFY = 0xFC9E
 RG2SAV, RG7SAV, BDRCLR, LOGOPR, NAMBAS = 0xF3E1, 0xF3E6, 0xF3EB, 0xFB02, 0xF922
 FONT = 0x6000
 
@@ -348,6 +349,50 @@ KNOWN = {"BLTVM SCREEN 6, 4 by 3": "the dots of the array", "BLTVD SCREEN 6, 4 b
          "   the file name's address in the block": "kept"}       # ours differs, on purpose or because it is our own memory
 RUNS = {"bigfil": bigfil, "timer": timer, "eol": eol, "grpprt": grpprt, "scan": scan, "keep": keep, "keep2": keep2, "step": step, "putchr": putchr, "pages": pages, "tables": tables,
         "keyline": keyline, "adpage": adpage, "kanji": kanji, "line2": linehook("F3", 0), "line3": linehook("FB", 1), "line4": linehook("F3", 1), "more": more, "mode0D": mode_beyond(0x0D), "mode7F": mode_beyond(0x7F), "mode80": mode_beyond(0x80), "disk": None}
+
+
+def longfill(c):
+    """whether the clock goes on during a fill of many frames: not the exact ticks, which differ with the speed"""
+    c.mode(5).pokew(JIFFY, 0)("21", 0)("01", 0)("AF FB CD6B01 F3 3A", JIFFY)("FE14 9F 3C").a("BIGFIL of 64 KB: 1 = the clock has gone on")
+    for m in (2, 4):
+        c.mode(m).pokew(JIFFY, 0)("FB 0610 C5 AF CDC300 FB C1 10F7 F3 3A", JIFFY)("FE40 9F 3C").a(f"16 times CLS in SCREEN {m}: 1 = the clock has gone on")
+
+
+def setatr(c):
+    c.mode(6)
+    for v in (4, 17, 18, 31, 32, 33, 64, 127, 128, 200):
+        for how, call in (("main", "CD1A01"), ("sub", "DD219900CD5F01")):
+            c.poke(ATRBYT, 9)(f"3E{v:02X}")(call)("F3 F5 E1 22", c.out(f"SETATR ({how}) SCREEN 6 A {v}: AF", 2)).cell("   ATRBYT", ATRBYT)
+
+    for m in (5, 6, 7, 8):
+        c.mode(m).poke(ATRBYT, 1)("01", 10)("11", 20)("CD1101 219876 CD2001 F3 ED5B", 0xF92A)("B7 ED52 7C B5").a(f"SETC (main) SCREEN {m}: HL - CLOC afterwards")
+
+
+def yaedraw(c):
+    c.mode(8)
+    c.poke(0xFFFA, 0x18)("3A FCFA E6DF 32", 0xFAFC)     # RG25SAV, MODE
+    for op in (0, 3, 4):
+        c.poke(LOGOPR, op).poke(ATRBYT, 5).pokew(0xFCB3, 40).pokew(0xFCB5, 20)
+        for e, n in ((0x85, "DOGRPH"), (0xC9, "NVBXLN")):
+            c("01", 10)("11", 20).sub(e)("F3").a(f"{n}, SCREEN 10 on an MSX2+, LOGOPR {op}: A")
+            c.cell("   ATRBYT", ATRBYT)
+
+
+def blt(c):
+    pts = ((0, 0x8000), (0x69FF, 0xE9FF), (0x7600, 0xF600))
+    for nx, ny in ((256, 212), (256, 213), (256, 256), (257, 1), (0, 4), (4, 0)):
+        c.mode(5)("21", 0)("01", 0)("AF CD6B01 F3")
+        for i, (a, _) in enumerate(pts):
+            c.vw(a, 0x11 * (i + 1))
+        for i, v in enumerate((0, 0, 0, 256, nx, ny, 0)):
+            c.pokew(0xF562 + 2 * i, v)
+        c("21", 0xF562)("37 FB").sub(0x191)("F3 9F").a(f"BLTVV of {nx} x {ny}, FF = carry")
+        c("3E02 D399 3E8F D399 DB99 CB47 20FA AF D399 3E8F D399")       # until the command has ended
+        for _, a in pts:
+            c.vr(f"   ${a:05X}", a)
+
+
+RUNS.update(longfill=longfill, setatr=setatr, yaedraw=yaedraw, blt=blt)
 
 
 def cart(body):

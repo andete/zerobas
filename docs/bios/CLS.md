@@ -35,7 +35,7 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |
 |---|---|---|
-| **R-C-SEVERAL** | in SCREEN 2 the colour table's bytes read BAKCLR AND 15 ($16 gives 06, $C5 05) | the same |
+| **R-C-SEVERAL** | holds; the SCREEN 2 colour table gets the whole byte BAKCLR ([$16, $C5, $F0](../../probes/basic/answers/clscolour.out)) | the same |
 | **R-CP-AF** | CLS that draws the key line returns A = the last label character drawn ($41, $43, $59 measured), not 00; F $42 in SCREEN 2 and 3 | the same |
 | ACPAGE not 0 | clears in the active page, in every mode (xacpg; [the MSX1 calls with ACPAGE not 0](../msx2/main/README.md#the-shared-vram-address-matrix)) | the same |
 | every other rule | holds | holds |

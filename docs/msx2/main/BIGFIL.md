@@ -74,7 +74,8 @@ entry A / F, the alternate registers, ports, save cells and VRAM sums with BC 1 
     depth and port $98 log), so the fill's bytes are outside the protected window.
   - SCREEN 10-12 (VA-14, the FS-A1WSX; [xva14.asm](../../../probes/bios/spec/xva14.asm), [evidence/AE_xva14_msx2.out](../../../evidence/AE_xva14_msx2.out)) and 64 KB of VRAM (VA-13): the start address follows
     the shared matrix exactly as NSETWR's -- SCRMOD 10 a 32 KB page, SCRMOD 8 / 11 / 12 a 64 KB one.
-- Still open [A]: the stack depth and time (BF-9), a long fill across a frame with VDP interrupts enabled (BF-8), BF-7's
+- A long fill goes on across frames with the interrupts on: `JIFFY` counts during 64 KB (BF-8, [msx2calls_probe.out](../../../evidence/msx2calls_probe.out)).
+- Still open [A]: the stack depth and time (BF-9),  BF-7's
   other save cells, the display off.
 
 ### Open (not measured)
@@ -87,7 +88,7 @@ the length is exact, the block sums that nothing else changed. VA-8 to VA-11 che
 
 | case | inputs | state | separates | F900 | 8250 | WSX |
 |---|---|---|---|---|---|---|
-| BF-8 | HL $8000, BC $4000 | S-BASE, interrupts on, VDP interrupts enabled | a fill that spans a frame: interrupts taken during it (the H.TIMI handler's count), the fill still exact | ? | ? | ? |
+
 | BF-9 | HL $8000, BC $0100 | S-BASE | stack depth and time (README methods) | ? | ? | ? |
 
 Also open: the display off.

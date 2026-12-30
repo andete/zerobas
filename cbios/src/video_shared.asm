@@ -575,8 +575,7 @@ bigfil:
                 ld      c,a
                 inc     c
                 pop     af
-                di
-bigfil_lp:
+bigfil_lp:                              ; with interrupts on: a long fill takes many frames
                 out     (VDP_DATA),a
                 djnz    bigfil_lp
                 dec     c

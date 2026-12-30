@@ -302,8 +302,7 @@ R14 $00) check the emulator's VDP and that the call leaves the counter at its ad
 that reads VRAM would show it); the stack depth and time of each call (methods below).
 
 **Methods for the open items.**
-- *An interrupt during the call:* done for VA-16 ([xva16.asm](../../../probes/bios/spec/xva16.asm) above), BIGFIL's
-  long fill across a frame (BF-8) still open on its page.
+- *An interrupt during the call:* done for VA-16 ([xva16.asm](../../../probes/bios/spec/xva16.asm) above), BIGFIL's long fill across frames on [its page](BIGFIL.md).
 - *The time it takes:* the emulator's machine time, read by debugger breakpoints at the call and at
   the return, per machine.
 - *The stack it uses:* the 128 bytes below SP set to marker words before the call; the lowest one

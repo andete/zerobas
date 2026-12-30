@@ -34,3 +34,4 @@ TRON, then RUN of a file: [10] 1 | TROFF
 CONT after a program's own NEW: CONT
 CONT after LOAD: Break in 10 | LOAD"P" | CONT | Can't CONTINUE
 CONT after MAXFILES: Break in 10 | MAXFILES=1 | CONT | Can't CONTINUE
+INS on row 1 in a line that fills the screen: YEFGH | IJKLM | NOPQR | STUVW | XYZAB | CDEFG | HIJKL | MNOPQ | RSTUV | WXYZA | BCDEF | GHIJK | LMNOP | QRSTU | VWXYZ | ABCDE | FGHIJ | KLMNO | PQRST | UVWXY | ZABCD | EFGHI | JKLMN | O

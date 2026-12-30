@@ -573,6 +573,9 @@ inlin_insert_row:
 inlin_insert_scroll:
                 pop     hl              ; on the bottom row the screen
                 dec     l               ; scrolls up, the cursor with it
+                jr      nz,inlin_insert_up
+                inc     l               ; but not above the first row
+inlin_insert_up:
                 push    hl
                 push    de
                 call    chput_ctrl_home

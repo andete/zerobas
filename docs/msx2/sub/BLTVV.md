@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | HL: `$F562`, where the parameters are |
-| **Out** | carry: clear. Interrupts are on |
+| **Out** | carry: clear, or set when the call refused and copied nothing. Interrupts are on |
 | **Changed** | AF, BC, DE, HL and IX |
 
 | address | name | |
@@ -22,6 +22,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F570` | LOGOP | the logical operation, 0 for a plain copy |
 
 Each is a word, except ARG and LOGOP. Y counts through all pages: page 1 starts at 256. With ARG 0 a copy that overlaps can go wrong; let it start at another corner then, with SX, SY and DX, DY at that corner and bit 2 (left) or bit 3 (up) set. The call returns while the VDP may still be copying. Before you read or write video memory there yourself, wait until bit 0 of VDP status register 2 is 0.
+
+It refuses a width of 0 or over the screen's, and a height of 0 or over 212 ([measured in SCREEN 5](../../../evidence/msx2calls_probe.out)).
 
 This is a call in the sub-ROM: put its address, `$0191`, in IX and call [EXTROM](../main/EXTROM.md).
 

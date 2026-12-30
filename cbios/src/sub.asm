@@ -666,8 +666,9 @@ yae_draw_last:
                 pop     af
                 ld      (LOGOPR),a
                 pop     bc
-                ld      a,c
-                ld      (ATRBYT),a
+                ld      hl,ATRBYT
+                ld      (hl),c
+                and     a
                 pop     ix
                 pop     bc
                 pop     de

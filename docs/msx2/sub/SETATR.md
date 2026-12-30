@@ -15,8 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | A, BC, DE, HL |
 | **Uses** | `ATRBYT` (`$F3F2`): the colour goes here |
 
-0 to 15 is allowed in SCREEN 2 to 5, 7 and 10; anything else is refused and `ATRBYT` stays as it was. SCREEN 8, 11 and 12 take 0 to 255. SCREEN 6 takes everything and uses the low two bits; there `ATRBYT` becomes five times the
-colour (3 gives 15). The handbook doesn't list this entry.
+0 to 15 is allowed in SCREEN 2 to 5, 7 and 10; anything else is refused and `ATRBYT` stays as it was. SCREEN 8, 11 and 12 take 0 to 255. SCREEN 6 has four colours: 0 to 15 is allowed there too, its low two bits count, and `ATRBYT` becomes five times that colour (3 gives 15, one dot beside the other). 16 to 31 in SCREEN 6 is for two colours that alternate: the low four bits go into `ATRBYT` as they are. 32 and up is refused. The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$0099`, in IX and call [EXTROM](../main/EXTROM.md).
 
@@ -47,7 +46,7 @@ Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bio
 - No published entry at $0099 [P TH A1 SUB-ROM, by absence]; a callable entry on all three references [M] (case SA-00).
 - In: A, the colour. Out: ATRBYT ($F3F2) := A and the carry clear when A is in range; ATRBYT kept
   and the carry set otherwise [M, below; SCREEN 6 stores a transform of A]. ATRBYT's cell: [P TH A4].
-- The range: 0-15 in SCREEN 2, 5, 7; SCREEN 3 and 4 as SCREEN 2 ([setatr.msx2.out](../../../probes/basic/answers/setatr.msx2.out)); none in SCREEN 6 and 8 [M, below].
+- The range: 0-15 in SCREEN 2, 5, 7; SCREEN 3 and 4 as SCREEN 2 ([setatr.msx2.out](../../../probes/basic/answers/setatr.msx2.out)); 0-31 in SCREEN 6; none in SCREEN 8 [M, below].
 - A, BC, DE, HL and IY kept; interrupts on afterwards ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)).
 
 **Measured** [M] (the same on all three references, except one undocumented flag bit, below). Each case: CHGMOD,
@@ -55,7 +54,7 @@ then FORCLR := 7 and ATRBYT := 5 by hand, SETATR, ATRBYT and F read at once [G2 
 - **SCREEN 2, 5, 7: 0-15.** A $0F stored, carry clear (F $98); A $10 and $FF refused, ATRBYT kept at 5, carry set
   (F $41 for $10) [G2 A06-A09, A13, A14] (SCREEN 7: only A $10 run).
 - **SCREEN 8: no test.** A $10, $80, $FF stored, carry clear (F $10, $90, $BC) [G2 A10-A12].
-- **SCREEN 6: no test, and the value is transformed: ATRBYT := (A AND 3) x 5** -- the 2-bit colour copied into both
+- **SCREEN 6: 0-31, and the value is transformed.** 16-31: ATRBYT := A AND 15 (A $11 -> $01, $12 -> $02, $1F -> $0F). $20 and up: refused, ATRBYT kept, carry set ([$20, $21, $40, $7F, $80, $C8](../../../evidence/msx2calls_probe.out)). **0-15: ATRBYT := (A AND 3) x 5** -- the 2-bit colour copied into both
   halves of the nibble. A 1 -> $05, 2 -> $0A, 3 -> $0F, 4 -> $00, $0B -> $0F, $0E -> $0A, $0F -> $0F, $10 -> $00; the
   carry clear every time [G2 A01-A05, A15-A17]. This is why the first run's SCREEN 6 ATRBYT read $0F after SETATR $0B
   [G1] (that record was read at the end of the point, after SETC and READC; [G2] reads it right after SETATR).

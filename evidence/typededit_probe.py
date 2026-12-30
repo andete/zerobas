@@ -65,6 +65,7 @@ CASES = [
     ("CONT after a program's own NEW", ["10 NEW", "RUN", "CONT"]),
     ("CONT after LOAD", ["10 STOP", 'SAVE"P"', "RUN", 'LOAD"P"', "CONT"]),
     ("CONT after MAXFILES", ["10 STOP", "RUN", "MAXFILES=1", "CONT"]),
+    ("INS on row 1 in a line that fills the screen", ["SCREEN0:WIDTH5:KEYOFF:CLS", "~" + "".join(chr(65 + i % 26) for i in range(119)), "~\x0b\x12X\x0b\x12Y"]),
 ]
 
 

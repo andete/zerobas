@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **In** | nothing |
 | **Out** | nothing. Interrupts are on |
 | **Changed** | AF |
-| **Kept** | BC, DE, HL, IX, IY |
+| **Kept** | BC, DE, HL, IX, IY; from `SCREEN 5` up not HL |
 | **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`), the current dot: its address in VRAM and its bits in that byte; `ATRBYT` (`$F3F2`), the colour that [SETATR](SETATR.md) sets |
 
 SCREEN 2 has only two colours for every 8 dots next to each other. `SETC` takes the first of these that fits:
@@ -39,6 +39,8 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the probe's R#1 preset $80 reads back $00 after every case; the rule's "VDP registers kept" holds for the bits the VDP has.
 
 **On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xgfx3.out](../../evidence/AE_trall/xgfx3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+
+In `SCREEN 5` to `8` HL is `CLOC` afterwards, on the MSX2 and up ([measured](../../evidence/msx2calls_probe.out)).
 
 In `SCREEN 10` and `11` of the MSX2+ the call sets the stored operation, `LOGOPR` (`$FB02`), to 0.
 
