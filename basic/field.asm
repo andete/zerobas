@@ -226,44 +226,30 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
-; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
-; statement. Measured on both references (docs/spec-basic-playfn.md):
-;
-;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
-;   PLAY(1..3)  -1 iff THAT voice is, else 0
-;   PLAY(4), PLAY(-1)               ERR 5
-;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
-;
-; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
-; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
-; The mask is a table, not a shift loop, because n=0 means all three voices.
-ev_f_play:
-                rst     $10                 ; past the PLAY token
-                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
-                push    hl                  ; [the text]
-                ld      a,$FC               ; 0..3: only the low two bits may be set
-                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
-                ld      hl,pl_fn_mask
-                add     hl,de               ; D is 0, checked above
-                ld      a,(hl)
-                ld      hl,MUSICF
-                and     (hl)                ; the voices asked about that are sounding
-                add     a,255               ; CF iff any of them is
-                sbc     a,a                 ; $FF (playing) / $00 (idle)
-                ld      e,a
-                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
-                pop     hl
-                jp      set_factyp2
-
-; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
-; FILNAM. in: D = the drive, E = NULO's mode (1 reads, 2 writes); PTRFIL = the block after it. HL and DE kept.
-; Evidence: evidence/xdiskentries_regs.out.
-ms_open0:
-                push    de
-                call    file_open0
-                pop     de
-                ret
+; The empty program above BOTTOM, which a cartridge's INIT raises to keep RAM for itself. No H.STKE yet: it comes after the banner.
+; Evidence: probes/basic/basic_probe_cartclaim.py.
+boot_prog:
+                ld      hl,(BOTTOM)
+                ld      (hl),0              ; the 0 before the first line
+                inc     hl
+                ld      (TXTTAB),hl         ; new_prog_quiet keeps the base it finds
+new_prog_quiet:
+                xor     a
+                ld      h,a                 ; A = 0
+                ld      l,a
+                ld      (OLDTXT),hl         ; NEW wipes the program -> no CONT resume
+                ld      (TRACEFLAG),a       ; NEW is the only thing that clears TRON
+                ld      (PTRFLG),a          ; no line addresses in an empty program
+                ; The base is TXTTAB as it stands: a program may have moved it
+                ; (`POKE &HF677,&HC0:POKE &HC000,0:NEW` puts the program at $C001).
+                ; The cold start seeds $8001.
+                ld      hl,(TXTTAB)
+                ld      (hl),a              ; $0000 end marker at the base (A = 0)
+                inc     hl
+                ld      (hl),a
+                inc     hl
+                ld      (VARTAB),hl
+                jp      vars_reset          ; rebase the scalar and array regions
 
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
@@ -298,25 +284,41 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-; MAXFILES = n
-ex_maxfiles:
-                rst     $08
-                db      FILES_TOKEN
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_byte_arg
-                cp      FCH_CEIL+1
-                jp      nc,err_illegal
-                call    stmt_must_end
-                push    de
-                ld      (TEMP),hl           ; the stack goes
-                call    fch_clear
-                pop     de
-                ld      a,e
-                call    ms_maxf
-                call    clear_2
-                ld      hl,(TEMP)
-                jp      clr_restart
+; HL = a descriptor: if its bytes lie between DE and BC it is the best so far. HL ends behind it.
+sgc_see:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                ld      a,(hl)
+                inc     hl
+                jr      z,sgcs_next          ; an empty one has no bytes
+                push    hl
+                ld      h,(hl)
+                ld      l,a
+                rst     $20
+                jr      c,sgcs_no
+                push    hl
+                or      a
+                sbc     hl,bc
+                pop     hl
+                jr      nc,sgcs_no
+                ex      de,hl
+                pop     ix
+                push    ix
+sgcs_no:
+                pop     hl
+sgcs_next:
+                inc     hl
+                ret
+
+; out_of_memory: every Out of memory a statement or an expression runs into, as on the
+; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
+; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
+; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
+out_of_memory:
+                call    ctl_reset
+                ld      a,ERRNO_OOM
+                jp      raise_error
 
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
@@ -335,30 +337,17 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-; --- run_prog: execute the stored program (RUN) ------------------------------
-; RUN closes the files, clears the variables and the control stacks, then runs lines from the one in HL on.
-;
-; Where a run is, is two cells, as in MS-BASIC (evidence/runcells_probe.out): CURLIN, the number of the line,
-; $FFFF for a typed one, and the place in the text. A place is always a separator: the `:` before a
-; statement, or the end byte of the line before, behind which the next line's link and number follow.
-; The loop goes from line to line by the text alone, not by the links, as MS-BASIC does.
-;
-; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
-; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at: the stack is taken
-; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (END, a Break,
-; an error) goes to the prompt the same way (repl, basic/repl.asm).
-run_prog:
-                call    ms_runc             ; HL = the end byte before the first line; (RUN <lineno> does not call H.RUNC)
-                inc     hl
-; go_line: HL = the line to go on with (its link field).
-go_line:
-                dec     hl                  ; the end byte before it
-; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in. A statement that moved
-; SAVSTK ends here too (FOR, the end of a NEXT loop).
-go_stmt:
-                ld      sp,(SAVSTK)
-; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
-                jp      exec_stmt
+lg_imp:         cpl
+                or      e                   ; IMP = (NOT a) OR b
+                ret
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers everything.
+; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
+new_prog:
+                call    new_prog_quiet
+                call    hrunc
+                jp      clear_vars
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -369,34 +358,44 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
-
-; ev_hook: H.EVAL, for an operand that is neither a number nor a variable: A = its first byte, HL on it. An extension that takes it drops
-; the word under the hook and returns as one for H.ATTR does.
-ev_hook:
-                ld      bc,evh_done
-                push    bc
-                call    H_EVAL
-                pop     bc
+; out_scr without its hook
+scr_plain:
+                xor     a
+                ld      (PRTFLG),a
+; out_scr's end: PRINT goes to no file
+out_nofile:
+                xor     a
+                ld      (PTRFIL),a
+                ld      (PTRFIL+1),a
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    52
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    21
-                include "basic/mcl.asm"
-    ENDIF
+; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
+inp_console:
+                push    hl
+                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
+                pop     hl
+                call    inp_prompt
+                push    hl
+                call    inp_question
+                ex      de,hl               ; DE = the comma in front of the line
+                pop     hl
+                jr      z,inp_blank
+                xor     a
+                jp      rdi_start
+; inp_more -- the typed line is used up (data_item): `?? ` and another one.
+inp_more:
+                ld      a,'?'
+                rst     $18
+                call    inp_question
+                jp      nz,di_item
+                pop     hl                  ; data_item's return
+                pop     hl                  ; the target
+                pop     hl                  ; the text cursor
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
+
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      ex_play             ; basic/mcl.asm

@@ -90,6 +90,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_load.out)
 
 - **A program too big for memory** is `Out of memory` before it is read: zerobas compares the length of the file with the free memory first. The CF-3300
   reads until the memory is full. Either way there is no program afterwards.
+  A tokenised program must end at least 171 bytes below the string space, on both ([measured](../../probes/basic/answers/loadroom.bas)).
 - **`CONT` after a program has loaded a tokenised one** (`10 LOAD"P"`, then `CONT`) is `Can't CONTINUE`. The originals go on in the new
   program at the address where the old one stopped, which gives `Syntax error`.
 

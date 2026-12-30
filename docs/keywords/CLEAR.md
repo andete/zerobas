@@ -42,6 +42,8 @@ CLEAR [<string space>[,<memory top>]]
   string-space size all stay, and open files stay open. Only when the reason
   is `Out of memory` are the open `GOSUB`s and `FOR`s gone.
 - **A `CLEAR` that succeeds closes every open file**, on a machine without a disk too.
+- **In an error handler `CLEAR` ends the handler**, and so does `MAXFILES=`: a new `ON ERROR GOTO` and the traps work again, and a `RESUME` is
+  `RESUME without error` ([measured](../../probes/basic/answers/clearinhandler.bas)).
 
 | you write | you get |
 |---|---|

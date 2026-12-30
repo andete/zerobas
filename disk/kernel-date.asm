@@ -371,8 +371,8 @@ rnp_big:
 ; the self-copy refusal, after every real copy; one that takes a freed slot before the cursor is not
 ; (evidence/copymulti_run1.out). A device name is a device: COPY "X" TO "CON" prints X, COPY "NUL" TO "X" makes
 ; an empty X (evidence/AE_copydev.out).
-; The buffer runs from STREND+1 to 536 bytes under STKTOP, the CF-3300's bound (its RDBLK asks $597C at $8003
-; with an empty program). Ours keeps the array area's $0000 terminator at STREND (basic/sysvars.inc).
+; The buffer runs from STREND to 256 bytes under the stack, FOR and GOSUB blocks included; with less room than 256 bytes it is
+; file 0's, so a COPY always works, as on the references (probes/basic/answers/copyroom.out).
 ; The drives: each FCB carries its own (+0), and every call asks for its diskette (fcb_drv), in the CF-3300's
 ; order and number (evidence/AE_copyab2_twodisks.out); on one drive the selects are silent.
 ; The blocks are the references' (evidence/diskbasic_cells_ref.out): the pattern at DISK_FCB_NAME-1, the source's FCB in
@@ -443,13 +443,7 @@ hkc_open:
                 call    rr_set
 hkc_pass:
                 ld      ix,FND_FCB
-                ld      hl,(STKTOP)
-                ld      de,-536
-                add     hl,de
-                ld      de,(STREND)
-                inc     de                  ; the buffer: STREND+1 up to 536 B under STKTOP
-                or      a
-                sbc     hl,de
+                call    buf_room            ; the buffer: the free RAM
                 call    rd_blk              ; HL = the bytes read
                 call    derr
                 jr      nz,hkc_fail
@@ -457,9 +451,7 @@ hkc_pass:
                 ld      a,l
                 or      h
                 jr      z,hkc_last          ; nothing more (a chain shorter than the size stamps what arrived)
-                ld      de,(STREND)
-                inc     de
-                call    wr_blk0             ; from the buffer
+                call    wr_blk1             ; from the buffer, where the DTA is since the read
                 jr      nz,hkc_fail
                 ld      ix,FND_FCB          ; the source: read up to its size? (RR - size, 24 bits)
                 ld      a,(ix+33)
@@ -483,6 +475,15 @@ hkc_last:
                 jp      hkc_lp
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
                 jp      hkc_out
+; buf_room -- a buffer for BLOAD ,S, BSAVE ,S and COPY: HL = its size, 256 or more, DE = the buffer: the free RAM, or file 0's.
+buf_room:
+                call    ram_room
+                inc     h
+                dec     h
+                ret     nz                  ; 256 B or more
+                ld      de,(NULBUF)
+                ld      hl,256
+                ret
 ; dout_blk -- HL = &block+0, the channel block's MODE byte (2 OUTPUT, 4 RANDOM). IX = the row.
 ; The block is the word at FILTAB + 2*n, n the row's own channel (not PTRFIL's: FIELD / GET / PUT
 ; / the open check address other channels' rows). Clobbers A only: DE is saved because callers

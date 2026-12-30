@@ -176,6 +176,7 @@ dwf_66:
 ; DISKOP_ERR: the driver's, or 66 (Disk full: nothing written).
 wr_blk0:
                 call    setdta_cache_body
+wr_blk1:
                 push    ix
                 pop     de
                 call    wrblk_body          ; A = 0 written, 1 full (nothing written), 2 I/O; IX = the FCB

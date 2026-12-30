@@ -15,8 +15,10 @@ The copy gets the same bytes and the source's date. A wildcard source copies eve
 means every file, on either side: `COPY "A.TXT" TO "B:"` keeps the name, `COPY "A:" TO "B:"` copies the whole disk. A device name is a device:
 `COPY "X.TXT" TO "CON"` prints the file, `COPY "NUL" TO "X.TXT"` makes an empty X.TXT, as on the CF-3300.
 
-The copy goes through BASIC's free RAM, from the end of the arrays (STREND) up to 536 bytes under the top of BASIC's
-stack (STKTOP), as on the CF-3300. Each pass reads as much of the source as fits, then writes it.
+The copy goes through BASIC's free RAM, from the end of the arrays (STREND) up to 256 bytes under the stack. With less than 256 bytes there it
+goes through the buffer of file 0. Each pass reads as much of the source as fits, then writes it. So a copy also works in a program that has
+filled the memory, or from many nested `GOSUB`s, as on six original machines
+([measured](../../../probes/basic/answers/copyroom.bas)).
 
 It runs on the MSX-DOS kernel's calls, as the CF-3300's Disk BASIC does ([its calls, with their
 registers](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyregs.out)): [SFIRST](../bdos/SFIRST.md) finds the source, and the entry it

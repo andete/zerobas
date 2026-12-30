@@ -242,14 +242,7 @@ bv_lp:
                 jp      z,bin_end
                 push    hl                  ; [the bytes left]
                 push    de                  ; [the VRAM address]
-                call    ram_room            ; HL = the room, DE = the buffer
-                inc     h
-                dec     h
-                jr      nz,bv_buf           ; 256 B or more
-                call    rnd_rec
-                ex      de,hl               ; DE = the record
-                ld      hl,256
-bv_buf:
+                call    buf_room            ; HL = the room, DE = the buffer
                 ld      (SAVEND),de
                 pop     de
                 pop     bc

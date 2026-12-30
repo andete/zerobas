@@ -252,7 +252,7 @@ drv_sw:
 ; reference's return for `,R`: disk/docs/hooks/H.BINL.md, Differences.
 ; As the CF-3300's Disk BASIC reads it: past the $FF marker, ONE RDBLK of the rest straight into TXTTAB
 ; (evidence/AE_loadregs.out); RDBLK reads its whole sectors in place, several to a DSKIO call. A file that does
-; not end below STKTOP is Out of memory and nothing is read; a failed read is its disk error.
+; not end 171 bytes or more below STKTOP (for a LOAD typed at the prompt, as on five references) is Out of memory and nothing is read; a failed read is its disk error.
 ms_binl:
                 ei                          ; the hook arrives DI; the load runs unmasked
                 call    dc_ok               ; only this load's failure is pending
@@ -264,11 +264,12 @@ ms_binl:
                 ld      b,(ix+17)
                 dec     bc                  ; BC = the program: the file less its marker
                 ld      hl,(TXTTAB)
+                ld      de,148              ; the room the read needs under the stack
+                add     hl,de
                 add     hl,bc
                 jp      c,hdl_oom
-                ld      de,(STKTOP)
-                sbc     hl,de               ; (CF = 0: the add's)
-                jp      nc,hdl_oom          ; at or past STKTOP: out of memory, nothing read
+                sbc     hl,sp               ; (CF = 0: the add's)
+                jp      nc,hdl_oom          ; no room below the stack: out of memory, nothing read
                 ld      a,1
                 call    rr_set              ; past the marker
                 ld      h,b

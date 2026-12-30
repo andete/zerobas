@@ -42,6 +42,7 @@ RESUME <line number>
 - **Every `RESUME` sets `ERR` back to 0 but leaves `ERL` alone**: read after
   the `RESUME`, they give `0` and the line that failed.
 - **`RESUME` with no error to resume from** is `RESUME without error` (error 22). An `ON ERROR` handler does not get it.
+  A [`CLEAR`](CLEAR.md) or `MAXFILES=` in the handler, a program line typed or deleted after a `STOP` in it, and `NEW` also leave no error to resume from.
 - **A handler that runs off the end of the program without `RESUME`** stops with
   `No RESUME` (error 21), naming the *last line that ran* — not the handler's
   first line — and `ERL` becomes that line. A handler that ends with `END`

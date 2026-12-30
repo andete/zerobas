@@ -13,7 +13,7 @@ exit (fb_stmt_end on BUF, or hk_err_exit), the bytes at TXTTAB and VARTAB:
   * the same file ending early (a directory size cut on and around sector edges): the
     bytes the file has, VARTAB at their end;
   * a sector read that fails mid-file ends the program at that sector;
-  * STKTOP around the file's end: a file that would reach STKTOP is out of memory (7)
+  * the stack around the file's end: a file that would reach the room it needs is out of memory (7)
     before any data sector beyond the first is read, and nothing is stored;
   * a chain across the FAT-sector straddle loads exactly with no FAT sector read for
     the chain, and every full data sector's read lands at its final address, $200 apart;
@@ -45,15 +45,13 @@ def program(base=AT, nlines=34):
     return bytes(out) + b"\x00\x00"
 
 
-def machine(data, size=None, at=AT, stktop=None, fail=()):
+def machine(data, size=None, at=AT, fail=()):
     d = D.Disk()
     d.add_file("P.BAS", data, size)
     d.fail_read.update(fail)
     m = D.machine(d)
     m.poke_w(m.sym["TXTTAB"], at)
     m.poke_w(m.sym["VARTAB"], 0x1234)           # stale: LOAD must set it
-    if stktop is not None:
-        m.poke_w(m.sym["STKTOP"], stktop)
     return m, d
 
 
@@ -116,25 +114,32 @@ def run():
     check(out.get("end") == "err",
           f"a read failing on the 3rd sector: exit {out} (want the disk error)")
 
-    # STKTOP: in place iff the file's end is below it; else out of memory, nothing read
-    plen = n - 1
-    for slack in (40, 1, 0, -1, -200, -3000):
-        stk = AT + plen + slack
-        m, d = machine(img, stktop=stk)
-        guard = bytes(m.peek(stk, 16))
+    # The stack: in place iff the file ends more than 148 bytes under SP; else out of memory, nothing read. The stack stays where
+    # it is and the program moves up to it; LOAD's own calls take a few bytes of it before the test.
+    plen = len(program(AT, 22))
+
+    def near(gap):
+        """LOAD a program that ends GAP bytes under the stack's start: loaded, refused, or None for neither."""
+        at = machine(img)[0].sp_base - gap - plen
+        here = b"\xff" + program(at, 22)          # it lies above file 0's block (D.BLOCK0)
+        m, d = machine(here)
+        m.poke_w(m.sym["TXTTAB"], at)
         reads = []
         logged(m, reads)
         out = D.load(m, "P.BAS")
         data_reads = {sec for sec, _ in reads if sec >= D.FIRSTDATA}
-        if slack > 0:
-            ok = out.get("end") == "stmt" and bytes(m.peek(AT, plen)) == img[1:]
-        else:
-            ok = (out == {"end": "err", "a": 7} and data_reads <= {D.FIRSTDATA}
-                  and m.peek(AT, 8) == bytes(8) and vartab(m) == 0x1234)
-        check(ok and bytes(m.peek(stk, 16)) == guard,
-              f"the file ends {-slack:+d} B past STKTOP: exit {out}, data sectors read "
-              f"{sorted(data_reads)}, STKTOP..+16 {'untouched' if bytes(m.peek(stk, 16)) == guard else 'WRITTEN'}"
-              f" ({'loaded' if slack > 0 else 'out of memory, only the open read the first sector'})")
+        if out.get("end") == "stmt" and bytes(m.peek(at, plen)) == here[1:]:
+            return "loaded"
+        if out == {"end": "err", "a": 7} and data_reads <= {D.FIRSTDATA} and m.peek(at, 8) == bytes(8) and vartab(m) == 0x1234:
+            return "refused"
+        return None
+    gaps = range(140, 200)
+    got = [near(g) for g in gaps]
+    limit = got.index("loaded") if "loaded" in got else 0
+    check(got == ["refused"] * limit + ["loaded"] * (len(got) - limit) and 148 < gaps[limit] <= 160,
+          f"a file that ends under the stack: refused up to {gaps[limit] - 1} bytes under it, loaded from there on (want a limit between 149 and 160)")
+    for gap in (0, -1, -200, -3000):
+        check(near(gap) == "refused", f"a file that ends {-gap} B past the stack's start: out of memory, nothing read")
 
     # a chain across the FAT-sector edge, and the reads counted: the mount reads the whole
     # FAT into the RAM image (D.SPF sectors) and the chain walk reads no sector, so the
