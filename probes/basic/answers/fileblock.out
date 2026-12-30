@@ -1,0 +1,28 @@
+record 2: BBBBBBBBBBBBBBBB 66  66
+record 3: CCCCCCCCCCCCCCCC 67  67
+FIELD at + 9
+OUTPUT +0 2 +3 0 +4 0 +6 0 +7 0
+printed 1 +0 2 +3 0 +4 0 +6 1 +7 0
+APPEND to 1 +0 2 +3 26 +4 0 +6 1 +7 0
+then X +0 2 +3 26 +4 0 +6 2 +7 0
+INPUT +0 1 +3 66 +4 0 +6 0 +7 0
+LOF 3
+INPUT$ 1 +0 1 +3 0 +4 0 +6 0 +7 0
+printed 5 +0 2 +3 0 +4 0 +6 5 +7 0
+APPEND to 5 +0 2 +3 26 +4 0 +6 5 +7 0
+then X +0 2 +3 26 +4 0 +6 6 +7 0
+INPUT +0 1 +3 66 +4 0 +6 0 +7 0
+LOF 7
+INPUT$ 1 +0 1 +3 0 +4 0 +6 0 +7 0
+printed 256 +0 2 +3 0 +4 0 +6 0 +7 0
+APPEND to 256 +0 2 +3 26 +4 0 +6 0 +7 0
+then X +0 2 +3 26 +4 0 +6 1 +7 0
+INPUT +0 1 +3 66 +4 0 +6 0 +7 0
+LOF 258
+INPUT$ 1 +0 1 +3 0 +4 0 +6 0 +7 0
+APPEND to 300 +0 2 +3 26 +4 0 +6 44 +7 0
+then X +0 2 +3 26 +4 0 +6 45 +7 0
+INPUT +0 1 +3 66 +4 0 +6 0 +7 0
+LOF 302
+INPUT$ 1 +0 1 +3 0 +4 0 +6 0 +7 0
+END
