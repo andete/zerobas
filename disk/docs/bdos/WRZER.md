@@ -25,7 +25,7 @@ The record is always 128 bytes, whatever the record size at +14 and whatever HL.
 the end, every record between the old end and it is written as zeros, in new clusters too, over whatever the
 disk held. WRZER never shrinks a file.
 
-The DTA keeps the caller's record, also when it lies in page 1 ([measured on five machines](../../../evidence/page1dta_probe.out)).
+The DTA keeps the caller's record, also when it lies in page 1 ([measured on five machines](https://github.com/andete/zerobas/blob/f60b1db3395a/evidence/page1dta_probe.out)).
 
 It clears the record size (+14, keeping +15) and sets CP/M's split of the position: +12 the extent
 (record ÷ 128) and +32 the record inside it (record mod 128). +28 and +30 point at the cluster the call

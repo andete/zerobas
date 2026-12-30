@@ -32,7 +32,7 @@ Creates the file named in the FCB, empty, and fills the FCB as [FOPEN](FOPEN.md)
 
 ## Behaviour
 
-A name with a `?` in it makes no file: FMAKE answers $FF and the disk stays as it was ([measured on six machines](../../../probes/basic/answers/fcbnames.out)).
+A name with a `?` in it makes no file: FMAKE answers $FF and the disk stays as it was ([measured on six machines](https://github.com/andete/zerobas/blob/f60b1db3395a/probes/basic/answers/fcbnames.out)).
 
 The new file takes the **first free** directory entry: after the file in entry 0 is deleted, the next new
 name gets index 0. A name that already exists is made again in its own entry: FMAKE answers 0, with today's
