@@ -1,0 +1,26 @@
+FOR left by GOTO 25
+FOR J inside, both left 50
+inner FOR ended, outer left 25
+NEXT I with J open 0
+GOSUB left by GOTO, then RETURN by CLEAR-less end 0
+RETURN line 0
+RETURN out of a FOR in the subroutine 0
+RETURN out of two 0
+error in FOR, RESUME line 25
+error in a subroutine, RESUME line 175
+error in an expression 0
+error in a function call 0
+error in a function of a function 0
+error in a string function 0
+Type mismatch in a FN argument 0
+string error deep 0
+too many temporaries 0
+error in PRINT USING 0
+error in INPUT$ 0
+error in MID$= 0
+error in ON GOSUB 0
+error in READ 0
+error in FOR's limit 0
+error in FOR's step 0
+Overflow at NEXT 625
+end

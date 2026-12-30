@@ -1,0 +1,25 @@
+LSET 0
+INTERVAL's subroutine left 0
+INTERVAL in a FOR, left 25
+RESUME out of a trap 175
+STRING$ and garbage 0
+CALL, nobody 0
+IF with an error in it 0
+TIME= 0
+LOCATE 0
+KEY 0
+SCREEN 0
+POKE 0
+VPOKE 0
+WIDTH 0
+SOUND 0
+PUT SPRITE 0
+SPRITE$ 0
+LPRINT USING 0
+DEF FN, wrong 11
+DEFUSR 0
+BASE 0
+VDP 0
+INSTR 0
+OPEN's name 0
+end

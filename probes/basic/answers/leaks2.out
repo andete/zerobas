@@ -1,0 +1,26 @@
+NEXT without FOR 11
+RETURN without GOSUB 0
+error in DIM 0
+subscript out of range 0
+nested subscripts, error 0
+error in a DEF FN call with a FOR 25
+error in PLAY 0
+error in DRAW 0
+X in DRAW, error inside 0
+X in PLAY, error inside 0
+PAINT 0
+LINE INPUT # past the end 0
+OPEN, no file 0
+OPEN twice 0
+FIELD too long 0
+KILL, no file 0
+NAME, no file 0
+COPY, no file 0
+BLOAD, no file 0
+FILES, no file 0
+DSKF, wrong drive 0
+PUT 0 0
+USR, wrong type 0
+VAL with an error 0
+SWAP, wrong type 0
+end
