@@ -85,7 +85,8 @@ None known.
 ## On MSX2 and up
 
 - The width goes to 80 in `SCREEN 0`; above 40 the screen switches to the 80-column text mode.
-- The drawing modes keep their picture with a width up to 40; above it the screen becomes `SCREEN 0`.
+- A drawing mode keeps its picture as long as the width stays on the same side: from up to 40 to above it, or back, the screen becomes `SCREEN 0`.
+  With `SCREEN 1` as the last text screen it always stays ([measured](../../probes/basic/answers/width4180.msx2.bas)).
 - From 40 columns or less to more, or back, the screen mode is set again, with the standard palette. Any other new width only clears the
   text: letters a program changed in video memory and `SET SCROLL` stay.
 

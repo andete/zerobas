@@ -682,8 +682,12 @@ bas_screen_yjk:
                 call    nvbxfl
                 jr      bas_screen_r25          ; LOGOPR stays: the next DRAW uses it, as on the originals
 bas_screen_new:
+                ld      a,(RG25SAV)             ; CHGMDP clears it: SET SCROLL's mask and two pages come back below
+                push    af
                 ld      a,8
                 call    chgmdp
+                pop     af
+                ld      (RG25SAV),a
 bas_screen_r25:
                 pop     af
                 ld      hl,MODE
@@ -770,9 +774,9 @@ bas_width_max:
                 ret     z
                 push    hl                      ; [the text]
                 call    bas_width_clear         ; as on the references: cleared at the old width and at the new one, and once more by a
-                ld      a,(LINLEN)              ; switch between 40 and 80 columns
+                ld      a,(bc)                  ; switch between 40 and 80 columns
                 sub     41
-                ld      l,a                     ; bit 7: up to 40 columns until now
+                ld      l,a                     ; bit 7: up to 40 columns until now, by the mode's own width
                 ld      a,e
                 ld      (LINLEN),a
                 ld      (bc),a
@@ -782,11 +786,9 @@ bas_width_max:
                 ld      a,d
                 cp      2
                 jr      c,bas_width_text
-                ld      a,e
-                cp      41
-                jr      c,bas_width_done
-                ld      d,0
-                ld      l,$80
+                bit     7,l
+                jr      z,bas_width_done
+                ld      d,0                     ; the switch ends a graphics screen
 bas_width_text:
                 call    bas_width_clear
                 bit     7,l
@@ -1445,14 +1447,9 @@ bas_pair_number:                                ; E = the number at HL less C, b
 ; SET SCREEN: SCREEN 0 or 1, its width, the colours and SCREEN's other settings are kept in the clock chip
 bas_set_screen:
                 push    hl
-                ld      a,(OLDSCR)
-                rra
-                ld      a,(LINL40)
-                jr      nc,bas_set_screen_width
-                ld      a,(LINL32)
-bas_set_screen_width:
+                ld      a,(LINLEN)
                 ld      e,a
-                sbc     a,a
+                ld      a,(OLDSCR)
                 and     1
                 ld      d,a
                 ld      a,(RG8SAV + 9 - 8)
