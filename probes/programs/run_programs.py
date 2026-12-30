@@ -128,6 +128,9 @@ proc __done {r} {
 }
 proc __poll {} {
   if {$::__ph == 3} return
+  # A turbo R's BIOS has another slot in page 3 for a moment now and then: CURLIN and both key pointers then read $FFFF, as
+  # if the program waited with an empty buffer. The key pointer tells: it always lies in KEYBUF.
+  if {$::__ph == 2 && [__rd16 0xF3FA] > 0xFC18} { after time 0.01 __poll; return }
   set cl [__rd16 0xF41C]
   if {$::__ph == 0} {
     if {$cl == 0xFFFF} { incr ::__ff } else { set ::__ff 0 }
