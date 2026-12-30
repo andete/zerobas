@@ -14,14 +14,14 @@ SPDX-License-Identifier: BSD-2-Clause
 
 | | |
 |---|---|
-| **In** | A: 0 for the Z80, 1 for the R800 with the BIOS in ROM, 2 for the R800 with the BIOS in RAM. Add `$80` to let the turbo lamp follow |
-| **Out** | nothing. Interrupts are on |
+| **In** | A: 0 for the Z80, 1 for the R800 with the BIOS in ROM, 2 for the R800 with the BIOS in RAM. Add `$80` to switch the turbo lamp as well: on for the R800, off for the Z80. Without it the lamp stays as it is |
+| **Out** | nothing. Interrupts are on, also when they were off |
 | **Kept** | all registers |
 
-Mode 2 is the fastest: the BIOS and BASIC then run from RAM. The top 64 KB of the memory mapper hold that copy, so they can't be written in that mode. A machine without cartridges or an MSX-DOS 1 disk ends its start-up in mode 2.
-Cartridges are started on the Z80.
+In mode 2 the BIOS and BASIC run from RAM, which is meant to be faster; in openMSX the calls that were timed take equally long. The top 64 KB of the memory mapper hold that copy, so they can't be written in that mode. A machine ends its start-up in mode 2,
+unless there is an MSX-DOS 1 disk or a cartridge with a BASIC program. Cartridges are started on the Z80.
 
-Any other value of A does nothing. The program simply goes on after the call, on the other processor. On an MSX2 or lower there is no such call: look at the byte `$002D` in ROM first, which is 3 on a turbo R.
+Any other value of A does nothing: the processor and the interrupts stay as they are. Only a turbo R has this call: look at the byte `$002D` in ROM first, which is 3 on a turbo R.
 
 ## A program that switches by itself
 
@@ -51,11 +51,14 @@ A program can also write the S1990 chip's register 6 through ports `$E4` and `$E
         out  ($E5),a
 ```
 
-Interrupts are on when the other processor comes out, whatever the frame holds. The first processor waits behind its own `OUT`. Measured on both turbo R machines: [chgcpuframe_probe.out](../../../evidence/chgcpuframe_probe.out).
+Interrupts are on when the other processor comes out, whatever the frame holds. The first processor waits behind its own `OUT`, and goes on there when it is picked again, also by a later call of `CHGCPU`:
+so that call does not return to its own caller. Lay a frame each time, or put code behind the `OUT` that expects this. When the R800 runs already, the `OUT` wakes nobody and the program goes on behind it.
+`CHGCPU` also keeps `$FCB1` and port `$A7`, for the lamp; this listing leaves them alone. Measured on both turbo R machines: [chgcpuframe_probe.out](../../../evidence/chgcpuframe_probe.out).
 
 ## Differences from the reference
 
 - While the cartridges are started, the word at `$FFFD` has another value.
+- Mode 2 has no copy of the ROM in RAM, so the top 64 KB of the mapper can be written.
 
 ## Not measured
 
@@ -207,8 +210,8 @@ $02, not the Z80's $00: [GETCPU](GETCPU.md), xgetcpu records 16 and 18); CHGCPU'
 [XC 0-17, XC2 12-14], and $FFFD holds a stack address inside the call. Two rules fit every record: (1) only CHGCPU
 hands the running program across; (2) each CPU resumes exactly where it last stopped, and CHGCPU works because both
 CPUs stop inside it. Rule (2) also explains xgetcpu's record 16 (a direct Z80 → R800 write that gave a normal record: the R800 had
-last stopped inside a CHGCPU); rule (1) does not. The separating case is in Open; the hand-over itself is not
-observable without reading ROM [A].
+last stopped inside a CHGCPU); rule (1) does not. [chgcpuframe_probe.out](../../../evidence/chgcpuframe_probe.out) decides for (2): the processor that wakes goes on where it stopped,
+behind its own `OUT` too.
 
 ### The two models, and C-BIOS
 

@@ -1,0 +1,21 @@
+# command: python3 evidence/turbor_calls_probe.py --record
+# the same on Panasonic_FS-A1GT and Panasonic_FS-A1ST
+PCMREC of silence with $04, speed 0, 16 bytes: interrupts on, carry 0, A=0, BC=0000, HL=8010, DE=0000; area 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5A 5A 5A 5A
+PCMREC of silence with $04, speed 3, 16 bytes: interrupts on, carry 0, A=0, BC=0000, HL=8010, DE=0000; area 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5A 5A 5A 5A
+PCMREC of silence with $04, speed 3, 1 byte: interrupts on, carry 0, A=0, BC=0000, HL=8001, DE=0000; area 80 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A
+PCMREC of silence with $04, speed 3, 2 bytes: interrupts on, carry 0, A=0, BC=0000, HL=8002, DE=0000; area 00 00 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A
+PCMREC of silence with $04, speed 3, 3 bytes: interrupts on, carry 0, A=0, BC=0000, HL=8003, DE=0000; area 00 00 80 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A
+PCMPLY of 2 seconds, interrupts on, from the R800: JIFFY moved 0 or 1; H.TIMI 0 or 1
+PCMPLY of 2 seconds, interrupts on, from the Z80: JIFFY moved 0 or 1; H.TIMI 0 or 1
+refused on the Z80: interrupts on, carry 1, A=1, BC=0010, HL=8000, DE=5678; $FFFD written
+refused on the R800: interrupts on, carry 1, A=1, BC=0010, HL=8000, DE=5678; $FFFD kept
+PCMREC over 16 KB, SCREEN 1: place $03FF8-$03FFF, $00000-$00007
+PCMREC over 16 KB, SCREEN 8: place $03FF8-$04007
+PCMPLY from video memory at $0C000, the VDP's address behind it: behind the data
+register 6 written while the R800 runs: goes on behind the OUT; GETCPU 1; $FCB1 00
+200 calls of DCOMPR: mode 1 faster than the Z80; mode 2 as mode 1
+200 calls of RDVRM: mode 1 faster than the Z80; mode 2 as mode 1
+200 calls of SNSMAT: mode 1 faster than the Z80; mode 2 as mode 1
+200 calls of WRTVDP: mode 1 faster than the Z80; mode 2 as mode 1
+200 calls of GETCPU: mode 1 faster than the Z80; mode 2 slower than mode 1
+a cartridge with only an INIT: GETCPU at the prompt 2; port $F4 A0

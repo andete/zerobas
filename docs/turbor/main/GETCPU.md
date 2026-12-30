@@ -24,7 +24,7 @@ None in the result and the flags. The call takes longer: about 67 µs on the Z80
 
 - R#6 values CHGCPU never writes ($20, $60 with other bits; a direct write to $00 bypassing CHGCPU was not run — it
   would need the DRAM copy prepared).
-- Direct R#6 write vs CHGCPU, rules (1) and (2) above: a RAM pass counter incremented right after the direct OUT,
+- Direct R#6 write vs CHGCPU, the two rules on [CHGCPU](CHGCPU.md): a RAM pass counter incremented right after the direct OUT,
   and a marker per pass, would show where each CPU resumes.
 - Where the R800's own I = $02 comes from (the boot, or a CHGCPU that uses I inside the call).
 - Stack depth; real-hardware timing.

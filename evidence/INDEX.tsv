@@ -4775,6 +4775,8 @@ evidence/trptbl_probe.out	705a178478f1	evidence/trptbl_probe.py			inferred	name
 evidence/trptbl_probe.py	705a178478f1				n/a	
 evidence/truncload_probe.py	710465ca0de6				n/a	
 evidence/ttypos_probe.out	47c0c6125c10	evidence/ttypos_probe.py			stated	file
+evidence/turbor_calls_probe.out		evidence/turbor_calls_probe.py	--record		stated	file
+evidence/turbor_calls_probe.py					n/a	
 evidence/twodrives_ref.out	ee82447c3de3	probes/disk/twodrives_acceptance.py	--record		stated	file
 evidence/twoformats_probe.py	794bc8821ae9				n/a	
 evidence/txttab_move.out	d1dcaf994dc1				unknown	

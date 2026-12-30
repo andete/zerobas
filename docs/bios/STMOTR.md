@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Changed** | AF |
 | **Kept** | the other registers and the interrupt state |
 
-A turbo R has no cassette port. There the call does nothing and returns with the carry set.
+A turbo R has no cassette port. There the call does nothing and keeps A and the flags.
 
 ## Differences from the reference
 

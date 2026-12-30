@@ -18,10 +18,10 @@ A program sees that it runs on a turbo R from the byte `$002D` in the main ROM, 
 
 ## What else is different
 
-- **The cassette is gone.** The calls are still there, but return at once with the carry set, and [STMOTR](../bios/STMOTR.md) does nothing.
+- **The cassette is gone.** The calls are still there, but return at once with the carry set. [STMOTR](../bios/STMOTR.md) does nothing and keeps the flags.
 - **No paddles, touch pad or light pen.** [GTPDL](../bios/GTPDL.md) always gives 0, and so do the functions 0 to 11 of [GTPAD](../bios/GTPAD.md). Mouse and track ball work.
-- **The reset register** has its bit the other way round ([RDRES](../msx2/main/RDRES.md)). A program that starts the machine again with a jump to `$0000` has to set it first.
-- **The machine starts on the Z80** and ends its start-up on the R800, unless a cartridge or an MSX-DOS 1 disk was found. So a program can meet either ([CHGCPU](main/CHGCPU.md)).
+- **The reset register** has its bit the other way round ([RDRES](../msx2/main/RDRES.md)). It has to be 1 before a jump to `$0000`, and it is 1 after start-up; [WRRES](../msx2/main/WRRES.md) with A = `$80` sets it.
+- **The machine starts on the Z80** and ends its start-up on the R800, unless there is an MSX-DOS 1 disk or a cartridge with a BASIC program. So a program can meet either ([CHGCPU](main/CHGCPU.md)).
 
 The other calls give the results of an MSX2+. The full comparison is on [its own page](remeasured.md).
 
@@ -33,6 +33,8 @@ The FS-A1GT has MIDI built in; the FS-A1ST doesn't. There are no BIOS calls for 
 |---|---|---|
 | `H.MDIN` (`$FF75`) | a byte has come in | 2 |
 | `H.MDTM` (`$FF93`) | the MIDI timer has gone off | `$80` |
+
+The registers have been saved, as for `H.KEYI`, which follows each time. The program reads the byte itself, at port `$E8`.
 
 Bit 0 of the byte `$002E` in the main ROM says whether MIDI is built in.
 

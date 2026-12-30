@@ -9,8 +9,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 | | |
 |---|---|
-| **In** | A: the speed, plus `$80` for data in video memory; BC: the length; HL: the address of the data. For video memory (bit 7 of A) bit 0 of D and of E are the seventeenth bits of the length and the address |
-| **Out** | carry: set when STOP was pressed. Then A is 2, HL is the next byte and BC what was left. Interrupts are on |
+| **In** | A: the speed, plus `$80` for data in video memory; BC: the length; HL: the address of the data. For video memory (bit 7 of A) bit 0 of D and of E are the seventeenth bits of the length and the address; their other bits must be 0. Bits 2-6 of A must be 0 |
+| **Out** | carry: set when STOP was pressed. Then A is 2, HL is the next byte and BC what was left. Interrupts are on afterwards, but off during the call: `JIFFY` stands still |
 | **Changed** | all registers |
 
 | speed | samples per second |
@@ -21,6 +21,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | 3 | about 3,920 |
 
 A sample is one byte: `$80` is silence. The byte 0 has a special meaning: the byte after it says how many samples of silence follow, 0 for 256. So a sample of 0 has to be stored as 1.
+
+The data must be in page 2 or 3, or in video memory, where it goes on over a 16 KB border in every screen mode tried (`SCREEN 1` and 8). The VDP's address is not put back.
 
 The R800 does the work: called on the Z80, the call switches to the R800 and back.
 

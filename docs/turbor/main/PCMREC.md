@@ -10,21 +10,25 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | A: the speed (bits 0-1), `$04` to shorten silence, a threshold in bits 3-6, `$80` for video memory; BC: the length; HL: the address of the data. For video memory (bit 7 of A) bit 0 of D and of E are the seventeenth bits of the length and the address |
-| **Out** | carry: set when it ended early: A is 1 when the speed isn't possible, 2 when STOP was pressed. Interrupts are on |
+| **Out** | carry: set when it ended early: A is 1 when the speed isn't possible, 2 when STOP was pressed. Interrupts are on afterwards, but off during the call |
 | **Changed** | all registers |
 
 The speeds are those of [PCMPLY](PCMPLY.md), and the samples can be played with it. Speed 0 needs the R800 with the BIOS in RAM ([CHGCPU](CHGCPU.md) mode 2); otherwise it is refused.
 
-With a threshold the recording starts at the first sample that is loud enough: 8 times the threshold away from silence. With `$04` a run of silence takes two bytes, 0 and the number of samples.
+With a threshold the recording starts at the first sample that is loud enough: 8 times the threshold away from silence. A threshold that is never reached waits for ever; only STOP ends it. With `$04` a run of silence takes two bytes, 0 and the number of samples, 0 for 256. A single sample of silence is stored as `$80`, and so is one for which there is only one byte left.
+
+The data must be in page 2 or 3. In video memory it goes on over a 16 KB border, but not in `SCREEN 1` (the other MSX1 modes were not tried): there it goes on at the start of the same 16 KB. The VDP's address is not put back.
 
 ## Differences from the reference
 
 - The speed is exactly that of `PCMPLY`, so a recording sounds as it was. In openMSX the original machines record at another speed than they play; whether a real machine does that is not known.
-- IX, IY and the other register set return other values.
+- IX, IY and the other register set return other values, and D is 0 after a refusal.
+- After a run of silence no samples are lost. The original machines drop the first three or four.
+- In `SCREEN 1` a recording in video memory goes on over a 16 KB border, where `PCMPLY` finds it.
 
 ## Not measured
 
-See "What cannot be measured here" above, plus: STOP pressed during a recording; why rate code 0 needs DRAM mode
+See "What cannot be measured here" below, plus: STOP pressed during a recording; why rate code 0 needs DRAM mode
 (only that it does, in openMSX); which of the n + 1 storing conversions is not stored; what IN $A4 reads; the Z80's
 time per sample (two lengths at one rate code); why the first samples after a compressed run are lost.
 
@@ -110,7 +114,7 @@ $FE).
   [XR 13-15]; in DRAM mode 2447 / 2449, 2706 / 2706, 1949 / 1948 [XR 1-3].
 
 **Threshold and compression with a silent input** [M]:
-- A bit 2 (c = 1, "zero-data compression"), no key: the call did not return within 115 s of emulated time [XR 25].
+- A bit 2 (c = 1, "zero-data compression"), no key: the area fills with `$00 $00` pairs and the call returns, 2048 samples for 16 bytes ([turbor_calls_probe.out](../../../evidence/turbor_calls_probe.out)). In an earlier run it did not return within 115 s [XR 25]; why is not known.
 - A = $08 (threshold 1), no key: did not return within 55 s [XT 1]. With MAP's description, a recording that waits
   for the input to cross a threshold, or that stores silence in a compressed form and ends only on a full area, would
   not end on silence [A].
