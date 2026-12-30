@@ -47,7 +47,7 @@ Every statement that names a file starts with PARD, NODE and its own verb hook, 
 | BSAVE, BLOAD | PARD, NODE, NULO, GETP, NTFL |
 | KILL, NAME | PARD, NODE |
 
-Six machines agree on each: [drivehook_probe.py](https://github.com/andete/zerobas/blob/80593977b3de/evidence/drivehook_probe.py). A name with a drive (`B:X`) goes past NODE, and NULO gets the drive in A.
+Six machines agree on each: [drivehook_probe.py](https://github.com/andete/zerobas/blob/05fe06ab2284/evidence/drivehook_probe.py). A name with a drive (`B:X`) goes past NODE, and NULO gets the drive in A.
 
 SETF, SAVE, MERG and SAVD are BASIC's own: no disk ROM measured claims them.
 
