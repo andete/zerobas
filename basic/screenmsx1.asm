@@ -95,7 +95,7 @@ scs_printer:
     IF SCREEN_PART = 3
 ; The next argument: A = its value, 0 to 255; C-flag: left out. Without a comma the statement is done: not back to it.
 scs_arg:
-                call    skip_comma
+                call    list_next
                 jr      nz,scs_done
                 call    req_operand
                 cp      ','

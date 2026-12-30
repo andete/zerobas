@@ -27,9 +27,7 @@ ex_vpoke:
                 call    eval
                 call    get_vram_arg        ; >int16 is ERR 6, 16384.. is ERR 5
                 push    de
-                rst     $08
-                db      ','
-                call    eval_byte_arg       ; not vdp_comma_byte: FRE(0) in it counts the stack
+                call    comma_byte       ; not vdp_comma_byte: FRE(0) in it counts the stack
                 ex      (sp),hl             ; HL = the address, [the text]
                 call    WRTVRM              ; write A to VRAM[HL]
                 pop     hl
@@ -54,8 +52,6 @@ ex_vpoke:
 ; before this runs. A missing comma is raised inside req_comma.
 vdp_comma_byte:
                 push    de
-                rst     $08
-                db      ','
-                call    eval_byte_arg
+                call    comma_byte
                 pop     bc
                 ret

@@ -102,9 +102,6 @@ skipped, and the third jumps over line 60.
   last number, and says `RESUME without error in 20`; zerobas goes on after line 20's statement ([measured](../../evidence/resume_contxt.out)). A handler
   without a number in it, and any other error, is the same on both.
 
-- **`RESUME` after leftover text behind `DIM`, `READ`, `SCREEN`, `ON KEY … GOSUB` or `ON INTERVAL … GOSUB`**: the originals run the whole statement again,
-  zerobas only tries the leftover text.
-
 ## On MSX2, MSX2+ and turbo R
 
 The same: 4 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).

@@ -519,7 +519,7 @@ bas_screen_width:
                 ld      b,a
                 call    set_clmlst
                 pop     hl
-                call    bas_more
+                call    bas_more_or_end
 bas_screen_sprite:
                 call    bas_argument
                 jr      z,bas_screen_click
@@ -533,12 +533,12 @@ bas_screen_sprite:
                 push    hl
                 call    clrspr                  ; writes the register as well
                 pop     hl
-                call    bas_more
+                call    bas_more_or_end
 bas_screen_click:
                 call    bas_argument
                 jr      z,bas_screen_tape
                 ld      (CLIKSW),a
-                call    bas_more
+                call    bas_more_or_end
 bas_screen_tape:
                 call    bas_argument
                 jr      z,bas_screen_printer
@@ -555,12 +555,12 @@ bas_screen_speed:
                 ld      bc,5
                 ldir
                 pop     hl
-                call    bas_more
+                call    bas_more_or_end
 bas_screen_printer:
                 call    bas_argument
                 jr      z,bas_screen_interlace
                 ld      (NTMSXP),a
-                call    bas_more
+                call    bas_more_or_end
 bas_screen_interlace:
                 call    bas_argument
                 jp      z,bas_syntax
@@ -642,7 +642,10 @@ bas_screen_12:
                 jp      bas_screen_width
         ENDIF
 
-; Behind an argument: back to BASIC unless there is a comma.
+; Behind an argument: back to BASIC unless there is a comma. Some statements look at their own end: the error is then in the
+; statement and not behind it, and RESUME runs all of it again.
+bas_more_or_end:
+                call    bas_comma_end
 bas_more:
                 ld      a,(hl)
                 cp      ','
@@ -1383,10 +1386,8 @@ bas_set_title:
                 cp      ','
                 jr      z,bas_set_title_colour
                 xor     a
-                call    bas_clock_text
-                ld      a,(hl)
-                cp      ','
-                ret     nz
+                call    bas_clock_text          ; to its end: a comma at most
+                ret     nc
 bas_set_title_colour:
                 call    bas_next
                 jp      z,bas_missing
@@ -1421,7 +1422,7 @@ bas_clock_text_put:
                 dec     h
                 jr      nz,bas_clock_text_next
                 pop     hl
-                ret
+                jp      bas_comma_end
 
 ; The byte A goes to the clock chip at C and C + 1, the low half first. C := C + 2. Changes AF.
 bas_clock_byte:
@@ -1498,7 +1499,8 @@ bas_password_next:
                 call    bas_clock_byte
                 ld      a,h
                 pop     hl
-                jr      bas_clock_byte
+                call    bas_clock_byte
+                jp      bas_comma_end
 
 ; SET VIDEO [mode][,[Ym][,[CB][,[sync][,[voice][,[video in][,AV control]]]]]]: a number works at once, 0 to 3 for the first, 0 or 1
 ; for the others
@@ -1519,9 +1521,11 @@ bas_video_number:
                 pop     bc
                 pop     af
                 ret     z
-                ld      a,(hl)
-                cp      ','
-                ret     nz
+                ld      a,c
+                cp      6                       ; behind the last one the statement ends by itself
+                ret     z
+                call    bas_comma_end
+                ret     nc
 bas_video_more:
                 inc     c
                 ld      a,c

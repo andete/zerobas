@@ -85,8 +85,8 @@ outdo:
 CIRCLE_PART     defl    1
                 include "basic/circle.asm"
     ELSE
-MCL_PART        defl    16
+MCL_PART        defl    19
                 include "basic/mcl.asm"
-MCL_PART        defl    26
+MCL_PART        defl    42
                 include "basic/mcl.asm"
     ENDIF

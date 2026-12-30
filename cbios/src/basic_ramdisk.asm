@@ -78,7 +78,10 @@ mem_memini:
                 ld      de,32767
                 jr      z,mem_memini_size
                 call    bas_index
-                jp      nz,bas_syntax
+                jr      z,mem_memini_index
+                or      a                       ; more text: nothing is done, and BASIC meets that text next
+                ret
+mem_memini_index:
                 bit     7,d
                 jp      nz,bas_illegal
 mem_memini_size:

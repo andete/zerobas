@@ -12,9 +12,7 @@ ex_csave:
                 dec     hl
                 rst     $10
                 jr      z,csv_go
-                rst     $08
-                db      ','
-                call    eval_byte_arg       ; the speed
+                call    vdp_comma_byte      ; the speed
                 dec     a
                 cp      2
                 jp      nc,err_illegal

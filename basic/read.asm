@@ -62,7 +62,7 @@ rdi_str:
 rdi_next:
                 pop     de
                 pop     hl
-                call    skip_comma          ; more variables to fill?
+                call    list_next           ; more variables to fill?
                 jr      z,rdi_lp
                 ld      a,(FLKINP)
                 or      a

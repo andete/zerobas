@@ -1,0 +1,23 @@
+A=1: all
+ERROR 5:
+error 5 stopped
+A=1/0:
+error 11 stopped
+DRAW';':
+error 5 stopped
+DRAW'': all
+PLAY'?':
+error 5 stopped
+XX:
+error 2 stopped
+GOSUB 700: all
+PAINT(300,20):
+error 5 stopped
+LINE(0,0)-(1,1),999:
+error 5 stopped
+DRAW'BM0,0': all
+SET PAGE 0,0: all
+PUT SPRITE 0,(0,0),1,0: all
+VPOKE 0,0: all
+A=STRIG(0): all
+END

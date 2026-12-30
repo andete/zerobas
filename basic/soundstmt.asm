@@ -13,10 +13,7 @@ ex_sound:
                 ; The register rides the stack, not C: evaluating a variable clobbers C,
                 ; so `V=12:SOUND 8,V` would write the wrong register (the VG-8020 reads 12).
                 push    af
-                rst     $08
-                db      ','
-                call    eval_byte_arg
-                ld      e,a                 ; the value
+                call    comma_byte          ; E = the value
                 pop     af                  ; the register
                 cp      7
                 jr      nz,snd_put

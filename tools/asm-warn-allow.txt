@@ -87,11 +87,11 @@ disk kernel-console.asm unused conout_not_dispatch
 disk runtime.asm unused dskio_ext
 disk kernel-date.asm unused page0_ram_out
 disk kernel-hooks.asm unused fb_stmt_end
-main basic/basicrom.asm unused repl_file
 main basic/biosfnk.asm unused BIOS_DOWNC
 main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px
 main basic/cload.asm unused frestr_ent
+main basic/drawentry.asm unused repl_file
 main basic/expr.asm unused basicint_4d86
 main basic/expr.asm unused basicint_4ef8
 main basic/expr.asm unused frmevl_ent

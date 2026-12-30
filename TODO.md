@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (68)
+## Open (69)
 
 ### TIER 1 (5)
 
@@ -26,10 +26,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-BIOSRAMSLOT — MSX-DOS does not start where the BIOS and the RAM are in one expanded slot** -> [D-BIOSRAMSLOT](todo/open/D-BIOSRAMSLOT.md) <!-- item:open/D-BIOSRAMSLOT -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (2)
+### TIER 4 (3)
 
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
+- [ ] **D-COPYSCREEN — `COPY SCREEN` is missing on MSX2 and up** -> [D-COPYSCREEN](todo/open/D-COPYSCREEN.md) <!-- item:open/D-COPYSCREEN -->
 
 ### TIER 5 (3)
 

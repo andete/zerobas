@@ -104,7 +104,8 @@ With a file it is much faster when there is free memory: the picture then goes t
 - **An array** is named without brackets (`COPY(0,0)-(9,9) TO A%`). It gets the width, the height, and then the dots, two to a byte in `SCREEN 5` and
   `7`, four in `SCREEN 6`, one in `SCREEN 8`. It has to be at least a byte larger than that. A file holds the same bytes, and between an array
   and a file every byte is copied as it is, picture or not.
-- **`COPY` from screen to screen does not wait** until the VDP is done.
+- **`COPY` from screen to screen does not wait** until the VDP is done. A BASIC error in the meantime stops it, also one that `ON ERROR` catches: the rest
+  of the picture is then not copied ([measured](../../probes/basic/answers/errorstop.msx2.bas)).
 
 | situation | error |
 |---|---|

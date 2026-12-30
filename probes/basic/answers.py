@@ -8,7 +8,7 @@
     python3 probes/basic/answers.py --record NAME...       run the originals and write probes/basic/answers/NAME.out
 
 A program is probes/basic/answers/NAME.bas and prints with LPRINT. It is recorded only when all six originals print the same.
-NAME ending in .jp: what only the Japanese machines do, with the three Japanese originals and our three."""
+NAME ending in .jp: what only the Japanese machines do, with the three Japanese originals and our three. Ending in .msx2: MSX2 and up."""
 import concurrent.futures
 import glob
 import os
@@ -23,11 +23,14 @@ DIR = os.path.join(HERE, "answers")
 OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSXTR_JP_DISK"]     # the turbo R in its MSX-DOS 1 mode, as the originals
 
 JAPAN = [["National_CF-3300", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"], ["zerobas_MSX1_JP_DISK", "zerobas_MSX2_JP_DISK", "zerobas_MSXTR_JP_DISK"]]
+MSX2 = [["Philips_NMS_8250", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"], ["zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]]
 
 
 def machines_for(name, record):
     if name.endswith(".jp"):
         return JAPAN[0] if record else JAPAN[1]
+    if name.endswith(".msx2"):
+        return MSX2[0] if record else MSX2[1]
     return basrun.REFS if record else OURS
 
 

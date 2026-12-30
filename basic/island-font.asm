@@ -12,12 +12,12 @@ str_args:
                 rst     $08
                 db      '('
                 call    ev_logic
+                rst     $08
+                db      ','                 ; before the look at the type
                 call    str_only
                 push    hl
                 call    str_hold
                 ex      (sp),hl
-                rst     $08
-                db      ','
                 call    ev_byte
                 pop     bc
                 pop     af
@@ -106,6 +106,17 @@ fn_none:
                 ld      (PRMLEN),hl
                 ret
 
+; list_next: behind an item of a statement's list. Z: a comma, and HL behind it. NZ: the statement ends here. Anything else
+; is a Syntax error in the statement itself, so that RESUME runs it again. Evidence: probes/basic/answers/listend.bas.
+list_next:
+                call    skip_comma
+                ret     z
+                dec     hl
+                rst     $10
+                jr      nz,err_syntax
+                inc     a                   ; 0 or `:`: NZ
+                ret
+
 ; --- raise_now: A = an ERR number -> raise it. Errors are raised where they are found, so of two faults in a statement the
 ; first is the one reported (docs/spec-basic-penderr.md).
 ; VALTYP ($F663) is what machine code in H.ERRO reads at the error: the type of
@@ -186,17 +197,17 @@ brk_msg:        db      "Break",0
     ENDIF
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    41
+MCL_PART        defl    22
                 include "basic/mcl.asm"
-MCL_PART        defl    25
+MCL_PART        defl    48
                 include "basic/mcl.asm"
-SCREEN_PART     defl    3
-                include "basic/screenmsx1.asm"
-    ELSE
-MCL_PART        defl    18
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    1
+CIRCLE_PART     defl    9
                 include "basic/circle.asm"
+    ELSE
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
+MCL_PART        defl    20
+                include "basic/mcl.asm"
     ENDIF
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    20

@@ -59,8 +59,7 @@ prf_over:
                 jr      z,prf_low
                 ld      b,a
 prf_low:
-                cp      ' '
-                call    c,tsk_low           ; past the bytes of a number
+                call    tsk_byte           ; past the bytes of a number
                 jr      prf_text
 prf_ref:
                 push    bc
