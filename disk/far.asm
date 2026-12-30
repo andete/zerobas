@@ -87,20 +87,42 @@ fcl_out:
                 ex      af, af'
                 pop     iy
                 ret
-; bios_in -- the console bodies' way into the main BIOS (disk/runtime.asm, kernel-console.asm): interrupts off, the main ROM in
-; page 0. Out: BC, DE kept; on the stack the caller's HL and over it the caller's $A8 (in H), which dirioin_done takes back.
-; Clobbers AF, HL. The stack is two words deep while the BIOS runs.
-bios_in:
-                ex      (sp), hl            ; HL = the return address, the caller's HL in its place
-                di
-                in      a, ($A8)
-                push    af
+; ed_find -- reads the target key; A = its distance from the current template position in bytes (1..), 0 and Z when it is
+; not in the rest of the template. A graphic character is found by both its bytes, any other key by one. Keeps BC, DE, HL.
+ed_find:
+                call    innoe_hold
+                cp      $01
+                call    z, ed_second        ; Cy: a graphic character, A its second byte
+                push    bc
                 push    hl
                 push    de
-                push    bc
-                call    br_mainin_tmpl
-                pop     bc
+                ld      c, a
+                sbc     a, a
+                ld      d, a                ; D = $FF for a graphic character, else 0
+                ld      b, 0
+ef_lp:
+                inc     b
+                ld      a, b
+                cp      e
+                jr      nc, ef_none         ; past the template's end
+                inc     hl
+                ld      a, (hl)
+                cp      c
+                jr      nz, ef_lp
+                dec     hl
+                ld      a, (hl)
+                inc     hl
+                dec     a                   ; 0: $01 before it
+                and     d
+                jr      nz, ef_lp
+                ld      a, b
+                add     a, d                ; the distance of its first byte
+                jr      z, ef_lp            ; the current character itself
+                db      $06                 ; ld b, n: skips the `xor a` (B is popped)
+ef_none:        xor     a
                 pop     de
+                pop     hl
+                pop     bc
                 ret
     ENDIF
     IF FAR_PART = 1
@@ -176,16 +198,6 @@ abs_err:
                 call     clr_f306   ; dispatcher-flag rule
                 ld      a, b                ; restore error code
                 jp      dc_fail             ; Cy; BASIC's error for it pending (bde_ret raises it)
-ga_fail:
-                call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)
-                ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0
-                ld      e, a
-                ld      h, a
-                ld      l, a
-ga_bc:
-                ld      bc, $0200                ; BC := bytes/sector
-                or      a                        ; Cy = 0 (A = 0 on the failure path)
-                ret
 ; bb_term -- TERM, function 0, through $F37D. A BASIC program ends silently, the rest of the calling line
 ; included, and its CLEAR is kept (measured on the CF-3300): BASIC's own READYR does that, on any BASIC. Under
 ; MSX-DOS (DISKVE's high byte set) nothing: A = 0.

@@ -48,6 +48,8 @@ The `#` may be left out. The file must have been opened for random access:
   number below 0, such as `-1.5`, `-1!` or a variable that is not an integer, is `Overflow`.
 - **`LOC(1)` is the record number of the last `GET` or `PUT`**, and 0 straight
   after `OPEN`. It is never negative: after a `PUT #1,-1` that fits (with `LEN=1`) it is 65535.
+- **With `LEN=64` or more, record numbers start again from 16777217**: that one
+  is record 1, for `GET` too ([measured](../../probes/basic/answers/farrecord.out)).
 - **A record that does not fit on the disk** is `Disk full` (error 66). The file keeps its length, and `LOC` is one below the record asked for.
 - **Without a record number** `PUT` writes the record after the last one read
   or written on that channel (`LOC` + 1), so `PUT #1` in a loop writes records
@@ -125,7 +127,8 @@ The statement runs in the sub-ROM ([basic_sub.asm](../../cbios/src/basic_sub.asm
 - **`PUT #1,4294967295#` succeeds on the CF-3300** and reports a file of
   4294967295 bytes, which no disk holds: its check of the free space wraps
   at that one value. zerobas says `Disk full`, as the CF-3300 does for every
-  other record past the end of the disk (`PUT #1,1E9`; [measured](../../evidence/recwide_cf2.out)).
+  other record past the end of the disk (`PUT #1,1E9`; [measured](../../evidence/recwide_cf2.out),
+  [records from 16 MB on](../../probes/basic/answers/farrecord.out)).
 - **A disk changed between a `PUT` and its `CLOSE`.** The CF-3300 writes the record, the directory and the FAT to the new disk, which then lists the file.
   zerobas writes the record there, but not the directory entry ([measured](../../evidence/diskswap_zb_cache.out)). Either way the new disk is damaged.
 

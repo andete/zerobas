@@ -56,7 +56,7 @@ The `#` may be left out. The file must have been opened for random access:
 | record number 0 | 5 `Illegal function call` |
 | a negative record number that is not an integer, or 4294967296 or above | 6 `Overflow` |
 | a string as the record number | 13 `Type mismatch` |
-| the record starts at or past the end of the file | 55 `Input past end` |
+| the record starts at or past the end of the file, however far ([up to 16 MB and more](../../probes/basic/answers/farrecord.out)) | 55 `Input past end` |
 
 | the disk is gone | 70 `Disk offline` |
 

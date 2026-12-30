@@ -248,18 +248,6 @@ kr_avail:
                 ld      hl, 512
                 ld      de, (RDBLK_BUFPOS)
                 jp      kr_clip_sub
-; login_body -- BDOS $18 LOGIN: the online-drive bitmap, a 1 for each of DRVCNT drives; B = 0 is part of the answer.
-login_body:
-                ld      a, (DRVCNT)
-                ld      b, a
-                xor     a
-lgn_lp:
-                scf
-                rla
-                djnz    lgn_lp
-                ld      h, b
-                ld      l, a
-                ret
 hkmi_store:
                 ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
                 ld      c,2
@@ -475,43 +463,6 @@ FAR_PART        defl    8
                 include "far.asm"
 FAR_PART        defl    0
                 include "far.asm"
-; ed_find -- reads the target key; A = its distance from the current template position in bytes (1..), 0 and Z when it is
-; not in the rest of the template. A graphic character is found by both its bytes, any other key by one. Keeps BC, DE, HL.
-ed_find:
-                call    innoe_hold
-                cp      $01
-                call    z, ed_second        ; Cy: a graphic character, A its second byte
-                push    bc
-                push    hl
-                push    de
-                ld      c, a
-                sbc     a, a
-                ld      d, a                ; D = $FF for a graphic character, else 0
-                ld      b, 0
-ef_lp:
-                inc     b
-                ld      a, b
-                cp      e
-                jr      nc, ef_none         ; past the template's end
-                inc     hl
-                ld      a, (hl)
-                cp      c
-                jr      nz, ef_lp
-                dec     hl
-                ld      a, (hl)
-                inc     hl
-                dec     a                   ; 0: $01 before it
-                and     d
-                jr      nz, ef_lp
-                ld      a, b
-                add     a, d                ; the distance of its first byte
-                jr      z, ef_lp            ; the current character itself
-                db      $06                 ; ld b, n: skips the `xor a` (B is popped)
-ef_none:        xor     a
-                pop     de
-                pop     hl
-                pop     bc
-                ret
 ; ms_pard -- H.PARD, a name's device prefix. Contract: disk/docs/hooks/H.PARD.md. A drive prefix drops BASIC's
 ; return word, so its own device parse and H.NODE are skipped; out A = the drive (1, 2), E two less. Any other
 ; name returns plainly, A = its second character with the flags of a compare with ':'. A disk name in BSAVE or
@@ -623,6 +574,10 @@ gbk_di:
                 exx
                 ex      af, af'
                 ret
+; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).
+ms_cvi:
+                ld      c,2
+                jp      ms_cv
 ; dskchg_body: A = the drive (drv_sel: a missing one answers A 12, Cy, B 1). After a swap the answer is "unknown"
 ; whatever the time. Else the window test (60 interrupts), dsk_aged, shared with mnt_keep (fat_mount's skip).
 ; Evidence: evidence/phydrv.out.
@@ -656,17 +611,6 @@ wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
-; fcb_mark_written -- what a WRITE does to the FCB at IX: +20..21 := the date (0821h on a CF-3300 as it
-; starts), +22..23 := the time (0 without a clock), and +24's 40h cleared. Trashes A, BC, DE, HL
-fcb_mark_written:
-                call    stamp_now
-                ld      (ix+20), e
-                ld      (ix+21), d
-                ld      (ix+22), l
-                ld      (ix+23), h
-fcb_wrote:
-                res     6, (ix+24)
-                ret
 
 ; fmake_fcb_fill -- FMAKE's FCB fields as the CF-3300 fills them: +20..21 the date 0821h, +24 40h, +25 the
 ; entry's index in the root directory. in: IX = the FCB, DIR_FREE from fmk_dir.
@@ -680,6 +624,11 @@ fmake_fcb_fill:
 fcb_dirloc:
                 ld      a, (DIR_LAST)
                 ld      (ix+25), a
+                ret
+; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
+ms_node:
+                call    ram_ours
+                xor     a
                 ret
 ; wrblk_seek -- WRBLK's first positioning in a call, by clusters.
 ; The file has a first cluster (the caller checked). Target cluster index ci =
@@ -776,40 +725,24 @@ set_c28:
                 ld      (ix+28), l
                 ld      (ix+29), h
                 ret
-; spc_div -- HL = a sector's index in the file -> HL = its cluster's index in the
-; chain (sectors per cluster is a power of two). Out A = 0, Cy = 1.
-spc_div:
-                call    spc_a
-spd_lp:
-                srl     a
-                ret     c
-                call    hl_shr1
-                jr      spd_lp
-
-
-; ci_cache -- HL = ci, a cluster index; IX = the FCB, whose +28..29 hold the last
-; cluster accessed and +30..31 its index. Out Cy = 0: walk HL = ci - that index steps
-; from BC = that cluster; Cy = 1: walk from the first cluster (the cache is past ci,
-; or holds no real cluster). DE = the cached index; A clobbered.
-ci_cache:
-                ld      e, (ix+30)
-                ld      d, (ix+31)
-                or      a
-                sbc     hl, de              ; HL = ci - the cached index
-                ld      c, (ix+28)
-                ld      b, (ix+29)          ; BC = the cached cluster
-                ret     c                   ; past ci
-                ld      a, b
-                or      a
-                ret     nz                  ; Cy = 0: a real cluster
-                ld      a, c
-                cp      2                   ; Cy = 1: 0 or 1, no cluster
+; dbt_clr: the data buffer's tag := nothing ($FFxx: no logical sector reaches it), unless a sector is held there
+; (DBUF_HELD 1: a read into the buffer writes it first, dbuf_chk). The tag names the sector SECTOR_BUF holds for
+; fat_read_file_sector (RDBLK, SEQREAD, LOAD's last sector): called by dskio at every transfer, and by bb_mark,
+; which overwrites SECTOR_BUF with the text typed behind it. Trashes AF.
+dbt_clr:
+                ld      a, (DBUF_HELD)
+                dec     a
+                ret     z
+                ld      a, $FF
+                ld      (DBUF_TAG + 1), a
                 ret
 ; ff_none -- the end of fac_free (disk/kernel-chanrand.asm): there is no such cluster.
 ff_none:
                 inc     d                   ; NZ (a disk has not that many clusters)
                 pop     de
                 ret
+
+
 ; k47b2_seek -- RDBLK's positioning.
 ;   in:  IX = the FCB
 ;   out: Cy = 1 nothing to deliver (unreadable disk, or RR x RS past the end);
@@ -820,6 +753,7 @@ ff_none:
 ; after the +30 store.
 k47b2_seek:
                 call    wrblk_off24         ; WRBLK_REC = O, the 24-bit start BYTE offset
+                ret     c
                 call    k47b2_at
                 ret     c                   ; unreadable, or past the end
                 ; prime the byte source at O: a whole-sector start refills on the
@@ -945,12 +879,32 @@ srd_load:
 srd_tag:                                    ; (also ffds's hold, basic/fat-prim-body.inc: flags kept)
                 ld      (DBUF_TAG), de      ; SECTOR_BUF holds this sector
                 ret
-
-; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
-ms_node:
-                call    ram_ours
-                xor     a
+; far_io -- dskio_any's other half: AF on the stack. As dskio, any transfer drops the data buffer's tag.
+far_io:
+                call    dbt_clr
+                call    med_c
+                pop     af
+; fio_regs -- DSKIO of the disk ROM the selected drive belongs to, its registers as they are. IX, IY kept. That ROM may use
+; ($F34D) = FAT_MBUF for itself: the next use of the directory reads its sector again.
+fio_regs:
+                call    dtag_clr
+                push    ix
+                ld      ix, $4010
+                call    far_call
+                pop     ix
                 ret
+; fcb_mark_written -- what a WRITE does to the FCB at IX: +20..21 := the date (0821h on a CF-3300 as it
+; starts), +22..23 := the time (0 without a clock), and +24's 40h cleared. Trashes A, BC, DE, HL
+fcb_mark_written:
+                call    stamp_now
+                ld      (ix+20), e
+                ld      (ix+21), d
+                ld      (ix+22), l
+                ld      (ix+23), h
+fcb_wrote:
+                res     6, (ix+24)
+                ret
+
 ; --- hk_dskf: DSKF's body, run in the disk ROM ------------------------------
 ; Contract and errors: disk/docs/hooks/H.DSKF.md. The refusal boundary is `drive <= 2`, measured on the CF-3300 (oracle).
 ;
@@ -1146,12 +1100,10 @@ stamp_now:
                 call    date_fat_word
                 pop     hl
                 ret
-; rnd_rec -- HL = the channel's RECORD, its block's +9 (FCH_HDRSZ): where the CF-3300
-; keeps it and where FIELD points a variable's descriptor. IX = the row (dout_blk
-; finds the block through FILTAB). Clobbers nothing else.
-rnd_rec:
-                call    dout_pos            ; HL = block+6
-                jp      hl_3                ; block+9
+; ent_first -- HL = a directory entry -> HL = its first cluster (+26). Clobbers DE.
+ent_first:
+                ld      de, 26
+                jp      dpb_at
 ; sw_put -- our SLTWRK page-1 entry := DE (A = our slot byte, F000SSPP). The decline at N > NMAX
 ; writes it too, as the CF-3300 does.
 sw_put:

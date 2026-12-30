@@ -19,8 +19,13 @@ Searches the directory for the first entry whose name matches the FCB's, and cop
 | the [DTA](../overview/fcb.md#the-dta) | — | the entry found (see below) |
 
 **The DTA after a match:** byte 0 is the drive searched (1 = A:, 2 = B:): the FCB's, or the current drive
-when the FCB's drive byte is 0 — so with B: current, an FCB naming A: gives 1. Bytes 1..11 the name and extension, bytes
-12..32 the rest of the 32-byte directory entry (attribute, time, date, first cluster, size).
+when the FCB's drive byte is 0 — so with B: current, an FCB naming A: gives 1. Bytes 1..11 the name and extension.
+Byte 12 is 0, 13 the attribute, 14 is 0, 15 the number of 128-byte records (at most 128), and bytes 16..32 are bytes 15..31 of the
+directory entry (time, date, first cluster, size).
+
+The DTA may lie in page 1, but the bytes 0 and 12..15 don't reach the RAM there: byte 0 keeps what it was, and bytes 12..15 are
+bytes 11..14 of the directory entry. For a DTA that begins below $4000 this goes for each of the five that falls in page 1
+([measured on five machines](../../../evidence/page1dta_probe.out)).
 
 ## Behaviour
 

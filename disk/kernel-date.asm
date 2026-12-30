@@ -94,9 +94,15 @@ nmc_lp:
                 inc     de
                 djnz    nmc_lp
                 ret
-bde_go:
-                ld      a, (DISKOP_ERR)
-                jp      hk_err_exit         ; ERROR, as a statement's
+; rr_add_bc -- the FCB's random record (IX +33..35, 24 bits) += BC. Out HL = its low word, A = +35. BC, DE kept.
+rr_add_bc:
+                call    get_rr
+                add     hl, bc
+                call    set_rr
+                ld      a, (ix+35)
+                adc     a, 0
+                ld      (ix+35), a
+                ret
 ; Ctrl-J: a new screen line (CR LF), nothing stored, the template position unchanged, as all four references
 ; (evidence/AE_buftmpl.out, rows ctlj*).
 ed_lf:
@@ -133,13 +139,13 @@ f365_iord_tmpl:
                 ret
 f365_iord_end:
                 ret
-; wr_sp -- SAVE's marker, BSAVE's marker and header: DE bytes out in one WRBLK, from the stack, the marker in the high byte of the
-; caller's last word.
-wr_sp:
-                ld      hl,3
-                add     hl,sp
-                ex      de,hl
-                jp      wr_blk
+; fcb_16 -- HL := the address of the FCB's +16, its size. BC = 16; flags: only Cy = 0.
+fcb_16:
+                push    ix
+                pop     hl
+                ld      bc, 16
+                add     hl, bc
+                ret
 ; --- MSX-DOS-1 kernel _SDATE entry: $5552 ---
 ; Measured (oracle) on our own ROM: the first page-1 PC during SDATE is $5552. The entry must hold the jump: zero padding
 ; would NOP-slide into the pinned `jp gtime_body`
@@ -217,26 +223,41 @@ tk_copy:
 gty_dbl:
                 or      a
                 ret
-; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of drive C, through H.PHYD as on the references, so an
-; extension that takes the hook has these two as well. HL, BC and A as they pass them.
-dsk_phyd:
+; dc_unk -- dskchg_body's reading answer (disk/docs/bios/DSKCHG.md): the DPB at HL
+; brought up to date (getdpb reads the FAT's first byte; DE = the entry HL + 19, getdpb's ldir),
+; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
+; differs from C, else B 0 (both references, the VG-8020 + NMS 1200 and the CF-3300, answer
+; B $FF for C $F8 on the $F9 disk). An unreadable disk: getdpb's Cy / A, B 1, and the next call tries again (dcu_fail).
+; (HL: the DPB's media cell; the references' HL is a working value of their own.)
+; Evidence: disk/docs/bios/DSKCHG.md.
+dc_unk:
+                ld      a, c
+                cp      $F8
+                ld      a, 12
+                ret     c                   ; C is no media byte: refused, nothing read (B = 1)
+                push    bc
+                ld      a, (DISKVE + 1)
                 push    af
-                push    de
-                call    dph_sel
-                ld      a, (IMG_ST)
-                add     a, a                ; a FAT waits to be written: no look, the buffer holds DSKO$'s sector
-                ccf
-                call    c, drv_aged         ; another disk by now? Then its layout first: no disk and one without a format end here
-                call    c, fat_mount
-                jp      c, hkd_chk
-                pop     de
-                ld      bc, $0100
-                call    med_c
-                pop     af
-                ld      a, (DSK_CURDRV)
-                ld      hl, (DSKBUF_PTR)
-                call    HPHYD
-                jp      hkd_xfr
+                xor     a
+                ld      (DISKVE + 1), a     ; MSX-DOS's disk-error handler stays out of it: the error is the caller's
+                call    getdpb
+                pop     hl
+                ld      l, a
+                ld      a, h
+                ld      (DISKVE + 1), a
+                ld      a, l
+                pop     bc                  ; C = the entry's
+                ld      b, 1
+                jp      c, dcu_fail
+                dec     b
+                ld      hl, -18
+                add     hl, de              ; HL = the entry HL + 1: the DPB's media byte
+                ld      a, (hl)
+                cp      c
+                ret     z                   ; the same: B 0, unknown (Z: Cy = 0)
+                dec     b                   ; B $FF, changed
+                or      a                   ; Cy = 0 (a media byte is never 0)
+                ret
 ; cc_chk -- INNOE ($08) and CONIN ($01) take a Ctrl-C as BUFIN does, on the CF-3300 under MSX-DOS and through
 ; $F37D from BASIC alike: `^C` and the warm boot, or BASIC's prompt without an echo (cc_break's two arms below).
 ; Any other key goes back to the caller. DIRIN ($07) returns a Ctrl-C as a key.
@@ -250,9 +271,6 @@ cc_brk:
                 cp      $03
                 ret     nz
                 jp      cc_break
-bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
-                ld      a, $FF
-                ret
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
                                         ; BDOS $2C GTIME entry
@@ -356,7 +374,45 @@ rnp_big:
                 pop     bc
                 pop     ix
                 ret
-
+; wr_blk0 -- one WRBLK of HL records at DE, to the FCB at IX (COPY's too). Out: Z written; NZ failed, its code in
+; DISKOP_ERR: the driver's, or 66 (Disk full: nothing written).
+wr_blk0:
+                call    setdta_cache_body
+wr_blk1:
+                push    ix
+                pop     de
+                call    wrblk_body          ; A = 0 written, 1 full (nothing written), 2 I/O; IX = the FCB
+                or      a
+                ret     z
+                dec     a
+                ret     nz                  ; I/O: the driver's code is pending
+                ld      a, 66               ; Disk full
+                ld      (DISKOP_ERR), a
+                or      a
+                ret
+; set_hl_first -- the FCB's +26 (IX), the file's first cluster, := HL.
+set_hl_first:
+                ld      (ix+DOUT_FIRST), l
+                ld      (ix+DOUT_FIRST+1), h
+                ret
+; ix_close -- FCLOSE of the FCB at IX, for BASIC's files.
+ix_close:
+                push    ix
+                pop     de
+                jp      bdos_close
+hkc_done2:
+                call    derr
+                jp      nz,hkc_fail
+                pop     af                  ; 0: nothing matched -> 53; 1: copied
+                jr      hkc_dta
+; a0_ix -- IX = FCB #0 (dout_slot0), channel #0's FCB (ASCII LOAD / MERGE / SAVE ,A).
+; Clobbers A, DE, HL.
+a0_ix:
+                call    dout_slot0
+hl_ix:                                      ; IX := HL
+                push    hl
+                pop     ix
+                ret
 ; --- hkc_body: COPY through the kernel, as the CF-3300's Disk BASIC ---------
 ; Entered by hk_copy's absolute `call` (disk/docs/hooks/H.COPY.md).
 ;
@@ -387,7 +443,7 @@ hkc_body:
                 call    sfirst_body
 hkc_lp:
                 or      a
-                jp      nz,hkc_done2        ; no more
+                jr      nz,hkc_done2        ; no more
                 pop     af
                 ld      a,1
                 push    af                  ; a match
@@ -429,6 +485,7 @@ hkc_out:
 hkc_dta:
                 pop     hl
                 jp      dta_set             ; the caller's DTA back
+
 hkc_open:
                 ld      ix,FND_FCB
                 call    msn_fopen           ; opened, record size 1; A = 0
@@ -474,16 +531,7 @@ hkc_last:
                 call    snext_body          ; the walk goes on from its cursor
                 jp      hkc_lp
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
-                jp      hkc_out
-; buf_room -- a buffer for BLOAD ,S, BSAVE ,S and COPY: HL = its size, 256 or more, DE = the buffer: the free RAM, or file 0's.
-buf_room:
-                call    ram_room
-                inc     h
-                dec     h
-                ret     nz                  ; 256 B or more
-                ld      de,(NULBUF)
-                ld      hl,256
-                ret
+                jr      hkc_out
 ; dout_blk -- HL = &block+0, the channel block's MODE byte (2 OUTPUT, 4 RANDOM). IX = the row.
 ; The block is the word at FILTAB + 2*n, n the row's own channel (not PTRFIL's: FIELD / GET / PUT
 ; / the open check address other channels' rows). Clobbers A only: DE is saved because callers
@@ -509,4 +557,78 @@ dbk_ch:
 dbk_have:
                 call    ft_blk
                 pop     de
+                ret
+; wrblk_size_max -- the FCB's size := max(it, WRBLK_MULACC): a 32-bit unsigned compare (MSB byte first).
+; wrblk_size_set -- the FCB's size := WRBLK_MULACC; HL = past WRBLK_MULACC. Both clobber BC, DE, HL.
+wrblk_size_max:
+                call    mulacc_cmp
+                ret     c                   ; below the FCB's size: that stands
+wrblk_size_set:
+                ld      de, WRBLK_MULACC
+; fcb16_de -- the FCB's +16..19 := the 4 bytes at DE. Clobbers BC, DE, HL.
+fcb16_de:
+                call    fcb_16
+                ex      de, hl              ; DE = the FCB's size, +16
+; copy4 -- (DE) := the 4 bytes at HL. Clobbers BC; HL / DE end past the copy.
+copy4:
+                ld      bc, 4
+                ldir
+                ret
+; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: evidence/killopen_probe.py) ---
+; Walks BASIC's file blocks 1..MAXFIL (FILTAB); for each open one on a disk device (+0 the mode, +4 the
+; device, a negative one being BASIC's own CAS / CRT / GRP / LPT) it matches the FCB's name against the
+; pattern with fat_find's name_cmp, so `KILL "K*.TXT"` sees an open K1.TXT as the reference does. The byte before the
+; pattern is its drive.
+;   out: CF=1 a match is open; CF=0 none. Clobbers everything.
+hkk_open_check:
+                ld      de,DISK_FCB_NAME
+; hoc_name -- the same for the pattern at DE (COPY's source).
+hoc_name:
+                ld      a,(MAXFIL)
+                or      a
+                ret     z                   ; no file numbers (CF=0)
+                ld      b,a
+hoc_lp:
+                push    bc
+                push    de                  ; [the pattern] (ft_blk and dout_row clobber DE)
+                ld      a,b
+                call    ft_blk              ; (disk/kernel-chanout.asm; B kept)
+                ex      de,hl               ; DE = file B's block
+                ld      a,(de)
+                or      a
+                jr      z,hoc_nx            ; closed
+                ld      hl,4
+                add     hl,de
+                bit     7,(hl)
+                jr      nz,hoc_nx           ; not a disk file
+                ld      a,b
+                call    dout_row            ; HL = its FCB row
+                pop     de
+                push    de
+                dec     de
+                ld      a,(de)
+                xor     (hl)                ; the drives, a code's bit 1: 2 = B:, 0 / 1 = A:
+                and     2
+                jr      nz,hoc_nx           ; the same name on the other drive is another file
+                inc     de
+                inc     hl                  ; the FCB's name
+                call    hoc_cmp             ; Z = it matches the pattern
+                jr      z,hoc_hit
+hoc_nx:
+                pop     de
+                pop     bc
+                djnz    hoc_lp
+                and     a                   ; none open (CF=0)
+                ret
+; wr_sp -- SAVE's marker, BSAVE's marker and header: DE bytes out in one WRBLK, from the stack, the marker in the high byte of the
+; caller's last word.
+wr_sp:
+                ld      hl,3
+                add     hl,sp
+                ex      de,hl
+                jr      wr_blk
+hoc_hit:
+                pop     de
+                pop     bc
+                scf
                 ret

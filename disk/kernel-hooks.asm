@@ -337,15 +337,6 @@ fdc_seek:
                 ld      (FDC_DATA), a
                 ld      a, CMD_SEEK
                 jp      fdc_cmd         ; fdc_restore's store
-; cf_at -- HL = L bytes above the caller's SP less 2, over CALLF's frame; A = the byte there. BC, DE kept.
-cf_at:
-                call    cf_frame
-                add     a,l
-                ld      l,a
-                ld      h,0
-                add     hl,sp
-                ld      a,(hl)
-                ret
 ; rd_blk -- RDBLK of HL bytes (the row's record size is 1) from the row's FCB into DE. Out HL = the bytes read;
 ; IX kept (RDBLK leaves it on the DPB).
 rd_blk:

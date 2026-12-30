@@ -74,71 +74,49 @@ sfd_sp:
                 ld      (FAT_MBUF + 24), de ; +24..25 the date
                 ld      hl, FAT_MBUF
 dsm_found:
-                ld      de, (DOS_DTAPTR)    ; DE = runtime DTA base
-                ld      a, d
-                and     $C0
-                cp      $40
-                jr      nz, dsm_fcb
-                ; Into page 1, the RAM under this ROM, the CF-3300 writes the raw directory entry at DTA+1, +0 untouched.
-                ; Evidence: evidence/srchfcb_ref.out.
+                ; HL = the matched 32-byte directory entry. The program gets the MSX-DOS "found FCB" (drive + unopened FCB):
+                ;   DTA[0]      = the searched drive + 1: DSK_CURDRV, which the mount above set (0 A:, 1 B:), so `B>` with an
+                ;                 FCB naming A: gives 1; COMMAND.COM runs a program by opening this entry
+                ;   DTA[1..32]  = the entry, then over it DTA[12] = 0, DTA[13] = the attribute, DTA[14] = 0 and DTA[15] = the
+                ;                 record count. DIR takes the attribute from DTA[13]
+                ; The entry goes to the RAM also in page 1. The other five bytes are stored while this ROM is in page 1, as the
+                ; originals do it, so a DTA there keeps its first byte and has the plain entry in the four.
+                ; Evidence: evidence/page1dta_probe.out, evidence/srchfcb_ref.out.
+                push    hl
+                ld      de, (DOS_DTAPTR)
+                push    de
                 inc     de
                 ld      bc, 32
-                call    P1_BLIT
-                jr      dsm_done
-dsm_fcb:
-                ; HL = matched 32-byte directory entry. Build the runtime DTA as the MSX-DOS SFIRST/SNEXT
-                ; "found FCB" (drive + unopened FCB), matching stock in every field COMMAND.COM's DIR reads
-                ; (name, attribute, time, date, first cluster, size). Layout pinned black-box against stock's
-                ; DTA and a readwatch of the DIR formatter's DTA reads (§4.4):
-                ;   DTA[0]      = drive (the searched drive + 1)
-                ;   DTA[1..11]  = entry[0..10]  (11-byte 8.3 name)
-                ;   DTA[12]     = 0  (FCB extent/EX)
-                ;   DTA[13]     = entry[11]     (attribute)
-                ;   DTA[14]     = 0, DTA[15] = 0
-                ;   DTA[16..32] = entry[15..31] (raw: the CF-3300 copies 15..21 too)
-                ; The attribute must be at DTA[13]: that is what lets DIR filter volume-label / subdir entries
-                ; and count "nn files"; a verbatim raw entry (attribute at DTA[12]) breaks the filter.
-                ; CLEAN-ROOM: our own field copy from our own dir walk into the published FCB-result layout.
-                push    hl                  ; save entry ptr
-                push    de                  ; save DTA base
-                ; zero DTA[0..32] (33 bytes) so all gap/unset fields are $00.
-                ld      h, d
-                ld      l, e                ; HL = DTA base = DE
-                ld      bc, 32
-                xor     a
-                call    fill
-                pop     de                  ; DE = DTA base
-                pop     hl                  ; HL = matched dir entry
-                ; DTA[0] = the searched drive + 1: the FCB's, or the current one for drive code 0. The mount
-                ; above selected it into DSK_CURDRV (0 A:, 1 B:), so `B>` with an FCB naming A: gives 1, as
-                ; the CF-3300 does; COMMAND.COM runs a program by opening this entry.
+                call    p1_copy
+                pop     hl                  ; HL = the DTA
+                pop     de                  ; DE = the entry
+                ld      a, h
+                cp      $7F
+                jr      nz, dsm_top
+                ld      a, l
+                cp      $BD
+                jr      c, dsm_done         ; $7FB8-$7FBC are the disk interface's registers
+dsm_top:
                 ld      a, (DSK_CURDRV)
                 inc     a
-                ld      (de), a
-                inc     de                  ; DE = DTA+1
-                ; DTA[1..11] = entry[0..10] (name)
-                call    ldir_11             ; HL = entry+11, DE = DTA+12
-                ; DTA[12] stays 0; DTA[13] = entry[11] (attr)
-                inc     de                  ; DE = DTA+13
-                ldi                         ; entry[11] = attribute; HL = entry+12, DE = DTA+14
-                ; DTA[14] stays 0; DTA[16..32] = entry[15..31]: the CF-3300 copies entry[15..21] raw too
-                ; (a PC-made disk's creation / access dates; DIR never reads them). Both pointers walk on
-                ; from where ldir_11 left them.
-                ; Evidence: probes/disk/dosl/d4dir.asm, evidence/dosl_d4_3.out.
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL = entry+15
-                inc     de
-                inc     de                  ; DE = DTA+16
-                ld      bc, 17
-                ldir                        ; -> DTA[16..32]
-                ld      hl, -4
-                add     hl, de              ; the size, DTA +29
-                call    rec_cnt
-                ld      hl, (DOS_DTAPTR)
-                ld      bc, 15
+                ld      (hl), a
+                ld      c, 12               ; (B = 0)
                 add     hl, bc
-                ld      (hl), a             ; +15 = the record count
+                ex      de, hl              ; DE = DTA + 12
+                dec     c
+                add     hl, bc              ; HL = entry + 11
+                xor     a
+                ld      (de), a
+                inc     de
+                ldi
+                ld      (de), a
+                inc     de
+                push    de
+                ld      c, 16               ; (B = 0)
+                add     hl, bc              ; HL = entry + 28, the size
+                call    rec_cnt
+                pop     de
+                ld      (de), a
 dsm_done:
                 xor     a                   ; A = $00 = found
                 ret

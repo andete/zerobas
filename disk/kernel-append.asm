@@ -8,37 +8,6 @@
 
 FAR_PART        defl    7
                 include "far.asm"
-; spc_a -- A := the mounted drive's sectors per cluster: its DPB's cluster mask (+6) + 1, where the CF-3300 keeps
-; it (no cell of its own). Keeps BC, DE, HL; trashes F.
-spc_a:
-                push    de
-                ld      e, DPB_CLUMSK
-                call    dpb_w
-                ld      a, e
-                inc     a
-                pop     de
-                ret
-; root_pos_ix -- where the entry of the FCB at IX is, from its root index (+25); root_pos: where entry A is.
-; Out: DE = its sector, HL = its offset in it, NC. BC kept.
-root_pos_ix:
-                ld      a, (ix+25)
-root_pos:
-                push    af
-                rrca
-                rrca
-                rrca
-                rrca
-                and     $0F                 ; A = index / 16
-                ld      l, a
-                ld      h, 0
-                ld      e, DPB_FIRDIR
-                call    dpb_w
-                add     hl, de
-                ex      de, hl              ; DE = the entry's sector
-                pop     af
-                and     $0F
-                ld      l, a                ; (H = 0: the root begins below sector 256)
-                jp      hl_x32            ; HL = (index mod 16) x 32 (tail call)
 ; fdc_seekrdy -- seek, then the write path's NOT READY test: the write path's and Write Track's first two
 ; steps. Out: Cy and A = 2 when not ready, else NC.
 fdc_seekrdy:
@@ -65,7 +34,14 @@ k_5183:
                 xor     a                   ; F = $44
                 ld      a, 10
                 ret
-
+; fmt_tail: the fill after the ninth sector, to the index and past it (768 x $4E).
+fmt_tail:
+                db      0, $4E, 0, $4E, 0, $4E
+; g_adr -- HL = our RAM: the copy of the driver's cells. Clobbers AF, BC.
+g_adr:
+                call    k402d_body          ; A = our slot
+                call    sw_adr
+                jp      hl_at
 ms_loc:
                 ld      a,33
                 db      $01                 ; ld bc,nn: skips ms_lof's load (BC is dead on this path)
@@ -92,3 +68,4 @@ ms_lof:
 ms_iy2:
                 ld      iy,2                ; BASIC's return word
                 jp      ch_drop
+

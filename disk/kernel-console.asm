@@ -119,7 +119,7 @@ mfl_item:
                 or      a
                 sbc     hl,de               ; CF iff it runs past the record: the variable stays as it was
                 ld      a,50                ; Field overflow
-                jp      c,hdg_raise
+                jr      c,hdg_raise
                 ld      (FLD_CUROFF),de
                 pop     de                  ; its place in the record
                 pop     hl
@@ -132,13 +132,6 @@ mfl_item:
                 jr      mfl_item
 mfl_syn:
                 jp      hkd_syn             ; Syntax error
-; ms_strvar -- PTRGET from the name's first letter (blanks skipped): DE = the variable. ms_strfrm -- FRMEVL.
-; Both: anything but a string is Type mismatch. HL past the text read.
-ms_strvar:
-                call    skip_sp
-                ld      ix,$5EA4            ; PTRGET
-                call    hkd_calbas
-                jr      ms_strchk
 ms_strfrm:
                 call    hkd_frm             ; FRMEVL
 ms_strchk:
@@ -340,6 +333,12 @@ hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de
                 ret
+; dhl_2 -- DE:HL := 2 x DE:HL, Cy the bit out.
+dhl_2:
+                add     hl, hl
+                rl      e
+                rl      d
+                ret
 ; fmt_rle -- C runs (count, byte; a count of 0 is 256) from HL to DE.
 fmt_rle:
                 ld      b, (hl)
@@ -410,12 +409,6 @@ dta_init:
                 ld      hl, 0
 dta_set:
                 ld      (DOS_DTAPTR), hl
-                ret
-; dhl_2 -- DE:HL := 2 x DE:HL, Cy the bit out.
-dhl_2:
-                add     hl, hl
-                rl      e
-                rl      d
                 ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
@@ -537,10 +530,12 @@ hr_rdmain:
                 ds      $5445 - $, $00  ; entry at $5445
 k_5445:
                 jp      conin_body      ; $5445: BDOS $01 CONIN canonical entry
-; ent_first -- HL = a directory entry -> HL = its first cluster (+26). Clobbers DE.
-ent_first:
-                ld      de, 26
-                jp      dpb_at
+; clk_mode -- the clock chip's mode register := A: its register block, bit 3 = the clock runs. All registers kept
+; but A = A.
+clk_mode:
+                push    af
+                ld      a, 13
+                jp      clk_wr_a
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:
                                         ; $544E: BDOS $08 INNOE canonical entry
@@ -607,28 +602,19 @@ auxout_body:
                 call    con_chk
                 ld      a, e
                 ret
-; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), and where the search stopped; not found. The entry's
-; index is on the stack.
-ff_endslot:
-                pop     de
-                call    ff_slot
-                ld      a, e
-                ld      (DIR_LAST), a
-                scf
+; cf_frame -- A := the bytes CALLF leaves on the stack under a hook's handler: 3 words, 7 when this ROM's slot is
+; expanded. Only A and F change.
+cf_frame:
+                ld      a,(HOOK_SLOT)
+                rla                         ; Cy = expanded
+                sbc     a,a
+                and     8
+                add     a,6
                 ret
-; boot_call0 -- step 5: enters the boot sector's code at $C01E with Cy = 0 ("custom boot"); boot_callc with the
-; caller's Cy. Under the DOS_TRY mark, so a boot loader that falls back to $4022 asks the date as the references do.
-; It is jumped to: its return goes to our caller, as the stack's place asks (init.asm), which calls boot_back when no
-; system was loaded: the mark cleared, the BIOS back in page 0.
-; Evidence: evidence/diskcorpus_rerun2.out.
-boot_call0:
-                xor     a               ; A = 0, Cy = 0 -> step-5 "custom boot" call
-boot_callc:
-                ld      hl, DOS_TRY
-                ld      (BASENT_REQ), hl
-                ld      de, $F368       ; DE / HL as the CF-3300 hands them
-                ld      hl, $F323       ; to the boot code at both steps
-                jp      BOOT_ENTRY
+; dout_pos -- HL = &block+6, the record position. IX = the row. Clobbers A.
+dout_pos:
+                call    din_held
+                jp      hl_3
 ; dpb_mnt: fat_mount's success tail: the drive number at +0, the encoding from +1 (dpb_fill), then
 ; A = 0 / Cy = 0 as fat_mount always returned. Trashes BC, DE, HL.
 dpb_mnt:

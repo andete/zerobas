@@ -65,7 +65,10 @@ wrblk_body:
                 call    dta_from_dos
                 ; resolve RS := copy+14..15, 0 -> 128 (RECSIZE)
                 call    fcb_rs              ; DE = RS
-                call    wrblk_huge          ; 1 MB on -> full
+                call    wrblk_off24         ; WRBLK_REC := the start, RR x RS
+                jp      c, wrblk_full       ; 16 MB or more: disk full
+                ld      d, b
+                ld      e, c                ; DE = RS
                 ; clear the cursor before the zero-count branch: the zero path must not inherit the previous
                 ; WRBLK's cursor, which wrblk_fcb_keep would stamp into this FCB's +28..+31
                 ld      hl, $FFFF           ; no sector yet
@@ -78,10 +81,9 @@ wrblk_body:
                 ; Byte transfer: start = RR * RS, budget = (HL * RS) & $FFFF, one sector a step. WRBLK_REC holds the
                 ; 24-bit byte offset, WRBLK_CNT the bytes still to write. RS = 1 (MSX-DOS1's ordinary block-I/O idiom) takes
                 ; one cluster for 256 bytes, as the CF-3300. Nothing here touches WBUF before the loop.
-                ; Evidence: probes/disk/disk_probe_wrblk_alt.py. DE = RS still (wrblk_huge keeps it).
+                ; Evidence: probes/disk/disk_probe_wrblk_alt.py. DE = RS still.
                 call    mul16               ; HL := (HL * DE) & $FFFF, the byte budget
                 ld      (WRBLK_CNT), hl
-                call    wrblk_off24         ; WRBLK_REC := (RR * RS) & $FFFFFF
                 call    wrblk_fits          ; the whole request is checked before a byte is written
                 jp      c, wrblk_full       ; A 1, HL 0, nothing written, as the CF-3300
 wrblk_loop:
@@ -420,11 +422,10 @@ wmr_next:
 
 ; wrzer_body: BDOS $28 WRZER = WRRND, and the records an extension adds read zero. WRZER at RR past the end zero-fills
 ; every record from the old end of file (ceil(size / 128)) to RR - 1; WRRND leaves the disk's bytes there (as the CF-3300).
-; So: the caller's record goes through wrrnd_body (it extends the file, by WRBLK); then the caller's DTA, its record being
-; on the disk now, is zeroed and written to each gap record by WRBLK, which positions from the FCB's own state
-; (rrnd_position re-finds the file through the directory, which WRBLK updates only at close); then RDBLK reads
-; record RR back into the DTA, RR is put back and WRRND's success tail runs. R0 >= RR: plain wrrnd_body.
-; A failure keeps WRBLK's A (1 full, 2 I/O); the DTA is restored either way.
+; So: the caller's record goes through wrrnd_body (it extends the file, by WRBLK); then 128 zeros are written to each gap
+; record by WRBLK, which positions from the FCB's own state (rrnd_position re-finds the file through the directory, which
+; WRBLK updates only at close); then RR is put back and WRRND's success tail runs. R0 >= RR: plain wrrnd_body.
+; A failure keeps WRBLK's A (1 full, 2 I/O); the DTA is the caller's again either way.
 ;   in  DE = the kernel's FCB copy
 ; Evidence: probes/disk/wrzer.asm, evidence/wrzer_stock3.out.
 wrzer_body:
@@ -451,13 +452,17 @@ wrzer_body:
                 pop     bc                  ; BC = R0
                 or      a
                 jp      nz, wz_out          ; its own error, A kept
-                ld      hl, (DOS_DTAPTR)
-                ld      e, RECSIZE
-wz_z:
-                ld      (hl), a             ; A = 0
-                inc     hl
-                dec     e
-                jr      nz, wz_z            ; the caller's DTA: 128 zeros
+                pop     hl
+                ld      de, (DOS_DTAPTR)
+                push    de
+                push    hl                  ; [RR][the caller's DTA]
+                push    bc
+                ld      hl, FAT_MBUF        ; the zeros are written from the directory's buffer: the caller's record stays, and
+                ld      (DOS_DTAPTR), hl    ; may lie in page 1, under this ROM
+                ld      bc, RECSIZE - 1
+                call    fill                ; (A = 0)
+                pop     bc
+                call    dtag_clr
 wz_lp:
                 ld      (ix+33), c
                 ld      (ix+34), b
@@ -476,16 +481,9 @@ wz_lp:
                 jr      nz, wz_lp
 wz_done:                                    ; A = 0, or WRBLK's failure
                 pop     hl                  ; RR
-                push    af
-                push    hl                  ; [AF][RR]
-                call      set_rr
-                push    ix
                 pop     de
-                push    de                  ; the FCB copy (k47b2_body takes IX over)
-                ld      hl, 1
-                call    k47b2_body          ; the DTA <- record RR again (the caller's)
-                pop     ix
-                pop     hl
+                ld      (DOS_DTAPTR), de    ; the caller's DTA again
+                push    af
                 push    hl
                 dec     hl
                 call    srd_hl              ; +28..31 := the last zeroed record's cluster, as on the originals (evidence/seqpos_probe.out)
@@ -560,7 +558,7 @@ fw_q1:
                 jp      c, fw_io
                 ex      de, hl
                 ld      hl, SRCH_NAME
-                call    ldir_11
+                call    cpy_up11            ; in capitals, as FMAKE. Evidence: probes/basic/answers/fcbnames.out
                 pop     hl
                 push    hl
                 ld      a, l

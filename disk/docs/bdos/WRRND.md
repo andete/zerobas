@@ -20,7 +20,7 @@ Writes the DTA's 128 bytes at the record the FCB's random record names.
 
 ## Behaviour
 
-Inside the file, WRRND overwrites the record and the size stays. Past the end, the file grows to end with
+Inside the file, WRRND overwrites the record and the size stays. In a last record that is only partly filled, the size grows to that record's end ([measured on six machines](../../../probes/basic/answers/fcbrandom.out)). Past the end, the file grows to end with
 that record; the records in between are not written and hold whatever the disk held (use [WRZER](WRZER.md)
 to get zeros). The current record (+32) and the extent (+12, and 0 at +14)
 are set to the record written, also when the write is refused; the random record is not advanced.

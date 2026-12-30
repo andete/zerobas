@@ -14,49 +14,6 @@
 ; reads and writes it through the row's cached block address (rnd_rec); FAT_MBUF is the sector it
 ; overlays, and FAT_DBUF is no channel's record.
 
-; fcb_16 -- HL := the address of the FCB's +16, its size. BC = 16; flags: only Cy = 0.
-fcb_16:
-                push    ix
-                pop     hl
-                ld      bc, 16
-                add     hl, bc
-                ret
-; --- ig_dpb: init_gate's DPBLIST tail -------------------------------------------
-; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
-; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (measured); ours stays put
-; and $F355 says where it is.
-;   in: HL = GETWRK_AREA - N.   out: HL kept; A, DE clobbered
-; A claim past NMAX declines as SHIFT held does (init_gate's ig_out), as the CF-3300 ends up at 474: at its
-; BASIC prompt HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive (measured). Its
-; HIMEM = SLTWRK = $F1BF - N at 25 s is a transient on the way there, not the end state.
-; CLEAN-ROOM: HIMEM, SLTWRK, $F355, DRVINF -- published cells read as RAM on the CF-3300; own code.
-; Evidence: evidence/AE_claim473_guard1.out, evidence/AE_claim_dpb.out.
-ig_dpb:
-                push    hl
-                ld      de, -(GETWRK_AREA - CLAIM_NMAX)
-                add     hl, de              ; 0 iff N = NMAX
-                ld      a, h
-                or      l
-                ld      hl, DRVA_DPB
-                jr      nz, igd_put
-                dec     hl
-igd_put:
-                ld      (DPBLIST), hl
-                ; Each DPB's +19..20 names its drive's FAT buffer, and the list's next word is drive B's DPB, 21 bytes
-                ; on: all written here once, disk or not, as the CF-3300's INIT does (evidence/DPBFATPTR_cf.out).
-                ld      de, 19
-                add     hl, de
-                ld      (hl), low FAT_IMG
-                inc     hl
-                ld      (hl), high FAT_IMG
-                inc     hl
-                ld      (DPBLIST + 2), hl
-                add     hl, de
-                ld      (hl), low FAT_IMG_B
-                inc     hl
-                ld      (hl), high FAT_IMG_B
-                pop     hl
-                ret
 k56_sep:                                    ; $5604's ten: '"' '.', then the eight shared
                 db      '"', '.'
 f83_bad:
@@ -74,27 +31,6 @@ kr_clip:
                 ret     nc
                 ld      b, a
                 ret
-; swr_pos -- SEQWRITE positions itself from ITS FCB on every call, as WRBLK does
-; (bdos_seqwrite_body ran mnt_if just before). WRBYTES := the size, WRBLK_CURSEC := n, the sector the
-; record goes to (wrseq_wr_writeback's +30 is n's cluster index, through wfk_cache), and
-; wrblk_seek walks to n: FAT_CURCLUS / FAT_CLUSSEC = n's cluster and sector in it, or the
-; chain's last cluster and SPC ("exhausted": the flush extends) when n starts a cluster the
-; chain does not have yet.
-; n = R >> 2, R = the FCB's record EX * 128 + CR: the CF-3300 writes AT THE RECORD, not at
-; the size (measured: FOPEN on a 4-record A.DAT, two SEQWRITEs, FCLOSE left "abCD", 512 B).
-; For a file written only by SEQWRITE from FMAKE the two agree (CR = size / 128). A record past the end does not come
-; here (swr_gap).
-; Size 0 after FMAKE: n = 0, +28 / +30 = 0 / 0 (fcb_clear_tail), so the walk takes 0 steps
-; from +26 = 0, and the body's WRCLUS = 0 test allocates (bsw_first). In: IX = the FCB. Clobbers all but IX.
-; Evidence: evidence/AE_s4wrmode.out.
-swr_pos:
-                call    fcb_rec             ; HL = R
-                call    hl_shr1
-                call    hl_shr1             ; HL = n = R >> 2
-                ld      b, h
-                ld      c, l
-                ld      (WRBLK_CURSEC), hl  ; for the write-back's +30 (no WRBLK runs between)
-                jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
 ; bin_open -- file 0 (BASIC's own for LOAD / SAVE) opened in mode A on the drive H.PARD left in BSV_DRV: msn_open. IX = its row.
 bin_open:
                 ld      de,(BSV_DRV-1)      ; D = the drive
@@ -112,45 +48,15 @@ ms_row:
                 jp      z,a0_ix
                 call    dout_row            ; A = the file number: HL = its row
                 jp      hl_ix
-; dnb_z -- a ^Z from CON (dnb, disk/runtime.asm): first on its line it is the last byte delivered, the line's
-; LF echoed (not delivered), and +24 := $BF; after other keys it is an ordinary key. E = its index.
-dnb_z:
-                inc     e
-                dec     e
-                jr      nz, dnb_ok_x
-                call    fcb_wrote           ; the next fetch is the end (fcb_left: the FCB's size is 0)
-                ld      e, 10
-                call    conout_body         ; the ^Z line ends with its LF echoed, as the CF-3300
-                ld      a, $1A
-dnb_ok_x:
-                jp      dnb_ok
-mdg_get:
-                call    k47b2_body          ; A = 0 read, 1 nothing there
-                ld      c,55                ; Input past end
-mdg_fin:
-                pop     ix                  ; (RDBLK leaves IX on the DPB)
-                or      a
-                jp      z,mdg_ok
-                call    derr
-                jr      nz,mdg_raise        ; a disk error is pending
-                ld      a,c
-mdg_raise:      jp      hk_err_exit
-; (The ROM header's CALL handler, disk/kernel-basent.asm.)
-; stmt_hdl -- the ROM header's STATEMENT handler ($4004): a BASIC's CALL, the CF-3300's way. PROCNM = the name,
-; 0-terminated, HL = the text after it; out CF = 0 done (HL kept), CF = 1 not ours.
-; FORMAT here; any other name goes to sys_stmt (CALL SYSTEM).
-stmt_hdl:
-                push    hl
-                ld      de,fmt_word
-                call    nm_cmp
-                jp      nz,sys_stmt         ; (which answers CF = 1 for any other name)
-                pop     hl
-                push    hl
-                call    call_end
-                call    ram_ours
-                call    fmt_basic
-                pop     hl
-                or      a                   ; done, even if the format failed
+; dskio_bump -- the frame moved on by one sector: its buffer, its number, the count left.
+dskio_bump:
+                inc     (ix+DF_DEST+1)
+                inc     (ix+DF_DEST+1)      ; + 512
+                inc     (ix+DF_LSEC)
+                jr      nz, dbp_cnt
+                inc     (ix+DF_LSEC+1)
+dbp_cnt:
+                dec     (ix+DF_CNT)
                 ret
 ; din_fetch -- A = an INPUT channel's next record byte, +6 moved onto it; at the record's last index (255, or
 ; (size - 1) mod 256 once the random record has reached the size: the file's last record) the next record is
@@ -189,6 +95,7 @@ dft_nc:
                 ld      a, (hl)
                 or      a                   ; CF clear
                 ret
+; (The ROM header's CALL handler, disk/kernel-basent.asm.)
 ; dsl_say -- the swap prompt's text (dsel_bdos). CR LF first, at column 1
 ; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
 ;   in   A = the new drive's letter. Keeps IX.
@@ -200,48 +107,21 @@ dsl_say:
                 call    fmt_echo            ; the drive letter
                 ld      hl,dsl_text_2
                 jp      fmt_pr              ; ":" CR LF "and strike a key when ready"
-; fcb_all -- DISK_FCB_NAME := every file, eleven `?`. Clobbers A, B, DE; HL kept.
-fcb_all:
-                ld      a,'?'
-                ld      de,DISK_FCB_NAME
-                ld      b,11
-fca_lp:
-                ld      (de),a
-                inc     de
-                djnz    fca_lp
+; chd_top -- IX = the address of the first word BASIC keeps: its entry SP + the frame + IY. AF, DE kept.
+chd_top:
+                push    af
+                push    de
+                ld      ix,6                ; DE, AF, our return
+                add     ix,sp               ; the SP ch_drop is entered with
+                push    iy
+                pop     de
+                add     ix,de
+                call    cf_frame
+                ld      e,a                 ; the frame (D = 0: IY < 256)
+                add     ix,de
+                pop     de
+                pop     af
                 ret
-; wrblk_size_max -- the FCB's size := max(it, WRBLK_MULACC): a 32-bit unsigned compare (MSB byte first).
-; wrblk_size_set -- the FCB's size := WRBLK_MULACC; HL = past WRBLK_MULACC. Both clobber BC, DE, HL.
-wrblk_size_max:
-                call    mulacc_cmp
-                ret     c                   ; below the FCB's size: that stands
-wrblk_size_set:
-                ld      de, WRBLK_MULACC
-; fcb16_de -- the FCB's +16..19 := the 4 bytes at DE. Clobbers BC, DE, HL.
-fcb16_de:
-                call    fcb_16
-                ex      de, hl              ; DE = the FCB's size, +16
-; copy4 -- (DE) := the 4 bytes at HL. Clobbers BC; HL / DE end past the copy.
-copy4:
-                ld      bc, 4
-                ldir
-                ret
-; bin_end -- the end of BSAVE and BLOAD: the file closed, then back to the statement's caller, machine code or BASIC's loop, the
-; stack as it was (evidence/bloadcall_probe.out); the text on the stack. bv_done: ,S's file
-; ended before its count, two words above the text.
-bv_done:
-                pop     hl
-                pop     hl
-bin_end:
-                call    bin_wr
-                jr      z,bin_ld
-                ld      (hl),4              ; nothing but the entry left to write
-                call    bin_cls
-                pop     hl
-; bin_fin -- BASIC's $4AFF (H.FINP), the end of BSAVE, BLOAD and FILES. HL kept.
-bin_fin:
-                ld      ix,$4AFF
-                jp      hkd_calbas
 ; BLOAD: BASIC's $4AFF (H.FINP; A = 0), then its own end of a BLOAD ($6EF4), which closes file 0, calls the loaded code for `,R` and
 ; goes on with the text on the stack. That one is entered by the CALLF's return, with the caller's slots in place: the frame goes one
 ; word down, the text above it, and the frame's return word becomes $6EF4.
@@ -274,17 +154,6 @@ bin_ld:
                 ld      l,c
                 xor     a
                 ret
-; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
-dta_from_dos:
-                ld      hl, (DOS_DTAPTR)
-                jp      dta_next
-; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, its low three bytes: the same product.
-wrblk_off24:
-                call    wmr_core
-                ld      (WRBLK_REC), hl
-                ld      a, e
-                ld      (WRBLK_REC + 2), a
-                ret
 ; fac_free -- for fat_alloc_cluster (basic/fat-prim-body.inc). Z: cluster HL is free; NC, NZ: there is no cluster HL. Keeps BC, DE and HL.
 fac_free:
                 push    de
@@ -300,22 +169,6 @@ fac_free:
                 scf
                 pop     de
                 ret
-; drv_chk -- the drive in the FCB at DE: Cy = there is no such drive. B: is there on a machine with one drive too. Clobbers A.
-drv_chk:
-                ld      a, (de)
-                and     $7F
-                ret     z                   ; the current one
-                dec     a
-                cp      2
-                ccf
-                ret     nc
-                push    hl
-drv_cnt:
-                ld      hl, DRVCNT
-                cp      (hl)
-                ccf
-                pop     hl
-                ret
 ; bde_err -- A = the disk error's code after a call through $F37D (bde_ret; the answer's AF on the stack). While Disk BASIC runs
 ; ($F368 a RET, hrunc_tail's) and no program has put a handler at DISKVE, it is BASIC's error, as on the original machines.
 ; Not a full disk (66): that is an answer. Nor in a boot sector or MSX-DOS. Evidence: evidence/bdosprot_probe.out.
@@ -330,16 +183,6 @@ bde_err:
                 jp      z, bde_go
 bde_no:
                 pop     af
-                ret
-; swr_gap -- SEQWRITE at record HL, past the file's end: the file grows up to it, as for WRRND, and the sectors between keep the
-; disk's bytes. Five original machines do the same (evidence/seqpos_probe.out). +33..35 are not SEQWRITE's: kept.
-swr_gap:
-                ld      a, (ix+35)
-                push    af
-                ld      (ix+35), 0
-                call    wr1_at
-                pop     de
-                ld      (ix+35), d
                 ret
 ; setrnd_body: BDOS $24 SETRND ($50C8's body; $F37D's through bb_setrnd). Measured as a black box on three disk systems
 ; (the CF-3300, the VG-8020 + NMS 1200, the NMS 8250 (MSX2)) through $F37D and, on the CF-3300, through MSX-DOS's $0005 too:
@@ -376,6 +219,96 @@ setrnd_body:
                 pop     bc
                 ld      a, b                ; the entry A
                 ld      bc, 2
+                ret
+; wrrnd_ext: WRRND / WRZER past the end of the file. rrnd_position refuses there, yet the CF-3300 writes it.
+; WRBLK already grows a file from the FCB's own state (mnt_if / wroe_ext) and leaves the sectors an
+; extension skips unwritten, which is WRRND's face on the CF-3300 (the disk's bytes kept). So: one record
+; of 128 bytes by wrblk_body (wr1_at), then WRRND's own success tail; a failure keeps WRBLK's A (1 full, 2 I/O). A record past
+; 16 MB: disk full, A = 1 (wrblk_off24). IX = the FCB copy (wrrnd_body set it).
+; Evidence: probes/disk/wrzer.asm, evidence/bdosx9_stock.out, evidence/wrzer_stock3.out, evidence/WRRND_fdc.out.
+wrrnd_ext:
+                call    get_rr
+                call    wr1_at
+                jp      z, wrrnd_ok
+                                            ; (disk/kernel-errtext.asm)
+; A refused WRRND answers as the CF-3300's: HL = A (L 1 on a full disk; an I/O error's L is unmeasured).
+                ld      h, 0
+                ld      l, a
+                jp      rrnd_finish
+; dnb_z -- a ^Z from CON (dnb, disk/runtime.asm): first on its line it is the last byte delivered, the line's
+; LF echoed (not delivered), and +24 := $BF; after other keys it is an ordinary key. E = its index.
+dnb_z:
+                inc     e
+                dec     e
+                jr      nz, dnb_ok_x
+                call    fcb_wrote           ; the next fetch is the end (fcb_left: the FCB's size is 0)
+                ld      e, 10
+                call    conout_body         ; the ^Z line ends with its LF echoed, as the CF-3300
+                ld      a, $1A
+dnb_ok_x:
+                jp      dnb_ok
+; ms_getp -- H.GETP. Contract: disk/docs/hooks/H.GETP.md.
+ms_getp:
+                dec     hl
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      a,(hl)
+                and     a                   ; Z = not open, CF clear: the flags the reference leaves
+                ld      iy,4
+                jr      ch_drop
+; bd_small -- bd_field, and the value must fit a byte. Out: CF = no; else A = it.
+bd_small:
+                call    bd_field
+bd_byte:
+                ret     c
+                ld      a, h
+                add     a, $FF              ; CF: H is not 0
+                ld      a, l
+                ret
+; ed_save -- the line into the buffer: [+1] := B, [+2..] := ED_LINE's B characters. Out: HL past the last.
+; Keeps BC; trashes A, DE.
+ed_save:
+                pop     de                  ; [return], [the buffer]
+                pop     hl
+                push    hl
+                push    de
+                inc     hl
+                ld      (hl), b
+                inc     hl
+                ex      de, hl
+                ld      hl, ED_LINE
+                ld      a, b
+                or      a
+                jr      z, esv_0
+                push    bc
+                ld      c, b
+                ld      b, 0
+                ldir
+                pop     bc
+esv_0:          ex      de, hl
+                ret
+dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-dskfmt.asm)
+; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, BC = RS. Cy: 16 MB or more. RR has a fourth byte when RS is under 64, as on
+; the references (probes/basic/answers/farrecord.out).
+wrblk_off24:
+                call    wmr_core
+                ld      (WRBLK_REC), hl
+                ld      a, e
+                ld      (WRBLK_REC + 2), a
+                ld      a, b
+                or      a
+                ld      a, (ix+35)
+                jr      nz, wo_top          ; RS 256 or more: from record 65536 on it is 16 MB
+                ld      a, c
+                cp      64
+                ld      a, (ix+36)
+                jr      c, wo_top
+                xor     a
+wo_top:
+                or      d
+                ret     z
+                scf
                 ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
@@ -606,7 +539,16 @@ gc_mon:
                 jr      c, gc_mond          ; inside this month
                 inc     b
                 jr      gc_mon
-
+; dsl_bcheck -- E = the drive about to be selected, 0 / 1: `Bad drive name` when there are not that many logical
+; drives; one drive after a CTRL boot, as on the CF-3300. Clobbers A.
+; Evidence: evidence/bootctrl_run.out.
+dsl_bcheck:
+                ld      a, (DRVCNT)
+                dec     a
+                cp      e
+                ret     nc
+                ld      a, 62               ; Bad drive name
+                jp      hdg_raise           ; raises; never returns
 ; hkn_up: upcase A. Six bytes of our own rather than a call-back for one
 ; character -- own-design.
 hkn_up:
@@ -616,6 +558,7 @@ hkn_up:
                 ret     nc
                 sub     32
                 ret
+
 gc_mond:
                 add     hl, de              ; L = the day of the month, from 0
                 inc     l                   ; through L, not A (L is overwritten next)
@@ -628,6 +571,15 @@ gc_mond:
                 add     hl, bc              ; HL = year
                 pop     bc                  ; C = day of week
                 ld      a, c
+                ret
+; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
+ms_close:
+                ld      hl,(PTRFIL)
+                xor     a
+                ld      (hl),a
+                ld      h,a
+                ld      l,a
+                ld      (PTRFIL),hl
                 ret
 ml_feb:
                 ld      a, c

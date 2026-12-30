@@ -113,11 +113,6 @@ k47b2_xfer_file:
                 ld      hl, 0
                 ld      (RDBLK_BUFPOS), hl
                 jr      k47b2_xfer_byteloop
-bb_version:
-                ld      hl, $0022           ; MSX-DOS 1 answers version 2.2
-                ld      b, h
-                ld      a, l
-                ret
 k47b2_xfer_eofcheck:
                 ; EOF or chain end, treated alike. A partial record (CNT < RECSIZE: a byte already copied) is zero-padded and counted
                 ; as any record; a clean boundary (CNT == RECSIZE, no bytes copied) is EOF, uncounted.
@@ -152,6 +147,12 @@ dsk_aged:
                 ld      a, (DSKCHG_CNT)
                 sub     1
                 ret
+; rnd_rec -- HL = the channel's RECORD, its block's +9 (FCH_HDRSZ): where the CF-3300
+; keeps it and where FIELD points a variable's descriptor. IX = the row (dout_blk
+; finds the block through FILTAB). Clobbers nothing else.
+rnd_rec:
+                call    dout_pos            ; HL = block+6
+                jp      hl_3                ; block+9
 k47b2_ok:
                 pop     de
                 xor     a                   ; A = $00: all requested records delivered
@@ -307,6 +308,16 @@ kw_run:
                 add     a, b
                 ld      b, a
                 jr      kw_run
+ga_fail:
+                call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)
+                ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0
+                ld      e, a
+                ld      h, a
+                ld      l, a
+ga_bc:
+                ld      bc, $0200                ; BC := bytes/sector
+                or      a                        ; Cy = 0 (A = 0 on the failure path)
+                ret
 kw_go:
                 ld      a, c
                 cp      b
@@ -346,34 +357,38 @@ kw_done:
                 ld      (RDBLK_CNT), hl
                 or      a                   ; Cy = 0
                 ret
-
+; swr_gap -- SEQWRITE at record HL, past the file's end: the file grows up to it, as for WRRND, and the sectors between keep the
+; disk's bytes. Five original machines do the same (evidence/seqpos_probe.out). +33..35 are not SEQWRITE's: kept.
+swr_gap:
+                ld      a, (ix+35)
+                push    af
+                ld      (ix+35), 0
+                call    wr1_at
+                pop     de
+                ld      (ix+35), d
+                ret
 ; wrrnd_extend: WRRND ($22) past-EOF file-size extension. Called by wrrnd_body right after the record's write_sector
 ; succeeds, before the CR side effect: grows the file's recorded size when a random-record write lands past the previous
 ; end of file.
 ;
-; in:  IX = kernel FCB-copy pointer ($DA40); ix+16..19 = current size (LE), ix+33 = r0 (the record just written,
-;      0..255), ix+1 = the 11-byte 8.3 name.
+; in:  IX = kernel FCB-copy pointer ($DA40); ix+16..19 = current size (LE), ix+33..34 = the record just written.
 ; out: ix+16..19 updated in place if the write extended the file; Cy = 0 (the directory entry is written at FCLOSE).
 ; Trashes AF/BC/DE/HL; IX preserved.
 ;
-; newsize = max(oldsize, (r0+1)*RECSIZE), with r0+1 (<= 256) formed as 16 bits before the x128 shift; the product is
-; <= 32768, so its high word is 0. If oldsize's high word (ix+18/19) is nonzero, oldsize is >= 65536 > newsize and old
-; wins. Otherwise a 16-bit unsigned compare of newsize against oldsize's low word decides: newsize <= oldsize skips
-; the extension, so a within-file WRRND leaves the size unchanged.
+; newsize = max(oldsize, (record + 1) * 128), in 24 bits. Evidence: probes/basic/answers/fcbrandom.out.
 wrrnd_extend:
-                ld      a, (ix+18)
-                or      (ix+19)
-                ret     nz                  ; oldsize >= 65536: old wins, no extension
-                ; A = 0 from here (the `ret nz` proved +18/+19 are zero), so they are not stored. old - new answers both
-                ; no-extension cases with one `ret nc`; the new size is stored from DE.
-                ld      l, (ix+33)          ; L = r0
-                ld      h, a
-                inc     hl                  ; HL = r0+1 (<= 256, safe before the x128 shift)
-                call    hl_x128            ; HL = (r0+1)*RECSIZE = newsize (<= 32768)
+                ld      l, (ix+33)
+                ld      h, (ix+34)
+                inc     hl                  ; the record behind the written one ...
+                ld      c, h
+                ld      h, l
+                ld      l, 0
+                srl     c
+                rr      h
+                rr      l                   ; ... x 128: C:HL = the size it asks for
                                             ; dout_write's own size := max(size, HL), then `xor a / ret`: A = 0, Cy = 0 on both exits
                 ; The directory entry is not written here: the CF-3300 leaves it alone until FCLOSE (measured: FSIZE of an open file it
                 ; grew by random writes answers the entry's old size), and FCLOSE writes the size from the FCB.
-                ld      c, a                ; C:HL = the random record
                 call    msn_txt             ; DE = the old size
                 ex      de, hl
                 or      a
@@ -387,7 +402,22 @@ wrrnd_extend:
 dwr_lof:
                 xor     a                   ; A = 0, CF = 0
                 ret
-
+; bin_end -- the end of BSAVE and BLOAD: the file closed, then back to the statement's caller, machine code or BASIC's loop, the
+; stack as it was (evidence/bloadcall_probe.out); the text on the stack. bv_done: ,S's file
+; ended before its count, two words above the text.
+bv_done:
+                pop     hl
+                pop     hl
+bin_end:
+                call    bin_wr
+                jp      z,bin_ld
+                ld      (hl),4              ; nothing but the entry left to write
+                call    bin_cls
+                pop     hl
+; bin_fin -- BASIC's $4AFF (H.FINP), the end of BSAVE, BLOAD and FILES. HL kept.
+bin_fin:
+                ld      ix,$4AFF
+                jp      hkd_calbas
 ; --- the disk ROM's banner line (docs/disk-rom-layout.md) -------------------
 ; Own text, own code: nothing here is derived from any reference ROM. The only external facts are documented
 ; BIOS/cartridge interface points: CHPUT ($00A2) and the disk-ROM entry table, MSX2 Technical Handbook (see
@@ -415,6 +445,8 @@ u32_dbl:
                 call    udb_sng             ; DAC := the low word
                 call    $3042
                 jp      $269A               ; DAC += ARG
+
+
 fw_io:
                 pop     hl
                 pop     hl                  ; [idx][cnt]
@@ -637,6 +669,7 @@ dsb_ok:
 ; on the destination's diskette (evidence/AE_copyab2_twodisks.out). In: HL = DSK_CURDRV. Keeps A, HL.
                 push    af
                 call    img_inval           ; (A, F only)
+                call    dbt_clr             ; the data buffer's sector is the other drive's: the tag names no drive
                 pop     af
                 ld      e, a
                 or      (hl)                ; C: or D: selected, now or before: they and B: share one image

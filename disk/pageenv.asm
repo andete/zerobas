@@ -235,12 +235,13 @@ cpmver_body:
                 ld      a, $22
                 ld      b, 0
                 ret
-; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
-fmt_ask:
-                call    fmt_pr
-fmt_key:
-                call    key_fresh
-                cp      3
+; clk_rd1 -- A := the clock chip's register C (four bits), C - 1. B kept.
+clk_rd1:
+                ld      a, c
+                dec     c
+                out     (CLK_REG), a
+                in      a, (CLK_DATA)
+                and     $0F
                 ret
                 ds      $41FD - $, $00      ; anchor the canonical address
                 ret                         ; $41FD: a COMMAND.COM-load kernel entry, no body: returns at once

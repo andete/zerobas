@@ -23,6 +23,9 @@ Writes HL records, of the FCB's record size, from the DTA, starting at the rando
 WRBLK writes at byte (random record × record size), advances the random record, and sets the file's size to
 the larger of the old size and where the write stopped.
 
+A place 16 MB or more from the start is a full disk: A = 1. The fourth byte of the
+record number (+36) counts only when the record size is below 64; from 64 on it is ignored (through `PUT`, [measured on six machines](../../../probes/basic/answers/farrecord.out)).
+
 **HL = 0 writes nothing:** it sets the size to random record × record size, shrinking or growing the file.
 
 Writing past the end leaves the bytes in between **not zeroed**: a sector the file already had keeps its

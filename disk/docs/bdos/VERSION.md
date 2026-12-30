@@ -29,7 +29,7 @@ $25, $29 and, above $30, for $31, $40, $5F, $6F, $7F and $FF.
 
 ## Our implementation
 
-`bb_version` in [disk/kernel-rdblk.asm](../../kernel-rdblk.asm); the numbers without a function in `bm_none`, [disk/kernel-console.asm](../../kernel-console.asm).
+`bb_version` in [disk/kernel.asm](../../kernel.asm); the numbers without a function in `bm_none`, [disk/kernel-console.asm](../../kernel-console.asm).
 
 **Kernel entry:** $41EF, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 

@@ -326,22 +326,6 @@ clk_find:
                 sbc     a, a
                 ld      (CLK_FOUND), a
                 jr      clk_run
-; dskio_bump -- the frame moved on by one sector: its buffer, its number, the count left.
-dskio_bump:
-                inc     (ix+DF_DEST+1)
-                inc     (ix+DF_DEST+1)      ; + 512
-                inc     (ix+DF_LSEC)
-                jr      nz, dbp_cnt
-                inc     (ix+DF_LSEC+1)
-dbp_cnt:
-                dec     (ix+DF_CNT)
-                ret
-; g_prm -- the prompt for drive A, in a routine of its own: a kernel of MSX-DOS 2 has its prompt at $F24F, drops one return
-; address and goes back to g_sel. The RET that MSX-DOS 1 has there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
-g_prm:
-                add     a, 'A'
-                call    $F24F
-                jp      dsl_ask
 ; bsv_chk -- BSAVE's range check, before the file is made: an end below the start, or a RAM save that starts
 ; below $8000 (a ,S save of VRAM may start anywhere), is Illegal function call, as the CF-3300 and the NMS 1200
 ; answer (evidence/AE_namescout.out). Returns when the range is good.

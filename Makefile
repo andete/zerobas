@@ -3398,6 +3398,14 @@ litref-acceptance: machines
 clearhigh-acceptance: machines
 	python3 -u evidence/clearhigh_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 
+# --- page1dta-acceptance: BDOS calls whose buffer lies in or across page 1, where the disk ROM is ----------------------------------
+.PHONY: page1dta-acceptance
+page1dta-acceptance: machines $(ZEROBAS_DOS_DSK)
+	python3 -u evidence/page1dta_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+# --- twodrivefiles-acceptance: files open on A: and B: at the same time: each GET from its own disk ------------------------------
+.PHONY: twodrivefiles-acceptance
+twodrivefiles-acceptance: machines
+	python3 -u evidence/twodrivefiles_probe.py --check zerobas_MSX1_EU+zerobas-disk-2drives zerobas_MSX2_EU+zerobas-disk-2drives
 # --- dosstandin-acceptance: an own program in the place of MSXDOS.SYS is started once, whatever it calls first ----------------------
 .PHONY: dosstandin-acceptance
 dosstandin-acceptance: machines $(ZEROBAS_DOS_DSK)

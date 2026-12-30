@@ -18,22 +18,6 @@
 
 ; --- BDOS WRITE calls (disk/PROVENANCE.md §BDOS interface, §FAT12 write-back) -
 
-; gin_dpb -- DPBLIST's word at HL := DE, a DPB there for drive C, a 720 KB disk's as on the references: a kernel sizes
-; its sector buffer by them. HL, DE and C past it.
-gin_dpb:
-                call    st_de_inc
-                push    hl
-                ex      de, hl
-                ld      (hl), c
-                push    bc
-                ld      b, $F9
-                call    gdp_ext             ; DE = the byte behind the DPB
-                pop     bc
-                inc     de
-                inc     de
-                inc     c
-                pop     hl
-                ret
 ; dout_row -- A = file number -> HL = its FCB slot. There are six, as on the CF-3300: a disk file above #6 is
 ; Bad file number, and a seventh slot would lie in drive B's FAT image. OPEN is the only caller that can come
 ; with a higher number; its block (PTRFIL) is closed again before the error.
@@ -53,56 +37,50 @@ dout_row:
                 jr      nz, drb_n
                 ld      hl, SLOT6_CTRL
                 ret
+; bios_in -- the console bodies' way into the main BIOS (disk/runtime.asm, kernel-console.asm): interrupts off, the main ROM in
+; page 0. Out: BC, DE kept; on the stack the caller's HL and over it the caller's $A8 (in H), which dirioin_done takes back.
+; Clobbers AF, HL. The stack is two words deep while the BIOS runs.
+bios_in:
+                ex      (sp), hl            ; HL = the return address, the caller's HL in its place
+                di
+                in      a, ($A8)
+                push    af
+                push    hl
+                push    de
+                push    bc
+                call    br_mainin_tmpl
+                pop     bc
+                pop     de
+                ret
 drb_n:
                 ld      de, 37
 drb_lp:
                 add     hl, de
                 djnz    drb_lp
                 ret
-; dc_unk -- dskchg_body's reading answer (disk/docs/bios/DSKCHG.md): the DPB at HL
-; brought up to date (getdpb reads the FAT's first byte; DE = the entry HL + 19, getdpb's ldir),
-; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
-; differs from C, else B 0 (both references, the VG-8020 + NMS 1200 and the CF-3300, answer
-; B $FF for C $F8 on the $F9 disk). An unreadable disk: getdpb's Cy / A, B 1, and the next call tries again (dcu_fail).
-; (HL: the DPB's media cell; the references' HL is a working value of their own.)
-; Evidence: disk/docs/bios/DSKCHG.md.
-dc_unk:
-                ld      a, c
-                cp      $F8
-                ld      a, 12
-                ret     c                   ; C is no media byte: refused, nothing read (B = 1)
-                push    bc
-                ld      a, (DISKVE + 1)
+bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
+                ld      a, $FF
+                ret
+; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of drive C, through H.PHYD as on the references, so an
+; extension that takes the hook has these two as well. HL, BC and A as they pass them.
+dsk_phyd:
                 push    af
-                xor     a
-                ld      (DISKVE + 1), a     ; MSX-DOS's disk-error handler stays out of it: the error is the caller's
-                call    getdpb
-                pop     hl
-                ld      l, a
-                ld      a, h
-                ld      (DISKVE + 1), a
-                ld      a, l
-                pop     bc                  ; C = the entry's
-                ld      b, 1
-                jp      c, dcu_fail
-                dec     b
-                ld      hl, -18
-                add     hl, de              ; HL = the entry HL + 1: the DPB's media byte
-                ld      a, (hl)
-                cp      c
-                ret     z                   ; the same: B 0, unknown (Z: Cy = 0)
-                dec     b                   ; B $FF, changed
-                or      a                   ; Cy = 0 (a media byte is never 0)
-                ret
-; rr_add_bc -- the FCB's random record (IX +33..35, 24 bits) += BC. Out HL = its low word, A = +35. BC, DE kept.
-rr_add_bc:
-                call    get_rr
-                add     hl, bc
-                call    set_rr
-                ld      a, (ix+35)
-                adc     a, 0
-                ld      (ix+35), a
-                ret
+                push    de
+                call    dph_sel
+                ld      a, (IMG_ST)
+                add     a, a                ; a FAT waits to be written: no look, the buffer holds DSKO$'s sector
+                ccf
+                call    c, drv_aged         ; another disk by now? Then its layout first: no disk and one without a format end here
+                call    c, fat_mount
+                jp      c, hkd_chk
+                pop     de
+                ld      bc, $0100
+                call    med_c
+                pop     af
+                ld      a, (DSK_CURDRV)
+                ld      hl, (DSKBUF_PTR)
+                call    HPHYD
+                jp      hkd_xfr
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
@@ -118,16 +96,14 @@ rdabs_body:
                 ; Evidence: evidence/bdosregs_probe.py@75c35e018.
                 or      a                   ; Cy=0 = read
                 jr      abs_go
-fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
-; hke_cp -- the string at HL goes behind what is at DE, without its 0; A = 0, HL past the 0, DE behind the copy.
-hke_cp:
-                ld      a, (hl)
-                inc     hl
-                or      a
-                ret     z
-                ld      (de), a
-                inc     de
-                jr      hke_cp
+; dta_put_cnt -- dta_put, then RDBLK_CNT := RDBLK_CNT - 1.
+; Evidence: evidence/AE_dc_padwatch.out.
+dta_put_cnt:
+                call    dta_put             ; a page-1 DTA under MSX-DOS too
+                ld      hl, (RDBLK_CNT)
+                dec     hl
+                ld      (RDBLK_CNT), hl
+                ret
                 ds      $46C8 - $, $00      ; pad up to the $46C8 entry
                 ret                         ; $46C8: a COMMAND.COM-load kernel entry, no body: returns at once
 ; k47b2_init -- the transfer loop's cells: HL = the records asked for, the DTA from DOS_DTAPTR, none delivered yet.
@@ -218,6 +194,11 @@ abs_go:
                 ld      h, a
                 ld      l, a                ; H=L=$00 (pinned exit value)
                 ret
+; fcb_first -- HL = the FCB's +26 (IX), the file's first cluster. Clobbers nothing else.
+fcb_first:
+                ld      l, (ix+26)
+                ld      h, (ix+27)
+                ret
 ; rec_cnt -- A := the records of the first extent of a file whose 4-byte size is at HL: ceil(size / 128), at most 128
 ; (SFIRST's +15: evidence/srchfcb_ref.out: 512 bytes -> 4, 300 -> 3). Clobbers DE, HL.
 rec_cnt:
@@ -238,10 +219,6 @@ rec_cnt:
                 add     hl, hl
                 ld      a, h                ; A = (size + 127) >> 7
                 ret
-; hkd_frestr -- FRESTR ($67D0): HL = the string's descriptor, its temporary freed; interrupts on after.
-hkd_frestr:
-                ld      ix, $67D0
-                jp      hkd_calbas
 drc_max:
                 ld      a, 128
                 ret
@@ -282,14 +259,12 @@ derr:
                 ds      $477D - $, $00      ; pad up to the $477D entry
 k_477D:
                 jr      wrseq_body          ; $477D: BDOS $15 WRSEQ canonical entry
-; bd_small -- bd_field, and the value must fit a byte. Out: CF = no; else A = it.
-bd_small:
-                call    bd_field
-bd_byte:
-                ret     c
-                ld      a, h
-                add     a, $FF              ; CF: H is not 0
-                ld      a, l
+; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
+fmt_ask:
+                call    fmt_pr
+fmt_key:
+                call    key_fresh
+                cp      3
                 ret
                 ds      $4788 - $, $00      ; pad up to the $4788 entry
 k_4788:         jp      rdrnd_body          ; $4788: BDOS $21 RDRND canonical entry
@@ -331,24 +306,6 @@ ldi2:
                 ret
                 ds      $47B2 - $, $00      ; pad up to the $47B2 entry
 k_47B2:         jp      k47b2_body          ; $47B2: COMMAND.COM-load kernel veneer
-; clk_rd1 -- A := the clock chip's register C (four bits), C - 1. B kept.
-clk_rd1:
-                ld      a, c
-                dec     c
-                out     (CLK_REG), a
-                in      a, (CLK_DATA)
-                and     $0F
-                ret
-; --- $26 WRBLK canonical entry $47BE (disk/docs/bdos/WRBLK.md, Kernel entry) ---
-; $47BE is the kernel's fixed WRBLK dispatch address (its RAM table is not ours to change),
-; so only this veneer may sit there.
-                ds      $47BE - $, $00      ; pad up to the $47BE entry
-k_47BE:         jp      wrblk_body          ; $47BE: BDOS $26 WRBLK canonical entry
-; fcb_first -- HL = the FCB's +26 (IX), the file's first cluster. Clobbers nothing else.
-fcb_first:
-                ld      l, (ix+26)
-                ld      h, (ix+27)
-                ret
 ; mls_bl -- B blanks at DE (DE advances; B := 0).
 mls_bl:
                 inc     b
@@ -359,6 +316,24 @@ mbl_lp:
                 ld      (de),a
                 inc     de
                 jr      mbl_lp
+; --- $26 WRBLK canonical entry $47BE (disk/docs/bdos/WRBLK.md, Kernel entry) ---
+; $47BE is the kernel's fixed WRBLK dispatch address (its RAM table is not ours to change),
+; so only this veneer may sit there.
+                ds      $47BE - $, $00      ; pad up to the $47BE entry
+k_47BE:         jp      wrblk_body          ; $47BE: BDOS $26 WRBLK canonical entry
+; boot_call0 -- step 5: enters the boot sector's code at $C01E with Cy = 0 ("custom boot"); boot_callc with the
+; caller's Cy. Under the DOS_TRY mark, so a boot loader that falls back to $4022 asks the date as the references do.
+; It is jumped to: its return goes to our caller, as the stack's place asks (init.asm), which calls boot_back when no
+; system was loaded: the mark cleared, the BIOS back in page 0.
+; Evidence: evidence/diskcorpus_rerun2.out.
+boot_call0:
+                xor     a               ; A = 0, Cy = 0 -> step-5 "custom boot" call
+boot_callc:
+                ld      hl, DOS_TRY
+                ld      (BASENT_REQ), hl
+                ld      de, $F368       ; DE / HL as the CF-3300 hands them
+                ld      hl, $F323       ; to the boot code at both steps
+                jp      BOOT_ENTRY
 
                 ds      $47D1 - $, $00      ; pad up to the $47D1 entry
 k_47D1:                                      ; $47D1: BDOS $28 WRZER canonical entry (a veneer: MSX-DOS calls it)
@@ -779,14 +754,10 @@ msb_err:
 ; disk/kernel.asm) grows the chain to ceil(size / cluster bytes) clusters, as
 ; the VG-8020 + NMS 1200 and the CF-3300 do: BC := (size - 1) >> 9, the sector holding the last
 ; byte, and wzg_pos (disk/pageenv.asm) walks there, extending. Size > the old one >= 0, so
-; size - 1 does not wrap. A size of 16 MB or more is disk full (wh_full drops this call's return
-; and answers A = 1, wrblk_huge's exit) -- no floppy holds it, and the sector would not fit in BC.
+; size - 1 does not wrap. (wrblk_body has refused a size of 16 MB or more.)
 ;   in: WRBLK_MULACC = the new size; IX = the FCB, the disk mounted (mnt_if)
 ;   out: Cy = 1 disk full / I/O (the caller's `jp c, wrblk_full`)
 wzp_grow:
-                ld      a, (WRBLK_MULACC + 3)
-                or      a
-                jp      nz, wh_full         ; >= 16 MB
                 ld      hl, (WRBLK_MULACC + 1)
                 ld      a, (WRBLK_MULACC)
                 or      a                   ; the low byte 0: size - 1 borrows
@@ -1220,34 +1191,6 @@ fxc_rc:
 clr_f306:
                 xor     a
                 ld      ($F306), a
-                ret
-; dir_rd -- root-directory sector DE into FAT_MBUF (skipped when it holds it: DIR_TAG).
-; Cy = past the root (sector >= the DPB's FIRREC), or the read failed.
-dir_rd:
-                ex      de, hl
-                ld      e, DPB_FIRREC
-                call    dpb_w
-                ex      de, hl              ; HL = the first data sector, DE = the sector
-                scf
-                sbc     hl, de
-                ret     c
-; rs_mbuf -- logical sector DE into FAT_MBUF, the metadata buffer (directory sectors, the mount's
-; sector 1). The read is skipped when FAT_MBUF holds that sector already (DIR_TAG) and the mount is
-; kept (IMG_ST bit 0): a full mount, a swap, FORMAT, DSKO$ and the $4010 writes clear the bit, and the
-; full mount reads sector 1 through here before img_load sets it again, so a tag from another disk
-; never survives. Both references skip the same reads.
-; Out: Cy = 0, A = 0 held or read; Cy = 1 the read failed (A = the DSKIO code), no tag.
-; Evidence: evidence/AE_dirtag.out, evidence/AE_closedir.out.
-rs_mbuf:
-                ld      l, e
-                call    root_ix             ; A = the sector, counted from the directory's first
-                ld      hl, IMG_ST
-                bit     0, (hl)
-                jp      z, rsm_rd           ; no kept mount: read
-                ld      hl, DIR_TAG
-                cp      (hl)
-                jp      nz, rsm_rd
-                xor     a                   ; held: A = 0, Cy = 0, as a read's success
                 ret
 ; fw_refuse -- fren_wild's refusal (disk/kernel.asm): a built name already exists.
 ; [idx][cnt] dropped, A = $FF.

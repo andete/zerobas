@@ -644,25 +644,6 @@ bc_jpix_tmpl:
                 jp      (ix)
 int_h_hiram_end:                            ; BC_TMP lies behind the block's copy (disk/pageenv.asm)
                 ret
-; ext_bio -- HOKVLD's bit 0 (HL), "EXTBIO is valid": the first ROM to set it lays the three hooks EXTBIO, DISINT and
-; ENAINT as RETs. An MSX1 BIOS leaves them as the RAM came up, and a disk driver calls DISINT and ENAINT around a
-; transfer. Software that extends the BIOS (MemMan's installer) asks through EXTBIO only when the bit says it may.
-; Without a disk ROM the VG-8020 leaves the bit 0 (evidence/AE_hokvld_owner.out, evidence/strout_run.out).
-; In: A = $C9, B = 0.
-ext_bio:
-                bit     0, (hl)
-                set     0, (hl)
-                ret     nz
-                ld      hl, EXTBIO
-                ld      c, 14
-; fill -- BC + 1 bytes from HL := A. Out: BC = 0, HL and DE = the last byte and the one behind it; A and flags' Cy kept.
-fill:
-                ld      d, h
-                ld      e, l
-                inc     de
-                ld      (hl), a
-                ldir
-                ret
 ; g_init -- INIT behind another disk ROM: the RAM, our drives behind those already in DRVTBL and DPBLIST, and H.TIMI for
 ; the motor. One drive counts as two letters unless $F33F is 0, which the first disk ROM leaves with CTRL held at power-on.
 ; Evidence: evidence/fardrive_calls.out, evidence/dos2k_slave_which.out.
@@ -721,6 +702,25 @@ g_init:
                 pop     af                  ; our slot
                 call    hook_a
                 ei
+                ret
+; ext_bio -- HOKVLD's bit 0 (HL), "EXTBIO is valid": the first ROM to set it lays the three hooks EXTBIO, DISINT and
+; ENAINT as RETs. An MSX1 BIOS leaves them as the RAM came up, and a disk driver calls DISINT and ENAINT around a
+; transfer. Software that extends the BIOS (MemMan's installer) asks through EXTBIO only when the bit says it may.
+; Without a disk ROM the VG-8020 leaves the bit 0 (evidence/AE_hokvld_owner.out, evidence/strout_run.out).
+; In: A = $C9, B = 0.
+ext_bio:
+                bit     0, (hl)
+                set     0, (hl)
+                ret     nz
+                ld      hl, EXTBIO
+                ld      c, 14
+; fill -- BC + 1 bytes from HL := A. Out: BC = 0, HL and DE = the last byte and the one behind it; A and flags' Cy kept.
+fill:
+                ld      d, h
+                ld      e, l
+                inc     de
+                ld      (hl), a
+                ldir
                 ret
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
 ; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. The CF-3300's door at $F331 reads
@@ -822,7 +822,7 @@ dskio_ext:
                 pop     hl
                 pop     de
 ; dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
-                jr      c, db_fail
+                jp      c, db_fail
                 ld      a, 128
                 add     a, e
                 ld      e, a
@@ -890,6 +890,12 @@ conout_emit_e:
                 jp      ce_col              ; the column rule (ce_col) and this routine's exit: A := the
                                             ; updated column. A JP, not a call: no deeper on the stack than
                                             ; before -- a `call` here (2 B more) broke calculus.dsk's boot loader
+; const_take -- const_body's: the waiting key out of the BIOS buffer (CHGET) into the hold; A = $FF.
+const_take:
+                call    $009F
+                ld      (HOLD_K), a
+                ld      a, $FF
+                jp      cch_gone
 ; db_fail -- the first run of 128 failed: A the code, Cy, B = its sectors left + the second run's 128.
 db_fail:
                 ld      h, a
@@ -901,12 +907,6 @@ db_fail:
                 ld      a, h
                 scf
                 ret
-; const_take -- const_body's: the waiting key out of the BIOS buffer (CHGET) into the hold; A = $FF.
-const_take:
-                call    $009F
-                ld      (HOLD_K), a
-                ld      a, $FF
-                jp      cch_gone
 
 ; --- pad to a full 16 KB page ($4000-$7FFF) --------------------------------
 

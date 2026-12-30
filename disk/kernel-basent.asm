@@ -149,24 +149,6 @@ ft_blk:
                 ld      hl, (FILTAB)
                 add     hl, de
                 jr      hl_at
-; wrblk_huge -- a WRBLK / WRZER / WRRND whose start RR x RS is 1 MB or more (RR's top byte set and
-; RS >= 16) lies past any MSX disk: disk full (A = 1), as the CF-3300 answers. wrblk_off24's 24-bit
-; product would wrap there, and the zero-record WRBLK would apply the meaningless size.
-; Called from wrblk_rs_ok with DE = RS; leaves on the FULL path by dropping its own return.
-wrblk_huge:
-                ld      a, (ix+35)
-                or      a
-                ret     z
-                ld      hl, -16             ; (the caller loads HL afterwards)
-                add     hl, de
-                ret     nc                  ; RS below 16
-wh_full:                                    ; (disk/fat.asm jumps here too)
-                pop     hl
-wrblk_full:                                 ; A 1, HL 0: the CF-3300's answer to a WRBLK / WRRND that
-                ld      a, 1                ; does not fit (nothing written: wrblk_fits checks first);
-                ld      hl, 0               ; it answered HL = the request
-                ld      (ix+24), h          ; +24 := 0, the CF-3300's FCB after a refusal; IX = the FCB
-                jp      wrblk_finish        ; copy on every way in (wrblk_body's)
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,
@@ -344,23 +326,14 @@ hsy_end:
                 call    boot_back
                 ei
                 jr      hsy_syn
-; mulacc_cmp -- WRBLK_MULACC vs the FCB's size (+16), 32-bit unsigned, MSB first: Z = equal,
-; Cy = MULACC below. Shared by wrblk_zero_path and wrblk_size_max. Clobbers A, HL, DE, B (16-bit `dec` and
-; `djnz` keep the last `cp`'s flags); both callers load DE / BC before they use them.
-mulacc_cmp:
-                ld      de, WRBLK_MULACC + 3
-                push    ix
-                pop     hl
-                ld      bc, 19
-                add     hl, bc              ; the FCB's size, its high byte
-                ld      b, 4
-mc_lp:
-                ld      a, (de)
-                cp      (hl)
-                ret     nz
-                dec     de
-                dec     hl
-                djnz    mc_lp
+; cf_at -- HL = L bytes above the caller's SP less 2, over CALLF's frame; A = the byte there. BC, DE kept.
+cf_at:
+                call    cf_frame
+                add     a,l
+                ld      l,a
+                ld      h,0
+                add     hl,sp
+                ld      a,(hl)
                 ret
 ; call_end -- CALL FORMAT's and CALL SYSTEM's name must end the statement: anything else at HL is a Syntax error. Changes A, HL.
 call_end:
@@ -376,8 +349,12 @@ hsy_syn:
                 ld      a,2                 ; Syntax error
 hsy_err:
                 jp      hk_err_exit         ; ERROR ($406F): MS-BASIC's entry, which zerobas serves too
-
-
+fw_end:
+                pop     hl
+                pop     de                  ; DE = how many renamed
+                ld      a, d
+                or      e                   ; Z: none
+                jp      fw_done
 ; --- init_gate: SHIFT held at power-on keeps the disk ROM out (oracle: CF-3300) ---
 ; On the CF-3300 SHIFT held from power-on leaves Disk BASIC out entirely: HIMEM
 ; stays $F380, FRE(0) +5385 B, DSKF is Illegal function call. The ROM header's INIT
@@ -400,6 +377,8 @@ ig_out:
                 xor     a
                 ld      (DISKSLOT_OK), a    ; 0: no disk ROM
                 ret
+
+
 ig_init:
                 ld      a, (DEVICE)         ; 1 .. $7F: another disk ROM, a DOS 2 kernel, came first
                 or      a
@@ -493,10 +472,6 @@ swr_r:
                 sbc     hl, de
                 ex      de, hl
                 ret
-; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
-hkd_chr:
-                ld      ix, $4666
-                jp      hkd_calbas
 ; dev_seek -- RDBLK's positioning (k47b2_body): a file goes to k47b2_seek. CON reads typed lines: the
 ; transfer loop's byte source is dnb (+24 $FF), its position WRBLK_REC the index in the
 ; line held in FAT_MBUF (+1 its length, 0: none yet); no run of buffered bytes (RDBLK_BUFPOS 512).
@@ -508,6 +483,24 @@ dev_seek:
                 jr      z, dsk_con          ; CON ($FF)
                 jp      p, k47b2_seek       ; a file ($40, $00)
                 scf
+                ret
+; mulacc_cmp -- WRBLK_MULACC vs the FCB's size (+16), 32-bit unsigned, MSB first: Z = equal,
+; Cy = MULACC below. Shared by wrblk_zero_path and wrblk_size_max. Clobbers A, HL, DE, B (16-bit `dec` and
+; `djnz` keep the last `cp`'s flags); both callers load DE / BC before they use them.
+mulacc_cmp:
+                ld      de, WRBLK_MULACC + 3
+                push    ix
+                pop     hl
+                ld      bc, 19
+                add     hl, bc              ; the FCB's size, its high byte
+                ld      b, 4
+mc_lp:
+                ld      a, (de)
+                cp      (hl)
+                ret     nz
+                dec     de
+                dec     hl
+                djnz    mc_lp
                 ret
 dsk_con:
                 call    dtag_clr            ; CON's line lives in FAT_MBUF
@@ -576,6 +569,13 @@ fdx_del:
                 call    nc, fat_free_chain  ; then the chain, in the image
                 pop     hl
                 ret
+; bsv_blk -- BSAVE's block: wr_blk, but a full disk's file ends in a Ctrl-Z, from the record (dwr_fail).
+bsv_blk:
+                call    wr_blk0
+                ret     z
+                ld      a,$1A
+                call    dout_put
+                jp      dwr_fail
 ep_full:
                 pop     af
                 pop     de

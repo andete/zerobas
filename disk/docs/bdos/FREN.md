@@ -23,6 +23,7 @@ The FCB is left as it was.
 
 Both names may hold `?`. Every file matching the old name is renamed. Where the new name has a `?`, the
 file keeps its own character: `X?.TMP` → `Z?.TMP` renames X1.TMP to Z1.TMP and X2.TMP to Z2.TMP.
+The new name goes to the disk in capitals, whatever the FCB holds ([measured on six machines](../../../probes/basic/answers/fcbnames.out)).
 
 A hidden, system or directory entry is renamed only when the drive byte has bit 7 set; otherwise it stays ([the rule](../overview/fcb.md#hidden-system-and-directory-entries)).
 
