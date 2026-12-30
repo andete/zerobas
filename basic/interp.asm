@@ -125,18 +125,17 @@ pch_grp:
                 call    gfx_mode_gate
                 ld      a,c
                 jp      $008D               ; GRPPRT
-; --- eval_any: eval for a caller that takes either type ---------------------
-; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
-eval_any:
-                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
-                ret
+repl_out:
+                call    lpt_flush
+                call    file_close0         ; an error in SAVE or LOAD has left its file open
+                jp      scr_plain           ; the prompt and any output go to the screen
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    22
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    35
+MCL_PART        defl    51
                 include "basic/mcl.asm"
     ENDIF
                 ds      $409B - $, $00
@@ -183,31 +182,6 @@ boot_main:
     ENDIF
                 call    init_ceil
                 jp      repl
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
-                inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
-                push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
-                pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
-
 ; --- new_prog: clear the stored program (NEW) --------------------------------
 ; Empty program = a $0000 link word at the text base. Clobbers everything.
 ; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
@@ -218,10 +192,11 @@ new_prog:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    39
+MCL_PART        defl    46
                 include "basic/mcl.asm"
-SCREEN_PART     defl    5
-                include "basic/screenmsx1.asm"
+    ELSE
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
     ENDIF
 ; --- is_letter: CF set if A is 'A'..'Z' or 'a'..'z' (A preserved) ----------
 is_letter:
@@ -507,57 +482,46 @@ ex_end:
                 call    oneflg_0
                 call    fch_close_all       ; END closes the files; running off the program's end does not
                 jp      repl        ; the run stops
-; NLONLY is a published cell: bit 7 leaves all files open (LOAD and RUN with ,R), bit 0 file 0 (a load is going on).
-; Evidence: evidence/nlonly_probe.out.
-; fch_close_all -- close every open channel (flushing OUTPUT ones), unless NLONLY says not to; bare CLOSE enters at fch_close_any. Used by bare
-; CLOSE and by MAXFILES (which reinitialises the channel table). Guard HL caller-
-; side (CALSLT). Clobbers everything.
-fch_close_all:
-                ld      a,(NLONLY)
-                rla
-                ret     c
-fch_close_any:
-                ld      a,(MAXF)            ; from the last down to 1, as on the references: that is the order in which their last sectors
-fcla_lp:                                    ; get a place on the disk. Evidence: evidence/closeorder_probe.out.
-                or      a
-                jr      nz,fcla_one
-                ld      a,(NLONLY)
-                rra
-                ret     c                   ; file 0 is being loaded, and PTRFIL stays: a LOAD in ASCII stores a line and reads on
-                xor     a
-                jp      fch_do_close_ch
-fcla_one:
-                push    af
-                call    fch_do_close_ch
-                pop     af
+fn_eof:                                     ; EOF(n): -1 at end of the input file n
+                ; The disk ROM says whether the file's next byte is the end (fat_io_eof, H.EOF), asked with its
+                ; block: PTRFIL stays what it is, as on the references (a PRINT#1,EOF(2) goes on in file 1).
+                call    fn_chan             ; 5 / 59 / 52
+                call    fch_mode_class      ; device/cassette channels have no length
+                ; An open device channel is a function-domain error, not a syntax one:
+                ; `OPEN"CRT:"FOR OUTPUT AS#1:A=EOF(1)` is ERR 5. A tape opened FOR
+                ; INPUT answers EOF on the CF-3300 (0, 0, then -1 after the last line).
+                ; Evidence: evidence/eofcas_run.out.
+                ld      c,4
+                call    ext_fn              ; a cartridge's file answers itself, and so do the screens, the printer and the tape
+                ; A disk channel answers EOF only when it is open FOR INPUT:
+                ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
+                ; A = the mode, INPUT = 1. INPUT$'s own 61
+                ; raise is the tail.
+                ; Evidence: evidence/eofmode_run.out.
                 dec     a
-                jp      p,fcla_lp
+                jp      nz,gp_bfm
+                call    fat_io_eof          ; H.EOF: DAC+2 = -1 at the end (a Ctrl-Z next
+                                            ; counts), else 0. Only mode 1 gets here
+                ld      a,(FAC+3)
+                add     a,a                 ; CF = at the end
+                sbc     a,a
+                inc     a                   ; Z iff at the end
+                ld      de,0
+                ret     nz                  ; bytes remain -> not EOF -> 0
+                dec     de                  ; all delivered -> EOF -> -1 ($FFFF)
                 ret
 
-; --- KILL "name" -- delete a file -------------------------------------------
-; The body is `hk_kill` in disk.rom, reached through H_KILL. The hook is called the
-; way MS-BASIC does: HL = the text past the token, A = its first byte (CHRGTR's).
-; The disk ROM does the rest: the names (FRMEVL / FRESTR), the errors (ERROR), the
-; exit (NEWSTT). A claimed cell never returns here; an unclaimed one is a bare `ret`,
-; so with no disk ROM the verb answers ERR 5 before any filename is evaluated.
-; See basic/PROVENANCE.md §KILL.
-; --- NAME "old" AS "new" -- rename a file -----------------------------------
-; The body is `hk_name` in disk/kernel.asm, reached through H_NAME, with the same
-; hook protocol as KILL. The disk ROM looks the OLD file up first, then evaluates
-; the NEW name (`NAME"X.DAT"AS 5` is ERR 53 with the old file absent, ERR 13 with it
-; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
-; Evidence: evidence/nameexist_probe.py@75c35e018, evidence/sweep_tranche65.py@75c35e018.
-
-; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
-; The bytes decide, as on the VG-8020: a 0 inside a REM ends the line there. BC and DE kept.
-ex_rem:
-                push    bc
+; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
+; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
+; are Syntax errors (measured) because the cursor is left on the argument and
+; exec_stmt's no-entry path rejects it.
+ex_tron:
+                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
+                jr      tr_set
+ex_troff:
                 xor     a
-                ld      b,a
-                ld      c,a
-                cpir
-                dec     hl
-                pop     bc
+tr_set:
+                ld      (TRACEFLAG),a
                 ret
 
 dat_str:
@@ -582,83 +546,37 @@ elt_str:
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
-; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
-; With a program from a cartridge (BASROM), or a STOP trap, it counts as an empty line.
-inp_inlin:
-                call    INLIN
-                jr      inp_brk
-inp_qinlin:
-                call    QINLIN
-inp_brk:
-                ret     nc
-                ld      a,(BASROM)
-                or      a
-                ret     nz
-                push    hl
-                call    stop_trap           ; basic/program.asm
-                pop     hl
-                jp      nz,iscntc           ; the trap hears of CTRL-STOP now, not of CTRL-C
-                ld      hl,(SAVTXT)         ; CONT asks again
-                jp      rp_break
-
-; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
-; If a CONT resume point is live (recorded by cont_record at the last run stop,
-; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
-; go on at OLDTXT. Otherwise report "Can't CONTINUE".
-; Reached as a direct-mode statement from the REPL.
-; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
-; re-resumes the
-; same point, and after a run that has finished that point is the $0000 end
-; marker, so it resumes past the end, runs nothing and returns silently to Ok.
-ex_cont:
-                ld      hl,(OLDTXT)
-                ld      a,h
-                or      l
-                jr      z,ex_cont_no        ; nothing to continue
-                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
-                ; line, as the VG-8020 does.
-                ld      de,(OLDLIN)
-                ld      (CURLIN),de
-                jp      go_stmt
-ex_cont_no:
-                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
-                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
-
-; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
-tap_ins:
-                call    tap_in
-                ld      (hl),a
+; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
+; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
+; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
+; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
+; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
+ex_ff_stmt:
+                inc     c
+                jp      nz,err_syntax
+                inc     hl                  ; -> the selector byte
+                ld      a,(hl)
                 inc     hl
-                djnz    tap_ins
-                ret
+                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
+                jp      z,ex_strig_stmt
+                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
+                jp      z,ex_mid_stmt
+                call    iv_match            ; INTERVAL ON|OFF|STOP
+                jp      z,ex_interval
+                jp      ff_ext              ; basic/expr.asm
 
-rp_end:
-                call    H_PRGE
-                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
-                call    ms_crdonz
-                call    is_direct
-                jp      z,repl
-                ld      a,(ONEFLG)
-                or      a
-                ld      a,21                ; No RESUME
-                jp      nz,raise_error
-                ld      hl,(SAVTXT)
-                call    cont_record
-                jp      repl
-
-; --- end_line_end: the run or the typed line is over ------------------------
-; From any depth: to the prompt, which takes the stack back.
-; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
-; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
-; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
-; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
-; program that no longer exists. Sited immediately above `end_line_end` so the stop
-; is a fall-through.
-; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
-                                            ; (ex_new and the end_line_end it falls
-                                            ; into live in basic/files.asm in the
-                                            ; shipping build)
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    15
+                include "basic/mcl.asm"
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    46
+                include "basic/mcl.asm"
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $42B2 - $, $00
 ; MS-BASIC's tokeniser, for a disk ROM that loads a program saved as text. In: HL = the text, 0-terminated. Out: KBUF, HL = the
 ; byte before it, DE = the line's last zero, BC = the line's length in a program: link, number, tokens and one zero; A = 0, Z, NC.
@@ -986,14 +904,37 @@ tok_skip_to:                                ; C = the terminator token
                 call    tok_skip
                 jr      tok_skip_to
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    12
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    47
-                include "basic/mcl.asm"
-    ENDIF
+; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
+; Evidence: evidence/hooksweep.out.
+fn_chan:
+                add     a,a                 ; an extension finds twice the function's row, as on the references
+                call    H_SAVD
+                call    get_byte2
+                jp      fch_check           ; 5 / 59 / 52
+
+; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
+; If a CONT resume point is live (recorded by cont_record at the last run stop,
+; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
+; go on at OLDTXT. Otherwise report "Can't CONTINUE".
+; Reached as a direct-mode statement from the REPL.
+; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
+; re-resumes the
+; same point, and after a run that has finished that point is the $0000 end
+; marker, so it resumes past the end, runs nothing and returns silently to Ok.
+ex_cont:
+                ld      hl,(OLDTXT)
+                ld      a,h
+                or      l
+                jr      z,ex_cont_no        ; nothing to continue
+                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
+                ; line, as the VG-8020 does.
+                ld      de,(OLDLIN)
+                ld      (CURLIN),de
+                jp      go_stmt
+ex_cont_no:
+                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
+                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
+
 ; --- tok_skip: advance HL past one token, including its operand bytes ------
 ; Keeps BC and DE.
 tok_skip:

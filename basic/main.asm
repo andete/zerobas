@@ -169,16 +169,28 @@ ms_todbl:
     ENDIF
 ; Measurement label: low-region free = $4000 - __MEAS_LOW_END. Emits no bytes.
 __MEAS_LOW_END:
-; out_scr without its hook
-scr_plain:
-                xor     a
-                ld      (PRTFLG),a
-; out_scr's end: PRINT goes to no file
-out_nofile:
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
+; --- relop_bit: A = token -> CF set & B = relation bit, else CF clear -------
+; '<' -> 1 (less), '=' -> 2 (equal), '>' -> 4 (greater). --- relop_id: A = the token - GT_TOKEN, one of the three.
+relop_bit:
+                sub     GT_TOKEN
+                cp      3
+                ret     nc
+relop_id:
+                ld      b,a
+                inc     b
+                ld      a,8
+rb_down:
+                rrca
+                djnz    rb_down
+                ld      b,a
+                scf
                 ret
+
+; --- cmp16_bits: signed compare HL(lhs) vs DE(rhs) -> A = 1/2/4 -------------
+; 1 = lhs<rhs, 2 = equal, 4 = lhs>rhs. Clobbers A, HL, flags (DE preserved).
+;
+; Lives in basic/float-arith.asm (page-0 low region), so the page-0 float core can reach it
+; while main-ROM page 1 is switched out; callers here resolve to it by label.
 
 ; --- str_gc: FRETOP as high as it can be. Clobbers everything but IY. Runs with interrupts on, in page 0.
 ; BC = the lowest string that has been moved, where it was; DE = the highest one found below that, IX = its descriptor's end.
@@ -271,39 +283,52 @@ sgc_move:
                 pop     hl
                 jp      sgc_next
 
+; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
+; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
+; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
+str_temp_alloc:
+                call    str_room
+str_push:
+                ld      hl,(TEMPPT)
+                ld      bc,-(TEMPBASE-2)
+                add     hl,bc
+                ld      hl,(TEMPPT)
+                jp      c,err_formula
+                push    hl
+                call    sst_put
+                ld      (TEMPPT),hl
+                pop     hl
+                ld      (STRPTR),hl
+                ret
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    2
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    16
+MCL_PART        defl    41
                 include "basic/mcl.asm"
-    ELSE
-CIRCLE_PART     defl    10
+CIRCLE_PART     defl    9
                 include "basic/circle.asm"
-MCL_PART        defl    34
+    ELSE
+MCL_PART        defl    31
                 include "basic/mcl.asm"
+CIRCLE_PART     defl    9
+                include "basic/circle.asm"
     ENDIF
                 ds      $4000 - $, $00
 
 ; This ROM has no cartridge header, and the byte at $4000 must not be $41 ("A"): a cartridge that looks for its own slot
 ; takes the first one with an "A" there. Puzzle Panic does. tools/check_reloc.py checks the byte.
-; get_byte2 -- get_byte_arg, and the value in hand is an integer.
-get_byte2:
-                call    get_byte_arg
-                jp      set_factyp2
-
-clear_1:                                    ; what goes before the layout can change: the files are closed where they are
-                call    H_CLEA
-                call    clear_2
-; what clears the variables closes the files too, and then NLONLY is 0 again, unless a load is going on
-fch_clear:
-                call    fch_close_all
-                ld      hl,NLONLY
-                ld      a,(hl)
-                and     1
-                ret     nz
-                ld      (hl),a
-                ret
+; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
+exc_tape:
+                ld      a,b
+                cp      8
+                jp      z,cas_get           ; the next byte
+                cp      6
+                jp      z,cas_wbyte_c
+                cp      14
+                jp      z,ext_eof2
+                cp      2
+                jp      z,ext_close
+                jp      err_illegal         ; LOC, LOF, FPOS
 
 
 ; Interpreter front-end: defines `init`,
@@ -533,102 +558,20 @@ __MEAS_PAGE1_END:
 
 ; --- pad to the $8000 page ceiling -----------------------------------------
 ; The rest of page 1 is $00.
-; The empty program above BOTTOM, which a cartridge's INIT raises to keep RAM for itself. No H.STKE yet: it comes after the banner.
-; Evidence: probes/basic/basic_probe_cartclaim.py.
-boot_prog:
-                ld      hl,(BOTTOM)
-                ld      (hl),0              ; the 0 before the first line
-                inc     hl
-                ld      (TXTTAB),hl         ; new_prog_quiet keeps the base it finds
-new_prog_quiet:
-                xor     a
-                ld      h,a                 ; A = 0
-                ld      l,a
-                ld      (OLDTXT),hl         ; NEW wipes the program -> no CONT resume
-                ld      (TRACEFLAG),a       ; NEW is the only thing that clears TRON
-                ld      (PTRFLG),a          ; no line addresses in an empty program
-                ld      (ONEFLG),a          ; and no error handler that runs
-                ; The base is TXTTAB as it stands: a program may have moved it
-                ; (`POKE &HF677,&HC0:POKE &HC000,0:NEW` puts the program at $C001).
-                ; The cold start seeds $8001.
-                ld      hl,(TXTTAB)
-                ld      (hl),a              ; $0000 end marker at the base (A = 0)
-                inc     hl
-                ld      (hl),a
-                inc     hl
-                ld      (VARTAB),hl
-                jp      vars_reset          ; rebase the scalar and array regions
-
-; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
-; (docs/spec-basic-lineerr.md.) The ordering rule:
-;
-;   a graphics statement moves the work area to the point its mandatory
-;   arguments resolve to, and refuses a wrong SCREEN mode immediately after
-;   that -- after every fault the mandatory arguments can raise, and before the
-;   first optional argument is looked at.
-;
-; Measured on the VG-8020 and the CF-3300 at all five verbs that have a precheck:
-; in SCREEN 0 `PSET((Q$<5),21)` is ERR 13 and `PSET(20,21),0*(1/0)` is ERR 5, so
-; the gate lies strictly between the coordinate and the colour; the second also
-; leaves GRPACX/GRPACY and GXPOS/GYPOS on (20,21), so the work-area write lies
-; before the gate. The same holds for LINE, for CIRCLE across its two mandatory
-; arguments (a bad radius is ERR 13, a bad colour ERR 5) and for PAINT.
-;
-; parse_coord and coord_first (basic/pubent-coord.inc) move the work area; the gate is called behind them, and for
-; CIRCLE behind the radius. That site gates on every int request, not just the first: gating twice is the same as
-; gating once (the second test can only pass).
-;
-; BC, DE and HL are all preserved --
-; every caller still holds the cursor in HL, and PSET's caller still needs the
-; point in BC/DE for its own range test. Clobbers A only.
-gfx_mode_gate:
-                call    text_mode               ; carry: SCREEN 0/1
-                ret     nc
-                jp      err_illegal            ; SCREEN 0/1 -> Illegal function call
-
-; --- ex_restore: RESTORE [<line>] --------------------------------------------
-; Set the DATA position to the program start, or to a given line. The optional
-; line arrives as the $0E line-number reference (branch_lineno tokenises it).
-ex_restore:
-                jr      z,ers_bare
-                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
-                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
-                call    z,lref_bc           ; BC = the line
-                push    hl                  ; keep the exec cursor
-                call    goto_find
-                jr      restore_done
-ers_bare:
-                push    hl
-                ld      hl,(TXTTAB)          ; HL = the program start
-restore_done:
-                dec     hl                  ; the zero in front of the line: READ searches from there
-                ld      (DATPTR),hl
-                pop     hl
+din_len:
+                ld      bc,din_out
+                push    bc                  ; where the handler returns
+                cp      6
+                jr      z,din_lof
+                jr      nc,din_loc
+                call    H_EOF
+                ret                         ; unclaimed: to din_out
+din_lof:
+                call    H_LOF
                 ret
-
-; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
-; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
-; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
-; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
-; continues the line.
-ex_def:
-                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
-                jp      z,ex_deffn
-                rst     $08                 ; DEF USR -> machine-code vector
-                db      USR_TOKEN
-                call    usr_index           ; A = vector index 0..9 (HL advanced)
-                push    af
-                dec     hl
-                rst     $10
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_addr           ; POKE's address reader: Overflow outside
-                                            ; -32768..65535, raised before the store
-                pop     af                  ; A = index
-                push    hl                  ; guard cursor across the store
-                call    usr_setslot         ; USRTAB[index] = DE
-                pop     hl
-                ret                         ; continue the line
+din_loc:
+                call    H_LOC
+                ret
 
 ; A field takes the next value. [the format][state][cursor][2 words]
 pu_field:
@@ -743,6 +686,7 @@ pu_char:
                 ld      a,(hl)
                 ret
 
+                include "basic/onerror.asm"
 ; INSTR([p,]a$,b$) -> the 1-based place of b$ in a$, from place p (1) on; 0 if it is not there. The first argument's
 ; type tells the forms apart. a$ is held as one word (str_hold) while b$ is evaluated. Entered with HL on the token.
 ev_f_instr:
@@ -810,10 +754,12 @@ efi_have_a:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    3
-                include "basic/mcl.asm"
+SCREEN_PART     defl    2
+                include "basic/screenmsx1.asm"
     ELSE
-MCL_PART        defl    24
+SCREEN_PART     defl    6
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    47
                 include "basic/mcl.asm"
     ENDIF
                 ds      $8000 - $, $00

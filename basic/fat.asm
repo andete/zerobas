@@ -74,80 +74,63 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
-inp_console:
+; Evidence: evidence/uplus_probe.py@75c35e018.
+ev_f_neg:
+                inc     hl
+                call    ev_pw               ; DE = operand (`^` binds tighter
+                                            ; than unary minus: -2^2=-4 and
+                                            ; 2^-3^2=2^-(3^2) fall out)
                 push    hl
-                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
-                pop     hl
-                call    inp_prompt
-                push    hl
-                call    inp_question
-                ex      de,hl               ; DE = the comma in front of the line
-                pop     hl
-                jr      z,inp_blank
-                xor     a
-                jp      rdi_start
-; inp_more -- the typed line is used up (data_item): `?? ` and another one.
-inp_more:
-                ld      a,'?'
-                rst     $18
-                call    inp_question
-                jp      nz,di_item
-                pop     hl                  ; data_item's return
-                pop     hl                  ; the target
-                pop     hl                  ; the text cursor
-; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
-inp_blank:
-                ld      c,COLON
-                jp      tok_skip_to
+                ld      bc,fn_back
+                push    bc                  ; HL comes back there
+                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
+                                            ; the int16 operand $8000, which is its
+                                            ; own negation: 0-(-32768) = +32768 is
+                                            ; out of range
+                push    af                  ; carry P/V across the FACTYP read --
+                                            ; `cp 2` overwrites it with parity
+                ex      de,hl
+                rst     $28
+                jp      z,err_type
+                jp      p,evfn_flt
+                pop     af
+                ret     po                  ; int, no overflow -> DE is the answer
+                jp      sng_32768           ; int $8000: the true value is +32768,
+                                            ; which fits no int16: a single
+                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
 
-; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
-; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
-; no limit, whatever the width. Clobbers A, B, C.
-; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
-print_comma_zone:
-                call    sink_col            ; A = the sink's column, B = its limit
-                jr      nc,pcz_mod          ; a file
-                cp      b
-                jp      nc,print_crlf
-pcz_mod:
-                sub     14
-                jr      nc,pcz_mod
-                neg                         ; spaces to the next zone (1..14)
-                ld      b,a
-pcz_pad:
-                ld      a,' '
-                rst     $18                 ; screen, printer or file; preserves BC
-                djnz    pcz_pad
-                ret
-
-; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
-; pointer); A preserved.
-is_lref:
-                cp      LINENO_TOKEN
-                ret     z
-                cp      LINEADDR_TOKEN
-                ret
-
-; --- req_operand: a value is required at the cursor -------------------------
-; PLAY's strings, PRINT USING's format and values, and SCREEN's arguments ask with it.
-;   in:  HL = cursor.
-;   out: A = the token, HL on it, so every caller's following `cp ','` reads the
-;        same byte and re-sets its own flags. Does not return when the slot is
-;        empty: err_missop owns that exit (ERR 24).
-; Evidence: tools/ngram_sweep.py.
-req_operand:
-                dec     hl
-                rst     $10
-                ret     nz
-                jp      err_missop
+; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
+fn_fpos:
+                add     a,a
+                call    H_SAVD
+                call    get_byte2
+                ld      a,d
+                or      e
+                call    nz,fch_check        ; 5 / 52
+                ld      a,e
+                call    ms_blk              ; HL = the block, Z = closed
+                jr      z,fps_hook
+                ld      c,2                 ; ext_fn asks 18 - C
+                call    ext_fn
+fps_hook:
+                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
+                call    set_factyp2
+                call    H_FPOS
+                ld      a,51                ; Internal error
+                jp      raise_error
 
 ; DRAW and PLAY's parts here
-    IF DEFINED MSX2_BASIC
-CIRCLE_PART     defl    2
-                include "basic/circle.asm"
-CIRCLE_PART     defl    11
-                include "basic/circle.asm"
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+MCL_PART        defl    42
+                include "basic/mcl.asm"
+MCL_PART        defl    29
+                include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies

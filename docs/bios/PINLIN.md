@@ -29,12 +29,12 @@ A line can be longer than a row; these keys work on the whole of it.
 | Key | What it does |
 |---|---|
 | BS, DEL | take out the character to the left, or under the cursor. The rest of the line moves up, also from the next row. BS on the first column of the line's first row deletes there and stays |
-| INS | turns insert mode on: what is typed pushes the rest of the line to the right, and a row is added below when it no longer fits. Enter and every control key but ESC, BS and DEL end it |
+| INS | turns insert mode on: what is typed pushes the rest of the line to the right, and a row is added below when it no longer fits. Enter and every control key but ESC, BS, DEL and TAB end it; a graphic character (1 and a letter) does not |
 | TAB | in insert mode, puts spaces up to the next stop |
 | CTRL+U | clears the line, from the column where it starts |
 | CTRL+E | clears from the cursor to the end of the line |
-| CTRL+N | goes behind the last character of the line |
-| CTRL+F, CTRL+B | go to the next or the previous word, over the whole screen |
+| CTRL+N | goes behind the last character on the line's last row; to column 1 of that row when it is blank |
+| CTRL+F, CTRL+B | go to the next or the previous word, over the whole screen. CTRL+F skips a word that starts in the very next cell |
 | CTRL+STOP, CTRL+C | stop: `BUF` starts with a 0, the text stays on the screen and the cursor goes to the row below it |
 
 Enter on the last row scrolls the screen.
@@ -60,12 +60,10 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 - A on return after Enter: the cases do not capture it. The VG-8020 returns A = $0D (`make biosregs-acceptance`). biosregs pins it, not this page.
 
 - CTRL+STOP pressed at the very start of the call (round 3 presses it 10 frames into the wait); STOP
-  pressed between typed keys (round 3 sets INTFLG 4 by hand); a line of three rows or more; CTRL+STOP in
+  pressed between typed keys (round 3 sets INTFLG 4 by hand); CTRL+STOP in
   INLIN / QINLIN on a line that continues from the row above.
-- Other AUTFLG values than $FF; widths other than 40, SCREEN 1, the key line on.
-- INSFLG and CSTYLE while insert mode is on (each case records them after Enter, 0); insert
-  mode in INLIN and QINLIN; HOME, CLS, CTRL+U / E / F / N / J and CTRL+R in insert mode (round 5: RIGHT,
-  CTRL+B, SELECT, CTRL+G).
+- Other AUTFLG values than $FF.
+- CSTYLE while insert mode is on (each case records it after Enter, 0); insert mode in INLIN and QINLIN.
 - Characters of $80 and above on the line; a key arriving while the call already waits.
 - INLIN / QINLIN on row 24; QINLIN with AUTFLG set; leading blanks at INLIN's / QINLIN's
   entry column; QINLIN's prompt at columns 39 / 40.
@@ -159,7 +157,7 @@ all of them. The results are the reference's first, then zerobas's.
 |---|---|---|---|
 | **R-L-CTLU** CTRL+U moves the cursor to where the line is read from and clears the rest of the LOGICAL line: PINLIN's column 1 ('ABC DEF', then 'X': 'X'); INLIN's start column on the row input started on ('XYZ' + 'QRS': 'XYZW', the line 'W'); column 1 on another line ('HELLO', reached with UP UP: 'W'); the FIRST row of a two-row line, from its second row (row 7 'X', row 8 blank). | 4 | ✓ | ✓ |
 | **R-L-CTLE** CTRL+E clears from the cursor to the end of the logical line, the linked row too, and the cursor stays ('X' at row 7 column 3: 'ABX', row 8 blank). | 1 | ✓ | ✓ |
-| **R-L-CTLN** CTRL+N goes to the cell after the line's last non-space ('ABC': 'ABCX'); a character in the last column sends it to column 1 of the NEXT row, outside the line (a full row 5: the 'X' on row 6); an empty line: column 1. | 3 | ✓ | ✓ |
+| **R-L-CTLN** CTRL+N goes to the cell after the last non-space on the line's last row ('ABC': 'ABCX'); a character in the last column sends it to column 1 of the NEXT row, outside the line (a full row 5: the 'X' on row 6); an empty line: column 1. | 3 | ✓ | ✓ |
 | **R-L-CTLF** CTRL+F goes to the next word's start -- words are runs of letters and digits ('AB CD.EF': 'C', then 'E') -- over the whole screen (no word left on row 5: row 7's 'CD'). | 3 | ✓ | ✓ |
 | **R-L-CTLB** CTRL+B goes to the previous word's start (from 'F': 'E'; from 'C', a word's start: 'A'); with no word before the cursor, to row 1 column 1. | 3 | ✓ | ✓ |
 | **R-L-CTLINS** They end insert mode: INS, CTRL+F, 'X' over 'AB CD' overwrites ('AB XD'). | 1 | ✓ | ✓ |

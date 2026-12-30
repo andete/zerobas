@@ -74,7 +74,7 @@ mode ends.
 | CTRL+E | 5 | erase from the cursor to the end of the logical line |
 | CTRL+U | 21 | erase the whole logical line; the cursor goes to its start |
 | CTRL+B / CTRL+F | 2 / 6 | to the start of the previous / next word |
-| CTRL+N | 14 | to just after the last character of the logical line |
+| CTRL+N | 14 | to just after the last character on the logical line's last row |
 | CTRL+C | 3 | abandon the line: nothing is stored or run |
 | SELECT, ESC | 24, 27 | nothing |
 | RETURN | 13 | read the logical line (above) |
@@ -87,12 +87,19 @@ The details that make these keys work as a unit:
 - **Insert mode** pushes the rest of the logical line to the right as you type.
   When the line's last row is full the overflow spills into a new row: a blank
   continuation row is used if there is one; otherwise the rows below move down
-  to make room, and on the bottom row the screen scrolls up. The cursor then
-  shows only its bottom three pixel rows instead of a full block. RETURN, the
-  cursor keys, HOME, CLS and the CTRL keys end insert mode; BS does not, and
-  TAB keeps it on.
+  to make room, and on the bottom row the screen scrolls up. The new row is
+  there as soon as you type in the last cell of the line, before anything has to
+  go into it. In insert mode the cursor shows only its bottom three pixel rows
+  instead of a full block. RETURN, the cursor keys, HOME, CLS and the CTRL keys
+  end insert mode; BS, DEL, ESC, TAB and the graphic characters keep it on.
+- **CTRL+N** looks only at the last row of the logical line. When that row is
+  blank, the cursor goes to its first column, even if there is text on the rows
+  above it.
 - **A word** for CTRL+B and CTRL+F is a run of letters and digits. These two
-  keys move over the whole screen, not only the current line.
+  keys move over the whole screen, not only the current line. CTRL+F steps one
+  cell before it looks, so from the blank just before a word it goes past that
+  word. Without a next word it goes to the last cell of the text screen; without
+  a previous one CTRL+B goes to the top left.
 - **CTRL+U inside `INPUT`** erases only back to where the answer began; the
   `? ` stays.
 - **The function keys type their text** as if it had been typed: F1 types
@@ -152,7 +159,7 @@ can differ between machines. The VG-8020 and zerobas print the same ([screens](.
 
 None known.
 
-Not measured: CTRL with the keypad, cursor and special keys, CTRL+F from one row of a wrapped line to the next, and how many rows the longest line can take.
+Not measured: CTRL with the keypad, cursor and special keys, and how many rows the longest line can take.
 
 ## In zerobas
 
@@ -171,7 +178,8 @@ The line comes back in `BUF` (`$F55E`), with the carry flag set when CTRL+C or C
 The editor is C-BIOS's [inlin.asm](../../cbios/src/inlin.asm). The prompt is in [basic/repl.asm](../../basic/repl.asm), `INPUT` and `LINE INPUT` are in
 [basic/input.asm](../../basic/input.asm).
 
-The tests are `make screditor-acceptance ctrlkeys-acceptance linemax-acceptance keyshift-acceptance curgeo-acceptance`.
+Random keys typed on the six original machines and on zerobas are compared with
+[random_keys.py](../../probes/programs/random_keys.py) (`make random-acceptance`). The other tests are `make screditor-acceptance ctrlkeys-acceptance linemax-acceptance keyshift-acceptance curgeo-acceptance`.
 
 ## Related pages
 

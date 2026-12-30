@@ -90,10 +90,8 @@ inlin_bs:
                 ld      e,a
                 call    inlin_linttb
                 jr      nz,inlin_del    ; a line starts here: stay
-                ld      a,(LINLEN)
-                ld      h,a
                 ld      l,e
-                ld      (CSRY),hl       ; the row above, its last column
+                call    inlin_lastcol   ; the row above, its last column
 ; DEL: delete the character under the cursor and pull the rest of the
 ; logical line one cell left; its last cell becomes a space.
 inlin_del:
@@ -115,6 +113,11 @@ inlin_del_cell:
                 pop     hl
                 jr      inlin_del_cell
         IF MODEL_MSX = MODEL_MSXTR
+inlin_del_done:
+                pop     hl              ; the line's last cell
+                ld      a,' '
+                call    wrtvrm
+                jr      inlin_setcur
 ; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: evidence/dblentry_probe.py.
                 ds      $268C - $
                 call    dac_dbl
@@ -124,11 +127,12 @@ inlin_char:
                 jr      inlin_loop
                 ds      $269A - $       ; a disk ROM calls the double-precision add here
                 jp      ms_dadd
-        ENDIF
+        ELSE
 inlin_del_done:
                 pop     hl              ; the line's last cell
                 ld      a,' '
                 call    wrtvrm
+        ENDIF
         IF DEFINED KANJI_SCREEN
                 pop     hl
                 ld      (CSRY),hl
@@ -160,6 +164,10 @@ inlin_loop:
                 jr      z,inlin_esc
                 cp      ' '
                 jr      nc,inlin_char
+        IF NOT DEFINED KANJI_SCREEN
+                cp      1
+                jr      z,inlin_put     ; a graphic character's header: insert mode stays
+        ENDIF
                 ld      (hl),0          ; another control code ends insert mode
                 inc     l
                 inc     l
@@ -237,12 +245,12 @@ inlin_ins:
                 inc     l
                 inc     l
                 ld      (hl),a          ; CSTYLE
-                jr      inlin_esc
+                jp      inlin_esc
 
 ; TAB: spaces up to the next tab stop.
 inlin_tab:
                 call    text_mode
-                jr      nc,inlin_loop
+                jr      nc,inlin_tab_end
 inlin_tab_lp:
                 call    chput_remove_cursor ; CHPUT put it back
                 ld      a,' '
@@ -251,6 +259,7 @@ inlin_tab_lp:
                 dec     a
                 and     7
                 jr      nz,inlin_tab_lp
+inlin_tab_end:
                 jp      inlin_loop
 
 ; CTRL+U: to where the line is read from, then clear it as CTRL+E.
@@ -291,20 +300,22 @@ inlin_clreol_lp:
         ENDIF
 
 ; CTRL+F: to the start of the next word, over the whole screen. Words are
-; runs of letters and digits.
+; runs of letters and digits. It steps before it looks: from the cell in
+; front of a word it goes past that word.
 inlin_wordr:
                 call    text_bottom
                 ld      e,a             ; the screen's last row
 inlin_wordr_in:
+                call    inlin_next
+                jr      z,inlin_wordr_end
+                call    inlin_wordc
+                jr      nc,inlin_wordr_in
+inlin_wordr_out:
+                call    inlin_next
+                jr      z,inlin_wordr_end
                 call    inlin_wordc
                 jr      c,inlin_wordr_out
-                call    inlin_next
-                jr      nz,inlin_wordr_in
-inlin_wordr_out:
-                call    inlin_wordc
-                jp      nc,inlin_cursor
-                call    inlin_next
-                jr      nz,inlin_wordr_out
+inlin_wordr_end:
                 jp      inlin_cursor
 
 ; D = a line's first row -> CSRY, CSRX := where the line is read from:
@@ -321,18 +332,6 @@ inlin_startpos_col:
                 ld      (CSRY),hl
                 ret
 
-; A = a row (1-24) -> D = the first row of the logical line through it.
-; Changes: AF, C, HL
-inlin_firstrow:
-                ld      d,a
-                dec     a
-                ret     z
-                ld      c,a
-                call    inlin_linttb
-                ld      a,c
-                jr      z,inlin_firstrow ; the row above continues on this one
-                ret
-
         IF VDP = TMS99X8
 ; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: evidence/dblentry_probe.py.
                 ds      $268C - $
@@ -347,6 +346,18 @@ cas_readbit_0:
                 jp      ms_dadd
         ENDIF
 
+; A = a row (1-24) -> D = the first row of the logical line through it.
+; Changes: AF, C, HL
+inlin_firstrow:
+                ld      d,a
+                dec     a
+                ret     z
+                ld      c,a
+                call    inlin_linttb
+                ld      a,c
+                jr      z,inlin_firstrow ; the row above continues on this one
+                ret
+
 ; The cursor one cell back, over the whole screen.
 ; Output : Z if it was at row 1, column 1 (and stays there)
 ; Changes: AF, HL
@@ -358,6 +369,7 @@ inlin_prev:
                 dec     a
                 ret     z
                 ld      l,a
+inlin_lastcol:                          ; the cursor to the last column of row L
                 ld      a,(LINLEN)
                 ld      h,a             ; NZ from the DEC A
 inlin_prev_set:
@@ -382,23 +394,8 @@ inlin_next_col:
                 ld      (CSRY),hl
                 ret
 
-; C if the character at the cursor is not a letter or a digit.
-; Changes: AF, HL
-inlin_wordc:
-                call    rd_curs
-                cp      '0'
-                ret     c
-                cp      '9'+1
-                ccf
-                ret     nc              ; a digit
-                and     $DF             ; lower case to upper case
-                cp      'A'
-                ret     c
-                cp      'Z'+1
-                ccf
-                ret
-
-; CTRL+B: to the start of the previous word, over the whole screen.
+; CTRL+B: to the start of the previous word, over the whole screen. It
+; stops at row 1, column 1, also when the word starts on column 2.
 inlin_wordl:
                 call    text_bottom
                 ld      e,a
@@ -410,22 +407,27 @@ inlin_wordl_out:
 inlin_wordl_in:
                 call    inlin_prev
                 jr      z,inlin_cursor
+                ld      a,h
+                dec     a
+                dec     l
+                or      l
+                jr      z,inlin_cursor
                 call    inlin_wordc
                 jr      nc,inlin_wordl_in
                 call    inlin_next      ; back onto the word's first letter
 inlin_cursor:
                 jp      inlin_esc
 
+; A = the character at the cursor, HL = its address in VRAM.
+rd_curs:
+                call    curs2hl
+                jp      rdvrm
+
         IF VDP = TMS99X8
 ; $26FA DECNRM, the math pack's: the number in DAC without zeros in front, rounded. Evidence: evidence/cartentry_probe.py.
                 ds      $26FA - $
                 jp      dad_norm
         ENDIF
-
-; A = the character at the cursor, HL = its address in VRAM.
-rd_curs:
-                call    curs2hl
-                jp      rdvrm
 
 ; CTRL+STOP or CTRL+C: an empty line in BUF, C set; the screen stays as
 ; it is and the cursor goes to the row after the line, as with Enter.
@@ -486,11 +488,11 @@ inlin_end:
                 include "inlin_take.asm"
         ENDIF
 
-; CTRL+N: to the cell after the logical line's last character.
+; CTRL+N: to the cell after the last character on the logical line's last row,
+; or to its column 1.
 inlin_eol:
-                call    inlin_lastrow_cur   ; E := the line's last row (also in A)
-                call    inlin_firstrow  ; D := its first row
-                ld      l,d
+                call    inlin_lastrow_cur   ; E := the line's last row
+                ld      l,e
                 ld      h,1
                 ld      (CSRY),hl
                 ld      b,h
@@ -524,20 +526,21 @@ inlin_type:
                 ld      hl,INSFLG
                 inc     (hl)
                 dec     (hl)
-                jr      z,inlin_out
+                jp      z,inlin_out
 
 ; Insert A at the cursor: the rest of the logical line moves one cell
-; right. When the line's last cell is not free, the line first gets a new
-; row: inserted below it, or on row 24 the screen scrolls up.
+; right. When the line's last cell is not free, or the cursor is on it, the
+; line first gets a new row: inserted below it, or on row 24 the screen
+; scrolls up. Evidence: probes/programs/random_keys.py.
 inlin_insert:
                 push    af
                 ld      hl,(CSRY)
                 push    hl              ; the cursor
                 call    inlin_lastrow_cur ; E := the line's last row
-                ld      a,(LINLEN)
-                ld      h,a
+                call    inlin_next
+                jr      z,inlin_insert_row
                 ld      l,e
-                ld      (CSRY),hl
+                call    inlin_lastcol
                 call    rd_curs         ; the line's last cell
                 cp      ' '
                 jr      z,inlin_insert_shift
@@ -548,9 +551,9 @@ inlin_insert:
                 ds      $289F - $
                 call    dac_dbl
                 jp      fp_div
+        ENDIF
+        ENDIF
 inlin_insert_row:
-        ENDIF
-        ENDIF
                 call    text_bottom
                 dec     a
                 cp      e

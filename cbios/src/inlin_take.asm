@@ -1,4 +1,4 @@
-; C-BIOS line editor: a character of the screen on its way into BUF
+; C-BIOS line editor: what a character of the screen is, and its way into BUF
 ;
 ; Copyright (c) 2026 Joost Yervante Damad.  All rights reserved.
 ;
@@ -23,7 +23,25 @@
 ; THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;
 
-; Part of inlin.asm's Enter; with BASIC in the ROM it stands among BASIC's code, where there is room.
+; Parts of inlin.asm; with BASIC in the ROM it stands among BASIC's code, where there is room.
+
+; C if the character at the cursor is not a letter or a digit.
+; Changes: AF, HL
+inlin_wordc:
+                call    rd_curs
+                cp      '0'
+                ret     c
+                cp      '9'+1
+                ccf
+                ret     nc              ; a digit
+                and     $DF             ; lower case to upper case
+                cp      'A'
+                ret     c
+                cp      'Z'+1
+                ccf
+                ret
+
+; Enter's part: the character goes into BUF.
 ; A graphic character, 1 to 31, takes two places: 1 and its code + 64. Character 0 takes none; in the kanji screen it is the
 ; cell where a kanji did not fit.
 ; Input    : A - the character; BC - where it goes; D - how many places are left

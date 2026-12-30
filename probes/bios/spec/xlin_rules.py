@@ -483,7 +483,7 @@ RULES += [
          "of a two-row line, from its second row (row 7 'X', row 8 blank).", X6C(1, 2, 3, 4), line4),
     Rule("R-L-CTLE", S6, "CTRL+E clears from the cursor to the end of the logical line, the linked row too, and the "
          "cursor stays ('X' at row 7 column 3: 'ABX', row 8 blank).", X6C(5), line4),
-    Rule("R-L-CTLN", S6, "CTRL+N goes to the cell after the line's last non-space ('ABC': 'ABCX'); a character in the "
+    Rule("R-L-CTLN", S6, "CTRL+N goes to the cell after the last non-space on the line's last row ('ABC': 'ABCX'); a character in the "
          "last column sends it to column 1 of the NEXT row, outside the line (a full row 5: the 'X' on row 6); an "
          "empty line: column 1.", X6C(6, 7, 8), line4),
     Rule("R-L-CTLF", S6, "CTRL+F goes to the next word's start -- words are runs of letters and digits ('AB CD.EF': "
