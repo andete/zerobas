@@ -201,7 +201,7 @@ dos2-check-basic: $(DOS2_ROM)
 	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM)
 # and on zerobas's own BASIC: the sessions that do not show free memory, FORMAT's menu or the drive's own errors
 dos2-check-basic-zb: $(DOS2_ROM)
-	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU --ext zerobas-disk files dirs calls program seqfile random killname copy errors full rootfull devices autoexec autoexec2 fields pathlen killname2 copy2 bufuse columns graphic twodisks twodisks2 twodisks3 linenums contabs devnames convert nodrive
+	python3 probes/dos2/dos2basic.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU --ext zerobas-disk files dirs calls program seqfile random killname copy errors full rootfull devices autoexec autoexec2 fields pathlen killname2 copy2 bufuse columns graphic twodisks twodisks2 twodisks3 linenums contabs devnames convert nodrive shortbin
 # disk.rom as the second disk ROM: our kernel on it, and beside kernel 2.20 against the HB-F700P's own disk ROM
 dos2-check-zb: $(DOS2_ROM) machines
 	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK

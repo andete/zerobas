@@ -62,6 +62,9 @@ A file name is read as 8 and 3 places ([turbo R](../../evidence/dos2names_probe.
 
 COPY reads as much as fits in free memory before it makes the new file. So with two diskettes in one drive there are few prompts.
 
+BLOAD of a file that ends inside its 7-byte header gives `Input past end`, and so does one with a header and nothing behind it. When some of the bytes are missing, those that are
+there are loaded and there is no error. Into video memory (`,S`) a header with nothing behind it is no error either.
+
 SAVE turns the line addresses that RUN has put behind GOTO back into line numbers, in the program in memory. BSAVE of the program's own memory does not.
 
 ## Errors

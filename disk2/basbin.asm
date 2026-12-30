@@ -304,10 +304,12 @@ bl_1:   push hl                 ; [the text]
         pop ix
         ld a,(ix+0)
         cp 0FEh
-        jr z,bl_2
-        call bclose
-        jp moderr
-bl_2:
+        ld a,X_MODE
+        jp nz,raise
+        ld a,l
+        cp 7                    ; the header must be whole
+        ld a,E_EOF
+        jp c,raise1
         ld l,(ix+8)
         ld h,(ix+9)
         push hl
@@ -336,9 +338,7 @@ bl_2:
         call handle
         ld c,48h
         call dosq
-        jr z,bl_end
-        cp E_EOF
-        jp nz,raise1
+        jp nz,raise1            ; also when there is not one byte behind the header
 bl_end: call finprt
         call bclose
         ld hl,10

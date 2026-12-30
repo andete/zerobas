@@ -82,8 +82,10 @@ xdrive: ld hl,(x_ptr)
         ld (x_ptr),hl
         ret
 xv_go:  ld (x_sec),de
-        push ix                 ; what the buffers have of them
-        call eachbuf
+        push ix
+        call xv_buf
+        jr xv_0
+xv_buf: call eachbuf            ; what the buffers have of them. Changes AF, B, HL, IX.
 xv_1:   ld a,(ix+B_DRV)
         cp (iy+D_NUM)
         jr nz,xv_3
@@ -111,6 +113,8 @@ xv_2:   ld (ix+B_DRV),0         ; a write: it is old
         ld (ix+B_DIRTY),0
 xv_3:   call bufnext
         djnz xv_1
+        ret
+xv_0:
         ld a,(iy+D_SLOT)
         or a
         jr nz,xv_5

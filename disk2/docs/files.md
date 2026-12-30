@@ -118,6 +118,24 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
 - CREATE with bit 3 of the attributes set gives CFh, whatever the string is.
 - One difference: after a search for `DIR\|` ours gives `DIR` as the whole path, and 2.20 `DIR\????????.???`.
 
+### How long a path may be
+
+- The directories and the name together are at most 63 characters, without the drive and the first `\`. A longer one gives D8h in every call that looks a path up, so it always fits in a
+  program's buffer of 64 bytes. What counts is the path from the root: a short name in a deep directory can be too long.
+- The name counts as it is typed or filled in: in a directory of 53 characters `*` can be searched for, and `*.*` cannot.
+- RENAME does not look at the length of the new path. A directory or file that ends up too deep can be reached again after its directory gets a shorter name.
+- One difference: 2.20 refuses CHDIR to a directory of 63 characters when a `\` follows the name. Ours accepts it.
+
+### The whole path string
+
+The kernel keeps the last path as text, and does not look at the disk again for it.
+
+- `.` changes nothing in it and `..` takes the last directory away, so `D\DD\..\F1` reads back as `D\F1`.
+- After a directory was renamed or moved the text still has the old name.
+- A "find next" does not change it, and neither does a call with a handle or with a file info block as the file. After a CHDIR it is the new directory.
+- A search *inside* a file info block adds its pattern to the text, whatever the text was: after a search for `D` and one for `F*` in that block it is `D\F???????`, and one more
+  for `G*` in the same block makes it `D\F???????\G???????`.
+
 ### Characters of two bytes
 
 | Kernel | 80h-9Fh and E0h-FCh on a Japanese machine |
@@ -140,7 +158,7 @@ Evidence: [dos2k_kanji.out](../../evidence/dos2k_kanji.out); `make dos2-check-ka
 | [disk.asm](../disk.asm) | drives, the sector buffers, the driver, disk errors |
 | [fat.asm](../fat.asm) | cluster chains |
 | [dir.asm](../dir.asm) | directory entries: search, create, delete, rename, move |
-| [path.asm](../path.asm), [names.asm](../names.asm) | paths and patterns; the calls on names |
+| [path.asm](../path.asm), [names.asm](../names.asm) | paths and patterns; the calls on names, the path as text |
 | [direct.asm](../direct.asm) | whole sectors straight between the disk and the caller's memory |
 | [files.asm](../files.asm), [handles.asm](../handles.asm) | reading, writing, sectors; the calls on handles |
 | [dates.asm](../dates.asm) | the calls for date and time |

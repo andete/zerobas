@@ -6,17 +6,16 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (64)
+## Open (63)
 
 ### TIER 1 (1)
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
 
-### TIER 2 (3)
+### TIER 2 (2)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
-- [ ] **D-DOS2EDGES — MSX-DOS 2 ROM: twelve places in the code that look wrong and are not measured yet** -> [D-DOS2EDGES](todo/open/D-DOS2EDGES.md) <!-- item:open/D-DOS2EDGES -->
 
 ### TIER 3 (1)
 
@@ -99,8 +98,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (530)
+## Done (531)
 
+- [x] **D-DOS2EDGES — MSX-DOS 2 ROM: twelve places in the code that look wrong and are not measured yet** -> [D-DOS2EDGES](todo/done/D-DOS2EDGES.md) <!-- item:done/D-DOS2EDGES -->
 - [x] **D-BDOSEDGES — MSX-DOS 1 disk ROM: eight faults found by reading the code** -> [D-BDOSEDGES](todo/done/D-BDOSEDGES.md) <!-- item:done/D-BDOSEDGES -->
 - [x] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/done/D-MSX1ON2.md) <!-- item:done/D-MSX1ON2 -->
 - [x] **D-TRSPEC — Specification pages for the BIOS calls of the turbo R: the last small questions** -> [D-TRSPEC](todo/done/D-TRSPEC.md) <!-- item:done/D-TRSPEC -->

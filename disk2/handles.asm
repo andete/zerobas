@@ -52,14 +52,20 @@ opendev:
         call newhnd
         ret c
         ex de,hl
-        ld ix,records           ; there is a record for every handle
+        ld ix,records
         push de
         ld de,RECSIZE
 od_lp:  ld a,(ix+R_REFS)
         or a
         jr z,od_got
+        ld a,(ix+R_NUM)
         add ix,de
-        jr od_lp
+        cp HANDLES              ; the last record: they are all in use, by the processes that wait too
+        jr nz,od_lp
+        pop hl
+        ld a,E_NORAM
+        scf
+        ret
 od_got: pop hl
         push ix
         pop de

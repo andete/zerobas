@@ -3838,3 +3838,93 @@ START
   Ok
 END
       disk: X           attributes 20 size 1, 1 clusters, sum 2F6016F7 b'\x1a'
+== shortbin
+START
+  <07><cls><cls>MSX BASIC version 2.1
+  Copyright 1986 by Microsoft
+  Disk BASIC version 2.01
+  Ok
+  OPEN"S1"AS#1LEN=1:FIELD1,1ASA$:LSETA$=CHR$(254):PUT1:CLOSE
+  Ok
+  OPEN"S3"AS#1LEN=1:FIELD1,1ASA$:LSETA$=CHR$(254):PUT1:LSETA$=CHR$(0):PUT1:LSETA$=CHR$(192):PUT1:CLOSE
+  Ok
+  OPEN"S6"AS#1LEN=1:FIELD1,1ASA$:FORI=1TO6:LSETA$=MID$(CHR$(254)+CHR$(0)+CHR$(192)+CHR$(9)+CHR$(192)+CHR$(0),I):PUT1:NEXT:CLOSE
+  Ok
+  OPEN"S7"AS#1LEN=1:FIELD1,1ASA$:FORI=1TO7:LSETA$=MID$(CHR$(254)+CHR$(0)+CHR$(192)+CHR$(9)+CHR$(192)+CHR$(0)+CHR$(192),I):PUT1:NEXT:CLOSE
+  Ok
+  OPEN"S9"AS#1LEN=1:FIELD1,1ASA$:FORI=1TO9:LSETA$=MID$(CHR$(254)+CHR$(0)+CHR$(192)+CHR$(9)+CHR$(192)+CHR$(0)+CHR$(192)+"AB",I):PUT1:NEXT:CLOSE
+  Ok
+  OPEN"S0"FOR OUTPUT AS#1:CLOSE
+  Ok
+  FORI=0TO9:POKE&HC000+I,I:NEXT
+  Ok
+  BLOAD"S1
+  Input past end<07>
+  Ok
+  BLOAD"S3
+  Input past end<07>
+  Ok
+  BLOAD"S6
+  Input past end<07>
+  Ok
+  BLOAD"S7
+  Input past end<07>
+  Ok
+  FORI=0TO9:PRINTPEEK(&HC000+I);:NEXT
+   0  1  2  3  4  5  6  7  8  9
+  Ok
+  BLOAD"S9
+  Ok
+  FORI=0TO9:PRINTPEEK(&HC000+I);:NEXT
+   65  66  2  3  4  5  6  7  8  9
+  Ok
+  BLOAD"S1",R
+  Input past end<07>
+  Ok
+  BLOAD"S1",S
+  Input past end<07>
+  Ok
+  BLOAD"S0
+  Bad file mode<07>
+  Ok
+  FILES
+  A:\
+  S1           S3
+  S6           S7
+  S9           S0
+  Ok
+  KILL"S1
+  Ok
+  CLEAR999:OPEN"V256"AS#1LEN=1:FIELD1,1ASA$:H$=CHR$(254)+CHR$(0)+CHR$(32)+CHR$(0)+CHR$(48)+CHR$(0)+CHR$(32)
+  Ok
+  FORI=1TO263:LSETA$=MID$(H$+STRING$(8,65),I+(I>8)*(I-8)):PUT1:NEXT:CLOSE
+  Ok
+  FORI=0TO1023:VPOKE8192+I,1:NEXT
+  Ok
+  BLOAD"V256",S
+  Ok
+  PRINTVPEEK(8192);VPEEK(8447)
+   65  65
+  Ok
+  BLOAD"V256",S,256
+  Ok
+  PRINTVPEEK(8448);VPEEK(8703)
+   65  65
+  Ok
+  VPOKE0,1:VPOKE16384,1:BLOAD"S7",S
+  Ok
+  BLOAD"S9",S
+  Ok
+  FILES
+  A:\
+  V256         S3
+  S6           S7
+  S9           S0
+  Ok
+END
+      disk: V256        attributes 20 size 263, 1 clusters, sum B1670C3B
+      disk: S3          attributes 20 size 3, 1 clusters, sum DB7F4578 b'\xfe\x00\xc0'
+      disk: S6          attributes 20 size 6, 1 clusters, sum 2C3CDB0D b'\xfe\x00\xc0\t\xc0\x00'
+      disk: S7          attributes 20 size 7, 1 clusters, sum 37FB6D5B b'\xfe\x00\xc0\t\xc0\x00\xc0'
+      disk: S9          attributes 20 size 9, 1 clusters, sum 5A25E286 b'\xfe\x00\xc0\t\xc0\x00\xc0AB'
+      disk: S0          attributes 20 size 1, 1 clusters, sum 2F6016F7 b'\x1a'

@@ -62,7 +62,7 @@ def S(s):
 
 def rows():
     """(label, function, registers and options). Options: b= a saved handle, save= where to keep the new one, keep= leave the buffer,
-    show= the buffers to print, eject= take the disk out before this row"""
+    show= the buffers to print, quiet= leave the row out, eject= take the disk out before this row"""
     R = []
 
     def r(label, fn, **k):
@@ -461,6 +461,93 @@ def sets():
     for i in range(17):
         r(f"FORK {i + 1}", 0x60)
     r("JOIN 0", 0x61, B=0); r("FORK", 0x60)
+    a, b = ("str", b"A" * 256), ("str", b"B" * 256)
+    r = new("grown")                        # a directory that grows into the clusters of a deleted file, and one that is exactly full
+    r("CREATE X", 0x44, DE=S("X"), save=1); r("WRITE", 0x49, b=1, DE=a, HL=256); r("WRITE", 0x49, b=1, DE=a, HL=256); r("WRITE", 0x49, b=1, DE=a, HL=256); r("CLOSE", 0x45, b=1); r("DELETE X", 0x4D, DE=S("X"))
+    r("CREATE D", 0x44, DE=S("D"), B=0x10)
+    for i in range(30):
+        r(f"CREATE D\\F{i:02}", 0x44, DE=S(f"D\\F{i:02}"), save=1); r("CLOSE", 0x45, b=1)
+    r("FFIRST F29", 0x40, DE=S("D\\F29"), IX=F1); r("FNEXT", 0x41, IX=F1); r("FFIRST in D", 0x40, DE=S("D\\*.*"), IX=F1)
+    for i in range(32):
+        r("FNEXT", 0x41, IX=F1, show=F1)
+    r("CREATE one more", 0x44, DE=S("D\\G"), save=1); r("CLOSE", 0x45, b=1); r("FFIRST F29", 0x40, DE=S("D\\F29"), IX=F1); r("FNEXT", 0x41, IX=F1); r("FFIRST not F*", 0x40, DE=S("D\\?????"), IX=F1, show=F1); r("FNEXT", 0x41, IX=F1)
+    r = new("deep")                         # a current directory and a path as long as they may be, and longer
+    for i in range(9):
+        r(f"CREATE directory, level {i + 1}", 0x44, DE=S("ABCDEFGH"), B=0x10); r("CHDIR", 0x5A, DE=S("ABCDEFGH")); r("GETCD", 0x59, DE=BUF, show=BUF)
+    r("CREATE a short one", 0x44, DE=S("I"), B=0x10); r("CHDIR", 0x5A, DE=S("I")); r("GETCD", 0x59, DE=BUF, show=BUF); r("CREATE a file", 0x44, DE=S("FILE.TXT"), save=1); r("CLOSE", 0x45, b=1)
+    r("CHDIR to the root", 0x5A, DE=S("\\"))
+    deep = "\\ABCDEFGH" * 7
+    for p in (deep, deep + "\\A", deep + "\\ABCDEFGH", deep + "\\FILE.TXT", deep[1:] + "\\A", "A:" + deep, "A:" + deep + "\\A", deep + "\\.\\A"):
+        r(f"ATTR of a path of {len(p)}", 0x50, DE=S(p), A=0); r("CREATE directory there", 0x44, DE=S(p + "X"), B=0x10); r("CHDIR to it", 0x5A, DE=S(p)); r("GETCD", 0x59, DE=BUF, show=BUF); r("CHDIR to the root", 0x5A, DE=S("\\"))
+    r("CHDIR to level 6", 0x5A, DE=S(deep[:54])); r("MOVE a directory down", 0x4F, DE=S("ABCDEFGH"), HL=S(deep[:9])); r("FFIRST", 0x40, DE=S("*.*"), B=0x10, IX=F1, show=F1)
+    r = new("wpathfib")                     # the whole path string after searches in the directory of a file info block
+    for p in ("D", "E", "D\\DD", "D\\DD\\D3"):
+        r(f"CREATE directory {p}", 0x44, DE=S(p), B=0x10)
+    for p in ("D\\F1", "D\\DD\\G1", "E\\H1"):
+        r(f"CREATE {p}", 0x44, DE=S(p), save=1); r("CLOSE", 0x45, b=1)
+
+    def inside(p, x=F1, y=F2):
+        r(f"FFIRST {p!r} in the block", 0x40, DE=x, HL=S(p), B=0x10, IX=y, show=y); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("FFIRST D", 0x40, DE=S("D"), B=0x10, IX=F1); inside("F*"); inside("G*"); inside("DD"); inside("G*", F2, F1); inside("D3", F2, F1); inside("", F1, F2)
+    r("FFIRST D", 0x40, DE=S("D"), B=0x10, IX=F1); r("OPEN E\\H1", 0x43, DE=S("E\\H1"), save=1); r("CLOSE", 0x45, b=1); inside("F*"); inside("DD"); r("GETCD", 0x59, DE=BUF, show=BUF); r("WPATH", 0x5E, DE=BUF, show=BUF); inside("DD"); inside("Q")
+    r("FFIRST D*", 0x40, DE=S("D*"), B=0x10, IX=F1); r("WPATH", 0x5E, DE=BUF, show=BUF); inside("F*")
+    r("FFIRST D", 0x40, DE=S("D"), B=0x10, IX=F1)
+    for i in range(6):
+        inside("*")
+    r("GETCD", 0x59, DE=BUF, show=BUF); inside("Q")
+    r = new("pathlen")                      # how long the whole path may be, per call, in a directory of 53 characters
+    for i in range(6):
+        r("CREATE directory", 0x44, DE=S("ABCDEFGH"), B=0x10); r("CHDIR", 0x5A, DE=S("ABCDEFGH"))
+    for p in ("ABCDEFGH.", "ABCDEF.GH", "ABCDEFG.H", "ABCDEFG.HI", "ABCDEFGH.I", "ABCDEFGH.IJK"):
+        r(f"CREATE {p}", 0x44, DE=S(p), save=1); r("CLOSE", 0x45, b=1); r("WPATH", 0x5E, DE=BUF, show=BUF); r(f"OPEN {p}", 0x43, DE=S(p), save=1); r("CLOSE", 0x45, b=1); r(f"ATTR {p}", 0x50, DE=S(p), A=0)
+    for p in ("*", "A*", "*.A", "*.*", "", "ABCDEF.G?", "ABCDEFG.H?", "ABCDE*.H", "Q", "ABCDEFGH.IJ"):
+        r(f"FFIRST {p!r}", 0x40, DE=S(p), IX=F1, show=F1); r("WPATH", 0x5E, DE=BUF, show=BUF); r("FNEXT", 0x41, IX=F1, show=F1); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("RENAME to a longer one", 0x4E, DE=S("ABCDEF.GH"), HL=S("ABCDEFGH.IJK")); r("FFIRST volume", 0x40, DE=S(""), B=8, IX=F1); r("FNEW", 0x42, DE=S("Q???????.???"), HL=S("ABCDEFGH.IJK"), IX=F1, show=F1); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("CREATE at the root, moved here", 0x44, DE=S("\\ABCDEFGH.IJK"), save=1); r("CLOSE", 0x45, b=1); r("MOVE it here", 0x4F, DE=S("\\ABCDEFGH.IJK"), HL=S("")); r("CHDIR ..", 0x5A, DE=S("..")); r("FFIRST from above", 0x40, DE=S("ABCDEFGH\\*.*"), IX=F1, show=F1); r("FFIRST *.*", 0x40, DE=S("*.*"), B=0x10, IX=F1, show=F1); r("RENAME the directory to a longer name", 0x4E, DE=S("ABCDEFGH"), HL=S("ABCDEFGH.IJK")); r("CHDIR to it", 0x5A, DE=S("ABCDEFGH.IJK")); r("GETCD", 0x59, DE=BUF, show=BUF); r("OPEN there", 0x43, DE=S("ABCDEF.GH"), save=1); r("CLOSE", 0x45, b=1)
+    r = new("wpath")                        # the whole path string after a search that is not the last one, and of a directory that changed
+    for p in ("D", "E", "D\\DD"):
+        r(f"CREATE directory {p}", 0x44, DE=S(p), B=0x10)
+    for p in ("D\\F1", "D\\F2", "D\\F3", "D\\DD\\G1", "D\\DD\\G2", "E\\H1"):
+        r(f"CREATE {p}", 0x44, DE=S(p), save=1); r("CLOSE", 0x45, b=1); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("FFIRST D\\F*", 0x40, DE=S("D\\F*"), IX=F1); r("WPATH", 0x5E, DE=BUF, show=BUF); r("OPEN E\\H1", 0x43, DE=S("E\\H1"), save=1); r("CLOSE", 0x45, b=1); r("WPATH", 0x5E, DE=BUF, show=BUF); r("FNEXT in D", 0x41, IX=F1); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("FFIRST D, a directory", 0x40, DE=S("D"), B=0x10, IX=F1); r("CHDIR E", 0x5A, DE=S("E")); r("WPATH", 0x5E, DE=BUF, show=BUF); r("FFIRST in that block", 0x40, DE=F1, HL=S("F*"), IX=F2); r("WPATH", 0x5E, DE=BUF, show=BUF); r("FNEXT", 0x41, IX=F2); r("WPATH", 0x5E, DE=BUF, show=BUF); r("OPEN by it", 0x43, DE=F2, save=1); r("WPATH", 0x5E, DE=BUF, show=BUF); r("CLOSE", 0x45, b=1); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("OPEN what is not there", 0x43, DE=S("\\D\\NO")); r("WPATH", 0x5E, DE=BUF, show=BUF); r("OPEN through nowhere", 0x43, DE=S("\\NO\\X")); r("WPATH", 0x5E, DE=BUF, show=BUF); r("ATTR ..\\D\\.\\DD\\..\\F1", 0x50, DE=S("..\\D\\.\\DD\\..\\F1"), A=0); r("WPATH", 0x5E, DE=BUF, show=BUF); r("ATTR .", 0x50, DE=S("."), A=0); r("WPATH", 0x5E, DE=BUF, show=BUF); r("ATTR ..", 0x50, DE=S(".."), A=0); r("WPATH", 0x5E, DE=BUF, show=BUF); r("ATTR ..\\D\\DD\\..", 0x50, DE=S("..\\D\\DD\\.."), A=0); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("CHDIR \\D\\DD", 0x5A, DE=S("\\D\\DD")); r("FFIRST G*", 0x40, DE=S("G*"), IX=F1); r("RENAME D", 0x4E, DE=S("\\D"), HL=S("DNEW")); r("WPATH", 0x5E, DE=BUF, show=BUF); r("GETCD", 0x59, DE=BUF, show=BUF); r("FNEXT", 0x41, IX=F1); r("WPATH", 0x5E, DE=BUF, show=BUF); r("OPEN by it", 0x43, DE=F1, save=1); r("CLOSE", 0x45, b=1)
+    r("CHDIR \\DNEW\\DD", 0x5A, DE=S("\\DNEW\\DD")); r("MOVE DD to the root", 0x4F, DE=S("\\DNEW\\DD"), HL=S("\\")); r("WPATH", 0x5E, DE=BUF, show=BUF); r("GETCD", 0x59, DE=BUF, show=BUF); r("CHDIR DD", 0x5A, DE=S("\\DD")); r("DELETE a file", 0x4D, DE=S("G1")); r("WPATH", 0x5E, DE=BUF, show=BUF); r("DELETE another", 0x4D, DE=S("G2")); r("DELETE the current directory", 0x4D, DE=S("\\DD")); r("GETCD", 0x59, DE=BUF, show=BUF); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("CHDIR E", 0x5A, DE=S("E")); r("RENAME E, the current directory", 0x4E, DE=S("\\E"), HL=S("ENEW")); r("GETCD", 0x59, DE=BUF, show=BUF)
+    r = new("moves")                        # a MOVE or RENAME that fails leaves the current directory as it is
+    for p in ("A", "B", "B\\A", "A\\C"):
+        r(f"CREATE directory {p}", 0x44, DE=S(p), B=0x10)
+    for p, q, fn in (("\\A", "\\B", 0x4F), ("\\A", "\\A\\C", 0x4F), ("\\A", "\\NOPE", 0x4F), ("\\A", "B", 0x4E), ("\\A", "A", 0x4E), ("\\A", "\\", 0x4F), ("\\A", "D", 0x4E), ("\\B", "\\D", 0x4F)):
+        r("CHDIR", 0x5A, DE=S(p)); r(("MOVE " if fn == 0x4F else "RENAME ") + p + " to " + q, fn, DE=S(p), HL=S(q)); r("GETCD", 0x59, DE=BUF, show=BUF); r("CHDIR to the root", 0x5A, DE=S("\\"))
+    r = new("lastcluster")                  # a "make directory" that finds no room, with one cluster free
+    r("CREATE BIG", 0x44, DE=S("BIG"), save=1); r("CREATE S", 0x44, DE=S("S"), B=0x10)
+    for i in range(30):
+        r(f"CREATE S\\F{i:02}", 0x44, DE=S(f"S\\F{i:02}"), save=2); r("CLOSE", 0x45, b=2)
+    r("SEEK", 0x4A, b=1, A=0, DE=0x000B, HL=0x0000)
+    r("WRITE 1 there", 0x49, b=1, DE=a, HL=1); r("ALLOC", 0x1B, DE=1)
+    for i in range(3):
+        r("CREATE a file", 0x44, DE=S(f"G{i}"), save=2); r("WRITE 1", 0x49, b=2, DE=a, HL=1); r("CLOSE", 0x45, b=2)
+    r("ALLOC", 0x1B, DE=1); r("CREATE directory in S, which is full", 0x44, DE=S("S\\N"), B=0x10); r("ALLOC", 0x1B, DE=1); r("CREATE directory in the root", 0x44, DE=S("N"), B=0x10); r("ALLOC", 0x1B, DE=1); r("CREATE another", 0x44, DE=S("O"), B=0x10); r("CREATE a file in S", 0x44, DE=S("S\\X")); r("ALLOC", 0x1B, DE=1)
+    r = new("setenv")                       # an environment item that does not fit leaves the old one
+    r("SENV Q", 0x6C, HL=S("Q"), DE=S("1")); long = S("V" * 250)
+    for i in range(45):                     # full, how many it takes depends on the machine's memory
+        r(f"SENV N{i}", 0x6C, HL=S(f"N{i}"), DE=long, quiet=1)
+    for n in (120, 60, 30, 15, 7, 3, 1, 1):
+        r("SENV", 0x6C, HL=S(f"M{n}"), DE=S("M" * n), quiet=1)
+    for n in "RSTUVWX":
+        r("SENV", 0x6C, HL=S(n), DE=S("1"), quiet=1)
+    r("SENV Q, too long", 0x6C, HL=S("Q"), DE=long); r("GENV Q", 0x6B, HL=S("Q"), B=255, DE=BUF, show=BUF); r("SENV Z", 0x6C, HL=S("Z"), DE=S("1"))
+    r("SENV N0, as long", 0x6C, HL=S("N0"), DE=S("W" * 250)); r("GENV N0", 0x6B, HL=S("N0"), B=255, DE=BUF, show=BUF); r("SENV N1, 100", 0x6C, HL=S("N1"), DE=S("W" * 100)); r("SENV N1, empty", 0x6C, HL=S("N1"), DE=S("")); r("GENV N1", 0x6B, HL=S("N1"), B=255, DE=BUF, show=BUF); r("SENV N2, 100", 0x6C, HL=S("N2"), DE=S("X" * 100)); r("GENV N2", 0x6B, HL=S("N2"), B=255, DE=BUF, show=BUF); r("SENV N3, 254", 0x6C, HL=S("N3"), DE=S("Y" * 254)); r("GENV N3", 0x6B, HL=S("N3"), B=255, DE=BUF, show=BUF)
+    r("SENV N2, 250", 0x6C, HL=S("N2"), DE=S("Z" * 250)); r("GENV N2", 0x6B, HL=S("N2"), B=255, DE=BUF, show=BUF)
+    r = new("abortmark")                    # after an aborted error in a directory: is the next one, in a file, still marked as the system's?
+    r("CREATE A.TXT", 0x44, DE=S("A.TXT"), save=1); r("WRITE", 0x49, b=1, DE=0xC000, HL=9000); r("CLOSE", 0x45, b=1); r("CREATE directory", 0x44, DE=S("D"), B=0x10); r("OPEN A.TXT", 0x43, DE=S("A.TXT"), save=1); r("READ 10", 0x48, b=1, DE=0xD000, HL=10); r("FFIRST, no disk", 0x40, DE=S("D\\*.*"), IX=F1, eject=1)
+    r("SEEK 4000", 0x4A, b=1, A=0, HL=4000); r("READ 10", 0x48, b=1, DE=0xD000, HL=10); r("FFIRST again", 0x40, DE=S("D\\*.*"), IX=F1); r("READ 2048", 0x48, b=1, DE=0xD000, HL=2048); r("SEEK 8000", 0x4A, b=1, A=0, HL=8000); r("READ 10", 0x48, b=1, DE=0xD000, HL=10)
+    r = new("handles")                      # every handle in use, then another process, which 2.20 still gives handles and ours not
+    r("CREATE A.TXT", 0x44, DE=S("A.TXT"), save=1); r("WRITE", 0x49, b=1, DE=a, HL=10); r("CLOSE", 0x45, b=1)
+    for i in range(60):
+        r("OPEN NUL", 0x43, DE=S("NUL"), A=0)
+    r("FORK", 0x60, save=4); r("OPEN NUL", 0x43, DE=S("NUL"), quiet=1); r("OPEN A.TXT", 0x43, DE=S("A.TXT"), save=2, quiet=1); r("READ", 0x48, b=2, DE=BUF, HL=10, quiet=1); r("FFIRST", 0x40, DE=S("*.*"), IX=F1, show=F1); r("JOIN", 0x61, b=4); r("FFIRST", 0x40, DE=S("*.*"), IX=F1, show=F1); r("CLOSE 20", 0x45, B=20); r("OPEN A.TXT", 0x43, DE=S("A.TXT"), save=2); r("READ", 0x48, b=2, DE=BUF, HL=10, show=BUF)
     for v in out.values():
         v[:0] = [("SDATE 1990-01-02", 0x2B, dict(HL=1990, DE=0x0102)), ("STIME 03:04:00", 0x2D, dict(HL=0x0304))]
         v.append(("FLUSH", 0x5F, dict(B=0xFF)))
@@ -683,7 +770,7 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
                     v = (v & 0xF000 | nxt) if not i & 1 else (v & 0x000F | nxt << 4)
                     img[o], img[o + 1] = v & 255, v >> 8
         open(dsk, "wb").write(img)
-    if which in ("ioerr", "aborts"):                    # the same disk twice, the second one write protected
+    if which in ("ioerr", "aborts"):         # the same disk twice, the second one write protected
         img = bytearray(open(dsk, "rb").read())
         fat12_add(img, "A", "TXT", bytes(range(200)) * 25)
         open(dsk, "wb").write(img)
@@ -716,6 +803,8 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
         names = RESULT.get(fn, "").split() if good else []
         if fn in (0x55, 0x56) and k.get("A") or fn == 0x1B and af >> 8 == 0x9D:       # an abort gives no values
             names = []
+        if k.get("quiet"):
+            continue
         s = f"{fn:02X} {label}:" + ("" if fn in NO_A else f" A={af >> 8:02X}") + "".join(f" {n}={'the clock' if devices and fn == 0x56 or fn == 0x51 and 'NUL' in label else format(regs[n], f'0{2 * len(n)}X')}" for n in names)
         rest = [f"{n}={v:04X}" for n, v in pairs.items() if n not in names]
         kept = (bc2, de2, hl2) == (0xB1B1, 0xD1D1, 0x1A1A)

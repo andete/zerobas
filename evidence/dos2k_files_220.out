@@ -2868,3 +2868,1021 @@
       DISK FAULT: BAD.TXT: the chain ends in 7F0
       DISK FAULT: BAD.TXT: 1 clusters for 5000 bytes
       DISK FAULT: 4 lost clusters, from 11
+== grown
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates lost
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates lost
+44 CREATE X: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+49 WRITE: A=00 HL=0100  | AF=0044 BC=0100 DE=CA0A IX=A23B IY=BB80 alternates lost
+49 WRITE: A=00 HL=0100  | AF=0044 BC=0100 DE=CA0A IX=A23B IY=BB80 alternates lost
+49 WRITE: A=00 HL=0100  | AF=0044 BC=0100 DE=CA0A IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0000 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+4D DELETE X: A=00  | AF=0044 BC=0000 DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE D: A=00 B=FF  | AF=0044 BC=FFFC DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE D\F00: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F01: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F02: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F03: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F04: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F05: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F06: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F07: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F08: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F09: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F10: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F11: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F12: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F13: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F14: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F15: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F16: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F17: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F18: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F19: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F20: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F21: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F22: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F23: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F24: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F25: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F26: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F27: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F28: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\F29: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+40 FFIRST F29: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+40 FFIRST in D: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F01' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F02' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F03' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F04' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F05' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F06' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F07' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F08' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F09' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F10' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F11' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F12' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F13' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F14' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F15' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F16' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F17' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F18' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F19' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F20' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F21' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F22' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F23' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F24' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F25' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F26' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F27' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F28' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F29' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F29' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F29' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F29' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+44 CREATE one more: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+40 FFIRST F29: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+40 FFIRST not F*: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'F00' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 2777, clusters 2+3
+      disk: D attributes 10 date 1422 size 0, clusters 5+2
+      disk: D\F00 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F01 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F02 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F03 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F04 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F05 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F06 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F07 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F08 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F09 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F10 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F11 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F12 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F13 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F14 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F15 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F16 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F17 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F18 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F19 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F20 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F21 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F22 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F23 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F24 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F25 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F26 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F27 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F28 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F29 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\G attributes 20 date 1422 size 0, clusters 0+0
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none
+== deep
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates lost
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates lost
+44 CREATE directory, level 1: A=00 B=FF  | AF=0044 BC=FFFC DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH' + zero
+44 CREATE directory, level 2: A=00 B=FF  | AF=0044 BC=FFFC DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFC1 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1DC IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH' + zero
+44 CREATE directory, level 3: A=00 B=FF  | AF=0044 BC=FFFC DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFCA IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1E5 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+44 CREATE directory, level 4: A=00 B=FF  | AF=0044 BC=FFFC DE=AC8D HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFD3 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1EE IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+44 CREATE directory, level 5: A=00 B=FF  | AF=0044 BC=FFFC DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFDC IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1F7 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+44 CREATE directory, level 6: A=00 B=FF  | AF=0044 BC=FFFC DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFE5 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C200 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+44 CREATE directory, level 7: A=00 B=FF  | AF=0044 BC=FFFC DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFEE IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C209 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+44 CREATE directory, level 8: A=D8  | AF=D88C BC=0900 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=D6  | AF=D680 BC=0900 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C209 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+44 CREATE directory, level 9: A=D8  | AF=D88C BC=0900 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=D6  | AF=D680 BC=0900 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C209 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+44 CREATE a short one: A=D8  | AF=D88C BC=0900 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=D6  | AF=D680 BC=0900 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C209 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+44 CREATE a file: A=D8  | AF=D88C BC=1900 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+45 CLOSE: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates lost
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+50 ATTR of a path of 63: A=00 L=10  | AF=0044 BC=0000 DE=AA7F HL=AA10 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory there: A=CC  | AF=CC8C BC=1010 DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR to it: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFEE IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C209 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+50 ATTR of a path of 65: A=D8  | AF=D88C BC=0000 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory there: A=D8  | AF=D88C BC=0B00 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR to it: A=D6  | AF=D680 BC=0B00 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+50 ATTR of a path of 72: A=D8  | AF=D88C BC=0000 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory there: A=D8  | AF=D88C BC=0B00 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR to it: A=D6  | AF=D680 BC=0B00 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+50 ATTR of a path of 72: A=D8  | AF=D88C BC=0000 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory there: A=D8  | AF=D88C BC=1B00 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR to it: A=D6  | AF=D680 BC=1B00 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+50 ATTR of a path of 64: A=D8  | AF=D88C BC=0000 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory there: A=D8  | AF=D88C BC=0B00 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR to it: A=D6  | AF=D680 BC=0B00 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+50 ATTR of a path of 65: A=00 L=10  | AF=0044 BC=0000 DE=AC8D HL=AC10 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory there: A=CC  | AF=CC8C BC=1010 DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR to it: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFEE IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C209 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+50 ATTR of a path of 67: A=D8  | AF=D88C BC=0000 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory there: A=D8  | AF=D88C BC=0F00 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR to it: A=D6  | AF=D680 BC=0F00 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+50 ATTR of a path of 67: A=D8  | AF=D88C BC=0000 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory there: A=D8  | AF=D88C BC=0B00 DE=B903 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR to it: A=D6  | AF=D680 BC=0B00 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+5A CHDIR to level 6: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFE5 IX=B9DA IY=BB80 alternates lost
+4F MOVE a directory down: A=D3  | AF=D380 BC=B710 DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates lost
+40 FFIRST: A=D8  | AF=D88C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF '' attributes 00 date 1980-00-00 cluster 0 size 0 drive 1
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 3120, clusters 2+4
+      disk: ABCDEFGH attributes 10 date 1422 size 0, clusters 6+1
+      disk: ABCDEFGH\ABCDEFGH attributes 10 date 1422 size 0, clusters 7+1
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH attributes 10 date 1422 size 0, clusters 8+1
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH attributes 10 date 1422 size 0, clusters 9+1
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH attributes 10 date 1422 size 0, clusters 10+1
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH attributes 10 date 1422 size 0, clusters 11+1
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH attributes 10 date 1422 size 0, clusters 12+1
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none
+== pathlen
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates lost
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates lost
+44 CREATE directory: A=00 B=FF  | AF=0044 BC=FFFC DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory: A=00 B=FF  | AF=0044 BC=FFFC DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFC1 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory: A=00 B=FF  | AF=0044 BC=FFFC DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFCA IX=B9DA IY=BB80 alternates lost
+44 CREATE directory: A=00 B=FF  | AF=0044 BC=FFFC DE=AC8D HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFD3 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory: A=00 B=FF  | AF=0044 BC=FFFC DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFDC IX=B9DA IY=BB80 alternates lost
+44 CREATE directory: A=00 B=FF  | AF=0044 BC=FFFC DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFE5 IX=B9DA IY=BB80 alternates lost
+44 CREATE ABCDEFGH.: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH' + zero
+43 OPEN ABCDEFGH.: A=00 B=05  | AF=0044 BC=0510 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+50 ATTR ABCDEFGH.: A=00 L=20  | AF=0044 BC=0000 DE=AA7F HL=AA20 IX=B9DA IY=BB80 alternates lost
+44 CREATE ABCDEF.GH: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEF.GH' + zero
+43 OPEN ABCDEF.GH: A=00 B=05  | AF=0044 BC=0510 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+50 ATTR ABCDEF.GH: A=00 L=20  | AF=0044 BC=0000 DE=AA9F HL=AA20 IX=B9DA IY=BB80 alternates lost
+44 CREATE ABCDEFG.H: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFG.H' + zero
+43 OPEN ABCDEFG.H: A=00 B=05  | AF=0044 BC=0510 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+50 ATTR ABCDEFG.H: A=00 L=20  | AF=0044 BC=0000 DE=AABF HL=AA20 IX=B9DA IY=BB80 alternates lost
+44 CREATE ABCDEFG.HI: A=D8  | AF=D88C BC=1900 DE=B90C HL=AF98 IX=B9DA IY=BB80 alternates lost
+45 CLOSE: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates lost
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFG.HI' + zero
+43 OPEN ABCDEFG.HI: A=D8  | AF=D88C BC=1900 DE=B90C HL=AF98 IX=B9DA IY=BB80 alternates lost
+45 CLOSE: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates lost
+50 ATTR ABCDEFG.HI: A=D8  | AF=D88C BC=0000 DE=B90C HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE ABCDEFGH.I: A=D8  | AF=D88C BC=1900 DE=B90C HL=AF98 IX=B9DA IY=BB80 alternates lost
+45 CLOSE: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates lost
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH.I' + zero
+43 OPEN ABCDEFGH.I: A=D8  | AF=D88C BC=1900 DE=B90C HL=AF98 IX=B9DA IY=BB80 alternates lost
+45 CLOSE: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates lost
+50 ATTR ABCDEFGH.I: A=D8  | AF=D88C BC=0000 DE=B90C HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE ABCDEFGH.IJK: A=D8  | AF=D88C BC=1900 DE=B90C HL=AF98 IX=B9DA IY=BB80 alternates lost
+45 CLOSE: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates lost
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH.IJK' + zero
+43 OPEN ABCDEFGH.IJK: A=D8  | AF=D88C BC=1900 DE=B90C HL=AF98 IX=B9DA IY=BB80 alternates lost
+45 CLOSE: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates lost
+50 ATTR ABCDEFGH.IJK: A=D8  | AF=D88C BC=0000 DE=B90C HL=AF98 IX=B9DA IY=BB80 alternates lost
+40 FFIRST '*': A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEFGH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\????????' + zero
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEFGH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\????????' + zero
+40 FFIRST 'A*': A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEFGH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\A???????' + zero
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEFGH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\A???????' + zero
+40 FFIRST '*.A': A=D8  | AF=D88C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEFGH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '*.A' + zero
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEFGH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '*.A' + zero
+40 FFIRST '*.*': A=D8  | AF=D88C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEFGH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '*.*' + zero
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEFGH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '*.*' + zero
+40 FFIRST '': A=D8  | AF=D88C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEFGH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '' + zero
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEFGH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '' + zero
+40 FFIRST 'ABCDEF.G?': A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEF.G?' + zero
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEF.G?' + zero
+40 FFIRST 'ABCDEFG.H?': A=D8  | AF=D88C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFG.H?' + zero
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFG.H?' + zero
+40 FFIRST 'ABCDE*.H': A=D8  | AF=D88C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDE*.H' + zero
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDE*.H' + zero
+40 FFIRST 'Q': A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\Q' + zero
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C209  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\Q' + zero
+40 FFIRST 'ABCDEFGH.IJ': A=D8  | AF=D88C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH.IJ' + zero
+41 FNEXT: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'ABCDEFGH.IJ' + zero
+4E RENAME to a longer one: A=00  | AF=0044 BC=0000 DE=AA9F HL=AF98 IX=B9DA IY=BB80 alternates lost
+40 FFIRST volume: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+42 FNEW: A=D8  | AF=D88C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=D8  | AF=D88C BC=0000 DE=C1D3 HL=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'Q???????.???' + zero
+44 CREATE at the root, moved here: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+4F MOVE it here: A=D3  | AF=D380 BC=B700 DE=AA9F HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR ..: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFDC IX=B9DA IY=BB80 alternates lost
+40 FFIRST from above: A=D8  | AF=D88C BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'ABCDEF.GH' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+40 FFIRST *.*: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF '.' attributes 10 date 1990-01-02 cluster 9 size 0 drive 1
+4E RENAME the directory to a longer name: A=00  | AF=0044 BC=0000 DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR to it: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFE5 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C200 IX=B9DA IY=BB80 alternates lost
+      buffer = 'ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH\\ABCDEFGH.IJK' + zero
+43 OPEN there: A=D8  | AF=D88C BC=1900 DE=B908 HL=AF98 IX=B9DA IY=BB80 alternates lost
+45 CLOSE: A=C2  | AF=C280 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates lost
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 2434, clusters 2+3
+      disk: ABCDEFGH attributes 10 date 1422 size 0, clusters 5+1
+      disk: ABCDEFGH\ABCDEFGH attributes 10 date 1422 size 0, clusters 6+1
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH attributes 10 date 1422 size 0, clusters 7+1
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH attributes 10 date 1422 size 0, clusters 8+1
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH attributes 10 date 1422 size 0, clusters 9+1
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH.IJK attributes 10 date 1422 size 0, clusters 10+1
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH.IJK\ABCDEFGH attributes 20 date 1422 size 0, clusters 0+0
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH.IJK\ABCDEFGH.IJK attributes 20 date 1422 size 0, clusters 0+0
+      disk: ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH\ABCDEFGH.IJK\ABCDEFG.H attributes 20 date 1422 size 0, clusters 0+0
+      disk: ABCDEFGH.IJK attributes 20 date 1422 size 0, clusters 0+0
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none
+== wpath
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates lost
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates lost
+44 CREATE directory D: A=00 B=FF  | AF=0044 BC=FFFC DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory E: A=00 B=FF  | AF=0044 BC=FFFC DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory D\DD: A=00 B=FF  | AF=0044 BC=FFFC DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE D\F1: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F1' + zero
+44 CREATE D\F2: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F2' + zero
+44 CREATE D\F3: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F3' + zero
+44 CREATE D\DD\G1: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D8  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\DD\\G1' + zero
+44 CREATE D\DD\G2: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D8  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\DD\\G2' + zero
+44 CREATE E\H1: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E\\H1' + zero
+40 FFIRST D\F*: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F???????' + zero
+43 OPEN E\H1: A=00 B=05  | AF=0044 BC=0510 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E\\H1' + zero
+41 FNEXT in D: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E\\H1' + zero
+40 FFIRST D, a directory: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+5A CHDIR E: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E' + zero
+40 FFIRST in that block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E\\F???????' + zero
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E\\F???????' + zero
+43 OPEN by it: A=00 B=05  | AF=0044 BC=0543 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E\\F???????' + zero
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E\\F???????' + zero
+43 OPEN what is not there: A=D7  | AF=D784 BC=0B00 DE=A8F1 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\NO' + zero
+43 OPEN through nowhere: A=D6  | AF=D680 BC=0B58 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '' + zero
+50 ATTR ..\D\.\DD\..\F1: A=00 L=20  | AF=0044 BC=0000 DE=A891 HL=A820 IX=B9DA IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F1' + zero
+50 ATTR .: A=00 L=10  | AF=0044 BC=0000 DE=AA3F HL=AA10 IX=B9DA IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E' + zero
+50 ATTR ..: A=00 L=10  | AF=0044 BC=0000 DE=AA5F HL=AA10 IX=B9DA IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '' + zero
+50 ATTR ..\D\DD\..: A=00 L=10  | AF=0044 BC=0000 DE=AC6D HL=AC10 IX=B9DA IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D' + zero
+5A CHDIR \D\DD: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFBA IX=B9DA IY=BB80 alternates lost
+40 FFIRST G*: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+4E RENAME D: A=00  | AF=0044 BC=0000 DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D' + zero
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+41 FNEXT: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '' + zero
+43 OPEN by it: A=00 B=05  | AF=0044 BC=0543 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+5A CHDIR \DNEW\DD: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFBD IX=B9DA IY=BB80 alternates lost
+4F MOVE DD to the root: A=00  | AF=0044 BC=0000 DE=AC6D HL=AF98 IX=B9DA IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '' + zero
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5A CHDIR DD: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+4D DELETE a file: A=00  | AF=0044 BC=0000 DE=AC8D HL=AF98 IX=B9DA IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D6  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'DD\\G1' + zero
+4D DELETE another: A=00  | AF=0044 BC=0000 DE=ACAD HL=AF98 IX=B9DA IY=BB80 alternates lost
+4D DELETE the current directory: A=00  | AF=0044 BC=0000 DE=A475 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '' + zero
+5A CHDIR E: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+4E RENAME E, the current directory: A=00  | AF=0044 BC=0000 DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 2054, clusters 2+3
+      disk: DNEW attributes 10 date 1422 size 0, clusters 5+1
+      disk: DNEW\(deleted) e5 44 20 20 20 20 20 20 20 20 20 10 00 00 00 00 00 00 00 00 00 00 time 22 14 07 00 00 00 00 00
+      disk: DNEW\F1 attributes 20 date 1422 size 0, clusters 0+0
+      disk: DNEW\F2 attributes 20 date 1422 size 0, clusters 0+0
+      disk: DNEW\F3 attributes 20 date 1422 size 0, clusters 0+0
+      disk: ENEW attributes 10 date 1422 size 0, clusters 6+1
+      disk: ENEW\H1 attributes 20 date 1422 size 0, clusters 0+0
+      disk: (deleted) e5 44 20 20 20 20 20 20 20 20 20 10 44 00 00 00 00 00 00 00 00 00 time 22 14 07 00 00 00 00 00
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none
+== wpathfib
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates lost
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates lost
+44 CREATE directory D: A=00 B=FF  | AF=0044 BC=FFFC DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory E: A=00 B=FF  | AF=0044 BC=FFFC DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory D\DD: A=00 B=FF  | AF=0044 BC=FFFC DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory D\DD\D3: A=00 B=FF  | AF=0044 BC=FFFC DE=AC8D HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE D\F1: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE D\DD\G1: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+44 CREATE E\H1: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+40 FFIRST D: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+40 FFIRST 'F*' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF 'F1' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F???????' + zero
+40 FFIRST 'G*' in the block: A=D7  | AF=D784 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF 'F1' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1DE  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F???????\\G???????' + zero
+40 FFIRST 'DD' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF 'DD' attributes 10 date 1990-01-02 cluster 6 size 0 drive 1
+5E WPATH: A=00 HL=C1E7  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F???????\\G???????\\DD' + zero
+40 FFIRST 'G*' in the block: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'G1' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1EA  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F???????\\G???????\\DD\\G???????' + zero
+40 FFIRST 'D3' in the block: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'D3' attributes 10 date 1990-01-02 cluster 7 size 0 drive 1
+5E WPATH: A=00 HL=C1F3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F???????\\G???????\\DD\\G???????\\D3' + zero
+40 FFIRST '' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 7 size 0 drive 1
+5E WPATH: A=00 HL=C1F6  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\F???????\\G???????\\DD\\G???????\\D3\\????????.???' + zero
+40 FFIRST D: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+43 OPEN E\H1: A=00 B=05  | AF=0044 BC=0510 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates lost
+40 FFIRST 'F*' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF 'F1' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1D8  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E\\H1\\F???????' + zero
+40 FFIRST 'DD' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF 'DD' attributes 10 date 1990-01-02 cluster 6 size 0 drive 1
+5E WPATH: A=00 HL=C1E1  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'E\\H1\\F???????\\DD' + zero
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = '' + zero
+40 FFIRST 'DD' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF 'DD' attributes 10 date 1990-01-02 cluster 6 size 0 drive 1
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'DD' + zero
+40 FFIRST 'Q' in the block: A=D7  | AF=D784 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF 'DD' attributes 10 date 1990-01-02 cluster 6 size 0 drive 1
+5E WPATH: A=00 HL=C1D6  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'DD\\Q' + zero
+40 FFIRST D*: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D???????' + zero
+40 FFIRST 'F*' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF 'F1' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1DC  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D???????\\F???????' + zero
+40 FFIRST D: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+40 FFIRST '*' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 4 size 0 drive 1
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\????????' + zero
+40 FFIRST '*' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 4 size 0 drive 1
+5E WPATH: A=00 HL=C1DE  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\????????\\????????' + zero
+40 FFIRST '*' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 4 size 0 drive 1
+5E WPATH: A=00 HL=C1E7  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\????????\\????????\\????????' + zero
+40 FFIRST '*' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 4 size 0 drive 1
+5E WPATH: A=00 HL=C1F0  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\????????\\????????\\????????\\????????' + zero
+40 FFIRST '*' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 4 size 0 drive 1
+5E WPATH: A=00 HL=C1F9  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\????????\\????????\\????????\\????????\\????????' + zero
+40 FFIRST '*' in the block: A=00  | AF=0044 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 4 size 0 drive 1
+5E WPATH: A=00 HL=C202  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'D\\????????\\????????\\????????\\????????\\????????\\????????' + zero
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+40 FFIRST 'Q' in the block: A=D7  | AF=D784 BC=0000 DE=C1D3 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 4 size 0 drive 1
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates lost
+      buffer = 'Q' + zero
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 1750, clusters 2+2
+      disk: D attributes 10 date 1422 size 0, clusters 4+1
+      disk: D\DD attributes 10 date 1422 size 0, clusters 6+1
+      disk: D\DD\D3 attributes 10 date 1422 size 0, clusters 7+1
+      disk: D\DD\G1 attributes 20 date 1422 size 0, clusters 0+0
+      disk: D\F1 attributes 20 date 1422 size 0, clusters 0+0
+      disk: E attributes 10 date 1422 size 0, clusters 5+1
+      disk: E\H1 attributes 20 date 1422 size 0, clusters 0+0
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none
+== moves
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates lost
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates lost
+44 CREATE directory A: A=00 B=FF  | AF=0044 BC=FFFC DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory B: A=00 B=FF  | AF=0044 BC=FFFC DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory B\A: A=00 B=FF  | AF=0044 BC=FFFC DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE directory A\C: A=00 B=FF  | AF=0044 BC=FFFC DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+4F MOVE \A to \B: A=D3  | AF=D380 BC=B710 DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = 'A' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+4F MOVE \A to \A\C: A=D2  | AF=D284 BC=0B00 DE=B904 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = 'A' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+4F MOVE \A to \NOPE: A=D6  | AF=D680 BC=0B00 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = 'A' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+4E RENAME \A to B: A=D3  | AF=D380 BC=B710 DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = 'A' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+4E RENAME \A to A: A=D3  | AF=D380 BC=B710 DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = 'A' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+4F MOVE \A to \: A=D3  | AF=D380 BC=B710 DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = 'A' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+4E RENAME \A to D: A=00  | AF=0044 BC=0000 DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+5A CHDIR: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+4F MOVE \B to \D: A=00  | AF=0044 BC=0004 DE=AA5F HL=AF98 IX=B9DA IY=BB80 alternates lost
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates lost
+      buffer = '' + zero
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates lost
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 1491, clusters 2+2
+      disk: D attributes 10 date 1422 size 0, clusters 4+1
+      disk: D\C attributes 10 date 1422 size 0, clusters 7+1
+      disk: D\B attributes 10 date 1422 size 0, clusters 5+1
+      disk: D\B\A attributes 10 date 1422 size 0, clusters 6+1
+      disk: (deleted) e5 20 20 20 20 20 20 20 20 20 20 10 00 00 00 00 00 00 00 00 00 00 time 22 14 05 00 00 00 00 00
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none
+== lastcluster
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates lost
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates lost
+44 CREATE BIG: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+44 CREATE S: A=00 B=FF  | AF=0044 BC=FFFC DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE S\F00: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F01: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F02: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F03: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F04: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F05: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F06: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F07: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F08: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F09: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F10: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F11: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F12: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F13: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F14: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F15: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F16: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F17: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F18: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F19: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F20: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F21: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F22: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F23: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F24: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F25: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F26: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F27: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F28: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+44 CREATE S\F29: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates lost
+4A SEEK: A=00 DE=000B HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates lost
+49 WRITE 1 there: A=00 HL=0001  | AF=0044 BC=0001 DE=C88B IX=A23B IY=BB80 alternates lost
+1B ALLOC: A=02 BC=0200 DE=02C9 HL=0004 IX=F197 IY=EF82  | AF=0200  alternates lost
+44 CREATE a file: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+49 WRITE 1: A=00 HL=0001  | AF=0044 BC=0001 DE=C88B IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0000 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+44 CREATE a file: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+49 WRITE 1: A=00 HL=0001  | AF=0044 BC=0001 DE=C88B IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0000 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+44 CREATE a file: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+49 WRITE 1: A=00 HL=0001  | AF=0044 BC=0001 DE=C88B IX=A203 IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0000 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+1B ALLOC: A=02 BC=0200 DE=02C9 HL=0001 IX=F197 IY=EF82  | AF=0200  alternates lost
+44 CREATE directory in S, which is full: A=D4  | AF=D484 BC=0016 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+1B ALLOC: A=02 BC=0200 DE=02C9 HL=0000 IX=F197 IY=EF82  | AF=0200  alternates lost
+44 CREATE directory in the root: A=D4  | AF=D484 BC=0016 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+1B ALLOC: A=02 BC=0200 DE=02C9 HL=0000 IX=F197 IY=EF82  | AF=0200  alternates lost
+44 CREATE another: A=D4  | AF=D484 BC=0016 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates lost
+44 CREATE a file in S: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates lost
+1B ALLOC: A=02 BC=0200 DE=02C9 HL=0000 IX=F197 IY=EF82  | AF=0200  alternates lost
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 2470, clusters 2+3
+      disk: BIG attributes 20 date 1422 size 0, clusters 0+0
+      disk: S attributes 10 date 1422 size 0, clusters 5+2
+      disk: S\F00 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F01 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F02 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F03 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F04 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F05 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F06 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F07 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F08 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F09 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F10 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F11 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F12 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F13 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F14 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F15 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F16 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F17 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F18 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F19 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F20 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F21 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F22 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F23 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F24 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F25 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F26 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F27 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F28 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\F29 attributes 20 date 1422 size 0, clusters 0+0
+      disk: S\X attributes 20 date 1422 size 0, clusters 0+0
+      disk: G0 attributes 20 date 1422 size 1, clusters 711+1
+      disk: G1 attributes 20 date 1422 size 1, clusters 712+1
+      disk: G2 attributes 20 date 1422 size 1, clusters 713+1
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: 705 lost clusters, from 6
+== setenv
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates lost
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates lost
+6C SENV Q: A=00  | AF=0044 BC=0011 DE=0000 HL=BBEE IX=1111 IY=BB80 alternates lost
+6C SENV Q, too long: A=DE  | AF=DE8C BC=C780 DE=C77E HL=7F04 IX=1111 IY=BB80 alternates lost
+6B GENV Q: A=00 DE=C1D3  | AF=0044 BC=FD6B HL=A26C IX=1111 IY=BB80 alternates lost
+      buffer = '1' + zero
+6C SENV Z: A=DE  | AF=DE8C BC=C77C DE=CA40 HL=7FFE IX=1111 IY=BB80 alternates lost
+6C SENV N0, as long: A=DE  | AF=DE8C BC=CA42 DE=C87B HL=7F04 IX=1111 IY=BB80 alternates lost
+6B GENV N0: A=00 DE=C1D3  | AF=0044 BC=046B HL=A16B IX=1111 IY=BB80 alternates lost
+      buffer = 'VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV' + zero
+6C SENV N1, 100: A=DE  | AF=DE8C BC=CB3D DE=C87E HL=7F9A IX=1111 IY=BB80 alternates lost
+6C SENV N1, empty: A=00  | AF=0044 BC=A064 DE=9F63 HL=A065 IX=1111 IY=BB80 alternates lost
+6B GENV N1: A=00 DE=C1D3  | AF=0044 BC=FE6B HL=0F76 IX=1111 IY=BB80 alternates lost
+      buffer = '' + zero
+6C SENV N2, 100: A=00  | AF=0044 BC=9F62 DE=9E61 HL=9F63 IX=1111 IY=BB80 alternates lost
+6B GENV N2: A=00 DE=C1D3  | AF=0044 BC=9A6B HL=A0FF IX=1111 IY=BB80 alternates lost
+      buffer = 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX' + zero
+6C SENV N3, 254: A=00  | AF=0044 BC=9E60 DE=9D5F HL=9E61 IX=1111 IY=BB80 alternates lost
+6B GENV N3: A=00 DE=C1D3  | AF=0044 BC=006B HL=9FF9 IX=1111 IY=BB80 alternates lost
+      buffer = 'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY' + zero
+6C SENV N2, 250: A=00  | AF=0044 BC=A0FA DE=9FF5 HL=A0FB IX=1111 IY=BB80 alternates lost
+6B GENV N2: A=00 DE=C1D3  | AF=0044 BC=046B HL=9EF7 IX=1111 IY=BB80 alternates lost
+      buffer = 'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ' + zero
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 3593, clusters 2+4
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none
+== handles
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates lost
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates lost
+44 CREATE A.TXT: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+49 WRITE: A=00 HL=000A  | AF=0044 BC=000A DE=C774 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0000 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=05  | AF=0044 BC=0500 DE=A254 HL=AE80 IX=A23B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=06  | AF=0044 BC=0600 DE=A21C HL=AE80 IX=A203 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=07  | AF=0044 BC=0700 DE=A1E4 HL=AE80 IX=A1CB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=08  | AF=0044 BC=0800 DE=A1AC HL=AE80 IX=A193 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=09  | AF=0044 BC=0900 DE=A174 HL=AE80 IX=A15B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=0A  | AF=0044 BC=0A00 DE=A13C HL=AE80 IX=A123 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=0B  | AF=0044 BC=0B00 DE=A104 HL=AE80 IX=A0EB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=0C  | AF=0044 BC=0C00 DE=A0CC HL=AE80 IX=A0B3 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=0D  | AF=0044 BC=0D00 DE=A094 HL=AE80 IX=A07B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=0E  | AF=0044 BC=0E00 DE=A05C HL=AE80 IX=A043 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=0F  | AF=0044 BC=0F00 DE=A024 HL=AE80 IX=A00B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=10  | AF=0044 BC=1000 DE=9FEC HL=AE80 IX=9FD3 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=11  | AF=0044 BC=1100 DE=9FB4 HL=AE80 IX=9F9B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=12  | AF=0044 BC=1200 DE=9F7C HL=AE80 IX=9F63 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=13  | AF=0044 BC=1300 DE=9F44 HL=AE80 IX=9F2B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=14  | AF=0044 BC=1400 DE=9F0C HL=AE80 IX=9EF3 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=15  | AF=0044 BC=1500 DE=9ED4 HL=AE80 IX=9EBB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=16  | AF=0044 BC=1600 DE=9E9C HL=AE80 IX=9E83 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=17  | AF=0044 BC=1700 DE=9E64 HL=AE80 IX=9E4B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=18  | AF=0044 BC=1800 DE=9E2C HL=AE80 IX=9E13 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=19  | AF=0044 BC=1900 DE=9DF4 HL=AE80 IX=9DDB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=1A  | AF=0044 BC=1A00 DE=9DBC HL=AE80 IX=9DA3 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=1B  | AF=0044 BC=1B00 DE=9D84 HL=AE80 IX=9D6B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=1C  | AF=0044 BC=1C00 DE=9D4C HL=AE80 IX=9D33 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=1D  | AF=0044 BC=1D00 DE=9D14 HL=AE80 IX=9CFB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=1E  | AF=0044 BC=1E00 DE=9CDC HL=AE80 IX=9CC3 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=1F  | AF=0044 BC=1F00 DE=9CA4 HL=AE80 IX=9C8B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=20  | AF=0044 BC=2000 DE=9C6C HL=AE80 IX=9C53 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=21  | AF=0044 BC=2100 DE=9C34 HL=AE80 IX=9C1B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=22  | AF=0044 BC=2200 DE=9BFC HL=AE80 IX=9BE3 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=23  | AF=0044 BC=2300 DE=9BC4 HL=AE80 IX=9BAB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=24  | AF=0044 BC=2400 DE=9B8C HL=AE80 IX=9B73 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=25  | AF=0044 BC=2500 DE=9B54 HL=AE80 IX=9B3B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=26  | AF=0044 BC=2600 DE=9B1C HL=AE80 IX=9B03 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=27  | AF=0044 BC=2700 DE=9AE4 HL=AE80 IX=9ACB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=28  | AF=0044 BC=2800 DE=9AAC HL=AE80 IX=9A93 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=29  | AF=0044 BC=2900 DE=9A74 HL=AE80 IX=9A5B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=2A  | AF=0044 BC=2A00 DE=9A3C HL=AE80 IX=9A23 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=2B  | AF=0044 BC=2B00 DE=9A04 HL=AE80 IX=99EB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=2C  | AF=0044 BC=2C00 DE=99CC HL=AE80 IX=99B3 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=2D  | AF=0044 BC=2D00 DE=9994 HL=AE80 IX=997B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=2E  | AF=0044 BC=2E00 DE=995C HL=AE80 IX=9943 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=2F  | AF=0044 BC=2F00 DE=9924 HL=AE80 IX=990B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=30  | AF=0044 BC=3000 DE=98EC HL=AE80 IX=98D3 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=31  | AF=0044 BC=3100 DE=98B4 HL=AE80 IX=989B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=32  | AF=0044 BC=3200 DE=987C HL=AE80 IX=9863 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=33  | AF=0044 BC=3300 DE=9844 HL=AE80 IX=982B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=34  | AF=0044 BC=3400 DE=980C HL=AE80 IX=97F3 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=35  | AF=0044 BC=3500 DE=97D4 HL=AE80 IX=97BB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=36  | AF=0044 BC=3600 DE=979C HL=AE80 IX=9783 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=37  | AF=0044 BC=3700 DE=9764 HL=AE80 IX=974B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=38  | AF=0044 BC=3800 DE=972C HL=AE80 IX=9713 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=39  | AF=0044 BC=3900 DE=96F4 HL=AE80 IX=96DB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=3A  | AF=0044 BC=3A00 DE=96BC HL=AE80 IX=96A3 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=3B  | AF=0044 BC=3B00 DE=9684 HL=AE80 IX=966B IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=3C  | AF=0044 BC=3C00 DE=964C HL=AE80 IX=9633 IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=3D  | AF=0044 BC=3D00 DE=9614 HL=AE80 IX=95FB IY=BB80 alternates lost
+43 OPEN NUL: A=00 B=3E  | AF=0044 BC=3E00 DE=95DC HL=AE80 IX=95C3 IY=BB80 alternates lost
+43 OPEN NUL: A=C4  | AF=C480 BC=3F00 DE=AE89 HL=AE80 IX=B9DA IY=BB80 alternates lost
+43 OPEN NUL: A=C4  | AF=C480 BC=3F00 DE=AE89 HL=AE80 IX=B9DA IY=BB80 alternates lost
+60 FORK: A=00 B=01  | AF=0044 BC=0160 DE=A407 HL=95BD IX=95C3 IY=BB80 alternates lost
+40 FFIRST: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 2169 drive 1
+61 JOIN: A=00  | AF=0044 BC=0000 DE=0000 HL=B1D2 IX=0000 IY=BB80 alternates lost
+40 FFIRST: A=00  | AF=0044 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 2169 drive 1
+45 CLOSE 20: A=00  | AF=0044 BC=1445 DE=9EF3 HL=A3B3 IX=9EF3 IY=BB80 alternates lost
+43 OPEN A.TXT: A=00 B=14  | AF=0044 BC=1400 DE=9F0C HL=AF98 IX=9EF3 IY=BB80 alternates lost
+48 READ: A=00 HL=000A  | AF=0044 BC=000A DE=C1DD IX=9EF3 IY=BB80 alternates lost
+      buffer = 'AAAAAAAAAA'
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 2169, clusters 2+3
+      disk: A.TXT attributes 20 date 1422 size 10, clusters 5+1
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none
+== abortmark
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates lost
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates lost
+44 CREATE A.TXT: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+49 WRITE: A=00 HL=2328  | AF=0044 BC=2328 DE=E328 IX=A23B IY=BB80 alternates lost
+45 CLOSE: A=00  | AF=0044 BC=0000 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+44 CREATE directory: A=00 B=FF  | AF=0044 BC=FFFC DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates lost
+43 OPEN A.TXT: A=00 B=05  | AF=0044 BC=0500 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates lost
+48 READ 10: A=00 HL=000A  | AF=0044 BC=000A DE=D00A IX=A23B IY=BB80 alternates lost
+40 FFIRST, no disk: A=D7  | AF=D784 BC=0000 DE=C193 HL=E899 IX=E859 IY=BB80 alternates lost
+4A SEEK 4000: A=00 DE=0000 HL=0FA0  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates lost
+48 READ 10: A=9D HL=C10E  | AF=9D44 BC=FC22 DE=0019 IX=A831 IY=BB80 alternates lost
+      DISKVECT x1: A=00 A'=FC B=08 C=02 DE=0019 SP=EAF9
+      BREAKVECT x1: A=9D B=FC
+40 FFIRST again: A=9D  | AF=9D44 BC=FC22 DE=FFFF HL=C10E IX=B6D4 IY=BB80 alternates lost
+      DISKVECT x1: A=00 A'=FC B=02 C=02 DE=FFFF SP=EAF3
+      BREAKVECT x1: A=9D B=FC
+48 READ 2048: A=9D HL=C10E  | AF=9D44 BC=FC22 DE=FFFF IX=B6D4 IY=BB80 alternates lost
+      DISKVECT x1: A=00 A'=FC B=02 C=02 DE=FFFF SP=EAFB
+      BREAKVECT x1: A=9D B=FC
+4A SEEK 8000: A=00 DE=0000 HL=1F40  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates lost
+48 READ 10: A=9D HL=C10E  | AF=9D44 BC=FC22 DE=FFFF IX=B6D4 IY=BB80 alternates lost
+      DISKVECT x1: A=00 A'=FC B=02 C=02 DE=FFFF SP=EAFB
+      BREAKVECT x1: A=9D B=FC
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 1193, clusters 2+2
+      disk: A.TXT attributes 20 date 1422 size 9000, clusters 4+9
+      disk: D attributes 10 date 1422 size 0, clusters 13+1
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none

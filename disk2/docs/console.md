@@ -41,9 +41,13 @@ The lines typed before are kept in 256 bytes. After a line from that list is use
 60h (fork) and 61h (join) follow the Function Specification ([process.asm](../process.asm)). A child gets copies of the open handles that are not marked private. Its handles and its mapper
 segments end with the join. The environment is one for all.
 
+One difference: ours has 63 places for open files and devices, for all processes together. When the ones that wait hold all of them, a child's OPEN gives DEh. 2.20 still has room.
+
 ## Environment
 
 6Bh to 6Dh: names in capitals; an item that is set again becomes the first one of the list. There is room for 4 KB.
+
+When a new value does not fit, the error is DEh and the old value stays. The old value's own room does not count: in a full environment an item cannot be replaced by one of the same length.
 
 ## Error texts
 
