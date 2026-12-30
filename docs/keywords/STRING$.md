@@ -30,11 +30,11 @@ Which form you wrote is decided by the type of the second argument.
   `"xxx"`.
 - **The count must be 0 to 255**, and so must a character code. Outside
   −32768 to 32767 either one is `Overflow` (error 6); otherwise out of range
-  it is `Illegal function call` (error 5). There is no silent clamp.
-- **A long result needs string space.** The string space a program starts
-  with is the same 200 bytes as after `CLEAR 200`: `STRING$(255,"A")` is
+  it is `Illegal function call` (error 5). There is no silent clamp. Both are truncated toward zero
+  first (`STRING$(2,255.9)` is allowed). The count is checked as soon as it is read, the character only after the `)`: `STRING$(2,256,1)` is error 2 ([measured](../../probes/basic/answers/stringlimits.bas)).
+- **A long result needs string space.** The string space after switching on is the same 200 bytes as after `CLEAR 200`: `STRING$(255,"A")` is
   `Out of string space` (error 14), and with one short string already there
-  199 characters fit and 200 do not —, with or without
+  199 characters fit and 200 do not, with or without
   `CLEAR 200`. What counts is the space left beside every other string, the
   variable's old value included until the result is assigned: with exactly 5
   bytes free, `STRING$(5,65)`, `STRING$(5,"A")` and `STRING$(5,S$)` fit and

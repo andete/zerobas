@@ -31,7 +31,7 @@ One argument, always.
 - **A number instead of a string** (`ASC(5)`) is `Type mismatch` (error 13).
   When the number itself fails to compute, its own error wins: the argument is
   evaluated first, and only a clean number is a type mismatch.
-- **No argument** (`ASC()`) is `Syntax error` (error 2).
+- **No argument** (`ASC()`), or two, is `Syntax error` (error 2); the `)` is looked for before the string: `ASC("",1)` and `ASC(5,1)` are error 2 ([measured](../../probes/basic/answers/stringlimits.bas)).
 - **A space before the parenthesis is allowed**: `ASC ("A")` is 65.
 
 | you write | you get |

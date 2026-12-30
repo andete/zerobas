@@ -38,6 +38,7 @@ is the text to search.
   `Illegal function call` (error 5); outside −32768 to 32767 it is `Overflow`
   (error 6). The start is truncated first: −32768.5 and 32767.9 are still
   error 5, −32769 and 32768 error 6.
+- **The first string is checked before its comma is looked for**: `INSTR(1,5)` is error 13, `INSTR("A")` error 2 ([measured](../../probes/basic/answers/stringlimits.bas)).
 - **A number where a string belongs** is `Type mismatch` (error 13), in
   either string position. If that number itself fails to compute, its own
   error is reported instead.

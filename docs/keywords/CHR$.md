@@ -26,7 +26,7 @@ One argument, always. There are no optional forms.
 
 - **The argument is truncated toward zero first, then checked.** `CHR$(65.7)`
   is `"A"`, `CHR$(255.9)` is character 255 and `CHR$(-0.5)` is character 0 —
-  all legal.
+  all legal. No digit is rounded: `CHR$(65.99999999#)` is `"A"` too ([measured](../../probes/basic/answers/stringlimits.bas)).
 - **Two checks, in this order:**
   1. outside the integer range −32768 to 32767 → `Overflow` (error 6);
   2. inside that range but outside 0 to 255 → `Illegal function call` (error 5).
@@ -34,7 +34,7 @@ One argument, always. There are no optional forms.
   So `CHR$(-32768)` and `CHR$(256)` are error 5, while `CHR$(-32769)` and
   `CHR$(70000)` are error 6.
 - **A string argument** (`CHR$("A")`) is `Type mismatch` (error 13).
-- **No argument, or two** (`CHR$()`, `CHR$(65,1)`) is `Syntax error` (error 2).
+- **No argument, or two** (`CHR$()`, `CHR$(65,1)`) is `Syntax error` (error 2), whatever the number: the `)` is looked for before the range is checked.
 - **Spaces are allowed** before the parenthesis, after it and around the argument: `CHR$ (65)`, `CHR$( 65)`
   and `CHR$( 65 )` are `"A"`.
 - **The one-character result needs string space**: with the string space full (`FRE("")` 0), `CHR$(65)` is `Out of string space` (error 14); one free byte is enough.

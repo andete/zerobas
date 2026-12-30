@@ -43,7 +43,7 @@ One argument, always.
   it is not a zero: `&H80 &H10 0 0` is written `"-1E-65"` (only a `POKE` makes such a number).
 - **A string argument** (`STR$("A")`) is `Type mismatch` (error 13).
 - **No argument, or two** (`STR$()`, `STR$(1,1)`), is `Syntax error`
-  (error 2).
+  (error 2), also with a string: `STR$("A",1)`.
 - **With string space full** it is `Out of string space` (error 14).
 
 | you write | you get |

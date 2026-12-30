@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (67)
+## Open (69)
 
 ### TIER 1 (5)
 
@@ -16,8 +16,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TRSPEC — Specification pages for the BIOS calls of the turbo R: the last small questions** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Specification pages for the BASIC words: the second review** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 
-### TIER 2 (2)
+### TIER 2 (4)
 
+- [ ] **D-SLOT0SUB — An MSX2 with its sub-ROM in slot 0-1, 0-2 or 0-3 does not start** -> [D-SLOT0SUB](todo/open/D-SLOT0SUB.md) <!-- item:open/D-SLOT0SUB -->
+- [ ] **D-SLOT0CART — With the BIOS in slot 0-0, a disk ROM or cartridge in 0-1, 0-2 or 0-3 is not started** -> [D-SLOT0CART](todo/open/D-SLOT0CART.md) <!-- item:open/D-SLOT0CART -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 

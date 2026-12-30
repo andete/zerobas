@@ -32,8 +32,9 @@ One argument, always.
   `"177777"`, `OCT$(-.9)` is `"0"`). **From 32768 up the number is first taken
   as n − 65536, and then truncated**, so a fraction there moves UP:
   `OCT$(32768.5)` is `"100001"` and `OCT$(65535.5)` is `"0"` — not an error.
+- **A positive double is rounded to six digits first**: `OCT$(7.99999999#)` is `"10"` and `OCT$(65535.95#)` is `Overflow` ([measured](../../probes/basic/answers/stringlimits.bas)).
 - **There is no `&O` in front**; add it yourself to build a literal.
-- Outside −32768 to 65535 the result is `Overflow` (error 6).
+- Outside −32768 to 65535, after the truncation, the result is `Overflow` (error 6).
 
 | you write | you get |
 |---|---|
@@ -87,7 +88,7 @@ The tests are `make string-acceptance str-domain-acceptance binfre-acceptance kw
 - Direct mode: every case ran inside a program.
 - An argument's own error was measured with one kind (`1/0`, error 11).
 - Error 16 (`String formula too complex`): one call does not reach it; a deep string expression around it is not measured.
-- The "n - 65536, then truncated" rule above 32767 is measured at 32767.5, 32768.5, 65534.5, 65535.5 and 65535.9 (all but 32767.5 as a single too); a double just below 65536 with more digits (65535.99999999) is not.
+- The "n - 65536, then truncated" rule above 32767 is measured at 32767.5, 32768.5, 65534.5, 65535.5 and 65535.9 (all but 32767.5 as a single too).
 
 ## How it was measured
 
@@ -105,7 +106,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-OCT-LOW** From -32768 to below 32768 the number is truncated toward zero and its 16-bit pattern (two's complement for a negative number) is written in octal, without leading zeros, "0" for 0: -1 and -1.5 give "177777", -.9 and .9 give "0", 32767.9 the pattern of 32767. -32768.5 and -32768.9 are -32768 (in a single and a double): the truncation comes before the range test, and nothing rounds. | 47 | ✓ | ✓ |
+| **R-OCT-LOW** From -32768 to below 32768 the number is truncated toward zero and its 16-bit pattern (two's complement for a negative number) is written in octal, without leading zeros, "0" for 0: -1 and -1.5 give "177777", -.9 and .9 give "0", 32767.9 the pattern of 32767. -32768.5 and -32768.9 are -32768 (in a single and a double): the truncation comes before the range test, and none of these is rounded (a positive double with more than six digits is: see Details). | 47 | ✓ | ✓ |
 | **R-OCT-HIGH** From 32768 to below 65536 the pattern is that of n - 65536, truncated toward zero -- so a fraction there moves UP: 32768.5 gives "100001", 65534.5 gives "177777", and 65535.5 and 65535.9 give "0" (65536 wrapped to 16 bits), not an error. | 11 | ✓ | ✓ |
 | **R-OCT-RANGE** Error 6 (Overflow), nothing assigned, when the number truncated toward zero is below -32768 (-32769, -65536, -1E10) or the number is 65536 or more (65536, 70000, 1E10) -- in every type. | 9 | ✓ | ✓ |
 | **R-OCT-TYPE** A string as the argument is error 13 (Type mismatch), and so is assigning the result to a numeric variable: the result is a string. | 3 | ✓ | ✓ |

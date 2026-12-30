@@ -88,6 +88,8 @@ expression that needs 10 works, one that needs 11 is
 it is used up (by `LEN`, `ASC`, `VAL`, a `PRINT` item, a comparison, or the
 `+` that consumed it), so a long *flat* chain such as
 `PRINT MID$(A$,1);MID$(A$,1);…` with 11 or more items works on both.
+While a `+` makes its result, both its operands still hold their characters: `A$=SPACE$(5)+SPACE$(5)` needs 20 bytes, not 10
+([measured](../../probes/basic/answers/stringlimits.bas)).
 
 On both machines the 10 descriptors sit at the published `TEMPST` (`$F67A`),
 and the cursor `TEMPPT` (`$F678`) points at `$F67A` between statements.
@@ -98,7 +100,7 @@ The length is one byte, so 255 is the maximum everywhere:
 
 | you write | you get |
 |---|---|
-| a concatenation longer than 255 (`C$+C$` with `C$` 200 long) | 15 `String too long` |
+| a concatenation longer than 255 (`C$+C$` with `C$` 200 long), also when it would not fit | 15 `String too long` |
 | `STRING$(256,"A")`, `SPACE$(256)`, `CHR$(256)` | 5 `Illegal function call` |
 | `STRING$(255,"A")` in the 200-byte starting space | 14 `Out of string space` |
 

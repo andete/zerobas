@@ -29,8 +29,7 @@ MID$(<string variable>,<position>[,<count>])=<string>    statement
 - **Without a count, it runs to the end**: `MID$("hello",3)` is `"llo"`.
 - **Asking for more than is there is fine**: the result just stops at the end.
   A position past the end gives `""`.
-- **The position must be 1 to 255** — the one argument in the string family
-  that starts at 1, so `MID$(a$,0)` is an error while `MID$(a$,255)` is not.
+- **The position must be 1 to 255** — it starts at 1, as `INSTR`'s start does, so `MID$(a$,0)` is an error while `MID$(a$,255)` is not.
 - **The count must be 0 to 255.**
 - Each number is truncated toward zero and then checked in two steps: outside
   −32768 to 32767 → `Overflow` (error 6); otherwise out of range →
@@ -70,7 +69,9 @@ MID$(<string variable>,<position>[,<count>])=<string>    statement
   `(` must stand right behind the word: `MID$ (A$,2)="X"` is a `Syntax error`.
 
 - **The characters are moved one by one, from the left.** With `A$` on both sides, `MID$(A$,2)=A$` makes `HHHHH` of `HELLO`.
-- **Order of the checks**: a position of 0 is found before the right side is worked out, one past the end of the text after it.
+  The place of the text in memory makes no difference to that.
+- **Order of the checks**: a position of 0 and a count above 255 are found before the right side is worked out, a position past the end of the text after it:
+  `MID$(A$,1,256)=5` is error 5, `MID$(A$,9)=5` is error 13. With a count of 0 the right side still has to be a string ([measured](../../probes/basic/answers/stringlimits.bas)).
   What stands behind the value gives its error after the change. `LET` in front is `Syntax error` ([measured](../../probes/basic/answers/small_words.bas)).
 
 ### Errors

@@ -471,7 +471,7 @@ def rules(fn):
                  "The exponent byte is 64 + E for .d1d2... x 10^E. The part of E that the digits and the point "
                  "make is counted in 8 bits: 64 to 191 digits give 128 to 255, error 6 (Overflow); 192 ones give "
                  "exactly 0, 193 ones 1.1111111111111E-63, 200 ones 1.1111111111111E-57, 255 ones "
-                 ".011111111111111 (the count wrapped past 255); a point followed by 70 zeros wraps below 0 to 250, "
+                 ".011111111111111 (the count wrapped past 255); a point followed by 70 zeros and a 1 wraps below 0 to 250, "
                  "Overflow. An E (or D) exponent is added to that WITHOUT wrapping: past 127 or below 0 is Overflow "
                  "(\"1E63\", \"1E99\", \"1E300\", \"1E-66\", \"1E-194\", \"1E-200\"). From 1 to 127 the "
                  "number is in range; at exactly 0 (\"1E-65\", \"5E-65\", 192 ones, a point, 64 zeros and a 1) the "
@@ -526,7 +526,7 @@ def rules(fn):
                  f"complement for a negative number) is written in {base_word}, without leading zeros, \"0\" for 0: "
                  f"-1 and -1.5 give {ex[0]}, -.9 and .9 give \"0\", 32767.9 the pattern of 32767. -32768.5 and "
                  f"-32768.9 are -32768 (in a single and a double): the truncation comes before the range test, "
-                 f"and nothing rounds.",
+                 f"and none of these is rounded (a positive double with more than six digits is: see Details).",
                  lambda c: M(c) and c.fn == fn and radix_arg(knum.argval(c))[0] == 0 and knum.argval(c) < 32768,
                  lambda c: outcome(c, m_radix)),
             Rule(f"R-{tag}-HIGH", sec,

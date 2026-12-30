@@ -32,7 +32,7 @@ One argument, always.
 - **A number instead of a string** (`LEN(5)`) is `Type mismatch` (error 13).
   If the number itself fails to compute, its own error is reported instead:
   `LEN(0*(1/0)+1)` is `Division by zero` (error 11).
-- **No argument** (`LEN()`) is `Syntax error` (error 2).
+- **No argument** (`LEN()`), or two, is `Syntax error` (error 2), also with a number: `LEN(5,1)` ([measured](../../probes/basic/answers/stringlimits.bas)).
 - **A space before the parenthesis is allowed**: `LEN ("ABCDEFG")` is 7.
 
 | you write | you get |

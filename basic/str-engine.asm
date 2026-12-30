@@ -953,8 +953,8 @@ ms_int:
                 call    dbl_uint
                 jp      fp_sub
 
-; STRING$(n,c) / STRING$(n,x$) -> n copies of a character, given as its code or as a string's first character. An empty
-; string is Illegal function call, after the test for the `)`. Entered with HL on the token.
+; STRING$(n,c) / STRING$(n,x$) -> n copies of a character, given as its code or as a string's first character. The `)` is
+; looked for before the character: a code above 255 or an empty string is Illegal function call after that. Entered with HL on the token.
 ; Evidence: evidence/stringempty_run.out.
 str_fn_string:
                 rst     $10
@@ -965,20 +965,18 @@ str_fn_string:
                 rst     $08
                 db      ','
                 call    ev_arg
-                rst     $28
-                jr      z,sfg_str
-                call    get_byte_arg        ; E = the character
-                rst     $08
-                db      ')'
-                jr      sfg_fill
-sfg_str:
                 rst     $08
                 db      ')'
                 push    hl
+                rst     $28
+                jr      z,sfg_str
+                call    get_byte_arg
+                jr      sfg_fill
+sfg_str:
                 call    fn_first
-                pop     hl
                 ld      e,a
-sfg_fill:
+sfg_fill:                                   ; E = the character
+                pop     hl
                 pop     af
                 jr      str_fill
 

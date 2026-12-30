@@ -37,7 +37,7 @@ Both arguments are required.
   error wins.
 - **A missing, empty or extra argument** (`LEFT$(a$)`, `LEFT$(a$,)`,
   `LEFT$()`, `LEFT$(a$,1,1)`) is `Syntax error` (error 2); an empty count is
-  not `Missing operand`.
+  not `Missing operand`. The comma comes before the type: `LEFT$(5)` is error 2.
 - **The count is checked as soon as it is read**, before the rest of the call:
   `LEFT$(a$,256,1)`, and `LEFT$(a$,256` with no closing parenthesis, are
   error 5, not 2.

@@ -32,7 +32,7 @@ Both arguments are required.
   (error 13), checked before the count is even evaluated: `RIGHT$(5,-1)` is
   13, not 5, and `RIGHT$(5,1/0)` is 13, not 11.
 - **A missing, empty or extra argument** (`RIGHT$(a$)`, `RIGHT$(a$,)`,
-  `RIGHT$()`, `RIGHT$(a$,1,1)`) is `Syntax error` (error 2).
+  `RIGHT$()`, `RIGHT$(a$,1,1)`) is `Syntax error` (error 2). The comma comes before the type: `RIGHT$(5)` is error 2.
 - **The count is checked as soon as it is read**: `RIGHT$(a$,256,1)` is
   error 5, not 2.
 - **Spaces are allowed** before the parenthesis, after it and around the

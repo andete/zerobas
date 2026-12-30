@@ -27,9 +27,9 @@ One argument, always.
 - **`SPACE$(0)` is the empty string.**
 - **The count must be 0 to 255.** There is no silent clamp: outside −32768 to
   32767 it is `Overflow` (error 6); otherwise below 0 or above 255 it is
-  `Illegal function call` (error 5).
-- **A long result needs string space.** The string space a program starts
-  with is the same 200 bytes as after `CLEAR 200`: a 255-space string does not
+  `Illegal function call` (error 5). It is truncated toward zero first: `SPACE$(-.9)` and `SPACE$(255.9)` are allowed.
+  The `)` is looked for before that: `SPACE$(256,1)` is error 2.
+- **A long result needs string space.** The string space after switching on is the same 200 bytes as after `CLEAR 200`: a 255-space string does not
   fit and is `Out of string space` (error 14), and with one short string
   already there 199 spaces fit and 200 do not. What counts is the space left beside every other string,
   the variable's old value included until the result is assigned: with exactly

@@ -28,7 +28,7 @@ One argument, always.
   `HEX$(-1)` and `HEX$(65535)` are both `"FFFF"`.
 - **No leading zeros, at least one digit.** `HEX$(0)` is `"0"`; the longest
   result is four characters.
-- **A positive double is rounded to six digits first**: `HEX$(9.99999999#)` is `"A"` and `HEX$(65535.95#)` is `Overflow`. A negative one is not.
+- **A positive double is rounded to six digits first**: `HEX$(9.99999999#)` is `"A"`, `HEX$(32767.95#)` is `"8000"` and `HEX$(65535.95#)` is `Overflow`. A negative one is not ([measured](../../probes/basic/answers/stringlimits.bas)).
 - **A fraction is truncated toward zero** below 32768: `HEX$(-5.7)` is `"FFFB"`,
   the pattern for −5, and `HEX$(-.9)` is `"0"`. **From 32768 up the number is
   first taken as n − 65536, and then truncated**, so a fraction there moves
@@ -36,7 +36,7 @@ One argument, always.
   `HEX$(65535.5)` is `"0"` — not an error.
 - **There is no `&H` in front.** To build a literal that BASIC reads back,
   add it yourself: `"&H"+HEX$(n)`.
-- Outside −32768 to 65535 the result is `Overflow` (error 6).
+- Outside −32768 to 65535, after the truncation, the result is `Overflow` (error 6); the `)` is looked for first, so `HEX$(70000,1)` is error 2.
 
 | you write | you get |
 |---|---|
@@ -118,7 +118,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-HEX-LOW** From -32768 to below 32768 the number is truncated toward zero and its 16-bit pattern (two's complement for a negative number) is written in hexadecimal, capitals, without leading zeros, "0" for 0: -1 and -1.5 give "FFFF", -.9 and .9 give "0", 32767.9 the pattern of 32767. -32768.5 and -32768.9 are -32768 (in a single and a double): the truncation comes before the range test, and nothing rounds. | 47 | ✓ | ✓ |
+| **R-HEX-LOW** From -32768 to below 32768 the number is truncated toward zero and its 16-bit pattern (two's complement for a negative number) is written in hexadecimal, capitals, without leading zeros, "0" for 0: -1 and -1.5 give "FFFF", -.9 and .9 give "0", 32767.9 the pattern of 32767. -32768.5 and -32768.9 are -32768 (in a single and a double): the truncation comes before the range test, and none of these is rounded (a positive double with more than six digits is: see Details). | 47 | ✓ | ✓ |
 | **R-HEX-HIGH** From 32768 to below 65536 the pattern is that of n - 65536, truncated toward zero -- so a fraction there moves UP: 32768.5 gives "8001", 65534.5 gives "FFFF", and 65535.5 and 65535.9 give "0" (65536 wrapped to 16 bits), not an error. | 11 | ✓ | ✓ |
 | **R-HEX-RANGE** Error 6 (Overflow), nothing assigned, when the number truncated toward zero is below -32768 (-32769, -65536, -1E10) or the number is 65536 or more (65536, 70000, 1E10) -- in every type. | 9 | ✓ | ✓ |
 | **R-HEX-TYPE** A string as the argument is error 13 (Type mismatch), and so is assigning the result to a numeric variable: the result is a string. | 3 | ✓ | ✓ |
