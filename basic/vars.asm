@@ -172,10 +172,10 @@ vnk_types:      db      4,0,8,DEFTBL_STR,2
                 ; for code outside BASIC. Body: cxt, below.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    45
+MCL_PART        defl    41
                 include "basic/mcl.asm"
-MCL_PART        defl    7
-                include "basic/mcl.asm"
+SCREEN_PART     defl    5
+                include "basic/screenmsx1.asm"
     ELSE
 MCL_PART        defl    28
                 include "basic/mcl.asm"
@@ -188,28 +188,28 @@ chrgtr_ent:     jp      cxt                 ; $4666
 ; as the references do (evidence/progflow_probe.out: PTRGET comes first in LET, FOR, READ, SWAP, MID$). Its address stays
 ; good until the store: working out a value makes no variable, and an array it makes goes behind the others.
 
-; --- fn_int: INT(x) -> the largest whole number not above x, of x's own type; a negative single that lost a fraction
-; becomes a double, as on the references ---
-fn_int:
-                call    num_only
-                ret     m                   ; an integer is whole already
-                jp      ms_int
+; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
+; caller's return address, THEN the sentinel, then the loop, which returns at it)
+evnf_rel:
+                ld      b,CL_REL-1          ; a relational and tighter join
+                push    bc                  ; [sentinel]
+                jp      cl_opnd
 
-lg_eqv:         xor     e
-                cpl                         ; EQV = NOT (a XOR b)
+; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
+; the one under it). D = the device, HL = the text, which H.BINS gets as well.
+sav_tokens:
+                ld      e,$80
+                call    file_open0
+                push    hl
+                ld      bc,stk_back
+                push    bc
+                call    H_BINS
+                pop     bc                  ; unclaimed: the continuation is still stacked
+stk_back:
+                ei
+                pop     hl
                 ret
-
-; dac_below: CF := |DAC| < .nn, A = nn packed
-dac_below:
-                ld      hl,(DAC)            ; L = the lead byte, H = two digits
-                ld      b,a
-                ld      a,l
-                and     $7F
-                cp      64
-                ret     nz                  ; another scale tells
-                ld      a,h
-                cp      b
-                ret
+; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
 
 ; --- str_target_parse: ptr_named for a string target; any other is Type mismatch.
 str_target_parse:
@@ -228,19 +228,20 @@ con_marks:                                  ; $46E6: cxt
 sl_full:                                    ; a line does not fit (basic/linestore.asm; the links are right again before the error)
                 call    relink
                 jp      out_of_memory
-hook_jp:        jp      (hl)
-; arl_getbyte -- the next byte of the file in use, whose block it is, on
-; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
-arl_getbyte:
-                ld      hl,(PTRFIL)
-arl_file:                                   ; HL = the block
-; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                call    din_inds
-                ei                          ; a hook is a CALLF
+; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
+; and the place goes there. Out: Z iff a comma follows, HL on it.
+psp_merge:
+                call    RDVRM
+                and     c
+                or      b
+                call    WRTVRM
+                ex      de,hl
+                pop     bc
+                pop     hl
+                push    de
+                push    bc
+                ld      a,(hl)
+                cp      ','
                 ret
 
                 ds      $46FF - $, $00
@@ -266,29 +267,26 @@ trap_init:
 ; $4756, MS-BASIC's "a number 0..32767" (a disk ROM's OPEN ,LEN=)
 KEY_PART        defl    1
                 include "basic/key.asm"
-; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
-et_put:
-                ld      a,(hl)
-                inc     hl
-                or      a
+; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
+; ERR 5 if in-int16 but outside 0..16383 -- top two address bits set, incl. any
+; negative). Serves VPOKE (statement) and VPEEK (function; see expr.asm). A/HL kept.
+get_vram_arg:
+                call    get_int16_checked
+                ld      a,d
+                and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
                 ret     z
-                jp      m,et_kw
-                cp      ' '
-                jr      c,et_word
-                ld      (de),a
-                inc     de
-                jr      et_put
-et_kw:
-                call    kw_text
-                jr      et_put
-et_word:
-                push    hl
-                ld      hl,et_words
-                call    et_find
-                call    et_put
-                pop     hl
-                jr      et_put
+                jp      err_illegal
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    25
+                include "basic/mcl.asm"
+MCL_PART        defl    39
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $4756 - $, $00
                 jp      ms_posint
 ; --- usr_fcerr: $475A, the published "Illegal function call" entry ----------------

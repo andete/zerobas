@@ -80,7 +80,7 @@ sid_filef:
                 call    file_num
                 call    fch_check              ; 5 / 59 / 52 for a bad channel
                 push    hl                  ; guard the eval cursor
-                ; Mode 1 reads, a disk's file or a tape's; RANDOM is ERR 61; every other mode is ERR 55.
+                ; Mode 1 reads, a disk's file or a tape's; RANDOM is ERR 61 at the first byte; every other mode is ERR 55.
                 ; Evidence: evidence/casfch_probe.py.
                 ld      hl,(PTRFIL)
                 push    hl
@@ -89,7 +89,6 @@ sid_filef:
                 jr      z,sid_ok
                 cp      4
                 jp      nz,gp_past_eof
-                call    rnd_ext             ; 61, or a cartridge's file
 sid_ok:
                 ; PTRFIL names this file while it is read and what it named before after that: the INPUT$ of a
                 ; PRINT#1,INPUT$(1,#2) leaves the PRINT# in file 1.
