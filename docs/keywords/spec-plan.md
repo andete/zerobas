@@ -711,6 +711,8 @@ Region 8, the first seven: PEEK, POKE, INP, OUT, WAIT, VPEEK and VPOKE with [kme
 memory and the sound chip before each case: 261 cases, 26 rules. The two video memory words are region 11's; they share the shape. A wait that never ends is in
 [brkcont_probe.py](../../evidence/brkcont_probe.py).
 
+TIME and BASE with [kclock.py](../../probes/basic/spec/kclock.py), the frame interrupt off so that the clock stands still: 218 cases, 10 rules.
+
 ### Goldfish pass 1 over the program region (2026-11-25)
 
 Three reviewers (evidence/REVIEW-m2-gkwdata.md, -gkwdim.md, -gkwlist.md; ~130 findings). **DIM / ERASE / CLEAR

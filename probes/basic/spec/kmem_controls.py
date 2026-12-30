@@ -32,9 +32,9 @@ CONTROLS = {
 }
 
 
-def main():
+def main(table=CONTROLS, M=M):
     rc = 0
-    for kw, laws in CONTROLS.items():
+    for kw, laws in table.items():
         cases, rules = M.load(kw)["ref"], {r.id: r for r in M.rules(kw)}
         for law, controls in laws.items():
             rid = f"R-{kw}-{law}"
