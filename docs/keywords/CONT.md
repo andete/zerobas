@@ -39,8 +39,7 @@ No arguments.
   program has stopped again continues from the new stop; after a program that
   ran to its end, every further `CONT` returns silently.
 - **What you type in between does not matter**: an ordinary line, a typed
-  `STOP`, a typed `END`, even a typed error leave the resume point alone. Only
-  `RUN`, `NEW`, `CLEAR` and editing the program clear it.
+  `STOP`, a typed `END`, even a typed error leave the resume point alone. Only `RUN`, `NEW`, `CLEAR`, `MAXFILES=`, `LOAD` and editing the program clear it ([measured](../../evidence/typededit_probe.out)).
 - **The rest of the typed line is ignored**: `CONT:PRINT 1` prints nothing extra.
 - **Music stopped by the break does not come back.**
 
@@ -48,7 +47,7 @@ No arguments.
 
 | situation | error |
 |---|---|
-| nothing to continue: at power-on, after `NEW` or `CLEAR`, after an edit to the program | 17 `Can't CONTINUE` |
+| nothing to continue: at power-on, after a typed `NEW` or `CLEAR`, after an edit to the program | 17 `Can't CONTINUE` |
 | `CONT` written inside a program, nothing to continue | 17 `Can't CONTINUE in <line>`; an `ON ERROR` handler catches it |
 
 ## Example

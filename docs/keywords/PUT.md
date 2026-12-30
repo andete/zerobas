@@ -152,7 +152,7 @@ The tests are `make kwsweep diskbasic-acceptance putdir-acceptance unit-test rec
 
 ## How it was measured
 
-> **Spec:** DRAFT 1 (2026-12-30)
+> **Spec:** FINAL (2026-12-30)
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the National CF-3300, the second zerobas.

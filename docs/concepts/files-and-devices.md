@@ -31,8 +31,7 @@ reserves a block of memory at once, which `VARPTR(#n)` finds.
   `Overflow` (6).
 - **The room is reserved at once**: each channel costs 267 bytes of `FRE(0)`,
   opened or not, and `OPEN` itself costs nothing more. The string space (`FRE("")`) is not touched.
-- **Setting `MAXFILES` closes every file and clears the variables**, even to
-  the same value; so does an accepted `CLEAR`.
+- **Setting `MAXFILES` closes every file and clears the variables**, even to the same value, with [all that `CLEAR` does](variables.md#what-clears-variables); so does an accepted `CLEAR`.
 - **A `MAXFILES` that does not fit in memory** is `Out of memory`: the files are
   closed and the open `GOSUB`s and `FOR`s are gone, the count and the variables
   stay as they were.
@@ -96,7 +95,7 @@ into it. Records are numbered from 1.
 |---|---|---|---|
 | `EOF(n)` | −1 when the next byte is the end or Ctrl-Z | error 61 | error 61 |
 | `LOF(n)` | the file's size | moves in whole 256-byte records | the size, including records just `PUT` |
-| `LOC(n)` | the bytes taken from the disk so far, in whole sectors | moves in whole 256-byte records | the record of the last `GET` or `PUT` |
+| `LOC(n)` | the bytes taken from the disk so far, 256 at a time | moves in whole 256-byte records | the record of the last `GET` or `PUT` |
 
 `LOF` is the full size (76800 after `PUT #1,300` at `LEN=256`). A random
 file's directory entry is written at `CLOSE`, not at each `PUT`.

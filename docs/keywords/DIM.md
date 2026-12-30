@@ -101,7 +101,7 @@ The tests are `make array-acceptance arrdim-acceptance ctllim-acceptance kwsweep
 
 ## Not measured
 
-- The exact free-memory edge (7 against no error).
+Nothing that is known to be missing.
 
 ## How it was measured
 

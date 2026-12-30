@@ -148,9 +148,11 @@ The texts of 50 to 59 are in the main ROM, those of 60 to 71 in the disk ROM.
 | 64 | `File still open` | `KILL`, `NAME`, `COPY` of an open file |
 | 65 | `File already exists` | `NAME` onto an existing name |
 | 66 | `Disk full` | no free cluster left |
+| 67 | `Too many files` | the directory is full |
 | 68 | `Disk write protected` | `SAVE`, `SAVE ,A`, `BSAVE`, `OPEN … FOR OUTPUT` on a protected disk, another file open or not (`KILL`, `NAME`, `COPY` not measured) |
 | 69 | `Disk I/O error` | a failed transfer |
 | 70 | `Disk offline` | no disk in the drive |
+| 71 | `Rename across disk` | `NAME` with two drives |
 
 See [errors](errors.md) for all of them, and for trapping them.
 

@@ -10,8 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`RESTORE` moves the reading position of [`READ`](READ.md) back to the first [`DATA`](DATA.md) item in the program, or,
-with a line number, to the `DATA` in that line.
+`RESTORE` moves the reading position of [`READ`](READ.md) back to the first [`DATA`](DATA.md) item in the program, or, with a line number, to the `DATA` in that line or the next one behind it.
 
 ## Syntax
 
@@ -34,7 +33,7 @@ RESTORE <line>
 - **`RUN`, `CLEAR` and any program edit reset the position too**, as a bare
   `RESTORE` does (see [`READ`](READ.md)).
 
-The errors of `RESTORE` are 8.
+The errors of `RESTORE` are 8 and, for text behind a line that exists, 2.
 
 ## Example
 
@@ -73,7 +72,7 @@ The tests are `make kwsweep statesweep-acceptance`.
 
 ## Not measured
 
-- RESTORE n to a line BEFORE the first DATA; RESTORE inside a GOSUB; RESTORE typed at the prompt.
+- `RESTORE` in a subroutine, and typed at the prompt.
 
 ## How it was measured
 

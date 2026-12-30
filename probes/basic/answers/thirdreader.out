@@ -1,0 +1,18 @@
+A 40000  1000
+DATA 10  255  0
+DATA &B 5  0
+1% 1  0
+1E2 100  0
+1! 1  0
+&HFFFF-1  0
+no DATA in line 60 10  0
+LOC 256  256  512  601
+W(3) 9
+A= 24
+LET 2
+LET A 2
+Q 1.5
+after 3
+DATA after MAXFILES 10  3
+NEXT 1
+end

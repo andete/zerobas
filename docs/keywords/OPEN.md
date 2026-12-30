@@ -42,8 +42,8 @@ the channel number may be left out.
 - **Channel numbers run from 1 to `MAXFILES`**, which is 1 after start-up. `MAXFILES=n` takes 0 to 15.
 - **A disk file can only be `#1` to `#6`.** From `#7` on it is `Bad file number` (52). A device such as `"CRT:"` can have any number.
 - **`MAXFILES` reserves the room at once**: each channel costs 267 bytes of `FRE(0)`, whether it is opened or not.
-- **Assigning `MAXFILES` closes every file and clears the variables**, even
-  when the value does not change. So does an accepted [`CLEAR`](CLEAR.md).
+- **Assigning `MAXFILES` closes every file and clears the variables**, even when the value does not change. It does all that `CLEAR` does: open
+  `GOSUB`s and `FOR`s are gone, `ON ERROR` and `DEFINT` are off, and `READ` starts at the first `DATA` ([measured](../../probes/basic/answers/thirdreader.bas)). So does an accepted [`CLEAR`](CLEAR.md).
 - **A channel already in use** is `File already open` (54); so is the same
   file opened on a second channel, in any mode. BASIC compares the names as they were typed: after `OPEN "T"`,
   `OPEN "t"` on another channel is accepted, although it is the same file. `"A:T"` is `"T"` when `A:` is the drive in use. Blanks make no difference: `"T1 .TXT"` is `"T1.TXT"`.

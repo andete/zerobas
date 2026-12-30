@@ -34,7 +34,7 @@ The file name is a string expression (`BLOAD A$` works) and may carry a device:
   and runs two parts in turn, as tape loaders often do.
 - **`,S` loads into video memory**: the header's addresses are taken as VRAM
   addresses (on an MSX1 `&HC800` wraps to 2048, as there are 16 KB), and `VPEEK` reads the
-  bytes back.
+  bytes back. On an MSX2 the addresses go on to 65535, in the page of `SET PAGE` that is drawn in ([measured](../../probes/basic/answers/bload5.msx2.bas)).
 - **One letter at most.** What follows `,R` or `,S` is the offset, so in `BLOAD "F",R,S` the `S` is a variable, and a letter after the
   offset is `Syntax error` ([32 forms on five machines](../../evidence/binform_probe.out)).
 - **The offset** is added to the start, end and exec address alike:
@@ -48,8 +48,7 @@ The file name is a string expression (`BLOAD A$` works) and may carry a device:
 - **The rest of the line runs**: `BLOAD "X.BIN":DEFUSR=&HC000` works.
 - **On cassette** (`BLOAD "CAS:name"`), the tape is searched by name and only
   binary files count: a BASIC program of the same name is stepped over without
-  a word. The search prints `Skip :` for each binary file passed over and
-  `Found:` for the one taken. A `.` ends the name: `"CAS:AB.C"` looks for `AB`. Without a name the next binary
+  a word. A `BLOAD` that is typed prints `Skip :` for each binary file passed over and `Found:` for the one taken; in a program it prints neither. A `.` ends the name: `"CAS:AB.C"` looks for `AB`. Without a name the next binary
   file is taken. A tape search that is broken with Ctrl-STOP is
   `Device I/O error` (19); a file that is not on the tape is not an error —
   the machine keeps searching.

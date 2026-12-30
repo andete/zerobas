@@ -99,8 +99,7 @@ The tests are `make error-acceptance error-trap-acceptance errtxt60-acceptance m
 
 ## Not measured
 
-- Errors inside a GOSUB or a FOR in the handler, ERR / ERL after RUN and CLEAR, an error trap
-  (ON KEY ...) firing inside an error handler.
+- An error in a `GOSUB` or a `FOR` in the handler.
 
 ## How it was measured
 

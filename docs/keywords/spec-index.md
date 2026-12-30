@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**153 of 153 keyword pages are specs; 40 are FINAL.**
+**153 of 153 keyword pages are specs; 73 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -57,21 +57,21 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `NOT` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](NOT.md) | 2 | — |
 | `MOD` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](MOD.md) | 2 | — |
 | `LET` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LET.md) | 3 | — |
-| `SWAP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SWAP.md) | 2 | — |
+| `SWAP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [FINAL](SWAP.md) | 2 | — |
 | `GOTO` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOTO.md) | 2 | — |
-| `GOSUB` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOSUB.md) | 1 | — |
-| `RETURN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RETURN.md) | 2 | — |
+| `GOSUB` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [FINAL](GOSUB.md) | 1 | — |
+| `RETURN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [FINAL](RETURN.md) | 2 | — |
 | `IF` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [FINAL](IF.md) | 3 | — |
-| `FOR` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](FOR.md) | 2 | — |
-| `NEXT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](NEXT.md) | 2 | — |
-| `END` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](END.md) | 0 | — |
-| `STOP` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](STOP.md) | 0 | — |
+| `FOR` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [FINAL](FOR.md) | 2 | — |
+| `NEXT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [FINAL](NEXT.md) | 2 | — |
+| `END` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [FINAL](END.md) | 0 | — |
+| `STOP` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [FINAL](STOP.md) | 0 | — |
 | `CONT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](CONT.md) | 0 | — |
-| `RUN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RUN.md) | 0 | — |
-| `ERR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERR.md) | 0 | — |
-| `ERL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERL.md) | 0 | — |
+| `RUN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [FINAL](RUN.md) | 0 | — |
+| `ERR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [FINAL](ERR.md) | 0 | — |
+| `ERL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [FINAL](ERL.md) | 0 | — |
 | `ERROR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERROR.md) | 1 | — |
-| `RESUME` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](RESUME.md) | 1 | — |
+| `RESUME` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [FINAL](RESUME.md) | 1 | — |
 | `TRON` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TRON.md) | 1 | — |
 | `TROFF` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TROFF.md) | 1 | — |
 | `REM` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](REM.md) | 1 | — |
@@ -81,33 +81,33 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `DEFSTR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [FINAL](DEFSTR.md) | 1 | — |
 | `NEW` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](NEW.md) | 1 | — |
 | `LIST` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](LIST.md) | 1 | — |
-| `LLIST` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](LLIST.md) | 1 | — |
-| `DELETE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DELETE.md) | 1 | — |
+| `LLIST` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [FINAL](LLIST.md) | 1 | — |
+| `DELETE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [FINAL](DELETE.md) | 1 | — |
 | `RENUM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](RENUM.md) | 1 | — |
-| `AUTO` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](AUTO.md) | 0 | — |
-| `DATA` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DATA.md) | 1 | — |
+| `AUTO` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [FINAL](AUTO.md) | 0 | — |
+| `DATA` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DATA.md) | 0 | — |
 | `READ` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](READ.md) | 1 | — |
 | `RESTORE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](RESTORE.md) | 1 | — |
-| `DIM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DIM.md) | 1 | — |
+| `DIM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DIM.md) | 0 | — |
 | `ERASE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [FINAL](ERASE.md) | 1 | — |
-| `CLEAR` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](CLEAR.md) | 1 | — |
+| `CLEAR` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [FINAL](CLEAR.md) | 1 | — |
 | `PEEK` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [FINAL](PEEK.md) | 1 | — |
 | `POKE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [FINAL](POKE.md) | 1 | — |
 | `VARPTR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](VARPTR.md) | 1 | — |
 | `FRE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](FRE.md) | 1 | — |
 | `USR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [FINAL](USR.md) | 1 | — |
-| `FN` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](FN.md) | 1 | — |
+| `FN` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [FINAL](FN.md) | 1 | — |
 | `BASE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](BASE.md) | 1 | — |
 | `INP` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [FINAL](INP.md) | 1 | — |
 | `OUT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [FINAL](OUT.md) | 1 | — |
 | `WAIT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [FINAL](WAIT.md) | 1 | — |
 | `TIME` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [FINAL](TIME.md) | 1 | — |
-| `ON` | composite | per statement | VG-8020 | [DRAFT 1](ON.md) | 1 | — |
+| `ON` | composite | per statement | VG-8020 | [FINAL](ON.md) | 1 | — |
 | `DEF` | composite | per statement | VG-8020 | [FINAL](DEF.md) | 1 | — |
-| `GET` | composite | per statement | CF-3300 | [DRAFT 1](GET.md) | 2 | — |
-| `PUT` | composite | per statement | CF-3300 | [DRAFT 1](PUT.md) | 2 | — |
+| `GET` | composite | per statement | CF-3300 | [FINAL](GET.md) | 2 | — |
+| `PUT` | composite | per statement | CF-3300 | [FINAL](PUT.md) | 2 | — |
 | `CALL` | composite | per statement | — | [DRAFT 1](CALL.md) | 2 | — |
-| `PRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](PRINT.md) | 2 | — |
+| `PRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [FINAL](PRINT.md) | 2 | — |
 | `LPRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](LPRINT.md) | 1 | — |
 | `CLS` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](CLS.md) | 1 | — |
 | `LOCATE` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [FINAL](LOCATE.md) | 1 | — |
@@ -140,29 +140,29 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `PDL` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](PDL.md) | 1 | — |
 | `MOTOR` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](MOTOR.md) | 0 | — |
 | `OPEN` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](OPEN.md) | 3 | — |
-| `CLOSE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](CLOSE.md) | 1 | — |
+| `CLOSE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [FINAL](CLOSE.md) | 1 | — |
 | `EOF` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [FINAL](EOF.md) | 1 | — |
 | `LOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](LOAD.md) | 2 | — |
-| `SAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](SAVE.md) | 2 | — |
+| `SAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [FINAL](SAVE.md) | 2 | — |
 | `MERGE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](MERGE.md) | 2 | — |
 | `BLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](BLOAD.md) | 2 | — |
 | `BSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](BSAVE.md) | 2 | — |
-| `CLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [DRAFT 1](CLOAD.md) | 2 | — |
-| `CSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [DRAFT 1](CSAVE.md) | 1 | — |
-| `FILES` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](FILES.md) | 2 | — |
-| `LFILES` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](LFILES.md) | 1 | — |
-| `KILL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](KILL.md) | 2 | — |
-| `NAME` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](NAME.md) | 1 | — |
-| `COPY` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](COPY.md) | 2 | — |
+| `CLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [FINAL](CLOAD.md) | 2 | — |
+| `CSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [FINAL](CSAVE.md) | 1 | — |
+| `FILES` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](FILES.md) | 2 | — |
+| `LFILES` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](LFILES.md) | 1 | — |
+| `KILL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](KILL.md) | 2 | — |
+| `NAME` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](NAME.md) | 1 | — |
+| `COPY` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](COPY.md) | 2 | — |
 | `DSKF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](DSKF.md) | 2 | — |
-| `DSKI$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](DSKI$.md) | 2 | — |
-| `DSKO$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](DSKO$.md) | 2 | — |
+| `DSKI$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](DSKI$.md) | 2 | — |
+| `DSKO$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](DSKO$.md) | 2 | — |
 | `FIELD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](FIELD.md) | 1 | — |
 | `LSET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](LSET.md) | 1 | — |
 | `RSET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](RSET.md) | 1 | — |
-| `LOC` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](LOC.md) | 1 | — |
+| `LOC` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](LOC.md) | 1 | — |
 | `LOF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [FINAL](LOF.md) | 1 | — |
-| `FPOS` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [DRAFT 1](FPOS.md) | 1 | — |
+| `FPOS` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [FINAL](FPOS.md) | 1 | — |
 | `IPL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [DRAFT 1](IPL.md) | 1 | — |
 | `CMD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [DRAFT 1](CMD.md) | 1 | — |
 | `SET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [DRAFT 1](SET.md) | 1 | — |

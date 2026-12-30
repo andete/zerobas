@@ -33,7 +33,8 @@ number.
   10. (`AUTO ,7` starts at 0 — the sibling verb answers the same question the
   other way; see [`AUTO`](AUTO.md).)
 - **Every line reference is rewritten**: `GOTO`, `GOSUB`, `RESTORE`, `THEN`,
-  `ELSE`, every number in an `ON … GOTO` list, `RUN <line>`, and references in
+  `ELSE`, `RESUME`, `RETURN`, every number in an `ON … GOTO` list, `RUN <line>`, the number compared with `ERL`
+  (`IF ERL=30`, but not `IF 30=ERL` ([measured](../../evidence/typededit_probe.out))), and references in
   lines that were not themselves renumbered.
 - **Only real references are touched.** A number inside a string, a `DATA` or
   `REM` text, or a `&H` constant is left alone.

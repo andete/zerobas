@@ -95,7 +95,7 @@ They do end a number: `GOTO 1`, such a character, `2` has two line numbers, 1 an
 After fourteen words — `GOTO`, `GOSUB`, `THEN`, `ELSE`, `RUN`, `RESTORE`,
 `RESUME`, `RETURN`, `LIST`, `LLIST`, `DELETE`, `AUTO`, `RENUM` and `ERL` — a
 number is stored as a **line reference**: `$0E` and the line number in two
-bytes. That is what lets `RENUM` find and rewrite every reference. The list is
+bytes. That is what lets `RENUM` find and rewrite every reference. Behind `ERL` the number may come after `=`, `<` or `>`. The list is
 just a list: `IF`, `ERROR` and `ERR`, whose tokens sit right next to these, do
 not do it. A reference larger than 65529 is split: `GOTO 99999` stores the
 references 9999 and 9.
@@ -146,8 +146,7 @@ start, whatever start it was saved from.
 `LIST` walks the lines in order and prints each one's number, a blank, and its
 text: tokens become their keywords (in upper case), constants are printed in
 decimal (`&H` and `&O` ones in their own base; a `$1D` / `$1F` one the way
-`PRINT` shows it, without the leading blank, then `#` for a double and `!` for
-a single that would otherwise read back as an integer, and no mark in `E`
+`PRINT` shows it, without the leading blank, then `#` for a double and `!` for a single without a point, and no mark in `E`
 form), `:` + `REM` + `$E6` comes back
 as `'` and `:` + `$A1` as `ELSE`. Everything stored as text — names, strings,
 comments, the blanks you typed — comes back as stored. `LLIST` and an ASCII

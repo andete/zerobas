@@ -58,6 +58,12 @@ CASES = [
     ("tape: RUN in a program", ['10 RUN"CAS:BB"', "RUN"]),
     ("tape: BLOAD in a program", ['10 BLOAD"CAS:DD":PRINT 7', "RUN"]),
     ("tape: MERGE typed", ['MERGE"CAS:BB"', "LIST"]),
+    ("LIST, a single without a point", ["10 A=40000:B=1E3:C=1.5:D=1E10", "LIST"]),
+    ("RENUM, numbers near ERL", ["10 IF ERL=60 OR A=5 THEN 60", "20 IF 60=ERL THEN RETURN 60", "60 RESUME 60", "RENUM", "LIST"]),
+    ("TRON, then RUN of a file", ["10 PRINT 1", 'SAVE"P"', "TRON", 'RUN"P"', 'LOAD"P"', "RUN", "TROFF"]),
+    ("CONT after a program's own NEW", ["10 NEW", "RUN", "CONT"]),
+    ("CONT after LOAD", ["10 STOP", 'SAVE"P"', "RUN", 'LOAD"P"', "CONT"]),
+    ("CONT after MAXFILES", ["10 STOP", "RUN", "MAXFILES=1", "CONT"]),
 ]
 
 

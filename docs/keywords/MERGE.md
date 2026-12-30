@@ -37,8 +37,7 @@ device (`"A:X.BAS"`, `"CAS:X"`).
 - **A line without a line number** stops it with `Direct statement in file` (57), which no `ON ERROR` sees; the lines before it stay. So does a number that is too big (`20 A=1E99`, `Overflow`).
 - **A number alone whose line does not exist** stops it with `Undefined line number` (8), and the lines behind it are not read. No `ON ERROR` sees that either ([measured](../../evidence/typededit_probe.out)).
 - **On cassette** the tape is searched by name, and only ASCII files count; a
-  tokenised or binary file of the same name is stepped over silently. The
-  search prints `Skip :` and `Found:` rows, as `LOAD "CAS:"` does. Ctrl-STOP
+  tokenised or binary file of the same name is stepped over silently. A typed `MERGE` prints `Skip :` and `Found:` rows, as `LOAD "CAS:"` does. Ctrl-STOP
   during the search is `Device I/O error` (19).
 - **On a machine without a disk ROM** a name with no device reads the cassette, and a
   drive name (`"A:X"`) is `Bad file name` (56).

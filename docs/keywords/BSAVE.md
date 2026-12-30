@@ -108,7 +108,7 @@ The tests are `make kwsweep bsavevar-acceptance caswbrk-acceptance tapetail-acce
 ## Not measured
 
 - The rules for a file on a tape: [the cassette](../concepts/cassette.md) says what is known.
-- A full disk, and video memory above 16 KB.
+- A full disk.
 
 ## How it was measured
 

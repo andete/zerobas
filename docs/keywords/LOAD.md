@@ -47,9 +47,8 @@ The file name is a string expression (`LOAD A$` works) and may carry a device:
   that is too big (`1E99`, `&H10000`) stops the load with `Overflow`; the lines before it stay, and no `ON ERROR` sees it ([measured](../../evidence/typededit_probe.out)).
 - **On cassette**, the tape is searched by name; a bare `LOAD "CAS:"` takes the
   next program. Only ASCII programs count: a tokenised program or a binary
-  file of the same name is stepped over without a message. The search prints
-  `Skip :` for each ASCII program with another name and `Found:` for the one
-  taken.
+  file of the same name is stepped over without a message. A `LOAD` that is typed prints
+  `Skip :` for each ASCII program with another name and `Found:` for the one taken.
   A program that is not on the tape is not an error — the machine keeps
   searching; Ctrl-STOP during the search is `Device I/O error` (19).
 - **On a machine without a disk ROM** a name with no device reads the cassette, and a

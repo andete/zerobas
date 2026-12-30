@@ -50,7 +50,7 @@ number: it means the line that was last typed in, listed by `LIST`, or stopped t
   nothing leaves `.` alone.
 - **A number with a fraction or an exponent is listed in the machine's own
   spelling**, not as typed: the way `PRINT` shows it, without the leading
-  blank, and then a type mark: `#` for a double, `!` for a single without a point that is more than 32767 or was typed with one. `0.5` lists as `.5`, `1.5D3` as `1500#`, `0.123456789` as
+  blank, and then a type mark: `#` for a double, `!` for a single that has no point: `1E3` lists as `1000!` ([measured](../../evidence/typededit_probe.out)). `0.5` lists as `.5`, `1.5D3` as `1500#`, `0.123456789` as
   `.123456789#` (more than 6 digits is double precision), `40000` as
   `40000!` and `2E-5` as `2E-05`. A number of 10^14 or more, or below .01,
   lists in `E` form, and a double then loses its `#`: `1.5D20` lists as

@@ -30,6 +30,7 @@ at the end of the line or at a `:` outside quotes.
 - **Unquoted text is taken as typed**, with leading spaces skipped and trailing
   spaces **kept**: `DATA PAD  ,X` reads back as `"PAD  "`. Spaces inside the
   text are kept too (`DATA HI THERE`).
+- **A number may be written as in a program**: `10 ` with blanks behind it, `1E2`, `1%`, `1!`, `&HFF`, `&B101` ([measured](../../probes/basic/answers/thirdreader.bas)).
 - **Quotes protect commas and colons**: `DATA "A,B"` is one item, `A,B`, and
   `DATA "A:B":C=7` is one item and then runs `C=7`. The quotes are not part of
   the item, and inside them spaces at both ends are kept.
@@ -89,7 +90,7 @@ The tests are `make kwsweep readvar-acceptance readref-acceptance readerl-accept
 
 ## Not measured
 
-- An item with an exponent or a type suffix that is read into a number.
+Nothing that is known to be missing.
 
 ## How it was measured
 

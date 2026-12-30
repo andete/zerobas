@@ -134,6 +134,7 @@ is the type of `A`.
 | `RUN` | cleared | reset to double | kept | kept |
 | `NEW` | cleared, with the program | reset to double | kept | kept |
 | `CLEAR` | cleared, `DEF FN` too | reset to double | set, or kept | kept |
+| `MAXFILES=n` | as `CLEAR` | reset to double | kept | kept |
 | typing a program line | cleared | reset to double | kept | kept |
 | `ERASE A` | only the array `A` | kept | kept | kept |
 
@@ -169,7 +170,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_variables
 
 ## Differences from the reference
 
-None known. The free memory and the addresses `VARPTR` returns are the VG-8020's too
+An array can take the memory to within 128 bytes of its end, 126 on the VG-8020. The free memory and the addresses `VARPTR` returns are the VG-8020's too
 ([`freemem_probe.out`](../../evidence/freemem_probe.out)).
 
 ## In zerobas

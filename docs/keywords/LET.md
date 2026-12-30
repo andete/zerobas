@@ -60,8 +60,10 @@ The variable may be a plain name (`A`, `NAME$`), a typed name (`A%`, `A!`,
 | `A%=1.7` | A% is 1 |
 | `LET A="X"`, `LET A$=5` | error 13, `Type mismatch` |
 | `LET`, `LET A`, `LET 5=1` | error 2, `Syntax error` |
+| `A=` | error 24, `Missing operand` |
+| `A(3)=1` after `DIM A(2)` | error 9, `Subscript out of range` |
 
-The errors of `LET` are 2, 6 (the value doesn't fit an integer variable) and 13.
+The errors of `LET` are 2, 6 (the value doesn't fit an integer variable), 9, 13 and 24.
 
 ## Example
 
