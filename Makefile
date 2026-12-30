@@ -2475,6 +2475,7 @@ filesbare-acceptance: machines $(DISK_TEST_DSK)
 # without it, like bdos-acceptance).
 callsystem-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_callsystem.py
+	python3 evidence/systemswap_probe.py --check
 
 # --- resnext-acceptance: RESUME NEXT past a statement holding numbers (D-RESNEXTOVF)
 # The next-statement scan read a constant's value bytes as text ($00 = end of

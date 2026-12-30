@@ -72,7 +72,10 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
 | Disk BASIC | `A>` | `CALL SYSTEM` | closes every open file, reloads MSXDOS.SYS and COMMAND.COM, straight to `A>`: no banner, no date, no AUTOEXEC.BAT |
 
 CALL SYSTEM works only when MSX-DOS ran before: it reads $F346 (0 after a data-disk boot, 255 once MSX-DOS
-ran). After a data-disk boot it is Illegal function call. Anything after the name is Syntax error.
+ran). After a data-disk boot it is Illegal function call, also when an MSX-DOS disk has been put in the drive
+since; the program stays in memory. Anything after the name is Syntax error, and so is CALL SYSTEM when the
+MSX-DOS disk has been replaced by a data disk (six machines:
+[systemswap_probe.out](../../../evidence/systemswap_probe.out)).
 
 ## AUTOEXEC
 

@@ -4648,6 +4648,8 @@ evidence/sweep_tranche3.py	75c3a62b9a11				n/a
 evidence/sweep_verdicts.json	fcd1a874796e	tools/todo_subject_check.py			stated	file
 evidence/sysdata_diff.py	5281be5fc615				n/a	
 evidence/syslate_cf.out	c4b6e58abb17				unknown	
+evidence/systemswap_probe.out		evidence/systemswap_probe.py	--record	National_CF-3300,Philips_VG_8020+Sony_HBD-F1,Philips_NMS_8250,Sony_HB-F700P,Panasonic_FS-A1WSX,Panasonic_FS-A1GT	stated	file
+evidence/systemswap_probe.py					n/a	
 evidence/sysvar_addr_probe.py	5ed2347e69fb				n/a	
 evidence/sysvarwrites_probe.py	427bce54c8ec				n/a	
 evidence/t6enum_b10.out	7813db7c4480	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
