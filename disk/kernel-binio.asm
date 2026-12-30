@@ -56,30 +56,17 @@ bsv_rng:
                 push    de                  ; [the start]
                 ld      a,2
                 call    bin_open
-                ld      a,$FE               ; the binary file's marker
-                call    dout_put
                 pop     de
                 ld      hl,(SAVENT)
                 push    hl
                 ld      hl,(SAVEND)
                 push    hl
-                push    de                  ; the header's three words, as the file has them
-                ld      hl,0
-                add     hl,sp
-                ld      b,6
-bsv_hdr:
-                ld      a,(hl)
-; bsv_put -- BSAVE's byte A to the file (dout_put), HL and BC kept (disk/kernel-binio.asm).
-                push    hl
-                push    bc
-                call    dout_put
-                pop     bc
-                pop     hl
-                inc     hl
-                djnz    bsv_hdr
-                call    wr_head             ; the marker and the header, one WRBLK
-                ld      a,$1A
-                call    dout_put            ; kept in the record: written only when the disk is full (dwr_fail)
+                push    de                  ; the header's three words, as the file has them,
+                ld      a,$FE               ; and the binary file's marker below them
+                push    af
+                ld      de,7
+                call    wr_sp               ; one WRBLK, from the stack: file 0's buffer stays as a program has it
+                pop     af
                 pop     de                  ; the start
                 pop     hl                  ; the end
                 pop     bc
@@ -89,7 +76,7 @@ bsv_hdr:
                 jp      nz,bld_vram         ; ,S: through the free RAM, as BLOAD ,S
                 xor     a
                 ld      (FLBMEM),a
-                call    wr_blk              ; the RAM, one WRBLK straight from the start (the CF-3300's last)
+                call    bsv_blk             ; the RAM, one WRBLK straight from the start (the CF-3300's last)
                 jp      bin_end
 ; BLOAD's arguments; the rest is in disk/kernel-hooks.asm.
 bld_go:

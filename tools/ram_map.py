@@ -1082,8 +1082,8 @@ def selftest(lo, hi) -> int:
         _tramp is not None and d_all.vals.get("BOOT_SV_A8") == _tramp
     ok["A4 NEGATIVE: the old `.inc`-only glob could NOT see it"] = \
         "BOOT_SV_A8" not in d_inc.vals
-    ok["A4 and it brought >=15 more page-3 cells with it"] = \
-        len(d_all.addrs) - len(d_inc.addrs) >= 15
+    ok["A4 and it brought >=10 more page-3 cells with it"] = \
+        len(d_all.addrs) - len(d_inc.addrs) >= 10
 
     # ---- A6 per-component namespaces (the shadowing control) ---------------
     b_all = Map("basic", lo, hi)

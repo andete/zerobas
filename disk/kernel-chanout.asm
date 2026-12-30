@@ -44,19 +44,15 @@ dout_blk:
                 sbc     hl, de
                 ld      a, 6
                 jr      z, dbk_have
-                call    dout_slot0
-                ex      de, hl              ; DE = slot 0
-                push    ix
-                pop     hl
-                or      a
-                sbc     hl, de              ; HL = the slot's offset from slot 0: channel x 37
+                call    row_is0             ; HL = slot 0 less the slot: channel x -37
+                ld      a, h
+                jr      z, dbk_have         ; 0
                 ld      de, 37
-                xor     a                   ; (CF = 0 here and at every loop-back)
+                xor     a
 dbk_ch:
-                sbc     hl, de
                 inc     a
-                jr      nc, dbk_ch          ; A = its channel + 1
-                dec     a
+                add     hl, de
+                jr      nc, dbk_ch          ; A = its channel
 dbk_have:
                 call    ft_blk
                 pop     de
@@ -201,11 +197,7 @@ dwr_fail:
                 cp      66
                 scf                         ; (hkd_chk raises when CF = 1)
                 jp      nz,hkd_chk
-                call    dout_slot0
-                push    ix
-                pop     de
-                or      a
-                sbc     hl,de
+                call    row_is0
                 jr      nz,dwf_66           ; FCB #0 only, not a numbered file
                 call    dout_pos
                 ld      a,(hl)
@@ -418,15 +410,35 @@ msn_fail:
 msn_in:
                 call    msn_fopen
                 jr      nz,msn_nf
+; File 0 (LOAD, MERGE, BLOAD): only its first byte is read ahead, by way of the stack. BLOAD leaves the block's buffer as a program
+; has it, as six reference machines do (probes/basic/answers/filebuf.out), and LOAD's next fetch fills it. A device's byte would be lost,
+; so its record is read ahead as a numbered file's.
+                bit     7,(ix+24)
+                jr      nz,msn_ahead
+                call    row_is0
+                jr      nz,msn_ahead
+                ld      l,h                 ; HL = 0
+                push    hl
+                add     hl,sp
+                ex      de,hl
+                ld      hl,1
+                call    rd_blk
+                call    rd_chk
+                call    din_clr
+                pop     bc
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      (hl),c              ; +3 := the byte
+                jr      msn_mark
+msn_ahead:
                 call    din_open_fcb        ; +3 := the first byte (FOPEN filled the size and the chain)
                 call    rd_chk              ; a failed read-ahead is the OPEN's error, as the CF-3300's
-                call    din_held            ; (an empty file or a Ctrl-Z first is none)
-                ld      b,(hl)
-                ld      a,b
-                inc     hl
-                inc     hl
-                inc     hl
+msn_mark:
+                ld      b,(hl)              ; (an empty file or a Ctrl-Z first is none)
+                call    hl_3
                 inc     hl                  ; +7
+                ld      a,b
                 inc     a                   ; a tokenised file's $FF marker:
                 jr      nz,msn_txt
                 ld      (hl),$80            ; +7 := $80, which sends BASIC's LOAD to H.BINL

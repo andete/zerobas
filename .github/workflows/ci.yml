@@ -219,7 +219,7 @@ jobs:
           asavechan-acceptance deepexpr-acceptance bsavevar-acceptance fcbhdr-acceptance inpredo-acceptance \
           closefail-acceptance namecase-acceptance nameord-acceptance readerl-acceptance readref-acceptance jumpaddr-acceptance trapstmt-acceptance \
           casdirect-acceptance posdummy-acceptance recauto-acceptance usrdef-acceptance filesbare-acceptance diskorder-acceptance \
-          tanbig-acceptance clearclose-acceptance clearhigh-acceptance ctrltop-acceptance ifsem-acceptance catterm-acceptance key-trap-acceptance \
+          tanbig-acceptance clearclose-acceptance clearhigh-acceptance ctrltop-acceptance subslot-acceptance ifsem-acceptance catterm-acceptance key-trap-acceptance \
           strig-trap-acceptance bootkey-acceptance pustardol-acceptance concat3-acceptance argspace-acceptance \
           casquote-acceptance catcopy-acceptance cloadverr-acceptance ctrlkeys-acceptance expwrap-acceptance \
           fldary-acceptance gcdi-acceptance inputary-acceptance keyrepaint-acceptance keyshift-acceptance \

@@ -496,7 +496,10 @@ fx_out:
 ; FCB #0): the block's read-ahead cleared and +6 at the last index, then one byte read ahead. Clobbers A, BC,
 ; DE, HL.
 din_open_fcb:
-                ; nothing held (HL = its cell)
+                call    din_clr
+                jr      din_peek
+; din_clr -- nothing held and +6 at the last index: the first fetch fills the record. HL = &block+6. Clobbers A.
+din_clr:
 
 
 
@@ -508,19 +511,13 @@ din_open_fcb:
 ; one ahead; a fetch at the record's last index loads the next one
 ; (evidence/AE_bfiles_in2.out, AE_bfiles_in7.out).
 
-                ; (falls into din_take)
-; din_take -- consume the byte din_peek saw: +3 := 0. A and the flags are kept;
-; HL clobbered. IX = the row.
-                push    af
                 call    din_held
                 ld      (hl), 0
-                pop     af
-                inc     hl
-                inc     hl
-                inc     hl
+                call    hl_3
                 ld      (hl), 255           ; +6 at the last index: the first fetch fills
                                             ; (a failed read stays pending; a fetch at
                                             ; 255 retries the fill)
+                ret
 ; din_peek -- A = the row's next byte, NOT consumed, CF clear; CF set when there
 ; is none (Z = the end, NZ = a failed read, A = its code) or it is a Ctrl-Z (Z; it stays
 ; held, so a second read still meets it). IX = the row (kept). Out HL = the held byte's cell (block+3), so a caller consumes

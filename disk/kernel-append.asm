@@ -117,6 +117,9 @@ bsv_arg:
                 call    skip_sp
                 cp      a
                 ret
+bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
+                ld      a, $FF
+                ret
                 ds      $5183 - $, $00  ; entry at $5183
 ; k_5183 -- the kernel's CR LF entry: prints CR, then LF, through CONOUT. MSX-DOS's disk-error handler
 ; calls it straight after the answer key's echo, so the answer ends its row. Out: A = 10, F = $44

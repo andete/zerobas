@@ -6,16 +6,15 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (74)
+## Open (73)
 
-### TIER 1 (6)
+### TIER 1 (5)
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
 - [ ] **D-MSX2SPEC — The MSX2 and MSX2+ BIOS pages: a second review, then final** -> [D-MSX2SPEC](todo/open/D-MSX2SPEC.md) <!-- item:open/D-MSX2SPEC -->
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Specification pages for the BASIC words: the second review** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-LOADERSLOT — six games from a collection disk load on the NMS 8250 and not on ours** -> [D-LOADERSLOT](todo/open/D-LOADERSLOT.md) <!-- item:open/D-LOADERSLOT -->
 
 ### TIER 2 (2)
 
@@ -109,8 +108,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (503)
+## Done (504)
 
+- [x] **D-LOADERSLOT — six games from a collection disk load on the NMS 8250 and not on ours** -> [D-LOADERSLOT](todo/done/D-LOADERSLOT.md) <!-- item:done/D-LOADERSLOT -->
 - [x] **D-CTRLTOP — with CTRL held at the start, the disk ROM's `$F34B` stays `$DD0E`** -> [D-CTRLTOP](todo/done/D-CTRLTOP.md) <!-- item:done/D-CTRLTOP -->
 - [x] **D-CLEARHIGH — `CLEAR` above the disk ROM's memory gives a program less than on the originals** -> [D-CLEARHIGH](todo/done/D-CLEARHIGH.md) <!-- item:done/D-CLEARHIGH -->
 - [x] **D-PINBODY — Fixed addresses in the disk ROM: the routine itself, or a jump to it** -> [D-PINBODY](todo/done/D-PINBODY.md) <!-- item:done/D-PINBODY -->

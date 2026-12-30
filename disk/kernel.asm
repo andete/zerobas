@@ -197,8 +197,10 @@ ms_bins:
                 push    hl
                 call    ms_rowp
                 ld      a,$FF               ; the tokenised file's marker
-                call    dout_put
-                call    wr_head             ; the marker alone, one WRBLK
+                push    af
+                ld      de,1
+                call    wr_sp               ; the marker alone, one WRBLK
+                pop     af
                 ld      de,(TXTTAB)
                 ld      hl,(VARTAB)
                 or      a
@@ -249,9 +251,6 @@ g_ok:
                 ld      b, a
                 or      a
                 ret
-fmt_echo:
-                ld      e,a
-                jp      conout_emit_e
 ; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
 ; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
 ; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).
@@ -335,7 +334,7 @@ bv_wr:
                 pop     hl
                 push    hl
                 ld      de,(SAVEND)
-                call    wr_blk              ; raises on a failed write
+                call    bsv_blk             ; raises on a failed write
                 jp      bv_adv
 ; bin_wr -- NZ: the file in use is written (BSAVE), Z: read (BLOAD). HL := its block.
 bin_wr:
@@ -420,16 +419,6 @@ wm16_no:
                 dec     a
                 jr      nz, wm16_lp
                 ret
-; sp_drop -- the CALLF's frame off the stack. DE kept.
-sp_drop:
-                pop     bc
-                call    cf_frame
-                ld      l,a
-                ld      h,0
-                add     hl,sp
-                ld      sp,hl
-                push    bc
-                ret
 ; cart_basic -- NZ: a cartridge is what the machine starts, so nothing starts from the disk, no date is asked and BASIC starts by
 ; itself, without our line and AUTOEXEC.BAS. That is one that has taken H.STKE, which BASIC calls when its start-up is over, or one
 ; with a BASIC program (bit 7, the TEXT word, of a slot's page 2 in SLTATR, the published table the slot scan fills).
@@ -479,6 +468,15 @@ ram_ours:
                 ret     c
                 ld      a, 70
                 jp      hk_err_exit
+; root_ix -- A := L - the low byte of the root directory's first sector. BC, DE and HL are kept.
+root_ix:
+                push    de
+                ld      e, DPB_FIRDIR
+                call    dpb_w
+                ld      a, l
+                sub     e
+                pop     de
+                ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 

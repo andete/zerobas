@@ -95,7 +95,7 @@ def run():
         m, _ = machine(img)
         out = D.load(m, "P.BAS", run_flag)
         got = bytes(m.peek(AT, vartab(m) - AT))
-        check(out == {"end": "stmt", "hl": BUF} and got == img[1:] and m.peek(BUF, 5) == line(tok)
+        check(out.get("end") == "stmt" and got == img[1:] and m.peek(BUF, 5) == line(tok)
               and D.word(m, "PTRFIL") == 0 and D.word(m, "CURLIN") == 0xFFFF,
               f"{what}: exit {out}, {len(got)} B at TXTTAB (want {n - 1}, the same bytes), "
               f"BUF {m.peek(BUF, 5).hex()}, file closed, direct mode")

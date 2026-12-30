@@ -134,7 +134,7 @@ drive, prints the text the later ROM's CHOICE ($4019) names (HL = 0: one format,
 If the boot sector starts with $EB or $E9, the disk ROM calls its boot program at $C01E twice: first with the
 carry clear, then — with RAM in page 0 and the page-0 environment MSX-DOS needs — with the carry set. On a
 system disk the second call loads MSXDOS.SYS and never returns (see [MSX-DOS](msx-dos.md)). A data disk's
-boot code returns, and Disk BASIC starts.
+boot code returns, and Disk BASIC starts. The BIOS is back in page 0 by then, but page 0's subslot stays the RAM's.
 
 | | First call | Second call |
 |---|---|---|

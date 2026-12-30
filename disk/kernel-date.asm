@@ -28,14 +28,10 @@ boot_callc:
 boot_back:
                 ld      hl, 0
                 ld      (BASENT_REQ), hl
-; page0_ram_out — restore the original page-0 mapping (BIOS ROM back in page 0).
+; page0_ram_out -- the BIOS back in page 0. Only the primary slot: page 0's subslot stays the RAM's, as on the references
+; after a disk's boot code. A program that puts the RAM's primary slot in page 0 by itself finds the RAM there.
+; Evidence: evidence/subslot_ref.out.
 page0_ram_out:
-                ld      a, (RAMAD0)
-                ld      c, a
-                rlca                        ; Cy: an expanded slot
-                ld      a, (BOOT_SV_SEC)
-                call    c, bpn_sub          ; $FFFF and its mirror. Not without subslots: $FFFF is plain RAM there, and a
-                                            ; later disk ROM does not work any more once its value is another
                 ld      a, (BOOT_SV_A8)
                 out     ($A8), a
                 ret
@@ -112,6 +108,13 @@ ix_close:
 bde_go:
                 ld      a, (DISKOP_ERR)
                 jp      hk_err_exit         ; ERROR, as a statement's
+; Ctrl-J: a new screen line (CR LF), nothing stored, the template position unchanged, as all four references
+; (evidence/AE_buftmpl.out, rows ctlj*).
+ed_lf:
+                call    ed_msg
+                db      13, 10, "$"
+                ret
+dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-errtext.asm)
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;
@@ -486,10 +489,5 @@ hkc_last:
                 ld      de,DISK_FCB_NAME-1
                 call    snext_body          ; the walk goes on from its cursor
                 jp      hkc_lp
-hkc_done2:
-                call    derr
-                jr      nz,hkc_fail
-                pop     af                  ; 0: nothing matched -> 53; 1: copied
-                jp      hkc_dta
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
                 jp      hkc_out

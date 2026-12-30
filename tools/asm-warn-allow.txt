@@ -85,7 +85,6 @@ disk pageenv.asm unused dos_handoff_keep
 disk pageenv.asm unused k_41EF
 disk kernel-console.asm unused conout_not_dispatch
 disk runtime.asm unused dskio_ext
-disk kernel-chanout.asm unused dwr_fail
 disk kernel-date.asm unused page0_ram_out
 disk kernel-hooks.asm unused fb_stmt_end
 main basic/biosfnk.asm unused BIOS_DOWNC

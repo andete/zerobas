@@ -448,7 +448,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F2F3-$F2F3` | 1 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   |   |   |  |
 | `$F2F4-$F2F6` | 3 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | H:D D:D B:D | B:D | WRBLK_REC |
 | `$F2F7-$F2F8` | 2 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | b:D H:D D:D B:D | b:D H:D B:D |  |
-| `$F2F9-$F2FA` | 2 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | H:D | H:D | BOOT_SV_A8, BOOT_SV_SEC |
+| `$F2F9-$F2FA` | 2 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | H:D | H:D | BOOT_SV_A8 |
 | `$F2FB-$F2FD` | 3 |   | I:D H:D D:D B:D | I:D B:D | I:D H:D D:D B:D | I:D B:D |   | b:D H:D D:D B:D | b:D H:D B:D |  |
 | `$F2FE-$F2FF` | 2 |   | I:D H:D D:D B:D | I:D H:D B:D | I:D H:D D:D B:D | I:D H:D B:D |   | b:D H:D D:D B:D | b:D H:D B:D | DIR_FREE |
 | `$F300-$F301` | 2 |   | I:D | I:D | I:D | I:D |   | b:D H:D D:D B:D | b:D H:D B:D |  |

@@ -1055,18 +1055,6 @@ fcb_left:
                 ret     c
                 or      d
                 ret
-; bget_w -- DE := the word at HL (low first) plus BLOAD's offset; HL += 2.
-bget_w:
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                push    hl
-                ld      hl,(SAVENT)         ; the offset
-                add     hl,de
-                ex      de,hl
-                pop     hl
-                ret
 ; bd_step7 -- (disk/init.asm) a disk in the drive that did not start MSX-DOS: its boot code returned from
 ; step 7 (a data disk's `RET NC` / `RET` stub), or it carries no boot signature. Both references then
 ; ask the date before BASIC (the CF-3300 `Enter date ( - - ):`, the VG-8020 + NMS 1200
@@ -1077,6 +1065,7 @@ bd_step7:
                 call    boot_date
                 ei
                 ret                     ; -> the BIOS boot scan -> BASIC
+fmt_t_abort:    db      13,10,"Aborted",0
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---
@@ -1222,11 +1211,11 @@ k_782B:         ret
 install_res_print:
                 ; DRVINT ($FB21 drives on interface 1, $FB22 its slot): the CF-3300 holds 2 / $87 from the prompt
                 ; on (black-box probe); with C-BIOS's 0 / 0 a program that finds the disk ROM through them would
-                ; call DSKIO / DSKCHG / GETDPB direct, CALSLT slot 0. DRVCNT ($F347) and DRVTBL+0 ($F348) lie in
-                ; that order already: one word (init's callers set both first).
-                ; Evidence: evidence/dskent_drvtbl.out.
-                ld      hl, (DRVCNT)        ; L = the drive count, H = DRVTBL+0 = our slot
-                ld      ($FB21), hl
+                ; call DSKIO / DSKCHG / GETDPB direct, CALSLT slot 0. INIT has stored the count (install_basic_hooks); it stays for
+                ; a restart, where DRVCNT ($F347) holds the drives of the whole machine.
+                ; Evidence: evidence/dskent_drvtbl.out, evidence/dosbasic_name_probe.py.
+                ld      a, (HOOK_SLOT)      ; our slot
+                ld      ($FB22), a
                 call    drv_count           ; and with a later disk ROM's drives, DRVCNT for the whole machine
                 call    put_block
                 dw      res_print_end - res_print_tmpl, RES_PRINT

@@ -54,13 +54,18 @@ frame, then BASIC's own return.
 
 | Outcome | What the handler does |
 |---|---|
-| statement done | drop the call frame (3 words, 7 from an expanded slot) and BASIC's return word; HL := the text past the statement; page 1 back on BASIC; `ret` to whoever called the statement: BASIC's loop, or a program in machine code |
-| function done | the result in DAC and VALTYP; drop the call frame (3 words, 7 from an expanded slot) and BASIC's return word; page 1 back on BASIC; `ret` |
+| statement done | BASIC's return word, above the call frame (3 words, 7 from an expanded slot), := the address of a `RET` ($F38B, the end of WRPRIM); HL := the text past the statement; `ret` through the frame, and so on to whoever called the statement: BASIC's loop, or a program in machine code |
+| function done | the result in DAC and VALTYP; the same way back |
 | error | E := the error code, jump to ERROR ($406F) |
 
-LOAD ends differently: its last step is a line that BASIC has to run, `CLEAR` or `RUN`. For that, SP := SAVSTK ($F6B1),
-HL := the line, then NEWSTT ($4601) with page 1 on BASIC. Page 1 goes back on BASIC through RDPRIM ($F380), which serves both exits on
-any BIOS.
+LOAD ends differently: its last step is a line that BASIC has to run, `CLEAR` or `RUN`. For that the frame's own return word becomes
+NEWSTT ($4601), with HL = the line. BLOAD does the same with $6EF4, BASIC's end of a BLOAD.
+
+**The subslots.** A program that wants RAM in all four pages may set the subslot register itself, with `POKE -1`, and expects its value to
+stay. The inter-slot call puts the register back as it was, but only when the handler returns through it. A handler that drops the frame
+and switches page 1 by hand leaves page 1 on the disk ROM's subslot, and the program that is loaded next finds the disk ROM where its RAM
+should be. After an error, and after a `LOAD` at the prompt, the register is not kept on the originals either
+([subslot_probe.py](https://github.com/andete/zerobas/blob/main/evidence/subslot_probe.py)).
 
 ## A string result
 
@@ -97,10 +102,9 @@ zerobas's BASIC.
 | FRESTR | $67D0 | free a string argument |
 | CHRGTR | $4666 | the next character of the text |
 | CALBAS | $0159 | call into BASIC from another slot |
-| RDPRIM | $F380 | page 1 back on BASIC at the exits |
+| WRPRIM | $F385 | its last byte, $F38B, is a `RET` in page 3 |
 | FRETOP | $F69B | the top of string space |
 | TEMPPT | $F678 | the temporary-descriptor pointer |
-| SAVSTK | $F6B1 | the SP before NEWSTT |
 | PTRFIL | $F864 | the current file block; 0 for the screen |
 
 ## Our implementation

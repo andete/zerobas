@@ -2967,7 +2967,7 @@ evidence/dskchg_ours3.out	dd31ab9a2a2d				unknown
 evidence/dskchg_stock.out	730d81902133				unknown	
 evidence/dskchg_stock2.out	dd31ab9a2a2d	evidence/diskngram.py			inferred	cite:disk/kernel-filecmd.asm
 evidence/dskent_both3.out	53ab1db18f55				unknown	
-evidence/dskent_drvtbl.out	af8a8b85cd89				unknown	
+evidence/dskent_drvtbl.out	af8a8b85cd89	evidence/dosbasic_name_probe.py			inferred	cite:disk/kernel-errtext.asm
 evidence/dskfmt_acc.out	a3d96d015d7d				unknown	
 evidence/dskfmt_stock2.out	6f986d363f91				unknown	
 evidence/dskfopen_probe.out	8cfde0450bb2	evidence/dskfopen_probe.py		National_CF-3300	stated	file
@@ -4613,6 +4613,8 @@ evidence/subrom_same_probe.out	de4b82070185	evidence/subrom_same_probe.py			stat
 evidence/subrom_same_turbor.out	603aaa2684ee	evidence/subrom_same_probe.py	--turbor		stated	file
 evidence/subrom_use_probe.out	dd9ddae2ac52	evidence/subrom_use_probe.py			stated	file
 evidence/subsig_probe.out	4dcead09c863				unknown	
+evidence/subslot_probe.py					n/a	
+evidence/subslot_ref.out		evidence/subslot_probe.py			stated	file
 evidence/suite_census.out	618113ee9cfa				unknown	
 evidence/suitesweep_knives.out	4ade0ddbcd03				unknown	
 evidence/swap3_after2.out	61d77272646f				unknown	

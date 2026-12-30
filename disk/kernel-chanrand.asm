@@ -137,7 +137,6 @@ dnb_z:
                 ld      a, $1A
 dnb_ok_x:
                 jp      dnb_ok
-dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-errtext.asm)
 ; mdg_xfer -- ms_dget's transfer (disk/fat.asm), through the kernel's block I/O as the CF-3300's Disk BASIC
 ; does it: the FCB's record size is the file's LEN since OPEN, its random record already n - 1 (ms_dget), the DTA :=
 ; the record (block+9), then one record by WRBLK (PUT, bit 7 of the verb set) or RDBLK (GET), which
@@ -252,9 +251,6 @@ copy4:
                 ld      bc, 4
                 ldir
                 ret
-bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
-                ld      a, $FF
-                ret
 ; bin_end -- the end of BSAVE and BLOAD: the file closed, then back to the statement's caller, machine code or BASIC's loop, the
 ; stack as it was (evidence/bloadcall_probe.out); the text on the stack. bv_done: ,S's file
 ; ended before its count, two words above the text.
@@ -266,30 +262,42 @@ bin_end:
                 jr      z,bin_ld
                 ld      (hl),4              ; nothing but the entry left to write
                 call    bin_cls
-                pop     de
-                call    sp_drop
-                ex      de,hl
-                jr      bin_fin
-; BLOAD: BASIC's $4AFF (H.FINP; A = 0), then its own end of a BLOAD, which closes file 0, calls the loaded code for `,R` and goes on
-; with the line.
-bin_ld:
-                pop     de
-                call    sp_drop
-                ex      de,hl
-                push    hl
-                ld      de,$6EF4
-                push    de
-bin_fin:                                    ; BASIC's $4AFF (H.FINP), and what is on the stack
-                ld      de,$4AFF
-bin_go:
-                push    de
-                ei
-                jp      hfx_page
-; bin_cls -- file 0 closed by BASIC's own routine: H.GETP, H.NTFL.
-bin_cls:
-                xor     a
-                ld      ix,$6B24
+                pop     hl
+bin_fin:                                    ; BASIC's $4AFF (H.FINP); HL kept
+                ld      ix,$4AFF
                 jp      hkd_calbas
+; BLOAD: BASIC's $4AFF (H.FINP; A = 0), then its own end of a BLOAD ($6EF4), which closes file 0, calls the loaded code for `,R` and
+; goes on with the text on the stack. That one is entered by the CALLF's return, with the caller's slots in place: the frame goes one
+; word down, the text above it, and the frame's return word becomes $6EF4.
+bin_ld:
+                pop     hl
+                call    bin_fin
+                push    hl
+                push    hl                  ; the text
+                ld      hl,4
+                add     hl,sp
+                ld      d,h
+                ld      e,l
+                dec     de
+                dec     de
+                call    cf_frame
+                ld      c,a
+                ld      b,0
+                ldir                        ; the frame down
+                pop     bc
+                ex      de,hl
+                ld      (hl),c              ; the text
+                inc     hl
+                ld      (hl),b
+                dec     hl
+                dec     hl
+                ld      (hl),high $6EF4
+                dec     hl
+                ld      (hl),low $6EF4
+                ld      h,b
+                ld      l,c
+                xor     a
+                ret
 ; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, its low three bytes: the same product.
 wrblk_off24:
                 call    wmr_core
@@ -348,21 +356,6 @@ bde_no:
                 pop     af
                 ret
 fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
-; Ctrl-J: a new screen line (CR LF), nothing stored, the template position unchanged, as all four references
-; (evidence/AE_buftmpl.out, rows ctlj*).
-ed_lf:
-                call    ed_msg
-                db      13, 10, "$"
-                ret
-; root_ix -- A := L - the low byte of the root directory's first sector. BC, DE and HL are kept.
-root_ix:
-                push    de
-                ld      e, DPB_FIRDIR
-                call    dpb_w
-                ld      a, l
-                sub     e
-                pop     de
-                ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

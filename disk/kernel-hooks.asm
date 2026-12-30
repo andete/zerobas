@@ -126,7 +126,7 @@ install_basic_hooks:
                 and     $02
                 rrca
                 inc     a
-                ld      (DRVCNT), a
+                ld      ($FB21), a          ; ours; set_ramad counts all disk ROMs' drives into DRVCNT
                 call    set_ramad
                 ld      a, (DRVCNT)         ; for a later disk ROM's INIT, as on the references: 0 says that one drive
                 dec     a                   ; has one letter (CTRL held). init_p2's set_ramad selects A: again
@@ -329,13 +329,20 @@ hd_line:
                 ld      h,a
                 ld      (BUF+2),a           ; the statement's end
                 ld      (BUF+3),hl          ; and a zero link: no line follows
-                ld      hl,BUF
-; fb_stmt_end -- BASIC runs the text at HL: SP := (SAVSTK), then NEWSTT ($4601) with page 1 := BASIC, as measured on the
-; VG-8020. Evidence: evidence/AE_fb_gt2_newstt.out.
+; BASIC runs the text at BUF: NEWSTT ($4601), as measured on the VG-8020, entered by the CALLF's return, which puts the
+; caller's slots back. RUN and CLEAR set the stack anew. Evidence: evidence/AE_fb_gt2_newstt.out, evidence/subslot_ref.out.
 fb_stmt_end:
-                ld      sp,(SAVSTK)
-                ld      de,$4601            ; NEWSTT
-                jp      bin_go
+                ei
+                call    cf_frame
+                ld      l,a
+                ld      h,0
+                add     hl,sp
+                dec     hl                  ; the CALLF's return word
+                ld      (hl),high $4601
+                dec     hl
+                ld      (hl),low $4601
+                ld      hl,BUF
+                ret
 ; rd_blk -- RDBLK of HL bytes (the row's record size is 1) from the row's FCB into DE. Out HL = the bytes read;
 ; IX kept (RDBLK leaves it on the DPB).
 rd_blk:
@@ -372,8 +379,7 @@ ram_room:
                 jp      hl_zero
 ; bld_go -- BLOAD (disk/kernel-binio.asm): the header, then the bytes into RAM or VRAM; the text pushed. As the
 ; CF-3300's Disk BASIC reads it (evidence/AE_loadregs.out): the 7-byte header, then ONE RDBLK of the whole length
-; straight to the start address; RDBLK reads its whole sectors in place. The header comes from the record the open
-; read ahead (the file's first 256 bytes). A first byte other than $FE closes the file and is Bad file mode (61),
+; straight to the start address; RDBLK reads its whole sectors in place. A first byte other than $FE closes the file and is Bad file mode (61),
 ; as on the reference (evidence/AE_binio_ref.out). ,S goes to VRAM 256 bytes at a time through the record.
 bld_ofs:
                 call    hkd_end
@@ -389,25 +395,32 @@ bld_ofs:
                 ld      (FLBMEM),a
                 push    bc                  ; [the letter]
                 ld      a,1
-                call    bin_open            ; IX = the row: the first 256 bytes in its record, the first held
+                call    bin_open            ; IX = the row; the first byte is held
                 call    din_held
                 ld      a,(hl)
                 cp      $FE
                 ld      a,61
                 jr      nz,msn_fail_x         ; the block closed, then the error
-                call    rnd_rec
-                inc     hl                  ; HL = the header's start word
-                call    bget_w              ; the start
-                push    de
-                call    bget_w
-                push    de                  ; [the letter] [the start] [the end]
-                call    bget_w
-                ld      (SAVENT),de
-                ld      a,7
-                call    rr_set              ; the body: from byte 7
+                ld      hl,0
+                push    hl
+                push    hl
+                push    hl
+                add     hl,sp
+                ex      de,hl
+                ld      hl,6
+                call    rd_blk              ; the header's three words onto the stack: file 0's buffer stays as a program has it
+                call    rd_chk
+                ld      bc,(SAVENT)         ; the offset
                 pop     hl
-                pop     de
-                pop     bc
+                add     hl,bc
+                ex      de,hl               ; DE = the start
+                pop     hl
+                add     hl,bc               ; the end
+                ex      (sp),hl
+                add     hl,bc
+                ld      (SAVENT),hl         ; the execution address
+                pop     hl
+                pop     bc                  ; [the letter]
                 ld      a,c
                 call    bin_len             ; HL = the length, DE = the start
                 jp      nz,bld_vram

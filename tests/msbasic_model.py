@@ -26,6 +26,8 @@ from decimal import Decimal, getcontext
 getcontext().prec = 40
 
 
+CALLF_RET = 0xEEE0      # the word a handler returns to: inside the inter-slot call
+
 def bcd_decode(b):
     if b[0] & 0x7F == 0:
         return Decimal(0)
@@ -195,3 +197,11 @@ def install(m):
     # code of its own at the same addresses.
     in_basic = {0x4AFF: finprt, 0x6EF4: bload_end}
     m.trap(0xF380, rdprim)
+
+    def callf_ret(mm):                        # a handler has returned: the CALLF drops the slots it kept, and returns to the word after
+        mm.cpu.pop()                          # them: 0 is the hook's own RET here, else what the disk ROM has put there
+        if not mm.mem[mm.cpu.sp] | mm.mem[mm.cpu.sp + 1]:
+            mm.cpu.pop()
+        rdprim(mm)
+
+    m.trap(CALLF_RET, callf_ret)

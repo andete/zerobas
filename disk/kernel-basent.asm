@@ -130,13 +130,20 @@ toupper_cmp:
                 cp      c
                 ret
 ; (The record writes' failure, disk/kernel-chanout.asm.)
-; wr_head -- SAVE's marker, BSAVE's marker and header: the record's bytes out in one WRBLK, the record emptied
-; for the block write that follows. IX = the row. Clobbers A, DE, HL.
-wr_head:
-                call    dout_part
-                call    dout_pos
-                ld      (hl),0
-                ret
+; wr_sp -- SAVE's marker, BSAVE's marker and header: DE bytes out in one WRBLK, from the stack, the marker in the high byte of the
+; caller's last word.
+wr_sp:
+                ld      hl,3
+                add     hl,sp
+                ex      de,hl
+                jp      wr_blk
+; bsv_blk -- BSAVE's block: wr_blk, but a full disk's file ends in a Ctrl-Z, from the record (dwr_fail).
+bsv_blk:
+                call    wr_blk0
+                ret     z
+                ld      a,$1A
+                call    dout_put
+                jp      dwr_fail
 ; dnb -- CON's next typed byte for the transfer loop (dev_seek), a new line read when the held one is used up.
 ; IX = the FCB, kept. Out: A = the byte, Cy = 0.
 dnb:
@@ -206,7 +213,6 @@ ft_blk:
                 ld      hl, (FILTAB)
                 add     hl, de
                 jp      hl_at
-fmt_t_abort:    db      13,10,"Aborted",0
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,

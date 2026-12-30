@@ -310,11 +310,8 @@ hfb_end:
                 jr      nz,hkf_x
                 pop     hl
 ; The end: stmt_ret by way of BASIC's $4AFF (H.FINP), as FILES ends on the references.
-                ex      de,hl
-                call    sp_drop
-                pop     hl                  ; BASIC's word
-                ex      de,hl
-                jp      bin_fin
+                call    bin_fin
+                jp      stmt_ret
 hkf_x:
                 jp      hkc_done            ; (-> hkn_done)
 ; df_emit -- print one directory entry's 8.3 name field. HL -> the 32-byte

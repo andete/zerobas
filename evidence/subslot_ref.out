@@ -1,0 +1,70 @@
+# command: python3 evidence/subslot_probe.py
+Philips_NMS_8250
+  page 0 at the prompt: RAM
+  REM: kept
+  FILES: kept
+  A=DSKF(0): kept
+  BLOAD"X": kept
+  BLOAD"X",R: kept
+  BSAVE"Y",&HC000,&HC010: kept
+  SAVE"P": kept
+  OPEN"T"FORINPUTAS#1: kept
+  INPUT#1,A$: kept
+  CLOSE: kept
+  OPEN"U"FOROUTPUTAS#1:PRINT#1,"X":CLOSE: kept
+  A$=DSKI$(0,3): kept
+  KILL"U": kept
+  NAME"T"AS"T2": kept
+  COPY"T2"TO"T": kept
+  OPEN"T"AS#1:FIELD#1,1ASA$:GET#1,1:CLOSE: kept
+  RUN"P": kept
+  LOAD"P",R: kept
+  LOAD"P": page 1
+  KILL"NO": page 1
+  LOAD"NO": page 1
+Sony_HB-F700P
+  page 0 at the prompt: RAM
+  REM: kept
+  FILES: kept
+  A=DSKF(0): kept
+  BLOAD"X": kept
+  BLOAD"X",R: kept
+  BSAVE"Y",&HC000,&HC010: kept
+  SAVE"P": kept
+  OPEN"T"FORINPUTAS#1: kept
+  INPUT#1,A$: kept
+  CLOSE: kept
+  OPEN"U"FOROUTPUTAS#1:PRINT#1,"X":CLOSE: kept
+  A$=DSKI$(0,3): kept
+  KILL"U": kept
+  NAME"T"AS"T2": kept
+  COPY"T2"TO"T": kept
+  OPEN"T"AS#1:FIELD#1,1ASA$:GET#1,1:CLOSE: kept
+  RUN"P": kept
+  LOAD"P",R: kept
+  LOAD"P": page 1
+  KILL"NO": page 1
+  LOAD"NO": page 1
+Panasonic_FS-A1WSX
+  page 0 at the prompt: RAM
+  REM: kept
+  FILES: kept
+  A=DSKF(0): kept
+  BLOAD"X": kept
+  BLOAD"X",R: kept
+  BSAVE"Y",&HC000,&HC010: kept
+  SAVE"P": kept
+  OPEN"T"FORINPUTAS#1: kept
+  INPUT#1,A$: kept
+  CLOSE: kept
+  OPEN"U"FOROUTPUTAS#1:PRINT#1,"X":CLOSE: kept
+  A$=DSKI$(0,3): kept
+  KILL"U": kept
+  NAME"T"AS"T2": kept
+  COPY"T2"TO"T": kept
+  OPEN"T"AS#1:FIELD#1,1ASA$:GET#1,1:CLOSE: kept
+  RUN"P": kept
+  LOAD"P",R: kept
+  LOAD"P": page 1
+  KILL"NO": page 1
+  LOAD"NO": page 1

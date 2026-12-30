@@ -102,7 +102,7 @@ SAVE ([H.BINS](../hooks/H.BINS.md)) and BSAVE write as the CF-3300's Disk BASIC 
 header) through the record in one WRBLK, then one WRBLK of the whole program or RAM straight from its place; BSAVE ,S
 copies VRAM into the free RAM first. LOAD
 ([H.BINL](../hooks/H.BINL.md)) and BLOAD read as the CF-3300's Disk BASIC does: one RDBLK of the whole program or
-body straight to its place in memory (BLOAD's 7-byte header comes from the record the open read ahead); BLOAD ,S
+body straight to its place in memory (BLOAD's header goes by way of the stack: file 0's buffer stays as a program has it); BLOAD ,S
 reads into the free RAM and copies it to VRAM ([the kernel calls](https://github.com/andete/zerobas/blob/5379f3899cd6/evidence/AE_loadregs.out)).
 
 | Operation (first FDC command to last) | Ours | CF-3300 |

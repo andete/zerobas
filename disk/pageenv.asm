@@ -320,10 +320,7 @@ dos_go:
 
 ; page0_ram_in -- the RAM (page 3's slot, RAMAD0) into page 0 with the bridges' own switch (br_p0in_tmpl, disk/runtime.asm),
 ; so the boot code/MSXDOS see RAM where the BIOS ROM was. Caller must DI (while page 0 is RAM the $0038 int vector
-; is not the BIOS). Saves the originals for page0_ram_out. Clobbers A..L. (provider-oracle-scope.md §8.2)
-                ld      a, ($FFFF)          ; slot secondary reg (reads inverted)
-                cpl                         ; -> live value
-                ld      (BOOT_SV_SEC), a
+; is not the BIOS). Saves the primary slots for page0_ram_out. Clobbers A..L. (provider-oracle-scope.md §8.2)
                 in      a, ($A8)            ; the primary slot config as it is
                 ld      (BOOT_SV_A8), a
                 ld      a, (RAMAD0)

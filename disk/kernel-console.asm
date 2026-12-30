@@ -45,20 +45,21 @@ stmt_ret:
                 ex      de, hl
                 ei
 ; hk_fn_exit: a FUNCTION hook's exit under any BASIC. The result is in DAC typed by VALTYP; SP = the
-; handler's entry SP. Drops the CALLF frame (3 words, 7 when this ROM's slot is expanded, as the
-; references) and BASIC's own `call` word (MS-BASIC's), then RDPRIM ($F380, page-3 RAM on every BIOS:
-; `out ($A8),a / ld e,(hl) / ld a,d / out ($A8),a / ret`) puts page 1 back on BASIC (slot 0) and its
-; `ret` lands in BASIC's evaluator.
-; Evidence: disk/docs/overview/basic-hooks.md, evidence/AE_xcallf.out.
+; handler's entry SP. It returns through the CALLF, which puts the caller's slots back, the subslot register included: a program
+; that has set it with POKE -1 finds its value again, as on the references. BASIC's own `call` word (MS-BASIC's), under the
+; CALLF's frame, becomes the address of a RET: the end of WRPRIM ($F385, 7 bytes, page-3 RAM on every BIOS), so what comes
+; after it on the stack is next: BASIC's evaluator.
+; Evidence: disk/docs/overview/basic-hooks.md, evidence/AE_xcallf.out, evidence/subslot_ref.out.
 hk_fn_exit:                                 ; in: DE = the HL BASIC gets back (DSKI$: the text past `)`)
-                call    sp_drop
-                pop     hl                  ; BASIC's word
-                ex      de, hl              ; HL := DE (RDPRIM reads D and (HL), keeps HL)
-hfx_page:                                   ; also the tail of fb_stmt_end
-                in      a, ($A8)
-                and     $F3                 ; page 1 := slot 0, BASIC's
-                ld      d, a                ; RDPRIM writes A, then D: both the same
-                jp      $F380               ; RDPRIM -> BASIC
+                call    cf_frame
+                ld      l, a
+                ld      h, 0
+                add     hl, sp              ; BASIC's word
+                ld      (hl), low ($F385 + 6)
+                inc     hl
+                ld      (hl), high ($F385 + 6)
+                ex      de, hl
+                ret
 hk_dsko:
                 call    hkd_dse             ; DE = the sector, C = the drive, HL at the statement's end
                 push    hl
@@ -508,6 +509,9 @@ dirio54:
                 jp      conout_dirio_out    ; (disk/kernel-dskfmt.asm) pops HL, then AF
 ; --- MSX-DOS-1 kernel DIRIN entry: $5462 (disk/docs/bdos/DIRIN.md, Kernel entry) ---
 ; The relocated kernel calls this page-1 entry for BDOS DIRIN ($07); the entry jumps to innoe_body (§4.6).
+fmt_echo:
+                ld      e,a
+                jp      conout_emit_e
                 ds      $5462 - $, $00  ; entry at $5462
 k_5462:
                 jp      innoe_hold      ; $5462: BDOS $07 DIRIN canonical entry

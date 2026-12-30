@@ -126,7 +126,7 @@ BOOT_LOAD       equ     $C000   ; standard boot-sector load address (MSX2 TH ch.
 BOOT_ENTRY      equ     $C01E   ; custom-boot-program entry (BOOT_LOAD + $1E)
 ; page-0 RAM-swap scratch (transient, used only during INIT's boot bridge).
 BOOT_SV_A8      equ     $F2F9   ; saved $A8 primary-slot config (1 B)
-BOOT_SV_SEC     equ     $F2FA   ; saved slot secondary ($FFFF) live value (1 B)
+
 ; BDOS $27 (Random Block Read) scratch, transient within one RDBLK call, in free page-3 RAM. Only the
 ; DOS-boot path (on a real-BIOS host) calls $27, so this never collides with the zerobas-BASIC host
 ; buffers (which use the standard DSKIO path, not bdos_entry). (disk/PROVENANCE.md §BDOS interface)
@@ -268,20 +268,20 @@ set_ramad:
                 ; reads on any host that boots DOS, not part of the CF-3300-only RAMAD/DRVTBL plumbing
                 ; below the gate. Left at C-BIOS's $C9 fill, LOGIN would return a garbage bitmap (8
                 ; phantom drives) instead of $03 (drives A:/B:) (tier2-cbios-bdos-login-f347.md).
-                ; DRVCNT itself is set once, at INIT (install_basic_hooks).
+                ; Our own count is looked at once, at INIT (install_basic_hooks).
                 ; Clean-room: published single-drive convention + boot state, not stock.
                 ; RES_PRINT ($F1C9), the $-string print routine the kernel CALLs for BDOS $09 STROUT,
                 ; is installed unconditionally too: it is not under the RAMAD gate, so on C-BIOS
                 ; (RAMAD0 = $C9) $F1C9 would stay $FF and STROUT would print nothing. (The call is
-                ; below, after DRVTBL+0 is set: it also copies DRVCNT / DRVTBL+0 to DRVINT.)
+                ; below, after HOOK_SLOT is set: it also fills our entry of the drive table.)
                 call    install_f37d        ; $F37D's stub (and P1_BLIT, every host)
                 ; DRVTBL+0 ($F348), the master disk ROM's slot, is set on every host (HOOK_SLOT is
                 ; DRVTBL+0; INIT's first store put the slot there). The CF-3300 holds its disk ROM's
                 ; slot there ($87, 3-1) from the Disk BASIC prompt on, and MemMan's installer CALLSLTs
                 ; that slot's $4022.
                 ; Evidence: evidence/masters_cells.out, evidence/slotcalls_nowaste.out.
-                call    install_res_print   ; RES_PRINT (above) -- and the DRVINT copy,
-                                            ; which needs DRVCNT and DRVTBL+0 set first
+                call    install_res_print   ; RES_PRINT (above) -- and our entry of the drive table,
+                                            ; which needs HOOK_SLOT and the count set first
                 xor     a                   ; the drive holds A: at power-on,
                 ld      (CURDRV_CELL), a    ; $F247 current drive = A: ($00)
                 ld      h, a

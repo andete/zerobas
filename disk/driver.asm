@@ -268,6 +268,11 @@ ed_ins:
                 xor     1
                 ld      d, a
                 ret
+; bin_cls -- file 0 closed by BASIC's own routine: H.GETP, H.NTFL.
+bin_cls:
+                xor     a
+                ld      ix,$6B24
+                jp      hkd_calbas
                 ds      $436C - $, $00      ; pad up to the pinned canonical entry
 k_436C:
                                             ; $436C: BDOS $13 FDEL canonical entry

@@ -385,10 +385,9 @@ bpn_x55:        and     $03
                 xor     b
                 and     d
                 xor     l
-; bpn_sub -- A into the secondary-slot register of page 3's primary slot (C's bits 1-0) and into its mirror SLTTBL[P]: a
+; A into the secondary-slot register of page 3's primary slot (C's bits 1-0) and into its mirror SLTTBL[P]: a
 ; BIOS that pages its sub ROM (C-BIOS MSX2: 3-0, page 0) restores the subslot from the mirror, so the mirror
 ; follows every $FFFF write that outlives the routine. Evidence: evidence/AE_msx2host_boottrace.out.
-bpn_sub:
                 ld      ($FFFF), a          ; the page's subslot := S
                 ld      b, a
                 ld      a, c
@@ -745,6 +744,19 @@ db_go:
                 jp      dskio               ; its B left is the whole count's
 FAR_PART        defl    6
                 include "far.asm"
+hkc_done2:
+                call    derr
+                jp      nz,hkc_fail
+                pop     af                  ; 0: nothing matched -> 53; 1: copied
+                jp      hkc_dta
+; row_is0 -- HL = file 0's row less the row at IX: Z for file 0. Clobbers A, DE, HL.
+row_is0:
+                call    dout_slot0
+                push    ix
+                pop     de
+                or      a
+                sbc     hl,de
+                ret
                 IF ($ > FDC_WIN_LO)
 CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
                 ENDIF

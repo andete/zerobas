@@ -26,6 +26,8 @@ that a program could see are listed first.
 - **A disk statement after `CLEAR n,top` with a top of $EC00 or more:** the program has the disk ROM's memory then. The originals restart or hang
   (the Sony HBD-F1 sometimes works); ours answers Disk offline (70), and works again after a CLEAR to a lower top.
 
+- **`LOAD` at the prompt after `POKE -1`:** the originals put page 1's subslot back to the disk ROM's; ours keeps the program's value.
+
 ## Per entry
 
 - **[BUFIN](../bdos/BUFIN.md):** BS over a control key shown as `^E`, or over a TAB, wipes one place on the screen; the originals wipe

@@ -3390,6 +3390,11 @@ litref-acceptance: machines
 clearhigh-acceptance: machines
 	python3 -u evidence/clearhigh_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 
+# --- subslot-acceptance: a program's value in the subslot register stays after the disk statements; page 0 has the RAM's subslot --
+.PHONY: subslot-acceptance
+subslot-acceptance: machines
+	python3 -u evidence/subslot_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK
+
 # --- ctrltop-acceptance: CTRL held at the start, kept from MSX-DOS to BASIC and back; MSX-DOS's memory under the reserved top --
 .PHONY: ctrltop-acceptance
 ctrltop-acceptance: machines $(ZEROBAS_DOS_DSK)

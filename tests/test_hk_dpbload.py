@@ -252,9 +252,10 @@ def hook_frame(m, label, words=(), ret=0xEEEE, max_steps=2_000_000, **regs):
     """Run a channel hook as BASIC enters it: the inter-slot call's frame (3 words, the
     first the return into the harness), BASIC's return word `ret`, then `words` (BC, DE, HL as
     BASIC pushed them). Such a handler drops BASIC's words and returns above its own
-    entry SP, which the harness's own call() refuses, so the run is driven here."""
+    entry SP, which the harness's own call() refuses, so the run is driven here.
+    BLOAD and BSAVE end by a return through the frame: the model's callf_ret goes on from there."""
     cpu, sp = m.cpu, FRAME_AT
-    for k, w in enumerate((0xFFFF, 0, 0, ret) + tuple(words)):
+    for k, w in enumerate((msbasic_model.CALLF_RET if label == "bsv_go" else 0xFFFF, 0, 0, ret) + tuple(words)):
         m.poke_w(sp + 2 * k, w)
     for k, v in regs.items():
         setattr(cpu, k, v)
