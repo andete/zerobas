@@ -12,6 +12,7 @@ REGS = "FACBEDLHIiJj"           # as they lie in memory; I, i = IX and J, j = IY
 CELLS = ("FCAF FCB0 F3DC F3DD F3DE F3DF F3E0 F3E1 F3E2 F3E3 F3E4 F3E5 F3E6 F3E9 F3EA F3EB F3F2 F3B0 F3B1 F3B2 F922 F923 F924 F925 F926 F927 F928 F929 F92A F92B F92C "
          "F942 F943 F944 FCA6 FCA7 FCA8 FCA9 FCAA FCAB FBCE FCB2").split()
 IDX = "IiJj"
+EXTROM = 0x15F                  # a call into the MSX2's sub-ROM, its address in IX
 # name: (address, the registers kept, the answers)
 ENTRY = {
     "DISSCR": (0x41, "DEHL", ""), "ENASCR": (0x44, "DEHL", ""), "WRTVDP": (0x47, "CDEHL", ""), "RDVRM": (0x4A, "BCDEHL", "A"), "WRTVRM": (0x4D, "AFBCDEHL", ""),
@@ -39,9 +40,11 @@ SUM = "2AE0C0 CD5000 ED4BE2C0 210000 F3 545D29 19 DB98 5F 1600 19 0B 78B1 20F2 2
 
 class T:
     modes = (0, 1, 2, 2, 2, 3, 3)
-    entry, cells = ENTRY, CELLS
+    entry, cells, cursor = ENTRY, CELLS, CURSOR
     modal = "CHGMOD INITXT INIT32 INIGRP INIMLT TOTEXT".split()
     counted = False
+    start = ""
+    setrd, ready = "CD5000", ""     # SETRD; what to do before a sum
     init = {"INITXT": 0, "INIT32": 1, "INIGRP": 2, "INIMLT": 3}
 
     def __init__(self, seed):
@@ -68,11 +71,11 @@ class T:
     def call(self):
         r, w = self.r, {}
         n = r.choice(self.names())
-        if n in CURSOR and self.at != self.mode:            # the graphics cursor of another mode means nothing here
+        if n in self.cursor and self.at != self.mode:            # the graphics cursor of another mode means nothing here
             n = r.choice(["MAPXYC", "MAPXYC", "STOREC"])
-        if n == "SCANL" and not self.counted:               # SCANL paints what the last SCANR counted as well
-            n = "SCANR"
-        self.counted = n == "SCANR" or self.counted and n not in self.modal
+        if n.endswith("SCANL") and not self.counted:               # SCANL paints what the last SCANR counted as well
+            n = n.replace("SCANL", "SCANR")
+        self.counted = n.endswith("SCANR") or self.counted and n not in self.modal
         if n in ("MAPXYC", "STOREC"):
             self.at = self.mode
         v = {x: r.randrange(256) for x in REGS}
@@ -141,7 +144,7 @@ class T:
         self.fix(n, v, pair)
         at, kept, ans = self.entry[n]
         s = f"{at:04X}" + "".join(f"{v[x]:02X}" for x in REGS)
-        k = "".join(f"{REGS.index(x):X}" for x in kept + IDX)
+        k = "".join(f"{REGS.index(x):X}" for x in kept + (IDX if at != EXTROM else ""))
         o = "".join(x if x in "cz" else f"{REGS.index(x):X}" for x in ans)
         return [x for x in (pre, f'N$="{n}":R$="{s}":K$="{k}":O$="{o}":GOSUB 500', w.get("after", "")) if x]
 
@@ -168,11 +171,14 @@ def data(at, h):
 
 def gen(seed, n=LINES, kind=T):
     t = kind(seed)
+    total = SUM.replace("CD5000", t.setrd)
     out = ["10 CLEAR 1000,&HBFFF:DEFINT A-Z:DIM C(60),D(60):COLOR 15,4,4:SCREEN 2:SCREEN 1:WIDTH 32:SCREEN 0:WIDTH 40:KEY OFF:FOR I=1 TO 10:KEY I,CHR$(64+I)+CHR$(96+I):NEXT"]
-    out += [f"{20 + i} {x}" for i, x in enumerate(data(0xC000, STUB) + data(0xC040, SUM))]
+    out += [f"{20 + i} {x}" for i, x in enumerate(data(0xC000, STUB) + data(0xC040, total))]
     out += ["30 DEFUSR=&HC000:DEFUSR1=&HC040", "40 " + ":".join(f"D({i})={int(c, 16) - 0xF39A}" for i, c in enumerate(t.cells[:18])),
             *(f"{41 + k} " + ":".join(f"D({i})={int(c, 16) - 0xF39A}" for i, c in enumerate(t.cells) if 18 + 18 * k <= i < 36 + 18 * k) for k in range((len(t.cells) - 1) // 18)),
             f"50 FOR I=0 TO 63:POKE &HC300+I,I*5 AND 255:NEXT:Q={len(t.cells) - 1}:GOSUB 560"]
+    if t.start:
+        out.append("15 " + t.start)
     subs = []
     for i in range(n):
         at = 10000 + 40 * i
@@ -188,9 +194,9 @@ def gen(seed, n=LINES, kind=T):
             '505 IF O$="" THEN 525',
             '510 FOR J=1 TO LEN(O$):A$=MID$(O$,J,1):IF A$="c" THEN LPRINT PEEK(&HC0C0) AND 1; ELSE IF A$="z" THEN LPRINT PEEK(&HC0C0) AND 64; ELSE I=VAL("&H"+A$):LPRINT PEEK(&HC0C0+I);',
             '520 NEXT',
-            '525 FOR J=1 TO LEN(K$):I=VAL("&H"+MID$(K$,J,1)):IF PEEK(&HC0A0+I)<>PEEK(&HC0C0+I) THEN LPRINT"!";I;',
+            '525 IF K$="" THEN 550 ELSE FOR J=1 TO LEN(K$):I=VAL("&H"+MID$(K$,J,1)):IF PEEK(&HC0A0+I)<>PEEK(&HC0C0+I) THEN LPRINT"!";I;',
             "530 NEXT", '550 FOR I=0 TO Q:W=D(I):X=PEEK(&HF39A+W):IF X<>C(I) THEN C(I)=X:LPRINT HEX$(&HF39A+W);X;', "555 NEXT:RETURN", "560 FOR I=0 TO Q:W=D(I):C(I)=PEEK(&HF39A+W):NEXT:RETURN",
             '580 S!=0:FOR I=0 TO 63:S!=S!+PEEK(&HC300+I)*(I+1):NEXT:LPRINT"R";S!;:RETURN',
-            '600 POKE &HC0E0,H AND 255:POKE &HC0E1,H\\256:POKE &HC0E2,L AND 255:POKE &HC0E3,L\\256:X=USR1(0):LPRINT"S";PEEK(&HC0E4)+256!*PEEK(&HC0E5);:RETURN']
+            '600 ' + t.ready + 'POKE &HC0E0,H AND 255:POKE &HC0E1,(H AND &HFF00)\\256 AND 255:POKE &HC0E2,L AND 255:POKE &HC0E3,L\\256:X=USR1(0):LPRINT"S";PEEK(&HC0E4)+256!*PEEK(&HC0E5);:RETURN']
     out += t.sums()
     return "\r\n".join(sorted(out + subs, key=lambda x: int(x.split(" ")[0]))) + "\r\n"

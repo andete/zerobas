@@ -2555,9 +2555,11 @@ japanese_only_no:
 ;            registers fit SCRMOD and the page, and sends them all
 ; Input:     DPPAGE, SCRMOD, LINLEN (SCREEN 0: 80 columns above 40), the
 ;            addresses of the mode's tables
-; Registers: AF
+; Output:    A - SCRMOD
+; Registers: A
 ; Remark:    Does nothing with SCRMOD above 8. Interrupts are on afterwards.
 setpag:
+                push    af
                 push    hl
                 push    de
                 push    bc
@@ -2567,6 +2569,8 @@ setpag:
                 pop     bc
                 pop     de
                 pop     hl
+                pop     af
+                ld      a,(SCRMOD)
                 ret
 
 ;-------------------------------------
