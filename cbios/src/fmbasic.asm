@@ -1151,11 +1151,17 @@ fm_play_place:
                 push    hl
                 call    fm_need
                 ld      (ix + FA_COUNTED),0
+                di
                 ld      a,(ix + FA_ON)
                 or      a
-                jr      nz,fm_play_pass
-                di
+                jr      z,fm_play_empty
+                ld      a,(MUSICF)
+                rlca
+                jr      c,fm_play_ei    ; this PLAY goes on behind the music
+                call    fm_quiet        ; a BEEP in this frame: the player has not seen it yet
+fm_play_empty:
                 call    fm_empty        ; what an error may have left
+fm_play_ei:
                 ei
 ; Every voice goes on with its string until its queue is full or it is done.
 fm_play_pass:

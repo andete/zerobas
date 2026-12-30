@@ -94,7 +94,7 @@ same statement for the printer.
 | `PRINT USING "abc";5` (no field in the format) | error 5 |
 | a string field (`!`, `&`, `\  \`) given a number | error 13; the value is worked out first, so `PRINT USING "!";1/0` is error 11 |
 | a number field given a string (`PRINT USING "##";"AB"`) | error 13, at once |
-| a number field more than 24 columns wide, e.g. 25 `#` | error 5, after the value is worked out |
+| a number field more than 24 columns wide, e.g. 25 `#` | error 5, after the value is worked out: `1/0` there is error 11 ([measured](../../probes/basic/answers/usingwide.bas)) |
 
 The text in front of the first field is printed before the errors about a
 missing value, a missing field and a value: `PRINT USING "AB##";` prints `AB`,

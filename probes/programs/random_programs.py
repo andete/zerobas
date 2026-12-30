@@ -38,14 +38,14 @@ def cut(printer):
 
 
 def near(a, b):
-    """the same but for the 14th digit of a number"""
-    if a is None or b is None or NUMBER.sub("n", a) != NUMBER.sub("n", b):
+    """the same but for the 14th digit of a number, and one blank more behind it when that digit is a 0"""
+    if a is None or b is None or re.sub("n +", "n ", NUMBER.sub("n", a)) != re.sub("n +", "n ", NUMBER.sub("n", b)):
         return False
     for p, q in zip(NUMBER.findall(a), NUMBER.findall(b)):
         if p != q:
             if all(len(re.sub(r"E.*|[-.]", "", x).lstrip("0")) < 12 for x in (p, q)) or abs(float(p) - float(q)) > 5e-13 * abs(float(p)):
                 return False
-    return True
+    return NUMBER.findall(a) != NUMBER.findall(b)
 
 
 def generations(kind):

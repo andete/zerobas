@@ -219,14 +219,6 @@ pu_field:
                 dec     hl
                 rst     $10                 ; Z: the statement ends here
                 jr      z,pu_last
-                ld      a,d
-                or      a
-                jr      z,pu_narrow             ; a string field: any width
-                ld      a,e
-                add     a,c
-                cp      25
-                jp      nc,err_illegal
-pu_narrow:
                 pop     af
                 ld      a,c
                 ld      c,d
@@ -240,7 +232,12 @@ pu_narrow:
                 push    hl                      ; [the format][cursor][what is left, num_fmt's format]
                 ld      a,l
                 or      a
-                jr      z,pu_strval
+                jr      z,pu_strval             ; a string field: any width
+                ld      a,b
+                add     a,c
+                cp      25
+                jp      nc,err_illegal          ; the value is worked out by now. Evidence: probes/basic/answers/usingwide.out
+                ld      a,l                     ; num_fmt's format
                 call    num_fmt
                 call    print_string
                 jr      pu_sep
