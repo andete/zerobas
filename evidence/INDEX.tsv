@@ -2629,6 +2629,7 @@ evidence/copyruns/AE_copy_step3_gaps.out	790ba79920b8				unknown
 evidence/copyruns/AE_step3_acceptances.out	790ba79920b8				unknown	
 evidence/copyruns/AE_xfer_rndhsec.out	2ac2379f1931				unknown	
 evidence/copyruns/wrrun_parked.patch	b9ca94a3920d				n/a	
+evidence/copyscreen_probe.py					n/a	
 evidence/copyslow_24b_cells.md	407b798022b8				n/a	
 evidence/copyslow_buffers_plan.md	515b302385ab				n/a	
 evidence/copyslow_fatimage_plan.md	03dfd91b0de6				n/a	

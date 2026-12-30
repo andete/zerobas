@@ -1939,6 +1939,88 @@ bas_get_clock_digit:
                 inc     de
                 ret
 
+; COPY SCREEN [mode][,mask]: the picture of a video digitiser goes into the screen. Mode 0: during one frame; mode 1: during
+; two, from the second field on. The mask (255) is in register 7 meanwhile. Evidence: evidence/copyscreen_probe.py.
+bas_copy_screen:
+                call    bas_next
+                ld      de,255                  ; D = the mode, E = the mask
+                jr      z,bas_digitise
+                cp      ','
+                jr      z,bas_copy_mask
+                call    bas_byte
+                cp      2
+                jr      nc,bas_mode_illegal
+                ld      d,e
+                ld      e,255
+                call    bas_comma_end
+                jr      nc,bas_digitise
+bas_copy_mask:
+                push    de
+                call    bas_next
+                jp      z,bas_missing
+                call    bas_byte
+                call    bas_comma_end
+                jp      c,bas_syntax
+                pop     bc
+                ld      d,b
+bas_digitise:
+                di                              ; to the end: the timer interrupt comes when the picture is in
+                ld      a,e
+                ld      b,$87
+                call    bas_register
+                ld      a,2                     ; status register 2: bit 6 = blanking, bit 1 = the field
+                ld      b,$8F
+                call    bas_register
+bas_digitise_start:
+                call    bas_frame
+                ld      a,d                     ; mode 1 begins at a field with bit 1 set
+                or      a
+                jr      z,bas_digitise_on
+                bit     1,c
+                jr      z,bas_digitise_start
+bas_digitise_on:
+                ld      a,(RG0SAV)
+                or      $40
+                ld      b,$80
+                call    bas_register
+                inc     d
+bas_digitise_frames:
+                call    bas_frame
+                dec     d
+                jr      nz,bas_digitise_frames
+                xor     a
+                ld      b,$8F
+                call    bas_register
+                ei
+                nop                             ; the interrupt that waits is served here
+                di
+                ld      a,(RG0SAV)
+                ld      b,$80
+                call    bas_register
+                ld      a,(RG7SAV)
+                ld      b,$87
+                call    bas_register
+                ei
+                or      a                       ; NC: done
+                ret
+bas_mode_illegal:
+                jp      bas_illegal
+bas_register:                                   ; A to VDP register B - $80, interrupts off
+                out     (VDP_ADDR),a
+                ld      a,b
+                out     (VDP_ADDR),a
+                ret
+bas_frame:                                      ; to the end of the next blanking; C = status register 2
+                in      a,(VDP_STAT)
+                and     $40
+                jr      z,bas_frame
+bas_frame_blank:
+                in      a,(VDP_STAT)
+                ld      c,a
+                and     $40
+                jr      nz,bas_frame_blank
+                ret
+
 ;-------------------------------------
 ; $018D COPY
 ; COPY (x,y)-(x,y)[,page] TO, COPY array[,direction] TO or COPY name[,direction] TO, with behind TO (x,y)[,[page][,operation]], an
@@ -1947,6 +2029,8 @@ bas_get_clock_digit:
 ; Remark   : Back before the VDP is done with a copy from screen to screen.
 bas_copy:
                 jp      z,bas_missing
+                cp      BAS_SCREEN
+                jp      z,bas_copy_screen
                 push    hl                      ; [the text]
                 cp      '('
                 jp      nz,bas_copy_named

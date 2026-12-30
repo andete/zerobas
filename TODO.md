@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (69)
+## Open (68)
 
 ### TIER 1 (5)
 
@@ -26,11 +26,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-BIOSRAMSLOT — MSX-DOS does not start where the BIOS and the RAM are in one expanded slot** -> [D-BIOSRAMSLOT](todo/open/D-BIOSRAMSLOT.md) <!-- item:open/D-BIOSRAMSLOT -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (3)
+### TIER 4 (2)
 
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
-- [ ] **D-COPYSCREEN — `COPY SCREEN` is missing on MSX2 and up** -> [D-COPYSCREEN](todo/open/D-COPYSCREEN.md) <!-- item:open/D-COPYSCREEN -->
 
 ### TIER 5 (3)
 
@@ -104,8 +103,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (516)
+## Done (517)
 
+- [x] **D-COPYSCREEN — `COPY SCREEN` is missing on MSX2 and up** -> [D-COPYSCREEN](todo/done/D-COPYSCREEN.md) <!-- item:done/D-COPYSCREEN -->
 - [x] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/done/D-RAMATLAS.md) <!-- item:done/D-RAMATLAS -->
 - [x] **D-MERGEROW — The test of `MERGE` from disk needs `SAVE ,A` to work first** -> [D-MERGEROW](todo/done/D-MERGEROW.md) <!-- item:done/D-MERGEROW -->
 - [x] **D-KWTIMESYMRACE — kwtime can die in 0 s on KeyError 'tokenise' when another unit rewrites .sym** -> [D-KWTIMESYMRACE](todo/done/D-KWTIMESYMRACE.md) <!-- item:done/D-KWTIMESYMRACE -->

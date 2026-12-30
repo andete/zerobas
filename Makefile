@@ -1473,6 +1473,7 @@ msx2stage-acceptance: machines
 	python3 probes/bios/msx2stage_acceptance.py --selftest
 	python3 probes/bios/msx2stage_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
 	python3 evidence/msx2calls_probe.py --check
+	python3 evidence/copyscreen_probe.py zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 
 # clock-acceptance (D-DISKCLOCK): the disk ROM's date and time calls, file stamps and start-up question with and without a clock
 # chip, on zerobas's machines, against the MSX2 references' recorded answers (evidence/AE_xclkdos_msx2.out); a few seconds.
