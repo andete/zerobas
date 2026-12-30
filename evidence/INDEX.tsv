@@ -4839,7 +4839,7 @@ evidence/verbclock_after.out	ed41b306d34c				unknown
 evidence/verbclock_bldi.out	1b471045e760				unknown	
 evidence/verbclock_copy.out	ed41b306d34c				unknown	
 evidence/verbclock_probe.py	ed41b306d34c				n/a	
-evidence/verbclock_run.out	ed41b306d34c	evidence/xslot_abi.py			inferred	cite:disk/kernel.asm
+evidence/verbclock_run.out	ed41b306d34c	evidence/xslot_abi.py			inferred	cite:disk/driver.asm
 evidence/verbclock_run2.out	ed41b306d34c				unknown	
 evidence/vleermuis/LICENSE	c9771f29c866				unknown	
 evidence/vleermuis/README.md	c9771f29c866				n/a	

@@ -505,6 +505,20 @@ mnt_if:
                 and     1
                 ret     nz                  ; A's image valid: kept (Cy = 0)
                 jr      mi_mount
+; put_block -- the bytes behind the call to RAM: `call put_block`, a word (their count), a word (their place), the
+; bytes; returns behind them. Out BC = 0, DE = past the copy; A and F's carry kept; clobbers HL.
+put_block:
+                pop     hl
+                ld      c, (hl)
+                inc     hl
+                ld      b, (hl)
+                inc     hl
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                inc     hl
+                ldir
+                jp      (hl)
 mi_b:
                 ld      a, (DIR_LAST)
                 inc     a

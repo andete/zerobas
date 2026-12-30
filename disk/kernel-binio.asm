@@ -199,17 +199,6 @@ dirscan_match:
                 jr      nz, dirscan_match
                 call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
                 jr      dsm_found           ; sf_dev's made-up device entry does not pass here
-; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
-; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. The CF-3300's door at $F331 reads
-; page 0's $0030-$0032 and, with page 0 = RAM holding our own trap at $0030, runs that trap: a plain CALLF
-; through whatever page 0 offers, no page-0 test (evidence/door_probe.py). The caller provides the CALLF:
-; the BIOS from BASIC, MSX-DOS's page 0 (BR_CALLF, p0_env_tab) and a boot code's page 0 (the same table).
-; IX / IY come back as the host's CALLF leaves them (the CF-3300's door returned IX = $F195 too).
-install_f37d:
-                ld      hl, F37D_DOOR
-                ld      de, bdos_entry
-                call    install_hook        ; RST 30h / this ROM's slot / bdos_entry / RET
-                jp      install_p1blit  ; dskio's page-1 bounce, every host
 dsm_end:
                 call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
                                             ; $00, evidence/MSTATE_cf.out)

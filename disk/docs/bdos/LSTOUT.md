@@ -32,7 +32,7 @@ None: it waits instead.
 
 ## Our implementation
 
-`lstout_body` in [disk/kernel-console.asm](../../kernel-console.asm): it calls LPTOUT through an inter-slot call.
+`lstout_body` in [disk/kernel-date.asm](../../kernel-date.asm): it calls LPTOUT through an inter-slot call.
 
 ## Evidence
 

@@ -59,6 +59,21 @@ fcl_out:
                 ex      af, af'
                 pop     iy
                 ret
+; bios_in -- the console bodies' way into the main BIOS (disk/runtime.asm, kernel-console.asm): interrupts off, the main ROM in
+; page 0. Out: BC, DE kept; on the stack the caller's HL and over it the caller's $A8 (in H), which dirioin_done takes back.
+; Clobbers AF, HL. The stack is two words deep while the BIOS runs.
+bios_in:
+                ex      (sp), hl            ; HL = the return address, the caller's HL in its place
+                di
+                in      a, ($A8)
+                push    af
+                push    hl
+                push    de
+                push    bc
+                call    br_mainin_tmpl
+                pop     bc
+                pop     de
+                ret
     ENDIF
     IF FAR_PART = 1
 ; far_unit -- A = a drive: out A = its number within its interface, IYh = that one's slot. BC, DE, HL, IX kept.
@@ -95,22 +110,6 @@ phd_far:
                 jp      fio_regs
     ENDIF
     IF FAR_PART = 2
-; init_dev -- INIT: our drives counted (drv_find), DRVTBL and DRVINT emptied behind our entry, and DEVICE = 1, as the
-; references: a later disk ROM adds its drives, puts the H.TIMI it finds at DRVINT + 3 * DEVICE and counts DEVICE up.
-; Each one takes bytes below HIMEM, 50 on the references (8 of its own and a DPB per drive) and 62 for this ROM as the
-; later one (guest.asm): $F119-$F194 has room for two.
-; Evidence: evidence/fardrive_calls.out. Out: HL = 0.
-init_dev:
-                call    drv_find
-                ld      hl, DRVTBL_S + 2
-                xor     a
-                ld      bc, 17
-                call    fill
-                inc     a
-                ld      (DEVICE), a
-hl_zero:
-                ld      hl, 0
-                ret
     ENDIF
     IF FAR_PART = 3
 ; dpb_ptr -- HL = the selected drive's DPB, by DPBLIST: A: $F195, B: 21 bytes above, a later disk ROM's where that one put
@@ -135,18 +134,6 @@ hl_word:
     IF FAR_PART = 4
     ENDIF
     IF FAR_PART = 5
-; login_body -- BDOS $18 LOGIN: the online-drive bitmap, a 1 for each of DRVCNT drives; B = 0 is part of the answer.
-login_body:
-                ld      a, (DRVCNT)
-                ld      b, a
-                xor     a
-lgn_lp:
-                scf
-                rla
-                djnz    lgn_lp
-                ld      h, b
-                ld      l, a
-                ret
     ENDIF
     IF FAR_PART = 6
 ; stk_move -- the stack from SP to its top HL goes to end at the top DE. Nothing when that is 256 bytes or more: then HL is
@@ -162,48 +149,12 @@ BOOT_STKTOP     equ     $F0A0               ; STKTOP during the ROM scan, before
     IF FAR_PART = 9
     ENDIF
     IF FAR_PART = 10
-; med_c -- C := the media ID in the selected drive's DPB when C gives none (below $F8). Clobbers AF.
-med_c:
-                ld      a, c
-                cp      $F8
-                ret     nc
-                push    de
-                ld      e, DPB_MEDIA
-                call    dpb_w
-                ld      c, e
-                pop     de
-                ret
     ENDIF
     IF FAR_PART = 11
-; blk_pub -- $F36E's address := P1_BLIT. Clobbers HL.
-blk_pub:
-                ld      hl, P1_BLIT
-                ld      (WA_JMPTAB + 7), hl
-                ret
     ENDIF
     IF FAR_PART = 12
     ENDIF
     IF FAR_PART = 13
-; abs_drv -- RDABS / WRABS: the drive L selected, with the swap prompt when the other diskette is in, as the references.
-; A drive the machine does not have ends the call with code 12 (own choice: a CF-3300 hangs). A WRABS may write the FAT
-; behind the engine's back, so the image is dropped. AF (the direction), BC, DE kept; clobbers HL.
-; Evidence: evidence/fardrive_ref.out.
-abs_drv:
-                push    af
-                ld      a, (DRVCNT)
-                dec     a
-                cp      l
-                jr      c, abd_bad
-                ld      a, l
-                inc     a
-                call    dsel_keep
-                pop     af
-; inval_wr -- Cy, a write: the FAT image may not be the disk's any more. Keeps all.
-inval_wr:
-                push    af
-                call    c, img_inval
-                pop     af
-                ret
 abd_bad:
                 pop     af
                 pop     af                  ; the return address
@@ -215,32 +166,43 @@ abs_err:
                 call     clr_f306   ; dispatcher-flag rule
                 ld      a, b                ; restore error code
                 jp      dc_fail             ; Cy; BASIC's error for it pending (bde_ret raises it)
+ga_fail:
+                call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)
+                ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0
+                ld      e, a
+                ld      h, a
+                ld      l, a
+ga_bc:
+                ld      bc, $0200                ; BC := bytes/sector
+                or      a                        ; Cy = 0 (A = 0 on the failure path)
+                ret
+; bb_term -- TERM, function 0, through $F37D. A BASIC program ends silently, the rest of the calling line
+; included, and its CLEAR is kept (measured on the CF-3300): BASIC's own READYR does that, on any BASIC. Under
+; MSX-DOS (DISKVE's high byte set) nothing: A = 0.
+; CLEAN-ROOM: the published BDOS function list and black-box readings of the screen.
+; Evidence: evidence/AE_f37dterm1.out.
+bb_term:
+                ld      a, (DISKVE + 1)
+                or      a
+                jp      z, cc_basic
+                xor     a
+                ret                         ; MSX-DOS: nothing
+; fmd_ent -- DE = the entry of format A, 0 to 7, C = A. A clobbered.
+fmd_ent:
+                ld      c, a
+                add     a, a
+                add     a, a
+                add     a, c                ; A = 5 * index
+                add     a, low fmd_tab
+                ld      e, a
+                ld      d, high fmd_tab
+                ret
     ENDIF
     IF FAR_PART = 14
     ENDIF
     IF FAR_PART = 15
-; own_drv -- Cy = 1: drive A is one of our own (with CTRL held at power-on that is A: alone, and B: a later ROM's), or none
-; at all. A kept.
-own_drv:
-                push    hl
-                ld      hl, DRVTBL_S
-                cp      (hl)
-                jp      nc, drv_cnt         ; (disk/kernel-chanrand.asm)
-wz_out:                                     ; WRZER's zero fill failed
-                pop     hl
-                ret
     ENDIF
     IF FAR_PART = 16
-; same_drv -- Z: the drive codes A and C name the same drive (0, the default, is A: under Disk BASIC). Clobbers A, B.
-same_drv:
-                cp      1
-                adc     a, 0
-                ld      b, a
-                ld      a, c
-                cp      1
-                adc     a, 0
-                cp      b
-                ret
 ; fmk_full -- fmk_dir found no slot: Cy = 1, and 67 (Too many files) pending unless reading the directory failed.
 fmk_full:
                 call    derr
@@ -251,30 +213,6 @@ fmk_full:
                 ret
     ENDIF
     IF FAR_PART = 17
-; far_choice -- FORMAT's menu for drive A, CHOICE ($4019) of the disk ROM it belongs to, on a new line. Out: Cy = 1 printed;
-; Cy = 0, A = '2': that ROM has one format and no text (HL = 0; the '2' is what the NMS 1200's dialogue passes then).
-; Evidence: evidence/fardrive_ref.out.
-far_choice:
-                ld      hl, (DSK_CURDRV)
-                push    hl                  ; not selected yet: the prompt for the other diskette comes after the questions
-                ld      (DSK_CURDRV), a
-                call    dsb_nl
-                ld      ix, $4019
-                call    far_call
-                ld      a, h
-                or      l
-                jr      z, fch_out
-                ld      a, (DSK_CURDRV)
-                call    far_unit            ; IYh = the slot
-fch_lp:
-                ld      a, iyh
-                call    RDSLT
-                or      a
-                jr      z, fch_end
-                ld      e, a
-                call    conout_emit_e
-                inc     hl
-                jr      fch_lp
 fch_end:
                 ld      hl, HOOK_SLOT
                 ld      (WA_SEG_ROM + 2), hl ; as after far_call

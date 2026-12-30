@@ -55,7 +55,7 @@
 ;   * FIELD overflow past the RECORD LENGTH raises ERR 50. The bound is
 ;     the file's LEN and not a constant 256: the CF-3300 refuses a width of 200
 ;     FIELDed into a LEN=64 record (docs/spec-basic-fldwidth.md §6.5).
-;   * record numbers: the disk ROM's (disk/fat.asm rnd_parse); a bare GET/PUT (no record number)
+;   * record numbers: the disk ROM's (disk/kernel-chanout.asm rnd_parse); a bare GET/PUT (no record number)
 ;     takes the NEXT record -- the channel's last one (LOC, the FCB row's +33) + 1.
 ;   * sparse / out-of-order PUT (writing record M before some earlier record exists)
 ;     leaves the skipped records' bytes undefined; in-order writes are well-defined.

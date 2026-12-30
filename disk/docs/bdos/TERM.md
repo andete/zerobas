@@ -30,7 +30,7 @@ None.
 
 ## Our implementation
 
-`bb_term` in [disk/fat.asm](../../fat.asm): it goes to BASIC's prompt through `READYR` ($409B), a published entry.
+`bb_term` in [disk/far.asm](../../far.asm): it goes to BASIC's prompt through `READYR` ($409B), a published entry.
 
 ## Differences from the reference
 

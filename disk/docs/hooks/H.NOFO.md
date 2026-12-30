@@ -22,12 +22,12 @@ Lets the disk ROM read the parts of an OPEN statement BASIC does not, such as `L
 
 ## Behaviour
 
-For a random OPEN the handler reads `LEN=n` itself and moves HL past it. A real disk ROM leaves the text alone, so that `LEN=` is a
-`Syntax error`, when that word on the stack does not name a drive.
+For a random OPEN the handler reads `LEN=n` itself and moves HL past it. When that word on the stack does not name a drive (`CRT:`, `LPT:`),
+it leaves the text alone, and BASIC finds a `Syntax error` ([measured](https://github.com/andete/zerobas/blob/main/probes/basic/answers/filesedges.bas)).
 
 ## Errors
 
-None measured.
+`LEN=` outside 1 to 256 is `Illegal function call`.
 
 ## Our implementation
 

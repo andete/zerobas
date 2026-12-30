@@ -8,34 +8,6 @@
 
 FAR_PART        defl    7
                 include "far.asm"
-; dout_part -- the FCB at IX's partial last record, if any, to the disk (dout_write; a failure raises).
-dout_part:
-                call    dout_pos
-                ld      a,(hl)
-                or      a
-                ret     z                   ; the record ended exactly: nothing partial
-                ld      l,a
-                ld      h,0
-                jp      dout_write
-dxw_bad:
-                pop     af
-                jp      fsr_no
-; ms_eof -- H.EOF. Contract: disk/docs/hooks/H.EOF.md. The integer goes through MAKINT ($2F99), as the NMS 1200's.
-; ms_loc / ms_lof -- H.LOC / H.LOF. Contract: disk/docs/hooks/H.LOC.md, H.LOF.md. LOF reads the FCB's size
-; (+16..19), LOC its random record (+33..35).
-ms_eof:
-                ei                          ; a refill is sector I/O
-                ld      a,(hl)
-                dec     a
-                push    af                  ; [Z: an input file]
-                call    ms_row
-                pop     af
-                call    z,din_peek          ; CF = the end
-                sbc     a,a
-                ld      l,a
-                ld      h,a
-                call    $2F99               ; MAKINT: DAC := HL, VALTYP 2
-                jr      ms_iy2
 ; spc_a -- A := the mounted drive's sectors per cluster: its DPB's cluster mask (+6) + 1, where the CF-3300 keeps
 ; it (no cell of its own). Keeps BC, DE, HL; trashes F.
 spc_a:
@@ -45,15 +17,6 @@ spc_a:
                 ld      a, e
                 inc     a
                 pop     de
-                ret
-; cf_frame -- A := the bytes CALLF leaves on the stack under a hook's handler: 3 words, 7 when this ROM's slot is
-; expanded. Only A and F change.
-cf_frame:
-                ld      a,(HOOK_SLOT)
-                rla                         ; Cy = expanded
-                sbc     a,a
-                and     8
-                add     a,6
                 ret
 ; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
 bsv_arg:
@@ -85,6 +48,17 @@ root_pos:
                 and     $0F
                 ld      l, a                ; (H = 0: the root begins below sector 256)
                 jp      hl_x32            ; HL = (index mod 16) x 32 (tail call)
+; fdc_seekrdy -- seek, then the write path's NOT READY test: the write path's and Write Track's first two
+; steps. Out: Cy and A = 2 when not ready, else NC.
+fdc_seekrdy:
+                call    fdc_seek
+                ld      a, (FDC_STATUS)
+                and     ST_NOTRDY
+                ret     z
+fsr_no:
+                ld      a, 2
+                scf
+                ret
                 ds      $5183 - $, $00  ; entry at $5183
 ; k_5183 -- the kernel's CR LF entry: prints CR, then LF, through CONOUT. MSX-DOS's disk-error handler
 ; calls it straight after the answer key's echo, so the answer ends its row. Out: A = 10, F = $44

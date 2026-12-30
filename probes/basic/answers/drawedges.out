@@ -1,0 +1,27 @@
+LINE colour 16 5 20 20
+CIRCLE radius 99999 6 10 10
+CIRCLE colour 16 5 10 10
+DRAW after a refused colour 5 6
+PSET, LINE without a colour 15 15
+DRAW after PSET 7 7
+S0 BR16384 5 16384 0
+S4 BR10000 0 59152 0
+S4 BR16384 0 0 0
+S1 BR30000 0 7500 0
+S255 BR200 0 61902 0
+circle in one group 9 8 8
+the other side 8 8 8
+CIRCLE with radius lines 0 30 30
+CIRCLE 0 30 30
+SCREEN 3 starts with Y 209
+SCREEN 1 209
+8 by 8: patterns 1 2
+16 by 16 4 8
+PUT SPRITE after BASE(13)= 0 5
+SCREEN 1 COLOR 7,5 117 117
+WIDTH 33 after SCREEN 1 5
+after SCREEN 0 0
+CIRCLE radius 0 0 7
+an integer takes 5
+a single 7
+a string 6

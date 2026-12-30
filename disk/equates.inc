@@ -244,7 +244,7 @@ CLK_HOUR        equ     5       ; NOT-A-CELL: hour 5 / 4, minute 3 / 2, second 1
 DSK_CURDRV      equ     $F33F   ; the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B)
                                 ; the CF-3300's own current-drive cell -- 00 -> 01 -> 00
                                 ; with its A: / B: prompts
-; A transfer's state (dskio, disk/driver.asm) has no cells, as on the references: it is in a frame on the stack, at IX. FORMAT,
+; A transfer's state (dskio, disk/pageenv.asm) has no cells, as on the references: it is in a frame on the stack, at IX. FORMAT,
 ; whose IX is its work area, has DF_IFF there.
 DF_MEDIA        equ     0       ; NOT-A-CELL: the media ID it seats sectors by (bit 0 two sides, bit 1 8 a track) (byte)
 DF_CNT          equ     1       ; NOT-A-CELL: the sectors left (byte)

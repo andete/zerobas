@@ -213,6 +213,16 @@ dsl_say:
                 call    fmt_echo            ; the drive letter
                 ld      hl,dsl_text_2
                 jp      fmt_pr              ; ":" CR LF "and strike a key when ready"
+; fcb_all -- DISK_FCB_NAME := every file, eleven `?`. Clobbers A, B, DE; HL kept.
+fcb_all:
+                ld      a,'?'
+                ld      de,DISK_FCB_NAME
+                ld      b,11
+fca_lp:
+                ld      (de),a
+                inc     de
+                djnz    fca_lp
+                ret
 ; wrblk_size_max -- the FCB's size := max(it, WRBLK_MULACC): a 32-bit unsigned compare (MSB byte first).
 ; wrblk_size_set -- the FCB's size := WRBLK_MULACC; HL = past WRBLK_MULACC. Both clobber BC, DE, HL.
 wrblk_size_max:
@@ -277,6 +287,10 @@ bin_ld:
                 ld      l,c
                 xor     a
                 ret
+; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
+dta_from_dos:
+                ld      hl, (DOS_DTAPTR)
+                jp      dta_next
 ; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, its low three bytes: the same product.
 wrblk_off24:
                 call    wmr_core
@@ -383,11 +397,6 @@ setrnd_body:
 ; (measured). A bare `ret`, as the other bodiless canonical entries (k_4919 ..). Must stay at $5C11.
 ; Evidence: evidence/k5c11_run2.out, disk/docs/fixed/5C11.md.
 k_5C11:         ret
-; fcb_first -- HL = the FCB's +26 (IX), the file's first cluster. Clobbers nothing else.
-fcb_first:
-                ld      l, (ix+26)
-                ld      h, (ix+27)
-                ret
 mdg_ok:
                 ld      hl,0
                 ld      (PTRFIL),hl         ; PTRFIL := 0, A = 0, as the reference leaves them
@@ -428,7 +437,13 @@ ch_drop:
                 pop     af
                 exx
                 ret
-
+; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
+fmt_ask:
+                call    fmt_pr
+fmt_key:
+                call    key_fresh
+                cp      3
+                ret
 ; ms_chn -- A = the file number of the block at HL, Z for file 0. Clobbers BC, DE, HL.
 ms_chn:
                 ex      de,hl
@@ -446,6 +461,7 @@ msr_lp:
 msr_nx:
                 inc     b
                 jr      msr_lp
+
 
 
 ; sd_days -- DATE_DAYS := the date HL = year, D = month, E = day; out: A = 0 stored / $FF not a date.
@@ -485,6 +501,14 @@ sd_mon:
                 ld      d, 0
                 add     hl, de
                 jr      sd_mon
+; din_held -- HL = &block+3, the read-ahead byte. Clobbers A.
+din_held:
+                call    dout_blk
+hl_3:                                       ; HL += 3
+                inc     hl
+                inc     hl
+                inc     hl
+                ret
 sd_yr:                                      ; one loop, tested at the top
                 ld      a, c
                 or      a
@@ -514,7 +538,13 @@ gdate_body:
                 ld      a, b                ; A = day of week, flags untouched
                 pop     bc
                 ret
-
+; bsv_blk -- BSAVE's block: wr_blk, but a full disk's file ends in a Ctrl-Z, from the record (dwr_fail).
+bsv_blk:
+                call    wr_blk0
+                ret     z
+                ld      a,$1A
+                call    dout_put
+                jp      dwr_fail
 ; gdate_core -- today as a date: DATE_DAYS, brought up to the clock chip's date first. A chip that holds no date,
 ; and no chip (clk_get's zeros: month 0), leave DATE_DAYS as it is. $F306 stays as the dispatcher set it (the
 ; stamps call this mid-BDOS).
@@ -554,6 +584,7 @@ gc_yr:
                 jr      c, gc_yrd           ; inside this year
                 inc     c
                 jr      gc_yr
+
 gc_yrd:
                 add     hl, de              ; HL = the day of the year, from 0
                 ld      b, 0                ; B = month - 1
@@ -566,6 +597,15 @@ gc_mon:
                 jr      c, gc_mond          ; inside this month
                 inc     b
                 jr      gc_mon
+; hkn_up: upcase A. Six bytes of our own rather than a call-back for one
+; character -- own-design.
+hkn_up:
+                cp      'a'
+                ret     c
+                cp      'z' + 1
+                ret     nc
+                sub     32
+                ret
 gc_mond:
                 add     hl, de              ; L = the day of the month, from 0
                 inc     l                   ; through L, not A (L is overwritten next)
@@ -579,15 +619,6 @@ gc_mond:
                 pop     bc                  ; C = day of week
                 ld      a, c
                 ret
-; yr_len -- DE := the days in year 1980 + C (365, 366 when C mod 4 = 0); CF = 0, A = C and 3.
-yr_len:
-                ld      de, 365
-                ld      a, c
-                and     3
-                ret     nz
-                inc     de
-                ret
-
 ml_feb:
                 ld      a, c
                 and     3
@@ -595,6 +626,7 @@ ml_feb:
                 ret     nz
                 inc     a                   ; a leap year
                 ret
+
 
 ; date_fat_word -- DE := DATE_DAYS as a FAT date word: (year - 1980) << 9 |
 ; month << 5 | day (1984-01-01 = 0821h, 1999-12-31 = 279Fh). Trashes AF, BC, HL.

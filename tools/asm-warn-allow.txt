@@ -51,12 +51,12 @@ disk kernel-console.asm unused k_544E
 disk kernel-console.asm unused k_5462
 disk kernel-console.asm unused k_546E
 disk kernel-console.asm unused k_5474
+disk kernel-console.asm unused page0_ram_out
 disk kernel-date.asm unused gdate_handler
 disk kernel-date.asm unused k_5552
 disk kernel-date.asm unused k_55DB
 disk kernel-date.asm unused k_55E6
 disk kernel-date.asm unused k_55FF
-disk kernel-date.asm unused page0_ram_out
 disk kernel-dirsearch.asm unused bsw_m34_needclus
 disk kernel-dirsearch.asm unused bsw_ok
 disk kernel-errtext.asm unused cc_brk

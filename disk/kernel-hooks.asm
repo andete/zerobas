@@ -59,7 +59,16 @@ lr_abs:
                 dec     hl
                 ld      (SAVSTK), hl
                 ret
-
+; ed_msg -- prints the string after the call, up to its '$' (as STROUT, the printer echo too), and returns past it. Keeps BC, DE, HL; Cy = 0.
+ed_msg:
+                ex      (sp), hl
+                push    de
+                ex      de, hl
+                call    rp_rom              ; (disk/driver.asm)
+                ex      de, hl              ; past the '$'
+                pop     de
+                ex      (sp), hl
+                ret
 ; --- sltwrk_pub: our SLTWRK entry, then INIT ---
 ; CLEAN-ROOM: SLTWRK ($FD09, MSX2 TH work area: 2 B per primary x secondary slot x page) and the value
 ; the references keep in their own page-1 entry, read as RAM cells only (evidence/AE_wasize_ref.out,
@@ -186,6 +195,7 @@ ibh_lp:
                 ei
                 pop     hl
                 jr      ibh_lp
+
 ; drv_find -- DRV_NUM := 2 when the controller has a second drive, else 1: a drive that is there says so when its head
 ; comes to track 0. Drive A is selected then, both tracks are 0, and the letter the one drive stands for is A.
 ; The references look for it with a restore; without a second drive that takes 2 s, the 84 steps here 0.6 s.
@@ -330,15 +340,36 @@ hd_line:
 ; caller's slots back. RUN and CLEAR set the stack anew. Evidence: evidence/AE_fb_gt2_newstt.out, evidence/subslot_ref.out.
 fb_stmt_end:
                 ei
-                call    cf_frame
-                ld      l,a
-                ld      h,0
-                add     hl,sp
-                dec     hl                  ; the CALLF's return word
+                ld      l,1
+                call    cf_at               ; the CALLF's return word, its high byte
                 ld      (hl),high $4601
                 dec     hl
                 ld      (hl),low $4601
                 ld      hl,BUF
+                ret
+; fdc_seek -- seek to track D, wait. Entered only by `call`.
+fdc_seek:
+                ; No seek when the head is already on track D: with verify, each seek's ID read
+                ; lets the wanted sector pass (about a rotation lost per sector): a 32 KB COPY issued
+                ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
+                ; register costs one failed attempt, which restores and seeks again (fdc_again).
+                ; CLEAN-ROOM: WD2793 datasheet; own code.
+                ; Evidence: evidence/AE_copyslow_fdc32.out.
+                ld      a, (FDC_TRACK)
+                cp      d
+                ret     z               ; on track: nothing to do
+                ld      a, d            ; track number via the Data register
+                ld      (FDC_DATA), a
+                ld      a, CMD_SEEK
+                jp      fdc_cmd         ; fdc_restore's store
+; cf_at -- HL = L bytes above the caller's SP less 2, over CALLF's frame; A = the byte there. BC, DE kept.
+cf_at:
+                call    cf_frame
+                add     a,l
+                ld      l,a
+                ld      h,0
+                add     hl,sp
+                ld      a,(hl)
                 ret
 ; rd_blk -- RDBLK of HL bytes (the row's record size is 1) from the row's FCB into DE. Out HL = the bytes read;
 ; IX kept (RDBLK leaves it on the DPB).
@@ -349,14 +380,6 @@ rd_blk:
                 push    ix
                 call    k47b2_body
                 pop     ix
-                ret
-; rr_set -- the row's random record := A: the byte the next RDBLK reads first.
-rr_set:
-                ld      (ix+33),a
-                xor     a
-                ld      (ix+34),a
-                ld      (ix+35),a
-                ld      (ix+36),a
                 ret
 ; ram_room -- the free RAM from the arrays' end (STREND) to the STACK, less 256 B for the caller's own calls: HL = its
 ; size (0: none), DE = STREND. Not FRETOP: the stack lies between the arrays and the strings, so FRETOP - 64 would

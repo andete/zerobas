@@ -57,6 +57,93 @@ lpe_loop:
                 inc     de
                 call    ldi2            ; the target
                 jr      lpe_loop
+; brk_go: a Ctrl-C break under MSX-DOS (cc_break, disk/runtime.asm): BREAKV's handler, entered as the CF-3300
+; enters it: every page RAM, interrupts off, nothing printed yet. The handler echoes `^C` through $535D (ctl_echo,
+; disk/kernel-console.asm) and ends the program itself: the warm start, or in a batch "Terminate batch file (Y/N)?"
+; (N ends the program and keeps the batch). It never returned on the CF-3300; one that does gets the warm boot.
+; Evidence: evidence/AE_breakctx.out.
+brk_go:
+                ld      hl, (BREAKV)
+                call    vec_call
+                rst     $00                 ; page 0 is RAM under MSX-DOS: the warm boot
+vec_call:
+                call    hl_word
+; bdd_call -- bdos_dskio's call into MSX-DOS's disk-error handler, entered as on the references (every page RAM; the
+; handler's own BDOS calls may switch page 1 through $F368 / $F36B and leave it on RAM): $F36B puts page 1 on RAM and
+; returns into the handler, whose RET goes to $F368, which puts the disk ROM back and returns to the caller. Both are
+; register-transparent (wa_seg_*_tmpl), so A, BC, DE and HL = the handler reach it and C comes back.
+; Evidence: evidence/DSKERR_ownhandler.out (an MSX-DOS whose handler prints through $F368 / our console entries).
+bdd_call:
+                push    hl
+                ld      hl, $F368
+                ex      (sp), hl            ; the handler's RET: page 1 back to the disk ROM
+                push    hl                  ; $F36B's RET: into the handler
+                jp      $F36B
+; p0_env_tab (cell, handler pairs; terminated by a 0 cell) lives in kernel.asm. DE above is
+; the page-0 cell address. The BDOS $0C CPMVER page-1 entry at $41EF is called directly by
+; the shared kernel, so it must not fall into the table's terminator or a veneer
+; (docs/tier2-m22-cpmver-spec.md §4.1).
+; vec_call -- HL = a handler vector's cell (DISKVE's or BREAKV's): its handler through bdd_call below, HL = the
+; handler and DE = the cell + 1, the registers the CF-3300 enters both handlers with. Clobbers DE, HL.
+; dbuf_hold -- the sector DE, written into FAT_DBUF, is held there unwritten: the buffer's header names it (the
+; tag, the drive) and DBUF_HELD := 1, as the CF-3300 (evidence/WSEQHELD_cf.out). Out: Cy = 0; A trashed.
+dbuf_hold:
+                call    srd_tag
+                ld      a, (DSK_CURDRV)
+                ld      (DBUF_DRV), a
+                ld      a, 1
+                ld      (DBUF_HELD), a
+                or      a
+                ret
+; fmt_sec -- one sector of the track: sync, the ID mark ($F5 writes A1), C H R (set per
+; track by fmt_track) N = 2, the CRC ($F7), gap 2, sync, the data mark, 512 fill bytes, the
+; CRC, gap 3. 14 runs; read by address (dskfmt_body).
+fmt_sec:
+                db      12, $00, 3, $F5, 1, $FE, 3, $00, 1, $02, 1, $F7, 22, $4E
+                db      12, $00, 3, $F5, 1, $FB, 0, $40, 0, $40, 1, $F7, 80, $4E  ; data fill $40: the CF-3300's
+set_rr:
+                ld      (ix+33), l
+                ld      (ix+34), h
+                ret
+; bdos_open ($0F) -- open the file named in the FCB (bdos_tab's row).
+;   in:  DE = FCB pointer
+;   out: A = $00 opened / $FF not found or I/O error (MSX2 TH, BDOS conventions)
+; The FCB is filled as the kernel's FOPEN fills it -- +14..31, size, first cluster, the
+; cluster cache, +24 / +25 -- so the kernel's random and block bodies work on a file opened
+; from BASIC, as on the CF-3300. IX is clobbered. The body is fopen_fill_body (fat.asm).
+
+; bdos_seqread ($14) — read the next 128-byte record into the DTA (BDOS_DTA).
+; The stream is bounded by the true file size: the final partial record is delivered whole,
+; n real bytes followed by zeros, with code $00; EOF ($01) comes on the NEXT read.
+;   out: A = $00 record delivered / $01 end-of-file (MSX2 TH, BDOS conventions)
+; Partial-record zero-fill: observed on real MSX-DOS 1.03 as a black box, on a 1500-byte
+; file: the last record is 92 real bytes + 36 bytes of $00 (with the DTA pre-filled with $FF
+; the tail still returns $00, so MSX-DOS zero-fills), code $00; the following read returns
+; $01. The CP/M FCB sequential-I/O record model (MSX2 TH) supplies the record framing.
+lr_stk:
+                ld      de, (STKTOP)
+                push    de
+                call    lr_abs
+                pop     hl
+                ld      de, (STKTOP)
+stk_move:
+                or      a
+                sbc     hl, sp
+                ld      b, h
+                ld      c, l
+                ld      a, b
+                or      a
+                ret     nz
+                ex      de, hl
+                sbc     hl, bc
+                ex      de, hl
+                ld      hl, 0
+                add     hl, sp
+                ex      de, hl
+                ld      sp, hl
+                ex      de, hl
+                ldir
+                ret
 ; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
 ; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not the geometry cells: Disk BASIC's output channel
 ; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses them at every later PRINT# / CLOSE
@@ -82,104 +169,13 @@ img_none:
                 xor     a
                 ld      (IMG_ST), a
                 ret
-; p0_env_tab (cell, handler pairs; terminated by a 0 cell) lives in kernel.asm. DE above is
-; the page-0 cell address. The BDOS $0C CPMVER page-1 entry at $41EF is called directly by
-; the shared kernel, so it must not fall into the table's terminator or a veneer
-; (docs/tier2-m22-cpmver-spec.md §4.1).
-; vec_call -- HL = a handler vector's cell (DISKVE's or BREAKV's): its handler through bdd_call below, HL = the
-; handler and DE = the cell + 1, the registers the CF-3300 enters both handlers with. Clobbers DE, HL.
-; brk_go: a Ctrl-C break under MSX-DOS (cc_break, disk/runtime.asm): BREAKV's handler, entered as the CF-3300
-; enters it: every page RAM, interrupts off, nothing printed yet. The handler echoes `^C` through $535D (ctl_echo,
-; disk/kernel-console.asm) and ends the program itself: the warm start, or in a batch "Terminate batch file (Y/N)?"
-; (N ends the program and keeps the batch). It never returned on the CF-3300; one that does gets the warm boot.
-; Evidence: evidence/AE_breakctx.out.
-brk_go:
-                ld      hl, (BREAKV)
-                call    vec_call
-                rst     $00                 ; page 0 is RAM under MSX-DOS: the warm boot
-vec_call:
-                call    hl_word
-; bdd_call -- bdos_dskio's call into MSX-DOS's disk-error handler, entered as on the references (every page RAM; the
-; handler's own BDOS calls may switch page 1 through $F368 / $F36B and leave it on RAM): $F36B puts page 1 on RAM and
-; returns into the handler, whose RET goes to $F368, which puts the disk ROM back and returns to the caller. Both are
-; register-transparent (wa_seg_*_tmpl), so A, BC, DE and HL = the handler reach it and C comes back.
-; Evidence: evidence/DSKERR_ownhandler.out (an MSX-DOS whose handler prints through $F368 / our console entries).
-bdd_call:
-                push    hl
-                ld      hl, $F368
-                ex      (sp), hl            ; the handler's RET: page 1 back to the disk ROM
-                push    hl                  ; $F36B's RET: into the handler
-                jp      $F36B
-; dbuf_hold -- the sector DE, written into FAT_DBUF, is held there unwritten: the buffer's header names it (the
-; tag, the drive) and DBUF_HELD := 1, as the CF-3300 (evidence/WSEQHELD_cf.out). Out: Cy = 0; A trashed.
-dbuf_hold:
-                call    srd_tag
-                ld      a, (DSK_CURDRV)
-                ld      (DBUF_DRV), a
-                ld      a, 1
-                ld      (DBUF_HELD), a
-                or      a
-                ret
-; clk_rd2 -- A := the two-digit number whose high digit is the clock chip's register C, C - 2. Trashes B.
-clk_rd2:
-                call    clk_rd1
-                ld      b, a
-                add     a, a
-                add     a, a
-                add     a, b
-                add     a, a
-                ld      b, a                ; the high digit x 10
-                call    clk_rd1
-                add     a, b
-                ret
-; bdos_open ($0F) -- open the file named in the FCB (bdos_tab's row).
-;   in:  DE = FCB pointer
-;   out: A = $00 opened / $FF not found or I/O error (MSX2 TH, BDOS conventions)
-; The FCB is filled as the kernel's FOPEN fills it -- +14..31, size, first cluster, the
-; cluster cache, +24 / +25 -- so the kernel's random and block bodies work on a file opened
-; from BASIC, as on the CF-3300. IX is clobbered. The body is fopen_fill_body (fat.asm).
-
-; bdos_seqread ($14) — read the next 128-byte record into the DTA (BDOS_DTA).
-; The stream is bounded by the true file size: the final partial record is delivered whole,
-; n real bytes followed by zeros, with code $00; EOF ($01) comes on the NEXT read.
-;   out: A = $00 record delivered / $01 end-of-file (MSX2 TH, BDOS conventions)
-; Partial-record zero-fill: observed on real MSX-DOS 1.03 as a black box, on a 1500-byte
-; file: the last record is 92 real bytes + 36 bytes of $00 (with the DTA pre-filled with $FF
-; the tail still returns $00, so MSX-DOS zero-fills), code $00; the following read returns
-; $01. The CP/M FCB sequential-I/O record model (MSX2 TH) supplies the record framing.
-; fmt_sec -- one sector of the track: sync, the ID mark ($F5 writes A1), C H R (set per
-; track by fmt_track) N = 2, the CRC ($F7), gap 2, sync, the data mark, 512 fill bytes, the
-; CRC, gap 3. 14 runs; read by address (dskfmt_body).
-fmt_sec:
-                db      12, $00, 3, $F5, 1, $FE, 3, $00, 1, $02, 1, $F7, 22, $4E
-                db      12, $00, 3, $F5, 1, $FB, 0, $40, 0, $40, 1, $F7, 80, $4E  ; data fill $40: the CF-3300's
-set_rr:
-                ld      (ix+33), l
-                ld      (ix+34), h
-                ret
-lr_stk:
-                ld      de, (STKTOP)
-                push    de
-                call    lr_abs
-                pop     hl
-                ld      de, (STKTOP)
-stk_move:
-                or      a
-                sbc     hl, sp
-                ld      b, h
-                ld      c, l
-                ld      a, b
-                or      a
-                ret     nz
-                ex      de, hl
-                sbc     hl, bc
-                ex      de, hl
-                ld      hl, 0
-                add     hl, sp
-                ex      de, hl
-                ld      sp, hl
-                ex      de, hl
-                ldir
+; rr_set -- the row's random record := A: the byte the next RDBLK reads first.
+rr_set:
+                ld      (ix+33),a
+                xor     a
+                ld      (ix+34),a
+                ld      (ix+35),a
+                ld      (ix+36),a
                 ret
 ; fwr_sec -- DE = the absolute sector of the write cursor (FAT_CURCLUS / FAT_CLUSSEC); falls into
 ; clus_sec. Also entered by ffds_haveclus (basic/fat-prim-body.inc, disk.rom).
@@ -212,6 +208,12 @@ cs_mul:
 choice:
                 ld      hl, choice_txt
                 ret
+; fmt_err: the motor off, A / F kept (FORMAT's error exit).
+fmt_err:
+                push    af
+                call    mtoff
+                pop     af
+                ret
 ; $5454 is the canonical BDOS $06 DIRIO entry (BDOS $02 CONOUT comes in at $53A7). Output through it is raw: the
 ; console column ($F237) is left alone whatever C and $F306 hold, for the DOS's DIRIO calls and for direct callers
 ; such as the early sign-on alike (evidence/C54_run.out). Output through conout_body gets the console checks, the
@@ -241,12 +243,6 @@ hold_get:
                 ld      (HOLD_F), a
                 ld      a, (HOLD_K)
                 ret
-; fmt_err: the motor off, A / F kept (FORMAT's error exit).
-fmt_err:
-                push    af
-                call    mtoff
-                pop     af
-                ret
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.
@@ -254,14 +250,14 @@ cpmver_body:
                 ld      a, $22
                 ld      b, 0
                 ret
-; hkn_up: upcase A. Six bytes of our own rather than a call-back for one
-; character -- own-design.
-hkn_up:
-                cp      'a'
-                ret     c
-                cp      'z' + 1
+; drv_1 -- drv_ff's twin (disk/kernel-console.asm) for the calls that read or write a record (fcb_ix): A = 1.
+drv_1:
+                call    drv_chk
                 ret     nc
-                sub     32
+                pop     hl
+drv_one:
+                pop     hl
+                ld      a, 1
                 ret
                 ds      $41FD - $, $00      ; anchor the canonical address
                 ret                         ; $41FD: a COMMAND.COM-load kernel entry, no body: returns at once
@@ -344,3 +340,50 @@ dos_handoff_keep:
                 ld      ($F30E), a          ; the date format
                 scf                         ; Cy = 1 -> step-7 "load the system" entry
                 jp      boot_callc          ; a DOS disk JPs into MSXDOS.SYS (no return), a data disk returns to our caller
+; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
+; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
+;   out: DE = absolute logical sector number; trashes AF, BC, HL
+rrnd_sector:
+                ld      a, (FAT_CLUSSEC)
+                dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
+                ld      hl, (FAT_CURCLUS)
+                jr      clus_sec            ; DE = the absolute sector
+; dskio — DSKIO, the sector read / write (the $4010 entry and H.PHYD's target). Contract:
+; disk/docs/bios/DSKIO.md; the MSX2 TH interface, PROVENANCE.md §FDC / §DSKIO interface. One
+; physical drive: the drive number is not looked at; the media byte sets the seating (below).
+dskio:
+                push    iy                  ; the transfer's register base (dskio_route); the caller's back at the end
+                push    ix
+                push    af                  ; the frame: DF_DIR, and DF_IFF in A's place
+                ; The media byte (C) decides the seating -- bit 0 two sides, bit 1 eight
+                ; sectors a track -- as on both references, which read a single-sided disk
+                ; past its first tracks. A C below $F8 is not a media ID: our own FAT layer
+                ; passes 0 for the one in the selected drive's DPB (med_c), so two drives
+                ; may hold disks of different formats.
+                call    med_c
+                push    hl                  ; DF_DEST
+                push    de                  ; DF_LSEC
+                push    bc                  ; DF_CNT, DF_MEDIA
+                ld      ix, 0
+                add     ix, sp
+                ld      (ix+DF_IFF), 0      ; no interrupts to give back until fdc_di_save finds them on
+                ; One setup for both directions; a zero count
+                ; leaves by the loop head's own test.
+                call    gate
+                call    z, dio_own
+                bit     0, (ix+DF_DIR)      ; the entry's Cy: the direction
+                jr      nz, dskio_write
+                ; --- read path ---
+dskio_next:
+                call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest
+                call    dskio_route     ; IY; Cy: through FAT_MBUF
+                jr      nc, dskio_rd
+                ld      hl, (SECBUF)
+                call    fdc_read_phys   ; into FAT_MBUF
+                jr      c, dr_err
+                ld      hl, (SECBUF)
+                ld      e, (ix+DF_DEST)
+                ld      d, (ix+DF_DEST+1)
+                ld      bc, 512
+                call    WA_BLOCK        ; to the buffer, page 1 RAM
+                jr      dr_bump

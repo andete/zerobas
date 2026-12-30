@@ -722,6 +722,17 @@ g_init:
                 call    hook_a
                 ei
                 ret
+; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
+; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. The CF-3300's door at $F331 reads
+; page 0's $0030-$0032 and, with page 0 = RAM holding our own trap at $0030, runs that trap: a plain CALLF
+; through whatever page 0 offers, no page-0 test (evidence/door_probe.py). The caller provides the CALLF:
+; the BIOS from BASIC, MSX-DOS's page 0 (BR_CALLF, p0_env_tab) and a boot code's page 0 (the same table).
+; IX / IY come back as the host's CALLF leaves them (the CF-3300's door returned IX = $F195 too).
+install_f37d:
+                ld      hl, F37D_DOOR
+                ld      de, bdos_entry
+                call    install_hook        ; RST 30h / this ROM's slot / bdos_entry / RET
+                jp      install_p1blit  ; dskio's page-1 bounce, every host
 bdd_retry:
                 pop     af
                 pop     bc
@@ -811,7 +822,7 @@ dskio_ext:
                 pop     hl
                 pop     de
 ; dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
-                jp      c, db_fail
+                jr      c, db_fail
                 ld      a, 128
                 add     a, e
                 ld      e, a
@@ -879,20 +890,25 @@ conout_emit_e:
                 jp      ce_col              ; the column rule (ce_col) and this routine's exit: A := the
                                             ; updated column. A JP, not a call: no deeper on the stack than
                                             ; before -- a `call` here (2 B more) broke calculus.dsk's boot loader
-
-; --- pad to a full 16 KB page ($4000-$7FFF) --------------------------------
-; innoe_hold -- innoe_body's ($07 / $08, and CONIN's and BUFIN's read): the held key, else wait for one.
-innoe_hold:
-                call    hold_get
-                ret     z
-                call    bios_in
-                jp      dirio_chget
+; db_fail -- the first run of 128 failed: A the code, Cy, B = its sectors left + the second run's 128.
+db_fail:
+                ld      h, a
+                pop     de
+                pop     de                  ; the saved BC / AF dropped
+                ld      a, b
+                add     a, 128
+                ld      b, a
+                ld      a, h
+                scf
+                ret
 ; const_take -- const_body's: the waiting key out of the BIOS buffer (CHGET) into the hold; A = $FF.
 const_take:
                 call    $009F
                 ld      (HOLD_K), a
                 ld      a, $FF
                 jp      cch_gone
+
+; --- pad to a full 16 KB page ($4000-$7FFF) --------------------------------
 
 
 

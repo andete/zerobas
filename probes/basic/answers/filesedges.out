@@ -1,0 +1,35 @@
+NAME AS: 24
+COPY TO: 24
+name with 255: 0
+name with a quote: 56
+LINE INPUT #1,A: 13
+then the line is one: 0
+LINE INPUT #1 A$: 2
+LINE INPUT #1: 2
+LINE INPUT #1,A$ X gives two: 2
+INPUT #1: 2
+INPUT #1 A$: 2
+INPUT #1,A$, gives one: 2
+INPUT #1,A$ X gives two: 2
+INPUT$(0,#1): 5
+then th: 0
+INPUT$ from a random file: 61
+LINE INPUT # from it: 61
+OPEN CRT: AS #1 LEN=8: 2
+two GRP: channels: 0
+KILL XY:A: 56
+NAME XY:A: 56
+COPY XY:A: 56
+FILES XY:A: 56
+KILL of an open file, X: 2
+KILL of an open file: 64
+OPEN GRP: LEN=300: 2
+OPEN A:L LEN=8: 0
+LEN=257: 5
+PUT #1,-1 65534 0: 66
+PUT #1,1 after it 1 256: 0
+GET #1,0 after 3: 5
+then GET 4: 0
+an empty file OPENed AS 0: 0
+LOC 256 256 256 256 256 512: 0
+end

@@ -27,36 +27,6 @@ DOUT_FIRST      equ     26              ; the file's first cluster (0 = none yet
 
 
 
-; dout_pos -- HL = &block+6, the record position. IX = the row. Clobbers A.
-dout_pos:
-                call    din_held
-                jp      hl_3
-; dout_blk -- HL = &block+0, the channel block's MODE byte (2 OUTPUT, 4 RANDOM). IX = the row.
-; The block is the word at FILTAB + 2*n, n the row's own channel (not PTRFIL's: FIELD / GET / PUT
-; / the open check address other channels' rows). Clobbers A only: DE is saved because callers
-; (din_fetch) keep DE across dout_pos / rnd_rec.
-dout_blk:
-                push    de
-                push    ix
-                pop     hl
-                ld      de, SLOT6_CTRL      ; CTRL's slot 6 (dout_row_b) is channel 6
-                or      a
-                sbc     hl, de
-                ld      a, 6
-                jr      z, dbk_have
-                call    row_is0             ; HL = slot 0 less the slot: channel x -37
-                ld      a, h
-                jr      z, dbk_have         ; 0
-                ld      de, 37
-                xor     a
-dbk_ch:
-                inc     a
-                add     hl, de
-                jr      nc, dbk_ch          ; A = its channel
-dbk_have:
-                call    ft_blk
-                pop     de
-                ret
 
 
 
@@ -87,17 +57,6 @@ fb_keep:
                 ld      (hl),a              ; $F576
                 pop     hl
                 ret
-; fcb_all -- DISK_FCB_NAME := every file, eleven `?`. Clobbers A, B, DE; HL kept.
-fcb_all:
-                ld      a,'?'
-                ld      de,DISK_FCB_NAME
-                ld      b,11
-fca_lp:
-                ld      (de),a
-                inc     de
-                djnz    fca_lp
-                ret
-
 ; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: evidence/killopen_probe.py) ---
 ; Walks BASIC's file blocks 1..MAXFIL (FILTAB); for each open one on a disk device (+0 the mode, +4 the
 ; device, a negative one being BASIC's own CAS / CRT / GRP / LPT) it matches the FCB's name against the
@@ -144,6 +103,7 @@ hoc_nx:
                 djnz    hoc_lp
                 and     a                   ; none open (CF=0)
                 ret
+
 hoc_hit:
                 pop     de
                 pop     bc

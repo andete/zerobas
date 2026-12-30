@@ -30,7 +30,7 @@ None.
 
 ## Our implementation
 
-`innoe_hold` in [disk/runtime.asm](../../runtime.asm), the key reader INNOE and CONIN use too.
+`innoe_hold` in [disk/kernel.asm](../../kernel.asm), the key reader INNOE and CONIN use too.
 
 **Kernel entry:** $5462, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 

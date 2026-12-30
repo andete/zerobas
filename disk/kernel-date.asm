@@ -12,59 +12,9 @@
 ; (fat_find_body is in runtime.asm; tier2-m22-cpmver-spec.md §4.6.)
 
 
-; boot_call0 -- step 5: enters the boot sector's code at $C01E with Cy = 0 ("custom boot"); boot_callc with the
-; caller's Cy. Under the DOS_TRY mark, so a boot loader that falls back to $4022 asks the date as the references do.
-; It is jumped to: its return goes to our caller, as the stack's place asks (init.asm), which calls boot_back when no
-; system was loaded: the mark cleared, the BIOS back in page 0.
-; Evidence: evidence/diskcorpus_rerun2.out.
-boot_call0:
-                xor     a               ; A = 0, Cy = 0 -> step-5 "custom boot" call
-boot_callc:
-                ld      hl, DOS_TRY
-                ld      (BASENT_REQ), hl
-                ld      de, $F368       ; DE / HL as the CF-3300 hands them
-                ld      hl, $F323       ; to the boot code at both steps
-                jp      BOOT_ENTRY
-boot_back:
-                ld      hl, 0
-                ld      (BASENT_REQ), hl
-; page0_ram_out -- the BIOS back in page 0. Where the RAM has a primary slot of its own, page 0's subslot there stays the RAM's, as on
-; the references after a disk's boot code: a program that puts that slot in page 0 by itself finds the RAM. Clobbers A..L.
-; Evidence: evidence/subslot_ref.out.
-page0_ram_out:
-                jp      br_mainin_tmpl
-; dpb_mnt: fat_mount's success tail: the drive number at +0, the encoding from +1 (dpb_fill), then
-; A = 0 / Cy = 0 as fat_mount always returned. Trashes BC, DE, HL.
-dpb_mnt:
-                call    dpb_ptr
-                ld      (hl), a             ; +0 = the drive (0 / 1)
-                inc     hl
-                jp      dpb_fill
-; rec_add -- the position WRBLK_REC (24 bits) += BC. Clobbers HL; Cy undefined.
-rec_add:
-                ld      hl, (WRBLK_REC)
-                add     hl, bc
-                ld      (WRBLK_REC), hl
-                ret     nc
-                ld      hl, WRBLK_REC + 2
-                inc     (hl)
-                ret
 
 ; --- random record multiply for hk_dget (own code) ---
 
-; bb_setrnd -- SETRND from $F37D: the same RR; A = L = $12 there, on all three references
-bb_setrnd:
-                push    de
-                call    setrnd_body
-                pop     ix                  ; the FCB
-                ld      a, (ix+14)
-                rrca
-                and     $80
-                ld      h, a                ; H = RS's low bit, at bit 7 (RS 1: HL = $8012)
-                ; Evidence: evidence/setrnd_run2.out.
-                ld      a, $12              ; A = L = $12
-                ld      l, a
-                ret
 ; k402d_body -- the $402D entry MSXDOS.SYS calls: this disk ROM's slot, also as the second one: a DOS 2 kernel's
 ; prompt ($F24F) asks for it and comes back to page 1 by it. Out: A = the slot ID, page 1's, with
 ; the flags of `or a`, B = 0, DE kept. In an expanded slot C = $80 + its primary slot and HL = that slot's SLTTBL cell ($FCC5 + it),
@@ -93,23 +43,57 @@ k402d_body:
 k4d_p:
                 or      c
                 ret
-; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
-; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
-;   out: DE = absolute logical sector number; trashes AF, BC, HL
-rrnd_sector:
-                ld      a, (FAT_CLUSSEC)
-                dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
-                ld      hl, (FAT_CURCLUS)
-                jp      clus_sec            ; DE = the absolute sector
+; dout_secread -- FAT_DBUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC). Cy = I/O error. The address
+; arithmetic is clus_sec, shared with the random record engine's chain walk (frnd_locate).
+dout_secread:
+                call    fwr_sec             ; DE = the sector
+                jp      rs_dbuf
+; far_choice -- FORMAT's menu for drive A, CHOICE ($4019) of the disk ROM it belongs to, on a new line. Out: Cy = 1 printed;
+; Cy = 0, A = '2': that ROM has one format and no text (HL = 0; the '2' is what the NMS 1200's dialogue passes then).
+; Evidence: evidence/fardrive_ref.out.
+far_choice:
+                ld      hl, (DSK_CURDRV)
+                push    hl                  ; not selected yet: the prompt for the other diskette comes after the questions
+                ld      (DSK_CURDRV), a
+                call    dsb_nl
+                ld      ix, $4019
+                call    far_call
+                ld      a, h
+                or      l
+                jr      z, fch_out
+                ld      a, (DSK_CURDRV)
+                call    far_unit            ; IYh = the slot
+fch_lp:
+                ld      a, iyh
+                call    RDSLT
+                or      a
+                jr      z, fch_end
+                ld      e, a
+                call    conout_emit_e
+                inc     hl
+                jr      fch_lp
 FAR_PART        defl    17
                 include "far.asm"
 jp_iy:
                 jp      (iy)
-; ix_close -- FCLOSE of the FCB at IX, for BASIC's files.
-ix_close:
-                push    ix
-                pop     de
-                jp      bdos_close
+fmt_t_q:        db      "? ",0
+lstout_body:
+                call    bios_in             ; no interrupt while the BIOS is half-mapped (E kept)
+                ld      a, e                ; the character arrives in E ($5465 LSTOUT contract)
+                call    $00A5               ; LPTOUT - output A to the list device
+                jp      dirioin_done        ; page 0 back, EI, HL back
+; nm_cmp -- Z iff PROCNM holds the 0-terminated 6-letter name at DE (7 bytes compared).
+nm_cmp:
+                ld      hl,PROCNM
+                ld      b,7
+nmc_lp:
+                ld      a,(de)
+                cp      (hl)
+                ret     nz
+                inc     hl
+                inc     de
+                djnz    nmc_lp
+                ret
 bde_go:
                 ld      a, (DISKOP_ERR)
                 jp      hk_err_exit         ; ERROR, as a statement's
@@ -195,28 +179,27 @@ clk_put:
                 ld      a, d
                 call    clk_wr2
                 jp      clk_run
-
-; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (its index in DIR_LAST). $E5, the sector
-; written at once, then the entry's chain freed in the FAT image (fat_free_chain). HL kept. Cy: the write or the
-; free failed.
-fdx_del:
-                ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3)
-                push    hl
-                call    ent_first
-                push    hl                  ; its chain
-                ld      a, (DIR_LAST)
-                call    root_pos            ; DE = the entry's sector
-                call    fws_mbuf            ; the directory first
-                pop     hl
-                call    nc, fat_free_chain  ; then the chain, in the image
-                pop     hl
+; timi_keep -- DRVINT := the slot and the address H.TIMI calls; three zeroes when it holds no `rst $30`, as the
+; references (evidence/twodrives_ref.out). Zeroes too for a jump, which stops the references. timi_to: the same to DE. Out: interrupts off.
+timi_keep:
+                ld      de, DRVINT
+timi_to:
+                ld      hl, H_TIMI
+                ld      bc, 3
+                di
+                ld      a, (hl)
+                inc     hl
+                cp      $F7
+                jr      z, tk_copy
+                ld      hl, $400A           ; the ROM header's zeroes
+tk_copy:
+                ldir
                 ret
-; rnd_rec -- HL = the channel's RECORD, its block's +9 (FCH_HDRSZ): where the CF-3300
-; keeps it and where FIELD points a variable's descriptor. IX = the row (dout_blk
-; finds the block through FILTAB). Clobbers nothing else.
-rnd_rec:
-                call    dout_pos            ; HL = block+6
-                jp      hl_3                ; block+9
+; ent_first -- HL = a directory entry -> HL = its first cluster (+26). Clobbers DE.
+ent_first:
+                ld      de, 26
+                jp      dpb_at
+
                 ds      $5597 - $, $00
 ; $5597, MS-BASIC's test of a value's type, which RST $28 gets to: A and the flags by VALTYP, an integer S, a string Z, a single
 ; P odd, a double NC. The math pack in page 0 calls it, on an MSX1 BASIC too while a disk ROM is in page 1, so it is here as well.
@@ -231,12 +214,6 @@ rnd_rec:
 gty_dbl:
                 or      a
                 ret
-rdrnd_body:
-                call    fcb_ix              ; IX = kernel FCB-copy pointer, its drive
-                call    rrnd_position       ; CR / EX first: past the end of the file too (A = 1)
-                jp      c, rrnd_eof
-                call    bsr_have            ; A = $00 record delivered
-                jp      wrrnd_ok            ; CR, EX and the cluster fields, as WRRND / WRZER
 ; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of drive C, through H.PHYD as on the references, so an
 ; extension that takes the hook has these two as well. HL, BC and A as they pass them.
 dsk_phyd:
@@ -257,6 +234,21 @@ dsk_phyd:
                 ld      hl, (DSKBUF_PTR)
                 call    HPHYD
                 jp      hkd_xfr
+; msr_have -- A = B, Z when it is 0: a tail of disk/kernel-chanrand.asm's record read.
+msr_have:
+                ld      a,b
+                or      a
+                ret
+; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
+; WRBLK's, RDBLK's and a device WRBLK's.
+fcb_rs:
+                ld      e, (ix+14)
+                ld      d, (ix+15)
+                ld      a, d
+                or      e
+                ret     nz
+                ld      e, RECSIZE
+                ret
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
                                         ; BDOS $2C GTIME entry
@@ -487,3 +479,29 @@ hkc_last:
                 jp      hkc_lp
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
                 jp      hkc_out
+; dout_blk -- HL = &block+0, the channel block's MODE byte (2 OUTPUT, 4 RANDOM). IX = the row.
+; The block is the word at FILTAB + 2*n, n the row's own channel (not PTRFIL's: FIELD / GET / PUT
+; / the open check address other channels' rows). Clobbers A only: DE is saved because callers
+; (din_fetch) keep DE across dout_pos / rnd_rec.
+dout_blk:
+                push    de
+                push    ix
+                pop     hl
+                ld      de, SLOT6_CTRL      ; CTRL's slot 6 (dout_row_b) is channel 6
+                or      a
+                sbc     hl, de
+                ld      a, 6
+                jr      z, dbk_have
+                call    row_is0             ; HL = slot 0 less the slot: channel x -37
+                ld      a, h
+                jr      z, dbk_have         ; 0
+                ld      de, 37
+                xor     a
+dbk_ch:
+                inc     a
+                add     hl, de
+                jr      nc, dbk_ch          ; A = its channel
+dbk_have:
+                call    ft_blk
+                pop     de
+                ret
